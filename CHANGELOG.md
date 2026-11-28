@@ -28,8 +28,10 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 **KULLANICI NE GÖRECEK:**
 - Üst yazı → **Belge ekleri** → **＋ Bölüm eki** artık **yeni bir grup** açar. Grup adı sorulur; öneri olarak **Kapsam ve Yöntem · Delil ve Köken · Bulgular ve Deşifre · Ölçümler ve Konuşmacılar · Değerlendirme ve Sonuç · Teknik Ayrıntı · Tutanak ve Kayıtlar** gösterilir; kendi adınızı da yazabilirsiniz.
 - Aynı bölüm listesinden seçim yapılır. **EK-2, EK-3, EK-4…** ayrı gruplar oluşturulabilir.
+- **Yeni dosyada varsayılan gruplar:** Bölümler önerilen grup adlarıyla (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Tutanak ve Kayıtlar) **EK-2…** olarak hazırlanır; arşivli bölüm girmez. Gereksiz grup silinince bölümleri rapora döner. Mevcut dosyada **Varsayılan gruplar** düğmesi aynı kurulumu onayla yapar.
+- **Grup önerisi tooltip'te:** Rapor iskeleti başlığında ve ek düzenleyicideki bölüm seçeneklerinde **“Önerilen grup: …”** yazar.
 - **Tek sahip:** Bir bölüm ya raporda ya **tek bir** bölüm ekinde bulunur. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümleri rapora döner.
-- **Otomatik “Teknik Bilgiler” eki kaldırıldı.** Yeni dosyada yalnız EK-1 rapor vardır; eski dosyadaki EK-2 korunur ve `×` ile kaldırılabilir.
+- **Otomatik “Teknik Bilgiler” eki kaldırıldı.** Yeni dosyada bölümler önerilen gruplarla gelir; eski dosyadaki EK-2 korunur ve `×` ile kaldırılabilir.
 - **EK-1 dosya adı birliği:** Rapor tek başına indirilince de `EK-01_Bilirkisi_Raporu_<no>_<tarih>` adını alır.
 
 **NOT:** Bölümlerin rapordan çıkması ve üç çıktıda (HTML/DOCX/UDF) aynı EK içeriğinin üretilmesi korunur. Veri/kanıt silinmez.

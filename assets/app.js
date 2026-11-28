@@ -1641,6 +1641,9 @@ function freshCase() {
     // kod iç içe alanı kullanmalı; bunlar yalnız eski çağrılar içindir.
     synthetic: false
   };
+  // v2.394 — YENİ dosya: bölümler önerilen gruplarla gelir (EK-2…). Kullanıcı
+  // gereksiz grubu siler; bölümler o zaman rapora döner. Arşivli bölüm girmez.
+  c.letterAnnexes = defaultLetterAnnexes(c);
   syncCaseMirrors(c);
   defineCaseMirrors(c);
   return c;
@@ -15776,9 +15779,10 @@ function renderReportSections(c) {
     // v2.366 — Başlık bir DÜĞMEDİR: tıklayınca o bölüm belgede açılır.
     // Kutucuk yalnız aç/kapa yapar; düzenleme sırasında (input/textarea içeren
     // satırda) düğme kullanılmaz (iç içe etkileşim olmaz).
+    const groupTip = isFreeBlockKey(key) ? '' : ` · Önerilen grup: ${sectionGroupLabel(key)}`;
     const inner = editing
       ? label
-      : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git">${label}</button>`;
+      : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git${esc(groupTip)}">${label}</button>`;
     return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
   };
   syncReportOutlineControls();
@@ -17920,6 +17924,82 @@ function moveSectionsOutOfReport(c, keys) {
   c.report.annexPlacement = normalizeAnnexPlacement(placement);
 }
 
+// v2.394b — Bölüm grupları: öneri adı, varsayılan gruplar, tooltip.
+const SECTION_GROUP_LABELS = {
+  front: 'Kapak / Ön bilgi',
+  scope: 'Kapsam ve Yöntem',
+  evidence: 'Delil ve Köken',
+  findings: 'Bulgular ve Deşifre',
+  measure: 'Ölçümler ve Konuşmacılar',
+  assess: 'Değerlendirme ve Sonuç',
+  detail: 'Teknik Ayrıntı',
+  records: 'Tutanak ve Kayıtlar',
+  close: 'Kapanış'
+};
+function sectionGroupLabel(key) {
+  const def = REPORT_SECTION_DEFS.find((d) => d.key === key);
+  return SECTION_GROUP_LABELS[(def && def.group) || ''] || 'Diğer';
+}
+// Varsayılan gruplar: gövde sırasındaki bölümleri kendi grup adlarına böler.
+// Arşivli bölüm ve serbest blok GİRMEZ; kullanıcı arşivden açınca elle ekler.
+function defaultSectionAnnexGroups(c) {
+  const groups = new Map();
+  for (const k of reportBodyOrder(c)) {
+    if (isFreeBlockKey(k) || reportSectionArchived(c, k)) continue;
+    const def = REPORT_SECTION_DEFS.find((d) => d.key === k);
+    const group = def && def.group;
+    if (!group || group === 'front' || group === 'close') continue;
+    if (!groups.has(group)) groups.set(group, []);
+    groups.get(group).push(k);
+  }
+  return [...groups.entries()]
+    .map(([group, sections]) => ({ group, label: SECTION_GROUP_LABELS[group] || 'Diğer', sections }))
+    .filter((g) => g.sections.length);
+}
+function defaultLetterAnnexes(c) {
+  const list = [{ id: 'la1', kind: 'report' }];
+  for (const g of defaultSectionAnnexGroups(c)) {
+    const prev = Object.fromEntries(g.sections.map((k) => [k, reportSectionOn(c, k)]));
+    list.push({ kind: 'sections', label: g.label, sections: g.sections, prev });
+  }
+  return normalizeLetterAnnexes(list);
+}
+
+// Eski/mevcut dosyaya varsayılan grupları ekler; zaten bir ekte olan bölüm
+// tekrar eklenmez. Onay + snapshot + Ctrl+Z.
+async function addDefaultLetterGroups() {
+  const c = currentCase();
+  if (!c) return;
+  const owned = letterMovedSectionKeys(c.letterAnnexes);
+  const groups = defaultSectionAnnexGroups(c)
+    .map((g) => ({ ...g, sections: g.sections.filter((k) => !owned.has(k)) }))
+    .filter((g) => g.sections.length);
+  if (!groups.length) {
+    showToast('Varsayılan gruplara eklenecek yeni bölüm yok; bölümler zaten gruplu veya arşivli.', true);
+    return;
+  }
+  const total = groups.reduce((n, g) => n + g.sections.length, 0);
+  const ok = await askConfirm(
+    'Varsayılan bölüm grupları',
+    `${groups.length} grup ve ${total} bölüm oluşturulacak. Gruplar EK-2'den başlar; ` +
+      'bölümler rapordan çıkar. Gerekmediğini sildiğinizde bölümler rapora döner.'
+  );
+  if (!ok) return;
+  snapshotForUndo('varsayılan bölüm grupları');
+  const list = normalizeLetterAnnexes(c.letterAnnexes);
+  for (const g of groups) {
+    const prev = Object.fromEntries(g.sections.map((k) => [k, reportSectionOn(c, k)]));
+    list.push({ kind: 'sections', label: g.label, sections: g.sections, prev });
+    moveSectionsOutOfReport(c, g.sections);
+  }
+  c.letterAnnexes = normalizeLetterAnnexes(list);
+  letterAnnexEditId = c.letterAnnexes[c.letterAnnexes.length - 1].id;
+  persist();
+  renderReport();
+  renderLetter();
+  showToast(`${groups.length} varsayılan bölüm grubu oluşturuldu.`);
+}
+
 // v2.394 — Bölüm eki grubu: ad + bölüm seçimi TEK adımda sorulur.
 // Öneri adlar rapor bölümlerinin mevcut gruplarından türetilir; zorunlu değil.
 const ANNEX_GROUP_SUGGESTIONS = [
@@ -17949,7 +18029,9 @@ function askAnnexGroup(c) {
     host.innerHTML = bodyKeys
       .map(
         (k) =>
-          `<label class="letter-check"><input type="checkbox" data-annex-new-section="${esc(k)}"> <span>${esc(
+          `<label class="letter-check" title="Önerilen grup: ${esc(
+            sectionGroupLabel(k)
+          )}"><input type="checkbox" data-annex-new-section="${esc(k)}"> <span>${esc(
             reportUiLabel(c, k)
           )}</span></label>`
       )
@@ -18159,7 +18241,9 @@ function renderLetterAnnexEditor(c, rows) {
       `<div class="la-checks">${bodyKeys
         .map(
           (k) =>
-            `<label class="letter-check"><input type="checkbox" data-annex-section="${esc(k)}"${
+            `<label class="letter-check" title="Önerilen grup: ${esc(
+              sectionGroupLabel(k)
+            )}"><input type="checkbox" data-annex-section="${esc(k)}"${
               chosen.has(k) ? ' checked' : ''
             }> <span>${esc(reportUiLabel(c, k))}</span></label>`
         )
@@ -23778,6 +23862,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       addLetterAnnex(add.dataset.letterAnnexAdd).catch((err) => showToast(err.message, true));
       return;
     }
+    if (t.closest('[data-letter-default-groups]')) {
+      addDefaultLetterGroups().catch((err) => showToast(err.message, true));
+      return;
+    }
     const mv = t.closest('[data-letter-annex-move]');
     if (mv) {
       moveLetterAnnex(mv.dataset.annexId, mv.dataset.letterAnnexMove);
@@ -25638,7 +25726,7 @@ const VERSION_NOTICES = {
   '2.394': {
     title: 'Çoklu bölüm eki: EK-2, EK-3… artık siz oluşturuyorsunuz',
     body:
-      'Üst yazı → Belge ekleri → “＋ Bölüm eki” artık yeni bir grup açar: grup adı sorulur (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Teknik Ayrıntı, Tutanak ve Kayıtlar önerilir; kendi adınızı da yazabilirsiniz) ve aynı bölüm listesinden seçim yapılır. Böylece EK-2, EK-3, EK-4… ayrı gruplar oluşturabilirsiniz. Bir bölüm aynı anda yalnız bir yerde bulunur: ya raporda ya tek bir bölüm ekinde. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner. Otomatik “Teknik Bilgiler” eki kaldırıldı; yeni dosyada yalnız EK-1 rapor var, eski dosyadaki EK-2 korunur ve × ile kaldırılabilir. Rapor tek başına indirilince de EK-01_Bilirkisi_Raporu_<no>_<tarih> adını alır. Veri ve kanıt değişmez.'
+      'Üst yazı → Belge ekleri → “＋ Bölüm eki” artık yeni bir grup açar: grup adı sorulur (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Teknik Ayrıntı, Tutanak ve Kayıtlar önerilir; kendi adınızı da yazabilirsiniz) ve aynı bölüm listesinden seçim yapılır. Böylece EK-2, EK-3, EK-4… ayrı gruplar oluşturabilirsiniz. Yeni dosyada bölümler önerilen grup adlarıyla EK-2… olarak hazır gelir; arşivli bölüm girmez, gereksiz grubu silince bölümleri rapora döner. Mevcut dosyada “Varsayılan gruplar” düğmesi aynı kurulumu onayla uygular. Bölümlerin ipucunda “Önerilen grup: …” yazar. Bir bölüm aynı anda yalnız bir yerde bulunur: ya raporda ya tek bir bölüm ekinde. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner. Otomatik “Teknik Bilgiler” eki kaldırıldı; eski dosyadaki EK-2 korunur ve × ile kaldırılabilir. Rapor tek başına indirilince de EK-01_Bilirkisi_Raporu_<no>_<tarih> adını alır. Veri ve kanıt değişmez.'
   },
   '2.393': {
     title: 'Sürüm v2.393’e dönüldü: 7 yeni tablo ve tek genişlik modeli',

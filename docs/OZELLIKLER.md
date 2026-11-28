@@ -6,8 +6,10 @@ ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakı
 ## Çoklu bölüm eki (v2.394)
 
 - Üst yazı → **Belge ekleri** → **＋ Bölüm eki**: grup adı sorulur (öneri listesi: Kapsam ve Yöntem · Delil ve Köken · Bulgular ve Deşifre · Ölçümler ve Konuşmacılar · Değerlendirme ve Sonuç · Teknik Ayrıntı · Tutanak ve Kayıtlar) ve aynı bölüm listesinden seçim yapılır. **Birden çok bölüm eki** (EK-2, EK-3, EK-4…) oluşturulabilir.
+- **Yeni dosyada varsayılan gruplar:** Bölümler önerilen grup adlarıyla (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Tutanak ve Kayıtlar) **EK-2…** olarak hazırlanır. Arşivli bölüm varsayılan gruba girmez. Gereksiz grubu silince bölümleri rapora döner. Mevcut dosyada **Varsayılan gruplar** düğmesi aynı kurulumu yapar (onay + Ctrl+Z).
+- **Grup önerisi tooltip'te:** Rapor iskeletinde bölüm başlığının ipucunda ve ek düzenleyicideki bölüm seçeneklerinde **“Önerilen grup: …”** yazar.
 - **Tek sahip:** Bir bölüm aynı anda ya raporda ya **tek bir** bölüm ekinde bulunur. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümleri rapora döner.
-- **Otomatik “Teknik Bilgiler” eki YOKTUR.** Yeni dosyada yalnız EK-1 rapor vardır; ekleri kullanıcı adlandırıp oluşturur. Eski dosyadaki EK-2 korunur; `×` ile kaldırılabilir.
+- **Otomatik “Teknik Bilgiler” eki YOKTUR.** Yeni dosyada bölümler önerilen gruplarla gelir; ekleri kullanıcı adlandırıp değiştirir. Eski dosyadaki EK-2 korunur; `×` ile kaldırılabilir.
 - **EK-1 dosya adı birliği:** Rapor tek başına indirilince de `EK-01_Bilirkisi_Raporu_<no>_<tarih>` adını alır; ZIP içiyle aynıdır.
 - Numaralar sıraya göre bitişiktir (EK-1 sabit); üç çıktı (HTML/DOCX/UDF) aynı EK içeriğini üretir.
 

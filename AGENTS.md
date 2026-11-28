@@ -7,8 +7,10 @@ Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 - `letterAnnexes` artık **birden çok `sections` eki** taşır (EK-2, EK-3…). `＋ Bölüm eki` dialogu grup adı + bölüm seçimi ister (`#annexGroupDialog`); otomatik “Teknik Bilgiler” kümesi **yoktur**.
 - **TEK SAHİP:** `normalizeLetterAnnexes` aynı bölümü ilk ekte tutar; `letterSectionOwner` sahibi söyler. Eklemede diğer ekten çıkar; çıkarmada başka ekte değilse rapora döner; ek silinince rapora döner.
 - **EK-1 rapor adı** tek indirme ve ZIP'te `EK-01_Bilirkisi_Raporu_<no>_<tarih>` (`reportFileNameBase`).
+- **Yeni dosyada varsayılan gruplar** (`defaultLetterAnnexes`): gövde bölümleri kendi `group` adlarıyla EK-2… olarak gelir; arşivli bölüm girmez. Eski dosyada **Varsayılan gruplar** düğmesi (`addDefaultLetterGroups`) onay + snapshot ile uygular.
+- **Grup önerisi tooltip'te** (`sectionGroupLabel`): rapor iskeleti başlığı ve ek düzenleyici seçenekleri.
 - Eski dosyadaki EK-2 korunur; kullanıcı `×` ile kaldırır. `LETTER_ANNEX_DEFAULT_SECTIONS` kaldırıldı.
-- Test: `birim [193]`, `tasarim [2eq]`, `rapor` Senaryo 47 EK-01.
+- Test: `birim [193]/[194]`, `tasarim [2eq]`, `rapor` Senaryo 47 EK-01.
 
 
 

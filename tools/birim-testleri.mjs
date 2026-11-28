@@ -8464,5 +8464,19 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   ]).map((a) => a.no);
   eq('EK numaraları bitişik', names.join(','), 'EK-1,EK-2,EK-3');
 }
+// [194] v2.394b — Yeni dosyada önerilen gruplar + arşivli bölüm dışarıda.
+{
+  console.log('\n[194] Varsayılan bölüm grupları (v2.394)');
+  const S = __schemaMod;
+  const fresh = T.freshCase();
+  const groups = (fresh.letterAnnexes || []).filter((a) => a.kind === 'sections');
+  eq('yeni dosyada önerilen gruplar var', groups.length >= 1, true);
+  eq('Kapsam ve Yöntem grubu var', groups.some((g) => g.label === 'Kapsam ve Yöntem'), true);
+  eq('grup adları boş değil', groups.every((g) => String(g.label || '').trim()), true);
+  const moved = S.letterMovedSectionKeys(fresh.letterAnnexes);
+  const archived = new Set(S.DEFAULT_ARCHIVED_SECTIONS || []);
+  eq('arşivli bölüm varsayılan gruba girmez', [...moved].some((k) => archived.has(k)), false);
+  eq('bölümler tek sahipli', [...moved].every((k) => !!S.letterSectionOwner(fresh.letterAnnexes, k)), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

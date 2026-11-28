@@ -16,10 +16,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 - Üst yazı → Belge ekleri → **＋ Bölüm eki**: grup adı + aynı bölüm listesinden seçim.
 - **Birden çok** bölüm eki (EK-2, EK-3…); **tek sahip** kuralı: bölüm ya raporda ya tek bir ekte.
+- **Yeni dosyada varsayılan gruplar:** bölümler önerilen grup adlarıyla EK-2… olarak gelir; arşivli bölüm girmez. Mevcut dosyada **Varsayılan gruplar** düğmesi onayla uygular.
+- **Grup önerisi tooltip'te:** rapor iskeleti başlığında ve ek düzenleyicide “Önerilen grup: …”.
 - Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümler rapora döner.
-- **Otomatik “Teknik Bilgiler” eki kaldırıldı**; yeni dosyada yalnız EK-1. Eski EK-2 korunur, `×` ile kaldırılır.
+- **Otomatik “Teknik Bilgiler” eki kaldırıldı**; eski EK-2 korunur, `×` ile kaldırılır.
 - **EK-1 rapor adı** tek indirme ve ZIP'te `EK-01_Bilirkisi_Raporu_<no>_<tarih>`.
-- Test: `birim [193]`, `tasarim [2eq]`.
+- Test: `birim [193]/[194]`, `tasarim [2eq]`.
 
 ## v2.395 — Kâğıttan ⚙: bölüm → ayar grubu (TAMAMLANDI)
 
