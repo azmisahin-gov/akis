@@ -2,15 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.393.**
+yazılır. **Güncel sürüm: v2.394.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.393):** v2.394, v2.395 ve v2.396–v2.400 **geri alındı**.
-> Mevcut sürüm v2.393’tür (7 tablo + tek genişlik modeli). Aşağıdaki
-> v2.394–v2.400 başlıkları **tarihseldır**.
+> **DURUM (mevcut v2.394):** **v2.394 yeniden uygulandı** (çoklu bölüm eki).
+> v2.395 ve v2.396–v2.400 **geri alındı**. Aşağıdaki eski v2.394–v2.400
+> başlıkları **tarihseldır**.
+
+## v2.394 — Çoklu bölüm eki (TAMAMLANDI)
+
+- Üst yazı → Belge ekleri → **＋ Bölüm eki**: grup adı + aynı bölüm listesinden seçim.
+- **Birden çok** bölüm eki (EK-2, EK-3…); **tek sahip** kuralı: bölüm ya raporda ya tek bir ekte.
+- Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümler rapora döner.
+- **Otomatik “Teknik Bilgiler” eki kaldırıldı**; yeni dosyada yalnız EK-1. Eski EK-2 korunur, `×` ile kaldırılır.
+- **EK-1 rapor adı** tek indirme ve ZIP'te `EK-01_Bilirkisi_Raporu_<no>_<tarih>`.
+- Test: `birim [193]`, `tasarim [2eq]`.
 
 ## v2.395 — Kâğıttan ⚙: bölüm → ayar grubu (TAMAMLANDI)
 
@@ -18,7 +27,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - Tıklama: sağ ayar çekmecesi açılır, **Alanlar** sekmesi + ilgili grup vurgulanır (`data-rcol-group` / `data-rfield-group`).
 - Drawer `.drawer-body` mutlak kaydırılır (`scrollIntoView` YOK). ⚙ yalnız ekranda; yazdırmada gizli.
 
-## v2.394 — Alan görünümü: tablo · düz liste · yan yana (TAMAMLANDI)
+## v2.394 (tarihsel, geri alındı) — Alan görünümü: tablo · düz liste · yan yana
 
 - `case.report.format.fieldLayout` (`side`/`table`/`list`); eski `coverFields` (simple/classic) eşlenir.
 - Üç çıktı: HTML (`paper-kunye-list`), DOCX (`coverFieldsListXml`), UDF (tek satır "ETİKET: değer").

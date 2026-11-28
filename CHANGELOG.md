@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.393.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.394.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -17,11 +17,22 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > kalıyordu; kullanıcı bölümün **çalışma listesinden çıkmasını** istedi. v2.389'da
 > **Bölüm Arşivi** olarak yeniden yapıldı (aşağıdaki v2.389).
 
-> **DURUM (mevcut v2.393):** v2.394, v2.395 ve v2.396–v2.400 **geri alındı**.
-> Uygulama, **v2.393** işlev kümesinde çalışıyor: 7 tablo “Rapor alanları”nda,
-> sütun genişliği tek ağırlık modelinden. Künye “Alan görünümü”, bölüm ⚙,
-> bölüm/tablo bazında görünüm ve kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki
-> v2.394–v2.400 başlıkları **tarihsel** kayıttır.
+> **DURUM (mevcut v2.394):** **v2.394 yeniden uygulandı** (çoklu bölüm eki).
+> v2.395 ve v2.396–v2.400 **geri alındı**. Uygulama, v2.393'ün 7 tablo + tek
+> genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
+> kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihsel** kayıttır.
+
+## v2.394 — Çoklu bölüm eki (yeniden uygulama)
+
+**KULLANICI NE GÖRECEK:**
+- Üst yazı → **Belge ekleri** → **＋ Bölüm eki** artık **yeni bir grup** açar. Grup adı sorulur; öneri olarak **Kapsam ve Yöntem · Delil ve Köken · Bulgular ve Deşifre · Ölçümler ve Konuşmacılar · Değerlendirme ve Sonuç · Teknik Ayrıntı · Tutanak ve Kayıtlar** gösterilir; kendi adınızı da yazabilirsiniz.
+- Aynı bölüm listesinden seçim yapılır. **EK-2, EK-3, EK-4…** ayrı gruplar oluşturulabilir.
+- **Tek sahip:** Bir bölüm ya raporda ya **tek bir** bölüm ekinde bulunur. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümleri rapora döner.
+- **Otomatik “Teknik Bilgiler” eki kaldırıldı.** Yeni dosyada yalnız EK-1 rapor vardır; eski dosyadaki EK-2 korunur ve `×` ile kaldırılabilir.
+- **EK-1 dosya adı birliği:** Rapor tek başına indirilince de `EK-01_Bilirkisi_Raporu_<no>_<tarih>` adını alır.
+
+**NOT:** Bölümlerin rapordan çıkması ve üç çıktıda (HTML/DOCX/UDF) aynı EK içeriğinin üretilmesi korunur. Veri/kanıt silinmez.
 
 ## v2.395 — Kâğıttan ⚙: bölümden ilgili ayar grubuna atlama
 
@@ -32,7 +43,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 **NOT:** Eşlemesi olmayan bölümlerde (ör. 1. kapsam) ⚙ çizilmez; boş düğme üretilmez.
 
-## v2.394 — Alan görünümü: Tablo · Düz liste · Yan yana
+## v2.394 (tarihsel, geri alındı) — Alan görünümü: Tablo · Düz liste · Yan yana
 
 **KULLANICI NE GÖRECEK:**
 - Rapor ayarları → **Biçim** → **Alan görünümü**. Künye alanları üç biçimde gösterilir: **Yan yana** (iki sütun, varsayılan), **Tablo** (kenarlıklı), **Düz liste** (her alan tek satır, tam genişlik).

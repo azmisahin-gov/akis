@@ -1733,6 +1733,8 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('ZIP en az iki UDF içerir', udfs.length >= 2, udfs.join(', '));
   check('ZIP her belge için DOCX içerir', docxs.length === udfs.length, `udf=${udfs.length} docx=${docxs.length}`);
   check('UDF ve DOCX adları eşleşir', udfs.every((u) => docxs.includes(u.replace(/\.udf$/, '.docx'))), docxs.join(', '));
+  // v2.394 — EK-1 rapor adı tek indirme ve ZIP'te aynı: EK-01 + tarih.
+  check('rapor UDF adı EK-01', udfs.some((n) => /^EK-01_Bilirkisi_Raporu_/.test(n)), udfs.join(', '));
   check('belgeler.json var', names.includes('belgeler.json'));
   check('SHA256SUMS.txt var', names.includes('SHA256SUMS.txt'));
   const man = JSON.parse(await zip.file('belgeler.json').async('string'));

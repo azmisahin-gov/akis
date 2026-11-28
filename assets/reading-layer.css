@@ -4801,3 +4801,6 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   border-bottom: 1px solid var(--paper-line);
 }
 .report-paper[data-table-theme="neutral"] .paper-table td { border-color: var(--paper-line); }
+
+/* v2.394 — bölüm eki grubu: uzun bölüm listesi kendi içinde kayar (kırpma yok). */
+#annexGroupSections { max-height: 45vh; overflow-y: auto; }

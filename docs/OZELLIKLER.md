@@ -1,10 +1,15 @@
-# Özellikler (v2.393 — mevcut durum)
+# Özellikler (v2.394 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 
+## Çoklu bölüm eki (v2.394)
 
-
+- Üst yazı → **Belge ekleri** → **＋ Bölüm eki**: grup adı sorulur (öneri listesi: Kapsam ve Yöntem · Delil ve Köken · Bulgular ve Deşifre · Ölçümler ve Konuşmacılar · Değerlendirme ve Sonuç · Teknik Ayrıntı · Tutanak ve Kayıtlar) ve aynı bölüm listesinden seçim yapılır. **Birden çok bölüm eki** (EK-2, EK-3, EK-4…) oluşturulabilir.
+- **Tek sahip:** Bir bölüm aynı anda ya raporda ya **tek bir** bölüm ekinde bulunur. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümleri rapora döner.
+- **Otomatik “Teknik Bilgiler” eki YOKTUR.** Yeni dosyada yalnız EK-1 rapor vardır; ekleri kullanıcı adlandırıp oluşturur. Eski dosyadaki EK-2 korunur; `×` ile kaldırılabilir.
+- **EK-1 dosya adı birliği:** Rapor tek başına indirilince de `EK-01_Bilirkisi_Raporu_<no>_<tarih>` adını alır; ZIP içiyle aynıdır.
+- Numaralar sıraya göre bitişiktir (EK-1 sabit); üç çıktı (HTML/DOCX/UDF) aynı EK içeriğini üretir.
 
 
 ## Bilirkişi unvanı (v2.391)

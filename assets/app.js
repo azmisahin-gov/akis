@@ -148,6 +148,7 @@ import {
   normalizeLetterAnnexes,
   letterAnnexNumbering,
   letterMovedSectionKeys,
+  letterSectionOwner,
   removeSectionsFromLetterAnnexes,
   // FİZİKÎ DOSYA TESLİM VE İADE (v2.330)
   PHYSICAL_ITEM_DEFS,
@@ -175,15 +176,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.393';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.393';
+} from './schema.js?v=2.394';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.394';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.393';
+const APP_VERSION = '2.394';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -17449,7 +17450,7 @@ const LETTER_TEXT = {
   subjectLabel: 'Konu:',
   referenceLabel: 'İlgi:',
   reportAnnexLabel: 'Bilirkişi Raporu',
-  defaultSectionsLabel: 'Teknik Bilgiler',
+  defaultSectionsLabel: 'Bölüm eki',
   fallbackAnnexLabel: 'Ek',
   referenceFromAssignment: (dateText) => `Mahkemenizin ${dateText} tarihli görevlendirme yazısı.`,
   missing: {
@@ -17748,6 +17749,11 @@ function annexFileName(c, a) {
   return `${no}_${safeName(letterAnnexLabel(a))}_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
 }
 
+/** EK-1 rapor adı: tek indirme ve ZIP aynı adı kullanır (v2.394). */
+function reportFileNameBase(c) {
+  return `EK-01_Bilirkisi_Raporu_${safeName((c && c.fileNo) || 'Dosya')}_${dateToday()}`;
+}
+
 // BELGE PAKETİ (v2.331) — HER BELGE İKİ BİÇİMDE: UDF (UYAP) + DOCX (Word).
 // NEDEN: v2.325–v2.330 paketi yalnız UDF içeriyordu; kullanıcı "Word kopyaları
 // da gelsin" dedi. Standart zaten "Arşiv seti = aynı belgelerin UDF ve DOCX
@@ -17830,8 +17836,6 @@ async function buildDocumentsZip() {
 // ilgili içerik açık bırakılır. Böylece HTML/DOCX/UDF aynı kuralı izler;
 // kopya biçimlendirme kodu YOKTUR. Taşınan içerik raporda ÇİZİLMEZ (çift üretim
 // yok): taşınan bölüm `report.sections[k]=false` yapılır (v2.387).
-const LETTER_ANNEX_DEFAULT_SECTIONS = ['origin', 'embeddedInfo', 'acquisition', 'levels', 'wer', 'qualityControl', 'integrity', 'tech'];
-
 /** Ek belgesi için geçici dosya kopyası (yalnız ilgili içerik açık). */
 function annexDocumentCase(c, annex) {
   const base = JSON.parse(JSON.stringify(c || {}));
@@ -17916,25 +17920,111 @@ function moveSectionsOutOfReport(c, keys) {
   c.report.annexPlacement = normalizeAnnexPlacement(placement);
 }
 
-function addLetterAnnex(kind) {
+// v2.394 — Bölüm eki grubu: ad + bölüm seçimi TEK adımda sorulur.
+// Öneri adlar rapor bölümlerinin mevcut gruplarından türetilir; zorunlu değil.
+const ANNEX_GROUP_SUGGESTIONS = [
+  'Kapsam ve Yöntem',
+  'Delil ve Köken',
+  'Bulgular ve Deşifre',
+  'Ölçümler ve Konuşmacılar',
+  'Değerlendirme ve Sonuç',
+  'Teknik Ayrıntı',
+  'Tutanak ve Kayıtlar'
+];
+
+function askAnnexGroup(c) {
+  return new Promise((resolve) => {
+    const dlg = $('#annexGroupDialog');
+    const nameEl = $('#annexGroupName');
+    const host = $('#annexGroupSections');
+    const ok = $('#annexGroupOk');
+    const nameList = $('#annexGroupNames');
+    if (!dlg || !nameEl || !host || !ok) return resolve(null);
+    if (nameList)
+      nameList.innerHTML = ANNEX_GROUP_SUGGESTIONS.map((x) => `<option value="${esc(x)}"></option>`).join('');
+    const bodyKeys = reportBodyOrder(c).filter(
+      (k) => !isFreeBlockKey(k) && !reportSectionArchived(c, k)
+    );
+    nameEl.value = '';
+    host.innerHTML = bodyKeys
+      .map(
+        (k) =>
+          `<label class="letter-check"><input type="checkbox" data-annex-new-section="${esc(k)}"> <span>${esc(
+            reportUiLabel(c, k)
+          )}</span></label>`
+      )
+      .join('');
+    let done = false;
+    const cancel = $('#annexGroupCancel');
+    const closeX = $('#closeAnnexGroup');
+    const sync = () => {
+      ok.disabled = !host.querySelector('input[type="checkbox"]:checked');
+    };
+    const finish = (value) => {
+      if (done) return;
+      done = true;
+      ok.removeEventListener('click', onOk);
+      cancel?.removeEventListener('click', onCancel);
+      closeX?.removeEventListener('click', onCancel);
+      host.removeEventListener('change', sync);
+      nameEl.removeEventListener('keydown', onKey);
+      if (dlg.open) dlg.close();
+      resolve(value);
+    };
+    const onOk = () => {
+      const sections = [...host.querySelectorAll('input[type="checkbox"]:checked')].map(
+        (x) => x.dataset.annexNewSection
+      );
+      if (!sections.length) {
+        sync();
+        return;
+      }
+      finish({ label: nameEl.value.trim(), sections });
+    };
+    const onCancel = () => finish(null);
+    const onKey = (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        onOk();
+      }
+    };
+    ok.addEventListener('click', onOk);
+    cancel?.addEventListener('click', onCancel);
+    closeX?.addEventListener('click', onCancel);
+    host.addEventListener('change', sync);
+    nameEl.addEventListener('keydown', onKey);
+    // Esc / dış kapanış: vazgeç sayılır; aynı söz (finish) tekrar çalışmaz.
+    dlg.addEventListener('close', onCancel, { once: true });
+    sync();
+    dlg.showModal();
+    setTimeout(() => nameEl.focus(), 0);
+  });
+}
+
+async function addLetterAnnex(kind) {
   const c = currentCase();
   if (!c) return;
   let list = normalizeLetterAnnexes(c.letterAnnexes);
   let msg = '';
   if (kind === 'sections') {
-    // TEK bölüm eki: ikinci kez eklemek kopya üretmez; mevcut ek düzenlenir.
-    const existing = list.find((x) => x.kind === 'sections');
-    if (existing) {
-      letterAnnexEditId = existing.id;
-      setLetterSettings(true, 'annex');
-      renderLetter();
-      showToast('Bölüm eki zaten var; bölümlerini düzenleyebilirsiniz.');
-      return;
+    // v2.394 — ÇOKLU BÖLÜM EKİ. Eski dosyadaki tek ek korunur; yeni ek boş
+    // başlar, bölümleri kullanıcı seçer. Otomatik "Teknik Bilgiler" YOKTUR.
+    const picked = await askAnnexGroup(c);
+    if (!picked) return;
+    const keys = picked.sections;
+    // ÖNCEKİ görünürlük: bölüm başka bir ekteyse onun prev'i korunur.
+    const prev = {};
+    for (const k of keys) {
+      const owner = letterSectionOwner(list, k);
+      prev[k] =
+        owner && owner.prev && typeof owner.prev[k] === 'boolean'
+          ? owner.prev[k]
+          : reportSectionOn(c, k);
     }
-    const keys = LETTER_ANNEX_DEFAULT_SECTIONS.slice();
-    // ÖNCEKİ görünürlük saklanır: ek kaldırılınca bölüm eski hâline döner.
-    const prev = Object.fromEntries(keys.map((k) => [k, reportSectionOn(c, k)]));
-    list.push({ id: '', kind: 'sections', sections: keys, label: 'TEKNİK BİLGİLER', prev });
+    // TEK SAHİP: bölüm başka bir bölüm ekindeyse oradan çıkarılır.
+    c.letterAnnexes = removeSectionsFromLetterAnnexes(c.letterAnnexes, keys);
+    list = normalizeLetterAnnexes(c.letterAnnexes);
+    list.push({ id: '', kind: 'sections', sections: keys, label: picked.label || '', prev });
     moveSectionsOutOfReport(c, keys);
     msg = `Bölüm eki eklendi; ${keys.length} bölüm rapordan çıkarıldı.`;
   } else {
@@ -17963,11 +18053,14 @@ async function removeLetterAnnex(id) {
   );
   if (!ok) return;
   snapshotForUndo('belge eki kaldırıldı');
-  c.letterAnnexes = normalizeLetterAnnexes(c.letterAnnexes).filter((x) => x.id !== id);
+  // v2.394 — TEK SAHİP: kalan eklerde aynı bölüm varsa rapora AÇILMAZ.
+  const remaining = normalizeLetterAnnexes(c.letterAnnexes).filter((x) => x.id !== id);
+  c.letterAnnexes = remaining;
   if (a.kind === 'sections') {
     c.report = c.report || {};
     c.report.sections = { ...(c.report.sections || {}) };
     for (const k of a.sections) {
+      if (letterSectionOwner(remaining, k)) continue;
       const prev = a.prev && typeof a.prev[k] === 'boolean' ? a.prev[k] : null;
       const def = REPORT_SECTION_DEFS.find((d) => d.key === k);
       c.report.sections[k] = prev === null ? (def ? def.def : true) : prev;
@@ -17996,30 +18089,45 @@ function moveLetterAnnex(id, dir) {
   renderLetter();
 }
 
-/** Bölümü eke ekle/çıkar: ekten çıkan bölüm RAPORA geri döner. */
+/**
+ * Bölümü eke ekle/çıkar (v2.394 tek sahip).
+ * Eklemede bölüm başka bir bölüm ekindeyse ORADAN ÇIKARILIR; iki ekte kalmaz.
+ * Çıkarmada başka ekte değilse rapora geri döner; boşalan ek düşer.
+ */
 function toggleLetterAnnexSection(id, key, on) {
   const c = currentCase();
   if (!c) return;
-  const list = normalizeLetterAnnexes(c.letterAnnexes);
-  const a = list.find((x) => x.id === id);
-  if (!a || a.kind !== 'sections') return;
-  const keys = new Set(a.sections);
-  if (on) keys.add(key);
-  else keys.delete(key);
-  if (!keys.size) {
-    showToast('Ek boş kalamaz; en az bir bölüm seçin. Kaldırmak için × kullanın.', true);
-    return;
-  }
-  a.sections = [...keys];
-  if (on) a.prev = { ...(a.prev || {}), [key]: reportSectionOn(c, key) };
-  c.letterAnnexes = normalizeLetterAnnexes(list);
+  let list = normalizeLetterAnnexes(c.letterAnnexes);
+  const target = list.find((x) => x.id === id);
+  if (!target || target.kind !== 'sections') return;
+  if (on && (target.sections || []).includes(key)) return;
   c.report = c.report || {};
-  const prevOn = a.prev && typeof a.prev[key] === 'boolean' ? a.prev[key] : true;
-  c.report.sections = { ...(c.report.sections || {}), [key]: on ? false : prevOn };
+  c.report.sections = { ...(c.report.sections || {}) };
   if (on) {
+    const owner = letterSectionOwner(list, key);
+    const prev =
+      owner && owner.prev && typeof owner.prev[key] === 'boolean'
+        ? owner.prev[key]
+        : reportSectionOn(c, key);
+    list = removeSectionsFromLetterAnnexes(list, [key]);
+    const t = list.find((x) => x.id === id);
+    if (!t) return;
+    t.sections = [...(t.sections || []), key];
+    t.prev = { ...(t.prev || {}), [key]: prev };
+    c.letterAnnexes = normalizeLetterAnnexes(list);
+    c.report.sections[key] = false;
     const placement = normalizeAnnexPlacement(c.report.annexPlacement);
     delete placement[key];
     c.report.annexPlacement = normalizeAnnexPlacement(placement);
+  } else {
+    const a = list.find((x) => x.id === id);
+    if (!a) return;
+    const prevOn =
+      a.prev && typeof a.prev[key] === 'boolean' ? a.prev[key] : reportSectionOn(c, key);
+    a.sections = (a.sections || []).filter((k) => k !== key);
+    list = normalizeLetterAnnexes(list);
+    c.letterAnnexes = list;
+    if (!letterSectionOwner(list, key)) c.report.sections[key] = prevOn;
   }
   persist();
   renderReport();
@@ -18044,6 +18152,9 @@ function renderLetterAnnexEditor(c, rows) {
     const chosen = new Set(a.sections || []);
     host.innerHTML =
       `<div class="la-ed-title">${esc(a.no)} · bölümler (${chosen.size} seçili)</div>` +
+      `<label class="field"><span>Grup adı</span><input type="text" maxlength="120" data-annex-label value="${esc(
+        a.label || ''
+      )}" placeholder="Ör. Ek ölçümler"></label>` +
       `<p class="letter-side-hint">Seçilen bölümler <b>rapordan çıkar</b>, bu ekte yayımlanır. İşareti kaldırırsanız rapora geri döner.</p>` +
       `<div class="la-checks">${bodyKeys
         .map(
@@ -18094,8 +18205,8 @@ function renderLetterAnnexes(c) {
   if (note) {
     note.textContent =
       rows.length > 1
-        ? 'EK numarası sıraya göre yeniden verilir. Eke taşınan bölüm raporda tekrar etmez.'
-        : 'Tek ek var: EK-1 rapor. “＋ Bölüm eki” ile raporun istediğiniz bölümlerini ayrı belgeye taşıyabilirsiniz.';
+        ? 'Her bölüm eki ayrı bir gruptur. Bir bölüm yalnızca bir ekte veya raporda bulunur; EK numarası sıraya göre verilir.'
+        : 'Tek ek var: EK-1 rapor. “＋ Bölüm eki” ile raporun istediğiniz bölümlerini adlandırdığınız gruba taşıyabilirsiniz.';
   }
 }
 
@@ -19593,7 +19704,7 @@ async function docxDocument(opts = {}) {
     (opts && opts.fileName) ||
     (letterMode
       ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
-      : `${safeName(c.fileNo || 'Bilirkisi_Raporu')}`);
+      : reportFileNameBase(c));
   return {
     blob,
     name: `${docxName}.docx`,
@@ -20397,7 +20508,7 @@ async function udfDocument(opts = {}) {
     (opts && opts.fileName) ||
     (letterMode
       ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
-      : `${safeName(c.fileNo || 'Bilirkisi_Raporu')}`);
+      : reportFileNameBase(c));
   return {
     blob,
     name: `${udfName}.udf`,
@@ -23664,7 +23775,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!t || !t.closest) return;
     const add = t.closest('[data-letter-annex-add]');
     if (add) {
-      addLetterAnnex(add.dataset.letterAnnexAdd);
+      addLetterAnnex(add.dataset.letterAnnexAdd).catch((err) => showToast(err.message, true));
       return;
     }
     const mv = t.closest('[data-letter-annex-move]');
@@ -23702,14 +23813,23 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!t || !t.dataset) return;
     const c = currentCase();
     if (!c || !letterAnnexEditId) return;
+    const isLabel = t.dataset.annexLabel !== undefined;
     const isTitle = t.dataset.annexTitle !== undefined;
     const isContent = t.dataset.annexContent !== undefined;
-    if (!isTitle && !isContent) return;
+    if (!isLabel && !isTitle && !isContent) return;
     const list = normalizeLetterAnnexes(c.letterAnnexes);
     const a = list.find((x) => x.id === letterAnnexEditId);
-    if (!a || a.kind !== 'custom') return;
-    if (isTitle) a.title = t.value;
-    else a.content = t.value;
+    if (!a) return;
+    if (a.kind === 'sections') {
+      if (!isLabel) return;
+      a.label = t.value;
+    } else if (a.kind === 'custom') {
+      if (isTitle) a.title = t.value;
+      else if (isContent) a.content = t.value;
+      else return;
+    } else {
+      return;
+    }
     c.letterAnnexes = normalizeLetterAnnexes(list);
     persist();
     // Liste/odak bozulmasın: satır etiketini ve üst yazı kâğıdını tazele
@@ -25515,6 +25635,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.394': {
+    title: 'Çoklu bölüm eki: EK-2, EK-3… artık siz oluşturuyorsunuz',
+    body:
+      'Üst yazı → Belge ekleri → “＋ Bölüm eki” artık yeni bir grup açar: grup adı sorulur (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Teknik Ayrıntı, Tutanak ve Kayıtlar önerilir; kendi adınızı da yazabilirsiniz) ve aynı bölüm listesinden seçim yapılır. Böylece EK-2, EK-3, EK-4… ayrı gruplar oluşturabilirsiniz. Bir bölüm aynı anda yalnız bir yerde bulunur: ya raporda ya tek bir bölüm ekinde. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner. Otomatik “Teknik Bilgiler” eki kaldırıldı; yeni dosyada yalnız EK-1 rapor var, eski dosyadaki EK-2 korunur ve × ile kaldırılabilir. Rapor tek başına indirilince de EK-01_Bilirkisi_Raporu_<no>_<tarih> adını alır. Veri ve kanıt değişmez.'
+  },
   '2.393': {
     title: 'Sürüm v2.393’e dönüldü: 7 yeni tablo ve tek genişlik modeli',
     body:

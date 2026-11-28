@@ -120,7 +120,7 @@ const EXPOSE = [
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT',
-  'annexDocumentCase', 'LETTER_ANNEX_DEFAULT_SECTIONS', 'letterMovedSectionKeys',
+  'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
   'reportFormat', 'normalizeReportFormat', 'emptyReportFormat', 'REPORT_FONT_KEYS', 'REPORT_FONT_DOCX', 'REPORT_FONT_CSS', 'REPORT_ORIENTATIONS',
@@ -7006,7 +7006,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 
   // EK etiketleri
   eq('rapor etiketi', T.letterAnnexLabel({ kind: 'report' }), 'Bilirkişi Raporu');
-  eq('bölüm etiketi', T.letterAnnexLabel({ kind: 'sections', label: '' }), 'Teknik Bilgiler');
+  eq('bölüm etiketi (adsız)', T.letterAnnexLabel({ kind: 'sections', label: '' }), 'Bölüm eki');
+  eq('bölüm etiketi (adlı)', T.letterAnnexLabel({ kind: 'sections', label: 'Ek ölçümler' }), 'Ek ölçümler');
   eq('serbest ek etiketi', T.letterAnnexLabel({ kind: 'custom', title: 'Tapu kaydı' }), 'Tapu kaydı');
 
   // KÂĞIT: uygulama adı geçmez; EKLER ve EK-1 basılır
@@ -7075,8 +7076,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('serbest ek: tek blok', doc3.report.blocks.length, 1);
   eq('serbest ek: başlık', doc3.report.blocks[0].title, 'Tapu kaydı');
   eq('serbest ek: numarasız', doc3.report.numbering, 'none');
-  // --- Varsayılan teknik bölüm kümesi
-  eq('varsayılan bölümler', T.LETTER_ANNEX_DEFAULT_SECTIONS.join(','), 'origin,embeddedInfo,acquisition,levels,wer,qualityControl,integrity,tech');
+  // v2.394 — Otomatik "Teknik Bilgiler" kümesi KALDIRILDI; yeni ek boş başlar.
+  eq('otomatik varsayılan bölüm kümesi yok', typeof T.LETTER_ANNEX_DEFAULT_SECTIONS, 'undefined');
 }
 
 
@@ -8428,6 +8429,40 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   // işini her çıktı kendi tarafında yapar).
   const partsIdx = keys.indexOf('parts');
   eq('kalan genişlikler = tam model eksi kapalı sütun', t2.widths.join(','), t.widths.filter((_, i) => i !== partsIdx).join(','));
+}
+// [193] v2.394 — Çoklu bölüm eki + TEK SAHİP + EK-01 rapor adı.
+{
+  console.log('\n[193] Çoklu bölüm eki ve EK adları (v2.394)');
+  const S = __schemaMod;
+  eq('şema: letterSectionOwner tanımlı', typeof S.letterSectionOwner, 'function');
+  // Aynı bölüm iki eke yazılsa bile İLK sahip kazanır; kopya düşer.
+  const list = S.normalizeLetterAnnexes([
+    { id: 'la1', kind: 'report' },
+    { id: 'la2', kind: 'sections', sections: ['s1', 's2', 's2'], label: 'Kapsam' },
+    { id: 'la3', kind: 'sections', sections: ['s2', 's3'], label: 'Ek' }
+  ]);
+  eq('iki bölüm eki korunur', list.filter((a) => a.kind === 'sections').length, 2);
+  eq('tek sahip: s1 → la2', S.letterSectionOwner(list, 's1').id, 'la2');
+  eq('tek sahip: s2 → ilk ek', S.letterSectionOwner(list, 's2').id, 'la2');
+  eq('yinelenen bölüm tek kez', list.find((a) => a.id === 'la2').sections.join(','), 's1,s2');
+  eq('ikinci ekte yalnız kendi bölümü', list.find((a) => a.id === 'la3').sections.join(','), 's3');
+  const after = S.removeSectionsFromLetterAnnexes(list, ['s1', 's2']);
+  eq('boşalan ek düşer', after.filter((a) => a.kind === 'sections').length, 1);
+  eq('kalan ek sahibi korunur', S.letterSectionOwner(after, 's3').id, 'la3');
+  eq('çıkarılan bölüm sahipsiz', S.letterSectionOwner(after, 's1'), null);
+  // EK-1 rapor adı tek indirmede ve ZIP'te aynı: EK-01 + tarih.
+  const c = T.emptyCaseForTest({ id: 'c394', fileNo: '2026/214 E.' });
+  eq(
+    'EK-01 rapor dosya adı',
+    /^EK-01_Bilirkisi_Raporu_2026_214_E_\d{4}-\d{2}-\d{2}$/.test(T.reportFileNameBase(c)),
+    true
+  );
+  const names = S.letterAnnexNumbering([
+    { kind: 'report' },
+    { kind: 'sections', sections: ['s1'], label: 'Kapsam' },
+    { kind: 'sections', sections: ['s3'], label: 'Ek' }
+  ]).map((a) => a.no);
+  eq('EK numaraları bitişik', names.join(','), 'EK-1,EK-2,EK-3');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

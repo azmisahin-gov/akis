@@ -2,6 +2,16 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
+## v2.394 — Çoklu bölüm eki (UYGULANDI)
+
+- `letterAnnexes` artık **birden çok `sections` eki** taşır (EK-2, EK-3…). `＋ Bölüm eki` dialogu grup adı + bölüm seçimi ister (`#annexGroupDialog`); otomatik “Teknik Bilgiler” kümesi **yoktur**.
+- **TEK SAHİP:** `normalizeLetterAnnexes` aynı bölümü ilk ekte tutar; `letterSectionOwner` sahibi söyler. Eklemede diğer ekten çıkar; çıkarmada başka ekte değilse rapora döner; ek silinince rapora döner.
+- **EK-1 rapor adı** tek indirme ve ZIP'te `EK-01_Bilirkisi_Raporu_<no>_<tarih>` (`reportFileNameBase`).
+- Eski dosyadaki EK-2 korunur; kullanıcı `×` ile kaldırır. `LETTER_ANNEX_DEFAULT_SECTIONS` kaldırıldı.
+- Test: `birim [193]`, `tasarim [2eq]`, `rapor` Senaryo 47 EK-01.
+
+
+
 ## Tamamlanan aşamalar
 
 ### Aşama 1 — Sürümleme ve depo organizasyonu (TAMAMLANDI, v2.26)
@@ -2567,7 +2577,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.393.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.394.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

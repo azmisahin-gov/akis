@@ -3237,5 +3237,24 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('elle DOCX genişlik dizisi kalmadı', !/\[650, 1150, 1100, 1100, 1250, 1150, 1250, 2556\]/.test(app));
   check('elle UDF genişlik dizisi kalmadı', !/\[35, 58, 55, 58, 56, 56, 66, 126\]/.test(app));
 }
+console.log('\n[2eq] Çoklu bölüm eki (v2.394)');
+{
+  const html = read('index.html');
+  const app = read('assets/app.js');
+  const schema = read('assets/schema.js');
+  const layer = read('assets/reading-layer.css');
+  check('grup penceresi var', /id="annexGroupDialog"/.test(html));
+  check('grup adı alanı + öneri listesi', /id="annexGroupName"/.test(html) && /id="annexGroupNames"/.test(html));
+  check('bölüm seçimi kutusu var', /id="annexGroupSections"/.test(html));
+  check('oluştur/vazgeç düğmeleri', /id="annexGroupOk"/.test(html) && /id="annexGroupCancel"/.test(html));
+  check('öneri adlar (grup dili)', /Kapsam ve Yöntem/.test(html) && /Delil ve Köken/.test(html) && /Tutanak ve Kayıtlar/.test(html));
+  check('otomatik Teknik Bilgiler kümesi kaldırıldı', !/LETTER_ANNEX_DEFAULT_SECTIONS/.test(app));
+  check('çoklu ek: ekleme fonksiyonu async', /async function addLetterAnnex\(/.test(app));
+  check('çoklu ek: grup sorar', /function askAnnexGroup\(/.test(app) && /await askAnnexGroup\(c\)/.test(app));
+  check('tek sahip yardımcısı şemada', /export function letterSectionOwner\(/.test(schema));
+  check('tek sahip app kullanır', /letterSectionOwner\(/.test(app) && /removeSectionsFromLetterAnnexes\(/.test(app));
+  check('EK-1 rapor adı EK-01', /function reportFileNameBase\(/.test(app) && /EK-01_Bilirkisi_Raporu_/.test(app));
+  check('grup listesi kaydırılır', /#annexGroupSections \{[^}]*max-height/.test(layer));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

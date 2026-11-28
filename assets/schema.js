@@ -1730,6 +1730,9 @@ export function normalizeLetterAnnexes(list) {
   const src = Array.isArray(list) ? list : [];
   const out = [];
   let report = null;
+  // v2.394 — BİR BÖLÜM TEK EKTE: aynı bölüm iki bölüm ekinde yer alamaz.
+  // Eski/bozuk kayıtta ilk sahip kazanır; sonraki ekteki kopya düşer.
+  const seenSections = new Set();
   for (const raw of src) {
     if (!isObj(raw)) continue;
     const kind = String(raw.kind || '');
@@ -1738,7 +1741,8 @@ export function normalizeLetterAnnexes(list) {
     // bölümü raporda kapatır (aynı içerik iki yerde bulunmaz).
     if (kind === 'reportAnnex') {
       const k = mapReportKey(raw.key);
-      if (!REPORT_SECTION_KEYS.includes(k)) continue;
+      if (!REPORT_SECTION_KEYS.includes(k) || seenSections.has(k)) continue;
+      seenSections.add(k);
       out.push({ ...raw, kind: 'sections', sections: [k], label: reportAnnexBaseTitle(raw.key), id: str(raw.id) });
       continue;
     }
@@ -1749,7 +1753,13 @@ export function normalizeLetterAnnexes(list) {
       continue;
     }
     if (kind === 'sections') {
-      const sections = (Array.isArray(raw.sections) ? raw.sections : []).filter((k) => REPORT_SECTION_KEYS.includes(k));
+      const sections = (Array.isArray(raw.sections) ? raw.sections : [])
+        .filter((k) => REPORT_SECTION_KEYS.includes(k))
+        .filter((k) => {
+          if (seenSections.has(k)) return false;
+          seenSections.add(k);
+          return true;
+        });
       if (!sections.length) continue;
       out.push({ ...raw, kind, sections, label: str(raw.label), id: str(raw.id) });
     } else {
@@ -1783,6 +1793,19 @@ export function letterMovedSectionKeys(annexes) {
     for (const k of a.sections) out.add(k);
   }
   return out;
+}
+
+/**
+ * Bir bölümün hangi bölüm ekinde olduğunu söyler (v2.394).
+ * TEK SAHİP kuralı: aynı bölüm yalnızca bir bölüm ekinde bulunur; yoksa null.
+ */
+export function letterSectionOwner(annexes, key) {
+  const k = String(key || '');
+  if (!k) return null;
+  for (const a of normalizeLetterAnnexes(annexes)) {
+    if (a.kind === 'sections' && (a.sections || []).includes(k)) return a;
+  }
+  return null;
 }
 
 /** Bölümleri belge eklerinden çıkarır (rapora geri döner); boşalan ek düşer. */

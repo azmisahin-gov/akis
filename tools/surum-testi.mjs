@@ -290,6 +290,11 @@ const REQUIRED_IDS = [
   ['rapor çekmece karartması', 'reportDrawerBackdrop'],
   ['rapor profili penceresi', 'profileDialog'],
   ['rapor profili adı', 'profileName'],
+  // v2.394 — çoklu bölüm eki: grup adı + bölüm seçimi.
+  ['bölüm eki penceresi', 'annexGroupDialog'],
+  ['bölüm eki grup adı', 'annexGroupName'],
+  ['bölüm eki bölüm seçimi', 'annexGroupSections'],
+  ['bölüm eki oluştur', 'annexGroupOk'],
   // v2.312 — teslim tarihi zekâsı (JS bu kimlikleri arıyor; yoksa sessiz boş).
   ['dashboard teslim paneli', 'deliveryPanel'],
   ['durum çubuğu teslim göstergesi', 'sbDue'],
