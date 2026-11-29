@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.408 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.409 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -611,16 +611,6 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 > Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.
 
-**`attachmentsText`**
-
-- **Belge/bölüm:** Rapor · Diğer uzun metinler
-- **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
-- **Tür:** otomatik açıklama
-- **Durum:** Aktif
-
-> Bu bölüm yalnız eklerin listesini verir; ek içerikleri EKLER bölümündedir.
-
 **`inventoryHeaders`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
@@ -897,22 +887,22 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 17747 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 17822 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 18779 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 18790 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 18796 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 18799 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 18802 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 18806 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 18808 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 18816 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `udfDocument` | 20139 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 20142 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 20147 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 20873 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 20886 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 20887 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 17572 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 17647 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 18594 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 18605 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 18611 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 18614 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 18617 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 18621 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 18623 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 18631 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `udfDocument` | 19798 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 19801 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 19806 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 20446 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 20459 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 20460 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -936,8 +926,6 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `segmentCountLabel` | Deşifre bölümü |
 | `noTranscript` | Bu kayıt için henüz deşifre metni oluşturulmamıştır. |
 | `noColumns` | Bu tablo için alan seçilmedi. |
-| `noAttachments` | Ek listesi boş: EKLER bölümü kapalı veya ek yok. |
-| `annexIntro` | Raporun denetlenebilirliği için sunulan ekler aşağıdadır. |
 | `noSpeakerText` | Konuşmacı etiketi girilmemiştir. |
 | `werHeaders` | KAYIT · MODEL · REFERANS KELİME · ÇIKTI KELİME · HATA · WER |
 | `rsLevel` | Seviyesi ölçülen kayıt |
@@ -986,7 +974,6 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `asrHeaders` | KAYIT · KULLANILAN YAZILIM · ÇÖZÜMLEME ZAMANI |
 | `scopeNoteHeading` | GÖREV ALANI DIŞINDA KALAN KONULAR VE SINIRLILIK BEYANI |
 | `privacyHeading` | KİŞİSEL VERİ, GİZLİLİK VE BİLGİ GÜVENLİĞİ |
-| `annexHeading` | EKLER |
 | `annexNoLog` | Kayıtlı işlem günlüğü yok. |
 | `annexNoInventory` | Teknik envanter kaydı yok. |
 | `techHeading` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI |

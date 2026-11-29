@@ -1,7 +1,17 @@
-# YOL HARİTASI ARŞİVİ (v2.408 öncesi eski sürümler)
+# YOL HARİTASI ARŞİVİ (v2.409 öncesi eski sürümler)
 
 > Bu dosya **arşivdir**. Güncel sürümler ve özet için `docs/YOL_HARITASI.md` okunur.
 > İçerik eski `docs/YOL_HARITASI.md` dosyasından birebir taşınmıştır (silinmemiştir).
+
+## v2.365 — Rapor ayarları sekmeleri + tek alan yeri (TAMAMLANDI)
+
+- Sağ panel sekmeli: Kontrol · Alanlar · Biçim · Ekler · Revizyon.
+- Künye/özet alanları + tablo sütunları tek panelde (`reportFieldGroupsHtml`).
+- İskeletteki `Alanlar · N/M` ve ölü CSS kaldırıldı.
+- Kâğıt genişliği sabit **754 px** (önce 786↔900 zıplıyordu); ızgara
+  `232 / 1fr / 320`; düzenleyici aynı sütunu kaplar.
+- Ölçüm: 25 alan + 63 sütun; alan kapatma metni değiştirir; taşma/JS 0.
+- Test: `tasarim [2dz]` (13) + güncellenen mod/alan testleri.
 
 ## v2.364 — Word / OpenOffice uyumu (TAMAMLANDI)
 

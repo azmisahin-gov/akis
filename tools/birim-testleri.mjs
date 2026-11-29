@@ -157,11 +157,11 @@ const EXPOSE = [
   // v2.227 — rapor iskeleti, türetilmiş numara, ekler, revizyon
   'reportBodyOrder', 'reportNumberMap', 'reportNumberLabelMap', 'reportHeadingText', 'reportSubHeadings',
   'reportSectionTitle', 'reportUiLabel', 'reportLetter',
-  'reportTocEntries', 'reportAnnexList', 'reportAnnexBlocks', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'reportAttachmentLines', 'reportMovedSections', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
+  'reportTocEntries', 'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
   'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff',
-  'normalizeReportLayout', 'emptyReportLayout', 'REPORT_ANNEX_DEFS', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
+  'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerGroups', 'materialSpeakerRows',
@@ -4271,51 +4271,16 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('TOC imzayı içermez', toc.includes('İmza ve alt bilgi'), false);
 
   // Düzen normalizasyonu: bilinmeyen atılır, yinelenen tekilleşir, eksik eklenir.
-  const nl = T.normalizeReportLayout({ order: ['s2', 'yok', 's2'], annexes: { ek1: false } });
+  const nl = T.normalizeReportLayout({
+    order: ['s2', 'yok', 's2'],
+    annexes: { ek1: false },
+    annexOrder: ['ek1'],
+    annexMeta: { x1: { content: 'x' } }
+  });
   eq('normalize: bilinmeyen anahtar atılır', nl.order.includes('yok'), false);
   eq('normalize: yinelenen tekilleşir', nl.order.filter((k) => k === 's2').length, 1);
   eq('normalize: eksik bölümler eklenir', nl.order.length, T.REPORT_BODY_ORDER.length);
-  eq('normalize: kapatılan ek korunur', nl.annexes.ek1, false);
-  eq('normalize: diğer ek açık', nl.annexes.ek2, true);
-
-  // Ekler: sıra + aç/kapa; numara bitişik.
-  const c4 = T.emptyCaseForTest({ id: 'cRep4', report: { layout: { annexOrder: ['ek2', 'ek1'], annexes: { ek1: false } } } });
-  eq('ek listesi sırası ve kapalı ek', T.reportAnnexList(c4).map((a) => a.key).join(','), 'ek2,ek3,ek4,ek5,ek6');
-  eq(
-    'Ek numaraları bitişik (boşluk yok)',
-    T.reportAnnexList(c4).map((a) => a.heading.split('.')[0]).join(','),
-    'Rapor eki 1,Rapor eki 2,Rapor eki 3,Rapor eki 4,Rapor eki 5'
-  );
-  // Özel ek (v2.407): CRUD arayüzü yok; model ve çıktı korunur. Düzen doğrudan
-  // kurulur — özel ek başlığı/içeriği/notu raporda aynı biçimde basılmalı.
-  const c4b = T.emptyCaseForTest({
-    id: 'cRep4b',
-    report: {
-      layout: {
-        annexOrder: [...T.REPORT_ANNEX_DEFS.map((d) => d.key), 'x1'],
-        annexes: { x1: true },
-        annexMeta: {
-          x1: { title: 'UZMAN NOTU', content: 'Gözlenen teknik bulgu.', note: 'Yalnız belgelenmiş bulgu.' }
-        }
-      }
-    }
-  });
-  eq('özel ek listeye girdi (x1)', T.reportAnnexList(c4b).map((a) => a.key).includes('x1'), true);
-  eq('özel ek numarası bitişik (7)', T.reportAnnexList(c4b).slice(-1)[0].heading.split('.')[0], 'Rapor eki 7');
-  const xb = T.reportAnnexBlocks(c4b).find((b) => b.key === 'x1');
-  eq('özel ek başlığı', xb.heading, 'Rapor eki 7. UZMAN NOTU');
-  eq('özel ek içeriği', xb.text, 'Gözlenen teknik bulgu.');
-  eq('özel ek notu', xb.note, 'Yalnız belgelenmiş bulgu.');
-  const c4c = T.emptyCaseForTest({ id: 'cRep4c', report: { layout: { annexes: { x1: false } } } });
-  eq('kapatılan özel ek listeden çıkar', T.reportAnnexList(c4c).some((a) => a.key === 'x1'), false);
-  const nlCustom = T.normalizeReportLayout({
-    annexOrder: ['x2', 'bad key'],
-    annexes: { x2: true },
-    annexMeta: { x2: { title: 'T', content: 'C', note: 'N' } }
-  });
-  eq('normalize: özel ek korunur', nlCustom.annexOrder.includes('x2'), true);
-  eq('normalize: özel ek üst verisi korunur', nlCustom.annexMeta.x2.title, 'T');
-  eq('normalize: geçersiz ek anahtarı atılır', nlCustom.annexOrder.includes('bad key'), false);
+  eq('normalize: eski ek alanları düşer', !('annexes' in nl) && !('annexOrder' in nl) && !('annexMeta' in nl), true);
 
   // Revizyon: anlık görüntü, fark, geri yükleme. Kanıt (ses/bölüm) dışıdır.
   const c5 = T.emptyCaseForTest({ id: 'cRep5' });
@@ -5204,10 +5169,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   c2.materials[0].speakers.push({ id: 'z', code: 'S2', name: 'Boş', label: 'Boş' });
   eq('atanmamış kişi süre tablosunda yok', T.speakerDurationRows(c2).length, 1);
 
-  // EK-5: ÜÇ tablo ve gözlem satırları OBS_DEFS'ten (tek kaynak).
-  // Normalizasyon eksik ekleri sona ekler; bu yüzden EK-5'i BAŞLIĞINDAN bul.
-  const blocks = T.reportAnnexBlocks({ ...c, report: { sections: { annex: true } } });
-  const b = blocks.find((x) => /GÖSTERİM ANAHTARI/.test(x.heading));
+  // Gösterim anahtarı: ÜÇ tablo ve gözlem satırları OBS_DEFS'ten (tek kaynak).
+  const b = T.recordSectionDefs(c).notationKey;
   eq('EK-5 bulundu', !!b, true);
   eq('tables türü', b.kind, 'tables');
   eq('üç tablo', b.tables.length, 3);
@@ -5383,8 +5346,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const obsText = T.segObsText(c.materials[0].segments[0]);
   eq('gözlem metni yankıyı yazar', /yankı/.test(obsText), true);
   eq('gözlem metni kesintiyi yazar', /kesinti/.test(obsText), true);
-  const blocks = T.reportAnnexBlocks({ ...c, report: { sections: { annex: true } } });
-  const ek5 = blocks.find((x) => /GÖSTERİM ANAHTARI/.test(x.heading));
+  const ek5 = T.recordSectionDefs(c).notationKey;
   const labels = ek5.tables[2].rows.map((r) => r[0]);
   eq('EK-5 yankı satırı', labels.includes('yankı / oda akustiği'), true);
   eq('EK-5 kesinti satırı', labels.includes('kesinti / kopukluk'), true);
@@ -5992,7 +5954,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('gövde sırası 31', S.REPORT_BODY_ORDER.length, 31);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
-  eq('yeni dosya eke taşıma yok', Object.keys(fresh.report.annexPlacement || {}).length, 0);
+  eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
   const mig = S.normalizeReportSections({ asr: true, enhance: true, reading: true, embedded: true, qc: true, annex: true, s7: true });
   eq('göç asr→transcriptionMethod', mig.transcriptionMethod, true);
   eq('göç enhance→enhancement', mig.enhancement, true);
@@ -6899,8 +6861,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     S.OBS_KEYS.map((k) => S.OBS_LABEL[k]).join(', ')
   );
   const c = T.emptyCaseForTest({ id: 'cEnv' });
-  const blocks = T.reportAnnexBlocks({ ...c, report: { sections: { annex: true } } });
-  const b = blocks.find((x) => /GÖSTERİM ANAHTARI/.test(x.heading));
+  const b = T.recordSectionDefs(c).notationKey;
   eq('EK-5 var', !!b, true);
   eq('EK-5 metin işaretleri = QUICK_TAGS', b.tables[1].rows.length, quick.length);
   eq('EK-5 metin etiketleri aynı', b.tables[1].rows.map((r) => r[0]).join('|'), quick.map((t) => t.text).join('|'));
@@ -7215,7 +7176,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('tutanak: kompakt akış', docH.__annexDoc, true);
   eq('tutanak türü', docH.__tutanakKind, 'handover');
   eq('orijinal kayıt DEĞİŞMEZ (tutanak işareti yok)', c.__tutanakKind, undefined);
-  eq('orijinal kayıt DEĞİŞMEZ (ekler açık)', Object.values(c.report.layout.annexes).every((v) => v === true), true);
+  eq('orijinal kayıt DEĞİŞMEZ (ek alanı yok)', 'annexes' in c.report.layout, false);
   eq('tutanak başlığı (teslim)', T.reportSectionTitle(docH, 'handoverRecord'), 'FİZİKÎ DOSYA TESLİM TUTANAĞI');
   const docR = T.physicalTutanakCase(c, 'return');
   eq('tutanak başlığı (iade)', T.reportSectionTitle(docR, 'handoverRecord'), 'FİZİKÎ DOSYA İADE TUTANAĞI');
@@ -7453,7 +7414,7 @@ console.log('[163] Ön bölüm alan görünürlüğü ve künye (v2.336)');
   // farklı değer gösteriyordu ("56.12 – …" / "56.12"); özet süreleri birimsizdi.
   const defs = T.REPORT_FIELD_DEFS;
   eq('alan tanımları var', !!(defs && defs.coverFields && defs.summary), true);
-  eq('künye alanı sayısı', defs.coverFields.length, 20);
+  eq('künye alanı sayısı', defs.coverFields.length, 19);
   eq('künyede unvan alanı var', defs.coverFields.some((d) => d.key === 'expertTitle'), true);
   eq('özet alanı sayısı', defs.summary.length, 7);
 
@@ -7657,46 +7618,12 @@ console.log('[165] Teslim kontrol listesi (v2.339)');
 }
 
 
-console.log('[166] Rapor içi ek listesi: ad ve biçim (v2.340)');
+console.log('[166] Rapor içi ek katmanı kaldırıldı (v2.409)');
 {
-  const mk = (over) =>
-    Object.assign(
-      {
-        id: 'c1',
-        fileNo: '2026/88',
-        materials: [
-          {
-            id: 'm1',
-            duration: 10,
-            segments: [{ start: '00:00:00.000', end: '00:00:10.000', text: 'bir', review: 'approved' }]
-          }
-        ]
-      },
-      over || {}
-    );
-  const c = mk();
-  const list = T.reportAnnexList(c);
-  const lines = T.reportAttachmentLines(c);
-  // 1) Liste = açık ekler; sayı korunur (sessiz düşme yok).
-  eq('satır sayısı = açık ek sayısı', lines.length, list.length);
-  // 2) Kısa biçim: "1. BAŞLIK" — "Rapor eki" öneki TEKRARLANMAZ.
-  eq('ilk satır numaralı', /^1\. /.test(lines[0]), true);
-  eq('satırda "Rapor eki" öneki yok', lines.some((x) => /^Rapor eki/.test(x)), false);
-  eq('başlık korunur', lines[0].includes('MATERYAL TESLİM VE İADE TUTANAĞI'), true);
-  // 3) Numaralar bitişik (kapalı ek numarada boşluk bırakmaz).
-  eq('numaralar bitişik', lines.every((x, i) => x.startsWith(`${i + 1}. `)), true);
-  // 4) EKLER bölümü kapalıysa liste verilmez (boş vaat yok).
-  eq('ekler kapalıysa liste boş', T.reportAttachmentLines(mk({ report: { sections: { annex: false } } })).length, 0);
-  // 5) Fizikî kayıt yokken EK-1 LİSTEDE KALIR: ek "kayıt yok" beyanı basıyor,
-  //    içeriksiz değildir (v2.340'da ölçüldü).
-  eq('fizikî kayıt yoksa EK-1 listede', lines.some((x) => x.includes('MATERYAL TESLİM VE İADE TUTANAĞI')), true);
-  // 6) EKLER altına taşınan bölüm listede ve numarası bitişik.
-  const moved = mk({ report: { annexPlacement: { s5: true } } });
-  const movedLines = T.reportAttachmentLines(moved);
-  eq('taşınan bölüm listede', movedLines.some((x) => x.includes('KAYIT BAZINDA BULGULAR')), true);
-  eq('taşınan bölüm numarası bitişik', movedLines.every((x, i) => x.startsWith(`${i + 1}. `)), true);
+  eq('REPORT_ANNEX_DEFS kaldırıldı', 'REPORT_ANNEX_DEFS' in __schemaMod, false);
+  eq('yeni dosyada annexPlacement yok', 'annexPlacement' in T.freshCase().report, false);
+  eq('normalize çıktısında annexes yok', 'annexes' in T.normalizeReportLayout({ annexes: { ek1: false } }), false);
 }
-
 
 console.log('[167] Tarafsızlık beyanı: anlam, yer ve ölü alan (v2.341)');
 {

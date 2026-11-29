@@ -6,8 +6,8 @@
 > çıktı kimliği. Ayrıntı ve ölçümler `CHANGELOG.md` ile `AGENTS.md` devir
 > notlarındadır. Yeni iş için sıra yeniden belirlenecek.
 >
-> **v2.408 tamamlandı** (yardım ekranı ve belge tazeliği). **Sıradaki konu:
-> v2.409 rapor eki (annex) katmanı kararı.**
+> **v2.408 tamamlandı** (yardım ekranı ve belge tazeliği). **v2.409 tamamlandı**
+> (rapor içi ek katmanı kaldırıldı). **Sıradaki konu: v2.410 yeni konu seçimi.**
 
 > **Not:** Bu belge v2.401–v2.406 turunun planıdır ve **kapandı**; yeni işler için yeni plan yazılır. Aşağıdaki bölümler tarihsel kayıttır.
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.408.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.409.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -24,6 +24,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.409 — Rapor içi ek katmanı kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Raporun sonunda ayrı “Rapor eki 1…N” katmanı artık
+yok; tüm bölümler tek gövde listesinde. Eski dosyalar açılınca eke taşınmış
+bölümler gövdeye döner; özel ek metinleri serbest blok olarak korunur (içerik
+kaybı yok). Üst yazının **EK-1/EK-2…** belge ekleri aynen çalışır. “Künye
+alanları” listesindeki ham `annexList` ve “Rapor içi ekler” ipucu kaldırıldı.
+
+- **Veri modeli:** `REPORT_ANNEX_DEFS`, `annexPlacement`,
+  `layout.annexes/annexOrder/annexMeta`, `reportAnnex*` üreticileri ve
+  `annexList` alanı kaldırıldı.
+- **Göç:** `normalizeCase` eski dosyada eke taşınmış bölümü gövdeye açar
+  (arşivli ve üst yazı bölüm ekine ait olanlar hariç); `annexMeta` metnini
+  `lx-*` serbest bloğuna taşır. İkinci açılışta tekrar üretmez.
+- **Üç çıktı:** HTML/DOCX/UDF tek gövde döngüsü; “Rapor eki N.” ve EKLER
+  sarmalayıcısı yok. `rapor-tutarlilik-testi` Senaryo 20b göçü üç çıktıda sınar.
+- **Nöbetçi:** `surum-testi` kaldırılan adları/sabitleri; `sema-testi` göç
+  kurallarını (gövde, arşiv, üst yazı sahibi, idempotent) denetler.
+- **Yardım:** rapor içi ek anlatımı kaldırıldı; “Ekler” ve “Belge ekleri”
+  ayrımı güncellendi.
+- **Sıradaki iş:** v2.410 yeni konu seçimi.
 
 ## v2.408 — Yardım ekranı ve belge tazeliği
 
@@ -744,34 +766,3 @@ kapanır.
 `goToReportSection` / `scrollReportToKey` / `scrollSkeletonToKey` (**mutlak**
 kaydırma; `scrollIntoView` yok); `#reportOutlineBtn` + `.outline-open` ile dar
 ekranda katlanır iskelet. Test: `tasarim [2ea]` (12).
-
-## v2.365 — Rapor ayarları sekmelendi, alanlar tek yerde
-
-**KULLANICI NE GÖRECEK:** Rapor ekranının sağ paneli artık **sekmeli**:
-**Kontrol · Alanlar · Biçim · Ekler · Revizyon**. **Künye/özet alanları** ile
-**tablo sütunları** tek yerde (**Alanlar**) toplandı; iskeletteki ayrı
-“Alanlar · N/M” listesi kaldırıldı. Belgeye tıklayınca açılan düzenleyici sağ
-sütunu kaplar; **kâğıt artık yatay kaymaz**.
-
-**ÖLÇÜM (gerçek Chromium, 1440×900, kurgusal demo):**
-
-| | Sonuç |
-|---|---|
-| Kâğıt genişliği | **754 px — sabit** (Kontrol · Düzenle · düzenleyici açık/kapalı) |
-| Izgara | `232px 758px 320px` (3. sütun her zaman 320) |
-| Sekmeler | **5**; panel geçişi çalışıyor |
-| Alanlar sekmesi | **25 alan** + **63 sütun** tek panelde |
-| İskelette alan listesi | **0** |
-| Alan kapatma | rapor metni **20.710 → 20.689** karakter (satır kalktı) |
-| Yatay taşma / JS hatası | **0 / 0** |
-
-**Yapılan:**
-- `#reportSide` sekmeli yapı; tercih `akis.reportSideTab`.
-- `reportFieldGroupsHtml()` — künye/özet alanları + tablo sütunları aynı panelde.
-- `#reportWorkspace` 3. sütun sabit 300 px; `[data-mode]` artık sütun değiştirmez;
-  düzenleyici açılınca yan panel gizlenir, aynı sütunu kullanır.
-- İskeletteki `Alanlar` listesi ve ölü CSS’i kaldırıldı.
-
-**DÜRÜST BEDEL:** Yan panel her zaman görünür olduğu için kâğıt **900 → 754 px**
-daraldı (önce moda göre 786↔900 arasında zıplıyordu). ≤1349 px’te yan panel
-zaten belgenin altına iner.

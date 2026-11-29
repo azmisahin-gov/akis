@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.408** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3146 birim + 565 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.409** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3128 birim + 574 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.408** |
-| Açık konu | **v2.409:** rapor içi ek (annex) katmanı kaldırılsın mı / eski dosyalar gövdeye mi göç etsin? |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.409** |
+| Açık konu | **v2.410:** yeni konu seçimi (rapor içi ek katmanı v2.409’da kaldırıldı). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -43,6 +43,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 - Python/Node **ürün çalışma zamanı değildir**; uygulama tarayıcıda çalışır (GitHub Pages, `main` kökü).
 - **Rapor bilirkişi adına yazılır.** Çıktıda uygulama adı/sürümü geçmez.
 - **Üç çıktı (HTML/DOCX/UDF) aynı metni** üretir (`rapor-tutarlilik-testi`).
+- **Rapor tek gövdedir:** rapor içi ek katmanı yoktur; ayrı belge ekleri üst yazıdadır (EK-1 rapor, EK-2…).
 - **Ölçülmeyen değer yazılmaz**; ölçüm yoksa satır yok, boş alan "—" ile uydurulmaz.
 - **E-imza üretilmez, UYAP'a gönderim yapılmaz.** UYAP alındısı/imzalı UDF beyandır.
 - **Orijinal ses değiştirilmez.** Kontrol edilmeyen deşifre onaylı gösterilmez.
@@ -88,7 +89,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.408.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.409.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

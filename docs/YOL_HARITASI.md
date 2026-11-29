@@ -2,21 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.408.**
+yazılır. **Güncel sürüm: v2.409.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.408):** **v2.408 uygulandı** (yardım ekranı sadeleşti,
-> tarihçe arşive taşındı, CSS borç belgesi ve AGENTS kuralları ölçümle hizalandı;
-> uygulama davranışı değişmedi). v2.401–v2.407 tamamlandı.
-> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.409 rapor eki (annex) katmanı kararı; ayrıntı
+> **DURUM (mevcut v2.409):** **v2.409 uygulandı** (rapor içi ek katmanı
+> kaldırıldı; eski dosyalar gövdeye/serbest bloğa göç eder). v2.401–v2.408
+> tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.410 yeni konu seçimi; ayrıntı
 > [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.409 — Rapor içi ek katmanı kaldırıldı (TAMAMLANDI)
+
+- **Tek gövde:** `REPORT_ANNEX_DEFS`, `annexPlacement`, `layout.annexes/annexOrder/annexMeta` ve `reportAnnex*` üreticileri kaldırıldı; rapor yalnız gövde listesini basar.
+- **Göç:** eke taşınmış bölüm gövdeye açılır (arşiv/üst yazı sahibi hariç); özel ek metni `lx-*` serbest bloğuna taşınır; idempotent.
+- **Üç çıktı:** HTML/DOCX/UDF aynı gövdeyi basar; “Rapor eki N.” ve EKLER sarmalayıcısı yok.
+- **Nöbetçi:** `surum-testi` kaldırılan adları/sabitleri, `sema-testi` göç kurallarını, `rapor-tutarlilik-testi` Senaryo 20b üç çıktıyı denetler.
+- **Sıradaki iş:** v2.410 yeni konu seçimi.
 
 ## v2.408 — Yardım ekranı ve belge tazeliği (TAMAMLANDI)
 
@@ -434,13 +441,3 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - Ölçüm: 32 satır; 1440’ta belge 0→4.218, iskelet 0→805; 900’de 450 px açık,
   seçimde kapanır, düzenleyici 286 px alt şerit; taşma/JS 0.
 - Test: `tasarim [2ea]` (12).
-
-## v2.365 — Rapor ayarları sekmeleri + tek alan yeri (TAMAMLANDI)
-
-- Sağ panel sekmeli: Kontrol · Alanlar · Biçim · Ekler · Revizyon.
-- Künye/özet alanları + tablo sütunları tek panelde (`reportFieldGroupsHtml`).
-- İskeletteki `Alanlar · N/M` ve ölü CSS kaldırıldı.
-- Kâğıt genişliği sabit **754 px** (önce 786↔900 zıplıyordu); ızgara
-  `232 / 1fr / 320`; düzenleyici aynı sütunu kaplar.
-- Ölçüm: 25 alan + 63 sütun; alan kapatma metni değiştirir; taşma/JS 0.
-- Test: `tasarim [2dz]` (13) + güncellenen mod/alan testleri.

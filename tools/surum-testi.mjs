@@ -554,7 +554,12 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'addReportAnnex', 'removeReportAnnex', 'patchReportAnnexMeta',
     'moveSectionIntoAnnex', 'unplaceAndReorder', 'expertFieldShort',
     // İkinci dalga: birincil ölülerin çağırdığı yardımcılar (v2.407).
-    'annexNumberForSection', 'flashSkeletonRow', 'flashAnnexRow', 'buildDefaultReportLayout'
+    'annexNumberForSection', 'flashSkeletonRow', 'flashAnnexRow', 'buildDefaultReportLayout',
+    // v2.409 — rapor içi ek katmanı kaldırıldı; bu adlar geri gelmemeli.
+    'reportAnnexList', 'reportAnnexBlocks', 'reportAttachmentLines', 'reportMovedSections',
+    'reportStandaloneMovedSections', 'reportGroupSections', 'annexPlacementOf', 'setReportAnnexOn',
+    'isAnnexPlaceable', 'normalizeAnnexPlacement', 'defaultAnnexPlacement', 'reportAnnexBaseTitle',
+    'isReportAnnexKey', 'newReportAnnexKey', 'emptyReportAnnexes', 'isReportAnnexGroup'
   ];
   for (const name of DEAD_FUNCS) {
     const re = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(');
@@ -569,6 +574,11 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   for (const key of DEAD_TEXT) {
     check(`ölü rapor metni yok: ${key}`, !new RegExp('^  ' + key + ':', 'm').test(appJs));
   }
+  const schemaSrc = read('assets/schema.js');
+  for (const name of ['REPORT_ANNEX_DEFS', 'REPORT_ANNEX_KEYS', 'REPORT_ANNEX_GROUP_KEYS', 'DEFAULT_ANNEX_PLACEMENT']) {
+    check(`ölü rapor eki sabiti yok: ${name}`, !new RegExp('export const ' + name + '\\b').test(schemaSrc));
+  }
+  check('rapor içi ek alanı yok (annexPlacement)', !/annexPlacement\s*:/.test(schemaSrc) || /legacyPlacement/.test(schemaSrc));
 }
 
 // 14) BELGE SÜRÜM TAZELİĞİ (v2.407). Gelecek planı ve sıradaki plan, gerçek

@@ -33,9 +33,9 @@ Bilirkişi raporunun içeriğine ilişkin zorunlu unsurlar ile üst yazının ta
 
 1. **Üst yazı:** Mahkemeye hitaben düzenlenen kısa sunuş belgesi. Kendi başına ayrı bir UDF/DOCX dosyasıdır.
 2. **Belge ekleri:** Üst yazıya eklenen ve ayrı dosya olarak üretilen belgeler. Numara dizisi `EK-1`, `EK-2`, `EK-3` biçimindedir.
-3. **Rapor içi ekler:** Bilirkişi raporunun kendi bünyesinde kalan içeriğidir. Üst yazının belge eki numaralarıyla karışmaması için rapor içindeki adlandırma `Rapor eki 1`, `Rapor eki 2` biçiminde olmalıdır.
+3. **Rapor içi ekler — kaldırıldı (v2.409):** Raporun kendi bünyesinde ayrı bir ek katmanı **yoktur**; tüm bölümler tek gövde listesindedir. Eski dosyalardaki rapor içi ekler açılırken bölümler gövdeye, özel ek metinleri serbest bloğa taşınır. Üst yazının `EK-N` belge ekleri ayrı belgelerdir.
 
-**Değişmez kural:** Aynı içerik, aynı belge setinde hem rapor gövdesinde hem de ayrı bir belge ekinde mükerrer yer alamaz. Bir bölüm ayrı belge ekine taşındıysa raporda gösterilmez. Rapor içi ek ayrı belgeye taşındıysa rapordaki kopyası kapatılır.
+**Değişmez kural:** Aynı içerik, aynı belge setinde hem rapor gövdesinde hem de ayrı bir belge ekinde mükerrer yer alamaz. Bir bölüm ayrı belge ekine taşındıysa raporda gösterilmez.
 
 ## 1.2 Ek numarası
 
@@ -45,17 +45,15 @@ Bilirkişi raporunun içeriğine ilişkin zorunlu unsurlar ile üst yazının ta
 - Silinen veya kaldırılan ek sonrasında numaralar yeniden türetilir; boşluk ve tekrar olmaz.
 - Numarayı kullanıcı serbest metin olarak yazmaz; tek kaynak `case.letterAnnexes` dizisidir.
 - Üst yazının ek listesi, belge ekleri paneli ve ZIP manifesti aynı diziden üretilir.
-- Rapor içi eklerin üst yazı ekleriyle aynı `EK-N` adını kullanması yasaktır. Mevcut v2.325'teki `Rapor eki N` ayrımı korunmalıdır.
 
 ## 1.3 Desteklenen ek türleri
 
-Mevcut şema şu türleri destekliyor: `report`, `sections`, `reportAnnex`, `custom`.
+Mevcut şema şu türleri destekliyor: `report`, `sections`, `custom`. Eski `reportAnnex` kayıtları okunurken `sections` ekine çevrilir (göç).
 
 | Tür | İşlev | Zorunlu alanlar |
 |---|---|---|
 | `report` | Ana bilirkişi raporu; daima EK-1 | Tek kayıt, sabit ilk sıra |
 | `sections` | Seçilen rapor bölümlerinden ayrı teknik belge | En az bir geçerli bölüm anahtarı, görünen ek adı |
-| `reportAnnex` | Rapor içi ekin ayrı belgeye taşınmış hâli | Geçerli rapor eki anahtarı |
 | `custom` | Kullanıcının oluşturduğu metin belgesi | Başlık ve boş olmayan içerik |
 | `file` | Haricî PDF/görsel/dosya ekleme | **Mevcut kodda desteklenmiyor.** Ayrı geliştirme kararı ve dosya baytlarının saklanması/hash'lenmesi gerekir. Sadece eski plan dokümanında geçiyor diye destekleniyor varsayılmamalı. |
 
@@ -515,7 +513,6 @@ Aşağıdaki testlerin tamamı geçmeden üst yazı standardı tamamlanmış say
 - [ ] Üst yazıdaki ek adı, paneldeki ek adı, dosya adı ve manifest etiketi birbirini karşılar.
 - [ ] Her ek dosyasının ilk sayfasında sağ üstte aynı `EK-N` işareti vardır.
 - [ ] Aynı içerik rapor ve belge eki içinde çift basılmaz.
-- [ ] Rapor içi ekler `Rapor eki N` olarak adlandırılır; üst yazı EK numarasıyla karışmaz.
 - [ ] Sayfa sayıları yaklaşık tahminden resmî belgeye kopyalanmaz.
 - [ ] Fiziksel materyal teslimi/dizi pusulası gerektiğinde uygulama genel ek listesini onun yerine göstermez.
 - [ ] `file` türü desteklenmiyorsa kullanıcıya haricî dosya eki eklenebildiği izlenimi verilmez.

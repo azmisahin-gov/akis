@@ -864,6 +864,26 @@ console.log('\n[Senaryo 20] birleşik künye ve alan görünürlüğü (v2.336)'
   );
 }
 
+// Senaryo 20b: eski rapor içi ek göçü (v2.409). Katman kaldırıldı; eski
+// dosyada eke taşınmış bölüm gövdeye döner, özel ek metni serbest bloğa taşınır.
+console.log('\n[Senaryo 20b] eski rapor içi ek göçü (v2.409)');
+{
+  const old = withMaterial();
+  old.report = {
+    annexPlacement: { s5: true, origin: 'ek7' },
+    layout: { annexMeta: { x1: { title: 'UZMAN NOTU', content: 'Göç eden özel ek metni.', note: 'Not' } } },
+    sections: { s5: false, origin: false, ...RECORD_SECTIONS }
+  };
+  const migrated = __schemaMod.normalizeCase(old);
+  const H = htmlText(migrated), U = await udfText(migrated), D = await docxText(migrated);
+  checkShared('göç: eke taşınan bölüm gövdede', SEC_TITLE.s5, H, U, D);
+  checkShared('göç: özel ek metni korunur', 'Göç eden özel ek metni.', H, U, D);
+  check(
+    'göç: "Rapor eki" çıktıda yok',
+    !H.includes('Rapor eki') && !U.includes('Rapor eki') && !D.includes('Rapor eki')
+  );
+}
+
 // Senaryo 21: kalite kontrolü / denetlenebilirlik (v2.226).
 console.log('\n[Senaryo 21] kalite kontrolü bölümü (v2.226)');
 {

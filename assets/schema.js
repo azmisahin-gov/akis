@@ -624,7 +624,6 @@ export const REPORT_FIELD_DEFS = {
     { key: 'expertTitle' },
     { key: 'expertField' },
     { key: 'registryNo' },
-    { key: 'annexList' },
     { key: 'impartiality' }
   ],
   summary: [
@@ -815,104 +814,32 @@ export const REPORT_BODY_ORDER = [
   'finalChecklist',
   'legalBasis'
 ];
-// EKLER AYRI KAYITTIR (v2.227): her ek tek tek açılıp kapatılabilir ve
-// sıralanabilir. Numara ARTIK AÇIK EKLERE GÖRE TÜRETİLİR (EK-1…EK-N); kapatılan
-// ek numarada boşluk bırakmaz. `title` numarasız temel başlıktır; "EK-n."
-// öneki çizim sırasında eklenir. Kullanıcı özel ek ekleyebilir (x1, x2…).
-export const REPORT_ANNEX_DEFS = [
-  { key: 'ek1', title: 'MATERYAL TESLİM VE İADE TUTANAĞI' },
-  { key: 'ek2', title: 'DOSYA TEKNİK ENVANTERİ' },
-  { key: 'ek3', title: 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ' },
-  { key: 'ek4', title: 'DEŞİFRE GÖSTERİM ANAHTARI' },
-  { key: 'ek5', title: 'SON KONTROL LİSTESİ' },
-  { key: 'ek6', title: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR' },
-  // v2.369 — GRUPLU EKLER: gövde bölümlerini İÇİNDE toplayan "kap" eklerdir.
-  // Kendi üretilmiş içerikleri YOKTUR; içerikleri, `annexPlacement[key]='ekN'`
-  // ile bu eke taşınmış gövde bölümleridir (EK-N.1, EK-N.2…). Boş grup çizilmez.
-  { key: 'ek7', title: 'KAYIT KÖKENİ, EDİNME VE GÖMÜLÜ METADATA', group: true },
-  { key: 'ek8', title: 'KONUŞMACILAR, ÖLÇÜMLER VE İNCELEME ÖZETİ', group: true },
-  { key: 'ek9', title: 'TEKNİK ORTAM, KALİTE VE BEYANLAR', group: true },
-  { key: 'ek10', title: 'YARDIMCI BİLGİLER VE YÖNTEM AYRINTISI', group: true }
-];
-export const REPORT_ANNEX_KEYS = REPORT_ANNEX_DEFS.map((d) => d.key);
-export const REPORT_ANNEX_CUSTOM_TITLE = 'YENİ EK';
-/** Gruplu (kap) ek anahtarları: içerikleri taşınmış bölümlerdir (v2.369). */
-export const REPORT_ANNEX_GROUP_KEYS = REPORT_ANNEX_DEFS.filter((d) => d.group).map((d) => d.key);
-export function isReportAnnexGroup(key) {
-  return REPORT_ANNEX_GROUP_KEYS.includes(String(key || ''));
-}
-/**
- * Yeni dosyalar için ÖNERİ A yerleşimi (v2.369): teknik/ölçüm bölümleri gövdeyi
- * kesmemesi için gruplu eklere taşınır. YALNIZ yeni dosyada uygulanır; mevcut
- * dosyaların `annexPlacement`'ı korunur (göç: boş kalır).
- */
-export const DEFAULT_ANNEX_PLACEMENT = {
-  origin: 'ek7',
-  embedded: 'ek7',
-  acquisition: 'ek7',
-  speakers: 'ek8',
-  speakerDurations: 'ek8',
-  wer: 'ek8',
-  levels: 'ek8',
-  reviewSummary: 'ek8',
-  integrity: 'ek9',
-  tech: 'ek9',
-  qc: 'ek9',
-  privacy: 'ek9',
-  scopeNote: 'ek9',
-  terms: 'ek10',
-  enhance: 'ek10',
-  asr: 'ek10'
+// v2.409 — RAPOR İÇİ EK KATMANI KALDIRILDI.
+// Eski dosyaların verisi kaybolmaz: eke taşınmış bölümler gövdeye açılır,
+// özel ek metni serbest bloğa dönüşür (aşağıdaki göç yardımcıları).
+// Aşağıdaki başlıklar YALNIZ eski `reportAnnex` belge eklerinin etiketini
+// korumak için tutulur; yeni dosyada kullanılmaz.
+const LEGACY_ANNEX_TITLES = {
+  ek1: 'MATERYAL TESLİM VE İADE TUTANAĞI',
+  ek2: 'DOSYA TEKNİK ENVANTERİ',
+  ek3: 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ',
+  ek4: 'DEŞİFRE GÖSTERİM ANAHTARI',
+  ek5: 'SON KONTROL LİSTESİ',
+  ek6: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR',
+  ek7: 'KAYIT KÖKENİ, EDİNME VE GÖMÜLÜ METADATA',
+  ek8: 'KONUŞMACILAR, ÖLÇÜMLER VE İNCELEME ÖZETİ',
+  ek9: 'TEKNİK ORTAM, KALİTE VE BEYANLAR',
+  ek10: 'YARDIMCI BİLGİLER VE YÖNTEM AYRINTISI'
 };
-/** Yeni dosya için varsayılan yerleşimin taze kopyası. */
-export function defaultAnnexPlacement() {
-  // v2.380 — EK kavramı yok: yeni dosyada hiçbir bölüm eke taşınmaz.
-  return {};
+function legacyAnnexTitle(key) {
+  const k = mapReportKey(key);
+  const def = REPORT_SECTION_DEFS.find((d) => d.key === k);
+  if (def) return def.title;
+  return LEGACY_ANNEX_TITLES[key] || 'Ek';
 }
-/** Bir bölümün önerilen grup eki (yoksa ''). */
-export function recommendedAnnexForKey(key) {
-  const v = DEFAULT_ANNEX_PLACEMENT[key];
-  return typeof v === 'string' ? v : '';
-}
-/** Yerleşik ek anahtarı ya da kullanıcı eki (x1, x2…). */
-export function isReportAnnexKey(key) {
-  const k = String(key || '');
-  return REPORT_ANNEX_KEYS.includes(k) || /^x[0-9]+$/.test(k);
-}
-/** Sıradaki boş özel ek anahtarı (silinen anahtar yeniden kullanılır). */
-export function newReportAnnexKey(layout) {
-  const used = new Set([
-    ...((layout && Array.isArray(layout.annexOrder)) ? layout.annexOrder : []),
-    ...Object.keys((layout && layout.annexMeta) || {})
-  ]);
-  let n = 1;
-  while (used.has('x' + n)) n++;
-  return 'x' + n;
-}
-/** Ekin numarasız temel başlığı (özel ek için varsayılan). */
-export function reportAnnexBaseTitle(key) {
-  const d = REPORT_ANNEX_DEFS.find((x) => x.key === key);
-  return d ? d.title : REPORT_ANNEX_CUSTOM_TITLE;
-}
-export function emptyReportAnnexes(over = {}) {
-  const out = {};
-  for (const k of REPORT_ANNEX_KEYS) out[k] = true;
-  return { ...out, ...over };
-}
-/**
- * Rapor düzeni: gövde sırası + ek sırası + ek görünürlüğü + ek üst verisi.
- * `annexMeta[key] = { title, content, note }` (özel eklerde ve başlık/not
- * düzenlemesinde kullanılır; boş alan varsayılanı ezer).
- */
+/** Rapor düzeni: gövde sırası + ebeveyn haritası. Ek katmanı yoktur (v2.409). */
 export function emptyReportLayout(over = {}) {
-  return {
-    order: [...REPORT_BODY_ORDER],
-    parent: {},
-    annexOrder: [...REPORT_ANNEX_KEYS],
-    annexes: emptyReportAnnexes(),
-    annexMeta: {},
-    ...over
-  };
+  return { order: [...REPORT_BODY_ORDER], parent: {}, ...over };
 }
 /**
  * Kullanıcı sırasında EKSİK kanonik anahtarları kanonik komşularına yerleştirir.
@@ -968,34 +895,6 @@ export function normalizeReportLayout(src) {
   order.length = 0;
   order.push(...filled);
 
-  const srcAnnexes = src.annexes && typeof src.annexes === 'object' ? src.annexes : {};
-  const srcMeta = src.annexMeta && typeof src.annexMeta === 'object' ? src.annexMeta : {};
-  const annexSeen = new Set();
-  const annexOrder = [];
-  const pushAnnex = (k) => {
-    if (isReportAnnexKey(k) && !annexSeen.has(k)) {
-      annexOrder.push(k);
-      annexSeen.add(k);
-    }
-  };
-  for (const k of Array.isArray(src.annexOrder) ? src.annexOrder : []) pushAnnex(k);
-  for (const k of REPORT_ANNEX_KEYS) pushAnnex(k);
-  // Özel ekler yalnız annexOrder'da değil, annexes/annexMeta içinde de olabilir.
-  for (const k of Object.keys(srcAnnexes)) pushAnnex(k);
-  for (const k of Object.keys(srcMeta)) pushAnnex(k);
-
-  const annexes = {};
-  const annexMeta = {};
-  for (const k of annexOrder) {
-    annexes[k] = typeof srcAnnexes[k] === 'boolean' ? srcAnnexes[k] : true;
-    const m = srcMeta[k];
-    if (m && typeof m === 'object') {
-      const title = typeof m.title === 'string' ? m.title : '';
-      const content = typeof m.content === 'string' ? m.content : '';
-      const note = typeof m.note === 'string' ? m.note : '';
-      if (title || content || note) annexMeta[k] = { title, content, note };
-    }
-  }
   // v2.297 — ebeveyn haritası + derinlik-önce sıra.
   const parent = {};
   const srcParent = src.parent && typeof src.parent === 'object' ? src.parent : {};
@@ -1024,7 +923,12 @@ export function normalizeReportLayout(src) {
   };
   walk('');
   for (const k of order) if (!dfs.includes(k)) dfs.push(k);
-  return { ...src, order: dfs, parent, annexOrder, annexes, annexMeta };
+  const out = { ...src, order: dfs, parent };
+  // v2.409 — eski rapor içi ek alanları normalize çıktısında KALMAZ.
+  delete out.annexOrder;
+  delete out.annexes;
+  delete out.annexMeta;
+  return out;
 }
 
 // ---- 5b-3. Rapor tabloları: sütun görünürlüğü (v2.235) --------------------
@@ -1341,20 +1245,40 @@ export function normalizeReportLabels(src) {
   return out;
 }
 
-// ---- Bölümü EK olarak taşıma (v2.291) ----------------------------------
-// Yalnız gövde bölümleri taşınabilir; EKLER ve EK LİSTESİ kendini taşımaz.
-export function isAnnexPlaceable(key) {
-  return REPORT_BODY_ORDER.includes(key) && key !== 'annex' && key !== 's7';
-}
-export function normalizeAnnexPlacement(src) {
-  const out = {};
-  if (!src || typeof src !== 'object') return out;
+// ---- Eski rapor içi ek göçü (v2.409) -----------------------------------
+// v2.380'de çıktıdan kalkan katman v2.409'da veri modelinden de kaldırıldı.
+// Göç kuralları:
+//   - `annexPlacement` içindeki bölüm GÖVDEYE açılır (arşivli veya üst yazı
+//     bölüm ekine aitse açılmaz),
+//   - `annexMeta` içindeki özel/başlıklı ek METNİ serbest bloğa dönüşür.
+// Böylece eski dosyada kullanıcı metni ve bölüm içeriği kaybolmaz.
+export function migrateLegacyReportAnnexes({ placement, meta, annexes, sections, archived, letterAnnexes, blocks } = {}) {
+  const out = [];
+  const placed = placement && typeof placement === 'object' ? placement : {};
   for (const key of REPORT_BODY_ORDER) {
-    if (!isAnnexPlaceable(key)) continue;
-    const v = src[key];
-    // v2.291: `true` = kendi eki. v2.369: `'ekN'`/`'xN'` = gruplu ekin içine.
-    if (v === true) out[key] = true;
-    else if (typeof v === 'string' && isReportAnnexKey(v)) out[key] = v;
+    if (!placed[key]) continue;
+    if (archived && archived[key]) continue;
+    if (letterSectionOwner(letterAnnexes, key)) continue;
+    sections[key] = true;
+  }
+  const metaObj = meta && typeof meta === 'object' ? meta : {};
+  const annexObj = annexes && typeof annexes === 'object' ? annexes : {};
+  const used = new Set((Array.isArray(blocks) ? blocks : []).map((b) => b && b.id).filter(Boolean));
+  const keys = new Set([...Object.keys(metaObj), ...Object.keys(annexObj)]);
+  for (const key of keys) {
+    if (!/^(?:ek(?:[1-9]|10)|x[0-9]+)$/.test(String(key))) continue;
+    const m = metaObj[key] && typeof metaObj[key] === 'object' ? metaObj[key] : {};
+    const content = typeof m.content === 'string' ? m.content.trim() : '';
+    const note = typeof m.note === 'string' ? m.note.trim() : '';
+    const text = [content, note].filter(Boolean).join('\n\n');
+    if (!text) continue;
+    const slug = String(key).replace(/[^A-Za-z0-9_-]/g, '');
+    let id = `lx-${slug}`;
+    let n = 2;
+    while (used.has(id)) id = `lx-${slug}-${n++}`;
+    used.add(id);
+    const title = (typeof m.title === 'string' && m.title.trim()) || legacyAnnexTitle(key);
+    out.push({ id, title, text, on: annexObj[key] !== false });
   }
   return out;
 }
@@ -1371,15 +1295,13 @@ export function normalizeReportProfiles(src) {
     const name = typeof p.name === 'string' ? p.name.trim().slice(0, 80) : '';
     if (!id || !name || seen.has(id)) continue;
     seen.add(id);
-    const layout = normalizeReportLayout({ order: p.order, annexOrder: p.annexOrder, annexes: p.annexes });
+    const layout = normalizeReportLayout({ order: p.order });
     out.push({
       id,
       name,
       at: typeof p.at === 'string' ? p.at : '',
       sections: normalizeReportSections(p.sections),
       order: layout.order,
-      annexOrder: layout.annexOrder,
-      annexes: layout.annexes,
       titles: normalizeReportTitles(p.titles),
       numbering: REPORT_NUMBERING.includes(p.numbering) ? p.numbering : 'auto',
       columns: normalizeReportColumns(p.columns)
@@ -1744,7 +1666,7 @@ export function normalizeLetterAnnexes(list) {
       const k = mapReportKey(raw.key);
       if (!REPORT_SECTION_KEYS.includes(k) || seenSections.has(k)) continue;
       seenSections.add(k);
-      out.push({ ...raw, kind: 'sections', sections: [k], label: reportAnnexBaseTitle(raw.key), id: str(raw.id) });
+      out.push({ ...raw, kind: 'sections', sections: [k], label: legacyAnnexTitle(raw.key), id: str(raw.id) });
       continue;
     }
     if (!LETTER_ANNEX_KINDS.includes(kind)) continue;
@@ -1955,10 +1877,6 @@ export function emptyCase(over = {}) {
       blocks: [],
       // Kullanıcı rapor profilleri (v2.288): yalnız düzen; kanıt/metin taşımaz.
       userProfiles: [],
-      // Bölümü EKLER altına taşıma (v2.291): { s5: true } gibi. v2.369: ÖNERİ A
-      // yerleşimi YENİ dosyada `freshCase()` (app.js) tarafından atanır; şema
-      // varsayılanı NÖTR kalır (mevcut dosyalar ve testler değişmez).
-      annexPlacement: {},
       // Sütun başlığı düzenlemeleri (v2.295): tablo → sütun → metin.
       labels: {},
       // Sayfalı önizleme (v2.221): A4 sayfa çizgileri. VARSAYILAN KAPALI
@@ -1970,10 +1888,8 @@ export function emptyCase(over = {}) {
       // yazdırma/PDF (@page), DOCX ve UDF bu değerleri okur.
       format: emptyReportFormat(),
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
-      // Boşsa rapora SATIR BASILMAZ (uydurma "—" yok). `annexList` eski
-      // sürümden kalan ölü alandır: okunur/korunur ama çıktıya girmez.
+      // Boşsa rapora SATIR BASILMAZ (uydurma "—" yok).
       impartiality: '',
-      annexList: '',
       // Kalite kontrolü / ikinci göz (v2.226): elle; boşsa rapora "—".
       qcBy: '',
       qcScope: '',
@@ -3200,20 +3116,17 @@ export function normalizeCase(src = {}) {
   const report = isObj(c.report) ? c.report : {};
   // v2.287: serbest bloklar ve sıra birlikte normalize edilir; yetim
   // `free:` anahtarı düşer, sırası olmayan blok `s6` öncesine girer.
-  const reportBlocks = normalizeReportBlocks(report.blocks);
-  const reportLayout = normalizeReportLayout(report.layout);
-  reportLayout.order = ensureFreeBlockOrder(reportLayout.order, reportBlocks);
+  const reportBlocks0 = normalizeReportBlocks(report.blocks);
+  // v2.409 — eski rapor içi ek verisi (göç için okunur, çıktıya yazılmaz).
+  const rawLayout = report.layout && typeof report.layout === 'object' ? report.layout : {};
+  const legacyPlacement = report.annexPlacement && typeof report.annexPlacement === 'object' ? report.annexPlacement : {};
+  const legacyAnnexMeta = rawLayout.annexMeta && typeof rawLayout.annexMeta === 'object' ? rawLayout.annexMeta : {};
+  const legacyAnnexes = rawLayout.annexes && typeof rawLayout.annexes === 'object' ? rawLayout.annexes : {};
   const sectionsSrc = { ...(report.sections && typeof report.sections === 'object' ? report.sections : {}) };
   // v2.389 — BÖLÜM ARŞİVİ: arşivdeki bölüm her koşulda KAPALI kalır.
   // v2.388'in `excluded` alanı varsa arşive taşınır (göç; veri kaybı yok).
   const reportArchived = normalizeReportArchived(report.archived || report.excluded);
   for (const k of Object.keys(reportArchived)) sectionsSrc[k] = false;
-  // Yalnız ESKİ varsayılanı (s7 açık) taşı. s7=false yeni "Ek listesi"
-  // tercihidir; annex'i kapatmamalıdır (v2.290'da ölçüldü).
-  if (sectionsSrc.annex === undefined && sectionsSrc.s7 === true) {
-    sectionsSrc.annex = true;
-    sectionsSrc.s7 = false;
-  }
   // v2.387 — BELGE EKİNE TAŞINMIŞ BÖLÜM RAPORDA AÇIK KALAMAZ (tek kopya).
   // v2.389 — ARŞİVDEKİ bölüm üst yazının belge ekinden de ÇIKARILIR.
   const letterAnnexes = removeSectionsFromLetterAnnexes(
@@ -3221,6 +3134,20 @@ export function normalizeCase(src = {}) {
     Object.keys(reportArchived)
   );
   for (const k of letterMovedSectionKeys(letterAnnexes)) sectionsSrc[k] = false;
+  // v2.409 — eski rapor içi ek katmanını gövdeye/serbest bloğa göç ettir.
+  // Arşivli ve üst yazı bölüm ekine ait bölümler AÇILMAZ; kullanıcı metni korunur.
+  const migratedBlocks = migrateLegacyReportAnnexes({
+    placement: legacyPlacement,
+    meta: legacyAnnexMeta,
+    annexes: legacyAnnexes,
+    sections: sectionsSrc,
+    archived: reportArchived,
+    letterAnnexes,
+    blocks: reportBlocks0
+  });
+  const reportBlocks = normalizeReportBlocks([...reportBlocks0, ...migratedBlocks]);
+  const reportLayout = normalizeReportLayout(report.layout);
+  reportLayout.order = ensureFreeBlockOrder(reportLayout.order, reportBlocks);
   const team = (Array.isArray(c.team) ? c.team : []).map((t) => ({
     ...emptyTeamMember(),
     ...(isObj(t) ? t : {}),
@@ -3302,7 +3229,6 @@ export function normalizeCase(src = {}) {
       blocks: reportBlocks,
       // Kullanıcı profilleri (v2.288): yalnız kullanıcı tanımlı düzenler.
       userProfiles: normalizeReportProfiles(report.userProfiles),
-      annexPlacement: normalizeAnnexPlacement(report.annexPlacement),
       labels: normalizeReportLabels(report.labels),
       // Tablo sütun görünürlüğü (v2.235): eksik alan açık varsayılır.
       columns: normalizeReportColumns(report.columns),
@@ -3320,7 +3246,6 @@ export function normalizeCase(src = {}) {
       format: normalizeReportFormat(report.format),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),
-      annexList: str(report.annexList),
       // Kalite kontrolü / ikinci göz (v2.226): boş metin varsayılan.
       qcBy: str(report.qcBy),
       qcScope: str(report.qcScope),
@@ -4139,21 +4064,6 @@ export function mergeCases(mine, theirs) {
     merged.report.userProfiles = normalizeReportProfiles(mp);
   }
 
-  // Bölüm → EK yerleşimi (v2.291): gelen taşıma eklenir; kanıt etkilenmez.
-  {
-    const mp = normalizeAnnexPlacement((mine.report || {}).annexPlacement);
-    const tp = normalizeAnnexPlacement((theirs.report || {}).annexPlacement);
-    for (const k of Object.keys(tp)) {
-      if (!mp[k]) {
-        // v2.369: değer `true` (kendi eki) VEYA grup anahtarı ('ek7') olabilir;
-        // gelen değeri AYNEN koru (grubu `true`'ya çevirmek taşımayı bozardı).
-        mp[k] = tp[k];
-        applied.push(`bölüm EK'e taşındı: ${k}`);
-      }
-    }
-    merged.report.annexPlacement = normalizeAnnexPlacement(mp);
-  }
-
   // Bölümler: id ile eşleşen kayıtlarda metin, düzenleme sayacıyla (textRev)
   // çözülür. Sayaç yüksek olan taraf daha yeni düzenlemedir ve kazanır; kaybeden
   // metin silinmez, geçmişe yazılır. Sayaçlar eşitse gerçek çakışma bildirilir.
@@ -4753,14 +4663,6 @@ export function compareCases(mine, theirs) {
           reason: 'aynı profil kimliğinde farklı düzen'
         });
       }
-    }
-  }
-
-  // Bölüm → EK yerleşimi (v2.291): önizleme birleştirmeyle aynı.
-  {
-    const mp = normalizeAnnexPlacement((mine.report || {}).annexPlacement);
-    for (const k of Object.keys(normalizeAnnexPlacement((theirs.report || {}).annexPlacement))) {
-      if (!mp[k]) out.placement.added.push(k);
     }
   }
 

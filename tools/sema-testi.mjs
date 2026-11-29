@@ -1797,19 +1797,57 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   ok('profil: minimal ayrıntı kapalı', mn.handoverRecord === false && mn.origin === false && mn.tech === false);
   const unk = reportSectionsForPreset('bilinmeyen');
   ok('profil: bilinmeyen ad → standart', unk.s1 === true && unk.handoverRecord === true);
-  // v2.225 — Künye ek alanları: boş varsayılan, dolu değer korunur, birleşir.
-  ok('emptyCase künye ek alanları boş', emptyCase().report.impartiality === '' && emptyCase().report.annexList === '');
+  // v2.409 — Künye: `annexList` ölü alanı tamamen kaldırıldı.
+  ok('emptyCase: annexList alanı yok', !('annexList' in emptyCase().report));
   const nk = normalizeCase({ id: 'ck', report: { impartiality: 'Engel yok', annexList: 'EK-1' } });
-  ok('normalizeCase: künye ek alanları korunur', nk.report.impartiality === 'Engel yok' && nk.report.annexList === 'EK-1');
+  ok('normalizeCase: tarafsızlık korunur', nk.report.impartiality === 'Engel yok');
+  ok('normalizeCase: ölü annexList taşınmaz', !('annexList' in nk.report));
   const mkc = mergeCases(
     normalizeCase({ id: 'm1', report: { impartiality: 'A' }, updatedAt: '2026-01-01' }),
     normalizeCase({ id: 'm1', report: { annexList: 'EK-2' }, updatedAt: '2026-01-02' })
   );
-  // v2.341: `annexList` ÖLÜ alandır (ekler otomatik). Birleştirmeye girmez;
-  // girseydi görünmeyen bir alan için "çakışma" üretirdi. Beyan ise gerçek
-  // alandır ve eskisi gibi doldurulur.
   ok('birleştirme: tarafsızlık beyanı dolar', mkc.merged.report.impartiality === 'A');
-  ok('birleştirme: ölü annexList taşınmaz', mkc.merged.report.annexList === '');
+  ok('birleştirme: ölü annexList yok', !('annexList' in mkc.merged.report));
+
+  // v2.409 — ESKİ RAPOR İÇİ EK GÖÇÜ: bölüm gövdeye, özel ek metni serbest bloğa.
+  const old = normalizeCase({
+    id: 'old',
+    report: {
+      annexPlacement: { s5: true, origin: 'ek7', speakers: 'ek8' },
+      layout: {
+        annexOrder: ['ek1', 'x1'],
+        annexes: { x1: true },
+        annexMeta: { x1: { title: 'UZMAN NOTU', content: 'Eski ek metni', note: 'Not' } }
+      },
+      sections: { s5: false, origin: false, speakers: false },
+      blocks: []
+    }
+  });
+  ok(
+    'göç: eke taşınan bölümler gövdeye açılır',
+    old.report.sections.s5 === true && old.report.sections.origin === true && old.report.sections.speakers === true
+  );
+  ok('göç: annexPlacement kaldırılır', !('annexPlacement' in old.report));
+  ok(
+    'göç: layout ek alanları kaldırılır',
+    !('annexes' in old.report.layout) && !('annexOrder' in old.report.layout) && !('annexMeta' in old.report.layout)
+  );
+  const lx = old.report.blocks.find((b) => b.id === 'lx-x1');
+  ok('göç: özel ek metni serbest bloğa taşınır', !!lx && lx.title === 'UZMAN NOTU' && lx.text === 'Eski ek metni\n\nNot');
+  ok('göç: serbest blok sırada', old.report.layout.order.includes('free:lx-x1'));
+  const arch = normalizeCase({
+    id: 'arch',
+    report: { annexPlacement: { tech: true }, archived: { tech: true }, sections: { tech: false } }
+  });
+  ok('göç: arşivli bölüm açılmaz', arch.report.sections.tech === false && arch.report.archived.tech === true);
+  const own = normalizeCase({
+    id: 'own',
+    letterAnnexes: [{ kind: 'report' }, { kind: 'sections', sections: ['wer'] }],
+    report: { annexPlacement: { wer: true }, sections: { wer: true } }
+  });
+  ok('göç: üst yazı ekindeki bölüm açılmaz', own.report.sections.wer === false);
+  const twice = normalizeCase(old);
+  ok('göç idempotent: tek serbest blok', twice.report.blocks.filter((b) => b.id === 'lx-x1').length === 1);
   // v2.226 — Kalite kontrolü / ikinci kontrol alanları.
   ok('emptyCase qc alanları boş', emptyCase().report.qcBy === '' && emptyCase().report.qcScope === '' && emptyCase().report.qcDate === '');
   const nq = normalizeCase({ id: 'cq', report: { qcBy: 'Uzman Y', qcScope: 'Tüm bölümler', qcDate: '2026-02-10' } });

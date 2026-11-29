@@ -125,7 +125,7 @@ const statusOf = (key) => {
 };
 
 // ---------------------------------------------------------------- gömülü tarama
-const RENDERERS = ['renderReport', 'docxXml', 'udfDocument', 'letterPaperHtml', 'docxLetterXml', 'makeUdf', 'makeDocx', 'physicalTutanakBlocks', 'reportAnnexBlocks', 'letterDefaultBody'];
+const RENDERERS = ['renderReport', 'docxXml', 'udfDocument', 'letterPaperHtml', 'docxLetterXml', 'makeUdf', 'makeDocx', 'physicalTutanakBlocks', 'letterDefaultBody'];
 function literalTexts(src) {
   const out = [];
   let i = 0, line = 1;
