@@ -182,15 +182,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.407';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.407';
+} from './schema.js?v=2.408';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.408';
+import { HELP_HTML } from './help-content.js?v=2.408';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.407';
+const APP_VERSION = '2.408';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26251,6 +26252,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.408': {
+    title: 'Yardım ekranı kısaldı: yalnız güncel davranış',
+    body:
+      'Yardım penceresi artık yalnız bugünkü davranışı anlatır; 207 sürüm notu yardımdan çıkarıldı ve docs/ARSIV/YARDIM_GECMISI.md dosyasında saklanıyor. Rapor no, Dosya görünümü ve [duyulmuyor]/[anlaşılmaz] ayrımı yardımda duruyor. Uygulamanın çalışması, rapor ve üç çıktı DEĞİŞMEZ. Yardım daha hızlı açılır (içerik ayrı modülden gelir).'
+  },
   '2.407': {
     title: 'Temizlik sürümü: görünür davranış değişmedi',
     body:
@@ -28636,6 +28642,9 @@ function maybeShowVersionNotice() {
 }
 
 async function init() {
+  // Yardım içeriği ayrı modüldedir (v2.408); pencere boş kabuk olarak gelir.
+  const helpDialog = $('#helpDialog');
+  if (helpDialog && !helpDialog.firstElementChild) helpDialog.innerHTML = HELP_HTML;
   // Sürüm etiketi: YALNIZ sürüm numarası, okunaklı punto (v2.104).
   // Neden: eski etiket "AKİS • v2.103 • Yerel sürüm" idi ve 7px puntoyla
   // çiziliyordu; bilirkişi okuyamıyordu. Ayrıntı ve geçmiş artık tıklamada.

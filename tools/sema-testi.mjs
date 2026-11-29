@@ -1383,7 +1383,7 @@ console.log('\n[12] Geri alma ve bölme netliği');
   ok('böl ipucu metin korunur diyor', /Metin yeniden çözümlenmez/.test(app));
 
   // Yardım ekranında bölme/geri alma açıklaması
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'assets/help-content.js'), 'utf8');
   ok('yardımda bölme açıklaması var', /Bölme ve geri alma/.test(html));
   ok('yardımda Ctrl+Z anlatılıyor', /Ctrl\+Z/.test(html));
   ok('yardımda Shift\+sürükle anlatılıyor', /Shift\+sürükle/.test(html));

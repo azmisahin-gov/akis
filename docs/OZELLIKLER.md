@@ -1,7 +1,18 @@
-# Özellikler (v2.407 — mevcut durum)
+# Özellikler (v2.408 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
+
+## Yardım ve belge tazeliği (v2.408)
+
+- **Yardım metni ayrı modülde:** `assets/help-content.js`; `index.html` yalnız boş
+  kabuk taşır. Yardım penceresi açılışta doldurulur.
+- **Yardım yalnız güncel davranışı anlatır:** 207 “Son değişiklikler (vX)”
+  bölümü `docs/ARSIV/YARDIM_GECMISI.md` dosyasına taşındı; sürüm etiketi kalmadı.
+- **Nöbetçi:** `surum-testi` yardımda tarihçe, `(vX.Y)` etiketi, 50’den çok
+  bölüm ve 70 KB üstü boyut ararsa kalır.
+- **Belge tazeliği:** `docs/CSS_BORCU.md` güncel ölçüm ve eşiklerle hizalandı;
+  `AGENTS.md` `scrollIntoView` istisnaları ve `app.js` tarifi düzeltildi.
 
 ## Kod ve belge temizliği (v2.407)
 

@@ -2,20 +2,30 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.407.**
+yazılır. **Güncel sürüm: v2.408.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.407):** **v2.407 uygulandı** (ölü kod, ölü metin ve belge
-> tazeliği temizliği; görünür davranış değişmedi). v2.401–v2.406 planı tamamlandı.
+> **DURUM (mevcut v2.408):** **v2.408 uygulandı** (yardım ekranı sadeleşti,
+> tarihçe arşive taşındı, CSS borç belgesi ve AGENTS kuralları ölçümle hizalandı;
+> uygulama davranışı değişmedi). v2.401–v2.407 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** yeni konu seçimi (rapor eki katmanı kararı dâhil); ayrıntı
+> **Sıradaki iş:** v2.409 rapor eki (annex) katmanı kararı; ayrıntı
 > [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.408 — Yardım ekranı ve belge tazeliği (TAMAMLANDI)
+
+- **Yardım içeriği modüle taşındı:** `assets/help-content.js`; `index.html` 220 KB → 66 KB.
+- **207 “Son değişiklikler” bölümü** `docs/ARSIV/YARDIM_GECMISI.md` dosyasına taşındı; yardımda sürüm etiketi kalmadı.
+- **Güncel konular korundu/eklendi:** Rapor no ve belge kimliği, Dosya görünümü, `[duyulmuyor]` / `[anlaşılmaz]`.
+- **Nöbetçi:** `surum-testi` yardımda tarihçe/sürüm etiketi/boyut ararsa kalır.
+- **Belge tazeliği:** `CSS_BORCU.md` güncel ölçüm ve eşiklerle hizalandı; `AGENTS.md` `scrollIntoView` istisnaları ve `app.js` tarifi düzeltildi.
+- **Sıradaki iş:** v2.409 rapor eki (annex) katmanı kararı.
 
 ## v2.407 — Ölü kod, ölü metin ve belge tazeliği (TAMAMLANDI)
 
@@ -434,12 +444,3 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
   `232 / 1fr / 320`; düzenleyici aynı sütunu kaplar.
 - Ölçüm: 25 alan + 63 sütun; alan kapatma metni değiştirir; taşma/JS 0.
 - Test: `tasarim [2dz]` (13) + güncellenen mod/alan testleri.
-
-## v2.364 — Word / OpenOffice uyumu (TAMAMLANDI)
-
-- LibreOffice 25.2.3.2 ile gerçek DOCX → PDF: **26 sayfa**, üst/alt bilgi doğru,
-  `Sayfa N / 26`, sağa taşma 0; sayfa 1–2 görsel doğrulandı.
-- `word/settings.xml`: uyumluluk modu 15 + dil tr-TR; içerik türü + ilişki.
-- `w:updateFields` kullanılmaz (Word uyarısı).
-- Test: `tasarim [2dy]` (6).
-- **Sınır:** Word bu ortamda yok; kullanıcı Word’de doğrulamalı.

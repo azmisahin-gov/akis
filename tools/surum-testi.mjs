@@ -84,6 +84,16 @@ if (modelMatch) {
     check('report-model.js import sürümü APP_VERSION ile aynı', q === `?v=${version}`, `import "${q}" · APP_VERSION=${version}`);
   }
 }
+// 2b-3) help-content.js import'u da SÜRÜMLÜ olmalı (v2.408).
+const helpMatch = appSrc.match(/from\s+'\.\/help-content\.js([^']*)'/);
+check('app.js help-content.js import satırı bulundu', !!helpMatch, helpMatch ? helpMatch[0] : 'bulunamadı');
+if (helpMatch) {
+  const q = helpMatch[1];
+  check('help-content.js import SÜRÜMLÜ (?v=)', /^\?v=[0-9.]+$/.test(q), q ? `import "${q}"` : 'sürüm parametresi YOK');
+  if (/^\?v=/.test(q)) {
+    check('help-content.js import sürümü APP_VERSION ile aynı', q === `?v=${version}`, `import "${q}" · APP_VERSION=${version}`);
+  }
+}
 
 // 2c) KENDİ KENDİNE GÜNCELLEME (v2.118): version.json + bootstrap.
 // NEDEN: GitHub Pages HER dosyaya `cache-control: max-age=600` verir —
@@ -233,7 +243,10 @@ for (const [label, rx] of REQUIRED_TOPICS) {
 }
 
 // 8) YARDIM EKRANI: kullanıcının sık sorduğu konular yardımda olmalı.
-const helpHtml = read('index.html');
+// v2.408: içerik index.html'den `assets/help-content.js` modülüne taşındı.
+// Yardım yalnız GÜNCEL davranışı anlatır; sürüm notları docs/ARSIV/... ve
+// CHANGELOG'dadır. Bu yüzden başlıklarda `(vX.Y)` etiketi ARANMAZ.
+const helpHtml = read('assets/help-content.js');
 const HELP_TOPICS = [
   ['geri alma / Ctrl+Z', /Ctrl\+Z/],
   ['bölme', /Bölme ve geri alma/],
@@ -245,29 +258,34 @@ const HELP_TOPICS = [
   ['toplu onay', /toplu onay/],
   ['çözümleme profili', /Çözümleme profili/],
   ['gözlem işaretleri', /Gözlem işaretleri/],
-  ['sınıflandırma/rol tek kaynak', /Sınıflandırma ve rol etiketleri artık tek kaynaktan/],
   ['dosyalar arası kişiler', /Dosyalar arası kişiler/],
   ['delil paketi', /Delil paketi \(Tier 1\)/],
   ['ses gömme ölçümü', /Ses gömme ölçümü/],
   ['hızlı etiket sözlüğü', /Hızlı etiketler \(metne ekleme\)/],
   ['duyulmuyor/anlaşılmaz ayrımı', /\[duyulmuyor\]/],
-  ['dosya görünümü', /Dosya görünümü \(v2\.315\)/],
+  ['dosya görünümü', /Dosya görünümü/],
+  ['rapor no ve belge kimliği', /Rapor no ve belge kimliği/],
   // v2.330 — fizikî dosya teslim ve iade.
-  ['fizikî dosya teslim/iade', /Fizikî dosya teslim ve iade \(v2\.330\)/],
+  ['fizikî dosya teslim/iade', /Fizikî dosya teslim ve iade/],
   // v2.402 — zarf açma ve maddi unsurlar.
-  ['zarf açma ve maddi unsurlar', /Zarf açma ve maddi unsurlar \(v2\.402\)/],
+  ['zarf açma ve maddi unsurlar', /Zarf açma ve maddi unsurlar/],
   // v2.403 — terminoloji ve dil birliği.
-  ['terminoloji ve dil birliği', /Terminoloji ve dil birliği \(v2\.403\)/],
+  ['terminoloji ve dil birliği', /Terminoloji ve dil birliği/],
   // v2.404 — otomatik anlatım taslakları.
-  ['otomatik anlatım taslakları', /Otomatik anlatım taslakları \(v2\.404\)/],
+  ['otomatik anlatım taslakları', /Otomatik anlatım taslakları/],
   // v2.405 — belgeler ve teslim.
-  ['belgeler ve teslim', /Belgeler ve teslim \(v2\.405\)/],
+  ['belgeler ve teslim', /Belgeler ve teslim/],
   // v2.406 — gizlilik ve çıktı kimliği.
-  ['gizlilik ve çıktı kimliği', /Gizlilik ve çıktı kimliği \(v2\.406\)/]
+  ['gizlilik ve çıktı kimliği', /Gizlilik ve çıktı kimliği/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));
 }
+// Yardım ekranı nöbetçisi (v2.408): tarihçe geri sızmasın, dosya şişmesin.
+check('yardım ekranı "Son değişiklikler" taşımaz', !/Son değişiklikler/.test(helpHtml));
+check('yardım ekranı sürüm etiketi taşımaz', !/\(v2\.\d+\)/.test(helpHtml));
+check('yardım ekranı bölüm sayısı sınırlı (<=50)', (helpHtml.match(/<h3/g) || []).length <= 50, String((helpHtml.match(/<h3/g) || []).length));
+check('yardım ekranı boyutu sınırlı (<=70 KB)', Buffer.byteLength(helpHtml, 'utf8') <= 70000, String(Buffer.byteLength(helpHtml, 'utf8')));
 
 // 9) ARAYÜZ KİMLİK EŞLEŞMESİ: JS'in aradığı kimlik HTML'de olmalı.
 // v2.75–v2.81'de `renderUndoState` #undoState arıyordu ama düğmenin kimliği
@@ -439,6 +457,7 @@ try {
 console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)');
 {
   const html = read('index.html');
+  const helpContent = read('assets/help-content.js');
   const btnText = (id) => {
     const m = html.match(new RegExp(`<button[^>]*id="${id}"[^>]*>([^<]*)<`));
     return (m ? m[1] : '').trim();
@@ -452,8 +471,8 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   check('kapsam diyaloğu "PAKET" der', /PAKET/.test(dlg));
   check('kapsam diyaloğu ne sorduğunu söyler', /pakete girsin/i.test(dlg));
   check('kapsam diyaloğu "Paketten yükle" yönlendirir', /Paketten yükle/.test(dlg));
-  check('bayat dosya adı örneği kalmadı', !/AKIS_Yedek_N_dosya/.test(html));
-  check('yeni paket adı yardımda örneklenir', /AKIS_Paket_/.test(html));
+  check('bayat dosya adı örneği kalmadı', !/AKIS_Yedek_N_dosya/.test(html + helpContent));
+  check('yeni paket adı yardımda örneklenir', /AKIS_Paket_/.test(html + helpContent));
 
   // [11b] "Yedek" KULLANICI METNİNDE YOK (v2.155). Sözlük "Paket" der; eski
   // sürüm notları ve yardım ekranındaki geçmiş TARİHSELDİR, taranmaz.
@@ -462,7 +481,7 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   const uiHtml = html.replace(/<dialog id="helpDialog"[\s\S]*?<\/dialog>/, '');
   const appNoNotices = stripComments(read('assets/app.js')).replace(/const VERSION_NOTICES = \{[\s\S]*?\n\};/, '');
   const yedekHits = [];
-  for (const [src, txt] of [['index.html', uiHtml], ['app.js', appNoNotices]]) {
+  for (const [src, txt] of [['index.html', uiHtml], ['help-content.js', helpContent], ['app.js', appNoNotices]]) {
     for (const m of txt.matchAll(/.{0,24}Yede[kğ].{0,24}/g)) yedekHits.push(src + ': ' + m[0].replace(/\s+/g, ' ').trim());
   }
   check('kullanıcı metninde "Yedek" yok', yedekHits.length === 0, yedekHits.slice(0, 3).join(' | '));
@@ -477,11 +496,14 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   const bal = (tag) => [(uiHtml.match(new RegExp('<' + tag + '[\\s>]', 'g')) || []).length, (uiHtml.match(new RegExp('</' + tag + '>', 'g')) || []).length];
   check('index.html <p> dengesi', bal('p')[0] === bal('p')[1], bal('p').join('/'));
   check('index.html <code> dengesi', bal('code')[0] === bal('code')[1], bal('code').join('/'));
+  const hbal = (tag) => [(helpContent.match(new RegExp('<' + tag + '[\\s>]', 'g')) || []).length, (helpContent.match(new RegExp('</' + tag + '>', 'g')) || []).length];
+  check('yardım <p> dengesi', hbal('p')[0] === hbal('p')[1], hbal('p').join('/'));
+  check('yardım <code> dengesi', hbal('code')[0] === hbal('code')[1], hbal('code').join('/'));
 
   // Yardım sözlüğü tek kaynak: terimler açıkça tanımlı.
-  check('yardımda terim sözlüğü var', /Terimler: dosya, paket/.test(html));
-  check('yardım paketi tanımlar', /Paket \(\.akis\)|Paket<\/b> =/.test(html));
-  check('yardım arşivin silmediğini söyler', /Arşivle<\/b> = .*silinmez/.test(html));
+  check('yardımda terim sözlüğü var', /Terimler: dosya, paket/.test(helpContent));
+  check('yardım paketi tanımlar', /Paket<\/b> \(<code>\.akis<\/code>\)/.test(helpContent));
+  check('yardım arşivin silmediğini söyler', /Arşivle<\/b> = .*silinmez/.test(helpContent));
 
   // Durum yazıları: "yedek" yerine "paket".
   check('üst bar "Hiç paket oluşturulmadı"', /Hiç paket oluşturulmadı/.test(html));

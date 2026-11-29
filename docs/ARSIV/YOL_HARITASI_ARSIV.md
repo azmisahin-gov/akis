@@ -1,7 +1,16 @@
-# YOL HARİTASI ARŞİVİ (v2.407 öncesi eski sürümler)
+# YOL HARİTASI ARŞİVİ (v2.408 öncesi eski sürümler)
 
 > Bu dosya **arşivdir**. Güncel sürümler ve özet için `docs/YOL_HARITASI.md` okunur.
 > İçerik eski `docs/YOL_HARITASI.md` dosyasından birebir taşınmıştır (silinmemiştir).
+
+## v2.364 — Word / OpenOffice uyumu (TAMAMLANDI)
+
+- LibreOffice 25.2.3.2 ile gerçek DOCX → PDF: **26 sayfa**, üst/alt bilgi doğru,
+  `Sayfa N / 26`, sağa taşma 0; sayfa 1–2 görsel doğrulandı.
+- `word/settings.xml`: uyumluluk modu 15 + dil tr-TR; içerik türü + ilişki.
+- `w:updateFields` kullanılmaz (Word uyarısı).
+- Test: `tasarim [2dy]` (6).
+- **Sınır:** Word bu ortamda yok; kullanıcı Word’de doğrulamalı.
 
 ## v2.363 — Kapak + profesyonel üst/alt bilgi (TAMAMLANDI)
 

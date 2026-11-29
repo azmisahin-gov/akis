@@ -1308,7 +1308,7 @@ console.log('\n[2av] Hızlı karar: Kontrol Dinle yanında + 1/2/3/4 (v2.196)');
   // KULLANICI: "Dinle → Kontrol → en sola dön" turu yavaş. Kontrol, Dinle'nin
   // yanına alındı ve 1/2/3/4 karar kısayolları eklendi.
   const js = read('assets/app.js');
-  const html = read('index.html');
+  const helpHtml = read('assets/help-content.js');
   const i0 = js.indexOf('function segDetailHtml');
   const i1 = js.indexOf('\nfunction ', i0 + 10);
   const body = js.slice(i0, i1 > 0 ? i1 : i0 + 30000);
@@ -1320,7 +1320,7 @@ console.log('\n[2av] Hızlı karar: Kontrol Dinle yanında + 1/2/3/4 (v2.196)');
   check('karar tek kapıdan yazılır (applyReviewChoice)', /function applyReviewChoice[\s\S]{0,600}setSegReview\(s, code\)/.test(js));
   check('ikinci göz onaylayamaz (kısayolda da)', /function applyReviewChoice[\s\S]{0,300}isSecondEyesEditor/.test(js));
   check('klavye ipucu 1/2/3/4 taşır', /<kbd>1<\/kbd>\/<kbd>2<\/kbd>/.test(js));
-  check('yardımda hızlı ritim bölümü var', /Hızlı çalışma ritmi/.test(html));
+  check('yardımda hızlı ritim bölümü var', /Hızlı çalışma ritmi/.test(helpHtml));
 }
 
 console.log('\n[8] CSS borcu (nöbetçi)');
@@ -1469,7 +1469,7 @@ console.log('\n[2aw] Birleştirme adayı rozeti ve filtresi (v2.198)');
 console.log('\n[2ax] 5 tuşu: birleştirme adayı filtresi (v2.198 düzeltme)');
 {
   const appJs = read('assets/app.js');
-  const help = read('index.html');
+  const help = read('assets/help-content.js');
   // 5 KARAR değildir: yalnız görünüm filtresi. Veri değiştirmemeli.
   check("5 tuşu toggleMergeFilter çağırıyor", /e\.key === '5'[\s\S]{0,160}toggleMergeFilter/.test(appJs));
   check('toggleMergeFilter saf kararı kullanıyor', /nextMergeFilter\(segFilter\(m\), count\)/.test(appJs));
@@ -1482,7 +1482,7 @@ console.log('\n[2ay] Dar ekran karar çubuğu: Kontrol + sarma (v2.199)');
 {
   const appJs = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
-  const help = read('index.html');
+  const help = read('assets/help-content.js');
   // 900 px'te Dinle/Kontrol ekran dışındaydı (y=1631); çubuk artık Kontrol
   // seçicisini taşır ve sığmayan öğe SARAR (kırpma yasak).
   check('dar çubuk Kontrol seçicisi taşıyor', /class="narrow-review"[\s\S]{0,500}data-key="review"/.test(appJs));
@@ -1497,7 +1497,7 @@ console.log('\n[2ay] Dar ekran karar çubuğu: Kontrol + sarma (v2.199)');
 console.log('\n[2az] Bölüm uzunluğu: 45 sn üstü uyarı (v2.200)');
 {
   const appJs = read('assets/app.js');
-  const help = read('index.html');
+  const help = read('assets/help-content.js');
   const mergeFn = appJs.slice(
     appJs.indexOf('function mergeSegmentWithNext'),
     appJs.indexOf('function paragraphGroups')
@@ -1553,7 +1553,7 @@ console.log('\n[2bc] Alan tanımlama: gözlem bayrakları tek kaynak (v2.203)');
 {
   const appJs = read('assets/app.js');
   const schemaJs = read('assets/schema.js');
-  const help = read('index.html');
+  const help = read('assets/help-content.js');
   const layer = read('assets/reading-layer.css');
   check('OBS_DEFS tek tanım noktası', /export const OBS_DEFS = \[/.test(schemaJs));
   check('türetilmiş sabitler defineOptions ile', /const OBS = defineOptions\(OBS_DEFS\)/.test(schemaJs));
@@ -1624,7 +1624,7 @@ console.log('\n[2bh] Delil teslim zinciri ve alet deneyimi (v2.212)');
   check('köken tablosu teslim yerini taşır', /'TESLİM YERİ'/.test(appJs));
   check('rapor cihaz hücresi sürücü harfi taşımaz', !/vols\.join/.test(appJs) && !/vols\.length \? vols/.test(appJs));
   check('alet indirme düğmesi var', /id="downloadToolBtn"/.test(html));
-  check('yardım ekranı v2.212 değişikliğini anar', /Son değişiklikler \(v2\.212\)/.test(html));
+  check('yardım geçmişi v2.212 notunu saklar', /Son değişiklikler \(v2\.212\)/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
 }
 
 console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
@@ -1659,6 +1659,7 @@ console.log('\n[2bj] Paket v2: kaynak dizin yapısı ve disk.json (v2.215)');
   const appJs = read('assets/app.js');
   const ps1 = read('tools/edinme/edinme.ps1');
   const html = read('index.html');
+  const help = read('assets/help-content.js');
   const schema = read('assets/schema.js');
   check('paket yapısı icerik/ altında', /icerik\//.test(ps1) && /contentRoot/.test(ps1));
   check('relPath kaynak yolu (ses/ eklenmez)', /relPath\s*=\s*\$relPosix/.test(ps1) && !/relPath\s*=\s*\('ses\/'/.test(ps1));
@@ -1668,7 +1669,7 @@ console.log('\n[2bj] Paket v2: kaynak dizin yapısı ve disk.json (v2.215)');
   check('uygulama disk.json okur', /function findDelilDiskPath/.test(appJs) && /function validateDiskDoc/.test(appJs));
   check('uygulama paket yolunu çözer', /function delilFilePath/.test(appJs));
   check('şema disk envanteri taşır', /disks: \[\]/.test(schema));
-  check('yardım paket yapısını anar', /icerik\//.test(html) && /disk\.json/.test(html));
+  check('yardım paket yapısını anar', /icerik\//.test(help) && /disk\.json/.test(help));
 }
 
 console.log('\n[2bk] Delil envanteri arayüzü (v2.216)');
@@ -2250,7 +2251,7 @@ console.log('\n[2ct] Teslim tarihi paneli (v2.312)');
 }
 console.log('\n[2cu] Hızlı etiket sözlüğü (v2.316)');
 {
-  const html = read('index.html');
+  const html = read('assets/help-content.js');
   const appJs = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
   const std = read('docs/STANDARTLAR.md');
@@ -2575,6 +2576,7 @@ console.log('\n[2df] Ek satırı sayfa tahmininde taşmaz (v2.326)');
 console.log('\n[2dg] Fizikî dosya teslim ve iade (v2.330)');
 {
   const html = read('index.html');
+  const help = read('assets/help-content.js');
   const app = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
   const tokens = read('assets/tokens.css');
@@ -2602,7 +2604,7 @@ console.log('\n[2dg] Fizikî dosya teslim ve iade (v2.330)');
   // 7) UYAP erişimi fizikî teslim sayılmaz — ekranda yazılı.
   check('UYAP ayrımı ekranda', /UYAP erişimi fizikî teslim sayılmaz/.test(html));
   // 8) E-imza iddiası yok.
-  check('e-imza üretilmediği yazılı', /e-imza üretmez/.test(html) && /e-imza üretmez/i.test(app));
+  check('e-imza üretilmediği yazılı', /e-imza üretmez/.test(help) && /e-imza üretmez/i.test(app));
   // 9) Token bütünlüğü: kullanılan renk token'ları üç temada tanımlı.
   for (const t of ['--green', '--red', '--gold']) {
     check(`${t} tanımlı`, new RegExp(`\\${t}:`).test(tokens));
@@ -2627,7 +2629,7 @@ console.log('\n[2dh] Belge paketi UDF + DOCX (v2.331)');
   const html = read('index.html');
   const app = read('assets/app.js');
   // 1) Düğme iki biçimi söyler (kullanıcı ne indireceğini bilir).
-  check('ZIP düğmesi iki biçimi yazar', /Tüm belgeler \(UDF \+ DOCX\)/.test(html));
+  check('ZIP düğmesi iki biçimi yazar', /Tüm belgeler \(UDF \+ DOCX\)/.test(app));
   check('ZIP ipucu Word kopyasını söyler', /Word kopyası/.test(html));
   // 2) Üretici her belge için iki biçim çağırır.
   const fn = (app.match(/async function buildDocumentsZip\([^)]*\)[\s\S]*?\n\}/) || [''])[0];
@@ -2643,7 +2645,7 @@ console.log('\n[2dh] Belge paketi UDF + DOCX (v2.331)');
   const hashFn = (app.match(/async function blobSha256Hex\(blob\)[\s\S]*?\n\}/) || [''])[0];
   check('hash hatası yükseltilir', /Belge paketi oluşturulmadı/.test(hashFn) && !/return '';/.test(hashFn));
   // 4) Yardım ekranı kullanıcıya söyler.
-  check('yardımda v2.331 notu', /Belge paketi artık Word kopyalarını da içerir \(v2\.331\)/.test(html));
+  check('yardım geçmişi v2.331 notunu saklar', /Belge paketi artık Word kopyalarını da içerir \(v2\.331\)/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
 }
 
 console.log('\n[2di] Ölü kod ve yardım metni tutarlılığı (v2.337)');
@@ -2661,12 +2663,12 @@ console.log('\n[2di] Ölü kod ve yardım metni tutarlılığı (v2.337)');
   //    Yardım EKRANI index.html'de, sürüm notu app.js'tedir; İKİSİ de sınanır
   //    (v2.337'de ilk deneme yalnız app.js düzeltildi, ekran eski cümleyi
   //    göstermeye devam etti — ölçüldü).
-  const helpText = read('index.html').replace(/<[^>]+>/g, ' ');
+  const helpText = read('assets/help-content.js').replace(/<[^>]+>/g, ' ');
   check('yardım metni (app.js) "listede rozet duruyor" demiyor', !/listedeki Öncelik rozeti duruyor/.test(app));
   check('yardım ekranı (index.html) "listede rozet duruyor" demiyor', !/listedeki\s+Öncelik\s+rozeti\s+duruyor/.test(helpText));
   check('yardım metni rozetin taşındığını söyler', /Öncelik rozeti v2\.186'da detayın Durum satırına taşındı/.test(app));
-  check('yardım ekranı rozetin taşındığını söyler', /Öncelik\s+rozeti\s+v2\.186'da\s+detayın\s+Durum\s+satırına\s+taşındı/.test(helpText));
-  check('yardım ekranında v2.337 notu var', /Son değişiklikler \(v2\.337\)/.test(read('index.html')));
+  check('yardım geçmişi rozetin taşındığını saklar', /Öncelik rozeti v2\.186'da detayın/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
+  check('yardım geçmişi v2.337 notunu saklar', /Son değişiklikler \(v2\.337\)/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
 }
 
 

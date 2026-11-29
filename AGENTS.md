@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.407** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.408** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3146 birim + 565 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.407** |
-| Açık konu | **v2.408:** rapor içi ek (annex) katmanı kaldırılsın mı / eski dosyalar gövdeye mi göç etsin? |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.408** |
+| Açık konu | **v2.409:** rapor içi ek (annex) katmanı kaldırılsın mı / eski dosyalar gövdeye mi göç etsin? |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -28,7 +28,8 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | Yol | Ne |
 |---|---|
 | `index.html` | Tek sayfa iskeleti (modül `app.js`; `?v=` sürümlü) |
-| `assets/app.js` | Uygulamanın tamamı (tek dosya, çok uzun satırlar) |
+| `assets/app.js` | Uygulamanın tamamı (tek dosya, Prettier biçimli) |
+| `assets/help-content.js` | Yardım penceresi metni; yalnız **güncel** davranış (tarihçe arşivde) |
 | `assets/schema.js` | Saf şema/normalize/merge; DOM yok; test aynı dosyayı kullanır |
 | `assets/report-model.js` | Saf rapor modeli (sıra/numara/revizyon karşılaştırma) |
 | `assets/tokens.css` · `app.css` · `reading-layer.css` | Tema/okuma katmanı (yükleme sırası önemli) |
@@ -59,7 +60,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 - **Kullanıcının yazdığı her şey dosya verisidir:** yeni alan eklerken `isEmptyCase` + normalize + çıktı birlikte güncellenir.
 - **Düz alan ↔ iç içe alan** yazımı `CASE_MIRROR` ile eşlenir; yoksa yazma sessizce kaybolur.
 - **Bölüm alanı değişikliği `input` olayıyla** işlenir (sentetik testte `input` da gönder).
-- **`scrollIntoView` kullanılmaz** (üst kapları kaydırır); kaydırma mutlak hesaplanır.
+- **`scrollIntoView` genel olarak kullanılmaz** (üst kapları kaydırır); kaydırma mutlak hesaplanır. İki bilinçli istisna: dar ekranda (≤900 px) bölüm detayına getirme (`revealSegDetail`) ve `block:'nearest'` ile kapsama/konuşmacı paneli. Yeni kullanım eklenmez.
 - **Modül importları sürümlüdür:** `./schema.js?v=${APP_VERSION}`; yeni modülde aynı desen.
 - **Rapor kâğıdı `contentEditable` değildir;** düzenleme model alanlarını yazan panelde olur (üç çıktı eşitliği).
 - **Yeni sekme/panel:** yükseklik dayatmayın; kırpmayı `scrollHeight > clientHeight` ile ölçün.
@@ -87,7 +88,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.407.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.408.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

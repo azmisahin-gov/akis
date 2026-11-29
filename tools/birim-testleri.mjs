@@ -54,7 +54,7 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = (spec.match(/([^/]+\.js)/) || [])[1];
@@ -215,10 +215,12 @@ globalThis.__t.resetDb = () => { dbPromise = undefined; };
 // okur. Kopya tanım yok — test edilen şema ile üretimdeki şema aynı dosya.
 import * as __schemaMod from '../assets/schema.js';
 import * as __reportModelMod from '../assets/report-model.js';
+import * as __helpContentMod from '../assets/help-content.js';
 const revoked = [];
 const sandbox = {
   __schema: __schemaMod,
   __reportModel: __reportModelMod,
+  __helpContent: __helpContentMod,
   console, document: documentStub, localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },

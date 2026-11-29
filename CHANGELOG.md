@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.407.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.408.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -24,6 +24,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.408 — Yardım ekranı ve belge tazeliği
+
+**KULLANICI NE GÖRECEK:** Yardım penceresi kısalır ve yalnız bugünkü davranışı
+anlatır. 207 sürüm notu yardımdan çıkarıldı; geçmiş
+`docs/ARSIV/YARDIM_GECMISI.md` dosyasında duruyor. “Rapor no”, “Dosya görünümü”
+ve `[duyulmuyor]` / `[anlaşılmaz]` ayrımı yardımda korunur. Uygulamanın
+çalışması, rapor ve üç çıktı değişmez.
+
+- **Yardım içeriği `assets/help-content.js` modülüne taşındı.** `index.html`
+  220 KB → 66 KB; yardım 155 KB’lik tek satırdan 44 KB’lik modüle indi.
+  Pencere boş kabuk olarak açılır, içerik açılışta yazılır.
+- **207 “Son değişiklikler (vX)” bölümü arşive taşındı:**
+  `docs/ARSIV/YARDIM_GECMISI.md`. Yardımda sürüm etiketi kalmadı.
+- **Çelişki giderildi:** aynı yardım metni bir yerde “Rapor içi ekler”i
+  anlatıyor, başka yerde “Rapor içi ek kaldırıldı” diyordu; tarihçe ayrılınca
+  güncel davranış tek anlatıma indi.
+- **Eksilen güncel konular eklendi:** “Rapor no ve belge kimliği”, “Dosya
+  görünümü”; gözlem ayrımı `[duyulmuyor]` / `[anlaşılmaz]` olarak yazıldı.
+- **Nöbetçi:** `surum-testi` yardımda “Son değişiklikler”, `(vX.Y)` etiketi,
+  50’den çok bölüm ve 70 KB üstü boyut ararsa kalır; `help-content.js` import
+  sürümü `APP_VERSION` ile karşılaştırılır.
+- **`docs/CSS_BORCU.md` ölçümle hizalandı:** 979 kural · 26+55+6 `!important`
+  · 60/500 ölü bildirim · 15 `.main-area`; eşikler testle aynı.
+- **`AGENTS.md` kural kayması düzeltildi:** `scrollIntoView` yasağı iki
+  belgelenmiş istisnayla yazıldı; `app.js` tarifi Prettier biçimine çekildi.
+- **Sıradaki iş:** v2.409 rapor eki (annex) katmanı kararı.
 
 ## v2.407 — Ölü kod, ölü metin ve belge tazeliği
 
@@ -748,33 +775,3 @@ sütunu kaplar; **kâğıt artık yatay kaymaz**.
 **DÜRÜST BEDEL:** Yan panel her zaman görünür olduğu için kâğıt **900 → 754 px**
 daraldı (önce moda göre 786↔900 arasında zıplıyordu). ≤1349 px’te yan panel
 zaten belgenin altına iner.
-
-## v2.364 — Word / OpenOffice uyumu doğrulandı
-
-**KULLANICI NE GÖRECEK:** Raporun Word (.docx) çıktısı artık **LibreOffice
-(OpenOffice) ile de doğrulandı**: kapak, üst bilgi, alt bilgi ve tablolar doğru
-çıkıyor. Word tarafına standart **uyumluluk modu** ve **belge dili** ayarları
-eklendi. Görünür metin değişmedi.
-
-**ÖLÇÜM (LibreOffice 25.2.3.2, Debian; gerçek DOCX → PDF):**
-
-| | Sonuç |
-|---|---|
-| Açılış | **başarılı** (Writer) |
-| Sayfa | **26** (tarayıcı PDF’i 24; yazı tipi ikamesi farkı) |
-| Üst bilgi | her sayfada sol `Dosya No` (x=43) · sağ `BİLİRKİŞİ RAPORU` (x=478–553) |
-| Alt bilgi | her sayfada `Sayfa N / 26` (alanlar güncellendi) |
-| Gövde başlangıcı | y=47 → üst bilgiyle **çakışma yok** |
-| Sağa taşma | **0** (tek uzun kelimede 1,3 pt) |
-| Görsel | sayfa 1–2 PNG ile **gözle doğrulandı** |
-
-**Yapılan:**
-- `word/settings.xml`: `compatibilityMode 15` + `themeFontLang tr-TR`; içerik
-  türü ve ilişki kaydı eklendi. `w:updateFields` **kullanılmadı** (Word’de
-  gereksiz “alanları güncelle” uyarısı çıkarabilir).
-- Test: `tasarim [2dy]` (6 kontrol).
-
-**DÜRÜST SINIR:** Bu ortamda **Word yok**; Word yolu standart OOXML’e dayanır ve
-sizin Word’de açmanızla doğrulanmalıdır. Times New Roman kurulu değilse
-LibreOffice `DejaVu Serif` kullanır (sayfa sayısı değişebilir); Windows’ta
-TNR/Liberation Serif bulunur. Tarayıcı PDF’inde sayfa numarası yoktur.

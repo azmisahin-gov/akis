@@ -26,6 +26,8 @@ index.html              Tek sayfalık uygulama iskeleti (beş görünüm, diyalo
 assets/
   schema.js             v3 veri şeması — TEK GEÇERLİ YAPI (saf fonksiyonlar)
   app.js                Uygulama mantığı (durum, çözümleme, rapor üretimi)
+  report-model.js       Saf rapor modeli (sıra/numara/revizyon karşılaştırma)
+  help-content.js       Yardım penceresi metni (yalnız güncel davranış)
   tokens.css            Tasarım tokenları (renk/tipografi/boşluk, 3 tema)
   app.css               Eski stil katmanı (v2.27–v2.49)
   reading-layer.css     Okuma katmanı (en sonda; yamaları ezer)

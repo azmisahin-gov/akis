@@ -1,7 +1,37 @@
-# CHANGELOG ARŞİVİ (v2.407 öncesi eski sürümler)
+# CHANGELOG ARŞİVİ (v2.408 öncesi eski sürümler)
 
 > Bu dosya **arşivdir**. Güncel sürümler ve özet için `CHANGELOG.md` okunur.
 > İçerik eski `CHANGELOG.md` dosyasından birebir taşınmıştır (silinmemiştir).
+
+## v2.364 — Word / OpenOffice uyumu doğrulandı
+
+**KULLANICI NE GÖRECEK:** Raporun Word (.docx) çıktısı artık **LibreOffice
+(OpenOffice) ile de doğrulandı**: kapak, üst bilgi, alt bilgi ve tablolar doğru
+çıkıyor. Word tarafına standart **uyumluluk modu** ve **belge dili** ayarları
+eklendi. Görünür metin değişmedi.
+
+**ÖLÇÜM (LibreOffice 25.2.3.2, Debian; gerçek DOCX → PDF):**
+
+| | Sonuç |
+|---|---|
+| Açılış | **başarılı** (Writer) |
+| Sayfa | **26** (tarayıcı PDF’i 24; yazı tipi ikamesi farkı) |
+| Üst bilgi | her sayfada sol `Dosya No` (x=43) · sağ `BİLİRKİŞİ RAPORU` (x=478–553) |
+| Alt bilgi | her sayfada `Sayfa N / 26` (alanlar güncellendi) |
+| Gövde başlangıcı | y=47 → üst bilgiyle **çakışma yok** |
+| Sağa taşma | **0** (tek uzun kelimede 1,3 pt) |
+| Görsel | sayfa 1–2 PNG ile **gözle doğrulandı** |
+
+**Yapılan:**
+- `word/settings.xml`: `compatibilityMode 15` + `themeFontLang tr-TR`; içerik
+  türü ve ilişki kaydı eklendi. `w:updateFields` **kullanılmadı** (Word’de
+  gereksiz “alanları güncelle” uyarısı çıkarabilir).
+- Test: `tasarim [2dy]` (6 kontrol).
+
+**DÜRÜST SINIR:** Bu ortamda **Word yok**; Word yolu standart OOXML’e dayanır ve
+sizin Word’de açmanızla doğrulanmalıdır. Times New Roman kurulu değilse
+LibreOffice `DejaVu Serif` kullanır (sayfa sayısı değişebilir); Windows’ta
+TNR/Liberation Serif bulunur. Tarayıcı PDF’inde sayfa numarası yoktur.
 
 ## v2.363 — Kapak ve profesyonel üst/alt bilgi
 
