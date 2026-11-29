@@ -451,7 +451,7 @@ Mevcut `showRegistry` korunabilir; sicil alanı boşsa satır üretilmez. `showP
 | `assets/app.js` → `blobSha256Hex`, `buildDocumentsZip` | Hash hatasında dur; her format için ayrı kayıt oluştur; manifest + checksum üret |
 | `index.html` | İlgi/tarih/imza modu alanlarını doğru etiketle; sayfa/ek yönetiminde terminolojiyi tutarlı yap |
 | `assets/app.css` | A4 üst yazı ölçüleri, tipografi, girinti, boşluk, ek işaretleri ve baskı stili |
-| `docs/UST_YAZI_PLANI.md` | Eski “kod yazılmadı” notunu ve eski kapsamı güncelle |
+| `docs/ARSIV/UST_YAZI_PLANI.md` | Tarihsel plan (v2.414 arşivi); güncel davranış bu şartnamede |
 | `docs/UST_YAZI_STANDARDI.md` | Bu şartnameyi kalıcı depo belgesi olarak ekle |
 | `CHANGELOG.md`, `README.md`, `docs/KAYNAK.md` | Gerçek sürüm, mevzuat atıfı ve çıktı kapsamını güncelle |
 
@@ -590,7 +590,7 @@ Aşağıdaki örnek dosyalarla hem önizleme hem UDF hem DOCX hem ZIP çıktıs�
 Geliştirme ancak aşağıdakilerin tamamı sağlandığında bitmiş kabul edilir:
 
 1. Bu şartname depo içine `docs/UST_YAZI_STANDARDI.md` adıyla eklenmiştir.
-2. `docs/UST_YAZI_PLANI.md` eski “ÖNERİ / kod yazılmadı” durumundan çıkarılmış ve gerçekleşen kodla eşitlenmiştir.
+2. `docs/ARSIV/UST_YAZI_PLANI.md` tarihsel plandır; v2.414'te arşivlendi. Güncel davranış bu şartnamede ve kodda tanımlıdır.
 3. HTML, UDF ve DOCX ortak metin modelinden, ortak tipografi tanımından üretilmektedir.
 4. `T.C.`, `Sayı:`, apostroflu kurum eki ve tekrarlanan mahkeme hitabı varsayılan üst yazıdan kaldırılmıştır.
 5. `Dosya No:`, gerçek `İlgi:` alanı ve bağımsız üst yazı tarihi doğru uygulanmıştır.
@@ -627,7 +627,7 @@ Geliştirme ancak aşağıdakilerin tamamı sağlandığında bitmiş kabul edil
 - `assets/app.js` — `LETTER_TEXT`, `letterModel`, `letterPaperHtml`, `docxLetterXml`, `udfDocument`, `annexFileName`, `blobSha256Hex`, `buildDocumentsZip`.
 - `index.html` — üst yazı alanları, belge ekleri paneli ve çıktı kontrolleri.
 - `templates/BOS.udf` — UDF oluşturucusunun kullandığı boş UYAP şablonu.
-- `docs/UST_YAZI_PLANI.md` — v2.323–v2.325 öncesi plan; gerçek uygulamaya göre güncellenmeli.
+- `docs/ARSIV/UST_YAZI_PLANI.md` — v2.323–v2.325 öncesi plan; v2.414'te arşivlendi.
 
 ---
 

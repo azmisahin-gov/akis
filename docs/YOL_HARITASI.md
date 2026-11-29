@@ -2,18 +2,29 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.413.**
+yazılır. **Güncel sürüm: v2.414.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.413):** **v2.413 uygulandı** (sekiz tekrar bölüm kaldırıldı;
-> rapor 24 bölüm). v2.401–v2.412 tamamlandı. Aşağıdaki eski v2.394–v2.400
-> başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.414).
+> **DURUM (mevcut v2.414):** **v2.414 uygulandı** (temizlik, belge tazeliği ve
+> ölü metin). v2.401–v2.413 tamamlandı. Aşağıdaki eski v2.394–v2.400
+> başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.415).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.414 — Temizlik, belge tazeliği ve ölü metin (TAMAMLANDI)
+
+- **Ölü metin:** v2.411–v2.413'te kaldırılan bölümlerin **28 `REPORT_TEXT` anahtarı** ve kaldırılan ASR tablosunun ölü `reportAsrRows` üreteci silindi; `surum-testi` geri gelmelerini engeller.
+- **Metin envanteri:** dolaylı erişim (`defaultTextFor`, alias haritaları) sayılır; 10 aktif metnin yanlış “Kullanılmıyor” damgası kalktı. Kaynakta olmayan grup anahtarı testi kırar.
+- **Ayar etiketleri:** “Ek · dayanaklar” → “Rapor · hukuki ve yöntemsel dayanaklar”; “Ek · son kontrol listesi” → “Belgeler / Teslim · kontrol listesi”.
+- **Demo:** 36 → 24 bölüm; kaldırılmış anahtarlar ve ölü `report.fields` temizlendi; ses baytları korundu.
+- **Sürüm notları:** `VERSION_NOTICES` 320 → 41 (son 40 + kritik v2.87); eskiler `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` içinde. `app.js` ~147 KB küçüldü.
+- **Düzen:** 7 tarihsel plan `docs/ARSIV/` altına taşındı; `docs/ARSIV/OKUBENI.md` eklendi.
+- **Belgeler:** README, OZELLIKLER, DELIL_EDINME, BILINEN_SORUNLAR ve AGENTS güncel duruma eşlendi.
+- **Nöbetçi:** `birim`, `sema`, `rapor`, `surum`, `tasarim` yeşil.
 
 ## v2.413 — Sekiz tekrar bölüm kaldırıldı (TAMAMLANDI)
 

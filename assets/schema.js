@@ -1488,7 +1488,7 @@ export function defaultArchivedMap() {
 // ---- ÜST YAZI (v2.323) ----------------------------------------------------
 // Üst yazı (sunuş yazısı) AYRI bir belgedir; rapor onun EK-1'idir. "Teslim"
 // sözcüğü son teslim TARİHİ için ayrılmıştır (deliveryInfo); belge kümesi için
-// "belge ekleri" denir. Ayrıntı: docs/UST_YAZI_PLANI.md.
+// "belge ekleri" denir. Ayrıntı: docs/ARSIV/UST_YAZI_PLANI.md.
 // v2.387 — belge eki türleri: EK-1 rapor · bölüm eki · serbest ek.
 // `reportAnnex` KALDIRILDI: rapor içi ek kavramı v2.380'de kalktı; eski kayıtlar
 // `sections` ekine göç eder (aşağıdaki normalizeLetterAnnexes).

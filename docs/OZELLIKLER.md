@@ -1,7 +1,20 @@
-# Özellikler (v2.413 — mevcut durum)
+# Özellikler (v2.414 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
+Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
+anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
+`CHANGELOG.md` esastır.
+
+## Temizlik, belge tazeliği ve ölü metin (v2.414)
+
+- **Ölü rapor metinleri silindi:** v2.411–v2.413'te kaldırılan kapak, künye, özet, inceleme özeti ve son kontrol listesinden kalan 28 metin anahtarı `REPORT_TEXT`'ten çıkarıldı; kaldırılan ASR tablosunun ölü `reportAsrRows` üreteci de silindi. Görünür davranış değişmedi.
+- **Metin envanteri düzeltildi:** üretici artık `defaultTextFor('...')` ve alias haritaları gibi dolaylı erişimleri sayar; aktif metinleri yanlışlıkla “Kullanılmıyor” göstermez. Kaldırılmış 12 anahtar gruptan çıkarıldı; kaynakta olmayan grup anahtarı testi kırar.
+- **Ayar etiketleri:** “Ek · dayanaklar” ve “Ek · son kontrol listesi” yerine rapor/belge konumları yazıldı.
+- **Demo paketi:** 36 → 24 bölüm; kaldırılmış bölüm anahtarları ve ölü `report.fields` verisi temizlendi. `OKUBENI.md` güncel yapıyı anlatır.
+- **Sürüm notları:** uygulama içi 320 not 41'e indirildi (son 40 + kritik v2.87); eskiler `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` içinde. `app.js` ~147 KB küçüldü.
+- **Belgeler:** README, OZELLIKLER, DELIL_EDINME ve BILINEN_SORUNLAR güncel davranışla eşlendi; tarihsel planlar `docs/ARSIV/` altına taşındı.
+- **Nöbetçi:** `surum-testi` silinen 28 metin anahtarının geri gelmesini; `metin-envanteri` kaynakta olmayan grup anahtarını denetler.
 
 ## Rapor içi ek katmanı kaldırıldı (v2.409)
 
@@ -279,7 +292,7 @@ Ayrıntılı yapı ve kurallar: [`MIMARI.md`](MIMARI.md).
 ## Dosya tanımı
 
 - Dört merci türü: Hukuk/İdare-Vergi, Ceza, Cumhuriyet Başsavcılığı, İcra.
-- Merci türüne göre kapak terminolojisi ve rol etiketleri:
+- Merci türüne göre rapor etiketleri ve rol etiketleri:
   - Dosya numarası: hukuk/ceza/icra "DOSYA NO", savcılık "SORUŞTURMA NO".
   - Taraflar: davacı/davalı, müşteki-mağdur/katılan ve sanık, müşteki/şüpheli,
     alacaklı/borçlu (+ vekil karşılıkları).
@@ -891,16 +904,18 @@ uzmanlık alanını gösterir.
 - **OpenOffice/LibreOffice tablo hizası (v2.260):** DOCX tablo hücresi yatay dolgusu
   **0** + paragraf girintisi (90) → **tablo kenarlığı metin marjıyla aynı hizada**;
   "sola çıkıntı" olmaz. (`rapor` 29.)
-- **Parametrik rapor — bölüm aç/kapa (v2.219):** Rapor görünümünde "Rapor
-  bölümleri" paneli; **19 bölüm** (kapak, künye, içindekiler, 1–7, kayıt kökeni,
-  gömülü metadata, delil edinme, konuşmacılar, okuma metni, WER, seviye,
-  inceleme özeti, imza) tek tek açılır/kapatılır. Kapalı bölüm **üç çıktıya da**
-  girmez; içindekiler yalnız açık bölümleri listeler. Tercih
-  `case.report.sections`'ta saklanır; varsayılan hepsi açık.
-- **56.12 şablon bölümleri (v2.220):** rapor künyesi (ayrıntılı), kısa özet,
-  ses iyileştirme, ASR/yapay zekâ, görev alanı dışı beyan, gizlilik ve
-  EK-1…EK-7 ekleri **varsayılan kapalı** olarak eklendi. Veri yoksa "—" yazılır;
-  uydurma yok. Üç çıktı aynı metni üretir.
+- **Parametrik rapor — bölüm aç/kapa (v2.219; güncel yapı v2.413):** Rapor
+  görünümünde "Rapor bölümleri" paneli; **24 bölüm** (görevlendirme, sorular,
+  maddi unsurlar, yöntem, köken, gömülü bilgiler, delil edinme, bütünlük, kayıt
+  bazında bulgular ve deşifre, okuma metni, konuşmacılar, süreler, WER, seviye,
+  cevaplar, sınırlılıklar, sonuç, teknik özellikler, teslim/iade, envanter,
+  işlem günlüğü, gösterim anahtarı, hukuki dayanaklar, imza) tek tek
+  açılır/kapatılır. Kapalı bölüm **üç çıktıya da** girmez. Tercih
+  `case.report.sections`'ta saklanır.
+- **56.12 şablon bölümleri (v2.220; v2.412–v2.413'te kaldırıldı):** rapor
+  künyesi, kısa özet, ses iyileştirme, ASR/yapay zekâ, görev alanı dışı beyan,
+  gizlilik ve EK-1…EK-7 bölümleri rapora basılmaz. Veriler eski dosyalarda
+  korunur; yeni dosyada bu bölümler yoktur.
 - **Sayfalı önizleme — A4 (v2.221):** Rapor görünümünde "Sayfalı önizleme
   (A4)" anahtarı. Varsayılan kapalı. Açınca kâğıt üzerinde A4 sayfa çizgileri
   ve "Sayfa N / M" etiketleri çizilir; genişlik değişince yeniden hesaplanır.
@@ -994,12 +1009,9 @@ uzmanlık alanını gösterir.
   atma) uygulanır. Yalnızca hem referans hem çözümleme metni olan kayıtlar
   ölçülür; ölçüm yapılamayan kayıt tabloda gösterilmez. Rapora hangi modelin
   kullanıldığı da yazılır.
-- **İnceleme özeti (denetim kaydı):** rapor sonunda gerçekten yapılan
-  işlemlerin ve kalan eksiklerin sayısal dökümü: incelenen kayıt, çözümlenen
-  bölüm, denetlenen/denetim bekleyen bölüm, anlaşılmadı, anlamlı metin yok,
-  gözlem işareti, spektrogram incelenen kayıt, kanal ayrımı, etiketlenen ve
-  perdesi ölçülen konuşmacı sayıları. Yapılmayan işlem raporda yapılmış gibi
-  gösterilmez.
+- **İnceleme özeti (denetim kaydı):** v2.413'te rapordan kaldırıldı; veriler
+  dosyada korunur, rapora basılmaz. Teslim kontrolü **Belgeler / Teslim**
+  penceresinde canlı bir liste olarak durur.
 - Rapor öncesi kontrol uyarıları (eksik alan, denetlenmemiş bölüm, dolgu metni).
 - DOCX çıktısında üst bilgi, alt bilgi ve sayfa numarası.
 - UDF çıktısı `templates/BOS.udf` sayfa ayarları ve stillerini korur.
@@ -1218,7 +1230,7 @@ rapor biçimi (font/punto/marj) kullanılır.
   (`A4 · N sayfa`) gösterilir. Kılavuz niteliğindedir; kesin kırılma
   yazdırma/PDF’te oluşur. Kırpma yok.
 - **Rapor kontrolü (sağ):** rapor hazırlığı maddeleri (tıkla → ilgili yere git),
-  teknik ortam, künye ek alanları ve kalite kontrolü panelleri.
+  teknik ortam ve künye ek alanları panelleri.
 - **Rapor revizyonu (sağ):** “Revizyon kaydet” o anki bölüm düzenini ve rapor
   metinlerini saklar (en çok 10). “Geri yükle” değişecek alanları söyler; iki
   revizyon **Farkları karşılaştır** ile alan grupları bazında kıyaslanır.

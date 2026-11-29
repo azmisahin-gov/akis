@@ -4,7 +4,8 @@
 > öneridir ve uygulanmamıştır. Tier 1 çıktısı "adli imaj" değil,
 > "belgelenmiş dosya kopyası"dır.
 >
-> **Güncel sürüm:** v2.213.
+> **Belge sürümü:** Tier 1 (v2.213). Bu belge edinme aracını anlatır; uygulamanın
+> güncel sürümü `README.md` ve `CHANGELOG.md` içindedir.
 
 ## 0. v2.209 düzeltmeleri (kullanıcı geri bildirimi)
 

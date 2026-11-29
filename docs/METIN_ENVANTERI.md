@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.413 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.414 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -15,7 +15,7 @@ anlatır. Teknik terimler ana anlatımın zorunlu dili değildir; gerekli teknik
 
 | Ne | Yol |
 |---|---|
-| Kendi varsayılan metinlerim (3 metin) | Üst bar **⚙ Ayarlar** → **“Kendi varsayılan metinlerim”** |
+| Kendi varsayılan metinlerim (9 metin) | Üst bar **⚙ Ayarlar** → **“Kendi varsayılan metinlerim”** |
 | Bir dosyada yöntem/sınırlılık/sonuç | **Rapor** → belgede bölüme tıkla → **Bölüm düzenle** |
 | Kayıtlı metinlerim (tıkla-dolsun) | Aynı panelde, alanın altındaki **“Kayıtlı metinlerim (N)”** |
 | Tarafsızlık beyanı | **Rapor → Kontrol** → **“Künye: tarafsızlığı etkileyebilecek hâl beyanı”** |
@@ -53,19 +53,7 @@ değişince kendiliğinden değişmez.
 ## 4) Katalog metinleri (rapora/üst yazıya giren cümleler)
 
 Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yazılır.
-“Kullanılmıyor” metinler **silinmez**; önce doğrulanır.
-
-### Künye / kapak
-
-**`defaultField`**
-
-- **Belge/bölüm:** Rapor · Künye / kapak
-- **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
-- **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
-
-> 56.12 – Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)
+Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gösterir. “Kullanılmıyor” damgası yalnız doğrudan veya dolaylı çağrısı bulunmayan metne verilir; silmeden önce doğrulanır.
 
 ### Kapsam, sorular, yöntem, sonuç
 
@@ -115,7 +103,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim** ile kullanıcı varsayılanı olur; dosya bazında **Rapor → Bölüm düzenle**.
 - **Tür:** beyan/otomatik
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > İncelemede karşılaşılan teknik sınırlılıklar varsa, somut kayıt ve zaman aralıklarıyla açıklanır.
 
@@ -125,7 +113,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.
 - **Tür:** beyan/otomatik
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.
 
@@ -182,16 +170,6 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Durum:** Aktif
 
 > Süre (dk:sn), ilgili konuşmacının bölümlerinin toplamı; ilk duyulma–son duyulma, kayıtta duyulduğu zaman aralığıdır. Ölçülmeyen değer “—” olarak yazılır.
-
-**`speakerVerifiedNote`**
-
-- **Belge/bölüm:** Rapor · Konuşmacı
-- **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
-- **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
-
-> Konuşmacı künyesi doğrulanmıştır (etiket/rol bilgisi tarafımca kontrol edilmiştir). Bu, bölümlerin dinlenerek onaylandığı anlamına gelmez.
 
 **`speakerMethodNote`**
 
@@ -261,7 +239,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz.
 
@@ -273,7 +251,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Aşağıdaki oranlar, referans metni bulunan kayıtlarda yazılımın ürettiği ilk metnin (tarafımca yapılan düzeltmeden önceki hâli) referansla karşılaştırılmasıyla hesaplanmıştır. WER (kelime hata oranı) düşük olan daha iyidir; yerine koyma, silme ve ekleme hatalarını referans kelime sayısına böler. Ölçüm, düzeltilmiş metni değil ilk metni ölçer; bu yüzden tarafımca yapılan düzeltmeler oranı değiştirmez. İlk metni saklanmamış eski kayıtlar ile referans metni bulunmayan kayıtlar bu tabloya girmez.
 
@@ -283,15 +261,15 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.
 
-### İnceleme özeti, QC, bütünlük
+### Bütünlük kaydı
 
 **`integrityIntro`**
 
-- **Belge/bölüm:** Rapor · İnceleme özeti, QC, bütünlük
+- **Belge/bölüm:** Rapor · Bütünlük kaydı
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
@@ -301,29 +279,29 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 **`integrityNote`**
 
-- **Belge/bölüm:** Rapor · İnceleme özeti, QC, bütünlük
+- **Belge/bölüm:** Rapor · Bütünlük kaydı
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > İşlem günlüğü, bu inceleme ortamında kaydedilen işlemlerin mevcut kayıtlar arasındaki tutarlılığını denetlemeye yardımcı olur. Bu kontrol tek başına kayıtların sonradan değiştirilemediğini veya işlemlerin belirtilen kişi ve zamanda gerçekleştiğini kanıtlamaz. Hesaplanan dosya özetleri ve doğrulama durumları ayrıca gösterilir. Özet hesaplanmadıysa “hesaplanmadı” yazılır; eski (hash taşımayan) günlük kayıtları “eski kayıt” olarak işaretlenir.
 
-### Beyan, gizlilik, dayanak, otomatik çözümleme
+### Dayanak ve teknik ortam
 
 **`annexLegalText`**
 
-- **Belge/bölüm:** Ek/tutanak belgesi · Beyan, gizlilik, dayanak, otomatik çözümleme
+- **Belge/bölüm:** Rapor · Dayanak ve teknik ortam
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Yöntemsel dayanaklar dosyaya ve görevlendirme kararına göre tarafımca değerlendirilir. Bu bölüm hukuki görüş içermez; kullanılan yöntem, araç ve dayanakları açıklar. Bu raporda doğrulanmamış mevzuat maddesi, standart sürümü veya künye bilgisi kullanılmamıştır. Uluslararası teknik rehberler ancak gerçekten kullanıldıysa tam başlık, sürüm ve tarihle belirtilmelidir; aksi hâlde anılmaz.
 
 **`techIntro`**
 
-- **Belge/bölüm:** Rapor · Beyan, gizlilik, dayanak, otomatik çözümleme
+- **Belge/bölüm:** Rapor · Dayanak ve teknik ortam
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
@@ -333,7 +311,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 **`techNote`**
 
-- **Belge/bölüm:** Rapor · Beyan, gizlilik, dayanak, otomatik çözümleme
+- **Belge/bölüm:** Rapor · Dayanak ve teknik ortam
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
@@ -341,11 +319,11 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 > Teknik araçların adı ve sürümü yalnız fiilen kullanıldığı ölçüde yazılır; aracın dosyayı açabilmesi tek başına bilimsel doğrulama değildir.
 
-### Okuma metni / terim
+### Okuma metni
 
 **`readingIntro`**
 
-- **Belge/bölüm:** Rapor · Okuma metni / terim
+- **Belge/bölüm:** Rapor · Okuma metni
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
@@ -353,21 +331,21 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 > Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.
 
-### Teslim kontrolü / beyan alanı
+### Teslim kontrolü / tarafsızlık
 
 **`deliveryCheckNote`**
 
-- **Belge/bölüm:** Rapor · Teslim kontrolü / beyan alanı
+- **Belge/bölüm:** Rapor · Teslim kontrolü / tarafsızlık
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
 - **Tür:** otomatik açıklama
-- **Durum:** Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli
+- **Durum:** Aktif
 
 > Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır.
 
 **`impartialityHint`**
 
-- **Belge/bölüm:** Rapor · Teslim kontrolü / beyan alanı
+- **Belge/bölüm:** Rapor · Teslim kontrolü / tarafsızlık
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti (panel ipucu).
 - **Tür:** arayüz
@@ -377,7 +355,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 **`impartialityTemplate`**
 
-- **Belge/bölüm:** Rapor · Teslim kontrolü / beyan alanı
+- **Belge/bölüm:** Rapor · Teslim kontrolü / tarafsızlık
 - **Koşul:** Bölüm açıksa
 - **Düzenlenebilir:** Kod sabiti; beyan alanındaki **“Engel bulunmadığını yaz”** düğmesi yazar.
 - **Tür:** beyan
@@ -757,22 +735,22 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 17047 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 17122 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 18069 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 18080 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 18086 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 18089 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 18092 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 18096 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 18098 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 18106 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `udfDocument` | 19119 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 19122 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 19127 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 19630 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 19643 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 19644 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 17009 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 17084 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 18031 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 18042 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 18048 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 18051 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 18054 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 18058 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 18060 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 18068 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `udfDocument` | 19081 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 19084 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 19089 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 19592 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 19605 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 19606 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -788,7 +766,6 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `defaultBasis` | Belirtilmemiş |
 | `defaultExpert` | BİLİRKİŞİ |
 | `expertFieldHeading` | UZMANLIK ALANI |
-| `expertTitleHeading` | BİLİRKİŞİ UNVANI |
 | `defaultTitle` | Bilirkişi |
 | `noMaterials` | İncelemeye sunulan ses kaydı bulunmamaktadır. |
 | `segmentCountLabel` | Deşifre bölümü |
@@ -796,51 +773,30 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `noColumns` | Bu tablo için alan seçilmedi. |
 | `noSpeakerText` | Konuşmacı etiketi girilmemiştir. |
 | `werHeaders` | KAYIT · MODEL · REFERANS KELİME · ÇIKTI KELİME · HATA · WER |
-| `rsLevel` | Seviyesi ölçülen kayıt |
 | `originUnknown` | bilinmiyor |
 | `originEmpty` | — |
 | `embeddedHeaders` | KAYIT · KAYIT ZAMANI (beyan) · YAZILIM (beyan) · KAYNAK |
 | `impartialityHeading` | TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI |
 | `impartialityPlaceholder` | Engel bulunmadığı / varsa açıklama ve bildirilen merci |
-| `deliveryCheckTitle` | TESLİM KONTROLÜ |
 | `deliveryCheckHeaders` | KONTROL · DURUM · AÇIKLAMA |
 | `deliveryCheckStateOk` | Tamam |
 | `deliveryCheckStateMissing` | Eksik |
 | `deliveryCheckStateInfo` | Bilgi |
-| `rsMaterials` | İncelemeye alınan kayıt |
-| `rsSegments` | Çözümlenen bölüm |
-| `rsReviewed` | Uzman denetiminden geçen bölüm |
-| `rsUnreviewed` | Denetim bekleyen bölüm |
-| `rsInaudible` | Anlaşılmadı işaretli bölüm |
-| `rsBlank` | Anlamlı metin içermeyen bölüm |
-| `rsObservations` | Gözlem işareti konulan bölüm |
-| `rsSilence` | Sessizlik oranı ölçülen bölüm |
-| `rsSpectrogram` | Spektrogram incelenen kayıt |
-| `rsChannel` | Kanal ayrımı yapılan kayıt |
-| `rsSpeaker` | Konuşmacı etiketi (kayıt içi) |
-| `rsUnassignedSegs` | Konuşmacı atanmamış bölüm |
 | `unassignedSpeaker` | Konuşmacı belirtilmedi |
-| `rsPitch` | Perdesi ölçülen konuşmacı |
-| `rsOriginFilled` | Kökeni belgelenen kayıt |
-| `rsOriginMedium` | Ortam türü belirtilen kayıt |
-| `rsWerMeasured` | WER ölçümü yapılan kayıt |
 | `emptySpeaker` | Belirtilmemiş |
 | `timeDash` | — |
 | `signatureLabel` | İmza |
 | `registryNoLabel` | Bilirkişilik Sicil No |
-| `reportNoLabel` | Rapor No |
 | `chromeReportNoLabel` | RAPOR NO |
 | `chromeReportDateLabel` | RAPOR TARİHİ |
 | `evidenceWarningPrefix` | Çözümleme uyarısı: |
 | `languageWarningPrefix` | Kontrol uyarısı: |
-| `fileMissing` | Dosya numarası girilmemiştir |
 | `warnMissingFields` | Mahkeme/merci, dosya numarası veya bilirkişi adı eksik. |
 | `warnNoMaterials` | Rapora eklenecek ses kaydı bulunmuyor. |
 | `warnPreReport` | Rapor öncesi kontrol: |
 | `noInventoryRow` | İncelemeye sunulan ses kaydı bulunmamaktadır. |
 | `annexNoLog` | Kayıtlı işlem günlüğü yok. |
 | `annexNoInventory` | Teknik envanter kaydı yok. |
-| `techHeading` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI |
 | `techEmpty` | Teknik ortam bilgisi girilmedi. |
 | `limitsMeasuredPrefix` | Bölüm işaretlerinden ölçülen: |
 | `integrityHeaders` | KAYIT · SHA-256 · DOĞRULAMA · DELİL GÜNLÜĞÜ |
@@ -849,7 +805,6 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `recordSpeakersPrefix` | Bu kaydın konuşmacıları: |
 | `recordSpeakersHeading` | Konuşmacılar (bu kayıt) |
 | `recordTranscriptHeading` | Deşifre (zaman damgalı) |
-| `speakerDurationHeading` | KONUŞMACI SÜRELERİ |
 | `speakerVerifiedSuffix` | doğrulandı |
 | `speakerRecordLegendPrefix` | KAYIT NUMARALARI |
 | `ambiguousNotePrefix` | Belirsiz okumalar |
@@ -861,15 +816,12 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `physicalItemsHeading` | Teslim alınan fizikî materyaller |
 | `physicalHandoverHeaders` | KONU · KAYIT |
 | `physicalReturnHeaders` | KONU · KAYIT |
-| `physicalIndexDelivered` | Dizi pusulası verildi |
-| `physicalIndexNotDelivered` | Dizi pusulası verilmedi |
 | `physicalIndexUnknown` | Dizi pusulası durumu belirtilmedi |
 | `physicalNoItems` | Ayrı fizikî materyal teslim alınmamıştır. |
 | `physicalNotReturned` | İade edilmedi |
 | `physicalReturned` | İade edildi |
 | `physicalChanged` | Durum/mühür değişti |
 | `physicalDocHeading` | Fizikî dosya belgeleri (taranmış kopyalar) |
-| `physicalDocHeaders` | BELGE · TÜR · TARİH |
 
 ## 8) Arayüz / yardım metinleri (rapora girmez)
 
@@ -882,13 +834,12 @@ kapsamı **belge çıktısıdır**.
 Aşağıdakiler **hukuki/etik beyan** niteliğinde; metin değişikliğinden önce netleşmeli:
 
 1. `DEFAULT_METHOD` — yapılan/yapılmayan işi anlatan yöntem paragrafı.
-2. `scopeNoteText` — 56.12 kapsamı ve yapılmayan incelemeler.
-3. `annexLegalText` — **kullanılan dayanakların künyesi**: metin, doğrulanmamış mevzuat/standart atfı kullanılmamasını söyler; danışmana soru, gerçekten kullanılan rehber/standart varsa tam künyesinin (başlık, sürüm, tarih) ne olacağıdır.
-4. `privacyText` — kişisel veri/gizlilik sınırı.
-5. Otomatik çözümleme metinleri (`asrIntro`, `asrLocal`, `asrVerify`) — bilirkişi anlatımıyla sadeleştirme ve gerçek kontrol durumuna bağlama.
-6. `impartialityTemplate` / beyan alanı — tarafsızlığı etkileyebilecek hâl.
-7. `defaultLimitations`, `defaultConclusion` — sınırlılık ve sonuç çerçevesi.
-8. `integrityNote` — işlem günlüğü ve hash iddialarının sınırı.
+2. `annexLegalText` — **kullanılan dayanakların künyesi**: metin, doğrulanmamış mevzuat/standart atfı kullanılmamasını söyler; danışmana soru, gerçekten kullanılan rehber/standart varsa tam künyesinin (başlık, sürüm, tarih) ne olacağıdır.
+3. `impartialityTemplate` / beyan alanı — tarafsızlığı etkileyebilecek hâl.
+4. `defaultLimitations`, `defaultConclusion` — sınırlılık ve sonuç çerçevesi.
+5. `integrityNote` — işlem günlüğü ve hash iddialarının sınırı.
+6. `deliveryCheckNote` — teslim kontrol listesinin “onay değildir” sınırı.
+7. `techIntro`, `techNote` — teknik ortam ve araç künyesinin beyan sınırı.
 
 > **Not:** Uygulama hukuki görüş üretmez; bu metinler bilirkişinin beyanı/teknik
 > açıklamasıdır. Mevzuat maddesi ve uzmanlık alanı künyesi **doğrulanmadan** yazılmaz.

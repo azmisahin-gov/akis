@@ -559,7 +559,9 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'reportAnnexList', 'reportAnnexBlocks', 'reportAttachmentLines', 'reportMovedSections',
     'reportStandaloneMovedSections', 'reportGroupSections', 'annexPlacementOf', 'setReportAnnexOn',
     'isAnnexPlaceable', 'normalizeAnnexPlacement', 'defaultAnnexPlacement', 'reportAnnexBaseTitle',
-    'isReportAnnexKey', 'newReportAnnexKey', 'emptyReportAnnexes', 'isReportAnnexGroup'
+    'isReportAnnexKey', 'newReportAnnexKey', 'emptyReportAnnexes', 'isReportAnnexGroup',
+    // v2.414 — kaldırılan ASR tablosunun ölü satır üreteci.
+    'reportAsrRows'
   ];
   for (const name of DEAD_FUNCS) {
     const re = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(');
@@ -569,7 +571,14 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'subtitle', 'readingHeading', 'defaultQuestions', 'toplineField', 'codecFallback',
     'defaultEvaluation', 'spectrogramLabel', 'werHeading', 'werNoRows', 'levelHeading',
     'originHeading', 'acqHeading', 'embeddedHeading', 'mediumTypes',
-    'reviewSummaryHeading', 'checklistTitle', 'checklistHeaders', 'segmentHeaders'
+    'reviewSummaryHeading', 'checklistTitle', 'checklistHeaders', 'segmentHeaders',
+    // v2.414 — v2.411–v2.413'te kaldırılan bölümlerin metin artıkları.
+    'deliveryCheckTitle', 'expertTitleHeading', 'fileMissing', 'physicalDocHeaders',
+    'physicalIndexDelivered', 'physicalIndexNotDelivered', 'reportNoLabel',
+    'rsBlank', 'rsChannel', 'rsInaudible', 'rsLevel', 'rsMaterials', 'rsObservations',
+    'rsOriginFilled', 'rsOriginMedium', 'rsPitch', 'rsReviewed', 'rsSegments', 'rsSilence',
+    'rsSpeaker', 'rsSpectrogram', 'rsUnassignedSegs', 'rsUnreviewed', 'rsWerMeasured',
+    'speakerDurationHeading', 'speakerVerifiedNote', 'techHeading', 'defaultField'
   ];
   for (const key of DEAD_TEXT) {
     check(`ölü rapor metni yok: ${key}`, !new RegExp('^  ' + key + ':', 'm').test(appJs));

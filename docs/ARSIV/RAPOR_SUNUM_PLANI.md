@@ -1,5 +1,8 @@
 # Rapor Sunumu ve İçerik Planı (v2.369+)
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 Bu belge, raporun **ilk girişten (kapak) imzaya kadar** uçtan uca okunaklı,
 mantıklı sıralı ve profesyonel olması için yapılacak işleri tanımlar. Yeni oturum
 **önce ölçer** (ekran görüntüsü + PDF/DOCX/UDF), sonra uygular. Her adım tek

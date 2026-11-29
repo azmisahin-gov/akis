@@ -1,5 +1,8 @@
 # Rapor: serbest tasarım ve numaralandırma (karar belgesi)
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 Bu belge, kullanıcının 2026-11-25 geri bildirimi üzerine yazıldı:
 
 > "Sonuçta biz raporu sıfırdan istediğimiz gibi taraylayabiliyoruz… her alanı
@@ -17,7 +20,7 @@ Bu belge, kullanıcının 2026-11-25 geri bildirimi üzerine yazıldı:
 | **Ana bölümler numaralı, alt bloklar numarasız** | v2.259 | 56.12'nin "9 bölüm + alt blok" yapısı; "tümüne numara ayrı şema kararı" notu |
 | Profil **sıra da yazar** | v2.261 | 56.12 sırasına birebir yaklaşmak |
 
-Ayrıntı: `CHANGELOG.md` (v2.220–v2.283), `docs/RAPOR_EKRANI_PLANI.md` §2/§5,
+Ayrıntı: `CHANGELOG.md` (v2.220–v2.283), `docs/ARSIV/RAPOR_EKRANI_PLANI.md` §2/§5,
 `docs/YOL_HARITASI.md` v2.259 notu.
 
 **Sonuç:** Bu yapı "resmî şablona yakınlık" için kuruldu; kullanıcı ise

@@ -1,6 +1,9 @@
 # Üst yazı standardı — değerlendirme ve uyarlama
 
-**Kaynak:** [`UST_YAZI_STANDARDI.md`](UST_YAZI_STANDARDI.md) (AKİS-ÜY-01 v1.0,
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
+**Kaynak:** [`UST_YAZI_STANDARDI.md`](../UST_YAZI_STANDARDI.md) (AKİS-ÜY-01 v1.0,
 26.11.2026 — dışarıdan gelen öneri).
 **Durum:** §2 (görsel standart) **v2.327'de UYGULANDI**; §4–§7 (dosya adları,
 manifest v2, `SHA256SUMS.txt`) v2.328 adayı. Bu belge standardın kendisi değildir; **neyi alıp neyi almadığımızı** ve

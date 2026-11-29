@@ -1,5 +1,8 @@
 # İskelet Yeniden Yapım Planı (yeni oturum için)
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 > Bu belge, **rapor iskeleti + bölüm listesi + rapor modeli** alanını SIFIRDAN
 > yeniden yapmak için hazırlandı. v2.369–v2.379 arası çok sayıda yama yapıldı;
 > kullanıcı "bozdun, düzeltmiyorsun, bazıları çalışmıyor" dedi. **Yamayı bırak;

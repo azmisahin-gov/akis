@@ -4,7 +4,8 @@ Bu belge, AKİS üzerinde yapılan kod incelemelerinde bulunan sorunları ve
 bunların durumunu kaydeder.
 
 **Durum:** Rapor metni sapmaları **giderildi** (bölüm 1). Otomatik doğrulama
-kısmen eklendi (bölüm 2). Kalan borç bölüm 2 ve 3'te listelenmiştir.
+kısmen eklendi (bölüm 2). v2.414'te ölü metinler ve belge sapmaları temizlendi
+(bölüm 4). Kalan borç bölüm 2 ve 3'te listelenmiştir.
 
 ## 1. Rapor içeriği tek kaynaktan gelmiyor — ÇÖZÜLDÜ
 
@@ -36,8 +37,9 @@ Yapılan düzeltmeler:
 - DOCX ve UDF'teki 5.2 fallback'i `defaultEvaluation` ile düzeltildi.
 - Codec yedek metni, mahkeme yer tutucusu (7/12 nokta) ve zaman aralığı tire
   işareti üç oluşturucuda tek kaynağa bağlandı.
-- Kullanılmayan anahtarlar (`emptyCourt`, `timeDash`, `evidenceWarningPrefix`,
-  `languageWarningPrefix`, `fileMissing`) kullanıma bağlandı.
+- Kullanılmayan anahtarlar (`timeDash`, `evidenceWarningPrefix`,
+  `languageWarningPrefix`) kullanıma bağlandı; `emptyCourt` ve `fileMissing`
+  yinelenen metin olarak sonradan kaldırıldı.
 - `noInventoryRow` artık `noMaterials` metninden türetiliyor.
 - Rapor öncesi kontrol uyarı metinleri de `REPORT_TEXT`'e taşındı.
 
@@ -59,12 +61,28 @@ uyarısı) otomatik test edilir.
 
 ## 3. Diğer gözlemler (düşük öncelik)
 
-- `assets/app.js` Prettier ile biçimlendirildi (`.prettierrc.json`); dosya
-  artık okunabilir satırlar hâlinde. Yeniden biçimlendirmek için:
-  `npx prettier --config .prettierrc.json assets/app.js`. (Bu adım giderildi.)
+- `assets/app.js` biçimlendirmesi `.prettierrc.json` ile **tam uyumlu değildir**;
+  `package.json` ve sabitlenmiş Prettier sürümü yoktur, `prettier --check` beş
+  dosyada kalır. Otomatik biçim zorunlu değildir; toplu yeniden biçimlendirme
+  ayrı bir sürümde, testlerle birlikte yapılmalıdır. (v2.414: yanlış “giderildi”
+  notu düzeltildi.)
 - UDF `content.xml` içine gömülen `CDATA` metninde görünmez `U+200B`
   (zero-width space) karakterleri satır kırma noktası olarak kullanılır. Uzun
   SHA-256 dizilerinde taşmayı önlemek için makuldür, ancak bu karakterler
   kopyala-yapıştır sırasında metne sessizce sızabilir.
 - `templates/BOS.udf` ikili (binary) bir dosyadır ve git geçmişinde okunamaz;
   içeriği bir kullanıcıdan alınmış boş UYAP belgesidir.
+
+## 4. v2.414 — temizlik turunda giderilenler
+
+- **Ölü rapor metinleri:** v2.411–v2.413'te kaldırılan bölümlerin 28 metin
+  anahtarı `REPORT_TEXT`'ten silindi; `surum-testi` geri gelmelerini engeller.
+- **Metin envanteri:** dolaylı erişim (`defaultTextFor`, alias haritaları)
+  sayılmaya başlandı; aktif metinler artık “Kullanılmıyor” görünmüyor. Kaynakta
+  bulunmayan grup anahtarı testi kırar.
+- **Ayar etiketleri:** kaldırılmış “Ek” kavramına atıf yapan iki konum etiketi
+  güncellendi.
+- **Demo paketi:** 36 → 24 bölüm; kaldırılmış anahtarlar ve ölü `report.fields`
+  verisi temizlendi.
+- **Belgeler:** README, OZELLIKLER ve DELIL_EDINME güncel davranışla eşlendi;
+  tarihsel planlar `docs/ARSIV/` altına taşındı.

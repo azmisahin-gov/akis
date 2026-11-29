@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.413** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.414** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **2988 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.413** |
-| Açık konu | **v2.414:** yeni konu seçimi (kullanıcı belirleyecek). |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.414** |
+| Açık konu | **v2.415:** yeni konu seçimi (kullanıcı belirleyecek). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -28,14 +28,14 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | Yol | Ne |
 |---|---|
 | `index.html` | Tek sayfa iskeleti (modül `app.js`; `?v=` sürümlü) |
-| `assets/app.js` | Uygulamanın tamamı (tek dosya, Prettier biçimli) |
+| `assets/app.js` | Uygulamanın tamamı (tek dosya) |
 | `assets/help-content.js` | Yardım penceresi metni; yalnız **güncel** davranış (tarihçe arşivde) |
 | `assets/schema.js` | Saf şema/normalize/merge; DOM yok; test aynı dosyayı kullanır |
 | `assets/report-model.js` | Saf rapor modeli (sıra/numara/revizyon karşılaştırma) |
 | `assets/tokens.css` · `app.css` · `reading-layer.css` | Tema/okuma katmanı (yükleme sırası önemli) |
 | `templates/BOS.udf` | UDF üretiminin temeli (ikili dosya) |
 | `sample_data/` | Kurgusal test verisi + demo `.akis` |
-| `docs/` | Planlar, standartlar, mimari; tarihsel arşiv `docs/ARSIV/` |
+| `docs/` | Güncel planlar, standartlar, mimari; tarihsel arşiv `docs/ARSIV/` (yeni oturumda okunmaz) |
 | `tools/` | `test.sh` + `*.mjs` testleri |
 
 ## Değişmez ürün kuralları
@@ -89,7 +89,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.413.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.414.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
@@ -100,6 +100,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 - **`AGENTS.md` append-only günlük DEĞİLDİR.** Yeni oturum notlarını buraya eklemeyin; bu dosya kısa kalmalıdır (hedef: < 300 satır).
 - Oturum geçmişi/ayrıntı `docs/ARSIV/AGENTS_TAM_GECMISI.md` dosyasına yazılır.
 - `CHANGELOG.md` ve `docs/YOL_HARITASI.md` yalnız **son ~40 sürümü** tutar; eskiler `docs/ARSIV/` altındadır.
+- Uygulama içi `VERSION_NOTICES` de **son 40 sürüm + kritik v2.87** ile sınırlıdır; eskiler `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` içindedir.
 - Bu kural, ajan bağlamının (her konuşmaya giren metin) şişmesini önler.
 
 ## Ayrıntı nerede?
@@ -115,5 +116,5 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Çalışma standartları | `docs/STANDARTLAR.md` |
 | Alan sistemi | `docs/ALAN_SISTEMI.md` |
 | Bilirkişilik çerçevesi | `docs/BILIRKISILIK_CERCEVESI.md` |
-| Rapor sunum planı | `docs/RAPOR_SUNUM_PLANI.md` |
+| Tarihsel planlar (okunmaz) | `docs/ARSIV/OKUBENI.md` |
 | Gelecek planı | `docs/GELECEK_PLANI.md` |

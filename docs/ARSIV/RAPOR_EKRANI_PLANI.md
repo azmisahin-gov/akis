@@ -1,5 +1,8 @@
 # Rapor Ekranı ve Şablon Yeniden Planı
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 Bu belge, **sıradaki oturumun** üzerine kuracağı planı tanımlar. Kaynak:
 kullanıcının 2026-11-23 tarihli devir talimatı ve v2.218–v2.226 arasında
 yapılan ölçümlü çalışma.

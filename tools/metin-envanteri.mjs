@@ -48,7 +48,7 @@ const inlineImports = (src) =>
 let code = inlineImports(source)
   .replace(/^init\(\)\.catch\([\s\S]*?\);\s*$/m, '')
   .replace(/^init\(\);\s*$/m, '');
-code += '\n;globalThis.__dump={ REPORT_TEXT, LETTER_TEXT, DEFAULT_METHOD, APP_VERSION };';
+code += '\n;globalThis.__dump={ REPORT_TEXT, LETTER_TEXT, DEFAULT_METHOD, APP_VERSION, TEXT_DEFAULT_ITEMS };';
 const sandbox = {
   __schema: schema, __reportModel: reportModel, __helpContent: helpContent, console, document: documentStub,
   localStorage: localStorageStub, window: {}, navigator: {},
@@ -63,7 +63,7 @@ sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(code, sandbox, { filename: 'app.js' });
-const { REPORT_TEXT: R, LETTER_TEXT: L, DEFAULT_METHOD, APP_VERSION } = sandbox.__dump;
+const { REPORT_TEXT: R, LETTER_TEXT: L, DEFAULT_METHOD, APP_VERSION, TEXT_DEFAULT_ITEMS } = sandbox.__dump;
 
 // ---------------------------------------------------------------- biçim
 const hasTr = (s) => /[çğıöşüÇĞİÖŞÜ]/.test(s);
@@ -90,25 +90,29 @@ const fmtValue = (v) => {
 
 // ---------------------------------------------------------------- gruplar
 const GROUPS = {
-  'Künye / kapak': ['defaultField', 'emptyCourt', 'emptyFileNo', 'expertFieldHeading'],
-  'Kapsam, sorular, yöntem, sonuç': ['defaultScope', 'defaultQuestion', 'defaultAnswer', 'defaultBasis', 's5Intro', 'answersIntro', 'limitsIntro', 'defaultLimitations', 'defaultConclusion', 'summaryIntro'],
+  'Künye': ['emptyFileNo', 'expertFieldHeading'],
+  'Kapsam, sorular, yöntem, sonuç': ['defaultScope', 'defaultQuestion', 'defaultAnswer', 'defaultBasis', 's5Intro', 'answersIntro', 'limitsIntro', 'defaultLimitations', 'defaultConclusion'],
   'Envanter ve kayıtlar': ['defaultInventoryIntro', 'inventoryNote', 'videoAudioNote'],
-  'Konuşmacı': ['speakerIntro', 'speakerFootnote', 'speakerVerifiedNote', 'speakerMethodNote', 'speakerCodeNote', 'speakerCodeConflict'],
+  'Konuşmacı': ['speakerIntro', 'speakerFootnote', 'speakerVerifiedSuffix', 'speakerMethodNote', 'speakerCodeNote', 'speakerCodeConflict'],
   'Köken, edinme, metadata': ['originIntro', 'originFileTimeNote', 'acqIntro', 'embeddedIntro'],
   'Ölçümler (WER, seviye)': ['werIntro', 'levelIntro'],
-  'İnceleme özeti, QC, bütünlük': ['reviewSummaryIntro', 'qcIntro', 'qcNote', 'integrityIntro', 'integrityNote'],
-  'Beyan, gizlilik, dayanak, otomatik çözümleme': ['scopeNoteText', 'privacyText', 'annexLegalText', 'asrIntro', 'asrLocal', 'asrVerify', 'enhanceText', 'techIntro', 'techNote'],
-  'Okuma metni / terim': ['readingIntro', 'termsIntro'],
-  'Teslim kontrolü / beyan alanı': ['deliveryCheckNote', 'impartialityHint', 'impartialityTemplate'],
+  'Bütünlük kaydı': ['integrityIntro', 'integrityNote'],
+  'Dayanak ve teknik ortam': ['annexLegalText', 'techIntro', 'techNote'],
+  'Okuma metni': ['readingIntro'],
+  'Teslim kontrolü / tarafsızlık': ['deliveryCheckNote', 'impartialityHint', 'impartialityTemplate'],
   'Uyarılar': ['warnLanguage', 'warnHallucination'],
   'Fizikî dosya (tutanak metinleri)': ['physicalAnnexEmpty', 'physicalIntro', 'physicalMissingWarning', 'physicalNoIndexWarning', 'physicalSignatureNote']
 };
 const usedKeys = new Set(Object.values(GROUPS).flat());
+const missingGroupKeys = [...usedKeys].filter((k) => !(k in R));
+if (missingGroupKeys.length) {
+  console.error('KALDI  envanter grubunda kaynakta olmayan anahtar: ' + missingGroupKeys.join(', '));
+  process.exit(1);
+}
 const extraLong = Object.keys(R).filter((k) => fmtValue(R[k]).length >= 60 && !usedKeys.has(k));
 if (extraLong.length) GROUPS['Diğer uzun metinler'] = extraLong;
 
-const CONDITIONAL = new Set(['embedded', 'acquisition', 'answers', 'integrity', 'wer', 'levels', 'reading', 'speakerDurations', 'terms', 's2', 's3', 'origin', 'qc', 'deliveryCheck']);
-const ANNEX_TEXT = new Set(['physicalAnnexEmpty', 'physicalIntro', 'physicalMissingWarning', 'physicalNoIndexWarning', 'physicalSignatureNote', 'annexIntro', 'annexLegalText']);
+const ANNEX_TEXT = new Set(['physicalAnnexEmpty', 'physicalIntro', 'physicalMissingWarning', 'physicalNoIndexWarning', 'physicalSignatureNote']);
 const EDIT_NOTE = {
   defaultLimitations: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim** ile kullanıcı varsayılanı olur; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik'],
   defaultConclusion: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik'],
@@ -116,11 +120,23 @@ const EDIT_NOTE = {
   impartialityHint: ['Kod sabiti (panel ipucu).', 'arayüz'],
   DEFAULT_METHOD: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik']
 };
-const usageCount = (key) => (source.match(new RegExp('REPORT_TEXT\\.' + key + '\\b', 'g')) || []).length;
+const rxEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// Doğrudan erişim (`REPORT_TEXT.key`) ve dolaylı erişim (`defaultTextFor('key')`,
+// alias haritaları, ayar listeleri) birlikte sayılır. Yalnız doğrudan erişime
+// bakmak, dinamik okunan metinleri yanlışlıkla "Kullanılmıyor" gösteriyordu.
+const usageCount = (key) => {
+  const k = rxEscape(key);
+  const patterns = [
+    new RegExp('REPORT_TEXT\\.' + k + '\\b', 'g'),
+    new RegExp("REPORT_TEXT\\[\\s*'" + k + "'\\s*\\]", 'g'),
+    new RegExp("(?:defaultTextFor|codeDefaultText|defaultTextForField)\\(\\s*'" + k + "'", 'g'),
+    new RegExp("'" + k + "'", 'g')
+  ];
+  return patterns.reduce((n, re) => n + (source.match(re) || []).length, 0);
+};
 const statusOf = (key) => {
   if (usageCount(key) === 0) return 'Kullanılmıyor (kaynakta çağrı yok) — doğrulanmadan silinmemeli';
   if (ANNEX_TEXT.has(key)) return 'Aktif · tutanak/ek belgesi';
-  if (CONDITIONAL.has(key)) return 'Aktif · koşullu';
   return 'Aktif';
 };
 
@@ -215,7 +231,7 @@ md += 'anlatır. Teknik terimler ana anlatımın zorunlu dili değildir; gerekli
 md += 'ölçüsünde ve gerektiğinde verilir.\n\n';
 
 md += '## 1) Ekranda nerede?\n\n| Ne | Yol |\n|---|---|\n';
-md += '| Kendi varsayılan metinlerim (3 metin) | Üst bar **⚙ Ayarlar** → **“Kendi varsayılan metinlerim”** |\n';
+md += `| Kendi varsayılan metinlerim (${TEXT_DEFAULT_ITEMS.length} metin) | Üst bar **⚙ Ayarlar** → **“Kendi varsayılan metinlerim”** |\n`;
 md += '| Bir dosyada yöntem/sınırlılık/sonuç | **Rapor** → belgede bölüme tıkla → **Bölüm düzenle** |\n';
 md += '| Kayıtlı metinlerim (tıkla-dolsun) | Aynı panelde, alanın altındaki **“Kayıtlı metinlerim (N)”** |\n';
 md += '| Tarafsızlık beyanı | **Rapor → Kontrol** → **“Künye: tarafsızlığı etkileyebilecek hâl beyanı”** |\n';
@@ -239,7 +255,7 @@ md += '> ' + clean(DEFAULT_METHOD).replace(/\n+/g, '\n>\n> ') + '\n\n';
 
 md += '## 4) Katalog metinleri (rapora/üst yazıya giren cümleler)\n\n';
 md += 'Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yazılır.\n';
-md += '“Kullanılmıyor” metinler **silinmez**; önce doğrulanır.\n\n';
+md += 'Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gösterir. “Kullanılmıyor” damgası yalnız doğrudan veya dolaylı çağrısı bulunmayan metne verilir; silmeden önce doğrulanır.\n\n';
 for (const [g, keys] of Object.entries(GROUPS)) {
   const rows = keys.filter((k) => k in R && val(k).length >= 60);
   if (!rows.length) continue;
@@ -292,13 +308,12 @@ md += 'kapsamı **belge çıktısıdır**.\n\n';
 md += '## 9) Danışmana sorulacaklar\n\n';
 md += 'Aşağıdakiler **hukuki/etik beyan** niteliğinde; metin değişikliğinden önce netleşmeli:\n\n';
 md += '1. `DEFAULT_METHOD` — yapılan/yapılmayan işi anlatan yöntem paragrafı.\n';
-md += '2. `scopeNoteText` — 56.12 kapsamı ve yapılmayan incelemeler.\n';
-md += '3. `annexLegalText` — **kullanılan dayanakların künyesi**: metin, doğrulanmamış mevzuat/standart atfı kullanılmamasını söyler; danışmana soru, gerçekten kullanılan rehber/standart varsa tam künyesinin (başlık, sürüm, tarih) ne olacağıdır.\n';
-md += '4. `privacyText` — kişisel veri/gizlilik sınırı.\n';
-md += '5. Otomatik çözümleme metinleri (`asrIntro`, `asrLocal`, `asrVerify`) — bilirkişi anlatımıyla sadeleştirme ve gerçek kontrol durumuna bağlama.\n';
-md += '6. `impartialityTemplate` / beyan alanı — tarafsızlığı etkileyebilecek hâl.\n';
-md += '7. `defaultLimitations`, `defaultConclusion` — sınırlılık ve sonuç çerçevesi.\n';
-md += '8. `integrityNote` — işlem günlüğü ve hash iddialarının sınırı.\n\n';
+md += '2. `annexLegalText` — **kullanılan dayanakların künyesi**: metin, doğrulanmamış mevzuat/standart atfı kullanılmamasını söyler; danışmana soru, gerçekten kullanılan rehber/standart varsa tam künyesinin (başlık, sürüm, tarih) ne olacağıdır.\n';
+md += '3. `impartialityTemplate` / beyan alanı — tarafsızlığı etkileyebilecek hâl.\n';
+md += '4. `defaultLimitations`, `defaultConclusion` — sınırlılık ve sonuç çerçevesi.\n';
+md += '5. `integrityNote` — işlem günlüğü ve hash iddialarının sınırı.\n';
+md += '6. `deliveryCheckNote` — teslim kontrol listesinin “onay değildir” sınırı.\n';
+md += '7. `techIntro`, `techNote` — teknik ortam ve araç künyesinin beyan sınırı.\n\n';
 md += '> **Not:** Uygulama hukuki görüş üretmez; bu metinler bilirkişinin beyanı/teknik\n';
 md += '> açıklamasıdır. Mevzuat maddesi ve uzmanlık alanı künyesi **doğrulanmadan** yazılmaz.\n';
 

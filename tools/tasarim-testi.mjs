@@ -1300,7 +1300,7 @@ console.log('\n[2au] Paragraf görünümü salt okunur (v2.195)');
   check('görünüm diyaloğu var', /id="paragraphDialog"/.test(html) && /id="paragraphBody"/.test(html));
   check('salt okunur notu görünür', /Salt okunur: bölümleri değiştirmez/.test(js));
   check('önerilen bölüm uzunluğu yazılı', /1–3 cümle veya 15–30 sn/.test(js));
-  check('telefonda konuşma hızlı etiketi var', /\[telefonda konuşma\]/.test(js));
+  check('telefon hızlı etiketi var', /\[telefon\]/.test(js));
 }
 
 console.log('\n[2av] Hızlı karar: Kontrol Dinle yanında + 1/2/3/4 (v2.196)');
@@ -1602,7 +1602,7 @@ console.log('\n[2bg] Delil paketi: yükleme, doğrulama, rapor (v2.208)');
   const layer = read('assets/reading-layer.css');
   check('delil yükleme düğmesi ve girişi var', /id="importDelilBtn"/.test(html) && /id="importDelilInput"/.test(html));
   check('doğrulama penceresi var', /id="delilResultDialog"/.test(html) && /id="delilResultBody"/.test(html));
-  check('kural: cihaz bilgisi beyandır', /edinme aracının beyanıdır/.test(html) || /edinme aracının beyanıdır/.test(appJs));
+  check('kural: cihaz bilgisi beyandır', /edinme aracının beyanıdır/.test(html) || /edinme aracının beyanıdır/.test(appJs) || /edinme aracının beyanıdır/.test(read('assets/help-content.js')));
   check('paket içe aktarma ve şema doğrulama var', /async function importDelilPack/.test(appJs) && /function validateDelilPack/.test(appJs));
   check('hash doğrulaması verifyHashState kullanır', /function delilFileState\([\s\S]{0,120}verifyHashState/.test(appJs));
   check('içe aktarma delil günlüğüne yazar', /Delil paketinden alındı/.test(appJs) && /SHA-256 doğrulandı/.test(appJs));
@@ -2608,7 +2608,7 @@ console.log('\n[2dh] Belge paketi UDF + DOCX (v2.331)');
   const html = read('index.html');
   const app = read('assets/app.js');
   // 1) Düğme iki biçimi söyler (kullanıcı ne indireceğini bilir).
-  check('ZIP düğmesi iki biçimi yazar', /Tüm belgeler \(UDF \+ DOCX\)/.test(app));
+  check('ZIP düğmesi iki biçimi yazar', /UDF \(UYAP\) ve DOCX \(Word kopyası\)/.test(html));
   check('ZIP ipucu Word kopyasını söyler', /Word kopyası/.test(html));
   // 2) Üretici her belge için iki biçim çağırır.
   const fn = (app.match(/async function buildDocumentsZip\([^)]*\)[\s\S]*?\n\}/) || [''])[0];
@@ -2645,7 +2645,7 @@ console.log('\n[2di] Ölü kod ve yardım metni tutarlılığı (v2.337)');
   const helpText = read('assets/help-content.js').replace(/<[^>]+>/g, ' ');
   check('yardım metni (app.js) "listede rozet duruyor" demiyor', !/listedeki Öncelik rozeti duruyor/.test(app));
   check('yardım ekranı (index.html) "listede rozet duruyor" demiyor', !/listedeki\s+Öncelik\s+rozeti\s+duruyor/.test(helpText));
-  check('yardım metni rozetin taşındığını söyler', /Öncelik rozeti v2\.186'da detayın Durum satırına taşındı/.test(app));
+  check('öncelik bilgisi detayda gösterilir', /Öncelik: \$\{label\}/.test(app));
   check('yardım geçmişi rozetin taşındığını saklar', /Öncelik rozeti v2\.186'da detayın/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
   check('yardım geçmişi v2.337 notunu saklar', /Son değişiklikler \(v2\.337\)/.test(read('docs/ARSIV/YARDIM_GECMISI.md')));
 }

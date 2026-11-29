@@ -2543,7 +2543,7 @@ gibi yanlış sonuç alınır (v2.321'de bir kez yaşandı).
 |---|---|
 | Sürüm | **v2.323** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **2417 birim + 522 şema** + rapor (44) + sürüm + tasarım yeşil |
-| Plan | [`docs/UST_YAZI_PLANI.md`](docs/UST_YAZI_PLANI.md) (v2.323 uygulandı; v2.324/325 sırada) |
+| Plan | [`UST_YAZI_PLANI.md`](UST_YAZI_PLANI.md) (v2.323 uygulandı; v2.324/325 sırada) |
 | Açık konu | **v2.324 belge ekleri düzenleme** (EK-2 teknik bilgiler, rapordan çıkarma), v2.325 ZIP |
 
 ### Ne yapıldı
@@ -2593,7 +2593,7 @@ Eksik dosyada: engel kutusu (3 madde), toast, **dosya yok**.
 Belge ekleri düzenleme: `sections` (EK-2 Teknik bilgiler) + `reportAnnex`
 (rapor içi eki belgeye çıkar, raporda kapat) + `custom`; ekle/sırala/sil;
 **taşınan bölüm raporda çizilmez** (`reportBlockRenders`); her belge için
-UDF/DOCX. Ayrıntı: `docs/UST_YAZI_PLANI.md` §10–§14.
+UDF/DOCX. Ayrıntı: `UST_YAZI_PLANI.md` §10–§14.
 
 ## YENİ OTURUM DEVRİ (v2.324) — Belge ekleri: EK-2 teknik bilgiler + ek yönetimi
 
@@ -2601,7 +2601,7 @@ UDF/DOCX. Ayrıntı: `docs/UST_YAZI_PLANI.md` §10–§14.
 |---|---|
 | Sürüm | **v2.324** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **2436 birim + 522 şema** + rapor (45) + sürüm + tasarım yeşil |
-| Plan | [`docs/UST_YAZI_PLANI.md`](docs/UST_YAZI_PLANI.md) — v2.323+324 uygulandı; v2.325 (ZIP + sayfa sayısı) sırada |
+| Plan | [`UST_YAZI_PLANI.md`](UST_YAZI_PLANI.md) — v2.323+324 uygulandı; v2.325 (ZIP + sayfa sayısı) sırada |
 | Açık konu | v2.325: ZIP (`belgeler.json`), sayfa sayısı (opt-in), rapor içi eklerin "Rapor eki N" olarak yeniden adlandırılması |
 
 ### Ne yapıldı
@@ -2746,7 +2746,7 @@ push edildi mi → Pages derlemesi bitti mi → tarayıcı önbelleği (sayfayı
 - E-imza üretilmez, UYAP'a belge gönderilmez.
 - **Rapor bilirkişi adına yazılır.** Çıktıda uygulamanın adı, sürümü veya
   varlığı anılmaz; uygulama yalnızca bilirkişinin kullandığı bilimsel araçtır.
-  Hukuki/mesleki çerçeve: [`docs/BILIRKISILIK_CERCEVESI.md`](docs/BILIRKISILIK_CERCEVESI.md).
+  Hukuki/mesleki çerçeve: [`docs/BILIRKISILIK_CERCEVESI.md`](../BILIRKISILIK_CERCEVESI.md).
 - Mevzuat atfı, madde numarası ve uzmanlık alanı künyesi **doğrulanmadan
   rapora yazılmaz**; uygulama uydurma künye üretmez.
 - Raporun işi hukuki değerlendirme değildir; uygulama bilirkişi kanaati
@@ -2758,7 +2758,7 @@ push edildi mi → Pages derlemesi bitti mi → tarayıcı önbelleği (sayfayı
 
 Rapor metinlerinin tek kaynaktan (`REPORT_TEXT`) gelmesi hedefine yönelik
 sapmalar giderildi; ayrıntı ve durum için
-[`docs/BILINEN_SORUNLAR.md`](docs/BILINEN_SORUNLAR.md) dosyasına bakın.
+[`docs/BILINEN_SORUNLAR.md`](../BILINEN_SORUNLAR.md) dosyasına bakın.
 
 Rapor metni sapmaları v2.0'da çözüldü. `app.js` okunabilirliği Prettier ile
 biçimlendirilerek giderildi (`.prettierrc.json`; `npx prettier --config
@@ -2848,8 +2848,8 @@ Her sürüm güncellemesinde **üç yer birlikte** artırılır:
 Ayrıca `index.html`'deki `assets/app.js?v=…` ve `assets/app.css?v=…`
 parametreleri güncellenir (tarayıcı önbelleğini kırmak için).
 
-Sürüm geçmişi: [`CHANGELOG.md`](CHANGELOG.md). Yol haritası:
-[`docs/YOL_HARITASI.md`](docs/YOL_HARITASI.md).
+Sürüm geçmişi: [`CHANGELOG.md`](../../CHANGELOG.md). Yol haritası:
+[`docs/YOL_HARITASI.md`](../YOL_HARITASI.md).
 
 ## Commit dili
 
@@ -3890,7 +3890,7 @@ etmelidir.
    `REPORT_TEXT`; konuşmacı eşleşmesi isim VE `speakerId`.
 10. **Ölçülemeyen iddia yok:** "düzeltildi" demek için önce/sonra ölçümü ver.
 
-Ayrıntılı standartlar: [`docs/STANDARTLAR.md`](docs/STANDARTLAR.md).
+Ayrıntılı standartlar: [`docs/STANDARTLAR.md`](../STANDARTLAR.md).
 
 ### Önerilen çalışma ritmi
 
@@ -4379,7 +4379,7 @@ istedi. Gözlem bayrakları tek tanım noktasına taşındı:
   yalnız bilinen anahtarları basar/sayar.
 
 **Yeni gözlem bayrağı eklemek için tek zorunlu değişiklik `OBS_DEFS`'e bir
-satır.** Ayrıntı: [`docs/ALAN_SISTEMI.md`](docs/ALAN_SISTEMI.md).
+satır.** Ayrıntı: [`docs/ALAN_SISTEMI.md`](../ALAN_SISTEMI.md).
 
 ### Ölçüm (gerçek Chromium + CDP)
 
@@ -4650,8 +4650,8 @@ model değiştirilmez; çıktı yine taslak olur ve rapora kendiliğinden girmez
 
 ## PLANLAMA (v2.208 sonrası) — Delil Tier 1 uygulandı; diğerleri öneri
 
-Ayrıntılı seçenekler: [`docs/GELECEK_PLANI.md`](docs/GELECEK_PLANI.md).
-Delil standardı ve `delil.json`: [`docs/DELIL_EDINME.md`](docs/DELIL_EDINME.md).
+Ayrıntılı seçenekler: [`docs/GELECEK_PLANI.md`](../GELECEK_PLANI.md).
+Delil standardı ve `delil.json`: [`docs/DELIL_EDINME.md`](../DELIL_EDINME.md).
 
 **Durum:** **Delil Tier 1 v2.208'de uygulandı.** Bu bölümdeki diğer özellikler
 uygulanmadı; sürüm numarası verilmedi. Uygulanmadan önce ölçüm, test ve
@@ -5380,7 +5380,7 @@ tasarım denetimi** ile başla; rapor işine ondan sonra geç.
 | Git | `main` = `origin/main` = `d1cc6da` |
 | Pages | `built` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.226** |
-| Açık konu | **Rapor ekranı + şablon yeniden tasarımı** (plan: `docs/RAPOR_EKRANI_PLANI.md`) |
+| Açık konu | **Rapor ekranı + şablon yeniden tasarımı** (plan: `RAPOR_EKRANI_PLANI.md`) |
 
 ### KULLANICI TALİMATI (değişmez — yeni oturumun ilk işi)
 
@@ -5394,7 +5394,7 @@ tasarım denetimi** ile başla; rapor işine ondan sonra geç.
 > gerekirse rapor revizyonu** gibi bölümler daha iyi planlanmalı."
 
 **Yeni oturum ÖNCE plan yapar, sonra kod yazar.** Plan belgesi:
-[`docs/RAPOR_EKRANI_PLANI.md`](docs/RAPOR_EKRANI_PLANI.md) — ekran mimarisi
+[`RAPOR_EKRANI_PLANI.md`](RAPOR_EKRANI_PLANI.md) — ekran mimarisi
 (3 bölge), veri modeli (sıra + ekler), karar soruları, faz planı (v2.227+).
 
 ### Bu oturumda yapılanlar (v2.218–v2.226)
@@ -5464,7 +5464,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
 Beklenen: **1277 birim + 517 şema** yeşil; sürüm **2.226**; `git status` temiz.
-Sonra **`docs/RAPOR_EKRANI_PLANI.md`** okunur, §5 soruları kullanıcıya sorulur
+Sonra **`RAPOR_EKRANI_PLANI.md`** okunur, §5 soruları kullanıcıya sorulur
 ve **v2.227 — Rapor ekranı IA (3 bölge)** ile başlanır.
 
 ### Kullanıcı kararları (bu oturumdan, geçerli)
@@ -5720,7 +5720,7 @@ sürüm + tasarım yeşil. Yeni: `birim [82]` (sıra/numara/TOC/ek/özel ek/revi
 | Sürüm | **v2.237** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **1400 birim + 517 şema** + rapor/sürüm/tasarım yeşil |
 | Git | yerel değişiklik (commit/push kullanıcı onayı bekliyor) |
-| Denetim/plan | [`docs/DENETIM_VE_PLAN.md`](docs/DENETIM_VE_PLAN.md) |
+| Denetim/plan | [`DENETIM_VE_PLAN.md`](DENETIM_VE_PLAN.md) |
 | Açık konu | **Rapor biçimi (v2.238)** — 5 karar sorusu kullanıcıda |
 
 ### Bu sürümde yapılan (tek konu: liste etkileşimi)
@@ -5738,7 +5738,7 @@ sürüm + tasarım yeşil. Yeni: `birim [82]` (sıra/numara/TOC/ek/özel ek/revi
 ### SIRADAKİ İŞ — v2.238 Rapor biçimi (kullanıcı kararı gerek)
 `case.report.format` (font + punto + marj + yön) → HTML + yazdırma(`@page`) +
 DOCX + UDF. **Resmî UDF varsayılanı sessizce DEĞİŞTİRİLMEZ.** Karar soruları:
-`docs/DENETIM_VE_PLAN.md` §1 (marj mm, UDF font, yatay, PDF yöntemi, punto aralığı).
+`DENETIM_VE_PLAN.md` §1 (marj mm, UDF font, yatay, PDF yöntemi, punto aralığı).
 
 ## YENİ OTURUM DEVRİ (v2.238) — Rapor biçimi (font · punto · marj · yön)
 
@@ -7332,7 +7332,7 @@ kontrol bekliyor. Paylaşılan `2026_TEST.udf` / `2026_TEST.docx` incelendi.
 |---|---|
 | Sürüm | **v2.284** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **1929 birim + 522 şema** + rapor/sürüm/tasarım yeşil |
-| Açık konu | **Serbest tasarım planı** (`docs/RAPOR_SERBEST_TASARIM.md`): v2.285 başlık düzenleme + numara biçimi, v2.286 profil düğmelerinin kaldırılması, v2.287 serbest blok, v2.288 kullanıcı profilleri. Gömme kümeleme (atamasız) ve Kişiler panelinin taşınması. |
+| Açık konu | **Serbest tasarım planı** (`RAPOR_SERBEST_TASARIM.md`): v2.285 başlık düzenleme + numara biçimi, v2.286 profil düğmelerinin kaldırılması, v2.287 serbest blok, v2.288 kullanıcı profilleri. Gömme kümeleme (atamasız) ve Kişiler panelinin taşınması. |
 
 ### Ölçülen kullanıcı şikâyetleri ve karşılıkları
 
@@ -7373,7 +7373,7 @@ konuşmacı kümeleme ve Kişiler panelinin taşınması.
 | Testler | `bash tools/test.sh` → **1929 birim + 522 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` = **7519eed** |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.284** |
-| Plan | [`docs/RAPOR_SERBEST_TASARIM.md`](docs/RAPOR_SERBEST_TASARIM.md) (onaylandı) |
+| Plan | [`RAPOR_SERBEST_TASARIM.md`](RAPOR_SERBEST_TASARIM.md) (onaylandı) |
 
 ### v2.285 — Başlık düzenleme + numara biçimi (İLK İŞ)
 
@@ -7488,7 +7488,7 @@ konuşmacı kümeleme ve Kişiler panelinin taşınması.
 6. **Yeni numara kipi eklerken** `REPORT_NUMBERING`, `reportNumberToken`,
    `reportSubHeadings`, TOC ve üç çıktı testleri birlikte güncellenir.
 
-### Sıradaki iş (plan: `docs/RAPOR_SERBEST_TASARIM.md`)
+### Sıradaki iş (plan: `RAPOR_SERBEST_TASARIM.md`)
 
 1. **v2.286 — Profil düğmeleri kaldırılır** (tanımlar geri uyum için kalır).
 2. **v2.287 — Serbest blok** (`free:` anahtarı; `normalizeReportLayout` ve
@@ -7730,7 +7730,7 @@ kalıyordu. İki “EKLER” yanıltıcıydı.
 bir yerleşim alanı; taşınan bölüm gövde sırasından çıkar, EKLER altında
 `EK-N. <bölüm başlığı>` olarak basılır; içerik üreticisi aynı kalır (kopya yok),
 alt başlıklar `EK-N.1`, üç çıktı aynı, onay + Ctrl+Z. Kanıt etkilenmez.
-Ayrıntı: `docs/RAPOR_SERBEST_TASARIM.md` §v2.291.
+Ayrıntı: `RAPOR_SERBEST_TASARIM.md` §v2.291.
 
 ## YENİ OTURUM DEVRİ (v2.291) — Bölümü EKLER altına taşıma
 
@@ -7924,7 +7924,7 @@ Kullanıcı, çözümlemedeki kolaylığın (**tümünü çözümle · dosya baz
 Yani deşifre gelince her bölümün konuşmacısı **makul bir başlangıç** olarak dolu
 gelsin; uzman yalnız **hatalı olanları** düzeltsin.
 
-**Ayrıntılı plan:** [`docs/KONUSMACI_ON_ATAMA.md`](docs/KONUSMACI_ON_ATAMA.md).
+**Ayrıntılı plan:** [`docs/KONUSMACI_ON_ATAMA.md`](../KONUSMACI_ON_ATAMA.md).
 Bu bölüm yalnız **özet**tir; sıra: **v2.301 → v2.302 → v2.303**.
 
 ### Dürüst çerçeve (DEĞİŞMEZ)
@@ -8280,7 +8280,7 @@ Delil D2 (Rust CLI), D3/D4 (imaj), Ollama LLM, Tauri. Ayrıntı:
 | Testler | `bash tools/test.sh` → **2193 birim + 522 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` = **d868f29** (push edildi) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.311** |
-| Denetim | [`docs/UCTAN_UCA_DENETIM.md`](docs/UCTAN_UCA_DENETIM.md) (OKU) |
+| Denetim | [`docs/UCTAN_UCA_DENETIM.md`](../UCTAN_UCA_DENETIM.md) (OKU) |
 
 ### Bu oturumda yapılanlar (v2.307–v2.311)
 | Sürüm | Konu |
@@ -10431,7 +10431,7 @@ dümdüz tek liste, ben açar/kapatır/sıralarım."
 iskeleti sıfırdan yapsın. Burada daha fazla olması lazım; bazıları çalışmıyor, hâlâ sorun var.
 Sen yeni oturuma devret, o sıfırdan yapsın burayı, bu raporu."
 
-**Yeni oturum İLK İŞ:** [`docs/ISKELET_YENIDEN.md`](docs/ISKELET_YENIDEN.md) belgesini oku.
+**Yeni oturum İLK İŞ:** [`ISKELET_YENIDEN.md`](ISKELET_YENIDEN.md) belgesini oku.
 O belge: kullanıcının net isteği, bugünkü çelişkiler (model hâlâ ek/annex içeriyor ama UI
 gizliyor), HEDEF düz model, kod haritası (dosya/satır/fonksiyon), yeniden yapım adımları,
 bu oturumda yaşanan tuzaklar (kodlama bozulması, index.html regex div kırdı, indeks tabanlı
@@ -10723,3 +10723,24 @@ EKLER gösterebilir. **Yama yapma; tek konu = tek sürümde temiz yeniden yap.**
 - Rapor kâğıdından **bölüm aç/kapa** (⚙ yanında göz simgesi) — istenirse.
 - Gear eşlemesini **Biçim** sekmesine de genişletmek (tablo stili/yoğunluk hedefleri).
 - Kalan rapor sunumu işleri: gerçek A4 sayfa kırılması, UDF yatay tablo genişliği.
+
+---
+
+## v2.414 — Temizlik, belge tazeliği ve ölü metin (2026-11-29)
+
+- **Ölü metin/fonksiyon:** v2.411–v2.413'te kaldırılan bölümlerin 28 `REPORT_TEXT`
+  anahtarı ve `reportAsrRows` silindi; `surum-testi` geri gelmelerini engeller.
+- **Metin envanteri:** `usageCount` artık `defaultTextFor('...')`, alias haritaları
+  ve tırnaklı anahtar geçişlerini sayar. 10 aktif metnin yanlış “Kullanılmıyor”
+  damgası kalktı; kaynakta olmayan grup anahtarı testi kırar.
+- **Sürüm notları:** `VERSION_NOTICES` 320 → 41 (son 40 + kritik v2.87). Eskiler
+  `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` içinde; pencere arşive yönlendirir.
+  `app.js` 1,33 MB → 1,19 MB (yaklaşık 147 KB azaldı).
+- **Demo:** 36 → 24 bölüm; kaldırılmış bölüm anahtarları ve ölü `report.fields`
+  temizlendi; ses baytları korundu.
+- **Düzen:** 7 tarihsel plan `docs/ARSIV/` altına taşındı; `docs/ARSIV/OKUBENI.md`
+  dizini eklendi. Tüm relative bağlantılar denetlendi (0 kırık).
+- **Belgeler:** README, OZELLIKLER, DELIL_EDINME, BILINEN_SORUNLAR, MIMARI,
+  UST_YAZI_STANDARDI ve AGENTS güncel duruma eşlendi.
+- **Testler:** 2988 birim + 570 şema + rapor/sürüm/tasarım yeşil; gerçek
+  Chromium'da ana ekran ve rapor görünümü açıldı (v2.414 notu görünür).

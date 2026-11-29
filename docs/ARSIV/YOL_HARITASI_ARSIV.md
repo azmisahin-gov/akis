@@ -1104,8 +1104,8 @@ panel kaydırması **158 → 0** (1440), 1280/1100'de **95/99**.
 
 ## Planlanan çalışmalar (uygulanmadı)
 
-Ayrıntılı seçenekler ve öneriler: [`GELECEK_PLANI.md`](GELECEK_PLANI.md).
-Delil standardı ve `delil.json`: [`DELIL_EDINME.md`](DELIL_EDINME.md).
+Ayrıntılı seçenekler ve öneriler: [`GELECEK_PLANI.md`](../GELECEK_PLANI.md).
+Delil standardı ve `delil.json`: [`DELIL_EDINME.md`](../DELIL_EDINME.md).
 
 Öncelik sırası (kullanıcı kararı):
 
@@ -1160,7 +1160,7 @@ Delil standardı ve `delil.json`: [`DELIL_EDINME.md`](DELIL_EDINME.md).
 8. **Uzun vade:** Tauri; tam Rust yeniden yazım en son.
 
 Ayrıntılı tablo, emek/risk ve karar bekleyen sorular:
-[`GELECEK_PLANI.md` §11](GELECEK_PLANI.md).
+[`GELECEK_PLANI.md` §11](../GELECEK_PLANI.md).
 
 Kalan maddeler **uygulanmadı**; sürüm numarası verilmedi.
 
@@ -1178,7 +1178,7 @@ v1 kapsamındaki çalışmalar tamamlanmış ve `main` dalında yayındadır.
 | 1.6 | Gelişmiş deşifre editörü | Tamamlandı |
 | 1.7 | Dijital delil güvenliği | Tamamlandı |
 
-Mevcut özelliklerin tam listesi için [`OZELLIKLER.md`](OZELLIKLER.md) dosyasına
+Mevcut özelliklerin tam listesi için [`OZELLIKLER.md`](../OZELLIKLER.md) dosyasına
 bakın.
 
 ## v2 — Sıradaki çalışma
@@ -1333,7 +1333,7 @@ Bilinmeyen (ileri sürüm) anahtarlar kayıtta korunur, rapora basılmaz;
 `mergeCases` gözlemleri OR'lar. ≤600 px'te tek "Gözlem" düğmesi + panel.
 Ölçüm: 1440/900 alt şerit 30 px; 360 31 px; kırpılan 0; JS hatası 0.
 Koruyan test: `sema` [3e] + `birim` [75] + `rapor` Senaryo 6 + `tasarim` [2bc].
-Ayrıntı: [`ALAN_SISTEMI.md`](ALAN_SISTEMI.md).
+Ayrıntı: [`ALAN_SISTEMI.md`](../ALAN_SISTEMI.md).
 
 ### v2.202 — Rapora "Okuma metni" (tamamlandı)
 
@@ -2613,19 +2613,19 @@ v1 incelemesinde üç rapor oluşturucu arasında dokuz metin sapması bulundu;
 en ciddisi "Çözümleme uyarısı" bilgisinin yalnızca önizlemede görünüp DOCX ve
 UDF çıktısında kaybolmasıydı. Tüm sapmalar giderildi ve tekrar oluşmasını
 önlemek için `tools/rapor-tutarlilik-testi.mjs` eklendi. Ayrıntı:
-[`BILINEN_SORUNLAR.md`](BILINEN_SORUNLAR.md).
+[`BILINEN_SORUNLAR.md`](../BILINEN_SORUNLAR.md).
 
 ### v2.1 — Deşifre ve kontrol çalışma alanı (tamamlandı)
 
 Uzmanın en çok zaman geçirdiği alan yeniden tasarlandı. Klavye kısayolları,
 aktif bölüm odağı, bölüm filtresi, oynatma hızı ve denetim ilerlemesi eklendi.
 Ayrıca metin geçmişinin her tuş vuruşunda kaydedilmesi hatası ve kirlenmiş
-geçmiş giderildi. Ayrıntı: [`../CHANGELOG.md`](../CHANGELOG.md).
+geçmiş giderildi. Ayrıntı: [`../CHANGELOG.md`](../../CHANGELOG.md).
 
 ### v2.2–v2.8 — Araç ve doğruluk katmanı (tamamlandı)
 
-Ayrıntı [`../CHANGELOG.md`](../CHANGELOG.md) ve
-[`OZELLIKLER.md`](OZELLIKLER.md) dosyalarında:
+Ayrıntı [`../CHANGELOG.md`](../../CHANGELOG.md) ve
+[`OZELLIKLER.md`](../OZELLIKLER.md) dosyalarında:
 
 - v2.2: hassas sınır ayarı, yakınlaştırılmış dalga formu, odak modu.
 - v2.3: kanal seçimi (sol/sağ/stereo), gözlem işaretleri, böl/birleştir.

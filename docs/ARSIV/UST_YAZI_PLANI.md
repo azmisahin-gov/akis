@@ -1,7 +1,10 @@
 # Üst yazı ve belge ekleri — düzenleme önerisi
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 **Durum:** v2.323–v2.325 UYGULANDI. Görsel/biçim standardı için ayrıca
-[`UST_YAZI_STANDARDI.md`](UST_YAZI_STANDARDI.md) ve değerlendirmesi
+[`UST_YAZI_STANDARDI.md`](../UST_YAZI_STANDARDI.md) ve değerlendirmesi
 [`UST_YAZI_STANDARDI_DEGERLENDIRME.md`](UST_YAZI_STANDARDI_DEGERLENDIRME.md).
 **Tarih:** 2026-11-25 · **Taban sürüm:** v2.322.
 

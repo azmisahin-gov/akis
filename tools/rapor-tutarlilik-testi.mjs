@@ -735,12 +735,12 @@ console.log('\n[Senaryo 19] teknik ortam alanları (v2.222)');
   const Ho = htmlText(off), Uo = await udfText(off), Do = await docxText(off);
   check(
     'varsayılan: teknik bölüm KAPALI (üç çıktıda yok)',
-    !Ho.includes(REPORT_TEXT.techHeading) && !Uo.includes(REPORT_TEXT.techHeading) && !Do.includes(REPORT_TEXT.techHeading)
+    !Ho.includes(SEC_TITLE.tech) && !Uo.includes(SEC_TITLE.tech) && !Do.includes(SEC_TITLE.tech)
   );
 
   const on = mk({ tech: true }, { workstation: 'PC-1', os: 'Windows 11', software: 'Araç 1.0' });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
-  checkShared('teknik bölüm başlığı', REPORT_TEXT.techHeading, H, U, D);
+  checkShared('teknik bölüm başlığı', SEC_TITLE.tech, H, U, D);
   checkShared('iş istasyonu değeri', 'PC-1', H, U, D);
   checkShared('işletim sistemi değeri', 'Windows 11', H, U, D);
   checkShared('yazılım değeri', 'Araç 1.0', H, U, D);
@@ -1151,7 +1151,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   ];
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // v2.268: süre/aralık AYRI tabloda; ana tablonun NOT hücresi sıkışmaz.
-  checkShared('süre tablosu başlığı', REPORT_TEXT.speakerDurationHeading, H, U, D);
+  checkShared('süre tablosu başlığı', SEC_TITLE.speakerDurations, H, U, D);
   checkShared('süre tablosu sütunları', REPORT_TEXT.speakerDurationHeaders[2], H, U, D);
   checkShared('süre değeri', '00:10', H, U, D);
   checkShared('ilk/son duyulma', '00:00:10.000', H, U, D);
@@ -1193,7 +1193,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   ];
   c.report = { sections: { ...RECORD_SECTIONS, readingText: true } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('süre tablosu', REPORT_TEXT.speakerDurationHeading, H, U, D);
+  checkShared('süre tablosu', SEC_TITLE.speakerDurations, H, U, D);
   checkShared('süre/tarih dipnotu', REPORT_TEXT.speakerFootnote, H, U, D);
   // EK-5 üç alt tablo
   checkShared('anahtar: konuşmacı kodları', 'Konuşmacı kodları', H, U, D);

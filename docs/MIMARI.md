@@ -125,7 +125,7 @@ kademeli plan: [`ALAN_SISTEMI.md`](ALAN_SISTEMI.md).
 `app.js` şu katmanları içerir:
 
 1. **Sabitler ve durum.** `REPORT_TEXT` (rapor metinleri), `REPORT_TYPES`
-   (merci türüne göre kapak terminolojisi), `ASR_MODELS` (çözümleme modelleri),
+   (merci türüne göre rapor etiketleri), `ASR_MODELS` (çözümleme modelleri),
    `appState`, IndexedDB yardımcıları. Veri yapısı `schema.js`'ten gelir.
 2. **Kalıcılık.** Dosya bilgileri `localStorage` (`mihenk.pro.cases.v1`
    anahtarı — eski MİHENK kayıtlarıyla uyumluluk için korunur), ses kayıtları

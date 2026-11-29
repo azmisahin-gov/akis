@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.413.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.414.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.414 — Temizlik, belge tazeliği ve ölü metin
+
+**KULLANICI NE GÖRECEK:** Raporun görünür içeriği **değişmedi**. Ayarlar →
+“Kendi varsayılan metinlerim” panelindeki iki konum etiketi düzeltildi: kaldırılmış
+“Ek” kavramı yerine **“Rapor · hukuki ve yöntemsel dayanaklar”** ve
+**“Belgeler / Teslim · kontrol listesi”** yazıyor. Demo paketi 24 bölümlü güncel
+yapıya çekildi; `OKUBENI.md` artık “EK-5” yerine **Belgeler / Teslim** diyor.
+
+- **Ölü metin:** v2.411–v2.413'te kaldırılan kapak, künye, özet, inceleme özeti
+  ve son kontrol listesinden kalan **28 `REPORT_TEXT` anahtarı** silindi
+  (`rs*` grubu, `techHeading`, `speakerDurationHeading`, `deliveryCheckTitle`,
+  `expertTitleHeading`, `reportNoLabel`, `fileMissing`, `defaultField`,
+  `speakerVerifiedNote`, fizikî dosya başlıkları). Kaldırılan ASR tablosunun ölü
+  `reportAsrRows` üreteci de silindi.
+- **Metin envanteri:** `tools/metin-envanteri.mjs` artık `defaultTextFor('...')`
+  ve alias haritaları gibi **dolaylı erişimi** sayar. Önceki sürüm 10 aktif
+  metni yanlışlıkla “Kullanılmıyor” gösteriyordu. Kaynakta bulunmayan grup
+  anahtarı artık testi kırar; 12 kaldırılmış anahtar gruptan çıkarıldı.
+- **Belge tazeliği:** README'deki “dokuz ana bölüm / inceleme özeti” iddiası,
+  OZELLIKLER'deki 19 bölüm ve kalite kontrolü satırları, DELIL_EDINME'deki
+  v2.213 sürüm iddiası ve BILINEN_SORUNLAR'daki Prettier notu düzeltildi.
+- **Düzen:** Yedi tarihsel plan `docs/ARSIV/` altına taşındı; `docs/ARSIV/OKUBENI.md`
+  dizini eklendi. `AGENTS.md` yalnız güncel durumu gösterir.
+- **Demo:** 36 → 24 bölüm; kaldırılmış bölüm anahtarları ve ölü `report.fields`
+  verisi temizlendi; ses baytları değişmedi.
+- **Sürüm notları:** `VERSION_NOTICES` 320 → 41 kayıt (son 40 + kritik v2.87).
+  Eski 279 not `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` dosyasına taşındı; pencere
+  yalnız son 40 sürümü gösterir ve arşive yönlendirir. `app.js` ~147 KB küçüldü.
+- **Nöbetçi:** `surum-testi` silinen 28 metin anahtarının geri gelmesini;
+  `metin-envanteri` kaynakta olmayan grup anahtarını denetler.
+- **Sıradaki iş:** kullanıcı seçecek (v2.415).
 
 ## v2.413 — Sekiz tekrar bölüm kaldırıldı
 

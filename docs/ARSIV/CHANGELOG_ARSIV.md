@@ -1077,7 +1077,7 @@ sığmayan araçlar alt satıra iner (depo kuralı: **kırpma yok, sarma var**).
 **Ayrıca:** dışarıdan gelen **`AKIS_UST_YAZI_STANDARDI_V1.md`** incelendi;
 `docs/UST_YAZI_STANDARDI.md` olarak **docs/** altına alındı (kök dizin herkese
 açık yayınlanır) ve değerlendirme yazıldı:
-[`docs/UST_YAZI_STANDARDI_DEGERLENDIRME.md`](docs/UST_YAZI_STANDARDI_DEGERLENDIRME.md).
+[`UST_YAZI_STANDARDI_DEGERLENDIRME.md`](UST_YAZI_STANDARDI_DEGERLENDIRME.md).
 Standart, mevcut mimariyi (üç katman, EK-1 sabit, tek kopya, `Rapor eki N`,
 sayfa sayısının belgeye yazılmaması) **doğruluyor**; görsel biçim (12 pt,
 `T.C.`/`Sayı:` kaldırma, `Dosya No:`/`Konu:`/`İlgi:`, imza bloğu, `Ek:` listesi,
@@ -3782,7 +3782,7 @@ uygulamanın içinde **yazılı rehber** hâline getirildi (davranış değişme
   kelime"** bölümü: kontrol durumu ile gözlem işaretini ayırır; "Onaylandı"nın
   ne demek olduğunu, üst üste ile çelişmediğini, belirsizin ayrı bir durum
   olduğunu, tek kelimede Onaylandı/Anlaşılmadı/Belirsiz seçimini açıklar.
-- Aynı rehber belgede: [`docs/STANDARTLAR.md`](docs/STANDARTLAR.md) **§12**.
+- Aynı rehber belgede: [`docs/STANDARTLAR.md`](../STANDARTLAR.md) **§12**.
 - `STANDARTLAR.md` §6 gözlem listesi güncel 6 işarete çekildi (telefon +
   sessizlik eklendi) ve hızlı etiketin **imleç konumuna** eklendiği yazıldı.
 
@@ -5050,8 +5050,8 @@ standardımızı kuralım. Edinme ayrı bir araçla olsun, AKİS yalnız doğrul
   `delil.json` + `delil.log` + ZIP üretir.
 - `tools/edinme/BASLAT.bat` yönetici PowerShell açar.
 - Kurgusal test: `-Simulate` (diskpart/cihaz bilgisi atlanır).
-- Ayrıntı: [`docs/DELIL_EDINME.md`](docs/DELIL_EDINME.md) ve
-  [`tools/edinme/OKUBENI.md`](tools/edinme/OKUBENI.md).
+- Ayrıntı: [`docs/DELIL_EDINME.md`](../DELIL_EDINME.md) ve
+  [`tools/edinme/OKUBENI.md`](../../tools/edinme/OKUBENI.md).
 
 ### DEĞİŞMEZ KURALLAR
 
@@ -5071,7 +5071,7 @@ standardımızı kuralım. Edinme ayrı bir araçla olsun, AKİS yalnız doğrul
 - PowerShell edinme aracı bu ortamda (Linux, USB yok) **çalıştırılmadı**;
   yalnız şema/import/rapor tarafı test edildi. Gerçek delilden önce kurgusal
   USB'de 3–5 deneme şart.
-- Tier 2 (tam DD imajı) henüz yok; plan [`docs/GELECEK_PLANI.md`](docs/GELECEK_PLANI.md).
+- Tier 2 (tam DD imajı) henüz yok; plan [`docs/GELECEK_PLANI.md`](../GELECEK_PLANI.md).
 
 ### Koruyan testler
 
@@ -5228,7 +5228,7 @@ güncellemek gerekmez.
 - `tasarim` [2bd] (13 kontrol): kopya etiket kalmadı, rozet/filtre tek kaynak.
 - Rapor tutarlılığı ve tarayıcı davranışı değişmedi.
 
-Ayrıntı ve kalan alan aileleri: [`docs/ALAN_SISTEMI.md`](docs/ALAN_SISTEMI.md).
+Ayrıntı ve kalan alan aileleri: [`docs/ALAN_SISTEMI.md`](../ALAN_SISTEMI.md).
 
 ## v2.203 — Alan tanımlama sistemi ve iki yeni gözlem işareti
 
@@ -5295,7 +5295,7 @@ Rapor GÖZLEM hücresi: `telefon görüşmesi, sessizlik (konuşma yok)`; bilinm
 `tasarim` [2bc] (11).
 
 Ayrıntılı desen, sınırlar ve diğer alan aileleri için kademeli plan:
-[`docs/ALAN_SISTEMI.md`](docs/ALAN_SISTEMI.md).
+[`docs/ALAN_SISTEMI.md`](../ALAN_SISTEMI.md).
 
 ### Bilinen sınır
 
@@ -7664,7 +7664,7 @@ Kanıt: tek bir `!important` eklendi → KALDI; geri alındı → geçti.
 - Kazanç: bundan sonraki düzeltmelerde "başka panel bozuldu" riskini azaltan
   bir ölçüm ve nöbetçi var.
 
-Ayrıntı: [`docs/CSS_BORCU.md`](docs/CSS_BORCU.md).
+Ayrıntı: [`docs/CSS_BORCU.md`](../CSS_BORCU.md).
 
 ## v2.137 — Rapor kâğıdı dar ekranda kırpılmıyor
 

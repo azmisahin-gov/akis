@@ -1,5 +1,8 @@
 # Rapor Biçimi Denetimi, Eski Notlar Durumu ve Yapılacaklar
 
+> **TARİHSEL BELGE (v2.414 arşivi).** Bu plan kapandı; güncel davranış için
+> `docs/OZELLIKLER.md`, `docs/MIMARI.md` ve kök `AGENTS.md` okunur.
+
 Bu belge, 2026-11-24 tarihli oturumda yapılan **ölçümsüz analiz** (kaynak
 okuma) sonucu hazırlanmıştır. Amaç: (1) raporun ekran görünümü ve UDF/DOCX/PDF
 çıktılarındaki **biçim ayarlarının** bugünkü durumunu saptamak, (2) geçmişte
