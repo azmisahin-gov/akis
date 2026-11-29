@@ -7,7 +7,8 @@
 > notlarındadır. Yeni iş için sıra yeniden belirlenecek.
 >
 > **v2.408 tamamlandı** (yardım ekranı ve belge tazeliği). **v2.409 tamamlandı**
-> (rapor içi ek katmanı kaldırıldı). **Sıradaki konu: v2.410 yeni konu seçimi.**
+> (rapor içi ek katmanı kaldırıldı). **v2.410 tamamlandı** (rapor sayfasının dört
+> köşesi). **Sıradaki konu: v2.411 yeni konu seçimi (kullanıcı belirleyecek).**
 
 > **Not:** Bu belge v2.401–v2.406 turunun planıdır ve **kapandı**; yeni işler için yeni plan yazılır. Aşağıdaki bölümler tarihsel kayıttır.
 

@@ -1,4 +1,4 @@
-# Özellikler (v2.409 — mevcut durum)
+# Özellikler (v2.410 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -65,9 +65,18 @@ ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakı
 - **Dosya adları:** `UstYazi_<no>_<tarih>`, `EK-01_…_<tarih>`; tek ZIP düğmesi (çift indirme kaldırıldı).
 - Eski `reportAnnex` ekleri **bölüm ekine** göç eder; ölü alanlar kaldırıldı.
 
+## Rapor sayfasının dört köşesi (v2.410)
+
+- **Sol üst:** `BİLİRKİŞİ RAPORU` · **sağ üst:** `RAPOR NO` · **sol alt:** `RAPOR TARİHİ` · **sağ alt:** `Sayfa N / M`.
+- **Kaldırıldı:** üst bilgide `Dosya No`, alt bilgide `56.12` uzmanlık alanı. Bu bilgiler **kapakta ve künyede** durur; veri kaybı yok.
+- **Tek kaynak:** `reportChrome(c)`; HTML `@page` margin box, DOCX `header1.xml`/`footer1.xml` ve ekran şeridi aynı metni okur.
+- **Boş alan uydurulmaz:** rapor no/tarih yoksa köşe boş kalır. Ek/tutanak belgelerinde kapak başlığı basılmaz.
+- **Üst yazı** kendi standardını korur (Dosya No / ÜST YAZI / uzmanlık / sayfa).
+- **UDF:** sayfa üst/alt bilgisi yok (şemada doğrulanmış alan yok); taklit edilmez.
+
 ## Kurumsal belge tasarımı (v2.386)
 
-- **Üst/alt bilgi:** solda Dosya No / uzmanlık alanı, sağda BİLİRKİŞİ RAPORU / gerçek “Sayfa N / M”; 8–9 pt koyu gri, ince çizgi. DOCX `PAGE`/`NUMPAGES`, HTML `@page` margin box (`counter(page)`).
+- **Üst/alt bilgi:** v2.410 dört köşe düzeni (yukarıda); 8–9 pt koyu gri, ince çizgi. DOCX `PAGE`/`NUMPAGES`, HTML `@page` margin box (`counter(page)`).
 - **Kapak:** `MAHKEMESİNE` (kesme işaretsiz), BİLİRKİŞİ RAPORU en belirgin, kutusuz.
 - **Künye:** iki sütunlu sade (varsayılan) / klasik tablo; uzun alanlar tam genişlik; bilgi kaybı yok.
 - **Tablo:** nötr gri (varsayılan) / koyu mavi; seçim Rapor → Ayarlar → Biçim.

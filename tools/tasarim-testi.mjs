@@ -2971,14 +2971,16 @@ console.log('\n[2dx] Kapak sırası + yazdırma üst/alt bilgi (v2.363)');
   check('iskelette thead/tfoot var', /<thead>[\s\S]{0,200}<tfoot>/.test(html));
   check('üst/alt bilgi konakları var', /id="printChromeHdr"/.test(html) && /id="printChromeFtr"/.test(html));
   check('ekranda iskelet gizli', /\.print-chrome > thead,[\s\S]{0,80}\.print-chrome > tfoot \{ display: none; \}/.test(css));
-  // v2.386 — üst/alt bilgi akış iskeletinde DEĞİL, @page margin box'larında.
-  check('yazdırmada üst bilgi @page kutusunda', /@top-left \{ content: \$\{cssStr\(fileNo\)\}/.test(app) && /counter\(page\)/.test(app));
+  // v2.410 — üst/alt bilgi akış iskeletinde DEĞİL, @page margin box'larında.
+  check('yazdırmada üst bilgi @page kutusunda', /@top-left \{ content: \$\{cssStr\(chrome\.topLeft\)\}/.test(app) && /counter\(page\)/.test(app));
   check('yazdırmada alt bilgi @page kutusunda', /@bottom-right \{ content: "Sayfa " counter\(page\)/.test(app));
   check('akış iskeleti yazdırmada gizli', /\.print-chrome > thead,[\s\S]{0,120}\.print-chrome > tfoot \{ display: none; \}/.test(css));
   check('iskelet render çağrısı bağlı', /renderPrintChrome\(c\);/.test(app));
-  // DOCX üst/alt bilgi: 3 sütun + sayfa alanları.
-  check('DOCX üst bilgi 3 sütun tablo', /const chromeTable = \(cells, border\)/.test(app));
-  check('DOCX üst sol "Dosya No"', /Dosya No: \$\{\(c && c\.fileNo\) \|\| '—'\}/.test(app));
+  // DOCX üst/alt bilgi: iki sütun + sayfa alanları.
+  check('DOCX üst bilgi iki sütun tablo', /const chromeTable = \(cells, border\)/.test(app));
+  check('DOCX üst sol rapor başlığı', /const chromeHdrLeft = letterMode \? .* : chrome\.topLeft;/.test(app));
+  check('DOCX üst sağ rapor no', /const chromeHdrRight = letterMode \? 'ÜST YAZI' : chrome\.topRight;/.test(app));
+  check('DOCX alt sol rapor tarihi', /const chromeFtrLeft = letterMode \? chromeExpert : chrome\.bottomLeft;/.test(app));
   check('DOCX alt bilgi PAGE/NUMPAGES', /w:instr="PAGE"[\s\S]{0,200}w:instr="NUMPAGES"/.test(app));
   check('eski birleşik üst bilgi kalktı', !/BİLİRKİŞİ RAPORU\s+\|\s+UZMANLIK ALANI/.test(app));
 }
@@ -3148,10 +3150,13 @@ console.log('\n[2ep] Kurumsal belge tasarımı: üst/alt bilgi, künye, tema (v2
   const app = read('assets/app.js');
   const css = read('assets/reading-layer.css');
   // ÜST/ALT BİLGİ: gerçek sayfa kenarı (@page margin box). Uydurma numara yok.
-  check('@page üst-sol dosya no', /@top-left \{ content: \$\{cssStr\(fileNo\)\}/.test(app));
-  check('@page üst-sağ rapor başlığı', /@top-right \{ content: \$\{cssStr\(heading\)\}/.test(app));
-  check('@page alt-sol uzmanlık', /@bottom-left \{ content: \$\{cssStr\(expert\)\}/.test(app));
+  check('@page üst-sol rapor başlığı', /@top-left \{ content: \$\{cssStr\(chrome\.topLeft\)\}/.test(app));
+  check('@page üst-sağ rapor no', /@top-right \{ content: \$\{cssStr\(chrome\.topRight\)\}/.test(app));
+  check('@page alt-sol rapor tarihi', /@bottom-left \{ content: \$\{cssStr\(chrome\.bottomLeft\)\}/.test(app));
   check('@page alt-sağ gerçek sayfa', /@bottom-right \{ content: "Sayfa " counter\(page\) " \/ " counter\(pages\)/.test(app));
+  check('dört köşe tek kaynaktan (reportChrome)', /function reportChrome\(c\)/.test(app) && /chromeReportNoLabel/.test(app) && /chromeReportDateLabel/.test(app));
+  check('üst/alt bilgide Dosya No yok', !/@top-left \{ content: \$\{cssStr\(fileNo\)\}/.test(app));
+  check('alt bilgide uzmanlık alanı yok', !/@bottom-left \{ content: \$\{cssStr\(expert\)\}/.test(app));
   check('üst/alt bilgi 8–9 pt koyu gri', /font: 9pt \$\{fontCss\}; color: #595959/.test(app) && /font: 8pt \$\{fontCss\}; color: #595959/.test(app));
   check('ince ayırıcı çizgi', /border-bottom: 0\.5pt solid #BFC7CF/.test(app));
   const pageBlock = (app.match(/@page \{ size: A4[\s\S]{0,900}/) || [''])[0];

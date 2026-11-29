@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.409.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.410.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -17,13 +17,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > kalıyordu; kullanıcı bölümün **çalışma listesinden çıkmasını** istedi. v2.389'da
 > **Bölüm Arşivi** olarak yeniden yapıldı (aşağıdaki v2.389).
 
-> **DURUM (mevcut v2.394):** **v2.394 yeniden uygulandı** (çoklu bölüm eki).
-> v2.395 ve v2.396–v2.400 **geri alındı**. Uygulama, v2.393'ün 7 tablo + tek
-> genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
-> kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **TARİHSEL (v2.394):** v2.394 yeniden uygulandı (çoklu bölüm eki). v2.395 ve
+> v2.396–v2.400 **geri alındı**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.410 — Rapor sayfasının dört köşesi yeniden planlandı
+
+**KULLANICI NE GÖRECEK:** Raporun her sayfasında dört köşe artık şu düzende:
+**sol üst BİLİRKİŞİ RAPORU · sağ üst RAPOR NO · sol alt RAPOR TARİHİ · sağ alt
+Sayfa N / M**. Sol üstteki **Dosya No** ve sol alttaki **56.12 uzmanlık alanı**
+kaldırıldı; bu bilgiler **kapakta ve künyede** durmaya devam eder (veri kaybı
+yok). Ekranda üst şerit ve belge sonu alt şerit aynı metni gösterir; sayfa
+numarası sayfalı önizlemede/çıktıda görünür. Yazdırma/PDF ve Word (.docx) aynı
+dört köşeyi basar.
+
+- **Tek kaynak:** `reportChrome(c)` — sol üst başlık, sağ üst rapor no, sol alt
+  rapor tarihi. `@page` margin box'ları, DOCX `header1.xml`/`footer1.xml` ve
+  ekran şeridi aynı değerleri okur; kopya metin yok.
+- **Boş alan uydurulmaz:** rapor no veya tarih yoksa o köşe boş kalır; “—” ile
+  doldurulmaz.
+- **Ek/tutanak belgeleri:** ekran üst şeridi yalnız ana raporda çıkar; bölüm eki
+  ve teslim/iade/zarf tutanaklarında kapak başlığı basılmaz (mevcut kural).
+- **Üst yazı:** kendi standardı değişmedi (Dosya No / ÜST YAZI / uzmanlık /
+  sayfa).
+- **Nöbetçi:** `birim [201]` dört köşeyi ve boş alan kuralını; `rapor` Senaryo 64
+  DOCX köşelerini; `tasarim [2ep]` `@page` köşelerini ve “Dosya No/uzmanlık yok”
+  kuralını denetler.
+- **Sıradaki iş:** kullanıcı seçecek (v2.411).
 
 ## v2.409 — Rapor içi ek katmanı kaldırıldı
 

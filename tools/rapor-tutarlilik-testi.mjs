@@ -2171,11 +2171,13 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     };
   };
   const d1 = await doc(mk());
-  check('üst bilgi: sol Dosya No', /Dosya No: 2026\/214 E\./.test(d1.hdr));
-  check('üst bilgi: sağ rapor başlığı', /BİLİRKİŞİ RAPORU/.test(d1.hdr));
+  check('üst bilgi: sol rapor başlığı', /BİLİRKİŞİ RAPORU/.test(d1.hdr));
+  check('üst bilgi: sağ rapor no', /RAPOR NO: R-2026-C1/.test(d1.hdr));
   check('üst bilgi: ince gri çizgi', /w:bottom w:val="single" w:sz="4" w:color="BFC7CF"/.test(d1.hdr));
-  check('alt bilgi: uzmanlık (kod – ad)', /56\.12 – Ses Kayıtlarının Metin Haline Dönüştürülmesi/.test(d1.ftr));
+  check('alt bilgi: sol rapor tarihi', /RAPOR TARİHİ: 10\.02\.2026/.test(d1.ftr));
   check('alt bilgi: gerçek PAGE / NUMPAGES', /w:instr="PAGE"/.test(d1.ftr) && /w:instr="NUMPAGES"/.test(d1.ftr));
+  check('üst bilgide Dosya No yok', !/Dosya No/.test(d1.hdr));
+  check('alt bilgide uzmanlık alanı yok', !/56\.12/.test(d1.ftr));
   check('sayfa numarası 1den başlar', /<w:pgNumType w:start="1"\/>/.test(d1.doc));
   check('künye kenarlıksız (dikey bölme yok)', /<w:tblBorders><w:top w:val="nil"\/><w:left w:val="nil"\/>/.test(d1.doc));
   check('künye etiketleri korunur', /DOSYA NO/.test(d1.doc) && /DAVA KONUSU/.test(d1.doc) && /TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI/.test(d1.doc));

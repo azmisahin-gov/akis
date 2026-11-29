@@ -2,20 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.409.**
+yazılır. **Güncel sürüm: v2.410.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.409):** **v2.409 uygulandı** (rapor içi ek katmanı
-> kaldırıldı; eski dosyalar gövdeye/serbest bloğa göç eder). v2.401–v2.408
-> tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.410 yeni konu seçimi; ayrıntı
-> [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.410):** **v2.410 uygulandı** (rapor sayfasının dört köşesi
+> yeniden planlandı: sol üst başlık, sağ üst rapor no, sol alt rapor tarihi, sağ
+> alt sayfa). v2.401–v2.409 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.411).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.410 — Rapor sayfasının dört köşesi (TAMAMLANDI)
+
+- **Kaldırıldı:** üst bilgide “Dosya No”, alt bilgide “56.12 – uzmanlık alanı”. Bilgiler kapak/künyede korunur.
+- **Dört köşe:** sol üst `BİLİRKİŞİ RAPORU` · sağ üst `RAPOR NO` · sol alt `RAPOR TARİHİ` · sağ alt `Sayfa N / M`.
+- **Tek kaynak:** `reportChrome(c)`; `@page` margin box, DOCX `header1.xml`/`footer1.xml` ve ekran şeridi aynı değeri okur.
+- **Boş alan:** rapor no/tarih yoksa köşe boş kalır; “—” uydurulmaz. Ek/tutanak belgelerinde kapak başlığı basılmaz.
+- **Üst yazı:** kendi standardı değişmedi (Dosya No / ÜST YAZI / uzmanlık / sayfa).
+- **Nöbetçi:** `birim [201]`, `rapor` Senaryo 64, `tasarim [2ep]`.
 
 ## v2.409 — Rapor içi ek katmanı kaldırıldı (TAMAMLANDI)
 

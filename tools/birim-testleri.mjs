@@ -109,7 +109,7 @@ const EXPOSE = [
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
   'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
-  'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear',
+  'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
@@ -8802,6 +8802,24 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   const man = T.packageManifestFor([{ ...c, materials: [{ id: 'm1', name: 'Ahmet_Yilmaz_ses.wav', sha256: 'a'.repeat(64) }] }], {});
   eq('manifest eşleme', man.cases[0].materials[0].alias + '=' + man.cases[0].materials[0].name, 'KAYIT-01=Ahmet_Yilmaz_ses.wav');
   eq('manifest ürün sürümü yok', 'appVersion' in man, false);
+}
+// [201] v2.410 — SAYFA DÖRT KÖŞESİ: tek kaynak, boş alan uydurulmaz.
+{
+  console.log('\n[201] Sayfa dört köşesi (v2.410)');
+  const c = T.emptyCaseForTest({ id: 'chrome1', fileNo: '2026/214 E.' });
+  c.reportType = 'hukuk';
+  c.reportDate = '2026-02-10';
+  c.report.no = 'R-2026-CHROME1';
+  const ch = T.reportChrome(c);
+  eq('sol üst rapor başlığı', ch.topLeft, 'BİLİRKİŞİ RAPORU');
+  eq('sağ üst rapor no', ch.topRight, 'RAPOR NO: R-2026-CHROME1');
+  eq('sol alt rapor tarihi', ch.bottomLeft, 'RAPOR TARİHİ: 10.02.2026');
+  const all = Object.values(ch).join(' ');
+  eq('köşelerde dosya no yok', /2026\/214/.test(all), false);
+  eq('köşelerde uzmanlık alanı yok', /56\.12/.test(all), false);
+  const empty = T.reportChrome({ id: '', reportType: 'hukuk', report: {}, reportDate: '' });
+  eq('rapor no yoksa sağ üst boş', empty.topRight, '');
+  eq('tarih yoksa sol alt boş', empty.bottomLeft, '');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

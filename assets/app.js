@@ -170,16 +170,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.409';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.409';
-import { HELP_HTML } from './help-content.js?v=2.409';
+} from './schema.js?v=2.410';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.410';
+import { HELP_HTML } from './help-content.js?v=2.410';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.409';
+const APP_VERSION = '2.410';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -382,6 +382,9 @@ const REPORT_TEXT = {
   // bloğu, künye ve üst yazı aynı etiketi kullanır (rapor no ile karışmaz).
   registryNoLabel: 'Bilirkişilik Sicil No',
   reportNoLabel: 'Rapor No',
+  // SAYFA ÜST/ALT BİLGİSİ (v2.410): dört köşenin etiketleri tek kaynak.
+  chromeReportNoLabel: 'RAPOR NO',
+  chromeReportDateLabel: 'RAPOR TARİHİ',
   evidenceWarningPrefix: 'Çözümleme uyarısı:',
   languageWarningPrefix: 'Kontrol uyarısı:',
   fileMissing: 'Dosya numarası girilmemiştir',
@@ -17224,6 +17227,7 @@ function renderPageGuides() {
   const paper = $('#reportPreview');
   if (!paper) return;
   const pc = $('#reportPageCount');
+  const footPage = typeof paper.querySelector === 'function' ? paper.querySelector('.paper-footer-page') : null;
   if (typeof paper.querySelector === 'function') {
     const old = paper.querySelector('.paper-pageguides');
     if (old && typeof old.remove === 'function') old.remove();
@@ -17231,6 +17235,7 @@ function renderPageGuides() {
   if (!on && !fit) {
     if (paper.dataset) delete paper.dataset.pageCount;
     if (pc) pc.textContent = '';
+    if (footPage) footPage.textContent = '';
     return;
   }
   if (typeof paper.getBoundingClientRect !== 'function') return;
@@ -17269,6 +17274,7 @@ function renderPageGuides() {
     paper.appendChild(layer);
   }
   if (paper.dataset) paper.dataset.pageCount = String(pages);
+  if (footPage) footPage.textContent = on ? `Sayfa ${pages} / ${pages}` : '';
   if (pc) {
     pc.textContent = `A4 · ≈${pages} sayfa`;
     pc.title = 'Ekrandaki kâğıt genişliğine göre yaklaşık sayfa sayısı; kesin sayfa sayısı yazdırmada/PDF’te oluşur.';
@@ -17338,23 +17344,22 @@ function applyReportFormat(c) {
     const st = ensureReportPrintStyle();
     if (st) {
       const m = fmt.marginsMm;
-      // v2.386 — ÜST/ALT BİLGİ GERÇEK SAYFA KENARINDA (CSS Paged Media).
-      // Chrome/Edge `@page` margin box'larını ve counter(page/pages) destekler;
-      // sayfa numarası UYDURULMAZ, tarayıcının gerçek sayfalama sayacıdır.
+      // v2.410 — ÜST/ALT BİLGİ GERÇEK SAYFA KENARINDA (CSS Paged Media).
+      // Dört köşe: sol üst rapor başlığı · sağ üst rapor no · sol alt rapor
+      // tarihi · sağ alt gerçek sayfa numarası. Metin `reportChrome()`ten gelir
+      // (DOCX ve ekranla aynı kaynak); sayfa numarası tarayıcının sayacıdır.
       const cssStr = (v) =>
         `"${String(v == null ? '' : v)
           .replace(/\\/g, '\\\\')
           .replace(/"/g, '\\"')
           .replace(/[\r\n]+/g, ' ')}"`;
-      const fileNo = `Dosya No: ${(c && c.fileNo) || '—'}`;
-      const heading = reportTypeSpec(c && c.reportType).heading;
-      const expert = expertFieldParts((c && c.expertField) || '').main || '';
+      const chrome = reportChrome(c);
       const fontCss = REPORT_FONT_CSS[fmt.fontFamily] || 'Arial, sans-serif';
       st.textContent =
         `@page { size: A4 ${fmt.orientation}; margin: ${m.top}mm ${m.right}mm ${m.bottom}mm ${m.left}mm;` +
-        ` @top-left { content: ${cssStr(fileNo)}; font: 9pt ${fontCss}; color: #595959; vertical-align: bottom; border-bottom: 0.5pt solid #BFC7CF; width: 50%; }` +
-        ` @top-right { content: ${cssStr(heading)}; font: 9pt ${fontCss}; color: #595959; text-align: right; vertical-align: bottom; border-bottom: 0.5pt solid #BFC7CF; width: 50%; }` +
-        ` @bottom-left { content: ${cssStr(expert)}; font: 8pt ${fontCss}; color: #595959; vertical-align: top; }` +
+        ` @top-left { content: ${cssStr(chrome.topLeft)}; font: 9pt ${fontCss}; color: #595959; vertical-align: bottom; border-bottom: 0.5pt solid #BFC7CF; width: 50%; }` +
+        ` @top-right { content: ${cssStr(chrome.topRight)}; font: 9pt ${fontCss}; color: #595959; text-align: right; vertical-align: bottom; border-bottom: 0.5pt solid #BFC7CF; width: 50%; }` +
+        ` @bottom-left { content: ${cssStr(chrome.bottomLeft)}; font: 8pt ${fontCss}; color: #595959; vertical-align: top; }` +
         ` @bottom-right { content: "Sayfa " counter(page) " / " counter(pages); font: 8pt ${fontCss}; color: #595959; text-align: right; vertical-align: top; } }`;
     }
   } catch (e) {}
@@ -18920,8 +18925,10 @@ function renderReport() {
     notationKey: () => `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3><p>${esc(REPORT_TEXT.notationKeyIntro)}</p>${recordBlockHtml(c, 'notationKey')}</div>`,
     finalChecklist: () => `<div class="paper-section"><h3>${esc(H('finalChecklist'))}</h3>${recordBlockHtml(c, 'finalChecklist')}</div>`,
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
-    signature: () =>
-      `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br><span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(c.fileNo || REPORT_TEXT.fileMissing)}</span><span>Rapor tarihi: ${esc(niceDate(c.reportDate))}</span></div>`
+    signature: () => {
+      const foot = reportChrome(c);
+      return `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br><span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(foot.bottomLeft)}</span><span class="paper-footer-page"></span></div>`;
+    }
   };
 
   // Her bölüm `data-report-key` ile sarılır (v2.231): belgede tıklayınca
@@ -18955,7 +18962,13 @@ function renderReport() {
   }
   if (on('signature')) html += wrapBlock('signature', body.signature());
   html += '</div>';
-  $('#reportPreview').innerHTML = html;
+  // EKRAN üst şeridi: yazdırma @page üst köşeleriyle aynı metin (v2.410).
+  // Yalnız ANA rapor: ek/tutanak belgelerinde kapak başlığı basılmaz.
+  const chromeTop = reportChrome(c);
+  const chromeStrip = c.__annexDoc
+    ? ''
+    : `<div class="paper-chrome" aria-hidden="true"><span>${esc(chromeTop.topLeft)}</span><span>${esc(chromeTop.topRight)}</span></div>`;
+  $('#reportPreview').innerHTML = chromeStrip + html;
   renderPrintChrome(c);
   // TEK kayıt durumu (v2.230) + kısa ayrıntı. Ayrıntı istatistik tekrarı
   // yapmaz; asıl durum tek çipte.
@@ -19675,12 +19688,11 @@ async function docxDocument(opts = {}) {
     'settings.xml',
     `<?xml version="1.0" encoding="UTF-8"?><w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat><w:themeFontLang w:val="tr-TR"/></w:settings>`
   );
-  // ÜST/ALT BİLGİ (v2.386) — KURUMSAL BELGE STANDARDI.
-  // Üst: sol "Dosya No: X", sağ rapor başlığı, ARADA BOŞ; ince gri çizgi.
-  // Alt: sol uzmanlık (kod – ad), sağ "Sayfa PAGE / NUMPAGES"; ince gri çizgi.
-  // 8–9 punto, koyu gri; logo/ürün adı/sürüm/dekorasyon YOK. Sayfa numarası
-  // GERÇEK alanlardır (PAGE/NUMPAGES); `w:pgNumType start=1` ile 1'den başlar.
-  // Dosya numarası kullanıcı verisinden AYNEN gelir (E./Esas/K. dönüştürülmez).
+  // ÜST/ALT BİLGİ (v2.410) — KURUMSAL BELGE STANDARDI.
+  // Rapor: sol üst başlık · sağ üst rapor no · sol alt rapor tarihi · sağ alt
+  // "Sayfa PAGE / NUMPAGES". Üst yazı kendi standardını korur (Dosya No / ÜST
+  // YAZI / uzmanlık / sayfa). 8–9 punto, koyu gri; logo/ürün adı/sürüm YOK.
+  // Sayfa numarası GERÇEK alanlardır (PAGE/NUMPAGES); `w:pgNumType start=1`.
   const chromeTw = (__docxFmt && __docxFmt.contentTw) || 9000;
   const chromeLeft = Math.round(chromeTw * 0.6);
   const chromeRight = chromeTw - chromeLeft;
@@ -19690,8 +19702,11 @@ async function docxDocument(opts = {}) {
     `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/><w:vAlign w:val="${valign}"/></w:tcPr><w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:after="0" w:line="240"/></w:pPr>${inner}</w:p></w:tc>`;
   const chromeTable = (cells, border) =>
     `<w:tbl><w:tblPr><w:tblW w:w="${chromeTw}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border}<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${chromeLeft}"/><w:gridCol w:w="${chromeRight}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cells[0]}${cells[1]}</w:tr></w:tbl>`;
-  const chromeHdrLeft = `Dosya No: ${(c && c.fileNo) || '—'}`;
-  const chromeHdrRight = letterMode ? 'ÜST YAZI' : reportTypeSpec(c.reportType).heading;
+  const chrome = reportChrome(c);
+  const chromeExpert = expertFieldParts((c && c.expertField) || '').main || '';
+  const chromeHdrLeft = letterMode ? `Dosya No: ${(c && c.fileNo) || '—'}` : chrome.topLeft;
+  const chromeHdrRight = letterMode ? 'ÜST YAZI' : chrome.topRight;
+  const chromeFtrLeft = letterMode ? chromeExpert : chrome.bottomLeft;
   const headerXml = chromeTable(
     [
       chromeCell(wRun(chromeHdrLeft, { color: chromeInk, size: 17 }), 'left', chromeLeft),
@@ -19699,7 +19714,6 @@ async function docxDocument(opts = {}) {
     ],
     `<w:tblBorders><w:bottom w:val="single" w:sz="4" w:color="${chromeLine}"/></w:tblBorders>`
   );
-  const chromeExpert = expertFieldParts((c && c.expertField) || '').main || '';
   const footerInner =
     wRun('Sayfa ', { color: chromeInk, size: 16 }) +
     `<w:fldSimple w:instr="PAGE">${wRun('1', { color: chromeInk, size: 16 })}</w:fldSimple>` +
@@ -19707,7 +19721,7 @@ async function docxDocument(opts = {}) {
     `<w:fldSimple w:instr="NUMPAGES">${wRun('1', { color: chromeInk, size: 16 })}</w:fldSimple>`;
   const footerXml = chromeTable(
     [
-      chromeCell(chromeExpert ? wRun(chromeExpert, { color: chromeInk, size: 16 }) : '', 'left', chromeLeft, 'top'),
+      chromeCell(chromeFtrLeft ? wRun(chromeFtrLeft, { color: chromeInk, size: 16 }) : '', 'left', chromeLeft, 'top'),
       chromeCell(footerInner, 'right', chromeRight, 'top')
     ],
     `<w:tblBorders><w:top w:val="single" w:sz="4" w:color="${chromeLine}"/></w:tblBorders>`
@@ -20722,6 +20736,21 @@ function reportNoFor(c) {
     .toLocaleUpperCase('tr-TR')
     .replace(/[^A-Z0-9]/g, '');
   return short ? `R-${reportNoYear(c)}-${short}` : '';
+}
+// SAYFA ÜST/ALT BİLGİSİ (v2.410) — TEK KAYNAK.
+// Dört köşe: sol üst rapor başlığı, sağ üst rapor no, sol alt rapor tarihi,
+// sağ alt sayfa numarası. Sayfa numarası CSS/DOCX alanıdır; burada metin
+// üretilmez. Boş değer satır üretmez, "—" ile uydurulmaz.
+function reportChrome(c) {
+  const heading = reportTypeSpec(c && c.reportType).heading;
+  const no = reportNoFor(c);
+  const rawDate = c && (c.reportDate || (c.report && c.report.date));
+  const date = rawDate ? niceDate(rawDate) : '';
+  return {
+    topLeft: heading,
+    topRight: no ? `${REPORT_TEXT.chromeReportNoLabel}: ${no}` : '',
+    bottomLeft: date ? `${REPORT_TEXT.chromeReportDateLabel}: ${date}` : ''
+  };
 }
 // Ekranda görünen dosya adı. Dosya numarası varsa yalnız o; yoksa ad + kısa
 // kimlik (aynı adlı iki dosya birbirinden ayrılabilsin).
@@ -25820,6 +25849,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.410': {
+    title: 'Rapor sayfasının dört köşesi yeniden planlandı',
+    body:
+      'Raporun her sayfasında dört köşe artık şu düzende: sol üst BİLİRKİŞİ RAPORU, sağ üst RAPOR NO, sol alt RAPOR TARİHİ, sağ alt Sayfa N / M. Sol üstteki Dosya No ve sol alttaki 56.12 uzmanlık alanı kaldırıldı; bu bilgiler kapakta ve künyede duruyor. Üç çıktı (HTML/PDF, DOCX, ekran) aynı metni kullanır; boş alan satır üretmez.'
+  },
   '2.409': {
     title: 'Rapor içi ek katmanı kaldırıldı; eski dosyalar gövdeye taşındı',
     body:

@@ -1,4 +1,4 @@
-# AKİS — Kurumsal Belge Tasarım Standardı (v2.386)
+# AKİS — Kurumsal Belge Tasarım Standardı (v2.410)
 
 Bu belge, AKİS'in **56.12 ve diğer uzmanlık raporları** için **kurumsal varsayılan
 belge tasarımını** tanımlar. Mevzuatın zorunlu kıldığı tek tip şablon değildir;
@@ -7,24 +7,33 @@ hesaplar değişmez.**
 
 ## 1. Üst bilgi
 
-A4 dikey, tüm sayfalarda:
+A4 dikey, tüm sayfalarda (yalnız **ana rapor**):
 
-- Sol: `Dosya No: {dosya numarası}` — kullanıcı verisinden **aynen** (E./Esas/K. dönüştürülmez).
-- Sağ: `BİLİRKİŞİ RAPORU`.
+- Sol: `BİLİRKİŞİ RAPORU` (rapor türü başlığı).
+- Sağ: `RAPOR NO: {rapor numarası}` (ör. `R-2026-A1B2C3`; yoksa boş).
 - Orta: boş. İnce gri ayırıcı çizgi. 8–9 punto, koyu gri. Logo/ürün adı/sürüm yok.
+- **Dosya No üst bilgide YOKTUR (v2.410).** Mahkemenin dosya numarası kapakta ve
+  künyede durur.
 
 DOCX: `header1.xml` (2 sütun, `BFC7CF` çizgi). HTML yazdırma: `@page { @top-left/@top-right }`.
 
 ## 2. Alt bilgi
 
-- Sol: `{uzmanlık kodu} – {uzmanlık adı}` (dosyadaki uzmanlık alanından; yoksa yazılmaz).
+- Sol: `RAPOR TARİHİ: {gg.aa.yyyy}` (dosyadaki rapor tarihinden; yoksa boş).
 - Sağ: `Sayfa {PAGE} / {NUMPAGES}` — **gerçek** sayfa numarası; ilk sayfa 1.
 - Orta: boş. 8–9 punto, koyu gri, ince çizgi.
+- **56.12 uzmanlık alanı alt bilgide YOKTUR (v2.410).** Uzmanlık alanı kapakta
+  ve künyede durur.
 
 DOCX: `PAGE`/`NUMPAGES` alanları + `w:pgNumType w:start="1"`.
 HTML yazdırma: `counter(page)` / `counter(pages)` (Chrome/Edge 131+; uydurma yok).
 UDF: **şemada doğrulanmış üst/alt bilgi ve sayfa numarası alanı yok**; statik metinle
 taklit edilmez. UYAP editöründe gerçek sonuç kontrol edilmelidir.
+
+**Tek kaynak:** `reportChrome(c)` — dört köşenin metni buradan gelir. Ekran üst
+şeridi ve belge sonu alt şeridi aynı değeri gösterir; yazdırmada akış şeritleri
+gizlenir, köşeleri `@page` yazar. **Üst yazı** kendi standardını korur
+(`Dosya No` · `ÜST YAZI` · uzmanlık · sayfa).
 
 ## 3. Kapak
 
