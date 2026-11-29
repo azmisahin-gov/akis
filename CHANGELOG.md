@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.405.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.406.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.406 — Gizlilik ve çıktı kimliği
+
+**KULLANICI NE GÖRECEK:** Raporda özgün dosya adı (kişi adı içerebilir) yerine
+**KAYIT-01, KAYIT-02…** görünür; bu **varsayılandır**. Dosya adını raporda
+görmek isterseniz **Rapor → ⚙ → Biçim → “Raporda kayıt adları”** alanından
+“Özgün dosya adı”nı seçin. Eşleme raporda değil, **paket manifestinde**
+(`manifest.json`) tutulur. **PDF başlığı nötrdür** (“Bilirkişi Raporu – Dosya
+No: …”; üst yazıda “Üst Yazı – Dosya No: …”); uygulama adı/sürümü metadata’ya
+düşmez. Dışa giden belge/paket adları **ASCII**’ye çevrilir. `belgeler.json` ve
+paket manifestinde ürün sürümü yerine **biçim sürümü** yazılır.
+
+- **Takma ad:** `reportRecordAliases`, `reportRecordMap`, `reportRecordName`,
+  `reportRecordNameByText`, `aliasPitchText`. `case.report.anonRecords`
+  (varsayılan açık). Rapor yolları: s5 başlıkları (HTML/DOCX/UDF), envanter,
+  köken, gömülü, edinme, ASR, bütünlük, günlük, seviye, WER, konuşmacı
+  tablosu/süreleri/perde, okuma metni, soru dayanağı, materyal ağacı, fizikî
+  materyal ilişkisi. Veri fonksiyonları (`speakerRows`, `speakerDurationRows`,
+  `speakerGroups`) **ham adı korur**; takma ad rapor sarmalayıcılarındadır.
+- **Efsane:** takma ad açıkken tam ad eşlemesi (KAYIT NUMARALARI) yazılmaz.
+- **PDF:** `neutralDocumentTitle` + `applyDocumentTitle`/`restoreAppDocumentTitle`;
+  `renderReport`, `renderLetter`, `setReportDoc`, `switchView`, `beforeprint`.
+- **Manifestler:** `belgeler.json` → `manifestVersion: 2` (appVersion yok);
+  `akis.package.v1` → `manifestVersion: 1` + `materials[].alias/name/sha256`.
+- **Dosya adı:** `safeName` ASCII katlama (İ/ı/Ğ/ğ/Ü/ü/Ş/ş/Ö/ö/Ç/ç).
+- Test: `birim [200]`, `rapor` Senaryo 74, `tasarim [2dk]`.
 
 ## v2.405 — Belgeler merkezi ve teslim
 

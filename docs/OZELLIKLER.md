@@ -1,4 +1,4 @@
-# Özellikler (v2.405 — mevcut durum)
+# Özellikler (v2.406 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1200,7 +1200,7 @@ ve belge eklerini **tek ZIP'te** indirir; **her belge iki biçimde** bulunur:
 `.udf` (Bilirkişi Portalı/UYAP) ve `.docx` (Word kopyası). İçindeki
 **`belgeler.json`** (`akis.documents.v2`) her dosyayı **ayrı satırda** listeler:
 `sequence`, `annexNo`, `kind`, `format`, `label`, `file`, `bytes`, `sha256`;
-üstte `hashAlgorithm`, `createdAtUtc`, `appVersion` ve `case` künyesi vardır.
+üstte `hashAlgorithm`, `createdAtUtc`, `manifestVersion` ve `case` künyesi vardır (ürün sürümü yazılmaz).
 **`SHA256SUMS.txt`** her dosya için `<hash>  <dosya>` satırı taşır. Hash
 hesaplanamazsa veya bir belgenin bir biçimi üretilemezse paket **eksik
 indirilmez**; hangi belge/biçim olduğu yazılır. ZIP bir **arşiv/taşıma**
@@ -1413,3 +1413,13 @@ alındısı** (tarih, evrak türü, portal no, dosya, not) ve **imzalı UDF SHA-
 ✗ eksik · i bilgi** + durum sözcüğü; “otomatik denetim” iddiası yoktur. `.akis`
 paketine **manifest.json** (sürüm, dosya sayıları, ses/kayıt SHA-256 özetleri) ve
 **MANIFEST.sha256** eklenir. Uygulama portala göndermez, e-imza üretmez.
+
+## Gizlilik ve çıktı kimliği (v2.406)
+
+Raporda özgün dosya adı yerine **KAYIT-01, KAYIT-02…** takma adı kullanılır
+(**varsayılan**). **Rapor → ⚙ → Biçim → Raporda kayıt adları** ile “Özgün dosya
+adı” seçilebilir. Takma ad ↔ özgün ad eşlemesi raporda değil, **paket
+manifestinde** (`manifest.json`) tutulur. **PDF başlığı nötrdür** (“Bilirkişi
+Raporu – Dosya No: …”; üst yazıda “Üst Yazı – Dosya No: …”); ürün adı/sürümü
+metadata’ya düşmez. Dışa giden belge/paket adları **ASCII**’ye çevrilir; belge
+manifestleri ürün sürümü yerine **biçim sürümü** taşır.

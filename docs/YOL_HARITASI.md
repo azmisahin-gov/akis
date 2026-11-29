@@ -2,16 +2,34 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.405.**
+yazılır. **Güncel sürüm: v2.406.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.405):** **v2.405 uygulandı** (belgeler merkezi, UYAP alındısı,
-> imzalı UDF özeti, .akis manifesti, teslim kontrolü). Aşağıdaki eski
-> v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki plan:** v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.406):** **v2.406 uygulandı** (gizlilik ve çıktı kimliği).
+> v2.401–v2.406 planı **tamamlandı**. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**.
+> **Sıradaki iş:** yeni konu seçimi; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.406 — Gizlilik ve çıktı kimliği (TAMAMLANDI)
+
+- **KAYIT-01 takma adı:** raporda (HTML/DOCX/UDF) özgün dosya adı yerine
+  `KAYIT-01`, `KAYIT-02`… kullanılır; **varsayılan**. `case.report.anonRecords`
+  ile kapatılabilir (Biçim → “Raporda kayıt adları”). Tek kaynak
+  `reportRecordName`; s5 başlıkları, envanter, köken, gömülü, ASR, bütünlük,
+  seviye, WER, konuşmacı tabloları, okuma metni, soru dayanağı ve fizikî
+  materyal ilişkisi aynı kuralı kullanır.
+- **Eşleme pakette:** `manifest.json` içinde `alias ↔ özgün ad` (+ SHA-256);
+  raporda özgün ad geçmez.
+- **PDF başlığı nötr:** `document.title` rapor/üst yazı görünümünde
+  “Bilirkişi Raporu – Dosya No: …” / “Üst Yazı – Dosya No: …” olur; ürün adı
+  PDF metadata’sına düşmez.
+- **Ürün kimliği temizliği:** `belgeler.json` `appVersion` kaldırıldı →
+  `manifestVersion: 2`; `.akis` manifesti `manifestVersion: 1`.
+- **ASCII dosya adı:** `safeName` Türkçe harfleri ASCII’ye çevirir.
+- Test: `birim [200]`, `rapor` Senaryo 74, `tasarim [2dk]`.
 
 ## v2.405 — Belgeler merkezi ve teslim (TAMAMLANDI)
 

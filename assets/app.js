@@ -183,15 +183,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.405';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.405';
+} from './schema.js?v=2.406';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.406';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.405';
+const APP_VERSION = '2.406';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2291,6 +2291,8 @@ function showToast(msg, urgent) {
   showToast.t = setTimeout(() => el.classList.remove('show'), 3400);
 }
 function switchView(name) {
+  // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
+  if (name !== 'report') restoreAppDocumentTitle();
   // "Dosya" artık gerçek bir SAYFA (v2.315): künye okunur, düzenleme sağdaki
   // çekmecede yapılır. Form kimlikleri çoğaltılmaz; tek düzenleyici çekmece.
   // Ses kayıtları açılırken: kayıt varsa doğrudan çalışma moduna gir. Uzman
@@ -3393,7 +3395,7 @@ function questionBasisText(c, q) {
   const parts = [];
   if (note) parts.push(note);
   for (const e of questionEvidenceRows(c, q)) {
-    const cite = [e.material, e.range].filter(Boolean).join(' · ');
+    const cite = [reportRecordNameByText(c, e.material), e.range].filter(Boolean).join(' · ');
     const snippet = e.text ? `“${clipText(e.text, 80)}”` : '';
     const m = (c.materials || []).find((x) => x && x.id === e.materialId);
     const s = m && (m.segments || []).find((x) => x && x.id === e.segmentId);
@@ -11434,7 +11436,7 @@ function embeddedRows(c) {
   for (const m of (c && c.materials) || []) {
     const e = m.origin && m.origin.embedded;
     if (!e || !embeddedSummary(e)) continue;
-    out.push([m.name || m.fileName || '—', e.recordingAt || '—', e.software || '—', e.source || '—']);
+    out.push([reportRecordName(c, m), e.recordingAt || '—', e.software || '—', e.source || '—']);
   }
   return out;
 }
@@ -11454,7 +11456,7 @@ function acquisitionRows(c) {
     // kimliği değildir, platform değişince harf de değişir. Harf yalnız
     // delil.json teknik izinde (device.volumes) kalır.
     out.push([
-      m.name || m.fileName || '—',
+      reportRecordName(c, m),
       d.model || '—',
       d.label || '—',
       d.serial || '—',
@@ -11889,7 +11891,7 @@ function inventoryRows(c) {
     if (tech.channels === 2) chParts.push('Dinlenen: ' + chanModeText(m));
     if (m.spectrogramReviewed) chParts.push('Spektrogram incelendi');
     out.push([
-      m.name || m.fileName || '—',
+      reportRecordName(c, m),
       matFormat(m),
       fmtSize(matSize(m)),
       matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor',
@@ -13756,7 +13758,7 @@ function originRows(c) {
     // Teslim eden hücresi ad + sicil (varsa) taşır; teslim yeri ayrı sütundadır.
     const by = [o.deliveredBy, o.deliveredByRegistry].filter(Boolean).join(' · ');
     out.push([
-      m.name,
+      reportRecordName(c, m),
       o.mediumType ? MEDIUM_TYPE_LABEL[o.mediumType] || o.mediumType : REPORT_TEXT.originEmpty,
       o.mediumLabel || REPORT_TEXT.originEmpty,
       by || REPORT_TEXT.originEmpty,
@@ -13783,15 +13785,78 @@ function speakerRows(c) {
     g.parts
   ]);
 }
+// ---- BELGE BAŞLIĞI (v2.406) ----------------------------------------------
+// Tarayıcı PDF `Title` bilgisini document.title'dan alır. Ürün adı PDF metadata'sına
+// DÜŞMEZ: rapor/üst yazı görünümünde nötr başlık yazılır, uygulama kabuğuna
+// dönünce eski başlık geri gelir.
+function neutralDocumentTitle(c) {
+  const no = String((c && c.fileNo) || '').trim() || '—';
+  return reportDocMode === 'letter' ? `Üst Yazı – Dosya No: ${no}` : `Bilirkişi Raporu – Dosya No: ${no}`;
+}
+function applyDocumentTitle(c) {
+  try {
+    if (typeof document === 'undefined' || !('title' in document)) return;
+    if (!document.__akisAppTitle) document.__akisAppTitle = document.title;
+    document.title = neutralDocumentTitle(c);
+  } catch (e) {}
+}
+function restoreAppDocumentTitle() {
+  try {
+    if (typeof document === 'undefined' || !('title' in document)) return;
+    if (document.__akisAppTitle) document.title = document.__akisAppTitle;
+  } catch (e) {}
+}
+
+// ---- KAYIT TAKMA ADI (v2.406) -------------------------------------------
+// RAPORDA özgün dosya adı (kişi adı içerebilir) yerine KAYIT-01, KAYIT-02…
+// gösterilir. Varsayılan GİZLİ; kullanıcı Biçim panelinden açabilir. Eşleme
+// yalnız paket manifestinde (`packageCaseEntry`) tutulur.
+function reportRecordAliases(c) {
+  return !(c && c.report && c.report.anonRecords === false);
+}
+function reportRecordMap(c) {
+  const map = new Map();
+  ((c && c.materials) || []).forEach((m, i) => {
+    const alias = `KAYIT-${String(i + 1).padStart(2, '0')}`;
+    if (m && m.id) map.set(m.id, alias);
+    const nm = String((m && (m.name || m.fileName)) || '').trim();
+    if (nm && !map.has(nm)) map.set(nm, alias);
+  });
+  return map;
+}
+function reportRecordName(c, m) {
+  const original = String((m && (m.name || m.fileName)) || '').trim();
+  if (!reportRecordAliases(c)) return original || '—';
+  const map = reportRecordMap(c);
+  const byId = m && m.id ? map.get(m.id) : '';
+  return byId || map.get(original) || original || '—';
+}
+function reportRecordNameByText(c, name) {
+  const original = String(name == null ? '' : name).trim();
+  if (!reportRecordAliases(c)) return original || '—';
+  return reportRecordMap(c).get(original) || original || '—';
+}
+// "A.wav: 120 Hz; B.wav: 118 Hz" → "KAYIT-01: 120 Hz; KAYIT-02: 118 Hz".
+function aliasPitchText(c, text) {
+  if (!reportRecordAliases(c)) return String(text || '');
+  return String(text || '')
+    .split('; ')
+    .map((part) => {
+      const i = part.indexOf(': ');
+      return i < 0 ? reportRecordNameByText(c, part) : `${reportRecordNameByText(c, part.slice(0, i))}${part.slice(i)}`;
+    })
+    .join('; ');
+}
 // v2.383 — RAPOR KONUŞMACI TABLOLARI: KAYIT sütunu dosya adı yerine kısa
 // "Kayıt N" etiketi taşır. Uzun WAV adları dar sütunda ortadan bölünüyordu.
 // Ad KAYBOLMAZ: tablo altında eşleme (speakerRecordLegend) yazılır.
 // Veri fonksiyonları (speakerRows/speakerDurationRows) DEĞİŞMEZ.
 function materialShortLabels(c) {
   const map = new Map();
+  const aliases = reportRecordAliases(c);
   ((c && c.materials) || []).forEach((m, i) => {
     const name = String((m && m.name) || '').trim();
-    if (name) map.set(name, `Kayıt ${i + 1}`);
+    if (name) map.set(name, aliases ? `KAYIT-${String(i + 1).padStart(2, '0')}` : `Kayıt ${i + 1}`);
   });
   return map;
 }
@@ -13814,7 +13879,7 @@ function speakerReportRows(c) {
       links.length > 1
         ? links.map((l) => `${short(l.m && l.m.name)}: ${(l.sp && l.sp.code) || ''} · ${(l.segs || []).length} bölüm`).join(' · ')
         : `${short(g.material)}: ${g.count} bölüm`;
-    return [g.code || '—', g.name, kayit || '—', g.role, g.gender, g.age, g.pitches || '—', parts];
+    return [g.code || '—', g.name, kayit || '—', g.role, g.gender, g.age, aliasPitchText(c, g.pitches) || '—', parts];
   });
 }
 function speakerDurationReportRows(c) {
@@ -13825,6 +13890,7 @@ function speakerDurationReportRows(c) {
   });
 }
 function speakerRecordLegend(c) {
+  if (reportRecordAliases(c)) return '';
   const labels = materialShortLabels(c);
   if (!labels.size) return '';
   const list = [...labels.entries()].map(([name, label]) => `${label} = ${name}`).join(' · ');
@@ -14042,7 +14108,7 @@ function levelRowsForCase(c) {
       if (lv.stereo && lv.stereo.correlation != null)
         extra.push(`korelasyon: ${lv.stereo.correlation.toFixed(3).replace('.', ',')}`);
       return [
-        m.name,
+        reportRecordName(c, m),
         fmtDb(lv.peakDb),
         fmtDb(lv.rmsDb),
         `%${fmtPct(lv.clippedRatio)}`,
@@ -14622,7 +14688,7 @@ function paperTable(t, opts = {}) {
 }
 function werTableRows(c) {
   return measureWerForCase(c).map((r) => [
-    r.material,
+    reportRecordNameByText(c, r.material),
     r.model || '—',
     String(r.refCount),
     String(r.hypCount),
@@ -16473,7 +16539,7 @@ function reportAsrRows(c) {
   const out = [];
   for (const m of c.materials || []) {
     if (!m.transcribedWithModel) continue;
-    out.push([m.name, m.transcribedWithModel, m.asrAt ? niceDateTime(m.asrAt) : '—']);
+    out.push([reportRecordName(c, m), m.transcribedWithModel, m.asrAt ? niceDateTime(m.asrAt) : '—']);
   }
   return out;
 }
@@ -16688,7 +16754,7 @@ function materialTreeLines(c) {
     if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
     push(1, `• ${bits.join(' · ')}`);
     const mat = mats.get(it.materialId);
-    if (show('related') && mat) push(2, `→ ilgili ses kaydı: ${mat.name || mat.id}`);
+    if (show('related') && mat) push(2, `→ ilgili ses kaydı: ${reportRecordName(c, mat)}`);
   }
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
   let truncated = false;
@@ -16787,7 +16853,7 @@ function physicalItemRows(c) {
       pfText(it.serial),
       pfText(it.seal),
       pfText(it.condition),
-      it.related ? (mat ? `Evet · ${mat.name || mat.id}` : 'Evet') : 'Hayır',
+      it.related ? (mat ? `Evet · ${reportRecordName(c, mat)}` : 'Evet') : 'Hayır',
       physicalItemStateText(it)
     ];
   });
@@ -16924,7 +16990,7 @@ function recordSectionDefs(c) {
   const materials = c.materials || [];
   const logRows = [];
   for (const m of materials) {
-    for (const e of m.log || []) logRows.push([m.name, e.at ? niceDateTime(e.at) : '—', e.event || '', e.detail || '']);
+    for (const e of m.log || []) logRows.push([reportRecordName(c, m), e.at ? niceDateTime(e.at) : '—', e.event || '', e.detail || '']);
   }
   // Envanter ANA envanter tablosuyla AYNI sütun seçimini kullanır.
   const invT = reportTableColumns(c, 'inventory', REPORT_TEXT.inventoryHeaders, inventoryRows(c));
@@ -17125,7 +17191,7 @@ function reportAnnexBlocks(c) {
   const materials = c.materials || [];
   const logRows = [];
   for (const m of materials) {
-    for (const e of m.log || []) logRows.push([m.name, e.at ? niceDateTime(e.at) : '—', e.event || '', e.detail || '']);
+    for (const e of m.log || []) logRows.push([reportRecordName(c, m), e.at ? niceDateTime(e.at) : '—', e.event || '', e.detail || '']);
   }
   // EK-2 envanteri ANA envanter tablosuyla AYNI sütun seçimini kullanır (v2.236).
   const invT = reportTableColumns(c, 'inventory', REPORT_TEXT.inventoryHeaders, inventoryRows(c));
@@ -17188,7 +17254,7 @@ function integrityRows(c) {
   const out = [];
   for (const m of (c && c.materials) || []) {
     out.push([
-      m.name || m.fileName || '—',
+      reportRecordName(c, m),
       isSha256Hex(m.sha256) ? m.sha256 : REPORT_TEXT.integrityNoHash,
       verifyText(m),
       chainText(m)
@@ -17821,6 +17887,7 @@ function renderReportFormat(c) {
     `<div class="report-tech">` +
     `<label class="field rtech-field"><span>Tablo çizgisi</span><select data-fmt-table-style>${tsOpts}</select></label>` +
     `<label class="field rtech-field"><span>Yoğunluk</span><select data-fmt-density>${denOpts}</select></label>` +
+    `<label class="field rtech-field"><span>Raporda kayıt adları</span><select data-fmt-anon><option value="alias"${reportRecordAliases(c) ? ' selected' : ''}>KAYIT-01 (özgün ad gizli)</option><option value="original"${!reportRecordAliases(c) ? ' selected' : ''}>Özgün dosya adı</option></select></label>` +
     `</div>` +
     `<div class="report-tech">` +
     mx('top', 'Üst') +
@@ -17840,11 +17907,14 @@ function readReportFormatPanel(c) {
   const density = host.querySelector('[data-fmt-density]');
   const coverFields = host.querySelector('[data-fmt-cover]');
   const tableTheme = host.querySelector('[data-fmt-theme]');
+  const anon = host.querySelector('[data-fmt-anon]');
   const marginsMm = {};
   host.querySelectorAll('[data-fmt-margin]').forEach((el) => {
     marginsMm[el.dataset.fmtMargin] = el.value;
   });
   c.report = c.report || {};
+  // KAYIT ADI (v2.406): 'original' seçilmedikçe takma ad (gizlilik).
+  if (anon) c.report.anonRecords = anon.value !== 'original';
   c.report.format = normalizeReportFormat({
     fontFamily: font ? font.value : undefined,
     fontSizePt: size ? size.value : undefined,
@@ -18173,7 +18243,10 @@ function packageCaseEntry(c) {
     fileNo: String((c && c.fileNo) || ''),
     court: String((c && c.court) || ''),
     segments: mats.reduce((n, m) => n + (((m && m.segments) || []).length), 0),
-    materials: mats.map((m) => ({
+    // EŞLEME YALNIZ PAKETTE (v2.406): raporda KAYIT-01 görünür; özgün ad ve
+    // özet burada (kısıtlı manifest) tutulur.
+    materials: mats.map((m, i) => ({
+      alias: `KAYIT-${String(i + 1).padStart(2, '0')}`,
       name: String((m && (m.name || m.fileName)) || ''),
       sha256: String((m && m.sha256) || ''),
       bytes: Number(matSize(m)) || 0
@@ -18183,9 +18256,10 @@ function packageCaseEntry(c) {
 function packageManifestFor(cases, meta = {}) {
   return {
     schema: 'akis.package.v1',
+    // ÜRÜN KİMLİĞİ YOK (v2.406): yalnız paket biçim sürümü.
+    manifestVersion: 1,
     hashAlgorithm: 'SHA-256',
     exportedAt: meta.exportedAt || new Date().toISOString(),
-    appVersion: APP_VERSION,
     kind: meta.kind || 'single',
     scope: meta.scope || 'current',
     cases: (Array.isArray(cases) ? cases : []).map(packageCaseEntry)
@@ -18292,9 +18366,10 @@ async function buildDocumentsZip(opts = {}) {
   if (!documents.length) throw new Error('Paketlenecek belge seçilmedi. En az bir belge işaretleyin.');
   const manifest = {
     schema: 'akis.documents.v2',
+    // ÜRÜN KİMLİĞİ YOK (v2.406): yalnız belge biçim sürümü.
+    manifestVersion: 2,
     hashAlgorithm: 'SHA-256',
     createdAtUtc: new Date().toISOString(),
-    appVersion: APP_VERSION,
     case: { court: c.court || '', fileNo: c.fileNo || '' },
     documents
   };
@@ -18854,6 +18929,7 @@ function refreshLetterStatus(c) {
 function renderLetter() {
   const c = currentCase();
   if (!c) return;
+  applyDocumentTitle(c);
   // ÜST YAZI TARİHİ (standart §2.7): boşsa BİR KEZ bugün yazılır ve kayda geçer;
   // her açılışta sessizce değişmez. Dosya açmak `updatedAt`i tazelemez.
   const L = normalizeLetter(c.letter || {});
@@ -18902,6 +18978,7 @@ function toggleReportSkeletonCollapsed() {
 }
 function setReportDoc(mode) {
   reportDocMode = mode === 'letter' ? 'letter' : 'report';
+  applyDocumentTitle(currentCase());
   const view = $('#view-report');
   if (view) view.dataset.doc = reportDocMode;
   $$('#reportDocs [data-report-doc]').forEach((b) =>
@@ -18993,6 +19070,7 @@ function renderPrintChrome(c) {
 function renderReport() {
   const c = currentCase();
   if (!c) return;
+  applyDocumentTitle(c);
   const embToggle = $('#reportEmbeddedToggle');
   if (embToggle) embToggle.checked = !!(c.report && c.report.includeEmbedded);
   const spkMethodToggle = $('#reportSpeakerMethodToggle');
@@ -19212,7 +19290,7 @@ function renderReport() {
       if (materials.length) {
         for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
-          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(m.name)}</h4><p class="paper-muted">Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'} · Biçim: ${esc(matFormat(m))} · ${esc(REPORT_TEXT.segmentCountLabel)}: ${(m.segments || []).length}</p>`;
+          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'} · Biçim: ${esc(matFormat(m))} · ${esc(REPORT_TEXT.segmentCountLabel)}: ${(m.segments || []).length}</p>`;
           {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
@@ -19286,7 +19364,7 @@ function renderReport() {
       for (const m of c.materials || []) {
         const groups = readingGroupsFor(m);
         if (!groups.length) continue;
-        parts.push(`<h4>${esc(m.name || '')}</h4>`);
+        parts.push(`<h4>${esc(reportRecordName(c, m))}</h4>`);
         {
           // v2.268 — S kodları kayıt içidir; okuma metninde de kaydın
           // konuşmacıları yazılır (bulgular bölümüyle aynı satır).
@@ -19916,7 +19994,7 @@ function docxXml(c) {
         // ardından). Böylece deşifre tablosu sayfa dibinde başlamaz ve
         // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
         if (!c.__annexDoc && i > 0) out += pageBreakPara;
-        out += headingXml(`${s5sub.recordPrefix(i)} ${m.name}`, 2);
+        out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
         out += wP(
           `Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'}  |  Biçim: ${matFormat(m)}  |  ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`,
           { color: '6F8295', size: 17, keep: true }
@@ -19999,7 +20077,7 @@ function docxXml(c) {
       for (const m of c.materials || []) {
         const groups = readingGroupsFor(m);
         if (!groups.length) continue;
-        out += wP(m.name || '', { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+        out += wP(reportRecordName(c, m), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
         {
           const spkLine = materialSpeakerLine(m);
           if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
@@ -20310,10 +20388,25 @@ async function docxDocument(opts = {}) {
     message: letterMode ? 'Üst yazı Word kopyası indirildi.' : 'Word raporu indirildi.'
   };
 }
+// ASCII DOSYA ADI (v2.406): dışa giden belgeler/paketler taşınabilir olmalı.
+// Türkçe harfler ASCII karşılığına çevrilir; kalan özel karakter '_' olur.
 function safeName(s) {
+  const folded = String(s)
+    .replace(/İ/g, 'I')
+    .replace(/ı/g, 'i')
+    .replace(/Ğ/g, 'G')
+    .replace(/ğ/g, 'g')
+    .replace(/Ü/g, 'U')
+    .replace(/ü/g, 'u')
+    .replace(/Ş/g, 'S')
+    .replace(/ş/g, 's')
+    .replace(/Ö/g, 'O')
+    .replace(/ö/g, 'o')
+    .replace(/Ç/g, 'C')
+    .replace(/ç/g, 'c');
   return (
-    String(s)
-      .replace(/[^\w\-\.ğüşöçıİĞÜŞÖÇ]+/gi, '_')
+    folded
+      .replace(/[^\w\-.]+/g, '_')
       .replace(/^[_\-.]+|[_\-.]+$/g, '')
       .slice(0, 70) || 'AKIS_Raporu'
   );
@@ -20731,7 +20824,7 @@ async function udfDocument(opts = {}) {
       el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (c.materials?.length) {
         c.materials.forEach((m, i) => {
-          el.push(paragraph(`${s5sub.recordPrefix(i)} ${m.name}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
+          el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
           el.push(
             paragraph(
               `Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'}   |   Biçim: ${matFormat(m)}   |   ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`,
@@ -20839,7 +20932,7 @@ async function udfDocument(opts = {}) {
       el.push(h(H('readingText')));
       el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
       for (const { m, groups } of groupsByMat) {
-        el.push(paragraph(m.name || '', { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+        el.push(paragraph(reportRecordName(c, m), { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
         {
           const spkLine = materialSpeakerLine(m);
           if (spkLine) el.push(paragraph(spkLine, { size: 9, color: 'muted', after: 2 }));
@@ -25417,6 +25510,15 @@ $('#closeCase').addEventListener('click', () => setCaseDrawer(false));
 $('#openTextsBtn').addEventListener('click', openTextsDialog);
 $('#reportTextsBtn').addEventListener('click', openTextsDialog);
 // TESLİM / BELGELER (v2.405)
+// PDF metadata (v2.406): yazdırmadan önce nötr başlık, sonra rapor görünümünde
+// kalırsa nötr kalır; başka görünümde uygulama başlığına dönülür.
+window.addEventListener('beforeprint', () => {
+  const c = currentCase();
+  if (c) applyDocumentTitle(c);
+});
+window.addEventListener('afterprint', () => {
+  if (!document.body || !document.body.dataset || document.body.dataset.view !== 'report') restoreAppDocumentTitle();
+});
 $('#deliveryOpenBtn')?.addEventListener('click', openDeliveryDialog);
 $('#closeDelivery')?.addEventListener('click', closeDeliveryDialog);
 $('#deliveryDialog')?.addEventListener('close', () => {});
@@ -26462,6 +26564,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.406': {
+    title: 'Gizlilik ve çıktı kimliği: KAYIT-01, nötr PDF başlığı, ASCII adlar',
+    body:
+      'Raporda özgün dosya adları (kişi adı içerebilir) yerine KAYIT-01, KAYIT-02… takma adları kullanılır; bu varsayılandır. Dosya adını raporda görmek isterseniz Rapor → ⚙ → Biçim → “Raporda kayıt adları” alanından “Özgün dosya adı”nı seçin. Takma ad ile özgün adın eşlemesi raporda değil, paket manifestinde (manifest.json) tutulur. Rapor yazdırılırken/PDF’e kaydedilirken PDF başlığı nötrdür: “Bilirkişi Raporu – Dosya No: …” (üst yazıda “Üst Yazı – Dosya No: …”); uygulama adı ve sürümü PDF metadata’sına düşmez. Dışa giden belge ve paket adları ASCII’ye çevrilir (Türkçe harfler sadeleşir). belgeler.json ve paket manifestinde ürün sürümü yerine yalnız biçim sürümü yazılır. Kanıt, onay ve hesaplar değişmez.'
+  },
   '2.405': {
     title: 'Belgeler ve teslim: UYAP alındısı, imzalı UDF özeti, paket manifesti',
     body:

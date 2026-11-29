@@ -556,8 +556,8 @@ console.log('\n[Senaryo 13] dosyalar arası kişi (v2.205)');
   // v2.281: ana/süre tablolarında kod ve etiket AYRI hücre; kayıt tablosunda
   // "DOSYALAR ARASI KİŞİ" tek sütun ("K1 · Kiracı").
   checkShared('kayıt tablosunda kişi kodu', 'K1 · Kiracı', H, U, D);
-  checkShared('iki kayıt tek satırda (A)', 'Kayıt 1: S1 · 1 bölüm', H, U, D);
-  checkShared('iki kayıt tek satırda (B)', 'Kayıt 2: S1 · 1 bölüm', H, U, D);
+  checkShared('iki kayıt tek satırda (A)', 'KAYIT-01: S1 · 1 bölüm', H, U, D);
+  checkShared('iki kayıt tek satırda (B)', 'KAYIT-02: S1 · 1 bölüm', H, U, D);
   checkShared('eşleştirme notu', 'tarafımca yapılan eşleştirme', H, U, D);
   checkShared('konuşmacı açıklaması', REPORT_TEXT.speakerIntro, H, U, D);
   // Kişi etiketi TABLO BAŞINA bir kez görünür: künye (1) + süre (1) +
@@ -1253,7 +1253,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('süre tablosu sütunları', REPORT_TEXT.speakerDurationHeaders[2], H, U, D);
   checkShared('süre değeri', '00:10', H, U, D);
   checkShared('ilk/son duyulma', '00:00:10.000', H, U, D);
-  checkShared('ana tabloda bölüm sayısı', 'Kayıt 1: 2 bölüm', H, U, D);
+  checkShared('ana tabloda bölüm sayısı', 'KAYIT-01: 2 bölüm', H, U, D);
   checkShared('süre tablosu dipnotu', REPORT_TEXT.speakerFootnote, H, U, D);
 }
 
@@ -1434,7 +1434,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('dayanak serbest not', 'Serbest dayanak notu', H, U, D);
-  checkShared('dayanak kayıt+zaman aralığı', 'a.wav · 00:00:00.000 – 00:00:05.000', H, U, D);
+  checkShared('dayanak takma ad+zaman aralığı', 'KAYIT-01 · 00:00:00.000 – 00:00:05.000', H, U, D);
   checkShared('dayanak alıntı', '“merhaba dünya”', H, U, D);
   // Bağ çözülemezse uydurma dayanak yazılmaz (yalnız serbest not kalır).
   const bad = baseCase({
@@ -1667,7 +1667,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('iade tablosu başlığı', REPORT_TEXT.physicalReturnHeading, H, U, D);
   checkShared('eksik materyal uyarısı', REPORT_TEXT.physicalMissingWarning, H, U, D);
   checkShared('dizi pusulası verilmedi uyarısı', REPORT_TEXT.physicalNoIndexWarning, H, U, D);
-  checkShared('ilişkili ses kaydı', 'Evet · a.wav', H, U, D);
+  checkShared('ilişkili ses kaydı takma ad', 'Evet · KAYIT-01', H, U, D);
   check('EK-1 uydurma sayfa sayısı yazmaz', !/Sayfa sayısı[\s\S]{0,40}\d+/.test(H));
   check('fizikî blokta uygulama adı yok', !/AKİS/.test(U) && !/AKİS/.test(D));
 
@@ -1740,7 +1740,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const man = JSON.parse(await zip.file('belgeler.json').async('string'));
   check('manifest şeması v2', man.schema === 'akis.documents.v2', man.schema);
   check('hash algoritması yazılı', man.hashAlgorithm === 'SHA-256', man.hashAlgorithm);
-  check('uygulama sürümü manifestte', man.appVersion === APP_VERSION, man.appVersion);
+  check('manifest ürün sürümü taşımaz', !('appVersion' in man) && man.manifestVersion === 2, JSON.stringify({ appVersion: man.appVersion, manifestVersion: man.manifestVersion }));
   check('manifest her dosya için satır', man.documents.length === udfs.length + docxs.length, `${man.documents.length}`);
   check('her satırda biçim var', man.documents.every((d) => d.format === 'udf' || d.format === 'docx'));
   check('her satırda 64 hex sha256', man.documents.every((d) => /^[0-9a-f]{64}$/.test(d.sha256)));
@@ -2047,6 +2047,7 @@ console.log('\n[Senaryo 60] içerik denetimi düzeltmeleri (v2.382)');
 console.log('\n[Senaryo 61] okuma metni durumu + kısa kayıt adı (v2.383)');
 {
   const c = withMaterial();
+  c.report = { anonRecords: false }; // v2.383 davranışı: kısa ad + eşleme
   c.materials[0].name = 'ses_01_uzun_dosya_adi.wav';
   c.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', role: 'complainant', gender: 'unspecified' }];
   c.materials[0].segments = [
@@ -2290,8 +2291,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('gösterim anahtarı işaret korunur', 'S1, S2…', H, U, D);
   checkShared('son kontrol kontrol adı korunur', 'Kontrol edilmemiş bölüm', H, U, D);
   checkShared('gömülü kaynak korunur', 'MP4/M4A', H, U, D);
-  checkShared('bütünlük kaydı korunur', 'a.wav', H, U, D);
-  checkShared('ASR kaydı korunur', 'a.wav', H, U, D);
+  checkShared('bütünlük kaydı takma ad', 'KAYIT-01', H, U, D);
+  checkShared('ASR kaydı takma ad', 'KAYIT-01', H, U, D);
 }
 
 // Senaryo 68: v2.393 — sütun genişliği TEK model (ağırlık), üç çıktıya eşlenir.
@@ -2506,6 +2507,26 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('belge paketi satırı', 'Belge paketi', H, U, D);
   checkShared('belge paketi adı', 'UstYazi_Belgeler.zip', H, U, D);
   checkShared('durum sembolü ✓', '✓ Tamam', H, U, D);
+}
+// Senaryo 74 (v2.406): GİZLİLİK — raporda KAYIT-01; özgün dosya adı yok.
+// Kullanıcı Biçim panelinden kapatırsa özgün ad geri gelir (bilinçli seçim).
+{
+  console.log('\n[Senaryo 74] raporda kayıt takma adı (v2.406)');
+  const S = __schemaMod;
+  const ORIG = 'Ahmet_Yilmaz_ses_kaydi.wav';
+  const base = withMaterial();
+  base.materials[0].name = ORIG;
+  const c = S.normalizeCase(base);
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  check('HTML özgün ad yok', !H.includes(ORIG));
+  check('UDF özgün ad yok', !U.includes(ORIG));
+  check('DOCX özgün ad yok', !D.includes(ORIG));
+  checkShared('raporda KAYIT-01', 'KAYIT-01', H, U, D);
+  // Opt-out: kullanıcı açıkça isterse özgün ad görünür (gizlilik varsayılanı).
+  const c2 = S.normalizeCase({ ...base, report: { anonRecords: false } });
+  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
+  checkShared('kapatınca özgün ad', ORIG, H2, U2, D2);
+  check('kapatınca KAYIT-01 yok', !H2.includes('KAYIT-01'));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

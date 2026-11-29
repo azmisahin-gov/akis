@@ -2,7 +2,7 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.406 (v2.401–v2.405 uygulandı)
+## ⚠️ SIRADAKİ PLAN — v2.401–v2.406 TAMAMLANDI (yeni konu seçimi)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
@@ -13,10 +13,39 @@ Kısa sıra:
 3. ~~**v2.403 — Terminoloji/dil**~~ **UYGULANDI** (aşağıdaki v2.403 devir notu).
 4. ~~**v2.404 — Otomatik anlatım**~~ **UYGULANDI** (aşağıdaki v2.404 devir notu).
 5. ~~**v2.405 — Teslim**~~ **UYGULANDI** (aşağıdaki v2.405 devir notu).
-6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
+6. ~~**v2.406 — Gizlilik/çıktı**~~ **UYGULANDI** (aşağıdaki v2.406 devir notu).
 
 > **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
 > **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.406) — Gizlilik ve çıktı kimliği (plan tamam)
+
+| | |
+|---|---|
+| Sürüm | **v2.406** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **3146 birim + 565 şema** + rapor (74 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | Yok — `docs/SIRADAKI_PLAN.md` v2.401–v2.406 turu kapandı |
+
+### Ne yapıldı
+- **KAYIT-01 takma adı** (varsayılan): raporun tüm kayıt adı geçen yerleri
+  `reportRecordName` kullanır; özgün ad yalnız paket manifestinde eşlenir.
+  `case.report.anonRecords=false` ile kapatılır (Biçim).
+- **PDF başlığı nötr:** `document.title` rapor/üst yazıda “Bilirkişi Raporu –
+  Dosya No: …” / “Üst Yazı – Dosya No: …”; ürün adı metadata’ya düşmez.
+- **Ürün kimliği:** `belgeler.json` `appVersion` → `manifestVersion: 2`;
+  `.akis` manifesti `manifestVersion: 1`.
+- **ASCII dosya adı:** `safeName` Türkçe harfleri sadeleştirir.
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **Raporda özgün dosya adı YOK** (varsayılan): yeni bir rapor yolu eklerken
+   `reportRecordName(c,m)` kullanın. Ham `m.name` yalnız UI ve paket
+   manifestinde kalır.
+2. **Eşleme kısıtlı manifestte:** `manifest.json` `alias/name/sha256` taşır;
+   raporda eşleme listesi yazılmaz (takma adda efsane yok).
+3. **PDF metadata’sında ürün adı yok:** `document.title` rapor/üst yazıda nötr;
+   başka görünümde uygulama başlığına dönülür.
+4. **Dışa giden ad ASCII:** yeni bir belge/paket adı üretirken `safeName`.
+5. **Manifestler ürün sürümü taşımaz:** yalnız biçim sürümü (`manifestVersion`).
 
 ## YENİ OTURUM DEVRİ (v2.405) — Belgeler ve teslim
 
@@ -2770,7 +2799,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.405.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.406.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

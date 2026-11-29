@@ -2644,7 +2644,7 @@ console.log('\n[2dh] Belge paketi UDF + DOCX (v2.331)');
   check('biçim döngüsü iki değerli', /\['udf', 'docx'\]/.test(fn));
   check('manifestte biçim alanı', /format,/.test(fn) && /schema: 'akis\.documents\.v2'/.test(fn));
   check('hash algoritması yazılı', /hashAlgorithm: 'SHA-256'/.test(fn));
-  check('uygulama sürümü manifestte', /appVersion: APP_VERSION/.test(fn));
+  check('manifest ürün sürümü taşımaz', !/appVersion: APP_VERSION/.test(fn) && /manifestVersion: 2/.test(fn));
   check('SHA256SUMS yazılır', /SHA256SUMS\.txt/.test(fn));
   check('eksik biçim sessiz geçmez', /çıktısı üretilemedi/.test(fn));
   // 3) FAIL-CLOSED hash: boş özet döndürmez.
@@ -3294,6 +3294,20 @@ console.log('\n[2dj] Belgeler ve Teslim penceresi (v2.405)');
   const delRules = layer.split('\n').filter((l) => /^\.delivery-|^\.dl-chip\.is-(bad|info)/.test(l)).join('\n');
   check('teslim kurallarında ham hex yok', !/#[0-9a-fA-F]{3,8}\b/.test(delRules));
   check('teslim kurallarında ellipsis yok', !/text-overflow: ellipsis/.test(delRules));
+}
+console.log('\n[2dk] Gizlilik ve çıktı kimliği (v2.406)');
+{
+  const html = read('index.html');
+  const app = read('assets/app.js');
+  check('kayıt takma adı üreticisi', /function reportRecordName\(/.test(app) && /KAYIT-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}/.test(app));
+  check('raporda takma ad varsayılan', /return !\(c && c\.report && c\.report\.anonRecords === false\)/.test(app));
+  check('takma ad biçim seçeneği', /data-fmt-anon/.test(app) && /KAYIT-01 \(özgün ad gizli\)/.test(app));
+  check('ASCII dosya adı', app.includes(".replace(/İ/g, 'I')") && app.includes('replace(/[^\\w\\-.]+/g'));
+  check('PDF başlığı nötr', /function neutralDocumentTitle\(/.test(app) && /Bilirkişi Raporu – Dosya No:/.test(app));
+  check('başlık rapor/üst yazıda uygulanır', /function renderReport\(\)[\s\S]{0,200}applyDocumentTitle\(c\)/.test(app) && /function renderLetter\(\)[\s\S]{0,200}applyDocumentTitle\(c\)/.test(app));
+  check('yazdırmada nötr başlık', /beforeprint[\s\S]{0,160}applyDocumentTitle/.test(app));
+  check('belgeler manifesti ürün sürümü taşımaz', /manifestVersion: 2/.test(app) && !/schema: 'akis\.documents\.v2'[\s\S]{0,200}appVersion: APP_VERSION/.test(app));
+  check('paket manifesti eşleme taşır', /alias: `KAYIT-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}`/.test(app));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

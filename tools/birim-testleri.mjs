@@ -188,6 +188,7 @@ const EXPOSE = [
   'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
   'narrativeFacts', 'narrativeParagraphs', 'summaryDraftText', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
+  'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -3805,7 +3806,7 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     const rows = T.acquisitionRows(c);
     eq('delil kaydı tek satır', rows.length, 1);
     eq('edinme satırı 9 sütun', rows[0].length, 9);
-    eq('satır dosya adı', rows[0][0], 'a.wav');
+    eq('satır kayıt takma adı', rows[0][0], 'KAYIT-01');
     // v2.212: sürücü harfi (D:) kanıt kimliği DEĞİLDİR; rapora yazılmaz.
     // v2.213: CİHAZ ve ETİKET ayrı sütun.
     eq('satır cihaz (sürücü harfi yok)', rows[0][1], 'SanDisk');
@@ -4209,7 +4210,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     rc.materials = [m1, m2];
     const erows = T.embeddedRows(rc);
     eq('gömülü satır sayısı', erows.length, 1);
-    eq('gömülü satır dosyası', erows[0][0], 'a.m4a');
+    eq('gömülü satır takma adı', erows[0][0], 'KAYIT-01');
     eq('gömülü satır kaynak', erows[0][3], 'MP4/M4A');
 
     // --- Şema: gömülü alan ve rapor anahtarı korunur
@@ -6244,7 +6245,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // Rapor metni: serbest not + zaman damgalı alıntı TEK kaynak (questionBasisText).
   const txt = T.questionBasisText(c, { basisNote: 'Kayıt a.wav', evidence: q.evidence });
   eq('rapor dayanağı notu içerir', txt.includes('Kayıt a.wav'), true);
-  eq('rapor dayanağı kayıt+zaman içerir', txt.includes('a.wav · 00:00:00.000 – 00:00:05.000'), true);
+  eq('rapor dayanağı takma ad+zaman içerir', txt.includes('KAYIT-01 · 00:00:00.000 – 00:00:05.000'), true);
   eq('rapor dayanağı alıntı içerir', txt.includes('“merhaba dünya nasılsın”'), true);
   eq('boş dayanak varsayılana düşer', T.questionBasisText(c, { evidence: [] }), 'Belirtilmemiş');
 
@@ -7105,7 +7106,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // v2.387 — dosya adı standardı: EK-01 (iki hane) + tarih (YYYY-MM-DD).
   eq(
     'ek dosya adı',
-    /^EK-02_TEKNİK_BİLGİLER_2026_214_E_\d{4}-\d{2}-\d{2}$/.test(T.annexFileName(c, { ...a, no: 'EK-2' })),
+    /^EK-02_TEKNIK_BILGILER_2026_214_E_\d{4}-\d{2}-\d{2}$/.test(T.annexFileName(c, { ...a, no: 'EK-2' })),
     true
   );
   // sha256 yardımcısı 64 karakter döndürür (sandbox crypto stub).
@@ -8188,12 +8189,15 @@ console.log('\n== [187] Okuma metni durumu, kısa kayıt adları, tarih tutarlı
   };
   eq('veri satırı tam adı korur', T.speakerRows(c)[0][2], 'ses_01_uzun_dosya_adi.wav');
   const rr = T.speakerReportRows(c);
-  eq('rapor satırı kısa kayıt adı', rr[0][2], 'Kayıt 1');
-  eq('ikinci kayıt kısa adı', rr[1][2], 'Kayıt 2');
-  eq('süre rapor satırı kısa adı', T.speakerDurationReportRows(c)[1][2], 'Kayıt 2');
-  const legend = T.speakerRecordLegend(c);
-  eq('efsane tam adı taşır (1)', legend.includes('Kayıt 1 = ses_01_uzun_dosya_adi.wav'), true);
-  eq('efsane tam adı taşır (2)', legend.includes('Kayıt 2 = ses_02_diger_kayit.wav'), true);
+  eq('rapor satırı takma adı', rr[0][2], 'KAYIT-01');
+  eq('ikinci kayıt takma adı', rr[1][2], 'KAYIT-02');
+  eq('süre rapor satırı takma adı', T.speakerDurationReportRows(c)[1][2], 'KAYIT-02');
+  // Takma ad AÇIKKEN efsane (özgün ad eşlemesi) YAZILMAZ.
+  eq('takma adda efsane yok', T.speakerRecordLegend(c), '');
+  const cFull = { ...c, report: { anonRecords: false } };
+  const legend = T.speakerRecordLegend(cFull);
+  eq('özgün adda efsane (1)', legend.includes('Kayıt 1 = ses_01_uzun_dosya_adi.wav'), true);
+  eq('özgün adda efsane (2)', legend.includes('Kayıt 2 = ses_02_diger_kayit.wav'), true);
 
   // C) TARİH: kontrol listesi RAPOR TARİHİNE göre hesaplar (26.11 → 10.12 = 14).
   const dc = {
@@ -8579,7 +8583,7 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   eq('ağaç zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
   eq('ağaç fizikî dosya özeti', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
   eq('ağaç cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
-  eq('ağaç ilgili ses kaydı', joined.includes('→ ilgili ses kaydı: a.wav'), true);
+  eq('ağaç ilgili ses kaydı takma ad', joined.includes('→ ilgili ses kaydı: KAYIT-01'), true);
   eq('ağaç dijital ortam', joined.includes('Dijital ortam'), true);
   eq('ağaç klasör', joined.includes('ses/'), true);
   eq('ağaç dosya + boyut', /k1\.wav · /.test(joined), true);
@@ -8824,13 +8828,45 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   const man = T.packageManifestFor([mc], { kind: 'single', scope: 'current', exportedAt: '2026-11-29T00:00:00.000Z' });
   eq('manifest şeması', man.schema, 'akis.package.v1');
   eq('manifest hash algoritması', man.hashAlgorithm, 'SHA-256');
-  eq('manifest appVersion', man.appVersion, T.APP_VERSION);
+  eq('manifest ürün sürümü taşımaz', 'appVersion' in man, false);
+  eq('manifest biçim sürümü', man.manifestVersion, 1);
+  eq('manifest takma ad eşlemesi', man.cases[0].materials[0].alias, 'KAYIT-01');
+  eq('manifest özgün ad (kısıtlı)', man.cases[0].materials[0].name, 'a.wav');
   eq('manifest kind', man.kind, 'single');
   eq('manifest dosya no', man.cases[0].fileNo, '2026/9');
   eq('manifest materyal özeti', man.cases[0].materials[0].sha256, H64);
   eq('manifest bölüm sayısı', man.cases[0].segments, 2);
   eq('manifest not defteri taşımaz', JSON.stringify(man).includes('GİZLİ NOT'), false);
   eq('manifest satırı', T.manifestSumLine('abc'), 'abc  manifest.json');
+}
+// [200] v2.406 — Gizlilik/çıktı kimliği: KAYIT-01, ASCII ad, nötr başlık.
+{
+  console.log('\n[200] Gizlilik ve çıktı kimliği (v2.406)');
+  const c = T.emptyCaseForTest({ id: 'p406' });
+  c.materials = [{ id: 'm1', name: 'Ahmet_Yilmaz_ses.wav' }, { id: 'm2', name: 'ikinci_kayit.m4a' }];
+  // 1) Varsayılan: takma ad AÇIK.
+  eq('takma ad varsayılan açık', T.reportRecordAliases(c), true);
+  eq('ilk kayıt KAYIT-01', T.reportRecordName(c, c.materials[0]), 'KAYIT-01');
+  eq('ikinci kayıt KAYIT-02', T.reportRecordName(c, c.materials[1]), 'KAYIT-02');
+  eq('metinden takma ad', T.reportRecordNameByText(c, 'Ahmet_Yilmaz_ses.wav'), 'KAYIT-01');
+  eq('bilinmeyen ad korunur', T.reportRecordNameByText(c, 'yok.wav'), 'yok.wav');
+  // 2) Kullanıcı kapatırsa özgün ad.
+  const co = { ...c, report: { anonRecords: false } };
+  eq('kapatınca özgün ad', T.reportRecordName(co, c.materials[0]), 'Ahmet_Yilmaz_ses.wav');
+  // 3) Perde metni de takma ada çevrilir.
+  eq('perde metni takma ad', T.aliasPitchText(c, 'Ahmet_Yilmaz_ses.wav: 120 Hz; ikinci_kayit.m4a: 118 Hz'), 'KAYIT-01: 120 Hz; KAYIT-02: 118 Hz');
+  eq('perde kapalıyken ham', T.aliasPitchText(co, 'Ahmet_Yilmaz_ses.wav: 120 Hz'), 'Ahmet_Yilmaz_ses.wav: 120 Hz');
+  // 4) ASCII dosya adı: Türkçe harfler sadeleşir.
+  eq('ASCII ad', T.safeName('Ses Kayıtları ĞÜŞİÖÇ ğüşiöç'), 'Ses_Kayitlari_GUSIOC_gusioc');
+  eq('ASCII ad eğik çizgi', T.safeName('2026/214 E.'), '2026_214_E');
+  // 5) PDF başlığı NÖTR; ürün adı yok.
+  const t = T.neutralDocumentTitle({ fileNo: '2026/406' });
+  eq('PDF başlığı nötr', t, 'Bilirkişi Raporu – Dosya No: 2026/406');
+  eq('PDF başlığında ürün adı yok', /AKİS|uygulama/i.test(t), false);
+  // 6) Paket manifestinde eşleme var; ürün sürümü yok.
+  const man = T.packageManifestFor([{ ...c, materials: [{ id: 'm1', name: 'Ahmet_Yilmaz_ses.wav', sha256: 'a'.repeat(64) }] }], {});
+  eq('manifest eşleme', man.cases[0].materials[0].alias + '=' + man.cases[0].materials[0].name, 'KAYIT-01=Ahmet_Yilmaz_ses.wav');
+  eq('manifest ürün sürümü yok', 'appVersion' in man, false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

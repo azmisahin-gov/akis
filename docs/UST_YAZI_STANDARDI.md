@@ -363,7 +363,7 @@ Bunlar ZIP içinde arşivlenebilir; ZIP dosyası UYAP'a tek UDF belgesi gibi gö
   "schema": "akis.documents.v2",
   "hashAlgorithm": "SHA-256",
   "createdAtUtc": "2026-11-26T03:00:00.000Z",
-  "appVersion": "2.325",
+  "manifestVersion": 2,
   "case": {
     "court": "ANTALYA 4. ASLİYE HUKUK MAHKEMESİ",
     "fileNo": "2026/214 Esas"

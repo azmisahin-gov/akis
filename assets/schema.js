@@ -1917,6 +1917,9 @@ export function emptyCase(over = {}) {
       // `noManual`: kullanıcı elle yazdıysa otomatik üretim onu EZMEZ.
       no: '',
       noManual: false,
+      // KAYIT TAKMA ADI (v2.406): raporda özgün dosya adı yerine KAYIT-01.
+      // VARSAYILAN AÇIK (gizlilik); kullanıcı Biçim panelinden kapatabilir.
+      anonRecords: true,
       // Gömülü metadata (cihaz beyanı) rapora girsin mi? VARSAYILAN KAPALI:
       // beyan niteliğindedir, kullanıcı bilinçli açmalıdır.
       includeEmbedded: false,
@@ -3278,6 +3281,7 @@ export function normalizeCase(src = {}) {
       date: str(report.date || c.reportDate),
       no: str(report.no || c.reportNo),
       noManual: report.noManual === true,
+      anonRecords: report.anonRecords !== false,
       includeEmbedded: !!report.includeEmbedded,
       speakerMethod: !!report.speakerMethod,
       methodText: str(report.methodText ?? c.methodText),

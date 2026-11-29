@@ -224,7 +224,9 @@ const REQUIRED_TOPICS = [
   // v2.404 — otomatik anlatım taslakları.
   ['otomatik anlatım taslakları', /Taslak oluştur|otomatik anlatım|Ölçülen verilerden/],
   // v2.405 — belgeler ve teslim.
-  ['belgeler ve teslim', /Belgeler ve UYAP alındısı|MANIFEST\.sha256|✓ tamam/]
+  ['belgeler ve teslim', /Belgeler ve UYAP alındısı|MANIFEST\.sha256|✓ tamam/],
+  // v2.406 — gizlilik ve çıktı kimliği.
+  ['gizlilik/çıktı kimliği', /KAYIT-01|PDF başlığı|ASCII dosya/]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -259,7 +261,9 @@ const HELP_TOPICS = [
   // v2.404 — otomatik anlatım taslakları.
   ['otomatik anlatım taslakları', /Otomatik anlatım taslakları \(v2\.404\)/],
   // v2.405 — belgeler ve teslim.
-  ['belgeler ve teslim', /Belgeler ve teslim \(v2\.405\)/]
+  ['belgeler ve teslim', /Belgeler ve teslim \(v2\.405\)/],
+  // v2.406 — gizlilik ve çıktı kimliği.
+  ['gizlilik ve çıktı kimliği', /Gizlilik ve çıktı kimliği \(v2\.406\)/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));
