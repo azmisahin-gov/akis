@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.402.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.403.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.403 — Terminoloji, başlık ve dil birliği
+
+**KULLANICI NE GÖRECEK:** Rapor artık tek terim kullanır: **Deşifre**. Bölüm
+başlıkları **“KAYIT BAZINDA BULGULAR VE DEŞİFRE”** ve **“DEŞİFRE GÖSTERİM
+ANAHTARI”**dır. Süreler **dk:sn** (ör. **03:12**), tablo başlığı **“SÜRE
+(dk:sn)”**; konuşmacı aralığı **“İLK DUYULMA – SON DUYULMA”**. Dosyalar arası
+kişi eşleştirmesi raporda **“tarafımca yapılan eşleştirme”** (ekranda **elle
+eşleştirme**) olur. **Görevlendirme** bölümü üç parçadır: görevlendirme bilgisi ·
+kapsam ve sınırlar · inceleme konusu; boş alan **uydurma cümle üretmez**. Soru
+yoksa **“Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.”** yazılır.
+Rapor kendi işini **birinci kişiyle** anlatır (“tarafımca”); üçüncü kişi
+“bilirkişi tarafından” denmez. **Hukuki/yöntemsel dayanaklar** hukuki görüş
+içermez. **Ses düzeyi** değerleri **ölçülür** (“tahmin” denmez) ve kalibre
+edilmiş dB SPL ölçümü olmadığı yazılır. Kanıt, onay ve hesaplar değişmez.
+
+- **Şema/başlıklar:** `s5` ve `notationKey` başlıkları; `REPORT_COLUMN_LABELS`
+  `speakerDurations`/`materialSpeakers` süre ve aralık başlıkları.
+- **Metinler (`REPORT_TEXT`):** `termsIntro`, `warnLanguage`, `speakerDurationHeaders`,
+  `speakerFootnote`, `speakerCodeNote`, `speakerMethodNote`, `speakerVerifiedNote`,
+  `scopeNoteText`, `defaultConclusion`, `annexLegalText`, `privacyText`,
+  `physicalIntro`, `physicalNoIndexWarning`, `qcIntro`, `qcNote`, `techIntro`,
+  `originIntro`, `speakerIntro`, `werIntro`, `levelIntro`, `materialTreeEmpty`;
+  yeni `noQuestionsText`.
+- **Görevlendirme:** `assignmentLeadText` + `assignmentSectionParts` (saf). HTML,
+  DOCX ve UDF aynı parçaları basar.
+- **Arayüz:** kişi panelinde “elle eşleştirme”; yardım ekranı ve OZELLIKLER yeni
+  terimlerle.
+- **Ölçülen hata (düzeltildi):** `reportNoFor` kısa kimlikteki `-` karakterini
+  temizler; rapor no her zaman `R-<yıl>-<A-Z0-9…>` (birim testi 5 kez üst üste
+  yeşil).
+- **Test:** `birim [197]`, `rapor` Senaryo 71.
 
 ## v2.402 — Fizikî materyal: zarf açma ve maddi unsurlar ağacı
 

@@ -185,6 +185,7 @@ const EXPOSE = [
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialTreeLines', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -740,9 +741,10 @@ eq('bilinmeyen kod -> pending', T.segReview({ review: 'saçma' }), 'pending');
 // --- 10. Mercie özel ifadeler --------------------------------------------
 console.log('\n[10] Mercie özel ifadeler');
 const cHukuk = { reportType: 'hukuk' }, cSav = { reportType: 'savcilik' }, cIcra = { reportType: 'icra' };
-eq('hukuk soru kaynağı', T.questionsFallbackText(cHukuk).startsWith('Mahkemece'), true);
-eq('savcılık soru kaynağı', T.questionsFallbackText(cSav).startsWith('Cumhuriyet Başsavcılığınca'), true);
-eq('icra soru kaynağı', T.questionsFallbackText(cIcra).startsWith('İcra Müdürlüğünce'), true);
+// v2.403: soru yoksa TEK açık cümle (merciye göre değişmez).
+eq('hukuk soru yok cümlesi', T.questionsFallbackText(cHukuk), T.REPORT_TEXT.noQuestionsText);
+eq('savcılık soru yok cümlesi', T.questionsFallbackText(cSav), T.REPORT_TEXT.noQuestionsText);
+eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), T.REPORT_TEXT.noQuestionsText);
 eq('savcılıkta "mahkemece" GEÇMEZ', /mahkemece/i.test(T.questionsFallbackText(cSav)), false);
 
 // --- 11. Bölüm sınırı ve dinleme döngüsü ---------------------------------
@@ -3689,7 +3691,7 @@ console.log('\n== [76] Dosyalar arası kişi: rapor satırları (v2.205)');
   eq('ilk satır kişi kodu', rows[0][0], 'K1');
   eq('ilk satır kişi etiketi', rows[0][1], 'Kiracı');
   eq('iki kayıt da BÖLÜM/NOT ta', /A\.wav: S1 · 2 bölüm/.test(rows[0][7]) && /B\.wav: S1 · 1 bölüm/.test(rows[0][7]), true);
-  eq('uzman eşleştirmesi notu', /uzman eşleştirmesi/.test(T.speakerNotes(c).map((n) => n.note).join(' ')), true);
+  eq('eşleştirme notu', /tarafımca yapılan eşleştirme/.test(T.speakerNotes(c).map((n) => n.note).join(' ')), true);
   eq('perde iki kayıt için listelenir', /A\.wav: 120/.test(rows[0][6]) && /B\.wav: 118/.test(rows[0][6]), true);
   eq('bağsız konuşmacı ayrı satır (kod)', rows[1][0], 'S2');
   eq('bağsız konuşmacı ayrı satır (etiket)', rows[1][1], 'Tanık');
@@ -5401,7 +5403,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   };
   const c = { id: 'c1', materials: [m], speakers: [] };
   const t = T.materialSpeakerRows(c, m);
-  eq('beş sütun (kişi bağı yok)', t.headers.join('|'), 'KOD|ETİKET|BÖLÜM|SÜRE|İLK – SON');
+  eq('beş sütun (kişi bağı yok)', t.headers.join('|'), 'KOD|ETİKET|BÖLÜM|SÜRE (dk:sn)|İLK DUYULMA – SON DUYULMA');
   eq('kişi bayrağı yok', t.hasPerson, false);
   eq('iki satır', t.rows.length, 2);
   eq('koda göre sıralı', t.rows.map((r) => r[0]).join(','), 'S1,S2');
@@ -7855,8 +7857,10 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   eq('gömülü metadata denir', /gömülü metadata/.test(R.embeddedIntro), true);
   eq('cihaz beyanı iddiası kalktı', /Cihaz beyanıdır/i.test(R.embeddedIntro), false);
   // 8) Düzey ölçümü kalibre izlenimi vermez.
-  eq('düzey tahmini denir', /tahmini/.test(R.levelIntro), true);
-  eq('kalibre değildir denir', /kalibre edilmiş akustik ölçüm sonucu değildir/.test(R.levelIntro), true);
+  // v2.403: düzey ÖLÇÜLÜR; "tahmin" denmez, kalibre SPL olmadığı açıkça yazılır.
+  eq('düzey ölçüldü denir', /ölçülen düzey/.test(R.levelIntro), true);
+  eq('tahmin denmez', /tahmini/.test(R.levelIntro), false);
+  eq('kalibre SPL değildir denir', /kalibre edilmiş ses basınç düzeyi \(dB SPL\) ölçümü değildir/.test(R.levelIntro), true);
   // 9) Bölüm başlığı sadeleşti.
   const asrDef = T.REPORT_SECTION_DEFS.find((d) => d.key === 'transcriptionMethod');
   eq('metne dönüştürme başlığı sade', asrDef.title, 'KONUŞMANIN METNE DÖNÜŞTÜRÜLMESİ YÖNTEMİ');
@@ -8499,6 +8503,7 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   eq('türetme deterministik', T.reportNoFor(legacy), T.reportNoFor(legacy));
   // Kimlik yoksa UYDURMA yok.
   eq('kimliksiz rapor no boş', T.reportNoFor({ report: {} }), '');
+  eq('rapor no alfanümerik (tire atılır)', T.reportNoFor({ id: 'a-', createdAt: '2026-01-01' }), 'R-2026-A');
 
   // Künye satırı ve sıra: rapor no RAPOR TARİHİ'nin ALTINDA (sağ sütun).
   const c = T.emptyCaseForTest({ id: 'kunye1', fileNo: '2026/214' });
@@ -8621,6 +8626,59 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   // Mevcut teslim/iade başlıkları BOZULMADI.
   eq('teslim tutanağı başlığı korunur', T.physicalTutanakTitle('handover'), 'FİZİKÎ DOSYA TESLİM TUTANAĞI');
   eq('iade tutanağı başlığı korunur', T.physicalTutanakTitle('return'), 'FİZİKÎ DOSYA İADE TUTANAĞI');
+}
+// [197] v2.403 — Terminoloji, başlık ve dil birliği.
+{
+  console.log('\n[197] Terminoloji ve dil birliği (v2.403)');
+  const S = __schemaMod;
+  const R = T.REPORT_TEXT;
+  // 1) Tek terim: DEŞİFRE. Rapor bölüm başlıklarında "TRANSKRİPT" kalmaz.
+  const titles = S.REPORT_SECTION_DEFS.map((d) => d.title).join(' | ');
+  eq('bölüm başlıklarında TRANSKRİPT yok', /TRANSKRİPT/i.test(titles), false);
+  eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 's5').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
+  eq('gösterim anahtarı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'notationKey').title, 'DEŞİFRE GÖSTERİM ANAHTARI');
+  eq('UI etiketi Deşifre', T.REPORT_UI_LABELS.notationKey, 'Deşifre gösterim anahtarı');
+  eq('terim girişi Deşifre', /^Deşifrede/.test(R.termsIntro), true);
+  eq('dil uyarısı Deşifre', /deşifresinde/.test(R.warnLanguage), true);
+  // 2) Süre dk:sn + İLK DUYULMA – SON DUYULMA.
+  const dh = R.speakerDurationHeaders.join('|');
+  eq('süre başlığı dk:sn', dh.includes('SÜRE (dk:sn)'), true);
+  eq('aralık başlığı İLK DUYULMA', dh.includes('İLK DUYULMA – SON DUYULMA'), true);
+  eq('eski kısa aralık başlığı yok', dh.includes('İLK – SON'), false);
+  const cols = S.REPORT_COLUMN_LABELS.speakerDurations;
+  eq('şema süre başlığı', cols.duration, 'SÜRE (dk:sn)');
+  eq('şema aralık başlığı', cols.span, 'İLK DUYULMA – SON DUYULMA');
+  // 3) "uzman eşleştirmesi" raporda "tarafımca yapılan eşleştirme" olur.
+  eq('eşleştirme dili', /tarafımca yapılan değerlendirmedir/.test(R.speakerCodeNote), true);
+  eq('uzman kanaati kalktı', /uzman kanaatidir/.test(R.scopeNoteText), false);
+  // (Otomatik not terimi [10]'da gerçek segmentli kayıtla sınanır.)
+  // 4) Üçüncü kişi "bilirkişi tarafından" rapor metinlerinden kalkar.
+  eq('sonuç tarafımca', /tarafımca yazılır/.test(R.defaultConclusion), true);
+  eq('yöntem dayanağı tarafımca', /tarafımca değerlendirilir/.test(R.annexLegalText), true);
+  eq('hukuki görüş içermez', /hukuki görüş içermez/.test(R.annexLegalText), true);
+  eq('gizlilik tamamlandı', /Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır/.test(R.privacyText), true);
+  // 5) Ses düzeyi: ÖLÇÜLEN; "tahmin" denmez; sınır açık.
+  eq('düzey ölçüldü', /ölçülen düzey/.test(R.levelIntro), true);
+  eq('tahmin denmez', /tahmini/.test(R.levelIntro), false);
+  eq('dBFS açıklanır', /dBFS/.test(R.levelIntro), true);
+  eq('SNR açıklanır', /sinyal\/gürültü oranı/.test(R.levelIntro), true);
+  // 6) Soru yoksa TEK açık cümle.
+  eq('soru yok cümlesi', R.noQuestionsText, 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.');
+  eq('soru fallback aynı', T.questionsFallbackText({ reportType: 'ceza' }), R.noQuestionsText);
+  // 7) Görevlendirme üç parça; boş alan uydurma cümle üretmez.
+  const c = T.emptyCaseForTest({ id: 'd403' });
+  c.court = 'Antalya 4. Asliye Hukuk Mahkemesi';
+  c.assignmentDate = '2026-01-01';
+  c.assignmentScope = 'KAPSAM';
+  c.examinationSubject = 'KONU';
+  const parts = T.assignmentSectionParts(c);
+  eq('üç parça var', parts.length, 3);
+  eq('görevlendirme bilgisi var', /^Görevlendirme: Antalya 4\. Asliye Hukuk Mahkemesi tarafından 01\.01\.2026 tarihli yazı ile yapılmıştır\.$/.test(parts[0].text), true);
+  eq('kapsam etiketi', parts[1].label, 'Kapsam ve sınırlar');
+  eq('inceleme konusu etiketi', parts[2].label, 'İnceleme konusu');
+  const e = T.emptyCaseForTest({ id: 'd403b' });
+  eq('boş görevlendirme parça üretmez', T.assignmentSectionParts(e).length, 0);
+  eq('tarih yoksa görevlendirme cümlesi yok', T.assignmentLeadText({ court: 'X' }), '');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

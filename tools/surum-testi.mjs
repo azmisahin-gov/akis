@@ -218,7 +218,9 @@ const REQUIRED_TOPICS = [
   // v2.391 — bilirkişi unvanı ayrı alan.
   ['bilirkişi unvanı', /Bilirkişi unvanı|BİLİRKİŞİ UNVANI|Unvan/i],
   // v2.402 — zarf açma + maddi unsurlar metin ağacı.
-  ['zarf açma / maddi unsurlar ağacı', /Zarf açma|maddi unsurlar ağacı/i]
+  ['zarf açma / maddi unsurlar ağacı', /Zarf açma|maddi unsurlar ağacı/i],
+  // v2.403 — terminoloji ve dil birliği.
+  ['terminoloji/dil birliği', /Deşifre|SÜRE \(dk:sn\)|İLK DUYULMA/]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -247,7 +249,9 @@ const HELP_TOPICS = [
   // v2.330 — fizikî dosya teslim ve iade.
   ['fizikî dosya teslim/iade', /Fizikî dosya teslim ve iade \(v2\.330\)/],
   // v2.402 — zarf açma ve maddi unsurlar.
-  ['zarf açma ve maddi unsurlar', /Zarf açma ve maddi unsurlar \(v2\.402\)/]
+  ['zarf açma ve maddi unsurlar', /Zarf açma ve maddi unsurlar \(v2\.402\)/],
+  // v2.403 — terminoloji ve dil birliği.
+  ['terminoloji ve dil birliği', /Terminoloji ve dil birliği \(v2\.403\)/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

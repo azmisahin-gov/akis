@@ -1,4 +1,4 @@
-# Özellikler (v2.402 — mevcut durum)
+# Özellikler (v2.403 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1370,3 +1370,20 @@ ayrıdır**; biri “ne teslim edildi”, diğeri “hangi dosya hangi teknik ö
 incelendi” sorusunu cevaplar. Fizikî kayıt yoksa uydurma satır basılmaz; “Rapor
 alanları”nda kapatılan materyal sütunu (ör. seri no) ağaçta da görünmez. Üç
 çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+## Terminoloji, başlık ve dil birliği (v2.403)
+
+Raporda tek terim **“Deşifre”**dir; bölüm başlıkları **KAYIT BAZINDA BULGULAR VE
+DEŞİFRE** ve **DEŞİFRE GÖSTERİM ANAHTARI** olur. Süreler **dk:sn** (ör. 03:12)
+biçiminde gösterilir; tablo başlığı **“SÜRE (dk:sn)”**, konuşmacı aralığı **“İLK
+DUYULMA – SON DUYULMA”**dır. Dosyalar arası kişi eşleştirmesi raporda
+**“tarafımca yapılan eşleştirme”** (ekranda **elle eşleştirme**) olarak geçer.
+
+Görevlendirme bölümü **üç parçadır**: görevlendirme bilgisi · kapsam ve sınırlar
+· inceleme konusu; boş alan uydurma cümle üretmez. Soru yoksa **“Görevlendirme
+yazısında bilirkişiye soru yöneltilmemiştir.”** yazılır. Rapor kendi işini
+**birinci kişiyle** anlatır; **hukuki ve yöntemsel dayanaklar** bölümü hukuki görüş
+ içermez, doğrulanmamış mevzuat/standart künyesi yazılmaz. **Gizlilik** metni
+tamamlanmıştır (yetkili merci de paylaşmamalıdır). **Ses düzeyi** değerleri
+**ölçülür**, “tahmin” denmez; kalibre edilmiş dB SPL ölçümü olmadığı açıkça
+yazılır. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.

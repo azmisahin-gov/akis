@@ -2,15 +2,40 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.402.**
+yazılır. **Güncel sürüm: v2.403.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.402):** **v2.402 uygulandı** (zarf açma tutanağı + maddi
-> unsurlar metin ağacı). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki plan:** v2.403 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.403):** **v2.403 uygulandı** (terminoloji, başlık ve dil
+> birliği). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki plan:** v2.404 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.403 — Terminoloji, başlık ve dil birliği (TAMAMLANDI)
+
+- **Tek terim: “Deşifre”.** `s5` → *KAYIT BAZINDA BULGULAR VE DEŞİFRE*; `notationKey`
+  → *DEŞİFRE GÖSTERİM ANAHTARI*; terim/dil uyarı girişleri Deşifre der.
+- **Süre `dk:sn`**, tablo başlığı **SÜRE (dk:sn)**; konuşmacı aralığı
+  **İLK DUYULMA – SON DUYULMA**. Şema sütun adları, `speakerDurationHeaders` ve
+  kayıt içi tablo aynı.
+- **“Uzman eşleştirmesi” → “tarafımca yapılan eşleştirme”** (rapor); ekranda
+  **elle eşleştirme**. Otomatik konuşmacı notu da yeni terimi kullanır.
+- **Birinci kişi:** sonuç, yöntem dayanağı, konuşmacı/ölçüm girişleri ve QC
+  metinlerinde “bilirkişi tarafından/kanaati” kaldırıldı → “tarafımca”.
+  Kişisel veri metni tamamlandı (yetkili merci de paylaşmamalıdır).
+- **Görevlendirme üç parça:** `assignmentSectionParts` → görevlendirme bilgisi ·
+  kapsam ve sınırlar · inceleme konusu; boş alan **uydurma cümle üretmez**
+  (`defaultScope` dürüst "girilmemiştir" cümlesi). Üç çıktı aynı.
+- **Soru yoksa** tek cümle: “Görevlendirme yazısında bilirkişiye soru
+  yöneltilmemiştir.” (merciye göre değişmez).
+- **Hukuki/yöntemsel dayanak:** hukuki görüş içermediği yazılı; doğrulanmamış
+  mevzuat/standart künyesi yok.
+- **Ses düzeyi:** “tahmini” kaldırıldı → **ölçülen**; kalibre edilmiş dB SPL
+  ölçümü olmadığı açıkça yazılır.
+- **Ölçülen hata (düzeltildi):** `uid()` kısa kimliği bazen tire içeriyordu;
+  rapor no **alfanümerik** olacak şekilde temizlendi (nadir flake kapandı).
+- Test: `birim [197]`, `rapor` Senaryo 71.
 
 ## v2.402 — Fizikî materyal: zarf açma + maddi unsurlar ağacı (TAMAMLANDI)
 

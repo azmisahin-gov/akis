@@ -244,7 +244,7 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   );
   // Soru fallback metni artık mercie göre üretilir (mahkeme/savcılık/icra).
   // hukuk türünde "Mahkemece bilirkişiye yöneltilen sorular…" beklenir.
-  checkShared('bölüm 2 soru fallback', 'Mahkemece bilirkişiye yöneltilen sorular', H, U, D);
+  checkShared('bölüm 2 soru fallback', REPORT_TEXT.noQuestionsText, H, U, D);
 }
 
 // Senaryo 3: dört merci türünde kapak etiketi
@@ -558,7 +558,7 @@ console.log('\n[Senaryo 13] dosyalar arası kişi (v2.205)');
   checkShared('kayıt tablosunda kişi kodu', 'K1 · Kiracı', H, U, D);
   checkShared('iki kayıt tek satırda (A)', 'Kayıt 1: S1 · 1 bölüm', H, U, D);
   checkShared('iki kayıt tek satırda (B)', 'Kayıt 2: S1 · 1 bölüm', H, U, D);
-  checkShared('uzman eşleştirmesi notu', 'uzman eşleştirmesi', H, U, D);
+  checkShared('eşleştirme notu', 'tarafımca yapılan eşleştirme', H, U, D);
   checkShared('konuşmacı açıklaması', REPORT_TEXT.speakerIntro, H, U, D);
   // Kişi etiketi TABLO BAŞINA bir kez görünür: künye (1) + süre (1) +
   // kayıt bazında konuşmacı tablosu (v2.273; her kayıt için 1 → 2 kayıt = 2).
@@ -804,7 +804,7 @@ console.log('\n[Senaryo 18] 56.12 şablon bölümleri (v2.220)');
   checkShared('ASR modeli', 'Xenova/whisper-small', H, U, D);
   checkShared('kayıt: teslim tutanağı', 'MATERYAL TESLİM VE İADE TUTANAĞI', H, U, D);
   checkShared('kayıt: işlem günlüğü', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', H, U, D);
-  checkShared('kayıt: gösterim anahtarı', 'TRANSKRİPT GÖSTERİM ANAHTARI', H, U, D);
+  checkShared('kayıt: gösterim anahtarı', 'DEŞİFRE GÖSTERİM ANAHTARI', H, U, D);
 }
 
 // Senaryo 19: teknik ortam alanları (v2.222). Bölüm varsayılan kapalı;
@@ -923,7 +923,7 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   checkShared('kayıt: teslim tutanağı', 'MATERYAL TESLİM VE İADE TUTANAĞI', HA, UA, DA);
   checkShared('kayıt: teknik envanter', 'DOSYA TEKNİK ENVANTERİ', HA, UA, DA);
   checkShared('kayıt: işlem günlüğü', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', HA, UA, DA);
-  checkShared('kayıt: gösterim anahtarı', 'TRANSKRİPT GÖSTERİM ANAHTARI', HA, UA, DA);
+  checkShared('kayıt: gösterim anahtarı', 'DEŞİFRE GÖSTERİM ANAHTARI', HA, UA, DA);
   checkShared('kayıt: son kontrol', 'SON KONTROL LİSTESİ', HA, UA, DA);
   checkShared('kayıt: hukuki dayanak', 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR', HA, UA, DA);
 }
@@ -1318,7 +1318,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     { id: 'g2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'Ev sahibi', speakerId: 'sp2', text: 'iki', review: 'approved' }
   ];
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  for (const h of ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE', 'İLK – SON']) checkShared(`kayıt tablosu sütunu ${h}`, h, H, U, D);
+  for (const h of ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA']) checkShared(`kayıt tablosu sütunu ${h}`, h, H, U, D);
   checkShared('kayıt tablosu S1 satırı', 'S1', H, U, D);
   checkShared('kayıt tablosu etiket', 'Ev sahibi', H, U, D);
   // Kişi bağı YOKKEN "dosyalar arası kişi" sütunu çizilmez.
@@ -2022,7 +2022,7 @@ console.log('\n[Senaryo 60] içerik denetimi düzeltmeleri (v2.382)');
   const raw = await zip.file('word/document.xml').async('string');
   const tables = [...raw.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((m) => m[0]);
   const speakerTable = tables.find((t) => t.includes('BÖLÜM / NOT'));
-  const durTable = tables.find((t) => t.includes('İLK – SON') && !t.includes('DOSYALAR ARASI KİŞİ'));
+  const durTable = tables.find((t) => t.includes('İLK DUYULMA – SON DUYULMA') && !t.includes('DOSYALAR ARASI KİŞİ'));
   const invTable = tables.find((t) => t.includes('SHA-256') && t.includes('DOSYA ADI'));
   const cols = (t) => [...(t || '').matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
   const sc = cols(speakerTable), dc = cols(durTable), ic = cols(invTable);
@@ -2404,6 +2404,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('zarf tutanağında "Rapor eki" YOK', !HO.includes('Rapor eki') && !UO.includes('Rapor eki') && !DO.includes('Rapor eki'));
   check('zarf tutanağında uygulama adı YOK', !/AKİS/.test(UO) && !/AKİS/.test(DO));
   check('zarf tutanağında kapak YOK', !HO.includes(REPORT_TYPES.hukuk.heading));
+}
+// Senaryo 71 (v2.403): TERİM VE DİL BİRLİĞİ üç çıktıda aynı.
+{
+  console.log('\n[Senaryo 71] terminoloji, başlık ve dil birliği (v2.403)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    court: 'Antalya 4. Asliye Hukuk Mahkemesi',
+    assignmentDate: '2026-01-01',
+    assignmentScope: 'Görevlendirme yazısında belirtilen kapsam ve sınırlar.',
+    examinationSubject: 'Ses kayıtlarının çözümlenmesi ve beyanların tespiti',
+    report: { sections: { privacy: true } }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  // 1) Tek terim DEŞİFRE; eski "TRANSKRİPT" hiçbir çıktıda yok.
+  check('üç çıktıda TRANSKRİPT yok', !/TRANSKRİPT/i.test(H) && !/TRANSKRİPT/i.test(U) && !/TRANSKRİPT/i.test(D));
+  checkShared('bulgular bölümü DEŞİFRE', 'KAYIT BAZINDA BULGULAR VE DEŞİFRE', H, U, D);
+  checkShared('gösterim anahtarı DEŞİFRE', 'DEŞİFRE GÖSTERİM ANAHTARI', H, U, D);
+  // 2) Süre dk:sn + aralık başlığı.
+  checkShared('süre başlığı dk:sn', 'SÜRE (dk:sn)', H, U, D);
+  checkShared('ilk duyulma–son duyulma', 'İLK DUYULMA – SON DUYULMA', H, U, D);
+  check('eski İLK – SON yok', !H.includes('İLK – SON') && !U.includes('İLK – SON') && !D.includes('İLK – SON'));
+  // 3) Görevlendirme üç parça.
+  checkShared('görevlendirme bilgisi', 'Görevlendirme: Antalya 4. Asliye Hukuk Mahkemesi tarafından 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  checkShared('kapsam ve sınırlar', 'Kapsam ve sınırlar:', H, U, D);
+  checkShared('inceleme konusu', 'İnceleme konusu:', H, U, D);
+  // 4) Soru yoksa açık cümle.
+  checkShared('soru yok cümlesi', REPORT_TEXT.noQuestionsText, H, U, D);
+  // 5) Dil: tarafımca; "bilirkişi tarafından" yok; eşleştirme yeni terim.
+  check('sonuçta tarafımca', H.includes('tarafımca yazılır'));
+  check('hukuki dayanak hukuki görüş içermez', H.includes('hukuki görüş içermez'));
+  check('gizlilik tamamlandı', H.includes('Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır.'));
+  check('raporda üçüncü kişi bilirkişi tarafından yok', !/bilirkişi tarafından/i.test(H) && !/bilirkişi tarafından/i.test(U) && !/bilirkişi tarafından/i.test(D));
+  check('uzman eşleştirmesi kalktı', !/uzman eşleştirmesi/i.test(H) && !/uzman eşleştirmesi/i.test(U) && !/uzman eşleştirmesi/i.test(D));
+  // 6) Ses düzeyi: ölçülen; tahmin denmez.
+  // Düzey bölümü yalnız ÖLÇÜM varsa çizilir; metin tek kaynaktan sınanır.
+  check('düzey ölçüldü', /ölçülen düzey/.test(REPORT_TEXT.levelIntro));
+  check('düzeyde tahmin denmez', !/tahmini düzey/.test(REPORT_TEXT.levelIntro));
+  check('kalibre SPL sınırı', REPORT_TEXT.levelIntro.includes('kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir'));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

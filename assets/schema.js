@@ -721,7 +721,7 @@ export const REPORT_SECTION_DEFS = [
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },
   { key: 'integrity', def: false, group: 'evidence', title: 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI' },
   // Bulgular
-  { key: 's5', def: true, group: 'findings', title: 'KAYIT BAZINDA BULGULAR VE TRANSKRİPT' },
+  { key: 's5', def: true, group: 'findings', title: 'KAYIT BAZINDA BULGULAR VE DEŞİFRE' },
   { key: 'readingText', def: true, group: 'findings', title: 'OKUMA METNİ' },
   // Ölçümler ve konuşmacılar
   { key: 'speakers', def: true, group: 'measure', title: 'KONUŞMACILAR' },
@@ -744,7 +744,7 @@ export const REPORT_SECTION_DEFS = [
   { key: 'handoverRecord', def: true, group: 'records', title: 'MATERYAL TESLİM VE İADE TUTANAĞI' },
   { key: 'fileInventory', def: true, group: 'records', title: 'DOSYA TEKNİK ENVANTERİ' },
   { key: 'custodyLog', def: true, group: 'records', title: 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ' },
-  { key: 'notationKey', def: true, group: 'records', title: 'TRANSKRİPT GÖSTERİM ANAHTARI' },
+  { key: 'notationKey', def: true, group: 'records', title: 'DEŞİFRE GÖSTERİM ANAHTARI' },
   { key: 'finalChecklist', def: true, group: 'records', title: 'SON KONTROL LİSTESİ' },
   { key: 'legalBasis', def: true, group: 'records', title: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR' },
   // Kapanış
@@ -823,7 +823,7 @@ export const REPORT_ANNEX_DEFS = [
   { key: 'ek1', title: 'MATERYAL TESLİM VE İADE TUTANAĞI' },
   { key: 'ek2', title: 'DOSYA TEKNİK ENVANTERİ' },
   { key: 'ek3', title: 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ' },
-  { key: 'ek4', title: 'TRANSKRİPT GÖSTERİM ANAHTARI' },
+  { key: 'ek4', title: 'DEŞİFRE GÖSTERİM ANAHTARI' },
   { key: 'ek5', title: 'SON KONTROL LİSTESİ' },
   { key: 'ek6', title: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR' },
   // v2.369 — GRUPLU EKLER: gövde bölümlerini İÇİNDE toplayan "kap" eklerdir.
@@ -1117,15 +1117,15 @@ export const REPORT_COLUMN_LABELS = {
     label: 'ETİKET',
     material: 'KAYIT',
     chapters: 'BÖLÜM',
-    duration: 'SÜRE',
-    span: 'İLK – SON'
+    duration: 'SÜRE (dk:sn)',
+    span: 'İLK DUYULMA – SON DUYULMA'
   },
   materialSpeakers: {
     code: 'KOD',
     label: 'ETİKET',
     chapters: 'BÖLÜM',
-    duration: 'SÜRE',
-    span: 'İLK – SON',
+    duration: 'SÜRE (dk:sn)',
+    span: 'İLK DUYULMA – SON DUYULMA',
     person: 'DOSYALAR ARASI KİŞİ'
   },
   physicalItems: {

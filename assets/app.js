@@ -176,15 +176,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.402';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.402';
+} from './schema.js?v=2.403';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.403';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.402';
+const APP_VERSION = '2.403';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -270,18 +270,21 @@ const REPORT_TEXT = {
   readingIntro:
     'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.',
   termsIntro:
-    'Transkriptte en sık geçen anlamlı sözcükler (parantezdeki sayı = geçiş sayısı). Yazım tutarlılığı ve hızlı tarama içindir; bir özet ya da yorum değildir. Sıra: sıklık, eşitlikte alfabetik.',
+    'Deşifrede en sık geçen anlamlı sözcükler (parantezdeki sayı = geçiş sayısı). Yazım tutarlılığı ve hızlı tarama içindir; bir özet ya da yorum değildir. Sıra: sıklık, eşitlikte alfabetik.',
   emptyCourt: '……………………………… MAHKEMESİ',
   emptyFileNo: '—',
-  defaultScope: 'Görevlendirme yazısında belirtilen kapsam ve sınırlar burada açıklanır.',
+  // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
+  defaultScope:
+    'Görevlendirme bilgisi, inceleme konusu ve kapsam/sınır bilgisi girilmemiştir.',
   defaultQuestions: 'Görevlendirme yazısında bilirkişiye yöneltilen sorular, yazıdaki sırasıyla bu bölümde gösterilir.',
+  noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   defaultAnswer: 'Bu soruya ilişkin teknik cevap henüz girilmemiştir.',
   defaultBasis: 'Belirtilmemiş',
   defaultLimitations:
     'İncelemede karşılaşılan teknik sınırlılıklar varsa, somut kayıt ve zaman aralıklarıyla açıklanır.',
   defaultConclusion:
-    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak bilirkişi tarafından yazılır.',
+    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.',
   defaultExpert: 'BİLİRKİŞİ',
   defaultField: DEFAULT_EXPERT_FIELD,
   toplineField: 'UZMANLIK ALANI · ',
@@ -317,7 +320,7 @@ const REPORT_TEXT = {
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
   speakerIntro:
-    'Kayıtta konuşan kişiler, bilirkişinin verdiği etiketlere göre aşağıda listelenmiştir. Etiketler ve öznitelikler bilirkişi beyanına dayanır; konuşmacı kimliği kendiliğinden tespit edilmemiştir. Perde değeri hesaplanan bir tahmindir ve kayıt koşullarına bağlıdır.',
+    'Kayıtta konuşan kişiler, tarafımca verilen etiketlere göre aşağıda listelenmiştir. Etiketler ve öznitelikler tarafımca yapılan beyana dayanır; konuşmacı kimliği kendiliğinden tespit edilmemiştir. Perde değeri hesaplanan bir tahmindir ve kayıt koşullarına bağlıdır.',
   noSpeakerText: 'Konuşmacı etiketi girilmemiştir.',
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
@@ -325,17 +328,17 @@ const REPORT_TEXT = {
   spectrogramLabel: 'Spektrogram incelendi',
   werHeading: 'KELİME HATA ORANI ÖLÇÜMÜ (WER)',
   werIntro:
-    'Aşağıdaki oranlar, referans metni bulunan kayıtlarda yazılımın ürettiği ilk metnin (bilirkişi düzeltmesinden önceki hâli) referansla karşılaştırılmasıyla hesaplanmıştır. WER (kelime hata oranı) düşük olan daha iyidir; yerine koyma, silme ve ekleme hatalarını referans kelime sayısına böler. Ölçüm, düzeltilmiş metni değil ilk metni ölçer; bu yüzden bilirkişi düzeltmeleri oranı değiştirmez. İlk metni saklanmamış eski kayıtlar ile referans metni bulunmayan kayıtlar bu tabloya girmez.',
+    'Aşağıdaki oranlar, referans metni bulunan kayıtlarda yazılımın ürettiği ilk metnin (tarafımca yapılan düzeltmeden önceki hâli) referansla karşılaştırılmasıyla hesaplanmıştır. WER (kelime hata oranı) düşük olan daha iyidir; yerine koyma, silme ve ekleme hatalarını referans kelime sayısına böler. Ölçüm, düzeltilmiş metni değil ilk metni ölçer; bu yüzden tarafımca yapılan düzeltmeler oranı değiştirmez. İlk metni saklanmamış eski kayıtlar ile referans metni bulunmayan kayıtlar bu tabloya girmez.',
   werHeaders: ['KAYIT', 'MODEL', 'REFERANS KELİME', 'ÇIKTI KELİME', 'HATA', 'WER'],
   werNoRows: ['Ölçüm yapılabilecek kayıt yok (referans metni ve çözümleme gerekir).', '', '', '', '', ''],
   levelHeading: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ',
   levelIntro:
-    'Aşağıdaki değerler, kayıtların örneklerinden türetilen tahmini düzey değerleridir; kalibre edilmiş akustik ölçüm sonucu değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.',
+    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   rsLevel: 'Seviyesi ölçülen kayıt',
   originHeading: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ',
   originIntro:
-    'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler bilirkişi beyanına ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
+    'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
   originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI', 'KAYIT TARİHİ'],
   originUnknown: 'bilinmiyor',
   originEmpty: '—',
@@ -420,7 +423,7 @@ const REPORT_TEXT = {
   fileMissing: 'Dosya numarası girilmemiştir',
   warnMissingFields: 'Mahkeme/merci, dosya numarası veya bilirkişi adı eksik.',
   warnNoMaterials: 'Rapora eklenecek ses kaydı bulunmuyor.',
-  warnLanguage: 'En az bir kaydın transkriptinde dil tutarsızlığı olasılığı bulundu.',
+  warnLanguage: 'En az bir kaydın deşifresinde dil tutarsızlığı olasılığı bulundu.',
   warnHallucination:
     'Bazı bölümlerde konuşma içeriğini güvenilir biçimde belirlemeye elverişli olmayan metinler bulunmaktadır. Bu bölümler ses kaydı üzerinden ayrıca değerlendirilmelidir. Duyulmayan veya anlaşılamayan içerik tahmin yoluyla tamamlanmamıştır.',
   warnPreReport: 'Rapor öncesi kontrol:'
@@ -448,24 +451,24 @@ Object.assign(REPORT_TEXT, {
     'Bölümlerin kontrol durumu raporun kanıt tablosunda gösterilir; kontrolü tamamlanmamış bölümler onaylanmış sayılmaz.',
   scopeNoteHeading: 'GÖREV ALANI DIŞINDA KALAN KONULAR VE SINIRLILIK BEYANI',
   scopeNoteText:
-    'Bu rapor 56.12 (ses kayıtlarının metin hâline dönüştürülmesi) kapsamındadır. Ayrıca ve açıkça istenip uygun uzmanlıkla görevlendirilmedikçe; konuşmacının gerçek kimliğinin ses biyometrisiyle tespiti, ses benzerliğine dayalı otomatik eşleştirme, sesin özgünlüğü/kaynağı, montaj veya tahrifat incelemesi, kayıt cihazı/ortamı tespiti ve akustik olay analizi yapılmamıştır. Raporda görülen dosyalar arası kişi eşleştirmesi (K kodları) varsa bu, bilirkişinin dinleyerek yaptığı uzman kanaatidir; kimlik tespiti değildir. Bu nitelikteki sorular ilgili başka uzmanlık alanında ayrıca değerlendirilmelidir. Bu rapor, Yargı mercilerince SEGBİS kullanılarak yapılan kayıt/tutanak işlemlerinin yerine geçmez.',
+    'Bu rapor 56.12 (ses kayıtlarının metin hâline dönüştürülmesi) kapsamındadır. Ayrıca ve açıkça istenip uygun uzmanlıkla görevlendirilmedikçe; konuşmacının gerçek kimliğinin ses biyometrisiyle tespiti, ses benzerliğine dayalı otomatik eşleştirme, sesin özgünlüğü/kaynağı, montaj veya tahrifat incelemesi, kayıt cihazı/ortamı tespiti ve akustik olay analizi yapılmamıştır. Raporda görülen dosyalar arası kişi eşleştirmesi (K kodları) varsa bu, tarafımca dinlenerek yapılan değerlendirmedir; kimlik tespiti değildir. Bu nitelikteki sorular ilgili başka uzmanlık alanında ayrıca değerlendirilmelidir. Bu rapor, Yargı mercilerince SEGBİS kullanılarak yapılan kayıt/tutanak işlemlerinin yerine geçmez.',
   privacyHeading: 'KİŞİSEL VERİ, GİZLİLİK VE BİLGİ GÜVENLİĞİ',
   privacyText:
-    'Ses içeriği ve inceleme işlemleri bu ortamda yerel olarak yürütülmüştür; kayıt harici bir hizmete yüklenmemiştir. Dosyalar ve proje verisi yerel depolamada tutulur. Kayıtta kişisel veri veya gizli bilgi bulunabileceğinden rapor ve ekleri yalnızca yetkili mercie sunulmalı; üçüncü kişilerle paylaşılmamalıdır.',
+    'Ses içeriği ve inceleme işlemleri bu ortamda yerel olarak yürütülmüştür; kayıt harici bir hizmete yüklenmemiştir. Dosyalar ve proje verisi yerel depolamada tutulur. Kayıtta kişisel veri veya gizli bilgi bulunabileceğinden rapor ve ekleri yalnızca yetkili mercie sunulmuştur; üçüncü kişilerle paylaşılmamalıdır. Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır.',
   annexHeading: 'EKLER',
   annexLegalText:
-    'Yöntemsel dayanaklar dosyaya ve görevlendirme kararına göre bilirkişi tarafından değerlendirilir. Bu raporda doğrulanmamış mevzuat maddesi, standart sürümü veya künye bilgisi kullanılmamıştır. Uluslararası teknik rehberler ancak gerçekten kullanıldıysa tam başlık, sürüm ve tarihle belirtilmelidir; aksi hâlde anılmaz.',
+    'Yöntemsel dayanaklar dosyaya ve görevlendirme kararına göre tarafımca değerlendirilir. Bu bölüm hukuki görüş içermez; kullanılan yöntem, araç ve dayanakları açıklar. Bu raporda doğrulanmamış mevzuat maddesi, standart sürümü veya künye bilgisi kullanılmamıştır. Uluslararası teknik rehberler ancak gerçekten kullanıldıysa tam başlık, sürüm ve tarihle belirtilmelidir; aksi hâlde anılmaz.',
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
   annexNoInventory: 'Teknik envanter kaydı yok.',
   techHeading: 'TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI',
   techIntro:
-    'İncelemenin yürütüldüğü iş istasyonu, yazılım ve dinleme donanımı aşağıda bilirkişi beyanına göre gösterilmiştir. Boş alan rapora "—" olarak yazılır; uydurulmaz.',
+    'İncelemenin yürütüldüğü iş istasyonu, yazılım ve dinleme donanımı aşağıda tarafımca yapılan beyana göre gösterilmiştir. Boş alan rapora "—" olarak yazılır; uydurulmaz.',
   techNote: 'Teknik araçların adı ve sürümü yalnız fiilen kullanıldığı ölçüde yazılır; aracın dosyayı açabilmesi tek başına bilimsel doğrulama değildir.',
   techEmpty: 'Teknik ortam bilgisi girilmedi.',
   qcHeading: 'KALİTE KONTROLÜ VE DENETLENEBİLİRLİK',
   qcIntro:
-    'Aşağıdaki sayılar inceleme sırasında gerçekten yapılan işlemleri ve kalan eksikleri gösterir. Bunlar bir ONAY değil, denetim listesidir; son kararı bilirkişi verir.',
-  qcNote: 'İkinci kontrol (varsa) bilirkişi beyanıdır; boş alan "—" olarak yazılır.',
+    'Aşağıdaki sayılar inceleme sırasında gerçekten yapılan işlemleri ve kalan eksikleri gösterir. Bunlar bir ONAY değil, denetim listesidir; son karar tarafımca verilir.',
+  qcNote: 'İkinci kontrol (varsa) tarafımca yapılan beyandır; boş alan "—" olarak yazılır.',
   // v2.261 — s5'ten AYRILAN parçalar: cevaplar ve sınırlılıklar kendi
   // bölümleri. Metinler tek kaynak; üç çıktı aynı cümleyi basar.
   answersIntro:
@@ -485,7 +488,7 @@ Object.assign(REPORT_TEXT, {
   // v2.267 — S/K AYRIMI (tek kaynak). Rapor okuyan kişi "iki dosyada da S1 var"
   // sorusunu bu paragrafla yanıtlar.
   speakerCodeNote:
-    'Bu raporda S kodları (S1, S2…) KAYIT İÇİ etiketlerdir: her kayıtta S1\'den başlar ve kayıtlar arasında aynı kişiyi göstermez. Aynı kişi birden çok kayıtta konuşuyorsa K koduyla (K1, K2…) tek satırda gösterilir (dosyalar arası eşleştirme); bu eşleştirme bilirkişi kanaatidir; kimlik tespiti değildir.',
+    'Bu raporda S kodları (S1, S2…) KAYIT İÇİ etiketlerdir: her kayıtta S1\'den başlar ve kayıtlar arasında aynı kişiyi göstermez. Aynı kişi birden çok kayıtta konuşuyorsa K koduyla (K1, K2…) tek satırda gösterilir (dosyalar arası eşleştirme); bu eşleştirme tarafımca yapılan değerlendirmedir; kimlik tespiti değildir.',
   recordSpeakersPrefix: 'Bu kaydın konuşmacıları: ',
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
@@ -496,17 +499,17 @@ Object.assign(REPORT_TEXT, {
 
   // v2.268 — süre/aralık AYRI tabloda; ana tablo sıkışmaz.
   speakerDurationHeading: 'KONUŞMACI SÜRELERİ',
-  speakerDurationHeaders: ['KOD', 'ETİKET', 'KAYIT', 'BÖLÜM', 'SÜRE', 'İLK – SON'],
+  speakerDurationHeaders: ['KOD', 'ETİKET', 'KAYIT', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'],
   speakerFootnote:
-    'Süre, ilgili konuşmacının bölümlerinin toplamı; ilk–son, kayıtta duyulduğu zaman aralığıdır. Ölçülmeyen değer “—” olarak yazılır.',
+    'Süre (dk:sn), ilgili konuşmacının bölümlerinin toplamı; ilk duyulma–son duyulma, kayıtta duyulduğu zaman aralığıdır. Ölçülmeyen değer “—” olarak yazılır.',
   speakerVerifiedSuffix: 'doğrulandı',
   // v2.383 — raporda KAYIT sütunu kısa etiket taşır; tam ad bu satırda yazılır.
   speakerRecordLegendPrefix: 'KAYIT NUMARALARI',
   ambiguousNotePrefix: 'Belirsiz okumalar',
   speakerVerifiedNote:
-    'Konuşmacı künyesi doğrulanmıştır (etiket/rol bilgisi bilirkişi tarafından kontrol edilmiştir). Bu, bölümlerin dinlenerek onaylandığı anlamına gelmez.',
+    'Konuşmacı künyesi doğrulanmıştır (etiket/rol bilgisi tarafımca kontrol edilmiştir). Bu, bölümlerin dinlenerek onaylandığı anlamına gelmez.',
   speakerMethodNote:
-    'Konuşmacı etiketlerinin ilk taslağında yazılım desteğinden yararlanıldıysa bu yalnızca ön gruplama içindir; nihai konuşmacı etiketleri bilirkişi değerlendirmesinin ürünüdür. Bu yöntem konuşmacı kimlik tespiti değildir.',
+    'Konuşmacı etiketlerinin ilk taslağında yazılım desteğinden yararlanıldıysa bu yalnızca ön gruplama içindir; nihai konuşmacı etiketleri tarafımca yapılan değerlendirmenin ürünüdür. Bu yöntem konuşmacı kimlik tespiti değildir.',
   speakerCodeConflict:
     'UYARI: Aynı konuşmacı kodu (ör. S1) birden çok kişiye verilmiş. Bu durumda kod, hangi bölümün kime ait olduğunu göstermez; rapor yayımlanmadan önce konuşmacı kodlarının düzeltilmesi önerilir.',
   integrityNote:
@@ -523,7 +526,7 @@ Object.assign(REPORT_TEXT, {
   physicalOpeningHeading: 'Zarf açma ve materyal sayımı',
   physicalOpeningHeaders: ['KONU', 'KAYIT'],
   physicalIntro:
-    'Aşağıdaki kayıt, bilirkişiye fizikî olarak teslim edilen dava dosyası ve materyaller ile inceleme sonunda yapılan iadeyi gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
+    'Aşağıdaki kayıt, tarafıma fizikî olarak teslim edilen dava dosyası ve materyaller ile inceleme sonunda yapılan iadeyi gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
   physicalHandoverHeading: 'Fizikî dosya teslimi',
   physicalReturnHeading: 'Fizikî dosya iadesi',
   physicalItemsHeading: 'Teslim alınan fizikî materyaller',
@@ -540,7 +543,7 @@ Object.assign(REPORT_TEXT, {
   physicalMissingWarning:
     'UYARI: Teslim alınan materyallerden biri veya birkaçı iade edilmemiş olarak kayıtlıdır. İade işlemi tamamlanmış sayılmaz.',
   physicalNoIndexWarning:
-    'Dizi pusulası teslim edilmediği kaydedilmiştir. Bilirkişi dosya içeriğini tek tek saymamıştır. Mahkemece ayrıca sayım yapılıp yapılmadığı bu kayıttan anlaşılamamaktadır.',
+    'Dizi pusulası teslim edilmediği kaydedilmiştir. Dosya içeriği tarafımca tek tek sayılmamıştır. Mahkemece ayrıca sayım yapılıp yapılmadığı bu kayıttan anlaşılamamaktadır.',
   physicalSignatureNote:
     'İmza, nüsha sayısı ve teslim yöntemi ilgili merciin yerleşik işleyişine ve somut işlem koşullarına göre belirlenir. Elektronik imza üretilmez; imzalı nüshanın taranmış kopyası dosyaya eklenebilir.',
   physicalDocHeading: 'Fizikî dosya belgeleri (taranmış kopyalar)',
@@ -2551,6 +2554,27 @@ function reportSummaryIntro(c) {
 }
 function examinationSubjectText(c) {
   return String((c && c.examinationSubject) || '').trim();
+}
+// GÖREVLENDİRME BÖLÜMÜ ÜÇ PARÇA (v2.403): görevlendirme bilgisi · kapsam ve
+// sınırlar · inceleme konusu. Her parça YALNIZ gerçek alandan üretilir; boş
+// alan için uydurma cümle yazılmaz. Metin üç çıktıda AYNI (tek kaynak).
+function assignmentLeadText(c) {
+  const date = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
+  if (!date) return '';
+  const court = String((c && c.court) || '').trim();
+  return court
+    ? `Görevlendirme: ${court} tarafından ${date} tarihli yazı ile yapılmıştır.`
+    : `Görevlendirme: ${date} tarihli yazı ile yapılmıştır.`;
+}
+function assignmentSectionParts(c) {
+  const parts = [];
+  const lead = assignmentLeadText(c);
+  if (lead) parts.push({ label: '', text: lead });
+  const scope = String((c && c.assignmentScope) || '').trim();
+  if (scope) parts.push({ label: 'Kapsam ve sınırlar', text: scope });
+  const exam = examinationSubjectText(c);
+  if (exam) parts.push({ label: 'İnceleme konusu', text: exam });
+  return parts;
 }
 function updateCaseName(c) {
   c.name = c.fileNo ? `${c.fileNo} · ${c.court || 'İnceleme dosyası'}` : c.court || 'Yeni inceleme dosyası';
@@ -5348,7 +5372,7 @@ function materialSpeakerRows(c, m) {
       person: person ? `${person.code ? person.code + ' · ' : ''}${person.label || person.name || '—'}` : '—'
     };
   });
-  const headers = ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE', 'İLK – SON'];
+  const headers = ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'];
   const keys = ['code', 'label', 'chapters', 'duration', 'span'];
   if (hasPerson) {
     headers.push('DOSYALAR ARASI KİŞİ');
@@ -6397,7 +6421,7 @@ function casePersonsPanelHtml(c) {
       <div class="seg-row2"><div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı"></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender">${genderOpts(p.gender)}</select></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi"></div></div>
-      <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>uzman eşleştirmesi</b></small></div>`;
+      <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>elle eşleştirme</b></small></div>`;
     })
     .join('');
   return `<p class="drawer-note">Kişi kaydı yalnız eşleştirmedir; ses/metin silinmez. Konuşmacıları bağlamak için kayıt kartındaki <b>Aynı kişi</b> alanını kullanın.</p>${cards || '<div class="seg-empty-note">Henüz dosya geneli kişi yok.</div>'}<div class="evidence-actions"><button class="mini-button" data-add-case-person="1">＋ Kişi ekle</button></div>`;
@@ -6570,14 +6594,14 @@ function speakersPanelHtml(m) {
         <div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="Örn. 30-40"></div>
         <div class="seg-field"><label>Not / gözlem</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="Örn. aksanlı, kısık ses"></div>
       </div>
-      <small>${links.length} kayıt: ${esc(linkText)} · <b>uzman eşleştirmesi</b></small>
+      <small>${links.length} kayıt: ${esc(linkText)} · <b>elle eşleştirme</b></small>
     </div>`;
     })
     .join('');
   const codeNote = `<p class="spk-code-note"><b>S1, S2…</b> yalnız <b>BU kayıt</b> içinde geçerlidir; her kayıtta S1'den başlar. Aynı kişi birden çok kayıtta konuşuyorsa <b>K</b> koduyla (dosyalar arası kişi) bağlayın.</p>`;
   const personBlock = `<div class="person-panel">
-    <div class="pane-title">Dosyalar arası kişiler (K)<span class="info-i" tabindex="0" data-tip="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur. Eşleştirme uzman kanaatidir; uygulama kimlik tespiti yapmaz. Kayıt içi S1/S2 kodları ayrı kalır.">i</span></div>
-    <p class="spk-person-note">Aynı kişi birden çok kayıtta görünüyorsa aşağıdaki kişiye bağlayın. Bu bir <b>uzman eşleştirmesidir</b>; otomatik kimlik tespiti değildir.</p>
+    <div class="pane-title">Dosyalar arası kişiler (K)<span class="info-i" tabindex="0" data-tip="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur. Eşleştirme elle yapılır; uygulama kimlik tespiti yapmaz. Kayıt içi S1/S2 kodları ayrı kalır.">i</span></div>
+    <p class="spk-person-note">Aynı kişi birden çok kayıtta görünüyorsa aşağıdaki kişiye bağlayın. Bu bir <b>elle eşleştirmedir</b>; otomatik kimlik tespiti değildir.</p>
     ${personCards || '<div class="seg-empty-note">Henüz dosya geneli kişi yok. Bir konuşmacıyı “＋ Yeni kişi” ile bağlayın.</div>'}
     <button class="mini-button" data-add-person="${esc(m.id)}" title="Boş bir dosya geneli kişi oluştur; sonra konuşmacıları bağlayın.">＋ Kişi ekle</button>
   </div>`;
@@ -13860,7 +13884,7 @@ function speakerGroups(c) {
         const verified = links.some((x) => isSpeakerVerified(x.sp)) ? REPORT_TEXT.speakerVerifiedSuffix : '';
         const noteParts = [];
         if (p.notes) noteParts.push(p.notes);
-        if (!/uzman eşleştirmesi/i.test(String(p.notes || ''))) noteParts.push('uzman eşleştirmesi');
+        if (!/uzman eşleştirmesi|tarafımca yapılan eşleştirme/i.test(String(p.notes || ''))) noteParts.push('tarafımca yapılan eşleştirme');
         if (verified) noteParts.push(verified);
         const note = noteParts.filter(Boolean).join(' · ');
         out.push({
@@ -14075,7 +14099,7 @@ function reviewSummaryRows(c) {
 // yanlış olurdu; soruları Cumhuriyet Başsavcılığı yöneltir.
 function questionsFallbackText(c) {
   const spec = reportTypeSpec(c.reportType);
-  return `${spec.questionSource} bilirkişiye yöneltilen sorular, yazıdaki sırasıyla bu bölümde gösterilir.`;
+  return REPORT_TEXT.noQuestionsText;
 }
 function reportTypeSpec(t) {
   return REPORT_TYPES[t] || REPORT_TYPES.hukuk;
@@ -15682,7 +15706,7 @@ const REPORT_UI_LABELS = {
   handoverRecord: 'Materyal teslim ve iade tutanağı',
   fileInventory: 'Dosya teknik envanteri',
   custodyLog: 'Zincirleme muhafaza / işlem günlüğü',
-  notationKey: 'Transkript gösterim anahtarı',
+  notationKey: 'Deşifre gösterim anahtarı',
   finalChecklist: 'Son kontrol listesi',
   legalBasis: 'Hukuki ve yöntemsel dayanaklar',
   signature: 'İmza ve alt bilgi'
@@ -16879,7 +16903,7 @@ function recordSectionDefs(c) {
           headers: ['KOD', 'ANLAMI'],
           rows: [
             ['S1, S2…', 'Kayıt içi konuşmacı kodu: yalnız o kayıtta geçerlidir, her kayıtta S1\'den başlar; kişi kimliği değildir.'],
-            ['K1, K2…', 'Dosyalar arası kişi kodu: aynı kişinin birden çok kayıttaki konuşmacıları; uzman eşleştirmesidir.']
+            ['K1, K2…', 'Dosyalar arası kişi kodu: aynı kişinin birden çok kayıttaki konuşmacıları; tarafımca yapılan eşleştirmedir.']
           ]
         },
         {
@@ -18800,10 +18824,15 @@ function renderReport() {
 
   // GÖVDE (sıralanabilir)
   const body = {
-    s1: () =>
-      `<div class="paper-section"><h3>${esc(H('s1'))}</h3><p>${esc(c.assignmentScope || REPORT_TEXT.defaultScope)}</p>${
-        examinationSubjectText(c) ? `<p><b>İnceleme konusu:</b> ${esc(examinationSubjectText(c))}</p>` : ''
-      }</div>`,
+    s1: () => {
+      const parts = assignmentSectionParts(c);
+      const body = parts.length
+        ? parts
+            .map((p) => `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`)
+            .join('')
+        : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
+      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
+    },
     s2: () => {
       let out = `<div class="paper-section"><h3>${esc(H('s2'))}</h3>`;
       if (c.questions?.length) {
@@ -19446,10 +19475,15 @@ function docxXml(c) {
   };
 
   const blocks = {
-    s1: () =>
-      headingXml(H('s1')) +
-      wP(c.assignmentScope || REPORT_TEXT.defaultScope) +
-      (examinationSubjectText(c) ? wP(`İnceleme konusu: ${examinationSubjectText(c)}`, { bold: true }) : ''),
+    s1: () => {
+      const parts = assignmentSectionParts(c);
+      return (
+        headingXml(H('s1')) +
+        (parts.length
+          ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
+          : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
+      );
+    },
     s2: () => {
       let out = headingXml(H('s2'));
       if (c.questions?.length) {
@@ -20266,8 +20300,10 @@ async function udfDocument(opts = {}) {
   const blocks = {
     s1: () => {
       el.push(h(H('s1')));
-      el.push(paragraphLines(c.assignmentScope || REPORT_TEXT.defaultScope, { justify: true }));
-      if (examinationSubjectText(c)) el.push(paragraph(`İnceleme konusu: ${examinationSubjectText(c)}`, { bold: true, after: 7 }));
+      const parts = assignmentSectionParts(c);
+      if (parts.length) {
+        for (const p of parts) el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
+      } else el.push(paragraph(REPORT_TEXT.defaultScope, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     s2: () => {
       el.push(h(H('s2')));
@@ -21022,7 +21058,11 @@ function reportNoYear(c) {
 function reportNoFor(c) {
   const stored = String((c && c.report && c.report.no) || '').trim();
   if (stored) return stored;
-  const short = caseShortId(c).toLocaleUpperCase('tr-TR');
+  // Kısa kimlik bazen tire içerebilir (uid: zaman-rastgele). Rapor no
+  // ALFANÜMERİK olmalı; tire/özel karakter atılır (v2.403'te ölçülen nadir hata).
+  const short = caseShortId(c)
+    .toLocaleUpperCase('tr-TR')
+    .replace(/[^A-Z0-9]/g, '');
   return short ? `R-${reportNoYear(c)}-${short}` : '';
 }
 // Ekranda görünen dosya adı. Dosya numarası varsa yalnız o; yoksa ad + kısa
@@ -25925,6 +25965,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.403': {
+    title: 'Terminoloji ve dil birliği: Deşifre, dk:sn, tarafımca',
+    body:
+      'Raporda artık tek terim “Deşifre” kullanılır: bölüm başlıkları “KAYIT BAZINDA BULGULAR VE DEŞİFRE” ve “DEŞİFRE GÖSTERİM ANAHTARI”dır. Süreler dk:sn (ör. 03:12) biçiminde ve tablo başlığı “SÜRE (dk:sn)”; konuşmacı aralığı “İLK DUYULMA – SON DUYULMA”. Dosyalar arası kişi eşleştirmesi raporda “tarafımca yapılan eşleştirme”, ekranda “elle eşleştirme” olarak geçer; kimlik tespiti değildir. Görevlendirme bölümü üç parçadır (görevlendirme bilgisi · kapsam ve sınırlar · inceleme konusu); boş alan uydurma cümle üretmez. Soru yoksa “Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.” yazılır. Rapor kendi işini birinci kişiyle anlatır; üçüncü kişi “bilirkişi tarafından” denmez. Hukuki ve yöntemsel dayanaklar bölümü hukuki görüş içermez. Ses düzeyi değerleri ölçülür; “tahmin” denmez ve kalibre edilmiş dB SPL ölçümü olmadığı açıkça yazılır. Kanıt, onay ve hesaplar değişmez.'
+  },
   '2.402': {
     title: 'Fizikî materyal: zarf açma tutanağı ve maddi unsurlar ağacı',
     body:

@@ -2,7 +2,7 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.403 → v2.406 (v2.401–v2.402 uygulandı)
+## ⚠️ SIRADAKİ PLAN — v2.404 → v2.406 (v2.401–v2.403 uygulandı)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
@@ -10,13 +10,48 @@ Kısa sıra:
 
 1. ~~**v2.401 — Belge kimliği ve künye**~~ **UYGULANDI** (aşağıdaki v2.401 devir notu).
 2. ~~**v2.402 — Fizikî materyal**~~ **UYGULANDI** (aşağıdaki v2.402 devir notu).
-3. **v2.403 — Terminoloji/dil:** tek terim **“Deşifre”**, süre `dk:sn`, “İLK DUYULMA – SON DUYULMA”, “tarafımca yapılan eşleştirme”, üç parçalı görevlendirme, soru yoksa açık cümle, hukuki/yöntemsel dayanak netliği, sade ölçüm dili.
+3. ~~**v2.403 — Terminoloji/dil**~~ **UYGULANDI** (aşağıdaki v2.403 devir notu).
 4. **v2.404 — Otomatik anlatım:** yapılandırılmış kısa özet, üç paragraflı yöntem, ölçümlerden sınırlılık, gerekçeli sonuç **taslağı**; bilirkişi düzenler; otomatik kanaat yok.
 5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
 6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
 
 > **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
 > **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.403) — Terminoloji ve dil birliği
+
+| | |
+|---|---|
+| Sürüm | **v2.403** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **3051 birim + 565 şema** + rapor (71 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | v2.404 → v2.406 (`docs/SIRADAKI_PLAN.md`) |
+
+### Ne yapıldı
+- **Tek terim Deşifre:** s5 ve gösterim anahtarı başlıkları, terim/dil girişleri.
+- **Süre dk:sn + İLK DUYULMA – SON DUYULMA:** şema sütunları, `REPORT_TEXT`
+  başlıkları ve kayıt içi tablo aynı.
+- **Uzman eşleştirmesi → tarafımca yapılan eşleştirme** (rapor) / **elle
+  eşleştirme** (ekran); otomatik konuşmacı notu da yeni terimi kullanır.
+- **Birinci kişi:** `defaultConclusion`, `annexLegalText`, konuşmacı/ölçüm/QC
+  girişleri; gizlilik metni tamamlandı.
+- **Görevlendirme üç parça:** `assignmentSectionParts` (görevlendirme bilgisi ·
+  kapsam ve sınırlar · inceleme konusu); boş alan uydurma cümle üretmez.
+- **Soru yoksa** tek cümle (`noQuestionsText`), merciye göre değişmez.
+- **Ses düzeyi** “tahmini” → “ölçülen”; kalibre dB SPL olmadığı açık.
+- **Ölçülen hata (düzeltildi):** `reportNoFor` kısa kimlikteki `-` karakterini
+  temizler; rapor no alfanümerik (flaky test kapandı).
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **Tek kavram, tek sözcük:** rapor/arayüz “Deşifre” der; “transkript” yeni
+   metinlerde kullanılmaz (tarihsel sürüm notları hariç).
+2. **Süre biçimi `dk:sn`**; tablo başlığı biçimi söyler. Aralık başlığı
+   “İLK DUYULMA – SON DUYULMA”. Yeni bir tablo eklerken `fmtShort` kullanın.
+3. **Rapor kendi işini birinci kişiyle anlatır.** Yeni rapor metni yazarken
+   “bilirkişi tarafından/kanaati” yerine “tarafımca” kullanın. Künye/etiket
+   alanları (ör. “BİLİRKİŞİ ADI”) kuralın dışındadır.
+4. **Görevlendirme üç parça** ve **boş alan uydurma cümle üretmez**; yeni bir
+   parça eklerken `assignmentSectionParts`'a yazın (üç çıktı otomatik).
+5. **Ölçülen değere “tahmin” denmez;** kalibre edilmediği yazılır.
 
 ## YENİ OTURUM DEVRİ (v2.402) — Zarf açma + maddi unsurlar ağacı
 
@@ -2672,7 +2707,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.402.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.403.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç
