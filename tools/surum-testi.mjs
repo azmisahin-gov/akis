@@ -519,5 +519,50 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   check('kök dizinde rapor/medya dosyası yok', media.length === 0, media.join(', '));
 }
 
+
+// 13) ÖLÜ KOD / ÖLÜ METİN NÖBETÇİSİ (v2.407). Temizlik sürümünde kaldırılan
+// isimler geri gelirse (ya da yeni bir ölü katman eklenirse) test KALIR.
+// NEDEN: v2.353 dersi — "testte var" ≠ "üretimde kullanılıyor"; yalnız ada
+// bakan testler ölü kodu gizler. Burada tersi korunur: bu isimler YOK olmalı.
+{
+  const DEAD_FUNCS = [
+    'reportTypeLabel', 'moveReportAnnex', 'moveReportAnnexTo', 'toggleAnnexPlacement',
+    'applyPresentationPlacement', 'applyDefaultReportLayout', 'renderReportAnnexEditor',
+    'reportChecklistRows', 'limitsMeasuredText', 'letterSideTabPref',
+    'addReportAnnex', 'removeReportAnnex', 'patchReportAnnexMeta',
+    'moveSectionIntoAnnex', 'unplaceAndReorder', 'expertFieldShort',
+    // İkinci dalga: birincil ölülerin çağırdığı yardımcılar (v2.407).
+    'annexNumberForSection', 'flashSkeletonRow', 'flashAnnexRow', 'buildDefaultReportLayout'
+  ];
+  for (const name of DEAD_FUNCS) {
+    const re = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(');
+    check(`ölü fonksiyon yok: ${name}`, !re.test(appJs));
+  }
+  const DEAD_TEXT = [
+    'subtitle', 'readingHeading', 'defaultQuestions', 'toplineField', 'codecFallback',
+    'defaultEvaluation', 'spectrogramLabel', 'werHeading', 'werNoRows', 'levelHeading',
+    'originHeading', 'acqHeading', 'embeddedHeading', 'mediumTypes',
+    'reviewSummaryHeading', 'checklistTitle', 'checklistHeaders', 'segmentHeaders'
+  ];
+  for (const key of DEAD_TEXT) {
+    check(`ölü rapor metni yok: ${key}`, !new RegExp('^  ' + key + ':', 'm').test(appJs));
+  }
+}
+
+// 14) BELGE SÜRÜM TAZELİĞİ (v2.407). Gelecek planı ve sıradaki plan, gerçek
+// sürümü göstermeli; "tamamlandı" başlığı ile eski "canlıda" satırı çelişmemeli.
+{
+  const plan = read('docs/GELECEK_PLANI.md');
+  check(
+    'GELECEK_PLANI güncel sürümü gösterir',
+    new RegExp(`v${version.replace(/\./g, '\\.')}(?!\\d)`).test(plan)
+  );
+  const siradaki = read('docs/SIRADAKI_PLAN.md');
+  check(
+    'SIRADAKI_PLAN eski "v2.394 canlıda" satırını taşımıyor',
+    !/\*\*Durum:\*\*\s*v2\.394 canlıda/.test(siradaki)
+  );
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'SÜRÜM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

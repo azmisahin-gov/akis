@@ -222,10 +222,10 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('5.1 bölüm etiketi', REPORT_TEXT.segmentCountLabel, H, U, D);
   checkShared('envanter notu', REPORT_TEXT.inventoryNote, H, U, D);
   checkShared('envanter başlığı', REPORT_TEXT.inventoryHeaders[0], H, U, D);
-  checkShared('segment başlığı', REPORT_TEXT.segmentHeaders[0], H, U, D);
+  checkShared('segment başlığı', REPORT_TEXT.segmentHeadersObs[0], H, U, D);
   checkShared('çözümleme uyarısı etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
   checkShared('kontrol uyarısı etiketi', REPORT_TEXT.languageWarningPrefix, H, U, D);
-  checkShared('inceleme özeti başlığı', REPORT_TEXT.reviewSummaryHeading, H, U, D);
+  checkShared('inceleme özeti başlığı', SEC_TITLE.reviewSummary, H, U, D);
   checkShared('köken özeti satırı', REPORT_TEXT.rsOriginFilled, H, U, D);
   checkShared('gözlem sütunu başlığı', REPORT_TEXT.segmentHeadersObs[4], H, U, D);
 }
@@ -314,10 +314,10 @@ console.log('\n[Senaryo 5] kaynakta sabit kopya denetimi');
   };
   // Uzun ve ayırt edici metinler: sabit geçmesi kesin bir sapma işaretidir.
   const distinctive = [
-    'subtitle', 'inventoryNote', 'defaultEvaluation', 'defaultQuestions',
+    'inventoryNote',
     'defaultScope', 'attachmentsText', 'defaultLimitations', 'defaultConclusion',
     'warnMissingFields', 'warnHallucination', 'segmentCountLabel', 'noMaterials',
-    'readingHeading', 'readingIntro',
+    'readingIntro',
   ];
   let leaks = 0;
   for (const [name, text] of Object.entries(renderers)) {
@@ -366,7 +366,7 @@ console.log('\n[Senaryo 7] WER ölçümü');
   c.materials[0].segments[0].asrText = 'merhaba dünya bu bir test';
   c.materials[0].transcribedWithModel = 'onnx-community/whisper-small';
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('WER başlığı', REPORT_TEXT.werHeading, H, U, D);
+  checkShared('WER başlığı', SEC_TITLE.wer, H, U, D);
 }
 
 // Senaryo 7b: model çıktısı yoksa WER satırı YAZILMAZ (uydurma yok)
@@ -377,7 +377,7 @@ console.log('\n[Senaryo 7b] WER: model çıktısı yoksa satır yok');
   c.materials[0].segments[0].text = 'merhaba dünya bu bir test';
   delete c.materials[0].segments[0].asrText; // eski kayıt: model çıktısı yok
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  const missing = [H, U, D].some((t) => String(t).includes(REPORT_TEXT.werHeading));
+  const missing = [H, U, D].some((t) => String(t).includes(SEC_TITLE.wer));
   check('model çıktısı yokken WER tablosu basılmaz', !missing);
 }
 
@@ -387,7 +387,7 @@ console.log('\n[Senaryo 8] kayıt kökeni');
   const c = withMaterial();
   c.materials[0].origin = { mediumType: 'USB flaş bellek', mediumLabel: 'FLASH-1', deliveredBy: 'Ahmet Yılmaz', deliveredAt: '2026-03-12', deviceInfo: 'cep telefonu' };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('köken başlığı', REPORT_TEXT.originHeading, H, U, D);
+  checkShared('köken başlığı', SEC_TITLE.origin, H, U, D);
   checkShared('ortam etiketi değeri', 'FLASH-1', H, U, D);
 }
 
@@ -399,7 +399,7 @@ console.log('\n[Senaryo 9] seviye ölçümü');
   const H0 = htmlText(c0), U0 = await udfText(c0), D0 = await docxText(c0);
   check(
     'ölçüm yokken seviye bölümü yok',
-    !H0.includes(REPORT_TEXT.levelHeading) && !U0.includes(REPORT_TEXT.levelHeading) && !D0.includes(REPORT_TEXT.levelHeading)
+    !H0.includes(SEC_TITLE.levels) && !U0.includes(SEC_TITLE.levels) && !D0.includes(SEC_TITLE.levels)
   );
 
   const c = withMaterial();
@@ -409,7 +409,7 @@ console.log('\n[Senaryo 9] seviye ölçümü');
     at: '2026-02-01T10:00:00.000Z'
   };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('seviye başlığı', REPORT_TEXT.levelHeading, H, U, D);
+  checkShared('seviye başlığı', SEC_TITLE.levels, H, U, D);
   checkShared('tepe düzeyi değeri', '-3,2', H, U, D);
   checkShared('RMS düzeyi değeri', '-18,4', H, U, D);
   checkShared('SNR değeri', '43,1 dB', H, U, D);
@@ -510,7 +510,7 @@ console.log('\n[Senaryo 12] okuma metni (v2.202)');
     { start: '00:00:10', end: '00:00:15', speaker: 'E', text: 'evet', review: 'onaylandi' }
   ];
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('okuma metni başlığı', REPORT_TEXT.readingHeading, H, U, D);
+  checkShared('okuma metni başlığı', SEC_TITLE.readingText, H, U, D);
   checkShared('okuma metni açıklaması', REPORT_TEXT.readingIntro, H, U, D);
   checkShared('okuma metni grup metni', 'merhaba dünya', H, U, D);
   checkShared('okuma metni bölüm sayısı', '2 bölüm', H, U, D);
@@ -526,7 +526,7 @@ console.log('\n[Senaryo 12] okuma metni (v2.202)');
   ];
   onlyReading.report = { sections: { s5: false, readingText: true } };
   const HR = htmlText(onlyReading), UR = await udfText(onlyReading), DR = await docxText(onlyReading);
-  checkShared('s5 kapalı + okuma açık: başlık görünür', REPORT_TEXT.readingHeading, HR, UR, DR);
+  checkShared('s5 kapalı + okuma açık: başlık görünür', SEC_TITLE.readingText, HR, UR, DR);
   checkShared('s5 kapalı + okuma açık: grup metni', 'merhaba dünya', HR, UR, DR);
   check('s5 kapalı: bölüm başlığı yok (H)', !HR.includes(SEC_TITLE.s5));
   check('s5 kapalı: bölüm başlığı yok (U)', !UR.includes(SEC_TITLE.s5));
@@ -600,7 +600,7 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
     }
   };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('delil başlığı', REPORT_TEXT.acqHeading, H, U, D);
+  checkShared('delil başlığı', SEC_TITLE.acquisition, H, U, D);
   checkShared('cihaz modeli', 'SanDisk', H, U, D);
   checkShared('seri no', 'SN123', H, U, D);
   checkShared('yöntem', 'Mantıksal kopya', H, U, D);
@@ -632,7 +632,7 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
   const H0 = htmlText(c0), U0 = await udfText(c0), D0 = await docxText(c0);
   check(
     'paket yokken delil bölümü yok',
-    !H0.includes(REPORT_TEXT.acqHeading) && !U0.includes(REPORT_TEXT.acqHeading) && !D0.includes(REPORT_TEXT.acqHeading)
+    !H0.includes(SEC_TITLE.acquisition) && !U0.includes(SEC_TITLE.acquisition) && !D0.includes(SEC_TITLE.acquisition)
   );
 }
 
@@ -683,7 +683,7 @@ console.log('\n[Senaryo 16] gömülü metadata (cihaz beyanı) aç/kapa');
     }
   };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('gömülü başlık', REPORT_TEXT.embeddedHeading, H, U, D);
+  checkShared('gömülü başlık', SEC_TITLE.embeddedInfo, H, U, D);
   checkShared('gömülü açıklama', REPORT_TEXT.embeddedIntro, H, U, D);
   checkShared('gömülü kayıt zamanı', '2026-03-12T14:20:00.000Z', H, U, D);
   checkShared('gömülü yazılım', 'PhoneRecorder 2.0', H, U, D);
@@ -695,7 +695,7 @@ console.log('\n[Senaryo 16] gömülü metadata (cihaz beyanı) aç/kapa');
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
   check(
     'kapalıyken bölüm yok',
-    !H2.includes(REPORT_TEXT.embeddedHeading) && !U2.includes(REPORT_TEXT.embeddedHeading) && !D2.includes(REPORT_TEXT.embeddedHeading)
+    !H2.includes(SEC_TITLE.embeddedInfo) && !U2.includes(SEC_TITLE.embeddedInfo) && !D2.includes(SEC_TITLE.embeddedInfo)
   );
 }
 
@@ -724,16 +724,16 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
     });
   const on = mk();
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
-  checkShared('varsayılan: köken başlığı', REPORT_TEXT.originHeading, H, U, D);
+  checkShared('varsayılan: köken başlığı', SEC_TITLE.origin, H, U, D);
   checkShared('varsayılan: sonuç gövdesi', REPORT_TEXT.defaultConclusion, H, U, D);
-  checkShared('varsayılan: inceleme özeti', REPORT_TEXT.reviewSummaryHeading, H, U, D);
-  checkShared('varsayılan: okuma metni', REPORT_TEXT.readingHeading, H, U, D);
+  checkShared('varsayılan: inceleme özeti', SEC_TITLE.reviewSummary, H, U, D);
+  checkShared('varsayılan: okuma metni', SEC_TITLE.readingText, H, U, D);
 
   const off = mk({ sections: { origin: false, reviewSummary: false, s6: false, readingText: false } });
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
   check(
     'kapalı köken üç çıktıda da yok',
-    !H2.includes(REPORT_TEXT.originHeading) && !U2.includes(REPORT_TEXT.originHeading) && !D2.includes(REPORT_TEXT.originHeading)
+    !H2.includes(SEC_TITLE.origin) && !U2.includes(SEC_TITLE.origin) && !D2.includes(SEC_TITLE.origin)
   );
   check(
     'kapalı sonuç üç çıktıda da yok',
@@ -743,9 +743,9 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
   );
   check(
     'kapalı inceleme özeti üç çıktıda da yok',
-    !H2.includes(REPORT_TEXT.reviewSummaryHeading) &&
-      !U2.includes(REPORT_TEXT.reviewSummaryHeading) &&
-      !D2.includes(REPORT_TEXT.reviewSummaryHeading)
+    !H2.includes(SEC_TITLE.reviewSummary) &&
+      !U2.includes(SEC_TITLE.reviewSummary) &&
+      !D2.includes(SEC_TITLE.reviewSummary)
   );
   check(
     'kapalı ekler başlığı üç çıktıda da yok',
@@ -753,7 +753,7 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
   );
   check(
     'kapalı okuma metni üç çıktıda da yok',
-    !H2.includes(REPORT_TEXT.readingHeading) && !U2.includes(REPORT_TEXT.readingHeading) && !D2.includes(REPORT_TEXT.readingHeading)
+    !H2.includes(SEC_TITLE.readingText) && !U2.includes(SEC_TITLE.readingText) && !D2.includes(SEC_TITLE.readingText)
   );
   checkShared('açık kalan sorular bölümü', SEC_TITLE.s2, H2, U2, D2);
 }
@@ -1781,9 +1781,9 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   // baseCase: rapor tarihi (2026-02-10) son teslimden (2026-02-01) sonra.
   checkShared('durum: Eksik (rapor tarihi gecikmiş)', REPORT_TEXT.deliveryCheckStateMissing, H, U, D);
   // v2.381 — aynı sayılar 17/18'de; son kontrol listesinde TEKRARLANMAZ.
-  check('sayısal kontrol tablosu tekrarlanmaz (H)', !H.includes(REPORT_TEXT.checklistTitle));
-  check('sayısal kontrol tablosu tekrarlanmaz (U)', !U.includes(REPORT_TEXT.checklistTitle));
-  check('sayısal kontrol tablosu tekrarlanmaz (D)', !D.includes(REPORT_TEXT.checklistTitle));
+  check('sayısal kontrol tablosu tekrarlanmaz (H)', !H.includes('SAYISAL KONTROL'));
+  check('sayısal kontrol tablosu tekrarlanmaz (U)', !U.includes('SAYISAL KONTROL'));
+  check('sayısal kontrol tablosu tekrarlanmaz (D)', !D.includes('SAYISAL KONTROL'));
   // Boş künyede "Eksik" gerekçesi yazılır (uydurma yok, açıklama var).
   const c2 = __schemaMod.normalizeCase({ ...withMaterial(), fileNo: '' });
   const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);

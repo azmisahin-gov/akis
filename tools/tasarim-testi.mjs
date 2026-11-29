@@ -1538,7 +1538,7 @@ console.log('\n[2bb] Raporda okuma metni (v2.202)');
     'paragraf görünümü de aynı kaynağı kullanıyor',
     /function paragraphViewText\(m\)[\s\S]{0,220}readingGroupsFor\(m\)/.test(appJs)
   );
-  check('okuma metni başlığı REPORT_TEXT te', /readingHeading: 'OKUMA METNİ'/.test(appJs) && /readingIntro:/.test(appJs));
+  check('okuma metni başlığı tek kaynak (schema)', /readingIntro:/.test(appJs) && /key: 'readingText'[\s\S]{0,120}title: 'OKUMA METNİ'/.test(read('assets/schema.js')));
   check(
     'HTML raporu okuma metnini ekliyor',
     // v2.234: okuma metni ayrı `reading` bloğunda (s5 içinde değil).
@@ -2561,14 +2561,6 @@ console.log('\n[2ej] İskelet tek düz liste (v2.377)');
   check('yeni dosya hepsi kapalı (freshCase)', /sections: emptyReportSections\(Object\.fromEntries\(REPORT_SECTION_DEFS\.map\(\(d\) => \[d\.key, false\]\)\)\)/.test(app));
 }
 
-console.log('\n[2ek] Taşınan bölüm/ek görünür (v2.376)');
-{
-  const app = read('assets/app.js');
-  const layer = read('assets/reading-layer.css');
-  check('flash fonksiyonları', /function flashSkeletonRow\(/.test(app) && /function flashAnnexRow\(/.test(app));
-  check('taşıma çağrıları bağlı', (app.match(/flashSkeletonRow\(/g) || []).length >= 2 && (app.match(/flashAnnexRow\(/g) || []).length >= 2);
-  check('CSS parlama kuralı', /\.rsec-row\.rsec-flash/.test(layer) && /@keyframes rsecFlash/.test(layer));
-}
 
 console.log('\n[2df] Ek satırı sayfa tahmininde taşmaz (v2.326)');
 {
@@ -2986,7 +2978,7 @@ console.log('\n[2dx] Kapak sırası + yazdırma üst/alt bilgi (v2.363)');
   check('DOCX üst bilgi 3 sütun tablo', /const chromeTable = \(cells, border\)/.test(app));
   check('DOCX üst sol "Dosya No"', /Dosya No: \$\{\(c && c\.fileNo\) \|\| '—'\}/.test(app));
   check('DOCX alt bilgi PAGE/NUMPAGES', /w:instr="PAGE"[\s\S]{0,200}w:instr="NUMPAGES"/.test(app));
-  check('eski birleşik üst bilgi kalktı', !/BİLİRKİŞİ RAPORU  \|  \$\{REPORT_TEXT\.toplineField\}/.test(app));
+  check('eski birleşik üst bilgi kalktı', !/BİLİRKİŞİ RAPORU\s+\|\s+UZMANLIK ALANI/.test(app));
 }
 
 console.log('\n[2dy] DOCX uyumluluk ayarları (v2.364)');

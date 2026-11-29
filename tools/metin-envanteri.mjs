@@ -89,12 +89,12 @@ const fmtValue = (v) => {
 
 // ---------------------------------------------------------------- gruplar
 const GROUPS = {
-  'Künye / kapak': ['subtitle', 'defaultField', 'emptyCourt', 'emptyFileNo', 'expertFieldHeading', 'toplineField'],
-  'Kapsam, sorular, yöntem, sonuç': ['defaultScope', 'defaultQuestions', 'defaultQuestion', 'defaultAnswer', 'defaultBasis', 'defaultEvaluation', 's5Intro', 'answersIntro', 'limitsIntro', 'defaultLimitations', 'defaultConclusion', 'summaryIntro', 'sections'],
+  'Künye / kapak': ['defaultField', 'emptyCourt', 'emptyFileNo', 'expertFieldHeading'],
+  'Kapsam, sorular, yöntem, sonuç': ['defaultScope', 'defaultQuestion', 'defaultAnswer', 'defaultBasis', 's5Intro', 'answersIntro', 'limitsIntro', 'defaultLimitations', 'defaultConclusion', 'summaryIntro'],
   'Envanter ve kayıtlar': ['defaultInventoryIntro', 'inventoryNote', 'videoAudioNote'],
   'Konuşmacı': ['speakerIntro', 'speakerFootnote', 'speakerVerifiedNote', 'speakerMethodNote', 'speakerCodeNote', 'speakerCodeConflict'],
-  'Köken, edinme, metadata': ['originIntro', 'originFileTimeNote', 'acqIntro', 'embeddedIntro', 'mediumTypes'],
-  'Ölçümler (WER, seviye)': ['werIntro', 'werNoRows', 'levelIntro'],
+  'Köken, edinme, metadata': ['originIntro', 'originFileTimeNote', 'acqIntro', 'embeddedIntro'],
+  'Ölçümler (WER, seviye)': ['werIntro', 'levelIntro'],
   'İnceleme özeti, QC, bütünlük': ['reviewSummaryIntro', 'qcIntro', 'qcNote', 'integrityIntro', 'integrityNote'],
   'Beyan, gizlilik, dayanak, otomatik çözümleme': ['scopeNoteText', 'privacyText', 'annexLegalText', 'asrIntro', 'asrLocal', 'asrVerify', 'enhanceText', 'techIntro', 'techNote'],
   'Okuma metni / terim': ['readingIntro', 'termsIntro'],

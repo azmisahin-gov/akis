@@ -1,7 +1,16 @@
-# Özellikler (v2.406 — mevcut durum)
+# Özellikler (v2.407 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
+
+## Kod ve belge temizliği (v2.407)
+
+- **Görünür davranış değişmedi.** Kullanılmayan 16 fonksiyon ve 18 rapor metni
+  kaldırıldı; rapor/ekran/çıktı aynı metni üretmeye devam eder.
+- **Tek kaynak başlıklar:** bölüm başlıkları yalnız `REPORT_SECTION_DEFS`ten
+  okunur; `REPORT_TEXT` içinde ikinci başlık kopyası tutulmaz.
+- **Belge tazeliği nöbetçisi:** `surum-testi` [13]/[14] ölü isimleri ve plan
+  belgelerinin sürümünü denetler.
 
 ## Çoklu bölüm eki (v2.394)
 

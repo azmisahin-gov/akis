@@ -80,7 +80,7 @@ const EXPOSE = [
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence',
-  'analyzeLevels', 'levelRowsForCase', 'expertFieldShort',
+  'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
   'contentWords', 'findTermInconsistencies', 'applyTermForm',
   'detectRepetition', 'segmentRepetitionFlag',
@@ -158,8 +158,7 @@ const EXPOSE = [
   'reportBodyOrder', 'reportNumberMap', 'reportNumberLabelMap', 'reportHeadingText', 'reportSubHeadings',
   'reportSectionTitle', 'reportUiLabel', 'reportLetter',
   'reportTocEntries', 'reportAnnexList', 'reportAnnexBlocks', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'reportAttachmentLines', 'reportMovedSections', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
-  'addReportAnnex', 'removeReportAnnex', 'patchReportAnnexMeta', 'reportLayoutOf',
-  'buildDefaultReportLayout', 'moveSectionIntoAnnex', 'unplaceAndReorder',
+  'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
   'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_ANNEX_DEFS', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
@@ -4285,21 +4284,28 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     T.reportAnnexList(c4).map((a) => a.heading.split('.')[0]).join(','),
     'Rapor eki 1,Rapor eki 2,Rapor eki 3,Rapor eki 4,Rapor eki 5'
   );
-  // Özel ek: ekle → numara bitişik; başlık/içerik/not düzenlenir; kaldırılır.
-  const c4b = T.emptyCaseForTest({ id: 'cRep4b' });
-  T.setAppState({ cases: [c4b], activeCaseId: c4b.id, settings: {}, ui: {} });
-  T.addReportAnnex();
-  eq('özel ek eklendi (x1)', T.reportLayoutOf(c4b).annexOrder.includes('x1'), true);
+  // Özel ek (v2.407): CRUD arayüzü yok; model ve çıktı korunur. Düzen doğrudan
+  // kurulur — özel ek başlığı/içeriği/notu raporda aynı biçimde basılmalı.
+  const c4b = T.emptyCaseForTest({
+    id: 'cRep4b',
+    report: {
+      layout: {
+        annexOrder: [...T.REPORT_ANNEX_DEFS.map((d) => d.key), 'x1'],
+        annexes: { x1: true },
+        annexMeta: {
+          x1: { title: 'UZMAN NOTU', content: 'Gözlenen teknik bulgu.', note: 'Yalnız belgelenmiş bulgu.' }
+        }
+      }
+    }
+  });
+  eq('özel ek listeye girdi (x1)', T.reportAnnexList(c4b).map((a) => a.key).includes('x1'), true);
   eq('özel ek numarası bitişik (7)', T.reportAnnexList(c4b).slice(-1)[0].heading.split('.')[0], 'Rapor eki 7');
-  T.patchReportAnnexMeta('x1', 'title', 'UZMAN NOTU');
-  T.patchReportAnnexMeta('x1', 'content', 'Gözlenen teknik bulgu.');
-  T.patchReportAnnexMeta('x1', 'note', 'Yalnız belgelenmiş bulgu.');
   const xb = T.reportAnnexBlocks(c4b).find((b) => b.key === 'x1');
   eq('özel ek başlığı', xb.heading, 'Rapor eki 7. UZMAN NOTU');
   eq('özel ek içeriği', xb.text, 'Gözlenen teknik bulgu.');
   eq('özel ek notu', xb.note, 'Yalnız belgelenmiş bulgu.');
-  T.removeReportAnnex('x1');
-  eq('özel ek kaldırıldı', T.reportLayoutOf(c4b).annexOrder.includes('x1'), false);
+  const c4c = T.emptyCaseForTest({ id: 'cRep4c', report: { layout: { annexes: { x1: false } } } });
+  eq('kapatılan özel ek listeden çıkar', T.reportAnnexList(c4c).some((a) => a.key === 'x1'), false);
   const nlCustom = T.normalizeReportLayout({
     annexOrder: ['x2', 'bad key'],
     annexes: { x2: true },

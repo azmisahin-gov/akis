@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.406.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.407.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.407 — Ölü kod, ölü metin ve belge tazeliği
+
+**KULLANICI NE GÖRECEK:** Görünür hiçbir şey değişmez; rapor, ekran ve çıktılar
+aynı çalışır. Bu sürüm yalnız **kullanılmayan kodu, kullanılmayan rapor
+metinlerini ve eskimiş belge satırlarını** temizler. Amaç: ileride bir geliştirici
+“çalışıyor sandığı” ölü bir yola bağlanmasın, danışmana gösterilen metin
+envanterinde ölü metin görünmesin.
+
+- **16 ölü fonksiyon silindi.** 10'u üretimde hiç çağrılmıyordu
+  (`reportTypeLabel`, `moveReportAnnex`, `moveReportAnnexTo`,
+  `toggleAnnexPlacement`, `applyPresentationPlacement`,
+  `applyDefaultReportLayout`, `renderReportAnnexEditor`, `reportChecklistRows`,
+  `limitsMeasuredText`, `letterSideTabPref`); 6'sı **yalnız testlerde**
+  yaşıyordu (`addReportAnnex`, `removeReportAnnex`, `patchReportAnnexMeta`,
+  `moveSectionIntoAnnex`, `unplaceAndReorder`, `expertFieldShort`). Testler
+  canlı karşılıklara (gerçek çıktı/düzen) taşındı.
+- **18 ölü `REPORT_TEXT` anahtarı silindi.** Bunların bir kısmı testlerde
+  “beklenen metin” olarak duruyordu; başlık metinleri artık tek kaynaktan
+  (`REPORT_SECTION_DEFS` → `SEC_TITLE`) okunuyor. Böylece aynı başlığın iki
+  kopyası arasında sessiz kayma riski kalktı.
+- **Belge tazeliği:** `docs/GELECEK_PLANI.md` gerçek sürümü gösterir;
+  `docs/SIRADAKI_PLAN.md` içindeki “v2.394 canlıda” çelişkisi kaldırıldı.
+- **Yeni nöbetçi:** `surum-testi` [13] silinen isimlerin geri gelmesini,
+  [14] plan belgelerinin sürüm tazeliğini denetler.
+- **Ertelendi:** rapor eki (annex) katmanının kaldırılması/göçü **v2.408**
+  kararına bırakıldı; eski dosya verisi ve çıktı davranışı bu sürümde
+  değiştirilmedi.
 
 ## v2.406 — Gizlilik ve çıktı kimliği
 

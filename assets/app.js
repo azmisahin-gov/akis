@@ -110,7 +110,6 @@ import {
   REPORT_ANNEX_GROUP_KEYS,
   isReportAnnexGroup,
   defaultAnnexPlacement,
-  recommendedAnnexForKey,
   ensureFreeBlockOrder,
   isFreeBlockKey,
   freeBlockKey,
@@ -183,15 +182,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.406';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.406';
+} from './schema.js?v=2.407';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.407';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.406';
+const APP_VERSION = '2.407';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -268,12 +267,10 @@ async function detectDevice() {
 // read from here; only formatting (fonts, colours, XML/HTML shape) stays local.
 // Where the renderers disagreed, the 2-of-3 majority wording is kept.
 const REPORT_TEXT = {
-  subtitle: 'SES KAYITLARININ TEKNİK İNCELEMESİ VE KONUŞMA İÇERİĞİNİN ÇÖZÜMLENMESİ',
   synthetic: 'KURGUSAL TEST MATERYALİDİR · RESMÎ BELGE DEĞİLDİR',
   tocHeading: 'İÇİNDEKİLER',
   // RAPOR "OKUMA METNİ" (v2.202). Paragraf görünümüyle AYNI gruplama; rapora
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
-  readingHeading: 'OKUMA METNİ',
   readingIntro:
     'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.',
   termsIntro:
@@ -283,7 +280,6 @@ const REPORT_TEXT = {
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
     'Görevlendirme bilgisi, inceleme konusu ve kapsam/sınır bilgisi girilmemiştir.',
-  defaultQuestions: 'Görevlendirme yazısında bilirkişiye yöneltilen sorular, yazıdaki sırasıyla bu bölümde gösterilir.',
   noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   defaultAnswer: 'Bu soruya ilişkin teknik cevap henüz girilmemiştir.',
@@ -294,7 +290,6 @@ const REPORT_TEXT = {
     'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.',
   defaultExpert: 'BİLİRKİŞİ',
   defaultField: DEFAULT_EXPERT_FIELD,
-  toplineField: 'UZMANLIK ALANI · ',
   expertFieldHeading: 'UZMANLIK ALANI',
   // v2.391 — imza bloğunda adın altındaki UNVAN (uzmanlık alanı değil).
   expertTitleHeading: 'BİLİRKİŞİ UNVANI',
@@ -307,10 +302,7 @@ const REPORT_TEXT = {
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   notationKeyIntro: 'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
-  codecFallback: 'Ses dosyası',
   segmentCountLabel: 'Deşifre bölümü',
-  defaultEvaluation:
-    'Teknik sorulara ilişkin değerlendirme, görevlendirme yazısında yer alan sorular doğrultusunda eklenir.',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
   inventoryNote:
     'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
@@ -332,18 +324,13 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   segmentHeadersObs: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
-  spectrogramLabel: 'Spektrogram incelendi',
-  werHeading: 'KELİME HATA ORANI ÖLÇÜMÜ (WER)',
   werIntro:
     'Aşağıdaki oranlar, referans metni bulunan kayıtlarda yazılımın ürettiği ilk metnin (tarafımca yapılan düzeltmeden önceki hâli) referansla karşılaştırılmasıyla hesaplanmıştır. WER (kelime hata oranı) düşük olan daha iyidir; yerine koyma, silme ve ekleme hatalarını referans kelime sayısına böler. Ölçüm, düzeltilmiş metni değil ilk metni ölçer; bu yüzden tarafımca yapılan düzeltmeler oranı değiştirmez. İlk metni saklanmamış eski kayıtlar ile referans metni bulunmayan kayıtlar bu tabloya girmez.',
   werHeaders: ['KAYIT', 'MODEL', 'REFERANS KELİME', 'ÇIKTI KELİME', 'HATA', 'WER'],
-  werNoRows: ['Ölçüm yapılabilecek kayıt yok (referans metni ve çözümleme gerekir).', '', '', '', '', ''],
-  levelHeading: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ',
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   rsLevel: 'Seviyesi ölçülen kayıt',
-  originHeading: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ',
   originIntro:
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
   originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI', 'KAYIT TARİHİ'],
@@ -355,27 +342,13 @@ const REPORT_TEXT = {
   // DELİL EDİNME (v2.208): yalnız delil paketinden gelen kayıtlar için.
   // v2.212: metin ürün kimliği taşımaz ("uygulama", marka adı yok). Cihaz
   // bilgisi edinme tutanağındaki BEYANDIR; cihaz bu ortamda okunmaz.
-  acqHeading: 'DELİL EDİNME VE DOĞRULAMA',
   acqIntro:
     'Aşağıdaki bilgiler, delilin alındığı cihazdan edinme aracıyla çıkarılan tutanağa dayanır. Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. "Doğrulandı" yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa "Doğrulanamadı" yazılır.',
   acqHeaders: ['KAYIT', 'CİHAZ', 'ETİKET', 'SERİ NO', 'YÖNTEM', 'ARAÇ', 'OPERATÖR', 'ALINMA', 'DOĞRULAMA'],
   // GÖMÜLÜ METADATA (v2.217): yalnız kullanıcı açarsa rapora girer.
-  embeddedHeading: 'DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)',
   embeddedIntro:
     'Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz.',
   embeddedHeaders: ['KAYIT', 'KAYIT ZAMANI (beyan)', 'YAZILIM (beyan)', 'KAYNAK'],
-  mediumTypes: [
-    'Belirtilmedi',
-    'CD / DVD',
-    'USB flaş bellek',
-    'Taşınabilir disk',
-    'Sabit disk / imaj',
-    'E-posta eki',
-    'Bulut / ağ paylaşımı',
-    'Hafıza kartı',
-    'Telefon',
-    'Diğer'
-  ],
   // TARAFSIZLIK BEYANI (v2.341): 56.12 künyesindeki alan "hâl beyanı"dır
   // (engel bulunmadığı / varsa açıklama ve bildirilen merci). Taahhüt metni
   // DEĞİLDİR; uygulama kendiliğinden beyan yazmaz.
@@ -384,7 +357,6 @@ const REPORT_TEXT = {
   impartialityHint:
     'Bu alan taahhüt değil BEYANdır: tarafsızlığı/bağımsızlığı etkileyebilecek bir hâl yoksa “engel bulunmadığı”, varsa açıklama ve bildirilen merci yazılır. Boş bırakılırsa rapora satır basılmaz.',
   impartialityTemplate: 'Tarafsızlığı ve bağımsızlığı etkileyebilecek bir hâl bulunmamaktadır.',
-  reviewSummaryHeading: 'İNCELEME ÖZETİ (DENETİM KAYDI)',
   reviewSummaryIntro:
     'Aşağıdaki özet, inceleme sırasında gerçekten yapılan işlemleri ve kalan eksikleri gösterir. Yapılmayan bir işlem raporda yapılmış gibi gösterilmez.',
   reviewSummaryNote: 'Uzman denetiminden geçen = onaylanan + anlaşılmadı işaretlenen bölümler.',
@@ -400,8 +372,6 @@ const REPORT_TEXT = {
   deliveryCheckStateOk: 'Tamam',
   deliveryCheckStateMissing: 'Eksik',
   deliveryCheckStateInfo: 'Bilgi',
-  checklistTitle: 'SAYISAL KONTROL',
-  checklistHeaders: ['KONTROL', 'DEĞER'],
   rsMaterials: 'İncelemeye alınan kayıt',
   rsSegments: 'Çözümlenen bölüm',
   rsReviewed: 'Uzman denetiminden geçen bölüm',
@@ -419,7 +389,6 @@ const REPORT_TEXT = {
   rsOriginFilled: 'Kökeni belgelenen kayıt',
   rsOriginMedium: 'Ortam türü belirtilen kayıt',
   rsWerMeasured: 'WER ölçümü yapılan kayıt',
-  segmentHeaders: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU'],
   emptySpeaker: 'Belirtilmemiş',
   timeDash: '—',
   signatureLabel: 'İmza',
@@ -14181,16 +14150,8 @@ function questionsFallbackText(c) {
 function reportTypeSpec(t) {
   return REPORT_TYPES[t] || REPORT_TYPES.hukuk;
 }
-function reportTypeLabel(t) {
-  return reportTypeSpec(t).label;
-}
 // Raporun üst satırı ve belge üst bilgisi, dosyada girilen uzmanlık alanını
 // gösterir. Alan boşsa yalnızca kod yazılır; uydurma bir açıklama eklenmez.
-function expertFieldShort(c) {
-  const raw = String((c && c.expertField) || '').trim() || REPORT_TEXT.defaultField;
-  const code = raw.match(/^\d+(?:\.\d+)*/);
-  return code ? code[0] : raw;
-}
 // KAPAK SATIRLARI (v2.363) — TEK KAYNAK. Üç çıktı (HTML/DOCX/UDF) aynı sırayı
 // basar: T.C. · mahkeme tam adı · aile satırı · rapor türü · uzmanlık alanı ·
 // parantezli not. Uydurma satır yok: not boşsa çizilmez.
@@ -15231,51 +15192,6 @@ function scrollSkeletonToKey(key) {
   const r = row.getBoundingClientRect();
   box.scrollTop = Math.max(0, Math.round(box.scrollTop + r.top - boxRect.top - 8));
 }
-// v2.376 - moved section/annex must not get lost: scroll skeleton to it + brief flash.
-function _raf(fn) {
-  try {
-    if (typeof requestAnimationFrame === 'function') return requestAnimationFrame(fn);
-    return setTimeout(fn, 0);
-  } catch (e) {}
-}
-function _cssEsc(v) {
-  try {
-    if (typeof CSS !== 'undefined' && CSS && typeof CSS.escape === 'function') return CSS.escape(v);
-  } catch (e) {}
-  return String(v).replace(/["\\]/g, '\\$&');
-}
-function _flashRow(row) {
-  if (!row || !row.classList) return;
-  row.classList.remove('rsec-flash');
-  void row.offsetWidth;
-  row.classList.add('rsec-flash');
-  setTimeout(() => { try { row.classList.remove('rsec-flash'); } catch (e) {} }, 1600);
-}
-function flashSkeletonRow(key) {
-  _raf(() => {
-    try {
-      const row = document.querySelector('#reportSections .rsec-row[data-rsec-key="' + _cssEsc(key) + '"]');
-      if (!row) return;
-      scrollSkeletonToKey(key);
-      _flashRow(row);
-    } catch (e) {}
-  });
-}
-function flashAnnexRow(annexKey) {
-  _raf(() => {
-    try {
-      const row = document.querySelector('#reportSections [data-drag-kind="annex"][data-drag-key="' + _cssEsc(annexKey) + '"]');
-      if (!row) return;
-      const box = $('#reportSectionsBox');
-      if (box && row.getBoundingClientRect && box.getBoundingClientRect) {
-        const br = box.getBoundingClientRect();
-        const rr = row.getBoundingClientRect();
-        box.scrollTop = Math.max(0, Math.round(box.scrollTop + rr.top - br.top - 8));
-      }
-      _flashRow(row);
-    } catch (e) {}
-  });
-}
 function goToReportSection(key) {
   const c = currentCase();
   if (!c) return;
@@ -15346,12 +15262,6 @@ function reportGroupSections(c, groupKey) {
   return reportMovedSections(c).filter((k) => annexPlacementOf(c, k) === groupKey);
 }
 // Bir bölümün raporda bastığı ek numarası (EK-N); gövdede/boşsa 0.
-function annexNumberForSection(c, key) {
-  const a = reportAnnexList(c).find(
-    (x) => (x.movedKey === key) || (Array.isArray(x.sections) && x.sections.some((s) => s.sectionKey === key))
-  );
-  return a ? a.n : 0;
-}
 function reportBlockByKey(c, key) {
   if (!isFreeBlockKey(key)) return null;
   const id = key.slice(5);
@@ -15671,97 +15581,15 @@ function moveSectionRelative(key, target, mode) {
 
 // v2.371 — SÜRÜKLE-BIRAK: gövde satırını EK başlığına bırak → o eke taşı.
 // Onay yerine geri alma (Ctrl+Z) + açık toast; tek snapshot, tek çizim.
-function moveSectionIntoAnnex(key, annexKey) {
-  const c = currentCase();
-  if (!c) return false;
-  if (!isAnnexPlaceable(key)) return false;
-  if (!isReportAnnexKey(annexKey)) return false;
-  const cur = annexPlacementOf(c, key);
-  if (cur === annexKey) return false;
-  snapshotForUndo('Bölümü eke taşı');
-  const map = normalizeAnnexPlacement(c.report && c.report.annexPlacement);
-  map[key] = annexKey;
-  c.report = c.report || {};
-  c.report.annexPlacement = normalizeAnnexPlacement(map);
-  persist();
-  renderReport();
-  const n = annexNumberForSection(c, key);
-  flashSkeletonRow(key);
-  showToast(`“${reportUiLabel(c, key)}” → EK-${n} (Ctrl+Z ile geri alınır).`);
-  return true;
-}
 // v2.371 — EK'e taşınmış (rozetli) gövde satırını GÖVDE listesine bırak →
 // eke bağını kaldır (gövdeye al) + bırakılan konuma sırala. Tek snapshot.
-function unplaceAndReorder(key, target, zone) {
-  const c = currentCase();
-  if (!c) return false;
-  const placed = !!annexPlacementOf(c, key);
-  if (!placed) return moveSectionRelative(key, target, zone);
-  snapshotForUndo('Bölümü gövdeye al');
-  const map = normalizeAnnexPlacement(c.report && c.report.annexPlacement);
-  delete map[key];
-  c.report = c.report || {};
-  c.report.annexPlacement = normalizeAnnexPlacement(map);
-  const ok = moveSectionRelative(key, target, zone); // persist + render (yerleşim dâhil)
-  if (!ok) {
-    persist();
-    renderReport();
-  }
-  showToast('Bölüm gövdeye alındı (Ctrl+Z ile geri alınır).');
-  return true;
-}
-
-function moveReportAnnexTo(key, targetKey) {
-  const c = currentCase();
-  if (!c) return;
-  const layout = reportLayoutOf(c);
-  layout.annexOrder = moveKeyTo(layout.annexOrder, key, targetKey);
-  c.report.layout = normalizeReportLayout(layout);
-  persist();
-  renderReport();
-  flashAnnexRow(key);
-}
-function moveReportAnnex(key, dir) {
-  setReportLayout((l) => {
-    l.annexOrder = moveInList(l.annexOrder, key, dir);
-  });
-  flashAnnexRow(key);
-}
 function setReportAnnexOn(key, on) {
   setReportLayout((l) => {
     l.annexes[key] = !!on;
   });
 }
-function addReportAnnex() {
-  setReportLayout((l) => {
-    const key = newReportAnnexKey(l);
-    l.annexOrder.push(key);
-    l.annexes[key] = true;
-    l.annexMeta[key] = { title: REPORT_ANNEX_CUSTOM_TITLE, content: '', note: '' };
-  });
-}
-function removeReportAnnex(key) {
-  if (REPORT_ANNEX_DEFS.some((d) => d.key === key)) return; // yerleşik ek silinemez
-  setReportLayout((l) => {
-    l.annexOrder = l.annexOrder.filter((k) => k !== key);
-    delete l.annexes[key];
-    if (l.annexMeta) delete l.annexMeta[key];
-  });
-}
 // Yazarken yalnız modeli günceller (odak kaybolmasın); önizleme `change`te
 // tazelenir. `setReportLayout` gibi her tuşta yeniden çizmez.
-function patchReportAnnexMeta(key, field, value) {
-  const c = currentCase();
-  if (!c) return;
-  c.report = c.report || {};
-  const layout = normalizeReportLayout(c.report.layout);
-  layout.annexMeta = layout.annexMeta || {};
-  const cur = layout.annexMeta[key] || { title: '', content: '', note: '' };
-  layout.annexMeta[key] = { ...cur, [field]: String(value == null ? '' : value) };
-  c.report.layout = normalizeReportLayout(layout);
-  persist();
-}
-
 // Arayüz etiketi (kısa). Rapor başlığı `REPORT_SECTION_DEFS.title`ten gelir;
 // buradaki kısa etiket yalnız iskelet panelinde kullanılır.
 const REPORT_UI_LABELS = {
@@ -16128,98 +15956,13 @@ async function applyDefaultArchive() {
 }
 
 // Bölümü EKLER altına taşı / gövdeye geri al (v2.291).
-function toggleAnnexPlacement(key) {
-  const c = currentCase();
-  if (!c) return;
-  if (!isAnnexPlaceable(key)) return;
-  const map = normalizeAnnexPlacement(c.report && c.report.annexPlacement);
-  const on = !map[key];
-  snapshotForUndo(on ? 'Bölümü EK altına taşı' : 'Bölümü gövdeye al');
-  // v2.369: önerilen grup eki varsa oraya (EK-7…EK-10), yoksa kendi ekine.
-  if (on) {
-    const g = recommendedAnnexForKey(key);
-    map[key] = g || true;
-  } else delete map[key];
-  c.report = c.report || {};
-  c.report.annexPlacement = normalizeAnnexPlacement(map);
-  persist();
-  renderReport();
-  const n = annexNumberForSection(c, key);
-  flashSkeletonRow(key);
-  showToast(
-    on
-      ? `“${reportUiLabel(c, key)}” EKLER altına taşındı${n ? ` (EK-${n})` : ''}.`
-      : `“${reportUiLabel(c, key)}” gövdeye geri alındı.`
-  );
-}
 // v2.369 — MEVCUT dosyaya ÖNERİ A yerleşimini tek tıkla uygula (toplu taşıma).
 // Yalnız yerleşim değişir; kanıt/metin/silme YOK. Onay + Ctrl+Z.
-async function applyPresentationPlacement() {
-  const c = currentCase();
-  if (!c) return;
-  const ok = await askConfirm(
-    'Teknik bölümleri eklere taşı',
-    'Teknik/ölçüm bölümleri (köken, konuşmacılar, ölçümler, teknik ve beyanlar) gruplu eklere (EK-7…EK-10) taşınacak. Gövde kapsam → yöntem → bulgular → cevaplar → sonuç akışında kalır. Kanıt, metin ve onaylar DEĞİŞMEZ. Devam edilsin mi?'
-  );
-  if (!ok) return;
-  snapshotForUndo('Teknik bölümleri eklere taşı');
-  const map = {
-    ...normalizeAnnexPlacement(c.report && c.report.annexPlacement),
-    ...defaultAnnexPlacement()
-  };
-  c.report = c.report || {};
-  c.report.annexPlacement = normalizeAnnexPlacement(map);
-  persist();
-  renderReport();
-  showToast('Teknik bölümler gruplu eklere taşındı (EK-7…EK-10). Ctrl+Z ile geri alınabilir.');
-}
 // v2.370 — VARSAYILAN DÜZEN (Öneri A) saf hesabı: bölüm görünürlüğü, sıra,
 // numara ve teknik bölümlerin gruplu eklere yerleşimi başlangıç değerine döner.
 // ÖZEL BAŞLIK/ETİKET/EK (xN)/SERBEST BLOK/KANIT KORUNUR.
-function buildDefaultReportLayout(c) {
-  const layout = reportLayoutOf(c);
-  const freeKeys = ((c && c.report && c.report.blocks) || [])
-    .map((b) => (b && b.id ? freeBlockKey(b.id) : ''))
-    .filter(Boolean);
-  const order = [...REPORT_BODY_ORDER];
-  const ai = order.indexOf('annex');
-  if (ai >= 0) order.splice(ai, 0, ...freeKeys);
-  else order.push(...freeKeys);
-  const nextLayout = normalizeReportLayout({
-    order,
-    parent: {},
-    annexOrder: layout.annexOrder,
-    annexes: layout.annexes,
-    annexMeta: layout.annexMeta
-  });
-  return {
-    sections: emptyReportSections(),
-    layout: nextLayout,
-    annexPlacement: defaultAnnexPlacement(),
-    numbering: 'auto'
-  };
-}
 // v2.370 — "Varsayılan düzen" düğmesi: başlangıç (Öneri A) düzenini uygular.
 // Onay + Ctrl+Z. Yalnız YERLEŞİM değişir; kanıt/metin/onay/özel ek korunur.
-async function applyDefaultReportLayout() {
-  const c = currentCase();
-  if (!c) return;
-  const ok = await askConfirm(
-    'Varsayılan düzeni uygula',
-    'Bölüm görünürlüğü, sıra, numara biçimi ve teknik/ölçüm bölümlerinin gruplu eklere (EK-7…EK-10) yerleşimi BAŞLANGIÇ (Öneri A) düzenine dönecek. Başlık/etiket/tablo alanları, özel ekler, serbest bloklar, kanıt ve onaylar DEĞİŞMEZ. Devam edilsin mi?'
-  );
-  if (!ok) return;
-  snapshotForUndo('Varsayılan düzeni uygula');
-  const st = buildDefaultReportLayout(c);
-  c.report = c.report || {};
-  c.report.sections = st.sections;
-  c.report.layout = st.layout;
-  c.report.annexPlacement = st.annexPlacement;
-  c.report.numbering = st.numbering;
-  persist();
-  renderReport();
-  showToast('Varsayılan düzen (Öneri A) uygulandı. Ctrl+Z ile geri alınabilir.');
-}
 // Bölüm başlığını yaz (v2.285). Boş değer varsayılana döndürür. Başlık
 // `case.report.titles`ta tutulur; üç çıktı `reportHeadingText` üzerinden okur.
 function setReportSectionTitle(key, value) {
@@ -16477,34 +16220,6 @@ function renderReportKunye(c) {
 function impartialityTemplateText() {
   return REPORT_TEXT.impartialityTemplate;
 }
-function renderReportAnnexEditor(c) {
-  const host = $('#reportAnnexFields');
-  if (!host) return;
-  const layout = reportLayoutOf(c);
-  const rows = layout.annexOrder
-    .filter((key) => isReportAnnexKey(key))
-    .map((key) => {
-      const meta = (layout.annexMeta && layout.annexMeta[key]) || {};
-      const base = (typeof meta.title === 'string' && meta.title.trim()) || reportAnnexBaseTitle(key);
-      const custom = !REPORT_ANNEX_DEFS.some((d) => d.key === key);
-      const on = layout.annexes[key] !== false;
-      return (
-        `<div class="rannex" data-annex-row="${esc(key)}">` +
-        `<label class="rannex-field"><span>${custom ? 'Özel ek' : 'Ek'} başlığı${on ? '' : ' · kapalı'}</span><input type="text" maxlength="120" data-annex-meta-title="${esc(key)}" value="${esc(base)}"></label>` +
-        (custom
-          ? `<label class="rannex-field"><span>Ek içeriği</span><textarea rows="2" data-annex-meta-content="${esc(key)}" placeholder="Yalnız belgelenmiş teknik bulguları yazın.">${esc(meta.content || '')}</textarea></label>`
-          : '') +
-        `<label class="rannex-field"><span>Ek notu (isteğe bağlı)</span><input type="text" maxlength="300" data-annex-meta-note="${esc(key)}" value="${esc(meta.note || '')}" placeholder="Boş bırakılabilir"></label>` +
-        (custom ? `<button type="button" class="mini-button" data-report-annex-del="${esc(key)}">Eki kaldır</button>` : '') +
-        `</div>`
-      );
-    })
-    .join('');
-  host.innerHTML =
-    `<p class="rannex-hint">Başlığı değiştirin; özel eke içerik yazın. Yerleşik ek gövdesi veriden üretilir; boş alan rapora “—” olarak girer, uydurulmaz.</p>` +
-    rows +
-    `<div class="rannex-actions"><button type="button" class="mini-button" data-apply-presentation="1" title="Teknik/ölçüm bölümlerini gruplu eklere (EK-7…EK-10) taşır; gövde kapsam→yöntem→bulgular→cevaplar→sonuç akışında kalır. Kanıt/metin değişmez; onay ister, Ctrl+Z ile geri alınır.">Teknik bölümleri eklere taşı (Öneri A)</button><button type="button" class="mini-button" data-report-annex-add="1">＋ Yeni ek</button></div>`;
-}
 // v2.225 — Künye ek alanları (elle). Boşsa rapora "—".
 function reportSummaryRows(c) {
   if (!c) return [];
@@ -16542,24 +16257,6 @@ function reportAsrRows(c) {
     out.push([reportRecordName(c, m), m.transcribedWithModel, m.asrAt ? niceDateTime(m.asrAt) : '—']);
   }
   return out;
-}
-function reportChecklistRows(c) {
-  const materials = c.materials || [];
-  const segs = materials.flatMap((m) => m.segments || []);
-  const approved = segs.filter((s) => segReview(s) === 'approved').length;
-  const inaudible = segs.filter((s) => segReview(s) === 'inaudible').length;
-  const pending = segs.filter((s) => !isReviewed(s)).length;
-  const long = segs.filter((s) => segmentLengthInfo(segDurationSec(s)).level === 'long').length;
-  const verified = materials.filter((m) => m.lastVerify && m.lastVerify.state === 'verified').length;
-  return [
-    ['İncelenen kayıt', String(materials.length)],
-    ['Toplam bölüm', String(segs.length)],
-    ['Uzman onaylı bölüm', String(approved)],
-    ['Anlaşılmadı işaretli bölüm', String(inaudible)],
-    ['Kontrol bekleyen bölüm', String(pending)],
-    ['45 sn üstü bölüm', String(long)],
-    ['SHA-256 doğrulanmış kayıt', String(verified)]
-  ];
 }
 // TESLİM KONTROLÜ (v2.339, A-2). EK-5'in ilk tablosu; üç çıktı AYNI satırları
 // basar. Tek kaynak: rapor hazırlığıyla aynı yardımcılar (pendingBreakdown,
@@ -17384,9 +17081,6 @@ function limitsMeasuredLines(c) {
   if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
   if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
   return lines;
-}
-function limitsMeasuredText(c) {
-  return limitsMeasuredLines(c).join(' ');
 }
 // KISA ÖZET TASLAĞI: yapılandırılmış sıra; hukuki kanaat içermez.
 function summaryDraftText(c) {
@@ -19023,13 +18717,6 @@ function applyLetterSideTab(tab) {
   try {
     localStorage.setItem('akis.letterSideTab', letterSideTab);
   } catch (e) {}
-}
-function letterSideTabPref() {
-  try {
-    return localStorage.getItem('akis.letterSideTab') === 'annex' ? 'annex' : 'fields';
-  } catch (e) {
-    return 'fields';
-  }
 }
 function setLetterSettings(open, tab) {
   const d = $('#letterSide');
@@ -26564,6 +26251,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.407': {
+    title: 'Temizlik sürümü: görünür davranış değişmedi',
+    body:
+      'Bu sürüm yalnız kullanılmayan kodu, kullanılmayan rapor metinlerini ve eskimiş belge satırlarını temizler; rapor, ekran ve çıktılar aynı çalışır. Bölüm başlıkları artık tek kaynaktan (bölüm tanımları) okunur; aynı başlığın iki kopyası arasında kayma riski kalmaz. Rapor eki (annex) katmanının kaldırılması/göçü ayrı bir sürüm kararına bırakıldı; mevcut dosyalarınızın içeriği ve sırası DEĞİŞMEZ.'
+  },
   '2.406': {
     title: 'Gizlilik ve çıktı kimliği: KAYIT-01, nötr PDF başlığı, ASCII adlar',
     body:

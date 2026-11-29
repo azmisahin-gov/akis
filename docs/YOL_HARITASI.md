@@ -2,16 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.406.**
+yazılır. **Güncel sürüm: v2.407.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.406):** **v2.406 uygulandı** (gizlilik ve çıktı kimliği).
-> v2.401–v2.406 planı **tamamlandı**. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**.
-> **Sıradaki iş:** yeni konu seçimi; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.407):** **v2.407 uygulandı** (ölü kod, ölü metin ve belge
+> tazeliği temizliği; görünür davranış değişmedi). v2.401–v2.406 planı tamamlandı.
+> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** yeni konu seçimi (rapor eki katmanı kararı dâhil); ayrıntı
+> [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.407 — Ölü kod, ölü metin ve belge tazeliği (TAMAMLANDI)
+
+- **Görünür davranış değişmedi.** Yalnız kullanılmayan kod/metin ve eskimiş belge satırları temizlendi.
+- **16 ölü fonksiyon silindi:** 10 tamamen ölü (`reportTypeLabel`, `moveReportAnnex`, `moveReportAnnexTo`, `toggleAnnexPlacement`, `applyPresentationPlacement`, `applyDefaultReportLayout`, `renderReportAnnexEditor`, `reportChecklistRows`, `limitsMeasuredText`, `letterSideTabPref`) + 6 yalnız testte yaşayan (`addReportAnnex`, `removeReportAnnex`, `patchReportAnnexMeta`, `moveSectionIntoAnnex`, `unplaceAndReorder`, `expertFieldShort`). Testler **canlı karşılıklara** taşındı (v2.353 dersi).
+- **18 ölü `REPORT_TEXT` anahtarı silindi** (`subtitle`, `readingHeading`, `defaultQuestions`, `toplineField`, `codecFallback`, `defaultEvaluation`, `spectrogramLabel`, `werHeading`, `werNoRows`, `levelHeading`, `originHeading`, `acqHeading`, `embeddedHeading`, `mediumTypes`, `reviewSummaryHeading`, `checklistTitle`, `checklistHeaders`, `segmentHeaders`). Başlık metinleri tek kaynaktan (`REPORT_SECTION_DEFS`) okunur; testler `SEC_TITLE` kullanır.
+- **Belge tazeliği:** `GELECEK_PLANI` güncel sürümü gösterir; `SIRADAKI_PLAN` içindeki eski “v2.394 canlıda” çelişkisi kaldırıldı.
+- **Nöbetçi:** `surum-testi` [13] ölü isimleri, [14] belge sürüm tazeliğini denetler.
+- **Ertelendi:** rapor eki (annex) katmanının kaldırılması/göçü **v2.408** kararına bırakıldı (davranış ve eski dosya verisi etkilenmesin).
 
 ## v2.406 — Gizlilik ve çıktı kimliği (TAMAMLANDI)
 

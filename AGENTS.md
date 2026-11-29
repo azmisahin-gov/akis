@@ -2,21 +2,47 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.401–v2.406 TAMAMLANDI (yeni konu seçimi)
+## ⚠️ DURUM — v2.407 TAMAMLANDI (sırada v2.408 kararı)
 
-**Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
+| | |
+|---|---|
+| Sürüm | **v2.407** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3146 birim + 565 şema** + rapor/sürüm/tasarım yeşil |
+| Git | `main` (commit + push sonrası doğrulanacak) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.407** |
+| Açık konu | **v2.408:** rapor eki (annex) katmanı kaldırılsın mı, eski dosyalar gövdeye mi göç ettirilsin? |
 
-Kısa sıra:
+### v2.407 — Ölü kod, ölü metin, belge tazeliği (görünür davranış DEĞİŞMEDİ)
 
-1. ~~**v2.401 — Belge kimliği ve künye**~~ **UYGULANDI** (aşağıdaki v2.401 devir notu).
-2. ~~**v2.402 — Fizikî materyal**~~ **UYGULANDI** (aşağıdaki v2.402 devir notu).
-3. ~~**v2.403 — Terminoloji/dil**~~ **UYGULANDI** (aşağıdaki v2.403 devir notu).
-4. ~~**v2.404 — Otomatik anlatım**~~ **UYGULANDI** (aşağıdaki v2.404 devir notu).
-5. ~~**v2.405 — Teslim**~~ **UYGULANDI** (aşağıdaki v2.405 devir notu).
-6. ~~**v2.406 — Gizlilik/çıktı**~~ **UYGULANDI** (aşağıdaki v2.406 devir notu).
+- **20 ölü fonksiyon silindi.** 10 tam ölü (`reportTypeLabel`, `moveReportAnnex`,
+  `moveReportAnnexTo`, `toggleAnnexPlacement`, `applyPresentationPlacement`,
+  `applyDefaultReportLayout`, `renderReportAnnexEditor`, `reportChecklistRows`,
+  `limitsMeasuredText`, `letterSideTabPref`), 6 yalnız testte yaşayan
+  (`addReportAnnex`, `removeReportAnnex`, `patchReportAnnexMeta`,
+  `moveSectionIntoAnnex`, `unplaceAndReorder`, `expertFieldShort`) ve bunların
+  çağırdığı 4 yardımcı (`annexNumberForSection`, `flashSkeletonRow`,
+  `flashAnnexRow`, `buildDefaultReportLayout`). Ayrıca `_raf`/`_cssEsc`/`_flashRow`.
+- **18 ölü `REPORT_TEXT` anahtarı silindi.** Başlık metinleri artık **tek kaynak**
+  `REPORT_SECTION_DEFS` → `reportHeadingText`; testler `SEC_TITLE` kullanır.
+  `REPORT_TEXT` içinde ikinci başlık kopyası tutulmaz.
+- **Belge tazeliği:** `GELECEK_PLANI` güncel sürümü gösterir; `SIRADAKI_PLAN`
+  içindeki “v2.394 canlıda” çelişkisi kaldırıldı.
+- **Nöbetçi:** `surum-testi` **[13]** silinen isimlerin geri gelmesini,
+  **[14]** plan belgelerinin sürüm tazeliğini denetler.
 
-> **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
-> **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+**DEĞİŞMEZ KURALLAR (v2.407):**
+1. **“Testte adı geçiyor” ≠ “üretimde kullanılıyor”.** Bir fonksiyonu yalnız
+   `typeof`/EXPOSE listesi ayakta tutuyorsa o kod ölüdür; testi **davranışa**
+   taşıyın (v2.353 dersi). v2.407’de 6 fonksiyon tam olarak bu yüzden yaşıyordu.
+2. **Başlık metni tek kaynak:** `REPORT_SECTION_DEFS` → `reportHeadingText`.
+   `REPORT_TEXT` içine ikinci başlık kopyası yazmayın (testler sessiz kaymayı
+   gizler; v2.407’de 7 başlık iki kopyaydı).
+3. **Ölü kod silmek davranış kanıtı ister:** v2.407’de rapor metni eski/yeni
+   kodla **birebir aynı** (13.464 karakter, `diff` boş) ve gerçek Chromium’da
+   12 bölüm, EKLER yok, JS hatası 0 ölçüldü.
+4. **Plan belgeleri sürüm gösterir;** eskimiş plan `surum-testi` [14] ile yakalanır.
+5. **Ertelenen iş sessizce yapılmaz:** rapor eki (annex) katmanı **v2.408**
+   kararına bırakıldı; v2.407’de eski dosya verisi ve çıktı davranışı değişmedi.
 
 ## YENİ OTURUM DEVRİ (v2.406) — Gizlilik ve çıktı kimliği (plan tamam)
 
@@ -2799,7 +2825,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.406.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.407.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç
