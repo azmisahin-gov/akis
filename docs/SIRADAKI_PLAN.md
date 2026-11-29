@@ -1,5 +1,11 @@
 # Sıradaki Plan — v2.401 → v2.406
 
+> **DURUM: TAMAMLANDI (v2.406).** Altı adımın tamamı uygulandı ve yayına alındı:
+> v2.401 belge kimliği · v2.402 zarf açma/maddi unsurlar · v2.403 terminoloji/dil ·
+> v2.404 otomatik anlatım taslakları · v2.405 belgeler/teslim · v2.406 gizlilik ve
+> çıktı kimliği. Ayrıntı ve ölçümler `CHANGELOG.md` ile `AGENTS.md` devir
+> notlarındadır. Yeni iş için sıra yeniden belirlenecek.
+
 **Durum:** v2.394 canlıda. Bu belge, v2.394 sonrası yapılacak işlerin öncelikli ve birleştirilmiş planıdır. Yeni oturum **doğrudan v2.401 ile başlar**.
 
 > **Numara notu:** v2.395–v2.400 tarihsel olarak kullanılmış ve geri alınmıştır. Yeni işlerde bu numaralar kullanılmaz; **v2.401’den** devam edilir.
