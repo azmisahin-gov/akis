@@ -1770,10 +1770,6 @@ console.log('\n[2bn] Rapor bölümleri aç/kapa: parametrik rapor (v2.219)');
   for (const key of ['origin', 'readingText', 'reviewSummary', 'wer', 'levels', 'signature']) {
     check(`"${key}" bölümü tanımlı`, new RegExp(`['"]${key}['"]`).test(js));
   }
-  check(
-    'içindekiler yalnız açık ve çizilen bölümleri listeler',
-    /function reportTocEntries/.test(js) && /reportBlockRenders\(c, key\)/.test(js) && /reportSectionOn\(c, key\)/.test(js)
-  );
   check('bölüm paneli çizimi renderReport içinde', /renderReportSections\(c\);/.test(js));
   check('yeni stiller token kullanır (ham hex yok)', /\.rsec-item\s*\{[^}]*var\(--fs-xs\)[^}]*var\(--ink-2\)/.test(layer) && !/\.rsec-item\s*\{[^}]*#[0-9a-fA-F]{3,6}/.test(layer));
 }
@@ -1868,7 +1864,6 @@ console.log('\n[2bs] Künye ek alanları: ekler + tarafsızlık (v2.225)');
   check('renderReport künye alanlarını çizer', /renderReportKunye\(c\);/.test(js));
   check('girdi işleyicisi', /reportKunyeFields'\)\?\.addEventListener\('input'/.test(js) && /reportKunyeFields'\)\?\.addEventListener\('change'/.test(js));
   check('künye alanları büyük harf (üç çıktı aynı)', /RAPOR İÇİ EKLER/.test(js) && /TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI/.test(js));
-  check('alan görünürlüğü: tek kaynak ve çizim', /REPORT_FIELD_DEFS/.test(schema) && /frontRowsFor\(c, 'coverFields'/.test(js) && /data-report-field/.test(js));
 }
 
 console.log('\n[2bt] Kalite kontrolü / denetlenebilirlik (v2.226)');
@@ -2481,9 +2476,8 @@ console.log('\n[2dd] Belge ekleri: düzenleme ve tek kopya (v2.324)');
   check('rapor içi ek kavramı app kodunda yok', !/letterMovedAnnexKeys/.test(code) && !/removeAnnexKeyFromLetterAnnexes/.test(code));
   // EK BELGESİ: kapak/içindekiler/imza yok + kompakt akış.
   const annexFn = (code.match(/function annexDocumentCase\([\s\S]*?\n\}/) || [''])[0];
-  check('ek belgesi: künye/toc/imza kapatılır', !!annexFn && /'coverFields', 'toc', 'signature'/.test(annexFn));
+  check('ek belgesi: imza/kapsam kapatılır', !!annexFn && /'signature', 'scopeNote'/.test(annexFn));
   check('ek belgesi: kompakt akış', /__annexDoc = true/.test(annexFn));
-  check('ek belgesi: kapak yoksa baş sayfa sonu yok', /if \(frontRendered\) el\.push\(pageBreak\(\)\)/.test(code));
   // Dışa aktarma geçici kopyayı kullanır (rapor kaydı değişmez).
   check('dışa aktarma opts.case kullanır', /const c = \(opts && opts\.case\) \|\| currentCase\(\);/.test(code));
   // `hidden` niteliği yazar display kuralınca ezilmez; üst yazı ızgarası 3 sütun.
@@ -2511,13 +2505,13 @@ console.log('\n[2de] Belge paketi (ZIP) ve sayfa tahmini (v2.325)');
   check('üst yazı metninde sayfa dipnotu yok', !/pageCountNote\)\)/.test(app));
 }
 
-console.log('\n[2ee] Tek düz liste + 35 bölüm (v2.380 · v2.411)');
+console.log('\n[2ee] Tek düz liste + 32 bölüm (v2.380 · v2.412)');
 {
   const app = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('35 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 35);
+  check('32 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 32);
   check('EKLER/EK listesi tanımı YOK', !/key: 'annex'/.test(schema) && !/key: 's7'/.test(schema));
-  check('grup anahtarı meta veri', /group: 'front'/.test(schema) && /group: 'records'/.test(schema));
+  check('grup anahtarı meta veri', /group: 'records'/.test(schema) && /group: 'close'/.test(schema));
   check('iskelette EK düğmesi YOK', !/data-report-place/.test(app) && !/data-rse-place/.test(app));
   check('Varsayılan düzen düğmesi YOK', !/data-report-default-layout/.test(app));
   check('geri alma raporu tazeler', /async function undoLast[\s\S]{0,1200}renderReport\(\)/.test(app));
@@ -2619,7 +2613,7 @@ console.log('\n[2dg] Fizikî dosya teslim ve iade (v2.330)');
   check('metin ağacı metni korur (monospace)', /\.report-paper \.paper-tree \{[^}]*font-family:[^;]*mono/.test(layer));
   // 11) v2.404 — taslak oluşturma AÇIK eylem; dolu alan onay ister.
   check('taslak düğmesi var', /data-rse-draft="\$\{f\.field\}"/.test(app) || /data-rse-draft=/.test(app));
-  check('taslak haritası dört alan', /const NARRATIVE_DRAFTS = \{[\s\S]{0,400}summaryIntroText:[\s\S]{0,400}conclusionText:/.test(app));
+  check('taslak haritası üç alan', /const NARRATIVE_DRAFTS = \{[\s\S]{0,400}methodText:[\s\S]{0,400}conclusionText:/.test(app));
   check('taslak dolu alanda onay ister', /data-rse-draft[\s\S]{0,1200}askConfirm\(/.test(app));
 }
 
@@ -2882,10 +2876,6 @@ console.log('\n[2dt] Notu bölüme bağlama (v2.358)');
 console.log('\n[2du] Rapor özeti girişi düzenlenebilir (v2.359)');
 {
   const app = read('assets/app.js');
-  check('katalogda özet girişi var', /key: 'summaryIntro'/.test(app));
-  check('bölüm düzenleyicide özet alanı var', /summary: \[\{ field: 'summaryIntroText'/.test(app));
-  check('alan→katalog eşlemesi var', /FIELD_DEFAULT_ALIAS = \{ summaryIntroText: 'summaryIntro' \}/.test(app));
-  check('üç çıktı tek fonksiyon kullanır', (app.match(/reportSummaryIntro\(c\)/g) || []).length >= 3);
   check('sabit metin doğrudan basılmıyor', !/REPORT_TEXT\.summaryIntro\b(?!:)/.test(app.replace(/summaryIntro:\s*\n?\s*'[^']*'/, '')));
 }
 
@@ -2955,7 +2945,7 @@ console.log('\n[2dx] Kapak sırası + yazdırma üst/alt bilgi (v2.363)');
   // v2.411 — ayrı kapak başlık bloğu kaldırıldı; künye ilk ön bölüm.
   check('kapak satırları üreticisi yok', !/function coverLines\(c\)/.test(app) && !/coverLine\(/.test(app));
   check('kapak bloğu yok', !/paper-title/.test(app) && !/paper-court/.test(app) && !/paper-family/.test(app) && !/paper-expert\b/.test(app));
-  check('künye ilk ön bölüm', /REPORT_FRONT_KEYS = \['coverFields', 'summary', 'toc'\]/.test(schema));
+  check('ön bölüm yok', /REPORT_FRONT_KEYS = \[\]/.test(schema));
   check('uzmanlık alanı ayrıştırıcı var', /export function expertFieldParts/.test(schema));
   // Tarayıcı yazdırma iskeleti.
   check('yazdırma iskeleti tablosu var', /id="reportPrintChrome"/.test(html));
@@ -3003,9 +2993,7 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   check('dört sekme var (Ekler kaldırıldı)', (html.match(/data-rside-tab="/g) || []).length === 4);
   check('dört panel var (Ekler kaldırıldı)', (html.match(/data-rside-section="/g) || []).length === 4);
   check('alan paneli açık başlar', /id="reportColumnsBox" open/.test(html));
-  check('tek alan yeri (künye+sütun)', /function reportFieldGroupsHtml\(c\)/.test(app) && /reportFieldGroupsHtml\(c\) \+/.test(app));
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));
-  check('alan kutusu sağ panele bağlı', /#reportSide'\)\?\.addEventListener\('change'/.test(app));
   check('sekme durumu saklanır', /akis\.reportSideTab/.test(app) && /function applyReportSideTab/.test(app));
   check('render sırasında sekme uygulanır', /applyReportSideTab\(reportSideTabPref\(\)\)/.test(app));
   check('kâğıt 2 sütun (çekmece sütun değil)', /grid-template-columns: 232px minmax\(0, 1fr\);/.test(css));
@@ -3092,9 +3080,6 @@ console.log('\n[2el] Rapor sayfa akışı: İÇİNDEKİLER + başlık/giriş/tab
   const css = read('assets/reading-layer.css');
   // KULLANICI BULGUSU (DOCX): İÇİNDEKİLER özetle birleşip 3 madde sonraki
   // sayfaya taşıyordu; başlık+giriş bir sayfada, tablo sonrakinde kalıyordu.
-  check('HTML: İÇİNDEKİLER öncesi sayfa sonu', /key === 'toc' && html/.test(app));
-  check('DOCX: İÇİNDEKİLER öncesi sayfa sonu', /key === 'toc' && frontCount/.test(app));
-  check('UDF: İÇİNDEKİLER öncesi sayfa sonu', /key === 'toc' && frontRendered/.test(app));
   check('DOCX: envanter girişi tabloyla kalır (keep)', /wP\(REPORT_TEXT\.fileInventoryIntro, \{ keep: true \}\)/.test(app));
   check('DOCX: edinme girişi tabloyla kalır (keep)', /wP\(REPORT_TEXT\.acqIntro, \{ keep: true \}\)/.test(app));
   check('yazdırmada giriş+tablo birlikte', /\.report-paper \.paper-section > p:first-of-type \{ break-after: avoid;/.test(css));
@@ -3162,8 +3147,8 @@ console.log('\n[2ep] Kurumsal belge tasarımı: üst/alt bilgi, künye, tema (v2
   check('nötr tablo koyu mavi dolgu kullanmaz', /\[data-table-theme="neutral"\] \.paper-table th \{[^}]*color: var\(--paper-ink\)/.test(css));
   // KAPAK kaldırıldı (v2.411); tasarım tercihleri duruyor.
   check('kapak başlık sınıfları yok', !/paper-court/.test(app) && !/paper-type/.test(app));
-  check('tasarım tercihleri panelde', /data-fmt-cover/.test(app) && /data-fmt-theme/.test(app));
-  check('tercihler kalıcı biçimde', /coverFields: coverFields \? coverFields\.value : undefined/.test(app) && /tableTheme: tableTheme \? tableTheme\.value : undefined/.test(app));
+  check('tablo teması panelde', /data-fmt-theme/.test(app));
+  check('tablo teması kalıcı', /tableTheme: tableTheme \? tableTheme\.value : undefined/.test(app));
 }
 console.log('\n[2em] Bölüm arşivi (v2.389)');
 {

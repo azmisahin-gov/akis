@@ -1,4 +1,4 @@
-# AKİS — Kurumsal Belge Tasarım Standardı (v2.411)
+# AKİS — Kurumsal Belge Tasarım Standardı (v2.412)
 
 Bu belge, AKİS'in **56.12 ve diğer uzmanlık raporları** için **kurumsal varsayılan
 belge tasarımını** tanımlar. Mevzuatın zorunlu kıldığı tek tip şablon değildir;
@@ -35,27 +35,19 @@ taklit edilmez. UYAP editöründe gerçek sonuç kontrol edilmelidir.
 gizlenir, köşeleri `@page` yazar. **Üst yazı** kendi standardını korur
 (`Dosya No` · `ÜST YAZI` · uzmanlık · sayfa).
 
-## 3. Kapak
+## 3. Kapak ve ön bilgi
 
-**v2.411 — ayrı kapak başlık bloğu YOKTUR.** Rapor, dört köşe üst bilgi ve
-`RAPOR KÜNYESİ` bölümüyle başlar. Eski `T.C.` · mahkeme · `ADLİ VE
-KRİMİNALİSTİK İNCELEMELER` · `BİLİRKİŞİ RAPORU` · uzmanlık · parantezli not
-bloğu basılmaz. Bu bilgiler kaybolmaz: rapor türü ve rapor no üst bilgide;
-mahkeme, dosya no, uzmanlık alanı ve tarafsızlık beyanı künyede durur.
+**v2.411–v2.412 — ayrı kapak, künye, kısa özet ve içindekiler YOKTUR.** Rapor
+doğrudan **1. bölümle** (görevlendirme, incelemenin konusu ve sınırları) başlar.
+Bilirkişi adı, unvanı, sicil no, uzmanlık alanı ve tarafsızlık beyanı **imza
+bloğunda**; rapor no ve tarih üst/alt bilgide durur. Böylece bilgi kaybı olmaz.
 
-## 4. Rapor künyesi
+## 4. Bilirkişi kimliği ve beyan (imza bloğu)
 
-İki sütunlu sade yerleşim (varsayılan): kısa alanlar eşleşir, uzun alanlar tam
-genişlikte (etiket üstte, değer altta). Etiket küçük/gri/büyük harf; değer koyu.
-Dikey bölme, renkli hücre, kart, yuvarlatılmış köşe, gölge yok.
-
-- Eşleşenler: dosya no/görevlendirme tarihi · görevlendiren merci/rapor tarihi ·
-  bilirkişi adı/sicil no · davacı/davalı · dava tarihi/inceleme tarihi ·
-  verilen süre/son teslim tarihi.
-- Tam genişlik: vekiller, dava konusu, uzmanlık alanı, tarafsızlık beyanı ve
-  eşleşmeyen diğer alanlar.
-- Boş alan satır üretmez; mevcut künye bilgilerinin hiçbiri kaybolmaz.
-- "İncelemenin konusu" §1'de tek yerde kalır (v2.354 kuralı); künyede yinelenmez.
+Raporun sonunda sağa yaslı imza bloğu: `Ad SOYADI` · unvan · `Bilirkişilik Sicil
+No` · `UZMANLIK ALANI` · `TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI` (varsa) ·
+`İmza`. Boş alan satır üretmez. İmza bloğu **varsayılan açıktır**; kullanıcı
+kapatabilir.
 
 ## 5. Tablolar ve bölüm başlıkları
 
@@ -69,11 +61,10 @@ Dikey bölme, renkli hücre, kart, yuvarlatılmış köşe, gölge yok.
 
 | Tercih | Varsayılan | Alternatif |
 |---|---|---|
-| Künye düzeni | İki sütunlu sade | Klasik tablo |
 | Tablo görünümü | Nötr gri | Koyu mavi (klasik) |
 
-Tercihler yalnız **görsel**dir; içerik, denetim durumları ve hesaplar değişmez.
-`case.report.format.coverFields` / `tableTheme` alanında saklanır.
+Tercih yalnız **görsel**dir; içerik, denetim durumları ve hesaplar değişmez.
+`case.report.format.tableTheme` alanında saklanır.
 
 ## 7. Dürüst sınırlar
 

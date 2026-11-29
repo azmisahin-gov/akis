@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.411.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.412.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.412 — Ön bilgi bölümleri kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Rapor künyesi, raporun kısa özeti ve içindekiler
+bölümleri **tamamen kaldırıldı**. Rapor doğrudan **1. bölümle** (görevlendirme,
+incelemenin konusu ve sınırları) başlıyor. Bilirkişi adı, unvanı, sicil no,
+uzmanlık alanı ve tarafsızlık beyanı artık raporun sonundaki **imza bloğunda**;
+rapor no ve tarih üst/alt bilgide. **Veri kaybı yok**, rapor kısaldı.
+
+- **Bölüm:** `coverFields`, `summary`, `toc` tanımları ve `REPORT_FRONT_KEYS`
+  kaldırıldı; bölüm sayısı **35 → 32**.
+- **Üç çıktı:** HTML/DOCX/UDF ön bölüm üreticileri kaldırıldı; sentetik/demo
+  uyarısı gövdenin başına taşındı.
+- **Alan görünürlüğü:** `REPORT_FIELD_DEFS`, `normalizeReportFieldVisibility`,
+  `reportFieldVisible` ve “Künye düzeni” biçim seçeneği kaldırıldı. Tablo
+  sütunları ayarı duruyor.
+- **İmza bloğu:** varsayılan açık; uzmanlık alanı ve tarafsızlık beyanı burada.
+- **Nöbetçi:** `birim`, `sema`, `rapor` ve `tasarim` testleri yeni yapıya göre
+  güncellendi.
+- **Sıradaki iş:** kullanıcı seçecek (v2.413).
 
 ## v2.411 — Rapor kapağı kaldırıldı
 

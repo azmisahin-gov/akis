@@ -71,7 +71,6 @@ import {
   REPORT_SECTION_KEYS,
   emptyReportSections,
   normalizeReportSections,
-  REPORT_FRONT_KEYS,
   REPORT_MAIN_KEYS,
   REPORT_NUMBERING,
   REPORT_BODY_ORDER,
@@ -107,8 +106,6 @@ import {
   REPORT_FONT_CSS,
   REPORT_FONT_DOCX,
   REPORT_ORIENTATIONS,
-  REPORT_COVER_LAYOUTS,
-  REPORT_COVER_LAYOUT_LABEL,
   REPORT_TABLE_THEMES,
   REPORT_TABLE_THEME_LABEL,
   REPORT_ORIENTATION_LABEL,
@@ -158,10 +155,6 @@ import {
   physicalMissingItems,
   physicalReturnComplete,
   physicalHandoverComplete,
-  // ÖN BÖLÜM ALANLARI (v2.336)
-  REPORT_FIELD_DEFS,
-  normalizeReportFieldVisibility,
-  reportFieldVisible,
   DEFAULT_EXPERT_FIELD,
   expertFieldParts,
   normalizeNotebook,
@@ -169,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.411';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.411';
-import { HELP_HTML } from './help-content.js?v=2.411';
+} from './schema.js?v=2.412';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.412';
+import { HELP_HTML } from './help-content.js?v=2.412';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.411';
+const APP_VERSION = '2.412';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -256,7 +249,6 @@ async function detectDevice() {
 // Where the renderers disagreed, the 2-of-3 majority wording is kept.
 const REPORT_TEXT = {
   synthetic: 'KURGUSAL TEST MATERYALİDİR · RESMÎ BELGE DEĞİLDİR',
-  tocHeading: 'İÇİNDEKİLER',
   // RAPOR "OKUMA METNİ" (v2.202). Paragraf görünümüyle AYNI gruplama; rapora
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
   readingIntro:
@@ -399,9 +391,6 @@ REPORT_TEXT.noInventoryRow = [REPORT_TEXT.noMaterials, '', '', '', ''];
 // v2.220 — 56.12 şablon bölümleri. Yeni bölümler VARSAYILAN KAPALI; mevcut
 // rapor görünümü değişmez. Metinler tek kaynakta toplanır (HTML/DOCX/UDF aynı).
 Object.assign(REPORT_TEXT, {
-  summaryHeading: 'RAPORUN KISA ÖZETİ',
-  summaryIntro:
-    'Aşağıdaki özet, raporu inceleyen mercie teknik sonucu hızlıca görmesi için hazırlanmıştır; ayrıntı ve görevlendirme sorularına cevaplar ilgili bölümlerdedir. Özet ile ayrıntılı bölümler aynı veriden üretilir.',
   enhanceHeading: 'SES İYİLEŞTİRME / FİLTRELEME İŞLEMLERİ',
   enhanceText:
     'Ses iyileştirme uygulanmamıştır; orijinal kayıt değiştirilmemiştir. Dinleme yardımcıları (hız, filtre, kanal seçimi) yalnızca dinlemeyi kolaylaştırır, kaydı değiştirmez ve deşifre metnini etkilemez. İşlenmiş bir kopya oluşturulmamıştır.',
@@ -809,7 +798,6 @@ const TEXT_DEFAULT_ITEMS = [
   { key: 'methodText', label: 'İnceleme yöntemi', where: 'Rapor · 4. bölüm' },
   { key: 'limitationsText', label: 'Teknik sınırlılıklar', where: 'Rapor · sınırlılıklar bölümü' },
   { key: 'conclusionText', label: 'Sonuç ve kanaat', where: 'Rapor · sonuç bölümü' },
-  { key: 'summaryIntro', label: 'Rapor özeti girişi', where: 'Rapor · kısa özet' },
   { key: 'scopeNoteText', label: 'Görev alanı dışı / sınırlılık beyanı', where: 'Rapor · kapsam beyanı (varsayılan kapalı)' },
   { key: 'annexLegalText', label: 'Hukuki ve yöntemsel dayanaklar', where: 'Ek · dayanaklar', legal: true },
   { key: 'privacyText', label: 'Kişisel veri / gizlilik', where: 'Rapor · gizlilik (varsayılan kapalı)' },
@@ -913,11 +901,9 @@ function codeDefaultText(field) {
   const v = REPORT_TEXT[alias[field] || field];
   return typeof v === 'string' ? v : '';
 }
-// Dosya alanı ile katalog anahtarı ayrışabilir (v2.359): özet girişi dosyada
-// `report.summaryIntroText`, katalogda `summaryIntro` adıyla durur.
-const FIELD_DEFAULT_ALIAS = { summaryIntroText: 'summaryIntro' };
+// Dosya alanı ile katalog anahtarı ayrışabilir (v2.359): sınırlılık/sonuç.
 function defaultTextForField(field) {
-  return defaultTextFor(FIELD_DEFAULT_ALIAS[field] || field);
+  return defaultTextFor(field);
 }
 // ETKİN varsayılan: kullanıcı metni varsa o, yoksa kod varsayılanı.
 function defaultTextFor(field) {
@@ -1597,7 +1583,6 @@ function freshCase() {
     report: {
       date: dateToday(),
       methodText: defaultTextFor('methodText'),
-      summaryIntroText: '',
       limitationsText: '',
       conclusionText: '',
       // v2.377 — YENİ dosya: HEPSİ VARSAYILAN KAPALI. Kullanıcı iskeletten istediğini
@@ -1647,9 +1632,6 @@ const CASE_MIRROR = [
   ['reportDate', 'report', 'date'],
   ['reportNo', 'report', 'no'],
   ['methodText', 'report', 'methodText'],
-  // ÖZET GİRİŞİ (v2.359): bölüm düzenleyici düz alan yazar; asıl veri
-  // `report.summaryIntroText`. Eşleme olmadan yazma SESSİZCE kaybolurdu.
-  ['summaryIntroText', 'report', 'summaryIntroText'],
   ['limitationsText', 'report', 'limitationsText'],
   ['conclusionText', 'report', 'conclusionText']
 ];
@@ -2510,12 +2492,6 @@ function applyRoleLabels(type) {
 }
 // İNCELEME KONUSU (v2.354): dava konusundan AYRI alan. Boşsa satır YAZILMAZ;
 // aynı metni künyede ve gövdede iki kez basmak yanıltıcıydı (ölçüldü).
-// RAPOR ÖZETİ GİRİŞİ (v2.359): dosyaya özel metin varsa o, yoksa etkin
-// varsayılan (kullanıcı → kod). Üç çıktı bu tek fonksiyonu kullanır.
-function reportSummaryIntro(c) {
-  const own = String((c && c.report && c.report.summaryIntroText) || '').trim();
-  return own || defaultTextFor('summaryIntro');
-}
 function examinationSubjectText(c) {
   return String((c && c.examinationSubject) || '').trim();
 }
@@ -14111,136 +14087,6 @@ function reportTypeSpec(t) {
 }
 // Raporun üst satırı ve belge üst bilgisi, dosyada girilen uzmanlık alanını
 // gösterir. Alan boşsa yalnızca kod yazılır; uydurma bir açıklama eklenmez.
-// RAPOR KÜNYESİ SATIRLARI (v2.336) — TEK KAYNAK. Her satır `{ key, label, value }`
-// taşır: alan görünürlüğü `key` ile yönetilir, üç çıktı `label/value` basar.
-// Etiketler BÜYÜK harfe burada çevrilir; CSS'e `text-transform` yazılmaz
-// (ekran ile DOCX/UDF aynı metni göstersin).
-function reportRows(c) {
-  if (!c) return [];
-  const spec = reportTypeSpec(c.reportType);
-  const r = spec.roles;
-  const up = (v) => String(v == null ? '' : v).toLocaleUpperCase('tr-TR');
-  return [
-    { key: 'fileNo', label: spec.fileNo, value: c.fileNo },
-    { key: 'court', label: 'GÖREVLENDİRME MAKAMI', value: c.court },
-    { key: 'plaintiff', label: r.plaintiff, value: c.plaintiff },
-    { key: 'plaintiffCounsel', label: r.plaintiffCounsel, value: c.plaintiffCounsel },
-    { key: 'defendant', label: r.defendant, value: c.defendant },
-    { key: 'defendantCounsel', label: r.defendantCounsel, value: c.defendantCounsel },
-    { key: 'subject', label: spec.subject, value: c.subject },
-    { key: 'caseDate', label: spec.date, value: niceDate(c.caseDate) },
-    { key: 'assignmentDate', label: 'GÖREVLENDİRME TARİHİ', value: niceDate(c.assignmentDate) },
-    { key: 'assignmentDuration', label: 'VERİLEN SÜRE', value: c.assignmentDurationDays ? `${c.assignmentDurationDays} GÜN` : '' },
-    { key: 'dueDate', label: 'SON TESLİM TARİHİ', value: niceDate(c.dueDate) },
-    // "Keşif" bu uzmanlık alanında yapılmaz; tek anlam: İNCELEME TARİHİ.
-    { key: 'inspectionDate', label: 'İNCELEME TARİHİ', value: niceDate(c.inspectionDate) },
-    { key: 'reportDate', label: 'RAPOR TARİHİ', value: niceDate(c.reportDate) },
-    { key: 'reportNo', label: REPORT_TEXT.reportNoLabel, value: reportNoFor(c) },
-    { key: 'expertName', label: 'BİLİRKİŞİ ADI SOYADI', value: c.expertName },
-    { key: 'expertTitle', label: REPORT_TEXT.expertTitleHeading, value: c.expertTitle || REPORT_TEXT.defaultTitle },
-    { key: 'expertField', label: REPORT_TEXT.expertFieldHeading, value: String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD },
-    { key: 'registryNo', label: REPORT_TEXT.registryNoLabel, value: c.registryNo },
-    // EK LİSTESİ elle yazılmaz: EKLER bölümündeki gerçek eklerden türetilir.
-    { key: 'impartiality', label: REPORT_TEXT.impartialityHeading, value: (c.report && c.report.impartiality) || '' }
-  ].map((row) => ({ ...row, label: up(row.label) }));
-}
-// Ön bölümde ÇİZİLECEK satırlar: alan görünür + değer var. Boş alan satır
-// üretmez; "—" ile doldurulmaz (uydurma yok).
-function frontRowsFor(c, section, rows) {
-  return rows.filter((r) => reportFieldVisible(c, section, r.key) && r.value && r.value !== '—');
-}
-// v2.386 — KÜNYE DÜZENİ (yalnız GÖRSEL): iki sütunlu sade (varsayılan) veya
-// klasik tablo. Hangi alanların EŞLEŞTİĞİ ve TAM GENİŞLİK olduğu TEK KAYNAK.
-// Boş alan satır üretmez (uydurma yok); mevcut künye bilgilerinin hiçbiri
-// kaybolmaz — eşleşmeyen anahtarlar tam genişlikte listelenir.
-const KUNYE_PAIRS = [
-  ['fileNo', 'assignmentDate'],
-  ['court', 'reportDate'],
-  [null, 'reportNo'],
-  ['expertName', 'registryNo'],
-  ['plaintiff', 'defendant'],
-  ['caseDate', 'inspectionDate'],
-  ['assignmentDuration', 'dueDate']
-];
-const KUNYE_WIDE = ['plaintiffCounsel', 'defendantCounsel', 'subject', 'expertTitle', 'expertField', 'impartiality'];
-function coverFieldPlan(c) {
-  const rows = frontRowsFor(c, 'coverFields', reportRows(c));
-  const by = new Map(rows.map((r) => [r.key, r]));
-  const pairs = KUNYE_PAIRS.map(([a, b]) => ({ left: by.get(a) || null, right: by.get(b) || null })).filter(
-    (p) => p.left || p.right
-  );
-  const wide = KUNYE_WIDE.map((k) => by.get(k)).filter(Boolean);
-  // Eşleşmeyen/gelecekte eklenen alanlar kaybolmasın: kalanlar tam genişlikte.
-  const used = new Set([...KUNYE_PAIRS.flat(), ...KUNYE_WIDE]);
-  const rest = rows.filter((r) => !used.has(r.key));
-  return { pairs, wide: wide.concat(rest) };
-}
-// v2.386 — DOCX sade künye: KENARLIKSIZ 4 sütun (etiket/değer ×2).
-// Dikey bölme, renkli hücre, kart/gölge YOK. Uzun alan 3 sütuna yayılır.
-function kunyeDocxCell(r, width, { label = false, span = 1 } = {}) {
-  const text = r ? String(label ? r.label : r.value) : '';
-  return (
-    `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${span > 1 ? `<w:gridSpan w:val="${span}"/>` : ''}<w:vAlign w:val="top"/></w:tcPr>` +
-    `<w:p><w:pPr><w:spacing w:before="0" w:after="30" w:line="240"/></w:pPr>` +
-    `${wRun(text, { bold: label, color: label ? '6F8295' : '24384D', size: label ? 16 : 19 })}</w:p></w:tc>`
-  );
-}
-function coverFieldsSimpleXml(c) {
-  const { pairs, wide } = coverFieldPlan(c);
-  if (!pairs.length && !wide.length) return '';
-  const ct = (__docxFmt && __docxFmt.contentTw) || 10206;
-  const w1 = Math.round(ct * 0.24);
-  const w2 = Math.round(ct * 0.26);
-  const w3 = Math.round(ct * 0.24);
-  const w4 = ct - w1 - w2 - w3;
-  const widths = [w1, w2, w3, w4];
-  const rows = [];
-  for (const p of pairs) {
-    rows.push(
-      `<w:tr><w:trPr><w:cantSplit/></w:trPr>` +
-        kunyeDocxCell(p.left, w1, { label: true }) +
-        kunyeDocxCell(p.left, w2) +
-        kunyeDocxCell(p.right, w3, { label: true }) +
-        kunyeDocxCell(p.right, w4) +
-        `</w:tr>`
-    );
-  }
-  for (const r of wide) {
-    // Uzun alan: etiket üstte, değer altta; TAM genişlik. Uzun etiket dar
-    // sütunda ortadan bölünmez (v2.386 ölçümü: "TARAFSIZLIĞI ETKİLEYEBİLECE/K").
-    rows.push(
-      `<w:tr><w:trPr><w:cantSplit/></w:trPr>` +
-        `<w:tc><w:tcPr><w:tcW w:w="${ct}" w:type="dxa"/><w:gridSpan w:val="4"/><w:vAlign w:val="top"/></w:tcPr>` +
-        `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="240"/></w:pPr>${wRun(r.label, { bold: true, color: '6F8295', size: 16 })}</w:p>` +
-        `<w:p><w:pPr><w:spacing w:before="0" w:after="30" w:line="240"/></w:pPr>${wRun(r.value, { color: '24384D', size: 19 })}</w:p>` +
-        `</w:tc></w:tr>`
-    );
-  }
-  const noBorder =
-    '<w:tblBorders><w:top w:val="nil"/><w:left w:val="nil"/><w:bottom w:val="nil"/><w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>';
-  return (
-    `<w:tbl><w:tblPr><w:tblW w:w="${ct}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBorder}` +
-    `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
-    `<w:tblGrid>${widths.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${rows.join('')}</w:tbl>`
-  );
-}
-function coverFieldsLayout(c) {
-  const f = reportFormat(c);
-  return f.coverFields === 'classic' ? 'classic' : 'simple';
-}
-function coverFieldsSimpleHtml(c) {
-  const { pairs, wide } = coverFieldPlan(c);
-  if (!pairs.length && !wide.length) return '';
-  const cell = (r) =>
-    r
-      ? `<span class="kunye-label">${esc(r.label)}</span><span class="kunye-value">${esc(r.value)}</span>`
-      : `<span class="kunye-label"></span><span class="kunye-value"></span>`;
-  const pairRows = pairs.map((p) => `<div class="kunye-row">${cell(p.left)}${cell(p.right)}</div>`).join('');
-  const wideRows = wide
-    .map((r) => `<div class="kunye-row kunye-wide">${cell(r)}</div>`)
-    .join('');
-  return `<div class="paper-kunye">${pairRows}${wideRows}</div>`;
-}
 // RAPOR HAZIRLIK DENETİMİ (v2.150).
 // Kullanıcı: "eksikle rapor üretmeyi engelle." KURAL: uydurma "hazırlık
 // yüzdesi" YOK; yalnız madde + sayı. Her madde nereye gidileceğini söyler.
@@ -14603,39 +14449,11 @@ function setReportColumn(table, key, on) {
   persist();
   renderReport();
 }
-// v2.365 — KÜNYE/ÖZET ALAN GÖRÜNÜRLÜĞÜ + TABLO SÜTUNLARI TEK PANELDE.
-// İskeletteki `Alanlar · N/M` kaldırıldı; kullanıcı alan/sütun ayarını tek
-// yerde (rapor ayarları → Alanlar) yapar. Model aynı: `data-report-field`.
-function reportFieldGroupsHtml(c) {
-  if (!c) return '';
-  return Object.keys(REPORT_FIELD_DEFS)
-    .map((key) => {
-      const defs = REPORT_FIELD_DEFS[key] || [];
-      if (!defs.length) return '';
-      const labels = new Map(
-        (key === 'coverFields' ? reportRows(c) : reportSummaryRows(c)).map((r) => [r.key, r.label])
-      );
-      const on = defs.filter((d) => reportFieldVisible(c, key, d.key)).length;
-      const title = key === 'coverFields' ? 'Künye alanları' : key === 'summary' ? 'Özet alanları' : key;
-      return (
-        `<div class="rcol-group"><div class="rcol-head"><b>${esc(title)}</b><span>${on}/${defs.length}</span></div>` +
-        defs
-          .map(
-            (d) =>
-              `<label class="rcol-item"><input type="checkbox" data-report-field="${esc(key)}|${esc(d.key)}"${reportFieldVisible(c, key, d.key) ? ' checked' : ''}> <span>${esc(labels.get(d.key) || d.key)}</span></label>`
-          )
-          .join('') +
-        `</div>`
-      );
-    })
-    .join('');
-}
 function renderReportColumns(c) {
   const host = $('#reportColumnsFields');
   if (!host) return;
   const cols = normalizeReportColumns(c.report && c.report.columns);
   host.innerHTML =
-    reportFieldGroupsHtml(c) +
     Object.keys(REPORT_COLUMN_TABLES)
       .map((table) => {
         const keys = REPORT_COLUMN_TABLES[table];
@@ -14940,8 +14758,6 @@ let reportTitleEditKey = null;
 // Seçili rapor profili (oturumluk; kayda yazılmaz).
 let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
-  // ÖZET GİRİŞİ (v2.359): dosyaya özel yazılabilir; boşsa varsayılan basılır.
-  summary: [{ field: 'summaryIntroText', label: 'Rapor özeti girişi', rows: 4 }],
   s4: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
   s6: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
@@ -14949,7 +14765,6 @@ const REPORT_NARRATIVE_FIELDS = {
 // TASLAK ÜRETEN ALANLAR (v2.404). Düğme yalnız AÇIK kullanıcı eylemiyle
 // çalışır; alanda metin varsa önce onay ister. Otomatik kanaat yoktur.
 const NARRATIVE_DRAFTS = {
-  summaryIntroText: summaryDraftText,
   methodText: methodDraftText,
   limitationsText: limitationsDraftText,
   conclusionText: conclusionDraftText
@@ -14959,8 +14774,6 @@ function reportSectionEditableFields(key) {
 }
 function reportSectionDerivedTarget(key) {
   const map = {
-    cover: 'case',
-    coverFields: 'case',
     s1: 'case',
     s2: 'questions',
     s3: 'case',
@@ -15337,16 +15150,6 @@ function reportBlockEmptyReason(c, key) {
       return 'Bu bölüm için veri yok.';
   }
 }
-function reportTocEntries(c) {
-  const map = reportNumberMap(c);
-  const out = [];
-  for (const key of reportBodyOrder(c)) {
-    if (!reportBlockRenders(c, key)) continue;
-    // v2.289: TOC gövdeyle aynı numarayı taşır; "–" alt blok işareti kalktı.
-    out.push(reportHeadingText(c, key, map));
-  }
-  return out;
-}
 function setReportLayout(mut) {
   const c = currentCase();
   if (!c) return;
@@ -15424,10 +15227,6 @@ function moveSectionRelative(key, target, mode) {
 // Arayüz etiketi (kısa). Rapor başlığı `REPORT_SECTION_DEFS.title`ten gelir;
 // buradaki kısa etiket yalnız iskelet panelinde kullanılır.
 const REPORT_UI_LABELS = {
-  cover: 'Kapak başlığı',
-  coverFields: 'Rapor künyesi',
-  toc: 'İçindekiler',
-  summary: 'Raporun kısa özeti',
   s1: 'Görevlendirme, incelemenin konusu ve sınırları',
   s2: 'Cevaplanacak sorular',
   s3: 'Maddi unsurlar',
@@ -15483,10 +15282,6 @@ function reportUiLabel(c, key) {
 // kalan sayfa" ve boş sayfa oluşmaz (ölçüm: v2.383 DOCX 20 sayfa, boş 1).
 const REPORT_PAGE_BREAK_KEYS = new Set(['s5', 's6']);
 const REPORT_SECTION_CATEGORY = {
-  cover: 'front',
-  coverFields: 'front',
-  summary: 'front',
-  toc: 'front',
   s1: 'main',
   s2: 'main',
   s3: 'main',
@@ -15605,11 +15400,6 @@ function renderReportSections(c) {
     return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
   };
   syncReportOutlineControls();
-  const front = REPORT_FRONT_KEYS.filter(
-    (k) => !reportSectionArchived(c, k) && reportOutlineMatch(c, k, reportUiLabel(c, k), reportSectionOn(c, k))
-  )
-    .map((k) => row(k))
-    .join('');
   // v2.377 — TEK DÜZ LİSTE: her bölüm tek listede (gövde + eke taşınanlar). Eke
   // taşınan bölüm burada "EK-N" çipiyle görünür. ALT ÖĞE/NESTING YOK → sıralama
   // hatası kökten kalkar. Eke taşıma: sürükle veya çekmecedeki düğme.
@@ -15636,7 +15426,7 @@ function renderReportSections(c) {
       : '';
   const addBlock = `<div class="rsec-row"><button type="button" class="mini-button" data-report-block-add="1" title="Başlık ve metinle yeni rapor bölümü ekle">＋ Bölüm ekle</button></div>`;
   // v2.378 — DÜMDÜZ TEK LİSTE: grup başlığı YOK, EKLER listesi YOK, rozet YOK.
-  const groups = front + body + addBlock + sig;
+  const groups = body + addBlock + sig;
   // v2.389 — ARŞİV: arşivdeki bölüm listede GÖRÜNMEZ; burada geri alınır.
   const archiveRows = archivedKeys
     .map(
@@ -15673,19 +15463,6 @@ function renderReportSections(c) {
     archivePanel +
     profileBar +
     `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
-}
-function setReportField(spec, on) {
-  const c = currentCase();
-  if (!c) return;
-  const [section, key] = String(spec || '').split('|');
-  const defs = REPORT_FIELD_DEFS[section];
-  if (!defs || !defs.some((d) => d.key === key)) return;
-  c.report = c.report || {};
-  const fields = normalizeReportFieldVisibility(c.report.fields);
-  fields[section][key] = !!on;
-  c.report.fields = fields;
-  persist();
-  renderReport();
 }
 function setReportSection(key, on) {
   const c = currentCase();
@@ -16040,36 +15817,6 @@ function renderReportKunye(c) {
 // kullanıcı düğmeye bastığında alana yazılır (açık eylem), sonra kaydedilir.
 function impartialityTemplateText() {
   return REPORT_TEXT.impartialityTemplate;
-}
-// v2.225 — Künye ek alanları (elle). Boşsa rapora "—".
-function reportSummaryRows(c) {
-  if (!c) return [];
-  const materials = c.materials || [];
-  const allSegs = materials.flatMap((m) => m.segments || []);
-  const totalDur = materials.reduce((n, m) => n + (matDuration(m) || 0), 0);
-  const segDur = allSegs.reduce((n, s) => n + segDurationSec(s), 0);
-  let codeCount = 0;
-  for (const m of materials) {
-    const set = new Set();
-    for (const s of m.segments || []) {
-      const code = s.speakerId || s.speaker;
-      if (code) set.add(code);
-    }
-    codeCount += set.size;
-  }
-  const inaudible = allSegs.filter((s) => segReview(s) === 'inaudible').length;
-  const ambiguous = allSegs.filter((s) => segReview(s) === 'ambiguous').length;
-  const asrUsed = materials.some((m) => m.transcribedWithModel);
-  // Süreler BİRİMLİ yazılır ("02:03" tek başına saniye/dakika belirsizdi).
-  return [
-    { key: 'materialCount', label: 'İNCELENEN SES DOSYASI SAYISI', value: String(materials.length) },
-    { key: 'totalDuration', label: 'TOPLAM KAYIT SÜRESİ', value: totalDur ? formatWorkloadDuration(totalDur) : '' },
-    { key: 'transcriptDuration', label: 'DEŞİFRE EDİLEN TOPLAM ZAMAN ARALIĞI', value: segDur ? formatWorkloadDuration(segDur) : '' },
-    { key: 'speakerCodes', label: 'KONUŞMACI KODU SAYISI (KİMLİK TESPİTİ DEĞİLDİR)', value: String(codeCount) },
-    { key: 'unclearSegments', label: 'ANLAŞILMAYAN / KISMEN ANLAŞILAN BÖLÜM', value: `${inaudible} / ${ambiguous}` },
-    { key: 'asr', label: 'YAZILIM DESTEĞİ KULLANIMI', value: asrUsed ? 'Kullanıldı (yerel)' : 'Kullanılmadı' },
-    { key: 'enhancement', label: 'SES İYİLEŞTİRME', value: 'Uygulanmadı' }
-  ];
 }
 function reportAsrRows(c) {
   const out = [];
@@ -16865,30 +16612,6 @@ function limitsMeasuredLines(c) {
   if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
   return lines;
 }
-// KISA ÖZET TASLAĞI: yapılandırılmış sıra; hukuki kanaat içermez.
-function summaryDraftText(c) {
-  const f = narrativeFacts(c);
-  const bits = [];
-  const exam = examinationSubjectText(c) || String((c && c.subject) || '').trim();
-  if (exam) bits.push(`İnceleme konusu: ${exam}.`);
-  if (!f.materialCount) {
-    bits.push('İncelemeye sunulan ses kaydı bulunmamaktadır.');
-  } else {
-    const dur = f.durationKnown ? `, toplam ${formatWorkloadDuration(f.totalSec)}` : '';
-    bits.push(`İncelenen materyal: ${f.materialCount} ses kaydı${dur}; ${f.segmentCount} bölüm.`);
-    bits.push('Uygulanan yöntem: kayıtlar dinlenerek deşifre edilmiş ve kontrol durumu bölüm bazında kaydedilmiştir.');
-    bits.push(
-      `Temel bulgular: ${f.review.approved} bölüm onaylandı, ${f.review.inaudible} bölüm anlaşılmadı, ` +
-        `${f.review.ambiguous} bölüm belirsiz okuma, ${f.review.pending} bölüm kontrol bekliyor.`
-    );
-    if (f.speakerCodes)
-      bits.push(`Konuşmacı: ${f.speakerCodes} konuşmacı kodu kullanıldı; bu kodlar kimlik tespiti değildir.`);
-  }
-  const lim = limitsMeasuredLines(c);
-  if (lim.length) bits.push(`Sınırlılık: ${lim.join(' ')}`);
-  bits.push('Ayrıntılı bulgular ve değerlendirme ilgili bölümlerde yer alır.');
-  return bits.join(' ');
-}
 // YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
 function methodDraftText() {
   return String(defaultTextFor('methodText') || '').trim();
@@ -17003,8 +16726,6 @@ function reportSnapshot(c) {
     // Serbest bloklar (v2.287): rapor metnidir, kanıt değildir; revizyona girer.
     blocks: normalizeReportBlocks(r.blocks),
     columns: normalizeReportColumns(r.columns),
-    // Ön bölüm ALAN görünürlüğü (v2.336): revizyona girer.
-    fields: normalizeReportFieldVisibility(r.fields),
     includeEmbedded: !!r.includeEmbedded,
     speakerMethod: !!r.speakerMethod,
     pageView: !!r.pageView,
@@ -17025,7 +16746,6 @@ const REPORT_SNAPSHOT_LABELS = {
   layout: 'Bölüm sırası / ekler',
   blocks: 'Serbest bölümler',
   columns: 'Rapor alanları (tablo sütunları)',
-  fields: 'Künye/özet alan görünürlüğü',
   includeEmbedded: 'Gömülü metadata',
   speakerMethod: 'Konuşmacı yöntem notu',
   pageView: 'A4 önizleme',
@@ -17056,7 +16776,6 @@ function applyReportSnapshot(c, snap) {
   if (snap.layout) r.layout = normalizeReportLayout(snap.layout);
   if (snap.blocks) r.blocks = normalizeReportBlocks(snap.blocks);
   if (snap.columns) r.columns = normalizeReportColumns(snap.columns);
-  if (snap.fields) r.fields = normalizeReportFieldVisibility(snap.fields);
   r.includeEmbedded = !!snap.includeEmbedded;
   r.speakerMethod = !!snap.speakerMethod;
   r.pageView = !!snap.pageView;
@@ -17285,8 +17004,7 @@ function applyReportFormat(c) {
       // v2.372 — tablo stili + yoğunluk CSS ile okunur (ekran + yazdırma).
       paper.dataset.tableStyle = fmt.tableStyle || 'grid';
       paper.dataset.density = fmt.density || 'comfortable';
-      // v2.386 — tasarım tercihleri (yalnız görsel): künye + tablo teması.
-      paper.dataset.coverFields = fmt.coverFields || 'simple';
+      // v2.386 — tablo teması (yalnız görsel).
       paper.dataset.tableTheme = fmt.tableTheme || 'neutral';
     }
   }
@@ -17337,10 +17055,7 @@ function renderReportFormat(c) {
   const denOpts = REPORT_DENSITIES.map(
     (d) => `<option value="${d}"${d === f.density ? ' selected' : ''}>${esc(REPORT_DENSITY_LABEL[d] || d)}</option>`
   ).join('');
-  // v2.386 — künye düzeni (iki sütunlu sade / klasik tablo).
-  const cfOpts = REPORT_COVER_LAYOUTS.map(
-    (k) => `<option value="${k}"${k === f.coverFields ? ' selected' : ''}>${esc(REPORT_COVER_LAYOUT_LABEL[k] || k)}</option>`
-  ).join('');
+  // v2.386 — tablo görünümü (nötr gri / koyu mavi).
   const thOpts = REPORT_TABLE_THEMES.map(
     (k) => `<option value="${k}"${k === f.tableTheme ? ' selected' : ''}>${esc(REPORT_TABLE_THEME_LABEL[k] || k)}</option>`
   ).join('');
@@ -17357,7 +17072,6 @@ function renderReportFormat(c) {
     `<label class="field rtech-field"><span>Yön</span><select data-fmt-orient>${orOpts}</select></label>` +
     `</div>` +
     `<div class="report-tech">` +
-    `<label class="field rtech-field"><span>Künye düzeni</span><select data-fmt-cover>${cfOpts}</select></label>` +
     `<label class="field rtech-field"><span>Tablo görünümü</span><select data-fmt-theme>${thOpts}</select></label>` +
     `</div>` +
     `<div class="report-tech">` +
@@ -17381,7 +17095,6 @@ function readReportFormatPanel(c) {
   const orient = host.querySelector('[data-fmt-orient]');
   const tableStyle = host.querySelector('[data-fmt-table-style]');
   const density = host.querySelector('[data-fmt-density]');
-  const coverFields = host.querySelector('[data-fmt-cover]');
   const tableTheme = host.querySelector('[data-fmt-theme]');
   const anon = host.querySelector('[data-fmt-anon]');
   const marginsMm = {};
@@ -17397,7 +17110,6 @@ function readReportFormatPanel(c) {
     orientation: orient ? orient.value : undefined,
     tableStyle: tableStyle ? tableStyle.value : undefined,
     density: density ? density.value : undefined,
-    coverFields: coverFields ? coverFields.value : undefined,
     tableTheme: tableTheme ? tableTheme.value : undefined,
     marginsMm
   });
@@ -17900,8 +17612,8 @@ function annexDocumentCase(c, annex) {
     ];
     rep.layout.order = [`free:${id}`];
   }
-  // Ek belgesi sade içeriktir: künye, içindekiler, imza, ek listesi yok.
-  for (const k of ['coverFields', 'toc', 'signature', 'summary', 'scopeNote']) {
+  // Ek belgesi sade içeriktir: imza ve kapsam beyanı yok.
+  for (const k of ['signature', 'scopeNote']) {
     rep.sections[k] = false;
   }
   // Kompakt akış: ek belgesinde her bölüm YENİ SAYFADAN başlamaz (rapor kuralı
@@ -18610,35 +18322,6 @@ function renderReport() {
   const sub = reportSubHeadings(c);
   const H = (k) => reportHeadingText(c, k, map);
 
-  // ÖN BÖLÜM (sırası sabit). v2.411: ayrı kapak başlık bloğu YOK; künye ilk.
-  const front = {
-    coverFields: () => {
-      const synthetic = c.synthetic
-        ? `<div class="paper-synthetic">${esc(REPORT_TEXT.synthetic)}</div>`
-        : '';
-      return (
-        synthetic +
-        (coverFieldsLayout(c) === 'simple'
-          ? coverFieldsSimpleHtml(c)
-          : `<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'coverFields', reportRows(c))
-              .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
-              .join('')}</tbody></table>`)
-      );
-    },
-    summary: () =>
-      `<div class="paper-section"><h3>${esc(REPORT_TEXT.summaryHeading)}</h3>${narrativeParagraphs(reportSummaryIntro(c)).map((p) => `<p>${esc(p)}</p>`).join('')}<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'summary', reportSummaryRows(c))
-        .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
-        .join('')}</tbody></table></div>`,
-    toc: () => {
-      if (!on('toc')) return '';
-      const toc = reportTocEntries(c);
-      if (!toc.length) return '';
-      return `<div class="paper-section toc-section"><h3>${esc(REPORT_TEXT.tocHeading)}</h3><ol class="toc-list">${toc
-        .map((x) => `<li>${esc(x)}</li>`)
-        .join('')}</ol></div>`;
-    }
-  };
-
   // GÖVDE (sıralanabilir)
   const body = {
     s1: () => {
@@ -18872,7 +18555,9 @@ function renderReport() {
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
     signature: () => {
       const foot = reportChrome(c);
-      return `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br><span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(foot.bottomLeft)}</span><span class="paper-footer-page"></span></div>`;
+      const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
+      const imp = String((c.report && c.report.impartiality) || '').trim();
+      return `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br>${esc(REPORT_TEXT.expertFieldHeading)}: ${esc(field)}<br>${imp ? `${esc(REPORT_TEXT.impartialityHeading)}: ${esc(imp)}<br>` : ''}<span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(foot.bottomLeft)}</span><span class="paper-footer-page"></span></div>`;
     }
   };
 
@@ -18880,16 +18565,7 @@ function renderReport() {
   // odaklı düzenleyici açılır. `display:contents` sayesinde yerleşim değişmez.
   const wrapBlock = (key, piece) =>
     piece ? `<div class="paper-block${reportEditKey === key ? ' is-selected' : ''}" data-report-key="${esc(key)}">${piece}</div>` : '';
-  let html = '';
-  for (const key of REPORT_FRONT_KEYS) {
-    if (!(on(key) && front[key])) continue;
-    if (key === 'summary' && html) html += '<div class="paper-page-break"></div>';
-    // v2.383 — İÇİNDEKİLER kendi sayfasından başlar; özetle birleşince son
-    // maddeler sonraki sayfaya taşıyordu.
-    if (key === 'toc' && html) html += '<div class="paper-page-break"></div>';
-    html += wrapBlock(key, front[key]());
-  }
-  html += '<div class="paper-page-break">';
+  let html = c.synthetic ? `<div class="paper-synthetic">${esc(REPORT_TEXT.synthetic)}</div>` : '';
   let firstBody = true;
   for (const key of reportBodyOrder(c)) {
     // TOC ile gövde AYNI ölçütü kullanır (v2.261): veri yoksa bölüm çizilmez.
@@ -18906,7 +18582,6 @@ function renderReport() {
     firstBody = false;
   }
   if (on('signature')) html += wrapBlock('signature', body.signature());
-  html += '</div>';
   // EKRAN üst şeridi: yazdırma @page üst köşeleriyle aynı metin (v2.410).
   // Yalnız ANA rapor: ek/tutanak belgelerinde kapak başlığı basılmaz.
   const chromeTop = reportChrome(c);
@@ -19182,38 +18857,6 @@ function docxXml(c) {
   const map = reportNumberMap(c);
   const sub = reportSubHeadings(c);
   const H = (k) => reportHeadingText(c, k, map);
-
-  const front = {
-    coverFields: () => {
-      const synthetic = c.synthetic
-        ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="90" w:after="170"/></w:pPr>${wRun(REPORT_TEXT.synthetic, { bold: true, color: '9A6B2D', size: 18 })}</w:p>`
-        : '';
-      return (
-        synthetic +
-        (coverFieldsLayout(c) === 'simple'
-          ? coverFieldsSimpleXml(c)
-          : wTable(
-              frontRowsFor(c, 'coverFields', reportRows(c)).map((r) => [r.label, r.value]),
-              { widths: [3000, 6000], header: false, shadeFirstCol: true }
-            ))
-      );
-    },
-    summary: () =>
-      headingXml(H('summary')) +
-      narrativeParagraphs(reportSummaryIntro(c)).map((p) => wP(p)).join('') +
-      wTable(frontRowsFor(c, 'summary', reportSummaryRows(c)).map((r) => [r.label, r.value]), {
-        widths: [4200, 4800],
-        header: false,
-        shadeFirstCol: true,
-        keepTogether: true
-      }),
-    toc: () => {
-      if (!on('toc')) return '';
-      const toc = reportTocEntries(c);
-      if (!toc.length) return '';
-      return headingXml(REPORT_TEXT.tocHeading) + toc.map((t) => wP(t, { size: 20, bold: true, color: '385873', before: 60, after: 120, keep: true })).join('');
-    }
-  };
 
   const blocks = {
     s1: () => {
@@ -19523,23 +19166,17 @@ function docxXml(c) {
     notationKey: () => headingXml(H('notationKey')) + wP(REPORT_TEXT.notationKeyIntro, { keep: true }) + recordBlockXml(c, 'notationKey'),
     finalChecklist: () => headingXml(H('finalChecklist')) + recordBlockXml(c, 'finalChecklist'),
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
-    signature: () =>
-      `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || 'BİLİRKİŞİ', { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`
+    signature: () => {
+      const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
+      const imp = String((c.report && c.report.impartiality) || '').trim();
+      return `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || 'BİLİRKİŞİ', { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 })}<w:r><w:br/></w:r>${imp ? `${wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 })}<w:r><w:br/></w:r>` : ''}${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`;
+    }
   };
 
   const pageBreakPara = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
-  let body = '';
-  let frontCount = 0;
-  for (const key of REPORT_FRONT_KEYS) {
-    if (!on(key) || !front[key]) continue;
-    // Özet tablosu kapak/künyeden ayrı sayfada başlar (satır bölünmesi olmaz).
-    if (key === 'summary' && frontCount) body += pageBreakPara;
-    // v2.383 — İÇİNDEKİLER kendi sayfasından başlar.
-    if (key === 'toc' && frontCount) body += pageBreakPara;
-    body += front[key]();
-    frontCount += 1;
-  }
-  if (frontCount) body += pageBreakPara;
+  let body = c.synthetic
+    ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="90" w:after="170"/></w:pPr>${wRun(REPORT_TEXT.synthetic, { bold: true, color: '9A6B2D', size: 18 })}</w:p>`
+    : '';
   // v2.382 — yalnız ANA bölümler (s1–s6) ve kayıt bloğu yeni sayfadan başlar.
   let firstBody = true;
   for (const key of reportBodyOrder(c)) {
@@ -19897,62 +19534,6 @@ async function udfDocument(opts = {}) {
   const map = reportNumberMap(c);
   const sub = reportSubHeadings(c);
   const H = (k) => reportHeadingText(c, k, map);
-
-  const front = {
-    coverFields: () => {
-      if (c.synthetic)
-        el.push(paragraph(REPORT_TEXT.synthetic, { size: 10, bold: true, color: 'mid', align: 1, after: 10 }));
-      const plan = coverFieldPlan(c);
-      if (coverFieldsLayout(c) === 'simple') {
-        // UDF'te doğrulanmış iki sütunlu ızgara/borderless tablo yok: aynı
-        // bilgiler TEK SÜTUN "ETİKET: değer" olarak yazılır (çizgi/renk yok).
-        if (!plan.pairs.length && !plan.wide.length) return;
-        for (const p of plan.pairs) {
-          const parts = [];
-          if (p.left) parts.push({ text: `${p.left.label}: `, size: 8.5, bold: true, color: 'muted' }, { text: p.left.value, size: 10 });
-          if (p.right) {
-            if (parts.length) parts.push({ text: '   ·   ', size: 9, color: 'muted' });
-            parts.push({ text: `${p.right.label}: `, size: 8.5, bold: true, color: 'muted' }, { text: p.right.value, size: 10 });
-          }
-          el.push(paragraphRuns(parts, { after: 3 }));
-        }
-        for (const r of plan.wide) {
-          el.push(
-            paragraphRuns(
-              [{ text: `${r.label}: `, size: 8.5, bold: true, color: 'muted' }, { text: r.value, size: 10 }],
-              { after: 3 }
-            )
-          );
-        }
-        return;
-      }
-      el.push(
-        table(
-          frontRowsFor(c, 'coverFields', reportRows(c)).map((r) => [r.label, r.value]),
-          [170, 340],
-          { header: false, shadeFirstCol: true }
-        )
-      );
-    },
-    summary: () => {
-      el.push(h(H('summary')));
-      for (const p of narrativeParagraphs(reportSummaryIntro(c))) el.push(paragraph(p, { size: 10 }));
-      el.push(
-        table(
-          frontRowsFor(c, 'summary', reportSummaryRows(c)).map((r) => [r.label, r.value]),
-          [220, 290],
-          { header: false, shadeFirstCol: true }
-        )
-      );
-    },
-    toc: () => {
-      if (!on('toc')) return;
-      const toc = reportTocEntries(c);
-      if (!toc.length) return;
-      el.push(paragraph(REPORT_TEXT.tocHeading, { size: 16, bold: true, color: 'navy', before: 8, after: 12 }));
-      toc.forEach((t) => el.push(paragraph(t, { size: 11, bold: true, color: 'mid', before: 5, after: 8 })));
-    }
-  };
 
   const blocks = {
     s1: () => {
@@ -20313,6 +19894,10 @@ async function udfDocument(opts = {}) {
           after: 2
         })
       );
+      const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
+      el.push(paragraph(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 10, align: 2, after: 2 }));
+      const imp = String((c.report && c.report.impartiality) || '').trim();
+      if (imp) el.push(paragraph(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 10, align: 2, after: 2 }));
       el.push(paragraph(REPORT_TEXT.signatureLabel, { size: 10, color: 'muted', align: 2, after: 0 }));
     }
   };
@@ -20346,18 +19931,8 @@ async function udfDocument(opts = {}) {
       for (const a of m.annexes) el.push(paragraph(`    ${a.no} – ${a.display}`, { size: 12, after: 2 }));
     }
 } else {
-  let frontRendered = 0;
-  for (const key of REPORT_FRONT_KEYS) {
-    if (!on(key) || !front[key]) continue;
-    if (key === 'summary' && frontRendered) el.push(pageBreak());
-    // v2.383 — İÇİNDEKİLER kendi sayfasından başlar.
-    if (key === 'toc' && frontRendered) el.push(pageBreak());
-    front[key]();
-    frontRendered += 1;
-  }
-  // Kapak/içindekiler hiç çizilmediyse (ek belgesi) baştaki sayfa sonu EKLENMEZ;
-  // aksi hâlde boş bir ilk sayfa oluşuyordu (v2.324 ölçümü).
-  if (frontRendered) el.push(pageBreak());
+  if (c.synthetic)
+    el.push(paragraph(REPORT_TEXT.synthetic, { size: 10, bold: true, color: 'mid', align: 1, after: 10 }));
   // Her ANA bölüm (1–7) ve ekler yeni sayfadan başlar (v2.259; ilk gövde hariç).
   let firstBody = true;
   for (const key of reportBodyOrder(c)) {
@@ -24062,11 +23637,6 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
-// Alan görünürlüğü artık sağ paneldedir (iskeletteki `Alanlar` kaldırıldı).
-$('#reportSide')?.addEventListener('change', (e) => {
-  const fcb = e.target.closest('[data-report-field]');
-  if (fcb) setReportField(fcb.dataset.reportField, fcb.checked);
-});
 $('#reportCheckChip')?.addEventListener('click', () => setReportMode('check'));
 // v2.366 — ≤900 px'te iskelet varsayılan gizli; "Bölümler" açar/kapatır.
 $('#reportOutlineBtn')?.addEventListener('click', () => {
@@ -24291,11 +23861,6 @@ $('#reportSections')?.addEventListener('change', (e) => {
     if (reportTitleEditKey === tkey) {
       setReportSectionTitle(tkey, tinp.value);
     }
-    return;
-  }
-  const fcb = e.target.closest('[data-report-field]');
-  if (fcb) {
-    setReportField(fcb.dataset.reportField, fcb.checked);
     return;
   }
   const cb = e.target.closest('[data-report-section]');
@@ -25763,6 +25328,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.412': {
+    title: 'Ön bilgi bölümleri kaldırıldı; rapor 1. bölümle başlıyor',
+    body:
+      'Rapor künyesi, raporun kısa özeti ve içindekiler bölümleri tamamen kaldırıldı. Rapor doğrudan 1. bölümle (görevlendirme, incelemenin konusu ve sınırları) başlıyor. Bilirkişi adı, unvanı, sicil no, uzmanlık alanı ve tarafsızlık beyanı artık raporun sonundaki imza bloğunda yer alıyor; rapor no ve tarih üst/alt bilgide. Böylece bilgi kaybı olmadan rapor daha kısa ve doğrudan. “Alanlar” panelindeki künye/özet alan açma-kapama seçenekleri de kaldırıldı; tablo sütunları ayarı duruyor.'
+  },
   '2.411': {
     title: 'Rapor kapağı kaldırıldı; rapor künyeyle başlıyor',
     body:

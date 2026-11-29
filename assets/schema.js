@@ -600,57 +600,6 @@ export function emptyMaterial(over = {}) {
   };
 }
 
-// ---- 5a-2. Rapor ön bölüm ALAN görünürlüğü (v2.336) ---------------------
-// KURAL: ön bölüm alanları da bölümler gibi tek tek açılıp kapatılabilir.
-// Anahtar (key) sabittir; etiket arayüzde/raporda tek kaynaktan türetilir.
-// `false` = gizli. Varsayılan AÇIK; eksik anahtar açık sayılır.
-export const REPORT_FIELD_DEFS = {
-  coverFields: [
-    { key: 'fileNo' },
-    { key: 'court' },
-    { key: 'plaintiff' },
-    { key: 'plaintiffCounsel' },
-    { key: 'defendant' },
-    { key: 'defendantCounsel' },
-    { key: 'subject' },
-    { key: 'caseDate' },
-    { key: 'assignmentDate' },
-    { key: 'assignmentDuration' },
-    { key: 'dueDate' },
-    { key: 'inspectionDate' },
-    { key: 'reportDate' },
-    { key: 'reportNo' },
-    { key: 'expertName' },
-    { key: 'expertTitle' },
-    { key: 'expertField' },
-    { key: 'registryNo' },
-    { key: 'impartiality' }
-  ],
-  summary: [
-    { key: 'materialCount' },
-    { key: 'totalDuration' },
-    { key: 'transcriptDuration' },
-    { key: 'speakerCodes' },
-    { key: 'unclearSegments' },
-    { key: 'asr' },
-    { key: 'enhancement' }
-  ]
-};
-export function normalizeReportFieldVisibility(src = {}) {
-  const out = {};
-  for (const [section, defs] of Object.entries(REPORT_FIELD_DEFS)) {
-    const cur = src && typeof src === 'object' && src[section] && typeof src[section] === 'object' ? src[section] : {};
-    out[section] = {};
-    for (const d of defs) out[section][d.key] = cur[d.key] !== false;
-    // Bilinmeyen anahtar korunur (ileri uyum); yalnız bilinen anahtarlar çizilir.
-    for (const k of Object.keys(cur)) if (!(k in out[section])) out[section][k] = !!cur[k];
-  }
-  return out;
-}
-export function reportFieldVisible(c, section, key) {
-  const v = c && c.report && c.report.fields;
-  return !(v && v[section] && v[section][key] === false);
-}
 // UZMANLIK ALANI varsayılanı TEK KAYNAK (v2.336). Kullanıcı dosya künyesinden
 // değiştirebilir; boş bırakılırsa bu metin kullanılır.
 // v2.363: kapakta iki satıra ayrılır — `56.12 – BAŞLIK` ve parantezli not.
@@ -701,10 +650,6 @@ export function expertFieldParts(v) {
 // `def` = varsayılan açık mı. Sıra `REPORT_BODY_ORDER` ile verilir; kullanıcı
 // `case.report.layout.order` ile değiştirebilir.
 export const REPORT_SECTION_DEFS = [
-  // Ön bilgi (v2.411: ayrı kapak başlık bloğu kaldırıldı; künye ilk bölüm)
-  { key: 'coverFields', def: true, group: 'front', title: 'RAPOR KÜNYESİ' },
-  { key: 'summary', def: false, group: 'front', title: 'RAPORUN KISA ÖZETİ' },
-  { key: 'toc', def: true, group: 'front', title: 'İÇİNDEKİLER' },
   // Görev, kapsam ve yöntem
   { key: 's1', def: true, group: 'scope', title: 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI' },
   { key: 's2', def: true, group: 'scope', title: 'BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR' },
@@ -744,11 +689,11 @@ export const REPORT_SECTION_DEFS = [
   { key: 'finalChecklist', def: true, group: 'records', title: 'SON KONTROL LİSTESİ' },
   { key: 'legalBasis', def: true, group: 'records', title: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR' },
   // Kapanış
-  { key: 'signature', def: false, group: 'close', title: 'İMZA VE ALT BİLGİ' }
+  { key: 'signature', def: true, group: 'close', title: 'İMZA VE ALT BİLGİ' }
 ];
 export const REPORT_SECTION_KEYS = REPORT_SECTION_DEFS.map((d) => d.key);
 /** Grup anahtarı yalnız meta veridir; iskelette başlık olarak ÇİZİLMEZ. */
-export const REPORT_SECTION_GROUPS = ['front', 'scope', 'evidence', 'findings', 'measure', 'assess', 'detail', 'records', 'close'];
+export const REPORT_SECTION_GROUPS = ['scope', 'evidence', 'findings', 'measure', 'assess', 'detail', 'records', 'close'];
 // v2.380 — eski anahtar adları → yeni nötr adlar. Göç TEK yerde.
 export const REPORT_KEY_ALIASES = {
   asr: 'transcriptionMethod',
@@ -773,7 +718,7 @@ export function mapReportKey(key) {
 
 // KAPAK/ön bölüm ve İMZA yapısaldır: sırası sabittir. Gövde bölümleri
 // kullanıcı tarafından sıralanabilir; sıra `case.report.layout.order`'dadır.
-export const REPORT_FRONT_KEYS = ['coverFields', 'summary', 'toc'];
+export const REPORT_FRONT_KEYS = [];
 export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // Geriye uyum: numara artık ÇİZİLEN her bölüme verilir (v2.289). Bu liste
 // yalnız eski çağrılar için tutulur.
@@ -1331,11 +1276,8 @@ export const REPORT_ORIENTATION_LABEL = { portrait: 'Dikey', landscape: 'Yatay' 
 // density: comfortable (rahat) · compact (sıkı). Ekran + yazdırma + DOCX'e
 // uygulanır; UDF tablo kenarlığı UYAP şablonundan gelir (UDF'e uygulanmaz).
 export const REPORT_TABLE_STYLES = ['grid', 'lines', 'plain'];
-// v2.386 — KURUMSAL BELGE TASARIMI (yalnız GÖRSEL). İki tercih:
-// künye düzeni (iki sütunlu sade / klasik tablo) ve tablo görünümü
+// v2.386 — KURUMSAL BELGE TASARIMI (yalnız GÖRSEL). Tablo görünümü
 // (nötr gri / mevcut koyu mavi). İçerik, durum ve hesaplar DEĞİŞMEZ.
-export const REPORT_COVER_LAYOUTS = ['simple', 'classic'];
-export const REPORT_COVER_LAYOUT_LABEL = { simple: 'İki sütunlu sade', classic: 'Klasik tablo' };
 export const REPORT_TABLE_THEMES = ['neutral', 'classic'];
 export const REPORT_TABLE_THEME_LABEL = { neutral: 'Nötr gri', classic: 'Koyu mavi' };
 export const REPORT_TABLE_STYLE_LABEL = { grid: 'Tam çerçeve', lines: 'Yalnız yatay çizgi', plain: 'Çizgisiz' };
@@ -1364,8 +1306,6 @@ export function emptyReportFormat(over = {}) {
     // v2.372 — yeni dosya: yalnız yatay çizgi + rahat yoğunluk (Öneri A görünümü).
     tableStyle: 'lines',
     density: 'comfortable',
-    // v2.386 — kurumsal varsayılan: sade resmî künye + nötr tablo.
-    coverFields: 'simple',
     tableTheme: 'neutral'
   };
   return { ...base, ...over, marginsMm: { ...base.marginsMm, ...(over && over.marginsMm) } };
@@ -1407,11 +1347,8 @@ export function normalizeReportFormat(src) {
       : REPORT_DENSITIES.includes(src.density)
         ? src.density
         : base.density;
-  // v2.386 — tasarım tercihleri. Tanımsızsa (eski dosya) yeni kurumsal
-  // varsayılan uygulanır: sade künye + nötr tablo. Geçersiz değer base'e döner.
-  const coverFields = REPORT_COVER_LAYOUTS.includes(src.coverFields) ? src.coverFields : base.coverFields;
   const tableTheme = REPORT_TABLE_THEMES.includes(src.tableTheme) ? src.tableTheme : base.tableTheme;
-  return { ...src, fontFamily, fontSizePt: size, marginsMm, orientation, tableStyle, density, coverFields, tableTheme };
+  return { ...src, fontFamily, fontSizePt: size, marginsMm, orientation, tableStyle, density, tableTheme };
 }
 
 // ---- 5c. Teknik ortam alanları (v2.222) ----------------------------------
@@ -1438,7 +1375,7 @@ export const REPORT_PRESET_DEFS = [
   { key: 'full', label: 'Tümü' },
   { key: 'sablon', label: '56.12 Ana Şablon' }
 ];
-const REPORT_MINIMAL_KEYS = ['coverFields', 's1', 's2', 's5', 's6', 'signature'];
+const REPORT_MINIMAL_KEYS = ['s1', 's2', 's5', 's6', 'signature'];
 // 56.12 ana şablon sırası: görevlendirme → materyal/envanter → orijinalin
 // korunması → teknik ortam → yöntem → iyileştirme → ASR → bulgular →
 // (ölçümler) → sınırlılıklar → kalite kontrolü → cevaplar → kapsam dışı →
@@ -1543,8 +1480,6 @@ export function normalizeReportSections(src) {
   // Bilinmeyen anahtar korunur (ileri uyum); s7/annex/eski ad taşınmaz.
   const skip = new Set(['s7', 'annex', 'kunye', ...Object.keys(REPORT_KEY_ALIASES), ...Object.keys(REPORT_RECORD_ALIASES)]);
   for (const k of Object.keys(src)) if (!(k in base) && !skip.has(k)) base[k] = src[k];
-  // v2.336: ayrı "RAPOR KÜNYESİ" bölümü tek künyeye (coverFields) birleşti.
-  if (typeof src.kunye === 'boolean' && src.kunye && src.coverFields === false) base.coverFields = true;
   return base;
 }
 /** BÖLÜM ARŞİVİ (v2.389): yalnız bilinen bölüm anahtarları, yalnız `true`. */
@@ -1565,7 +1500,6 @@ export function reportSectionArchived(c, key) {
  * Kullanıcı istediğini Arşiv panelinden geri alır. Mevcut dosyalar DEĞİŞMEZ.
  */
 export const DEFAULT_ARCHIVED_SECTIONS = [
-  'summary',
   'transcriptionMethod',
   'embeddedInfo',
   'acquisition',
@@ -1862,8 +1796,6 @@ export function emptyCase(over = {}) {
       layout: emptyReportLayout(),
       // Tablo sütun görünürlüğü (v2.235): tümü açık.
       columns: emptyReportColumns(),
-      // Ön bölüm ALAN görünürlüğü (v2.336): tümü açık.
-      fields: normalizeReportFieldVisibility(),
       // Numaralandırma (v2.285): 'auto' | 'letters' | 'none'.
       numbering: 'auto',
       // Bölüm başlığı düzenlemeleri (v2.285): anahtar → kullanıcı başlığı.
@@ -3187,7 +3119,7 @@ export function normalizeCase(src = {}) {
     },
     expert: {
       name: str(expert.name || c.expertName),
-      // Unvan boşsa gösterimde "Bilirkişi" yazılır (bkz. reportRows/letterModel).
+      // Unvan boşsa gösterimde "Bilirkişi" yazılır (bkz. letterModel).
       title: str(expert.title || c.expertTitle),
       registryNo: str(expert.registryNo || c.registryNo),
       // UZMANLIK ALANI (v2.336): boş, yalnız kod ("56.12") veya eski varsayılan
@@ -3229,8 +3161,6 @@ export function normalizeCase(src = {}) {
       labels: normalizeReportLabels(report.labels),
       // Tablo sütun görünürlüğü (v2.235): eksik alan açık varsayılır.
       columns: normalizeReportColumns(report.columns),
-      // Ön bölüm alan görünürlüğü (v2.336): eksik alan açık varsayılır.
-      fields: normalizeReportFieldVisibility(report.fields),
       // Numaralandırma (v2.285): bilinmeyen/boş değer 'auto' olur.
       numbering: REPORT_NUMBERING.includes(report.numbering) ? report.numbering : 'auto',
       // Başlık düzenlemeleri: yalnız bilinen bölüm anahtarları, boş atılır.

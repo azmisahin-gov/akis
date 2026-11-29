@@ -2,19 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.411.**
+yazılır. **Güncel sürüm: v2.412.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.411):** **v2.411 uygulandı** (rapor kapağı kaldırıldı;
-> rapor dört köşe üst bilgi + künyeyle başlıyor). v2.401–v2.410 tamamlandı.
-> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**. **Sıradaki iş:**
-> kullanıcı seçecek (v2.412).
+> **DURUM (mevcut v2.412):** **v2.412 uygulandı** (ön bilgi bölümleri kaldırıldı;
+> rapor 1. bölümle başlıyor). v2.401–v2.411 tamamlandı. Aşağıdaki eski
+> v2.394–v2.400 başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek
+> (v2.413).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.412 — Ön bilgi bölümleri kaldırıldı (TAMAMLANDI)
+
+- **Kaldırıldı:** rapor künyesi, raporun kısa özeti, içindekiler (`coverFields`, `summary`, `toc`).
+- **Rapor 1. bölümle başlar:** görevlendirme, incelemenin konusu ve sınırları.
+- **Bilgi korunur:** bilirkişi adı/unvanı/sicil/uzmanlık alanı ve tarafsızlık beyanı imza bloğunda; rapor no/tarih üst-alt bilgide.
+- **Temizlik:** `REPORT_FIELD_DEFS` ve alan görünürlüğü, “Künye düzeni” seçeneği, ön bölüm üreticileri kaldırıldı.
+- **Bölüm sayısı:** 35 → 32; imza bloğu varsayılan açık.
+- **Nöbetçi:** `birim`, `sema`, `rapor`, `tasarim`.
 
 ## v2.411 — Rapor kapağı kaldırıldı (TAMAMLANDI)
 

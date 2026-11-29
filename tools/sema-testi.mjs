@@ -36,7 +36,6 @@ import {
   TEAM_ROLE_DEFS,
   emptyReportFormat,
   normalizeReportFormat,
-  REPORT_COVER_LAYOUTS,
   REPORT_TABLE_THEMES,
   STATUS_LABEL,
   CASE_STATUS_LABEL,
@@ -1750,7 +1749,7 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   const norm = normalizeReportSections({ origin: false, s6: false });
   ok('normalize: kapalı anahtar korunur', norm.origin === false && norm.s6 === false);
   ok('normalize: eksik anahtar varsayılan açık', norm.speakers === true && norm.s1 === true);
-  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).coverFields === true);
+  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).s1 === true);
   // Bilinmeyen anahtar (ileri uyum) silinmez.
   ok('normalize: bilinmeyen anahtar korunur', normalizeReportSections({ futureKey: false }).futureKey === false);
   // normalizeCase bölüm tercihini DÜŞÜRMEMELİ (v2.212 dersi).
@@ -1793,7 +1792,7 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
     JSON.stringify(reportSectionsForPreset('standard')) === JSON.stringify(emptyReportSections())
   );
   const mn = reportSectionsForPreset('minimal');
-  ok('profil: minimal çekirdek açık', mn.coverFields === true && mn.s5 === true && mn.signature === true);
+  ok('profil: minimal çekirdek açık', mn.s1 === true && mn.s5 === true && mn.signature === true);
   ok('profil: minimal ayrıntı kapalı', mn.handoverRecord === false && mn.origin === false && mn.tech === false);
   const unk = reportSectionsForPreset('bilinmeyen');
   ok('profil: bilinmeyen ad → standart', unk.s1 === true && unk.handoverRecord === true);
@@ -1946,18 +1945,14 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
 // v2.386 — Kurumsal belge tasarımı tercihleri (yalnız görsel).
 {
   const base = emptyReportFormat();
-  eq('varsayılan künye: sade', base.coverFields, 'simple');
   eq('varsayılan tablo: nötr', base.tableTheme, 'neutral');
   const n1 = normalizeReportFormat({});
-  eq('eski dosya: sade künye', n1.coverFields, 'simple');
   eq('eski dosya: nötr tablo', n1.tableTheme, 'neutral');
-  const n2 = normalizeReportFormat({ coverFields: 'classic', tableTheme: 'classic' });
-  eq('klasik künye korunur', n2.coverFields, 'classic');
+  const n2 = normalizeReportFormat({ tableTheme: 'classic' });
   eq('klasik tablo korunur', n2.tableTheme, 'classic');
-  const n3 = normalizeReportFormat({ coverFields: 'x', tableTheme: 'y' });
-  eq('geçersiz künye varsayılana döner', n3.coverFields, 'simple');
+  const n3 = normalizeReportFormat({ tableTheme: 'y' });
   eq('geçersiz tablo varsayılana döner', n3.tableTheme, 'neutral');
-  eq('tercih listeleri', REPORT_COVER_LAYOUTS.length === 2 && REPORT_TABLE_THEMES.length === 2, true);
+  eq('tercih listeleri', REPORT_TABLE_THEMES.length === 2, true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);
 process.exit(failed === 0 ? 0 : 1);

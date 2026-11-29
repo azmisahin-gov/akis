@@ -207,8 +207,6 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   check('kapak başlık bloğu yok (H)', !H.includes('T.C.'), true);
   check('kapak başlık bloğu yok (U)', !U.includes('T.C.'), true);
   check('kapak başlık bloğu yok (D)', !D.includes('T.C.'), true);
-  checkShared('künye dosya no', '2026/214 E.', H, U, D);
-  checkShared('künye mahkeme', 'Antalya 4. Asliye Hukuk Mahkemesi', H, U, D);
   checkShared('5.1 bölüm etiketi', REPORT_TEXT.segmentCountLabel, H, U, D);
   checkShared('envanter notu', REPORT_TEXT.inventoryNote, H, U, D);
   checkShared('envanter başlığı', REPORT_TEXT.inventoryHeaders[0], H, U, D);
@@ -234,15 +232,6 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   // Soru fallback metni artık mercie göre üretilir (mahkeme/savcılık/icra).
   // hukuk türünde "Mahkemece bilirkişiye yöneltilen sorular…" beklenir.
   checkShared('bölüm 2 soru fallback', REPORT_TEXT.noQuestionsText, H, U, D);
-}
-
-// Senaryo 3: dört merci türünde kapak etiketi
-console.log('\n[Senaryo 3] merci türüne göre kapak etiketi');
-for (const rt of ['hukuk', 'ceza', 'savcilik', 'icra']) {
-  const c = baseCase({ reportType: rt });
-  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  const label = REPORT_TYPES[rt].fileNo;
-  checkShared(`${rt} "${label}"`, label, H, U, D);
 }
 
 // Senaryo 4: üretilen belgelerin yapısal geçerliliği
@@ -772,7 +761,6 @@ console.log('\n[Senaryo 18] 56.12 şablon bölümleri (v2.220)');
       ...(sections ? { report: { sections } } : {})
     });
   const NEW = [
-    REPORT_TEXT.summaryHeading,
     REPORT_TEXT.enhanceHeading,
     REPORT_TEXT.asrHeading,
     REPORT_TEXT.scopeNoteHeading,
@@ -785,11 +773,9 @@ console.log('\n[Senaryo 18] 56.12 şablon bölümleri (v2.220)');
     NEW.every((t) => !Hd.includes(t) && !Ud.includes(t) && !Dd.includes(t))
   );
 
-  const on = mk({ summary: true, enhancement: true, transcriptionMethod: true, scopeNote: true, privacy: true, ...RECORD_SECTIONS });
+  const on = mk({ enhancement: true, transcriptionMethod: true, scopeNote: true, privacy: true, ...RECORD_SECTIONS });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   for (const t of NEW) checkShared(`açık: ${t.slice(0, 24)}`, t, H, U, D);
-  checkShared('künye değeri (dosya no)', '2026/214 E.', H, U, D);
-  checkShared('kısa özet başlığı içeriği', 'İNCELENEN SES DOSYASI SAYISI', H, U, D);
   checkShared('ASR modeli', 'Xenova/whisper-small', H, U, D);
   checkShared('kayıt: teslim tutanağı', 'MATERYAL TESLİM VE İADE TUTANAĞI', H, U, D);
   checkShared('kayıt: işlem günlüğü', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', H, U, D);
@@ -820,19 +806,6 @@ console.log('\n[Senaryo 19] teknik ortam alanları (v2.222)');
 // Senaryo 20: birleşik RAPOR KÜNYESİ + alan görünürlüğü (v2.336)
 console.log('\n[Senaryo 20] birleşik künye ve alan görünürlüğü (v2.336)');
 {
-  const mk = (report) => baseCase({ report: report || {} });
-  const withImp = mk({ impartiality: 'Tarafsızlığı etkileyen hâl yoktur.' });
-  const H = htmlText(withImp), U = await udfText(withImp), D = await docxText(withImp);
-  checkShared('künye alanı etiketi', REPORT_TEXT.impartialityHeading, H, U, D);
-  checkShared('tarafsızlık beyanı değeri', 'Tarafsızlığı etkileyen hâl yoktur.', H, U, D);
-
-  // Alan kapatılınca üç çıktıda da görünmez; VERİ SİLİNMEZ.
-  const off = mk({ fields: { coverFields: { impartiality: false } }, impartiality: 'Gizli beyan' });
-  const Ho = htmlText(off), Uo = await udfText(off), Do = await docxText(off);
-  check(
-    'alan kapatılınca beyan üç çıktıda yok',
-    !Ho.includes('Gizli beyan') && !Uo.includes('Gizli beyan') && !Do.includes('Gizli beyan')
-  );
   // RAPOR İÇİ EKLER elle yazılmaz: EKLER bölümündeki gerçek eklerden türetilir.
   const withAnnex = baseCase({
     report: { annexList: 'ELLE YAZILMIŞ EK' },
@@ -843,11 +816,6 @@ console.log('\n[Senaryo 20] birleşik künye ve alan görünürlüğü (v2.336)'
   check(
     'elle yazılan ek listesi kullanılmaz',
     !Ha.includes('ELLE YAZILMIŞ EK') && !Ua.includes('ELLE YAZILMIŞ EK') && !Da.includes('ELLE YAZILMIŞ EK')
-  );
-  // Keşif sözcüğü raporda yok: tek anlam İNCELEME TARİHİ.
-  check(
-    'keşif ifadesi kaldırıldı',
-    !Ha.includes('KEŞİF') && !Ua.includes('KEŞİF') && !Da.includes('KEŞİF') && Ha.includes('İNCELEME TARİHİ')
   );
 }
 
@@ -1910,8 +1878,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     assignmentScope: 'KAPSAM İŞARETİ'
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('künye dava konusu etiketi', 'DAVA KONUSU', H, U, D);
-  checkShared('künye dava konusu değeri', SUBJ, H, U, D);
   // §1 bloğu: kapsam işaretinden sonraki 400 karakter.
   const sec = (s) => {
     const i = s.indexOf('KAPSAM İŞARETİ');
@@ -1927,9 +1893,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   for (const [name, out] of [['HTML', H2], ['UDF', U2], ['DOCX', D2]]) {
     check(`inceleme konusu boşsa satır yok (${name})`, !sec(out).includes('İnceleme konusu:'), sec(out).replace(/\s+/g, ' ').slice(0, 90));
   }
-
-  const c3 = __schemaMod.normalizeCase({ ...withMaterial(), reportType: 'ceza', subject: 'Hırsızlık suçuna ilişkin inceleme' });
-  check('ceza türünde künye etiketi İNCELEME KONUSU', htmlText(c3).includes('İNCELEME KONUSU'));
 }
 
 // Senaryo 56: çalışma notları rapora SIZMAZ (v2.356). Not kişisel defterdir;
@@ -1955,28 +1918,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   // Paket çıktısında (dışa aktarım) istenirse çıkarılabilir; kopya üretir.
   const stripped = __schemaMod.caseWithoutNotebook(c);
   check('paket kopyası notsuz', stripped.notebook.length === 0 && c.notebook.length === 2);
-}
-
-// Senaryo 57: rapor özeti girişi düzenlenebilir (v2.359). Dosyaya özel metin
-// varsa o; yoksa kullanıcı varsayılanı; o da yoksa kod metni. Üç çıktı aynı.
-{
-  console.log('\n[Senaryo 57] rapor özeti girişi (v2.359)');
-  const own = __schemaMod.normalizeCase({
-    ...withMaterial(),
-    report: { sections: { summary: true }, summaryIntroText: 'DOSYAYA ÖZEL ÖZET GİRİŞİ' }
-  });
-  const H = htmlText(own), U = await udfText(own), D = await docxText(own);
-  checkShared('dosyaya özel özet girişi', 'DOSYAYA ÖZEL ÖZET GİRİŞİ', H, U, D);
-
-  localStorageStub.setItem('akis.defaults', JSON.stringify({ summaryIntro: 'KULLANICI ÖZET GİRİŞİ' }));
-  const plain = __schemaMod.normalizeCase({ ...withMaterial(), report: { sections: { summary: true } } });
-  const H2 = htmlText(plain), U2 = await udfText(plain), D2 = await docxText(plain);
-  checkShared('kullanıcı varsayılanı kullanılır', 'KULLANICI ÖZET GİRİŞİ', H2, U2, D2);
-  check('dosyaya özel metin varsayılanı ezmez', !H2.includes('DOSYAYA ÖZEL ÖZET GİRİŞİ'));
-
-  localStorageStub.removeItem('akis.defaults');
-  const H3 = htmlText(__schemaMod.normalizeCase({ ...withMaterial(), report: { sections: { summary: true } } }));
-  check('varsayılan silinince kod metni döner', H3.includes('Aşağıdaki özet') && !H3.includes('KULLANICI ÖZET GİRİŞİ'));
 }
 
 // Senaryo 59: tablo stili (v2.372). DOCX tablo kenarlığı stile göre değişir;
@@ -2166,14 +2107,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('üst bilgide Dosya No yok', !/Dosya No/.test(d1.hdr));
   check('alt bilgide uzmanlık alanı yok', !/56\.12/.test(d1.ftr));
   check('sayfa numarası 1den başlar', /<w:pgNumType w:start="1"\/>/.test(d1.doc));
-  check('künye kenarlıksız (dikey bölme yok)', /<w:tblBorders><w:top w:val="nil"\/><w:left w:val="nil"\/>/.test(d1.doc));
-  check('künye etiketleri korunur', /DOSYA NO/.test(d1.doc) && /DAVA KONUSU/.test(d1.doc) && /TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI/.test(d1.doc));
-  check('künye mahkeme adı (kesme işaretsiz)', /Antalya 4\. Asliye Hukuk Mahkemesi/.test(d1.doc));
   check('nötr tablo: açık gri başlık', /w:shd w:fill="EDF1F5"/.test(d1.doc));
   check('nötr tablo: koyu mavi dolgu YOK', !/w:shd w:fill="1C426B"/.test(d1.doc));
-  const d2 = await doc(mk({ coverFields: 'classic', tableTheme: 'classic' }));
+  const d2 = await doc(mk({ tableTheme: 'classic' }));
   check('klasik tema: koyu mavi başlık dolgusu', /w:shd w:fill="1C426B"/.test(d2.doc));
-  check('klasik künye: etiket sütunu gölgeli', /w:shd w:fill="EAF0F6"/.test(d2.doc));
 
   // UDF: aynı tercihler metin/XML düzeyinde.
   const udf = async (c) => {
@@ -2184,15 +2121,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     return zip.file('content.xml').async('string');
   };
   const u1 = await udf(mk());
-  check('UDF künye etiketleri', /DOSYA NO: /.test(u1) && /DAVACI: /.test(u1));
   check('UDF nötr tablo: açık başlık dolgusu', /fillColor="-1380106"/.test(u1));
   check('UDF nötr: koyu mavi başlık dolgusu YOK', !/fillColor="-14925205"/.test(u1));
-  const u2 = await udf(mk({ coverFields: 'classic', tableTheme: 'classic' }));
+  const u2 = await udf(mk({ tableTheme: 'classic' }));
   check('UDF klasik: koyu mavi başlık dolgusu', /fillColor="-14925205"/.test(u2));
-
-  // Üç çıktı aynı metin (künye).
-  const H = htmlText(mk()), U = await udfText(mk()), D = await docxText(mk());
-  checkShared('künye mahkeme adı (üç çıktı)', 'Antalya 4. Asliye Hukuk Mahkemesi', H, U, D);
 }
 
 // Senaryo 65: BÖLÜM ARŞİVİ (v2.389). Arşivli bölüm ÜÇ çıktıda da yoktur;
@@ -2356,12 +2288,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // bu senaryoda açılır. Künye satırı her durumda yazılır.
   const c = { ...withMaterial(), report: { no: 'R-2026-TEST01', sections: { signature: true } } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('künye RAPOR NO etiketi', 'RAPOR NO', H, U, D);
-  checkShared('rapor no değeri', 'R-2026-TEST01', H, U, D);
-  checkShared('dosya numarası ayrı kalır', '2026/214 E.', H, U, D);
   checkShared('sicil etiketi birleşik', 'Bilirkişilik Sicil No: R-1', H, U, D);
-  // 56.12 UZMANLIK KODUDUR; rapor no ile karışmaz (uzmanlık satırı kapakta).
-  checkShared('56.12 uzmanlık satırı korunur', '56.12', H, U, D);
 }
 // Senaryo 70 (v2.402): MADDİ UNSURLAR ağacı üç çıktıda aynı; zarf açma
 // tutanağı ayrı belge. Teknik envanter TABLOSU ile karışmaz.
@@ -2467,10 +2394,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   m.voiceCheck = { ok: true, outliers: [{ index: 0 }] };
   m.origin = { embedded: { software: 'PhoneRecorder' } };
   m.segments[0].silence = { ok: true, schema: 2, ratio: 0.3 };
-  base.report = {
-    sections: { summary: true },
-    summaryIntroText: 'Birinci paragraf.\n\nİkinci paragraf.'
-  };
+  base.report = {};
   const c = S.normalizeCase(base);
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
@@ -2483,9 +2407,6 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım.', H, U, D);
   checkShared('yöntem 2. paragraf', 'İlk metin taslağının hazırlanmasında', H, U, D);
   checkShared('yöntem 3. paragraf', 'Dosyalar için SHA-256 özeti hesaplanmışsa', H, U, D);
-  // 3) Çok paragraflı özet: iki paragraf da üç çıktıda.
-  checkShared('özet 1. paragraf', 'Birinci paragraf.', H, U, D);
-  checkShared('özet 2. paragraf', 'İkinci paragraf.', H, U, D);
   // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
   checkShared('sonuç varsayılanı', 'tarafımca yazılır', H, U, D);
   check('sonuç taslağı otomatik girmez', !H.includes('Bu bulgular, yukarıdaki ölçüm') && !U.includes('Bu bulgular, yukarıdaki ölçüm') && !D.includes('Bu bulgular, yukarıdaki ölçüm'));
