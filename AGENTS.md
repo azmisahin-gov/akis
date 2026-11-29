@@ -8,7 +8,7 @@ Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 |---|---|
 | Sürüm | **v2.407** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3146 birim + 565 şema** + rapor/sürüm/tasarım yeşil |
-| Git | `main` (commit + push sonrası doğrulanacak) |
+| Git | `main` = `origin/main` = **984d6f5** (push doğrulandı) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.407** |
 | Açık konu | **v2.408:** rapor eki (annex) katmanı kaldırılsın mı, eski dosyalar gövdeye mi göç ettirilsin? |
 
