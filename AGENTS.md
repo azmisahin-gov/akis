@@ -2,6 +2,24 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
+## ⚠️ SIRADAKİ PLAN — v2.401 → v2.406 (yeni oturum buradan başlar)
+
+**Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
+
+Kısa sıra:
+
+1. **v2.401 — Belge kimliği ve künye:** rapor no (`case.report.no`, `R-<yıl>-<caseShortId>`), kapakta rapor tarihinin altında; dosya no mahkemenin numarası olarak kalır; “Bilirkişilik Sicil No:” her yerde aynı; 56.12 sol altta kalır; QR yok.
+2. **v2.402 — Fizikî materyal:** zarf açma/materyal sayım tutanağı (`openedAt/openedBy/witness`) + rapor “maddi unsurlar” bölümünde cihaz/dosya metin ağacı; teslim/iade tutanakları korunur.
+3. **v2.403 — Terminoloji/dil:** tek terim **“Deşifre”**, süre `dk:sn`, “İLK DUYULMA – SON DUYULMA”, “tarafımca yapılan eşleştirme”, üç parçalı görevlendirme, soru yoksa açık cümle, hukuki/yöntemsel dayanak netliği, sade ölçüm dili.
+4. **v2.404 — Otomatik anlatım:** yapılandırılmış kısa özet, üç paragraflı yöntem, ölçümlerden sınırlılık, gerekçeli sonuç **taslağı**; bilirkişi düzenler; otomatik kanaat yok.
+5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
+6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
+
+> **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; yeni işler **v2.401’den** devam eder.
+> **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.401**.
+
+
+
 ## v2.394 — Çoklu bölüm eki (UYGULANDI)
 
 - `letterAnnexes` artık **birden çok `sections` eki** taşır (EK-2, EK-3…). `＋ Bölüm eki` dialogu grup adı + bölüm seçimi ister (`#annexGroupDialog`); otomatik “Teknik Bilgiler” kümesi **yoktur**.

@@ -11,6 +11,9 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 > **DURUM (mevcut v2.394):** **v2.394 yeniden uygulandı** (çoklu bölüm eki).
 > v2.395 ve v2.396–v2.400 **geri alındı**. Aşağıdaki eski v2.394–v2.400
 > başlıkları **tarihseldır**.
+> **Sıradaki plan:** v2.401 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+
 
 ## v2.394 — Çoklu bölüm eki (TAMAMLANDI)
 
