@@ -328,7 +328,9 @@ const REQUIRED_IDS = [
   // v2.361 — rapor metinleri ayrı pencere.
   ['metinler penceresi', 'textsDialog'],
   ['metinler bağlantısı', 'openTextsBtn'],
-  ['rapor metinleri düğmesi', 'reportTextsBtn']
+  ['rapor metinleri düğmesi', 'reportTextsBtn'],
+  // v2.401 — belge kimliği: rapor no alanı (JS #reportNo arıyor).
+  ['rapor no alanı', 'reportNo']
   // `defaultsSearch` JS ile üretilir (statik HTML'de yok); tasarim [2dv] denetler.
 ];
 for (const [label, id] of REQUIRED_IDS) {

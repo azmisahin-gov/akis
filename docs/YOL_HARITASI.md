@@ -2,16 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.394.**
+yazılır. **Güncel sürüm: v2.401.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.394):** **v2.394 yeniden uygulandı** (çoklu bölüm eki).
-> v2.395 ve v2.396–v2.400 **geri alındı**. Aşağıdaki eski v2.394–v2.400
-> başlıkları **tarihseldır**.
-> **Sıradaki plan:** v2.401 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.401):** **v2.401 uygulandı** (belge kimliği + birleşik sicil
+> etiketi). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki plan:** v2.402 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.401 — Belge kimliği ve künye tutarlılığı (TAMAMLANDI)
+
+- `case.report.no`: `R-<yıl>-<kısa kimlik>` (ör. `R-2026-A1B2C3`); ilk üretimde
+  yazılır, her açılışta değişmez. Dosya numarasından ve 56.12 kodundan AYRIDIR.
+- Kapakta **RAPOR TARİHİ'nin altında**; künyede `RAPOR NO` satırı.
+- Dosya bilgileri → Bilirkişi künyesi → **Rapor no** (elle yazılan korunur;
+  `noManual`). Elle yazılan rapor no dosyayı dolu sayar; otomatik türetilen saymaz.
+- Sicil etiketi **tek kaynak**: `Bilirkişilik Sicil No` (künye, rapor imzası, üst yazı).
+- Üç çıktı aynı: `rapor` Senaryo 69; birim [195].
 
 
 

@@ -619,6 +619,7 @@ export const REPORT_FIELD_DEFS = {
     { key: 'dueDate' },
     { key: 'inspectionDate' },
     { key: 'reportDate' },
+    { key: 'reportNo' },
     { key: 'expertName' },
     { key: 'expertTitle' },
     { key: 'expertField' },
@@ -1907,6 +1908,11 @@ export function emptyCase(over = {}) {
     // Rapor
     report: {
       date: '',
+      // BELGE KİMLİĞİ (v2.401): rapor numarası. İlk üretimde yazılır ve
+      // her açılışta DEĞİŞMEZ; dosya numarası (mahkemenin numarası) DEĞİLDİR.
+      // `noManual`: kullanıcı elle yazdıysa otomatik üretim onu EZMEZ.
+      no: '',
+      noManual: false,
       // Gömülü metadata (cihaz beyanı) rapora girsin mi? VARSAYILAN KAPALI:
       // beyan niteliğindedir, kullanıcı bilinçli açmalıdır.
       includeEmbedded: false,
@@ -3207,6 +3213,8 @@ export function normalizeCase(src = {}) {
     disks: (Array.isArray(c.disks) ? c.disks : []).filter(isObj).map((d) => ({ ...d, id: d.id || newId('dk') })),
     report: {
       date: str(report.date || c.reportDate),
+      no: str(report.no || c.reportNo),
+      noManual: report.noManual === true,
       includeEmbedded: !!report.includeEmbedded,
       speakerMethod: !!report.speakerMethod,
       methodText: str(report.methodText ?? c.methodText),
@@ -3986,7 +3994,7 @@ export function mergeCases(mine, theirs) {
     ['parties', ['plaintiff', 'plaintiffCounsel', 'defendant', 'defendantCounsel']],
     ['expert', ['name', 'title', 'registryNo', 'field']],
     ['assignment', ['date', 'dueDate', 'durationDays', 'scope', 'body']],
-    ['report', ['date', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']]
+    ['report', ['date', 'no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']]
   ]) {
     const mg = mine[group] || {};
     const tg = theirs[group] || {};
@@ -4391,7 +4399,7 @@ export function compareCases(mine, theirs) {
   };
   for (const k of ['court', 'fileNo', 'subject', 'examinationSubject', 'caseDate', 'inspectionDate', 'reportType', 'status']) cmpField(null, k, k);
   for (const [g, keys] of [
-    ['report', ['methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
+    ['report', ['no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
     ['assignment', ['scope', 'body']]
   ]) {
     for (const k of keys) cmpField(g, k, `${g}.${k}`);

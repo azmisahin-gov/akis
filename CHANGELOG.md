@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.394.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.401.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.401 — Belge kimliği ve künye tutarlılığı
+
+**KULLANICI NE GÖRECEK:** Her dosyada artık **RAPOR NO** var (ör. `R-2026-A1B2C3`).
+Kapakta **RAPOR TARİHİ'nin hemen altında** görünür; dosya numarasıyla (mahkemenin
+numarası) karışmaz ve **56.12 uzmanlık kodu değildir**. Rapor no ilk üretimde
+yazılır, her açılışta değişmez. **Dosya bilgileri → Bilirkişi künyesi → Rapor no**
+alanından elle değiştirebilirsiniz; elle yazdığınız değer korunur. **Sicil
+numarası** etiketi her yerde aynı: **Bilirkişilik Sicil No** (önce “Sicil No”,
+“BİLİRKİŞİ SİCİL NO” gibi farklı yazımlar vardı). QR **yoktur**; doğrulanabilir
+hash sayfası olmadan süs olurdu.
+
+- `case.report.no` + `case.report.noManual` (schema). Biçim `R-<yıl>-<kısa kimlik>`;
+  yıl dosya açılışından (`createdAt`, yoksa rapor tarihi, yoksa bu yıl). Biçim ve
+  türetme `reportNoFor`/`reportNoYear` (app.js) — TEK KAYNAK.
+- Yeni dosyada **ilk üretimde yazılır** (`freshCase`); mevcut dosyada `report.no`
+  boşsa aynı değer türetilir (deterministik, kimlikten).
+- **Kapak/künye:** `reportRows` içine `reportNo` satırı; `REPORT_FIELD_DEFS.coverFields`
+  +20. alan; `KUNYE_PAIRS` ile **rapor tarihinin altında (sağ sütun)**. Üç çıktı
+  (HTML/DOCX/UDF) aynı satırı basar.
+- **Dosya bilgileri çekmecesi:** `#reportNo` alanı; `CASE_MIRROR` ile
+  `reportNo ↔ report.no`. Elle değişiklik `noManual` yazar; otomatik üretim ezmez.
+  Elle yazılan rapor no **dosyayı dolu sayar** (`isEmptyCase`); otomatik türetilen
+  saymaz (hayalet dosya olmaz).
+- **Sicil etiketi tek kaynak:** `REPORT_TEXT.registryNoLabel` → künye
+  (`BİLİRKİŞİLİK SİCİL NO`), rapor imza bloğu ve DOCX/UDF (`Bilirkişilik Sicil No`),
+  üst yazı (`Bilirkişilik Sicil No:`). `signatureRegistry` kaldırıldı.
+- **Dosya no ↔ rapor no:** dosya numarası üst bilgide/sol üstte kalır; 56.12 sol
+  altta kalır. Birleştirme/önizleme `report.no` taşır (sessiz ezme yok).
+- **Test:** `birim [195]` (23 kontrol), `rapor` Senaryo 69 (üç çıktı aynı),
+  `surum` kimlikleri (`#reportNo`). Önceki künye alanı sayısı 19 → **20**.
 
 ## v2.394 — Çoklu bölüm eki (yeniden uygulama)
 

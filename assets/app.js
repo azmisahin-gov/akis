@@ -176,15 +176,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.394';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.394';
+} from './schema.js?v=2.401';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.401';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.394';
+const APP_VERSION = '2.401';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -410,7 +410,10 @@ const REPORT_TEXT = {
   emptySpeaker: 'Belirtilmemiş',
   timeDash: '—',
   signatureLabel: 'İmza',
-  signatureRegistry: 'Sicil No',
+  // BELGE KİMLİĞİ (v2.401): sicil numarası etiketi TEK KAYNAK. Rapor imza
+  // bloğu, künye ve üst yazı aynı etiketi kullanır (rapor no ile karışmaz).
+  registryNoLabel: 'Bilirkişilik Sicil No',
+  reportNoLabel: 'Rapor No',
   evidenceWarningPrefix: 'Çözümleme uyarısı:',
   languageWarningPrefix: 'Kontrol uyarısı:',
   fileMissing: 'Dosya numarası girilmemiştir',
@@ -1641,6 +1644,8 @@ function freshCase() {
     // kod iç içe alanı kullanmalı; bunlar yalnız eski çağrılar içindir.
     synthetic: false
   };
+  // v2.401 — BELGE KİMLİĞİ: rapor numarası ilk üretimde yazılır.
+  c.report.no = reportNoFor(c);
   // v2.394 — YENİ dosya: bölümler önerilen gruplarla gelir (EK-2…). Kullanıcı
   // gereksiz grubu siler; bölümler o zaman rapora döner. Arşivli bölüm girmez.
   c.letterAnnexes = defaultLetterAnnexes(c);
@@ -1665,6 +1670,7 @@ const CASE_MIRROR = [
   ['registryNo', 'expert', 'registryNo'],
   ['expertField', 'expert', 'field'],
   ['reportDate', 'report', 'date'],
+  ['reportNo', 'report', 'no'],
   ['methodText', 'report', 'methodText'],
   // ÖZET GİRİŞİ (v2.359): bölüm düzenleyici düz alan yazar; asıl veri
   // `report.summaryIntroText`. Eşleme olmadan yazma SESSİZCE kaybolurdu.
@@ -2357,7 +2363,8 @@ const CASE_FIELDS = [
   'expertTitle',
   'registryNo',
   'expertField',
-  'reportDate'
+  'reportDate',
+  'reportNo'
 ];
 function applyAutoDueDate(c, opts = {}) {
   if (!c) return '';
@@ -2396,6 +2403,10 @@ function populateCaseForm() {
     const el = $(`#${k}`);
     if (el) el.value = c[k] ?? '';
   }
+  // Rapor no türetilmişse GÖRÜNÜR değer olarak yazılır; model boş kalırsa
+  // ilk düzenlemede kaydedilir (boş taslak kuralını bozmaz).
+  const noEl = $('#reportNo');
+  if (noEl) noEl.value = reportNoFor(c);
   // Görevlendirme tarihi boşsa yalnız GÖRÜNÜR varsayılan: bugün. Model boş
   // kalır; aksi hâlde "boş taslak kayda yazılmaz" kuralı (v2.109) bozulurdu.
   const ad = $('#assignmentDate');
@@ -2538,7 +2549,7 @@ function updateCaseName(c) {
 function readCaseForm() {
   const c = currentCase();
   if (!c) return;
-  const prev = { date: c.assignmentDate, duration: c.assignmentDurationDays, due: c.dueDate };
+  const prev = { date: c.assignmentDate, duration: c.assignmentDurationDays, due: c.dueDate, no: c.reportNo };
   for (const k of CASE_FIELDS) {
     const el = $(`#${k}`);
     if (el) c[k] = el.value;
@@ -2550,6 +2561,8 @@ function readCaseForm() {
   const dateChanged = String(c.assignmentDate || '') !== String(prev.date || '');
   const durChanged = String(c.assignmentDurationDays || '') !== String(prev.duration || '');
   if (dueChanged) c.assignment.dueDateManual = !!String(c.dueDate || '').trim();
+  // Elle yazılan rapor no KORUNUR: otomatik üretim onu ezmez (v2.401).
+  if (String(c.reportNo || '') !== String(prev.no || '')) c.report.noManual = !!String(c.reportNo || '').trim();
   else if ((dateChanged || durChanged) && !c.assignment.dueDateManual) applyAutoDueDate(c);
   updateDueDateHint(c);
   applyRoleLabels(c.reportType);
@@ -14095,10 +14108,11 @@ function reportRows(c) {
     // "Keşif" bu uzmanlık alanında yapılmaz; tek anlam: İNCELEME TARİHİ.
     { key: 'inspectionDate', label: 'İNCELEME TARİHİ', value: niceDate(c.inspectionDate) },
     { key: 'reportDate', label: 'RAPOR TARİHİ', value: niceDate(c.reportDate) },
+    { key: 'reportNo', label: REPORT_TEXT.reportNoLabel, value: reportNoFor(c) },
     { key: 'expertName', label: 'BİLİRKİŞİ ADI SOYADI', value: c.expertName },
     { key: 'expertTitle', label: REPORT_TEXT.expertTitleHeading, value: c.expertTitle || REPORT_TEXT.defaultTitle },
     { key: 'expertField', label: REPORT_TEXT.expertFieldHeading, value: String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD },
-    { key: 'registryNo', label: 'BİLİRKİŞİ SİCİL NO', value: c.registryNo },
+    { key: 'registryNo', label: REPORT_TEXT.registryNoLabel, value: c.registryNo },
     // EK LİSTESİ elle yazılmaz: EKLER bölümündeki gerçek eklerden türetilir.
     { key: 'impartiality', label: REPORT_TEXT.impartialityHeading, value: (c.report && c.report.impartiality) || '' }
   ].map((row) => ({ ...row, label: up(row.label) }));
@@ -14115,6 +14129,7 @@ function frontRowsFor(c, section, rows) {
 const KUNYE_PAIRS = [
   ['fileNo', 'assignmentDate'],
   ['court', 'reportDate'],
+  [null, 'reportNo'],
   ['expertName', 'registryNo'],
   ['plaintiff', 'defendant'],
   ['caseDate', 'inspectionDate'],
@@ -18910,7 +18925,7 @@ function renderReport() {
       return out + `</div>`;
     },
     signature: () =>
-      `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.signatureRegistry)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br><span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(c.fileNo || REPORT_TEXT.fileMissing)}</span><span>Rapor tarihi: ${esc(niceDate(c.reportDate))}</span></div>`
+      `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br><span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(c.fileNo || REPORT_TEXT.fileMissing)}</span><span>Rapor tarihi: ${esc(niceDate(c.reportDate))}</span></div>`
   };
 
   // Her bölüm `data-report-key` ile sarılır (v2.231): belgede tıklayınca
@@ -19640,7 +19655,7 @@ function docxXml(c) {
       return out;
     },
     signature: () =>
-      `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || 'BİLİRKİŞİ', { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.signatureRegistry}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`
+      `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || 'BİLİRKİŞİ', { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`
   };
 
   const pageBreakPara = '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
@@ -20506,7 +20521,7 @@ async function udfDocument(opts = {}) {
       );
       el.push(paragraph(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 10, align: 2, after: 2 }));
       el.push(
-        paragraph(`${REPORT_TEXT.signatureRegistry}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, {
+        paragraph(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, {
           size: 10,
           align: 2,
           after: 2
@@ -20672,6 +20687,9 @@ function isEmptyCase(c) {
     c.expert?.registryNo,
     c.report?.conclusionText,
     c.report?.limitationsText,
+    // v2.401: ELLE yazılan rapor no kullanıcı verisidir; otomatik türetilen
+    // rapor no boş dosyayı DOLDURMAZ (hayalet dosya olmaz).
+    c.report?.noManual ? c.report?.no : '',
     // Üst yazı kullanıcı verisi (v2.387): yalnız YAZILAN alanlar; otomatik tarih sayılmaz.
     c.letter?.place,
     c.letter?.addressee,
@@ -20822,6 +20840,22 @@ function caseShortId(c) {
   const id = String((c && c.id) || '');
   if (!id) return '';
   return id.length > 6 ? id.slice(-6) : id;
+}
+// BELGE KİMLİĞİ (v2.401): rapor numarası. Mahkemenin dosya numarasından
+// AYRIDIR ve 56.12 uzmanlık kodu DEĞİLDİR. `report.no` yoksa dosya açılış
+// yılı + kısa kimlikten türetilir; aynı dosyada her açılışta AYNI değeri verir.
+// Yeni dosyada ilk üretimde yazılır (`freshCase`), böylece yıl değişse de sabit
+// kalır. QR yoktur (doğrulanabilir sayfa olmadan süs olur).
+function reportNoYear(c) {
+  const src = String((c && (c.createdAt || (c.report && c.report.date) || c.reportDate)) || '');
+  const m = src.match(/(\d{4})/);
+  return m ? m[1] : String(new Date().getFullYear());
+}
+function reportNoFor(c) {
+  const stored = String((c && c.report && c.report.no) || '').trim();
+  if (stored) return stored;
+  const short = caseShortId(c).toLocaleUpperCase('tr-TR');
+  return short ? `R-${reportNoYear(c)}-${short}` : '';
 }
 // Ekranda görünen dosya adı. Dosya numarası varsa yalnız o; yoksa ad + kısa
 // kimlik (aynı adlı iki dosya birbirinden ayrılabilsin).
@@ -25723,6 +25757,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.401': {
+    title: 'Belge kimliği: rapor numarası ve birleşik sicil etiketi',
+    body:
+      'Her dosyaya ayrı bir RAPOR NO verilir (ör. R-2026-A1B2C3). Bu numara mahkemenin DOSYA NUMARASINDAN ayrıdır ve 56.12 uzmanlık kodu değildir. Rapor no kapakta RAPOR TARİHİ’nin hemen altında görünür; ilk üretimde yazılır ve her açılışta değişmez. Dosya bilgileri → Bilirkişi künyesi altındaki “Rapor no” alanından elle değiştirebilirsiniz; elle yazdığınız değer korunur, otomatik öneri onu ezmez. Sicil numarası etiketi artık her yerde aynıdır: “Bilirkişilik Sicil No”. Dosya numarası üst bilgide olduğu gibi kalır. Kanıt, deşifre ve onaylar değişmez.'
+  },
   '2.394': {
     title: 'Çoklu bölüm eki: EK-2, EK-3… artık siz oluşturuyorsunuz',
     body:

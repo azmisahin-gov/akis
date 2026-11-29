@@ -2,21 +2,57 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.401 → v2.406 (yeni oturum buradan başlar)
+## ⚠️ SIRADAKİ PLAN — v2.402 → v2.406 (v2.401 uygulandı)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
 Kısa sıra:
 
-1. **v2.401 — Belge kimliği ve künye:** rapor no (`case.report.no`, `R-<yıl>-<caseShortId>`), kapakta rapor tarihinin altında; dosya no mahkemenin numarası olarak kalır; “Bilirkişilik Sicil No:” her yerde aynı; 56.12 sol altta kalır; QR yok.
+1. ~~**v2.401 — Belge kimliği ve künye**~~ **UYGULANDI** (aşağıdaki v2.401 devir notu).
 2. **v2.402 — Fizikî materyal:** zarf açma/materyal sayım tutanağı (`openedAt/openedBy/witness`) + rapor “maddi unsurlar” bölümünde cihaz/dosya metin ağacı; teslim/iade tutanakları korunur.
 3. **v2.403 — Terminoloji/dil:** tek terim **“Deşifre”**, süre `dk:sn`, “İLK DUYULMA – SON DUYULMA”, “tarafımca yapılan eşleştirme”, üç parçalı görevlendirme, soru yoksa açık cümle, hukuki/yöntemsel dayanak netliği, sade ölçüm dili.
 4. **v2.404 — Otomatik anlatım:** yapılandırılmış kısa özet, üç paragraflı yöntem, ölçümlerden sınırlılık, gerekçeli sonuç **taslağı**; bilirkişi düzenler; otomatik kanaat yok.
 5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
 6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
 
-> **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; yeni işler **v2.401’den** devam eder.
-> **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.401**.
+> **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
+> **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.401) — Belge kimliği ve künye
+
+| | |
+|---|---|
+| Sürüm | **v2.401** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **2985 birim + 565 şema** + rapor (69 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | v2.402 → v2.406 (`docs/SIRADAKI_PLAN.md`) |
+
+### Ne yapıldı
+- **Rapor no:** `case.report.no` (`R-<yıl>-<kısa kimlik>`, ör. `R-2026-A1B2C3`) +
+  `case.report.noManual`. `freshCase` ilk üretimde yazar; her açılışta **değişmez**.
+  Mevcut dosyada boşsa `reportNoFor` **deterministik** türetir (createdAt yılı +
+  `caseShortId`). **Dosya numarası** (mahkemenin numarası) ve **56.12 kodundan**
+  AYRIDIR; QR yoktur.
+- **Kapak/künye:** `reportRows` → `reportNo` satırı (RAPOR TARİHİ'nin hemen
+  ardından); `REPORT_FIELD_DEFS.coverFields` 19 → **20**; `KUNYE_PAIRS` ile rapor
+  tarihinin **altında sağ sütun**. Üç çıktı aynı (`rapor` Senaryo 69).
+- **Düzenleme:** Dosya bilgileri → Bilirkişi künyesi → **Rapor no** (`#reportNo`);
+  `CASE_MIRROR` `['reportNo','report','no']`. Elle yazım `noManual` işaretler ve
+  **korunur**; otomatik üretim ezmez.
+- **Sicil etiketi tek kaynak:** `REPORT_TEXT.registryNoLabel = 'Bilirkişilik Sicil No'`
+  (künye `BİLİRKİŞİLİK SİCİL NO`, imza/DOCX/UDF `Bilirkişilik Sicil No`; üst yazı
+  `Bilirkişilik Sicil No:`). `signatureRegistry` kaldırıldı.
+- Birleştirme/önizleme `report.no` taşır (sessiz ezme yok).
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **Rapor no ≠ dosya no ≠ 56.12.** Dosya no mahkemenin numarası (üst bilgi sol),
+   rapor no belge kimliği (kapak/künye), 56.12 uzmanlık kodu (sol alt). Karıştırma.
+2. **Rapor no ilk üretimde yazılır ve sabittir.** `reportNoFor` depolanan değeri
+   her zaman önceler; türetme yalnız boşsa ve **deterministik**tir.
+3. **Elle yazılan rapor no korunur.** `noManual` bayrağı; otomatik öneri onu ezmez.
+4. **Sicil etiketi TEK KAYNAK** (`REPORT_TEXT.registryNoLabel`); yeni bir çıktı
+   yolu eklerken kopya etiket yazma.
+5. **Elle yazılan rapor no dosya verisidir** (`isEmptyCase`); otomatik türetilen
+   değil — boş taslak hayalet dosya üretmez (v2.109).
 
 
 
@@ -2597,7 +2633,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.394.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.401.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

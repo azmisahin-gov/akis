@@ -2336,5 +2336,20 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 3, uSeg ? String(uSeg) : '');
 }
 
+// Senaryo 69 (v2.401): BELGE KİMLİĞİ — rapor no kapak/künyede; DOSYA NUMARASI
+// ayrı kalır; sicil etiketi tek kaynak. Üç çıktı aynı metni üretir.
+{
+  console.log('\n[Senaryo 69] belge kimliği: rapor no + sicil etiketi (v2.401)');
+  // İmza bloğu varsayılan KAPALI (def:false); sicil etiketini sınamak için
+  // bu senaryoda açılır. Künye satırı her durumda yazılır.
+  const c = { ...withMaterial(), report: { no: 'R-2026-TEST01', sections: { signature: true } } };
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('künye RAPOR NO etiketi', 'RAPOR NO', H, U, D);
+  checkShared('rapor no değeri', 'R-2026-TEST01', H, U, D);
+  checkShared('dosya numarası ayrı kalır', '2026/214 E.', H, U, D);
+  checkShared('sicil etiketi birleşik', 'Bilirkişilik Sicil No: R-1', H, U, D);
+  // 56.12 UZMANLIK KODUDUR; rapor no ile karışmaz (uzmanlık satırı kapakta).
+  checkShared('56.12 uzmanlık satırı korunur', '56.12', H, U, D);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

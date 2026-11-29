@@ -1,4 +1,4 @@
-# Özellikler (v2.394 — mevcut durum)
+# Özellikler (v2.401 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1342,3 +1342,15 @@ Rapor ayarları → **Biçim → Alan görünümü**. Künye alanları **Yan yan
 ## Kâğıttan ⚙: bölüm → ayar grubu (v2.395)
 
 Rapor kâğıdında ayarı olan bölüm başlıklarında **⚙** düğmesi vardır. Basınca sağ **rapor ayarları** çekmecesi açılır, ilgili sekme seçilir ve o bölümün ayar grubu (künye alanları ya da tablo sütunları) kısa süre vurgulanır. Eşlemesi olmayan bölümde ⚙ çizilmez. ⚙ yalnız ekranda; yazdırma/PDF, DOCX ve UDF çıktısında görünmez.
+
+## Belge kimliği ve künye (v2.401)
+
+Her dosyaya mahkemenin **dosya numarasından ayrı** bir **rapor no** verilir
+(`R-<yıl>-<kısa kimlik>`, ör. `R-2026-A1B2C3`). Rapor no kapakta **RAPOR
+TARİHİ'nin hemen altında** görünür; ilk üretimde yazılır ve her açılışta
+değişmez. Dosya bilgileri → **Bilirkişi künyesi** altındaki **Rapor no**
+alanından elle değiştirilebilir; elle yazılan değer korunur (otomatik öneri
+onu ezmez). **Dosya numarası** (mahkemenin numarası) üst bilgide kalır; **56.12**
+uzmanlık kodu sol alttadır ve rapor no ile karışmaz. Sicil numarası etiketi her
+yerde aynıdır: **Bilirkişilik Sicil No**. QR yoktur (doğrulanabilir hash sayfası
+olmadan süs olur).

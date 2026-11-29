@@ -109,7 +109,7 @@ const EXPOSE = [
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
   'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
-  'canArchiveCase', 'caseShortId', 'caseDisplayName',
+  'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear',
   'casesForStorage',
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
@@ -7439,7 +7439,7 @@ console.log('[163] Ön bölüm alan görünürlüğü ve künye (v2.336)');
   // farklı değer gösteriyordu ("56.12 – …" / "56.12"); özet süreleri birimsizdi.
   const defs = T.REPORT_FIELD_DEFS;
   eq('alan tanımları var', !!(defs && defs.coverFields && defs.summary), true);
-  eq('künye alanı sayısı', defs.coverFields.length, 19);
+  eq('künye alanı sayısı', defs.coverFields.length, 20);
   eq('künyede unvan alanı var', defs.coverFields.some((d) => d.key === 'expertTitle'), true);
   eq('özet alanı sayısı', defs.summary.length, 7);
 
@@ -8477,6 +8477,54 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   const archived = new Set(S.DEFAULT_ARCHIVED_SECTIONS || []);
   eq('arşivli bölüm varsayılan gruba girmez', [...moved].some((k) => archived.has(k)), false);
   eq('bölümler tek sahipli', [...moved].every((k) => !!S.letterSectionOwner(fresh.letterAnnexes, k)), true);
+}
+// [195] v2.401 — BELGE KİMLİĞİ: rapor no + sicil etiketi tek kaynak.
+{
+  console.log('\n[195] Belge kimliği ve künye (v2.401)');
+  const S = __schemaMod;
+  // Yeni dosyada rapor no İLK ÜRETİMDE yazılır; biçim R-<yıl>-<kısa kimlik>.
+  const fresh = T.freshCase();
+  eq('rapor no üretildi', /^R-\d{4}-[A-Z0-9]+$/.test(fresh.report.no), true);
+  eq('rapor no dosya numarası değil', fresh.report.no !== fresh.fileNo, true);
+  // Her açılışta DEĞİŞMEZ.
+  eq('rapor no sabit', T.reportNoFor(fresh), fresh.report.no);
+  // Elle yazılan değer korunur (otomatik üretim ezmez).
+  const manual = T.emptyCaseForTest({ id: 'rno1' });
+  manual.report = { date: '2026-02-10', no: 'R-2026-ÖZEL-1', noManual: true };
+  eq('elle yazılan rapor no korunur', T.reportNoFor(manual), 'R-2026-ÖZEL-1');
+  // Türetme: aynı dosyada deterministik.
+  const legacy = T.emptyCaseForTest({ id: 'abc123', createdAt: '2025-06-01T10:00:00.000Z', report: { date: '' } });
+  eq('türetilen rapor no yıl + kısa kimlik', T.reportNoFor(legacy), 'R-2025-ABC123');
+  eq('türetme deterministik', T.reportNoFor(legacy), T.reportNoFor(legacy));
+  // Kimlik yoksa UYDURMA yok.
+  eq('kimliksiz rapor no boş', T.reportNoFor({ report: {} }), '');
+
+  // Künye satırı ve sıra: rapor no RAPOR TARİHİ'nin ALTINDA (sağ sütun).
+  const c = T.emptyCaseForTest({ id: 'kunye1', fileNo: '2026/214' });
+  c.court = 'Antalya 4. Asliye Hukuk Mahkemesi';
+  c.reportDate = '2026-02-10';
+  c.report.no = '';
+  const rows = T.reportRows(c);
+  const rn = rows.find((r) => r.key === 'reportNo');
+  eq('künyede rapor no satırı var', !!rn, true);
+  eq('rapor no etiketi büyük harf', rn.label, 'RAPOR NO');
+  eq('rapor no değeri türetilmiş', rn.value, T.reportNoFor(c));
+  const plan = T.coverFieldPlan(c);
+  const idxDate = plan.pairs.findIndex((p) => (p.right && p.right.key === 'reportDate') || (p.left && p.left.key === 'reportDate'));
+  eq('rapor tarihi eşleşmesi var', idxDate >= 0, true);
+  eq('rapor no rapor tarihinin ALTINDA (sonraki satır, sağ)', plan.pairs[idxDate + 1] && plan.pairs[idxDate + 1].right && plan.pairs[idxDate + 1].right.key, 'reportNo');
+
+  // SİCİL etiketi TEK KAYNAK: künye, imza ve üst yazı aynı.
+  eq('sicil etiketi tek kaynak', T.REPORT_TEXT.registryNoLabel, 'Bilirkişilik Sicil No');
+  const regRow = T.reportRows(c).find((r) => r.key === 'registryNo');
+  eq('künyede sicil etiketi birleşik', regRow.label, 'BİLİRKİŞİLİK SİCİL NO');
+  eq('üst yazı sicil etiketi aynı', T.LETTER_TEXT.registryLabel, 'Bilirkişilik Sicil No:');
+  // Şema: rapor no + noManual korunur; düz alan göç eder.
+  const n = S.normalizeCase({ id: 'n1', reportNo: 'R-2020-XYZ', report: { noManual: true } });
+  eq('şema rapor no göçü', n.report.no, 'R-2020-XYZ');
+  eq('şema noManual korunur', n.report.noManual, true);
+  // Tek kaynak: raporda rapor no, DOSYA numarasıyla karışmaz.
+  eq('dosya no ayrı kalır', T.reportRows(c).find((r) => r.key === 'fileNo').value, '2026/214');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
