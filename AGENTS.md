@@ -2,7 +2,7 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.405 → v2.406 (v2.401–v2.404 uygulandı)
+## ⚠️ SIRADAKİ PLAN — v2.406 (v2.401–v2.405 uygulandı)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
@@ -12,11 +12,41 @@ Kısa sıra:
 2. ~~**v2.402 — Fizikî materyal**~~ **UYGULANDI** (aşağıdaki v2.402 devir notu).
 3. ~~**v2.403 — Terminoloji/dil**~~ **UYGULANDI** (aşağıdaki v2.403 devir notu).
 4. ~~**v2.404 — Otomatik anlatım**~~ **UYGULANDI** (aşağıdaki v2.404 devir notu).
-5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
+5. ~~**v2.405 — Teslim**~~ **UYGULANDI** (aşağıdaki v2.405 devir notu).
 6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
 
 > **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
 > **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.405) — Belgeler ve teslim
+
+| | |
+|---|---|
+| Sürüm | **v2.405** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **3128 birim + 565 şema** + rapor (73 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | v2.406 (gizlilik/çıktı kimliği) |
+
+### Ne yapıldı
+- **Belgeler / Teslim penceresi:** belge seti seçimi → ZIP (UDF+DOCX,
+  belgeler.json, SHA256SUMS); UYAP alındısı; imzalı UDF SHA-256 (cihazda);
+  teslim kontrolü.
+- **Şema:** `uyapReceipt`, `signedUdf`, `deliveryRecord`; normalize/merge/compare;
+  `isEmptyCase` alındı+özeti veri sayar.
+- **Kontrol listesi:** `✓/✗/i` + sözcük; “otomatik denetim” kaldırıldı; UYAP,
+  imzalı UDF, belge paketi satırları; üç çıktı aynı.
+- **`.akis` manifesti:** `manifest.json` + `MANIFEST.sha256`; not defteri metni
+  manifeste girmez.
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **UYAP alındısı ve imzalı UDF beyandır.** Uygulama portala göndermez, e-imza
+   üretmez; alan boşsa “Bilgi”, kısmi/geçersizse “Eksik” — uydurma “Tamam” yok.
+2. **İmzalı UDF özeti AYRIDIR:** imza baytları değiştirir; imzasız UDF özetiyle
+   bir tutulmaz. Özet cihazda hesaplanır.
+3. **Kontrol listesi onay değildir.** Sembol tek başına yetmez; sözcük de yazar.
+   “Bilgi” eksik sayılmaz.
+4. **Paket manifesti küçük ve beyan-only:** ses baytları yeniden hash’lenmez;
+   not defteri metni manifeste girmez.
+5. **Belge seçimi oturumluktur**; alındı/hash dosyaya yazılır.
 
 ## YENİ OTURUM DEVRİ (v2.404) — Otomatik anlatım taslakları
 
@@ -2740,7 +2770,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.404.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.405.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

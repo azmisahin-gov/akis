@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.404.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.405.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.405 — Belgeler merkezi ve teslim
+
+**KULLANICI NE GÖRECEK:** Rapor ekranı → **⋯ Diğer → Belgeler / Teslim** tek
+pencerede teslim hazırlığı: belge setini (üst yazı + ekler) seçip **UDF + DOCX**
+ZIP indirme; **UYAP alındısı** (tarih/saat, evrak türü, portal işlem/alındı no,
+gönderilen dosya, not); **imzalı UDF** dosyasının **SHA-256** özeti (cihazda
+hesaplanır); **teslim kontrolü** listesi. Kontrol listesinde durum **✓ Tamam ·
+✗ Eksik · i Bilgi** olarak sembol + sözcükle yazılır; **“otomatik denetim”**
+ifadesi kaldırılmıştır. **`.akis`** paketinin içine `manifest.json` ve
+`MANIFEST.sha256` eklenir. Uygulama portala göndermez, e-imza üretmez.
+
+- **Şema:** `case.uyapReceipt` (at, docType, portalNo, fileName, note),
+  `case.signedUdf` (name, sha256, at, note), `case.deliveryRecord`
+  (lastZipAt, lastZipName). Normalize + birleştirme + önizleme taşır;
+  `isEmptyCase` alındı/özeti veri sayar.
+- **Kontrol listesi:** `deliveryStateSymbol`; EK-5 tablosunda ve pencerede
+  `✓/✗/i` + sözcük. Yeni satırlar: UYAP alındısı, imzalı UDF SHA-256, belge
+  paketi. “Bilgi” eksik değildir; kısmi alındı/geçersiz özet “Eksik”.
+- **Belge seti:** `deliveryDocuments` (üst yazı + `letterAnnexNumbering`);
+  `buildDocumentsZip({include})` seçimli; eski çağrı tümünü alır. ZIP üretilince
+  `deliveryRecord` yazılır.
+- **Paket manifesti:** `packageManifestFor` (saf) + `manifestSumLine` +
+  `sha256HexOfText`; `manifest.json` ve `MANIFEST.sha256` pakete eklenir.
+  Not defteri metni manifeste **girmez**; ses baytları yeniden hash’lenmez.
+- **Pencere:** `#deliveryDialog`; belge seçimi oturumluktur; alındı/hash dosyaya
+  yazılır. Kırpma yok: gövde kaydırılır, tablo sarar.
+- Test: `birim [199]`, `rapor` Senaryo 73, `tasarim [2dj]`.
 
 ## v2.404 — Otomatik anlatım taslakları
 

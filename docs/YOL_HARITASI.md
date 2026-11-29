@@ -2,15 +2,34 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.404.**
+yazılır. **Güncel sürüm: v2.405.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.404):** **v2.404 uygulandı** (otomatik anlatım taslakları).
-> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki plan:** v2.405 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.405):** **v2.405 uygulandı** (belgeler merkezi, UYAP alındısı,
+> imzalı UDF özeti, .akis manifesti, teslim kontrolü). Aşağıdaki eski
+> v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki plan:** v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.405 — Belgeler merkezi ve teslim (TAMAMLANDI)
+
+- **Belgeler / Teslim penceresi** (Rapor → ⋯ Diğer): belge seti seçimi (üst yazı +
+  ekler) → ZIP; **UYAP alındısı** alanları; **imzalı UDF** dosyası + cihazda
+  hesaplanan **SHA-256**; **teslim kontrolü** tablosu.
+- **UYAP alındısı** (`case.uyapReceipt`), **imzalı UDF** (`case.signedUdf`),
+  **belge paketi kaydı** (`case.deliveryRecord`) şemada; normalize/birleştirme/
+  önizleme taşır. Alındı ve imzalı özet **dosya verisidir** (`isEmptyCase`).
+- **Son kontrol listesi:** durum **✓ Tamam · ✗ Eksik · i Bilgi** + sözcük;
+  “otomatik denetim” ifadesi kaldırıldı; UYAP alındısı, imzalı UDF, belge paketi
+  satırları eklendi. Üç çıktı aynı.
+- **`.akis` bütünlük manifesti:** `manifest.json` (`akis.package.v1`; sürüm, tür,
+  kapsam, dosya no/mahkeme, ses SHA-256 özetleri, bölüm sayısı) +
+  `MANIFEST.sha256`. Not defteri metni manifeste girmez.
+- **Belge ZIP seçimi:** `buildDocumentsZip({include})`; eski çağrı tüm belgeleri
+  almaya devam eder. ZIP üretilince `deliveryRecord` güncellenir.
+- Test: `birim [199]`, `rapor` Senaryo 73, `tasarim [2dj]`; `surum` kimlikleri.
 
 ## v2.404 — Otomatik anlatım taslakları (TAMAMLANDI)
 

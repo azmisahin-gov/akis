@@ -159,6 +159,13 @@ import {
   emptyPhysicalItem,
   normalizePhysicalFile,
   physicalFileActive,
+  // TESLİM (v2.405)
+  emptyUyapReceipt,
+  normalizeUyapReceipt,
+  emptySignedUdf,
+  normalizeSignedUdf,
+  emptyDeliveryRecord,
+  normalizeDeliveryRecord,
   physicalItemReturnState,
   physicalCounts,
   physicalMissingItems,
@@ -176,15 +183,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.404';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.404';
+} from './schema.js?v=2.405';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.405';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.404';
+const APP_VERSION = '2.405';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -386,8 +393,10 @@ const REPORT_TEXT = {
   // eksik DEĞİLDİR: o alan isteğe bağlı ya da ölçülemedi (uydurma yok).
   deliveryCheckTitle: 'TESLİM KONTROLÜ',
   deliveryCheckHeaders: ['KONTROL', 'DURUM', 'AÇIKLAMA'],
+  // v2.405 — "otomatik denetim" ifadesi kaldırıldı: bu bir DENETİM LİSTESİdir,
+  // onay değildir. Durum sembolle + metinle yazılır (renk tek başına yetmez).
   deliveryCheckNote:
-    'Bu tablo teslimden önce otomatik denetimdir; elle işaretlenen satır yoktur. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik değildir: alan isteğe bağlıdır ya da ölçüm yapılamamıştır.',
+    'Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır.',
   deliveryCheckStateOk: 'Tamam',
   deliveryCheckStateMissing: 'Eksik',
   deliveryCheckStateInfo: 'Bilgi',
@@ -16492,6 +16501,14 @@ function reportChecklistRows(c) {
 // ayrışırsa kullanıcı hangisine güveneceğini bilemez (v2.156 dersi).
 // Durum: Tamam / Eksik / Bilgi. "Bilgi" eksik DEĞİLDİR (isteğe bağlı alan ya
 // da ölçülemedi); uydurma eksik üretilmez.
+// Durum SÖZCÜĞÜ korunur (erişilebilirlik/okunurluk); tabloda sembolle birlikte
+// gösterilir: "✓ Tamam" · "✗ Eksik" · "i Bilgi".
+function deliveryStateSymbol(state) {
+  const s = String(state || '');
+  if (s === 'Tamam') return '✓';
+  if (s === 'Eksik') return '✗';
+  return 'i';
+}
 function deliveryChecklistRows(c) {
   const okS = REPORT_TEXT.deliveryCheckStateOk;
   const badS = REPORT_TEXT.deliveryCheckStateMissing;
@@ -16568,6 +16585,27 @@ function deliveryChecklistRows(c) {
     const counts = physicalCounts(pf);
     add('Fizikî materyal iadesi', badS, `${counts.missing} materyal iade edilmedi.`);
   }
+  // UYAP ALINDISI (v2.405): kullanıcı beyanı; uygulama portala göndermez.
+  const ur = normalizeUyapReceipt(box.uyapReceipt);
+  const urFilled = txt(ur.at) || txt(ur.portalNo) || txt(ur.docType) || txt(ur.fileName);
+  if (!urFilled) add('UYAP alındısı', infoS, 'UYAP’a gönderim kaydı girilmedi (zorunlu değildir).');
+  else if (txt(ur.at) && txt(ur.portalNo))
+    add(
+      'UYAP alındısı',
+      okS,
+      `${niceDateTime(ur.at)} · ${ur.docType || 'Evrak'} · No: ${ur.portalNo}` + (ur.fileName ? ` · ${ur.fileName}` : '')
+    );
+  else add('UYAP alındısı', badS, 'Alındı tarihi veya portal işlem no eksik.');
+  // İMZALI UDF: imza sonrası bayt değişir; ayrı SHA-256 tutulur.
+  const su = normalizeSignedUdf(box.signedUdf);
+  if (!txt(su.sha256) && !txt(su.name)) add('İmzalı UDF SHA-256', infoS, 'İmzalı UDF yüklenmedi (zorunlu değildir).');
+  else if (isSha256Hex(su.sha256))
+    add('İmzalı UDF SHA-256', okS, `${su.name || 'İmzalı UDF'} · ${su.sha256.slice(0, 16)}…`);
+  else add('İmzalı UDF SHA-256', badS, 'Dosya var ama geçerli SHA-256 özeti yok.');
+  // BELGE PAKETİ: bu cihazda ZIP üretildi mi? (içerik değil, işlem kaydı)
+  const dr = normalizeDeliveryRecord(box.deliveryRecord);
+  if (txt(dr.lastZipAt)) add('Belge paketi', okS, `${niceDateTime(dr.lastZipAt)} · ${dr.lastZipName || 'ZIP'}`);
+  else add('Belge paketi', infoS, 'Belge ZIP’i bu cihazda henüz oluşturulmadı.');
   return rows;
 }
 // ---- FİZİKÎ DOSYA TESLİM VE İADE (v2.330) --------------------------------
@@ -16950,7 +16988,7 @@ function recordSectionDefs(c) {
           title: REPORT_TEXT.deliveryCheckTitle,
           columns: 'finalChecklist',
           headers: REPORT_TEXT.deliveryCheckHeaders,
-          rows: deliveryChecklistRows(c)
+          rows: deliveryChecklistRows(c).map((r) => [r[0], `${deliveryStateSymbol(r[1])} ${r[1]}`.trim(), r[2]])
         },
       ]
     },
@@ -18117,6 +18155,50 @@ function documentsZipName(c) {
   )}-${p(t.getSeconds())}.zip`;
 }
 
+// TESLİM BELGE SETİ (v2.405): üst yazı + her belge eki. Anahtar, ZIP
+// üretimindeki filtreyle AYNIdır; ayrışırsa seçim yanlış belgeyi paketler.
+function deliveryDocuments(c) {
+  const out = [{ key: 'letter', kind: 'letter', no: '—', label: 'Üst yazı' }];
+  for (const a of letterAnnexNumbering(c && c.letterAnnexes)) {
+    out.push({ key: `annex:${a.no}`, kind: a.kind, no: a.no, label: letterAnnexLabel(a) });
+  }
+  return out;
+}
+// .akis BÜTÜNLÜK MANİFESTİ (v2.405): KÜÇÜK özet. Ses baytları yeniden
+// hash'lenmez (dosya zaten SHA-256 taşır); manifest kendi özetiyle mühürlenir.
+function packageCaseEntry(c) {
+  const mats = (c && c.materials) || [];
+  return {
+    id: String((c && c.id) || ''),
+    fileNo: String((c && c.fileNo) || ''),
+    court: String((c && c.court) || ''),
+    segments: mats.reduce((n, m) => n + (((m && m.segments) || []).length), 0),
+    materials: mats.map((m) => ({
+      name: String((m && (m.name || m.fileName)) || ''),
+      sha256: String((m && m.sha256) || ''),
+      bytes: Number(matSize(m)) || 0
+    }))
+  };
+}
+function packageManifestFor(cases, meta = {}) {
+  return {
+    schema: 'akis.package.v1',
+    hashAlgorithm: 'SHA-256',
+    exportedAt: meta.exportedAt || new Date().toISOString(),
+    appVersion: APP_VERSION,
+    kind: meta.kind || 'single',
+    scope: meta.scope || 'current',
+    cases: (Array.isArray(cases) ? cases : []).map(packageCaseEntry)
+  };
+}
+function manifestSumLine(hash) {
+  return `${String(hash || '')}  manifest.json`;
+}
+async function sha256HexOfText(text) {
+  const data = new TextEncoder().encode(String(text == null ? '' : text));
+  const d = await crypto.subtle.digest('SHA-256', data);
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 async function blobSha256Hex(blob) {
   // FAIL-CLOSED (docs/UST_YAZI_STANDARDI.md §7.1): özet hesaplanamazsa boş
   // metinle devam etmek yasak — belge paketi eksik/bozuk hash ile inmemeli.
@@ -18154,12 +18236,15 @@ function reportFileNameBase(c) {
 // sürümleri + belgeler.json + SHA256SUMS.txt" diyor (docs/UST_YAZI_STANDARDI.md §7.4).
 // Her dosya manifestte AYRI satır ve AYRI SHA-256 taşır (§7.2). Bir biçim
 // üretilemezse paket EKSİK indirilmez: hangi belge/biçim olduğu söylenip durulur.
-async function buildDocumentsZip() {
+async function buildDocumentsZip(opts = {}) {
   const c = currentCase();
   const m = letterModel(c);
   if (!m.ready) {
     throw new Error(`Üst yazı hazır değil: ${letterMissingRows(m).map((r) => r.label).join(', ')} eksik.`);
   }
+  // SEÇİM (v2.405): verilmezse TÜM belgeler (eski davranış korunur).
+  const include = opts && opts.include instanceof Set ? opts.include : null;
+  const wanted = (key) => !include || include.has(key);
   if (!window.JSZip) throw new Error('ZIP bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin.');
   const zip = new JSZip();
   const documents = [];
@@ -18193,8 +18278,9 @@ async function buildDocumentsZip() {
       sums.push(`${sha256}  ${out.name}`);
     }
   };
-  await emit('—', 'letter', 'Üst yazı', { letter: true });
+  if (wanted('letter')) await emit('—', 'letter', 'Üst yazı', { letter: true });
   for (const a of letterAnnexNumbering(c.letterAnnexes)) {
+    if (!wanted(`annex:${a.no}`)) continue;
     const label = letterAnnexLabel(a);
     if (a.kind === 'report') {
       await emit(a.no, 'report', label, {});
@@ -18203,6 +18289,7 @@ async function buildDocumentsZip() {
     const temp = annexDocumentCase(c, a);
     await emit(a.no, a.kind, label, { case: temp, fileName: annexFileName(c, a) });
   }
+  if (!documents.length) throw new Error('Paketlenecek belge seçilmedi. En az bir belge işaretleyin.');
   const manifest = {
     schema: 'akis.documents.v2',
     hashAlgorithm: 'SHA-256',
@@ -18214,7 +18301,15 @@ async function buildDocumentsZip() {
   zip.file('belgeler.json', JSON.stringify(manifest, null, 2));
   zip.file('SHA256SUMS.txt', sums.join('\n') + '\n');
   const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
-  downloadBlob(blob, documentsZipName(c));
+  const fileName = documentsZipName(c);
+  downloadBlob(blob, fileName);
+  // BELGE PAKETİ KAYDI (v2.405): teslim kontrolünde "oluşturuldu" görünür.
+  c.deliveryRecord = normalizeDeliveryRecord({
+    ...(c.deliveryRecord || {}),
+    lastZipAt: new Date().toISOString(),
+    lastZipName: fileName
+  });
+  persist();
   const docCount = documents.length / 2;
   showToast(
     `${docCount} belge UDF + DOCX olarak tek ZIP'te indirildi (${documents.length} dosya; belgeler.json + SHA256SUMS.txt dâhil).`
@@ -21099,6 +21194,10 @@ function isEmptyCase(c) {
     // v2.401: ELLE yazılan rapor no kullanıcı verisidir; otomatik türetilen
     // rapor no boş dosyayı DOLDURMAZ (hayalet dosya olmaz).
     c.report?.noManual ? c.report?.no : '',
+    // v2.405: UYAP alındısı ve imzalı UDF özeti kullanıcı verisidir.
+    c.uyapReceipt?.at,
+    c.uyapReceipt?.portalNo,
+    c.signedUdf?.sha256,
     // Üst yazı kullanıcı verisi (v2.387): yalnız YAZILAN alanlar; otomatik tarih sayılmaz.
     c.letter?.place,
     c.letter?.addressee,
@@ -21494,6 +21593,15 @@ async function exportProject(scope) {
       );
     }
     zip.file('EKSIK_SES_UYARISI.txt', parts.join('\n'));
+  }
+  // .akis BÜTÜNLÜK MANİFESTİ (v2.405): küçük özet + manifest özeti.
+  // BÜYÜK ses baytları yeniden hash'lenmez; dosya kaydı zaten sha256 taşır.
+  {
+    const manifest = packageManifestFor(all, { kind: multi ? 'archive' : 'single', scope: plan.scope });
+    const manifestText = JSON.stringify(manifest, null, 2);
+    zip.file('manifest.json', manifestText);
+    const manifestHash = await sha256HexOfText(manifestText);
+    zip.file('MANIFEST.sha256', manifestSumLine(manifestHash) + '\n');
   }
   const out = await zip.generateAsync({ type: 'blob' });
   // Dosya adı TARİH + SAAT taşır: aynı gün iki yedek üzerine yazmaz (v2.110).
@@ -22450,6 +22558,104 @@ function openTextsDialog() {
 function closeTextsDialog() {
   const dlg = $('#textsDialog');
   if (dlg && dlg.open) dlg.close();
+}
+// ---- BELGELER VE TESLİM (v2.405) ----------------------------------------
+// Belge seçimi OTURUMLUKTUR (kayda yazılmaz); UYAP alındısı ve imzalı UDF
+// özeti ise DOSYA verisidir. Uygulama portala göndermez, e-imza üretmez.
+let deliverySelection = null;
+function deliverySelectionSet(c) {
+  const docs = deliveryDocuments(c);
+  const keys = new Set(docs.map((d) => d.key));
+  if (!deliverySelection) deliverySelection = new Set(docs.map((d) => d.key));
+  for (const k of [...deliverySelection]) if (!keys.has(k)) deliverySelection.delete(k);
+  return deliverySelection;
+}
+function deliveryTone(state) {
+  const s = String(state || '');
+  if (s.startsWith('✓') || s === 'Tamam') return 'is-ok';
+  if (s.startsWith('✗') || s === 'Eksik') return 'is-bad';
+  return 'is-info';
+}
+function refreshDeliveryChecklist() {
+  const c = currentCase();
+  const host = $('#deliveryChecklist');
+  if (!c || !host) return;
+  const rows = deliveryChecklistRows(c);
+  host.innerHTML =
+    `<p class="drawer-note">${esc(defaultTextFor('deliveryCheckNote'))}</p>` +
+    `<table class="paper-table delivery-table"><thead><tr>${REPORT_TEXT.deliveryCheckHeaders.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    rows
+      .map(
+        (r) =>
+          `<tr><td>${esc(r[0])}</td><td><span class="dl-chip ${deliveryTone(r[1])}">${esc(deliveryStateSymbol(r[1]))} ${esc(r[1])}</span></td><td>${esc(r[2])}</td></tr>`
+      )
+      .join('') +
+    `</tbody></table>`;
+}
+function renderDeliveryDialog() {
+  const c = currentCase();
+  if (!c) return;
+  const docs = deliveryDocuments(c);
+  const sel = deliverySelectionSet(c);
+  const host = $('#deliveryDocs');
+  if (host) {
+    host.innerHTML = docs.length
+      ? docs
+          .map(
+            (d) =>
+              `<label class="delivery-doc"><input type="checkbox" data-delivery-doc="${esc(d.key)}" ${sel.has(d.key) ? 'checked' : ''}> <span>${esc(
+                d.no && d.no !== '—' ? `${d.no} · ` : ''
+              )}${esc(d.label)}</span></label>`
+          )
+          .join('')
+      : '<p class="drawer-note">Paketlenecek belge yok. Önce üst yazı ve belge eklerini hazırlayın.</p>';
+  }
+  const ur = normalizeUyapReceipt(c.uyapReceipt);
+  const setVal = (sel2, v) => {
+    const el = $(sel2);
+    if (el) el.value = v || '';
+  };
+  setVal('#uyapAt', ur.at);
+  setVal('#uyapDocType', ur.docType);
+  setVal('#uyapPortalNo', ur.portalNo);
+  setVal('#uyapFileName', ur.fileName);
+  setVal('#uyapNote', ur.note);
+  const su = normalizeSignedUdf(c.signedUdf);
+  const state = $('#signedUdfState');
+  if (state)
+    state.textContent = su.sha256
+      ? `${su.name || 'İmzalı UDF'} · SHA-256: ${su.sha256}${su.at ? ` · ${niceDateTime(su.at)}` : ''}`
+      : 'İmzalı UDF kaydı yok.';
+  const note = $('#deliveryReadyNote');
+  const m = letterModel(c);
+  if (note)
+    note.textContent = m.ready
+      ? 'Belge seti hazır. Seçili belgeler UDF + DOCX olarak paketlenir.'
+      : `Üst yazı hazır değil: ${letterMissingRows(m).map((r) => r.label).join(', ')} eksik. ZIP üretilemez.`;
+  refreshDeliveryChecklist();
+}
+function openDeliveryDialog() {
+  const dlg = $('#deliveryDialog');
+  if (!dlg) return;
+  renderDeliveryDialog();
+  if (!dlg.open) dlg.showModal();
+}
+function closeDeliveryDialog() {
+  const dlg = $('#deliveryDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+function updateUyapReceiptFromForm() {
+  const c = currentCase();
+  if (!c) return;
+  c.uyapReceipt = normalizeUyapReceipt({
+    at: ($('#uyapAt') && $('#uyapAt').value) || '',
+    docType: ($('#uyapDocType') && $('#uyapDocType').value) || '',
+    portalNo: ($('#uyapPortalNo') && $('#uyapPortalNo').value) || '',
+    fileName: ($('#uyapFileName') && $('#uyapFileName').value) || '',
+    note: ($('#uyapNote') && $('#uyapNote').value) || ''
+  });
+  persist();
+  refreshDeliveryChecklist();
 }
 function setSettingsDrawer(open) {
   const d = $('#settingsDrawer');
@@ -25210,6 +25416,65 @@ $('#closeCase').addEventListener('click', () => setCaseDrawer(false));
 // Rapor metinleri penceresi (v2.361): iki giriş — Ayarlar bağlantısı ve Rapor araç çubuğu.
 $('#openTextsBtn').addEventListener('click', openTextsDialog);
 $('#reportTextsBtn').addEventListener('click', openTextsDialog);
+// TESLİM / BELGELER (v2.405)
+$('#deliveryOpenBtn')?.addEventListener('click', openDeliveryDialog);
+$('#closeDelivery')?.addEventListener('click', closeDeliveryDialog);
+$('#deliveryDialog')?.addEventListener('close', () => {});
+$('#deliveryBody')?.addEventListener('input', (e) => {
+  if (String(e.target && e.target.id || '').startsWith('uyap')) updateUyapReceiptFromForm();
+});
+$('#deliveryBody')?.addEventListener('change', (e) => {
+  const cb = e.target.closest('[data-delivery-doc]');
+  if (cb) {
+    const c = currentCase();
+    if (!c) return;
+    const set = deliverySelectionSet(c);
+    if (cb.checked) set.add(cb.dataset.deliveryDoc);
+    else set.delete(cb.dataset.deliveryDoc);
+    return;
+  }
+  if (String(e.target && e.target.id || '').startsWith('uyap')) updateUyapReceiptFromForm();
+});
+$('#deliveryZipBtn')?.addEventListener('click', async () => {
+  const c = currentCase();
+  if (!c) return;
+  const set = deliverySelectionSet(c);
+  if (!set.size) {
+    showToast('Paketlenecek belge seçilmedi. En az bir belge işaretleyin.', true);
+    return;
+  }
+  try {
+    await buildDocumentsZip({ include: new Set([...set]) });
+    renderDeliveryDialog();
+  } catch (err) {
+    showToast(err && err.message ? err.message : String(err), true);
+  }
+});
+$('#signedUdfFile')?.addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  const c = currentCase();
+  if (!f || !c) return;
+  try {
+    const sha256 = await blobSha256Hex(f);
+    c.signedUdf = normalizeSignedUdf({ name: f.name, sha256, at: new Date().toISOString() });
+    persist();
+    renderDeliveryDialog();
+    showToast('İmzalı UDF özeti kaydedildi.');
+  } catch (err) {
+    showToast(`İmzalı UDF özeti hesaplanamadı: ${(err && err.message) || err}`, true);
+  }
+  e.target.value = '';
+});
+$('#signedUdfClear')?.addEventListener('click', async () => {
+  const c = currentCase();
+  if (!c) return;
+  if (!normalizeSignedUdf(c.signedUdf).sha256) return;
+  if (!(await askConfirm('İmzalı UDF kaydı', 'İmzalı UDF adı ve SHA-256 kaydı dosyadan silinecek. Dosyanın kendisi etkilenmez. Devam edilsin mi?'))) return;
+  c.signedUdf = emptySignedUdf();
+  persist();
+  renderDeliveryDialog();
+  showToast('İmzalı UDF kaydı temizlendi.');
+});
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
 // Ayarlar sekmeleri (v2.360): tek ekran kuralı.
@@ -26197,6 +26462,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.405': {
+    title: 'Belgeler ve teslim: UYAP alındısı, imzalı UDF özeti, paket manifesti',
+    body:
+      'Rapor ekranı → ⋯ Diğer → “Belgeler / Teslim” penceresi tek yerden teslim hazırlığı yapar. Belge setini (üst yazı + ekler) seçip UDF + DOCX olarak ZIP indirebilirsiniz. UYAP alındısı (tarih/saat, evrak türü, portal işlem/alındı no, gönderilen dosya, not) ve imzalı UDF bilgisi burada kaydedilir; imzalı dosyanın SHA-256 özeti bu cihazda hesaplanır (imza baytları değiştirdiği için imzasız UDF özetinden farklıdır). Bunlar beyandır; uygulama portala göndermez, e-imza üretmez. Teslim kontrolü canlı bir listedir: ✓ tamam · ✗ eksik · i bilgi; “otomatik denetim” iddiası kaldırıldı, liste onay değildir. .akis paketine manifest.json (sürüm, dosya sayıları, her sesin/kaydın SHA-256 özeti) ve MANIFEST.sha256 (manifestin kendi özeti) eklenir. Kanıt ve onaylar değişmez.'
+  },
   '2.404': {
     title: 'Otomatik anlatım taslakları: özet, yöntem, sınırlılık, sonuç',
     body:

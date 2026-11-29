@@ -2638,7 +2638,7 @@ console.log('\n[2dh] Belge paketi UDF + DOCX (v2.331)');
   check('ZIP düğmesi iki biçimi yazar', /Tüm belgeler \(UDF \+ DOCX\)/.test(html));
   check('ZIP ipucu Word kopyasını söyler', /Word kopyası/.test(html));
   // 2) Üretici her belge için iki biçim çağırır.
-  const fn = (app.match(/async function buildDocumentsZip\(\)[\s\S]*?\n\}/) || [''])[0];
+  const fn = (app.match(/async function buildDocumentsZip\([^)]*\)[\s\S]*?\n\}/) || [''])[0];
   check('buildDocumentsZip bulundu', fn.length > 200);
   check('UDF ve DOCX birlikte üretilir', /udfDocument\(opts\)/.test(fn) && /docxDocument\(opts\)/.test(fn));
   check('biçim döngüsü iki değerli', /\['udf', 'docx'\]/.test(fn));
@@ -3271,6 +3271,29 @@ console.log('\n[2eq] Çoklu bölüm eki (v2.394)');
   check('tek sahip app kullanır', /letterSectionOwner\(/.test(app) && /removeSectionsFromLetterAnnexes\(/.test(app));
   check('EK-1 rapor adı EK-01', /function reportFileNameBase\(/.test(app) && /EK-01_Bilirkisi_Raporu_/.test(app));
   check('grup listesi kaydırılır', /#annexGroupSections \{[^}]*max-height/.test(layer));
+}
+console.log('\n[2dj] Belgeler ve Teslim penceresi (v2.405)');
+{
+  const html = read('index.html');
+  const app = read('assets/app.js');
+  const layer = read('assets/reading-layer.css');
+  for (const id of ['deliveryDialog', 'deliveryOpenBtn', 'deliveryZipBtn', 'deliveryDocs', 'uyapAt', 'uyapPortalNo', 'signedUdfFile', 'signedUdfClear', 'deliveryChecklist', 'closeDelivery']) {
+    check(`#${id} var`, new RegExp(`id="${id}"`).test(html));
+  }
+  check('belge seçimi kutuları', /data-delivery-doc=/.test(app));
+  check('belge seti tek kaynak', /function deliveryDocuments\(/.test(app));
+  check('paket manifesti yazılır', /zip\.file\('manifest\.json'/.test(app) && /MANIFEST\.sha256/.test(app));
+  check('manifest saf üretici', /function packageManifestFor\(/.test(app));
+  check('manifest kendi özetiyle mühürlenir', /manifestSumLine\(manifestHash\)/.test(app));
+  check('durum sembolleri tek kaynak', /function deliveryStateSymbol\(/.test(app));
+  check('EK-5 sembolü kullanır', /deliveryChecklistRows\(c\)\.map\(\(r\) => \[r\[0\], `\$\{deliveryStateSymbol\(r\[1\]\)\}/.test(app));
+  check('otomatik denetim ifadesi kaldırıldı', !/otomatik denetimdir/.test(app));
+  check('teslim penceresi kaydırılır', /\.delivery-dialog \.dialog-body \{[^}]*overflow-y: auto/.test(layer));
+  check('teslim listesi punto token', /\.delivery-doc \{[^}]*font-size: var\(--fs-/.test(layer));
+  check('teslim tablosu sarar', /\.delivery-table th,[\s\S]{0,160}overflow-wrap: anywhere/.test(layer));
+  const delRules = layer.split('\n').filter((l) => /^\.delivery-|^\.dl-chip\.is-(bad|info)/.test(l)).join('\n');
+  check('teslim kurallarında ham hex yok', !/#[0-9a-fA-F]{3,8}\b/.test(delRules));
+  check('teslim kurallarında ellipsis yok', !/text-overflow: ellipsis/.test(delRules));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

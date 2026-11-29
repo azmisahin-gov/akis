@@ -1,4 +1,4 @@
-# Özellikler (v2.404 — mevcut durum)
+# Özellikler (v2.405 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1403,3 +1403,13 @@ dinlenecek sayıları; ölçüldüyse seviye/kırpılma, sessizlik, WER, konuşm
 tutarlılığı, gömülü metadata, ses kapsamı, 45 sn üstü bölüm ve zaman sorunları.
 **Ölçüm yoksa satır yazılmaz.** Çok paragraflı özet/yöntem üç çıktıda aynı
 paragraflara bölünür.
+
+## Belgeler ve teslim (v2.405)
+
+Rapor ekranı → **⋯ Diğer → Belgeler / Teslim** penceresi: belge setini seçip
+**UDF + DOCX** olarak ZIP indirir (`belgeler.json` + `SHA256SUMS.txt`); **UYAP
+alındısı** (tarih, evrak türü, portal no, dosya, not) ve **imzalı UDF SHA-256**
+(cihazda hesaplanır) kaydedilir. **Teslim kontrolü** canlı listedir: **✓ tamam ·
+✗ eksik · i bilgi** + durum sözcüğü; “otomatik denetim” iddiası yoktur. `.akis`
+paketine **manifest.json** (sürüm, dosya sayıları, ses/kayıt SHA-256 özetleri) ve
+**MANIFEST.sha256** eklenir. Uygulama portala göndermez, e-imza üretmez.

@@ -222,7 +222,9 @@ const REQUIRED_TOPICS = [
   // v2.403 — terminoloji ve dil birliği.
   ['terminoloji/dil birliği', /Deşifre|SÜRE \(dk:sn\)|İLK DUYULMA/],
   // v2.404 — otomatik anlatım taslakları.
-  ['otomatik anlatım taslakları', /Taslak oluştur|otomatik anlatım|Ölçülen verilerden/]
+  ['otomatik anlatım taslakları', /Taslak oluştur|otomatik anlatım|Ölçülen verilerden/],
+  // v2.405 — belgeler ve teslim.
+  ['belgeler ve teslim', /Belgeler ve UYAP alındısı|MANIFEST\.sha256|✓ tamam/]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -255,7 +257,9 @@ const HELP_TOPICS = [
   // v2.403 — terminoloji ve dil birliği.
   ['terminoloji ve dil birliği', /Terminoloji ve dil birliği \(v2\.403\)/],
   // v2.404 — otomatik anlatım taslakları.
-  ['otomatik anlatım taslakları', /Otomatik anlatım taslakları \(v2\.404\)/]
+  ['otomatik anlatım taslakları', /Otomatik anlatım taslakları \(v2\.404\)/],
+  // v2.405 — belgeler ve teslim.
+  ['belgeler ve teslim', /Belgeler ve teslim \(v2\.405\)/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));
@@ -342,7 +346,15 @@ const REQUIRED_IDS = [
   ['metinler bağlantısı', 'openTextsBtn'],
   ['rapor metinleri düğmesi', 'reportTextsBtn'],
   // v2.401 — belge kimliği: rapor no alanı (JS #reportNo arıyor).
-  ['rapor no alanı', 'reportNo']
+  ['rapor no alanı', 'reportNo'],
+  // v2.405 — Belgeler / Teslim penceresi.
+  ['teslim penceresi', 'deliveryDialog'],
+  ['teslim giriş düğmesi', 'deliveryOpenBtn'],
+  ['teslim ZIP düğmesi', 'deliveryZipBtn'],
+  ['UYAP alındı tarihi', 'uyapAt'],
+  ['UYAP portal no', 'uyapPortalNo'],
+  ['imzalı UDF dosyası', 'signedUdfFile'],
+  ['teslim kontrol listesi', 'deliveryChecklist']
   // `defaultsSearch` JS ile üretilir (statik HTML'de yok); tasarim [2dv] denetler.
 ];
 for (const [label, id] of REQUIRED_IDS) {

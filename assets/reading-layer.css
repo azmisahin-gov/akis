@@ -4823,3 +4823,25 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 @media print {
   .report-paper .paper-tree { break-inside: avoid; }
 }
+
+/* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
+   tablo hücresi sarar; durum çipi metin + renk taşır. */
+.delivery-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
+.delivery-docs { display: grid; gap: 6px; margin: 6px 0 8px; }
+.delivery-doc {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--ink);
+}
+.delivery-table { width: 100%; }
+.delivery-table th,
+.delivery-table td {
+  text-align: left;
+  vertical-align: top;
+  padding: 4px 6px;
+  overflow-wrap: anywhere;
+}
+.dl-chip.is-bad { background: var(--red-soft); color: var(--red); border-color: var(--red); }
+.dl-chip.is-info { background: var(--surface-3); color: var(--ink-2); }

@@ -1904,6 +1904,10 @@ export function emptyCase(over = {}) {
     // (USB/CD/DVD…) teslim ve iade kaydı. Ses kökeninden (`origin`) AYRIDIR;
     // UYAP erişimi burada tutulmaz ve zorunlu değildir.
     physicalFile: emptyPhysicalFile(),
+    // TESLİM (v2.405): UYAP alındısı, imzalı UDF özeti, belge paketi kaydı.
+    uyapReceipt: emptyUyapReceipt(),
+    signedUdf: emptySignedUdf(),
+    deliveryRecord: emptyDeliveryRecord(),
 
     // Rapor
     report: {
@@ -2020,6 +2024,51 @@ export function emptyPhysicalItem(over = {}) {
     note: '',
     ...over
   };
+}
+
+// ---- TESLİM: UYAP alındısı · imzalı UDF · belge paketi (v2.405) ----------
+// Bunlar DOSYA (case) düzeyindedir. UYAP alındısı ve imzalı UDF bilgisi
+// KULLANICI BEYANIDIR; uygulama portala göndermez, e-imza üretmez.
+export function emptyUyapReceipt(over = {}) {
+  return {
+    at: '', // YYYY-MM-DDTHH:MM
+    docType: '', // Bilirkişi raporu / Üst yazı / Ek / Diğer
+    portalNo: '', // portal işlem/alındı no
+    fileName: '', // gönderilen dosya adı
+    note: '',
+    ...over
+  };
+}
+export function normalizeUyapReceipt(src = {}) {
+  const s = isObj(src) ? src : {};
+  return {
+    at: str(s.at),
+    docType: str(s.docType),
+    portalNo: str(s.portalNo),
+    fileName: str(s.fileName),
+    note: str(s.note)
+  };
+}
+// İMZALI UDF: imza sonrası baytlar değiştiği için ayrı SHA-256 tutulur.
+export function emptySignedUdf(over = {}) {
+  return { name: '', sha256: '', at: '', note: '', ...over };
+}
+export function normalizeSignedUdf(src = {}) {
+  const s = isObj(src) ? src : {};
+  return {
+    name: str(s.name),
+    sha256: str(s.sha256).toLowerCase(),
+    at: str(s.at),
+    note: str(s.note)
+  };
+}
+// BELGE PAKETİ kaydı: ZIP'in bu cihazda üretildiğini gösterir (içerik değil).
+export function emptyDeliveryRecord(over = {}) {
+  return { lastZipAt: '', lastZipName: '', ...over };
+}
+export function normalizeDeliveryRecord(src = {}) {
+  const s = isObj(src) ? src : {};
+  return { lastZipAt: str(s.lastZipAt), lastZipName: str(s.lastZipName) };
 }
 
 export function emptyPhysicalFile(over = {}) {
@@ -3282,6 +3331,9 @@ export function normalizeCase(src = {}) {
     letterAnnexes,
     // FİZİKÎ DOSYA (v2.330): eski kayıtta yoktur; boş kayıt olur (veri kaybı yok).
     physicalFile: normalizePhysicalFile(c.physicalFile),
+    uyapReceipt: normalizeUyapReceipt(c.uyapReceipt),
+    signedUdf: normalizeSignedUdf(c.signedUdf),
+    deliveryRecord: normalizeDeliveryRecord(c.deliveryRecord),
     questions: (Array.isArray(c.questions) ? c.questions : []).map(normalizeQuestion),
     materials: (Array.isArray(c.materials) ? c.materials : []).map(normalizeMaterial),
     shared: !!c.shared,
@@ -4008,7 +4060,10 @@ export function mergeCases(mine, theirs) {
     ['parties', ['plaintiff', 'plaintiffCounsel', 'defendant', 'defendantCounsel']],
     ['expert', ['name', 'title', 'registryNo', 'field']],
     ['assignment', ['date', 'dueDate', 'durationDays', 'scope', 'body']],
-    ['report', ['date', 'no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']]
+    ['report', ['date', 'no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
+    ['uyapReceipt', ['at', 'docType', 'portalNo', 'fileName', 'note']],
+    ['signedUdf', ['name', 'sha256', 'at', 'note']],
+    ['deliveryRecord', ['lastZipAt', 'lastZipName']]
   ]) {
     const mg = mine[group] || {};
     const tg = theirs[group] || {};
@@ -4414,6 +4469,8 @@ export function compareCases(mine, theirs) {
   for (const k of ['court', 'fileNo', 'subject', 'examinationSubject', 'caseDate', 'inspectionDate', 'reportType', 'status']) cmpField(null, k, k);
   for (const [g, keys] of [
     ['report', ['no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
+    ['uyapReceipt', ['at', 'docType', 'portalNo', 'fileName', 'note']],
+    ['signedUdf', ['name', 'sha256', 'at', 'note']],
     ['assignment', ['scope', 'body']]
   ]) {
     for (const k of keys) cmpField(g, k, `${g}.${k}`);

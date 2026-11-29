@@ -187,6 +187,7 @@ const EXPOSE = [
   'materialTreeLines', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
   'narrativeFacts', 'narrativeParagraphs', 'summaryDraftText', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -8768,6 +8769,68 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   eq('boş sonuç dürüst', /değerlendirme yapılmamıştır/.test(T.conclusionDraftText(e)), true);
   // 6) Taslak alanları açık eylemle; dört alan.
   eq('taslak alanları', Object.keys(T.NARRATIVE_DRAFTS).sort().join(','), 'conclusionText,limitationsText,methodText,summaryIntroText');
+}
+// [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
+{
+  console.log('\n[199] Teslim ve bütünlük (v2.405)');
+  const S = __schemaMod;
+  const H64 = 'a'.repeat(64);
+  // 1) Şema: boş/normalize.
+  const ur0 = S.emptyUyapReceipt();
+  eq('UYAP alındısı alanları', ['at', 'docType', 'portalNo', 'fileName', 'note'].every((k) => k in ur0), true);
+  const su0 = S.emptySignedUdf();
+  eq('imzalı UDF alanları', ['name', 'sha256', 'at', 'note'].every((k) => k in su0), true);
+  eq('UDF özeti küçük harfe çekilir', S.normalizeSignedUdf({ sha256: H64.toUpperCase() }).sha256, H64);
+  const dr0 = S.emptyDeliveryRecord();
+  eq('belge paketi kaydı alanları', ['lastZipAt', 'lastZipName'].every((k) => k in dr0), true);
+  // 2) Durum sembolleri.
+  eq('durum ✓', T.deliveryStateSymbol('Tamam'), '✓');
+  eq('durum ✗', T.deliveryStateSymbol('Eksik'), '✗');
+  eq('durum i', T.deliveryStateSymbol('Bilgi'), 'i');
+  // 3) Kontrol satırları: eksik/bilgi/tamam.
+  const c = T.emptyCaseForTest({ id: 'd405', fileNo: '2026/1', court: 'Mahkeme' });
+  c.expertName = 'Uzman'; c.subject = 'Konu'; c.materials = [];
+  const find = (rows, label) => (rows.find((r) => r[0] === label) || [])[1];
+  const rows0 = T.deliveryChecklistRows(c);
+  eq('UYAP yoksa Bilgi', find(rows0, 'UYAP alındısı'), 'Bilgi');
+  eq('imzalı UDF yoksa Bilgi', find(rows0, 'İmzalı UDF SHA-256'), 'Bilgi');
+  eq('belge paketi yoksa Bilgi', find(rows0, 'Belge paketi'), 'Bilgi');
+  c.uyapReceipt = { at: '2026-11-29T10:00', docType: 'Bilirkişi raporu', portalNo: 'P-1', fileName: 'r.udf', note: '' };
+  eq('UYAP tam', find(T.deliveryChecklistRows(c), 'UYAP alındısı'), 'Tamam');
+  c.uyapReceipt = { at: '2026-11-29T10:00', docType: 'Bilirkişi raporu', portalNo: '', fileName: '', note: '' };
+  eq('UYAP eksik (portal no yok)', find(T.deliveryChecklistRows(c), 'UYAP alındısı'), 'Eksik');
+  c.uyapReceipt = S.emptyUyapReceipt();
+  c.signedUdf = { name: 'imzali.udf', sha256: H64, at: '2026-11-29T10:05', note: '' };
+  eq('imzalı UDF tam', find(T.deliveryChecklistRows(c), 'İmzalı UDF SHA-256'), 'Tamam');
+  c.signedUdf = { name: 'imzali.udf', sha256: 'kisa', at: '', note: '' };
+  eq('imzalı UDF geçersiz özet', find(T.deliveryChecklistRows(c), 'İmzalı UDF SHA-256'), 'Eksik');
+  c.signedUdf = S.emptySignedUdf();
+  c.deliveryRecord = { lastZipAt: '2026-11-29T10:10', lastZipName: 'ZIP.zip' };
+  eq('belge paketi tam', find(T.deliveryChecklistRows(c), 'Belge paketi'), 'Tamam');
+  // 4) Belge seti: üst yazı + ekler; anahtar ZIP filtresiyle aynı biçimde.
+  const dc = T.emptyCaseForTest({ id: 'd405b' });
+  dc.letterAnnexes = [
+    { kind: 'report', no: 'EK-1', label: 'Bilirkişi raporu' },
+    { kind: 'sections', no: 'EK-2', label: 'Kapsam', sections: ['s1'] }
+  ];
+  const docs = T.deliveryDocuments(dc);
+  eq('belge seti üst yazı', docs[0].key, 'letter');
+  eq('belge seti ek anahtarı', docs.some((d) => d.key === 'annex:EK-2'), true);
+  eq('belge seti etiket', docs.some((d) => d.label === 'Kapsam'), true);
+  // 5) .akis manifesti: küçük özet; not defteri metni YOK.
+  const mc = T.emptyCaseForTest({ id: 'd405c', fileNo: '2026/9', court: 'Mahkeme' });
+  mc.materials = [{ id: 'm1', name: 'a.wav', sha256: H64, size: 1024, duration: 12, segments: [{ id: 's1' }, { id: 's2' }] }];
+  mc.notebook = [{ id: 'n1', text: 'GİZLİ NOT' }];
+  const man = T.packageManifestFor([mc], { kind: 'single', scope: 'current', exportedAt: '2026-11-29T00:00:00.000Z' });
+  eq('manifest şeması', man.schema, 'akis.package.v1');
+  eq('manifest hash algoritması', man.hashAlgorithm, 'SHA-256');
+  eq('manifest appVersion', man.appVersion, T.APP_VERSION);
+  eq('manifest kind', man.kind, 'single');
+  eq('manifest dosya no', man.cases[0].fileNo, '2026/9');
+  eq('manifest materyal özeti', man.cases[0].materials[0].sha256, H64);
+  eq('manifest bölüm sayısı', man.cases[0].segments, 2);
+  eq('manifest not defteri taşımaz', JSON.stringify(man).includes('GİZLİ NOT'), false);
+  eq('manifest satırı', T.manifestSumLine('abc'), 'abc  manifest.json');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

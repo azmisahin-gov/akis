@@ -2483,5 +2483,29 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('ölçümsüz sessizlik satırı yok', !HE.includes('bölümde sessizlik oranı ölçüldü'));
   check('ölçümsüz seviye satırı yok', !HE.includes('kayıtta ses düzeyi ve tepe kırpılma ölçüldü'));
 }
+// Senaryo 73 (v2.405): TESLİM kontrol listesi — sembol + metin, UYAP alındısı,
+// imzalı UDF özeti, belge paketi; "otomatik denetim" ifadesi YOK.
+{
+  console.log('\n[Senaryo 73] teslim kontrolü + UYAP/imzalı UDF (v2.405)');
+  const S = __schemaMod;
+  const H64 = 'b'.repeat(64);
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    uyapReceipt: { at: '2026-11-29T10:00', docType: 'Bilirkişi raporu', portalNo: 'P-405', fileName: 'EK-01.udf', note: '' },
+    signedUdf: { name: 'imzali.udf', sha256: H64, at: '2026-11-29T10:05', note: '' },
+    deliveryRecord: { lastZipAt: '2026-11-29T10:10', lastZipName: 'UstYazi_Belgeler.zip' }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('lejant sembolleri', '✓ tamam · ✗ eksik · i bilgi', H, U, D);
+  checkShared('otomatik denetim ifadesi kalktı (yeni cümle)', 'teslimden önce gözden geçirilecek bir kontrol listesidir', H, U, D);
+  check('otomatik denetim ifadesi YOK', !/otomatik denetim/i.test(H) && !/otomatik denetim/i.test(U) && !/otomatik denetim/i.test(D));
+  checkShared('UYAP alındısı satırı', 'UYAP alındısı', H, U, D);
+  checkShared('UYAP portal no', 'P-405', H, U, D);
+  checkShared('imzalı UDF satırı', 'İmzalı UDF SHA-256', H, U, D);
+  checkShared('imzalı UDF özeti (kısaltılmış)', H64.slice(0, 16), H, U, D);
+  checkShared('belge paketi satırı', 'Belge paketi', H, U, D);
+  checkShared('belge paketi adı', 'UstYazi_Belgeler.zip', H, U, D);
+  checkShared('durum sembolü ✓', '✓ Tamam', H, U, D);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
