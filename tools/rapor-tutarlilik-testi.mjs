@@ -172,7 +172,7 @@ function baseCase(overrides = {}) {
     materials: [], synthetic: false, ...overrides,
   };
 }
-const RECORD_SECTIONS = { handoverRecord: true, fileInventory: true, custodyLog: true, notationKey: true, finalChecklist: true, legalBasis: true };
+const RECORD_SECTIONS = { handoverRecord: true, fileInventory: true, custodyLog: true, notationKey: true, legalBasis: true };
 const withMaterial = (extra = {}) => baseCase({
   materials: [{
     id: 'm1', name: 'a.wav', type: 'audio/wav', size: 1000, duration: 12.5,
@@ -213,8 +213,6 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('segment başlığı', REPORT_TEXT.segmentHeadersObs[0], H, U, D);
   checkShared('çözümleme uyarısı etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
   checkShared('kontrol uyarısı etiketi', REPORT_TEXT.languageWarningPrefix, H, U, D);
-  checkShared('inceleme özeti başlığı', SEC_TITLE.reviewSummary, H, U, D);
-  checkShared('köken özeti satırı', REPORT_TEXT.rsOriginFilled, H, U, D);
   checkShared('gözlem sütunu başlığı', REPORT_TEXT.segmentHeadersObs[4], H, U, D);
 }
 
@@ -391,7 +389,6 @@ console.log('\n[Senaryo 9] seviye ölçümü');
   checkShared('tepe düzeyi değeri', '-3,2', H, U, D);
   checkShared('RMS düzeyi değeri', '-18,4', H, U, D);
   checkShared('SNR değeri', '43,1 dB', H, U, D);
-  checkShared('inceleme özeti seviye satırı', REPORT_TEXT.rsLevel, H, U, D);
 }
 
 // Senaryo 10: rapor bilirkişi adına yazılır; uygulamanın adı geçmez.
@@ -704,10 +701,9 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   checkShared('varsayılan: köken başlığı', SEC_TITLE.origin, H, U, D);
   checkShared('varsayılan: sonuç gövdesi', REPORT_TEXT.defaultConclusion, H, U, D);
-  checkShared('varsayılan: inceleme özeti', SEC_TITLE.reviewSummary, H, U, D);
   checkShared('varsayılan: okuma metni', SEC_TITLE.readingText, H, U, D);
 
-  const off = mk({ sections: { origin: false, reviewSummary: false, s6: false, readingText: false } });
+  const off = mk({ sections: { origin: false, s6: false, readingText: false } });
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
   check(
     'kapalı köken üç çıktıda da yok',
@@ -720,12 +716,6 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
       !D2.includes(REPORT_TEXT.defaultConclusion)
   );
   check(
-    'kapalı inceleme özeti üç çıktıda da yok',
-    !H2.includes(SEC_TITLE.reviewSummary) &&
-      !U2.includes(SEC_TITLE.reviewSummary) &&
-      !D2.includes(SEC_TITLE.reviewSummary)
-  );
-  check(
     'kapalı ekler başlığı üç çıktıda da yok',
     !H2.includes(REPORT_TEXT.attachmentsText) && !U2.includes(REPORT_TEXT.attachmentsText) && !D2.includes(REPORT_TEXT.attachmentsText)
   );
@@ -734,52 +724,6 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
     !H2.includes(SEC_TITLE.readingText) && !U2.includes(SEC_TITLE.readingText) && !D2.includes(SEC_TITLE.readingText)
   );
   checkShared('açık kalan sorular bölümü', SEC_TITLE.s2, H2, U2, D2);
-}
-
-// Senaryo 18: 56.12 şablon bölümleri (v2.220). Yeni bölümler VARSAYILAN
-// KAPALI (mevcut rapor değişmez); açılınca üç çıktıda AYNI görünmeli.
-console.log('\n[Senaryo 18] 56.12 şablon bölümleri (v2.220)');
-{
-  const mk = (sections) =>
-    baseCase({
-      materials: [
-        {
-          id: 'm1',
-          name: 'a.wav',
-          type: 'audio/wav',
-          size: 1000,
-          duration: 12.5,
-          sha256: 'abc',
-          tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000, bitDepth: 16 },
-          segments: [{ id: 'sg1', start: '00:00:00', end: '00:00:05', speaker: 'S1', text: 'merhaba', review: 'onaylandi' }],
-          transcribedWithModel: 'Xenova/whisper-small',
-          asrAt: '2026-02-01',
-          origin: { mediumType: 'usb', mediumLabel: 'FLASH-1', deliveredBy: 'Ahmet Yılmaz', deliveredAt: '2026-03-12', deliveryPlace: 'Mahkeme' },
-          log: [{ at: '2026-02-01T10:00:00Z', event: 'teslim', detail: 'kayıt alındı' }]
-        }
-      ],
-      ...(sections ? { report: { sections } } : {})
-    });
-  const NEW = [
-    REPORT_TEXT.enhanceHeading,
-    REPORT_TEXT.asrHeading,
-    REPORT_TEXT.scopeNoteHeading,
-    REPORT_TEXT.privacyHeading
-  ];
-  const d = mk();
-  const Hd = htmlText(d), Ud = await udfText(d), Dd = await docxText(d);
-  check(
-    'varsayılan: yeni bölümler KAPALI (üç çıktıda yok)',
-    NEW.every((t) => !Hd.includes(t) && !Ud.includes(t) && !Dd.includes(t))
-  );
-
-  const on = mk({ enhancement: true, transcriptionMethod: true, scopeNote: true, privacy: true, ...RECORD_SECTIONS });
-  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
-  for (const t of NEW) checkShared(`açık: ${t.slice(0, 24)}`, t, H, U, D);
-  checkShared('ASR modeli', 'Xenova/whisper-small', H, U, D);
-  checkShared('kayıt: teslim tutanağı', 'MATERYAL TESLİM VE İADE TUTANAĞI', H, U, D);
-  checkShared('kayıt: işlem günlüğü', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', H, U, D);
-  checkShared('kayıt: gösterim anahtarı', 'DEŞİFRE GÖSTERİM ANAHTARI', H, U, D);
 }
 
 // Senaryo 19: teknik ortam alanları (v2.222). Bölüm varsayılan kapalı;
@@ -839,24 +783,6 @@ console.log('\n[Senaryo 20b] eski rapor içi ek göçü (v2.409)');
   );
 }
 
-// Senaryo 21: kalite kontrolü / denetlenebilirlik (v2.226).
-console.log('\n[Senaryo 21] kalite kontrolü bölümü (v2.226)');
-{
-  const mk = (sections, extra) => baseCase({ report: { sections: sections || {}, ...(extra || {}) } });
-  const off = mk({}, { qcBy: 'Uzman Y' });
-  const Ho = htmlText(off), Uo = await udfText(off), Do = await docxText(off);
-  check(
-    'varsayılan: kalite bölümü KAPALI (üç çıktıda yok)',
-    !Ho.includes(REPORT_TEXT.qcHeading) && !Uo.includes(REPORT_TEXT.qcHeading) && !Do.includes(REPORT_TEXT.qcHeading)
-  );
-  const on = mk({ qualityControl: true }, { qcBy: 'Uzman Y', qcScope: 'Tüm bölümler', qcDate: '2026-02-10' });
-  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
-  checkShared('kalite bölümü başlığı', REPORT_TEXT.qcHeading, H, U, D);
-  checkShared('delil günlüğü satırı', 'Delil günlüğü zinciri', H, U, D);
-  checkShared('ikinci kontrolü yapan değeri', 'Uzman Y', H, U, D);
-  checkShared('ikinci kontrol kapsamı değeri', 'Tüm bölümler', H, U, D);
-}
-
 // Senaryo 22: rapor sırası, türetilmiş numara ve ekler (v2.227).
 // KURAL: bölüm kapatılınca numara boşluğu OLMAZ; sıra değişince üç çıktı da
 // aynı sırayı ve aynı numarayı verir; EK numarası bitişiktir.
@@ -901,7 +827,6 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   checkShared('kayıt: teknik envanter', 'DOSYA TEKNİK ENVANTERİ', HA, UA, DA);
   checkShared('kayıt: işlem günlüğü', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', HA, UA, DA);
   checkShared('kayıt: gösterim anahtarı', 'DEŞİFRE GÖSTERİM ANAHTARI', HA, UA, DA);
-  checkShared('kayıt: son kontrol', 'SON KONTROL LİSTESİ', HA, UA, DA);
   checkShared('kayıt: hukuki dayanak', 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR', HA, UA, DA);
 }
 
@@ -1460,35 +1385,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('ön-atama yok → not yok', !Hn.includes('ön gruplama'), '');
 }
 
-// Senaryo 43: terim/konu listesi (v2.311). Opt-in; üç çıktı aynı metni verir.
-{
-  console.log('\n[Senaryo 43] terim/konu listesi (v2.311)');
-  const c = baseCase({
-    report: { sections: { terms: true } },
-    materials: [
-      {
-        id: 'm1',
-        name: 'a.wav',
-        type: 'audio/wav',
-        size: 1000,
-        duration: 10,
-        sha256: 'abc123',
-        tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000, bitDepth: 16 },
-        segments: [
-          { id: 'sg1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'S1', text: 'depozito depozito ödeme', review: 'approved' },
-          { id: 'sg2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'S1', text: 'kira depozito', review: 'approved' }
-        ],
-        log: []
-      }
-    ]
-  });
-  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('terim başlığı', SEC_TITLE.terms, H, U, D);
-  checkShared('terim metni', 'depozito (3)', H, U, D);
-  checkShared('terim açıklaması', REPORT_TEXT.termsIntro, H, U, D);
-}
-
-
 // Senaryo 44: üst yazı AYRI belge; HTML/DOCX/UDF aynı metni verir (v2.323).
 {
   console.log('\n[Senaryo 44] üst yazı üç çıktıda aynı metin (v2.323)');
@@ -1737,40 +1633,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('UDF content.xml taşır', !!oneUdf.file('content.xml'));
 }
 
-// Senaryo 48: EK-5 TESLİM KONTROLÜ (v2.339, A-2). Üç çıktı AYNI satırları
-// basmalı; durum sözcükleri metindir; "Bilgi" uydurma "Eksik" üretmez.
-{
-  console.log('\n[Senaryo 48] teslim kontrol listesi EK-5 (v2.339)');
-  const c = __schemaMod.normalizeCase(
-    withMaterial({ sha256: 'a'.repeat(64), lastVerify: { state: 'verified' } })
-  );
-  const H = htmlText(c);
-  const U = await udfText(c);
-  const D = await docxText(c);
-  checkShared('teslim kontrolü başlığı', REPORT_TEXT.deliveryCheckTitle, H, U, D);
-  checkShared('teslim kontrolü sütunları', REPORT_TEXT.deliveryCheckHeaders[2], H, U, D);
-  checkShared('teslim kontrolü açıklaması', REPORT_TEXT.deliveryCheckNote, H, U, D);
-  checkShared('dosya numarası satırı', 'Dosya numarası', H, U, D);
-  checkShared('son teslim satırı', 'Son teslim tarihi', H, U, D);
-  checkShared('fizikî materyal satırı', 'Fizikî materyal iadesi', H, U, D);
-  checkShared('durum: Tamam', REPORT_TEXT.deliveryCheckStateOk, H, U, D);
-  checkShared('durum: Bilgi', REPORT_TEXT.deliveryCheckStateInfo, H, U, D);
-  // baseCase: rapor tarihi (2026-02-10) son teslimden (2026-02-01) sonra.
-  checkShared('durum: Eksik (rapor tarihi gecikmiş)', REPORT_TEXT.deliveryCheckStateMissing, H, U, D);
-  // v2.381 — aynı sayılar 17/18'de; son kontrol listesinde TEKRARLANMAZ.
-  check('sayısal kontrol tablosu tekrarlanmaz (H)', !H.includes('SAYISAL KONTROL'));
-  check('sayısal kontrol tablosu tekrarlanmaz (U)', !U.includes('SAYISAL KONTROL'));
-  check('sayısal kontrol tablosu tekrarlanmaz (D)', !D.includes('SAYISAL KONTROL'));
-  // Boş künyede "Eksik" gerekçesi yazılır (uydurma yok, açıklama var).
-  const c2 = __schemaMod.normalizeCase({ ...withMaterial(), fileNo: '' });
-  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
-  checkShared('boş dosya no gerekçesi', 'Künye ve alt bilgi boş kalır.', H2, U2, D2);
-  // Satır sayısı üç çıktıda AYNI (biçim farkı metni değiştirmez).
-  const labels = H2 ? 'Dosya numarası' : '';
-  check('HTML kontrol satırı var', H2.includes(labels), labels);
-}
-
-
 // Senaryo 50: tarafsızlık beyanı — 56.12 anlamı, üç çıktı (v2.341).
 // KURAL: alan "hâl beyanı"dır (engel bulunmadığı / açıklama + merci);
 // taahhüt metni değildir. Boşsa satır basılmaz; uydurma yok.
@@ -1811,37 +1673,13 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   console.log('\n[Senaryo 52] bilirkişi anlatımı (v2.347)');
   // ASR satırı OLAN kayıt: doğrulama cümlesi görünmeli.
   const m1 = { transcribedWithModel: 'Xenova/whisper-small', asrAt: '2026-02-01T10:00:00Z' };
-  const c = __schemaMod.normalizeCase({ ...withMaterial(m1), report: { sections: { integrity: true, transcriptionMethod: true } } });
+  const c = __schemaMod.normalizeCase({ ...withMaterial(m1), report: { sections: { integrity: true } } });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('yöntem birinci kişi', 'tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım', H, U, D);
   checkShared('SHA-256 koşullu yazılır', 'hesaplanmamışsa bu durum açıkça belirtilir', H, U, D);
   checkShared('bütünlük notu sınırı', 'kanıtlamaz', H, U, D);
   check('elle doldurulmalıdır kalktı (üç çıktı)', !(H + U + D).includes('elle doldurulmalıdır'));
-  checkShared('metne dönüştürme başlığı sade', 'KONUŞMANIN METNE DÖNÜŞTÜRÜLMESİ YÖNTEMİ', H, U, D);
   check('ASR/yapay zekâ jargonu yok', !/(\bASR\b|yapay zekâ|model çıktısı)/i.test(H + U + D));
-  checkShared('kontrol durumu kanıt tablosunda', 'kontrolü tamamlanmamış bölümler onaylanmış sayılmaz', H, U, D);
-  // Yazılım desteği KULLANILMADIYSA "yararlandım" girişi ve doğrulama cümlesi basılmaz.
-  const c2 = __schemaMod.normalizeCase({ ...withMaterial(), report: { sections: { transcriptionMethod: true } } });
-  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
-  checkShared('yazılım yoksa "yok" cümlesi', 'yazılım desteğiyle elde edilmiş bir metin kaydı bulunmamaktadır', H2, U2, D2);
-  check('yazılım yoksa "yararlandım" yok', !(H2 + U2 + D2).includes('yardımcı olarak yararlandım'));
-  check('yazılım yoksa doğrulama cümlesi yok', !(H2 + U2 + D2).includes('kontrolü tamamlanmamış bölümler onaylanmış sayılmaz'));
-}
-
-
-// Senaryo 53: kullanıcı varsayılan rapor metinleri üç çıktıda (v2.348).
-{
-  console.log('\n[Senaryo 53] düzenlenebilir rapor metinleri (v2.348)');
-  localStorageStub.setItem('akis.defaults', JSON.stringify({ scopeNoteText: 'BENİM KAPSAM BEYANIM', privacyText: 'BENİM GİZLİLİK METNİM' }));
-  const c = __schemaMod.normalizeCase({ ...withMaterial(), report: { sections: { scopeNote: true, privacy: true } } });
-  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('kapsam beyanı (kullanıcı)', 'BENİM KAPSAM BEYANIM', H, U, D);
-  checkShared('gizlilik (kullanıcı)', 'BENİM GİZLİLİK METNİM', H, U, D);
-  check('model alanı boş kaldı', c.report.scopeNoteText === undefined);
-  localStorageStub.removeItem('akis.defaults');
-  const c2 = __schemaMod.normalizeCase({ ...withMaterial(), report: { sections: { scopeNote: true } } });
-  const H2 = htmlText(c2);
-  check('varsayılan silinince kod metni döner', H2.includes('56.12') && !H2.includes('BENİM KAPSAM BEYANIM'));
 }
 
 
@@ -2232,7 +2070,6 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('teslim materyali etiketi korunur', 'Kingston DT-1', H, U, D);
   checkShared('işlem günlüğü olay korunur', 'teslim', H, U, D);
   checkShared('gösterim anahtarı işaret korunur', 'S1, S2…', H, U, D);
-  checkShared('son kontrol kontrol adı korunur', 'Kontrol edilmemiş bölüm', H, U, D);
   checkShared('gömülü kaynak korunur', 'MP4/M4A', H, U, D);
   checkShared('bütünlük kaydı takma ad', 'KAYIT-01', H, U, D);
   checkShared('ASR kaydı takma ad', 'KAYIT-01', H, U, D);
@@ -2374,7 +2211,6 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // 5) Dil: tarafımca; "bilirkişi tarafından" yok; eşleştirme yeni terim.
   check('sonuçta tarafımca', H.includes('tarafımca yazılır'));
   check('hukuki dayanak hukuki görüş içermez', H.includes('hukuki görüş içermez'));
-  check('gizlilik tamamlandı', H.includes('Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır.'));
   check('raporda üçüncü kişi bilirkişi tarafından yok', !/bilirkişi tarafından/i.test(H) && !/bilirkişi tarafından/i.test(U) && !/bilirkişi tarafından/i.test(D));
   check('uzman eşleştirmesi kalktı', !/uzman eşleştirmesi/i.test(H) && !/uzman eşleştirmesi/i.test(U) && !/uzman eşleştirmesi/i.test(D));
   // 6) Ses düzeyi: ölçülen; tahmin denmez.
@@ -2415,30 +2251,6 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HE = htmlText(cEmpty);
   check('ölçümsüz sessizlik satırı yok', !HE.includes('bölümde sessizlik oranı ölçüldü'));
   check('ölçümsüz seviye satırı yok', !HE.includes('kayıtta ses düzeyi ve tepe kırpılma ölçüldü'));
-}
-// Senaryo 73 (v2.405): TESLİM kontrol listesi — sembol + metin, UYAP alındısı,
-// imzalı UDF özeti, belge paketi; "otomatik denetim" ifadesi YOK.
-{
-  console.log('\n[Senaryo 73] teslim kontrolü + UYAP/imzalı UDF (v2.405)');
-  const S = __schemaMod;
-  const H64 = 'b'.repeat(64);
-  const c = S.normalizeCase({
-    ...withMaterial(),
-    uyapReceipt: { at: '2026-11-29T10:00', docType: 'Bilirkişi raporu', portalNo: 'P-405', fileName: 'EK-01.udf', note: '' },
-    signedUdf: { name: 'imzali.udf', sha256: H64, at: '2026-11-29T10:05', note: '' },
-    deliveryRecord: { lastZipAt: '2026-11-29T10:10', lastZipName: 'UstYazi_Belgeler.zip' }
-  });
-  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('lejant sembolleri', '✓ tamam · ✗ eksik · i bilgi', H, U, D);
-  checkShared('otomatik denetim ifadesi kalktı (yeni cümle)', 'teslimden önce gözden geçirilecek bir kontrol listesidir', H, U, D);
-  check('otomatik denetim ifadesi YOK', !/otomatik denetim/i.test(H) && !/otomatik denetim/i.test(U) && !/otomatik denetim/i.test(D));
-  checkShared('UYAP alındısı satırı', 'UYAP alındısı', H, U, D);
-  checkShared('UYAP portal no', 'P-405', H, U, D);
-  checkShared('imzalı UDF satırı', 'İmzalı UDF SHA-256', H, U, D);
-  checkShared('imzalı UDF özeti (kısaltılmış)', H64.slice(0, 16), H, U, D);
-  checkShared('belge paketi satırı', 'Belge paketi', H, U, D);
-  checkShared('belge paketi adı', 'UstYazi_Belgeler.zip', H, U, D);
-  checkShared('durum sembolü ✓', '✓ Tamam', H, U, D);
 }
 // Senaryo 74 (v2.406): GİZLİLİK — raporda KAYIT-01; özgün dosya adı yok.
 // Kullanıcı Biçim panelinden kapatırsa özgün ad geri gelir (bilinçli seçim).

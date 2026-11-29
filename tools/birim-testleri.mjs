@@ -113,7 +113,7 @@ const EXPOSE = [
   'casesForStorage',
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
-  'speakerSegments', 'removeSpeaker', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText', 'reviewSummaryRows',
+  'speakerSegments', 'removeSpeaker', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
@@ -3691,10 +3691,6 @@ console.log('\n== [76] Dosyalar arası kişi: rapor satırları (v2.205)');
   eq('perde iki kayıt için listelenir', /A\.wav: 120/.test(rows[0][6]) && /B\.wav: 118/.test(rows[0][6]), true);
   eq('bağsız konuşmacı ayrı satır (kod)', rows[1][0], 'S2');
   eq('bağsız konuşmacı ayrı satır (etiket)', rows[1][1], 'Tanık');
-  // Özet sayacı TABLO ile aynı: 2 (3 değil).
-  const rs = T.reviewSummaryRows(c);
-  const speakerRow = rs.find((r) => r[0] === __schemaMod.REPORT_TEXT?.rsSpeaker || r[0] === 'Konuşmacı etiketi (kayıt içi)');
-  eq('özet konuşmacı sayısı = tablo satırı', speakerRow && speakerRow[1], 2);
 
   // Bağ yoksa eski davranış: her kayıt için ayrı satır (3).
   c.materials[0].speakers[0].personId = '';
@@ -4305,10 +4301,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   eq('reportSectionCategory tanımlı', typeof T.reportSectionCategory, 'function');
   eq('s3 main', T.reportSectionCategory('s3'), 'main');
-  eq('s3 main', T.reportSectionCategory('s3'), 'main');
   eq('readingText main (5. içinde)', T.reportSectionCategory('readingText'), 'main');
   eq('origin tech', T.reportSectionCategory('origin'), 'tech');
-  eq('qualityControl statement', T.reportSectionCategory('qualityControl'), 'statement');
   eq('signature closing', T.reportSectionCategory('signature'), 'closing');
   eq('bilinmeyen bölüm tech', T.reportSectionCategory('bilinmeyen'), 'tech');
 }
@@ -4758,9 +4752,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // Göç: eski kayıtta yeni anahtarlar yok. Kanonik komşusunun yanına girmeli;
   // sona eklenirse eklerden/imzadan SONRA çıkardı (sessiz sıra bozulması).
   const old = [
-    's1', 's2', 's3', 'origin', 'embeddedInfo', 'acquisition', 'speakers', 's4', 'tech', 'enhancement',
-    'transcriptionMethod', 's5', 'readingText', 'scopeNote', 's6', 'wer', 'levels', 'reviewSummary', 'qualityControl',
-    'privacy'
+    's1', 's2', 's3', 'origin', 'embeddedInfo', 'acquisition', 'speakers', 's4', 'tech',
+    's5', 'readingText', 's6', 'wer', 'levels'
   ];
   const mig = T.normalizeReportLayout({ order: old }).order;
   const iS5 = mig.indexOf('s5');
@@ -4781,8 +4774,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const ord = p.order;
   const at = (k) => ord.indexOf(k);
   eq(
-    'profil sırası: bulgular → sınırlılıklar → QC → cevaplar',
-    at('s5') < at('limits') && at('limits') < at('qualityControl') && at('qualityControl') < at('answers'),
+    'profil sırası: bulgular → sınırlılıklar → cevaplar',
+    at('s5') < at('limits') && at('limits') < at('answers'),
     true
   );
   eq('profil sırası: sonuç kayıtlardan önce', at('s6') > at('answers') && at('s6') < at('legalBasis'), true);
@@ -5702,9 +5695,6 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('atanmamış bölüm sayısı', t.rows.find((r) => r[1] === 'Konuşmacı belirtilmedi')[2], '1 bölüm');
   eq('konuşmacı satırı KAYIT taşır', T.speakerRows(c)[0][2], 'a.wav');
   eq('süre satırı KAYIT taşır', T.speakerDurationRows(c)[0][2], 'a.wav');
-  const rs = T.reviewSummaryRows(c);
-  eq('özet: atanmamış bölüm satırı', rs.find((r) => r[0] === T.REPORT_TEXT.rsUnassignedSegs)[1], 1);
-  eq('özet: etiket (kayıt içi)', T.REPORT_TEXT.rsSpeaker, 'Konuşmacı etiketi (kayıt içi)');
 
   eq('decodeErrorText tanımlı', typeof T.decodeErrorText, 'function');
   if (typeof T.decodeErrorText === 'function') {
@@ -5838,7 +5828,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     }
   });
   eq('blok gövde sırasında', T.reportBodyOrder(c).includes('free:b1'), true);
-  eq('blok başlığı numaralı', T.reportHeadingText(c, 'free:b1'), '10. UZMAN NOTU');
+  eq('blok başlığı numaralı', T.reportHeadingText(c, 'free:b1'), '9. UZMAN NOTU');
   eq('blok çizilir', T.reportBlockRenders(c, 'free:b1'), true);
   eq('revizyon blok taşır', T.reportSnapshot(c).blocks.length, 1);
 
@@ -5923,33 +5913,28 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
-// [132] v2.380 — TEK DÜZ LİSTE: 32 bölüm, EK kavramı yok, yeni dosya kapalı.
+// [132] v2.380 — TEK DÜZ LİSTE: 24 bölüm, EK kavramı yok, yeni dosya kapalı.
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 32', S.REPORT_SECTION_KEYS.length, 32);
+  eq('bölüm sayısı 24', S.REPORT_SECTION_KEYS.length, 24);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 31', S.REPORT_BODY_ORDER.length, 31);
+  eq('gövde sırası 23', S.REPORT_BODY_ORDER.length, 23);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
-  const mig = S.normalizeReportSections({ asr: true, enhance: true, reading: true, embedded: true, qc: true, annex: true, s7: true });
-  eq('göç asr→transcriptionMethod', mig.transcriptionMethod, true);
-  eq('göç enhance→enhancement', mig.enhancement, true);
+  const mig = S.normalizeReportSections({ reading: true, embedded: true, annex: true, s7: true });
   eq('göç reading→readingText', mig.readingText, true);
   eq('göç embedded→embeddedInfo', mig.embeddedInfo, true);
-  eq('göç qc→qualityControl', mig.qualityControl, true);
-  eq('göç annex→6 kayıt bölümü', [mig.handoverRecord, mig.fileInventory, mig.custodyLog, mig.notationKey, mig.finalChecklist, mig.legalBasis].every(Boolean), true);
+  eq('göç annex→5 kayıt bölümü', [mig.handoverRecord, mig.fileInventory, mig.custodyLog, mig.notationKey, mig.legalBasis].every(Boolean), true);
   eq('göç s7 taşınmaz', 's7' in mig, false);
-  const lo = S.normalizeReportLayout({ order: ['s1', 'asr', 'reading', 'annex', 's7'] });
-  eq('sıra göçü asr', lo.order.includes('transcriptionMethod'), true);
+  const lo = S.normalizeReportLayout({ order: ['s1', 'reading', 'annex', 's7'] });
   eq('sıra göçü reading', lo.order.includes('readingText'), true);
   eq('sıra göçü EK/s7 düşer', lo.order.includes('annex') || lo.order.includes('s7'), false);
   eq('tüm gövde anahtarları sırada', S.REPORT_BODY_ORDER.every((k) => lo.order.includes(k)), true);
-  const ti = S.normalizeReportTitles({ asr: 'Eski başlık', reading: 'Okuma' });
-  eq('başlık göçü asr', ti.transcriptionMethod, 'Eski başlık');
+  const ti = S.normalizeReportTitles({ reading: 'Okuma' });
   eq('başlık göçü reading', ti.readingText, 'Okuma');
   eq('grup anahtarı meta veri', S.REPORT_SECTION_DEFS.find((d) => d.key === 's1').group, 'scope');
 }
@@ -6551,12 +6536,6 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('sık terim (min 2)', t.map((x) => x.term + ':' + x.count).join(','), 'depozito:3');
   eq('tek geçen elenir', t.some((x) => x.term === 'kira'), false);
   eq('termsText biçimi', T.termsText(c), 'depozito (3)');
-  const S = __schemaMod;
-  eq('terms bölümü tanımlı', S.REPORT_SECTION_DEFS.some((d) => d.key === 'terms'), true);
-  eq('terms gövde sırasında', S.REPORT_BODY_ORDER.includes('terms'), true);
-  eq('terms varsayılan kapalı', S.emptyCase().report.sections.terms, false);
-  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('üç çıktı terms üretir', (js.match(/terms: \(\) =>/g) || []).length >= 3, true);
 }
 
 // [153] v2.312 — Teslim tarihi zekâsı: otomatik son teslim, kalan gün, gecikme.
@@ -7587,8 +7566,8 @@ console.log('[168] Varsayılan metinlerim (v2.342)');
   store.removeItem('akis.defaults');
   // 1) Varsayılan kapsamı: YALNIZ 3 metin. Beyan bilinçli olarak DIŞARIDA.
   // v2.359: özet girişi eklendi → 16 (kapsam listesi tek kaynak: TEXT_DEFAULT_ITEMS).
-  eq('varsayılan alan sayısı 15', T.USER_DEFAULT_FIELDS.length, 15);
-  eq('kritik metinler kapsamda', ['scopeNoteText', 'annexLegalText', 'privacyText', 'integrityNote', 'asrIntro'].every((k) => T.USER_DEFAULT_FIELDS.includes(k)), true);
+  eq('varsayılan alan sayısı 9', T.USER_DEFAULT_FIELDS.length, 9);
+  eq('kritik metinler kapsamda', ['annexLegalText', 'integrityNote'].every((k) => T.USER_DEFAULT_FIELDS.includes(k)), true);
   eq('her metnin etiketi ve yeri var', T.TEXT_DEFAULT_ITEMS.every((x) => x.label && x.where), true);
   eq('hukuki metin işaretli', T.TEXT_DEFAULT_ITEMS.find((x) => x.key === 'annexLegalText').legal, true);
   eq('beyan varsayılanı kapsamda değil', T.USER_DEFAULT_FIELDS.includes('impartiality'), false);
@@ -7684,12 +7663,6 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   // 2) SHA-256 KOŞULLU yazılır (her dosyada hesaplandı iddiası yok).
   eq('SHA-256 koşullu', /hesaplanmışsa/.test(method) && /hesaplanmamışsa/.test(method), true);
   eq('koşulsuz SHA-256 iddiası yok', /her dosyanın SHA-256 özeti hesaplanır/i.test(method), false);
-  // 3) Otomatik çözümleme metinleri: jargon yok, kontrol durumu gerçek.
-  for (const k of ['asrIntro', 'asrLocal', 'asrVerify']) {
-    eq(`${k} jargon içermez`, jargon.test(String(R[k] || '')), false);
-  }
-  eq('doğrulama iddiası koşullu', /kontrolü tamamlanmamış bölümler onaylanmış sayılmaz/.test(R.asrVerify), true);
-  eq('tümü onaylandı iddiası yok', /yalnızca uzman onaylı metin rapora aktarılmıştır/i.test(R.asrVerify), false);
   // 4) Konuşmacı metinleri: tek S/K açıklaması, jargon yok, kimlik iddiası yok.
   eq('yöntem notunda jargon yok', /(anonim kümeleme|embedding|pipeline)/i.test(R.speakerMethodNote), false);
   eq('yöntem notu ön gruplama der', /ön gruplama/.test(R.speakerMethodNote), true);
@@ -7712,40 +7685,6 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   eq('düzey ölçüldü denir', /ölçülen düzey/.test(R.levelIntro), true);
   eq('tahmin denmez', /tahmini/.test(R.levelIntro), false);
   eq('kalibre SPL değildir denir', /kalibre edilmiş ses basınç düzeyi \(dB SPL\) ölçümü değildir/.test(R.levelIntro), true);
-  // 9) Bölüm başlığı sadeleşti.
-  const asrDef = T.REPORT_SECTION_DEFS.find((d) => d.key === 'transcriptionMethod');
-  eq('metne dönüştürme başlığı sade', asrDef.title, 'KONUŞMANIN METNE DÖNÜŞTÜRÜLMESİ YÖNTEMİ');
-  eq('başlıkta ASR/yapay zekâ yok', jargon.test(asrDef.title), false);
-}
-
-
-console.log('[171] Düzenlenebilir rapor metinleri (v2.348)');
-{
-  const store = T.store;
-  store.removeItem('akis.defaults');
-  const R = T.REPORT_TEXT;
-  // 1) Kayıt yoksa kod metni; kapsam 15; tarafsızlık DIŞARIDA.
-  eq('kod metni döner', T.defaultTextFor('scopeNoteText'), R.scopeNoteText);
-  eq('tarafsızlık kapsam dışı', T.USER_DEFAULT_FIELDS.includes('impartiality'), false);
-  // 2) Kullanıcı metni devreye girer; dosyaya YAZILMAZ.
-  T.saveUserDefaults({ scopeNoteText: 'BENİM KAPSAM BEYANIM', privacyText: 'BENİM GİZLİLİK METNİM' });
-  eq('kapsam beyanı kullanıcıdan', T.defaultTextFor('scopeNoteText'), 'BENİM KAPSAM BEYANIM');
-  eq('gizlilik kullanıcıdan', T.defaultTextFor('privacyText'), 'BENİM GİZLİLİK METNİM');
-  const fresh = T.freshCase();
-  eq('dosyaya yazılmaz (kapsam)', fresh.report.scopeNoteText, undefined);
-  eq('boş taslak hâlâ boş', T.isEmptyCase(fresh), true);
-  // 3) Tek metin sıfırlama: kod metnine döner, diğerleri KORUNUR.
-  T.saveUserDefaults({ scopeNoteText: '' });
-  eq('sıfırlanan kod metnine döner', T.defaultTextFor('scopeNoteText'), R.scopeNoteText);
-  eq('diğer metin korunur', T.defaultTextFor('privacyText'), 'BENİM GİZLİLİK METNİM');
-  // 4) Tüm metinlerin kod varsayılanı BOŞ değil (boş textarea tuzağı yok).
-  const empties = T.TEXT_DEFAULT_ITEMS.filter((x) => !String(T.defaultTextFor(x.key) || '').trim()).map((x) => x.key);
-  eq('boş kod varsayılanı yok', empties.join(','), '');
-  // 5) Render yolu tek kapıdan: katalog metinleri defaultTextFor ile okunur.
-  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('kapsam beyanı render yolu', (js.match(/defaultTextFor\('scopeNoteText'\)/g) || []).length >= 1, true);
-  eq('doğrudan katalog okuması kalmadı', /REPORT_TEXT\.(scopeNoteText|privacyText|integrityNote|asrIntro|asrLocal|asrVerify|asrNone|werIntro|levelIntro|deliveryCheckNote|embeddedIntro|annexLegalText)/.test(js), false);
-  store.removeItem('akis.defaults');
 }
 
 
@@ -7753,15 +7692,12 @@ console.log('[172] Rapor dilinde kalan ifadeler (v2.349)');
 {
   const R = T.REPORT_TEXT;
   const jargon = /(otomatik konuşma tanıma|\bASR\b|yapay zek|model çıktısı)/i;
-  eq('boş durum metni jargonsuz', jargon.test(R.asrNone), false);
   eq('edinme ölçümü koşullu', /hesaplanabildiği ölçüde/.test(R.acqIntro), true);
   eq('bütünlük girişi kanıt iddiası taşımaz', /bit düzeyinde bütünlüğünü gösterir/.test(R.integrityIntro), false);
   eq('bütünlük girişi karşılaştırma der', /karşılaştırma yapılmasına yarar/.test(R.integrityIntro), true);
   eq('teslim notu zorunluluk dayatmaz', /teslim edilmemelidir/.test(R.deliveryCheckNote), false);
   eq('teslim notu öneri dili', /gözden geçirilmesi önerilir/.test(R.deliveryCheckNote), true);
   eq('kod çakışması öneri dili', /düzeltilmesi önerilir/.test(R.speakerCodeConflict), true);
-  eq('teknik tablo yazılım der', R.asrHeaders.includes('KULLANILAN YAZILIM'), true);
-  eq('teknik tabloda MODEL etiketi yok', R.asrHeaders.includes('MODEL'), false);
 }
 
 
@@ -8086,7 +8022,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // ÖNERİLEN ARŞİV: anahtarlar geçerli; çekirdek bölümler arşivde DEĞİL.
   const defs = new Set(S.REPORT_SECTION_KEYS);
   eq('önerilen arşiv anahtarları geçerli', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => defs.has(k)), true);
-  eq('önerilen arşiv 19 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 19);
+  eq('önerilen arşiv 11 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 11);
   for (const core of ['s1', 's2', 's3', 's4', 'origin', 's5', 'speakers', 'answers', 'limits', 's6', 'signature']) {
     eq(`çekirdek arşivde değil: ${core}`, S.DEFAULT_ARCHIVED_SECTIONS.includes(core), false);
   }
@@ -8094,7 +8030,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // YENİ DOSYA: önerilen arşivle başlar; çekirdek arşivde DEĞİL.
   const f = T.freshCase();
   eq('yeni dosya önerilen arşivle başlar', !!f.report.archived.wer, true);
-  eq('yeni dosyada 19 arşiv', Object.keys(f.report.archived).length, 19);
+  eq('yeni dosyada 11 arşiv', Object.keys(f.report.archived).length, 11);
   eq('yeni dosyada s5 arşivde değil', !!f.report.archived.s5, false);
   eq('yeni dosyada imza arşivde değil', !!f.report.archived.signature, false);
 }
@@ -8135,10 +8071,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     physicalItems: 'index,type,label,serial,seal,condition,related,returned',
     custodyLog: 'material,time,event,detail',
     notationKey: 'symbol,meaning',
-    finalChecklist: 'check,state,detail',
     embedded: 'name,recordingAt,software,source',
-    integrity: 'name,sha256,verify,log',
-    transcription: 'material,tool,at'
+    integrity: 'name,sha256,verify,log'
   };
   for (const [table, keys] of Object.entries(expect)) {
     eq(`${table} tanımlı`, S.REPORT_COLUMN_TABLES[table].join(','), keys);
@@ -8158,16 +8092,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('işlem günlüğü: ayrıntı kapalı', t.headers.includes('AYRINTI'), false);
   eq('işlem günlüğü: 3 sütun', t.headers.length, 3);
   eq('işlem günlüğü: genişlik 3', t.widths.length, 3);
-  const allOff = S.emptyReportColumns();
-  for (const k of S.REPORT_COLUMN_TABLES.transcription) allOff.transcription[k] = false;
-  c.report.columns = allOff;
-  eq('ASR: hepsi kapalı → empty', T.reportTableColumns(c, 'transcription', ['KAYIT', 'YAZILIM', 'ZAMAN'], [], null).empty, true);
   // Blok tablosu süzgeci: `columns` taşıyan blok süzülür.
   const c2 = T.emptyCaseForTest({ id: 'cBlockCols' });
-  c2.report.columns = { finalChecklist: { detail: false } };
-  const tc = T.recordTableCols(c2, { columns: 'finalChecklist', headers: ['KONTROL', 'DURUM', 'AÇIKLAMA'], rows: [['a', 'b', 'c']] });
-  eq('blok süzgeci: açıklama kapalı', tc.headers.includes('AÇIKLAMA'), false);
-  eq('blok süzgeci: 2 sütun', tc.headers.length, 2);
 }
 // [192] v2.393 — Sütun genişliği TEK model (ağırlık).
 // Kullanıcı: "genişlikler üç çıktıda ayrı ayrı elle yazılmasın; tek model olsun."
@@ -8389,7 +8315,6 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 's5').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
   eq('gösterim anahtarı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'notationKey').title, 'DEŞİFRE GÖSTERİM ANAHTARI');
   eq('UI etiketi Deşifre', T.REPORT_UI_LABELS.notationKey, 'Deşifre gösterim anahtarı');
-  eq('terim girişi Deşifre', /^Deşifrede/.test(R.termsIntro), true);
   eq('dil uyarısı Deşifre', /deşifresinde/.test(R.warnLanguage), true);
   // 2) Süre dk:sn + İLK DUYULMA – SON DUYULMA.
   const dh = R.speakerDurationHeaders.join('|');
@@ -8401,13 +8326,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('şema aralık başlığı', cols.span, 'İLK DUYULMA – SON DUYULMA');
   // 3) "uzman eşleştirmesi" raporda "tarafımca yapılan eşleştirme" olur.
   eq('eşleştirme dili', /tarafımca yapılan değerlendirmedir/.test(R.speakerCodeNote), true);
-  eq('uzman kanaati kalktı', /uzman kanaatidir/.test(R.scopeNoteText), false);
   // (Otomatik not terimi [10]'da gerçek segmentli kayıtla sınanır.)
   // 4) Üçüncü kişi "bilirkişi tarafından" rapor metinlerinden kalkar.
   eq('sonuç tarafımca', /tarafımca yazılır/.test(R.defaultConclusion), true);
   eq('yöntem dayanağı tarafımca', /tarafımca değerlendirilir/.test(R.annexLegalText), true);
   eq('hukuki görüş içermez', /hukuki görüş içermez/.test(R.annexLegalText), true);
-  eq('gizlilik tamamlandı', /Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır/.test(R.privacyText), true);
   // 5) Ses düzeyi: ÖLÇÜLEN; "tahmin" denmez; sınır açık.
   eq('düzey ölçüldü', /ölçülen düzey/.test(R.levelIntro), true);
   eq('tahmin denmez', /tahmini/.test(R.levelIntro), false);

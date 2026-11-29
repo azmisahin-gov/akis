@@ -1,4 +1,4 @@
-# Özellikler (v2.412 — mevcut durum)
+# Özellikler (v2.413 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -64,6 +64,14 @@ ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakı
 - **Belge ekleri:** EK-1 rapor · **bölüm eki** (raporun **herhangi** bir bölümü ayrı belgeye taşınır) · **serbest ek**. Bölüm eke taşınınca **raporda kapanır** (tek kopya).
 - **Dosya adları:** `UstYazi_<no>_<tarih>`, `EK-01_…_<tarih>`; tek ZIP düğmesi (çift indirme kaldırıldı).
 - Eski `reportAnnex` ekleri **bölüm ekine** göç eder; ölü alanlar kaldırıldı.
+
+## Sekiz tekrar bölüm kaldırıldı (v2.413)
+
+- **Kaldırıldı:** inceleme özeti (denetim kaydı), kalite kontrolü, son kontrol listesi, görev alanı dışı beyan, kişisel veri/gizlilik, ses iyileştirme, metne dönüştürme yöntemi, terim listesi.
+- **Rapor 32 → 24 bölüm.** Veriler dosyada korunur; yalnız rapora basılmaz.
+- **Teslim kontrolü** Belgeler/Teslim penceresinde canlı durur.
+- **Temizlik:** `reviewSummaryRows`, `reportQcRows`, `renderReportQc`, kalite ayar paneli ve `transcription` sütun tablosu kaldırıldı.
+- **Korunan:** imza bloğu (uzmanlık alanı + tarafsızlık beyanı) ve tablo sütunları ayarı.
 
 ## Ön bilgi bölümleri kaldırıldı (v2.412)
 

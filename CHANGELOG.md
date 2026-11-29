@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.412.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.413.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.413 — Sekiz tekrar bölüm kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Raporu şişiren sekiz bölüm kaldırıldı: **inceleme
+özeti (denetim kaydı) · kalite kontrolü · son kontrol listesi · görev alanı dışı
+beyan · kişisel veri/gizlilik · ses iyileştirme · metne dönüştürme yöntemi ·
+terim listesi**. Rapor **32 → 24 bölüm**. Veriler dosyada korunur; yalnız rapora
+basılmaz. Teslim kontrolü **Belgeler / Teslim** penceresinde canlı durur.
+
+- **Bölüm:** 8 tanım, gövde sırası, 56.12 şablon sırası ve önerilen arşivden kaldırıldı.
+- **Üç çıktı:** HTML/DOCX/UDF üreticileri ve ilgili metinler kaldırıldı; ölü yardımcılar (`reviewSummaryRows`, `reportQcRows`, `renderReportQc`, `transcription` tablosu) temizlendi.
+- **Ayarlar:** “Kalite kontrolü ek alanları” paneli kaldırıldı; imza bloğu ve tablo sütunları ayarı duruyor.
+- **Göç:** Eski dosyalardaki `asr`/`enhance`/`qc`/`ek5` anahtarları artık bölüm üretmez; veri silinmez.
+- **Nöbetçi:** `birim`, `sema`, `rapor`, `tasarim` testleri yeni 24 bölüme göre güncellendi.
+- **Sıradaki iş:** kullanıcı seçecek (v2.414).
 
 ## v2.412 — Ön bilgi bölümleri kaldırıldı
 

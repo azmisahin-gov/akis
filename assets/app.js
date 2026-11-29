@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.412';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.412';
-import { HELP_HTML } from './help-content.js?v=2.412';
+} from './schema.js?v=2.413';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.413';
+import { HELP_HTML } from './help-content.js?v=2.413';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.412';
+const APP_VERSION = '2.413';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -253,8 +253,6 @@ const REPORT_TEXT = {
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
   readingIntro:
     'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.',
-  termsIntro:
-    'Deşifrede en sık geçen anlamlı sözcükler (parantezdeki sayı = geçiş sayısı). Yazım tutarlılığı ve hızlı tarama içindir; bir özet ya da yorum değildir. Sıra: sıklık, eşitlikte alfabetik.',
   emptyFileNo: '—',
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
@@ -333,12 +331,6 @@ const REPORT_TEXT = {
   impartialityHint:
     'Bu alan taahhüt değil BEYANdır: tarafsızlığı/bağımsızlığı etkileyebilecek bir hâl yoksa “engel bulunmadığı”, varsa açıklama ve bildirilen merci yazılır. Boş bırakılırsa rapora satır basılmaz.',
   impartialityTemplate: 'Tarafsızlığı ve bağımsızlığı etkileyebilecek bir hâl bulunmamaktadır.',
-  reviewSummaryIntro:
-    'Aşağıdaki özet, inceleme sırasında gerçekten yapılan işlemleri ve kalan eksikleri gösterir. Yapılmayan bir işlem raporda yapılmış gibi gösterilmez.',
-  reviewSummaryNote: 'Uzman denetiminden geçen = onaylanan + anlaşılmadı işaretlenen bölümler.',
-  // TESLİM KONTROLÜ (v2.339, A-2): EK-5'in ilk tablosu. Durum sözcükleri
-  // METİNDİR (Tamam/Eksik/Bilgi); renk tek başına anlam taşımaz. "Bilgi",
-  // eksik DEĞİLDİR: o alan isteğe bağlı ya da ölçülemedi (uydurma yok).
   deliveryCheckTitle: 'TESLİM KONTROLÜ',
   deliveryCheckHeaders: ['KONTROL', 'DURUM', 'AÇIKLAMA'],
   // v2.405 — "otomatik denetim" ifadesi kaldırıldı: bu bir DENETİM LİSTESİdir,
@@ -391,24 +383,6 @@ REPORT_TEXT.noInventoryRow = [REPORT_TEXT.noMaterials, '', '', '', ''];
 // v2.220 — 56.12 şablon bölümleri. Yeni bölümler VARSAYILAN KAPALI; mevcut
 // rapor görünümü değişmez. Metinler tek kaynakta toplanır (HTML/DOCX/UDF aynı).
 Object.assign(REPORT_TEXT, {
-  enhanceHeading: 'SES İYİLEŞTİRME / FİLTRELEME İŞLEMLERİ',
-  enhanceText:
-    'Ses iyileştirme uygulanmamıştır; orijinal kayıt değiştirilmemiştir. Dinleme yardımcıları (hız, filtre, kanal seçimi) yalnızca dinlemeyi kolaylaştırır, kaydı değiştirmez ve deşifre metnini etkilemez. İşlenmiş bir kopya oluşturulmamıştır.',
-  asrHeading: 'KONUŞMANIN METNE DÖNÜŞTÜRÜLMESİ YÖNTEMİ',
-  asrIntro:
-    'Konuşma içeriklerinin ilk metin taslağını hazırlarken ilgili yazılımdan yardımcı olarak yararlandım. Oluşan metni ses kayıtlarıyla karşılaştırarak incelemem kapsamında gerekli düzeltmeleri yaptım. Nihai metin ve değerlendirme kendi incelemem doğrultusunda oluşturulmuştur.',
-  asrHeaders: ['KAYIT', 'KULLANILAN YAZILIM', 'ÇÖZÜMLEME ZAMANI'],
-  asrNone: 'Bu dosyada yazılım desteğiyle elde edilmiş bir metin kaydı bulunmamaktadır.',
-  asrLocal:
-    'İşlem, kayıt harici bir hizmete aktarılmadan bu bilgisayarda yürütülmüştür.',
-  asrVerify:
-    'Bölümlerin kontrol durumu raporun kanıt tablosunda gösterilir; kontrolü tamamlanmamış bölümler onaylanmış sayılmaz.',
-  scopeNoteHeading: 'GÖREV ALANI DIŞINDA KALAN KONULAR VE SINIRLILIK BEYANI',
-  scopeNoteText:
-    'Bu rapor 56.12 (ses kayıtlarının metin hâline dönüştürülmesi) kapsamındadır. Ayrıca ve açıkça istenip uygun uzmanlıkla görevlendirilmedikçe; konuşmacının gerçek kimliğinin ses biyometrisiyle tespiti, ses benzerliğine dayalı otomatik eşleştirme, sesin özgünlüğü/kaynağı, montaj veya tahrifat incelemesi, kayıt cihazı/ortamı tespiti ve akustik olay analizi yapılmamıştır. Raporda görülen dosyalar arası kişi eşleştirmesi (K kodları) varsa bu, tarafımca dinlenerek yapılan değerlendirmedir; kimlik tespiti değildir. Bu nitelikteki sorular ilgili başka uzmanlık alanında ayrıca değerlendirilmelidir. Bu rapor, Yargı mercilerince SEGBİS kullanılarak yapılan kayıt/tutanak işlemlerinin yerine geçmez.',
-  privacyHeading: 'KİŞİSEL VERİ, GİZLİLİK VE BİLGİ GÜVENLİĞİ',
-  privacyText:
-    'Ses içeriği ve inceleme işlemleri bu ortamda yerel olarak yürütülmüştür; kayıt harici bir hizmete yüklenmemiştir. Dosyalar ve proje verisi yerel depolamada tutulur. Kayıtta kişisel veri veya gizli bilgi bulunabileceğinden rapor ve ekleri yalnızca yetkili mercie sunulmuştur; üçüncü kişilerle paylaşılmamalıdır. Yetkili merci de bu belgeleri üçüncü kişilerle paylaşmamalıdır.',
   annexLegalText:
     'Yöntemsel dayanaklar dosyaya ve görevlendirme kararına göre tarafımca değerlendirilir. Bu bölüm hukuki görüş içermez; kullanılan yöntem, araç ve dayanakları açıklar. Bu raporda doğrulanmamış mevzuat maddesi, standart sürümü veya künye bilgisi kullanılmamıştır. Uluslararası teknik rehberler ancak gerçekten kullanıldıysa tam başlık, sürüm ve tarihle belirtilmelidir; aksi hâlde anılmaz.',
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
@@ -418,12 +392,6 @@ Object.assign(REPORT_TEXT, {
     'İncelemenin yürütüldüğü iş istasyonu, yazılım ve dinleme donanımı aşağıda tarafımca yapılan beyana göre gösterilmiştir. Boş alan rapora "—" olarak yazılır; uydurulmaz.',
   techNote: 'Teknik araçların adı ve sürümü yalnız fiilen kullanıldığı ölçüde yazılır; aracın dosyayı açabilmesi tek başına bilimsel doğrulama değildir.',
   techEmpty: 'Teknik ortam bilgisi girilmedi.',
-  qcHeading: 'KALİTE KONTROLÜ VE DENETLENEBİLİRLİK',
-  qcIntro:
-    'Aşağıdaki sayılar inceleme sırasında gerçekten yapılan işlemleri ve kalan eksikleri gösterir. Bunlar bir ONAY değil, denetim listesidir; son karar tarafımca verilir.',
-  qcNote: 'İkinci kontrol (varsa) tarafımca yapılan beyandır; boş alan "—" olarak yazılır.',
-  // v2.261 — s5'ten AYRILAN parçalar: cevaplar ve sınırlılıklar kendi
-  // bölümleri. Metinler tek kaynak; üç çıktı aynı cümleyi basar.
   answersIntro:
     'Görevlendirme kararındaki sorular, sorulma sırası korunarak aşağıda cevaplanmıştır. Her cevap, ilgili kayıt ve zaman aralığıyla ilişkilendirilir; cevaplanamayan sorunun nedeni açıkça yazılır. Sorular metni değiştirilmeden aktarılır.',
   limitsIntro:
@@ -798,14 +766,8 @@ const TEXT_DEFAULT_ITEMS = [
   { key: 'methodText', label: 'İnceleme yöntemi', where: 'Rapor · 4. bölüm' },
   { key: 'limitationsText', label: 'Teknik sınırlılıklar', where: 'Rapor · sınırlılıklar bölümü' },
   { key: 'conclusionText', label: 'Sonuç ve kanaat', where: 'Rapor · sonuç bölümü' },
-  { key: 'scopeNoteText', label: 'Görev alanı dışı / sınırlılık beyanı', where: 'Rapor · kapsam beyanı (varsayılan kapalı)' },
   { key: 'annexLegalText', label: 'Hukuki ve yöntemsel dayanaklar', where: 'Ek · dayanaklar', legal: true },
-  { key: 'privacyText', label: 'Kişisel veri / gizlilik', where: 'Rapor · gizlilik (varsayılan kapalı)' },
   { key: 'integrityNote', label: 'İşlem günlüğü ve özet sınırı', where: 'Rapor · bütünlük kaydı (varsayılan kapalı)' },
-  { key: 'asrIntro', label: 'Yazılım desteği — giriş', where: 'Rapor · çözümleme yöntemi (varsayılan kapalı)' },
-  { key: 'asrLocal', label: 'Yazılım desteği — çalışma biçimi', where: 'Rapor · çözümleme yöntemi' },
-  { key: 'asrVerify', label: 'Yazılım desteği — kontrol durumu', where: 'Rapor · çözümleme yöntemi' },
-  { key: 'asrNone', label: 'Yazılım desteği yok (boş durum)', where: 'Rapor · çözümleme yöntemi' },
   { key: 'werIntro', label: 'Ölçüm açıklaması (WER)', where: 'Rapor · WER' },
   { key: 'levelIntro', label: 'Ölçüm açıklaması (ses düzeyi)', where: 'Rapor · seviye' },
   { key: 'deliveryCheckNote', label: 'Teslim kontrolü açıklaması', where: 'Ek · son kontrol listesi' },
@@ -10134,7 +10096,7 @@ function defaultsPanelHtml() {
       `</div></details>`
     );
   };
-  const first = TEXT_DEFAULT_ITEMS.filter((x) => ['methodText', 'limitationsText', 'conclusionText', 'scopeNoteText', 'annexLegalText', 'privacyText', 'integrityNote'].includes(x.key));
+  const first = TEXT_DEFAULT_ITEMS.filter((x) => ['methodText', 'limitationsText', 'conclusionText', 'annexLegalText', 'integrityNote'].includes(x.key));
   const rest = TEXT_DEFAULT_ITEMS.filter((x) => !first.includes(x));
   return `<div class="panel defaults-panel">
     <div class="panel-heading"><div><div class="eyebrow">RAPOR METİNLERİ</div>
@@ -14024,60 +13986,6 @@ function levelRowsForCase(c) {
 }
 // İnceleme özeti: raporda ne yapıldığını ve ne kaldığını sayısal olarak
 // gösterir. Her satır yalnızca gerçek veriden üretilir; tahmin içermez.
-function reviewSummaryRows(c) {
-  const mats = c.materials || [];
-  const segs = mats.flatMap((m) => m.segments || []);
-  const reviewed = segs.filter((s) => isReviewed(s)).length;
-  const inaudible = segs.filter((s) => segReview(s) === 'inaudible').length;
-  const blank = segs.filter((s) => isHallucination(s.text)).length;
-  const observed = segs.filter((s) => s.obs && OBS_KEYS.some((k) => s.obs[k])).length;
-  const silenceMeasured = segs.filter((s) => s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA).length;
-  const spec = mats.filter((m) => m.spectrogramReviewed).length;
-  const chan = mats.filter((m) => m.tech?.channels === 2 && channelMode(m) !== 'both').length;
-  // Sayaç TABLO ile aynı kaynaktan: aynı kişi birden çok kayıtta
-  // eşleştirilmişse TEK sayılır (v2.205).
-  const speakerRowsForCount = speakerRows(c);
-  const speakers = speakerRowsForCount.length;
-  // İndeks yerine TEK KAYNAK (v2.283): sütun eklendiğinde sayaç kaymasın.
-  const pitched = speakerGroups(c).filter((g) => g.pitches && g.pitches !== '—').length;
-  const spkName = (sg) => String((sg && sg.speaker) || '').trim();
-  const unassignedSegs = segs.filter((sg) => !spkName(sg) || spkName(sg) === 'Belirtilmedi').length;
-  const levelMeasured = mats.filter((m) => m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA).length;
-  // Köken belgelenmiş sayılır: ortam türü 'Belirtilmedi' dışında bir değer ve
-  // en az bir teslim bilgisi (eden veya tarih) girilmişse.
-  const originFilled = mats.filter((m) => {
-    const o = m.origin || {};
-    return o.mediumType && o.mediumType !== 'unspecified' && (o.deliveredBy || o.deliveredAt);
-  }).length;
-  const originMedium = mats.filter(
-    (m) => m.origin && m.origin.mediumType && m.origin.mediumType !== 'unspecified'
-  ).length;
-  // Özet sayacı TABLO ile aynı kaynaktan gelir (v2.90): ikisi ayrışırsa
-  // "WER ölçümü yapılan kayıt: 1" yazarken tabloda 0 satır görünür.
-  const werMeasured = werMeasuredCount(c);
-  return [
-    [REPORT_TEXT.rsMaterials, mats.length],
-    [REPORT_TEXT.rsSegments, segs.length],
-    [REPORT_TEXT.rsReviewed, reviewed],
-    [REPORT_TEXT.rsUnreviewed, segs.length - reviewed],
-    [REPORT_TEXT.rsInaudible, inaudible],
-    [REPORT_TEXT.rsBlank, blank],
-    [REPORT_TEXT.rsObservations, observed],
-    [REPORT_TEXT.rsSilence, silenceMeasured],
-    [REPORT_TEXT.rsSpectrogram, spec],
-    [REPORT_TEXT.rsChannel, chan],
-    [REPORT_TEXT.rsSpeaker, speakers],
-    [REPORT_TEXT.rsUnassignedSegs, unassignedSegs],
-    [REPORT_TEXT.rsPitch, pitched],
-    [REPORT_TEXT.rsLevel, levelMeasured],
-    [REPORT_TEXT.rsOriginMedium, originMedium],
-    [REPORT_TEXT.rsOriginFilled, originFilled],
-    [REPORT_TEXT.rsWerMeasured, werMeasured]
-  ];
-}
-// Soru ve değerlendirme bölümlerinin varsayılan metinleri mercie göre
-// uyarlanır. Örneğin savcılık dosyasında "mahkemece yöneltilen sorular"
-// yanlış olurdu; soruları Cumhuriyet Başsavcılığı yöneltir.
 function questionsFallbackText(c) {
   const spec = reportTypeSpec(c.reportType);
   return REPORT_TEXT.noQuestionsText;
@@ -14783,15 +14691,10 @@ function reportSectionDerivedTarget(key) {
     speakers: 'audio',
     speakerDurations: 'audio',
     readingText: 'audio',
-    transcriptionMethod: 'audio',
-    enhancement: 'audio',
-    terms: 'audio',
     wer: 'audio',
     levels: 'audio',
-    reviewSummary: 'audio',
     answers: 'questions',
     integrity: 'audio',
-    qualityControl: 'audio',
     handoverRecord: 'case',
     fileInventory: 'audio',
     custodyLog: 'audio',
@@ -14801,7 +14704,7 @@ function reportSectionDerivedTarget(key) {
   return map[key] || '';
 }
 function reportSectionInspectorKey(key) {
-  return ['tech', 'qualityControl'].includes(key) ? key : '';
+  return key === 'tech' ? key : '';
 }
 // v2.375 — ÇEKMEDEKİ ORTAK BÖLÜM İŞLEMLERİ: başlık düzenle + EKLER'e taşı/Gövdeye
 // al. Satırdaki ✎/EK/G düğmeleri kaldırıldı; işlev buraya taşındı (tek yer).
@@ -15231,7 +15134,6 @@ const REPORT_UI_LABELS = {
   s2: 'Cevaplanacak sorular',
   s3: 'Maddi unsurlar',
   s4: 'İnceleme yöntemi',
-  transcriptionMethod: 'Metne dönüştürme yöntemi',
   origin: 'Kayıt kökeni ve teslim zinciri',
   embeddedInfo: 'Dosyaya gömülü bilgiler',
   acquisition: 'Delil edinme ve doğrulama',
@@ -15242,21 +15144,14 @@ const REPORT_UI_LABELS = {
   speakerDurations: 'Konuşmacı süreleri',
   wer: 'Kelime hata oranı (WER)',
   levels: 'Ses seviyesi ölçümü',
-  reviewSummary: 'İnceleme özeti',
   answers: 'Soruların cevapları',
   limits: 'Teknik sınırlılıklar',
-  scopeNote: 'Sınırlılık beyanı',
   s6: 'Gerekçeli sonuç',
   tech: 'Teknik özellikler ve ortam',
-  enhancement: 'Ses iyileştirme',
-  terms: 'Terim ve konu listesi',
-  qualityControl: 'Kalite kontrolü',
-  privacy: 'Kişisel veri / gizlilik',
   handoverRecord: 'Materyal teslim ve iade tutanağı',
   fileInventory: 'Dosya teknik envanteri',
   custodyLog: 'Zincirleme muhafaza / işlem günlüğü',
   notationKey: 'Deşifre gösterim anahtarı',
-  finalChecklist: 'Son kontrol listesi',
   legalBasis: 'Hukuki ve yöntemsel dayanaklar',
   signature: 'İmza ve alt bilgi'
 };
@@ -15287,7 +15182,6 @@ const REPORT_SECTION_CATEGORY = {
   s3: 'main',
   s4: 'main',
   s5: 'main',
-  transcriptionMethod: 'tech',
   origin: 'tech',
   embeddedInfo: 'tech',
   acquisition: 'tech',
@@ -15297,21 +15191,14 @@ const REPORT_SECTION_CATEGORY = {
   speakerDurations: 'tech',
   wer: 'tech',
   levels: 'tech',
-  reviewSummary: 'tech',
   answers: 'main',
   limits: 'main',
-  scopeNote: 'statement',
   s6: 'main',
   tech: 'tech',
-  enhancement: 'tech',
-  terms: 'main',
-  qualityControl: 'statement',
-  privacy: 'statement',
   handoverRecord: 'closing',
   fileInventory: 'closing',
   custodyLog: 'closing',
   notationKey: 'closing',
-  finalChecklist: 'closing',
   legalBasis: 'closing',
   signature: 'closing'
 };
@@ -16310,19 +16197,6 @@ function recordSectionDefs(c) {
     },
     // EK-5 "SON KONTROL LİSTESİ" (v2.339, A-2): ilk tablo TESLİM KONTROLÜ,
     // ikincisi sayısal özet. Üç çıktı (HTML/DOCX/UDF) aynı satırları basar.
-    finalChecklist: {
-      kind: 'blocks',
-      blocks: [
-        { kind: 'para', text: defaultTextFor('deliveryCheckNote') },
-        {
-          kind: 'table',
-          title: REPORT_TEXT.deliveryCheckTitle,
-          columns: 'finalChecklist',
-          headers: REPORT_TEXT.deliveryCheckHeaders,
-          rows: deliveryChecklistRows(c).map((r) => [r[0], `${deliveryStateSymbol(r[1])} ${r[1]}`.trim(), r[2]])
-        },
-      ]
-    },
     legalBasis: { kind: 'para', text: defaultTextFor('annexLegalText') }
   };
   return defs;
@@ -16652,64 +16526,6 @@ function conclusionDraftText(c) {
   return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
-function reportQcRows(c) {
-  const materials = c.materials || [];
-  const allSegs = materials.flatMap((m) => (m && m.segments) || []);
-  const longSegs = allSegs.filter((s) => segmentLengthInfo(segDurationSec(s)).level === 'long').length;
-  const rows = [['45 sn üstü bölüm', String(longSegs)]];
-  let timeIssues = 0;
-  let gaps = 0;
-  for (const m of materials) {
-    timeIssues += segmentTimeIssueIndexes(m.segments || []).size;
-    const cov = segmentCoverage(m.segments || [], matDuration(m) || 0);
-    if (cov && Array.isArray(cov.gaps)) gaps += cov.gaps.length;
-  }
-  const brokenLogs = materials.filter((m) => logChainState(m.log).state === 'broken').length;
-  const team = (c.team || [])
-    .map((t) => `${t.name || '(ad girilmedi)'} · ${TEAM_ROLE_LABEL[t.role] || t.role}`)
-    .join('; ');
-  const merges = Array.isArray(c.mergeLog) ? c.mergeLog.length : 0;
-  const r = c.report || {};
-  const voiceMeasured = materials.some((mm) => mm && mm.voiceCheck && mm.voiceCheck.ok);
-  if (voiceMeasured) {
-    const vOut = materials.reduce(
-      (n, mm) => n + (mm && mm.voiceCheck && mm.voiceCheck.ok && Array.isArray(mm.voiceCheck.outliers) ? mm.voiceCheck.outliers.length : 0),
-      0
-    );
-    rows.push(['Konuşmacı ses tutarlılığı (şüpheli bölüm)', `${vOut} · perde ölçümü, kimlik tespiti değildir`]);
-  }
-  const embedMeasured = materials.some((mm) => voiceEmbedIsMeasured(mm));
-  if (embedMeasured) {
-    const eOut = materials.reduce(
-      (n, mm) => n + (voiceEmbedIsMeasured(mm) && Array.isArray(mm.voiceEmbed.outliers) ? mm.voiceEmbed.outliers.length : 0),
-      0
-    );
-    rows.push([
-      'Konuşmacı gömme benzerliği (şüpheli bölüm)',
-      `${eOut} · WavLM-SV (q8) benzerlik ölçümü; kimlik tespiti değildir`
-    ]);
-  }
-  rows.push(['Zaman sorunu olan bölüm', String(timeIssues)]);
-  rows.push(['Bölümlenmemiş ses aralığı', String(gaps)]);
-  rows.push(['Delil günlüğü zinciri', brokenLogs ? `${brokenLogs} kayıtta kırık` : 'kırık yok']);
-  rows.push(['Ekip (görev)', team || '—']);
-  rows.push(['Birleştirme kaydı', String(merges)]);
-  rows.push(['İkinci kontrolü yapan', r.qcBy || '—']);
-  rows.push(['İkinci kontrolün kapsamı', r.qcScope || '—']);
-  rows.push(['İkinci kontrol tarihi', r.qcDate ? niceDate(r.qcDate) : '—']);
-  return rows;
-}
-function renderReportQc(c) {
-  const host = $('#reportQcFields');
-  if (!host) return;
-  const r = c.report || {};
-  host.innerHTML =
-    `<label class="field rtech-field"><span>İkinci kontrolü yapan</span><input data-report-qc="qcBy" value="${esc(r.qcBy || '')}" placeholder="Ad soyad / birim (boşsa “—”)"></label>` +
-    `<label class="field rtech-field"><span>İkinci kontrolün kapsamı</span><input data-report-qc="qcScope" value="${esc(r.qcScope || '')}" placeholder="Hangi kayıt/aralık, ne yapıldı (boşsa “—”)"></label>` +
-    `<label class="field rtech-field"><span>İkinci kontrol tarihi</span><input type="date" data-report-qc="qcDate" value="${esc(r.qcDate || '')}"></label>`;
-}
-// v2.227 — Rapor revizyonu. Yalnız RAPOR DÜZENİ ve RAPOR METİNLERİ saklanır;
-// ses ve deşifre kanıtı revizyona GİRMEZ (kanıt ayrı ve değişmezdir).
 function reportSnapshot(c) {
   const r = (c && c.report) || {};
   // ETKİN durum saklanır: taze dosyada `sections`/`tech` alanları yoktur ama
@@ -16734,9 +16550,6 @@ function reportSnapshot(c) {
     conclusionText: r.conclusionText || '',
     tech,
     impartiality: r.impartiality || '',
-    qcBy: r.qcBy || '',
-    qcScope: r.qcScope || '',
-    qcDate: r.qcDate || '',
     reportDate: r.date || ''
   };
 }
@@ -16754,9 +16567,6 @@ const REPORT_SNAPSHOT_LABELS = {
   conclusionText: 'Sonuç ve kanaat',
   tech: 'Teknik ortam',
   impartiality: 'Tarafsızlık beyanı',
-  qcBy: 'İkinci kontrolü yapan',
-  qcScope: 'İkinci kontrol kapsamı',
-  qcDate: 'İkinci kontrol tarihi',
   reportDate: 'Rapor tarihi'
 };
 function reportSnapshotDiff(c, snap) {
@@ -16784,9 +16594,6 @@ function applyReportSnapshot(c, snap) {
   r.conclusionText = snap.conclusionText || '';
   r.tech = { ...(snap.tech || {}) };
   r.impartiality = snap.impartiality || '';
-  r.qcBy = snap.qcBy || '';
-  r.qcScope = snap.qcScope || '';
-  r.qcDate = snap.qcDate || '';
   r.date = snap.reportDate || r.date;
 }
 function saveReportRevision() {
@@ -17613,7 +17420,7 @@ function annexDocumentCase(c, annex) {
     rep.layout.order = [`free:${id}`];
   }
   // Ek belgesi sade içeriktir: imza ve kapsam beyanı yok.
-  for (const k of ['signature', 'scopeNote']) {
+  for (const k of ['signature']) {
     rep.sections[k] = false;
   }
   // Kompakt akış: ek belgesinde her bölüm YENİ SAYFADAN başlamaz (rapor kuralı
@@ -18313,7 +18120,6 @@ function renderReport() {
   renderReportSections(c);
   renderReportTech(c);
   renderReportKunye(c);
-  renderReportQc(c);
   renderReportColumns(c);
   renderReportFormat(c);
   renderReportRevisions(c);
@@ -18406,19 +18212,6 @@ function renderReport() {
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
       return `<div class="paper-section"><h3>${esc(H('tech'))}</h3><p>${esc(REPORT_TEXT.techIntro)}</p>${has ? `<table class="paper-table cover-fields"><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` : `<p class="paper-muted">${esc(REPORT_TEXT.techEmpty)}</p>`}<p class="paper-muted">${esc(REPORT_TEXT.techNote)}</p></div>`;
-    },
-    enhancement: () => `<div class="paper-section"><h3>${esc(H('enhancement'))}</h3><p>${esc(REPORT_TEXT.enhanceText)}</p></div>`,
-    transcriptionMethod: () => {
-      const asrRows = reportAsrRows(c);
-      // v2.350: yazılım desteği KULLANILMADIYSA "yararlandım" girişi basılmaz.
-      if (!asrRows.length) {
-        return `<div class="paper-section"><h3>${esc(H('transcriptionMethod'))}</h3><p>${esc(defaultTextFor('asrNone'))}</p></div>`;
-      }
-      const t = reportTableColumns(c, 'transcription', REPORT_TEXT.asrHeaders, asrRows);
-      const rowsHtml = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('transcriptionMethod'))}</h3><p>${esc(defaultTextFor('asrIntro'))}</p>${rowsHtml}<p class="paper-muted">${esc(defaultTextFor('asrLocal'))} ${esc(defaultTextFor('asrVerify'))}</p></div>`;
     },
     s5: () => {
       const s5sub = reportSubHeadings(c);
@@ -18513,12 +18306,6 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>${parts.join('')}</div>`;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
-    terms: () => {
-      const t = termsText(c);
-      if (!t) return '';
-      return `<div class="paper-section"><h3>${esc(H('terms'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.termsIntro)}</p><p>${esc(t)}</p></div>`;
-    },
-    scopeNote: () => `<div class="paper-section"><h3>${esc(H('scopeNote'))}</h3><p>${esc(defaultTextFor('scopeNoteText'))}</p></div>`,
     s6: () => `<div class="paper-section"><h3>${esc(H('s6'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     wer: () => {
       const werRows = werTableRows(c);
@@ -18538,20 +18325,10 @@ function renderReport() {
         : paperTable(t);
       return `<div class="paper-section"><h3>${esc(H('levels'))}</h3><p>${esc(defaultTextFor('levelIntro'))}</p>${body}</div>`;
     },
-    reviewSummary: () => {
-      const rsRows = reviewSummaryRows(c);
-      return `<div class="paper-section"><h3>${esc(H('reviewSummary'))}</h3><p>${esc(REPORT_TEXT.reviewSummaryIntro)}</p><table class="paper-table"><tbody>${rsRows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(String(r[1]))}</td></tr>`).join('')}</tbody></table><p class="paper-muted">${esc(REPORT_TEXT.reviewSummaryNote)}</p></div>`;
-    },
-    qualityControl: () =>
-      `<div class="paper-section"><h3>${esc(H('qualityControl'))}</h3><p>${esc(REPORT_TEXT.qcIntro)}</p><table class="paper-table cover-fields"><tbody>${reportQcRows(c)
-        .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
-        .join('')}</tbody></table><p class="paper-muted">${esc(REPORT_TEXT.qcNote)}</p></div>`,
-    privacy: () => `<div class="paper-section"><h3>${esc(H('privacy'))}</h3><p>${esc(defaultTextFor('privacyText'))}</p></div>`,
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
     fileInventory: () => `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`,
     custodyLog: () => `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${recordBlockHtml(c, 'custodyLog')}</div>`,
     notationKey: () => `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3><p>${esc(REPORT_TEXT.notationKeyIntro)}</p>${recordBlockHtml(c, 'notationKey')}</div>`,
-    finalChecklist: () => `<div class="paper-section"><h3>${esc(H('finalChecklist'))}</h3>${recordBlockHtml(c, 'finalChecklist')}</div>`,
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
     signature: () => {
       const foot = reportChrome(c);
@@ -18986,21 +18763,6 @@ function docxXml(c) {
         wP(REPORT_TEXT.techNote, { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
-    enhancement: () => headingXml(H('enhancement')) + wP(REPORT_TEXT.enhanceText),
-    transcriptionMethod: () => {
-      const dAsr = reportAsrRows(c);
-      // v2.350: yazılım desteği yoksa yalnız "yok" cümlesi basılır.
-      if (!dAsr.length) return headingXml(H('transcriptionMethod')) + wP(defaultTextFor('asrNone'));
-      const t = reportTableColumns(c, 'transcription', REPORT_TEXT.asrHeaders, dAsr);
-      return (
-        headingXml(H('transcriptionMethod')) +
-        wP(defaultTextFor('asrIntro'), { keep: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })) +
-        wP(`${defaultTextFor('asrLocal')} ${defaultTextFor('asrVerify')}`, { color: '74869A', size: 17, italic: true, keepLines: true })
-      );
-    },
     s5: () => {
       const s5sub = reportSubHeadings(c);
       let out = headingXml(H('s5')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true });
@@ -19107,12 +18869,6 @@ function docxXml(c) {
       return headingXml(H('readingText')) + wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) + out;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
-    terms: () => {
-      const t = termsText(c);
-      if (!t) return '';
-      return headingXml(H('terms')) + wP(REPORT_TEXT.termsIntro, { color: '6F8295', size: 17, keep: true }) + wP(t);
-    },
-    scopeNote: () => headingXml(H('scopeNote')) + wP(defaultTextFor('scopeNoteText'), { keepLines: true }),
     s6: () =>
       headingXml(H('s6')) +
       narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
@@ -19140,22 +18896,6 @@ function docxXml(c) {
           : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
       );
     },
-    reviewSummary: () =>
-      headingXml(H('reviewSummary')) +
-      wP(REPORT_TEXT.reviewSummaryIntro, { keep: true }) +
-      wTable(reviewSummaryRows(c).map((r) => [r[0], String(r[1])]), {
-        widths: [6000, 3000],
-        header: false,
-        shadeFirstCol: true,
-        keepLast: true
-      }) +
-      wP(REPORT_TEXT.reviewSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true }),
-    qualityControl: () =>
-      headingXml(H('qualityControl')) +
-      wP(REPORT_TEXT.qcIntro, { keep: true }) +
-      wTable(reportQcRows(c), { widths: [3600, 5400], header: false, shadeFirstCol: true, keepLast: true }) +
-      wP(REPORT_TEXT.qcNote, { color: '74869A', size: 17, italic: true, keepLines: true }),
-    privacy: () => headingXml(H('privacy')) + wP(defaultTextFor('privacyText'), { keepLines: true }),
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
     fileInventory: () =>
       headingXml(H('fileInventory')) +
@@ -19164,7 +18904,6 @@ function docxXml(c) {
       wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true }),
     custodyLog: () => headingXml(H('custodyLog')) + wP(REPORT_TEXT.custodyLogIntro, { keep: true }) + recordBlockXml(c, 'custodyLog'),
     notationKey: () => headingXml(H('notationKey')) + wP(REPORT_TEXT.notationKeyIntro, { keep: true }) + recordBlockXml(c, 'notationKey'),
-    finalChecklist: () => headingXml(H('finalChecklist')) + recordBlockXml(c, 'finalChecklist'),
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
     signature: () => {
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
@@ -19644,27 +19383,6 @@ async function udfDocument(opts = {}) {
       else el.push(paragraph(REPORT_TEXT.techEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
       el.push(paragraph(REPORT_TEXT.techNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
-    enhancement: () => {
-      el.push(h(H('enhancement')));
-      el.push(paragraphLines(REPORT_TEXT.enhanceText, { justify: true }));
-    },
-    transcriptionMethod: () => {
-      el.push(h(H('transcriptionMethod')));
-      const uAsr = reportAsrRows(c);
-      // v2.350: yazılım desteği yoksa yalnız "yok" cümlesi basılır.
-      if (!uAsr.length) {
-        el.push(paragraph(defaultTextFor('asrNone'), { size: 9, italic: true, color: 'muted', after: 7 }));
-        return;
-      }
-      el.push(paragraph(defaultTextFor('asrIntro'), { size: 10 }));
-      const t = reportTableColumns(c, 'transcription', REPORT_TEXT.asrHeaders, uAsr);
-      el.push(
-        t.empty
-          ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
-          : table([[...t.headers], ...t.rows], t.widths, { header: true })
-      );
-      el.push(paragraph(`${defaultTextFor('asrLocal')} ${defaultTextFor('asrVerify')}`, { size: 9, italic: true, color: 'muted', after: 7 }));
-    },
     s5: () => {
       const s5sub = reportSubHeadings(c);
       el.push(h(H('s5')));
@@ -19792,17 +19510,6 @@ async function udfDocument(opts = {}) {
       }
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
-    terms: () => {
-      const t = termsText(c);
-      if (!t) return;
-      el.push(h(H('terms')));
-      el.push(paragraph(REPORT_TEXT.termsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      el.push(paragraphLines(t, { justify: true }));
-    },
-    scopeNote: () => {
-      el.push(h(H('scopeNote')));
-      el.push(paragraphLines(defaultTextFor('scopeNoteText'), { justify: true }));
-    },
     s6: () => {
       el.push(h(H('s6')));
       el.push(paragraphLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
@@ -19825,28 +19532,6 @@ async function udfDocument(opts = {}) {
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
     },
-    reviewSummary: () => {
-      el.push(h(H('reviewSummary')));
-      el.push(paragraph(REPORT_TEXT.reviewSummaryIntro, { size: 10 }));
-      el.push(
-        table(
-          reviewSummaryRows(c).map((r) => [r[0], String(r[1])]),
-          [320, 160],
-          { header: false, shadeFirstCol: true }
-        )
-      );
-      el.push(paragraph(REPORT_TEXT.reviewSummaryNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-    },
-    qualityControl: () => {
-      el.push(h(H('qualityControl')));
-      el.push(paragraph(REPORT_TEXT.qcIntro, { size: 10 }));
-      el.push(table(reportQcRows(c), [170, 340], { header: false, shadeFirstCol: true }));
-      el.push(paragraph(REPORT_TEXT.qcNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-    },
-    privacy: () => {
-      el.push(h(H('privacy')));
-      el.push(paragraphLines(defaultTextFor('privacyText'), { justify: true }));
-    },
     handoverRecord: () => {
       el.push(h(H('handoverRecord')));
       recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
@@ -19866,10 +19551,6 @@ async function udfDocument(opts = {}) {
       el.push(h(H('notationKey')));
       el.push(paragraph(REPORT_TEXT.notationKeyIntro, { size: 10 }));
       recordBlockUdf(c, 'notationKey', el, { paragraph, paragraphLines, table });
-    },
-    finalChecklist: () => {
-      el.push(h(H('finalChecklist')));
-      recordBlockUdf(c, 'finalChecklist', el, { paragraph, paragraphLines, table });
     },
     legalBasis: () => {
       el.push(h(H('legalBasis')));
@@ -25328,6 +25009,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.413': {
+    title: 'Sekiz tekrar bölüm kaldırıldı; rapor daha kısa',
+    body:
+      'Raporu şişiren sekiz bölüm kaldırıldı: inceleme özeti (denetim kaydı), kalite kontrolü, son kontrol listesi, görev alanı dışı beyan, kişisel veri/gizlilik, ses iyileştirme, metne dönüştürme yöntemi ve terim listesi. Rapor artık 32 yerine 24 bölümden oluşuyor. Bu bölümlerin verileri dosyada korunuyor; yalnız rapora basılmıyor. Teslim kontrolü “Belgeler / Teslim” penceresinde canlı olarak duruyor. İmza bloğu, uzmanlık alanı ve tarafsızlık beyanı yerinde.'
+  },
   '2.412': {
     title: 'Ön bilgi bölümleri kaldırıldı; rapor 1. bölümle başlıyor',
     body:

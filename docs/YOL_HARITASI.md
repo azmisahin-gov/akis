@@ -2,19 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.412.**
+yazılır. **Güncel sürüm: v2.413.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.412):** **v2.412 uygulandı** (ön bilgi bölümleri kaldırıldı;
-> rapor 1. bölümle başlıyor). v2.401–v2.411 tamamlandı. Aşağıdaki eski
-> v2.394–v2.400 başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek
-> (v2.413).
+> **DURUM (mevcut v2.413):** **v2.413 uygulandı** (sekiz tekrar bölüm kaldırıldı;
+> rapor 24 bölüm). v2.401–v2.412 tamamlandı. Aşağıdaki eski v2.394–v2.400
+> başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.414).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.413 — Sekiz tekrar bölüm kaldırıldı (TAMAMLANDI)
+
+- **Kaldırıldı:** `reviewSummary`, `qualityControl`, `finalChecklist`, `scopeNote`, `privacy`, `enhancement`, `transcriptionMethod`, `terms`.
+- **Sonuç:** rapor **32 → 24 bölüm**; gövde sırası 23 + imza.
+- **Temizlik:** `reviewSummaryRows`, `reportQcRows`, `renderReportQc`, kalite ayar paneli ve `transcription` sütun tablosu kaldırıldı.
+- **Korundu:** teslim kontrolü Belgeler/Teslim penceresinde; imza bloğu ve tablo sütunları ayarı.
+- **Nöbetçi:** `birim`, `sema`, `rapor`, `tasarim`.
 
 ## v2.412 — Ön bilgi bölümleri kaldırıldı (TAMAMLANDI)
 

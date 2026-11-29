@@ -9,7 +9,8 @@
 > **v2.408 tamamlandı** (yardım ekranı ve belge tazeliği). **v2.409 tamamlandı**
 > (rapor içi ek katmanı kaldırıldı). **v2.410 tamamlandı** (rapor sayfasının dört
 > köşesi). **v2.411 tamamlandı** (rapor kapağı kaldırıldı). **v2.412 tamamlandı**
-> (ön bilgi bölümleri kaldırıldı). **Sıradaki konu: v2.413 yeni konu seçimi
+> (ön bilgi bölümleri kaldırıldı). **v2.413 tamamlandı** (sekiz tekrar bölüm
+> kaldırıldı). **Sıradaki konu: v2.414 yeni konu seçimi
 > (kullanıcı belirleyecek).**
 
 > **Not:** Bu belge v2.401–v2.406 turunun planıdır ve **kapandı**; yeni işler için yeni plan yazılır. Aşağıdaki bölümler tarihsel kayıttır.

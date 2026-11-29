@@ -1767,7 +1767,7 @@ console.log('\n[2bn] Rapor bölümleri aç/kapa: parametrik rapor (v2.219)');
     // Tek satır ya da çok satır (v2.258) — ölçüt DAVRANIŞ: reportBodyOrder döngüsü on(key)'den geçer.
     /for \(const key of reportBodyOrder\(c\)\)[\s\S]{0,200}?on\(key\)/.test(js)
   );
-  for (const key of ['origin', 'readingText', 'reviewSummary', 'wer', 'levels', 'signature']) {
+  for (const key of ['origin', 'readingText', 'wer', 'levels', 'signature']) {
     check(`"${key}" bölümü tanımlı`, new RegExp(`['"]${key}['"]`).test(js));
   }
   check('bölüm paneli çizimi renderReport içinde', /renderReportSections\(c\);/.test(js));
@@ -1864,21 +1864,6 @@ console.log('\n[2bs] Künye ek alanları: ekler + tarafsızlık (v2.225)');
   check('renderReport künye alanlarını çizer', /renderReportKunye\(c\);/.test(js));
   check('girdi işleyicisi', /reportKunyeFields'\)\?\.addEventListener\('input'/.test(js) && /reportKunyeFields'\)\?\.addEventListener\('change'/.test(js));
   check('künye alanları büyük harf (üç çıktı aynı)', /RAPOR İÇİ EKLER/.test(js) && /TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI/.test(js));
-}
-
-console.log('\n[2bt] Kalite kontrolü / denetlenebilirlik (v2.226)');
-{
-  const html = read('index.html');
-  const js = read('assets/app.js');
-  const schema = read('assets/schema.js');
-  check('kalite paneli HTML\'de', /id="reportQcBox"/.test(html) && /id="reportQcFields"/.test(html));
-  check('şema: qc alanları boş varsayılan', /qcBy:\s*''/.test(schema) && /qcScope:\s*''/.test(schema) && /qcDate:\s*''/.test(schema));
-  check('şema: normalize qc', /qcBy:\s*str\(report\.qcBy\)/.test(schema));
-  check('bölüm anahtarı qc VARSAYILAN KAPALI', /\{ key: 'qualityControl', def: false/.test(schema));
-  check('otomatik sayı + çizim fonksiyonları', /function reportQcRows\(/.test(js) && /function renderReportQc\(/.test(js));
-  check('renderReport kalite alanlarını çizer', /renderReportQc\(c\);/.test(js));
-  check('üç çıktı da qc bölümünü basar', (js.match(/qualityControl:\s*\(\)\s*=>/g) || []).length >= 3);
-  check('girdi işleyicisi', /reportQcFields'\)\?\.addEventListener\('input'/.test(js));
 }
 
 console.log('\n[2by] Rapor çalışma modları + önem gruplu kontrol (v2.228)');
@@ -2476,7 +2461,7 @@ console.log('\n[2dd] Belge ekleri: düzenleme ve tek kopya (v2.324)');
   check('rapor içi ek kavramı app kodunda yok', !/letterMovedAnnexKeys/.test(code) && !/removeAnnexKeyFromLetterAnnexes/.test(code));
   // EK BELGESİ: kapak/içindekiler/imza yok + kompakt akış.
   const annexFn = (code.match(/function annexDocumentCase\([\s\S]*?\n\}/) || [''])[0];
-  check('ek belgesi: imza/kapsam kapatılır', !!annexFn && /'signature', 'scopeNote'/.test(annexFn));
+  check('ek belgesi: imza kapatılır', !!annexFn && /\['signature'\]/.test(annexFn));
   check('ek belgesi: kompakt akış', /__annexDoc = true/.test(annexFn));
   // Dışa aktarma geçici kopyayı kullanır (rapor kaydı değişmez).
   check('dışa aktarma opts.case kullanır', /const c = \(opts && opts\.case\) \|\| currentCase\(\);/.test(code));
@@ -2509,7 +2494,7 @@ console.log('\n[2ee] Tek düz liste + 32 bölüm (v2.380 · v2.412)');
 {
   const app = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('32 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 32);
+  check('24 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 24);
   check('EKLER/EK listesi tanımı YOK', !/key: 'annex'/.test(schema) && !/key: 's7'/.test(schema));
   check('grup anahtarı meta veri', /group: 'records'/.test(schema) && /group: 'close'/.test(schema));
   check('iskelette EK düğmesi YOK', !/data-report-place/.test(app) && !/data-rse-place/.test(app));
@@ -3100,7 +3085,6 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   check('paragraf bölünmez (keepLines)', /keepLines = false/.test(app) && /<w:keepLines\/>/.test(app));
   check('tablo son satırı nota bağlanır (keepLast)', /keepLast = false/.test(app) && /keep: keepLast && !isHead/.test(app));
   check('envanter notu tabloya bağlı', /recordBlockXml\(c, 'fileInventory', \{ noteAfter: true \}\)/.test(app));
-  check('gizlilik paragrafı bölünmez', /wP\(defaultTextFor\('privacyText'\), \{ keepLines: true \}\)/.test(app));
   check('kanıt tablosu kısa durum + not', /function reviewTableText\(s\)/.test(app) && /function ambiguousSegmentNotes\(m\)/.test(app));
   // v2.393: genişlikler tek ağırlık modelinden; metin sütunu en ağır.
   const schemaW = read('assets/schema.js');
@@ -3194,7 +3178,7 @@ console.log('\n[2eo] Rapor alanları: eksik 7 tablo (v2.392)');
 {
   const schema = read('assets/schema.js');
   const app = read('assets/app.js');
-  const tables = ['physicalItems', 'custodyLog', 'notationKey', 'finalChecklist', 'embedded', 'integrity', 'transcription'];
+  const tables = ['physicalItems', 'custodyLog', 'notationKey', 'embedded', 'integrity'];
   for (const t of tables) {
     check(`şema: ${t} sütun tanımı`, new RegExp(`${t}: \\[`).test(schema));
     check(`şema: ${t} görünen adı`, new RegExp(`${t}: '[^']+'`).test(schema));
@@ -3204,10 +3188,9 @@ console.log('\n[2eo] Rapor alanları: eksik 7 tablo (v2.392)');
   check('teslim materyalleri sütunlu', /columns: 'physicalItems'/.test(app));
   check('işlem günlüğü sütunlu', /columns: 'custodyLog'/.test(app));
   check('gösterim anahtarı sütunlu', /columns: 'notationKey'/.test(app));
-  check('son kontrol sütunlu', /columns: 'finalChecklist'/.test(app));
   check(
-    'gömülü/bütünlük/ASR üç çıktıda süzülür',
-    ['embedded', 'transcription', 'integrity'].every((t) => (app.match(new RegExp(`reportTableColumns\\(c, '${t}'`, 'g')) || []).length >= 3)
+    'gömülü/bütünlük üç çıktıda süzülür',
+    ['embedded', 'integrity'].every((t) => (app.match(new RegExp(`reportTableColumns\\(c, '${t}'`, 'g')) || []).length >= 3)
   );
 }
 console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
@@ -3216,7 +3199,7 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   const app = read('assets/app.js');
   check('şema: ağırlık tablosu', /export const REPORT_COLUMN_WEIGHTS = \{/.test(schema));
   check('şema: ağırlık → genişlik yardımcısı', /export function reportColumnWidths\(/.test(schema));
-  check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /transcription: \{ material:/.test(schema) && /custodyLog: \{/.test(schema));
+  check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
   check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\] \? reportColumnWidths\(table, keys, 1000\)/.test(app));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
@@ -3261,7 +3244,6 @@ console.log('\n[2dj] Belgeler ve Teslim penceresi (v2.405)');
   check('manifest saf üretici', /function packageManifestFor\(/.test(app));
   check('manifest kendi özetiyle mühürlenir', /manifestSumLine\(manifestHash\)/.test(app));
   check('durum sembolleri tek kaynak', /function deliveryStateSymbol\(/.test(app));
-  check('EK-5 sembolü kullanır', /deliveryChecklistRows\(c\)\.map\(\(r\) => \[r\[0\], `\$\{deliveryStateSymbol\(r\[1\]\)\}/.test(app));
   check('otomatik denetim ifadesi kaldırıldı', !/otomatik denetimdir/.test(app));
   check('teslim penceresi kaydırılır', /\.delivery-dialog \.dialog-body \{[^}]*overflow-y: auto/.test(layer));
   check('teslim listesi punto token', /\.delivery-doc \{[^}]*font-size: var\(--fs-/.test(layer));

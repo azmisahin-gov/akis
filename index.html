@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.412'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.413'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.412">
-  <link rel="stylesheet" href="assets/app.css?v=2.412">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.413">
+  <link rel="stylesheet" href="assets/app.css?v=2.413">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.412">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.413">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.412"></script>
+  <script type="module" src="assets/app.js?v=2.413"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -279,7 +279,6 @@
                 <details class="report-tech-box" id="reportColumnsBox" open><summary>Rapor alanları · künye ve tablo sütunları</summary><div class="report-tech" id="reportColumnsFields"></div></details>
                 <details class="report-tech-box" id="reportTechBox"><summary>Teknik özellikler ve inceleme ortamı</summary><div class="report-tech" id="reportTechFields"></div></details>
                 <details class="report-tech-box" id="reportKunyeBox"><summary>Künye: tarafsızlığı etkileyebilecek hâl beyanı</summary><div class="report-tech" id="reportKunyeFields"></div></details>
-                <details class="report-tech-box" id="reportQcBox"><summary>Kalite kontrolü ek alanları (ikinci kontrol)</summary><div class="report-tech" id="reportQcFields"></div></details>
               </div>
               <div class="rside-panel" data-rside-section="format" hidden>
                 <details class="report-tech-box" id="reportFormatBox" open><summary>Rapor biçimi · sayfa · font · punto</summary><div id="reportFormatFields"></div></details>

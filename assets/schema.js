@@ -655,7 +655,6 @@ export const REPORT_SECTION_DEFS = [
   { key: 's2', def: true, group: 'scope', title: 'BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR' },
   { key: 's3', def: true, group: 'scope', title: 'BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR' },
   { key: 's4', def: true, group: 'scope', title: 'İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR' },
-  { key: 'transcriptionMethod', def: false, group: 'scope', title: 'KONUŞMANIN METNE DÖNÜŞTÜRÜLMESİ YÖNTEMİ' },
   // Delilin kimliği ve güvenilirliği
   { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ' },
   { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)' },
@@ -669,24 +668,17 @@ export const REPORT_SECTION_DEFS = [
   { key: 'speakerDurations', def: true, group: 'measure', title: 'KONUŞMACI SÜRELERİ' },
   { key: 'wer', def: true, group: 'measure', title: 'KELİME HATA ORANI ÖLÇÜMÜ (WER)' },
   { key: 'levels', def: true, group: 'measure', title: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ' },
-  { key: 'reviewSummary', def: true, group: 'measure', title: 'İNCELEME ÖZETİ (DENETİM KAYDI)' },
   // Değerlendirme ve sonuç
   { key: 'answers', def: true, group: 'assess', title: 'GÖREVLENDİRME SORULARINA CEVAPLAR' },
   { key: 'limits', def: true, group: 'assess', title: 'ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR' },
-  { key: 'scopeNote', def: false, group: 'assess', title: 'GÖREV ALANI DIŞINDA KALAN KONULAR VE SINIRLILIK BEYANI' },
   { key: 's6', def: true, group: 'assess', title: 'GEREKÇELİ SONUÇ' },
   // Teknik ayrıntı ve beyanlar
   { key: 'tech', def: false, group: 'detail', title: 'TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI' },
-  { key: 'enhancement', def: false, group: 'detail', title: 'SES İYİLEŞTİRME / FİLTRELEME İŞLEMLERİ' },
-  { key: 'terms', def: false, group: 'detail', title: 'TERİM VE KONU LİSTESİ' },
-  { key: 'qualityControl', def: false, group: 'detail', title: 'KALİTE KONTROLÜ VE DENETLENEBİLİRLİK' },
-  { key: 'privacy', def: false, group: 'detail', title: 'KİŞİSEL VERİ, GİZLİLİK VE BİLGİ GÜVENLİĞİ' },
   // Tutanak ve kayıtlar (eski ek içerikleri — artık düz bölüm)
   { key: 'handoverRecord', def: true, group: 'records', title: 'MATERYAL TESLİM VE İADE TUTANAĞI' },
   { key: 'fileInventory', def: true, group: 'records', title: 'DOSYA TEKNİK ENVANTERİ' },
   { key: 'custodyLog', def: true, group: 'records', title: 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ' },
   { key: 'notationKey', def: true, group: 'records', title: 'DEŞİFRE GÖSTERİM ANAHTARI' },
-  { key: 'finalChecklist', def: true, group: 'records', title: 'SON KONTROL LİSTESİ' },
   { key: 'legalBasis', def: true, group: 'records', title: 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR' },
   // Kapanış
   { key: 'signature', def: true, group: 'close', title: 'İMZA VE ALT BİLGİ' }
@@ -696,11 +688,8 @@ export const REPORT_SECTION_KEYS = REPORT_SECTION_DEFS.map((d) => d.key);
 export const REPORT_SECTION_GROUPS = ['scope', 'evidence', 'findings', 'measure', 'assess', 'detail', 'records', 'close'];
 // v2.380 — eski anahtar adları → yeni nötr adlar. Göç TEK yerde.
 export const REPORT_KEY_ALIASES = {
-  asr: 'transcriptionMethod',
-  enhance: 'enhancement',
   reading: 'readingText',
-  embedded: 'embeddedInfo',
-  qc: 'qualityControl'
+  embedded: 'embeddedInfo'
 };
 // Eski "ek" içerikleri artık düz bölüm anahtarlarıdır (EK kavramı YOK).
 export const REPORT_RECORD_ALIASES = {
@@ -708,7 +697,6 @@ export const REPORT_RECORD_ALIASES = {
   ek2: 'fileInventory',
   ek3: 'custodyLog',
   ek4: 'notationKey',
-  ek5: 'finalChecklist',
   ek6: 'legalBasis'
 };
 export function mapReportKey(key) {
@@ -728,7 +716,6 @@ export const REPORT_BODY_ORDER = [
   's2',
   's3',
   's4',
-  'transcriptionMethod',
   'origin',
   'embeddedInfo',
   'acquisition',
@@ -739,21 +726,14 @@ export const REPORT_BODY_ORDER = [
   'speakerDurations',
   'wer',
   'levels',
-  'reviewSummary',
   'answers',
   'limits',
-  'scopeNote',
   's6',
   'tech',
-  'enhancement',
-  'terms',
-  'qualityControl',
-  'privacy',
   'handoverRecord',
   'fileInventory',
   'custodyLog',
   'notationKey',
-  'finalChecklist',
   'legalBasis'
 ];
 // v2.409 — RAPOR İÇİ EK KATMANI KALDIRILDI.
@@ -894,10 +874,8 @@ export const REPORT_COLUMN_TABLES = {
   physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
   custodyLog: ['material', 'time', 'event', 'detail'],
   notationKey: ['symbol', 'meaning'],
-  finalChecklist: ['check', 'state', 'detail'],
   embedded: ['name', 'recordingAt', 'software', 'source'],
-  integrity: ['name', 'sha256', 'verify', 'log'],
-  transcription: ['material', 'tool', 'at']
+  integrity: ['name', 'sha256', 'verify', 'log']
 };
 export const REPORT_COLUMN_LABELS = {
   inventory: {
@@ -986,10 +964,8 @@ export const REPORT_COLUMN_LABELS = {
   },
   custodyLog: { material: 'KAYIT', time: 'ZAMAN', event: 'OLAY', detail: 'AYRINTI' },
   notationKey: { symbol: 'İŞARET', meaning: 'ANLAMI' },
-  finalChecklist: { check: 'KONTROL', state: 'DURUM', detail: 'AÇIKLAMA' },
   embedded: { name: 'KAYIT', recordingAt: 'KAYIT ZAMANI (beyan)', software: 'YAZILIM (beyan)', source: 'KAYNAK' },
-  integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
-  transcription: { material: 'KAYIT', tool: 'KULLANILAN YAZILIM', at: 'ÇÖZÜMLEME ZAMANI' }
+  integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
 export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'] };
@@ -1006,10 +982,8 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   physicalItems: 'Teslim/iade materyalleri',
   custodyLog: 'İşlem günlüğü',
   notationKey: 'Gösterim anahtarı',
-  finalChecklist: 'Son kontrol listesi',
   embedded: 'Gömülü bilgi tablosu',
-  integrity: 'Bütünlük tablosu',
-  transcription: 'ASR / çözümleme tablosu'
+  integrity: 'Bütünlük tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
 // bunları kendi birimine eşler (HTML yüzde, DOCX twip, UDF columnSpans).
@@ -1028,10 +1002,8 @@ export const REPORT_COLUMN_WEIGHTS = {
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
   notationKey: { symbol: 14, meaning: 60 },
-  finalChecklist: { check: 22, state: 10, detail: 40 },
   embedded: { name: 14, recordingAt: 16, software: 18, source: 14 },
-  integrity: { name: 14, sha256: 30, verify: 11, log: 13 },
-  transcription: { material: 18, tool: 30, at: 18 }
+  integrity: { name: 14, sha256: 30, verify: 11, log: 13 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
 export function reportColumnWeights(table, keys) {
@@ -1392,24 +1364,17 @@ export const REPORT_SABLON_ORDER = [
   'speakerDurations',
   'tech',
   's4',
-  'enhancement',
-  'transcriptionMethod',
   's5',
   'readingText',
   'wer',
   'levels',
   'limits',
-  'qualityControl',
-  'reviewSummary',
   'answers',
-  'scopeNote',
-  'privacy',
   's6',
   'handoverRecord',
   'fileInventory',
   'custodyLog',
   'notationKey',
-  'finalChecklist',
   'legalBasis'
 ];
 /**
@@ -1500,24 +1465,16 @@ export function reportSectionArchived(c, key) {
  * Kullanıcı istediğini Arşiv panelinden geri alır. Mevcut dosyalar DEĞİŞMEZ.
  */
 export const DEFAULT_ARCHIVED_SECTIONS = [
-  'transcriptionMethod',
   'embeddedInfo',
   'acquisition',
   'integrity',
   'speakerDurations',
   'wer',
   'levels',
-  'reviewSummary',
-  'scopeNote',
   'tech',
-  'enhancement',
-  'terms',
-  'qualityControl',
-  'privacy',
   'handoverRecord',
   'custodyLog',
   'notationKey',
-  'finalChecklist',
   'legalBasis'
 ];
 /** Önerilen arşivi (teknik/ölçüm/tutanak) anahtar→true haritasına çevirir. */
