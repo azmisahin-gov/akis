@@ -186,6 +186,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialTreeLines', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
+  'narrativeFacts', 'narrativeParagraphs', 'summaryDraftText', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -8679,6 +8680,94 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   const e = T.emptyCaseForTest({ id: 'd403b' });
   eq('boş görevlendirme parça üretmez', T.assignmentSectionParts(e).length, 0);
   eq('tarih yoksa görevlendirme cümlesi yok', T.assignmentLeadText({ court: 'X' }), '');
+}
+// [198] v2.404 — Otomatik anlatım: özet, yöntem, sınırlılık, sonuç TASLAĞI.
+{
+  console.log('\n[198] Otomatik anlatım taslakları (v2.404)');
+  const mkSeg = (id, start, end, review, extra = {}) => ({
+    id, start, end, text: id, review, speaker: 'S1', speakerId: 'S1', ...extra
+  });
+  const c = T.emptyCaseForTest({ id: 'n404' });
+  c.examinationSubject = 'Ses kayıtlarının çözümlenmesi';
+  c.materials = [
+    {
+      id: 'm1',
+      name: 'a.wav',
+      duration: 140,
+      expectedText: 'merhaba dünya',
+      levels: { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 5 },
+      voiceCheck: { ok: true, outliers: [{ index: 2 }] },
+      origin: { embedded: { software: 'PhoneRecorder' } },
+      segments: [
+        mkSeg('s1', '00:00:00', '00:00:10', 'approved', { asrText: 'merhaba' }),
+        mkSeg('s2', '00:00:10', '00:00:20', 'inaudible'),
+        mkSeg('s3', '00:00:20', '00:00:30', 'ambiguous', { speaker: 'S2', speakerId: 'S2', reading1: 'a', reading2: 'b', chosen: 'a' }),
+        mkSeg('s4', '00:00:30', '00:00:40', 'pending'),
+        mkSeg('s5', '00:00:40', '00:00:50', 'approved', { silence: { ok: true, schema: 2, ratio: 0.4 } }),
+        mkSeg('s6', '00:00:50', '00:01:00', 'relisten'),
+        mkSeg('s7', '00:01:00', '00:02:00', 'pending'),
+        mkSeg('s8', '00:02:00', '00:02:10', 'pending')
+      ]
+    }
+  ];
+  const f = T.narrativeFacts(c);
+  eq('materyal sayısı', f.materialCount, 1);
+  eq('bölüm sayısı', f.segmentCount, 8);
+  eq('onaylı sayısı', f.review.approved, 2);
+  eq('anlaşılmadı sayısı', f.review.inaudible, 1);
+  eq('belirsiz sayısı', f.review.ambiguous, 1);
+  eq('yeniden dinlenecek', f.review.relisten, 1);
+  eq('kontrol bekleyen', f.review.pending, 3);
+  eq('süre biliniyor', f.durationKnown, true);
+  eq('toplam süre', f.totalSec, 140);
+  eq('konuşmacı kodu', f.speakerCodes, 2);
+  eq('seviye ölçülen kayıt', f.levelsMeasured, 1);
+  eq('kırpılan kayıt', f.clipped, 1);
+  eq('sessizlik ölçülen bölüm', f.silenceSegments, 1);
+  eq('en yüksek sessizlik %', f.maxSilencePct, 40);
+  eq('WER ölçülen', f.werMeasured, 1);
+  eq('ses tutarlılığı ölçülen', f.voiceMeasured, 1);
+  eq('şüpheli bölüm', f.voiceOutliers, 1);
+  eq('gömülü metadata', f.embeddedCount, 1);
+  eq('uzun bölüm', f.long, 1);
+  eq('kapsam biliniyor', f.coverageKnown, true);
+  eq('kapsam boşluğu 1', f.gaps, 1);
+
+  // 1) Kısa özet: yapılandırılmış, uydurma kanaat yok.
+  const sum = T.summaryDraftText(c);
+  for (const s of ['İnceleme konusu: Ses kayıtlarının çözümlenmesi.', 'İncelenen materyal: 1 ses kaydı', 'bölüm.', 'Uygulanan yöntem:', 'Temel bulgular: 2 bölüm onaylandı', 'kontrol bekliyor', 'Konuşmacı: 2 konuşmacı kodu', 'Sınırlılık:', 'Ayrıntılı bulgular']) {
+    eq(`özet içerir: ${s}`, sum.includes(s), true);
+  }
+  eq('özet hukuki kanaat içermez', /kanaat|suç|sorumluluk/i.test(sum), false);
+  // 2) Sınırlılık: yalnız ölçülen kalemler.
+  const lim = T.limitsMeasuredLines(c);
+  const limText = lim.join(' ');
+  eq('sınırlılık seviye', /ses düzeyi ve tepe kırpılma ölçüldü; 1 kayıtta tepe kırpılma saptandı/.test(limText), true);
+  eq('sınırlılık sessizlik', /sessizlik oranı ölçüldü \(en yüksek %40\)/.test(limText), true);
+  eq('sınırlılık WER', /kelime hata oranı hesaplandı/.test(limText), true);
+  eq('sınırlılık konuşmacı', /konuşmacı ses tutarlılığı ölçüldü; 1 bölüm şüpheli/.test(limText), true);
+  eq('sınırlılık gömülü', /gömülü metadata okundu; bu beyandır/.test(limText), true);
+  eq('sınırlılık kapsam', /Ses kapsamı %\d+; 1 bölümlenmemiş aralık/.test(limText), true);
+  eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyenin üzerindedir/.test(limText), true);
+  // Ölçüm yoksa satır yok.
+  eq('ölçümsüz sınırlılık boş', T.limitsMeasuredLines(T.emptyCaseForTest({ id: 'e404' })).length, 0);
+  // 3) Sonuç TASLAĞI: sayılar; hukuki kanaat yok.
+  const con = T.conclusionDraftText(c);
+  eq('sonuç materyal/bölüm', con.includes('1 ses kaydı ve 8 bölüm değerlendirilmiştir.'), true);
+  eq('sonuç onay dağılımı', con.includes('2 tanesi onaylanmış'), true);
+  eq('sonuç ölçüm özeti', /Ölçümler: .*ses düzeyi ve tepe kırpılma ölçülmüştür/.test(con), true);
+  eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
+  eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
+  // 4) Yöntem: üç paragraf.
+  eq('yöntem üç paragraf', T.narrativeParagraphs(T.methodDraftText()).length, 3);
+  eq('paragraf ayırıcı (boş satır)', T.narrativeParagraphs('a\n\nb\n\nc').length, 3);
+  eq('paragraf ayırıcı (satır)', T.narrativeParagraphs('a\nb').length, 2);
+  // 5) Boş dosya: dürüst cümleler.
+  const e = T.emptyCaseForTest({ id: 'e404b' });
+  eq('boş özet dürüst', /ses kaydı bulunmamaktadır/.test(T.summaryDraftText(e)), true);
+  eq('boş sonuç dürüst', /değerlendirme yapılmamıştır/.test(T.conclusionDraftText(e)), true);
+  // 6) Taslak alanları açık eylemle; dört alan.
+  eq('taslak alanları', Object.keys(T.NARRATIVE_DRAFTS).sort().join(','), 'conclusionText,limitationsText,methodText,summaryIntroText');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

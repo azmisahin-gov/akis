@@ -1,4 +1,4 @@
-# Özellikler (v2.403 — mevcut durum)
+# Özellikler (v2.404 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1387,3 +1387,19 @@ yazısında bilirkişiye soru yöneltilmemiştir.”** yazılır. Rapor kendi i�
 tamamlanmıştır (yetkili merci de paylaşmamalıdır). **Ses düzeyi** değerleri
 **ölçülür**, “tahmin” denmez; kalibre edilmiş dB SPL ölçümü olmadığı açıkça
 yazılır. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+## Otomatik anlatım taslakları (v2.404)
+
+Bölüm düzenleyicide **Kısa özet**, **İnceleme yöntemi**, **Teknik sınırlılıklar**
+ve **Sonuç** alanlarında **“Taslak oluştur”** düğmesi vardır. Taslak **ölçülen
+verilerden** üretilir (inceleme konusu · materyal · yöntem · temel bulgular ·
+sınırlılık · sonuç başlığı) ve **kendiliğinden rapora girmez**; yalnız açık
+tıklamayla alana yazılır. Dolu alanda **onay** istenir. **Otomatik hukuki kanaat
+yoktur.**
+
+**Yöntem üç paragraftır:** yöntem · bilimsel dayanak · teknik dayanak.
+**Sınırlılıklar** ölçümlerden otomatik beslenir: anlaşılmadı/belirsiz/yeniden
+dinlenecek sayıları; ölçüldüyse seviye/kırpılma, sessizlik, WER, konuşmacı ses
+tutarlılığı, gömülü metadata, ses kapsamı, 45 sn üstü bölüm ve zaman sorunları.
+**Ölçüm yoksa satır yazılmaz.** Çok paragraflı özet/yöntem üç çıktıda aynı
+paragraflara bölünür.

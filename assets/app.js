@@ -176,15 +176,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.403';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.403';
+} from './schema.js?v=2.404';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.404';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.403';
+const APP_VERSION = '2.404';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -828,7 +828,9 @@ Otomatik konuşma çözümleme çıktısı, dinlemeyi destekleyen bir taslak ola
 const LEGACY_DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan dijital ses dosyalarının dosya adları, biçimleri, boyutları, süreleri ve teknik özellikleri kaydedilir. Orijinal dosyanın içerik baytları değiştirilmeden uygulama depolamasında tutulur. Otomatik çözümleme için ses verisi tarayıcı belleğine alınarak işlenir; kaynak ses dosyası üzerinde düzenleme yapılmaz.
 
 Otomatik konuşma çözümleme çıktısı, dinlemeyi destekleyen bir taslak olarak değerlendirilir ve rapora aktarılmadan önce ilgili ses bölümleriyle karşılaştırılarak uzman tarafından kontrol edilir. Kontrol edilmeyen bölümler ayrıca işaretlenir. Konuşma bölümleri, elde edilen zaman bilgileriyle gösterilir. Konuşmacı etiketleri otomatik kimlik tespiti anlamına gelmez; kayıt içindeki kişileri ayırt etmek amacıyla uzman tarafından girilir. Anlaşılmayan veya üst üste gelen konuşmalar tahmin edilmez; kontrol sırasında uygun biçimde işaretlenir. Kayıt niteliğinin değerlendirmeyi sınırladığı durumlar ayrıca belirtilir.`;
-const DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım. Dosyaların tanımlayıcı bilgilerini ve teknik özelliklerini kaydettim. Orijinal kayıtları koruyarak inceleme çalışmalarını bunların çalışma kopyaları üzerinde yürüttüm. Konuşma içeriklerini zaman bilgileriyle birlikte yazılı hâle getirdim. İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
+const DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım. Dosyaların tanımlayıcı bilgilerini ve teknik özelliklerini kaydettim. Orijinal kayıtları koruyarak inceleme çalışmalarını bunların çalışma kopyaları üzerinde yürüttüm. Konuşma içeriklerini zaman bilgileriyle birlikte yazılı hâle getirdim.
+
+İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
 
@@ -14979,6 +14981,14 @@ const REPORT_NARRATIVE_FIELDS = {
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
   s6: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
 };
+// TASLAK ÜRETEN ALANLAR (v2.404). Düğme yalnız AÇIK kullanıcı eylemiyle
+// çalışır; alanda metin varsa önce onay ister. Otomatik kanaat yoktur.
+const NARRATIVE_DRAFTS = {
+  summaryIntroText: summaryDraftText,
+  methodText: methodDraftText,
+  limitationsText: limitationsDraftText,
+  conclusionText: conclusionDraftText
+};
 function reportSectionEditableFields(key) {
   return REPORT_NARRATIVE_FIELDS[key] || null;
 }
@@ -15051,6 +15061,11 @@ function renderReportSectionEditor(c) {
           const badge = stored.trim()
             ? ''
             : ' <span class="rse-badge" title="Bu metin varsayılandan geliyor; alana yazmaya başladığınızda dosyaya kaydedilir.">VARSAYILAN METİN</span>';
+          // TASLAK (v2.404): ölçülen verilerden metin üretir. Yalnız AÇIK
+          // tıklamayla; alanda metin varsa onay ister.
+          const draftBtn = NARRATIVE_DRAFTS[f.field]
+            ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-draft="${f.field}" title="Ölçülen verilerden taslak metin oluşturur; alandaki metni değiştirir (onay ister).">Taslak oluştur</button></div>`
+            : '';
           const reset = stored.trim()
             ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-default-reset="${f.field}" title="Alanı boşaltır; etkin varsayılan metin yeniden basılır (dosyadaki metin silinir).">Varsayılana dön</button></div>`
             : '';
@@ -15074,6 +15089,7 @@ function renderReportSectionEditor(c) {
             `<p class="rtech-hint">Kayıtlı metinler yalnız bu tarayıcıda tutulur; dosyaya ve pakete girmez. Ekleme metni alana yazar; sonrası normal düzenlemedir.</p></div></details>`;
           return (
             `<label class="rse-field"><span>${esc(f.label)}${badge}</span><textarea rows="${f.rows}" data-rse-field="${f.field}">${esc(val)}</textarea></label>` +
+            draftBtn +
             reset +
             libBox
           );
@@ -17144,17 +17160,192 @@ function integrityRows(c) {
 }
 // Bölüm işaretlerinden ÖLÇÜLEN sınırlılık özeti. İşaret yoksa boş döner ve
 // rapora satır yazılmaz (uydurma yok).
+// ==== OTOMATİK ANLATIM (v2.404) ==========================================
+// Ölçülen verilerden TEK KAYNAK: kısa özet, sınırlılık ve sonuç taslağı bu
+// nesneden üretilir. Uydurma yok: yalnız kayıtlı/ölçülmüş değerler sayılır.
+function narrativeFacts(c) {
+  const materials = (c && c.materials) || [];
+  const segs = materials.flatMap((m) => (m && m.segments) || []);
+  const review = { approved: 0, inaudible: 0, relisten: 0, ambiguous: 0, machine: 0, pending: 0 };
+  for (const s of segs) {
+    const k = segReview(s);
+    review[k] = (review[k] || 0) + 1;
+  }
+  let totalSec = 0;
+  let durationKnown = false;
+  for (const m of materials) {
+    const d = matDuration(m);
+    if (Number.isFinite(d) && d > 0) {
+      totalSec += d;
+      durationKnown = true;
+    }
+  }
+  let speakerCodes = 0;
+  for (const m of materials) {
+    const set = new Set();
+    for (const s of (m && m.segments) || []) {
+      const code = s.speakerId || s.speaker;
+      if (code) set.add(code);
+    }
+    speakerCodes += set.size;
+  }
+  const levels = materials.filter((m) => m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA);
+  const clipped = levels.filter((m) => Number(m.levels.clippedSamples) > 0).length;
+  const silenceSegs = segs.filter((s) => s && s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA);
+  const maxSilence = silenceSegs.reduce((x, s) => Math.max(x, Number(s.silence.ratio) || 0), 0);
+  const werMeasured = werMeasuredCount(c);
+  const voice = materials.filter((m) => m && m.voiceCheck && m.voiceCheck.ok);
+  const voiceOutliers = voice.reduce(
+    (n, m) => n + (Array.isArray(m.voiceCheck.outliers) ? m.voiceCheck.outliers.length : 0),
+    0
+  );
+  const embeddedCount = materials.filter((m) => {
+    const e = m && m.origin && m.origin.embedded;
+    return !!(e && (e.source || e.recordingAt || e.encodingAt || e.releaseAt || e.software));
+  }).length;
+  let gaps = 0;
+  let coverageKnown = 0;
+  let coverageSec = 0;
+  let coveredSec = 0;
+  for (const m of materials) {
+    const cov = segmentCoverage((m && m.segments) || [], Number(matDuration(m)) || 0);
+    if (!cov || !cov.ok) continue;
+    coverageKnown++;
+    gaps += (cov.gaps || []).length;
+    coverageSec += cov.totalSec || 0;
+    coveredSec += cov.coveredSec || 0;
+  }
+  const long = segs.filter((s) => segmentLengthInfo(segDurationSec(s)).level === 'long').length;
+  const timeIssues = materials.reduce((n, m) => n + segmentTimeIssueIndexes((m && m.segments) || []).size, 0);
+  const coveragePct =
+    coverageKnown && coverageSec > 0 ? Math.min(100, Math.round((coveredSec / coverageSec) * 100)) : null;
+  return {
+    materials,
+    segs,
+    materialCount: materials.length,
+    segmentCount: segs.length,
+    review,
+    totalSec,
+    durationKnown,
+    speakerCodes,
+    levelsMeasured: levels.length,
+    clipped,
+    silenceSegments: silenceSegs.length,
+    maxSilencePct: maxSilence ? Math.round(maxSilence * 100) : 0,
+    werMeasured,
+    voiceMeasured: voice.length,
+    voiceOutliers,
+    embeddedCount,
+    gaps,
+    coverageKnown: coverageKnown > 0,
+    coveragePct,
+    long,
+    timeIssues
+  };
+}
+// Metni paragraflara böler: boş satır varsa ondan, yoksa her satırdan.
+// Üç çıktı da AYNI paragrafları basar (HTML <p>, DOCX/UDF ayrı paragraf).
+function narrativeParagraphs(text) {
+  const s = String(text == null ? '' : text).replace(/\r\n/g, '\n').trim();
+  if (!s) return [];
+  const parts = /\n\s*\n/.test(s) ? s.split(/\n\s*\n/) : s.split(/\n/);
+  return parts.map((x) => x.trim()).filter(Boolean);
+}
+// SINIRLILIK: yalnız ölçülmüş/gerçekleşmiş kalemler. Ölçüm yoksa satır yok.
+function limitsMeasuredLines(c) {
+  const f = narrativeFacts(c);
+  const r = f.review;
+  const lines = [];
+  if (r.inaudible) lines.push(`${r.inaudible} bölüm anlaşılmadı.`);
+  if (r.ambiguous) lines.push(`${r.ambiguous} bölüm belirsiz okuma olarak işaretlendi.`);
+  if (r.relisten) lines.push(`${r.relisten} bölüm yeniden dinlenecek.`);
+  if (f.levelsMeasured)
+    lines.push(
+      `${f.levelsMeasured} kayıtta ses düzeyi ve tepe kırpılma ölçüldü` +
+        (f.clipped ? `; ${f.clipped} kayıtta tepe kırpılma saptandı.` : '; tepe kırpılma saptanmadı.')
+    );
+  if (f.silenceSegments)
+    lines.push(
+      `${f.silenceSegments} bölümde sessizlik oranı ölçüldü` + (f.maxSilencePct ? ` (en yüksek %${f.maxSilencePct}).` : '.')
+    );
+  if (f.werMeasured) lines.push(`${f.werMeasured} kayıtta kelime hata oranı hesaplandı.`);
+  if (f.voiceMeasured)
+    lines.push(
+      `${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçüldü` +
+        (f.voiceOutliers ? `; ${f.voiceOutliers} bölüm şüpheli.` : '; şüpheli bölüm saptanmadı.')
+    );
+  if (f.embeddedCount)
+    lines.push(`${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu beyandır, kayıt zamanı kanıtı değildir.`);
+  if (f.coverageKnown && f.gaps) lines.push(`Ses kapsamı %${f.coveragePct}; ${f.gaps} bölümlenmemiş aralık var.`);
+  if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
+  if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
+  return lines;
+}
 function limitsMeasuredText(c) {
-  const segs = ((c && c.materials) || []).flatMap((m) => (m && m.segments) || []);
-  const count = (code) => segs.filter((s) => segReview(s) === code).length;
-  const parts = [];
-  const inaudible = count('inaudible');
-  const ambiguous = count('ambiguous');
-  const relisten = count('relisten');
-  if (inaudible) parts.push(`${inaudible} bölüm anlaşılmadı`);
-  if (ambiguous) parts.push(`${ambiguous} bölüm belirsiz okuma`);
-  if (relisten) parts.push(`${relisten} bölüm yeniden dinlenecek`);
-  return parts.join(' · ');
+  return limitsMeasuredLines(c).join(' ');
+}
+// KISA ÖZET TASLAĞI: yapılandırılmış sıra; hukuki kanaat içermez.
+function summaryDraftText(c) {
+  const f = narrativeFacts(c);
+  const bits = [];
+  const exam = examinationSubjectText(c) || String((c && c.subject) || '').trim();
+  if (exam) bits.push(`İnceleme konusu: ${exam}.`);
+  if (!f.materialCount) {
+    bits.push('İncelemeye sunulan ses kaydı bulunmamaktadır.');
+  } else {
+    const dur = f.durationKnown ? `, toplam ${formatWorkloadDuration(f.totalSec)}` : '';
+    bits.push(`İncelenen materyal: ${f.materialCount} ses kaydı${dur}; ${f.segmentCount} bölüm.`);
+    bits.push('Uygulanan yöntem: kayıtlar dinlenerek deşifre edilmiş ve kontrol durumu bölüm bazında kaydedilmiştir.');
+    bits.push(
+      `Temel bulgular: ${f.review.approved} bölüm onaylandı, ${f.review.inaudible} bölüm anlaşılmadı, ` +
+        `${f.review.ambiguous} bölüm belirsiz okuma, ${f.review.pending} bölüm kontrol bekliyor.`
+    );
+    if (f.speakerCodes)
+      bits.push(`Konuşmacı: ${f.speakerCodes} konuşmacı kodu kullanıldı; bu kodlar kimlik tespiti değildir.`);
+  }
+  const lim = limitsMeasuredLines(c);
+  if (lim.length) bits.push(`Sınırlılık: ${lim.join(' ')}`);
+  bits.push('Ayrıntılı bulgular ve değerlendirme ilgili bölümlerde yer alır.');
+  return bits.join(' ');
+}
+// YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
+function methodDraftText() {
+  return String(defaultTextFor('methodText') || '').trim();
+}
+// SINIRLILIK TASLAĞI: yalnız ölçülen kalemler.
+function limitationsDraftText(c) {
+  return limitsMeasuredLines(c).join(' ');
+}
+// GEREKÇELİ SONUÇ TASLAĞI: ölçülen sayılar; hukuki kanaat YOK.
+function conclusionDraftText(c) {
+  const f = narrativeFacts(c);
+  const bits = [];
+  if (!f.materialCount) {
+    bits.push('İncelenecek ses kaydı bulunmadığından değerlendirme yapılmamıştır.');
+    return bits.join(' ');
+  }
+  bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${f.segmentCount} bölüm değerlendirilmiştir.`);
+  bits.push(
+    `Bölümlerin ${f.review.approved} tanesi onaylanmış, ${f.review.inaudible} tanesi anlaşılmadı olarak işaretlenmiş, ` +
+      `${f.review.ambiguous} tanesi belirsiz okuma, ${f.review.pending} tanesi kontrol beklemektedir.`
+  );
+  const ms = [];
+  if (f.levelsMeasured)
+    ms.push(
+      `${f.levelsMeasured} kayıtta ses düzeyi ve tepe kırpılma ölçülmüştür` +
+        (f.clipped ? ` (${f.clipped} kayıtta tepe kırpılma saptanmıştır)` : '')
+    );
+  if (f.silenceSegments) ms.push(`${f.silenceSegments} bölümde sessizlik oranı ölçülmüştür`);
+  if (f.werMeasured) ms.push(`${f.werMeasured} kayıtta kelime hata oranı hesaplanmıştır`);
+  if (f.voiceMeasured) ms.push(`${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçülmüştür`);
+  if (ms.length) bits.push(`Ölçümler: ${ms.join('; ')}.`);
+  if (f.coverageKnown)
+    bits.push(
+      `Ses kapsamı %${f.coveragePct}` + (f.gaps ? `; ${f.gaps} bölümlenmemiş aralık bulunmaktadır.` : '.')
+    );
+  if (f.long) bits.push(`${f.long} bölüm 45 saniyenin üzerindedir.`);
+  bits.push('Bu bulgular, yukarıdaki ölçüm ve değerlendirmelere dayanmaktadır.');
+  return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
 function reportQcRows(c) {
@@ -18809,7 +19000,7 @@ function renderReport() {
             .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
             .join('')}</tbody></table>`,
     summary: () =>
-      `<div class="paper-section"><h3>${esc(REPORT_TEXT.summaryHeading)}</h3><p>${esc(reportSummaryIntro(c))}</p><table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'summary', reportSummaryRows(c))
+      `<div class="paper-section"><h3>${esc(REPORT_TEXT.summaryHeading)}</h3>${narrativeParagraphs(reportSummaryIntro(c)).map((p) => `<p>${esc(p)}</p>`).join('')}<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'summary', reportSummaryRows(c))
         .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
         .join('')}</tbody></table></div>`,
     toc: () => {
@@ -18901,7 +19092,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p></div>`;
     },
     s4: () =>
-      `<div class="paper-section"><h3>${esc(H('s4'))}</h3><p>${esc(c.methodText || defaultTextFor('methodText')).replace(/\n/g, '<br>')}</p></div>`,
+      `<div class="paper-section"><h3>${esc(H('s4'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     tech: () => {
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
@@ -18968,11 +19159,15 @@ function renderReport() {
     },
     // v2.261 — SINIRLILIKLAR: serbest metin + bölüm işaretlerinden ölçülen özet.
     limits: () => {
-      const meas = limitsMeasuredText(c);
+      const measLines = limitsMeasuredLines(c);
       return (
         `<div class="paper-section"><h3>${esc(H('limits'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` +
-        `<p>${esc(c.limitationsText || defaultTextFor('limitationsText'))}</p>` +
-        (meas ? `<p class="paper-muted">${esc(REPORT_TEXT.limitsMeasuredPrefix)}${esc(meas)}</p>` : '') +
+        narrativeParagraphs(c.limitationsText || defaultTextFor('limitationsText')).map((p) => `<p>${esc(p)}</p>`).join('') +
+        (measLines.length
+          ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
+              .map((l) => `<li>${esc(l)}</li>`)
+              .join('')}</ul></div>`
+          : '') +
         `</div>`
       );
     },
@@ -19015,7 +19210,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('terms'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.termsIntro)}</p><p>${esc(t)}</p></div>`;
     },
     scopeNote: () => `<div class="paper-section"><h3>${esc(H('scopeNote'))}</h3><p>${esc(defaultTextFor('scopeNoteText'))}</p></div>`,
-    s6: () => `<div class="paper-section"><h3>${esc(H('s6'))}</h3><p>${esc(c.conclusionText || defaultTextFor('conclusionText'))}</p></div>`,
+    s6: () => `<div class="paper-section"><h3>${esc(H('s6'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     s7: () => {
       const lines = reportAttachmentLines(c);
       const body = lines.length
@@ -19459,7 +19654,7 @@ function docxXml(c) {
           ),
     summary: () =>
       headingXml(H('summary')) +
-      wP(reportSummaryIntro(c)) +
+      narrativeParagraphs(reportSummaryIntro(c)).map((p) => wP(p)).join('') +
       wTable(frontRowsFor(c, 'summary', reportSummaryRows(c)).map((r) => [r.label, r.value]), {
         widths: [4200, 4800],
         header: false,
@@ -19589,7 +19784,9 @@ function docxXml(c) {
         wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
-    s4: () => headingXml(H('s4')) + wP(c.methodText || defaultTextFor('methodText')),
+    s4: () =>
+      headingXml(H('s4')) +
+      narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p)).join(''),
     tech: () => {
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
@@ -19678,12 +19875,15 @@ function docxXml(c) {
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
     limits: () => {
-      const meas = limitsMeasuredText(c);
+      const measLines = limitsMeasuredLines(c);
       return (
         headingXml(H('limits')) +
         wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) +
-        wP(c.limitationsText || defaultTextFor('limitationsText')) +
-        (meas ? wP(`${REPORT_TEXT.limitsMeasuredPrefix}${meas}`, { color: '6F8295', size: 17, italic: true, keepLines: true }) : '')
+        narrativeParagraphs(c.limitationsText || defaultTextFor('limitationsText')).map((p) => wP(p)).join('') +
+        (measLines.length
+          ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
+            measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
+          : '')
       );
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
@@ -19724,7 +19924,9 @@ function docxXml(c) {
       return headingXml(H('terms')) + wP(REPORT_TEXT.termsIntro, { color: '6F8295', size: 17, keep: true }) + wP(t);
     },
     scopeNote: () => headingXml(H('scopeNote')) + wP(defaultTextFor('scopeNoteText'), { keepLines: true }),
-    s6: () => headingXml(H('s6')) + wP(c.conclusionText || defaultTextFor('conclusionText')),
+    s6: () =>
+      headingXml(H('s6')) +
+      narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
     s7: () => {
       const lines = reportAttachmentLines(c);
       return (
@@ -20279,7 +20481,7 @@ async function udfDocument(opts = {}) {
     },
     summary: () => {
       el.push(h(H('summary')));
-      el.push(paragraph(reportSummaryIntro(c), { size: 10 }));
+      for (const p of narrativeParagraphs(reportSummaryIntro(c))) el.push(paragraph(p, { size: 10 }));
       el.push(
         table(
           frontRowsFor(c, 'summary', reportSummaryRows(c)).map((r) => [r.label, r.value]),
@@ -20512,11 +20714,14 @@ async function udfDocument(opts = {}) {
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
     limits: () => {
-      const meas = limitsMeasuredText(c);
+      const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
       el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
       el.push(paragraphLines(c.limitationsText || defaultTextFor('limitationsText'), { justify: true }));
-      if (meas) el.push(paragraph(`${REPORT_TEXT.limitsMeasuredPrefix}${meas}`, { size: 9, italic: true, color: 'muted', after: 5 }));
+      if (measLines.length) {
+        el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
+        for (const l of measLines) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
+      }
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
@@ -24432,6 +24637,33 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
     archiveReportSection(ar.dataset.rseArchive);
     return;
   }
+  // TASLAK OLUŞTUR (v2.404): ölçülen verilerden metin; dolu alan sessizce
+  // EZİLMEZ. Otomatik kanaat yok; bilirkişi düzenler.
+  const dr = e.target.closest('[data-rse-draft]');
+  if (dr) {
+    const field = dr.dataset.rseDraft;
+    const c = currentCase();
+    const ta = document.querySelector(`#reportSectionEditorFields [data-rse-field="${field}"]`);
+    const fn = NARRATIVE_DRAFTS[field];
+    if (!c || !ta || !fn) return;
+    const text = String(fn(c) || '').trim();
+    if (!text) {
+      showToast('Taslak için yeterli ölçülmüş veri yok.', true);
+      return;
+    }
+    if (String(c[field] || '').trim()) {
+      const ok = await askConfirm(
+        'Taslak metni',
+        'Bu alanda dosyaya kaydedilmiş bir metin var. Taslak metin, mevcut metnin YERİNE yazılacak. Devam edilsin mi?'
+      );
+      if (!ok) return;
+    }
+    ta.value = text;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    renderReport();
+    showToast('Taslak alana yazıldı; düzenleyip kaydedin.');
+    return;
+  }
   // v2.375 — çekmeceden EKLER'e taşı / Gövdeye al (satırdan kalkan işlev).
   // KAYITLI METİNLER (v2.343): ekle / sil / kaydet. Hepsi açık eylem.
   const ins = e.target.closest('[data-lib-insert]');
@@ -25965,6 +26197,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.404': {
+    title: 'Otomatik anlatım taslakları: özet, yöntem, sınırlılık, sonuç',
+    body:
+      'Rapor → Bölüm düzenle ekranında Kısa özet, İnceleme yöntemi, Teknik sınırlılıklar ve Sonuç alanlarında “Taslak oluştur” düğmesi var. Düğme yalnız ölçülen verilerden metin üretir: inceleme konusu, materyal, yöntem, temel bulgular (sayılar), sınırlılık ve sonuç başlığı. Yöntem üç paragraftır (yöntem · bilimsel dayanak · teknik dayanak). Taslak kendiliğinden rapora GİRMEZ; yalnız siz bastığınızda alana yazılır; alanda kayıtlı metin varsa önce onay istenir. Otomatik hukuki kanaat üretilmez. Sınırlılıklar bölümü ölçümlerden otomatik beslenir: anlaşılmadı/belirsiz/yeniden dinlenecek sayıları ve ölçüldüyse seviye/kırpılma, sessizlik, WER, konuşmacı ses tutarlılığı, gömülü metadata, ses kapsamı, 45 sn üstü bölüm, zaman sorunları. Ölçüm yapılmamışsa satır yazılmaz. Çok paragraflı metinler üç çıktıda aynı paragraflara bölünür. Kanıt, onay ve hesaplar etkilenmez.'
+  },
   '2.403': {
     title: 'Terminoloji ve dil birliği: Deşifre, dk:sn, tarafımca',
     body:

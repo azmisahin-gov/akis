@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.403.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.404.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.404 — Otomatik anlatım taslakları
+
+**KULLANICI NE GÖRECEK:** **Kısa özet**, **İnceleme yöntemi**, **Teknik
+sınırlılıklar** ve **Sonuç** alanlarında **“Taslak oluştur”** düğmesi vardır.
+Düğme **ölçülen verilerden** metin üretir: inceleme konusu · materyal · yöntem ·
+temel bulgular (sayılar) · sınırlılık · sonuç başlığı. **Yöntem üç paragraftır**
+(yöntem · bilimsel dayanak · teknik dayanak). Taslak **kendiliğinden rapora
+girmez**; yalnız açık tıklamayla alana yazılır; alanda kayıtlı metin varsa önce
+**onay** istenir. **Otomatik hukuki kanaat üretilmez.** Sınırlılıklar bölümü
+ölçümlerden otomatik beslenir; **ölçüm yoksa satır yazılmaz**. Kanıt ve onaylar
+etkilenmez.
+
+- **`narrativeFacts(c)`** (saf): materyal/bölüm, `segReview` dağılımı, süre,
+  konuşmacı kodları, `LEVELS_SCHEMA` seviye/kırpılma, `SILENCE_SCHEMA` sessizlik,
+  WER, `voiceCheck`, gömülü metadata, `segmentCoverage`, `segmentLengthInfo`,
+  `segmentTimeIssueIndexes`.
+- **`narrativeParagraphs(text)`** (saf): boş satır varsa oradan, yoksa satırlardan
+  paragraf üretir; HTML `<p>`, DOCX/UDF ayrı paragraf (üçü aynı metin).
+- **`limitsMeasuredLines(c)`**: yalnız gerçekleşmiş/ölçülmüş kalemler. Seviye,
+  sessizlik, WER, konuşmacı tutarlılığı, gömülü metadata, kapsam, uzun bölüm,
+  zaman sorunu, kontrol dağılımı. `limitsMeasuredText` geriye uyum için korunur.
+- **Taslak üreticileri:** `summaryDraftText`, `methodDraftText`,
+  `limitationsDraftText`, `conclusionDraftText`. Boş dosyada dürüst cümle.
+- **Arayüz:** `NARRATIVE_DRAFTS` haritası + `data-rse-draft` düğmesi; dolu alanda
+  `askConfirm`; yazınca `input` olayıyla kaydedilir, önizleme tazelenir.
+- **`DEFAULT_METHOD`** üç paragrafa ayrıldı; `s4` üç çıktıda paragraflara bölünür.
+- Test: `birim [198]`, `rapor` Senaryo 72, `tasarim [2dg]` (3 ek).
 
 ## v2.403 — Terminoloji, başlık ve dil birliği
 

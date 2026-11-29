@@ -2,7 +2,7 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.404 → v2.406 (v2.401–v2.403 uygulandı)
+## ⚠️ SIRADAKİ PLAN — v2.405 → v2.406 (v2.401–v2.404 uygulandı)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
@@ -11,12 +11,45 @@ Kısa sıra:
 1. ~~**v2.401 — Belge kimliği ve künye**~~ **UYGULANDI** (aşağıdaki v2.401 devir notu).
 2. ~~**v2.402 — Fizikî materyal**~~ **UYGULANDI** (aşağıdaki v2.402 devir notu).
 3. ~~**v2.403 — Terminoloji/dil**~~ **UYGULANDI** (aşağıdaki v2.403 devir notu).
-4. **v2.404 — Otomatik anlatım:** yapılandırılmış kısa özet, üç paragraflı yöntem, ölçümlerden sınırlılık, gerekçeli sonuç **taslağı**; bilirkişi düzenler; otomatik kanaat yok.
+4. ~~**v2.404 — Otomatik anlatım**~~ **UYGULANDI** (aşağıdaki v2.404 devir notu).
 5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
 6. **v2.406 — Gizlilik/çıktı:** raporda `KAYIT-01` takma adı, PDF Title nötr, `belgeler.json` appVersion/ASCII hijyeni.
 
 > **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
 > **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.404) — Otomatik anlatım taslakları
+
+| | |
+|---|---|
+| Sürüm | **v2.404** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **3101 birim + 565 şema** + rapor (72 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | v2.405 → v2.406 (`docs/SIRADAKI_PLAN.md`) |
+
+### Ne yapıldı
+- **`narrativeFacts(c)`** tek kaynak: materyal/bölüm, kontrol dağılımı, süre,
+  konuşmacı kodları, seviye/kırpılma, sessizlik, WER, ses tutarlılığı, gömülü
+  metadata, kapsam, 45 sn üstü, zaman sorunları.
+- **Dört taslak:** özet · yöntem · sınırlılık · sonuç. **Kendiliğinden rapora
+  girmez**; bölüm düzenleyicide açık **“Taslak oluştur”** tıklamasıyla alana
+  yazılır; dolu alanda **onay** istenir.
+- **Yöntem üç paragraf** (`DEFAULT_METHOD`); `narrativeParagraphs` üç çıktıda
+  aynı paragrafları basar.
+- **Sınırlılıklar ölçümlerden otomatik** (`limitsMeasuredLines`); ölçüm yoksa
+  satır yok.
+- **Sonuç taslağı** yalnız sayıları sıralar; otomatik hukuki kanaat yok.
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **Taslak = açık eylem.** Otomatik metin rapora kendiliğinden girmez; dolu
+   alan sessizce ezilmez (onay). Yeni bir taslak alanı eklerken `NARRATIVE_DRAFTS`
+   + düğme + `askConfirm` yolunu kullanın.
+2. **Ölçüm yoksa satır yok.** Sınırlılık/özet/sonuç yalnız kayıtlı ölçümden
+   beslenir; “sıfır” uydurulmaz.
+3. **Otomatik hukuki kanaat yok.** Taslaklar yalnız ölçülen bulgu ve sayıları
+   sıralar; değerlendirmeyi bilirkişi yazar.
+4. **Paragraf tek kaynak:** `narrativeParagraphs`; HTML/DOCX/UDF aynı metni
+   aynı paragraflara böler.
+5. **Sınırlılık listesi kullanıcı metnini silmez:** ölçülen liste ayrı gösterilir.
 
 ## YENİ OTURUM DEVRİ (v2.403) — Terminoloji ve dil birliği
 
@@ -2707,7 +2740,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.403.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.404.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

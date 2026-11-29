@@ -2444,5 +2444,44 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('düzeyde tahmin denmez', !/tahmini düzey/.test(REPORT_TEXT.levelIntro));
   check('kalibre SPL sınırı', REPORT_TEXT.levelIntro.includes('kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir'));
 }
+// Senaryo 72 (v2.404): OTOMATİK ANLATIM — ölçülen sınırlılıklar, üç paragraflı
+// yöntem, çok paragraflı özet üç çıktıda aynı; sonuç taslağı KENDİLİĞİNDEN girmez.
+{
+  console.log('\n[Senaryo 72] otomatik anlatım: sınırlılık + yöntem + özet (v2.404)');
+  const S = __schemaMod;
+  const base = withMaterial();
+  const m = base.materials[0];
+  m.levels = { ok: true, schema: LEVELS_SCHEMA, clippedSamples: 3 };
+  m.voiceCheck = { ok: true, outliers: [{ index: 0 }] };
+  m.origin = { embedded: { software: 'PhoneRecorder' } };
+  m.segments[0].silence = { ok: true, schema: 2, ratio: 0.3 };
+  base.report = {
+    sections: { summary: true },
+    summaryIntroText: 'Birinci paragraf.\n\nİkinci paragraf.'
+  };
+  const c = S.normalizeCase(base);
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
+  checkShared('sınırlılık: seviye/kırpılma', 'kayıtta ses düzeyi ve tepe kırpılma ölçüldü', H, U, D);
+  checkShared('sınırlılık: sessizlik', 'bölümde sessizlik oranı ölçüldü', H, U, D);
+  checkShared('sınırlılık: konuşmacı tutarlılığı', 'konuşmacı ses tutarlılığı ölçüldü', H, U, D);
+  checkShared('sınırlılık: gömülü metadata beyan', 'gömülü metadata okundu; bu beyandır', H, U, D);
+  checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
+  // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
+  checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım.', H, U, D);
+  checkShared('yöntem 2. paragraf', 'İlk metin taslağının hazırlanmasında', H, U, D);
+  checkShared('yöntem 3. paragraf', 'Dosyalar için SHA-256 özeti hesaplanmışsa', H, U, D);
+  // 3) Çok paragraflı özet: iki paragraf da üç çıktıda.
+  checkShared('özet 1. paragraf', 'Birinci paragraf.', H, U, D);
+  checkShared('özet 2. paragraf', 'İkinci paragraf.', H, U, D);
+  // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
+  checkShared('sonuç varsayılanı', 'tarafımca yazılır', H, U, D);
+  check('sonuç taslağı otomatik girmez', !H.includes('Bu bulgular, yukarıdaki ölçüm') && !U.includes('Bu bulgular, yukarıdaki ölçüm') && !D.includes('Bu bulgular, yukarıdaki ölçüm'));
+  // 5) Ölçüm yoksa sınırlılık satırı YOK (uydurma yok).
+  const cEmpty = S.normalizeCase({ ...withMaterial() });
+  const HE = htmlText(cEmpty);
+  check('ölçümsüz sessizlik satırı yok', !HE.includes('bölümde sessizlik oranı ölçüldü'));
+  check('ölçümsüz seviye satırı yok', !HE.includes('kayıtta ses düzeyi ve tepe kırpılma ölçüldü'));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,15 +2,32 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.403.**
+yazılır. **Güncel sürüm: v2.404.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.403):** **v2.403 uygulandı** (terminoloji, başlık ve dil
-> birliği). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki plan:** v2.404 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.404):** **v2.404 uygulandı** (otomatik anlatım taslakları).
+> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki plan:** v2.405 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.404 — Otomatik anlatım taslakları (TAMAMLANDI)
+
+- **Tek kaynak ölçüm özeti:** `narrativeFacts(c)` — materyal/bölüm, kontrol
+  dağılımı, konuşmacı kodları, seviye/kırpılma, sessizlik, WER, ses tutarlılığı,
+  gömülü metadata, kapsam, 45 sn üstü, zaman sorunları. Yalnız kayıtlı/ölçülmüş.
+- **Taslaklar:** `summaryDraftText` · `methodDraftText` · `limitationsDraftText` ·
+  `conclusionDraftText`. **Kendiliğinden rapora girmez**; bölüm düzenleyicide
+  **“Taslak oluştur”** açık tıklamasıyla alana yazılır; dolu alanda onay istenir.
+- **Yöntem üç paragraf:** yöntem · bilimsel dayanak · teknik dayanak
+  (`DEFAULT_METHOD` yeniden yapılandırıldı; `narrativeParagraphs` üç çıktıda
+  aynı paragrafları basar).
+- **Sınırlılıklar ölçümlerden otomatik:** `limitsMeasuredLines`; ölçüm yoksa
+  satır yok. Kullanıcı metni ayrıca durur; liste altında gösterilir.
+- **Sonuç taslağı** yalnız ölçülen sayıları sıralar; **otomatik hukuki kanaat
+  yok**. Varsayılan sonuç çerçevesi korunur.
+- Test: `birim [198]`, `rapor` Senaryo 72, `tasarim [2dg]` (3 ek).
 
 ## v2.403 — Terminoloji, başlık ve dil birliği (TAMAMLANDI)
 

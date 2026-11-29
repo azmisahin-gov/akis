@@ -220,7 +220,9 @@ const REQUIRED_TOPICS = [
   // v2.402 — zarf açma + maddi unsurlar metin ağacı.
   ['zarf açma / maddi unsurlar ağacı', /Zarf açma|maddi unsurlar ağacı/i],
   // v2.403 — terminoloji ve dil birliği.
-  ['terminoloji/dil birliği', /Deşifre|SÜRE \(dk:sn\)|İLK DUYULMA/]
+  ['terminoloji/dil birliği', /Deşifre|SÜRE \(dk:sn\)|İLK DUYULMA/],
+  // v2.404 — otomatik anlatım taslakları.
+  ['otomatik anlatım taslakları', /Taslak oluştur|otomatik anlatım|Ölçülen verilerden/]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -251,7 +253,9 @@ const HELP_TOPICS = [
   // v2.402 — zarf açma ve maddi unsurlar.
   ['zarf açma ve maddi unsurlar', /Zarf açma ve maddi unsurlar \(v2\.402\)/],
   // v2.403 — terminoloji ve dil birliği.
-  ['terminoloji ve dil birliği', /Terminoloji ve dil birliği \(v2\.403\)/]
+  ['terminoloji ve dil birliği', /Terminoloji ve dil birliği \(v2\.403\)/],
+  // v2.404 — otomatik anlatım taslakları.
+  ['otomatik anlatım taslakları', /Otomatik anlatım taslakları \(v2\.404\)/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

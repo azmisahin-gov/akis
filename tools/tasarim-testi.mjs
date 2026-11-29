@@ -2623,6 +2623,10 @@ console.log('\n[2dg] Fizikî dosya teslim ve iade (v2.330)');
   const treeRules = layer.split('\n').filter((l) => l.includes('.paper-tree')).join('\n');
   check('metin ağacı ham hex kullanmaz', !/#[0-9a-fA-F]{3,8}\b/.test(treeRules));
   check('metin ağacı metni korur (monospace)', /\.report-paper \.paper-tree \{[^}]*font-family:[^;]*mono/.test(layer));
+  // 11) v2.404 — taslak oluşturma AÇIK eylem; dolu alan onay ister.
+  check('taslak düğmesi var', /data-rse-draft="\$\{f\.field\}"/.test(app) || /data-rse-draft=/.test(app));
+  check('taslak haritası dört alan', /const NARRATIVE_DRAFTS = \{[\s\S]{0,400}summaryIntroText:[\s\S]{0,400}conclusionText:/.test(app));
+  check('taslak dolu alanda onay ister', /data-rse-draft[\s\S]{0,1200}askConfirm\(/.test(app));
 }
 
 
