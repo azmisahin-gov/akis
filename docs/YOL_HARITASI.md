@@ -2,15 +2,32 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.401.**
+yazılır. **Güncel sürüm: v2.402.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.401):** **v2.401 uygulandı** (belge kimliği + birleşik sicil
-> etiketi). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki plan:** v2.402 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+> **DURUM (mevcut v2.402):** **v2.402 uygulandı** (zarf açma tutanağı + maddi
+> unsurlar metin ağacı). Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki plan:** v2.403 → v2.406; ayrıntı [`SIRADAKI_PLAN.md`](SIRADAKI_PLAN.md).
+
+## v2.402 — Fizikî materyal: zarf açma + maddi unsurlar ağacı (TAMAMLANDI)
+
+- `physicalFile`: **`openedAt` · `openedBy` · `witness` · `openingNote`** (teslim/iade
+  tarihlerinden AYRI) + materyal `capacity` (ör. 32 GB). `physicalFileActive` bu
+  alanları da veri sayar.
+- **Zarf açma ve materyal sayım tutanağı** (yeni `opening` türü; ayrı UDF/DOCX,
+  `Tutanak_ZarfAcma_<no>`). Açma tablosu + materyal tablosu + **AÇAN/TANIK imza**.
+  Yalnız girilen bilgi basılır (`—` boş alan, uydurma yok). Teslim/iade tutanakları
+  korunur.
+- Rapor **“Maddi unsurlar”** bölümü düz dosya listesi değil, **cihaz/ortam düzeyinde
+  metin ağacı**: fizikî dosya özeti · materyal türü/etiket/seri/kapasite/mühür ·
+  ilgili ses kaydı · edinilen dijital ortamın klasör/dosya ağacı (boyutlarla).
+  Teknik envanter TABLOSUNDAN ayrıdır; 80 satır sınırında **kısaltma söylenir**.
+- **Rapor alanları sütun seçimi ağaçta da geçerli** (kapalı seri no ağaçta yok).
+- Dosya envanteri giriş cümlesi resmî dile çekildi.
+- Test: `birim [196]` (33), `rapor` Senaryo 70, `tasarim [2dg]` (6 ek).
 
 ## v2.401 — Belge kimliği ve künye tutarlılığı (TAMAMLANDI)
 

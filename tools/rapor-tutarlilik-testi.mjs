@@ -2351,5 +2351,59 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // 56.12 UZMANLIK KODUDUR; rapor no ile karışmaz (uzmanlık satırı kapakta).
   checkShared('56.12 uzmanlık satırı korunur', '56.12', H, U, D);
 }
+// Senaryo 70 (v2.402): MADDİ UNSURLAR ağacı üç çıktıda aynı; zarf açma
+// tutanağı ayrı belge. Teknik envanter TABLOSU ile karışmaz.
+{
+  console.log('\n[Senaryo 70] maddi unsurlar ağacı + zarf açma tutanağı (v2.402)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: {
+      openedAt: '2026-11-20T09:30',
+      openedBy: 'Örnek Bilirkişi',
+      witness: 'Zabıt Kâtibi Ayşe Yılmaz',
+      openingNote: 'Mühür sağlamdı.',
+      handover: { delivered: true, at: '2026-11-20T09:30', deliveredBy: 'Zabıt Kâtibi', folders: '2', pages: '340', condition: 'sağlam' },
+      items: [{ id: 'pf1', type: 'usb', label: 'Kingston DT-1', serial: 'SN-111', capacity: '32 GB', seal: 'M-1', related: true, materialId: 'm1' }],
+      returned: false,
+      return: {},
+      documents: []
+    },
+    disks: [{
+      id: 'dk1', capturedAt: '2026-11-20T10:00:00Z',
+      device: { model: 'Kingston DataTraveler', serial: 'DKSERI-9', sizeBytes: 32000000000 },
+      files: [{ name: 'k1.wav', relPath: 'ses/k1.wav', role: 'audio', sizeBytes: 1024 }]
+    }]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('ağaç resmî giriş cümlesi', REPORT_TEXT.defaultInventoryIntro, H, U, D);
+  checkShared('ağaç zarf açma', 'Zarf açma/sayım', H, U, D);
+  checkShared('ağaç cihaz türü', 'USB flaş bellek', H, U, D);
+  checkShared('ağaç seri no', 'seri SN-111', H, U, D);
+  checkShared('ağaç kapasite', '32 GB', H, U, D);
+  checkShared('ağaç klasör', 'ses/', H, U, D);
+  checkShared('ağaç dosya', 'k1.wav', H, U, D);
+  checkShared('ağaç dijital ortam', 'Dijital ortam', H, U, D);
+  // Teknik envanter tablosu ayrı bölümde; ağaçta dosya biçimi/SHA yok.
+  check('ağaçta 64 karakterlik SHA-256 yok', !/[0-9a-f]{64}/.test(H));
+  checkShared('teknik envanter ayrı bölüm', REPORT_TEXT.fileInventoryIntro, H, U, D);
+
+  // Kayıt yoksa dürüst cümle (uydurma cihaz yok).
+  const cEmpty = S.normalizeCase({ ...withMaterial() });
+  checkShared('kayıt yoksa ağaç dürüst cümle', REPORT_TEXT.materialTreeEmpty, htmlText(cEmpty), await udfText(cEmpty), await docxText(cEmpty));
+
+  // Zarf açma tutanağı: kendi belgesi; alanlar, imza; iade tablosu yok.
+  const docO = T_physicalTutanakCase(c, 'opening');
+  const HO = htmlText(docO), UO = await udfText(docO), DO = await docxText(docO);
+  checkShared('zarf tutanağı başlığı', REPORT_TEXT.physicalOpeningTitle, HO, UO, DO);
+  checkShared('zarf tutanağı açan', 'Örnek Bilirkişi', HO, UO, DO);
+  checkShared('zarf tutanağı tanık', 'Zabıt Kâtibi Ayşe Yılmaz', HO, UO, DO);
+  checkShared('zarf tutanağı imza alanı', 'İmza:', HO, UO, DO);
+  checkShared('zarf tutanağı imza sütunu', 'AÇAN (Bilirkişi)', HO, UO, DO);
+  check('zarf tutanağında iade tablosu YOK', !HO.includes(REPORT_TEXT.physicalReturnHeading));
+  check('zarf tutanağında "Rapor eki" YOK', !HO.includes('Rapor eki') && !UO.includes('Rapor eki') && !DO.includes('Rapor eki'));
+  check('zarf tutanağında uygulama adı YOK', !/AKİS/.test(UO) && !/AKİS/.test(DO));
+  check('zarf tutanağında kapak YOK', !HO.includes(REPORT_TYPES.hukuk.heading));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

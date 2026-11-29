@@ -1,4 +1,4 @@
-# Özellikler (v2.401 — mevcut durum)
+# Özellikler (v2.402 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1354,3 +1354,19 @@ onu ezmez). **Dosya numarası** (mahkemenin numarası) üst bilgide kalır; **56
 uzmanlık kodu sol alttadır ve rapor no ile karışmaz. Sicil numarası etiketi her
 yerde aynıdır: **Bilirkişilik Sicil No**. QR yoktur (doğrulanabilir hash sayfası
 olmadan süs olur).
+
+## Fizikî materyal: zarf açma ve maddi unsurlar ağacı (v2.402)
+
+Fizikî dosya kaydına **zarf açma / materyal sayımı** eklendi: açılma tarihi/saati,
+açan (bilirkişi), tanık ve not; materyale **kapasite/boyut** (ör. 32 GB). Bunlar
+teslim ve iade tarihlerinden ayrıdır. **Zarf açma ve materyal sayım tutanağı**
+ayrı UDF/DOCX belgesi olarak indirilir; teslim ve iade tutanakları korunur.
+
+Raporun **“Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar”**
+bölümü düz dosya listesi değil, **cihaz/ortam düzeyinde metin ağacıdır**: fizikî
+dosya özeti, materyal türü/etiketi/seri no/kapasite/mühür ve edinilen dijital
+ortamın klasör/dosya ağacı (boyutlarla). **Teknik dosya envanteri tablosundan
+ayrıdır**; biri “ne teslim edildi”, diğeri “hangi dosya hangi teknik özellikte
+incelendi” sorusunu cevaplar. Fizikî kayıt yoksa uydurma satır basılmaz; “Rapor
+alanları”nda kapatılan materyal sütunu (ör. seri no) ağaçta da görünmez. Üç
+çıktı (HTML/DOCX/UDF) aynı metni üretir.

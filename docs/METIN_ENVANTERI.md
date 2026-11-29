@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.401 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.402 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -168,6 +168,16 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 > Aşağıdaki özet, raporu inceleyen mercie teknik sonucu hızlıca görmesi için hazırlanmıştır; ayrıntı ve görevlendirme sorularına cevaplar ilgili bölümlerdedir. Özet ile ayrıntılı bölümler aynı veriden üretilir.
 
 ### Envanter ve kayıtlar
+
+**`defaultInventoryIntro`**
+
+- **Belge/bölüm:** Rapor · Envanter ve kayıtlar
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır. Dijital dosyaların teknik özellikleri ayrı “Dosya teknik envanteri” bölümünde gösterilmiştir.
 
 **`inventoryNote`**
 
@@ -619,6 +629,16 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 > Dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.
 
+**`fileInventoryIntro`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> İncelemeye sunulan dijital dosyaların teknik özellikleri aşağıdaki tabloda gösterilmiştir.
+
 **`custodyLogIntro`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
@@ -749,6 +769,36 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 
 > Bu dosyada yazılım desteğiyle elde edilmiş bir metin kaydı bulunmamaktadır.
 
+**`materialTreeEmpty`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Fizikî materyal teslim kaydı bulunmamaktadır. Dosya yalnız elektronik (UYAP) erişimle incelendiyse bu bölüm boş kalır; bu bir eksiklik değildir. İncelenen dijital dosyalar “Dosya teknik envanteri” bölümünde listelenmiştir.
+
+**`materialTreeTruncated`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> … (daha fazla dosya var; tam liste “Dosya teknik envanteri” bölümündedir.)
+
+**`physicalOpeningIntro`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Teslim alınan fizikî dosya ve/veya materyallerin zarfı aşağıdaki bilgilerle açılmış ve sayılmıştır. Yalnız girilen bilgi basılır; boş alan “—” olarak görünür ve uydurma yapılmaz.
+
 **`physicalItemHeaders`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
@@ -767,7 +817,7 @@ Her metin için belge/bölüm, koşul, düzenlenebilirlik, tür ve **durum** yaz
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> index: Dizi pusulası; handover: Teslim tutanağı; return: İade tutanağı; other: Diğer
+> index: Dizi pusulası; handover: Teslim tutanağı; return: İade tutanağı; opening: Zarf açma tutanağı; other: Diğer
 
 ## 5) Üst yazı metinleri (`LETTER_TEXT`)
 
@@ -895,23 +945,23 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 17568 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 17643 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 18531 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 18542 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 18548 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 18551 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 18554 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 18558 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 18560 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 18568 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `makeDocx` | 19708 | hata/arayüz | DOCX oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edin. |
-| `udfDocument` | 19857 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 19860 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 19865 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 20587 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 20600 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 20601 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 17728 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 17803 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 18702 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 18713 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 18719 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 18722 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 18725 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 18729 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 18731 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 18739 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `makeDocx` | 19877 | hata/arayüz | DOCX oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edin. |
+| `udfDocument` | 20026 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 20029 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 20034 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 20755 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 20768 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 20769 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -932,8 +982,6 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `expertFieldHeading` | UZMANLIK ALANI |
 | `expertTitleHeading` | BİLİRKİŞİ UNVANI |
 | `defaultTitle` | Bilirkişi |
-| `defaultInventoryIntro` | İncelemeye sunulan dijital ses materyalleri aşağıdadır. |
-| `fileInventoryIntro` | İncelemeye sunulan dosyaların teknik envanteri aşağıdadır. |
 | `noMaterials` | İncelemeye sunulan ses kaydı bulunmamaktadır. |
 | `codecFallback` | Ses dosyası |
 | `segmentCountLabel` | Deşifre bölümü |
@@ -1016,6 +1064,9 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `speakerVerifiedSuffix` | doğrulandı |
 | `speakerRecordLegendPrefix` | KAYIT NUMARALARI |
 | `ambiguousNotePrefix` | Belirsiz okumalar |
+| `physicalOpeningTitle` | ZARF AÇMA VE MATERYAL SAYIM TUTANAĞI |
+| `physicalOpeningHeading` | Zarf açma ve materyal sayımı |
+| `physicalOpeningHeaders` | KONU · KAYIT |
 | `physicalHandoverHeading` | Fizikî dosya teslimi |
 | `physicalReturnHeading` | Fizikî dosya iadesi |
 | `physicalItemsHeading` | Teslim alınan fizikî materyaller |

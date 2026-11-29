@@ -4804,3 +4804,22 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 
 /* v2.394 — bölüm eki grubu: uzun bölüm listesi kendi içinde kayar (kırpma yok). */
 #annexGroupSections { max-height: 45vh; overflow-y: auto; }
+
+/* v2.402 — Maddi unsurlar metin ağacı (cihaz/klasör/dosya). Metin AYNEN
+   korunur; yalnız okunaklı, yatay kaydırmasız bir yüzeyde gösterilir. */
+.report-paper .paper-tree {
+  margin: 6px 0 8px;
+  padding: 8px 10px;
+  background: var(--paper-band);
+  border: 1px solid var(--paper-line);
+  border-radius: 4px;
+  color: var(--paper-ink);
+  font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+@media print {
+  .report-paper .paper-tree { break-inside: avoid; }
+}

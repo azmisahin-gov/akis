@@ -2,14 +2,14 @@
 
 Bu dosya, AKİS deposunda çalışan ajanlar için kalıcı bağlam sağlar.
 
-## ⚠️ SIRADAKİ PLAN — v2.402 → v2.406 (v2.401 uygulandı)
+## ⚠️ SIRADAKİ PLAN — v2.403 → v2.406 (v2.401–v2.402 uygulandı)
 
 **Ayrıntılı plan:** [`docs/SIRADAKI_PLAN.md`](docs/SIRADAKI_PLAN.md)
 
 Kısa sıra:
 
 1. ~~**v2.401 — Belge kimliği ve künye**~~ **UYGULANDI** (aşağıdaki v2.401 devir notu).
-2. **v2.402 — Fizikî materyal:** zarf açma/materyal sayım tutanağı (`openedAt/openedBy/witness`) + rapor “maddi unsurlar” bölümünde cihaz/dosya metin ağacı; teslim/iade tutanakları korunur.
+2. ~~**v2.402 — Fizikî materyal**~~ **UYGULANDI** (aşağıdaki v2.402 devir notu).
 3. **v2.403 — Terminoloji/dil:** tek terim **“Deşifre”**, süre `dk:sn`, “İLK DUYULMA – SON DUYULMA”, “tarafımca yapılan eşleştirme”, üç parçalı görevlendirme, soru yoksa açık cümle, hukuki/yöntemsel dayanak netliği, sade ölçüm dili.
 4. **v2.404 — Otomatik anlatım:** yapılandırılmış kısa özet, üç paragraflı yöntem, ölçümlerden sınırlılık, gerekçeli sonuç **taslağı**; bilirkişi düzenler; otomatik kanaat yok.
 5. **v2.405 — Teslim:** Belgeler merkezi + UYAP alındısı + imzalı UDF SHA-256 + `.akis` manifesti + son kontrol listesi (`✓/✗/i`, “otomatik” deme).
@@ -17,6 +17,45 @@ Kısa sıra:
 
 > **Numara:** v2.395–v2.400 tarihsel/geri alınmıştır; sıradaki iş **v2.402**.
 > **İlk iş:** `bash tools/test.sh` yeşil → `docs/SIRADAKI_PLAN.md` → **v2.402**.
+
+## YENİ OTURUM DEVRİ (v2.402) — Zarf açma + maddi unsurlar ağacı
+
+| | |
+|---|---|
+| Sürüm | **v2.402** (`assets/app.js` → `APP_VERSION`) |
+| Testler | **3017 birim + 565 şema** + rapor (70 senaryo) + sürüm + tasarım yeşil |
+| Açık konu | v2.403 → v2.406 (`docs/SIRADAKI_PLAN.md`) |
+
+### Ne yapıldı
+- **Zarf açma / materyal sayımı:** `physicalFile.openedAt/openedBy/witness/openingNote`
+  (teslim/iade tarihlerinden AYRI) + materyal `capacity`. `physicalFileActive`
+  bu alanları da veri sayar.
+- **Zarf açma tutanağı:** yeni `opening` tutanak türü; ayrı UDF/DOCX
+  (`Tutanak_ZarfAcma_<no>`), açma tablosu + materyal tablosu + **AÇAN/TANIK imza**.
+  Boş açma bilgisinde onay istenir; boş alan “—”. Teslim/iade tutanakları korunur.
+- **Maddi unsurlar ağacı:** s3 üç çıktıda `materialTreeLines` kullanır. Kaynak
+  `physicalFile` + `case.disks`; 80 satırda kısaltma **söylenir**; sütun seçimine
+  uyar; teknik envanter tablosundan ayrıdır.
+- Arayüz: çekmecede “Zarf açma / materyal sayımı” (beyaz liste
+  `PHYSICAL_ROOT_KEYS`), kapasite alanı, panelde KPI + zarf tutanağı düğmeleri.
+
+### BULUNAN VE DÜZELTİLEN HATA (tarayıcıda ölçüldü)
+Yeni dosyada `handoverRecord` **varsayılan arşivde** (DEFAULT_ARCHIVED_SECTIONS).
+`physicalTutanakCase` geçici kopyaya arşiv bayrağını taşıdığı için teslim/iade/zarf
+tutanakları **boş** üretiliyordu (524 baytlık boş UDF). Düzeltme: tutanak kopyası
+`rep.archived.handoverRecord` anahtarını siler. Ölçüm: zarf 1.894 · teslim 2.045
+bayt; `birim [196]` üç tür için `reportSectionArchived === false` sınar.
+
+### DEĞİŞMEZ KURALLAR (bu sürümde doğdu)
+1. **Teslim ≠ zarf açma ≠ iade.** Üçü ayrı tarih/kişi alanıdır; biri diğerinin
+   yerine yazılmaz.
+2. **Maddi unsurlar bölümü ağaçtır, düz liste değil.** Yeni bir “ne teslim
+   edildi” görünümü eklerken `materialTreeLines` kullanın; teknik dosya
+   envanterini (DOSYA BİÇİMİ/SHA-256) ağaca kopyalamayın.
+3. **Ağaç yalnız gerçek kayıttan.** Kayıt yoksa `materialTreeEmpty` dürüst
+   cümlesi; uydurma cihaz/dosya yok. Sessiz kesme yok, kısaltma söylenir.
+4. **Sütun seçimi ağaçta da geçerli** (`reportColumnOn(...,'physicalItems',…)`).
+5. Tutanak `—` ile dürüsttür; **boş alan uydurulmaz**, e-imza üretilmez.
 
 ## YENİ OTURUM DEVRİ (v2.401) — Belge kimliği ve künye
 
@@ -2633,7 +2672,7 @@ fonksiyonlarda olduğu için birim testleriyle otomatik sınanır.
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.401.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.402.**
 
 Tek kaynak: `assets/app.js` içindeki `APP_VERSION` sabiti. Arayüzdeki sürüm
 etiketi (`#appVersion`) bu değerden yazılır; `index.html`'de yalnızca başlangıç

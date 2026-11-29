@@ -176,15 +176,15 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.401';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.401';
+} from './schema.js?v=2.402';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.402';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.401';
+const APP_VERSION = '2.402';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -289,10 +289,11 @@ const REPORT_TEXT = {
   // v2.391 — imza bloğunda adın altındaki UNVAN (uzmanlık alanı değil).
   expertTitleHeading: 'BİLİRKİŞİ UNVANI',
   defaultTitle: 'Bilirkişi',
-  defaultInventoryIntro: 'İncelemeye sunulan dijital ses materyalleri aşağıdadır.',
+  defaultInventoryIntro:
+    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır. Dijital dosyaların teknik özellikleri ayrı “Dosya teknik envanteri” bölümünde gösterilmiştir.',
   inventoryPointer:
     'Dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
-  fileInventoryIntro: 'İncelemeye sunulan dosyaların teknik envanteri aşağıdadır.',
+  fileInventoryIntro: 'İncelemeye sunulan dijital dosyaların teknik özellikleri aşağıdaki tabloda gösterilmiştir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   notationKeyIntro: 'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
@@ -512,6 +513,15 @@ Object.assign(REPORT_TEXT, {
     'İşlem günlüğü, bu inceleme ortamında kaydedilen işlemlerin mevcut kayıtlar arasındaki tutarlılığını denetlemeye yardımcı olur. Bu kontrol tek başına kayıtların sonradan değiştirilemediğini veya işlemlerin belirtilen kişi ve zamanda gerçekleştiğini kanıtlamaz. Hesaplanan dosya özetleri ve doğrulama durumları ayrıca gösterilir. Özet hesaplanmadıysa “hesaplanmadı” yazılır; eski (hash taşımayan) günlük kayıtları “eski kayıt” olarak işaretlenir.',
   physicalAnnexEmpty:
     'Fizikî dosya teslim ve iade kaydı girilmemiştir. Dosya yalnız elektronik (UYAP) erişimle incelendiyse bu bölüm boş kalır; bu bir eksiklik değildir.',
+  materialTreeEmpty:
+    'Fizikî materyal teslim kaydı bulunmamaktadır. Dosya yalnız elektronik (UYAP) erişimle incelendiyse bu bölüm boş kalır; bu bir eksiklik değildir. İncelenen dijital dosyalar “Dosya teknik envanteri” bölümünde listelenmiştir.',
+  materialTreeTruncated:
+    '… (daha fazla dosya var; tam liste “Dosya teknik envanteri” bölümündedir.)',
+  physicalOpeningTitle: 'ZARF AÇMA VE MATERYAL SAYIM TUTANAĞI',
+  physicalOpeningIntro:
+    'Teslim alınan fizikî dosya ve/veya materyallerin zarfı aşağıdaki bilgilerle açılmış ve sayılmıştır. Yalnız girilen bilgi basılır; boş alan “—” olarak görünür ve uydurma yapılmaz.',
+  physicalOpeningHeading: 'Zarf açma ve materyal sayımı',
+  physicalOpeningHeaders: ['KONU', 'KAYIT'],
   physicalIntro:
     'Aşağıdaki kayıt, bilirkişiye fizikî olarak teslim edilen dava dosyası ve materyaller ile inceleme sonunda yapılan iadeyi gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
   physicalHandoverHeading: 'Fizikî dosya teslimi',
@@ -535,7 +545,7 @@ Object.assign(REPORT_TEXT, {
     'İmza, nüsha sayısı ve teslim yöntemi ilgili merciin yerleşik işleyişine ve somut işlem koşullarına göre belirlenir. Elektronik imza üretilmez; imzalı nüshanın taranmış kopyası dosyaya eklenebilir.',
   physicalDocHeading: 'Fizikî dosya belgeleri (taranmış kopyalar)',
   physicalDocHeaders: ['BELGE', 'TÜR', 'TARİH'],
-  physicalDocKinds: { index: 'Dizi pusulası', handover: 'Teslim tutanağı', return: 'İade tutanağı', other: 'Diğer' }
+  physicalDocKinds: { index: 'Dizi pusulası', handover: 'Teslim tutanağı', return: 'İade tutanağı', opening: 'Zarf açma tutanağı', other: 'Diğer' }
 });
 
 // HIZLI ETİKET SÖZLÜĞÜ (v2.316). Uzmanın elle yazmadan METNE etiket eklemesini
@@ -2848,6 +2858,8 @@ function physicalPanelHtml(c) {
   const actions =
     `<div class="pf-actions">` +
     `<button type="button" class="mini-button" data-pf-edit="1" title="Fizikî dosya kaydını sağdaki çekmecede düzenle">✎ Düzenle</button>` +
+    `<button type="button" class="mini-button" data-pf-tutanak="opening:udf" title="Zarf açma / materyal sayım tutanağını UDF olarak indir">Zarf açma tutanağı (UDF)</button>` +
+    `<button type="button" class="mini-button" data-pf-tutanak="opening:docx" title="Zarf açma / materyal sayım tutanağını DOCX olarak indir">DOCX</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="handover:udf" title="Teslim alma tutanağını UDF olarak indir">Teslim tutanağı (UDF)</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="handover:docx" title="Teslim alma tutanağını DOCX olarak indir">DOCX</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="return:udf" title="İade tutanağını UDF olarak indir">İade tutanağı (UDF)</button>` +
@@ -2893,6 +2905,7 @@ function physicalPanelHtml(c) {
     `<div class="panel physical-panel" aria-label="Fizikî dosya teslim ve iade">` +
     head +
     `<div class="dl-grid">` +
+    kpi('Zarf açma', niceDateTime(pf.openedAt), 'Fizikî dosya veya zarfın açıldığı tarih ve saat') +
     kpi('Teslim tarihi', niceDateTime(h.at), 'Fizikî dosyanın teslim alındığı tarih ve saat') +
     kpi('Teslim eden', h.deliveredBy || '—', 'Teslim eden görevli') +
     kpi('Klasör / cilt', h.folders || '—', 'Teslim alınan klasör veya cilt sayısı') +
@@ -2948,6 +2961,7 @@ function renderPhysicalForm() {
             `</div><div class="seg-row2">` +
             `<label class="seg-field"><span>Seri numarası</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="serial" value="${esc(it.serial)}" placeholder="Varsa"></label>` +
             `<label class="seg-field"><span>Mühür / ambalaj no</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="seal" value="${esc(it.seal)}" placeholder="Varsa"></label>` +
+            `<label class="seg-field"><span>Kapasite / boyut</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="capacity" value="${esc(it.capacity)}" placeholder="Örn. 32 GB"></label>` +
             `</div><div class="seg-row2">` +
             `<label class="seg-field"><span>Teslim anındaki durum</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="condition" value="${esc(it.condition)}" placeholder="Örn. sağlam, kutusuz"></label>` +
             `<label class="seg-field"><span>İlgili ses kaydı</span><select data-pf-item="${esc(it.id)}" data-pf-item-key="materialId">${matOpts(it.materialId)}</select></label>` +
@@ -2992,6 +3006,16 @@ function renderPhysicalForm() {
     `</div>` +
     `<p class="drawer-note">Dosya yalnız klasör olarak verildiyse ve içerik sayılmadıysa, sayfa sayısını boş bırakın; sistem içeriğin sayıldığını varsaymaz.</p>` +
     `<div class="form-divider"></div>` +
+    `<div class="form-section-title"><span>z</span><div><h3>Zarf açma / materyal sayımı</h3><p>Fizikî dosya veya mühürlü zarf açılırken tarih/saat, açan ve tanık. Teslim ve iade tarihlerinden AYRIDIR; isteğe bağlıdır.</p></div></div>` +
+    `<div class="form-grid three">` +
+    field('Zarfın açıldığı tarih ve saat', 'root', 'openedAt', pf.openedAt, { type: 'datetime-local' }) +
+    `</div>` +
+    `<div class="form-grid two">` +
+    field('Açan (bilirkişi)', 'root', 'openedBy', pf.openedBy, { placeholder: 'Ad soyad' }) +
+    field('Tanık', 'root', 'witness', pf.witness, { placeholder: 'Ad soyad / unvan' }) +
+    field('Not', 'root', 'openingNote', pf.openingNote, { wide: true, textarea: true, placeholder: 'Zarfın durumu, mühür no, sayım notu' }) +
+    `</div>` +
+    `<div class="form-divider"></div>` +
     `<div class="form-section-title"><span>a</span><div><h3>Fizikî materyaller</h3><p>USB, CD, DVD, harici disk, mühürlü zarf… Her biri ayrı satır. İçerikleri burada analiz edilmez.</p></div></div>` +
     `<div id="pfItems">${itemCards}</div>` +
     `<div class="evidence-actions"><button type="button" class="mini-button" data-pf-item-add="1">＋ Materyal ekle</button></div>` +
@@ -3017,6 +3041,8 @@ function renderPhysicalForm() {
     `<div class="field"><span>Dosya</span><div class="evidence-actions"><label class="button button-light button-small upload-label">Belge seç<input type="file" id="pfDocFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.doc,.docx,.udf" hidden></label></div></div></div>` +
     `<div class="form-divider"></div>` +
     `<div class="evidence-actions">` +
+    `<button type="button" class="mini-button" data-pf-tutanak="opening:udf">Zarf açma tutanağı (UDF)</button>` +
+    `<button type="button" class="mini-button" data-pf-tutanak="opening:docx">Zarf açma (DOCX)</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="handover:udf">Teslim tutanağı (UDF)</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="handover:docx">Teslim (DOCX)</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="return:udf">İade tutanağı (UDF)</button>` +
@@ -3039,14 +3065,18 @@ function physicalMutate(fn) {
   if (document.body && document.body.dataset && document.body.dataset.view === 'case') renderCasePage(c);
   return c.physicalFile;
 }
-function updatePhysicalField(group, key, value) {
-  const structural = (group === 'handover' && key === 'delivered') || (group === 'return' && key === 'returned');
+// `physicalFile` üst düzey (zarf açma) alanları: beyaz liste — rastgele yazma yok.
+const PHYSICAL_ROOT_KEYS = ['openedAt', 'openedBy', 'witness', 'openingNote'];
+function updatePhysicalField(group, siteKey, value) {
+  const structural = (group === 'handover' && siteKey === 'delivered') || (group === 'return' && siteKey === 'returned');
   physicalMutate((pf) => {
-    if (group === 'handover' && key === 'delivered') pf.handover.delivered = value === 'yes';
-    else if (group === 'return' && key === 'returned') pf.returned = value === 'yes';
-    else {
+    if (group === 'handover' && siteKey === 'delivered') pf.handover.delivered = value === 'yes';
+    else if (group === 'return' && siteKey === 'returned') pf.returned = value === 'yes';
+    else if (group === 'root') {
+      if (PHYSICAL_ROOT_KEYS.includes(siteKey)) pf[siteKey] = value;
+    } else {
       pf[group] = pf[group] || {};
-      pf[group][key] = value;
+      pf[group][siteKey] = value;
     }
   });
   if (structural) renderPhysicalForm();
@@ -16525,6 +16555,87 @@ function physicalItemStateText(item) {
   if (st === 'changed') return REPORT_TEXT.physicalChanged;
   return REPORT_TEXT.physicalNotReturned;
 }
+// ---- MATERYAL AĞACI (v2.402) ---------------------------------------------
+// "Maddi unsurlar" bölümü DÜZ DOSYA LİSTESİ DEĞİLDİR: cihaz/ortam düzeyinde
+// metin ağacıdır. Kaynak yalnız GERÇEK kayıtlardır: `physicalFile` (ne teslim
+// alındı) ve `case.disks` (edinilen dijital ortam + klasör/dosya ağacı).
+// Teknik dosya envanteri TABLOSUNDAN ayrıdır; biri "ne teslim edildi", diğeri
+// "hangi dosya hangi teknik özellikte" sorusunu cevaplar. Uydurma satır yoktur.
+const MATERIAL_TREE_MAX_LINES = 80;
+function inventoryTreeLines(node, depth, out) {
+  const pad = '  '.repeat(depth);
+  for (const d of node.dirs) {
+    if (out.length >= MATERIAL_TREE_MAX_LINES) return;
+    out.push(`${pad}${d.name}/`);
+    inventoryTreeLines(d, depth + 1, out);
+  }
+  for (const f of node.files) {
+    if (out.length >= MATERIAL_TREE_MAX_LINES) return;
+    const size = Number(f && f.sizeBytes) || 0;
+    out.push(`${pad}${f.base}${size ? ` · ${fmtSize(size)}` : ''}`);
+  }
+}
+function materialTreeLines(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const out = [];
+  const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
+  // Zarf açma/sayım bilgisi (varsa) ağacın başında.
+  if (pf.openedAt || pf.openedBy || pf.witness) {
+    const bits = ['Zarf açma/sayım'];
+    if (pf.openedAt) bits.push(niceDateTime(pf.openedAt));
+    if (pf.openedBy) bits.push(`açan: ${pf.openedBy}`);
+    if (pf.witness) bits.push(`tanık: ${pf.witness}`);
+    push(0, bits.join(' · '));
+  }
+  const h = pf.handover || {};
+  if (h.delivered) {
+    const parts = [];
+    if (String(h.folders || '').trim()) parts.push(`${h.folders} klasör/cilt`);
+    if (String(h.pages || '').trim()) parts.push(`${h.pages} sayfa`);
+    if (String(h.condition || '').trim()) parts.push(`durum: ${h.condition}`);
+    push(0, `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`);
+  }
+  const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
+  // "Rapor alanları" sütun seçimi BURADA da geçerlidir: kapatılan sütunun
+  // ayırt edici değeri ağaçta da görünmez (v2.402 / Senaryo 67).
+  const show = (k) => reportColumnOn(c, 'physicalItems', k);
+  for (const it of pf.items) {
+    const bits = [];
+    if (show('type')) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
+    if (show('label') && it.label) bits.push(it.label);
+    if (show('serial') && it.serial) bits.push(`seri ${it.serial}`);
+    if (it.capacity) bits.push(it.capacity);
+    if (show('seal') && it.seal) bits.push(`mühür ${it.seal}`);
+    if (show('condition') && it.condition) bits.push(it.condition);
+    if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
+    push(1, `• ${bits.join(' · ')}`);
+    const mat = mats.get(it.materialId);
+    if (show('related') && mat) push(2, `→ ilgili ses kaydı: ${mat.name || mat.id}`);
+  }
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  let truncated = false;
+  for (const d of disks) {
+    if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
+    const dev = (d && d.device) || {};
+    const bits = ['Dijital ortam'];
+    if (dev.model) bits.push(dev.model);
+    if (dev.label) bits.push(dev.label);
+    if (dev.serial) bits.push(`seri ${dev.serial}`);
+    if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
+    if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
+    push(1, `• ${bits.join(' · ')}`);
+    const files = Array.isArray(d && d.files) ? d.files : [];
+    if (!files.length) { push(2, '(dosya listesi yok)'); continue; }
+    const sub = [];
+    inventoryTreeLines(inventoryTree(files), 2, sub);
+    for (const line of sub) {
+      if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
+      out.push(line);
+    }
+  }
+  if (truncated) push(2, REPORT_TEXT.materialTreeTruncated);
+  return out;
+}
 function physicalHandoverRows(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const h = pf.handover;
@@ -16541,6 +16652,18 @@ function physicalHandoverRows(c) {
   if (h.indexDelivered === 'no') rows.push(['Dizi pusulası açıklaması', pfText(h.indexNote)]);
   else if (h.indexNote) rows.push(['Açıklama', pfText(h.indexNote)]);
   if (h.note) rows.push(['Not', pfText(h.note)]);
+  return rows;
+}
+function physicalOpeningRows(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const counts = physicalCounts(pf);
+  const rows = [
+    ['Zarfın açıldığı tarih ve saat', niceDateTime(pf.openedAt)],
+    ['Açan (bilirkişi)', pfText(pf.openedBy)],
+    ['Tanık', pfText(pf.witness)],
+    ['Sayılan fizikî materyal', `${counts.items} adet`]
+  ];
+  if (pf.openingNote) rows.push(['Not', pfText(pf.openingNote)]);
   return rows;
 }
 function physicalReturnRows(c) {
@@ -16593,6 +16716,12 @@ function physicalItemRows(c) {
 }
 function physicalSignatureTable(c, kind) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (kind === 'opening') {
+    return {
+      headers: ['AÇAN (Bilirkişi)', 'TANIK'],
+      rows: [[pfText(pf.openedBy), pfText(pf.witness)], ['İmza:', 'İmza:']]
+    };
+  }
   const isReturn = kind === 'return';
   const left = isReturn ? pf.return.returnedBy : pf.handover.deliveredBy;
   const right = isReturn ? pf.return.receivedBy : pf.handover.receivedBy;
@@ -16630,7 +16759,13 @@ function physicalAnnexBlock(c) {
 // Raporun kendi üreticisini kullanır (kopya biçim yok); geçici kopyada yalnız
 // EK-1 açılır, kapak/içindekiler/imza/ek listesi kapatılır.
 function physicalTutanakTitle(kind) {
+  if (kind === 'opening') return REPORT_TEXT.physicalOpeningTitle;
   return kind === 'return' ? 'FİZİKÎ DOSYA İADE TUTANAĞI' : 'FİZİKÎ DOSYA TESLİM TUTANAĞI';
+}
+// Tutanak dosya adı TEK KAYNAK (v2.402): tür + dosya no.
+function physicalTutanakName(kind, fileNo) {
+  const label = kind === 'opening' ? 'ZarfAcma' : kind === 'return' ? 'Iade' : 'Teslim';
+  return `Tutanak_${label}_${safeName(fileNo || 'Dosya')}`;
 }
 function physicalTutanakCase(c, kind) {
   const base = JSON.parse(JSON.stringify(c || {}));
@@ -16640,6 +16775,12 @@ function physicalTutanakCase(c, kind) {
   for (const d of REPORT_SECTION_DEFS) off[d.key] = false;
   // v2.380 — EK yok: tutanak belgesi tek düz bölümdür (handoverRecord).
   rep.sections = { ...off, handoverRecord: true };
+  // v2.402 — ÖLÇÜLEN HATA: `handoverRecord` yeni dosyada varsayılan ARŞİVDEDİR.
+  // Arşiv bayrağı geçici tutanak kopyasına taşınırsa `reportSectionArchived`
+  // bölümü kapatır ve tutanak BOŞ üretilir (tarayıcıda ölçüldü: 524 baytlık boş
+  // UDF). Tutanak kendi bölümünü her zaman açar.
+  rep.archived = { ...(rep.archived || {}) };
+  delete rep.archived.handoverRecord;
   rep.layout = normalizeReportLayout(rep.layout);
   rep.layout.parent = {};
   rep.layout.order = ['handoverRecord'];
@@ -16647,13 +16788,32 @@ function physicalTutanakCase(c, kind) {
   rep.numbering = 'none';
   rep.blocks = [];
   base.__annexDoc = true;
-  base.__tutanakKind = kind === 'return' ? 'return' : 'handover';
+  base.__tutanakKind = kind === 'opening' ? 'opening' : kind === 'return' ? 'return' : 'handover';
   return base;
 }
 function physicalTutanakBlocks(c, kind) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   if (!physicalFileActive(pf)) return [{ kind: 'para', text: REPORT_TEXT.physicalAnnexEmpty }];
   const blocks = [];
+  if (kind === 'opening') {
+    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalOpeningIntro });
+    blocks.push({
+      kind: 'table',
+      title: REPORT_TEXT.physicalOpeningHeading,
+      headers: REPORT_TEXT.physicalOpeningHeaders,
+      rows: physicalOpeningRows(c)
+    });
+    const oItems = physicalItemRows(c);
+    blocks.push(
+      oItems.length
+        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: REPORT_TEXT.physicalItemHeaders, rows: oItems }
+        : { kind: 'para', text: REPORT_TEXT.physicalNoItems }
+    );
+    const oSig = physicalSignatureTable(c, 'opening');
+    blocks.push({ kind: 'table', title: 'İmzalar', headers: oSig.headers, rows: oSig.rows });
+    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalSignatureNote });
+    return blocks;
+  }
   if (kind === 'return') {
     blocks.push({ kind: 'para', text: REPORT_TEXT.physicalIntro });
     blocks.push({ kind: 'table', title: REPORT_TEXT.physicalHandoverHeading, headers: REPORT_TEXT.physicalHandoverHeaders, rows: physicalHandoverRows(c) });
@@ -17921,8 +18081,19 @@ async function exportPhysicalTutanak(kind, format) {
     );
     if (!ok) return;
   }
+  if (kind === 'opening') {
+    const of = normalizePhysicalFile(c.physicalFile);
+    if (!of.openedAt && !of.openedBy) {
+      const ok = await askConfirm(
+        'Zarf açma bilgisi yok',
+        'Zarfın açıldığı tarih ve açan kişi girilmemiş. Yine de tutanak taslağı oluşturulsun mu? ' +
+          'Boş alanlar “—” olarak görünecektir.'
+      );
+      if (!ok) return;
+    }
+  }
   const temp = physicalTutanakCase(c, kind);
-  const name = `Tutanak_${kind === 'return' ? 'Iade' : 'Teslim'}_${safeName(c.fileNo || 'Dosya')}`;
+  const name = physicalTutanakName(kind, c.fileNo);
   if (format === 'docx') await makeDocx({ case: temp, fileName: name });
   else await makeUdf({ case: temp, fileName: name });
 }
@@ -18641,12 +18812,11 @@ function renderReport() {
       return out + `</div>`;
     },
     s3: () => {
-      const invRows = inventoryRows(c);
-      const names = invRows.map((r) => r[0]).filter(Boolean);
-      const list = names.length
-        ? `<ul class="paper-list">${names.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`
-        : `<p class="paper-muted">${esc(REPORT_TEXT.noInventoryRow[0])}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('s3'))}</h3><p>${esc(REPORT_TEXT.defaultInventoryIntro)}</p>${list}<p class="paper-muted">${esc(REPORT_TEXT.inventoryPointer)}</p></div>`;
+      const lines = materialTreeLines(c);
+      const tree = lines.length
+        ? `<pre class="paper-tree">${esc(lines.join('\n'))}</pre>`
+        : `<p class="paper-muted">${esc(REPORT_TEXT.materialTreeEmpty)}</p>`;
+      return `<div class="paper-section"><h3>${esc(H('s3'))}</h3><p>${esc(REPORT_TEXT.defaultInventoryIntro)}</p>${tree}<p class="paper-muted">${esc(REPORT_TEXT.inventoryPointer)}</p></div>`;
     },
     origin: () => {
       const orgRows = originRows(c);
@@ -19297,14 +19467,13 @@ function docxXml(c) {
       return out;
     },
     s3: () => {
-      const dInv = inventoryRows(c);
-      const names = dInv.map((r) => r[0]).filter(Boolean);
+      const dTree = materialTreeLines(c);
       return (
         headingXml(H('s3')) +
         wP(REPORT_TEXT.defaultInventoryIntro, { keep: true }) +
-        (names.length
-          ? names.map((n) => wP(`• ${n}`)).join('')
-          : wP(REPORT_TEXT.noInventoryRow[0], { color: '74869A', size: 17, italic: true })) +
+        (dTree.length
+          ? dTree.map((line) => wP(line, { size: 18, keepLines: true })).join('')
+          : wP(REPORT_TEXT.materialTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
         wP(REPORT_TEXT.inventoryPointer, { color: '74869A', size: 17, italic: true })
       );
     },
@@ -20119,10 +20288,9 @@ async function udfDocument(opts = {}) {
     s3: () => {
       el.push(h(H('s3')));
       el.push(paragraph(REPORT_TEXT.defaultInventoryIntro));
-      const inventory = inventoryRows(c);
-      const names = inventory.map((r) => r[0]).filter(Boolean);
-      if (names.length) for (const n of names) el.push(paragraph(`• ${n}`, { size: 10 }));
-      else el.push(paragraph(REPORT_TEXT.noInventoryRow[0], { size: 9, italic: true, color: 'muted', after: 7 }));
+      const treeLines = materialTreeLines(c);
+      if (treeLines.length) for (const line of treeLines) el.push(paragraph(line, { size: 9, after: 1 }));
+      else el.push(paragraph(REPORT_TEXT.materialTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
       el.push(paragraph(REPORT_TEXT.inventoryPointer, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     origin: () => {
@@ -25757,6 +25925,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.402': {
+    title: 'Fizikî materyal: zarf açma tutanağı ve maddi unsurlar ağacı',
+    body:
+      'Fizikî dosya veya mühürlü zarf teslim alındıysa Dosya → Fizikî dosya → “Zarf açma / materyal sayımı” bölümüne açılma tarihi/saati, açan (bilirkişi) ve tanık yazılır; materyale kapasite/boyut (ör. 32 GB) eklenebilir. Yeni “Zarf açma tutanağı (UDF/DOCX)” yalnız girilen bilgiyi basar. Rapordaki “maddi unsurlar” bölümü artık düz dosya listesi değil, cihaz/ortam düzeyinde metin ağacıdır: fizikî dosya, USB/CD/DVD/zarf etiketi, seri no, kapasite, mühür ve edinilen dijital ortamın klasör/dosya ağacı. Teknik dosya envanteri tablosu ayrı kalır; biri ne teslim edildiğini, diğeri hangi dosyanın hangi teknik özellikte incelendiğini anlatır. Kapattığınız materyal sütunu (ör. seri no) ağaçta da görünmez. Teslim/iade tutanakları değişmedi; kanıt ve onaylar etkilenmez. Ayrıca yeni dosyada teslim/iade tutanaklarının boş üretilmesine yol açan arşiv hatası düzeltildi; üç tutanak da içerik taşır.'
+  },
   '2.401': {
     title: 'Belge kimliği: rapor numarası ve birleşik sicil etiketi',
     body:

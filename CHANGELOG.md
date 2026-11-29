@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.401.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.402.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,44 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > genişlik modeli işlev kümesini korur; bölüm ⚙, bölüm/tablo bazında görünüm ve
 > kâğıt üzerinde düzenleme **yoktur**. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihsel** kayıttır.
+
+## v2.402 — Fizikî materyal: zarf açma ve maddi unsurlar ağacı
+
+**KULLANICI NE GÖRECEK:** Fizikî dosya/mühürlü zarf teslim alındıysa **Dosya →
+Fizikî dosya → Zarf açma / materyal sayımı** bölümüne açılma tarihi/saati,
+**açan** ve **tanık** yazılır. Yeni **Zarf açma tutanağı (UDF/DOCX)** yalnız
+girilen bilgiyi basar; boş alan “—” görünür. Materyale **kapasite/boyut** (ör.
+32 GB) eklenebilir. Rapordaki **“Bilirkişiden gözlemlenmesi ve incelenmesi
+istenen maddi unsurlar”** bölümü artık **cihaz/ortam düzeyinde metin ağacıdır**:
+fizikî dosya, USB/CD/DVD/zarf etiketi, seri no, kapasite, mühür ve edinilen
+dijital ortamın klasör/dosya ağacı. **Teknik dosya envanteri tablosu ayrı
+kalır**; biri “ne teslim edildi”, diğeri “hangi dosya hangi teknik özellikte
+incelendi” sorusunu cevaplar. Kapattığınız materyal sütunu (ör. seri no) ağaçta
+da görünmez. Teslim/iade tutanakları değişmedi; kanıt ve onaylar etkilenmez.
+
+- **Şema:** `physicalFile.openedAt/openedBy/witness/openingNote`; materyal
+  `capacity`. `normalizePhysicalFile`/`normalizePhysicalItem` korur;
+  `physicalFileActive` zarf açma alanlarını da veri sayar.
+- **Tutanak:** `physicalTutanakTitle/Case/Blocks` içinde `opening` türü;
+  `physicalOpeningRows` + `physicalSignatureTable('opening')` (AÇAN/TANIK).
+  Dosya adı `Tutanak_ZarfAcma_<no>` (`physicalTutanakName`). Boş açma bilgisinde
+  **onay** istenir; tutanak yine `—` ile dürüst kalır.
+- **Ağaç:** `materialTreeLines` (saf) → `inventoryTreeLines` + `inventoryTree`.
+  Kaynak yalnız `physicalFile` ve `case.disks`; uydurma satır yok. 80 satırlık
+  sınırda `materialTreeTruncated` yazılır (sessiz kesme yok). `reportColumnOn(
+  c,'physicalItems',…)` ile sütun seçimine uyar.
+- **Rapor:** s3 üç çıktıda (HTML/DOCX/UDF) `materialTreeLines` kullanır; HTML
+  `<pre class="paper-tree">` (monospace, `pre-wrap`, yatay kaydırma yok).
+  Giriş cümleleri resmî dile çekildi (`defaultInventoryIntro`, `fileInventoryIntro`).
+- **Arayüz:** çekmecede “Zarf açma / materyal sayımı” bölümü (`data-pf="root"`,
+  beyaz liste `PHYSICAL_ROOT_KEYS`), materyal kartında kapasite alanı, panelde
+  “Zarf açma” KPI'si ve zarf tutanağı düğmeleri (UDF/DOCX).
+- **ÖLÇÜLEN HATA (düzeltildi):** yeni dosyada `handoverRecord` **varsayılan
+  arşivde** olduğu için teslim/iade/zarf tutanakları **boş** üretiliyordu
+  (tarayıcıda 524 baytlık boş UDF). `physicalTutanakCase` artık tutanak bölümünü
+  arşivden çıkarır; üç tutanak da içerik taşır (ölçüm: zarf 1.894 · teslim 2.045
+  bayt). `birim [196]` bu hatayı ayrıca sınar.
+- **Test:** `birim [196]`, `rapor` Senaryo 70, `tasarim [2dg]` (6 ek).
 
 ## v2.401 — Belge kimliği ve künye tutarlılığı
 

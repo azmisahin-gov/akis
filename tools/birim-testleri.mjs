@@ -184,6 +184,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
+  'materialTreeLines', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -8525,6 +8526,101 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   eq('şema noManual korunur', n.report.noManual, true);
   // Tek kaynak: raporda rapor no, DOSYA numarasıyla karışmaz.
   eq('dosya no ayrı kalır', T.reportRows(c).find((r) => r.key === 'fileNo').value, '2026/214');
+}
+// [196] v2.402 — Zarf açma tutanağı + maddi unsurlar metin ağacı.
+{
+  console.log('\n[196] Zarf açma + materyal ağacı (v2.402)');
+  const S = __schemaMod;
+  // 1) Şema: zarf açma alanları + materyal kapasitesi.
+  const empty = S.emptyPhysicalFile();
+  eq('zarf açma alanları var', ['openedAt', 'openedBy', 'witness', 'openingNote'].every((k) => k in empty), true);
+  eq('materyal kapasitesi var', 'capacity' in S.emptyPhysicalItem(), true);
+  const nf = S.normalizePhysicalFile({ openedAt: '2026-11-20T09:30', openedBy: 'Örnek Bilirkişi', witness: 'Zabıt Kâtibi', items: [{ type: 'usb', capacity: '32 GB' }] });
+  eq('zarf açma normalize korunur', nf.openedBy, 'Örnek Bilirkişi');
+  eq('tanık normalize korunur', nf.witness, 'Zabıt Kâtibi');
+  eq('kapasite normalize korunur', nf.items[0].capacity, '32 GB');
+  eq('yalnız zarf açma bilgisi dosyayı dolu sayar', S.physicalFileActive({ openedBy: 'X' }), true);
+
+  const c = T.emptyCaseForTest({ id: 'pf402', fileNo: '2026/214 E.' });
+  c.materials = [{ id: 'm1', name: 'a.wav', fileName: 'a.wav' }];
+  c.physicalFile = {
+    openedAt: '2026-11-20T09:30',
+    openedBy: 'Örnek Bilirkişi',
+    witness: 'Zabıt Kâtibi Ayşe',
+    openingNote: 'Mühür sağlamdı.',
+    handover: { delivered: true, folders: '2', pages: '340', condition: 'sağlam' },
+    items: [
+      { id: 'pf1', type: 'usb', label: 'Kingston DT-1', serial: 'SN-111', capacity: '32 GB', seal: 'M-1', related: true, materialId: 'm1' },
+      { id: 'pf2', type: 'sealed_envelope', label: 'Mühürlü zarf', seal: 'M-2' }
+    ],
+    returned: false,
+    return: {},
+    documents: []
+  };
+  c.disks = [{
+    id: 'dk1', capturedAt: '2026-11-20T10:00:00Z',
+    device: { model: 'Kingston DataTraveler', serial: 'DKSERI-9', sizeBytes: 32000000000 },
+    files: [
+      { name: 'k1.wav', relPath: 'ses/k1.wav', role: 'audio', sizeBytes: 1024 },
+      { name: 'bilgi.txt', relPath: 'bilgi.txt', role: 'other', sizeBytes: 12 }
+    ]
+  }];
+
+  // 2) Ağaç: cihaz/klasör/dosya; düz envanter listesi değil.
+  const lines = T.materialTreeLines(c);
+  const joined = lines.join('\n');
+  eq('ağaç zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
+  eq('ağaç fizikî dosya özeti', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
+  eq('ağaç cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
+  eq('ağaç ilgili ses kaydı', joined.includes('→ ilgili ses kaydı: a.wav'), true);
+  eq('ağaç dijital ortam', joined.includes('Dijital ortam'), true);
+  eq('ağaç klasör', joined.includes('ses/'), true);
+  eq('ağaç dosya + boyut', /k1\.wav · /.test(joined), true);
+  eq('ağaç girintili (metin ağacı)', lines.some((l) => /^ {2}• /.test(l)), true);
+  // TEKNİK ENVANTER TABLOSU ile karışmaz: SHA-256 / biçim sütunu ağaçta yok.
+  eq('ağaçta SHA-256 yok', /[0-9a-f]{64}/.test(joined), false);
+
+  // 3) Kapatılan sütun ağaçta da görünmez (Senaryo 67 sözleşmesi).
+  const cOff = { ...c, report: { columns: { physicalItems: { serial: false } } } };
+  eq('seri no kapalıysa ağaçta yok', T.materialTreeLines(cOff).join('\n').includes('SN-111'), false);
+
+  // 4) Kayıt yoksa UYDURMA yok; s3 dürüst cümle basar.
+  eq('kayıt yoksa ağaç boş', T.materialTreeLines(T.emptyCaseForTest({ id: 'e402' })).length, 0);
+
+  // 5) Satır sınırı: çok büyük ağaç kısaltılır, sessizce kesilmez.
+  const big = T.emptyCaseForTest({ id: 'b402' });
+  big.disks = [{ id: 'dk2', device: { model: 'X' }, files: Array.from({ length: 200 }, (_, i) => ({ name: `f${i}.wav`, relPath: `ses/f${i}.wav`, role: 'audio', sizeBytes: 1 })) }];
+  const bigLines = T.materialTreeLines(big);
+  eq('ağaç satır sınırı', bigLines.length <= T.MATERIAL_TREE_MAX_LINES + 2, true);
+  eq('kısaltma söylenir', bigLines.join('\n').includes(T.REPORT_TEXT.materialTreeTruncated), true);
+
+  // 6) Zarf açma tutanağı: başlık, alanlar, imza; dosya adı.
+  eq('zarf tutanağı başlığı', T.physicalTutanakTitle('opening'), T.REPORT_TEXT.physicalOpeningTitle);
+  const oRows = T.physicalOpeningRows(c).map((r) => r.join('|')).join('\n');
+  eq('zarf tutanağı açan', oRows.includes('Örnek Bilirkişi'), true);
+  eq('zarf tutanağı tanık', oRows.includes('Zabıt Kâtibi Ayşe'), true);
+  eq('zarf tutanağı materyal sayısı', oRows.includes('2 adet'), true);
+  eq('zarf tutanağı notu', oRows.includes('Mühür sağlamdı.'), true);
+  const sig = T.physicalSignatureTable(c, 'opening');
+  eq('zarf tutanağı imza sütunları', sig.headers.join('|'), 'AÇAN (Bilirkişi)|TANIK');
+  eq('zarf tutanağı imza satırı', sig.rows[1].join('|'), 'İmza:|İmza:');
+  const docO = T.physicalTutanakCase(c, 'opening');
+  const blocks = T.physicalTutanakBlocks(docO, 'opening');
+  const texts = JSON.stringify(blocks);
+  eq('zarf tutanağında açma tablosu', texts.includes(T.REPORT_TEXT.physicalOpeningHeading), true);
+  eq('zarf tutanağında imzalar', texts.includes('İmzalar'), true);
+  eq('zarf tutanağında uygulama adı yok', /AKİS/.test(texts), false);
+  eq('zarf tutanağı dosya adı', /^Tutanak_ZarfAcma_2026_214_E$/.test(T.physicalTutanakName('opening', c.fileNo)), true);
+  // 7) ÖLÇÜLEN HATA (v2.402): yeni dosyada `handoverRecord` VARSAYILAN ARŞİVDEDİR.
+  // Arşiv bayrağı geçici tutanak kopyasına taşınırsa tutanak BOŞ üretilir.
+  const arch = { ...c, report: { ...(c.report || {}), archived: { handoverRecord: true } } };
+  for (const k of ['handover', 'return', 'opening']) {
+    const d = T.physicalTutanakCase(arch, k);
+    eq(`arşiv tutanağı kapatmaz (${k})`, S.reportSectionArchived(d, 'handoverRecord'), false);
+  }
+  // Mevcut teslim/iade başlıkları BOZULMADI.
+  eq('teslim tutanağı başlığı korunur', T.physicalTutanakTitle('handover'), 'FİZİKÎ DOSYA TESLİM TUTANAĞI');
+  eq('iade tutanağı başlığı korunur', T.physicalTutanakTitle('return'), 'FİZİKÎ DOSYA İADE TUTANAĞI');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

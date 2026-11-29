@@ -2008,6 +2008,7 @@ export function emptyPhysicalItem(over = {}) {
     type: 'usb',
     label: '', // görülebilen marka/model/etiket
     serial: '',
+    capacity: '', // kapasite/boyut (ör. 32 GB) — varsa
     seal: '', // mühür/ambalaj numarası
     condition: '', // teslim anındaki fizikî durum
     related: false, // inceleme göreviyle ilgili mi
@@ -2023,6 +2024,13 @@ export function emptyPhysicalItem(over = {}) {
 
 export function emptyPhysicalFile(over = {}) {
   return {
+    // ZARF AÇMA / MATERYAL SAYIM (v2.402): fizikî dosya veya mühürlü zarfın
+    // açıldığı an, açan kişi ve tanık. Teslim/iade tarihlerinden AYRIDIR;
+    // yalnız girilen bilgi tutanağa ve rapora basılır (uydurma yok).
+    openedAt: '', // YYYY-MM-DDTHH:MM
+    openedBy: '',
+    witness: '',
+    openingNote: '',
     // Teslim alma
     handover: {
       delivered: false, // fizikî dosya teslim alındı mı (UYAP erişimi bunun dışındadır)
@@ -2064,6 +2072,7 @@ export function normalizePhysicalItem(src = {}) {
     type: pick(s.type, PHYSICAL_ITEM_TYPE, 'other'),
     label: str(s.label),
     serial: str(s.serial),
+    capacity: str(s.capacity),
     seal: str(s.seal),
     condition: str(s.condition),
     related: s.related === true,
@@ -2096,6 +2105,10 @@ export function normalizePhysicalFile(src = {}) {
   return {
     ...base,
     ...p,
+    openedAt: str(p.openedAt),
+    openedBy: str(p.openedBy),
+    witness: str(p.witness),
+    openingNote: str(p.openingNote),
     handover: {
       ...base.handover,
       ...h,
@@ -2144,6 +2157,7 @@ export function physicalFileActive(pf) {
   if (h.delivered === true || pf.returned === true) return true;
   if ((Array.isArray(pf.items) ? pf.items : []).length) return true;
   if ((Array.isArray(pf.documents) ? pf.documents : []).length) return true;
+  if (['openedAt', 'openedBy', 'witness', 'openingNote'].some((k) => str(pf[k]).trim())) return true;
   if (PHYSICAL_TEXT_KEYS.some((k) => pfGet(pf, k).trim())) return true;
   if (h.indexDelivered && h.indexDelivered !== 'unknown') return true;
   if (r.indexCompared && r.indexCompared !== 'unknown') return true;

@@ -2615,6 +2615,14 @@ console.log('\n[2dg] Fizikî dosya teslim ve iade (v2.330)');
   for (const t of ['--green', '--red', '--gold']) {
     check(`${t} tanımlı`, new RegExp(`\\${t}:`).test(tokens));
   }
+  // 10) v2.402 — zarf açma alanları + metin ağacı yüzeyi.
+  check('zarf açma alanları formda', /field\('Zarfın açıldığı tarih ve saat', 'root', 'openedAt'/.test(app) && /'root', 'openedBy'/.test(app) && /'root', 'witness'/.test(app) && /PHYSICAL_ROOT_KEYS/.test(app));
+  check('zarf açma tutanağı düğmeleri ipuçlu', /data-pf-tutanak="opening:udf" title=/.test(app) && /data-pf-tutanak="opening:docx" title=/.test(app));
+  check('materyal kapasitesi alanı', /data-pf-item-key="capacity"/.test(app));
+  check('metin ağacı yatay kaydırmaz', /\.report-paper \.paper-tree \{[^}]*white-space: pre-wrap/.test(layer) && /\.report-paper \.paper-tree \{[^}]*overflow-wrap: anywhere/.test(layer));
+  const treeRules = layer.split('\n').filter((l) => l.includes('.paper-tree')).join('\n');
+  check('metin ağacı ham hex kullanmaz', !/#[0-9a-fA-F]{3,8}\b/.test(treeRules));
+  check('metin ağacı metni korur (monospace)', /\.report-paper \.paper-tree \{[^}]*font-family:[^;]*mono/.test(layer));
 }
 
 
