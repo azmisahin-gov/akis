@@ -2,19 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.410.**
+yazılır. **Güncel sürüm: v2.411.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.410):** **v2.410 uygulandı** (rapor sayfasının dört köşesi
-> yeniden planlandı: sol üst başlık, sağ üst rapor no, sol alt rapor tarihi, sağ
-> alt sayfa). v2.401–v2.409 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.411).
+> **DURUM (mevcut v2.411):** **v2.411 uygulandı** (rapor kapağı kaldırıldı;
+> rapor dört köşe üst bilgi + künyeyle başlıyor). v2.401–v2.410 tamamlandı.
+> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**. **Sıradaki iş:**
+> kullanıcı seçecek (v2.412).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.411 — Rapor kapağı kaldırıldı (TAMAMLANDI)
+
+- **Kaldırıldı:** T.C. · mahkeme · ADLİ VE KRİMİNALİSTİK İNCELEMELER · BİLİRKİŞİ RAPORU · 56.12 · not bloğu.
+- **Korundu:** rapor künyesi (mahkeme, dosya no, taraflar, bilirkişi, sicil, uzmanlık, rapor no/tarih) ilk ön bölüm.
+- **Üç çıktı:** HTML/DOCX/UDF kapak üreticileri kaldırıldı; `coverLines`/`coverLine`/`trDative`/`REPORT_FAMILY_LINE` temizlendi.
+- **Sentetik uyarı:** künyenin başına taşındı (kaybolmaz).
+- **Bölüm sayısı:** 36 → 35; minimal preset `coverFields` ile başlar.
+- **Nöbetçi:** `birim [132]`, `rapor` Senaryo 1, `tasarim [2ee]/[2ep]`.
 
 ## v2.410 — Rapor sayfasının dört köşesi (TAMAMLANDI)
 

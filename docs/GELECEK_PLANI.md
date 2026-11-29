@@ -13,11 +13,11 @@
 > (LLM, rapor, Rust/Tauri, delil Tier 2) **öneridir**; uygulanmamıştır.
 > Uygulanmadan önce ölçüm, test ve kullanıcı onayı gerekir.
 >
-> **Güncel sürüm:** v2.410. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
+> **Güncel sürüm:** v2.411. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
 > konuşmacı ön-atama (v2.301–v2.303), rapor yeniden tasarımı, delil paketi,
 > envanter, gömülü metadata ve soru dayanağı **tamamlandı**. Kalan maddeler
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
-> **Sıradaki iş:** yeni konu seçimi (v2.411+, kullanıcı belirleyecek).
+> **Sıradaki iş:** yeni konu seçimi (v2.412+, kullanıcı belirleyecek).
 
 ## 0. Öncelik sırası (kullanıcı kararı)
 

@@ -163,23 +163,22 @@ import {
   normalizeReportFieldVisibility,
   reportFieldVisible,
   DEFAULT_EXPERT_FIELD,
-  REPORT_FAMILY_LINE,
   expertFieldParts,
   normalizeNotebook,
   emptyNotebookEntry,
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.410';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.410';
-import { HELP_HTML } from './help-content.js?v=2.410';
+} from './schema.js?v=2.411';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.411';
+import { HELP_HTML } from './help-content.js?v=2.411';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.410';
+const APP_VERSION = '2.411';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -264,7 +263,6 @@ const REPORT_TEXT = {
     'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.',
   termsIntro:
     'Deşifrede en sık geçen anlamlı sözcükler (parantezdeki sayı = geçiş sayısı). Yazım tutarlılığı ve hızlı tarama içindir; bir özet ya da yorum değildir. Sıra: sıklık, eşitlikte alfabetik.',
-  emptyCourt: '……………………………… MAHKEMESİ',
   emptyFileNo: '—',
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
@@ -13642,29 +13640,6 @@ const REPORT_TYPES = {
     assignmentLabel: 'Görevlendirme yazısı'
   }
 };
-// Turkish dative suffix for institution names, so the report heading reads
-// "…MAHKEMESİ'NE", "…BAŞSAVCILIĞI'NA", "…MÜDÜRLÜĞÜ'NE" instead of a fixed "NE".
-// Buffer is 'n' after a 3rd-person possessive, otherwise 'y'; the vowel follows
-// the last vowel of the name (back -> a, front -> e).
-const TR_VOWELS = 'aeıioöuü';
-const TR_POSSESSIVE = /(sı|si|su|sü|ğı|ği|ğu|ğü)$/;
-function trDative(name) {
-  const s = String(name || '').trim();
-  if (!s) return 'NE';
-  const lower = s.toLocaleLowerCase('tr-TR');
-  let last = 'e';
-  for (let i = lower.length - 1; i >= 0; i--) {
-    if (TR_VOWELS.includes(lower[i])) {
-      last = lower[i];
-      break;
-    }
-  }
-  const back = 'aıou'.includes(last);
-  const v = back ? 'a' : 'e';
-  const endsVowel = TR_VOWELS.includes(lower[lower.length - 1]);
-  const suf = endsVowel ? (TR_POSSESSIVE.test(lower) ? 'n' : 'y') + v : v;
-  return suf.toLocaleUpperCase('tr-TR');
-}
 // Konuşmacı tablosu satırlarını üretir (HTML/DOCX/UDF ortak veri).
 // Kayıt kökeni (chain of custody) paneli. Her kayıt için ortam türü, ortam
 // etiketi, teslim eden kişi, teslim tarihi ve kayıt cihazı bilgisi girilir.
@@ -14136,30 +14111,6 @@ function reportTypeSpec(t) {
 }
 // Raporun üst satırı ve belge üst bilgisi, dosyada girilen uzmanlık alanını
 // gösterir. Alan boşsa yalnızca kod yazılır; uydurma bir açıklama eklenmez.
-// KAPAK SATIRLARI (v2.363) — TEK KAYNAK. Üç çıktı (HTML/DOCX/UDF) aynı sırayı
-// basar: T.C. · mahkeme tam adı · aile satırı · rapor türü · uzmanlık alanı ·
-// parantezli not. Uydurma satır yok: not boşsa çizilmez.
-function coverLines(c) {
-  const spec = reportTypeSpec(c && c.reportType);
-  const courtRaw = (c && c.court) || REPORT_TEXT.emptyCourt;
-  // v2.386 — kurum adına gelen ek KESME İŞARETİYLE ayrılmaz:
-  // "MAHKEMESİ'NE" değil "MAHKEMESİNE". Ek yine Türkçe yönelme kuralıyla üretilir.
-  const court = `${courtRaw.toLocaleUpperCase('tr-TR')}${trDative(courtRaw)}`;
-  const parts = expertFieldParts((c && c.expertField) || '');
-  const lines = [
-    { role: 'republic', text: 'T.C.' },
-    { role: 'court', text: court },
-    { role: 'family', text: REPORT_FAMILY_LINE },
-    { role: 'type', text: spec.heading },
-    { role: 'expert', text: parts.main.toLocaleUpperCase('tr-TR') }
-  ];
-  if (parts.note) lines.push({ role: 'note', text: parts.note });
-  return lines;
-}
-function coverLine(c, role) {
-  const hit = coverLines(c).find((l) => l.role === role);
-  return hit ? hit.text : '';
-}
 // RAPOR KÜNYESİ SATIRLARI (v2.336) — TEK KAYNAK. Her satır `{ key, label, value }`
 // taşır: alan görünürlüğü `key` ile yönetilir, üç çıktı `label/value` basar.
 // Etiketler BÜYÜK harfe burada çevrilir; CSS'e `text-transform` yazılmaz
@@ -14387,7 +14338,7 @@ function reportReadiness(c) {
       severity: readinessSeverity(key)
     });
   };
-  add('fileNo', 'Dosya numarası boş', txt(c && c.fileNo) ? 0 : 1, 'case', 'Kapak ve alt bilgi boş kalır.');
+  add('fileNo', 'Dosya numarası boş', txt(c && c.fileNo) ? 0 : 1, 'case', 'Künye ve alt bilgi boş kalır.');
   add('court', 'Mahkeme boş', txt(c && c.court) ? 0 : 1, 'case', 'Rapor başlığı varsayılan mahkeme adıyla yazılır.');
   add(
     'subject',
@@ -16153,7 +16104,7 @@ function deliveryChecklistRows(c) {
   const rows = [];
   const add = (label, state, detail) => rows.push([label, state, String(detail == null ? '' : detail)]);
   const yesNo = (v, missingDetail) => (txt(v) ? okS : badS);
-  add('Dosya numarası', yesNo(box.fileNo), txt(box.fileNo) || 'Kapak ve alt bilgi boş kalır.');
+  add('Dosya numarası', yesNo(box.fileNo), txt(box.fileNo) || 'Künye ve alt bilgi boş kalır.');
   add('Mahkeme', yesNo(box.court), txt(box.court) || 'Rapor başlığı varsayılan mahkeme adıyla yazılır.');
   add('Bilirkişi adı', yesNo(box.expertName), txt(box.expertName) || 'Künyede ad alanı boş kalır.');
   add('Konu (künye)', yesNo(box.subject), txt(box.subject) || 'Künyede konu alanı boş kalır.');
@@ -17949,8 +17900,8 @@ function annexDocumentCase(c, annex) {
     ];
     rep.layout.order = [`free:${id}`];
   }
-  // Ek belgesi sade içeriktir: kapak, içindekiler, künye, imza, ek listesi yok.
-  for (const k of ['cover', 'coverFields', 'toc', 'signature', 'summary', 'scopeNote']) {
+  // Ek belgesi sade içeriktir: künye, içindekiler, imza, ek listesi yok.
+  for (const k of ['coverFields', 'toc', 'signature', 'summary', 'scopeNote']) {
     rep.sections[k] = false;
   }
   // Kompakt akış: ek belgesinde her bölüm YENİ SAYFADAN başlamaz (rapor kuralı
@@ -18015,7 +17966,7 @@ function moveSectionsOutOfReport(c, keys) {
 
 // v2.394b — Bölüm grupları: öneri adı, varsayılan gruplar, tooltip.
 const SECTION_GROUP_LABELS = {
-  front: 'Kapak / Ön bilgi',
+  front: 'Ön bilgi',
   scope: 'Kapsam ve Yöntem',
   evidence: 'Delil ve Köken',
   findings: 'Bulgular ve Deşifre',
@@ -18659,27 +18610,21 @@ function renderReport() {
   const sub = reportSubHeadings(c);
   const H = (k) => reportHeadingText(c, k, map);
 
-  // ÖN BÖLÜM (sırası sabit)
+  // ÖN BÖLÜM (sırası sabit). v2.411: ayrı kapak başlık bloğu YOK; künye ilk.
   const front = {
-    cover: () => {
-      const note = coverLine(c, 'note');
+    coverFields: () => {
+      const synthetic = c.synthetic
+        ? `<div class="paper-synthetic">${esc(REPORT_TEXT.synthetic)}</div>`
+        : '';
       return (
-        `<div class="paper-title"><div class="republic">${esc(coverLine(c, 'republic'))}</div>` +
-        `<h2 class="paper-court">${esc(coverLine(c, 'court'))}</h2>` +
-        `<p class="paper-family">${esc(coverLine(c, 'family'))}</p>` +
-        `<h2 class="paper-type">${esc(coverLine(c, 'type'))}</h2>` +
-        `<p class="paper-expert">${esc(coverLine(c, 'expert'))}</p>` +
-        (note ? `<p class="paper-expert-note">${esc(note)}</p>` : '') +
-        `</div>` +
-        (c.synthetic ? `<div class="paper-synthetic">${esc(REPORT_TEXT.synthetic)}</div>` : '')
+        synthetic +
+        (coverFieldsLayout(c) === 'simple'
+          ? coverFieldsSimpleHtml(c)
+          : `<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'coverFields', reportRows(c))
+              .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
+              .join('')}</tbody></table>`)
       );
     },
-    coverFields: () =>
-      coverFieldsLayout(c) === 'simple'
-        ? coverFieldsSimpleHtml(c)
-        : `<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'coverFields', reportRows(c))
-            .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
-            .join('')}</tbody></table>`,
     summary: () =>
       `<div class="paper-section"><h3>${esc(REPORT_TEXT.summaryHeading)}</h3>${narrativeParagraphs(reportSummaryIntro(c)).map((p) => `<p>${esc(p)}</p>`).join('')}<table class="paper-table cover-fields"><tbody>${frontRowsFor(c, 'summary', reportSummaryRows(c))
         .map((r) => `<tr><td>${esc(r.label)}</td><td>${esc(r.value)}</td></tr>`)
@@ -19239,34 +19184,20 @@ function docxXml(c) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const front = {
-    cover: () => {
-      const note = coverLine(c, 'note');
+    coverFields: () => {
+      const synthetic = c.synthetic
+        ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="90" w:after="170"/></w:pPr>${wRun(REPORT_TEXT.synthetic, { bold: true, color: '9A6B2D', size: 18 })}</w:p>`
+        : '';
       return (
-        wP(coverLine(c, 'republic'), { bold: false, color: '000000', size: 24, align: 'center', before: 60, after: 40 }) +
-        wP(coverLine(c, 'court'), { bold: true, color: '1C426B', size: 28, align: 'center', after: 120, keep: true }) +
-        wP(coverLine(c, 'family'), { bold: true, color: '385873', size: 18, align: 'center', after: 60, keep: true }) +
-        wP(coverLine(c, 'type'), { bold: true, color: '1C426B', size: 40, align: 'center', before: 120, after: 100, keep: true }) +
-        wP(coverLine(c, 'expert'), {
-          bold: true,
-          color: '1C426B',
-          size: 20,
-          align: 'center',
-          after: note ? 40 : 240,
-          keep: true
-        }) +
-        (note ? wP(note, { color: '58718A', size: 16, align: 'center', after: 240 }) : '') +
-        (c.synthetic
-          ? `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="90" w:after="170"/></w:pPr>${wRun(REPORT_TEXT.synthetic, { bold: true, color: '9A6B2D', size: 18 })}</w:p>`
-          : '')
+        synthetic +
+        (coverFieldsLayout(c) === 'simple'
+          ? coverFieldsSimpleXml(c)
+          : wTable(
+              frontRowsFor(c, 'coverFields', reportRows(c)).map((r) => [r.label, r.value]),
+              { widths: [3000, 6000], header: false, shadeFirstCol: true }
+            ))
       );
     },
-    coverFields: () =>
-      coverFieldsLayout(c) === 'simple'
-        ? coverFieldsSimpleXml(c)
-        : wTable(
-            frontRowsFor(c, 'coverFields', reportRows(c)).map((r) => [r.label, r.value]),
-            { widths: [3000, 6000], header: false, shadeFirstCol: true }
-          ),
     summary: () =>
       headingXml(H('summary')) +
       narrativeParagraphs(reportSummaryIntro(c)).map((p) => wP(p)).join('') +
@@ -19968,26 +19899,9 @@ async function udfDocument(opts = {}) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const front = {
-    cover: () => {
-      const note = coverLine(c, 'note');
-      el.push(paragraph(coverLine(c, 'republic'), { size: 12, bold: false, color: 'black', align: 1, after: 4 }));
-      el.push(paragraph(coverLine(c, 'court'), { size: 14, bold: true, color: 'navy', align: 1, after: 10 }));
-      el.push(paragraph(coverLine(c, 'family'), { size: 10, bold: true, color: 'muted', align: 1, after: 4 }));
-      el.push(paragraph(coverLine(c, 'type'), { size: 24, bold: true, color: 'navy', align: 1, before: 6, after: 7 }));
-      el.push(
-        paragraph(coverLine(c, 'expert'), {
-          size: 11,
-          bold: true,
-          color: 'navy',
-          align: 1,
-          after: note ? 3 : 15
-        })
-      );
-      if (note) el.push(paragraph(note, { size: 10, bold: false, color: 'muted', align: 1, after: 15 }));
+    coverFields: () => {
       if (c.synthetic)
         el.push(paragraph(REPORT_TEXT.synthetic, { size: 10, bold: true, color: 'mid', align: 1, after: 10 }));
-    },
-    coverFields: () => {
       const plan = coverFieldPlan(c);
       if (coverFieldsLayout(c) === 'simple') {
         // UDF'te doğrulanmış iki sütunlu ızgara/borderless tablo yok: aynı
@@ -25849,6 +25763,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.411': {
+    title: 'Rapor kapağı kaldırıldı; rapor künyeyle başlıyor',
+    body:
+      'Raporun başındaki büyük kapak bloğu (T.C., mahkeme adı, ADLİ VE KRİMİNALİSTİK İNCELEMELER, BİLİRKİŞİ RAPORU, 56.12 satırı ve parantezli not) artık basılmıyor. Rapor doğrudan dört köşe üst bilgi ve rapor künyesiyle başlıyor; mahkeme, dosya no, taraflar, bilirkişi ve rapor no bilgileri künyede korunuyor. Üst bilgi BİLİRKİŞİ RAPORU ve RAPOR NO’yu taşımaya devam eder. Üç çıktı (HTML/PDF, DOCX, ekran) aynı düzeni kullanır; veri kaybı yok.'
+  },
   '2.410': {
     title: 'Rapor sayfasının dört köşesi yeniden planlandı',
     body:

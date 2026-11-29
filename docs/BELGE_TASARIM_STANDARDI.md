@@ -1,4 +1,4 @@
-# AKİS — Kurumsal Belge Tasarım Standardı (v2.410)
+# AKİS — Kurumsal Belge Tasarım Standardı (v2.411)
 
 Bu belge, AKİS'in **56.12 ve diğer uzmanlık raporları** için **kurumsal varsayılan
 belge tasarımını** tanımlar. Mevzuatın zorunlu kıldığı tek tip şablon değildir;
@@ -37,12 +37,11 @@ gizlenir, köşeleri `@page` yazar. **Üst yazı** kendi standardını korur
 
 ## 3. Kapak
 
-Sıra: `T.C.` · mahkeme tam adı · `ADLİ VE KRİMİNALİSTİK İNCELEMELER` ·
-`BİLİRKİŞİ RAPORU` · uzmanlık alanı · parantezli not.
-
-- Mahkeme ortalı ve kalın; **ek kesme işaretiyle ayrılmaz** (`MAHKEMESİNE`).
-- `BİLİRKİŞİ RAPORU` en belirgin başlık; uzmanlık ve not daha küçük.
-- Çerçeve, renkli bant, kart, gölge yok.
+**v2.411 — ayrı kapak başlık bloğu YOKTUR.** Rapor, dört köşe üst bilgi ve
+`RAPOR KÜNYESİ` bölümüyle başlar. Eski `T.C.` · mahkeme · `ADLİ VE
+KRİMİNALİSTİK İNCELEMELER` · `BİLİRKİŞİ RAPORU` · uzmanlık · parantezli not
+bloğu basılmaz. Bu bilgiler kaybolmaz: rapor türü ve rapor no üst bilgide;
+mahkeme, dosya no, uzmanlık alanı ve tarafsızlık beyanı künyede durur.
 
 ## 4. Rapor künyesi
 

@@ -75,7 +75,7 @@ if (/^\s*import\s/m.test(code)) {
 const EXPOSE = [
   'computeWer', 'editDistance', 'normalizeForWer', 'werWords',
   'fftMagnitude', 'detectPitchHz', 'specColor',
-  'trDative', 'timecode', 'secondsFromTimecode',
+  'timecode', 'secondsFromTimecode',
   'isHallucination', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
@@ -116,7 +116,7 @@ const EXPOSE = [
   'speakerSegments', 'removeSpeaker', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText', 'reviewSummaryRows',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
-  'coverFieldPlan', 'coverFieldsLayout', 'coverFieldsSimpleHtml', 'coverLines', 'coverLine',
+  'coverFieldPlan', 'coverFieldsLayout', 'coverFieldsSimpleHtml',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT',
@@ -176,7 +176,7 @@ const EXPOSE = [
   'measurementStatus', 'measurementStatusText', 'MEASURE_ALL_STEPS', 'measurementPanelHtml',
   'werStatus', 'werStatusText', 'werPanelHtml', 'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'unassignedSegments', 'reportNumbering',
-  'REPORT_FIELD_DEFS', 'normalizeReportFieldVisibility', 'reportFieldVisible', 'DEFAULT_EXPERT_FIELD', 'REPORT_FAMILY_LINE', 'expertFieldParts', 'reportRows', 'reportSummaryRows', 'frontRowsFor', 'normalizeExpertField',
+  'REPORT_FIELD_DEFS', 'normalizeReportFieldVisibility', 'reportFieldVisible', 'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'reportRows', 'reportSummaryRows', 'frontRowsFor', 'normalizeExpertField',
   'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD',
   'userDefaults', 'saveUserDefaults', 'defaultTextFor', 'USER_DEFAULT_FIELDS', 'USER_DEFAULTS_KEY',
   'textLibrary', 'saveLibraryEntry', 'removeLibraryEntry', 'libraryFor', 'TEXT_LIBRARY_KEY', 'TEXT_LIBRARY_MAX',
@@ -278,7 +278,6 @@ const T = sandbox.__t;
 T.reconcileSpeakerRefsForTest = __schemaMod.reconcileSpeakerRefs;
 T.normalizeExpertField = __schemaMod.normalizeExpertField;
 T.expertFieldParts = __schemaMod.expertFieldParts;
-T.REPORT_FAMILY_LINE = __schemaMod.REPORT_FAMILY_LINE;
 T.normalizeCaseForTest = __schemaMod.normalizeCase;
 T.l2Normalize = __schemaMod.l2Normalize;
 T.cosineSimilarity = __schemaMod.cosineSimilarity;
@@ -350,12 +349,7 @@ near('120 Hz', T.detectPitchHz(sine(120, 22050 * 0.4), 22050), 120, 6);
 near('220 Hz', T.detectPitchHz(sine(220, 22050 * 0.4), 22050), 220, 10);
 eq('gürültü -> sonuç yok', T.detectPitchHz(Float32Array.from({ length: 22050 * 0.4 }, () => Math.random() * 2 - 1), 22050), null);
 
-// --- 5. Türkçe yönelme eki ------------------------------------------------
-console.log('\n[5] Türkçe yönelme eki');
-eq('Mahkemesi -> NE', T.trDative('Antalya 4. Asliye Hukuk Mahkemesi'), "NE");
-eq('Başsavcılığı -> NA', T.trDative('Ankara Cumhuriyet Başsavcılığı'), "NA");
-eq('Müdürlüğü -> NE', T.trDative('İzmir 5. İcra Müdürlüğü'), "NE");
-eq('boş -> NE', T.trDative(''), "NE");
+// --- 5. (v2.411: kapak kaldırıldı; yönelme eki yardımcısı da kaldırıldı) ---
 
 // --- 6. Zaman kodu --------------------------------------------------------
 console.log('\n[6] Zaman kodu dönüşümü');
@@ -4318,7 +4312,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [84] Rapor iskeleti kategori haritası (v2.229) — filtre yalnız görünürlük.
 {
   eq('reportSectionCategory tanımlı', typeof T.reportSectionCategory, 'function');
-  eq('kapak bölümü front', T.reportSectionCategory('cover'), 'front');
+  eq('künye bölümü front', T.reportSectionCategory('coverFields'), 'front');
   eq('s3 main', T.reportSectionCategory('s3'), 'main');
   eq('readingText main (5. içinde)', T.reportSectionCategory('readingText'), 'main');
   eq('origin tech', T.reportSectionCategory('origin'), 'tech');
@@ -4356,7 +4350,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('s5 serbest metin yok (veriden üretilir)', T.reportSectionEditableFields('s5'), null);
   eq('s6 conclusionText düzenlenir', T.reportSectionEditableFields('s6')[0].field, 'conclusionText');
   eq('s1 serbest metin yok', T.reportSectionEditableFields('s1'), null);
-  eq('cover hedefi case', T.reportSectionDerivedTarget('cover'), 'case');
+  eq('künye hedefi case', T.reportSectionDerivedTarget('coverFields'), 'case');
   eq('s2 hedefi questions', T.reportSectionDerivedTarget('s2'), 'questions');
   eq('answers hedefi questions', T.reportSectionDerivedTarget('answers'), 'questions');
   eq('integrity hedefi audio', T.reportSectionDerivedTarget('integrity'), 'audio');
@@ -5943,11 +5937,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
-// [132] v2.380 — TEK DÜZ LİSTE: 36 bölüm, EK kavramı yok, yeni dosya kapalı.
+// [132] v2.380 — TEK DÜZ LİSTE: 35 bölüm, EK kavramı yok, yeni dosya kapalı.
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 36', S.REPORT_SECTION_KEYS.length, 36);
+  eq('bölüm sayısı 35', S.REPORT_SECTION_KEYS.length, 35);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
@@ -7027,17 +7021,17 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('boşalan ek düşer', none.filter((a) => a.kind === 'sections').length, 0);
 
   // --- EK BELGESİ: yalnız seçili bölümler, kapak/içindekiler/imza YOK
-  c.report.sections = { cover: true, levels: true };
+  c.report.sections = { coverFields: true, levels: true };
   const annex = S.letterAnnexNumbering(c.letterAnnexes).find(
     (a) => a.kind === 'sections' && (a.sections || []).includes('levels')
   );
   const doc = T.annexDocumentCase(c, annex);
   eq('ek belgesi: yalnız seçili bölüm açık', Object.keys(doc.report.sections).filter((k) => doc.report.sections[k]).sort().join(','), 'levels,wer');
-  eq('ek belgesi: kapak kapalı', doc.report.sections.cover, false);
+  eq('ek belgesi: künye kapalı', doc.report.sections.coverFields, false);
   eq('ek belgesi: içindekiler kapalı', doc.report.sections.toc, false);
   eq('ek belgesi: imza kapalı', doc.report.sections.signature, false);
   eq('ek belgesi: kompakt akış', doc.__annexDoc, true);
-  eq('ek belgesi: orijinal kayıt DEĞİŞMEZ', c.report.sections.cover, true);
+  eq('ek belgesi: orijinal kayıt DEĞİŞMEZ', c.report.sections.coverFields, true);
   // --- Rapor içi ek belgesi: yalnız o ek açık
   const rAnnex = S.letterAnnexNumbering(c.letterAnnexes).find(
     (a) => a.kind === 'sections' && (a.sections || []).includes('fileInventory')
@@ -7169,7 +7163,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const docH = T.physicalTutanakCase(c, 'handover');
   eq('tutanak: yalnız handoverRecord bölümü', docH.report.layout.order.join(','), 'handoverRecord');
   eq('tutanak: yalnız handoverRecord açık', Object.keys(docH.report.sections).filter((k) => docH.report.sections[k]).join(','), 'handoverRecord');
-  eq('tutanak: kapak kapalı', docH.report.sections.cover, false);
+  eq('tutanak: künye kapalı', docH.report.sections.coverFields, false);
   eq('tutanak: içindekiler kapalı', docH.report.sections.toc, false);
   eq('tutanak: imza bölümü kapalı', docH.report.sections.signature, false);
   eq('tutanak: numarasız', docH.report.numbering, 'none');
@@ -7459,7 +7453,6 @@ console.log('[163] Ön bölüm alan görünürlüğü ve künye (v2.336)');
   eq('kapak: ana satırda tek çizgi', (parts.main.match(/–/g) || []).length, 1);
   eq('kapak: not parantezli', parts.note.startsWith('(') && parts.note.endsWith(')'), true);
   eq('kapak: kısa kod tam metne çekilir', T.expertFieldParts('56.12').main, parts.main);
-  eq('kapak: aile satırı', T.REPORT_FAMILY_LINE, 'ADLİ VE KRİMİNALİSTİK İNCELEMELER');
   eq('uzmanlık kodu tam metne çekilir', T.normalizeExpertField('56.12'), T.DEFAULT_EXPERT_FIELD);
   eq(
     'eski varsayılan metin tam metne çekilir',
@@ -8219,10 +8212,6 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   c.report = { format: { coverFields: 'simple', tableTheme: 'neutral' } };
   eq('sade künye tercihi okunur', T.coverFieldsLayout(c), 'simple');
   eq('sade künye HTML etiketi taşır', /kunye-label/.test(T.coverFieldsSimpleHtml(c)), true);
-  // Kapak: kurum adına ek KESME İŞARETSİZ.
-  const court = T.coverLine(c, 'court');
-  eq('mahkeme eki kesme işaretsiz', /MAHKEMESİNE$/.test(court), true);
-  eq('kesme işareti yok', /’/.test(court), false);
 }
 // [189] v2.389 — BÖLÜM ARŞİVİ: listede/raporda görünmez; geri alınır.
 {
@@ -8258,7 +8247,7 @@ console.log('\n== [190] Kurumsal künye planı ve kapak eki (v2.386)');
   const defs = new Set(S.REPORT_SECTION_KEYS);
   eq('önerilen arşiv anahtarları geçerli', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => defs.has(k)), true);
   eq('önerilen arşiv 20 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 20);
-  for (const core of ['cover', 'coverFields', 'toc', 's1', 's2', 's3', 's4', 'origin', 's5', 'speakers', 'answers', 'limits', 's6', 'signature']) {
+  for (const core of ['coverFields', 'toc', 's1', 's2', 's3', 's4', 'origin', 's5', 'speakers', 'answers', 'limits', 's6', 'signature']) {
     eq(`çekirdek arşivde değil: ${core}`, S.DEFAULT_ARCHIVED_SECTIONS.includes(core), false);
   }
   eq('defaultArchivedMap true üretir', S.defaultArchivedMap().wer, true);

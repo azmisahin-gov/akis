@@ -656,8 +656,6 @@ export function reportFieldVisible(c, section, key) {
 // v2.363: kapakta iki satıra ayrılır — `56.12 – BAŞLIK` ve parantezli not.
 export const DEFAULT_EXPERT_FIELD =
   '56.12 – Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)';
-// Kapakta mahkeme satırının altında görünen sabit aile satırı (v2.363).
-export const REPORT_FAMILY_LINE = 'ADLİ VE KRİMİNALİSTİK İNCELEMELER';
 // Eski varsayılanlar TAM metne çekilir; ÖZEL yazılmış metin korunur. Karşılaştırma
 // boşluk/büyük-küçük harf duyarsızdır (Türkçe küçültme ile).
 const LEGACY_EXPERT_DEFAULTS = [
@@ -703,8 +701,7 @@ export function expertFieldParts(v) {
 // `def` = varsayılan açık mı. Sıra `REPORT_BODY_ORDER` ile verilir; kullanıcı
 // `case.report.layout.order` ile değiştirebilir.
 export const REPORT_SECTION_DEFS = [
-  // Ön bilgi
-  { key: 'cover', def: true, group: 'front', title: 'KAPAK' },
+  // Ön bilgi (v2.411: ayrı kapak başlık bloğu kaldırıldı; künye ilk bölüm)
   { key: 'coverFields', def: true, group: 'front', title: 'RAPOR KÜNYESİ' },
   { key: 'summary', def: false, group: 'front', title: 'RAPORUN KISA ÖZETİ' },
   { key: 'toc', def: true, group: 'front', title: 'İÇİNDEKİLER' },
@@ -776,7 +773,7 @@ export function mapReportKey(key) {
 
 // KAPAK/ön bölüm ve İMZA yapısaldır: sırası sabittir. Gövde bölümleri
 // kullanıcı tarafından sıralanabilir; sıra `case.report.layout.order`'dadır.
-export const REPORT_FRONT_KEYS = ['cover', 'coverFields', 'summary', 'toc'];
+export const REPORT_FRONT_KEYS = ['coverFields', 'summary', 'toc'];
 export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // Geriye uyum: numara artık ÇİZİLEN her bölüme verilir (v2.289). Bu liste
 // yalnız eski çağrılar için tutulur.
@@ -1441,7 +1438,7 @@ export const REPORT_PRESET_DEFS = [
   { key: 'full', label: 'Tümü' },
   { key: 'sablon', label: '56.12 Ana Şablon' }
 ];
-const REPORT_MINIMAL_KEYS = ['cover', 'coverFields', 's1', 's2', 's5', 's6', 'signature'];
+const REPORT_MINIMAL_KEYS = ['coverFields', 's1', 's2', 's5', 's6', 'signature'];
 // 56.12 ana şablon sırası: görevlendirme → materyal/envanter → orijinalin
 // korunması → teknik ortam → yöntem → iyileştirme → ASR → bulgular →
 // (ölçümler) → sınırlılıklar → kalite kontrolü → cevaplar → kapsam dışı →

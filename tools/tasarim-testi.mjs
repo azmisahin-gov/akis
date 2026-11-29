@@ -2481,7 +2481,7 @@ console.log('\n[2dd] Belge ekleri: düzenleme ve tek kopya (v2.324)');
   check('rapor içi ek kavramı app kodunda yok', !/letterMovedAnnexKeys/.test(code) && !/removeAnnexKeyFromLetterAnnexes/.test(code));
   // EK BELGESİ: kapak/içindekiler/imza yok + kompakt akış.
   const annexFn = (code.match(/function annexDocumentCase\([\s\S]*?\n\}/) || [''])[0];
-  check('ek belgesi: kapak/toc/imza kapatılır', !!annexFn && /'cover', 'coverFields', 'toc', 'signature'/.test(annexFn));
+  check('ek belgesi: künye/toc/imza kapatılır', !!annexFn && /'coverFields', 'toc', 'signature'/.test(annexFn));
   check('ek belgesi: kompakt akış', /__annexDoc = true/.test(annexFn));
   check('ek belgesi: kapak yoksa baş sayfa sonu yok', /if \(frontRendered\) el\.push\(pageBreak\(\)\)/.test(code));
   // Dışa aktarma geçici kopyayı kullanır (rapor kaydı değişmez).
@@ -2511,11 +2511,11 @@ console.log('\n[2de] Belge paketi (ZIP) ve sayfa tahmini (v2.325)');
   check('üst yazı metninde sayfa dipnotu yok', !/pageCountNote\)\)/.test(app));
 }
 
-console.log('\n[2ee] Tek düz liste + 36 bölüm (v2.380)');
+console.log('\n[2ee] Tek düz liste + 35 bölüm (v2.380 · v2.411)');
 {
   const app = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('36 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 36);
+  check('35 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 35);
   check('EKLER/EK listesi tanımı YOK', !/key: 'annex'/.test(schema) && !/key: 's7'/.test(schema));
   check('grup anahtarı meta veri', /group: 'front'/.test(schema) && /group: 'records'/.test(schema));
   check('iskelette EK düğmesi YOK', !/data-report-place/.test(app) && !/data-rse-place/.test(app));
@@ -2952,20 +2952,11 @@ console.log('\n[2dx] Kapak sırası + yazdırma üst/alt bilgi (v2.363)');
   const css = read('assets/reading-layer.css');
   const app = read('assets/app.js');
   const schema = read('assets/schema.js');
-  // Kapak TEK KAYNAK ve sıra sabit.
-  check('kapak satırları tek kaynak (coverLines)', /function coverLines\(c\)/.test(app));
-  check(
-    'kapak sırası: T.C. → mahkeme → aile → tür → uzmanlık → not',
-    /role: 'republic'[\s\S]{0,120}role: 'court'[\s\S]{0,120}role: 'family'[\s\S]{0,120}role: 'type'[\s\S]{0,160}role: 'expert'/.test(app)
-  );
-  check('aile satırı şemada', /REPORT_FAMILY_LINE = 'ADLİ VE KRİMİNALİSTİK İNCELEMELER'/.test(schema));
+  // v2.411 — ayrı kapak başlık bloğu kaldırıldı; künye ilk ön bölüm.
+  check('kapak satırları üreticisi yok', !/function coverLines\(c\)/.test(app) && !/coverLine\(/.test(app));
+  check('kapak bloğu yok', !/paper-title/.test(app) && !/paper-court/.test(app) && !/paper-family/.test(app) && !/paper-expert\b/.test(app));
+  check('künye ilk ön bölüm', /REPORT_FRONT_KEYS = \['coverFields', 'summary', 'toc'\]/.test(schema));
   check('uzmanlık alanı ayrıştırıcı var', /export function expertFieldParts/.test(schema));
-  // HTML kapağı yeni satırları kullanır; eski topline kalktı.
-  const coverBlock = (app.match(/cover: \(\) => \{[\s\S]*?\n    \},/) || [''])[0];
-  check('HTML kapak aile satırı', /paper-family/.test(coverBlock));
-  check('HTML kapak uzmanlık satırı', /paper-expert\b/.test(coverBlock));
-  check('HTML kapak notu', /paper-expert-note/.test(coverBlock));
-  check('eski üst şerit kapaktan kalktı', !/paper-topline/.test(coverBlock));
   // Tarayıcı yazdırma iskeleti.
   check('yazdırma iskeleti tablosu var', /id="reportPrintChrome"/.test(html));
   check('iskelette thead/tfoot var', /<thead>[\s\S]{0,200}<tfoot>/.test(html));
@@ -3169,8 +3160,8 @@ console.log('\n[2ep] Kurumsal belge tasarımı: üst/alt bilgi, künye, tema (v2
   // TABLO TEMASI: nötr varsayılan; koyu mavi yalnız klasik tercihte.
   check('nötr tablo başlığı açık gri', /\[data-table-theme="neutral"\] \.paper-table th \{[^}]*background: var\(--paper-band\)/.test(css));
   check('nötr tablo koyu mavi dolgu kullanmaz', /\[data-table-theme="neutral"\] \.paper-table th \{[^}]*color: var\(--paper-ink\)/.test(css));
-  // KAPAK hiyerarşisi + tasarım tercihleri.
-  check('kapak sınıfları ayrı', /paper-court/.test(app) && /paper-type/.test(app));
+  // KAPAK kaldırıldı (v2.411); tasarım tercihleri duruyor.
+  check('kapak başlık sınıfları yok', !/paper-court/.test(app) && !/paper-type/.test(app));
   check('tasarım tercihleri panelde', /data-fmt-cover/.test(app) && /data-fmt-theme/.test(app));
   check('tercihler kalıcı biçimde', /coverFields: coverFields \? coverFields\.value : undefined/.test(app) && /tableTheme: tableTheme \? tableTheme\.value : undefined/.test(app));
 }

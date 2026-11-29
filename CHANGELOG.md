@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.410.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.411.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.411 — Rapor kapağı kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Raporun başındaki büyük kapak bloğu (T.C. · mahkeme
+adı · ADLİ VE KRİMİNALİSTİK İNCELEMELER · BİLİRKİŞİ RAPORU · 56.12 satırı ·
+parantezli not) artık basılmıyor. Rapor doğrudan **dört köşe üst bilgi** ve
+**rapor künyesi**yle başlıyor. Mahkeme, dosya no, taraflar, bilirkişi, sicil,
+uzmanlık alanı, rapor no ve tarih **künyede korunuyor**; veri kaybı yok. Üst
+bilgi `BİLİRKİŞİ RAPORU` + `RAPOR NO`yu taşımaya devam eder.
+
+- **Bölüm:** `cover` tanımı, `REPORT_FRONT_KEYS` ve minimal preset kaydı
+  kaldırıldı; ilk ön bölüm `coverFields` (RAPOR KÜNYESİ).
+- **Üç çıktı:** HTML/DOCX/UDF kapak başlık üreticileri kaldırıldı;
+  `coverLines`/`coverLine`/`trDative`/`REPORT_FAMILY_LINE` ölü kodu temizlendi.
+- **Sentetik/demo uyarısı:** kapakla birlikte kaybolmasın diye künyenin başına
+  taşındı (üç çıktıda).
+- **Eksik dosya no metni:** “Kapak ve alt bilgi boş kalır” → “Künye ve alt bilgi
+  boş kalır”.
+- **Ek/tutanak:** künye/toc/imza kapatma listesi güncellendi; ekranda kapak
+  şeridi zaten yok.
+- **Nöbetçi:** `birim [132]` 35 bölüm; `rapor` Senaryo 1 kapak yok + künye var;
+  `tasarim [2ee]/[2ep]` kapak üreticisi yok.
+- **Sıradaki iş:** kullanıcı seçecek (v2.412).
 
 ## v2.410 — Rapor sayfasının dört köşesi yeniden planlandı
 

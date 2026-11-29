@@ -202,25 +202,13 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   const c = withMaterial({ hallucinationWarning: 'Dolgu ifadesi üretildi.', languageWarning: 'Dil tutarsızlığı.' });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   console.log('[Senaryo 1] kayıt var, uyarılar var');
-  // `T.C.` rapor kapağında: AKİS tasarım tercihi (v2.329).
-  // v2.363: kapak sırası TEK KAYNAK (`coverLines`). Eski alt başlık kaldırıldı;
-  // yerine aile satırı + uzmanlık alanı + parantezli not gelir. Üç çıktı AYNI.
-  checkShared('kapak T.C.', 'T.C.', H, U, D);
-  checkShared('kapak aile satırı', 'ADLİ VE KRİMİNALİSTİK İNCELEMELER', H, U, D);
-  checkShared(
-    'kapak uzmanlık satırı',
-    '56.12 – SES KAYITLARININ METİN HALİNE DÖNÜŞTÜRÜLMESİ',
-    H,
-    U,
-    D
-  );
-  checkShared(
-    'kapak uzmanlık notu',
-    '(Yargı mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)',
-    H,
-    U,
-    D
-  );
+  // v2.411: ayrı kapak başlık bloğu YOK; künye ilk bölüm. T.C./aile/uzmanlık
+  // satırı basılmaz, künye bilgileri korunur.
+  check('kapak başlık bloğu yok (H)', !H.includes('T.C.'), true);
+  check('kapak başlık bloğu yok (U)', !U.includes('T.C.'), true);
+  check('kapak başlık bloğu yok (D)', !D.includes('T.C.'), true);
+  checkShared('künye dosya no', '2026/214 E.', H, U, D);
+  checkShared('künye mahkeme', 'Antalya 4. Asliye Hukuk Mahkemesi', H, U, D);
   checkShared('5.1 bölüm etiketi', REPORT_TEXT.segmentCountLabel, H, U, D);
   checkShared('envanter notu', REPORT_TEXT.inventoryNote, H, U, D);
   checkShared('envanter başlığı', REPORT_TEXT.inventoryHeaders[0], H, U, D);
@@ -237,7 +225,6 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   const c = baseCase({ court: '' });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   console.log('\n[Senaryo 2] malzeme yok, soru yok, mahkeme boş');
-  checkShared('mahkeme yer tutucusu', REPORT_TEXT.emptyCourt.replace(/\s+$/, ''), H, U, D);
   checkShared('malzeme yok metni', REPORT_TEXT.noMaterials, H, U, D);
   // v2.261: soru yoksa "Cevaplar" bölümü HİÇ çizilmez (boş başlık/fallback yok).
   check(
@@ -1809,7 +1796,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   // Boş künyede "Eksik" gerekçesi yazılır (uydurma yok, açıklama var).
   const c2 = __schemaMod.normalizeCase({ ...withMaterial(), fileNo: '' });
   const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
-  checkShared('boş dosya no gerekçesi', 'Kapak ve alt bilgi boş kalır.', H2, U2, D2);
+  checkShared('boş dosya no gerekçesi', 'Künye ve alt bilgi boş kalır.', H2, U2, D2);
   // Satır sayısı üç çıktıda AYNI (biçim farkı metni değiştirmez).
   const labels = H2 ? 'Dosya numarası' : '';
   check('HTML kontrol satırı var', H2.includes(labels), labels);
@@ -2181,7 +2168,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('sayfa numarası 1den başlar', /<w:pgNumType w:start="1"\/>/.test(d1.doc));
   check('künye kenarlıksız (dikey bölme yok)', /<w:tblBorders><w:top w:val="nil"\/><w:left w:val="nil"\/>/.test(d1.doc));
   check('künye etiketleri korunur', /DOSYA NO/.test(d1.doc) && /DAVA KONUSU/.test(d1.doc) && /TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI/.test(d1.doc));
-  check('kapak eki kesme işaretsiz', /MAHKEMESİNE/.test(d1.doc) && !/MAHKEMESİ’NE/.test(d1.doc));
+  check('künye mahkeme adı (kesme işaretsiz)', /Antalya 4\. Asliye Hukuk Mahkemesi/.test(d1.doc));
   check('nötr tablo: açık gri başlık', /w:shd w:fill="EDF1F5"/.test(d1.doc));
   check('nötr tablo: koyu mavi dolgu YOK', !/w:shd w:fill="1C426B"/.test(d1.doc));
   const d2 = await doc(mk({ coverFields: 'classic', tableTheme: 'classic' }));
@@ -2203,9 +2190,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const u2 = await udf(mk({ coverFields: 'classic', tableTheme: 'classic' }));
   check('UDF klasik: koyu mavi başlık dolgusu', /fillColor="-14925205"/.test(u2));
 
-  // Üç çıktı aynı metin (kapak eki).
+  // Üç çıktı aynı metin (künye).
   const H = htmlText(mk()), U = await udfText(mk()), D = await docxText(mk());
-  checkShared('kapak eki kesme işaretsiz (üç çıktı)', 'MAHKEMESİNE', H, U, D);
+  checkShared('künye mahkeme adı (üç çıktı)', 'Antalya 4. Asliye Hukuk Mahkemesi', H, U, D);
 }
 
 // Senaryo 65: BÖLÜM ARŞİVİ (v2.389). Arşivli bölüm ÜÇ çıktıda da yoktur;

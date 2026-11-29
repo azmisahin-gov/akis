@@ -1750,7 +1750,7 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   const norm = normalizeReportSections({ origin: false, s6: false });
   ok('normalize: kapalı anahtar korunur', norm.origin === false && norm.s6 === false);
   ok('normalize: eksik anahtar varsayılan açık', norm.speakers === true && norm.s1 === true);
-  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).cover === true);
+  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).coverFields === true);
   // Bilinmeyen anahtar (ileri uyum) silinmez.
   ok('normalize: bilinmeyen anahtar korunur', normalizeReportSections({ futureKey: false }).futureKey === false);
   // normalizeCase bölüm tercihini DÜŞÜRMEMELİ (v2.212 dersi).
@@ -1793,7 +1793,7 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
     JSON.stringify(reportSectionsForPreset('standard')) === JSON.stringify(emptyReportSections())
   );
   const mn = reportSectionsForPreset('minimal');
-  ok('profil: minimal çekirdek açık', mn.cover === true && mn.s5 === true && mn.signature === true);
+  ok('profil: minimal çekirdek açık', mn.coverFields === true && mn.s5 === true && mn.signature === true);
   ok('profil: minimal ayrıntı kapalı', mn.handoverRecord === false && mn.origin === false && mn.tech === false);
   const unk = reportSectionsForPreset('bilinmeyen');
   ok('profil: bilinmeyen ad → standart', unk.s1 === true && unk.handoverRecord === true);
