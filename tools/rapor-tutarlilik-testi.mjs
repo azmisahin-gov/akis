@@ -3370,5 +3370,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`teknik kapalı: değer yok (${name})`, !out.includes('WS-1'), '');
   }
 }
+// Senaryo 102 (v2.456): TESLİM/İADE TUTANAĞI — başlık, tablolar, kapalı,
+// veri yok, üç çıktı.
+{
+  console.log('\n[Senaryo 102] teslim/iade tutanağı: tablolar, kapalı, veri yok (v2.456)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: {
+      openedAt: '2026-11-20T09:30', openedBy: 'Örnek Bilirkişi', witness: 'Zabıt Kâtibi Ayşe Yılmaz',
+      handover: { delivered: true, at: '2026-11-20T09:30', deliveredBy: 'Zabıt Kâtibi', folders: '2', pages: '340', condition: 'sağlam', indexDelivered: 'yes' },
+      items: [{ id: 'pf1', type: 'usb', label: 'Kingston DT-1', serial: 'SN-111', capacity: '32 GB', seal: 'M-1', condition: 'sağlam', related: true, materialId: 'm1', opened: true, closedAt: '2026-11-21T16:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-2' }],
+      returned: true,
+      return: { at: '2026-11-22T10:00', returnedBy: 'Örnek Bilirkişi', receivedBy: 'Zabıt Kâtibi', place: 'Mahkeme' },
+      documents: []
+    }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('tutanak başlığı', 'MATERYAL TESLİM VE İADE TUTANAĞI', H, U, D);
+  check('tutanak başlığı kökenle çakışmaz', 'MATERYAL TESLİM VE İADE TUTANAĞI' !== SEC_TITLE.origin, SEC_TITLE.origin);
+  checkShared('tutanak giriş', REPORT_TEXT.physicalIntro, H, U, D);
+  checkShared('tutanak teslim başlığı', REPORT_TEXT.physicalHandoverHeading, H, U, D);
+  checkShared('tutanak teslim klasör', '2 klasör/cilt', H, U, D);
+  checkShared('tutanak teslim sayfa', '340 sayfa', H, U, D);
+  checkShared('tutanak materyal başlığı', REPORT_TEXT.physicalItemsHeading, H, U, D);
+  checkShared('tutanak materyal seri', 'SN-111', H, U, D);
+  checkShared('tutanak iade başlığı', REPORT_TEXT.physicalReturnHeading, H, U, D);
+  checkShared('tutanak iade yeri', 'Mahkeme', H, U, D);
+
+  const empty = S.normalizeCase({ ...baseCase(), physicalFile: {} });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`tutanak veri yok: bölüm yok (${name})`, !out.includes('MATERYAL TESLİM VE İADE TUTANAĞI'), '');
+  }
+  const off = S.normalizeCase({ ...c, report: { sections: { handoverRecord: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`tutanak kapalı: başlık yok (${name})`, !out.includes('MATERYAL TESLİM VE İADE TUTANAĞI'), '');
+    check(`tutanak kapalı: teslim başlığı yok (${name})`, !out.includes(REPORT_TEXT.physicalHandoverHeading), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

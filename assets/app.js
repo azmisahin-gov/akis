@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.455';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.455';
-import { HELP_HTML } from './help-content.js?v=2.455';
+} from './schema.js?v=2.456';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.456';
+import { HELP_HTML } from './help-content.js?v=2.456';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.455';
+const APP_VERSION = '2.456';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26510,6 +26510,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.456': {
+    title: 'Teslim/iade tutanağı bölümü denetimi',
+    body:
+      'Görünürde **hiçbir şey değişmez**. Teslim/iade tutanağı bölümü denetlendi: teslim, materyal ve iade tabloları üç çıktıda aynı; fizikî kayıt yoksa bölüm çizilmez; kapalıyken üç çıktıda da yok. Başlık 56.12 şablonundaki “MATERYAL TESLİM VE İADE TUTANAĞI” olarak korunur; köken bölümü yeniden adlandırıldığı için karışma kalmadı.'
+  },
   '2.455': {
     title: 'Teknik özellikler bölümü denetimi',
     body:

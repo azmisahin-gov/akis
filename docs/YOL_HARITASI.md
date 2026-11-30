@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.455.**
+yazılır. **Güncel sürüm: v2.456.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.455):** **v2.455 uygulandı** (Teknik özellikler bölümü).
-> v2.401–2.454 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.456 `handoverRecord`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.456):** **v2.456 uygulandı** (Teslim/iade tutanağı bölümü).
+> v2.401–2.455 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.457 `fileInventory`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.456 — Teslim/iade tutanağı bölümü (TAMAMLANDI)
+- **Denetim:** `rapor` Senaryo 102 (tablolar, kapalı, veri yok, üç çıktı).
+- **Karar:** başlık 56.12 şablonuyla aynı kalır; `origin` artık “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”.
+- **Sonuç:** ürün davranışı değişmedi.
 ## v2.455 — Teknik özellikler bölümü (TAMAMLANDI)
 - **Denetim:** `rapor` Senaryo 101 (satırlar, boş hâl, kapalı, numara).
 - **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.

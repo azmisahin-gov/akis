@@ -727,7 +727,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.453 | **limits** — Sınırlılıklar bölümü | **uygulandı** |
 | v2.454 | **conclusion** — Gerekçeli sonuç bölümü | **uygulandı** |
 | v2.455 | **tech** — Teknik özellikler bölümü | **uygulandı** |
-| v2.456+ | `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
+| v2.456 | **handoverRecord** — Teslim/iade tutanağı bölümü | **uygulandı** |
+| v2.457+ | `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

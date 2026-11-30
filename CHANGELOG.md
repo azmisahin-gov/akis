@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.455.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.456.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.456 — Teslim/iade tutanağı bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Teslim/iade tutanağı bölümü denetlendi: teslim, materyal ve iade tabloları üç çıktıda aynı; fizikî kayıt yoksa bölüm çizilmez; kapalıyken üç çıktıda da yok. Başlık 56.12 şablonundaki “MATERYAL TESLİM VE İADE TUTANAĞI” olarak korunur; köken bölümü yeniden adlandırıldığı için karışma kalmadı.
+
+- **Denetim:** `rapor` Senaryo 102 (tablolar, kapalı, veri yok, üç çıktı).
+- **Karar:** başlık 56.12 şablonuyla aynı kalır; `origin` artık “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”.
+- **Sonuç:** ürün davranışı değişmedi.
 ## v2.455 — Teknik özellikler bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Teknik özellikler bölümü denetlendi: iş istasyonu, işletim sistemi, yazılım, araç ve ortam satırları üç çıktıda aynı; bölüm varsayılan kapalı; boşken tablo yerine tek dürüst cümle yazar.

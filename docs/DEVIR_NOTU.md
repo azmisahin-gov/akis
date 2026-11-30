@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.455 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.456 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.455** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.456** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3123 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.455** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.456** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -64,6 +64,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.453 | `limits` | Sınırlılıklar bölümü |
 | v2.454 | `conclusion` | Gerekçeli sonuç bölümü |
 | v2.455 | `tech` | Teknik özellikler bölümü |
+| v2.456 | `handoverRecord` | Teslim/iade tutanağı bölümü |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -107,7 +108,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 4. Sıradaki iş — v2.456 `handoverRecord`
+## 4. Sıradaki iş — v2.457 `fileInventory`
 
 **Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
 doğrulanır.) Sıra: **#4 → #27**, atlamadan.
@@ -146,9 +147,9 @@ doğrulanır.) Sıra: **#4 → #27**, atlamadan.
 
 | Sürüm | Bölüm | Sürüm | Bölüm |
 |---|---|---|---|
-| **v2.456** | `handoverRecord` | v2.457 | `fileInventory` |
-| v2.458 | `custodyLog` | v2.459 | `notationKey` |
-| v2.460 | `legalBasis` | v2.461 | `signature` |
+| **v2.457** | `fileInventory` | v2.458 | `custodyLog` |
+| v2.459 | `notationKey` | v2.460 | `legalBasis` |
+| v2.461 | `signature` | | |
 
 
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
@@ -172,7 +173,7 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Bilinen açık noktalar (bölüm turunda bakılacak)
 
-1. **`origin` başlığı** v2.442’de “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; tutanak başlığıyla (“MATERYAL TESLİM VE İADE TUTANAĞI”) karışma bitti. `handoverRecord` adını “FİZİKÎ DOSYA TESLİM VE İADE TUTANAĞI” yapma kararı #22’de verilecek.
+1. **`origin` başlığı** v2.442’de “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; tutanak başlığıyla (“MATERYAL TESLİM VE İADE TUTANAĞI”) karışma bitti. #22 kararı: `handoverRecord` başlığı 56.12 şablonuyla aynı kalır (“MATERYAL TESLİM VE İADE TUTANAĞI”); karışma `origin` adıyla çözüldü.
 2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi.
 3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8).
 4. **`limits` ↔ `embeddedInfo`** çapraz satır: atıf mı, tekrar mı — netleştirilecek.
