@@ -2939,5 +2939,55 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`gömülü veri yok: bölüm yok (${name})`, !out.includes('DOSYAYA GÖMÜLÜ BİLGİLER'), '');
   }
 }
+// Senaryo 91 (v2.445): DELİL EDİNME — write-blocker yalnız BİLİNİYORSA
+// yazılır; boş edinme kaydı bölüm üretmez; üç çıktı aynı.
+{
+  console.log('\n[Senaryo 91] delil edinme: write-blocker, boş kayıt, üç çıktı (v2.445)');
+  const S = __schemaMod;
+  const mk = (method) => S.normalizeCase({
+    ...withMaterial(),
+    materials: [{
+      ...withMaterial().materials[0],
+      origin: { acquisition: { acquiredAt: '2026-03-10', operator: { name: 'Operatör A', registry: 'S-7' }, device: { model: 'Disk 1', label: 'D-1', serial: 'SN-9' }, method, hashState: 'verified' } }
+    }]
+  });
+  const rowText = (out) => out;
+  const yes = mk({ copyType: 'full-device-image', hardwareWriteBlocker: true });
+  const no = mk({ copyType: 'logical-file-copy', hardwareWriteBlocker: false });
+  const unknown = mk({ copyType: 'logical-file-copy' });
+  const HY = htmlText(yes), UY = await udfText(yes), DY = await docxText(yes);
+  checkShared('edinme write-blocker evet', 'write-blocker: evet', HY, UY, DY);
+  const HN = htmlText(no), UN = await udfText(no), DN = await docxText(no);
+  checkShared('edinme write-blocker hayır', 'write-blocker: hayır', HN, UN, DN);
+  const HU = htmlText(unknown), UU = await udfText(unknown), DU = await docxText(unknown);
+  for (const [name, out] of [['HTML', HU], ['UDF', UU], ['DOCX', DU]]) {
+    check(`edinme bilinmeyen write-blocker iddia etmez (${name})`, !out.includes('write-blocker:'), '');
+    check(`edinme yöntem yine yazılır (${name})`, out.includes('Mantıksal kopya'), '');
+  }
+  checkShared('edinme operatör', 'Operatör A · S-7', HY, UY, DY);
+  checkShared('edinme seri no', 'SN-9', HY, UY, DY);
+  checkShared('edinme doğrulama', 'Doğrulandı', HY, UY, DY);
+
+  const emptyAcq = S.normalizeCase({
+    ...withMaterial(),
+    materials: [{ ...withMaterial().materials[0], origin: { acquisition: {} } }]
+  });
+  const HE = htmlText(emptyAcq), UE = await udfText(emptyAcq), DE = await docxText(emptyAcq);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`edinme boş kayıt: bölüm yok (${name})`, !out.includes('DELİL EDİNME VE DOĞRULAMA'), '');
+  }
+
+  const off = S.normalizeCase({ ...yes, report: { sections: { acquisition: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`edinme kapalı: başlık yok (${name})`, !out.includes('DELİL EDİNME VE DOĞRULAMA'), '');
+    check(`edinme kapalı: değer yok (${name})`, !out.includes('SN-9'), '');
+  }
+  const none = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HN0 = htmlText(none), UN0 = await udfText(none), DN0 = await docxText(none);
+  for (const [name, out] of [['HTML', HN0], ['UDF', UN0], ['DOCX', DN0]]) {
+    check(`edinme veri yok: bölüm yok (${name})`, !out.includes('DELİL EDİNME VE DOĞRULAMA'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

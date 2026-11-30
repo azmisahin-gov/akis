@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.444';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.444';
-import { HELP_HTML } from './help-content.js?v=2.444';
+} from './schema.js?v=2.445';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.445';
+import { HELP_HTML } from './help-content.js?v=2.445';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.444';
+const APP_VERSION = '2.445';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -11926,8 +11926,23 @@ function acquisitionRows(c) {
     const d = a.device || {};
     const meth = a.method || {};
     const op = a.operator || {};
+    // BOŞ KAYIT BÖLÜM AÇMAZ (v2.445): hiçbir gerçek alan yoksa satır üretme.
+    const hasData = !!(
+      d.model || d.label || d.serial ||
+      meth.copyType || (meth.tool && String(meth.tool.name || '').trim()) ||
+      typeof meth.hardwareWriteBlocker === 'boolean' || meth.readOnly ||
+      op.name || a.acquiredAt || a.hashState
+    );
+    if (!hasData) continue;
     // Operatör hücresi: ad + sicil (varsa). Teslim eden ayrı tablodadır.
     const opCell = [op.name, op.registry].filter(Boolean).join(' · ') || '—';
+    // v2.445 — WRITE-BLOCKER yalnız BİLİNİYORSA yazılır. Alan yoksa "hayır"
+    // demek, yapılmamış bir tespiti varmış gibi gösterirdi.
+    const methodBits = [];
+    if (meth.copyType) methodBits.push(delilCopyTypeLabel(meth.copyType));
+    if (typeof meth.hardwareWriteBlocker === 'boolean')
+      methodBits.push(meth.hardwareWriteBlocker ? 'write-blocker: evet' : 'write-blocker: hayır');
+    if (meth.readOnly) methodBits.push('salt-okunur');
     // CİHAZ ve ETİKET ayrı sütun (v2.213). Sürücü harfi (D:) YAZILMAZ: kanıt
     // kimliği değildir, platform değişince harf de değişir. Harf yalnız
     // delil.json teknik izinde (device.volumes) kalır.
@@ -11936,13 +11951,7 @@ function acquisitionRows(c) {
       d.model || '—',
       d.label || '—',
       d.serial || '—',
-      [
-        delilCopyTypeLabel(meth.copyType),
-        meth.hardwareWriteBlocker ? 'write-blocker: evet' : 'write-blocker: hayır',
-        meth.readOnly ? 'salt-okunur' : ''
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      methodBits.join(' · ') || '—',
       delilToolText(meth.tool),
       opCell,
       a.acquiredAt ? niceDate(String(a.acquiredAt).slice(0, 10)) : '—',
@@ -26487,6 +26496,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.445': {
+    title: 'Delil edinme: write-blocker iddiası ve boş kayıt',
+    body:
+      'Delil edinme tablosu artık write-blocker için yalnız bilinen durumu yazar: alan açıkça “evet” ise evet, açıkça “hayır” ise hayır; alan hiç yoksa write-blocker iddiası yazılmaz. Önce alan yokken “hayır” yazıyordu; bu, yapılmamış bir tespiti varmış gibi gösteriyordu. Ayrıca hiçbir gerçek alanı olmayan boş edinme kaydı bölüm açmaz.'
+  },
   '2.444': {
     title: 'Gömülü bilgiler: dosya etiketi',
     body:
