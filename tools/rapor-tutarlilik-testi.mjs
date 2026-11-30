@@ -148,6 +148,23 @@ async function docxHeaderText(c) {
   return [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map((m) => m[1]).join('\n')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
+// HAM çıktılar: sayfa kırılımı gibi YAPI ölçümleri metinden sayılamaz.
+function htmlRaw(c) {
+  setCase(c); renderReport();
+  return els.get('#reportPreview').innerHTML;
+}
+async function docxRaw(c) {
+  downloads.length = 0; setCase(c); await makeDocx();
+  const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
+  const zip = await JSZip.loadAsync(buf);
+  return (await zip.file('word/document.xml').async('string')) || '';
+}
+async function udfRaw(c) {
+  downloads.length = 0; setCase(c); await makeUdf();
+  const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
+  const zip = await JSZip.loadAsync(buf);
+  return (await zip.file('content.xml').async('string')) || '';
+}
 async function docxText(c) {
   downloads.length = 0; setCase(c); await makeDocx();
   const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
@@ -2547,6 +2564,47 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('hukuk üst yazısında T.C. var (H)', letterPaperHtml(lh).includes('T.C.'));
   check('hukuk üst yazısında T.C. var (U)', (await udfTextLetter(lh)).includes('T.C.'));
   check('hukuk üst yazısında T.C. var (D)', (await docxTextLetter(lh)).includes('T.C.'));
+}
+// Senaryo 81 (v2.433): KAPAK isteğe bağlı, NUMARASIZ, kendi sayfası.
+// Varsayılan kapalı; açılınca gövde numaraları kaymaz.
+{
+  console.log('\n[Senaryo 81] kapak (v2.433)');
+  const S = __schemaMod;
+  const off = S.normalizeCase(baseCase());
+  const H0 = htmlText(off), U0 = await udfText(off), D0 = await docxText(off);
+  check('kapak varsayılan KAPALI (H)', !H0.includes('İLGİ:'), '');
+  check('kapak varsayılan KAPALI (U)', !U0.includes('İLGİ:'), '');
+  check('kapak varsayılan KAPALI (D)', !D0.includes('İLGİ:'), '');
+
+  const on = S.normalizeCase({ ...baseCase(), report: { sections: { kapak: true } } });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('kapak ilgi satırı', 'İLGİ: 01.01.2026 tarihli görevlendirme yazısı', H, U, D);
+  checkShared('kapak merci (büyük harf)', 'ANTALYA 4. ASLİYE HUKUK MAHKEMESİ', H, U, D);
+  checkShared('kapak rapor tarihi', 'RAPOR TARİHİ: 10.02.2026', H, U, D);
+  checkShared('kapak bilirkişi', 'Örnek Bilirkişi', H, U, D);
+  // Numarasız: künye 1, görevlendirme 2 kalır.
+  checkShared('kapak numarayı kaydırmaz (künye)', '1. KÜNYE', H, U, D);
+  checkShared('kapak numarayı kaydırmaz (görevlendirme)', '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI', H, U, D);
+  check('kapak başlığı gövdeye yazılmaz', !(H + U + D).includes('KAPAK'), '');
+  // Sayfa kırılımı YAPI ölçümüdür: ham çıktıdan sayılır (metinden değil).
+  const breaksD = (t) => (t.match(/<w:br w:type="page"\/>/g) || []).length;
+  const D0r = await docxRaw(off), Dr = await docxRaw(on);
+  check('kapak kendi sayfası (DOCX +1 kırı)', breaksD(Dr) === breaksD(D0r) + 1, `${breaksD(D0r)}→${breaksD(Dr)}`);
+  const breaksH = (t) => (t.match(/paper-page-break/g) || []).length;
+  const H0r = htmlRaw(off), Hr = htmlRaw(on);
+  check('kapak kendi sayfası (HTML +1 kırı)', breaksH(Hr) === breaksH(H0r) + 1, `${breaksH(H0r)}→${breaksH(Hr)}`);
+  const breaksU = (t) => (t.match(/<page-break>/g) || []).length;
+  const U0r = await udfRaw(off), Ur = await udfRaw(on);
+  check('kapak kendi sayfası (UDF +1 kırı)', breaksU(Ur) === breaksU(U0r) + 1, `${breaksU(U0r)}→${breaksU(Ur)}`);
+
+  // Kurum profilinde "talep yazısı" (küçük harf) yazar.
+  const onK = S.normalizeCase({
+    ...baseCase(),
+    reportType: 'kurum',
+    court: 'Örnek Kurum',
+    report: { sections: { kapak: true } }
+  });
+  checkShared('kurum kapak ilgi', 'tarihli talep yazısı', htmlText(onK), await udfText(onK), await docxText(onK));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

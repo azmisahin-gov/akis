@@ -4241,7 +4241,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('\n[82] Rapor iskeleti: sıra, numara, ekler, revizyon (v2.227)');
   const c = T.emptyCaseForTest({ id: 'cRep' });
-  eq('varsayılan sıra KÜNYE ile başlar', T.reportBodyOrder(c)[0], 'identity');
+  // v2.433: KAPAK (varsayılan kapalı) sırada ilk; kimlik ondan sonra.
+  eq('varsayılan sıra KAPAK ile başlar', T.reportBodyOrder(c)[0], 'kapak');
+  eq('varsayılan sıra KÜNYE ikinci', T.reportBodyOrder(c)[1], 'identity');
   eq('varsayılan numara künye=1', T.reportNumberMap(c).identity, 1);
   eq('varsayılan numara s1=2', T.reportNumberMap(c).s1, 2);
   // v2.283: numara YALNIZ ÇİZİLEN bölüme verilir. Soru yoksa "Cevaplar"
@@ -4399,8 +4401,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('eski kayıt: okuma metni sonuçtan önce', nl.order.indexOf('readingText') < nl.order.indexOf('s6'), true);
   const custom = T.normalizeReportLayout({ order: ['readingText', 's1', 's2', 's3', 's4', 's5'] });
   // v2.431: KÜNYE kanonik olarak en başa eklenir; kullanıcı sırası ondan sonra korunur.
-  eq('künye en başa eklenir', custom.order[0], 'identity');
-  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 1);
+  eq('kapak en başa eklenir', custom.order[0], 'kapak');
+  eq('künye ikinci sıraya eklenir', custom.order[1], 'identity');
+  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 2);
   const c = T.emptyCaseForTest({ id: 'cReading' });
   c.materials = [{ id: 'm1', name: 'a.wav', segments: [{ id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'K', text: 'merhaba', review: 'approved' }] }];
   eq('okuma grubu varsa blok çizilir', T.reportBlockRenders(c, 'readingText'), true);
@@ -5984,11 +5987,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 25', S.REPORT_SECTION_KEYS.length, 25);
+  eq('bölüm sayısı 26', S.REPORT_SECTION_KEYS.length, 26);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 24', S.REPORT_BODY_ORDER.length, 24);
+  eq('gövde sırası 25', S.REPORT_BODY_ORDER.length, 25);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -6187,7 +6190,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   });
   const nl = S.normalizeReportLayout({ order: ['s1', 's2', 's3'], parent: { s2: 's1' } });
   eq('parent korunur', nl.parent.s2, 's1');
-  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'identity,s1,s2');
+  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'kapak,identity,s1');
   eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 's2'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
   eq('sonraki kök 3', T.reportHeadingText(c, 's3'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
   const cyc = S.normalizeReportLayout({ order: ['s1', 's2'], parent: { s1: 's2', s2: 's1' } });

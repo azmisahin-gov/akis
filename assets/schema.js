@@ -662,6 +662,9 @@ export function expertFieldParts(v) {
 export const REPORT_SECTION_DEFS = [
   // Künye (v2.431): dosya kimliği AYRI bölümdür. Kapatılabilir bir bölümün
   // içinde kalmaz; "görevlendirme" bölümü kapatılsa da mahkeme/dosya no kalır.
+  // KAPAK (v2.433): isteğe bağlı ön sayfa. NUMARASIZ ve kendi sayfasında.
+  // Varsayılan KAPALI: mevcut rapor görünümü değişmez.
+  { key: 'kapak', def: false, group: 'scope', title: 'KAPAK', unnumbered: true },
   // Anahtar `identity`: eski sürümlerde kullanılmış `kunye` anahtarıyla
   // ÇAKIŞMAZ (o anahtar kaldırılmıştı; eski dosyalarda false kalmış olabilir).
   { key: 'identity', def: true, group: 'scope', title: 'KÜNYE' },
@@ -727,6 +730,7 @@ export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // yalnız eski çağrılar için tutulur.
 export const REPORT_MAIN_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 export const REPORT_BODY_ORDER = [
+  'kapak',
   'identity',
   's1',
   's2',

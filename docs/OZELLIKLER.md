@@ -1,4 +1,4 @@
-# Özellikler (v2.432 — mevcut durum)
+# Özellikler (v2.433 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1429,6 +1429,15 @@ Notlar zaman damgalıdır; sabitlenebilir, aranabilir, kopyalanabilir ve tek tı
 cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktılarına
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
+
+## Kapak (v2.433)
+
+İsteğe bağlı **KAPAK** sayfası eklendi; **varsayılan kapalı** (mevcut rapor görünümü
+değişmez). Açıldığında kendi sayfasında ve **numarasız** basılır: merci (büyük harf),
+belge adı, dosya/referans no, rapor no, konu, ilgi yazısı, inceleme ve rapor tarihi,
+bilirkişi kimliği. Sabit “T.C.” satırı yoktur; yalnız dosya verisi basılır. Kapak
+açıkken gövde numaraları **kaymaz** (1. KÜNYE, 2. GÖREVLENDİRME…). Üç çıktı aynı
+satırları basar; kapaktan sonra sayfa kırılır. Koruyan test: `rapor 81`, `birim`.
 
 ## Kurum profili (v2.432)
 

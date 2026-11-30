@@ -1,7 +1,7 @@
 # Sıradaki Plan — v2.401 → v2.406
-> **SIRADAKİ (v2.433):** `kapak` — isteğe bağlı, numarasız, kendi sayfası,
-> **varsayılan kapalı**. Sonra v2.434 İÇİNDEKİLER. Sıra ve kararlar:
-> `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
+> **SIRADAKİ (v2.434):** `toc` (İÇİNDEKİLER) — isteğe bağlı, numarasız, kendi
+> sayfası, **varsayılan kapalı**; yalnız numara + başlık (sayfa numarası yok).
+> Sonra `s2`… Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 
 > **DURUM: TAMAMLANDI (v2.406).** Altı adımın tamamı uygulandı ve yayına alındı:

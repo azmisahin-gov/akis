@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.432.**
+yazılır. **Güncel sürüm: v2.433.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.432):** **v2.432 uygulandı** (kurum profili).
-> v2.401–v2.431 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.433 KAPAK** (isteğe bağlı, varsayılan kapalı).
+> **DURUM (mevcut v2.433):** **v2.433 uygulandı** (isteğe bağlı kapak).
+> v2.401–v2.432 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.434 İÇİNDEKİLER** (isteğe bağlı, sayfa numarası yok).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.433 — İsteğe bağlı kapak (TAMAMLANDI)
+- **Bölüm:** `kapak` — numarasız, kendi sayfası, varsayılan kapalı.
+- **İçerik:** merci, belge adı, dosya/ref no, rapor no, konu, ilgi, tarihler, bilirkişi.
+- **Sayfa:** kapaktan sonra kırılır; gövde numaraları kaymaz.
+- **Nöbetçi:** `rapor` (81), `birim` (3048), `sema` (571), `tasarim`, `surum` yeşil.
 ## v2.432 — Kurum profili (TAMAMLANDI)
 - **Tür:** `kurum` — TEKNİK İNCELEME RAPORU · Kurum/Kuruluş · REFERANS NO · TALEP EDEN/İLGİLİ.
 - **Metin:** “Talep: …” cümlesi, “TALEP, İNCELEMENİN KONUSU VE SINIRLARI” başlığı.

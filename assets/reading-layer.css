@@ -5020,3 +5020,45 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   .report-paper .paper-chrome,
   .report-paper .paper-footer { display: none; }
 }
+
+/* v2.433 — KAPAK (isteğe bağlı, numarasız, kendi sayfası). Sabit metin yok:
+   yalnız dosya verisi ve bilirkişi kimliği basılır. */
+.report-paper .paper-cover {
+  text-align: center;
+  padding: 26px 0 10px;
+}
+.report-paper .paper-cover-court {
+  font-family: var(--paper-font);
+  font-size: calc(var(--fs-md, 15px) * var(--paper-scale));
+  font-weight: 700;
+  color: var(--paper-ink);
+  letter-spacing: .4px;
+}
+.report-paper .paper-cover-kind {
+  font-family: var(--paper-font);
+  font-size: calc(var(--fs-xl, 26px) * var(--paper-scale));
+  font-weight: 700;
+  color: var(--paper-ink);
+  letter-spacing: 3px;
+  margin: 18px 0 8px;
+}
+.report-paper .paper-cover-rule {
+  width: 74px;
+  height: 2px;
+  background: var(--paper-head-ink);
+  margin: 0 auto 16px;
+}
+.report-paper .paper-cover-meta {
+  display: inline-block;
+  text-align: left;
+  font-size: calc(var(--fs-sm, 12.5px) * var(--paper-scale));
+  line-height: 1.85;
+  color: var(--paper-ink);
+}
+.report-paper .paper-cover-meta b { color: var(--paper-ink); }
+.report-paper .paper-cover-expert {
+  margin-top: 26px;
+  font-size: calc(var(--fs-sm, 12.5px) * var(--paper-scale));
+  line-height: 1.7;
+  color: var(--paper-ink);
+}

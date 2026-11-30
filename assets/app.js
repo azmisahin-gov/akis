@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.432';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.432';
-import { HELP_HTML } from './help-content.js?v=2.432';
+} from './schema.js?v=2.433';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.433';
+import { HELP_HTML } from './help-content.js?v=2.433';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.432';
+const APP_VERSION = '2.433';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2492,6 +2492,35 @@ function assignmentSectionParts(c) {
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
 // Rapor mahkemeye tek başına sunulabilir olmalıdır; künye üst yazıya bırakılmaz.
+// KAPAK modeli (v2.433): üç çıktı aynı satırları basar. Yeni veri alanı yok;
+// künye alanları + bilirkişi kimliği kullanılır. Boş satır basılmaz.
+function reportCoverModel(c) {
+  const spec = reportTypeSpec(c && c.reportType);
+  const rows = [];
+  const add = (label, value) => {
+    const v = String(value == null ? '' : value).trim();
+    if (v) rows.push([label, v]);
+  };
+  add(spec.fileNo, c && c.fileNo);
+  add('RAPOR NO', reportNoFor(c));
+  add(spec.subject, c && c.subject);
+  const aDate = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
+  if (aDate) add('İLGİ', `${aDate} tarihli ${trLowerCase(spec.assignmentLabel || 'görevlendirme yazısı')}`);
+  add('İNCELEME TARİHİ', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
+  add('RAPOR TARİHİ', c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : '');
+  const expert = [];
+  if (c && c.expertName) expert.push(String(c.expertName).trim());
+  if (c && c.expertTitle) expert.push(String(c.expertTitle).trim());
+  if (c && c.registryNo) expert.push(`${REPORT_TEXT.registryNoLabel}: ${String(c.registryNo).trim()}`);
+  const field = expertFieldParts((c && c.expertField) || '').main;
+  if (field) expert.push(field);
+  return {
+    court: String((c && c.court) || '').trim(),
+    heading: (spec && spec.heading) || 'BİLİRKİŞİ RAPORU',
+    rows,
+    expert: expert.filter(Boolean)
+  };
+}
 // KÜNYE satırları (v2.431): dosya kimliği tek yerde. Sıra sabittir; boş alan
 // satır üretmez. Üç çıktı (HTML/DOCX/UDF) yalnız bu işlevi çağırır.
 function reportIdentityRows(c) {
@@ -15515,6 +15544,7 @@ function reportSectionEditableFields(key) {
 }
 function reportSectionDerivedTarget(key) {
   const map = {
+    kapak: 'case',
     identity: 'case',
     s1: 'case',
     s2: 'questions',
@@ -15739,6 +15769,7 @@ function reportNumberLabelMap(c) {
   const counters = {};
   for (const key of reportBodyOrder(c)) {
     if (!reportBlockRenders(c, key)) continue;
+    if (reportSectionUnnumbered(key)) continue;
     const p = parent[key] || '';
     counters[p] = (counters[p] || 0) + 1;
     const n = counters[p];
@@ -15754,9 +15785,15 @@ function reportNumberMap(c) {
   // v2.289 — KULLANICI: "tüm gövde alanlarında otomatik numara oluşmuyor".
   // Artık ANA bölüm/alt blok ayrımı YOK: çizilen her gövde bölümü numara alır.
   const order = reportBodyOrder(c);
-  return mainSectionNumbers(order, (k) => reportBlockRenders(c, k), order);
+  return mainSectionNumbers(order, (k) => reportBlockRenders(c, k) && !reportSectionUnnumbered(k), order);
 }
 // Başlık: kullanıcı düzenlemesi varsa o, yoksa tanımdaki varsayılan (v2.285).
+// v2.433 — NUMARASIZ bölüm (kapak, içindekiler, imza): numara almaz, numarayı
+// da kaydırmaz. Tanım bayrağından gelir (tek kaynak).
+function reportSectionUnnumbered(key) {
+  const def = REPORT_SECTION_DEFS.find((d) => d.key === key);
+  return !!(def && def.unnumbered);
+}
 function reportSectionTitle(c, key) {
   if (isFreeBlockKey(key)) {
     const b = reportBlockByKey(c, key);
@@ -15847,6 +15884,9 @@ function reportBlockRenders(c, key) {
     // "veri yok" rozetinde yazar. Ayrı tutanak belgesi her zaman çizilir.
     case 'handoverRecord':
       return !!c.__tutanakKind || physicalFileActive(c.physicalFile);
+    // v2.433 — kapak yalnız veri varsa çizilir (boş kapak sayfası olmaz).
+    case 'kapak':
+      return reportIdentityRows(c).length > 0;
     // v2.431 — künye: satır varsa VEYA zorunlu alan eksikse çizilir (uyarı görünür).
     case 'identity':
       return reportIdentityRows(c).length > 0 || missingIdentityFields(c).length > 0;
@@ -15886,6 +15926,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Fizikî dosya teslim/iade kaydı yok.';
     case 'identity':
       return 'Künye alanları girilmedi.';
+    case 'kapak':
+      return 'Kapak için künye alanı girilmedi.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -19208,6 +19250,22 @@ function renderReport() {
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
     },
+    // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
+    kapak: () => {
+      const m = reportCoverModel(c);
+      // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
+      const rows = m.rows.map((r) => `<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('');
+      const expert = m.expert.length ? `<div class="paper-cover-expert">${m.expert.map(esc).join('<br>')}</div>` : '';
+      return (
+        `<div class="paper-section paper-cover">` +
+        `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` +
+        `<div class="paper-cover-kind">${esc(m.heading)}</div>` +
+        `<div class="paper-cover-rule"></div>` +
+        `<div class="paper-cover-meta">${rows}</div>` +
+        expert +
+        `</div><div class="paper-page-break"></div>`
+      );
+    },
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
       const rows = reportIdentityRows(c);
@@ -19754,6 +19812,18 @@ function docxXml(c) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
+    kapak: () => {
+      const m = reportCoverModel(c);
+      let out = '';
+      if (m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
+      out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
+      for (const r of m.rows) out += wP(`${r[0]}: ${r[1]}`, { align: 'center', size: 22, after: 50 });
+      if (m.expert.length) {
+        out += wP('', { after: 240 });
+        for (const line of m.expert) out += wP(line, { align: 'center', size: 22, after: 30 });
+      }
+      return out + pageBreakPara;
+    },
     identity: () => {
       const rows = reportIdentityRows(c);
       return (
@@ -20455,6 +20525,17 @@ async function udfDocument(opts = {}) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
+    kapak: () => {
+      const m = reportCoverModel(c);
+      if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
+      el.push(paragraph(m.heading, { size: 20, bold: true, align: 1, color: 'navy', after: 14 }));
+      for (const r of m.rows) el.push(paragraph(`${r[0]}: ${r[1]}`, { size: 11, align: 1, after: 4 }));
+      if (m.expert.length) {
+        el.push(paragraph('', { size: 11, after: 14 }));
+        for (const line of m.expert) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
+      }
+      el.push(pageBreak());
+    },
     identity: () => {
       el.push(h(H('identity')));
       if (missingIdentityText(c))
@@ -26324,6 +26405,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.433': {
+    title: 'İsteğe bağlı kapak sayfası',
+    body:
+      'Rapor düzenine isteğe bağlı “KAPAK” sayfası eklendi; varsayılan kapalıdır, mevcut görünüm değişmez. Açtığınızda kendi sayfasında ve numarasız basılır: merci, belge adı, dosya/referans no, rapor no, konu, ilgi yazısı, inceleme ve rapor tarihi, bilirkişi kimliği. Sabit “T.C.” satırı yoktur; yalnız dosya verisi yazılır. Kapak açıkken gövde numaraları kaymaz (1. KÜNYE, 2. GÖREVLENDİRME…). Kapaktan sonra sayfa kırılır; üç çıktı aynı satırları basar. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.432': {
     title: 'Kurum profili: mahkeme dışı kurumlara rapor',
     body:
