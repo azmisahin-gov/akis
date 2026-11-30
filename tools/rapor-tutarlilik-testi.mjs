@@ -2702,5 +2702,38 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     );
   }
 }
+// Senaryo 84 (v2.439): SORULAR bölümü — merci türüne göre soru yok cümlesi,
+// soru listesi, kapalı hâl ve üç çıktı eşitliği.
+{
+  console.log('\n[Senaryo 84] sorular: merci türü, liste, kapalı hâl (v2.439)');
+  const S = __schemaMod;
+  const kurum = S.normalizeCase({ ...baseCase({ reportType: 'kurum', court: 'Örnek Kurum' }), questions: [] });
+  const HK = htmlText(kurum), UK = await udfText(kurum), DK = await docxText(kurum);
+  checkShared('kurum soru yok cümlesi', 'Kurumca bilirkişiye soru yöneltilmemiştir.', HK, UK, DK);
+  check('kurumda görevlendirme yazısı yok', !(HK + UK + DK).includes('Görevlendirme yazısında bilirkişiye soru'), '');
+
+  const sav = S.normalizeCase({ ...baseCase({ reportType: 'savcilik', court: 'Ankara Cumhuriyet Başsavcılığı' }), questions: [] });
+  checkShared('savcılık soru yok cümlesi', 'Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.', htmlText(sav), await udfText(sav), await docxText(sav));
+
+  const withQ = S.normalizeCase({
+    ...baseCase(),
+    questions: [
+      { id: 'q1', question: 'BİRİNCİ SORU İŞARETİ', answer: 'Cevap 1' },
+      { id: 'q2', question: 'İKİNCİ SORU İŞARETİ', answer: '' }
+    ]
+  });
+  const H = htmlText(withQ), U = await udfText(withQ), D = await docxText(withQ);
+  checkShared('soru 1 üç çıktıda', 'BİRİNCİ SORU İŞARETİ', H, U, D);
+  checkShared('soru 2 üç çıktıda', 'İKİNCİ SORU İŞARETİ', H, U, D);
+  check('sorular varken fallback yok', !(H + U + D).includes(REPORT_TEXT.noQuestionsText), '');
+
+  const off = S.normalizeCase({ ...withQ, report: { sections: { questions: false, answers: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`sorular kapalı: başlık yok (${name})`, !out.includes('BİLİRKİŞİNİN CEVAPLAMASI'), '');
+    check(`sorular kapalı: soru yok (${name})`, !out.includes('BİRİNCİ SORU İŞARETİ'), '');
+    check(`sorular kapalı: maddi unsurlar 3 (${name})`, out.includes('3. BİLİRKİŞİDEN GÖZLEMLENMESİ'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,7 +2,7 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.438.**
+yazılır. **Güncel sürüm: v2.439.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
@@ -16,6 +16,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.439 — Sorular bölümü (TAMAMLANDI)
+- **Cümle:** soru yoksa merci türüne göre: Mahkemece / Cumhuriyet Başsavcılığınca / İcra Müdürlüğünce / Kurumca.
+- **Tek kaynak:** `questionsFallbackText` → `questionSource`.
+- **Nöbetçi:** `rapor` Senaryo 84, `birim [10]`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.438 — Görevlendirme bölümü (TAMAMLANDI)
 - **Sıra:** görevlendirme → teknik inceleme konusu → kapsam ve sınırlar (başlıkla aynı).
 - **Ad:** “İnceleme konusu” → “Teknik inceleme konusu”; KÜNYE ile karışma biter.

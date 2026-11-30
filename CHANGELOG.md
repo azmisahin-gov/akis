@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.438.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.439.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.439 — Soru yok cümlesi merci türüne göre
+
+**KULLANICI NE GÖRECEK:** Dosyada soru yoksa rapor artık **soruyu yönelten makamı** doğru söyler: mahkemede “Mahkemece”, savcılıkta “Cumhuriyet Başsavcılığınca”, icra müdürlüğünde “İcra Müdürlüğünce”, kurumda “Kurumca bilirkişiye soru yöneltilmemiştir.” Önce her türde “Görevlendirme yazısında…” yazıyordu; kurum raporunda “görevlendirme” geçmesi yanlıştı.
+
+- **Tek kaynak:** `questionsFallbackText` merci türünün `questionSource` alanını kullanır (ölü veri artık kullanılıyor).
+- **Kanıt:** `rapor` Senaryo 84 (kurum/savcılık cümlesi üç çıktıda, soru listesi, kapalı hâl); `birim [10]` merci türüne göre cümle.
+- **Sınır:** soru metinleri, cevaplar, numaralar ve üç çıktı değişmez; yalnız soru yok cümlesi.
 
 ## v2.438 — Görevlendirme bölümü başlığıyla aynı sırada
 

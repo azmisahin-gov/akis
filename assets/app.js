@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.438';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.438';
-import { HELP_HTML } from './help-content.js?v=2.438';
+} from './schema.js?v=2.439';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.439';
+import { HELP_HTML } from './help-content.js?v=2.439';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.438';
+const APP_VERSION = '2.439';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -262,7 +262,7 @@ const REPORT_TEXT = {
   identityMissingNote: 'Künyede zorunlu alan eksik:',
   // v2.431 — kimlik ayrı bölümdür; kapatılırsa rapor kimliksiz kalır.
   kunyeClosedWarning: 'Künye bölümü kapalı: rapor mahkeme/dosya no taşımaz.',
-  noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
+  noQuestionsText: 'Mahkemece bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   // v2.428 — cevapsız soru: son raporda "henüz" DENMEZ; gerekçe yazılır.
   defaultAnswer: 'Bu soruya ilişkin cevap girilmemiştir.',
@@ -14821,8 +14821,9 @@ function levelRowsForCase(c) {
 // İnceleme özeti: raporda ne yapıldığını ve ne kaldığını sayısal olarak
 // gösterir. Her satır yalnızca gerçek veriden üretilir; tahmin içermez.
 function questionsFallbackText(c) {
-  const spec = reportTypeSpec(c.reportType);
-  return REPORT_TEXT.noQuestionsText;
+  // v2.439 — soru yok cümlesi MERCI türüne göre söylenir (soru yönelten makam).
+  const spec = reportTypeSpec(c && c.reportType);
+  return `${(spec && spec.questionSource) || 'Mahkemece'} bilirkişiye soru yöneltilmemiştir.`;
 }
 function reportTypeSpec(t) {
   return REPORT_TYPES[t] || REPORT_TYPES.hukuk;
@@ -26440,6 +26441,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.439': {
+    title: 'Soru yok cümlesi merci türüne göre',
+    body:
+      'Dosyada soru yoksa rapor artık soruyu yönelten makamı doğru söyler: mahkemede “Mahkemece”, savcılıkta “Cumhuriyet Başsavcılığınca”, icra müdürlüğünde “İcra Müdürlüğünce”, kurumda “Kurumca bilirkişiye soru yöneltilmemiştir.” Önce her türde “Görevlendirme yazısında…” yazıyordu; kurum raporunda “görevlendirme” geçmesi yanlıştı. Soru listesi, kapalı hâl ve üç çıktı eşitliği değişmez.'
+  },
   '2.438': {
     title: 'Görevlendirme bölümü başlığıyla aynı sırada',
     body:

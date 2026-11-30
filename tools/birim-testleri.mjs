@@ -726,12 +726,15 @@ eq('bilinmeyen kod -> pending', T.segReview({ review: 'saçma' }), 'pending');
 
 // --- 10. Mercie özel ifadeler --------------------------------------------
 console.log('\n[10] Mercie özel ifadeler');
-const cHukuk = { reportType: 'hukuk' }, cSav = { reportType: 'savcilik' }, cIcra = { reportType: 'icra' };
-// v2.403: soru yoksa TEK açık cümle (merciye göre değişmez).
+const cHukuk = { reportType: 'hukuk' }, cSav = { reportType: 'savcilik' }, cIcra = { reportType: 'icra' }, cKurum = { reportType: 'kurum' };
+// v2.439: soru yoksa TEK açık cümle; merci türüne göre söylenir.
 eq('hukuk soru yok cümlesi', T.questionsFallbackText(cHukuk), T.REPORT_TEXT.noQuestionsText);
-eq('savcılık soru yok cümlesi', T.questionsFallbackText(cSav), T.REPORT_TEXT.noQuestionsText);
-eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), T.REPORT_TEXT.noQuestionsText);
+eq('ceza soru yok cümlesi', T.questionsFallbackText({ reportType: 'ceza' }), T.REPORT_TEXT.noQuestionsText);
+eq('savcılık soru yok cümlesi', T.questionsFallbackText(cSav), 'Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.');
+eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), 'İcra Müdürlüğünce bilirkişiye soru yöneltilmemiştir.');
+eq('kurum soru yok cümlesi', T.questionsFallbackText(cKurum), 'Kurumca bilirkişiye soru yöneltilmemiştir.');
 eq('savcılıkta "mahkemece" GEÇMEZ', /mahkemece/i.test(T.questionsFallbackText(cSav)), false);
+eq('kurumda "görevlendirme yazısı" GEÇMEZ', /görevlendirme/i.test(T.questionsFallbackText(cKurum)), false);
 
 // --- 11. Bölüm sınırı ve dinleme döngüsü ---------------------------------
 // v2.78: kullanıcı "dinlerken bölme çizgileri bozuluyor" dedi. İki gerçek hata
@@ -8539,7 +8542,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('dBFS açıklanır', /dBFS/.test(R.levelIntro), true);
   eq('SNR açıklanır', /sinyal\/gürültü oranı/.test(R.levelIntro), true);
   // 6) Soru yoksa TEK açık cümle.
-  eq('soru yok cümlesi', R.noQuestionsText, 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.');
+  eq('soru yok cümlesi', R.noQuestionsText, 'Mahkemece bilirkişiye soru yöneltilmemiştir.');
   eq('soru fallback aynı', T.questionsFallbackText({ reportType: 'ceza' }), R.noQuestionsText);
   // 7) Görevlendirme üç parça; boş alan uydurma cümle üretmez.
   const c = T.emptyCaseForTest({ id: 'd403' });
