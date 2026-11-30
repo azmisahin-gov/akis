@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.447.**
+yazılır. **Güncel sürüm: v2.448.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.447):** **v2.447 uygulandı** (Bulgular bölümü).
-> v2.401–2.446 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.448 `readingText`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.448):** **v2.448 uygulandı** (Okuma metni bölümü).
+> v2.401–2.447 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.449 `speakers`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.448 — Okuma metni bölümü (TAMAMLANDI)
+- **Paragraf:** HTML başlık/metin ayrı `<p>`; UDF grup metni tek paragraf.
+- **Tek kaynak:** `readingGroupsFor` metni tek boşluklu paragrafa normalize eder.
+- **Kanıt:** `rapor` Senaryo 94 (paragraf sayısı, kapalı, veri yok, üç çıktı).
+- **Sınır:** metin, zaman aralığı ve konuşmacı etiketi değişmez.
 ## v2.447 — Bulgular bölümü (TAMAMLANDI)
 - **Denetim:** `rapor` Senaryo 93 (kapalı, veri yok, uyarılar, başlıklar, üç çıktı); Senaryo 75 (kayıt başlığı eşitliği).
 - **Tekrar:** Okuma metni ayrı ve isteğe bağlı bölümdür; giriş cümlesi tekrarı açıklar (§8 kararı).

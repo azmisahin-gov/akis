@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.447';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.447';
-import { HELP_HTML } from './help-content.js?v=2.447';
+} from './schema.js?v=2.448';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.448';
+import { HELP_HTML } from './help-content.js?v=2.448';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.447';
+const APP_VERSION = '2.448';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -11505,7 +11505,9 @@ function paragraphGroups(segments) {
     start: g.start,
     end: g.end,
     count: g.items.length,
-    text: g.items.map((s) => String(s.text || '').trim()).filter(Boolean).join(' '),
+    // v2.448 — grup metni TEK paragraftır: iç satır sonları boşluğa çevrilir.
+    // Böylece HTML/DOCX/UDF aynı paragraf sayısını üretir.
+    text: g.items.map((s) => String(s.text || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
     unreviewed: g.items.some((s) => !isReviewed(s)),
     segmentIds: g.items.map((s) => s.id)
   }));
@@ -19545,7 +19547,7 @@ function renderReport() {
           const spkLine = materialSpeakerLine(m);
           if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
         }
-        for (const g of groups) parts.push(`<p><b>${esc(g.head)}</b><br>${esc(g.text)}</p>`);
+        for (const g of groups) parts.push(`<p><b>${esc(g.head)}</b></p><p>${esc(g.text)}</p>`);
       }
       if (!parts.length) return '';
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>${parts.join('')}</div>`;
@@ -20899,7 +20901,7 @@ async function udfDocument(opts = {}) {
         }
         for (const g of groups) {
           el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-          el.push(paragraphLines(g.text, { justify: true }));
+          el.push(paragraph(g.text, { justify: true }));
         }
       }
     },
@@ -26496,6 +26498,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.448': {
+    title: 'Okuma metni: üç çıktıda aynı paragraf yapısı',
+    body:
+      'Okuma metni üç çıktıda aynı paragraf yapısını veriyor: paragraf başlığı ve metin ayrı paragraftır; metin içindeki satır sonları tek paragrafı bölmez. Önce HTML başlık+metni tek paragrafta, UDF ise iç satır sonlarını ayrı paragraf sayıyordu. Bölüm kapalıyken üç çıktıda da yok; okuma grubu yoksa hiç çizilmez.'
+  },
   '2.447': {
     title: 'Bulgular bölümü denetimi',
     body:

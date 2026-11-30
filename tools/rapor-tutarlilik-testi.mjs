@@ -3056,5 +3056,43 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('bulgular veri yok', REPORT_TEXT.noMaterials, HM, UM, DM);
 
 }
+// Senaryo 94 (v2.448): OKUMA METNİ — paragraf yapısı üç çıktıda aynı,
+// kapalı hâl, veri yok hâli, tekrar açıklaması.
+{
+  console.log('\n[Senaryo 94] okuma metni: paragraf, kapalı, veri yok (v2.448)');
+  const S = __schemaMod;
+  const mk = (text) => S.normalizeCase({
+    ...withMaterial(),
+    materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text, review: 'onaylandi' }] }]
+  });
+  const c1 = mk('A1\n\nA2'), c2 = mk('B1 B2');
+  const count = (t, re) => (t.match(re) || []).length;
+  const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
+  const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
+  const u1 = count(await udfRaw(c1), /<paragraph[ >]/g), u2 = count(await udfRaw(c2), /<paragraph[ >]/g);
+  check('okuma metni paragraf: HTML satır kırmaz', h2 === h1, `${h1}/${h2}`);
+  check('okuma metni paragraf: DOCX satır kırmaz', d2 === d1, `${d1}/${d2}`);
+  check('okuma metni paragraf: UDF satır kırmaz', u2 === u1, `${u1}/${u2}`);
+
+  const H = htmlText(mk('OKUMA İŞARETİ')), U = await udfText(mk('OKUMA İŞARETİ')), D = await docxText(mk('OKUMA İŞARETİ'));
+  checkShared('okuma metni giriş', REPORT_TEXT.readingIntro, H, U, D);
+  checkShared('okuma metni metin', 'OKUMA İŞARETİ', H, U, D);
+  checkShared('okuma metni paragraf başlığı', '1 bölüm', H, U, D);
+  checkShared('okuma metni zaman aralığı', '00:00:00', H, U, D);
+  check('okuma metni başlık ve metin ayrı paragraf (HTML)', /<p><b>[^<]*<\/b><\/p><p>OKUMA İŞARETİ<\/p>/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
+
+  const off = S.normalizeCase({ ...mk('OKUMA İŞARETİ'), report: { sections: { readingText: false, findings: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`okuma metni kapalı: başlık yok (${name})`, !out.includes('OKUMA METNİ'), '');
+    check(`okuma metni kapalı: metin yok (${name})`, !out.includes('OKUMA İŞARETİ'), '');
+    check(`okuma metni kapalı: konuşmacılar 7 (${name})`, out.includes('7. KONUŞMACILAR'), '');
+  }
+  const empty = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`okuma metni veri yok: bölüm yok (${name})`, !out.includes('OKUMA METNİ'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
