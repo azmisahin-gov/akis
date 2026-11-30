@@ -185,7 +185,7 @@ const EXPOSE = [
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
-  'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
+  'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
@@ -5879,6 +5879,33 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('titles normalize edilir', /titles: normalizeReportTitles\(report\.titles\)/.test(schemaSrc), true);
 }
 
+// [127b] v2.437 — Bölüm adı TEK KAYNAK: iskelet listesindeki ad, rapor
+// sayfasındaki başlığın aynısıdır (yalnız büyük/küçük harf farkı). Ölçülen
+// hata: liste "Cevaplanacak sorular" diyor, sayfa "BİLİRKİŞİNİN CEVAPLAMASI
+// GEREKEN SORULAR"; bazı satırlar tam başlıkla (KAPAK) bazıları kısa adla
+// karışık görünüyordu.
+{
+  console.log('[127b] Bölüm adı tek kaynak (v2.437)');
+  const norm = (s) => String(s || '').toLocaleUpperCase('tr-TR');
+  const base = (s) => (String(s || '').includes(' · ') ? String(s).split(' · ').slice(1).join(' · ') : String(s || ''));
+  const c = T.emptyCaseForTest({ id: 'cL1' });
+  for (const d of T.REPORT_SECTION_DEFS) {
+    const title = T.reportSectionTitle(c, d.key);
+    eq(`liste adı sayfa başlığıyla aynı: ${d.key}`, norm(base(T.reportUiLabel(c, d.key))), norm(title));
+  }
+  const seen = new Map();
+  for (const d of T.REPORT_SECTION_DEFS) {
+    const b = norm(base(T.reportUiLabel(c, d.key)));
+    eq(`liste adı tekrar etmez: ${d.key}`, seen.has(b), false);
+    seen.set(b, d.key);
+  }
+  const kurum = T.emptyCaseForTest({ id: 'cL2', reportType: 'kurum' });
+  eq('kurum: liste adı sayfa başlığıyla aynı', norm(base(T.reportUiLabel(kurum, 'assignment'))), norm(T.reportSectionTitle(kurum, 'assignment')));
+  eq('kurum: liste adı talep', base(T.reportUiLabel(kurum, 'assignment')), 'Talep, incelemenin konusu ve sınırları');
+  const ozel = T.emptyCaseForTest({ id: 'cL3', report: { titles: { questions: 'Müvekkilin Soruları' } } });
+  eq('özel başlık listede aynen korunur', base(T.reportUiLabel(ozel, 'questions')), 'Müvekkilin Soruları');
+}
+
 // [128] v2.286 — Hazır profil düğmeleri kaldırıldı; tanımlar geri uyum için
 // şemada kalır. Varsayılan bölüm kümesi DEĞİŞMEZ (mevcut raporlar bozulmaz).
 {
@@ -8489,7 +8516,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('bölüm başlıklarında TRANSKRİPT yok', /TRANSKRİPT/i.test(titles), false);
   eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'findings').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
   eq('gösterim anahtarı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'notationKey').title, 'DEŞİFRE GÖSTERİM ANAHTARI');
-  eq('UI etiketi Deşifre', T.REPORT_UI_LABELS.notationKey, 'Deşifre gösterim anahtarı');
+  eq('UI etiketi Deşifre', T.reportUiLabel(T.emptyCaseForTest({ id: 'cLbl' }), 'notationKey').includes('Deşifre gösterim anahtarı'), true);
   eq('dil uyarısı Deşifre', /deşifresinde/.test(R.warnLanguage), true);
   // 2) Süre dk:sn + İLK DUYULMA – SON DUYULMA.
   const dh = R.speakerDurationHeaders.join('|');

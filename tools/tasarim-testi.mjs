@@ -2018,7 +2018,7 @@ console.log('\n[2ce] Okuma metni bağımsız bölüm (v2.234)');
   check('iskelette reading alt çocuk DEĞİL', !/row\('reading',\s*\{\s*child:\s*true\s*\}\)/.test(js));
   check('üç çıktıda ayrı reading bloğu', (js.match(/readingText:\s*\(\)\s*=>/g) || []).length >= 3);
   check('reading koşullu blok', /case 'readingText':/.test(js) && /readingGroupsFor\(m\)\.length/.test(js));
-  check('etiket bağımsız (5. bölüm içinde değil)', /readingText: 'Okuma metni'/.test(js) && !/Okuma metni \(5\. bölüm içinde\)/.test(js));
+  check('etiket bağımsız (5. bölüm içinde değil)', /function reportUiLabel[\s\S]{0,700}trSentenceCase\(reportSectionTitle/.test(js) && !/Okuma metni \(5\. bölüm içinde\)/.test(js));
 }
 
 console.log('\n[2cf] Rapor alanları: tablo sütunları (v2.235)');
@@ -2992,7 +2992,7 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));
   check('sekme durumu saklanır', /akis\.reportSideTab/.test(app) && /function applyReportSideTab/.test(app));
   check('render sırasında sekme uygulanır', /applyReportSideTab\(reportSideTabPref\(\)\)/.test(app));
-  check('kâğıt 2 sütun (çekmece sütun değil)', /grid-template-columns: 232px minmax\(0, 1fr\);/.test(css));
+  check('kâğıt 2 sütun (çekmece sütun değil)', /grid-template-columns: minmax\(232px, 300px\) minmax\(0, 1fr\);/.test(css));
   check('mod sütun değiştirmez', !/#reportWorkspace\[data-mode="edit"\]\s*\{[^}]*grid-template-columns/.test(css));
   check('düzenleyici çekmece (v2.368)', /#reportSectionEditor\.drawer/.test(css));
   check('sekme stili token kullanır', /\.rside-tab\.is-active \{[^}]*var\(--accent/.test(css));
@@ -3058,7 +3058,7 @@ console.log('\n[2ec] Sağ çekmece + stage bar kaldırıldı (v2.368)');
     'görünüm anahtarları Biçim sekmesinde',
     /id="reportViewBox"/.test(formatPanel) && /id="reportContinuousToggle"/.test(formatPanel) && /id="reportPageCount"/.test(formatPanel)
   );
-  check('grid 2 sütun', /grid-template-columns: 232px minmax\(0, 1fr\);/.test(css));
+  check('grid 2 sütun', /grid-template-columns: minmax\(232px, 300px\) minmax\(0, 1fr\);/.test(css));
   check(
     'çekmece sabit konum',
     /#reportSide\.drawer,[\s\S]{0,80}#reportSectionEditor\.drawer \{[\s\S]{0,260}position:\s*fixed/.test(css)

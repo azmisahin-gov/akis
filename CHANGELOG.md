@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.436.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.437.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.437 — Bölüm listesi tek kaynak: liste adı = sayfa başlığı
+
+**KULLANICI NE GÖRECEK:** Rapor iskeletindeki bölüm listesi artık **sayfadaki başlığın aynısını** gösterir. Önceden bazı satırlar kısa adla (“Cevaplanacak sorular”, “Maddi unsurlar”, “Ses seviyesi ölçümü”), bazıları tam başlıkla (“KAPAK”) karışık görünüyordu; artık 27 bölümün tamamı aynı düzende ve sayfa başlığıyla aynı sözcüklerle yazılır. Kullanıcı bir başlığı kendisi düzenlediyse o başlık aynen korunur. Kurum profilinde liste “Talep, incelemenin konusu ve sınırları” der; sayfa da aynı başlığı taşır. Uzun başlıklar için iskelet sütunu genişletildi; metin kırpılmaz, sarar.
+
+- **Tek kaynak:** statik `REPORT_UI_LABELS` listesi kaldırıldı. Liste adı `reportSectionTitle` + `trSentenceCase` ile türetilir; sayfa başlığı değişirse liste de değişir.
+- **Kurum türü:** `kurum` profilinde liste artık “Görevlendirme…” değil, sayfadaki “Talep, incelemenin konusu ve sınırları” başlığını gösterir.
+- **Düzen:** kısa ad uydurması yok; 27 bölüm aynı cümle biçiminde. Satır ipucu tam başlığı ve önerilen grubu gösterir.
+- **Yerleşim:** iskelet sütunu `minmax(232px, 300px)`; uzun başlık 5 satır yerine 2–3 satırda sığar (kırpma yok).
+- **Kanıt:** `birim [127b]` — 27 bölüm için liste adı = sayfa başlığı, tekrar yok, kurum ve özel başlık; `rapor`, `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** rapor metni, başlıkları, numaraları ve üç çıktı değişmez; yalnız iskelet listesi.
 
 ## v2.436 — Bölüm anahtarları anlamlı adlara taşındı
 

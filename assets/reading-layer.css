@@ -3339,7 +3339,7 @@ input::placeholder, textarea::placeholder {
    ============================================================================ */
 .report-workspace {
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: minmax(232px, 300px) minmax(0, 1fr);
   gap: 12px;
   align-items: start;
   min-height: 0;

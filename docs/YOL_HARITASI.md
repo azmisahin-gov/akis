@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.436.**
+yazılır. **Güncel sürüm: v2.437.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.436):** **v2.436 uygulandı** (anahtar göçü).
-> v2.401–v2.435 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.437 `questions`** (soru fallback’i merci türüne göre).
+> **DURUM (mevcut v2.437):** **v2.437 uygulandı** (bölüm listesi tek kaynak).
+> v2.401–v2.436 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.438 `assignment`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.437 — Bölüm listesi tek kaynak (TAMAMLANDI)
+- **Ad:** iskelet listesi = sayfa başlığı; statik kısa ad listesi kaldırıldı.
+- **Kurum:** `kurum` profilinde liste “Talep, incelemenin konusu ve sınırları”.
+- **Yerleşim:** iskelet sütunu `minmax(232px, 300px)`; uzun başlık sarar.
+- **Nöbetçi:** `birim [127b]` (27 bölüm + kurum + özel başlık), `rapor`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.436 — Anahtar göçü (TAMAMLANDI)
 - **Adlar:** s1…s6 → assignment/questions/examinedItems/method/findings/conclusion; kapak→cover, toc→contents.
 - **Göç:** sıra/görünürlük/başlık/arşiv/profil korunur; eski anahtar alias ile okunur.

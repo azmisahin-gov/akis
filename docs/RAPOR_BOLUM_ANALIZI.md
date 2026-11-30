@@ -708,7 +708,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.434 | `toc` (içindekiler; sayfa numarası yok) | **uygulandı** |
 | v2.435 | **sıra/tutarlılık** — içindekiler künyeden önce, hedefler, başlık testi | **uygulandı** |
 | v2.436 | **anahtar göçü** — `s1…s6`/`kapak`/`toc` → anlamlı adlar | **uygulandı** |
-| v2.437+ | `questions`, `examinedItems`, … `signature` | sırada |
+| v2.437 | **bölüm listesi** — liste adı = sayfa başlığı (tek kaynak) | **uygulandı** |
+| v2.438+ | `assignment`, `questions`, … `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

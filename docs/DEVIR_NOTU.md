@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.436 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.437 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.436** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3063 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
-| Git | `main` = `origin/main` = `397f214` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.436** |
+| Sürüm | **v2.437** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3120 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
+| Git | `main` = `origin/main` (push sonrası) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.437** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -45,6 +45,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.434 | `contents` | İsteğe bağlı içindekiler, sayfa numarası yok |
 | v2.435 | sıra/tutarlılık | İçindekiler künyeden önce; başlık eşitliği testi; hedefler |
 | v2.436 | anahtar göçü | `s1…s6`/`kapak`/`toc` → anlamlı adlar (alias ile göç) |
+| v2.437 | bölüm listesi | Liste adı = sayfa başlığı (tek kaynak); kurum profili; sütun genişliği |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -88,7 +89,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 4. Sıradaki iş — v2.437 `assignment`
+## 4. Sıradaki iş — v2.438 `assignment`
 
 **Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
 doğrulanır.) Sıra: **#4 → #27**, atlamadan.
@@ -127,21 +128,20 @@ doğrulanır.) Sıra: **#4 → #27**, atlamadan.
 
 | Sürüm | Bölüm | Sürüm | Bölüm |
 |---|---|---|---|
-| **v2.437** | `assignment` | v2.449 | `levels` |
-| v2.438 | `questions` | v2.450 | `answers` |
-| v2.439 | `examinedItems` | v2.451 | `limits` |
-| v2.440 | `method` | v2.452 | `conclusion` |
-| v2.441 | `origin` | v2.453 | `tech` |
-| v2.442 | `packagingRecord` | v2.454 | `handoverRecord` |
-| v2.443 | `embeddedInfo` | v2.455 | `fileInventory` |
-| v2.444 | `acquisition` | v2.456 | `custodyLog` |
-| v2.445 | `integrity` | v2.457 | `notationKey` |
-| v2.446 | `findings` | v2.458 | `legalBasis` |
-| v2.447 | `readingText` | v2.459 | `signature` |
-| v2.448 | `speakers` | | |
+| **v2.438** | `assignment` | v2.439 | `questions` |
+| v2.440 | `examinedItems` | v2.441 | `method` |
+| v2.442 | `origin` | v2.443 | `packagingRecord` |
+| v2.444 | `embeddedInfo` | v2.445 | `acquisition` |
+| v2.446 | `integrity` | v2.447 | `findings` |
+| v2.448 | `readingText` | v2.449 | `speakers` |
+| v2.450 | `speakerDurations` | v2.451 | `levels` |
+| v2.452 | `answers` | v2.453 | `limits` |
+| v2.454 | `conclusion` | v2.455 | `tech` |
+| v2.456 | `handoverRecord` | v2.457 | `fileInventory` |
+| v2.458 | `custodyLog` | v2.459 | `notationKey` |
+| v2.460 | `legalBasis` | v2.461 | `signature` |
 
-`speakerDurations` sıraya göre v2.448’den sonra; tabloda yer darsa bir sonraki sürüme
-kaydırılabilir (sıra bozulmaz, yalnız sürüm numarası artar).
+Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ---
 

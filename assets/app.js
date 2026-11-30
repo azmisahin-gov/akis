@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.436';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.436';
-import { HELP_HTML } from './help-content.js?v=2.436';
+} from './schema.js?v=2.437';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.437';
+import { HELP_HTML } from './help-content.js?v=2.437';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.436';
+const APP_VERSION = '2.437';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -16048,42 +16048,21 @@ function moveSectionRelative(key, target, mode) {
 
 // Yazarken yalnız modeli günceller (odak kaybolmasın); önizleme `change`te
 // tazelenir. `setReportLayout` gibi her tuşta yeniden çizmez.
-// Arayüz etiketi (kısa). Rapor başlığı `REPORT_SECTION_DEFS.title`ten gelir;
-// buradaki kısa etiket yalnız iskelet panelinde kullanılır.
-const REPORT_UI_LABELS = {
-  assignment: 'Görevlendirme, incelemenin konusu ve sınırları',
-  questions: 'Cevaplanacak sorular',
-  examinedItems: 'Maddi unsurlar',
-  method: 'İnceleme yöntemi',
-  origin: 'Kayıt kökeni ve teslim zinciri',
-  embeddedInfo: 'Dosyaya gömülü bilgiler',
-  acquisition: 'Delil edinme ve doğrulama',
-  integrity: 'Orijinalin korunması / bütünlük',
-  findings: 'Kayıt bazında bulgular',
-  readingText: 'Okuma metni',
-  speakers: 'Konuşmacılar',
-  speakerDurations: 'Konuşmacı süreleri',
-  levels: 'Ses seviyesi ölçümü',
-  answers: 'Soruların cevapları',
-  limits: 'Teknik sınırlılıklar',
-  conclusion: 'Gerekçeli sonuç',
-  tech: 'Teknik özellikler ve ortam',
-  handoverRecord: 'Materyal teslim ve iade tutanağı',
-  fileInventory: 'Dosya teknik envanteri',
-  custodyLog: 'Zincirleme muhafaza / işlem günlüğü',
-  notationKey: 'Deşifre gösterim anahtarı',
-  legalBasis: 'Hukuki ve yöntemsel dayanaklar',
-  signature: 'İmza ve alt bilgi'
-};
+// Arayüz etiketi (kısa). TEK KAYNAK: rapor başlığı (`reportSectionTitle`).
+// Liste adı sayfadaki başlığın aynısıdır; yalnız varsayılan başlık cümle
+// biçimine çevrilir. Kullanıcı başlığı yazdığı gibi korunur.
 function reportUiLabel(c, key) {
   // Serbest blok: başlık yoksa yalnız arayüzde "Yeni bölüm" (rapora girmez).
   if (isFreeBlockKey(key)) {
     const b = reportBlockByKey(c, key);
     return (b && b.title) || 'Yeni bölüm';
   }
-  // Kullanıcı başlığı düzenlediyse iskelette O görünür (yoksa kısa arayüz etiketi).
+  // Kullanıcı başlığı düzenlediyse iskelette O görünür.
   const custom = c && c.report && c.report.titles && c.report.titles[key];
-  const base = (typeof custom === 'string' && custom.trim()) || REPORT_UI_LABELS[key] || reportSectionTitle(c, key);
+  const base =
+    typeof custom === 'string' && custom.trim()
+      ? custom.trim()
+      : trSentenceCase(reportSectionTitle(c, key));
   const label = reportNumberLabelMap(c)[key];
   return label ? `${label} · ${base}` : base;
 }
@@ -16199,7 +16178,7 @@ function renderReportSections(c) {
     // v2.366 — Başlık bir DÜĞMEDİR: tıklayınca o bölüm belgede açılır.
     // Kutucuk yalnız aç/kapa yapar; düzenleme sırasında (input/textarea içeren
     // satırda) düğme kullanılmaz (iç içe etkileşim olmaz).
-    const groupTip = isFreeBlockKey(key) ? '' : ` · Önerilen grup: ${sectionGroupLabel(key)}`;
+    const groupTip = isFreeBlockKey(key) ? '' : ` · ${reportHeadingText(c, key)} · Önerilen grup: ${sectionGroupLabel(key)}`;
     const inner = editing
       ? label
       : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git${esc(groupTip)}">${label}</button>`;
@@ -18128,6 +18107,12 @@ function trTitleCase(text) {
     .filter(Boolean)
     .map((w) => w.charAt(0).toLocaleUpperCase('tr-TR') + w.slice(1))
     .join(' ');
+}
+
+/** Türkçe cümle biçimi: `TEKNİK BİLGİLER` → `Teknik bilgiler`. */
+function trSentenceCase(text) {
+  const s = String(text || '').trim().toLocaleLowerCase('tr-TR');
+  return s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : '';
 }
 
 function letterAnnexLabel(item) {
@@ -26453,6 +26438,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.437': {
+    title: 'Bölüm listesi tek kaynak: liste adı = sayfa başlığı',
+    body:
+      'Rapor iskeletindeki bölüm listesi artık sayfadaki başlığın aynısını gösterir. Önceden bazı satırlar kısa adla (“Cevaplanacak sorular”, “Maddi unsurlar”, “Ses seviyesi ölçümü”), bazıları tam başlıkla (“KAPAK”) karışık görünüyordu; artık 27 bölümün tamamı aynı düzende ve sayfa başlığıyla aynı sözcüklerle yazılır. Kullanıcı bir başlığı kendisi düzenlediyse o başlık aynen korunur. Kurum profilinde liste “Talep, incelemenin konusu ve sınırları” der; sayfa da aynı başlığı taşır. Uzun başlıklar için iskelet sütunu genişletildi; metin kırpılmaz, sarar. Rapor metni, başlıkları, numaraları ve üç çıktı değişmez.'
+  },
   '2.436': {
     title: 'Bölüm anahtarları anlamlı adlara taşındı',
     body:
