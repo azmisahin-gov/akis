@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.446.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.447.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.447 — Bulgular bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Kullanıcıya yansıyan bir değişiklik yok. Bulgular bölümü denetlendi: kayıt başlığı, süre/biçim satırı, konuşmacı tablosu, deşifre tablosu, dolgu/dil uyarıları ve belirsiz okuma notu üç çıktıda aynı. Bölüm kapatılınca üç çıktıda da yok; okuma metni bağımsız kalır. Kayıt yokken dürüst cümle yazar.
+
+- **Denetim:** `rapor` Senaryo 93 (kapalı, veri yok, uyarılar, başlıklar, üç çıktı); Senaryo 75 (kayıt başlığı eşitliği).
+- **Tekrar:** Okuma metni ayrı ve isteğe bağlı bölümdür; giriş cümlesi tekrarı açıklar (§8 kararı).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.446 — Bütünlük bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Kullanıcıya yansıyan bir değişiklik yok. Bütünlük bölümü (varsayılan kapalı) denetlendi: açıkken SHA-256, doğrulama ve delil günlüğü durumu üç çıktıda aynı; kapalıyken üç çıktıda da yok ve numara boşluğu kalmıyor; malzeme yokken bölüm çizilmiyor. Bu davranışı koruyan kapsam testi eklendi.

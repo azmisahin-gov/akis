@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.446.**
+yazılır. **Güncel sürüm: v2.447.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.446):** **v2.446 uygulandı** (Bütünlük bölümü).
-> v2.401–2.445 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.447 `findings`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.447):** **v2.447 uygulandı** (Bulgular bölümü).
+> v2.401–2.446 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.448 `readingText`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.447 — Bulgular bölümü (TAMAMLANDI)
+- **Denetim:** `rapor` Senaryo 93 (kapalı, veri yok, uyarılar, başlıklar, üç çıktı); Senaryo 75 (kayıt başlığı eşitliği).
+- **Tekrar:** Okuma metni ayrı ve isteğe bağlı bölümdür; giriş cümlesi tekrarı açıklar (§8 kararı).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.446 — Bütünlük bölümü (TAMAMLANDI)
 - **Denetim:** `rapor` Senaryo 92 (kapalı, açık, hash yok, günlük boş, malzeme yok, numara).
 - **Sonuç:** ürün davranışı değişmedi; mevcut davranış testle sabitlendi.

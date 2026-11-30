@@ -3028,5 +3028,33 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`bütünlük malzeme yok: bölüm yok (${name})`, !out.includes('ORİJİNALİN KORUNMASI'), '');
   }
 }
+// Senaryo 93 (v2.447): BULGULAR — kapalı hâl, veri yok, tüm deşifre
+// sütunları kapalı, uyarılar; üç çıktı aynı.
+{
+  console.log('\n[Senaryo 93] bulgular: kapalı, veri yok, sütun kapalı (v2.447)');
+  const S = __schemaMod;
+  const base = withMaterial({ hallucinationWarning: 'Dolgu uyarısı.', languageWarning: 'Dil uyarısı.' });
+  const H = htmlText(S.normalizeCase(base)), U = await udfText(S.normalizeCase(base)), D = await docxText(S.normalizeCase(base));
+  checkShared('bulgular uyarı 1', 'Dolgu uyarısı.', H, U, D);
+  checkShared('bulgular uyarı 2', 'Dil uyarısı.', H, U, D);
+  checkShared('bulgular kayıt başlığı', 'KAYIT-01', H, U, D);
+  checkShared('bulgular konuşmacı başlığı', REPORT_TEXT.recordSpeakersHeading, H, U, D);
+  checkShared('bulgular deşifre başlığı', REPORT_TEXT.recordTranscriptHeading, H, U, D);
+
+  const off = S.normalizeCase({ ...base, report: { sections: { findings: false, readingText: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`bulgular kapalı: başlık yok (${name})`, !out.includes('KAYIT BAZINDA BULGULAR'), '');
+    check(`bulgular kapalı: deşifre tablosu yok (${name})`, !out.includes('merhaba'), '');
+    check(`bulgular kapalı: okuma metni de kapalı (${name})`, !out.includes('OKUMA METNİ'), '');
+  }
+
+  const onlyReading = S.normalizeCase({ ...base, report: { sections: { findings: false } } });
+  checkShared('bulgular kapalı: okuma metni bağımsız', 'OKUMA METNİ', htmlText(onlyReading), await udfText(onlyReading), await docxText(onlyReading));
+  const noMat = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HM = htmlText(noMat), UM = await udfText(noMat), DM = await docxText(noMat);
+  checkShared('bulgular veri yok', REPORT_TEXT.noMaterials, HM, UM, DM);
+
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

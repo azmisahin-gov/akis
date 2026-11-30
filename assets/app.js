@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.446';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.446';
-import { HELP_HTML } from './help-content.js?v=2.446';
+} from './schema.js?v=2.447';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.447';
+import { HELP_HTML } from './help-content.js?v=2.447';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.446';
+const APP_VERSION = '2.447';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26496,6 +26496,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.447': {
+    title: 'Bulgular bölümü denetimi',
+    body:
+      'Kullanıcıya yansıyan bir değişiklik yok. Bulgular bölümü denetlendi: kayıt başlığı, süre/biçim satırı, konuşmacı tablosu, deşifre tablosu, dolgu/dil uyarıları ve belirsiz okuma notu üç çıktıda aynı. Bölüm kapatılınca üç çıktıda da yok; okuma metni bağımsız kalır. Kayıt yokken dürüst cümle yazar.'
+  },
   '2.446': {
     title: 'Bütünlük bölümü denetimi',
     body:
