@@ -2009,7 +2009,7 @@ console.log('\n[2ce] Okuma metni bağımsız bölüm (v2.234)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('reading gövde sırasında (s5 sonrası)', /REPORT_BODY_ORDER = \[[\s\S]*?'s5',[\s\S]*?'readingText'/.test(schema));
+  check('reading gövde sırasında (s5 sonrası)', /REPORT_BODY_ORDER = \[[\s\S]*?'findings',[\s\S]*?'readingText'/.test(schema));
   // v2.261: göç tek kural — eksik anahtar kanonik komşusuna girer.
   check(
     'eski kayıt göçü: eksik bölüm kanonik komşusuna girer',
@@ -3090,8 +3090,8 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
 {
   const app = read('assets/app.js');
   // KULLANICI BULGUSU: "tek paragraf kalan sayfa" + "son iki satır tek başına".
-  check('zorunlu sayfa sonu yalnız s5/s6', /REPORT_PAGE_BREAK_KEYS = new Set\(\['s5', 's6'\]\)/.test(app));
-  check('s1–s4 zorunlu sayfa sonu DEĞİL', !/REPORT_PAGE_BREAK_KEYS = new Set\(\['s1'/.test(app));
+  check('zorunlu sayfa sonu yalnız s5/s6', /REPORT_PAGE_BREAK_KEYS = new Set\(\['findings', 'conclusion'\]\)/.test(app));
+  check('s1–s4 zorunlu sayfa sonu DEĞİL', !/REPORT_PAGE_BREAK_KEYS = new Set\(\['assignment'/.test(app));
   check('tutanak zorunlu sayfa sonu DEĞİL', !/REPORT_PAGE_BREAK_KEYS = new Set\(\[[^\]]*handoverRecord/.test(app));
   check('paragraf bölünmez (keepLines)', /keepLines = false/.test(app) && /<w:keepLines\/>/.test(app));
   check('tablo son satırı nota bağlanır (keepLast)', /keepLast = false/.test(app) && /keep: keepLast && !isHead/.test(app));
@@ -3157,7 +3157,7 @@ console.log('\n[2em] Bölüm arşivi (v2.389)');
       /export function reportSectionArchived/.test(schema) &&
       /export const DEFAULT_ARCHIVED_SECTIONS/.test(schema)
   );
-  check('arşiv her koşulda kapalı', /if \(reportSectionArchived\(c, key\)\) return false;/.test(app));
+  check('arşiv her koşulda kapalı', /if \(reportSectionArchived\(c, (?:key|k)\)\) return false;/.test(app));
   check('arşiv profille açılmaz', /normalizeReportArchived\(c\.report\.archived\)\)\) c\.report\.sections\[k\] = false;/.test(app));
   check('arşiv revizyona girer', /archived: normalizeReportArchived\(r\.archived\)/.test(app));
   check('arşivli bölüm listeden çıkar', /if \(reportSectionArchived\(c, key\)\) continue;/.test(app));

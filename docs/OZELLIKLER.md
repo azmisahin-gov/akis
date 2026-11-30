@@ -1,4 +1,4 @@
-# Özellikler (v2.435 — mevcut durum)
+# Özellikler (v2.436 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -205,7 +205,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 ## Belge akışı: boş sayfa, tablo notu, kısa durum (v2.384)
 
-- **Kısa bölümler akar.** Zorunlu sayfa sonu yalnız **s5** (bulgular/transkript) ve **s6** (sonuç); ilk dört bölüm ve materyal tutanağı aynı akışta. “Tek paragraf kalan sayfa” oluşmaz.
+- **Kısa bölümler akar.** Zorunlu sayfa sonu yalnız **findings** (bulgular/transkript) ve **conclusion** (sonuç); ilk dört bölüm ve materyal tutanağı aynı akışta. “Tek paragraf kalan sayfa” oluşmaz.
 - **Tablo notu tabloyla kalır.** `wTable(..., {keepLast:true})` son satırı izleyen nota bağlar; `wP(..., {keepLines:true})` notun sayfa arasında bölünmesini önler. Envanter gibi dış notlu bloklar `recordBlockXml(..., {noteAfter:true})` kullanır.
 - **Belirsiz okuma:** kanıt tablosunda kısa **“Belirsiz okuma”**; iki okuma ve seçim tablo altındaki **“Belirsiz okumalar”** notunda tam yazılır (`reviewTableText`, `ambiguousSegmentNotes`). Belirsizlik gizlenmez.
 
@@ -1430,6 +1430,15 @@ cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktıların
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
 
+## Anlamlı bölüm anahtarları (v2.436)
+
+Bölüm anahtarları artık **anlamlı**: `s1…s6` → `assignment`, `questions`,
+`examinedItems`, `method`, `findings`, `conclusion`; `kapak` → `cover`,
+`toc` → `contents`. Eski dosyalar **alias** ile okunur: sıra, görünürlük, başlık,
+arşiv ve kullanıcı profilleri **kaybolmaz** (göç testi: `sema`). Kullanıcı
+anahtarları görmez; belgede başlık görünür. Diğer anahtarlar (`origin`, `levels`,
+`answers`, `limits`…) zaten anlamlı olduğu için **değişmedi**.
+
 ## Sıra tek kaynak (v2.435)
 
 Bölüm sırası artık **tek yerden** gelir: `REPORT_BODY_ORDER` ile
@@ -1437,7 +1446,7 @@ Bölüm sırası artık **tek yerden** gelir: `REPORT_BODY_ORDER` ile
 **kapak → içindekiler → künye → görevlendirme → …**. İçindekiler numaralı
 içeriğin önündedir. Ayrıca sütun başlığı iki listesi (`REPORT_TEXT.*Headers` ile
 `REPORT_COLUMN_LABELS`) eşitliği **testle** korunur; düzenleyicide eksik kalan
-“veriye git” hedefleri (`packagingRecord`, `s5`, `legalBasis`) tamamlandı.
+“veriye git” hedefleri (`packagingRecord`, `findings`, `legalBasis`) tamamlandı.
 Koruyan test: `birim [90a]` + sıra testleri.
 
 ## İçindekiler (v2.434)

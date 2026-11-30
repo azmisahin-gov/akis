@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.435.**
+yazılır. **Güncel sürüm: v2.436.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.435):** **v2.435 uygulandı** (sıra tek kaynak).
-> v2.401–v2.434 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.436 `s2`** (soru fallback’i merci türüne göre).
+> **DURUM (mevcut v2.436):** **v2.436 uygulandı** (anahtar göçü).
+> v2.401–v2.435 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.437 `questions`** (soru fallback’i merci türüne göre).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.436 — Anahtar göçü (TAMAMLANDI)
+- **Adlar:** s1…s6 → assignment/questions/examinedItems/method/findings/conclusion; kapak→cover, toc→contents.
+- **Göç:** sıra/görünürlük/başlık/arşiv/profil korunur; eski anahtar alias ile okunur.
+- **Nöbetçi:** `sema` (581, göç testi), `birim` (3063), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.435 — Sıra tek kaynak (TAMAMLANDI)
 - **Sıra:** kapak → İÇİNDEKİLER → KÜNYE → GÖREVLENDİRME… (şema + gövde aynı).
 - **Test:** başlık kaynağı eşitliği (13 tablo) + sıra testleri.

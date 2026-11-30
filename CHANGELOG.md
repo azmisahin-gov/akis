@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.435.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.436.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.436 — Bölüm anahtarları anlamlı adlara taşındı
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**; rapor metni, sıra ve numaralar aynıdır. İç adlandırma temizlendi: `s1…s6` → `assignment`, `questions`, `examinedItems`, `method`, `findings`, `conclusion`; `kapak` → `cover`, `toc` → `contents`.
+
+- **Göç:** eski dosyalarda bölüm sırası, açık/kapalı durumu, düzenlenmiş başlıklar, arşiv ve **kayıtlı profiller** yeni anahtarlara taşınır (veri kaybı yok).
+- **Alias:** `REPORT_KEY_ALIASES` tek yerde; `reportSectionOn`, `reportBlockRenders`, `reportSectionTitle`, `reportHeadingText`, arşiv sorgusu eski anahtarı da kabul eder.
+- **Kanıt:** `sema` göç testi (10 kontrol, 581 şema); `birim` (3063), `rapor`, `tasarim`, `surum` yeşil.
+- **Sınır:** belge metni/numarası değişmez; anahtarlar kullanıcıya görünmez.
 
 ## v2.435 — Sıra tek kaynak: içindekiler künyenin önünde
 

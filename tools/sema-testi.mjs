@@ -1748,10 +1748,10 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
     REPORT_SECTION_KEYS.every((k) => emptyCase().report.sections[k] === defMap[k])
   );
   // Eksik anahtar varsayılana döner; kapalı anahtar korunur.
-  const norm = normalizeReportSections({ origin: false, s6: false });
-  ok('normalize: kapalı anahtar korunur', norm.origin === false && norm.s6 === false);
-  ok('normalize: eksik anahtar varsayılan açık', norm.speakers === true && norm.s1 === true);
-  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).s1 === true);
+  const norm = normalizeReportSections({ origin: false, conclusion: false });
+  ok('normalize: kapalı anahtar korunur', norm.origin === false && norm.conclusion === false);
+  ok('normalize: eksik anahtar varsayılan açık', norm.speakers === true && norm.assignment === true);
+  ok('normalize: bozuk girdi varsayılana döner', normalizeReportSections(null).assignment === true);
   // Bilinmeyen anahtar (ileri uyum) silinmez.
   ok('normalize: bilinmeyen anahtar korunur', normalizeReportSections({ futureKey: false }).futureKey === false);
   // normalizeCase bölüm tercihini DÜŞÜRMEMELİ (v2.212 dersi).
@@ -1761,7 +1761,7 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   });
   ok('normalizeCase: bölüm tercihi korunur (origin=false)', nc.report.sections.origin === false);
   ok('normalizeCase: bölüm tercihi korunur (reviewSummary=false)', nc.report.sections.reviewSummary === false);
-  ok('normalizeCase: eksik bölüm açık', nc.report.sections.s1 === true);
+  ok('normalizeCase: eksik bölüm açık', nc.report.sections.assignment === true);
   // v2.221 — Sayfalı önizleme: varsayılan kapalı, açık tercih korunur.
   ok('emptyCase.report.pageView varsayılan kapalı', emptyCase().report.pageView === false);
   ok('normalizeCase: pageView=true korunur', normalizeCase({ id: 'cy', report: { pageView: true } }).report.pageView === true);
@@ -1786,18 +1786,18 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   ok('profil tanımları dört tane', REPORT_PRESET_DEFS.length === 4);
   ok('profil: 56.12 sırası şemada', Array.isArray(REPORT_SABLON_ORDER) && REPORT_SABLON_ORDER.length >= 20);
   const sab = reportPresetLayout('sablon');
-  ok('profil: 56.12 sıra yazar', Array.isArray(sab.order) && sab.order.indexOf('s5') < sab.order.indexOf('limits'));
-  ok('profil: 56.12 soru listesini kapatır', sab.sections.s2 === false && sab.sections.handoverRecord === true);
+  ok('profil: 56.12 sıra yazar', Array.isArray(sab.order) && sab.order.indexOf('findings') < sab.order.indexOf('limits'));
+  ok('profil: 56.12 soru listesini kapatır', sab.sections.questions === false && sab.sections.handoverRecord === true);
   ok('profil: full tüm bölümler açık', REPORT_SECTION_KEYS.every((k) => reportSectionsForPreset('full')[k] === true));
   ok(
     'profil: standard = varsayılan',
     JSON.stringify(reportSectionsForPreset('standard')) === JSON.stringify(emptyReportSections())
   );
   const mn = reportSectionsForPreset('minimal');
-  ok('profil: minimal çekirdek açık', mn.s1 === true && mn.s5 === true && mn.signature === true);
+  ok('profil: minimal çekirdek açık', mn.assignment === true && mn.findings === true && mn.signature === true);
   ok('profil: minimal ayrıntı kapalı', mn.handoverRecord === false && mn.origin === false && mn.tech === false);
   const unk = reportSectionsForPreset('bilinmeyen');
-  ok('profil: bilinmeyen ad → standart', unk.s1 === true && unk.handoverRecord === true);
+  ok('profil: bilinmeyen ad → standart', unk.assignment === true && unk.handoverRecord === true);
   // v2.409 — Künye: `annexList` ölü alanı tamamen kaldırıldı.
   ok('emptyCase: annexList alanı yok', !('annexList' in emptyCase().report));
   const nk = normalizeCase({ id: 'ck', report: { impartiality: 'Engel yok', annexList: 'EK-1' } });
@@ -1814,19 +1814,19 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   const old = normalizeCase({
     id: 'old',
     report: {
-      annexPlacement: { s5: true, origin: 'ek7', speakers: 'ek8' },
+      annexPlacement: { findings: true, origin: 'ek7', speakers: 'ek8' },
       layout: {
         annexOrder: ['ek1', 'x1'],
         annexes: { x1: true },
         annexMeta: { x1: { title: 'UZMAN NOTU', content: 'Eski ek metni', note: 'Not' } }
       },
-      sections: { s5: false, origin: false, speakers: false },
+      sections: { findings: false, origin: false, speakers: false },
       blocks: []
     }
   });
   ok(
     'göç: eke taşınan bölümler gövdeye açılır',
-    old.report.sections.s5 === true && old.report.sections.origin === true && old.report.sections.speakers === true
+    old.report.sections.findings === true && old.report.sections.origin === true && old.report.sections.speakers === true
   );
   ok('göç: annexPlacement kaldırılır', !('annexPlacement' in old.report));
   ok(
@@ -1956,5 +1956,35 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('geçersiz tablo varsayılana döner', n3.tableTheme, 'neutral');
   eq('tercih listeleri', REPORT_TABLE_THEMES.length === 2, true);
 }
+// v2.436 — ANAHTAR GÖÇÜ: eski `s1…s6`, `kapak`, `toc` yeni anlamlı adlara
+// taşınır. Sıra, görünürlük, başlık, arşiv ve PROFİL verisi KAYBOLMAZ.
+{
+  const n = normalizeCase({
+    report: {
+      sections: { s1: false, s2: true, kapak: true },
+      titles: { s1: 'ESKİ BAŞLIK' },
+      archived: { s5: true },
+      layout: { order: ['s1', 's2', 's5'], parent: {} },
+      userProfiles: [
+        { id: 'p1', name: 'Profil', sections: { s1: false }, titles: { s2: 'X' }, order: ['s1', 's2'] }
+      ]
+    }
+  });
+  eq('göç: sections.assignment', n.report.sections.assignment, false);
+  eq('göç: sections.questions', n.report.sections.questions, true);
+  eq('göç: sections.cover', n.report.sections.cover, true);
+  eq('göç: titles', n.report.titles.assignment, 'ESKİ BAŞLIK');
+  eq('göç: archived', n.report.archived.findings, true);
+  eq(
+    'göç: order',
+    ['assignment', 'questions', 'findings'].every((k) => n.report.layout.order.includes(k)),
+    true
+  );
+  eq('göç: eski anahtar kalmadı (sections)', 's1' in n.report.sections, false);
+  eq('göç: eski anahtar kalmadı (archived)', 's5' in n.report.archived, false);
+  eq('göç: profil sections', n.report.userProfiles[0].sections.assignment, false);
+  eq('göç: profil titles', n.report.userProfiles[0].titles.questions, 'X');
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);
 process.exit(failed === 0 ? 0 : 1);

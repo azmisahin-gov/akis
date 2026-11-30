@@ -4242,11 +4242,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   console.log('\n[82] Rapor iskeleti: sıra, numara, ekler, revizyon (v2.227)');
   const c = T.emptyCaseForTest({ id: 'cRep' });
   // v2.433: KAPAK (varsayılan kapalı) sırada ilk; kimlik ondan sonra.
-  eq('varsayılan sıra KAPAK ile başlar', T.reportBodyOrder(c)[0], 'kapak');
-  eq('varsayılan sıra İÇİNDEKİLER ikinci', T.reportBodyOrder(c)[1], 'toc');
+  eq('varsayılan sıra KAPAK ile başlar', T.reportBodyOrder(c)[0], 'cover');
+  eq('varsayılan sıra İÇİNDEKİLER ikinci', T.reportBodyOrder(c)[1], 'contents');
   eq('varsayılan sıra KÜNYE üçüncü', T.reportBodyOrder(c)[2], 'identity');
   eq('varsayılan numara künye=1', T.reportNumberMap(c).identity, 1);
-  eq('varsayılan numara s1=2', T.reportNumberMap(c).s1, 2);
+  eq('varsayılan numara s1=2', T.reportNumberMap(c).assignment, 2);
   // v2.283: numara YALNIZ ÇİZİLEN bölüme verilir. Soru yoksa "Cevaplar"
   // çizilmez → numara almaz ve numarada boşluk kalmaz (eski hata: 5 → 7).
     eq('soru yoksa answers numara almaz', T.reportNumberMap(c).answers, undefined);
@@ -4257,39 +4257,39 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('kapalı bütünlük numara almaz', T.reportNumberMap(c).integrity, undefined);
   // v2.431: KÜNYE 1. bölüm; s1 → 2, origin → 6.
   eq('künye başlığı numaralı', T.reportHeadingText(c, 'identity'), '1. KÜNYE');
-  eq('varsayılan başlık numaralı', T.reportHeadingText(c, 's1'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('varsayılan başlık numaralı', T.reportHeadingText(c, 'assignment'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
   eq('yardımcı bölüm de numaralı', T.reportHeadingText(c, 'origin'), '6. KAYIT KÖKENİ VE TESLİM ZİNCİRİ');
 
   // s3 kapatılınca numara boşluğu OLMAZ: s4 → 3, s7 → 6.
-  const c2 = T.emptyCaseForTest({ id: 'cRep2', report: { sections: { s3: false } } });
-  eq('s3 kapalı: s4 numarası 4', T.reportNumberMap(c2).s4, 4);
+  const c2 = T.emptyCaseForTest({ id: 'cRep2', report: { sections: { examinedItems: false } } });
+  eq('s3 kapalı: s4 numarası 4', T.reportNumberMap(c2).method, 4);
   eq(
     's3 kapalı: s4 başlığı yeniden numaralandı',
-    T.reportHeadingText(c2, 's4'),
+    T.reportHeadingText(c2, 'method'),
     '4. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR'
   );
 
   // Sıra değişince numara sıraya göre verilir.
   // Tam sıra üzerinde takas: kullanıcı s1/s2 yerini değiştirir.
   const swap = T.REPORT_BODY_ORDER.slice();
-  const i1 = swap.indexOf('s1');
-  const i2 = swap.indexOf('s2');
-  swap[i1] = 's2';
-  swap[i2] = 's1';
+  const i1 = swap.indexOf('assignment');
+  const i2 = swap.indexOf('questions');
+  swap[i1] = 'questions';
+  swap[i2] = 'assignment';
   const c3 = T.emptyCaseForTest({ id: 'cRep3', report: { layout: { order: swap } } });
-  eq('sıra: s2 numarası 2', T.reportNumberMap(c3).s2, 2);
-  eq('sıra: s1 numarası 3', T.reportNumberMap(c3).s1, 3);
+  eq('sıra: s2 numarası 2', T.reportNumberMap(c3).questions, 2);
+  eq('sıra: s1 numarası 3', T.reportNumberMap(c3).assignment, 3);
 
 
   // Düzen normalizasyonu: bilinmeyen atılır, yinelenen tekilleşir, eksik eklenir.
   const nl = T.normalizeReportLayout({
-    order: ['s2', 'yok', 's2'],
+    order: ['questions', 'yok', 'questions'],
     annexes: { ek1: false },
     annexOrder: ['ek1'],
     annexMeta: { x1: { content: 'x' } }
   });
   eq('normalize: bilinmeyen anahtar atılır', nl.order.includes('yok'), false);
-  eq('normalize: yinelenen tekilleşir', nl.order.filter((k) => k === 's2').length, 1);
+  eq('normalize: yinelenen tekilleşir', nl.order.filter((k) => k === 'questions').length, 1);
   eq('normalize: eksik bölümler eklenir', nl.order.length, T.REPORT_BODY_ORDER.length);
   eq('normalize: eski ek alanları düşer', !('annexes' in nl) && !('annexOrder' in nl) && !('annexMeta' in nl), true);
 
@@ -4298,13 +4298,13 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const snap = T.reportSnapshot(c5);
   eq('anlık görüntü düzen taşır', Array.isArray(snap.layout.order), true);
   eq('anlık görüntü kanıt taşımaz', 'materials' in snap, false);
-  c5.report.sections.s1 = false;
+  c5.report.sections.assignment = false;
   c5.report.methodText = 'Yeni yöntem';
   const diff = T.reportSnapshotDiff(c5, snap);
   eq('fark: bölüm görünürlüğü', diff.includes('Bölüm görünürlüğü'), true);
   eq('fark: inceleme yöntemi', diff.includes('İnceleme yöntemi'), true);
   T.applyReportSnapshot(c5, snap);
-  eq('geri yükleme s1 açar', c5.report.sections.s1, true);
+  eq('geri yükleme s1 açar', c5.report.sections.assignment, true);
   eq('geri yükleme yöntemi temizler', c5.report.methodText, '');
   eq('revizyon listesi varsayılan boş', Array.isArray(c5.report.revisions), true);
 }
@@ -4317,8 +4317,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('moveInList: nesne anahtarı', M.moveInList([{ key: 'a' }, { key: 'b' }], 'b', -1).map((x) => x.key).join(''), 'ba');
   eq(
     'mainSectionNumbers: kapalı atlanır',
-    JSON.stringify(M.mainSectionNumbers(['s1', 's2', 's3'], (k) => k !== 's2', ['s1', 's2', 's3'])),
-    JSON.stringify({ s1: 1, s3: 2 })
+    JSON.stringify(M.mainSectionNumbers(['assignment', 'questions', 'examinedItems'], (k) => k !== 'questions', ['assignment', 'questions', 'examinedItems'])),
+    JSON.stringify({ assignment: 1, examinedItems: 2 })
   );
   eq('revisionDigest: anahtar sırası bağımsız', M.revisionDigest({ a: 1, b: 2 }), M.revisionDigest({ b: 2, a: 1 }));
   const groups = M.compareRevisionGroups({ a: 1 }, { a: 2 }, { a: 'A', b: 'B' });
@@ -4329,7 +4329,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [84] Rapor iskeleti kategori haritası (v2.229) — filtre yalnız görünürlük.
 {
   eq('reportSectionCategory tanımlı', typeof T.reportSectionCategory, 'function');
-  eq('s3 main', T.reportSectionCategory('s3'), 'main');
+  eq('s3 main', T.reportSectionCategory('examinedItems'), 'main');
   eq('readingText main (5. içinde)', T.reportSectionCategory('readingText'), 'main');
   eq('origin tech', T.reportSectionCategory('origin'), 'tech');
   eq('signature closing', T.reportSectionCategory('signature'), 'closing');
@@ -4359,19 +4359,19 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [86] Belge odaklı bölüm düzenleme (v2.231) — serbest metin ve yönlendirme.
 {
   eq('reportSectionEditableFields tanımlı', typeof T.reportSectionEditableFields, 'function');
-  eq('s4 methodText düzenlenir', T.reportSectionEditableFields('s4')[0].field, 'methodText');
+  eq('s4 methodText düzenlenir', T.reportSectionEditableFields('method')[0].field, 'methodText');
   // v2.261: sınırlılıklar s5'ten ayrıldı; serbest metin artık `limits` bölümünde.
   eq('limits limitationsText düzenlenir', T.reportSectionEditableFields('limits')[0].field, 'limitationsText');
-  eq('s5 serbest metin yok (veriden üretilir)', T.reportSectionEditableFields('s5'), null);
-  eq('s6 conclusionText düzenlenir', T.reportSectionEditableFields('s6')[0].field, 'conclusionText');
-  eq('s1 serbest metin yok', T.reportSectionEditableFields('s1'), null);
-  eq('s2 hedefi questions', T.reportSectionDerivedTarget('s2'), 'questions');
+  eq('s5 serbest metin yok (veriden üretilir)', T.reportSectionEditableFields('findings'), null);
+  eq('s6 conclusionText düzenlenir', T.reportSectionEditableFields('conclusion')[0].field, 'conclusionText');
+  eq('s1 serbest metin yok', T.reportSectionEditableFields('assignment'), null);
+  eq('s2 hedefi questions', T.reportSectionDerivedTarget('questions'), 'questions');
   eq('answers hedefi questions', T.reportSectionDerivedTarget('answers'), 'questions');
   eq('integrity hedefi audio', T.reportSectionDerivedTarget('integrity'), 'audio');
   eq('origin hedefi audio', T.reportSectionDerivedTarget('origin'), 'audio');
   eq('bilinmeyen hedef yok', T.reportSectionDerivedTarget('bilinmeyen'), '');
   eq('tech kontrol panelinde', T.reportSectionInspectorKey('tech'), 'tech');
-  eq('s4 kontrol paneli değil', T.reportSectionInspectorKey('s4'), '');
+  eq('s4 kontrol paneli değil', T.reportSectionInspectorKey('method'), '');
 }
 
 // [87] Sayfaya sığdır genişliği (v2.232) — A4 oranı + kırpma.
@@ -4395,15 +4395,15 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [89] Okuma metni bağımsız bölüm (v2.234).
 {
   eq('readingText gövde sırasında', T.REPORT_BODY_ORDER.includes('readingText'), true);
-  const nl = T.normalizeReportLayout({ order: ['s1', 's2', 's3', 's4', 's5', 's6', 's7'] });
+  const nl = T.normalizeReportLayout({ order: ['assignment', 'questions', 'examinedItems', 'method', 'findings', 'conclusion', 's7'] });
   // v2.261: s5'ten sonra cevaplar ve sınırlılıklar gelir; okuma metni onların ardında.
-  eq('eski kayıt: cevaplar s5 ardında', nl.order.indexOf('answers') > nl.order.indexOf('s5'), true);
-  eq('eski kayıt: okuma metni s5 ardında', nl.order.indexOf('readingText') > nl.order.indexOf('s5'), true);
-  eq('eski kayıt: okuma metni sonuçtan önce', nl.order.indexOf('readingText') < nl.order.indexOf('s6'), true);
-  const custom = T.normalizeReportLayout({ order: ['readingText', 's1', 's2', 's3', 's4', 's5'] });
+  eq('eski kayıt: cevaplar s5 ardında', nl.order.indexOf('answers') > nl.order.indexOf('findings'), true);
+  eq('eski kayıt: okuma metni s5 ardında', nl.order.indexOf('readingText') > nl.order.indexOf('findings'), true);
+  eq('eski kayıt: okuma metni sonuçtan önce', nl.order.indexOf('readingText') < nl.order.indexOf('conclusion'), true);
+  const custom = T.normalizeReportLayout({ order: ['readingText', 'assignment', 'questions', 'examinedItems', 'method', 'findings'] });
   // v2.431: KÜNYE kanonik olarak en başa eklenir; kullanıcı sırası ondan sonra korunur.
-  eq('kapak en başa eklenir', custom.order[0], 'kapak');
-  eq('içindekiler ikinci sıraya eklenir', custom.order[1], 'toc');
+  eq('kapak en başa eklenir', custom.order[0], 'cover');
+  eq('içindekiler ikinci sıraya eklenir', custom.order[1], 'contents');
   eq('künye üçüncü sıraya eklenir', custom.order[2], 'identity');
   eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 3);
   const c = T.emptyCaseForTest({ id: 'cReading' });
@@ -4812,34 +4812,34 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // Göç: eski kayıtta yeni anahtarlar yok. Kanonik komşusunun yanına girmeli;
   // sona eklenirse eklerden/imzadan SONRA çıkardı (sessiz sıra bozulması).
   const old = [
-    's1', 's2', 's3', 'origin', 'embeddedInfo', 'acquisition', 'speakers', 's4', 'tech',
-    's5', 'readingText', 's6', 'levels'
+    'assignment', 'questions', 'examinedItems', 'origin', 'embeddedInfo', 'acquisition', 'speakers', 'method', 'tech',
+    'findings', 'readingText', 'conclusion', 'levels'
   ];
   const mig = T.normalizeReportLayout({ order: old }).order;
-  const iS5 = mig.indexOf('s5');
+  const iS5 = mig.indexOf('findings');
   const iAns = mig.indexOf('answers');
   const iLim = mig.indexOf('limits');
   const iRead = mig.indexOf('readingText');
   eq('göç: cevaplar s5 sonrası', iAns > iS5, true);
   eq('göç: sınırlılıklar cevaplardan sonra', iLim > iAns, true);
   eq('göç: bütünlük teslim/edinme sonrası', mig.indexOf('integrity') > mig.indexOf('acquisition'), true);
-  eq('göç: mevcut sıra korunur (s6 yeri)', mig.indexOf('s6') > mig.indexOf('readingText'), true);
+  eq('göç: mevcut sıra korunur (s6 yeri)', mig.indexOf('conclusion') > mig.indexOf('readingText'), true);
 
   // 56.12 profili: sıra + görünürlük birlikte yazılır.
   const p = T.reportPresetLayout('sablon');
   eq('profil: 56.12 tanımlı', T.REPORT_PRESET_DEFS.some((x) => x.key === 'sablon'), true);
-  eq('profil: soru listesi kapalı (cevaplarda tekrar)', p.sections.s2, false);
+  eq('profil: soru listesi kapalı (cevaplarda tekrar)', p.sections.questions, false);
   eq('profil: kayıt bölümleri açık', p.sections.handoverRecord, true);
   eq('profil: bütünlük açık', p.sections.integrity, true);
   const ord = p.order;
   const at = (k) => ord.indexOf(k);
   eq(
     'profil sırası: bulgular → sınırlılıklar → cevaplar',
-    at('s5') < at('limits') && at('limits') < at('answers'),
+    at('findings') < at('limits') && at('limits') < at('answers'),
     true
   );
-  eq('profil sırası: sonuç kayıtlardan önce', at('s6') > at('answers') && at('s6') < at('legalBasis'), true);
-  eq('profil sırası: bütünlük teslim sonrası, yöntem öncesi', at('integrity') > at('acquisition') && at('integrity') < at('s4'), true);
+  eq('profil sırası: sonuç kayıtlardan önce', at('conclusion') > at('answers') && at('conclusion') < at('legalBasis'), true);
+  eq('profil sırası: bütünlük teslim sonrası, yöntem öncesi', at('integrity') > at('acquisition') && at('integrity') < at('method'), true);
   const map = T.mainSectionNumbers(ord, (k) => p.sections[k] !== false, T.REPORT_MAIN_KEYS);
   const nums = Object.values(map).sort((a, b) => a - b);
   eq('profil numaraları bitişik (boşluksuz)', nums.every((n, i) => n === i + 1), true);
@@ -5819,9 +5819,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('reportNumbering tanımlı', typeof T.reportNumbering, 'function');
 
   const auto = T.emptyCaseForTest({ id: 'cN1' });
-  eq('auto: başlık numaralı', T.reportHeadingText(auto, 's1'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('auto: başlık numaralı', T.reportHeadingText(auto, 'assignment'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
   const none = T.emptyCaseForTest({ id: 'cN2', report: { numbering: 'none' } });
-  eq('none: başlık numarasız', T.reportHeadingText(none, 's1'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('none: başlık numarasız', T.reportHeadingText(none, 'assignment'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
 
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('numaralandırma anahtarı arayüzde', /reportNumberingToggle/.test(js), true);
@@ -5842,31 +5842,31 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('letters normalize korunur', S.normalizeCase({ report: { numbering: 'letters' } }).report.numbering, 'letters');
   eq('bilinmeyen kip auto olur', S.normalizeCase({ report: { numbering: 'zzz' } }).report.numbering, 'auto');
 
-  const t = S.normalizeReportTitles({ s1: '  Özel Başlık  ', yok: 'x', s2: '   ', s3: 'a'.repeat(200) });
-  eq('başlık kırpılır', t.s1, 'Özel Başlık');
+  const t = S.normalizeReportTitles({ assignment: '  Özel Başlık  ', yok: 'x', questions: '   ', examinedItems: 'a'.repeat(200) });
+  eq('başlık kırpılır', t.assignment, 'Özel Başlık');
   eq('bilinmeyen başlık atılır', 'yok' in t, false);
-  eq('boş başlık atılır', 's2' in t, false);
-  eq('başlık uzunluğu sınırlı', t.s3.length, 160);
+  eq('boş başlık atılır', 'questions' in t, false);
+  eq('başlık uzunluğu sınırlı', t.examinedItems.length, 160);
   eq('emptyCase.titles boş', Object.keys(T.emptyCaseForTest({ id: 'cT0' }).report.titles).length, 0);
 
-  const c = T.emptyCaseForTest({ id: 'cT1', report: { numbering: 'letters', titles: { s1: 'ÖZEL KONU' } } });
-  eq('özel başlık okunur', T.reportSectionTitle(c, 's1'), 'ÖZEL KONU');
+  const c = T.emptyCaseForTest({ id: 'cT1', report: { numbering: 'letters', titles: { assignment: 'ÖZEL KONU' } } });
+  eq('özel başlık okunur', T.reportSectionTitle(c, 'assignment'), 'ÖZEL KONU');
   eq('harf numarası A (künye)', T.reportHeadingText(c, 'identity'), 'A. KÜNYE');
-  eq('harf numarası B', T.reportHeadingText(c, 's1'), 'B. ÖZEL KONU');
-  eq('ikinci ana bölüm C', T.reportHeadingText(c, 's2'), 'C. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
-  eq('iskelet etiketi özel başlık', T.reportUiLabel(c, 's1'), 'B · ÖZEL KONU');
-  const s5lab = T.reportNumberLabelMap(c).s5;
+  eq('harf numarası B', T.reportHeadingText(c, 'assignment'), 'B. ÖZEL KONU');
+  eq('ikinci ana bölüm C', T.reportHeadingText(c, 'questions'), 'C. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
+  eq('iskelet etiketi özel başlık', T.reportUiLabel(c, 'assignment'), 'B · ÖZEL KONU');
+  const s5lab = T.reportNumberLabelMap(c).findings;
   eq('alt başlık harf kipinde', T.reportSubHeadings(c).s51, `${s5lab}.1. Ses kayıtlarının çözümlenmesi`);
   eq('kayıt öneki harf kipinde', T.reportSubHeadings(c).recordPrefix(0), `${s5lab}.1.1.`);
 
   const cn = T.emptyCaseForTest({ id: 'cT2', report: { numbering: 'none' } });
-  eq('numarasız başlık', T.reportHeadingText(cn, 's1'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('numarasız başlık', T.reportHeadingText(cn, 'assignment'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
   eq('numarasız alt başlık', T.reportSubHeadings(cn).s51, 'Ses kayıtlarının çözümlenmesi');
   eq('numarasız kayıt öneki', T.reportSubHeadings(cn).recordPrefix(0), '1.');
-  eq('iskelet numarasız', T.reportUiLabel(cn, 's1'), 'Görevlendirme, incelemenin konusu ve sınırları');
+  eq('iskelet numarasız', T.reportUiLabel(cn, 'assignment'), 'Görevlendirme, incelemenin konusu ve sınırları');
 
   // s5 kapalıysa alt başlık numara UYDURMAZ (eski kod "5.1" yazıyordu).
-  const cc = T.emptyCaseForTest({ id: 'cT3', report: { sections: { s5: false } } });
+  const cc = T.emptyCaseForTest({ id: 'cT3', report: { sections: { findings: false } } });
   eq('s5 kapalı: alt başlık numarasız', T.reportSubHeadings(cc).s51, 'Ses kayıtlarının çözümlenmesi');
 
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
@@ -5904,7 +5904,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   console.log('[129] Serbest rapor blokları (v2.287)');
   const S = __schemaMod;
   eq('free anahtarı tanınır', S.isFreeBlockKey('free:fb_1'), true);
-  eq('normal anahtar free değil', S.isFreeBlockKey('s1'), false);
+  eq('normal anahtar free değil', S.isFreeBlockKey('assignment'), false);
   const nb = S.normalizeReportBlocks([
     { id: 'b1', title: '  Ek not  ', text: 'satır1\nsatır2', on: false },
     { id: 'b1', title: 'yinelenen' },
@@ -5915,15 +5915,15 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('başlık kırpılır', nb[0].title, 'Ek not');
   eq('metin korunur', nb[0].text, 'satır1\nsatır2');
   eq('on korunur', nb[0].on, false);
-  const order = S.ensureFreeBlockOrder(['s1', 's5', 'free:old', 's6', 'annex'], nb);
+  const order = S.ensureFreeBlockOrder(['assignment', 'findings', 'free:old', 'conclusion', 'annex'], nb);
   eq('yetim free anahtarı düşer', order.includes('free:old'), false);
-  eq('blok s6 (sonuç) öncesine girer', order.indexOf('free:b1') < order.indexOf('s6'), true);
+  eq('blok s6 (sonuç) öncesine girer', order.indexOf('free:b1') < order.indexOf('conclusion'), true);
 
   const c = T.emptyCaseForTest({
     id: 'cB1',
     report: {
       blocks: [{ id: 'b1', title: 'UZMAN NOTU', text: 'gözlem metni' }],
-      layout: { order: ['s1', 's5', 'free:b1', 's6', 'annex'] }
+      layout: { order: ['assignment', 'findings', 'free:b1', 'conclusion', 'annex'] }
     }
   });
   eq('blok gövde sırasında', T.reportBodyOrder(c).includes('free:b1'), true);
@@ -5952,9 +5952,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     {
       id: 'p1',
       name: '  Kısa  ',
-      sections: { s1: false },
-      order: ['s2', 's1'],
-      titles: { s1: 'X' },
+      sections: { assignment: false },
+      order: ['questions', 'assignment'],
+      titles: { assignment: 'X' },
       numbering: 'letters',
       columns: { segments: { text: false } },
       blocks: [{ id: 'b1', title: 'SIZAN', text: 'metin' }]
@@ -5966,9 +5966,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   ]);
   eq('profil normalize: tek kayıt', p.length, 1);
   eq('profil adı kırpılır', p[0].name, 'Kısa');
-  eq('bölüm görünürlüğü korunur', p[0].sections.s1, false);
-  eq('sıra normalize edilir (s1 sonda)', p[0].order.indexOf('s1') > p[0].order.indexOf('s2'), true);
-  eq('başlık korunur', p[0].titles.s1, 'X');
+  eq('bölüm görünürlüğü korunur', p[0].sections.assignment, false);
+  eq('sıra normalize edilir (s1 sonda)', p[0].order.indexOf('assignment') > p[0].order.indexOf('questions'), true);
+  eq('başlık korunur', p[0].titles.assignment, 'X');
   eq('numara biçimi korunur', p[0].numbering, 'letters');
   eq('tablo alanı tercihi korunur', p[0].columns.segments.text, false);
   eq('profil blok/metin taşımaz', 'blocks' in p[0], false);
@@ -6029,13 +6029,13 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('göç embedded→embeddedInfo', mig.embeddedInfo, true);
   eq('göç annex→5 kayıt bölümü', [mig.handoverRecord, mig.fileInventory, mig.custodyLog, mig.notationKey, mig.legalBasis].every(Boolean), true);
   eq('göç s7 taşınmaz', 's7' in mig, false);
-  const lo = S.normalizeReportLayout({ order: ['s1', 'reading', 'annex', 's7'] });
+  const lo = S.normalizeReportLayout({ order: ['assignment', 'reading', 'annex', 's7'] });
   eq('sıra göçü reading', lo.order.includes('readingText'), true);
   eq('sıra göçü EK/s7 düşer', lo.order.includes('annex') || lo.order.includes('s7'), false);
   eq('tüm gövde anahtarları sırada', S.REPORT_BODY_ORDER.every((k) => lo.order.includes(k)), true);
   const ti = S.normalizeReportTitles({ reading: 'Okuma' });
   eq('başlık göçü reading', ti.readingText, 'Okuma');
-  eq('grup anahtarı meta veri', S.REPORT_SECTION_DEFS.find((d) => d.key === 's1').group, 'scope');
+  eq('grup anahtarı meta veri', S.REPORT_SECTION_DEFS.find((d) => d.key === 'assignment').group, 'scope');
 }
 
 
@@ -6215,15 +6215,15 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const S = __schemaMod;
   const c = T.emptyCaseForTest({
     id: 'cTree',
-    report: { layout: { order: ['s1', 's2', 's3'], parent: { s2: 's1' } } }
+    report: { layout: { order: ['assignment', 'questions', 'examinedItems'], parent: { questions: 'assignment' } } }
   });
-  const nl = S.normalizeReportLayout({ order: ['s1', 's2', 's3'], parent: { s2: 's1' } });
-  eq('parent korunur', nl.parent.s2, 's1');
-  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'kapak,toc,identity');
-  eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 's2'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
-  eq('sonraki kök 3', T.reportHeadingText(c, 's3'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
-  const cyc = S.normalizeReportLayout({ order: ['s1', 's2'], parent: { s1: 's2', s2: 's1' } });
-  eq('döngü temizlenir', !cyc.parent.s1 || !cyc.parent.s2, true);
+  const nl = S.normalizeReportLayout({ order: ['assignment', 'questions', 'examinedItems'], parent: { questions: 'assignment' } });
+  eq('parent korunur', nl.parent.questions, 'assignment');
+  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'cover,contents,identity');
+  eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 'questions'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
+  eq('sonraki kök 3', T.reportHeadingText(c, 'examinedItems'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
+  const cyc = S.normalizeReportLayout({ order: ['assignment', 'questions'], parent: { assignment: 'questions', questions: 'assignment' } });
+  eq('döngü temizlenir', !cyc.parent.assignment || !cyc.parent.questions, true);
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('altına bırakma bölgesi', /drop-under/.test(js), true);
   eq('göreli taşıma var', /function moveSectionRelative\(/.test(js), true);
@@ -6237,17 +6237,17 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[140] ↑↓ ağaç sıralaması (v2.299)');
   const M = __reportModelMod;
-  const order = ['s1', 's2', 's4', 's3'];
-  const parent = { s2: 's1', s4: 's1' };
-  eq('↓ ebeveyn kardeşinin altına iner', M.moveTreeBlock(order, parent, 's1', 1).join(','), 's3,s1,s2,s4');
-  eq('↑ kök kardeşinin üstüne çıkar', M.moveTreeBlock(order, parent, 's3', -1).join(','), 's3,s1,s2,s4');
-  eq('↓ alt bölüm kardeşiyle yer değiştirir', M.moveTreeBlock(order, parent, 's2', 1).join(','), 's1,s4,s2,s3');
-  eq('↑ ilk alt bölüm değişmez (üst komşu yok)', M.moveTreeBlock(order, parent, 's2', -1).join(','), 's1,s2,s4,s3');
-  eq('↓ son alt bölüm değişmez (alt komşu yok)', M.moveTreeBlock(order, parent, 's4', 1).join(','), 's1,s2,s4,s3');
-  eq('bilinmeyen anahtar değişmez', M.moveTreeBlock(order, parent, 'zz', 1).join(','), 's1,s2,s4,s3');
-  eq('dir=0 değişmez', M.moveTreeBlock(order, parent, 's1', 0).join(','), 's1,s2,s4,s3');
+  const order = ['assignment', 'questions', 'method', 'examinedItems'];
+  const parent = { questions: 'assignment', method: 'assignment' };
+  eq('↓ ebeveyn kardeşinin altına iner', M.moveTreeBlock(order, parent, 'assignment', 1).join(','), 'examinedItems,assignment,questions,method');
+  eq('↑ kök kardeşinin üstüne çıkar', M.moveTreeBlock(order, parent, 'examinedItems', -1).join(','), 'examinedItems,assignment,questions,method');
+  eq('↓ alt bölüm kardeşiyle yer değiştirir', M.moveTreeBlock(order, parent, 'questions', 1).join(','), 'assignment,method,questions,examinedItems');
+  eq('↑ ilk alt bölüm değişmez (üst komşu yok)', M.moveTreeBlock(order, parent, 'questions', -1).join(','), 'assignment,questions,method,examinedItems');
+  eq('↓ son alt bölüm değişmez (alt komşu yok)', M.moveTreeBlock(order, parent, 'method', 1).join(','), 'assignment,questions,method,examinedItems');
+  eq('bilinmeyen anahtar değişmez', M.moveTreeBlock(order, parent, 'zz', 1).join(','), 'assignment,questions,method,examinedItems');
+  eq('dir=0 değişmez', M.moveTreeBlock(order, parent, 'assignment', 0).join(','), 'assignment,questions,method,examinedItems');
   // Alt ağaç birlikte taşınır: s4, s2'nin çocuğu iken s1 aşağı inince s2+s4 birlikte.
-  eq('alt ağaç birlikte taşınır', M.moveTreeBlock(['s1', 's2', 's4', 's3'], { s2: 's1', s4: 's2' }, 's1', 1).join(','), 's3,s1,s2,s4');
+  eq('alt ağaç birlikte taşınır', M.moveTreeBlock(['assignment', 'questions', 'method', 'examinedItems'], { questions: 'assignment', method: 'questions' }, 'assignment', 1).join(','), 'examinedItems,assignment,questions,method');
   // Düz liste davranışı eskisiyle aynı (geriye uyum).
   eq('düz liste ↓', M.moveTreeBlock(['a', 'b', 'c'], {}, 'a', 1).join(','), 'b,a,c');
   eq('düz liste ↑', M.moveTreeBlock(['a', 'b', 'c'], {}, 'c', -1).join(','), 'a,c,b');
@@ -6280,7 +6280,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     }
     return true;
   };
-  const moved = M.moveTreeBlock(order, parent, 's1', 1);
+  const moved = M.moveTreeBlock(order, parent, 'assignment', 1);
   eq('taşıma sonrası geçerli DFS', validDfs(moved), true);
   eq('taşıma gerçekten değişti (eski hata: değişmezdi)', moved.join(',') !== order.join(','), true);
   // Uygulama yolu gerçekten yeni fonksiyonu kullanır (sessiz geri dönüş yok).
@@ -7527,11 +7527,11 @@ console.log('[163] Uzmanlık alanı metni (v2.336)');
     true
   );
   const parts = T.expertFieldParts('');
-  eq('kapak: kod', parts.code, '56.12');
-  eq('kapak: başlık kodu tekrarlamaz', /^Ses Kayıtlarının/.test(parts.title), true);
-  eq('kapak: ana satırda tek çizgi', (parts.main.match(/–/g) || []).length, 1);
-  eq('kapak: not parantezli', parts.note.startsWith('(') && parts.note.endsWith(')'), true);
-  eq('kapak: kısa kod tam metne çekilir', T.expertFieldParts('56.12').main, parts.main);
+  eq('cover: kod', parts.code, '56.12');
+  eq('cover: başlık kodu tekrarlamaz', /^Ses Kayıtlarının/.test(parts.title), true);
+  eq('cover: ana satırda tek çizgi', (parts.main.match(/–/g) || []).length, 1);
+  eq('cover: not parantezli', parts.note.startsWith('(') && parts.note.endsWith(')'), true);
+  eq('cover: kısa kod tam metne çekilir', T.expertFieldParts('56.12').main, parts.main);
   eq('uzmanlık kodu tam metne çekilir', T.normalizeExpertField('56.12'), T.DEFAULT_EXPERT_FIELD);
   eq(
     'eski varsayılan metin tam metne çekilir',
@@ -8056,12 +8056,12 @@ console.log('\n== [187] Okuma metni durumu, kısa kayıt adları, tarih tutarlı
     id: 'm1',
     name: 'a.wav',
     segments: [
-      seg('s1', '00:00:00.000', '00:00:05.000', 'approved'),
-      seg('s2', '00:00:05.000', '00:00:10.000', 'approved'),
-      seg('s3', '00:00:10.000', '00:00:15.000', 'inaudible'),
-      seg('s4', '00:00:15.000', '00:00:20.000', 'ambiguous', { reading1: 'geldi', reading2: 'kaldı', chosen: 'geldi' }),
-      seg('s5', '00:00:20.000', '00:00:25.000', 'ambiguous', { reading1: 'bir', reading2: 'iki' }),
-      seg('s6', '00:00:25.000', '00:00:30.000', 'machine')
+      seg('assignment', '00:00:00.000', '00:00:05.000', 'approved'),
+      seg('questions', '00:00:05.000', '00:00:10.000', 'approved'),
+      seg('examinedItems', '00:00:10.000', '00:00:15.000', 'inaudible'),
+      seg('method', '00:00:15.000', '00:00:20.000', 'ambiguous', { reading1: 'geldi', reading2: 'kaldı', chosen: 'geldi' }),
+      seg('findings', '00:00:20.000', '00:00:25.000', 'ambiguous', { reading1: 'bir', reading2: 'iki' }),
+      seg('conclusion', '00:00:25.000', '00:00:30.000', 'machine')
     ]
   };
   const g = T.readingGroupsFor(m);
@@ -8069,7 +8069,7 @@ console.log('\n== [187] Okuma metni durumu, kısa kayıt adları, tarih tutarlı
   eq('onaylı grup iki bölümü birleştirir', g[0].count, 2);
   eq('onaylı grup durumu', g[0].status, 'Onaylandı');
   eq('anlaşılmadı durumu yazılır', g[1].status, 'Anlaşılmadı');
-  eq('anlaşılmadı metni KORUNUR', g[1].text, 's3');
+  eq('anlaşılmadı metni KORUNUR', g[1].text, 'examinedItems');
   eq('belirsiz okuma seçimli', g[2].status, 'Belirsiz okuma (seçilen: "geldi")');
   eq('belirsiz okuma seçimsiz', g[3].status, 'Belirsiz okuma (seçim yok)');
   eq('makine işareti onay sayılmaz', /bilirkişi onayı değil/i.test(g[4].status), true);
@@ -8149,36 +8149,36 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   console.log('\n[189] Bölüm arşivi (v2.389)');
   const S = __schemaMod;
   const c = T.emptyCaseForTest({ id: 'nx' });
-  c.report = { sections: { s5: true, origin: true }, archived: { s5: true, origin: false, yok: true } };
+  c.report = { sections: { findings: true, origin: true }, archived: { findings: true, origin: false, yok: true } };
   const n = S.normalizeCase(c);
   eq('bilinmeyen arşiv anahtarı atılır', !!n.report.archived.yok, false);
-  eq('yalnız true arşiv', n.report.archived.s5, true);
+  eq('yalnız true arşiv', n.report.archived.findings, true);
   eq('false arşiv taşınmaz', n.report.archived.origin, undefined);
-  eq('arşivli bölüm kapalı', n.report.sections.s5, false);
-  eq('arşivli bölüm açık sayılmaz', T.reportSectionOn(n, 's5'), false);
-  eq('arşivli bölüm çizilmez', T.reportBlockRenders(n, 's5'), false);
+  eq('arşivli bölüm kapalı', n.report.sections.findings, false);
+  eq('arşivli bölüm açık sayılmaz', T.reportSectionOn(n, 'findings'), false);
+  eq('arşivli bölüm çizilmez', T.reportBlockRenders(n, 'findings'), false);
   eq('diğer bölüm etkilenmez', T.reportSectionOn(n, 'origin'), true);
   // GÖÇ: v2.388 `excluded` → `archived` (veri kaybı yok).
-  const legacy = S.normalizeCase({ ...c, report: { sections: { s5: true }, excluded: { s5: true } } });
-  eq('eski excluded arşive göçer', legacy.report.archived.s5, true);
-  eq('göçte bölüm kapalı', legacy.report.sections.s5, false);
+  const legacy = S.normalizeCase({ ...c, report: { sections: { findings: true }, excluded: { findings: true } } });
+  eq('eski excluded arşive göçer', legacy.report.archived.findings, true);
+  eq('göçte bölüm kapalı', legacy.report.sections.findings, false);
   // Revizyon: arşiv saklanır ve geri yüklenir.
   const snap = T.reportSnapshot(n);
-  eq('revizyon arşivi taşır', snap.archived.s5, true);
+  eq('revizyon arşivi taşır', snap.archived.findings, true);
   const n2 = S.normalizeCase({ ...n, report: { ...n.report, archived: {} } });
-  eq('arşivsiz kopya', !!n2.report.archived.s5, false);
+  eq('arşivsiz kopya', !!n2.report.archived.findings, false);
   T.applyReportSnapshot(n2, snap);
-  eq('geri yükleme arşivi getirir', n2.report.archived.s5, true);
-  eq('geri yükleme bölümü kapatır', n2.report.sections.s5, false);
-  eq('geri yükleme sonrası kapalı', T.reportSectionOn(n2, 's5'), false);
+  eq('geri yükleme arşivi getirir', n2.report.archived.findings, true);
+  eq('geri yükleme bölümü kapatır', n2.report.sections.findings, false);
+  eq('geri yükleme sonrası kapalı', T.reportSectionOn(n2, 'findings'), false);
   // Arşivli bölüm TOC/numara tüketmez.
   const map = T.reportNumberMap(n);
-  eq('arşivli bölüm numara almaz', !!map.s5, false);
+  eq('arşivli bölüm numara almaz', !!map.findings, false);
   // ÖNERİLEN ARŞİV: anahtarlar geçerli; çekirdek bölümler arşivde DEĞİL.
   const defs = new Set(S.REPORT_SECTION_KEYS);
   eq('önerilen arşiv anahtarları geçerli', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => defs.has(k)), true);
   eq('önerilen arşiv 10 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 10);
-  for (const core of ['s1', 's2', 's3', 's4', 'origin', 's5', 'speakers', 'answers', 'limits', 's6', 'signature']) {
+  for (const core of ['assignment', 'questions', 'examinedItems', 'method', 'origin', 'findings', 'speakers', 'answers', 'limits', 'conclusion', 'signature']) {
     eq(`çekirdek arşivde değil: ${core}`, S.DEFAULT_ARCHIVED_SECTIONS.includes(core), false);
   }
   eq('defaultArchivedMap true üretir', S.defaultArchivedMap().levels, true);
@@ -8186,7 +8186,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const f = T.freshCase();
   eq('yeni dosya önerilen arşivle başlar', !!f.report.archived.levels, true);
   eq('yeni dosyada 10 arşiv', Object.keys(f.report.archived).length, 10);
-  eq('yeni dosyada s5 arşivde değil', !!f.report.archived.s5, false);
+  eq('yeni dosyada s5 arşivde değil', !!f.report.archived.findings, false);
   eq('yeni dosyada imza arşivde değil', !!f.report.archived.signature, false);
 }
 // [190] v2.391 — Bilirkişi UNVANI ayrı alan (uzmanlık alanından farklı).
@@ -8294,18 +8294,18 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // Aynı bölüm iki eke yazılsa bile İLK sahip kazanır; kopya düşer.
   const list = S.normalizeLetterAnnexes([
     { id: 'la1', kind: 'report' },
-    { id: 'la2', kind: 'sections', sections: ['s1', 's2', 's2'], label: 'Kapsam' },
-    { id: 'la3', kind: 'sections', sections: ['s2', 's3'], label: 'Ek' }
+    { id: 'la2', kind: 'sections', sections: ['assignment', 'questions', 'questions'], label: 'Kapsam' },
+    { id: 'la3', kind: 'sections', sections: ['questions', 'examinedItems'], label: 'Ek' }
   ]);
   eq('iki bölüm eki korunur', list.filter((a) => a.kind === 'sections').length, 2);
-  eq('tek sahip: s1 → la2', S.letterSectionOwner(list, 's1').id, 'la2');
-  eq('tek sahip: s2 → ilk ek', S.letterSectionOwner(list, 's2').id, 'la2');
-  eq('yinelenen bölüm tek kez', list.find((a) => a.id === 'la2').sections.join(','), 's1,s2');
-  eq('ikinci ekte yalnız kendi bölümü', list.find((a) => a.id === 'la3').sections.join(','), 's3');
-  const after = S.removeSectionsFromLetterAnnexes(list, ['s1', 's2']);
+  eq('tek sahip: s1 → la2', S.letterSectionOwner(list, 'assignment').id, 'la2');
+  eq('tek sahip: s2 → ilk ek', S.letterSectionOwner(list, 'questions').id, 'la2');
+  eq('yinelenen bölüm tek kez', list.find((a) => a.id === 'la2').sections.join(','), 'assignment,questions');
+  eq('ikinci ekte yalnız kendi bölümü', list.find((a) => a.id === 'la3').sections.join(','), 'examinedItems');
+  const after = S.removeSectionsFromLetterAnnexes(list, ['assignment', 'questions']);
   eq('boşalan ek düşer', after.filter((a) => a.kind === 'sections').length, 1);
-  eq('kalan ek sahibi korunur', S.letterSectionOwner(after, 's3').id, 'la3');
-  eq('çıkarılan bölüm sahipsiz', S.letterSectionOwner(after, 's1'), null);
+  eq('kalan ek sahibi korunur', S.letterSectionOwner(after, 'examinedItems').id, 'la3');
+  eq('çıkarılan bölüm sahipsiz', S.letterSectionOwner(after, 'assignment'), null);
   // EK-1 rapor adı tek indirmede ve ZIP'te aynı: EK-01 + tarih.
   const c = T.emptyCaseForTest({ id: 'c394', fileNo: '2026/214 E.' });
   eq(
@@ -8315,8 +8315,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   );
   const names = S.letterAnnexNumbering([
     { kind: 'report' },
-    { kind: 'sections', sections: ['s1'], label: 'Kapsam' },
-    { kind: 'sections', sections: ['s3'], label: 'Ek' }
+    { kind: 'sections', sections: ['assignment'], label: 'Kapsam' },
+    { kind: 'sections', sections: ['examinedItems'], label: 'Ek' }
   ]).map((a) => a.no);
   eq('EK numaraları bitişik', names.join(','), 'EK-1,EK-2,EK-3');
 }
@@ -8487,7 +8487,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 1) Tek terim: DEŞİFRE. Rapor bölüm başlıklarında "TRANSKRİPT" kalmaz.
   const titles = S.REPORT_SECTION_DEFS.map((d) => d.title).join(' | ');
   eq('bölüm başlıklarında TRANSKRİPT yok', /TRANSKRİPT/i.test(titles), false);
-  eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 's5').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
+  eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'findings').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
   eq('gösterim anahtarı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'notationKey').title, 'DEŞİFRE GÖSTERİM ANAHTARI');
   eq('UI etiketi Deşifre', T.REPORT_UI_LABELS.notationKey, 'Deşifre gösterim anahtarı');
   eq('dil uyarısı Deşifre', /deşifresinde/.test(R.warnLanguage), true);
@@ -8548,12 +8548,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
       voiceCheck: { ok: true, outliers: [{ index: 2 }] },
       origin: { embedded: { software: 'PhoneRecorder' } },
       segments: [
-        mkSeg('s1', '00:00:00', '00:00:10', 'approved', { asrText: 'merhaba' }),
-        mkSeg('s2', '00:00:10', '00:00:20', 'inaudible'),
-        mkSeg('s3', '00:00:20', '00:00:30', 'ambiguous', { speaker: 'S2', speakerId: 'S2', reading1: 'a', reading2: 'b', chosen: 'a' }),
-        mkSeg('s4', '00:00:30', '00:00:40', 'pending'),
-        mkSeg('s5', '00:00:40', '00:00:50', 'approved', { silence: { ok: true, schema: 2, ratio: 0.4 } }),
-        mkSeg('s6', '00:00:50', '00:01:00', 'relisten'),
+        mkSeg('assignment', '00:00:00', '00:00:10', 'approved', { asrText: 'merhaba' }),
+        mkSeg('questions', '00:00:10', '00:00:20', 'inaudible'),
+        mkSeg('examinedItems', '00:00:20', '00:00:30', 'ambiguous', { speaker: 'S2', speakerId: 'S2', reading1: 'a', reading2: 'b', chosen: 'a' }),
+        mkSeg('method', '00:00:30', '00:00:40', 'pending'),
+        mkSeg('findings', '00:00:40', '00:00:50', 'approved', { silence: { ok: true, schema: 2, ratio: 0.4 } }),
+        mkSeg('conclusion', '00:00:50', '00:01:00', 'relisten'),
         mkSeg('s7', '00:01:00', '00:02:00', 'pending'),
         mkSeg('s8', '00:02:00', '00:02:10', 'pending')
       ]
@@ -8654,7 +8654,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const dc = T.emptyCaseForTest({ id: 'd405b' });
   dc.letterAnnexes = [
     { kind: 'report', no: 'EK-1', label: 'Bilirkişi raporu' },
-    { kind: 'sections', no: 'EK-2', label: 'Kapsam', sections: ['s1'] }
+    { kind: 'sections', no: 'EK-2', label: 'Kapsam', sections: ['assignment'] }
   ];
   const docs = T.deliveryDocuments(dc);
   eq('belge seti üst yazı', docs[0].key, 'letter');

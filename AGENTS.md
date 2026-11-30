@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.435** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3063 birim + 571 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.436** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3063 birim + 581 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.435** (push sonrası) |
-| Açık konu | **v2.436:** `s2` (merci türüne göre soru fallback’i). Analiz: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9. |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.436** (push sonrası) |
+| Açık konu | **v2.437:** `questions` (merci türüne göre soru fallback’i). Analiz: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -57,6 +57,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 
 - **Tek kaynak:** bölüm/ek tanımı, numara, TOC, tablo sütunları, rapor metinleri tek yerden gelir.
 - **Kod ≠ etiket:** durum/rol/cinsiyet/ortam kodları ASCII sabit; Türkçe metin `*_LABEL`den türetilir. Karşılaştırma **kodla** yapılır.
+- **Bölüm anahtarları anlamlıdır** (`assignment`, `findings`…); eski `s1…s6`/`kapak`/`toc` alias ile okunur.
 - **Kimlik:** dosya/kayıt/bölüm/soru/konuşmacı `id` taşır. **Referans id ile** kurulur (`segment.speakerId`, `question.evidence[].segmentId`); ad/indeks ile değil.
 - **Kullanıcının yazdığı her şey dosya verisidir:** yeni alan eklerken `isEmptyCase` + normalize + çıktı birlikte güncellenir.
 - **Düz alan ↔ iç içe alan** yazımı `CASE_MIRROR` ile eşlenir; yoksa yazma sessizce kaybolur.
@@ -91,7 +92,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.435.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.436.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

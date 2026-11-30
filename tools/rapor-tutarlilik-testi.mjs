@@ -503,13 +503,13 @@ console.log('\n[Senaryo 12] okuma metni (v2.202)');
     { start: '00:00:05', end: '00:00:10', speaker: 'K', text: 'dünya', review: 'onaylandi' },
     { start: '00:00:10', end: '00:00:15', speaker: 'E', text: 'evet', review: 'onaylandi' }
   ];
-  onlyReading.report = { sections: { s5: false, readingText: true } };
+  onlyReading.report = { sections: { findings: false, readingText: true } };
   const HR = htmlText(onlyReading), UR = await udfText(onlyReading), DR = await docxText(onlyReading);
   checkShared('s5 kapalı + okuma açık: başlık görünür', SEC_TITLE.readingText, HR, UR, DR);
   checkShared('s5 kapalı + okuma açık: grup metni', 'merhaba dünya', HR, UR, DR);
-  check('s5 kapalı: bölüm başlığı yok (H)', !HR.includes(SEC_TITLE.s5));
-  check('s5 kapalı: bölüm başlığı yok (U)', !UR.includes(SEC_TITLE.s5));
-  check('s5 kapalı: bölüm başlığı yok (D)', !DR.includes(SEC_TITLE.s5));
+  check('s5 kapalı: bölüm başlığı yok (H)', !HR.includes(SEC_TITLE.findings));
+  check('s5 kapalı: bölüm başlığı yok (U)', !UR.includes(SEC_TITLE.findings));
+  check('s5 kapalı: bölüm başlığı yok (D)', !DR.includes(SEC_TITLE.findings));
 }
 
 // Senaryo 13: dosyalar arası kişi (v2.205) — üç çıktı aynı satırı üretmeli.
@@ -753,7 +753,7 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
   checkShared('varsayılan: sonuç gövdesi', REPORT_TEXT.defaultConclusion, H, U, D);
   checkShared('varsayılan: okuma metni', SEC_TITLE.readingText, H, U, D);
 
-  const off = mk({ sections: { origin: false, s6: false, readingText: false } });
+  const off = mk({ sections: { origin: false, conclusion: false, readingText: false } });
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
   check(
     'kapalı köken üç çıktıda da yok',
@@ -773,7 +773,7 @@ console.log('\n[Senaryo 17] rapor bölüm görünürlüğü (v2.219)');
     'kapalı okuma metni üç çıktıda da yok',
     !H2.includes(SEC_TITLE.readingText) && !U2.includes(SEC_TITLE.readingText) && !D2.includes(SEC_TITLE.readingText)
   );
-  checkShared('açık kalan sorular bölümü', SEC_TITLE.s2, H2, U2, D2);
+  checkShared('açık kalan sorular bölümü', SEC_TITLE.questions, H2, U2, D2);
 }
 
 // Senaryo 19: teknik ortam alanları (v2.222). Bölüm varsayılan kapalı;
@@ -819,13 +819,13 @@ console.log('\n[Senaryo 20b] eski rapor içi ek göçü (v2.409)');
 {
   const old = withMaterial();
   old.report = {
-    annexPlacement: { s5: true, origin: 'ek7' },
+    annexPlacement: { findings: true, origin: 'ek7' },
     layout: { annexMeta: { x1: { title: 'UZMAN NOTU', content: 'Göç eden özel ek metni.', note: 'Not' } } },
-    sections: { s5: false, origin: false, ...RECORD_SECTIONS }
+    sections: { findings: false, origin: false, ...RECORD_SECTIONS }
   };
   const migrated = __schemaMod.normalizeCase(old);
   const H = htmlText(migrated), U = await udfText(migrated), D = await docxText(migrated);
-  checkShared('göç: eke taşınan bölüm gövdede', SEC_TITLE.s5, H, U, D);
+  checkShared('göç: eke taşınan bölüm gövdede', SEC_TITLE.findings, H, U, D);
   checkShared('göç: özel ek metni korunur', 'Göç eden özel ek metni.', H, U, D);
   check(
     'göç: "Rapor eki" çıktıda yok',
@@ -838,7 +838,7 @@ console.log('\n[Senaryo 20b] eski rapor içi ek göçü (v2.409)');
 // aynı sırayı ve aynı numarayı verir; EK numarası bitişiktir.
 console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)');
 {
-  const noS3 = baseCase({ report: { sections: { s3: false } } });
+  const noS3 = baseCase({ report: { sections: { examinedItems: false } } });
   const H = htmlText(noS3),
     U = await udfText(noS3),
     D = await docxText(noS3);
@@ -851,10 +851,10 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
 
   // Kullanıcı TAM sıra üzerinde s1/s2 yerini değiştirir (UI de bunu üretir).
   const swapOrder = __schemaMod.REPORT_BODY_ORDER.slice();
-  const iS1 = swapOrder.indexOf('s1');
-  const iS2 = swapOrder.indexOf('s2');
-  swapOrder[iS1] = 's2';
-  swapOrder[iS2] = 's1';
+  const iS1 = swapOrder.indexOf('assignment');
+  const iS2 = swapOrder.indexOf('questions');
+  swapOrder[iS1] = 'questions';
+  swapOrder[iS2] = 'assignment';
   const reordered = baseCase({ report: { layout: { order: swapOrder } } });
   const H2 = htmlText(reordered),
     U2 = await udfText(reordered),
@@ -893,7 +893,7 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
 console.log('\n[Senaryo 24] rapor alanları: tablo sütunu aç/kapa (v2.235)');
 {
   const c = withMaterial();
-  c.report = { sections: { s3: true }, columns: { inventory: { sha256: false } } };
+  c.report = { sections: { examinedItems: true }, columns: { inventory: { sha256: false } } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   check('SHA-256 sütunu kapalı (H): değer yok', !H.includes('abc123'));
   check('SHA-256 sütunu kapalı (U): değer yok', !U.includes('abc123'));
@@ -902,7 +902,7 @@ console.log('\n[Senaryo 24] rapor alanları: tablo sütunu aç/kapa (v2.235)');
 
   const off = withMaterial();
   off.report = {
-    sections: { s3: true },
+    sections: { examinedItems: true },
     columns: { inventory: { name: false, format: false, size: false, duration: false, channels: false, sampleRate: false, sha256: false } }
   };
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
@@ -917,7 +917,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     { id: 's1', start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'merhaba', review: 'onaylandi' },
     { id: 's2', start: '00:00:05', end: '00:00:10', speaker: 'K', text: 'dünya', review: 'onaylandi' }
   ];
-  c.report = { sections: { s5: true, speakers: false }, columns: { segments: { speaker: false, review: false, obs: false } } };
+  c.report = { sections: { findings: true, speakers: false }, columns: { segments: { speaker: false, review: false, obs: false } } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('kanıt: zaman korunur', 'ZAMAN ARALIĞI', H, U, D);
   checkShared('kanıt: metin korunur', 'ÇÖZÜMLENEN KONUŞMA', H, U, D);
@@ -929,7 +929,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
 
   const c2 = withMaterial();
   c2.materials[0].segments = c.materials[0].segments;
-  c2.report = { sections: { s5: true, speakers: false }, columns: { segments: { time: false, text: false } } };
+  c2.report = { sections: { findings: true, speakers: false }, columns: { segments: { time: false, text: false } } };
   const H2 = htmlText(c2);
   check('kilit: zaman yine basılır', H2.includes('ZAMAN ARALIĞI'));
   check('kilit: metin yine basılır', H2.includes('ÇÖZÜMLENEN KONUŞMA'));
@@ -1088,7 +1088,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('bütünlük notu', REPORT_TEXT.integrityNote, H, U, D);
   // Sıra: bulgular → cevaplar → sınırlılıklar (üç çıktıda aynı).
   for (const [n, txt] of [['H', H], ['U', U], ['D', D]]) {
-    const iF = txt.indexOf(SEC_TITLE.s5),
+    const iF = txt.indexOf(SEC_TITLE.findings),
       iA = txt.indexOf(SEC_TITLE.answers),
       iL = txt.indexOf(SEC_TITLE.limits);
     check(`sıra: bulgular → cevaplar → sınırlılıklar (${n})`, iF >= 0 && iF < iA && iA < iL);
@@ -1313,7 +1313,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
 {
   console.log('\n[Senaryo 37] başlık düzenleme + harf numarası (v2.285)');
   const c = withMaterial();
-  c.report = { numbering: 'letters', titles: { s1: 'ÖZEL KONU BAŞLIĞI' } };
+  c.report = { numbering: 'letters', titles: { assignment: 'ÖZEL KONU BAŞLIĞI' } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('özel başlık üç çıktıda', 'ÖZEL KONU BAŞLIĞI', H, U, D);
   // v2.431: KÜNYE 'A.' oldu; kullanıcı başlığı 'B.' alır.
@@ -1337,7 +1337,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   console.log('\n[Senaryo 38] serbest rapor bloğu (v2.287)');
   const c = withMaterial();
   const order = [...__schemaMod.REPORT_BODY_ORDER];
-  order.splice(order.indexOf('s6'), 0, 'free:b1');
+  order.splice(order.indexOf('conclusion'), 0, 'free:b1');
   c.report = {
     blocks: [{ id: 'b1', title: 'UZMAN NOTU', text: 'gözlem metni' }],
     layout: { order }
@@ -1351,7 +1351,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
 
   const c2 = withMaterial();
   const order2 = [...__schemaMod.REPORT_BODY_ORDER];
-  order2.splice(order2.indexOf('s6'), 0, 'free:b1');
+  order2.splice(order2.indexOf('conclusion'), 0, 'free:b1');
   c2.report = {
     blocks: [{ id: 'b1', title: 'BOŞ BLOK', text: '' }],
     layout: { order: order2 }
@@ -1515,7 +1515,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     ]
   });
   const originTitle = SEC_TITLE.origin;
-  const s5Title = SEC_TITLE.s5;
+  const s5Title = SEC_TITLE.findings;
   // 1) Bölüm belge ekine TAŞINMIŞ: raporda çizilmez.
   c.report = { ...(c.report || {}), sections: { ...((c.report || {}).sections || {}), origin: false } };
   const H = htmlText(c);
@@ -1529,8 +1529,8 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const DA = await docxText(doc);
   checkShared('ek belgesi: bölüm başlığı', originTitle, HA, UA, DA);
   check('ek belgesi: kapak yok', !HA.includes(REPORT_TYPES.hukuk.heading));
-  check('ek belgesi: içindekiler yok', !HA.includes(SEC_TITLE.toc));
-  check('ek belgesi: içindekiler kapalı (model)', doc.report.sections.toc === false);
+  check('ek belgesi: içindekiler yok', !HA.includes(SEC_TITLE.contents));
+  check('ek belgesi: içindekiler kapalı (model)', doc.report.sections.contents === false);
   check('ek belgesi: imza yok', !HA.includes('Bilirkişi imza'));
   check('ek belgesi: uygulama adı yok', !/AKİS/.test(UA) && !/AKİS/.test(DA));
   // 3) Rapor içi ek belgesi: yalnız o ek.
@@ -1633,9 +1633,9 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('teslim tutanağında yalnız tutanak başlığı', HH.includes('FİZİKÎ DOSYA TESLİM TUTANAĞI'));
   check('teslim tutanağında iade tablosu YOK', !HH.includes(REPORT_TEXT.physicalReturnHeading));
   check('teslim tutanağında kapak YOK', !HH.includes(REPORT_TYPES.hukuk.heading));
-  check('teslim tutanağında içindekiler YOK', !HH.includes(SEC_TITLE.toc));
+  check('teslim tutanağında içindekiler YOK', !HH.includes(SEC_TITLE.contents));
   // v2.434: `toc` anahtarı artık TANIMLI; kontrol boş yere geçmiyor.
-  check('teslim tutanağında içindekiler kapalı (model)', docH.report.sections.toc === false);
+  check('teslim tutanağında içindekiler kapalı (model)', docH.report.sections.contents === false);
   check('teslim tutanağında uygulama adı YOK', !/AKİS/.test(UH) && !/AKİS/.test(DH));
 
   const docR = T_physicalTutanakCase(c, 'return');
@@ -2071,21 +2071,21 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 // kilit kaldırılınca bölüm geri gelir. Veri silinmez (kanıt yerinde).
 {
   console.log('\n[Senaryo 65] bölüm arşivi (v2.389)');
-  const s5Title = __schemaMod.REPORT_SECTION_DEFS.find((d) => d.key === 's5').title;
+  const s5Title = __schemaMod.REPORT_SECTION_DEFS.find((d) => d.key === 'findings').title;
   const c = __schemaMod.normalizeCase({
     ...withMaterial(),
-    report: { sections: { s5: true, origin: true }, archived: { s5: true } }
+    report: { sections: { findings: true, origin: true }, archived: { findings: true } }
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   for (const [name, text] of [['HTML', H], ['UDF', U], ['DOCX', D]]) {
     check(`${name}: arşivli bölüm yok`, !text.includes(s5Title));
   }
-  check('arşiv normalize ile kapalı', c.report.sections.s5 === false);
+  check('arşiv normalize ile kapalı', c.report.sections.findings === false);
   check('kanıt yerinde (segment duruyor)', (c.materials[0].segments || []).length > 0);
   // Kilit kaldırılınca bölüm geri gelir (kullanıcı kararı).
   const c2 = __schemaMod.normalizeCase({
     ...c,
-    report: { ...c.report, archived: {}, sections: { ...c.report.sections, s5: true } }
+    report: { ...c.report, archived: {}, sections: { ...c.report.sections, findings: true } }
   });
   const H2 = htmlText(c2);
   check('arşivden çıkınca bölüm gelir', H2.includes(s5Title));
@@ -2186,7 +2186,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     { id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'S1', text: 'merhaba', review: 'approved' },
     { id: 's2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'S1', text: 'dünya', review: 'approved' }
   ];
-  c.report = { sections: { s3: true, s5: true, speakers: false, fileInventory: true } };
+  c.report = { sections: { examinedItems: true, findings: true, speakers: false, fileInventory: true } };
 
   // HTML: kanıt tablosunda <colgroup> yüzdeleri olmalı.
   setCase(c); renderReport();
@@ -2579,7 +2579,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('kapak varsayılan KAPALI (U)', !U0.includes('İLGİ:'), '');
   check('kapak varsayılan KAPALI (D)', !D0.includes('İLGİ:'), '');
 
-  const on = S.normalizeCase({ ...baseCase(), report: { sections: { kapak: true } } });
+  const on = S.normalizeCase({ ...baseCase(), report: { sections: { cover: true } } });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   checkShared('kapak ilgi satırı', 'İLGİ: 01.01.2026 tarihli görevlendirme yazısı', H, U, D);
   checkShared('kapak merci (büyük harf)', 'ANTALYA 4. ASLİYE HUKUK MAHKEMESİ', H, U, D);
@@ -2605,7 +2605,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     ...baseCase(),
     reportType: 'kurum',
     court: 'Örnek Kurum',
-    report: { sections: { kapak: true } }
+    report: { sections: { cover: true } }
   });
   checkShared('kurum kapak ilgi', 'tarihli talep yazısı', htmlText(onK), await udfText(onK), await docxText(onK));
 }
@@ -2620,7 +2620,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('içindekiler varsayılan KAPALI (U)', !U0.includes('İÇİNDEKİLER'), '');
   check('içindekiler varsayılan KAPALI (D)', !D0.includes('İÇİNDEKİLER'), '');
 
-  const on = S.normalizeCase({ ...baseCase(), report: { sections: { toc: true } } });
+  const on = S.normalizeCase({ ...baseCase(), report: { sections: { contents: true } } });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   checkShared('içindekiler başlığı', 'İÇİNDEKİLER', H, U, D);
   checkShared('içindekiler 1. satır', '1. KÜNYE', H, U, D);
@@ -2649,7 +2649,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('içindekiler kendi sayfası (UDF +1)', breaksU(await udfRaw(on)) === breaksU(await udfRaw(off)) + 1);
 
   // Kapak açıkken de listeye girmez (numarasız).
-  const both = S.normalizeCase({ ...baseCase(), report: { sections: { kapak: true, toc: true } } });
+  const both = S.normalizeCase({ ...baseCase(), report: { sections: { cover: true, contents: true } } });
   const HB = htmlText(both);
   check('kapak içindekilere girmez', !HB.includes('KAPAK'), '');
   // Kurum profilinde bölüm adı tür-farkında.
@@ -2657,7 +2657,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     ...baseCase(),
     reportType: 'kurum',
     court: 'Örnek Kurum',
-    report: { sections: { toc: true } }
+    report: { sections: { contents: true } }
   });
   checkShared('kurum içindekiler başlığı', '2. TALEP, İNCELEMENİN KONUSU VE SINIRLARI', htmlText(onK), await udfText(onK), await docxText(onK));
 }

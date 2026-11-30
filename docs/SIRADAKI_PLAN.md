@@ -1,7 +1,7 @@
 # Sıradaki Plan — v2.401 → v2.406
-> **SIRADAKİ (v2.436):** `s2` — soru yoksa fallback cümlesi merci türüne göre
-> (`questionSource`: Mahkemece / Cumhurbaşkanlığı… / Kurumca). Sonra `s3`, `s4`…
-> Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
+> **SIRADAKİ (v2.437):** `questions` — soru yoksa fallback cümlesi merci türüne
+> göre (`questionSource`: Mahkemece / Cumhurbaşkanlığı… / Kurumca). Sonra
+> `examinedItems`, `method`… Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 
 > **DURUM: TAMAMLANDI (v2.406).** Altı adımın tamamı uygulandı ve yayına alındı:

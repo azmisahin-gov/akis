@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.435';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.435';
-import { HELP_HTML } from './help-content.js?v=2.435';
+} from './schema.js?v=2.436';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.436';
+import { HELP_HTML } from './help-content.js?v=2.436';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.435';
+const APP_VERSION = '2.436';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2497,7 +2497,7 @@ function assignmentSectionParts(c) {
 function reportTocLines(c) {
   const out = [];
   for (const key of reportBodyOrder(c)) {
-    if (key === 'toc' || reportSectionUnnumbered(key)) continue;
+    if (key === 'contents' || reportSectionUnnumbered(key)) continue;
     if (!reportBlockRenders(c, key)) continue;
     out.push(reportHeadingText(c, key));
   }
@@ -2555,7 +2555,7 @@ function reportIdentityRows(c) {
   add('İnceleme tarihi', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
   return rows;
 }
-// v2.430 — s1: hangi ZORUNLU künye alanı boş? Etiketler rapor türünden gelir.
+// v2.430 — assignment: hangi ZORUNLU künye alanı boş? Etiketler rapor türünden gelir.
 function missingIdentityFields(c) {
   const spec = reportTypeSpec(c && c.reportType);
   const out = [];
@@ -14337,7 +14337,7 @@ const REPORT_TYPES = {
     questionSource: 'Kurumca',
     assignmentLabel: 'Talep yazısı',
     assignmentTerm: 'Talep',
-    sectionTitles: { s1: 'TALEP, İNCELEMENİN KONUSU VE SINIRLARI' },
+    sectionTitles: { assignment: 'TALEP, İNCELEMENİN KONUSU VE SINIRLARI' },
     // Resmî yazışma değil: üst yazıda 'T.C.' basılmaz.
     republic: false
   }
@@ -15539,9 +15539,9 @@ let reportTitleEditKey = null;
 // Seçili rapor profili (oturumluk; kayda yazılmaz).
 let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
-  s4: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
+  method: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
-  s6: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
+  conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
 };
 // TASLAK ÜRETEN ALANLAR (v2.404). Düğme yalnız AÇIK kullanıcı eylemiyle
 // çalışır; alanda metin varsa önce onay ister. Otomatik kanaat yoktur.
@@ -15551,20 +15551,21 @@ const NARRATIVE_DRAFTS = {
   conclusionText: conclusionDraftText
 };
 function reportSectionEditableFields(key) {
-  return REPORT_NARRATIVE_FIELDS[key] || null;
+  return REPORT_NARRATIVE_FIELDS[mapReportKey(key)] || null;
 }
 function reportSectionDerivedTarget(key) {
+  key = isFreeBlockKey(key) ? key : mapReportKey(key);
   const map = {
-    kapak: 'case',
-    toc: 'case',
+    cover: 'case',
+    contents: 'case',
     identity: 'case',
     // v2.435 — eksik hedefler: veriye git düğmesi çalışsın.
     packagingRecord: 'case',
-    s5: 'audio',
+    findings: 'audio',
     legalBasis: 'case',
-    s1: 'case',
-    s2: 'questions',
-    s3: 'case',
+    assignment: 'case',
+    questions: 'questions',
+    examinedItems: 'case',
     origin: 'audio',
     embeddedInfo: 'audio',
     acquisition: 'audio',
@@ -15740,18 +15741,20 @@ function goToReportSection(key) {
 // kapatır. Anahtar `schema.js` REPORT_SECTION_DEFS'ten gelir; başlık buradaki
 // kısa arayüz etiketidir. Eksik anahtar = tanımdaki varsayılan (eski kayıt bozulmaz).
 function reportSectionOn(c, key) {
+  // v2.436 — eski anahtar (s1…s6, kapak, toc) da çalışır: tek yerde eşlenir.
+  const k = isFreeBlockKey(key) ? key : mapReportKey(key);
   // HİÇ GÖSTERME (v2.388): kilitli bölüm HİÇBİR KOŞULDA açık sayılmaz.
-  if (reportSectionArchived(c, key)) return false;
+  if (reportSectionArchived(c, k)) return false;
   // Serbest blok görünürlüğü bloktaki `on` alanındadır (v2.287).
-  if (isFreeBlockKey(key)) {
-    const b = reportBlockByKey(c, key);
+  if (isFreeBlockKey(k)) {
+    const b = reportBlockByKey(c, k);
     return !!(b && b.on !== false);
   }
   const s = (c && c.report && c.report.sections) || {};
-  if (typeof s[key] === 'boolean') return s[key];
+  if (typeof s[k] === 'boolean') return s[k];
   // Kayıtta anahtar yoksa TANIMDAKİ varsayılana düş (v2.220): mevcut tüm bölümler
   // açık, 56.12 şablon bölümleri kapalı. Eski kayıtlar sessizce değişmez.
-  const def = REPORT_SECTION_DEFS.find((d) => d.key === key);
+  const def = REPORT_SECTION_DEFS.find((d) => d.key === k);
   return def ? def.def : true;
 }
 // ---- Rapor iskeleti: sıra, numara, ek listesi (v2.227) -------------------
@@ -15808,10 +15811,12 @@ function reportNumberMap(c) {
 // v2.433 — NUMARASIZ bölüm (kapak, içindekiler, imza): numara almaz, numarayı
 // da kaydırmaz. Tanım bayrağından gelir (tek kaynak).
 function reportSectionUnnumbered(key) {
-  const def = REPORT_SECTION_DEFS.find((d) => d.key === key);
+  const k = isFreeBlockKey(key) ? key : mapReportKey(key);
+  const def = REPORT_SECTION_DEFS.find((d) => d.key === k);
   return !!(def && def.unnumbered);
 }
 function reportSectionTitle(c, key) {
+  key = isFreeBlockKey(key) ? key : mapReportKey(key);
   if (isFreeBlockKey(key)) {
     const b = reportBlockByKey(c, key);
     return b ? b.title || '' : '';
@@ -15843,6 +15848,7 @@ function reportNumberToken(n, mode) {
   return mode === 'letters' ? reportLetter(n) : String(n);
 }
 function reportHeadingText(c, key, map) {
+  key = isFreeBlockKey(key) ? key : mapReportKey(key);
   const title = reportSectionTitle(c, key);
   const mode = reportNumbering(c);
   if (mode === 'none') return title;
@@ -15856,7 +15862,7 @@ function reportHeadingText(c, key, map) {
 // kipte alt başlık da numarasız olur (eskiden h3 numarasızken h4 "5.1" kalıyordu).
 function reportSubHeadings(c) {
   const mode = reportNumbering(c);
-  const label = reportNumberLabelMap(c).s5 || '';
+  const label = reportNumberLabelMap(c).findings || '';
   if (mode === 'none' || !label) {
     return { s51: 'Ses kayıtlarının çözümlenmesi', recordPrefix: (i) => `${i + 1}.` };
   }
@@ -15885,6 +15891,7 @@ function freeBlockHtml(c, key) {
 // TOC'a girecek blok gerçekten çizilecek mi? Koşullu bloklar (veri yoksa
 // çizilmez) TOC'te de görünmez; böylece içindekiler ile gövde ayrışmaz.
 function reportBlockRenders(c, key) {
+  key = isFreeBlockKey(key) ? key : mapReportKey(key);
   if (!reportSectionOn(c, key)) return false;
   // Serbest blok (v2.287): başlık VE metin dolu değilse rapora girmez.
   if (isFreeBlockKey(key)) {
@@ -15902,10 +15909,10 @@ function reportBlockRenders(c, key) {
     case 'handoverRecord':
       return !!c.__tutanakKind || physicalFileActive(c.physicalFile);
     // v2.434 — içindekiler: listelenecek numaralı bölüm yoksa çizilmez.
-    case 'toc':
+    case 'contents':
       return reportTocLines(c).length > 0;
     // v2.433 — kapak yalnız veri varsa çizilir (boş kapak sayfası olmaz).
-    case 'kapak':
+    case 'cover':
       return reportIdentityRows(c).length > 0;
     // v2.431 — künye: satır varsa VEYA zorunlu alan eksikse çizilir (uyarı görünür).
     case 'identity':
@@ -15932,6 +15939,7 @@ function reportBlockRenders(c, key) {
 // Bölüm AÇIK ama veri yoksa NEDENİ söylenir (v2.289). Sessiz kaybolma yok:
 // iskelette "veri yok" rozeti + ipucu; açma anında toast.
 function reportBlockEmptyReason(c, key) {
+  key = isFreeBlockKey(key) ? key : mapReportKey(key);
   if (!reportSectionOn(c, key)) return '';
   if (reportBlockRenders(c, key)) return '';
   if (isFreeBlockKey(key)) return 'Başlık veya metin boş.';
@@ -15946,9 +15954,9 @@ function reportBlockEmptyReason(c, key) {
       return 'Fizikî dosya teslim/iade kaydı yok.';
     case 'identity':
       return 'Künye alanları girilmedi.';
-    case 'kapak':
+    case 'cover':
       return 'Kapak için künye alanı girilmedi.';
-    case 'toc':
+    case 'contents':
       return 'İçindekiler için numaralı bölüm yok.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
@@ -16043,22 +16051,22 @@ function moveSectionRelative(key, target, mode) {
 // Arayüz etiketi (kısa). Rapor başlığı `REPORT_SECTION_DEFS.title`ten gelir;
 // buradaki kısa etiket yalnız iskelet panelinde kullanılır.
 const REPORT_UI_LABELS = {
-  s1: 'Görevlendirme, incelemenin konusu ve sınırları',
-  s2: 'Cevaplanacak sorular',
-  s3: 'Maddi unsurlar',
-  s4: 'İnceleme yöntemi',
+  assignment: 'Görevlendirme, incelemenin konusu ve sınırları',
+  questions: 'Cevaplanacak sorular',
+  examinedItems: 'Maddi unsurlar',
+  method: 'İnceleme yöntemi',
   origin: 'Kayıt kökeni ve teslim zinciri',
   embeddedInfo: 'Dosyaya gömülü bilgiler',
   acquisition: 'Delil edinme ve doğrulama',
   integrity: 'Orijinalin korunması / bütünlük',
-  s5: 'Kayıt bazında bulgular',
+  findings: 'Kayıt bazında bulgular',
   readingText: 'Okuma metni',
   speakers: 'Konuşmacılar',
   speakerDurations: 'Konuşmacı süreleri',
   levels: 'Ses seviyesi ölçümü',
   answers: 'Soruların cevapları',
   limits: 'Teknik sınırlılıklar',
-  s6: 'Gerekçeli sonuç',
+  conclusion: 'Gerekçeli sonuç',
   tech: 'Teknik özellikler ve ortam',
   handoverRecord: 'Materyal teslim ve iade tutanağı',
   fileInventory: 'Dosya teknik envanteri',
@@ -16087,13 +16095,13 @@ function reportUiLabel(c, key) {
 // v2.384 — Sayfa sonu yalnız BÜYÜK eşiklerde: bulgular/transkript (s5) ve
 // sonuç (s6). İlk dört kısa bölüm ve tutanak AKAR; böylece "tek paragraf
 // kalan sayfa" ve boş sayfa oluşmaz (ölçüm: v2.383 DOCX 20 sayfa, boş 1).
-const REPORT_PAGE_BREAK_KEYS = new Set(['s5', 's6']);
+const REPORT_PAGE_BREAK_KEYS = new Set(['findings', 'conclusion']);
 const REPORT_SECTION_CATEGORY = {
-  s1: 'main',
-  s2: 'main',
-  s3: 'main',
-  s4: 'main',
-  s5: 'main',
+  assignment: 'main',
+  questions: 'main',
+  examinedItems: 'main',
+  method: 'main',
+  findings: 'main',
   origin: 'tech',
   embeddedInfo: 'tech',
   acquisition: 'tech',
@@ -16104,7 +16112,7 @@ const REPORT_SECTION_CATEGORY = {
   levels: 'tech',
   answers: 'main',
   limits: 'main',
-  s6: 'main',
+  conclusion: 'main',
   tech: 'tech',
   handoverRecord: 'closing',
   fileInventory: 'closing',
@@ -19263,26 +19271,26 @@ function renderReport() {
 
   // GÖVDE (sıralanabilir)
   const body = {
-    s1: () => {
+    assignment: () => {
       const parts = assignmentSectionParts(c);
       const body = parts.length
         ? parts
             .map((p) => `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`)
             .join('')
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('assignment'))}</h3>${body}</div>`;
     },
     // İÇİNDEKİLER (v2.434): numaralı başlık listesi; sayfa numarası yok.
-    toc: () => {
+    contents: () => {
       const lines = reportTocLines(c);
       return (
-        `<div class="paper-section"><h3>${esc(H('toc'))}</h3><ul class="paper-toc">` +
+        `<div class="paper-section"><h3>${esc(H('contents'))}</h3><ul class="paper-toc">` +
         lines.map((t) => `<li>${esc(t)}</li>`).join('') +
         `</ul></div><div class="paper-page-break"></div>`
       );
     },
     // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
-    kapak: () => {
+    cover: () => {
       const m = reportCoverModel(c);
       // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
       const rows = m.rows.map((r) => `<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('');
@@ -19308,19 +19316,19 @@ function renderReport() {
         : '';
       return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${table}</div>`;
     },
-    s2: () => {
-      let out = `<div class="paper-section"><h3>${esc(H('s2'))}</h3>`;
+    questions: () => {
+      let out = `<div class="paper-section"><h3>${esc(H('questions'))}</h3>`;
       if (c.questions?.length) {
         out += `<ol class="question-list">${c.questions.map((q) => `<li>${esc(q.question || REPORT_TEXT.defaultQuestion)}</li>`).join('')}</ol>`;
       } else out += `<p>${esc(questionsFallbackText(c))}</p>`;
       return out + `</div>`;
     },
-    s3: () => {
+    examinedItems: () => {
       const lines = materialSummaryLines(c);
       const tree = lines.length
         ? `<pre class="paper-tree">${esc(lines.join('\n'))}</pre>`
         : `<p class="paper-muted">${esc(REPORT_TEXT.materialTreeEmpty)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('s3'))}</h3><p>${esc(REPORT_TEXT.defaultInventoryIntro)}</p>${tree}<p class="paper-muted">${esc(REPORT_TEXT.inventoryPointer)}</p></div>`;
+      return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3><p>${esc(REPORT_TEXT.defaultInventoryIntro)}</p>${tree}<p class="paper-muted">${esc(REPORT_TEXT.inventoryPointer)}</p></div>`;
     },
     origin: () => {
       const orgRows = originRows(c);
@@ -19401,16 +19409,16 @@ function renderReport() {
         : paperTable(t);
       return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p></div>`;
     },
-    s4: () =>
-      `<div class="paper-section"><h3>${esc(H('s4'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
+    method: () =>
+      `<div class="paper-section"><h3>${esc(H('method'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     tech: () => {
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
       return `<div class="paper-section"><h3>${esc(H('tech'))}</h3><p>${esc(REPORT_TEXT.techIntro)}</p>${has ? `<table class="paper-table cover-fields"><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` : `<p class="paper-muted">${esc(REPORT_TEXT.techEmpty)}</p>`}<p class="paper-muted">${esc(REPORT_TEXT.techNote)}</p></div>`;
     },
-    s5: () => {
+    findings: () => {
       const s5sub = reportSubHeadings(c);
-      let out = `<div class="paper-section"><h3>${esc(H('s5'))}</h3><h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+      let out = `<div class="paper-section"><h3>${esc(H('findings'))}</h3><h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
       if (materials.length) {
         for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
@@ -19506,7 +19514,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>${parts.join('')}</div>`;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
-    s6: () => `<div class="paper-section"><h3>${esc(H('s6'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
+    conclusion: () => `<div class="paper-section"><h3>${esc(H('conclusion'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     levels: () => {
       const levelRows = levelRowsForCase(c);
       if (!levelRows.length) return '';
@@ -19843,11 +19851,11 @@ function docxXml(c) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
-    toc: () => {
+    contents: () => {
       const lines = reportTocLines(c);
-      return headingXml(H('toc')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
+      return headingXml(H('contents')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
     },
-    kapak: () => {
+    cover: () => {
       const m = reportCoverModel(c);
       let out = '';
       if (m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
@@ -19869,17 +19877,17 @@ function docxXml(c) {
         (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '')
       );
     },
-    s1: () => {
+    assignment: () => {
       const parts = assignmentSectionParts(c);
       return (
-        headingXml(H('s1')) +
+        headingXml(H('assignment')) +
         (parts.length
           ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
           : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
       );
     },
-    s2: () => {
-      let out = headingXml(H('s2'));
+    questions: () => {
+      let out = headingXml(H('questions'));
       if (c.questions?.length) {
         c.questions.forEach((q, i) => {
           out += wP(`${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
@@ -19894,10 +19902,10 @@ function docxXml(c) {
       } else out += wP(questionsFallbackText(c));
       return out;
     },
-    s3: () => {
+    examinedItems: () => {
       const dTree = materialSummaryLines(c);
       return (
-        headingXml(H('s3')) +
+        headingXml(H('examinedItems')) +
         wP(REPORT_TEXT.defaultInventoryIntro, { keep: true }) +
         (dTree.length
           ? dTree.map((line) => wP(line, { size: 18, keepLines: true })).join('')
@@ -20015,8 +20023,8 @@ function docxXml(c) {
         wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
-    s4: () =>
-      headingXml(H('s4')) +
+    method: () =>
+      headingXml(H('method')) +
       narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p)).join(''),
     tech: () => {
       const rows = reportTechRows(c);
@@ -20028,9 +20036,9 @@ function docxXml(c) {
         wP(REPORT_TEXT.techNote, { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
-    s5: () => {
+    findings: () => {
       const s5sub = reportSubHeadings(c);
-      let out = headingXml(H('s5')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) + (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
+      let out = headingXml(H('findings')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) + (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
       for (let i = 0; i < c.materials.length; i++) {
         const m = c.materials[i];
         // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
@@ -20140,8 +20148,8 @@ function docxXml(c) {
       return headingXml(H('readingText')) + wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) + out;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
-    s6: () =>
-      headingXml(H('s6')) +
+    conclusion: () =>
+      headingXml(H('conclusion')) +
       narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
     levels: () => {
       const dLevel = levelRowsForCase(c);
@@ -20560,12 +20568,12 @@ async function udfDocument(opts = {}) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
-    toc: () => {
-      el.push(h(H('toc')));
+    contents: () => {
+      el.push(h(H('contents')));
       for (const t of reportTocLines(c)) el.push(paragraph(t, { size: 11, after: 4 }));
       el.push(pageBreak());
     },
-    kapak: () => {
+    cover: () => {
       const m = reportCoverModel(c);
       if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
       el.push(paragraph(m.heading, { size: 20, bold: true, align: 1, color: 'navy', after: 14 }));
@@ -20583,15 +20591,15 @@ async function udfDocument(opts = {}) {
       const idRows = reportIdentityRows(c);
       if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
     },
-    s1: () => {
-      el.push(h(H('s1')));
+    assignment: () => {
+      el.push(h(H('assignment')));
       const parts = assignmentSectionParts(c);
       if (parts.length) {
         for (const p of parts) el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
       } else el.push(paragraph(REPORT_TEXT.defaultScope, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
-    s2: () => {
-      el.push(h(H('s2')));
+    questions: () => {
+      el.push(h(H('questions')));
       if (c.questions?.length)
         c.questions.forEach((q, i) =>
           el.push(
@@ -20606,8 +20614,8 @@ async function udfDocument(opts = {}) {
         );
       else el.push(paragraph(questionsFallbackText(c)));
     },
-    s3: () => {
-      el.push(h(H('s3')));
+    examinedItems: () => {
+      el.push(h(H('examinedItems')));
       el.push(paragraph(REPORT_TEXT.defaultInventoryIntro));
       const treeLines = materialSummaryLines(c);
       if (treeLines.length) for (const line of treeLines) el.push(paragraph(line, { size: 9, after: 1 }));
@@ -20707,8 +20715,8 @@ async function udfDocument(opts = {}) {
       if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
       el.push(paragraph(REPORT_TEXT.speakerFootnote, { size: 9, italic: true, color: 'muted', after: 4 }));
     },
-    s4: () => {
-      el.push(h(H('s4')));
+    method: () => {
+      el.push(h(H('method')));
       el.push(paragraphLines(c.methodText || defaultTextFor('methodText'), { justify: true }));
     },
     tech: () => {
@@ -20720,9 +20728,9 @@ async function udfDocument(opts = {}) {
       else el.push(paragraph(REPORT_TEXT.techEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
       el.push(paragraph(REPORT_TEXT.techNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
-    s5: () => {
+    findings: () => {
       const s5sub = reportSubHeadings(c);
-      el.push(h(H('s5')));
+      el.push(h(H('findings')));
       el.push(paragraph(s5sub.s51, { size: 12, bold: true, color: 'mid', before: 5, after: 4 }));
       el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -20853,8 +20861,8 @@ async function udfDocument(opts = {}) {
       }
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
-    s6: () => {
-      el.push(h(H('s6')));
+    conclusion: () => {
+      el.push(h(H('conclusion')));
       el.push(paragraphLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
     },
     levels: () => {
@@ -26445,6 +26453,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.436': {
+    title: 'Bölüm anahtarları anlamlı adlara taşındı',
+    body:
+      'Rapor bölümlerinin iç anahtarları anlamlı adlara taşındı (s1→assignment, s2→questions, s3→examinedItems, s4→method, s5→findings, s6→conclusion, kapak→cover, toc→contents). Eski dosyalar otomatik göçer: bölüm sırası, açık/kapalı durumu, düzenlenmiş başlıklar, arşiv ve kayıtlı rapor profilleri korunur. Kullanıcı arayüzünde ve raporda hiçbir metin değişmez; bu yalnız iç adlandırma temizliğidir.'
+  },
   '2.435': {
     title: 'Sıra tek kaynak: içindekiler künyenin önünde',
     body:

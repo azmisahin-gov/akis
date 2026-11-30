@@ -664,18 +664,18 @@ export const REPORT_SECTION_DEFS = [
   // içinde kalmaz; "görevlendirme" bölümü kapatılsa da mahkeme/dosya no kalır.
   // KAPAK (v2.433): isteğe bağlı ön sayfa. NUMARASIZ ve kendi sayfasında.
   // Varsayılan KAPALI: mevcut rapor görünümü değişmez.
-  { key: 'kapak', def: false, group: 'scope', title: 'KAPAK', unnumbered: true },
+  { key: 'cover', def: false, group: 'scope', title: 'KAPAK', unnumbered: true },
   // İÇİNDEKİLER (v2.434): isteğe bağlı, NUMARASIZ, kendi sayfası. Yalnız
   // numaralı bölümleri listeler; sayfa numarası yazmaz. Varsayılan KAPALI.
-  { key: 'toc', def: false, group: 'scope', title: 'İÇİNDEKİLER', unnumbered: true },
+  { key: 'contents', def: false, group: 'scope', title: 'İÇİNDEKİLER', unnumbered: true },
   // Anahtar `identity`: eski sürümlerde kullanılmış `kunye` anahtarıyla
   // ÇAKIŞMAZ (o anahtar kaldırılmıştı; eski dosyalarda false kalmış olabilir).
   { key: 'identity', def: true, group: 'scope', title: 'KÜNYE' },
   // Görev, kapsam ve yöntem
-  { key: 's1', def: true, group: 'scope', title: 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI' },
-  { key: 's2', def: true, group: 'scope', title: 'BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR' },
-  { key: 's3', def: true, group: 'scope', title: 'BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR' },
-  { key: 's4', def: true, group: 'scope', title: 'İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR' },
+  { key: 'assignment', def: true, group: 'scope', title: 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI' },
+  { key: 'questions', def: true, group: 'scope', title: 'BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR' },
+  { key: 'examinedItems', def: true, group: 'scope', title: 'BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR' },
+  { key: 'method', def: true, group: 'scope', title: 'İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR' },
   // Delilin kimliği ve güvenilirliği
   { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ' },
   { key: 'packagingRecord', def: true, group: 'evidence', title: 'ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI' },
@@ -683,7 +683,7 @@ export const REPORT_SECTION_DEFS = [
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },
   { key: 'integrity', def: false, group: 'evidence', title: 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI' },
   // Bulgular
-  { key: 's5', def: true, group: 'findings', title: 'KAYIT BAZINDA BULGULAR VE DEŞİFRE' },
+  { key: 'findings', def: true, group: 'findings', title: 'KAYIT BAZINDA BULGULAR VE DEŞİFRE' },
   { key: 'readingText', def: true, group: 'findings', title: 'OKUMA METNİ' },
   // Ölçümler ve konuşmacılar
   { key: 'speakers', def: true, group: 'measure', title: 'KONUŞMACILAR' },
@@ -692,7 +692,7 @@ export const REPORT_SECTION_DEFS = [
   // Değerlendirme ve sonuç
   { key: 'answers', def: true, group: 'assess', title: 'GÖREVLENDİRME SORULARINA CEVAPLAR' },
   { key: 'limits', def: true, group: 'assess', title: 'ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR' },
-  { key: 's6', def: true, group: 'assess', title: 'GEREKÇELİ SONUÇ' },
+  { key: 'conclusion', def: true, group: 'assess', title: 'GEREKÇELİ SONUÇ' },
   // Teknik ayrıntı ve beyanlar
   { key: 'tech', def: false, group: 'detail', title: 'TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI' },
   // Tutanak ve kayıtlar (eski ek içerikleri — artık düz bölüm)
@@ -709,6 +709,16 @@ export const REPORT_SECTION_KEYS = REPORT_SECTION_DEFS.map((d) => d.key);
 export const REPORT_SECTION_GROUPS = ['scope', 'evidence', 'findings', 'measure', 'assess', 'detail', 'records', 'close'];
 // v2.380 — eski anahtar adları → yeni nötr adlar. Göç TEK yerde.
 export const REPORT_KEY_ALIASES = {
+  // v2.436 — opak `s1…s6` ve Türkçe `kapak`/`toc` anahtarları anlamlı adlara
+  // taşındı. Eski dosyalar bu eşlemeyle okunur (veri kaybı yok).
+  s1: 'assignment',
+  s2: 'questions',
+  s3: 'examinedItems',
+  s4: 'method',
+  s5: 'findings',
+  s6: 'conclusion',
+  kapak: 'cover',
+  toc: 'contents',
   reading: 'readingText',
   embedded: 'embeddedInfo'
 };
@@ -731,30 +741,30 @@ export const REPORT_FRONT_KEYS = [];
 export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // Geriye uyum: numara artık ÇİZİLEN her bölüme verilir (v2.289). Bu liste
 // yalnız eski çağrılar için tutulur.
-export const REPORT_MAIN_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
+export const REPORT_MAIN_KEYS = ['assignment', 'questions', 'examinedItems', 'method', 'findings', 'conclusion'];
 export const REPORT_BODY_ORDER = [
   // v2.435 — SIRA TEK KAYNAK: içindekiler (numarasız), numaralı içeriğin
   // ÖNÜNDE: kapak → içindekiler → künye → görevlendirme…
-  'kapak',
-  'toc',
+  'cover',
+  'contents',
   'identity',
-  's1',
-  's2',
-  's3',
-  's4',
+  'assignment',
+  'questions',
+  'examinedItems',
+  'method',
   'origin',
   'packagingRecord',
   'embeddedInfo',
   'acquisition',
   'integrity',
-  's5',
+  'findings',
   'readingText',
   'speakers',
   'speakerDurations',
   'levels',
   'answers',
   'limits',
-  's6',
+  'conclusion',
   'tech',
   'handoverRecord',
   'fileInventory',
@@ -1183,7 +1193,7 @@ export function ensureFreeBlockOrder(order, blocks) {
   for (const b of blocks || []) {
     const k = freeBlockKey(b.id);
     if (list.includes(k)) continue;
-    const at = list.indexOf('s6');
+    const at = list.indexOf('conclusion');
     if (at >= 0) list.splice(at, 0, k);
     else list.push(k);
   }
@@ -1398,15 +1408,15 @@ export const REPORT_PRESET_DEFS = [
   { key: 'full', label: 'Tümü' },
   { key: 'sablon', label: '56.12 Ana Şablon' }
 ];
-const REPORT_MINIMAL_KEYS = ['s1', 's2', 's5', 's6', 'signature'];
+const REPORT_MINIMAL_KEYS = ['assignment', 'questions', 'findings', 'conclusion', 'signature'];
 // 56.12 ana şablon sırası: görevlendirme → materyal/envanter → orijinalin
 // korunması → teknik ortam → yöntem → iyileştirme → ASR → bulgular →
 // (ölçümler) → sınırlılıklar → kalite kontrolü → cevaplar → kapsam dışı →
 // gizlilik → sonuç → ekler. Sorular 1. bölümde değil, cevaplar bölümünde
 // (soru + cevap birlikte) verildiği için ayrı soru listesi kapatılır.
 export const REPORT_SABLON_ORDER = [
-  's1',
-  's3',
+  'assignment',
+  'examinedItems',
   'origin',
   'embeddedInfo',
   'acquisition',
@@ -1414,13 +1424,13 @@ export const REPORT_SABLON_ORDER = [
   'speakers',
   'speakerDurations',
   'tech',
-  's4',
-  's5',
+  'method',
+  'findings',
   'readingText',
   'levels',
   'limits',
   'answers',
-  's6',
+  'conclusion',
   'handoverRecord',
   'fileInventory',
   'custodyLog',
@@ -1435,7 +1445,7 @@ export function reportPresetLayout(name) {
   const key = String(name || '');
   if (key === 'sablon') {
     const sections = {};
-    for (const k of REPORT_SECTION_KEYS) sections[k] = k !== 's2';
+    for (const k of REPORT_SECTION_KEYS) sections[k] = k !== 'questions';
     return { sections, order: [...REPORT_SABLON_ORDER] };
   }
   return { sections: reportSectionsForPreset(key), order: null };
@@ -1501,13 +1511,19 @@ export function normalizeReportSections(src) {
 export function normalizeReportArchived(src) {
   const base = src && typeof src === 'object' ? src : {};
   const out = {};
-  for (const k of REPORT_SECTION_KEYS) if (base[k] === true) out[k] = true;
+  // v2.436 — eski anahtarlar (s1…s6, kapak, toc) yeni ada taşınır; arşiv kaybı yok.
+  for (const [k0, v] of Object.entries(base)) {
+    if (v !== true) continue;
+    const k = mapReportKey(k0);
+    if (REPORT_SECTION_KEYS.includes(k)) out[k] = true;
+  }
   return out;
 }
 /** Bu bölüm arşivde mi? (Raporda ve üst yazıda kullanılmaz.) */
 export function reportSectionArchived(c, key) {
   const v = c && c.report && c.report.archived;
-  return !!(v && v[key] === true);
+  const k = mapReportKey(key);
+  return !!(v && (v[k] === true || v[key] === true));
 }
 /**
  * YENİ DOSYA için önerilen arşiv (v2.389): teknik/ölçüm/tutanak ayrıntıları
