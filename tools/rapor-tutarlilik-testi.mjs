@@ -3337,5 +3337,38 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`sonuç kapalı: metin yok (${name})`, !out.includes('SONUÇ İŞARETİ'), '');
   }
 }
+// Senaryo 101 (v2.455): TEKNİK ÖZELLİKLER — satırlar, boş hâl, kapalı,
+// numara, üç çıktı.
+{
+  console.log('\n[Senaryo 101] teknik özellikler: satırlar, boş, kapalı (v2.455)');
+  const S = __schemaMod;
+  const on = S.normalizeCase({
+    ...baseCase(),
+    report: { sections: { tech: true }, tech: { workstation: 'WS-1', os: 'Windows 11', software: 'Araç 1.0', listening: 'Kulaklık', environment: 'Sessiz oda' } }
+  });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('teknik başlık numaralı', 'TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI', H, U, D);
+  check('teknik numara var (H)', /\d+\. TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI/.test(H), '');
+  check('teknik numara var (U)', /\d+\. TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI/.test(U), '');
+  check('teknik numara var (D)', /\d+\. TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI/.test(D), '');
+  checkShared('teknik giriş', REPORT_TEXT.techIntro, H, U, D);
+  checkShared('teknik iş istasyonu', 'İş istasyonu / bilgisayar', H, U, D);
+  checkShared('teknik iş istasyonu değeri', 'WS-1', H, U, D);
+  checkShared('teknik işletim sistemi', 'Windows 11', H, U, D);
+  checkShared('teknik yazılım', 'Araç 1.0', H, U, D);
+  checkShared('teknik not', REPORT_TEXT.techNote, H, U, D);
+
+  const empty = S.normalizeCase({ ...baseCase(), report: { sections: { tech: true } } });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  checkShared('teknik boş cümlesi', REPORT_TEXT.techEmpty, HE, UE, DE);
+  check('teknik boş: tablo başlığı yok (H)', !HE.includes('İş istasyonu / bilgisayar'), '');
+
+  const off = S.normalizeCase({ ...on, report: { sections: { tech: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`teknik kapalı: başlık yok (${name})`, !out.includes('TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI'), '');
+    check(`teknik kapalı: değer yok (${name})`, !out.includes('WS-1'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

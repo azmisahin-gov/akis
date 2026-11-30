@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.454.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.455.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,12 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.455 — Teknik özellikler bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Teknik özellikler bölümü denetlendi: iş istasyonu, işletim sistemi, yazılım, araç ve ortam satırları üç çıktıda aynı; bölüm varsayılan kapalı; boşken tablo yerine tek dürüst cümle yazar.
+
+- **Denetim:** `rapor` Senaryo 101 (satırlar, boş hâl, kapalı, numara).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.454 — Gerekçeli sonuç: üç çıktıda aynı paragraf yapısı
 
 **KULLANICI NE GÖRECEK:** Gerekçeli sonuç bölümü üç çıktıda aynı paragraf yapısını veriyor: UYAP (UDF) çıktısı boş satırla ayrılan paragrafları artık HTML/Word gibi bölüyor. Bölüm kapatılınca üç çıktıda da yok. Varsayılan metin değişmez.

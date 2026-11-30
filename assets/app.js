@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.454';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.454';
-import { HELP_HTML } from './help-content.js?v=2.454';
+} from './schema.js?v=2.455';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.455';
+import { HELP_HTML } from './help-content.js?v=2.455';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.454';
+const APP_VERSION = '2.455';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26510,6 +26510,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.455': {
+    title: 'Teknik özellikler bölümü denetimi',
+    body:
+      'Görünürde **hiçbir şey değişmez**. Teknik özellikler bölümü denetlendi: iş istasyonu, işletim sistemi, yazılım, araç ve ortam satırları üç çıktıda aynı; bölüm varsayılan kapalı; boşken tablo yerine tek dürüst cümle yazar.'
+  },
   '2.454': {
     title: 'Gerekçeli sonuç: üç çıktıda aynı paragraf yapısı',
     body:
