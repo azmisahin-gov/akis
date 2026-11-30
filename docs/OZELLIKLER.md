@@ -1,10 +1,16 @@
-# Özellikler (v2.423 — mevcut durum)
+# Özellikler (v2.424 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dosya akışı rehberi ve hazırlık uyarıları (v2.424)
+- **8 adım:** künye → fizikî dosya → açma/sayım → edinim → çözümleme/kontrol → rapor → üst yazı/teslim → arşiv.
+- **Veriden durum:** teslim/materyal/ortam/bölüm/engel sayıları; adıma tıklayınca ilgili ekran/çekmece.
+- **Uyarılar:** teknik ortam boş, 0 bayt kayıt, UYAP alındısı yok.
+- **Sınır:** panel rapora girmez; arşiv adımı yalnız yol gösterir.
 
 ## Açma/kapatma tutanağı ve materyal bağı (v2.423)
 - **Yeni bölüm:** “Zarf/Ambalaj Açma, Kapatma ve Mühürleme Tutanağı”; kök açma/kapatma + materyal bazında açıldı/kapatıldı/yeni mühür.

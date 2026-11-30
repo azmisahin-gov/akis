@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.423.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.424.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.424 — Dosya akışı rehberi ve hazırlık uyarıları
+
+**KULLANICI NE GÖRECEK:** Özet ekranındaki iş akışı artık **8 adımlı dosya akışıdır**: Künye ve görev → Fizikî dosya teslimi → Açma ve materyal sayımı → Delil edinme → Çözümleme ve kontrol → Rapor → Üst yazı ve teslim → Arşiv. Her adımın durumu **veriden** hesaplanır (“Teslim alındı”, “3 materyal”, “2 ortam”, “17 bölüm · 0 bekliyor”, “Hazır”, “Engel: 2”); adıma tıklayınca ilgili ekran/çekmece açılır. Rapor hazırlığında **teknik ortam boş**, **0 bayt kayıt** ve **UYAP alındısı yok** uyarıları görünür.
+
+- **Akış paneli:** `flowSteps(c)` + `renderFlowSteps(c)`; tıklama sırası rapora yazılmaz, yalnız çalışma rehberidir.
+- **Uyarılar:** `techEnv` (öneri), `emptyFiles` (uzman kontrolü; yalnız gerçekten 0 bayt), `uyapReceipt` (öneri).
+- **Sınır:** panel rapora girmez; arşiv adımı dosyayı kendiliğinden kapatmaz, çekmecedeki arşivle düğmesini gösterir.
+- **Testler:** `birim` **3029 → 3039**; `tasarim` 8 adımı ve uyarıları denetler. `sema`, `rapor`, `surum` yeşil.
+- **Sıradaki iş:** kullanıcı seçecek (tasarımsal iyileştirmeler).
 
 ## v2.423 — Açma/kapatma tutanağı ve materyal bağı
 

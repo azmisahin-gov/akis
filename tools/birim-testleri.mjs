@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames',
+  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -2852,6 +2852,8 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
       id: 'c1', fileNo: '2026/1', court: 'Ankara 1. Asliye Hukuk Mahkemesi', expertName: 'A. Bilirkişi', subject: 'İnceleme konusu.',
       questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
       conclusionText: 'Kanaat metni.',
+      report: { tech: { workstation: 'PC' } },
+      uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' },
       materials: [mat()]
     }, o);
     const keys = (r) => r.items.map((x) => x.key);
@@ -4334,7 +4336,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const sha = 'a'.repeat(64);
   const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
   const mat = (o) => Object.assign({ id: 'm1', name: 'a.wav', duration: 10, sha256: sha, origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' }, speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }], segments: [seg()], log: [] }, o);
-  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', conclusionText: 'Kanaat.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], materials: [mat()] }, o);
+  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', conclusionText: 'Kanaat.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
   eq('tam dosya ready', T.reportRecordStatus(base({})).code, 'ready');
   const blocked = T.reportRecordStatus(base({ fileNo: '' }));
   eq('dosya no boş blocked', blocked.code, 'blocked');
@@ -6052,6 +6054,39 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   T.setAllReportSections(c, false);
   eq('tümü kapat: tüm bölümler kapalı', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === false), true);
   eq('tümü kapat: ekler değişmez', c.letterAnnexes.length, 1);
+}
+
+// [184c] v2.424 — 8 adımlı dosya akışı veriden hesaplanır.
+{
+  console.log('[184c] Dosya akışı adımları (v2.424)');
+  const empty = T.emptyCaseForTest({ id: 'flow0' });
+  const e = T.flowSteps(empty);
+  eq('akış 8 adım', e.length, 8);
+  eq('boş dosyada künye eksik', /Eksik:/.test(e[0].status), true);
+  eq('boş dosyada fizikî bekliyor', e[1].status, 'Bekliyor');
+  eq('boş dosyada arşiv açık', e[7].status, 'Açık');
+  const c = T.emptyCaseForTest({ id: 'flow1' });
+  c.court = 'Mahkeme';
+  c.fileNo = '2026/1';
+  c.expert = { name: 'Bilirkişi' };
+  c.subject = 'Konu';
+  c.physicalFile = { handover: { delivered: true }, openedAt: '2026-11-30T10:00', items: [{ id: 'i1', opened: true }] };
+  c.materials = [{
+    id: 'm1',
+    name: 'a.wav',
+    size: 1000,
+    origin: { acquisition: { acquiredAt: '2026-11-30T11:00' } },
+    segments: [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'a', review: 'approved' }]
+  }];
+  c.report = { tech: { workstation: 'PC' } };
+  c.uyapReceipt = { at: '2026-11-30T12:00', portalNo: 'P-1' };
+  const f = T.flowSteps(c);
+  eq('künye tamam', f[0].done, true);
+  eq('fizikî tamam', f[1].done, true);
+  eq('açma tamam', f[2].done, true);
+  eq('edinim tamam', f[3].done, true);
+  eq('çözümleme tamam', f[4].done, true);
+  eq('arşiv açık', f[7].done, false);
 }
 
 // [134] v2.292 — Atanmamış bölüm kümeleme: eşik üstü gruplar; atama yapmaz.

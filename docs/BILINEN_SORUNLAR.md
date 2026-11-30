@@ -194,3 +194,8 @@ uyarısı) otomatik test edilir.
 - **Giderildi:** fizikî materyal tek kayda bağlanabiliyordu; `diskId` ile o
   ortamdaki tüm kayıtlar bağlanır ve “İLGİLİ KAYIT” gerçek kodları gösterir.
 - **Giderildi:** kronolojiye açma/kapatma olayları eklendi.
+
+## 14. v2.424 — Dosya akışı rehberi ve hazırlık uyarıları
+- **Eklendi:** 8 adımlı dosya akışı paneli; durumlar veriden, tıklama ilgili ekrana.
+- **Eklendi:** teknik ortam boş, 0 bayt kayıt ve UYAP alındısı yok uyarıları.
+- **Sınır:** panel rapora girmez; arşiv kullanıcı onayıyla yapılır.

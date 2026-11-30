@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.423';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.423';
-import { HELP_HTML } from './help-content.js?v=2.423';
+} from './schema.js?v=2.424';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.424';
+import { HELP_HTML } from './help-content.js?v=2.424';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.423';
+const APP_VERSION = '2.424';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3397,6 +3397,73 @@ function renderCasePage(c) {
     `</div>`;
 }
 
+// v2.424 — 8 adımlı dosya akışı. Durumlar VERİDEN hesaplanır; tıklama
+// sırası rapora yazılmaz, yalnız bilirkişiye yol gösterir.
+function flowSteps(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const mats = (c && c.materials) || [];
+  const f = narrativeFacts(c);
+  const r = f.review || {};
+  const identityMissing = [
+    !(c && c.court),
+    !(c && c.fileNo),
+    !((c && c.expert && c.expert.name) || (c && c.expertName)),
+    !((c && c.subject) || (c && c.examinationSubject))
+  ].filter(Boolean).length;
+  const physicalOk = !!(pf.handover.delivered || pf.items.length);
+  const openingOk = !!(pf.openedAt || pf.items.some((i) => i.opened));
+  const acqCount =
+    (c && Array.isArray(c.disks) ? c.disks.length : 0) ||
+    mats.filter((m) => m && m.origin && m.origin.acquisition).length;
+  const acqOk = acqCount > 0;
+  const analysisOk = f.segmentCount > 0 && (r.pending || 0) === 0;
+  const ready = readinessSummary(reportReadiness(c));
+  const reportOk = mats.length > 0 && ready.blocking === 0;
+  let letterReady = false;
+  try {
+    letterReady = !!letterModel(c).ready;
+  } catch (e) {
+    letterReady = false;
+  }
+  const uy = (c && c.uyapReceipt) || {};
+  const deliveryOk = letterReady && !!(String(uy.at || '').trim() || String(uy.portalNo || '').trim());
+  const archived = isArchivedCase(c);
+  return [
+    { n: 1, status: identityMissing ? `Eksik: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
+    { n: 2, status: physicalOk ? 'Teslim alındı' : 'Bekliyor', done: physicalOk, target: 'physical' },
+    { n: 3, status: openingOk ? `${pf.items.length} materyal` : 'Bekliyor', done: openingOk, target: 'opening' },
+    { n: 4, status: acqOk ? `${acqCount} ortam` : 'Bekliyor', done: acqOk, target: 'audio' },
+    {
+      n: 5,
+      status: f.segmentCount
+        ? `${mats.length} kayıt · ${f.segmentCount} bölüm${r.pending ? ` · ${r.pending} bekliyor` : ''}`
+        : 'Bekliyor',
+      done: analysisOk,
+      target: 'audio'
+    },
+    { n: 6, status: reportOk ? 'Hazır' : `Engel: ${ready.blocking}`, done: reportOk, target: 'report' },
+    {
+      n: 7,
+      status: deliveryOk ? 'Tamamlandı' : letterReady ? 'Üst yazı hazır' : 'Bekliyor',
+      done: deliveryOk,
+      target: 'letter'
+    },
+    { n: 8, status: archived ? 'Arşivde' : 'Açık', done: archived, target: 'archive' }
+  ];
+}
+function renderFlowSteps(c) {
+  if (!c) return;
+  for (const st of flowSteps(c)) {
+    const el = $(`#flowStep${st.n}`);
+    if (!el) continue;
+    el.textContent = st.status;
+    const btn = el.closest ? el.closest('.workflow-step') : null;
+    if (btn) {
+      btn.classList.toggle('is-done', !!st.done);
+      btn.setAttribute('data-flow-target', st.target);
+    }
+  }
+}
 function renderOverview() {
   refreshSampleAction();
   const c = currentCase();
@@ -3414,10 +3481,7 @@ function renderOverview() {
   $('#statSegments').textContent = segments.length;
   $('#statChecked').textContent = segments.length ? `${Math.round((checked / segments.length) * 100)}%` : '0%';
   $('#audioCount').textContent = mats.length;
-  $('#stepCase').textContent = c.court && c.fileNo && c.expertName ? 'Tamamlandı' : 'Bilgi bekliyor';
-  $('#stepAudio').textContent = `${mats.length} kayıt`;
-  $('#stepQuestions').textContent = c.questions.length ? 'Düzenlendi' : 'Bekliyor';
-  $('#stepReport').textContent = mats.length && c.court && c.fileNo ? 'Önizlenebilir' : 'Bilgi bekliyor';
+  renderFlowSteps(c);
   $('#overviewCase').innerHTML = [
     ['MER Cİ', 'Mahkeme / merci', c.court],
     ['DOSYA NO', 'Dosya numarası', c.fileNo],
@@ -14633,7 +14697,11 @@ const READINESS_SEVERITY = {
   physicalMissing: 'expert',
   // v2.417 — otomatik hazırlık uyarıları (engellemez).
   levels: 'advisory',
-  embeddedInclude: 'advisory'
+  embeddedInclude: 'advisory',
+  // v2.424 — iş akışı / hazırlık uyarıları.
+  techEnv: 'advisory',
+  emptyFiles: 'expert',
+  uyapReceipt: 'advisory'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -14860,6 +14928,30 @@ function reportReadiness(c) {
     'Dosyadan okunan cihaz beyanı raporda görünmüyor; tek tıkla dahil edin.',
     '',
     'embedInclude'
+  );
+  // v2.424 — teknik ortam, 0 bayt kayıt ve UYAP alındısı görünürlüğü.
+  const tech0 = (c && c.report && c.report.tech) || {};
+  add(
+    'techEnv',
+    'Teknik ortam bilgisi girilmedi',
+    REPORT_TECH_KEYS.every((k) => !txt(tech0[k])) ? 1 : 0,
+    'report',
+    'Teknik özellikler bölümü boş kalır; iş istasyonu ve dinleme ortamı yazılmaz.'
+  );
+  add(
+    'emptyFiles',
+    '0 bayt (boş/bozuk) kayıt',
+    materials.filter((m) => m && (m.size === 0 || m.sizeBytes === 0)).length,
+    'audio',
+    'Bu kayıt çözümlenemez; bulgularda hata olarak görünür.'
+  );
+  const uy0 = (c && c.uyapReceipt) || {};
+  add(
+    'uyapReceipt',
+    'UYAP alındısı girilmedi',
+    txt(uy0.at) || txt(uy0.portalNo) ? 0 : 1,
+    'report',
+    'Teslim kaydı boş; gönderim bilgisi işlenmemiş görünür.'
   );
   add(
     'log',
@@ -22188,8 +22280,26 @@ function setupEvents() {
   $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
   $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   $$('[data-view]');
-  $$('.workflow-step').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
+  // v2.424 — dosya akışı adımları ilgili ekrana götürür.
+  $('#workflowPanel')?.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-flow-target]') : null;
+    if (!b) return;
+    const t = b.dataset.flowTarget;
+    if (t === 'case' || t === 'physical' || t === 'opening' || t === 'archive') {
+      switchView('case');
+      setCaseDrawer(true);
+      if (t === 'archive')
+        showToast('Dosyayı arşivlemek için çekmecedeki “Bu dosyayı arşivle” düğmesini kullanın.');
+      return;
+    }
+    if (t === 'audio') return switchView('audio');
+    if (t === 'report') return switchView('report');
+    if (t === 'letter') {
+      switchView('report');
+      setReportDoc('letter');
+    }
+  });
   $('#caseSelect').addEventListener('change', async (e) => {
     appState.activeCaseId = e.target.value;
     persist();
@@ -25034,7 +25144,7 @@ $('#settingsTabs').addEventListener('click', (e) => {
   if (b) setSettingsTab(b.dataset.settingsTab);
 });
 // Dosya bilgilerini açan düğmeler (özet ekranı).
-['#openCaseDrawer', '#quickCaseBtn', '#overviewEditBtn', '#stepCaseBtn'].forEach((sel) => {
+['#openCaseDrawer', '#quickCaseBtn', '#overviewEditBtn'].forEach((sel) => {
   const el = $(sel);
   if (el)
     el.addEventListener('click', () => {
@@ -26014,6 +26124,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.424': {
+    title: 'Dosya akışı rehberi ve hazırlık uyarıları',
+    body:
+      'Özet ekranındaki iş akışı artık 8 adımlı dosya akışıdır: Künye ve görev → Fizikî dosya teslimi → Açma ve materyal sayımı → Delil edinme → Çözümleme ve kontrol → Rapor → Üst yazı ve teslim → Arşiv. Her adımın durumu veriden hesaplanır; adıma tıklayınca ilgili ekran/çekmece açılır. Rapor hazırlığında teknik ortam boş, 0 bayt kayıt ve UYAP alındısı yok uyarıları görünür. Panel rapora girmez; yalnız çalışma rehberidir. Arşiv adımı dosyayı kendiliğinden kapatmaz, çekmecedeki arşivle düğmesini gösterir. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.423': {
     title: 'Açma/kapatma tutanağı ve materyal bağı',
     body:
@@ -26208,11 +26323,6 @@ const VERSION_NOTICES = {
     title: 'Liste ve panelde “EK” kaldırıldı',
     body:
       'Rapor iskeletindeki “EKLER” ve “EK LİSTESİ” satırları kaldırıldı; liste artık yalnız gerçek içerik bölümlerini (30 bölüm) tek düz sırada gösterir. Sağ çekmecedeki “Ekler” sekmesi de kaldırıldı (Kontrol · Alanlar · Biçim · Revizyon kaldı). Böylece iskelette/panelde “EK” kavramı görünmez; her bölümü aç/kapa ve sırala. Rapor çıktısındaki EKLER bölümü yalnız eski dosyalarda “EKLER” açık kaldıysa görünür.'
-  },
-  '2.378': {
-    title: 'İskelet dümdüz tek liste',
-    body:
-      'Rapor iskeleti artık TEK DÜZ LİSTE: “Ön bölüm / Gövde / Ekler / İmza” grup başlıkları YOK, EKLER listesi YOK, “EK-N” rozeti ve “ekte basılıyor” yazısı YOK. Tüm bölümler alt alta tek listede; her satırda aç/kapa, yukarı/aşağı ve Düzenle var. Hepsi varsayılan KAPALI; neyi açıp kapatacağınızı ve sırasını siz belirlersiniz. Eke taşıma geçici olarak listede yok (rapor çıktısındaki EKLER aynen durur).'
   },
   '2.87': {
     title: 'Kayıt sorunu giderildi — çalışmanız artık kaydediliyor',

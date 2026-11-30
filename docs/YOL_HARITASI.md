@@ -2,19 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.423.**
+yazılır. **Güncel sürüm: v2.424.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.423):** **v2.423 uygulandı** (açma/kapatma tutanağı ve materyal bağı).
-> v2.401–v2.422 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** kullanıcı seçecek.
+> **DURUM (mevcut v2.424):** **v2.424 uygulandı** (dosya akışı rehberi ve hazırlık uyarıları).
+> v2.401–v2.423 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** kullanıcı seçecek (tasarımsal iyileştirmeler).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.424 — Dosya akışı rehberi ve hazırlık uyarıları (TAMAMLANDI)
+- **8 adım:** künye → fizikî dosya → açma/sayım → edinim → çözümleme/kontrol → rapor → üst yazı/teslim → arşiv.
+- **Durumlar veriden:** teslim/materyal/ortam/bölüm/engel sayıları; adıma tıklayınca ilgili ekran.
+- **Uyarılar:** teknik ortam boş, 0 bayt kayıt, UYAP alındısı yok.
+- **Sınır:** panel rapora girmez; arşiv kendiliğinden yapılmaz.
+- **Nöbetçi:** `birim` (3039), `sema` (570), `rapor`, `tasarim`, `surum`.
 ## v2.423 — Açma/kapatma tutanağı ve materyal bağı (TAMAMLANDI)
 - **Yeni bölüm:** zarf/ambalaj açma, kapatma/yeniden mühürleme; veri yoksa çizilmez.
 - **Veri:** kök ve materyal düzeyinde kapatma alanları; materyale `diskId` bağı.
