@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.440.**
+yazılır. **Güncel sürüm: v2.441.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.440):** **v2.440 uygulandı** (Maddi unsurlar bölümü).
-> v2.401–2.439 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.441 `method`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.441):** **v2.441 uygulandı** (Yöntem bölümü).
+> v2.401–2.440 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.442 `origin`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.441 — Yöntem bölümü (TAMAMLANDI)
+- **Paragraf:** UDF `narrativeLines` → `narrativeParagraphs` (HTML/DOCX ile aynı bölme).
+- **Kanıt:** `rapor` Senaryo 86 (üç çıktıda paragraf sayısı, kapalı hâl, varsayılan metin).
+- **Sınır:** metin, başlık ve numara değişmez; yalnız UDF paragraf yapısı.
 ## v2.440 — Maddi unsurlar bölümü (TAMAMLANDI)
 - **Tekrar:** `materialSummaryLines` zarf açma satırını üretmez; `examinedItemsParts` yalnız bölüm çiziliyorsa atıf ekler.
 - **Boş hâl:** ağaç yoksa giriş cümlesi basılmaz; `materialTreeEmpty` yazar.

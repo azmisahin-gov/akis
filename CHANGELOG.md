@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.440.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.441.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.441 — Yöntem bölümü üç çıktıda aynı paragraf yapısında
+
+**KULLANICI NE GÖRECEK:** Yöntem bölümü artık üç çıktıda aynı paragraf yapısını veriyor. Boş satırla ayrılan paragraflar HTML ve Word’de olduğu gibi UYAP (UDF) çıktısında da tek paragraf kalır; önce her satır ayrı paragraf oluyordu. Bölüm kapatılınca üç çıktıda da yoktur ve numara boşluğu kalmaz.
+
+- **Paragraf:** UDF `narrativeLines` → `narrativeParagraphs` (HTML/DOCX ile aynı bölme).
+- **Kanıt:** `rapor` Senaryo 86 (üç çıktıda paragraf sayısı, kapalı hâl, varsayılan metin).
+- **Sınır:** metin, başlık ve numara değişmez; yalnız UDF paragraf yapısı.
 ## v2.440 — Maddi unsurlar: zarf açma tekrarı ve atıflar
 
 **KULLANICI NE GÖRECEK:** Maddi unsurlar bölümü artık zarf açma/sayım bilgisini tekrar etmez; bu bilgi ayrı zarf/ambalaj tutanağı bölümündedir ve buraya yalnız atıf yazılır. “Dosya teknik envanteri” bölümü kapalıysa ona yapılan atıf da yazılmaz. Hiç fizikî/dijital materyal yoksa “aşağıdadır” denmez; tek dürüst cümle yazar. Üç çıktı aynı satırları basar.

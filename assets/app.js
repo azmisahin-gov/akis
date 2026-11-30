@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.440';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.440';
-import { HELP_HTML } from './help-content.js?v=2.440';
+} from './schema.js?v=2.441';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.441';
+import { HELP_HTML } from './help-content.js?v=2.441';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.440';
+const APP_VERSION = '2.441';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -20502,6 +20502,12 @@ async function udfDocument(opts = {}) {
       .map((line) => paragraph(line, opts))
       .join('');
   }
+  // v2.441 — ANLATI metni: HTML/DOCX ile AYNI paragraf bölmesi
+  // (`narrativeParagraphs`). Satır satır bölmek, boş satırla ayrılmış tek
+  // paragrafı UDF'te iki paragrafa çeviriyordu.
+  function narrativeLines(text, opts = {}) {
+    return narrativeParagraphs(text).map((p) => paragraph(p, opts)).join('');
+  }
   function pageBreak() {
     return `<page-break><paragraph><content startOffset="${codePointOffset}" length="0" family="${udfFamily}" size="11" underline="false" /></paragraph></page-break>`;
   }
@@ -20717,7 +20723,7 @@ async function udfDocument(opts = {}) {
     },
     method: () => {
       el.push(h(H('method')));
-      el.push(paragraphLines(c.methodText || defaultTextFor('methodText'), { justify: true }));
+      el.push(narrativeLines(c.methodText || defaultTextFor('methodText'), { justify: true }));
     },
     tech: () => {
       el.push(h(H('tech')));
@@ -26453,6 +26459,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.441': {
+    title: 'Yöntem bölümü üç çıktıda aynı paragraf yapısında',
+    body:
+      'Yöntem bölümü artık üç çıktıda aynı paragraf yapısını veriyor. Boş satırla ayrılan paragraflar HTML ve Word’de olduğu gibi UYAP (UDF) çıktısında da tek paragraf kalır; önce her satır ayrı paragraf oluyordu. Bölüm kapatılınca üç çıktıda da yoktur ve numara boşluğu kalmaz.'
+  },
   '2.440': {
     title: 'Maddi unsurlar: zarf açma tekrarı ve atıflar',
     body:

@@ -2771,5 +2771,33 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`ağaç yok: dürüst cümle (${name})`, out.includes(REPORT_TEXT.materialTreeEmpty), '');
   }
 }
+// Senaryo 86 (v2.441): YÖNTEM bölümü — paragraf yapısı üç çıktıda aynı,
+// kapalı hâl, varsayılan metin.
+{
+  console.log('\n[Senaryo 86] yöntem: paragraf yapısı, kapalı hâl (v2.441)');
+  const S = __schemaMod;
+  const mk = (t) => S.normalizeCase({ ...baseCase(), methodText: t });
+  const c1 = mk('A1\n\nA2\nA3');
+  const c2 = mk('B1\n\nB2\n\nB3');
+  const count = (t, re) => (t.match(re) || []).length;
+  const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
+  const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
+  const u1 = count(await udfRaw(c1), /<paragraph[ >]/g), u2 = count(await udfRaw(c2), /<paragraph[ >]/g);
+  check('yöntem paragraf sayısı: HTML boş satırı izler', h2 === h1 + 1, `${h1}/${h2}`);
+  check('yöntem paragraf sayısı: DOCX boş satırı izler', d2 === d1 + 1, `${d1}/${d2}`);
+  check('yöntem paragraf sayısı: UDF boş satırı izler', u2 === u1 + 1, `${u1}/${u2}`);
+  check('yöntem paragraf yapısı üç çıktıda aynı', h2 - h1 === d2 - d1 && d2 - d1 === u2 - u1, `${h2 - h1}/${d2 - d1}/${u2 - u1}`);
+
+  const off = S.normalizeCase({ ...baseCase(), methodText: 'YÖNTEM İŞARETİ', report: { sections: { method: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`yöntem kapalı: başlık yok (${name})`, !out.includes('İNCELEME YÖNTEMİ, BİLİMSEL'), '');
+    check(`yöntem kapalı: metin yok (${name})`, !out.includes('YÖNTEM İŞARETİ'), '');
+    check(`yöntem kapalı: maddi unsurlar 4 (${name})`, out.includes('4. BİLİRKİŞİDEN GÖZLEMLENMESİ'), '');
+  }
+  const def = S.normalizeCase({ ...baseCase(), methodText: '' });
+  const HD = htmlText(def), UD = await udfText(def), DD = await docxText(def);
+  checkShared('yöntem varsayılan metni', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım.', HD, UD, DD);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
