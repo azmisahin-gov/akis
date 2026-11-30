@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff',
+  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -5973,6 +5973,22 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
+// [184b] v2.421 — "Tümünü aç" tek sahip kuralını uygular.
+{
+  console.log('[184b] Tümünü aç: bölümler raporda, ekler kalkar (v2.421)');
+  const c = T.freshCase();
+  eq('varsayılan belge ekleri var', c.letterAnnexes.length > 1, true);
+  eq('yeni dosyada bölümler kapalı', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === false), true);
+  T.setAllReportSections(c, true);
+  eq('tümü aç: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === true), true);
+  eq('tümü aç: yalnız EK-1 kalır', c.letterAnnexes.length, 1);
+  eq('tümü aç: gömülü bilgiler dahil', c.report.includeEmbedded, true);
+  eq('tümü aç: gömülü seçim işaretli', c.report.embeddedExplicit, true);
+  T.setAllReportSections(c, false);
+  eq('tümü kapat: tüm bölümler kapalı', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === false), true);
+  eq('tümü kapat: ekler değişmez', c.letterAnnexes.length, 1);
+}
+
 // [134] v2.292 — Atanmamış bölüm kümeleme: eşik üstü gruplar; atama yapmaz.
 {
   console.log('[134] Konuşmacı gömme kümeleme (v2.292)');
@@ -8261,6 +8277,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const aliasTree = T.caseInventoryTreeLines(cAlias).join('\n');
   eq('envanter ağacı ses dosyasını takma adla yazar', aliasTree.includes('KAYIT-01'), true);
   eq('envanter ağacı özgün ses adını yazmaz', aliasTree.includes('k1.wav'), false);
+  // 3c) Video konteyneri de materyal bağıyla takma ad alır (v2.421).
+  const cVid = {
+    ...c,
+    materials: [{ id: 'mv', name: '01-dikey.mp4', fileName: '01-dikey.mp4' }],
+    disks: [{ id: 'dkv', device: { model: 'X' }, files: [{ name: '01-dikey.mp4', relPath: 'vid/01-dikey.mp4', role: 'video', materialId: 'mv', sizeBytes: 10 }] }]
+  };
+  const vidTree = T.caseInventoryTreeLines(cVid).join('\n');
+  eq('video ağaçta takma ad', vidTree.includes('KAYIT-01'), true);
+  eq('video ağaçta özgün ad yok', vidTree.includes('01-dikey.mp4'), false);
 
   // 4) Kapatılan sütun özette de görünmez (Senaryo 67 sözleşmesi).
   const cOff = { ...c, report: { columns: { physicalItems: { serial: false } } } };
@@ -8413,6 +8438,10 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sınırlılık sessizlik', /sessizlik oranı ölçüldü \(en yüksek %40\)/.test(limText), true);
   eq('sınırlılık konuşmacı', /konuşmacı ses tutarlılığı ölçüldü; 1 bölüm şüpheli/.test(limText), true);
   eq('sınırlılık gömülü', /gömülü metadata okundu; bu beyandır/.test(limText), true);
+  const cOffEmb = { ...c, report: { ...(c.report || {}), includeEmbedded: false } };
+  eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
+  const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
+  eq('0 bayt sınırlılık', /1 kayıt 0 bayt/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
   eq('sınırlılık kapsam', /Ses kapsamı %\d+; 1 bölümlenmemiş aralık/.test(limText), true);
   eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyenin üzerindedir/.test(limText), true);
   // Ölçüm yoksa satır yok.

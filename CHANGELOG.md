@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.420.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.421.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.421 — Uçtan uca denetim düzeltmeleri
+
+**KULLANICI NE GÖRECEK:** “Tümünü aç” artık bölümleri **belge eklerinden çıkarır**; aynı içerik hem raporda hem EK-2… dosyalarında görünmez ve gömülü bilgiler de rapora katılır. Üst yazı **tek başına** indirilirken EK-2… varsa uyarı çıkar; “Tüm belgeler” ZIP’i önerilir. Dosya envanteri ağacında **video konteynerleri** de KAYIT-01… takma adıyla görünür. Fizikî materyal tablosundaki “TESLİM DURUMU” sütunu doğru adıyla **“FİZİKÎ DURUM”** olur. Sınırlılıklarda **0 bayt (boş/bozuk)** dosya ve **rapora dahil edilmeyen gömülü bilgi** açıkça yazar.
+
+- **Tek sahip:** `Tümünü aç` bölümleri `letterAnnexes`ten çıkarır (`removeSectionsFromLetterAnnexes`); böylece üst yazı artık raporda da olan bölümleri “EK-2…” diye göstermez.
+- **Gömülü bilgi:** `Tümünü aç` `report.includeEmbedded` ve `embeddedExplicit` değerlerini açar; bölüm boş kalmaz.
+- **Üst yazı uyarısı:** Yalnız üst yazı UDF/DOCX indirilirken ek sayısı > 0 ise onay istenir; eksik ekle mahkemeye gönderim önlenir.
+- **Envanter ağacı:** `inventoryDisplayName` önce `materialId` ile eşler; video dosyaları da takma ad alır. Ağaç ile teknik tablo aynı KAYIT kodunu gösterir.
+- **Sınırlılık:** 0 bayt dosya “ses çözümlenemedi” olarak; gömülü bilgi rapora dahil edilmediyse bu açıkça yazılır.
+- **Testler:** `birim` **2999 → 3011**; `tasarim` yeni kuralları denetler. `sema`, `rapor`, `surum` yeşil.
+- **Kaynak:** Kullanıcının uçtan uca denemesindeki EK-01 ve Üst Yazı UDF çıktıları incelenerek bulundu.
+- **Sıradaki iş:** kullanıcı seçecek.
 
 ## v2.420 — Maddi unsurlar özetler, dosya ağacı envanterde
 

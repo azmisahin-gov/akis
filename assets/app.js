@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.420';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.420';
-import { HELP_HTML } from './help-content.js?v=2.420';
+} from './schema.js?v=2.421';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.421';
+import { HELP_HTML } from './help-content.js?v=2.421';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.420';
+const APP_VERSION = '2.421';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -437,7 +437,7 @@ Object.assign(REPORT_TEXT, {
   physicalReturnHeading: 'Fizikî dosya iadesi',
   physicalItemsHeading: 'Teslim alınan fizikî materyaller',
   physicalHandoverHeaders: ['KONU', 'KAYIT'],
-  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'SERİ NO', 'MÜHÜR / AMBALAJ', 'TESLİM DURUMU', 'İLGİLİ', 'İADE'],
+  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'SERİ NO', 'MÜHÜR / AMBALAJ', 'FİZİKÎ DURUM', 'İLGİLİ', 'İADE'],
   physicalReturnHeaders: ['KONU', 'KAYIT'],
   physicalIndexUnknown: 'Dizi pusulası durumu belirtilmedi',
   physicalNoItems: 'Ayrı fizikî materyal teslim alınmamıştır.',
@@ -16414,7 +16414,11 @@ function inventoryTreeLines(node, depth, out, nameOf) {
 function inventoryDisplayName(c, f) {
   const name = String((f && f.base) || '');
   if (!name) return '';
-  if (f && f.role === 'audio') return reportRecordNameByText(c, name);
+  // Materyal bağı varsa TAKMA AD oradan gelir; video konteynerleri de ses
+  // materyali sayıldığı için `role` tek başına yeterli değildir (v2.421).
+  const mat = ((c && c.materials) || []).find((m) => m && m.id === (f && f.materialId));
+  if (mat) return reportRecordName(c, mat);
+  if (f && (f.role === 'audio' || f.role === 'video')) return reportRecordNameByText(c, name);
   return name;
 }
 // S3 "Maddi unsurlar": NE TESLİM ALINDI sorusunu cevaplar. Tam dosya ağacı
@@ -17045,8 +17049,15 @@ function limitsMeasuredLines(c) {
       `${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçüldü` +
         (f.voiceOutliers ? `; ${f.voiceOutliers} bölüm şüpheli.` : '; şüpheli bölüm saptanmadı.')
     );
-  if (f.embeddedCount)
-    lines.push(`${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu beyandır, kayıt zamanı kanıtı değildir.`);
+  if (f.embeddedCount) {
+    const included = !!(c && c.report && c.report.includeEmbedded);
+    lines.push(
+      `${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu beyandır, kayıt zamanı kanıtı değildir.` +
+        (included ? '' : ' Bu bölüm rapora dahil edilmedi.')
+    );
+  }
+  const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
+  if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt (boş/bozuk); ses çözümlenemedi.`);
   if (f.coverageKnown && f.gaps) lines.push(`Ses kapsamı %${f.coveragePct}; ${f.gaps} bölümlenmemiş aralık var.`);
   if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
   if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
@@ -18048,6 +18059,22 @@ function moveSectionsOutOfReport(c, keys) {
   c.report = c.report || {};
   c.report.sections = { ...(c.report.sections || {}) };
   for (const k of keys) c.report.sections[k] = false;
+}
+/**
+ * "Tümünü aç / Tümünü kapat" TEK KAPI. Açınca bölümler belge eklerinden
+ * ÇIKARILIR (tek sahip: aynı içerik hem raporda hem ekte olmaz) ve gömülü
+ * bilgiler de rapora dahil edilir. Kapatınca ek sahipliği değişmez.
+ */
+function setAllReportSections(c, on) {
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.sections = emptyReportSections(
+    Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, !!on]))
+  );
+  if (!on) return;
+  c.letterAnnexes = removeSectionsFromLetterAnnexes(c.letterAnnexes, REPORT_SECTION_KEYS);
+  c.report.includeEmbedded = true;
+  c.report.embeddedExplicit = true;
 }
 
 // v2.394b — Bölüm grupları: öneri adı, varsayılan gruplar, tooltip.
@@ -23600,12 +23627,33 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     const go = e.target && e.target.closest ? e.target.closest('[data-letter-goto]') : null;
     if (go) setCaseDrawer(true);
   });
+function letterExtraAnnexCount(c) {
+  return normalizeLetterAnnexes(c && c.letterAnnexes).filter((a) => a.kind !== 'report').length;
+}
+// Üst yazı tek başına indirilirse EK-2… dosyaları gelmez. Yanlış beyanı önle:
+// ek varsa kullanıcıya açıkça sorulur; "Tüm belgeler" ZIP'i önerilir.
+async function confirmLetterOnlyDownload() {
+  const extra = letterExtraAnnexCount(currentCase());
+  if (!extra) return true;
+  const range = extra === 1 ? 'EK-2' : `EK-2…EK-${extra + 1}`;
+  return askConfirm(
+    'Yalnız üst yazı indirilecek',
+    `Üst yazı ${range} belge eklerine atıf yapıyor. Bu indirme yalnız üst yazıyı verir; ekler ayrı dosyalardır. ` +
+      'Tüm belgeleri tek ZIP’te almak için “Tüm belgeler” düğmesini kullanın. Yalnız üst yazı indirilsin mi?'
+  );
+}
   // Aynı eylem iki yerde (araç çubuğu + sağ panel); ikisi de aynı işlevi çağırır.
   ['#letterUdfBtn', '#letterUdfBtn2'].forEach((sel) =>
-    $(sel)?.addEventListener('click', () => makeUdf({ letter: true }).catch((e) => showToast(e.message, true)))
+    $(sel)?.addEventListener('click', async () => {
+      if (!(await confirmLetterOnlyDownload())) return;
+      makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
+    })
   );
   ['#letterDocxBtn', '#letterDocxBtn2'].forEach((sel) =>
-    $(sel)?.addEventListener('click', () => makeDocx({ letter: true }).catch((e) => showToast(e.message, true)))
+    $(sel)?.addEventListener('click', async () => {
+      if (!(await confirmLetterOnlyDownload())) return;
+      makeDocx({ letter: true }).catch((e) => showToast(e.message, true));
+    })
   );
   ['#letterZipBtn', '#letterZipBtn2'].forEach((sel) =>
     $(sel)?.addEventListener('click', () => buildDocumentsZip().catch((e) => showToast(e.message, true)))
@@ -24258,13 +24306,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
   if (!b) return;
   const c = currentCase();
   if (!c) return;
-  c.report = c.report || {};
-  // v2.380 — "Tümünü aç" GERÇEKTEN tümünü açar (def:false olanlar dâhil).
-  c.report.sections = emptyReportSections(
-    Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, b.dataset.reportSectionsAll === 'on']))
-  );
+  setAllReportSections(c, b.dataset.reportSectionsAll === 'on');
   persist();
   renderReport();
+  renderLetter();
 });
 // Başlık düzenleme (v2.285): Enter uygular (change → kaydet), Esc vazgeçer.
 $('#reportSections')?.addEventListener('keydown', (e) => {
@@ -25635,6 +25680,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.421': {
+    title: 'Uçtan uca denetim düzeltmeleri',
+    body:
+      '“Tümünü aç” artık bölümleri belge eklerinden çıkarır; aynı içerik hem raporda hem EK-2… dosyalarında görünmez ve gömülü bilgiler de rapora katılır. Üst yazı tek başına indirilirken EK-2… varsa uyarı çıkar; eksiksiz set için “Tüm belgeler” ZIP’i önerilir. Dosya envanteri ağacında video konteynerleri de KAYIT-01… takma adıyla görünür. Fizikî materyal tablosundaki sütun “FİZİKÎ DURUM” olur. Sınırlılıklarda 0 bayt (boş/bozuk) dosya ve rapora dahil edilmeyen gömülü bilgi açıkça yazar. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.420': {
     title: 'Maddi unsurlar özetler, dosya ağacı envanterde',
     body:
@@ -25829,11 +25879,6 @@ const VERSION_NOTICES = {
     title: 'Eke atadım kayboldu — düzeltildi',
     body:
       'Bir bölümü EKLER’e taşıdığınızda (çekmecedeki düğme veya sürükleme) iskelet artık otomatik olarak o satıra kayar ve satır kısa süre parlar; böylece taşınan bölüm/ek gözden kaybolmaz. Ekleri ↑↓ ile sıralarken de taşınan ek görünür kalır. İçerik zaten kaybolmuyordu; satır listenin en altında kalıp görünmüyordu. Kanıt/metin/onay değişmez.'
-  },
-  '2.375': {
-    title: 'Sade iskelet: tıkla=seç, Düzenle=çekmece',
-    body:
-      'Rapor iskeleti sadeleşti: satırlardaki EK/G/✎ düğmeleri kaldırıldı; her bölüm satırında tek “Düzenle” düğmesi var. Satıra tıklayınca bölüm SEÇİLİR (belgede vurgulanır ve o bölüme kaydırılır) ama sağ çekmece kendiliğinden AÇILMAZ; çekmeceyi yalnız “Düzenle” açar. Çekmecede artık bölüm başlığı düzenleme ve “EKLER’e taşı / Gövdeye al” var (satırdan kalkan işlevler buraya taşındı; taşımanın öteki yolu sürükle-bırak). Sağ çekmece açılınca ekranın karartması yumuşatıldı. Kanıt/metin/onay değişmez.'
   },
   '2.87': {
     title: 'Kayıt sorunu giderildi — çalışmanız artık kaydediliyor',

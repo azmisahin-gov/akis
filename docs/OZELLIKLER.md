@@ -1,10 +1,17 @@
-# Özellikler (v2.420 — mevcut durum)
+# Özellikler (v2.421 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uçtan uca denetim düzeltmeleri (v2.421)
+- **Tümünü aç:** tüm bölümleri açar, belge eklerinden çıkarır ve gömülü bilgileri rapora katar. Aynı içerik hem raporda hem EK-2… dosyasında bulunmaz.
+- **Üst yazı tek indirme:** EK-2… varsa onay ister; tam set için “Tüm belgeler (ZIP)” önerilir.
+- **Envanter ağacı:** ses ve video materyalleri `materialId` ile takma ada çevrilir; ağaç ile teknik tablo aynı KAYIT kodunu gösterir.
+- **Fizikî materyal:** sütun adı “FİZİKÎ DURUM”.
+- **Sınırlılık:** 0 bayt (boş/bozuk) dosya ve rapora dahil edilmeyen gömülü bilgi açıkça yazılır.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
 - **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Tam dosya ağacı burada yoktur.

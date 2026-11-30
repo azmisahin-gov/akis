@@ -167,3 +167,16 @@ uyarısı) otomatik test edilir.
 - **Giderildi:** ağaç 80 satırda kesilip “tam liste envanterde” diyordu; not
   “tam liste delil paketindedir” olarak dürüstleştirildi.
 - **Giderildi:** ağaçta ses dosyaları özgün adla görünüyordu; takma ada çevrildi.
+
+## 11. v2.421 — Uçtan uca denetim düzeltmeleri
+- **Giderildi:** “Tümünü aç” bölümleri belge eklerinden çıkarmıyordu; aynı bölüm
+  hem raporda hem EK-2… dosyasında görünüyor ve üst yazı olmayan ekleri
+  listeliyordu. Artık tek sahip kuralı uygulanır.
+- **Giderildi:** “Tümünü aç” gömülü bilgi anahtarını açmıyordu; bölüm boş
+  kalabiliyordu. Artık `includeEmbedded`/`embeddedExplicit` açılır.
+- **Giderildi:** envanter ağacında video konteyneri özgün adla görünüyordu;
+  `materialId` ile takma ada çevrildi.
+- **Giderildi:** fizikî materyal sütunu “TESLİM DURUMU” yanlış ad taşıyordu;
+  “FİZİKÎ DURUM” oldu.
+- **Eklendi:** üst yazı tek başına indirilirken eksik ek uyarısı; sınırlılıkta
+  0 bayt dosya ve rapora dahil edilmeyen gömülü bilgi satırı.

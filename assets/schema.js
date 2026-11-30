@@ -964,7 +964,7 @@ export const REPORT_COLUMN_LABELS = {
     label: 'MARKA / ETİKET',
     serial: 'SERİ NO',
     seal: 'MÜHÜR / AMBALAJ',
-    condition: 'TESLİM DURUMU',
+    condition: 'FİZİKÎ DURUM',
     related: 'İLGİLİ',
     returned: 'İADE'
   },

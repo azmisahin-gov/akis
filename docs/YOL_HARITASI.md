@@ -2,18 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.420.**
+yazılır. **Güncel sürüm: v2.421.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.420):** **v2.420 uygulandı** (Maddi unsurlar özetler, dosya
-> ağacı envanterde). v2.401–v2.419 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek.
+> **DURUM (mevcut v2.421):** **v2.421 uygulandı** (uçtan uca denetim düzeltmeleri).
+> v2.401–v2.420 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** kullanıcı seçecek.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.421 — Uçtan uca denetim düzeltmeleri (TAMAMLANDI)
+- **Tümünü aç:** bölümleri belge eklerinden çıkarır, gömülü bilgileri rapora katar; çift üretim yok.
+- **Üst yazı:** tek başına indirilirken EK-2… varsa onay ister; “Tüm belgeler” önerilir.
+- **Envanter ağacı:** video konteynerleri de KAYIT-01… takma adıyla.
+- **Etiket:** “TESLİM DURUMU” → “FİZİKÎ DURUM”.
+- **Sınırlılık:** 0 bayt dosya ve rapora dahil edilmeyen gömülü bilgi açıkça yazar.
+- **Nöbetçi:** `birim` (3011), `sema` (570), `rapor`, `tasarim`, `surum`.
 
 ## v2.420 — Maddi unsurlar özetler, dosya ağacı envanterde (TAMAMLANDI)
 - **Maddi unsurlar (s3):** fizikî dosya, materyal kalemleri, dijital ortam + dosya sayısı; tam ağaç yok.
