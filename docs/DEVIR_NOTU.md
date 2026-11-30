@@ -1,0 +1,192 @@
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.436 sonrası)
+
+> **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
+>
+> **Kullanıcının talimatı (birebir):** “4 `assignment` başlayıp tüm bölümleri **açık ya da
+> kapalı olmasına bakmaksızın** 27 `signature`a kadar götürecek. Her bölümün gerçekte
+> kontrol edildiğinden, içeriklerin düzgün yazıldığından, başlıkların doğru bilgileri
+> gösterdiğinden … tek tek, her zerresine kadar tamamlamadan bir sonrakine **kesinlikle
+> geçmeyecek**.”
+
+---
+
+## 1. Durum (devir anı)
+
+| | |
+|---|---|
+| Sürüm | **v2.436** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3063 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
+| Git | `main` = `origin/main` = `397f214` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.436** |
+| Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
+
+Hızlı doğrulama:
+
+```bash
+bash tools/test.sh
+git log --oneline -3; git status --short
+curl -s https://azmisahin-gov.github.io/akis/version.json
+```
+
+---
+
+## 2. Tamamlanan işler (bu oturum)
+
+| Sürüm | İş | Not |
+|---|---|---|
+| v2.426 | `handoverRecord` | İade çelişkisi kalktı, uyarı tek, boş bölüm çizilmiyor |
+| v2.427 | `findings` (eski s5) | Kayıt başlığı üç çıktıda birebir; 0 bayt açık hata |
+| v2.428 | `answers` | Cevapsız soruya gerekçe alanı; “henüz” kalktı |
+| v2.429 | `speakers` | Bağlanmamış konuşmacı etiketi görünür |
+| v2.430 | `assignment` (eski s1) | Künye eksik alan uyarısı |
+| v2.431 | `identity` | KÜNYE ayrı ilk bölüm (kimlik kapatılabilir bölümde değil) |
+| v2.432 | `kurum` profili | Kurum/Kuruluş · REFERANS NO · TALEP EDEN/İLGİLİ · T.C. yok |
+| v2.433 | `cover` | İsteğe bağlı kapak, numarasız, kendi sayfası |
+| v2.434 | `contents` | İsteğe bağlı içindekiler, sayfa numarası yok |
+| v2.435 | sıra/tutarlılık | İçindekiler künyeden önce; başlık eşitliği testi; hedefler |
+| v2.436 | anahtar göçü | `s1…s6`/`kapak`/`toc` → anlamlı adlar (alias ile göç) |
+
+Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
+
+---
+
+## 3. Kanonik sıra (27 kayıt)
+
+| # | Anahtar | Başlık | Varsayılan | Numara (varsayılan) |
+|---|---|---|---|---|
+| 1 | `cover` | KAPAK | kapalı | — |
+| 2 | `contents` | İÇİNDEKİLER | kapalı | — |
+| 3 | `identity` | KÜNYE | açık | 1 |
+| 4 | `assignment` | GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI | açık | 2 |
+| 5 | `questions` | BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR | açık | 3 |
+| 6 | `examinedItems` | GÖZLEMLENMESİ/İNCELENMESİ İSTENEN MADDİ UNSURLAR | açık | 4 |
+| 7 | `method` | İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR | açık | 5 |
+| 8 | `origin` | KAYIT KÖKENİ VE TESLİM ZİNCİRİ | açık | 6 |
+| 9 | `packagingRecord` | ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME | açık | 7 |
+| 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER | açık | 8 |
+| 11 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
+| 12 | `integrity` | ORİJİNALİN KORUNMASI / BÜTÜNLÜK | kapalı | — |
+| 13 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
+| 14 | `readingText` | OKUMA METNİ | açık | 11 |
+| 15 | `speakers` | KONUŞMACILAR | açık | 12 |
+| 16 | `speakerDurations` | KONUŞMACI SÜRELERİ | açık | 13 |
+| 17 | `levels` | SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ | açık | 14 |
+| 18 | `answers` | GÖREVLENDİRME SORULARINA CEVAPLAR | açık | 15 |
+| 19 | `limits` | ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR | açık | 16 |
+| 20 | `conclusion` | GEREKÇELİ SONUÇ | açık | 17 |
+| 21 | `tech` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI | kapalı | — |
+| 22 | `handoverRecord` | MATERYAL TESLİM VE İADE TUTANAĞI | açık | 18 |
+| 23 | `fileInventory` | DOSYA TEKNİK ENVANTERİ | açık | 19 |
+| 24 | `custodyLog` | ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ | açık | 20 |
+| 25 | `notationKey` | DEŞİFRE GÖSTERİM ANAHTARI | açık | 21 |
+| 26 | `legalBasis` | HUKUKİ VE YÖNTEMSEL DAYANAKLAR | açık | 22 |
+| 27 | `signature` | İMZA VE ALT BİLGİ | açık | — |
+
+- **Numara türetilir:** çizilen (veri olan/açık) bölüme göre; boşluk kalmaz.
+- **Numarasız:** `cover`, `contents`, `signature` — numarayı kaydırmaz.
+- **Eski dosya:** `s1…s6`, `kapak`, `toc` alias ile okunur (`REPORT_KEY_ALIASES`).
+
+---
+
+## 4. Sıradaki iş — v2.437 `assignment`
+
+**Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
+doğrulanır.) Sıra: **#4 → #27**, atlamadan.
+
+### Her bölümde yapılacak kontrol (eksiksiz)
+
+1. **Açık hâl:** veri varken üç çıktıda (HTML/DOCX/UDF) **birebir aynı** metin mi?
+2. **Kapalı hâl:** bölüm kapatılınca **üç çıktıda da yok** mu; numara boşluğu kalmıyor mu?
+3. **Veri yok hâli:** bölüm düşüyor mu **veya** nedeni yazıyor mu? Uydurma “—” yok.
+4. **Başlık:** tek kaynaktan mı; tür-farkında (kurum) doğru mu; kullanıcı başlığı korunuyor mu?
+5. **İçerik:** her satır gerçek alandan mı; boş alan satırı basılmıyor mu?
+6. **Tekrar:** aynı bilgi başka bölümde tekrar ediyor mu (kaynak/atıf ayrımı)?
+7. **Sıra/numara:** gövde, içindekiler ve iskelet aynı sırayı/numarayı veriyor mu?
+8. **Sayfa/tasarım:** uzun hücre sarıyor mu; kırpma yok; tablo başlığı yineleniyor mu?
+9. **Dil:** terim tutarlı; tarih/sayı Türkçe biçim; mevzuat künyesi doğrulanmadan yazılmıyor.
+10. **Test:** kıran test önce yazıldı mı; üç çıktı eşitliği ve boş/kapalı hâller kapsanıyor mu?
+
+### Tanım: “bitti”
+
+- **Önce kıran test** (düzeltme yokken KALDI), sonra düzeltme.
+- **Üç çıktı eşitliği** (HTML/DOCX/UDF birebir).
+- **Tek kaynak** (metin `REPORT_TEXT`/`defaultTextFor`, satır üreticisi tek fonksiyon).
+- **Açık/kapalı/veri yok** üç durum testli.
+- **Sürüm zinciri:** `APP_VERSION`, `index.html` dört `?v=`, `version.json`,
+  `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `AGENTS.md`, `VERSION_NOTICES`, metin envanteri.
+- `bash tools/test.sh` **yeşil**.
+- **Commit (Türkçe) + push + canlı doğrulama** (`git ls-remote`, Pages `built`,
+  canlı `version.json`).
+- Kullanıcıya **ne kazandığını** yaz (CHANGELOG “KULLANICI NE GÖRECEK” + yardım ekranı).
+
+> Değişiklik gerekmeyen bölümde: sürüm açmadan tek satır gerekçe yaz (kullanıcı onayı var).
+
+---
+
+## 5. Sürüm haritası (kalan)
+
+| Sürüm | Bölüm | Sürüm | Bölüm |
+|---|---|---|---|
+| **v2.437** | `assignment` | v2.449 | `levels` |
+| v2.438 | `questions` | v2.450 | `answers` |
+| v2.439 | `examinedItems` | v2.451 | `limits` |
+| v2.440 | `method` | v2.452 | `conclusion` |
+| v2.441 | `origin` | v2.453 | `tech` |
+| v2.442 | `packagingRecord` | v2.454 | `handoverRecord` |
+| v2.443 | `embeddedInfo` | v2.455 | `fileInventory` |
+| v2.444 | `acquisition` | v2.456 | `custodyLog` |
+| v2.445 | `integrity` | v2.457 | `notationKey` |
+| v2.446 | `findings` | v2.458 | `legalBasis` |
+| v2.447 | `readingText` | v2.459 | `signature` |
+| v2.448 | `speakers` | | |
+
+`speakerDurations` sıraya göre v2.448’den sonra; tabloda yer darsa bir sonraki sürüme
+kaydırılabilir (sıra bozulmaz, yalnız sürüm numarası artar).
+
+---
+
+## 6. Nerede ne var
+
+| Konu | Yer |
+|---|---|
+| Bölüm tanımı, sıra, alias, göç | `assets/schema.js` (`REPORT_SECTION_DEFS`, `REPORT_BODY_ORDER`, `REPORT_KEY_ALIASES`) |
+| HTML/DOCX/UDF üreticileri | `assets/app.js` → `renderReport`, `docxXml`, `udfDocument` |
+| Satır üreticileri | `originRows`, `reportIdentityRows`, `reportCoverModel`, `reportTocLines`, `integrityRows`, `levelRowsForCase`… |
+| Metinler | `assets/app.js` → `REPORT_TEXT`, `defaultTextFor` |
+| Bölüm aç/kapat/arşiv | `reportSectionOn`, `reportSectionArchived`, `reportBlockRenders` |
+| Testler | `tools/rapor-tutarlilik-testi.mjs` (üç çıktı), `tools/birim-testleri.mjs`, `tools/sema-testi.mjs`, `tools/tasarim-testi.mjs`, `tools/surum-testi.mjs` |
+| Analiz/kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9 |
+| Bilinen sorunlar | `docs/BILINEN_SORUNLAR.md` (§6: UI ile belge görsel farkı — ertelendi) |
+
+---
+
+## 7. Bilinen açık noktalar (bölüm turunda bakılacak)
+
+1. **`origin` başlığı** “teslim zinciri” ile `handoverRecord` “teslim tutanağı” karışıyor
+   (öneri: “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; `handoverRecord` → “FİZİKÎ DOSYA TESLİM VE
+   İADE TUTANAĞI”). Karar verilmedi.
+2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi.
+3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8).
+4. **`limits` ↔ `embeddedInfo`** çapraz satır: atıf mı, tekrar mı — netleştirilecek.
+5. **`notationKey`** 42 satır (30 etiket + 12 gözlem): uzunluk/okunabilirlik.
+6. **`answers`** sırası: ölçümlerden sonra (kanıt sonrası cevap) — değiştirilmedi.
+7. **`fileInventory` / `custodyLog`** boşken “kayıt yok” diyerek çiziliyor; “boş bölüm
+   çizilmez” kuralına çekilmesi değerlendirilecek.
+8. **Sütun başlığı iki kaynak** (`REPORT_TEXT.*Headers` ↔ `REPORT_COLUMN_LABELS`):
+   eşitlik artık testle korunuyor; yine de tek kaynağa indirilebilir (borç).
+9. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel;
+   `docs/BILINEN_SORUNLAR.md` §6 — ertelendi.
+
+---
+
+## 8. Değişmez kurallar (özet)
+
+- Üç çıktı **aynı metni** üretir; biri değişirse üçü birlikte.
+- **Uydurma yok:** ölçülmeyen değer yazılmaz; boş alan satırı basılmaz.
+- **Rapor bilirkişi adına**; uygulama adı/sürümü çıktıda geçmez.
+- **Mevzuat/standart künyesi** doğrulanmadan yazılmaz.
+- **Kırpma yok** (`overflow:hidden` ile sessiz kesme yok); sığmayan öğe sarar.
+- **Sessiz hata yok:** üretim/aktarım başarısızsa neden görünür.
+- **Tek kaynak:** başlık, sütun, metin ve satır üreticisi tek yerden.
+- **Bölüm parametriktir:** başlık düzenlenir, sütunlar açılır/kapanır, bölüm kapatılır.
+- **Tek bölüm = tek sürüm**; konu bitmeden ikinciye geçilmez.

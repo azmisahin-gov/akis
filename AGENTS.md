@@ -13,7 +13,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Testler | `bash tools/test.sh` → **3063 birim + 581 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.436** (push sonrası) |
-| Açık konu | **v2.437:** `questions` (merci türüne göre soru fallback’i). Analiz: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9. |
+| Açık konu | **v2.437 `assignment`** → `signature` (#4→#27). **Devir: `docs/DEVIR_NOTU.md`** (yeni oturum ilk buradan okur). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -123,3 +123,4 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
 | Rapor bölümleri iyileştirme planı (v2.426+) | `docs/RAPOR_BOLUMLERI_PLANI.md` |
 | Rapor bölümleri analizi, öncelik ve kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` |
+| **Devir notu (yeni oturum ilk talimatı)** | `docs/DEVIR_NOTU.md` |
