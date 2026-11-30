@@ -1,10 +1,18 @@
-# Özellikler (v2.416 — mevcut durum)
+# Özellikler (v2.417 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Çözümleme sonrası otomatik hazırlık (v2.417)
+
+- **Ayarlar → Model → Otomatik ölçüm** (varsayılan açık): çözümleme bitince seviye/kırpılma, gürültü tabanı, SNR, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Ses **bir kez** çözülür; sonuç işlem günlüğüne yazılır; hata ölçüm panelinde ve günlükte görünür.
+- **Gömülü bilgileri rapora otomatik dahil et** (varsayılan kapalı): dosyadan okunan cihaz beyanını rapora ekler; rapor hazırlığındaki tek tıkla da açılır.
+- **Anonim konuşmacı ön-ataması** (varsayılan kapalı): boş bölümleri S1/S2… gruplarına ayırır; kimlik tespiti değildir; ilk seferde yaklaşık 97 MB model indirir. Mevcut atamalar korunur.
+- **Geçersizleştirme:** bölüm zamanı değişince sessizlik ve perde; konuşmacı değişince perde sıfırlanır; gerektiğinde yeniden ölçülür.
+- **Sınır:** spektrogram “incelendi” beyanı, bölüm onayı, sorular/cevaplar ve uzman metinleri otomatikleştirilmez.
 
 ## Doğrulama özeti (v2.416)
 

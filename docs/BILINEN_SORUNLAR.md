@@ -105,3 +105,15 @@ uyarısı) otomatik test edilir.
 - **Sınır:** rapora girmez; değerlendirme notu değildir. İlk metin yoksa
   karşılaştırma yapılamaz; yalnız son metin vardır.
 - **Veri:** yeni kalıcı alan yok; mevcut bölüm metinleri anlık karşılaştırılır.
+
+## 7. v2.417 — Çözümleme sonrası otomatik hazırlık
+
+- **Eklendi:** seviye/kırpılma, gürültü/SNR, bölüm sessizliği ve konuşmacı varsa
+  perde; çözümleme sonrası tek decode ile ölçülür.
+- **Gömülü bilgiler:** otomatik dahil et anahtarı (varsayılan kapalı) ve rapor
+  hazırlığında tek tık.
+- **Anonim konuşmacı ön-ataması:** varsayılan kapalı; ~97 MB model; yalnız boş
+  bölümler; kimlik tespiti değildir.
+- **Geçersizleştirme:** zaman değişince sessizlik/perde, konuşmacı değişince
+  perde sıfırlanır.
+- **Sınır:** spektrogram beyanı, onay ve uzman metinleri otomatikleşmez.

@@ -238,7 +238,9 @@ const REQUIRED_TOPICS = [
   // v2.406 — gizlilik ve çıktı kimliği.
   ['gizlilik/çıktı kimliği', /KAYIT-01|PDF başlığı|ASCII dosya/],
   // v2.416 — metin düzeltmelerinden sonra iç kontrol.
-  ['doğrulama özeti', /Doğrulama özeti|DOĞRULAMA ÖZETİ/]
+  ['doğrulama özeti', /Doğrulama özeti|DOĞRULAMA ÖZETİ/],
+  // v2.417 — çözümleme sonrası otomatik hazırlık.
+  ['otomatik hazırlık', /Otomatik ölçüm|Çözümleme sonrası hazırlık/]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -280,7 +282,9 @@ const HELP_TOPICS = [
   // v2.406 — gizlilik ve çıktı kimliği.
   ['gizlilik ve çıktı kimliği', /Gizlilik ve çıktı kimliği/],
   // v2.416 — doğrulama özeti.
-  ['doğrulama özeti', /Doğrulama özeti/]
+  ['doğrulama özeti', /Doğrulama özeti/],
+  // v2.417 — otomatik hazırlık.
+  ['otomatik hazırlık', /Çözümleme sonrası otomatik hazırlık/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));
@@ -380,7 +384,11 @@ const REQUIRED_IDS = [
   ['UYAP alındı tarihi', 'uyapAt'],
   ['UYAP portal no', 'uyapPortalNo'],
   ['imzalı UDF dosyası', 'signedUdfFile'],
-  ['teslim kontrol listesi', 'deliveryChecklist']
+  ['teslim kontrol listesi', 'deliveryChecklist'],
+  // v2.417 — otomatik hazırlık anahtarları.
+  ['otomatik ölçüm anahtarı', 'autoMeasureToggle'],
+  ['gömülü otomatik anahtarı', 'autoEmbeddedToggle'],
+  ['ön-atama anahtarı', 'autoSpeakerToggle']
   // `defaultsSearch` JS ile üretilir (statik HTML'de yok); tasarim [2dv] denetler.
 ];
 for (const [label, id] of REQUIRED_IDS) {

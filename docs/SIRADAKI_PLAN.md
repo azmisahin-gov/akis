@@ -12,7 +12,8 @@
 > (ön bilgi bölümleri kaldırıldı). **v2.413 tamamlandı** (sekiz tekrar bölüm
 > kaldırıldı). **v2.414 tamamlandı** (temizlik, belge tazeliği ve ölü metin).
 > **v2.415 tamamlandı** (WER kaldırıldı). **v2.416 tamamlandı** (Doğrulama
-> Özeti). **Sıradaki konu: v2.417 yeni konu seçimi (kullanıcı belirleyecek).**
+> Özeti). **v2.417 tamamlandı** (otomatik hazırlık). **Sıradaki konu: v2.418
+> yeni konu seçimi (kullanıcı belirleyecek).**
 
 > **Not:** Bu belge v2.401–v2.406 turunun planıdır ve **kapandı**; yeni işler için yeni plan yazılır. Aşağıdaki bölümler tarihsel kayıttır.
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.416.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.417.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.417 — Çözümleme sonrası otomatik hazırlık
+
+**KULLANICI NE GÖRECEK:** Çözümleme bitince rapor için gerekli ölçümler kendiliğinden hazırlanır. **Ayarlar → Model → Otomatik ölçüm** açıkken seviye/kırpılma, gürültü tabanı, SNR, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Ses **bir kez** çözülür; sonuç işlem günlüğüne yazılır. Hata olursa sessiz kalmaz; ölçüm panelinde ve günlükte görünür.
+
+- **Otomatik ölçüm:** varsayılan **açık**; “Tüm ölçümleri yap” düğmesi yine duruyor.
+- **Gömülü bilgiler:** dosyadan zaten okunuyordu; **rapora otomatik dahil et** anahtarı (varsayılan kapalı) veya rapor hazırlığındaki **tek tık** ile rapora girer.
+- **Anonim konuşmacı ön-ataması:** varsayılan **kapalı**. Açılırsa boş bölümler S1/S2… gruplarına ayrılır; kimlik tespiti değildir; ilk seferde ~97 MB model indirir. Mevcut atamalar korunur.
+- **Geçersizleştirme:** bölüm zamanı değişince sessizlik/perde, konuşmacı değişince perde sıfırlanır; eski ölçüm sessizce kullanılmaz.
+- **Sınır:** spektrogram “incelendi” beyanı, bölüm onayı, sorular/cevaplar ve uzman metinleri otomatikleştirilmez.
+- **Sıradaki iş:** kullanıcı seçecek (v2.418).
 
 ## v2.416 — Doğrulama özeti eklendi
 

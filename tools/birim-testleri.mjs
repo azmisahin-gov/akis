@@ -173,6 +173,8 @@ const EXPOSE = [
   'storeBlob', 'deleteBlob', 'audioPersistWarningHtml',
   'measurementStatus', 'measurementStatusText', 'MEASURE_ALL_STEPS', 'measurementPanelHtml',
   'verificationSummary', 'verificationSummaryHtml', 'VERIFICATION_TEXT',
+  'autoMeasurePref', 'autoEmbeddedPref', 'autoSpeakersPref', 'autoMeasureMaterial',
+  'computeLevelsFromChannels', 'computePitchForSpeaker', 'autoPrepState',
   'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
@@ -2841,6 +2843,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
     const mat = (o) => Object.assign({
       id: 'm1', name: 'a.wav', duration: 10, sha256: sha,
+      levels: { ok: true, schema: T.LEVELS_SCHEMA, at: '2026-01-01T00:00:00Z' },
       origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' },
       speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }],
       segments: [seg()], log: []
@@ -5128,6 +5131,55 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('rapora girmez notu', html.includes('rapora girmez'), true);
   eq('yasaklı sözcük yok', /ASR|WER|doğruluk|hata oranı|puan|model/i.test(html), false);
   eq('boş dosyada veri yok', T.verificationSummary(T.emptyCaseForTest({ id: 'empty' })).hasData, false);
+}
+
+// [117b] v2.417 — Çözümleme sonrası otomatik hazırlık.
+{
+  console.log('[117b] Otomatik hazırlık (v2.417)');
+  const store = T.store;
+  for (const k of ['akis.autoMeasure', 'akis.autoEmbedded', 'akis.autoSpeakers']) store.removeItem(k);
+  eq('otomatik ölçüm varsayılan açık', T.autoMeasurePref(), true);
+  eq('gömülü otomatik varsayılan kapalı', T.autoEmbeddedPref(), false);
+  eq('ön-atama varsayılan kapalı', T.autoSpeakersPref(), false);
+  store.setItem('akis.autoMeasure', '0');
+  eq('ölçüm kapatılabilir', T.autoMeasurePref(), false);
+  store.setItem('akis.autoEmbedded', '1');
+  eq('gömülü açılabilir', T.autoEmbeddedPref(), true);
+  store.setItem('akis.autoSpeakers', '1');
+  eq('ön-atama açılabilir', T.autoSpeakersPref(), true);
+  for (const k of ['akis.autoMeasure', 'akis.autoEmbedded', 'akis.autoSpeakers']) store.removeItem(k);
+
+  const sr = 16000;
+  const ch = new Float32Array(sr);
+  for (let i = 0; i < sr; i++) ch[i] = Math.sin((2 * Math.PI * 440 * i) / sr) * 0.5;
+  const lv = T.computeLevelsFromChannels([ch], sr);
+  eq('seviye hesabı ok', lv.lv.ok, true);
+  eq('kanal sayısı', lv.chCount, 1);
+  eq('stereo yok', lv.stereo, null);
+
+  const m = {
+    id: 'm',
+    name: 'a.wav',
+    speakers: [{ id: 'sp', name: 'S1' }],
+    segments: [{ id: 'g', start: '00:00:00.000', end: '00:00:01.000', speaker: 'S1', speakerId: 'sp', text: 'x' }]
+  };
+  const sine = new Float32Array(sr);
+  for (let i = 0; i < sr; i++) sine[i] = Math.sin((2 * Math.PI * 120 * i) / sr);
+  const p = T.computePitchForSpeaker(m, m.speakers[0], [sine], sr);
+  eq('perde ölçüldü', p.pitch > 0, true);
+  eq('perde ~120 Hz', Math.abs(p.pitch - 120) < 10, true);
+
+  const noSeg = await T.autoMeasureMaterial({ id: 'x', segments: [] });
+  eq('bölüm yoksa atlanır', noSeg.skipped, true);
+  const fresh = {
+    id: 'f',
+    name: 'f.wav',
+    levels: { ok: true, schema: T.LEVELS_SCHEMA },
+    segments: [{ id: 'g', silence: { ok: true, schema: T.SILENCE_SCHEMA } }],
+    speakers: []
+  };
+  const freshRes = await T.autoMeasureMaterial(fresh);
+  eq('taze ölçüm atlanır', freshRes.skipped, true);
 }
 
 // [118] v2.272 — Gözlem bayrakları: yankı ve kesinti (tek tanım noktası).

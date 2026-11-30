@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.416';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.416';
-import { HELP_HTML } from './help-content.js?v=2.416';
+} from './schema.js?v=2.417';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.417';
+import { HELP_HTML } from './help-content.js?v=2.417';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.416';
+const APP_VERSION = '2.417';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -5164,11 +5164,36 @@ function removeSpeaker(m, sp) {
 // ---- Konuşmacı atama (v2.263) -------------------------------------------
 // TEK KAPI: adı VE kimliği birlikte yazar. Yalnız ad yazılırsa (eski davranış)
 // birleştirme/eşleştirme ada bağlı kalır; ad değişince bağ kopar.
+function clearSpeakerPitch(sp) {
+  if (!sp) return;
+  sp.pitch = null;
+  sp.pitchAt = null;
+  sp.pitchSamples = 0;
+  sp.pitchAmbiguous = false;
+  sp.pitchOctaveHz = null;
+}
+function invalidateSegmentSilence(s) {
+  if (s) s.silence = null;
+}
+function invalidateSpeakerPitchForSegment(m, s) {
+  if (!m || !s) return;
+  autoPrepState.delete(m.id);
+  for (const sp of m.speakers || []) {
+    if ((s.speakerId && sp.id === s.speakerId) || (s.speaker && sp.name === s.speaker)) clearSpeakerPitch(sp);
+  }
+}
 function setSegmentSpeakerByName(m, s, name) {
   const clean = String(name == null ? '' : name);
+  const prevId = s.speakerId;
+  const prevName = s.speaker;
   const sp = clean ? (m.speakers || []).find((x) => x.name === clean) || null : null;
   s.speaker = clean;
   s.speakerId = sp ? sp.id : '';
+  if (prevId !== s.speakerId || prevName !== s.speaker) {
+    for (const x of m.speakers || []) {
+      if ((prevId && x.id === prevId) || (s.speakerId && x.id === s.speakerId)) clearSpeakerPitch(x);
+    }
+  }
   return sp;
 }
 // ＋ Yeni konuşmacı (v2.274): sıradaki BOŞ adı/kodu verir ve AKTİF bölüme
@@ -5806,7 +5831,7 @@ async function embedSegmentIndexes(m, indexes, { onProgress } = {}) {
 
 // Dosya bazında: BOŞ bölümlerin konuşmacısını otomatik ön-ata. Mevcut
 // atamalar KORUNUR (v2.292 "sessiz atama yok" kuralı); onay + geri alma var.
-async function autoAssignSpeakers(m) {
+async function autoAssignSpeakers(m, { auto = false } = {}) {
   if (!m) return;
   const segs = m.segments || [];
   if (!segs.length) {
@@ -5827,7 +5852,7 @@ async function autoAssignSpeakers(m) {
     showToast('Atanacak boş bölüm yok. Mevcut atamalar korunur.');
     return;
   }
-  if (!speakerEmbedder) {
+  if (!speakerEmbedder && !auto) {
     const ok = await askConfirm(
       'Konuşmacıları önceden belirle',
       `Konuşmacı doğrulama modeli (WavLM-SV, q8) yaklaşık <b>${esc(fmtBytes(VOICE_EMBED_BYTES))}</b> indirilir (bir kez). ` +
@@ -6009,6 +6034,38 @@ async function suggestSpeakerForSegment(m, idx) {
 // Kayıttaki konuşmacılar için perde ölçümü. Her konuşmacının bölümlerinden
 // birkaç örnek alınır, ortanca (medyan) perde hesaplanır. Ölçüm tek seferde
 // yapılır ve kayda bağlı saklanır.
+function computePitchForSpeaker(m, sp, channels, sr) {
+  const segs = speakerSegments(m, sp.name).slice(0, 12);
+  const vals = [];
+  for (const sg of segs) {
+    const st = secondsFromTimecode(sg.start);
+    const en = secondsFromTimecode(sg.end);
+    // Süresi olmayan bölümde de ölçüm yapılabilir: başlangıçtan pencere alınır.
+    const mid = en > st ? Math.floor(((st + en) / 2) * sr) : Math.floor(st * sr) + Math.floor(sr * 0.2);
+    const a = Math.max(0, mid - Math.floor(sr * 0.2));
+    const b = Math.min(channels[0].length, mid + Math.floor(sr * 0.2));
+    // Bölüm aralığındaki en yüksek enerjili kanal (konuşma tek kanalda olabilir).
+    const segChannels = channels.map((c) => c.subarray(a, b));
+    const pick = pickActiveChannel(segChannels);
+    const f = detectPitchHz(segChannels[pick.index], sr);
+    if (f) {
+      // Oktav belirsizliğini de ölç (v2.101): rapora tek bir kesin sayı
+      // yazmadan önce "oktav yukarıda olabilir mi" bilinmeli.
+      const amb = detectPitchAmbiguity(segChannels[pick.index], sr, f);
+      vals.push({ hz: f, ambiguous: !!(amb && amb.ambiguous), octaveHz: (amb && amb.octaveHz) || null });
+    }
+  }
+  if (!vals.length) return { pitch: null, samples: 0, ambiguous: false, octaveHz: null };
+  // Medyan: perde tahminleri arasında en dayanıklı özet.
+  vals.sort((a, b) => a.hz - b.hz);
+  const med = vals[Math.floor(vals.length / 2)];
+  return {
+    pitch: med.hz,
+    samples: vals.length,
+    ambiguous: vals.some((v) => v.ambiguous),
+    octaveHz: med.octaveHz || null
+  };
+}
 async function measureSpeakerPitch(m) {
   const c = currentCase();
   const blob = await getAudioBlob(c, m);
@@ -6035,43 +6092,12 @@ async function measureSpeakerPitch(m) {
   for (let ch = 0; ch < chCount; ch++) channels.push(audio.getChannelData(ch));
   ensureSpeakers(m);
   for (const sp of m.speakers) {
-    const segs = speakerSegments(m, sp.name).slice(0, 12);
-    const vals = [];
-    for (const sg of segs) {
-      const st = secondsFromTimecode(sg.start);
-      const en = secondsFromTimecode(sg.end);
-      // Süresi olmayan bölümde de ölçüm yapılabilir: başlangıçtan pencere alınır.
-      const mid = en > st ? Math.floor(((st + en) / 2) * sr) : Math.floor(st * sr) + Math.floor(sr * 0.2);
-      const a = Math.max(0, mid - Math.floor(sr * 0.2));
-      const b = Math.min(channels[0].length, mid + Math.floor(sr * 0.2));
-      // Bölüm aralığındaki en yüksek enerjili kanal (konuşma tek kanalda olabilir).
-      const segChannels = channels.map((c) => c.subarray(a, b));
-      const pick = pickActiveChannel(segChannels);
-      const f = detectPitchHz(segChannels[pick.index], sr);
-      if (f) {
-        // Oktav belirsizliğini de ölç (v2.101): rapora tek bir kesin sayı
-        // yazmadan önce "oktav yukarıda olabilir mi" bilinmeli.
-        const amb = detectPitchAmbiguity(segChannels[pick.index], sr, f);
-        vals.push({ hz: f, ambiguous: !!(amb && amb.ambiguous), octaveHz: (amb && amb.octaveHz) || null });
-      }
-    }
-    if (vals.length) {
-      // Medyan: perde tahminleri arasında en dayanıklı özet.
-      vals.sort((a, b) => a.hz - b.hz);
-      const med = vals[Math.floor(vals.length / 2)];
-      sp.pitch = med.hz;
-      sp.pitchSamples = vals.length;
-      // Oktav belirsizse raporda tek sayı iddia edilmez (v2.101).
-      const ambCount = vals.filter((v) => v.ambiguous).length;
-      sp.pitchAmbiguous = ambCount > 0;
-      sp.pitchOctaveHz = med.octaveHz;
-      sp.pitchAt = new Date().toISOString();
-    } else {
-      sp.pitch = null;
-      sp.pitchAmbiguous = false;
-      sp.pitchOctaveHz = null;
-      sp.pitchAt = new Date().toISOString();
-    }
+    const r = computePitchForSpeaker(m, sp, channels, sr);
+    sp.pitch = r.pitch;
+    sp.pitchSamples = r.samples;
+    sp.pitchAmbiguous = r.ambiguous;
+    sp.pitchOctaveHz = r.octaveHz;
+    sp.pitchAt = new Date().toISOString();
   }
   await ctx.close();
   logEvent(m, 'Konuşmacı perde ölçümü', `${m.speakers.length} konuşmacı için perde tahmini hesaplandı`);
@@ -6081,6 +6107,121 @@ async function measureSpeakerPitch(m) {
   // güncellenir. Böylece sayfa yerinde kalır, kaydırma ve odak korunur.
   showToast('Konuşmacı perde ölçümü tamamlandı.');
 }
+// ---- Otomatik hazırlık (v2.417) -----------------------------------------
+// Çözümleme sonrası DETERMİNİSTİK ölçümler: seviye, sessizlik, (konuşmacı
+// varsa) perde. Ses BİR kez çözülür. Spektrogram beyanı, onay ve uzman
+// metinleri otomatikleştirilmez. Hata sessiz kalmaz: günlüğe ve ekrana yazılır.
+async function autoMeasureMaterial(m) {
+  if (!m || !((m.segments || []).length)) return { skipped: true, reason: 'no-segments' };
+  const needLevels = !(m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA);
+  const needSilence = (m.segments || []).some(
+    (s) => !(s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA)
+  );
+  const needPitch = (m.speakers || []).some(
+    (sp) => speakerSegments(m, sp.name).length > 0 && !sp.pitchAt
+  );
+  if (!needLevels && !needSilence && !needPitch) return { skipped: true, reason: 'fresh' };
+  autoPrepState.set(m.id, { status: 'running', at: new Date().toISOString() });
+  refreshMeasurementPanel(m);
+  const c = currentCase();
+  const blob = await getAudioBlob(c, m);
+  if (!blob) {
+    autoPrepState.set(m.id, { status: 'failed', error: 'Ses dosyası bulunamadı.' });
+    refreshMeasurementPanel(m);
+    return { error: 'noaudio' };
+  }
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const nativeRate = Number(m.tech?.sampleRate) || 0;
+  let ctx;
+  try {
+    ctx = nativeRate ? new AC({ sampleRate: nativeRate }) : new AC();
+  } catch (e) {
+    ctx = new AC();
+  }
+  let audio;
+  try {
+    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+  } catch (e) {
+    await ctx.close();
+    autoPrepState.set(m.id, { status: 'failed', error: 'Ses çözümlenemedi.' });
+    logEvent(m, 'Otomatik ölçüm başarısız', 'Ses çözümlenemedi.');
+    persist();
+    refreshMeasurementPanel(m);
+    return { error: 'decode' };
+  }
+  const chCount = audio.numberOfChannels;
+  const channels = [];
+  for (let ch = 0; ch < chCount; ch++) channels.push(audio.getChannelData(ch));
+  const sr = audio.sampleRate;
+  let levelsDone = false;
+  let silenceDone = 0;
+  let pitchDone = 0;
+  try {
+    if (needLevels) {
+      const res = computeLevelsFromChannels(channels, sr);
+      if (res.lv.ok) {
+        m.levels = {
+          ...res.lv,
+          schema: LEVELS_SCHEMA,
+          channels: res.chCount,
+          analysisRate: sr,
+          stereo: res.stereo,
+          rolloff: res.rolloff,
+          at: new Date().toISOString()
+        };
+        levelsDone = true;
+      }
+    }
+    if (needSilence) {
+      for (const seg of m.segments || []) {
+        if (seg.silence && seg.silence.ok && seg.silence.schema === SILENCE_SCHEMA) continue;
+        const st = secondsFromTimecode(seg.start);
+        const en = secondsFromTimecode(seg.end);
+        const stats = analyzeSilenceChannelAware(channels, sr, st, en);
+        if (stats && stats.ok) {
+          seg.silence = { ...stats, schema: SILENCE_SCHEMA };
+          silenceDone += 1;
+        }
+      }
+    }
+    if (needPitch) {
+      ensureSpeakers(m);
+      for (const sp of m.speakers || []) {
+        if (!speakerSegments(m, sp.name).length) continue;
+        if (sp.pitchAt) continue;
+        const r = computePitchForSpeaker(m, sp, channels, sr);
+        sp.pitch = r.pitch;
+        sp.pitchSamples = r.samples;
+        sp.pitchAmbiguous = r.ambiguous;
+        sp.pitchOctaveHz = r.octaveHz;
+        sp.pitchAt = new Date().toISOString();
+        pitchDone += 1;
+      }
+    }
+  } finally {
+    await ctx.close();
+  }
+  const bits = [
+    levelsDone ? 'seviye' : '',
+    silenceDone ? `${silenceDone} bölüm sessizlik` : '',
+    pitchDone ? `${pitchDone} konuşmacı perde` : ''
+  ].filter(Boolean);
+  logEvent(
+    m,
+    'Otomatik ölçüm',
+    bits.length ? bits.join(' · ') : 'Ölçüm yapılamadı (kayıt boş veya zaman aralığı geçersiz).'
+  );
+  persist();
+  const levelHost = document.getElementById(`level-panel-${m.id}`);
+  if (levelHost) levelHost.innerHTML = levelPanelHtml(m);
+  refreshMeasurementPanel(m);
+  renderOverview();
+  if (document.getElementById('view-report')?.classList.contains('active')) renderReport();
+  autoPrepState.set(m.id, { status: 'done', at: new Date().toISOString() });
+  refreshMeasurementPanel(m);
+  return { levelsDone, silenceDone, pitchDone };
+}
+
 // ---- Ölçüm durumu (v2.269) ----------------------------------------------
 // TEK KAYNAK: hangi ölçüm yapıldı, ne zaman. Ekrandaki durum çipleri ve
 // "Tüm ölçümleri yap" bu listeden beslenir; ölçüm fonksiyonları da aynı
@@ -6143,7 +6284,17 @@ function measurementPanelHtml(m) {
         `<span class="ms-chip ${it.done ? 'done' : 'todo'}${it.manual ? ' manual' : ''}" title="${esc(it.label)}: ${esc(measurementStatusText(it))}${it.manual ? ' — toplu ölçüme dâhil değildir' : ''}">${esc(it.label)}<span class="ms-state">${esc(measurementStatusText(it))}</span></span>`
     )
     .join('');
-  return `<div class="pane-section measure-block"><div class="pane-title">Ölçümler<span class="info-i" tabindex="0" data-tip="Tepe/RMS, kırpılma, gürültü tabanı, konuşmacı perdesi ve ses tutarlılığı ses dosyasından hesaplanır. Ölçülmeyen değer rapora yazılmaz. Spektrogram incelemesi bir uzman beyanıdır; toplu ölçüme dâhil değildir.">i</span></div><div class="ms-chips">${chips}</div><div class="evidence-actions"><button class="mini-button primary" data-measure-all="${esc(m.id)}" title="Seviye/kırpılma + konuşmacı perdesi + ses tutarlılığını sırayla yeniden ölçer. Uzun kayıtta birkaç dakika sürebilir; ilerleme bildirilir.">Tüm ölçümleri yap</button><span class="ms-note">Sırayla: seviye → konuşmacı perdesi → ses tutarlılığı. Spektrogram incelemesi elle işaretlenir.</span></div></div>`;
+  const ap = autoPrepState.get(m.id);
+  const apNote = ap
+    ? `<p class="ms-note">${
+        ap.status === 'running'
+          ? 'Otomatik hazırlık sürüyor…'
+          : ap.status === 'done'
+            ? 'Otomatik ölçümler hazır.'
+            : `Otomatik hazırlık başarısız: ${esc(ap.error || 'bilinmeyen hata')}`
+      }</p>`
+    : '';
+  return `<div class="pane-section measure-block"><div class="pane-title">Ölçümler<span class="info-i" tabindex="0" data-tip="Tepe/RMS, kırpılma, gürültü tabanı, konuşmacı perdesi ve ses tutarlılığı ses dosyasından hesaplanır. Ölçülmeyen değer rapora yazılmaz. Spektrogram incelemesi bir uzman beyanıdır; toplu ölçüme dâhil değildir.">i</span></div><div class="ms-chips">${chips}</div>${apNote}<div class="evidence-actions"><button class="mini-button primary" data-measure-all="${esc(m.id)}" title="Seviye/kırpılma + konuşmacı perdesi + ses tutarlılığını sırayla yeniden ölçer. Uzun kayıtta birkaç dakika sürebilir; ilerleme bildirilir.">Tüm ölçümleri yap</button><span class="ms-note">Sırayla: seviye → konuşmacı perdesi → ses tutarlılığı. Spektrogram incelemesi elle işaretlenir.</span></div></div>`;
 }
 function refreshMeasurementPanel(m) {
   const host = document.getElementById(`measure-panel-${m.id}`);
@@ -6153,6 +6304,7 @@ function refreshMeasurementPanel(m) {
 // TOPLU ÖLÇÜM (v2.269): tek düğme, sıralı çalışır, her adımı bildirir.
 // Aynı anda iki kez çalışmaz (çift decode yok). Hata olursa DURUR ve söyler.
 let measureAllRunning = false;
+const autoPrepState = new Map(); // materialId → {status, at, error}
 async function measureAllFor(m) {
   if (measureAllRunning) {
     showToast('Ölçüm zaten sürüyor; bitmesini bekleyin.');
@@ -6198,6 +6350,20 @@ async function measureAllFor(m) {
 // Kaydın tamamı için seviye ölçümü: tepe/RMS, tepe kırpılma, gürültü tabanı ve
 // sinyal/gürültü oranı. Sonuç kayda bağlanır ve rapora "Seviye ölçümü" satırı
 // olarak yalnızca gerçekten ölçüldüyse yazılır.
+function computeLevelsFromChannels(channels, sampleRate) {
+  const chCount = channels.length;
+  // KANAL KANAL ölçüm (v2.91): tepe/kırpılma en kötü kanaldan; gürültü/SNR mono.
+  const lv = analyzeChannelLevels(channels, sampleRate);
+  const stereo = chCount === 2 ? analyzeStereo(channels[0], channels[1], sampleRate) : null;
+  const lenAll = channels[0] ? channels[0].length : 0;
+  const mono = new Float32Array(lenAll);
+  for (let ch = 0; ch < chCount; ch++) {
+    const d = channels[ch];
+    for (let i = 0; i < lenAll; i++) mono[i] += d[i] / chCount;
+  }
+  const rolloff = spectralRolloff(mono, sampleRate);
+  return { lv, chCount, stereo: stereo && stereo.ok ? stereo : null, rolloff: rolloff || null };
+}
 async function measureLevels(m) {
   const c = currentCase();
   const blob = await getAudioBlob(c, m);
@@ -6224,43 +6390,28 @@ async function measureLevels(m) {
     showToast('Ses çözümlenemedi.');
     return;
   }
-  // KANAL KANAL ölçüm (v2.91). Öncesinde tüm kanallar ortalamayla tek
-  // "mono"ya indiriliyordu; ses yalnız bir kanalda ise tepe −6 dB düşük,
-  // tek kanaldaki kırpılma tamamen görünmez oluyordu. Artık tepe ve kırpılma
-  // en kötü kanaldan raporlanır; gürültü tabanı/SNR mono karışımdan.
   const chCount = audio.numberOfChannels;
   const channels = [];
   for (let ch = 0; ch < chCount; ch++) channels.push(audio.getChannelData(ch));
-  const lv = analyzeChannelLevels(channels, audio.sampleRate);
-  // Stereo ise kanal dengesi, faz ilişkisi ve DC kayması da ölçülür.
-  const stereo = chCount === 2 ? analyzeStereo(audio.getChannelData(0), audio.getChannelData(1), audio.sampleRate) : null;
-  // Etkin bant genişliği tüm spektrumun ölçüsüdür; mono karışım burada
-  // doğrudur (bant sınırlaması kanallardan bağımsızdır).
-  const lenAll = audio.length;
-  const mono = new Float32Array(lenAll);
-  for (let ch = 0; ch < chCount; ch++) {
-    const d = audio.getChannelData(ch);
-    for (let i = 0; i < lenAll; i++) mono[i] += d[i] / chCount;
-  }
-  const rolloff = spectralRolloff(mono, audio.sampleRate);
+  const res = computeLevelsFromChannels(channels, audio.sampleRate);
   await ctx.close();
-  if (!lv.ok) {
+  if (!res.lv.ok) {
     showToast('Ölçüm yapılamadı: kayıt boş görünüyor.');
     return;
   }
   m.levels = {
-    ...lv,
+    ...res.lv,
     schema: LEVELS_SCHEMA,
-    channels: chCount,
+    channels: res.chCount,
     analysisRate: audio.sampleRate,
-    stereo: stereo && stereo.ok ? stereo : null,
-    rolloff: rolloff || null,
+    stereo: res.stereo,
+    rolloff: res.rolloff,
     at: new Date().toISOString()
   };
   // Günlüğe hangi kanaldan ölçüldüğü de yazılır: sonradan denetlenebilir olsun.
-  const chInfo = lv.channels > 1 ? ` · tepe kanal ${lv.peakChannel}` : '';
-  const clipInfo = lv.clippedSamples > 0 ? ` (kanal ${lv.clipChannel})` : '';
-  logEvent(m, 'Seviye ölçümü', `Tepe ${lv.peakDb.toFixed(1)} dBFS · RMS ${lv.rmsDb.toFixed(1)} dBFS · kırpılma %${(lv.clippedRatio * 100).toFixed(3)}${clipInfo}${chInfo}`);
+  const chInfo = res.lv.channels > 1 ? ` · tepe kanal ${res.lv.peakChannel}` : '';
+  const clipInfo = res.lv.clippedSamples > 0 ? ` (kanal ${res.lv.clipChannel})` : '';
+  logEvent(m, 'Seviye ölçümü', `Tepe ${res.lv.peakDb.toFixed(1)} dBFS · RMS ${res.lv.rmsDb.toFixed(1)} dBFS · kırpılma %${(res.lv.clippedRatio * 100).toFixed(3)}${clipInfo}${chInfo}`);
   persist();
   refreshMeasurementPanel(m);
   renderAudioList();
@@ -9656,6 +9807,8 @@ function nudgeBoundary(m, index, field, deltaSec) {
     }
   }
   s[field] = timecode(next);
+  invalidateSegmentSilence(s);
+  invalidateSpeakerPitchForSegment(m, s);
   persist();
   // Girdi alanını yerinde güncelle; tam panel yeniden çizilmez.
   const root = $(`#segments-${CSS.escape(m.id)}`);
@@ -10054,6 +10207,40 @@ const FOLLOW_MODES = ['autoAdvance', 'liveHighlight'];
 // Bekleyen bölüm yoksa YERİNDE kalınır; başa dönülmez (yorgunlukla yanlış
 // bölüme atlamak, sessiz hata üretir).
 const NEXT_PENDING_KEY = 'akis.nextPending';
+// v2.417 — Çözümleme sonrası otomatik hazırlık tercihleri (yalnız bu tarayıcı).
+const AUTO_MEASURE_KEY = 'akis.autoMeasure';
+const AUTO_EMBEDDED_KEY = 'akis.autoEmbedded';
+const AUTO_SPEAKERS_KEY = 'akis.autoSpeakers';
+function autoBoolPref(key, def = false) {
+  try {
+    const v = localStorage.getItem(key);
+    return v == null ? !!def : v === '1';
+  } catch (e) {
+    return !!def;
+  }
+}
+function setAutoBoolPref(key, on) {
+  try {
+    localStorage.setItem(key, on ? '1' : '0');
+  } catch (e) {}
+}
+function autoMeasurePref() {
+  return autoBoolPref(AUTO_MEASURE_KEY, true);
+}
+function autoEmbeddedPref() {
+  return autoBoolPref(AUTO_EMBEDDED_KEY, false);
+}
+function autoSpeakersPref() {
+  return autoBoolPref(AUTO_SPEAKERS_KEY, false);
+}
+function renderAutoPrepPanel() {
+  const am = $('#autoMeasureToggle');
+  const ae = $('#autoEmbeddedToggle');
+  const as = $('#autoSpeakerToggle');
+  if (am) am.checked = autoMeasurePref();
+  if (ae) ae.checked = autoEmbeddedPref();
+  if (as) as.checked = autoSpeakersPref();
+}
 function nextPendingIndex(segments, from) {
   const segs = Array.isArray(segments) ? segments : [];
   const start = Number.isInteger(from) ? from + 1 : 0;
@@ -10818,6 +11005,9 @@ function splitSegmentAt(m, index, cut) {
   const right = { ...s, id: newId('sg'), start: timecode(cut), history: [], words: parts.rightWords };
   left.text = parts.leftText;
   right.text = parts.rightText;
+  left.silence = null;
+  right.silence = null;
+  invalidateSpeakerPitchForSegment(m, s);
   // ADLİ AYRIM (v2.98): `{...s}` TAM asrText'i iki yarıya kopyalıyordu; oysa
   // modelin çıktısı da metinle aynı oranda paylaştırılmalıdır. Aksi hâlde iki
   // bölüm de "model tüm metni söyledi" der ve adli ayrım bozulur.
@@ -10893,6 +11083,8 @@ function mergeSegmentWithNext(m, index) {
     }
   ];
   s.end = n.end;
+  invalidateSegmentSilence(s);
+  invalidateSpeakerPitchForSegment(m, s);
   // Kelime zamanları karaoke için birleşir (ham veri bozulmaz).
   if (Array.isArray(n.words) && n.words.length) s.words = [...(s.words || []), ...n.words];
   // Gözlem işaretleri birleşir (biri işaretliyse birleşik bölüm de işaretli).
@@ -11931,6 +12123,10 @@ async function addAudioFiles(files, opts = {}) {
         : { mediumType: 'unspecified', mediumLabel: '', deliveredBy: '', deliveredAt: '', deviceInfo: '' }
     };
     m.origin.embedded = await audioEmbedded(file);
+    if (autoEmbeddedPref() && embeddedSummary(m.origin.embedded)) {
+      c.report = c.report || {};
+      c.report.includeEmbedded = true;
+    }
     c.materials.push(m);
     logEvent(
       m,
@@ -13424,6 +13620,21 @@ async function transcribe(id, opts = {}) {
     } else {
       delete m.languageWarning;
     }
+    // v2.417 — Çözümleme sonrası otomatik hazırlık (yalnız açıksa).
+    if (autoSpeakersPref()) {
+      try {
+        await autoAssignSpeakers(m, { auto: true });
+      } catch (e) {
+        console.warn('Otomatik konuşmacı ön-ataması başarısız', e);
+      }
+    }
+    if (autoMeasurePref()) {
+      try {
+        await autoMeasureMaterial(m);
+      } catch (e) {
+        console.warn('Otomatik ölçüm başarısız', e);
+      }
+    }
     persist();
     renderAudioList();
     renderOverview();
@@ -14058,7 +14269,10 @@ const READINESS_SEVERITY = {
   longSegments: 'advisory',
   questions: 'advisory',
   // Fizikî dosya iadesi (v2.330): eksik materyal varsa bilirkişi karar vermeli.
-  physicalMissing: 'expert'
+  physicalMissing: 'expert',
+  // v2.417 — otomatik hazırlık uyarıları (engellemez).
+  levels: 'advisory',
+  embeddedInclude: 'advisory'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -14265,6 +14479,26 @@ function reportReadiness(c) {
       .length,
     'audio',
     'Köken tablosunda "—" görünür.'
+  );
+  const levelsMissing = materials.filter(
+    (m) => !(m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA)
+  ).length;
+  add(
+    'levels',
+    'Seviye ölçümü yapılmadı',
+    levelsMissing,
+    'audio',
+    'Seviye/kırpılma tablosu boş kalır; otomatik ölçüm kapalıysa "Tüm ölçümleri yap" ile ölçün.'
+  );
+  const embRows = embeddedRows(c).length;
+  add(
+    'embeddedInclude',
+    'Gömülü bilgiler rapora dahil edilmedi',
+    c && c.report && c.report.includeEmbedded ? 0 : embRows,
+    'report',
+    'Dosyadan okunan cihaz beyanı raporda görünmüyor; tek tıkla dahil edin.',
+    '',
+    'embedInclude'
   );
   add(
     'log',
@@ -22608,6 +22842,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (s[key] === canon) return;
     s[key] = canon;
     el.value = canon;
+    invalidateSegmentSilence(s);
+    invalidateSpeakerPitchForSegment(m, s);
     persist();
     // Çakışma iki satırı ilgilendirir: kendisi + önceki/sonraki (v2.146).
     updateSegListItem(m, idx);
@@ -23194,6 +23430,16 @@ if (readyBox)
     const target = b.dataset.readyGoto;
     const filter = b.dataset.readyFilter || '';
     const action = b.dataset.readyAction || '';
+    if (action === 'embedInclude') {
+      const c = currentCase();
+      if (c) {
+        c.report = c.report || {};
+        c.report.includeEmbedded = true;
+        persist();
+        renderReport();
+        showToast('Gömülü bilgiler rapora dahil edildi (cihaz beyanı).');
+      }
+    }
     if (filter) {
       const m = activeMaterial();
       if (m) {
@@ -23240,6 +23486,50 @@ if (behaviorHost)
     const b = e.target && e.target.closest ? e.target.closest('#nextPendingToggle') : null;
     if (b) setNextPending(!nextPendingPref());
   });
+// v2.417 — Çözümleme sonrası hazırlık tercihleri.
+$('#autoMeasureToggle')?.addEventListener('change', (e) => {
+  setAutoBoolPref(AUTO_MEASURE_KEY, !!e.target.checked);
+  showToast(
+    e.target.checked
+      ? 'Çözümleme sonrası seviye ve sessizlik ölçümleri otomatik yapılacak.'
+      : 'Otomatik ölçüm kapatıldı; ölçümleri "Tüm ölçümleri yap" ile çalıştırabilirsiniz.'
+  );
+});
+$('#autoEmbeddedToggle')?.addEventListener('change', (e) => {
+  setAutoBoolPref(AUTO_EMBEDDED_KEY, !!e.target.checked);
+  const c = currentCase();
+  if (c) {
+    c.report = c.report || {};
+    c.report.includeEmbedded = !!e.target.checked;
+    persist();
+    renderReport();
+  }
+  showToast(
+    e.target.checked
+      ? 'Gömülü bilgiler rapora dahil edilecek (cihaz beyanı).'
+      : 'Gömülü bilgiler rapora otomatik dahil edilmeyecek.'
+  );
+});
+$('#autoSpeakerToggle')?.addEventListener('change', async (e) => {
+  if (e.target.checked) {
+    const ok = await askConfirm(
+      'Anonim konuşmacı ön-ataması',
+      'Çözümleme sonrası boş bölümler ses benzerliğine göre anonim gruplara (S1, S2…) ayrılır. ' +
+        'Bu <b>kimlik tespiti değildir</b>; ilk seferde yaklaşık <b>97 MB</b> model indirilir. ' +
+        'Atamalar öneridir; dinleyip düzeltirsiniz ve Ctrl+Z ile geri alınır. Devam edilsin mi?'
+    );
+    if (!ok) {
+      e.target.checked = false;
+      return;
+    }
+  }
+  setAutoBoolPref(AUTO_SPEAKERS_KEY, !!e.target.checked);
+  showToast(
+    e.target.checked
+      ? 'Çözümleme sonrası anonim konuşmacı ön-ataması açık.'
+      : 'Çözümleme sonrası anonim konuşmacı ön-ataması kapalı.'
+  );
+});
 $('#reportFullBtn').addEventListener('click', () => setReportFull(true));
 // Gömülü metadata rapora girsin mi? (v2.217) — varsayılan KAPALI.
 $('#reportEmbeddedToggle')?.addEventListener('change', (e) => {
@@ -24870,6 +25160,7 @@ function applyTheme({ announce = false } = {}) {
   if (meta) meta.setAttribute('content', theme === 'dark' ? '#12171e' : theme === 'sepia' ? '#efe7d8' : '#14283f');
   renderAppearancePanel();
   renderBehaviorPanel();
+  renderAutoPrepPanel();
   renderDefaultsPanel();
   // Tuval renkleri token'dan okunur (v2.162): tema değişince yeniden çizilir.
   try {
@@ -24967,6 +25258,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.417': {
+    title: 'Çözümleme sonrası otomatik hazırlık',
+    body:
+      'Ayarlar → Model → Otomatik ölçüm açıkken çözümleme bitince seviye/kırpılma, gürültü tabanı, SNR, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Ses bir kez çözülür; sonuç işlem günlüğüne yazılır. Gömülü bilgileri rapora otomatik dahil et kapalıysa rapor hazırlığındaki tek tıkla açılır. Anonim konuşmacı ön-ataması kapalıdır; açılırsa boş bölümler S1/S2… gruplarına ayrılır ve ilk seferde yaklaşık 97 MB model indirir. Spektrogram “incelendi” beyanı, bölüm onayı ve uzman metinleri otomatikleşmez. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.416': {
     title: 'Doğrulama özeti eklendi',
     body:

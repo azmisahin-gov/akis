@@ -10773,3 +10773,21 @@ EKLER gösterebilir. **Yama yapma; tek konu = tek sürümde temiz yeniden yap.**
 - **Veri:** yeni kalıcı alan yok; mevcut bölüm metinleri anlık karşılaştırılır.
 - **Test:** `birim` 2955; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.
   Yasaklı sözcük denetimi karta ve yardım metnine bağlandı.
+
+---
+
+## v2.417 — Çözümleme sonrası otomatik hazırlık (2026-11-30)
+
+- **Otomatik ölçüm:** çözümleme sonrası seviye/kırpılma, gürültü/SNR, bölüm
+  sessizliği ve konuşmacı varsa perde; tek decode; işlem günlüğü; hata görünür.
+- **Gömülü bilgiler:** yükleme anında okunuyordu; otomatik dahil et anahtarı
+  (varsayılan kapalı) ve rapor hazırlığında tek tık eklendi.
+- **Anonim konuşmacı ön-ataması:** varsayılan kapalı; ~97 MB model; yalnız boş
+  bölümler; kimlik tespiti değildir.
+- **Geçersizleştirme:** zaman değişince sessizlik/perde, konuşmacı değişince
+  perde sıfırlanır.
+- **Sınır:** spektrogram beyanı, onay ve uzman metinleri otomatikleşmez.
+- **Ölçüm:** gerçek Chromium + kurgusal örnek veri; 3 kayıt → 26 bölüm;
+  seviye ölçümü otomatik doldu, rapor hazırlığında “Seviye ölçümü yapılmadı”
+  maddesi kalktı; kapsam %85.
+- **Test:** `birim` 2968; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.

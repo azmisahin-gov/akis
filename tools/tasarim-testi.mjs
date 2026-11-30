@@ -2694,7 +2694,7 @@ console.log('\n[2dl] Varsayılan metinlerim paneli (v2.342)');
   check('panel beyanın kapsam dışı olduğunu söyler', /Tarafsızlık beyanı burada yoktur/.test(app));
   check('düzenleyicide varsayılan rozeti', /class="rse-badge"/.test(app) && /\.rse-field \.rse-badge/.test(css));
   check('düzenleyicide varsayılana dön', /data-rse-default-reset/.test(app));
-  check('tema değişince panel yeniden çizilir', /renderBehaviorPanel\(\);\s*\n\s*renderDefaultsPanel\(\);/.test(app));
+  check('tema değişince panel yeniden çizilir', /renderBehaviorPanel\(\);\s*\n\s*renderAutoPrepPanel\(\);\s*\n\s*renderDefaultsPanel\(\);/.test(app));
 }
 
 
@@ -3273,5 +3273,22 @@ console.log('\n[2dl] Doğrulama özeti (v2.416)');
   const helpSec = (help.match(/<h3>Doğrulama özeti<\/h3>[\s\S]*?<\/p>/) || [''])[0];
   check('yardım metninde yasaklı sözcük yok', helpSec.length > 50 && !/ASR|WER|doğruluk|hata oranı|puan|model/i.test(helpSec));
 }
+console.log('\n[2dm] Çözümleme sonrası otomatik hazırlık (v2.417)');
+{
+  const html = read('index.html');
+  const app = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check('otomatik ölçüm anahtarı var', /id="autoMeasureToggle"/.test(html));
+  check('gömülü otomatik anahtarı var', /id="autoEmbeddedToggle"/.test(html));
+  check('ön-atama anahtarı var', /id="autoSpeakerToggle"/.test(html));
+  check('otomatik ölçüm üreteci var', /function autoMeasureMaterial\(/.test(app) && /function computeLevelsFromChannels\(/.test(app) && /function computePitchForSpeaker\(/.test(app));
+  check('tercih üreteci var', /function autoMeasurePref\(/.test(app) && /function autoEmbeddedPref\(/.test(app) && /function autoSpeakersPref\(/.test(app));
+  check('panel yeniden çizilir', /function renderAutoPrepPanel\(/.test(app) && /renderAutoPrepPanel\(\);/.test(app));
+  check('çözümleme sonrası kanca var', /Otomatik ölçüm başarısız[\s\S]{0,200}autoMeasureMaterial/.test(app) || /autoMeasurePref\(\)[\s\S]{0,200}autoMeasureMaterial\(m\)/.test(app));
+  check('hazırlık maddeleri var', /'Seviye ölçümü yapılmadı'/.test(app) && /'Gömülü bilgiler rapora dahil edilmedi'/.test(app));
+  check('gömülü dahil et eylemi var', /action === 'embedInclude'/.test(app));
+  check('yardım konusu var', /<h3>Çözümleme sonrası otomatik hazırlık<\/h3>/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

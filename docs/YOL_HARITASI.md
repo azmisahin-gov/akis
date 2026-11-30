@@ -2,18 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.416.**
+yazılır. **Güncel sürüm: v2.417.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.416):** **v2.416 uygulandı** (Doğrulama Özeti).
-> v2.401–v2.415 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.417).
+> **DURUM (mevcut v2.417):** **v2.417 uygulandı** (Çözümleme sonrası otomatik hazırlık).
+> v2.401–v2.416 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.418).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.417 — Çözümleme sonrası otomatik hazırlık (TAMAMLANDI)
+
+- **Otomatik ölçüm:** seviye/kırpılma, gürültü/SNR, bölüm sessizliği, konuşmacı varsa perde; tek decode; işlem günlüğü.
+- **Gömülü bilgiler:** otomatik dahil et anahtarı + rapor hazırlığında tek tık.
+- **Anonim konuşmacı ön-ataması:** varsayılan kapalı; ~97 MB model; yalnız boş bölümler.
+- **Geçersizleştirme:** zaman değişince sessizlik/perde, konuşmacı değişince perde sıfırlanır.
+- **Sınır:** spektrogram beyanı, onay ve uzman metinleri otomatikleşmez.
+- **Nöbetçi:** `birim`, `tasarim`, `surum`.
 
 ## v2.416 — Doğrulama özeti (TAMAMLANDI)
 
