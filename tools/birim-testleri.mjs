@@ -2,7 +2,7 @@
  * Hesaplama birim testleri.
  *
  * Uygulamanın kritik hesaplama fonksiyonlarını bilinen girdilerle sınar:
- * WER, Levenshtein, FFT, perde (temel frekans), Türkçe yönelme eki, zaman kodu,
+ * Levenshtein, FFT, perde (temel frekans), Türkçe yönelme eki, zaman kodu,
  * dolgu tespiti, geçmiş sıkıştırma. Bu fonksiyonlar yanlış hesaplarsa rapora
  * yanlış sonuç girer; bu yüzden her değişiklikte sınanmalıdır.
  *
@@ -73,7 +73,7 @@ if (/^\s*import\s/m.test(code)) {
   process.exit(1);
 }
 const EXPOSE = [
-  'computeWer', 'editDistance', 'normalizeForWer', 'werWords',
+  'editDistance',
   'fftMagnitude', 'detectPitchHz', 'specColor',
   'timecode', 'secondsFromTimecode',
   'isHallucination', 'compactHistory', 'segReview', 'isReviewed',
@@ -89,14 +89,13 @@ const EXPOSE = [
   'parseAsrResult', 'asrWindows', 'looksNonTurkish', 'safeName',
   'dtypeCandidates', 'dtypeLabel', 'modelShortName', 'looksLikeGarbage',
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
-  'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange', 'fmtWer',
+  'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'fmtBytesShort',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
   'sanitizeForStorage', 'showSaveFailureBanner', 'hideSaveFailureBanner',
   'VERSION_NOTICES', 'maybeShowVersionNotice', 'APP_VERSION',
   'setSegmentText', 'applyTextEdit', 'reviewLabel', 'emptySegmentForTest', 'mergeSegmentWithNext',
   'snapshotSegmentText', 'approvalDroppedByEdit',
-  'measureWerForCase', 'werMeasuredCount',
   'analyzeChannelLevels', 'LEVELS_SCHEMA', 'levelRowsForCase',
   'pickActiveChannel', 'analyzeSilenceChannelAware', 'SILENCE_SCHEMA',
   'touchCaseUpdated', 'mergeCasesForTest', 'persist',
@@ -173,7 +172,7 @@ const EXPOSE = [
   'discardMaterialMedia', 'purgeCaseMedia', 'objectUrls', 'audioGraphs', 'blobKey', 'closeAudioGraph',
   'storeBlob', 'deleteBlob', 'audioPersistWarningHtml',
   'measurementStatus', 'measurementStatusText', 'MEASURE_ALL_STEPS', 'measurementPanelHtml',
-  'werStatus', 'werStatusText', 'werPanelHtml', 'segObsText',
+  'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
   'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD',
@@ -306,18 +305,6 @@ eq('bir silme', T.editDistance([...'abc'], [...'ab']), 1);
 eq('bir ekleme', T.editDistance([...'ab'], [...'abc']), 1);
 eq('boş -> boş', T.editDistance([], []), 0);
 eq('boş -> üç', T.editDistance([], [...'abc']), 3);
-
-// --- 2. WER ---------------------------------------------------------------
-console.log('\n[2] WER (kelime hata oranı)');
-eq('aynı metin', T.computeWer('Merhaba dünya', 'Merhaba dünya').ratio, 0);
-eq('1 kelime yerine koyma (2 kelime)', T.computeWer('Merhaba dünya', 'Merhaba evren').ratio, 0.5);
-near('1 kelime silme (3 kelime)', T.computeWer('bir iki üç', 'bir iki').ratio, 1 / 3, 1e-9);
-eq('1 kelime ekleme (2 kelime)', T.computeWer('bir iki', 'bir iki üç').ratio, 0.5);
-eq('tamamen farklı', T.computeWer('bir iki', 'üç dört').ratio, 1);
-eq('noktalama/büyük harf yok sayılır', T.computeWer('Merhaba, dünya!', 'merhaba dünya').ratio, 0);
-eq('Türkçe özel karakter', T.computeWer('Şişli Çağrı', 'şişli çağrı').ratio, 0);
-eq('referans kelime sayısı', T.computeWer('bir iki üç', 'bir').refCount, 3);
-eq('hata sayısı', T.computeWer('bir iki üç', 'bir').errors, 2);
 
 // --- 3. FFT ---------------------------------------------------------------
 console.log('\n[3] FFT (bilinen sinüsler)');
@@ -870,18 +857,6 @@ console.log('\n[14] Rapor zaman aralığı biçimi');
 }
 
 
-// --- 15. WER biçimi --------------------------------------------------------
-// v2.81: "%94.0" okunaksızdı; Türkçe ondalık ayırıcı virgüldür.
-console.log('\n[15] WER biçimi');
-{
-  eq('yüzde ve virgül', T.fmtWer(0.9403), '%94,0');
-  eq('tam sıfır hata', T.fmtWer(0), '%0,0');
-  eq('tam hata', T.fmtWer(1), '%100,0');
-  eq('sayı değilse tire', T.fmtWer(NaN), '—');
-  eq('nokta KULLANILMAZ', /\./.test(T.fmtWer(0.9403)), false);
-}
-
-
 // --- 16. Depolama gösterimi: dava verisi != model önbelleği ----------------
 // v2.83: tek sayı göstermek "dava verim doldu" yanılgısı yaratıyordu; model
 // indirmek (1,5 GB) dava verisini şişirmiş gibi görünüyordu.
@@ -1090,104 +1065,6 @@ console.log('\n[20] Onay metne bağlı (metin değişince onay düşer)');
     T.snapshotSegmentText(c2);
     T.setSegmentText(c2, 'başka');
     eq('zaten bekleyen bölümde bildirim yok', T.approvalDroppedByEdit(c2), false);
-  }
-}
-
-// --- 21. WER MODELİN çıktısını ölçmeli (v2.90 — yanıltıcı doğruluk) ------
-// GERÇEK HATA: `measureWerForCase` hipotez olarak `s.text` (bilirkişinin
-// düzenlediği metin) kullanıyordu. Modelin ürettiği ham metin `s.asrText`'te
-// duruyor ama ölçüme hiç girmiyordu. Sonuç: ölçüm TERS çalışıyordu.
-//   • model %100 hatalı, bilirkişi metni referansa eşit → rapor "%0 WER"
-//   • model mükemmel, bilirkişi metni bozuk               → rapor "%100 WER"
-// Yani "çözümleme doğruluğu" tablosu modelin doğruluğunu değil, bilirkişinin
-// referansa ne kadar yaklaştığını ölçüyordu. Rapor metni ise "otomatik
-// çözümleme çıktısının referansla karşılaştırılması" diyordu — yanlış iddia.
-// Kural: WER modelin çıktısını ölçer; model çıktısı yoksa satır YAZILMAZ.
-console.log('\n[21] WER modelin çıktısını ölçer');
-{
-  const mk = (asr, human, ref) => ({
-    materials: [{
-      name: 'a.wav',
-      expectedText: ref,
-      transcribedWithModel: 'Xenova/whisper-small',
-      segments: [{ text: human, asrText: asr }]
-    }]
-  });
-
-  // 1) Model %100 hatalı, bilirkişi metni referansa EŞİT → WER yüksek olmalı.
-  {
-    const rows = T.measureWerForCase(
-      mk('tamamen farklı model çıktısı', 'merhaba dünya nasılsın', 'merhaba dünya nasılsın')
-    );
-    eq('model hatalıysa satır var', rows.length, 1);
-    eq('model hatalıyken WER %0 ÇIKMAZ', !!(rows[0] && rows[0].ratio > 0.9), true);
-  }
-
-  // 2) Model MÜKEMMEL, bilirkişi metni bozuk → WER 0 olmalı.
-  {
-    const rows = T.measureWerForCase(
-      mk('merhaba dünya nasılsın', 'tamamen uydurma metin', 'merhaba dünya nasılsın')
-    );
-    eq('model mükemmelse WER 0', rows[0] && rows[0].ratio, 0);
-  }
-
-  // 3) Ölçülen metin gerçekten asrText olmalı (uzman metni değişse bile
-  //    WER değişmez: modelin çıktısı değişmedi).
-  {
-    const a = T.measureWerForCase(mk('model çıktısı', 'uzman A', 'referans'));
-    const b = T.measureWerForCase(mk('model çıktısı', 'tamamen başka uzman metni', 'referans'));
-    eq('uzman metni değişince WER değişmez', a[0].ratio, b[0].ratio);
-    eq('WER model çıktısını ölçer', a[0].hypCount, T.werWords('model çıktısı').length);
-  }
-
-  // 4) Model çıktısı saklanmamışsa (eski kayıt) satır YAZILMAZ — uydurma yok.
-  {
-    const rows = T.measureWerForCase({
-      materials: [{ name: 'b.wav', expectedText: 'merhaba dünya', segments: [{ text: 'merhaba dünya' }] }]
-    });
-    eq('asrText yoksa satır üretilmez', rows.length, 0);
-  }
-
-  // 5) Referans yoksa satır yok (değişmedi).
-  {
-    const rows = T.measureWerForCase({
-      materials: [{ name: 'c.wav', segments: [{ text: 'x', asrText: 'x' }] }]
-    });
-    eq('referans yoksa satır üretilmez', rows.length, 0);
-  }
-
-  // 6) Bölüm bazında: asrText yalnız bazı bölümlerde varsa o bölümler ölçülür;
-  //    asrText'siz bölüm hipoteze katılmaz (uydurma metin eklenmez).
-  {
-    const rows = T.measureWerForCase({
-      materials: [{
-        name: 'd.wav',
-        expectedText: 'bir iki',
-        segments: [
-          { id: 's1', text: 'bir', asrText: 'bir' },
-          { id: 's2', text: 'iki' } // asrText yok → modele ait değil
-        ]
-      }]
-    });
-    eq('ölçüm var', rows.length, 1);
-    eq('yalnız model çıktısı olan bölüm sayılır', rows[0].hypCount, 1);
-  }
-
-  // 7) ÖZET SAYACI ile TABLO aynı ölçütü kullanmalı. Aksi hâlde raporda
-  //    "WER ölçümü yapılan kayıt: 1" yazarken tabloda 0 satır olur.
-  {
-    const c = {
-      materials: [
-        // Ölçülebilir: referans + model çıktısı var.
-        { name: 'olculur.wav', expectedText: 'a b', segments: [{ text: 'a b', asrText: 'a b' }] },
-        // Ölçülemez: referans var ama MODEL ÇIKTISI yok (eski kayıt).
-        { name: 'model-yok.wav', expectedText: 'c d', segments: [{ text: 'c d' }] }
-      ]
-    };
-    const rows = T.measureWerForCase(c);
-    const summaryCount = T.werMeasuredCount(c);
-    eq('tabloda 1 satır', rows.length, 1);
-    eq('özet sayacı tabloyla aynı', summaryCount, rows.length);
   }
 }
 
@@ -1683,7 +1560,7 @@ console.log('\n[29] Hızlı onay sayacı = filtresi');
 // büyük `İ` düz küçültüldüğünde `i` + BİRLEŞİK NOKTA (U+0307) olur; sonra
 // `\p{L}` dışı sayılan birleşik işaret atılır ve kelime `stanbul`a dönüşür.
 // Sonuç: "İstanbul" ile "istanbul" hiç eşleşmez ve "İ" ile başlayan terimler
-// yanlış yazıma dönüşür. `normalizeForWer` doğru yapıyordu
+// yanlış yazıma dönüşür. `trLowerCase` doğru yapıyordu
 // (`toLocaleLowerCase('tr-TR')`), `contentWords` yapmıyordu — tek kaynak
 // kurulı ihlali. Ölçüm: contentWords("İstanbul istanbul") -> ["stanbul","istanbul"].
 // KURAL: Türkçe metin küçültme TEK YERDEN (`trLowerCase`) yapılır.
@@ -4753,7 +4630,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // sona eklenirse eklerden/imzadan SONRA çıkardı (sessiz sıra bozulması).
   const old = [
     's1', 's2', 's3', 'origin', 'embeddedInfo', 'acquisition', 'speakers', 's4', 'tech',
-    's5', 'readingText', 's6', 'wer', 'levels'
+    's5', 'readingText', 's6', 'levels'
   ];
   const mig = T.normalizeReportLayout({ order: old }).order;
   const iS5 = mig.indexOf('s5');
@@ -5167,11 +5044,10 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   console.log('[116] Ölçüm durumu ve toplu ölçüm (v2.269)');
   const base = { id: 'm1', name: 'a.wav', speakers: [], segments: [] };
   const empty = T.measurementStatus(base);
-  eq('beş durum satırı (WER dâhil)', empty.length, 5);
-  eq('anahtarlar', empty.map((x) => x.key).join(','), 'levels,pitch,voice,wer,spec');
+  eq('dört durum satırı', empty.length, 4);
+  eq('anahtarlar', empty.map((x) => x.key).join(','), 'levels,pitch,voice,spec');
   eq('hiçbiri yapılmadı', empty.every((x) => !x.done), true);
   eq('spektrogram MANUEL', empty.find((x) => x.key === 'spec').manual, true);
-  eq('WER düğmeyle ölçülmez (referans varsa kendiliğinden)', empty.find((x) => x.key === 'wer').manual, true);
   eq('seviye manuel değil', empty.find((x) => x.key === 'levels').manual, false);
   eq('toplu ölçüm adımları', T.MEASURE_ALL_STEPS.join(','), 'levels,pitch,voice');
   eq('yapılmadı metni', T.measurementStatusText(empty[0]), 'yapılmadı');
@@ -5215,56 +5091,6 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('açık düğme işaretler', /Spektrogram incelendiği rapora yansıtılır/.test(js), true);
   eq('beyandan sonra çip tazelenir', /spectrogramReviewed = \{ at[\s\S]{0,400}refreshMeasurementPanel\(m\)/.test(js), true);
   eq('perde bulunamadı ayrımı', /perde ölçülemedi \(ölçüm yapıldı\)/.test(js), true);
-}
-
-
-// [117] v2.270 — WER: neden ölçülemediği yazılır, ölçülebiliyorsa hesaplanır.
-{
-  console.log('[117] WER referans durumu (v2.270)');
-  const noRef = T.werStatus({ id: 'm', expectedText: '', segments: [{ id: 'g', asrText: 'bir iki' }] });
-  eq('referans yok → hazır değil', noRef.ready, false);
-  eq('referans yok nedeni', noRef.reason, 'no-reference');
-  eq('referans yok metni', T.werStatusText(noRef), 'Referans metin yok — WER ölçülemez; raporda bu tablo çıkmaz.');
-
-  const noAsr = T.werStatus({ id: 'm', expectedText: 'bir iki üç', segments: [{ id: 'g', text: 'elle yazıldı' }] });
-  eq('model çıktısı yok → hazır değil', noAsr.ready, false);
-  eq('model çıktısı yok nedeni', noAsr.reason, 'no-asr');
-  eq('model çıktısı yok metni', T.werStatusText(noAsr), 'Model çıktısı yok — önce kaydı çözümleyin (WER modelin HAM çıktısını ölçer).');
-
-  const ok = T.werStatus({
-    id: 'm',
-    expectedText: 'bir iki üç',
-    segments: [{ id: 'g', asrText: 'bir iki' }]
-  });
-  eq('ölçülebilir', ok.ready, true);
-  eq('referans kelime', ok.refWords, 3);
-  eq('çıktı kelime', ok.asrWords, 2);
-  eq('WER oranı', Math.round(ok.result.ratio * 100), 33);
-  eq('durum metni WER içerir', /Ölçüldü: %33,3/.test(T.werStatusText(ok)), true);
-
-  // referenceSegments yedeği (test kayıtları) referans sayılır.
-  const segRef = T.werStatus({
-    id: 'm',
-    expectedText: '',
-    referenceSegments: [{ text: 'a b' }, { text: 'c' }],
-    segments: [{ id: 'g', asrText: 'a b c' }]
-  });
-  eq('referenceSegments referans sayılır', segRef.ready, true);
-  eq('birleşik referans kelime', segRef.refWords, 3);
-  eq('tam eşleşme WER 0', Math.round(segRef.result.ratio * 100), 0);
-
-  // Hipotez MODEL çıktısıdır: bilirkişi metni referansa eşitse WER 0 olmamalı.
-  const notExpert = T.werStatus({
-    id: 'm',
-    expectedText: 'bir iki üç',
-    segments: [{ id: 'g', text: 'bir iki üç', asrText: 'bir' }]
-  });
-  eq('hipotez asrText ten gelir', Math.round(notExpert.result.ratio * 100), 67);
-
-  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('referans girişi var', /data-wer-ref=/.test(js), true);
-  eq('expectedText e yazılır', /mm\.expectedText = String\(el\.value/.test(js), true);
-  eq('durum satırı tek kaynak', /werStatusText\(werStatus\(m\)\)/.test(js), true);
 }
 
 
@@ -5899,10 +5725,10 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[131] Tüm bölümler numaralı + veri yok nedeni (v2.289)');
   const c = T.emptyCaseForTest({ id: 'cE1' });
-  eq('WER açık ama veri yok', T.reportBlockRenders(c, 'wer'), false);
-  eq('WER nedeni referans ister', /referans/.test(T.reportBlockEmptyReason(c, 'wer')), true);
-  const cOff = T.emptyCaseForTest({ id: 'cE2', report: { sections: { wer: false } } });
-  eq('kapalı bölümün nedeni boş', T.reportBlockEmptyReason(cOff, 'wer'), '');
+  eq('seviye açık ama veri yok', T.reportBlockRenders(c, 'levels'), false);
+  eq('seviye nedeni ölçüm ister', /ölçüm/.test(T.reportBlockEmptyReason(c, 'levels')), true);
+  const cOff = T.emptyCaseForTest({ id: 'cE2', report: { sections: { levels: false } } });
+  eq('kapalı bölümün nedeni boş', T.reportBlockEmptyReason(cOff, 'levels'), '');
   const map = T.reportNumberMap(c);
   const nums = Object.values(map).sort((a, b) => a - b);
   eq('tüm çizilen bölümler bitişik numaralı', nums.every((n, i) => n === i + 1), true);
@@ -5913,15 +5739,15 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
-// [132] v2.380 — TEK DÜZ LİSTE: 24 bölüm, EK kavramı yok, yeni dosya kapalı.
+// [132] v2.380 — TEK DÜZ LİSTE: 23 bölüm, EK kavramı yok, yeni dosya kapalı.
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 24', S.REPORT_SECTION_KEYS.length, 24);
+  eq('bölüm sayısı 23', S.REPORT_SECTION_KEYS.length, 23);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 23', S.REPORT_BODY_ORDER.length, 23);
+  eq('gövde sırası 22', S.REPORT_BODY_ORDER.length, 22);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -6971,17 +6797,17 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // --- Taşınan bölüm/ek kümeleri
   c.letterAnnexes = [
     { kind: 'report' },
-    { kind: 'sections', sections: ['levels', 'wer'] },
+    { kind: 'sections', sections: ['levels', 'tech'] },
     { kind: 'reportAnnex', key: 'ek2' }
   ];
   // v2.387 — eski `reportAnnex` göçle BÖLÜM EKİNE dönüşür (tek kopya).
-  eq('taşınan bölümler (göç dahil)', [...S.letterMovedSectionKeys(c.letterAnnexes)].sort().join(','), 'fileInventory,levels,wer');
+  eq('taşınan bölümler (göç dahil)', [...S.letterMovedSectionKeys(c.letterAnnexes)].sort().join(','), 'fileInventory,levels,tech');
   // --- Bölüm geri alınınca ekten düşer
   const back = S.removeSectionsFromLetterAnnexes(c.letterAnnexes, ['levels']);
-  eq('geri alınan bölüm ekte kalmaz', [...S.letterMovedSectionKeys(back)].sort().join(','), 'fileInventory,wer');
+  eq('geri alınan bölüm ekte kalmaz', [...S.letterMovedSectionKeys(back)].sort().join(','), 'fileInventory,tech');
   eq('ek kaldı', back.filter((a) => a.kind === 'sections').length, 2);
   // --- Son bölüm de çıkarsa ek düşer
-  const none = S.removeSectionsFromLetterAnnexes(back, ['wer', 'fileInventory']);
+  const none = S.removeSectionsFromLetterAnnexes(back, ['tech', 'fileInventory']);
   eq('boşalan ek düşer', none.filter((a) => a.kind === 'sections').length, 0);
 
   // --- EK BELGESİ: yalnız seçili bölümler, kapak/içindekiler/imza YOK
@@ -6990,7 +6816,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     (a) => a.kind === 'sections' && (a.sections || []).includes('levels')
   );
   const doc = T.annexDocumentCase(c, annex);
-  eq('ek belgesi: yalnız seçili bölüm açık', Object.keys(doc.report.sections).filter((k) => doc.report.sections[k]).sort().join(','), 'levels,wer');
+  eq('ek belgesi: yalnız seçili bölüm açık', Object.keys(doc.report.sections).filter((k) => doc.report.sections[k]).sort().join(','), 'levels,tech');
   eq('ek belgesi: seçili olmayan bölüm kapalı', doc.report.sections.origin, false);
   eq('ek belgesi: imza kapalı', doc.report.sections.signature, false);
   eq('ek belgesi: kompakt akış', doc.__annexDoc, true);
@@ -7564,9 +7390,8 @@ console.log('[168] Varsayılan metinlerim (v2.342)');
 {
   const store = T.store;
   store.removeItem('akis.defaults');
-  // 1) Varsayılan kapsamı: YALNIZ 3 metin. Beyan bilinçli olarak DIŞARIDA.
-  // v2.359: özet girişi eklendi → 16 (kapsam listesi tek kaynak: TEXT_DEFAULT_ITEMS).
-  eq('varsayılan alan sayısı 9', T.USER_DEFAULT_FIELDS.length, 9);
+  // Kapsam listesi tek kaynak: TEXT_DEFAULT_ITEMS. Beyan bilinçli olarak DIŞARIDA.
+  eq('varsayılan alan sayısı 8', T.USER_DEFAULT_FIELDS.length, 8);
   eq('kritik metinler kapsamda', ['annexLegalText', 'integrityNote'].every((k) => T.USER_DEFAULT_FIELDS.includes(k)), true);
   eq('her metnin etiketi ve yeri var', T.TEXT_DEFAULT_ITEMS.every((x) => x.label && x.where), true);
   eq('hukuki metin işaretli', T.TEXT_DEFAULT_ITEMS.find((x) => x.key === 'annexLegalText').legal, true);
@@ -8022,15 +7847,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // ÖNERİLEN ARŞİV: anahtarlar geçerli; çekirdek bölümler arşivde DEĞİL.
   const defs = new Set(S.REPORT_SECTION_KEYS);
   eq('önerilen arşiv anahtarları geçerli', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => defs.has(k)), true);
-  eq('önerilen arşiv 11 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 11);
+  eq('önerilen arşiv 10 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 10);
   for (const core of ['s1', 's2', 's3', 's4', 'origin', 's5', 'speakers', 'answers', 'limits', 's6', 'signature']) {
     eq(`çekirdek arşivde değil: ${core}`, S.DEFAULT_ARCHIVED_SECTIONS.includes(core), false);
   }
-  eq('defaultArchivedMap true üretir', S.defaultArchivedMap().wer, true);
+  eq('defaultArchivedMap true üretir', S.defaultArchivedMap().levels, true);
   // YENİ DOSYA: önerilen arşivle başlar; çekirdek arşivde DEĞİL.
   const f = T.freshCase();
-  eq('yeni dosya önerilen arşivle başlar', !!f.report.archived.wer, true);
-  eq('yeni dosyada 11 arşiv', Object.keys(f.report.archived).length, 11);
+  eq('yeni dosya önerilen arşivle başlar', !!f.report.archived.levels, true);
+  eq('yeni dosyada 10 arşiv', Object.keys(f.report.archived).length, 10);
   eq('yeni dosyada s5 arşivde değil', !!f.report.archived.s5, false);
   eq('yeni dosyada imza arşivde değil', !!f.report.archived.signature, false);
 }
@@ -8398,7 +8223,6 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('kırpılan kayıt', f.clipped, 1);
   eq('sessizlik ölçülen bölüm', f.silenceSegments, 1);
   eq('en yüksek sessizlik %', f.maxSilencePct, 40);
-  eq('WER ölçülen', f.werMeasured, 1);
   eq('ses tutarlılığı ölçülen', f.voiceMeasured, 1);
   eq('şüpheli bölüm', f.voiceOutliers, 1);
   eq('gömülü metadata', f.embeddedCount, 1);
@@ -8411,7 +8235,6 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const limText = lim.join(' ');
   eq('sınırlılık seviye', /ses düzeyi ve tepe kırpılma ölçüldü; 1 kayıtta tepe kırpılma saptandı/.test(limText), true);
   eq('sınırlılık sessizlik', /sessizlik oranı ölçüldü \(en yüksek %40\)/.test(limText), true);
-  eq('sınırlılık WER', /kelime hata oranı hesaplandı/.test(limText), true);
   eq('sınırlılık konuşmacı', /konuşmacı ses tutarlılığı ölçüldü; 1 bölüm şüpheli/.test(limText), true);
   eq('sınırlılık gömülü', /gömülü metadata okundu; bu beyandır/.test(limText), true);
   eq('sınırlılık kapsam', /Ses kapsamı %\d+; 1 bölümlenmemiş aralık/.test(limText), true);

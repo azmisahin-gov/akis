@@ -11,8 +11,8 @@
 > köşesi). **v2.411 tamamlandı** (rapor kapağı kaldırıldı). **v2.412 tamamlandı**
 > (ön bilgi bölümleri kaldırıldı). **v2.413 tamamlandı** (sekiz tekrar bölüm
 > kaldırıldı). **v2.414 tamamlandı** (temizlik, belge tazeliği ve ölü metin).
-> **Sıradaki konu: v2.415 yeni konu seçimi
-> (kullanıcı belirleyecek).**
+> **v2.415 tamamlandı** (WER kaldırıldı). **Sıradaki konu: v2.416 yeni konu
+> seçimi (kullanıcı belirleyecek).**
 
 > **Not:** Bu belge v2.401–v2.406 turunun planıdır ve **kapandı**; yeni işler için yeni plan yazılır. Aşağıdaki bölümler tarihsel kayıttır.
 

@@ -561,7 +561,10 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'isAnnexPlaceable', 'normalizeAnnexPlacement', 'defaultAnnexPlacement', 'reportAnnexBaseTitle',
     'isReportAnnexKey', 'newReportAnnexKey', 'emptyReportAnnexes', 'isReportAnnexGroup',
     // v2.414 — kaldırılan ASR tablosunun ölü satır üreteci.
-    'reportAsrRows'
+    'reportAsrRows',
+    // v2.415 — WER (kelime hata oranı) ürün ve rapordan kaldırıldı.
+    'normalizeForWer', 'werWords', 'computeWer', 'fmtWer', 'werStatus', 'werStatusText',
+    'werPanelHtml', 'refreshWerPanel', 'measureWerForCase', 'werMeasuredCount', 'werTableRows'
   ];
   for (const name of DEAD_FUNCS) {
     const re = new RegExp('(?:async\\s+)?function\\s+' + name + '\\s*\\(');
@@ -578,7 +581,9 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'rsBlank', 'rsChannel', 'rsInaudible', 'rsLevel', 'rsMaterials', 'rsObservations',
     'rsOriginFilled', 'rsOriginMedium', 'rsPitch', 'rsReviewed', 'rsSegments', 'rsSilence',
     'rsSpeaker', 'rsSpectrogram', 'rsUnassignedSegs', 'rsUnreviewed', 'rsWerMeasured',
-    'speakerDurationHeading', 'speakerVerifiedNote', 'techHeading', 'defaultField'
+    'speakerDurationHeading', 'speakerVerifiedNote', 'techHeading', 'defaultField',
+    // v2.415 — WER metin anahtarları.
+    'werIntro', 'werHeaders'
   ];
   for (const key of DEAD_TEXT) {
     check(`ölü rapor metni yok: ${key}`, !new RegExp('^  ' + key + ':', 'm').test(appJs));
@@ -588,6 +593,8 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     check(`ölü rapor eki sabiti yok: ${name}`, !new RegExp('export const ' + name + '\\b').test(schemaSrc));
   }
   check('rapor içi ek alanı yok (annexPlacement)', !/annexPlacement\s*:/.test(schemaSrc) || /legacyPlacement/.test(schemaSrc));
+  check('WER rapor bölümü yok', !/key: 'wer'/.test(schemaSrc));
+  check('WER tablo tanımı yok', !/\bwer: \[/.test(schemaSrc));
 }
 
 // 14) BELGE SÜRÜM TAZELİĞİ (v2.407). Gelecek planı ve sıradaki plan, gerçek

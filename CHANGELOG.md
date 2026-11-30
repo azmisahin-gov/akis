@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.414.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.415.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.415 — Kelime hata oranı (WER) kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Rapor ve ses kartındaki **WER (kelime hata oranı)** ölçümü kaldırıldı. WER, otomatik çözümleme modelinin ham çıktısını bir referansa göre puanlayan bir yazılım testidir; 56.12 deşifre raporunun bulgusu değildir. Deşifreyi dinleyip düzelten ve onaylayan bilirkişidir; rapor bu doğrulamayı anlatır, model doğruluğu iddiası taşımaz.
+
+- **Rapor:** “Kelime Hata Oranı Ölçümü (WER)” bölümü, WER tablosu ve sütunları kaldırıldı. Rapor **24 → 23 bölüm**; gövde sırası **23 → 22**; varsayılan arşiv **11 → 10**.
+- **Arayüz:** Ses kartındaki “WER — çözümleme doğruluğu” paneli ve “WER (referans)” ölçüm çipi kaldırıldı. Ölçüm çipleri **5 → 4**; rapor alanları **14 → 13** tablo.
+- **Otomatik taslak:** Sınırlılık/sonuç taslağındaki “kelime hata oranı hesaplandı” cümlesi kaldırıldı.
+- **Korunan veri:** `asrText` (modelin ham çıktısı), `transcribedWithModel` ve `transcribedAt` delil şeffaflığı için korunur. `expectedText` / `referenceSegments` eski veri olarak saklanır; arayüzden kaldırılır. Eski dosyalar bozulmaz; WER anahtarı normalize sırasında düşer.
+- **Gerekçe:** Bağımsız referans yoksa WER zaten ölçülemez; referans uzmanın kendi düzeltilmiş metniyse ölçüm döngüsel olur. Rapor, uzman doğrulamasını anlatır; yazılım benchmark’ı taşımaz.
+- **Temizlik:** WER hesaplama/durum/panel fonksiyonları, metin anahtarları, CSS kuralları ve ilgili testler kaldırıldı. `surum-testi` WER bölümünün, tablo tanımının ve metin/fonksiyon adlarının geri gelmesini engeller.
+- **Sıradaki iş:** kullanıcı seçecek (v2.416).
 
 ## v2.414 — Temizlik, belge tazeliği ve ölü metin
 

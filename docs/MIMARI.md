@@ -73,7 +73,7 @@ case
 │   │               silence, words }
 │   ├── speakers[]{ id, code (S1…), label, role, gender, ageRange, notes,
 │   │               pitchHz, personId (case.speakers[].id) }
-│   ├── referenceSegments[], expectedText
+│   ├── referenceSegments[], expectedText  (eski test referansı; WER kaldırıldı)
 │   ├── levels, spectrogramReviewedAt
 │   ├── origin { mediumType, mediumLabel, deliveredBy, deliveredAt, deviceInfo }
 │   └── lastVerify, log[]  (prevHash + hash zinciri)

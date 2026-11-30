@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.414';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.414';
-import { HELP_HTML } from './help-content.js?v=2.414';
+} from './schema.js?v=2.415';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.415';
+import { HELP_HTML } from './help-content.js?v=2.415';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.414';
+const APP_VERSION = '2.415';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -181,8 +181,8 @@ const STATE_STORE = 'state'; // dava verisi (v2.73)
 // int8 throws (no ConvInteger kernel), q8 silently degrades into repeated filler
 // text beyond ~15 seconds, fp16 stays accurate but needs a large download.
 // Models are therefore offered as a trade-off between download size and accuracy.
-// Measured on the bundled synthetic recordings (corpus WER against the
-// reference transcripts): medium ~0.38, small ~0.65. Lower is better.
+// Measured on the bundled synthetic recordings: the medium model is more
+// accurate but slower; the small model is the faster compromise.
 // The base model aborted on one window with "token_ids must be a non-empty
 // array", so it is offered only as a fast, low-accuracy option.
 // Boyutlar HuggingFace deposundaki GERÇEK ONNX dosyalarından ölçülmüştür
@@ -295,9 +295,6 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   segmentHeadersObs: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
-  werIntro:
-    'Aşağıdaki oranlar, referans metni bulunan kayıtlarda yazılımın ürettiği ilk metnin (tarafımca yapılan düzeltmeden önceki hâli) referansla karşılaştırılmasıyla hesaplanmıştır. WER (kelime hata oranı) düşük olan daha iyidir; yerine koyma, silme ve ekleme hatalarını referans kelime sayısına böler. Ölçüm, düzeltilmiş metni değil ilk metni ölçer; bu yüzden tarafımca yapılan düzeltmeler oranı değiştirmez. İlk metni saklanmamış eski kayıtlar ile referans metni bulunmayan kayıtlar bu tabloya girmez.',
-  werHeaders: ['KAYIT', 'MODEL', 'REFERANS KELİME', 'ÇIKTI KELİME', 'HATA', 'WER'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -738,7 +735,6 @@ const TEXT_DEFAULT_ITEMS = [
   { key: 'conclusionText', label: 'Sonuç ve kanaat', where: 'Rapor · sonuç bölümü' },
   { key: 'annexLegalText', label: 'Hukuki ve yöntemsel dayanaklar', where: 'Rapor · hukuki ve yöntemsel dayanaklar', legal: true },
   { key: 'integrityNote', label: 'İşlem günlüğü ve özet sınırı', where: 'Rapor · bütünlük kaydı (varsayılan kapalı)' },
-  { key: 'werIntro', label: 'Ölçüm açıklaması (WER)', where: 'Rapor · WER' },
   { key: 'levelIntro', label: 'Ölçüm açıklaması (ses düzeyi)', where: 'Rapor · seviye' },
   { key: 'deliveryCheckNote', label: 'Teslim kontrolü açıklaması', where: 'Belgeler / Teslim · kontrol listesi' },
   { key: 'embeddedIntro', label: 'Gömülü metadata açıklaması', where: 'Rapor · metadata (varsayılan kapalı)' }
@@ -3654,7 +3650,6 @@ function materialCardHtml(m) {
       </div>
       <div class="card-pane ${tab === 'listen' ? 'on' : ''}" data-pane="listen" role="tabpanel">
         <div id="measure-panel-${esc(m.id)}">${measurementPanelHtml(m)}</div>
-        <details class="pane-section wer-ref"><summary>WER — çözümleme doğruluğu (referans varsa)</summary><div id="wer-panel-${esc(m.id)}">${werPanelHtml(m)}</div></details>
         <div class="pane-section"><div class="pane-title">Spektrogram<span class="info-i" tabindex="0" data-tip="Log frekans ekseni 20 Hz – 8 kHz. Sarı çizgiler bölüm sınırlarını gösterir. Talep üzerine hesaplanır.">i</span></div><div class="evidence-actions"><button class="mini-button" data-spec="${esc(m.id)}">Spektrogramı göster ${m.spectrogramReviewed ? '✓' : ''}</button></div><div class="spec-wrap" id="spec-wrap-${esc(m.id)}" hidden><div class="zw-head"><span>20 Hz – 8 kHz · sarı çizgiler bölüm sınırları</span><span>FFT 512</span></div><canvas class="spec-canvas" id="spec-${esc(m.id)}" width="900" height="160" aria-label="Spektrogram"></canvas></div></div>
         <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz.">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
       </div>
@@ -4545,16 +4540,6 @@ function attachWave(card, m, url) {
   ph();
 }
 
-// ==== Konuşma çözümleme doğruluğu (WER) ====
-// WER = kelime hata oranı = (yerine koyma + silme + ekleme) / referans kelime
-// sayısı. Levenshtein uzaklığının kelime düzeyinde uygulanmasıdır. Referans
-// metni bulunan kayıtlarda (örneğin test verisi) model çıktısı ile
-// karşılaştırılır. Bu, doğruluğun ölçülebilir tek göstergesidir; tahmin
-// içermez. Sonuç rapora yazılırken hangi model ve hangi metinle ölçüldüğü
-// belirtilir.
-// Türkçe metni karşılaştırmaya hazırlar: küçük harf, noktalama atılır,
-// sayılar olduğu gibi korunur, fazla boşluklar teklenir. Aynı normalizasyon
-// hem referansa hem çıktıya uygulanır; yoksa ölçüm yanıltıcı olur.
 // Türkçe küçük harfe çevirme — TEK KAYNAK (v2.100).
 // Düz `toLowerCase()` Türkçe büyük `İ` harfini `i` + BİRLEŞİK NOKTA (U+0307)
 // yapar; sonra `\p{L}` dışı sayılan birleşik işaret atılır ve kelime
@@ -4562,16 +4547,6 @@ function attachWave(card, m, url) {
 // Türkçe metin küçültmesi gereken HER yer bunu kullanmalıdır.
 function trLowerCase(v) {
   return String(v == null ? '' : v).toLocaleLowerCase('tr-TR');
-}
-function normalizeForWer(text) {
-  return trLowerCase(text)
-    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-function werWords(text) {
-  const n = normalizeForWer(text);
-  return n ? n.split(' ') : [];
 }
 // ---- Terim yazım tutarlılığı (NLP katmanı) ----
 // Aynı terimin metin içinde farklı yazımlarla geçtiğini bulur. Bu bir ÖNERİdir:
@@ -4728,85 +4703,6 @@ function editDistance(a, b) {
   }
   return prev[m];
 }
-// WER hesabı. Dönen değer: oran, ham sayılar ve kategoriler.
-function computeWer(reference, hypothesis) {
-  const ref = werWords(reference),
-    hyp = werWords(hypothesis);
-  const dist = editDistance(ref, hyp);
-  const ratio = ref.length ? dist / ref.length : hyp.length ? 1 : 0;
-  return { ratio, refCount: ref.length, hypCount: hyp.length, errors: dist };
-}
-function fmtWer(r) {
-  // Türkçe ondalık AYIRICI virgüldür. "%94.0" okunaksız; "%94,0" yazılır.
-  // Depo kuralı: biçimlendirme tek kaynaktan (bkz. fmtDb, fmtPct).
-  return Number.isFinite(r) ? `%${(r * 100).toFixed(1).replace('.', ',')}` : '—';
-}
-// ---- WER durumu (v2.270) -------------------------------------------------
-// WER yalnız REFERANS METNİ olan kayıtlarda hesaplanabilir (test/kontrol
-// kayıtları). Referans yoksa tablo çizilmez; neden çizilmediği ARAYÜZDE
-// yazılır (sessiz boşluk yok). Hipotez daima modelin ham çıktısıdır (asrText).
-function werStatus(m) {
-  const ref = String((m && m.expectedText) || '').trim() ||
-    ((m && m.referenceSegments) || [])
-      .map((s) => String((s && s.text) || '').trim())
-      .filter(Boolean)
-      .join(' ');
-  const refWords = werWords(ref).length;
-  const asrParts = ((m && m.segments) || []).map((s) => String((s && s.asrText) || '').trim()).filter(Boolean);
-  if (!refWords) return { ready: false, reason: 'no-reference', refWords: 0, asrWords: 0, result: null };
-  if (!asrParts.length) return { ready: false, reason: 'no-asr', refWords, asrWords: 0, result: null };
-  const r = computeWer(ref, asrParts.join(' '));
-  return { ready: true, reason: '', refWords: r.refCount, asrWords: r.hypCount, result: r };
-}
-// Tek kaynak metin: arayüzde ve ipuçlarında aynı cümle.
-function werStatusText(st) {
-  if (!st) return 'WER durumu bilinmiyor.';
-  if (st.ready) return `Ölçüldü: ${fmtWer(st.result.ratio)} · referans ${st.refWords} kelime · çıktı ${st.asrWords} kelime`;
-  if (st.reason === 'no-reference') return 'Referans metin yok — WER ölçülemez; raporda bu tablo çıkmaz.';
-  return 'Model çıktısı yok — önce kaydı çözümleyin (WER modelin HAM çıktısını ölçer).';
-}
-// WER paneli (v2.270): referans metni girişi + durum. Referans yoksa neden
-// ölçülemediği YAZILIR; sessiz boşluk bırakılmaz.
-function werPanelHtml(m) {
-  const st = werStatus(m);
-  return `<textarea class="wer-ref-input" data-wer-ref="${esc(m.id)}" rows="4" spellcheck="false" placeholder="Referans metin (yalnız referansı olan test/kontrol kaydı için). Boş bırakılabilir.">${esc((m && m.expectedText) || '')}</textarea><p class="ms-note wer-state" id="wer-state-${esc(m.id)}">${esc(werStatusText(st))}</p><p class="ms-note">WER, modelin <b>HAM çıktısını</b> (asrText) referansla karşılaştırır; sizin düzeltmelerinizi ölçmez. Referans yoksa tablo rapora girmez.</p>`;
-}
-function refreshWerPanel(m) {
-  refreshMeasurementPanel(m);
-  const state = document.getElementById(`wer-state-${m.id}`);
-  if (state) state.textContent = werStatusText(werStatus(m));
-}
-// Referans metni olan tüm kayıtlar için WER ölçer. Yalnızca gerçekten
-// çözümlenmiş bölümler kullanılır; çözümlenmemiş kayıt atlanır.
-// WER: MODELİN çıktısını ölçer (v2.90).
-// GERÇEK HATA (öncesi): hipotez olarak `s.text` (bilirkişinin düzelttiği metin)
-// kullanılıyordu; modelin ham çıktısı `s.asrText`'te duruyor ama ölçüme
-// girmiyordu. Sonuç: ölçüm TERS çalışıyordu — model %100 hatalı, bilirkişi
-// metni referansa eşit → rapor "%0 WER"; model mükemmel, bilirkişi metni
-// bozuk → "%100 WER". Raporda "çözümleme doğruluğu" diye sunulan tablo,
-// modelin değil bilirkişinin referansa ne kadar yaklaştığını ölçüyordu.
-// KURAL: hipotez YALNIZ asrText'ten gelir (modelin ürünü). asrText yoksa
-// (eski kayıt) satır YAZILMAZ — uydurma yapılmaz.
-function measureWerForCase(c) {
-  const out = [];
-  for (const m of c.materials || []) {
-    const ref = m.expectedText || (m.referenceSegments || []).map((s) => s.text || '').join(' ');
-    if (!ref || !String(ref).trim()) continue;
-    // Yalnız model çıktısı olan bölümler hipoteze girer.
-    const asrParts = (m.segments || []).map((s) => String(s.asrText || '').trim()).filter(Boolean);
-    if (!asrParts.length) continue;
-    const r = computeWer(ref, asrParts.join(' '));
-    out.push({ material: m.name, model: m.transcribedWithModel || null, ...r });
-  }
-  return out;
-}
-
-// WER ölçülebilen kayıt sayısı. TABLO ile ÖZET SAYACI aynı ölçütü kullanmalı;
-// aksi hâlde "WER ölçümü yapılan kayıt: 1" yazarken tabloda 0 satır olur.
-function werMeasuredCount(c) {
-  return measureWerForCase(c).length;
-}
-
 // ==== Kanal seçimi (stereo kayıtlarda) ====
 // Stereo bir kayıtta sol ve sağ kanalları ayrı dinlemek, uzmanın arka plan
 // gürültüsünü veya bir kanaldaki konuşmayı ayırt etmesine yardımcı olur.
@@ -6045,14 +5941,6 @@ function measurementStatus(m) {
       at: (vc && vc.at) || '',
       detail: vc && vc.ok ? `${(vc.outliers || []).length} şüpheli` : '',
       manual: false
-    },
-    {
-      key: 'wer',
-      label: 'WER (referans)',
-      done: werStatus(m).ready,
-      at: '',
-      detail: werStatus(m).ready ? fmtWer(werStatus(m).result.ratio) : 'referans yok',
-      manual: true // düğmeyle ölçülmez: referans varsa kendiliğinden hesaplanır
     },
     {
       key: 'spec',
@@ -10072,7 +9960,7 @@ function defaultsPanelHtml() {
     <div class="panel-heading"><div><div class="eyebrow">RAPOR METİNLERİ</div>
       <h3>Kendi varsayılan metinlerim<span class="info-i" tabindex="0" data-tip="Buraya yazdığınız metin rapora basılır; dosyaya YAZILMAZ. Yalnız bu tarayıcıda saklanır (pakete girmez). Buradaki metinler bölümü AÇIK olan TÜM raporlarda kullanılır; eski dosyalar da yeni metinle basılır. Tarafsızlık beyanı burada yoktur: kişisel beyandır, kendiliğinden dolmaz.">i</span></h3></div></div>
     <p class="queue-copy"><b>Buradaki metinler bölümü açık olan tüm raporlarda kullanılır.</b> Dosyaya yazılmaz; yalnız bu tarayıcıda saklanır. Boş bıraktığınız alan uygulamanın metnini kullanır.</p>
-    <label class="dflt-search"><input type="search" id="defaultsSearch" placeholder="Metin ara (ör. yöntem, gizlilik, WER)" aria-label="Varsayılan metinlerde ara"><span id="defaultsCount">${TEXT_DEFAULT_ITEMS.length}</span></label>
+    <label class="dflt-search"><input type="search" id="defaultsSearch" placeholder="Metin ara (ör. yöntem, gizlilik, seviye)" aria-label="Varsayılan metinlerde ara"><span id="defaultsCount">${TEXT_DEFAULT_ITEMS.length}</span></label>
     ${first.map(item).join('')}
     <details class="rtech-box"><summary>Ölçüm ve teknik açıklamalar (${rest.length})</summary>${rest.map(item).join('')}</details>
     <p class="rtech-hint"><b>Tarafsızlık beyanı burada yoktur.</b> O alan kişisel beyandır; boş başlar ve yalnız sizin yazmanızla dolar (v2.341).</p>
@@ -14306,16 +14194,6 @@ function paperTable(t, opts = {}) {
       : `<tr><td colspan="${t.headers.length}">${esc(t.empty || '—')}</td></tr>`;
   return `<table class="${opts.cls || 'paper-table'}">${colgroup}<thead><tr>${t.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
-function werTableRows(c) {
-  return measureWerForCase(c).map((r) => [
-    reportRecordNameByText(c, r.material),
-    r.model || '—',
-    String(r.refCount),
-    String(r.hypCount),
-    String(r.errors),
-    fmtWer(r.ratio)
-  ]);
-}
 function setReportColumn(table, key, on) {
   const c = currentCase();
   if (!c) return;
@@ -14661,7 +14539,6 @@ function reportSectionDerivedTarget(key) {
     speakers: 'audio',
     speakerDurations: 'audio',
     readingText: 'audio',
-    wer: 'audio',
     levels: 'audio',
     answers: 'questions',
     integrity: 'audio',
@@ -14980,8 +14857,6 @@ function reportBlockRenders(c, key) {
       return Array.isArray(c.questions) && c.questions.length > 0;
     case 'integrity':
       return integrityRows(c).length > 0;
-    case 'wer':
-      return measureWerForCase(c).length > 0;
     case 'levels':
       return levelRowsForCase(c).length > 0;
     case 'readingText':
@@ -15011,8 +14886,6 @@ function reportBlockEmptyReason(c, key) {
       return 'Dosyada soru tanımlanmamış.';
     case 'integrity':
       return 'SHA-256 bütünlük kaydı yok.';
-    case 'wer':
-      return 'WER için referans metin ve model çıktısı gerekir.';
     case 'levels':
       return 'Seviye/kırpılma ölçümü yapılmadı.';
     case 'readingText':
@@ -15112,7 +14985,6 @@ const REPORT_UI_LABELS = {
   readingText: 'Okuma metni',
   speakers: 'Konuşmacılar',
   speakerDurations: 'Konuşmacı süreleri',
-  wer: 'Kelime hata oranı (WER)',
   levels: 'Ses seviyesi ölçümü',
   answers: 'Soruların cevapları',
   limits: 'Teknik sınırlılıklar',
@@ -15159,7 +15031,6 @@ const REPORT_SECTION_CATEGORY = {
   readingText: 'main',
   speakers: 'tech',
   speakerDurations: 'tech',
-  wer: 'tech',
   levels: 'tech',
   answers: 'main',
   limits: 'main',
@@ -16360,7 +16231,6 @@ function narrativeFacts(c) {
   const clipped = levels.filter((m) => Number(m.levels.clippedSamples) > 0).length;
   const silenceSegs = segs.filter((s) => s && s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA);
   const maxSilence = silenceSegs.reduce((x, s) => Math.max(x, Number(s.silence.ratio) || 0), 0);
-  const werMeasured = werMeasuredCount(c);
   const voice = materials.filter((m) => m && m.voiceCheck && m.voiceCheck.ok);
   const voiceOutliers = voice.reduce(
     (n, m) => n + (Array.isArray(m.voiceCheck.outliers) ? m.voiceCheck.outliers.length : 0),
@@ -16399,7 +16269,6 @@ function narrativeFacts(c) {
     clipped,
     silenceSegments: silenceSegs.length,
     maxSilencePct: maxSilence ? Math.round(maxSilence * 100) : 0,
-    werMeasured,
     voiceMeasured: voice.length,
     voiceOutliers,
     embeddedCount,
@@ -16435,7 +16304,6 @@ function limitsMeasuredLines(c) {
     lines.push(
       `${f.silenceSegments} bölümde sessizlik oranı ölçüldü` + (f.maxSilencePct ? ` (en yüksek %${f.maxSilencePct}).` : '.')
     );
-  if (f.werMeasured) lines.push(`${f.werMeasured} kayıtta kelime hata oranı hesaplandı.`);
   if (f.voiceMeasured)
     lines.push(
       `${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçüldü` +
@@ -16476,7 +16344,6 @@ function conclusionDraftText(c) {
         (f.clipped ? ` (${f.clipped} kayıtta tepe kırpılma saptanmıştır)` : '')
     );
   if (f.silenceSegments) ms.push(`${f.silenceSegments} bölümde sessizlik oranı ölçülmüştür`);
-  if (f.werMeasured) ms.push(`${f.werMeasured} kayıtta kelime hata oranı hesaplanmıştır`);
   if (f.voiceMeasured) ms.push(`${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçülmüştür`);
   if (ms.length) bits.push(`Ölçümler: ${ms.join('; ')}.`);
   if (f.coverageKnown)
@@ -18269,15 +18136,6 @@ function renderReport() {
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
     s6: () => `<div class="paper-section"><h3>${esc(H('s6'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
-    wer: () => {
-      const werRows = werTableRows(c);
-      if (!werRows.length) return '';
-      const t = reportTableColumns(c, 'wer', REPORT_TEXT.werHeaders, werRows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('wer'))}</h3><p>${esc(defaultTextFor('werIntro'))}</p>${body}</div>`;
-    },
     levels: () => {
       const levelRows = levelRowsForCase(c);
       if (!levelRows.length) return '';
@@ -18834,18 +18692,6 @@ function docxXml(c) {
     s6: () =>
       headingXml(H('s6')) +
       narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
-    wer: () => {
-      const dWer = werTableRows(c);
-      if (!dWer.length) return '';
-      const t = reportTableColumns(c, 'wer', REPORT_TEXT.werHeaders, dWer);
-      return (
-        headingXml(H('wer')) +
-        wP(defaultTextFor('werIntro'), { keep: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
-      );
-    },
     levels: () => {
       const dLevel = levelRowsForCase(c);
       if (!dLevel.length) return '';
@@ -19475,15 +19321,6 @@ async function udfDocument(opts = {}) {
     s6: () => {
       el.push(h(H('s6')));
       el.push(paragraphLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
-    },
-    wer: () => {
-      const uWer = werTableRows(c);
-      if (!uWer.length) return;
-      const t = reportTableColumns(c, 'wer', REPORT_TEXT.werHeaders, uWer);
-      el.push(h(H('wer')));
-      el.push(paragraph(defaultTextFor('werIntro'), { size: 10 }));
-      if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
-      else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
     },
     levels: () => {
       const uLevel = levelRowsForCase(c);
@@ -22623,17 +22460,6 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   });
   $('#view-audio').addEventListener('input', (e) => {
     const el = e.target;
-    // v2.270 — WER referans metni: yazarken yalnız DURUM metni tazelenir;
-    // kayda yazma odak kaybında (change) yapılır (uzun metinde her tuşta yazma yok).
-    if (el.dataset && el.dataset.werRef !== undefined) {
-      const id = el.dataset.werRef;
-      const mm = currentCase().materials.find((x) => x.id === id);
-      if (!mm) return;
-      const st = werStatus({ ...mm, expectedText: el.value });
-      const state = document.getElementById(`wer-state-${id}`);
-      if (state) state.textContent = werStatusText(st);
-      return;
-    }
     if (el.dataset.seg === undefined) return;
     // BELİRSİZ OKUMA alanları (v2.115): iki okuma + seçim.
     if (el.dataset.amb) {
@@ -22758,17 +22584,6 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           ? `${rec.code ? rec.code + ' · ' : ''}${rec.name} doğrulandı: künye kilitlendi. (Bölüm onayı değildir.)`
           : `${rec.code ? rec.code + ' · ' : ''}${rec.name} kilidi açıldı.`
       );
-      return;
-    }
-    // v2.270 — WER referans metni kaydı (odak kaybında).
-    if (el.dataset && el.dataset.werRef !== undefined) {
-      const id = el.dataset.werRef;
-      const mm = currentCase().materials.find((x) => x.id === id);
-      if (!mm) return;
-      mm.expectedText = String(el.value || '');
-      persist();
-      refreshWerPanel(mm);
-      if ($('#view-report').classList.contains('active')) renderReport();
       return;
     }
     if (!el.dataset || el.dataset.spk === undefined) return;
@@ -24728,11 +24543,11 @@ function recommendModel(device = asrDevice) {
   if (device === 'webgpu')
     return {
       id: 'onnx-community/whisper-medium-ONNX',
-      why: 'WebGPU kullanılabilir; ölçülen en yüksek doğruluğu veren orta model önerilir (WER ~0,38).'
+      why: 'WebGPU kullanılabilir; ölçülen en yüksek doğruluğu veren orta model önerilir.'
     };
   return {
     id: 'onnx-community/whisper-small',
-    why: 'WebGPU yok; CPU üzerinde hız/doğruluk dengesi için küçük model önerilir (WER ~0,65). Doğruluk öncelikliyse orta modeli seçin (WER ~0,38), ancak CPU üzerinde belirgin şekilde yavaştır.'
+    why: 'WebGPU yok; CPU üzerinde hız/doğruluk dengesi için küçük model önerilir. Doğruluk öncelikliyse orta modeli seçin, ancak CPU üzerinde belirgin şekilde yavaştır.'
   };
 }
 const MODEL_PREF_KEY = 'akis.model';
@@ -24971,6 +24786,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.415': {
+    title: 'Kelime hata oranı (WER) kaldırıldı',
+    body:
+      'Rapor ve ses kartındaki WER ölçümü kaldırıldı. WER, otomatik çözümleme modelinin ham çıktısını bir referansa göre puanlayan bir yazılım testidir; 56.12 deşifre raporunun bulgusu değildir. Deşifre metnini dinleyip düzelten ve onaylayan bilirkişidir; rapor bu doğrulamayı anlatır, model doğruluğu iddiası taşımaz. Modelin ham çıktısı (asrText) ve çözümleme modeli bilgisi delil şeffaflığı için korunur. Eski dosyalardaki referans metinleri silinmez; yalnız arayüzde ve raporda gösterilmez. Kanıt, deşifre, onay ve diğer rapor bölümleri değişmez.'
+  },
   '2.414': {
     title: 'Temizlik ve belge tazeliği; rapor içeriği değişmedi',
     body:

@@ -10744,3 +10744,18 @@ EKLER gösterebilir. **Yama yapma; tek konu = tek sürümde temiz yeniden yap.**
   UST_YAZI_STANDARDI ve AGENTS güncel duruma eşlendi.
 - **Testler:** 2988 birim + 570 şema + rapor/sürüm/tasarım yeşil; gerçek
   Chromium'da ana ekran ve rapor görünümü açıldı (v2.414 notu görünür).
+
+---
+
+## v2.415 — WER kaldırıldı (2026-11-30)
+
+- **Neden:** WER, ASR modelinin ham çıktısını referansa göre puanlayan bir yazılım
+  benchmark’ıdır; 56.12 deşifre raporunun bulgusu değildir. Uzman doğrulaması esastır.
+  Bağımsız referans yoksa ölçülemez; uzmanın kendi metni referanssa döngüseldir.
+- **Rapor:** WER bölümü/tablosu/sütunları kaldırıldı; 24 → 23 bölüm, gövde 23 → 22,
+  varsayılan arşiv 11 → 10.
+- **Arayüz:** ses kartı WER paneli ve ölçüm çipi kaldırıldı; ölçüm 5 → 4, rapor
+  alanları 14 → 13 tablo. Otomatik taslaktaki WER cümlesi kaldırıldı.
+- **Korunan:** `asrText`, `transcribedWithModel`, `transcribedAt`; `expectedText`
+  ve `referenceSegments` eski veri olarak şemada kalır, arayüzden kalkar.
+- **Test:** `birim` 2988 → 2942; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.

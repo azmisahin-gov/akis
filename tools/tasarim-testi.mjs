@@ -1767,7 +1767,7 @@ console.log('\n[2bn] Rapor bölümleri aç/kapa: parametrik rapor (v2.219)');
     // Tek satır ya da çok satır (v2.258) — ölçüt DAVRANIŞ: reportBodyOrder döngüsü on(key)'den geçer.
     /for \(const key of reportBodyOrder\(c\)\)[\s\S]{0,200}?on\(key\)/.test(js)
   );
-  for (const key of ['origin', 'readingText', 'wer', 'levels', 'signature']) {
+  for (const key of ['origin', 'readingText', 'levels', 'signature']) {
     check(`"${key}" bölümü tanımlı`, new RegExp(`['"]${key}['"]`).test(js));
   }
   check('bölüm paneli çizimi renderReport içinde', /renderReportSections\(c\);/.test(js));
@@ -2018,7 +2018,7 @@ console.log('\n[2cf] Rapor alanları: tablo sütunları (v2.235)');
   );
   check(
     'üç çıktı da filtreyi kullanır',
-    ['inventory', 'origin', 'acquisition', 'wer', 'levels'].every((t) => new RegExp(`reportTableColumns\\(c, '${t}'`).test(js))
+    ['inventory', 'origin', 'acquisition', 'levels'].every((t) => new RegExp(`reportTableColumns\\(c, '${t}'`).test(js))
   );
   check('revizyona dâhil', /columns: normalizeReportColumns\(r\.columns\)/.test(js) && /columns: 'Rapor alanları/.test(js));
   const css = layer.slice(layer.indexOf('/* v2.235'), layer.indexOf('/* v2.233'));
@@ -2131,19 +2131,6 @@ console.log('\n[2cn] Analiz sekmesi düzeni: ölçüm çipleri + beyan taşınd�
   check('köken Kayıt bilgileri sekmesinde', /origin-panel/.test(record));
   check('çip stili token kullanır', /\.ms-chip\s*\{[^}]*var\(--surface-2\)/.test(layer) && /\.ms-chip\s*\{[^}]*font-size:\s*var\(--fs-/.test(layer));
   check('çipler sarar (kırpma yok)', /\.ms-chips\s*\{[^}]*flex-wrap:\s*wrap/.test(layer));
-}
-
-
-console.log('\n[2co] WER referans paneli (v2.270)');
-{
-  const js = read('assets/app.js');
-  const layer = read('assets/reading-layer.css');
-  check('WER bölümü katlanır', /class="pane-section wer-ref"/.test(js) && /<summary>WER/.test(js));
-  check('referans girişi', /data-wer-ref=/.test(js));
-  check('durum satırı', /class="ms-note wer-state"/.test(js));
-  check('referans metni kayda yazılır', /mm\.expectedText = String\(el\.value/.test(js));
-  check('giriş alanı token kullanır', /\.wer-ref-input\s*\{[^}]*border:\s*1px solid var\(--line\)/.test(layer));
-  check('giriş alanı punto token', /\.wer-ref-input\s*\{[^}]*font-size:\s*var\(--fs-/.test(layer));
 }
 
 
@@ -2494,7 +2481,7 @@ console.log('\n[2ee] Tek düz liste + 32 bölüm (v2.380 · v2.412)');
 {
   const app = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('24 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 24);
+  check('23 bölüm tanımı', (schema.match(/\{ key: '[a-zA-Z0-9]+', def:/g) || []).length >= 23);
   check('EKLER/EK listesi tanımı YOK', !/key: 'annex'/.test(schema) && !/key: 's7'/.test(schema));
   check('grup anahtarı meta veri', /group: 'records'/.test(schema) && /group: 'close'/.test(schema));
   check('iskelette EK düğmesi YOK', !/data-report-place/.test(app) && !/data-rse-place/.test(app));

@@ -2,18 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.414.**
+yazılır. **Güncel sürüm: v2.415.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.414):** **v2.414 uygulandı** (temizlik, belge tazeliği ve
-> ölü metin). v2.401–v2.413 tamamlandı. Aşağıdaki eski v2.394–v2.400
-> başlıkları **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.415).
+> **DURUM (mevcut v2.415):** **v2.415 uygulandı** (WER kaldırıldı).
+> v2.401–v2.414 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.416).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.415 — Kelime hata oranı (WER) kaldırıldı (TAMAMLANDI)
+
+- **Rapor:** WER bölümü, tablosu ve sütunları kaldırıldı; **24 → 23 bölüm**, gövde **23 → 22**, arşiv **11 → 10**.
+- **Arayüz:** WER referans paneli ve ölçüm çipi kaldırıldı; ölçüm çipleri **5 → 4**, rapor alanları **14 → 13** tablo.
+- **Taslak:** sınırlılık/sonuç taslağındaki WER cümlesi kaldırıldı.
+- **Korunan:** `asrText`, `transcribedWithModel`, `transcribedAt`; `expectedText`/`referenceSegments` eski veri olarak saklanır.
+- **Nöbetçi:** `surum-testi` WER bölümü/tablo/metin/fonksiyon adlarını denetler; `birim`, `sema`, `rapor`, `tasarim` yeşil.
 
 ## v2.414 — Temizlik, belge tazeliği ve ölü metin (TAMAMLANDI)
 

@@ -95,7 +95,7 @@ const GROUPS = {
   'Envanter ve kayıtlar': ['defaultInventoryIntro', 'inventoryNote', 'videoAudioNote'],
   'Konuşmacı': ['speakerIntro', 'speakerFootnote', 'speakerVerifiedSuffix', 'speakerMethodNote', 'speakerCodeNote', 'speakerCodeConflict'],
   'Köken, edinme, metadata': ['originIntro', 'originFileTimeNote', 'acqIntro', 'embeddedIntro'],
-  'Ölçümler (WER, seviye)': ['werIntro', 'levelIntro'],
+  'Ölçümler (seviye)': ['levelIntro'],
   'Bütünlük kaydı': ['integrityIntro', 'integrityNote'],
   'Dayanak ve teknik ortam': ['annexLegalText', 'techIntro', 'techNote'],
   'Okuma metni': ['readingIntro'],

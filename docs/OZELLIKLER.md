@@ -1,4 +1,4 @@
-# Özellikler (v2.414 — mevcut durum)
+# Özellikler (v2.415 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,12 +6,21 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## WER kaldırıldı (v2.415)
+
+- **Rapor:** “Kelime Hata Oranı Ölçümü (WER)” bölümü, WER tablosu ve sütunları kaldırıldı. Rapor **24 → 23 bölüm**; gövde sırası **23 → 22**.
+- **Arayüz:** Ses kartındaki WER referans paneli ve “WER (referans)” ölçüm çipi kaldırıldı. Ölçüm çipleri **5 → 4**.
+- **Otomatik taslak:** Sınırlılık/sonuç taslağındaki “kelime hata oranı hesaplandı” cümlesi kaldırıldı.
+- **Veri:** `asrText` (modelin ham çıktısı), `transcribedWithModel` ve `transcribedAt` korunur. `expectedText` / `referenceSegments` eski veri olarak saklanır; arayüzden kaldırılır.
+- **Gerekçe:** WER model benchmark’ıdır; 56.12 deşifre raporunun bulgusu değildir. Uzman doğrulaması esastır; bağımsız referans yoksa WER zaten ölçülemez.
+- **Nöbetçi:** `surum-testi` WER bölümünün, tablo tanımının ve metin/fonksiyon adlarının geri gelmesini engeller.
+
 ## Temizlik, belge tazeliği ve ölü metin (v2.414)
 
 - **Ölü rapor metinleri silindi:** v2.411–v2.413'te kaldırılan kapak, künye, özet, inceleme özeti ve son kontrol listesinden kalan 28 metin anahtarı `REPORT_TEXT`'ten çıkarıldı; kaldırılan ASR tablosunun ölü `reportAsrRows` üreteci de silindi. Görünür davranış değişmedi.
 - **Metin envanteri düzeltildi:** üretici artık `defaultTextFor('...')` ve alias haritaları gibi dolaylı erişimleri sayar; aktif metinleri yanlışlıkla “Kullanılmıyor” göstermez. Kaldırılmış 12 anahtar gruptan çıkarıldı; kaynakta olmayan grup anahtarı testi kırar.
 - **Ayar etiketleri:** “Ek · dayanaklar” ve “Ek · son kontrol listesi” yerine rapor/belge konumları yazıldı.
-- **Demo paketi:** 36 → 24 bölüm; kaldırılmış bölüm anahtarları ve ölü `report.fields` verisi temizlendi. `OKUBENI.md` güncel yapıyı anlatır.
+- **Demo paketi:** 36 → 24 bölüm; kaldırılmış bölüm anahtarları ve ölü `report.fields` verisi temizlendi. `OKUBENI.md` güncel yapıyı anlatır. (v2.415'te WER çıkınca 23.)
 - **Sürüm notları:** uygulama içi 320 not 41'e indirildi (son 40 + kritik v2.87); eskiler `docs/ARSIV/SURUM_NOTLARI_ARSIV.md` içinde. `app.js` ~147 KB küçüldü.
 - **Belgeler:** README, OZELLIKLER, DELIL_EDINME ve BILINEN_SORUNLAR güncel davranışla eşlendi; tarihsel planlar `docs/ARSIV/` altına taşındı.
 - **Nöbetçi:** `surum-testi` silinen 28 metin anahtarının geri gelmesini; `metin-envanteri` kaynakta olmayan grup anahtarını denetler.
@@ -688,7 +697,6 @@ bilirkişi tetiklemeden çalışmaz. Ölçüm yapılmamışsa rapora satır yaz�
   uyarlanan eşikle ölçülür.
 - **Konuşmacı perdesi:** otokorelasyonla temel frekans tahmini (tahmindir;
   kimlik tespiti değildir).
-- **WER:** yalnızca referans metni bulunan kayıtlarda kelime hata oranı.
 
 Bu ölçümler rapora "Ses seviyesi ve kırpılma ölçümü" bölümü olarak girer;
 HTML, DOCX ve UDF çıktıları aynı tek kaynaktan beslenir.
@@ -798,10 +806,6 @@ uzmanlık alanını gösterir.
 - **İki yeni gözlem bayrağı (v2.272):** **yankı / oda akustiği** (`echo`) ve **kesinti / kopukluk**
   (`dropout`). Tek kaynak `OBS_DEFS`; düğmeler, yardım listesi, rapor gözlem sütunu ve **EK-5 gözlem
   tablosu** otomatik güncellenir. Eski kayıtlar `false` ile açılır (veri kaybı yok).
-- **WER referans alanı (v2.270):** Dinleme sekmesinde **“WER — çözümleme doğruluğu (referans varsa)”**
-  paneli; **referans metin** yazılınca WER kendiliğinden hesaplanır (hipotez = modelin **HAM çıktısı**
-  `asrText`). Referans yok / model çıktısı yok ise tablo çizilmez ve **nedeni yazılır**; ölçümler
-  bloğunda **WER (referans)** çipi vardır.
 - **Analiz sekmesi düzeni (v2.269):** **Ölçümler** bloğunda durum çipleri (yapıldı · saat / yapılmadı) ve
   **“Tüm ölçümleri yap”** (seviye → perde → tutarlılık; sıralı, çift çalışmaz). Spektrogram **beyandır**,
   toplu ölçüme katılmaz ve **bölüm açmakla işaretlenmez** (yalnız “Spektrogramı göster”). Köken/teslim
@@ -905,9 +909,9 @@ uzmanlık alanını gösterir.
   **0** + paragraf girintisi (90) → **tablo kenarlığı metin marjıyla aynı hizada**;
   "sola çıkıntı" olmaz. (`rapor` 29.)
 - **Parametrik rapor — bölüm aç/kapa (v2.219; güncel yapı v2.413):** Rapor
-  görünümünde "Rapor bölümleri" paneli; **24 bölüm** (görevlendirme, sorular,
+  görünümünde "Rapor bölümleri" paneli; **23 bölüm** (görevlendirme, sorular,
   maddi unsurlar, yöntem, köken, gömülü bilgiler, delil edinme, bütünlük, kayıt
-  bazında bulgular ve deşifre, okuma metni, konuşmacılar, süreler, WER, seviye,
+  bazında bulgular ve deşifre, okuma metni, konuşmacılar, süreler, seviye,
   cevaplar, sınırlılıklar, sonuç, teknik özellikler, teslim/iade, envanter,
   işlem günlüğü, gösterim anahtarı, hukuki dayanaklar, imza) tek tek
   açılır/kapatılır. Kapalı bölüm **üç çıktıya da** girmez. Tercih
@@ -1002,13 +1006,6 @@ uzmanlık alanını gösterir.
   teslim edildiğini belgeler. Uzman beyanına dayanır; uygulama ortamı
   kendiliğinden tespit etmez. Rapora "Kayıt Kökeni ve Teslim Zinciri"
   tablosu olarak yansır.
-- **Çözümleme doğruluk ölçümü (WER):** referans metni bulunan kayıtlarda
-  otomatik çözümleme çıktısı referansla karşılaştırılır. WER (kelime hata
-  oranı) yerine koyma, silme ve ekleme hatalarını referans kelime sayısına
-  böler; düşük olan daha iyidir. Türkçe normalizasyon (küçük harf, noktalama
-  atma) uygulanır. Yalnızca hem referans hem çözümleme metni olan kayıtlar
-  ölçülür; ölçüm yapılamayan kayıt tabloda gösterilmez. Rapora hangi modelin
-  kullanıldığı da yazılır.
 - **İnceleme özeti (denetim kaydı):** v2.413'te rapordan kaldırıldı; veriler
   dosyada korunur, rapora basılmaz. Teslim kontrolü **Belgeler / Teslim**
   penceresinde canlı bir liste olarak durur.
@@ -1113,7 +1110,7 @@ uzun kâğıt akışını korur. Tablolar sayfaya sığar (sabit düzen + sarma)
 **Okuma metni bağımsız bölüm** (v2.234): iskelette kendi satırı; 5. bölüm kapalı
 olsa da tek başına açılıp rapora girebilir; kanıt tablosu değişmez.
 **Rapor alanları** (v2.235): Kontrol → Rapor alanları panelinden envanter,
-köken, edinme, WER ve seviye tablolarının sütunları tek tek açılıp kapatılır
+köken, edinme ve seviye tablolarının sütunları tek tek açılıp kapatılır
 (ör. SHA-256). Kapatılan alan üç çıktıda da görünmez; veri silinmez.
 **Kanıt tablosu** (v2.236): Konuşmacı/Kontrol/Gözlem sütunları açılıp kapatılır;
 **zaman aralığı ve çözümlenen konuşma zorunludur** (kilitli). EK-2 envanter ana
@@ -1152,7 +1149,6 @@ envanterle aynı sütun seçimini izler.
   hiç numara yazılmaz. Alt başlık ana numaradan türetilir (5.1 / A.1…).
 - **Veri yoksa sessiz değil (v2.289):** açık ama verisi olmayan bölüm iskelette
   **“veri yok”** rozeti taşır; nedeni ipuçunda ve açma bildiriminde yazar.
-  WER için referans metin + model çıktısı gerekir; yoksa rapora girmez.
 - **İçindekiler** gövde sırasını birebir izler; yalnız ana 7 başlık değil,
   çizilen tüm bölümler listelenir.
 - **Kişiler paneli dosya çekmecesinde (v2.293):** **Dosyalar arası kişiler (K)**
@@ -1208,7 +1204,7 @@ rapor biçimi (font/punto/marj) kullanılır.
 - **Soru ↔ bölüm önerisi (v2.307):** Sorular kartında **“İlgili bölümleri öner”** soru metniyle anlamlı sözcük örtüşen bölümleri (zaman · alıntı · örtüşme sayısı) listeler; **Ekle** ile zaman damgalı dayanak bağlanır. Otomatik bağlama ve uydurma skor yok; bağlı bölüm tekrar önerilmez.
 - **Satır ⋮ menüsünde konuşmacı işlemleri (v2.306):** bölüm satırı **⋮** menüsünde **“≈ Konuşmacıyı tahmin et”** ve **Konuşmacı** seçicisi (S1/S2…) vardır; çözümlemeyle aynı yerde. Mevcut tek kapı kullanılır.
 - **Bölüm ↔ konuşmacı tablosu (v2.305):** Konuşmacılar sekmesinde her bölüm **zaman · kısa metin · konuşmacı seçici · ≈ öneri/durum** olarak listelenir; atama satırdan yapılır (Deşifre'ye gitmeden), değişiklik Deşifre'ye de yansır. Filtre: Tümü · Atanmamış · Otomatik. Kimlik değil; öneri/ön-atama anonim benzerlik.
-- **Konuşmacılar kendi sekmesinde (v2.304):** kayıt kartı dört sekme: **Deşifre · Konuşmacılar · Ölçümler · Kayıt bilgileri**. Konuşmacı işi (ön-atama, ≈ tahmin, perde, tutarlılık, gömme) **Konuşmacılar** sekmesinde; spektrogram/seviye/WER **Ölçümler** (eski “Analiz”) sekmesinde. Davranış aynı.
+- **Konuşmacılar kendi sekmesinde (v2.304):** kayıt kartı dört sekme: **Deşifre · Konuşmacılar · Ölçümler · Kayıt bilgileri**. Konuşmacı işi (ön-atama, ≈ tahmin, perde, tutarlılık, gömme) **Konuşmacılar** sekmesinde; spektrogram/seviye **Ölçümler** (eski “Analiz”) sekmesinde. Davranış aynı.
 - **Konuşmacı yöntem notu (v2.303):** rapor araç çubuğundaki **“Konuşmacı yöntem notu raporda görünsün”** anahtarı (varsayılan **kapalı**) açılırsa ve **otomatik ön-atama** kullanıldıysa Konuşmacılar bölümüne dürüst bir yöntem cümlesi eklenir (ses benzerliğine dayalı anonim kümeleme; kimlik tespiti değildir). Aksi hâlde **yazılmaz** (uydurma beyan yok); üç çıktı aynı.
 - **Bölüm bazında konuşmacı tahmini (v2.302):** bölüm detayında **≈?** düğmesi, o bölümü mevcut konuşmacıların ses örnekleriyle karşılaştırıp **öneri** verir (ör. **≈ S2 · 0.91**). **Uygula** ile atanır; onaylamadan atama **değişmez**. Belirsiz aralık (0,72–0,88) **işaretlenir**; kör uygulama yok. Kimlik tespiti değildir.
 - **Benzer ses grupları (v2.292):** gömme ölçümünde **atanmamış** bölümler
@@ -1317,7 +1313,7 @@ Rapor metinleri bilirkişinin kendi anlatımıyla yazılır: inceleme yöntemi b
 
 ## Düzenlenebilir rapor metinleri (v2.348)
 
-**Ayarlar → Kendi varsayılan metinlerim** 15 rapor metnini kapsar (yöntem, sınırlılıklar, sonuç, kapsam beyanı, hukuki dayanaklar, gizlilik, bütünlük notu, yazılım desteği açıklamaları, WER/seviye açıklamaları, teslim kontrolü notu, gömülü metadata açıklaması). Metinler **yalnız bu tarayıcıda** saklanır, dosyaya yazılmaz; bölümü açık olan tüm raporlarda kullanılır. Her metin tek tek varsayılana döndürülebilir; hukuki dayanak metninde doğrulanmamış mevzuat/standart künyesi eklenmemesi uyarısı vardır. Tarafsızlık beyanı kapsam dışıdır.
+**Ayarlar → Kendi varsayılan metinlerim** 8 rapor metnini kapsar (yöntem, sınırlılıklar, sonuç, hukuki dayanaklar, bütünlük notu, seviye açıklaması, teslim kontrolü notu, gömülü metadata açıklaması). Metinler **yalnız bu tarayıcıda** saklanır, dosyaya yazılmaz; bölümü açık olan tüm raporlarda kullanılır. Her metin tek tek varsayılana döndürülebilir; hukuki dayanak metninde doğrulanmamış mevzuat/standart künyesi eklenmemesi uyarısı vardır. Tarafsızlık beyanı kapsam dışıdır.
 
 ## Boş tablo kuralı (v2.350)
 
@@ -1471,7 +1467,7 @@ yoktur.**
 
 **Yöntem üç paragraftır:** yöntem · bilimsel dayanak · teknik dayanak.
 **Sınırlılıklar** ölçümlerden otomatik beslenir: anlaşılmadı/belirsiz/yeniden
-dinlenecek sayıları; ölçüldüyse seviye/kırpılma, sessizlik, WER, konuşmacı ses
+dinlenecek sayıları; ölçüldüyse seviye/kırpılma, sessizlik, konuşmacı ses
 tutarlılığı, gömülü metadata, ses kapsamı, 45 sn üstü bölüm ve zaman sorunları.
 **Ölçüm yoksa satır yazılmaz.** Çok paragraflı özet/yöntem üç çıktıda aynı
 paragraflara bölünür.

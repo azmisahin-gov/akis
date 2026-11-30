@@ -86,3 +86,14 @@ uyarısı) otomatik test edilir.
   verisi temizlendi.
 - **Belgeler:** README, OZELLIKLER ve DELIL_EDINME güncel davranışla eşlendi;
   tarihsel planlar `docs/ARSIV/` altına taşındı.
+
+## 5. v2.415 — WER kaldırıldı
+
+- **Kaldırıldı:** rapor WER bölümü, WER tablosu/sütunları, ses kartı WER paneli,
+  ölçüm çipi, açıklama metni ve otomatik taslak cümlesi.
+- **Korundu:** `asrText`, `transcribedWithModel`, `transcribedAt`;
+  `expectedText`/`referenceSegments` eski veri olarak saklanır.
+- **Gerekçe:** WER model benchmark’ıdır; 56.12 deşifre raporunun bulgusu değildir.
+  Bağımsız referans yoksa ölçülemez; uzmanın kendi metni referanssa döngüseldir.
+- **Etki:** ASR bölümleme, deşifre, onay, hash, delil günlüğü ve diğer rapor
+  bölümleri değişmedi.

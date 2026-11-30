@@ -550,8 +550,8 @@ export function emptyMaterial(over = {}) {
     // İçerik
     segments: [],
     speakers: [],
-    referenceSegments: [], // Test verisi: [{ start, end, speaker, text }]
-    expectedText: '', // WER için referans metin
+    referenceSegments: [], // Test referansı: [{ start, end, speaker, text }] (WER kaldırıldı)
+    expectedText: '', // eski referans metni (WER kaldırıldı; veri korunur)
 
     // Ölçüm
     levels: null, // emptyLevels() veya null
@@ -666,7 +666,6 @@ export const REPORT_SECTION_DEFS = [
   // Ölçümler ve konuşmacılar
   { key: 'speakers', def: true, group: 'measure', title: 'KONUŞMACILAR' },
   { key: 'speakerDurations', def: true, group: 'measure', title: 'KONUŞMACI SÜRELERİ' },
-  { key: 'wer', def: true, group: 'measure', title: 'KELİME HATA ORANI ÖLÇÜMÜ (WER)' },
   { key: 'levels', def: true, group: 'measure', title: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ' },
   // Değerlendirme ve sonuç
   { key: 'answers', def: true, group: 'assess', title: 'GÖREVLENDİRME SORULARINA CEVAPLAR' },
@@ -724,7 +723,6 @@ export const REPORT_BODY_ORDER = [
   'readingText',
   'speakers',
   'speakerDurations',
-  'wer',
   'levels',
   'answers',
   'limits',
@@ -860,7 +858,6 @@ export const REPORT_COLUMN_TABLES = {
   inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'sha256'],
   origin: ['name', 'mediumType', 'mediumLabel', 'deliveredBy', 'deliveredAt', 'deliveryPlace', 'recordingDevice', 'recordingAt'],
   acquisition: ['name', 'device', 'label', 'serial', 'method', 'tool', 'operator', 'acquiredAt', 'hashState'],
-  wer: ['material', 'model', 'ref', 'hyp', 'errors', 'wer'],
   levels: ['name', 'peak', 'rms', 'clipped', 'noiseFloor', 'snr', 'extra'],
   // KANIT: konuşmacı KİMLİK (kod) ve ETİKET ayrı sütunlardır (v2.281).
   // Tek hücrede "S1 · Kiracı" yazmak, mahkemenin kodu ve adı ayrı okumasını
@@ -908,7 +905,6 @@ export const REPORT_COLUMN_LABELS = {
     acquiredAt: 'ALINMA',
     hashState: 'DOĞRULAMA'
   },
-  wer: { material: 'KAYIT', model: 'MODEL', ref: 'REFERANS KELİME', hyp: 'ÇIKTI KELİME', errors: 'HATA', wer: 'WER' },
   levels: {
     name: 'KAYIT',
     peak: 'TEPE (dBFS)',
@@ -973,7 +969,6 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   inventory: 'Envanter tablosu',
   origin: 'Kayıt kökeni tablosu',
   acquisition: 'Delil edinme tablosu',
-  wer: 'WER tablosu',
   levels: 'Ses seviyesi tablosu',
   segments: 'Analiz / kanıt tablosu',
   speakers: 'Konuşmacı tablosu',
@@ -993,7 +988,6 @@ export const REPORT_COLUMN_WEIGHTS = {
   inventory: { name: 16, format: 10, size: 9, duration: 9, channels: 8, sampleRate: 9, sha256: 28 },
   origin: { name: 11, mediumType: 9, mediumLabel: 9, deliveredBy: 9, deliveredAt: 9, deliveryPlace: 10, recordingDevice: 12, recordingAt: 10 },
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
-  wer: { material: 16, model: 18, ref: 10, hyp: 10, errors: 8, wer: 8 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   segments: { time: 10, speakerCode: 7, speakerLabel: 9, text: 42, review: 9, obs: 8 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
@@ -1366,7 +1360,6 @@ export const REPORT_SABLON_ORDER = [
   's4',
   's5',
   'readingText',
-  'wer',
   'levels',
   'limits',
   'answers',
@@ -1469,7 +1462,6 @@ export const DEFAULT_ARCHIVED_SECTIONS = [
   'acquisition',
   'integrity',
   'speakerDurations',
-  'wer',
   'levels',
   'tech',
   'handoverRecord',

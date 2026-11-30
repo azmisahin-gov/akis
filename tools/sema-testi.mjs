@@ -1841,10 +1841,10 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   ok('göç: arşivli bölüm açılmaz', arch.report.sections.tech === false && arch.report.archived.tech === true);
   const own = normalizeCase({
     id: 'own',
-    letterAnnexes: [{ kind: 'report' }, { kind: 'sections', sections: ['wer'] }],
-    report: { annexPlacement: { wer: true }, sections: { wer: true } }
+    letterAnnexes: [{ kind: 'report' }, { kind: 'sections', sections: ['tech'] }],
+    report: { annexPlacement: { tech: true }, sections: { tech: true } }
   });
-  ok('göç: üst yazı ekindeki bölüm açılmaz', own.report.sections.wer === false);
+  ok('göç: üst yazı ekindeki bölüm açılmaz', own.report.sections.tech === false);
   const twice = normalizeCase(old);
   ok('göç idempotent: tek serbest blok', twice.report.blocks.filter((b) => b.id === 'lx-x1').length === 1);
   // v2.226 — Kalite kontrolü / ikinci kontrol alanları.
