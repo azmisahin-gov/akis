@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.417.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.420.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,43 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.420 — Maddi unsurlar özetler, dosya ağacı envanterde
+
+**KULLANICI NE GÖRECEK:** “Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar” bölümü artık **ne teslim alındığını** özetler (fizikî dosya, materyal kalemleri, dijital ortam ve **dosya sayısı**). Tam **dizin ve dosya ağacı** “Dosya teknik envanteri” bölümüne taşındı; **ses dışı dosyalar da** görünür ve boyutlarıyla listelenir. Ses dosyaları ağaçta raporda **takma adla** (KAYIT-01…) yazılır; özgün ad sızmaz.
+
+- **Tekrar kaldırıldı:** Aynı ağaç artık iki bölümde basılmaz. Maddi unsurlar yalnız özet + “Dosya teknik envanteri”ne atıf verir.
+- **Kapsam:** Envanter ağacı paketteki **tüm dosyaları** (ses + ses dışı) kaynak yolda ve boyutla gösterir; teknik tablo ses dosyalarının biçim/kanal/örnekleme/SHA-256 bilgisini taşır.
+- **Gizlilik:** Ağaçtaki ses dosyaları `reportRecordNameByText` ile takma ada çevrilir; “Raporda kayıt adları” ayarına uyar.
+- **Sınır:** Ağaç 80 satırda kesilirse “tam liste delil paketindedir” yazar; sessiz kesme yok. Paket dışı elle eklenen kayıtta “dizin ağacı yok” denir.
+- **Sütun seçimi:** Maddi unsurlar özeti “Rapor alanları → Teslim/iade materyalleri” seçimine uymaya devam eder.
+- **Testler:** `birim` **2995 → 2999** (özet/ağaç ayrımı, ses dışı dosya, takma ad, satır sınırı); `tasarim` ağacın envanterde olduğunu ve takma ad kullanımını denetler. `sema`, `rapor`, `surum` yeşil.
+- **Sıradaki iş:** kullanıcı seçecek.
+
+## v2.419 — Delil edinme bilgisi görünür, tekrarlar kalktı
+
+**KULLANICI NE GÖRECEK:** Delil paketinden gelen edinme bilgisi artık **Kayıt bilgileri → Delil edinme (paket beyanı)** panelinde kalıcı olarak görünür: kaynak ortam (model/etiket/seri/kapasite), kopya türü, araç, write-blocker, operatör, alınma zamanı, paket doğrulaması, paket/dosya yolu ve **gözlenen dosya zamanları**. Rapor “Kayıt kökeni” tablosunda kayıt cihazı/tarihi **(beyan)** olarak işaretlenir; “Delil edinme” tablosunda kaynak ortam **DELİL ORTAMI** adını taşır ve doğrulama sütunu **PAKET DOĞRULAMASI** olur. Gözlenen dosya zamanları raporda ayrı tabloda gösterilir.
+
+- **Tekrar kaldırıldı:** Paket ortam etiketi artık `etiket · model · seri` birleşimi değil, **yalnız etikettir**. Model ve seri yalnız “Delil edinme” tablosunda yazar; aynı değer iki tabloda tekrarlanmaz.
+- **Kalıcı panel:** Yükleme sonucu penceresi kapandıktan sonra da edinme bilgisi görünür. Paket dışı elle eklenen kayıtta panel “edinme tutanağı yok” der (uydurma yok).
+- **Dosya zamanları:** `origin.fileTimes` değerleri arayüzde ve raporda görünür; **kayıt zamanı değildir** uyarısı korunur. Tablo sütunları “Rapor alanları”ndan açılıp kapatılabilir.
+- **Adlandırma:** “CİHAZ” → “DELİL ORTAMI” (kaynak disk/USB/SD; kayıt cihazı değildir). Kayıt cihazı/tarihi beyanı köken tablosunda kalır.
+- **Değişmeyen sınır:** Cihaz bilgisi edinme tutanağının **beyanıdır**; uygulama cihazı okumaz. “Doğrulandı” yalnız SHA-256 özeti tutuyorsa yazılır. Kanıt, deşifre ve onaylar değişmez.
+- **Testler:** `birim` **2990 → 2995** (etiket tek sahipliği, dosya zamanı satırları); `tasarim` yeni panel ve tablo adlarını denetler. `sema`, `rapor`, `surum` yeşil.
+- **Sıradaki iş:** maddi unsurlar / dosya teknik envanteri / dizin ağacı tekrarının kaldırılması (v2.420).
+
+## v2.418 — Gömülü dosya bilgileri okunuyor ve görünüyor
+
+**KULLANICI NE GÖRECEK:** Ses dosyasının kendi etiketi (kayıt zamanı, kodlama zamanı, sürüm, yazılım) artık daha çok biçimde okunur ve varsayılan olarak rapora girer. **Kayıt bilgileri → Gömülü metadata** satırında “Okunmadı” ile “Okundu, dosyada yok” ayrı yazar; eski kayıtlarda etiket okunmamışsa dosya açılışında bir kez okunur ve işlem günlüğüne yazılır. Rapor → **Dosyaya gömülü bilgiler** bölümünde kayıt, kodlama ve sürüm tarihleri ayrı sütunlarda görünür. Okunan değerler **beyandır**; kayıt zamanı kanıtı değildir.
+
+- **Okuyucu düzeltmeleri:** WAV’da ses verisinden **sonra** yazılmış `LIST-INFO`/`bext` (kuyruk taraması), boyutu `0`/`0xFFFFFFFF` olan **streaming WAV**, **RF64/BW64** başlığı; MP3 **ID3v2.2** (TYE/TDA/TIM/TSS) ve **ID3v2.3** tarih alanları (`TYER`/`TDAT`/`TIME`); ID3v2.4 `TDRC`/`TDEN`/`TDRL`/`TSSE` korunur.
+- **Okuyucu sürümü:** `embedded.reader` alanı eklendi (`EMBEDDED_READER = 2`). Eski “boş” okumalar çözümleme sırasında ve dosya açılışında **bir kez** yeniden denenir; sessiz kalmaz, günlüğe yazılır.
+- **Dürüst durum:** Arayüzde “Okunmadı — ‘Dosyadan oku’ ile okuyun” / “Okundu (WAV) — dosyada gömülü metadata bulunamadı” / “kayıt: … · okundu …” ayrımı yapılır. Konteyner **bayt imzasından** tanınır (uzantıya güvenilmez).
+- **Rapor:** Bölüm varsayılan **açık**; `includeEmbedded` varsayılan **açık**, bilinçli kapatma `embeddedExplicit` ile korunur. Eski dosyalarda alan yoksa varsayılan uygulanır. Tablo **6 sütun**: KAYIT · KAYIT ZAMANI (beyan) · KODLAMA ZAMANI (beyan) · SÜRÜM (beyan) · YAZILIM (beyan) · KAYNAK. Önceden ayrıştırılıp rapora hiç girmeyen `encodingAt`/`releaseAt` artık görünür.
+- **Tarih güvenliği:** RIFF INFO tarihi `2024:05:01` artık doğru ay olarak çözülür (`metaDateMs`); `Date.parse`’ın yanlış yorumu (2024-01-01) engellenir. Rapor tarihleri `DD.MM.YYYY[ SS:dd]` biçiminde basılır.
+- **Değişmeyen sınır:** Gömülü etiket **doğrulanmış kayıt zamanı değildir**; dosya zamanı (gözlem) ile çelişki uyarısı aynı kuralla çalışır. Etiket, kullanıcı beyanı alanlarına **otomatik yazılmaz**. Kanıt, deşifre ve onaylar değişmez.
+- **Testler:** `birim` **2989 → 2990**; WAV kuyruk/streaming, ID3v2.2/2.3, konteyner imzası, RIFF tarih çözümü, `includeEmbedded` göçü ve rapor sütunları sınanır. `sema`, `rapor`, `tasarim`, `surum` yeşil.
+- **Sıradaki iş:** köken/edinme/gömülü bilgisinin tekrarını kaldırma ve edinme paneli (v2.419).
 
 ## v2.417 — Çözümleme sonrası otomatik hazırlık
 

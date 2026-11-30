@@ -2,18 +2,43 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.417.**
+yazılır. **Güncel sürüm: v2.420.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.417):** **v2.417 uygulandı** (Çözümleme sonrası otomatik hazırlık).
-> v2.401–v2.416 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.418).
+> **DURUM (mevcut v2.420):** **v2.420 uygulandı** (Maddi unsurlar özetler, dosya
+> ağacı envanterde). v2.401–v2.419 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.420 — Maddi unsurlar özetler, dosya ağacı envanterde (TAMAMLANDI)
+- **Maddi unsurlar (s3):** fizikî dosya, materyal kalemleri, dijital ortam + dosya sayısı; tam ağaç yok.
+- **Dosya teknik envanteri:** tüm dosyalar (ses + ses dışı) dizin ağacı + boyut; teknik tablo ses dosyaları için.
+- **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…).
+- **Sınır:** 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı yüklemede “dizin ağacı yok”.
+- **Nöbetçi:** `birim` (2999), `sema` (570), `rapor`, `tasarim`, `surum`.
+## v2.419 — Delil edinme bilgisi görünür, tekrarlar kalktı (TAMAMLANDI)
+
+- **Kalıcı panel:** Kayıt bilgileri → “Delil edinme (paket beyanı)”; ortam, kopya türü, araç, operatör, alınma, paket doğrulaması, paket/dosya yolu, dosya zamanları.
+- **Tekrar:** paket ortam etiketi artık yalnız etiket; model/seri yalnız edinme tablosunda.
+- **Adlandırma:** “CİHAZ” → “DELİL ORTAMI”; “DOĞRULAMA” → “PAKET DOĞRULAMASI”; kökende “KAYIT CİHAZI/TARİHİ (beyan)”.
+- **Dosya zamanları:** raporda ayrı tablo; sütunlar “Rapor alanları”ndan kapatılabilir; kayıt zamanı değildir.
+- **Sınır:** cihaz bilgisi beyandır; kanıt/deşifre/onay değişmez.
+- **Nöbetçi:** `birim` (2995), `sema` (570), `rapor`, `tasarim`, `surum`.
+
+## v2.418 — Gömülü dosya bilgileri okunuyor ve görünüyor (TAMAMLANDI)
+
+- **Okuyucu:** WAV kuyruk (`LIST-INFO`/`bext`), streaming/RF64 WAV, ID3v2.2 ve ID3v2.3 tarih alanları; konteyner bayt imzasından tanınır.
+- **Sürüm:** `embedded.reader` (`EMBEDDED_READER = 2`); eski boş okumalar açılışta/çözümlemede bir kez yenilenir ve günlüğe yazılır.
+- **Arayüz:** “Okunmadı” / “Okundu, dosyada yok” / “okundu …” ayrımı.
+- **Rapor:** gömülü bölüm varsayılan açık; 6 sütun (kayıt · kayıt · kodlama · sürüm · yazılım · kaynak); `encodingAt`/`releaseAt` görünür.
+- **Tarih:** RIFF `2024:05:01` doğru çözülür (`metaDateMs`).
+- **Sınır:** etiket beyandır; kullanıcı beyanına otomatik yazılmaz; kanıt/deşifre/onay değişmez.
+- **Nöbetçi:** `birim` (2990), `sema` (570), `rapor`, `tasarim`, `surum`.
 
 ## v2.417 — Çözümleme sonrası otomatik hazırlık (TAMAMLANDI)
 

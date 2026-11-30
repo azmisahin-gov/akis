@@ -585,7 +585,16 @@ export function emptyMaterial(over = {}) {
       // GÖMÜLÜ METADATA (v2.217): dosyanın KENDİ beyanı. Doğrulanmamıştır;
       // "kayıt zamanı" değil, "cihaz beyanı"dır. Rapora ancak kullanıcı
       // açarsa girer (report.includeEmbedded).
-      embedded: { source: '', recordingAt: '', encodingAt: '', releaseAt: '', software: '', readAt: '' },
+      embedded: {
+        source: '',
+        container: '',
+        recordingAt: '',
+        encodingAt: '',
+        releaseAt: '',
+        software: '',
+        readAt: '',
+        reader: 0
+      },
       // Eski tek alan (v2.212 ve öncesi). Görüntülemede yalnız gerçek cihaz
       // metni ise kullanılır; edinme metni buraya karışmış kayıtlar yok sayılır.
       deviceInfo: '',
@@ -871,7 +880,8 @@ export const REPORT_COLUMN_TABLES = {
   physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
   custodyLog: ['material', 'time', 'event', 'detail'],
   notationKey: ['symbol', 'meaning'],
-  embedded: ['name', 'recordingAt', 'software', 'source'],
+  embedded: ['name', 'recordingAt', 'encodingAt', 'releaseAt', 'software', 'source'],
+  fileTimes: ['name', 'createdAt', 'modifiedAt', 'accessedAt'],
   integrity: ['name', 'sha256', 'verify', 'log']
 };
 export const REPORT_COLUMN_LABELS = {
@@ -891,19 +901,19 @@ export const REPORT_COLUMN_LABELS = {
     deliveredBy: 'TESLİM EDEN',
     deliveredAt: 'TESLİM TARİHİ',
     deliveryPlace: 'TESLİM YERİ',
-    recordingDevice: 'KAYIT CİHAZI',
-    recordingAt: 'KAYIT TARİHİ'
+    recordingDevice: 'KAYIT CİHAZI (beyan)',
+    recordingAt: 'KAYIT TARİHİ (beyan)'
   },
   acquisition: {
     name: 'KAYIT',
-    device: 'CİHAZ',
+    device: 'DELİL ORTAMI',
     label: 'ETİKET',
     serial: 'SERİ NO',
     method: 'YÖNTEM',
     tool: 'ARAÇ',
     operator: 'OPERATÖR',
     acquiredAt: 'ALINMA',
-    hashState: 'DOĞRULAMA'
+    hashState: 'PAKET DOĞRULAMASI'
   },
   levels: {
     name: 'KAYIT',
@@ -960,7 +970,15 @@ export const REPORT_COLUMN_LABELS = {
   },
   custodyLog: { material: 'KAYIT', time: 'ZAMAN', event: 'OLAY', detail: 'AYRINTI' },
   notationKey: { symbol: 'İŞARET', meaning: 'ANLAMI' },
-  embedded: { name: 'KAYIT', recordingAt: 'KAYIT ZAMANI (beyan)', software: 'YAZILIM (beyan)', source: 'KAYNAK' },
+  embedded: {
+    name: 'KAYIT',
+    recordingAt: 'KAYIT ZAMANI (beyan)',
+    encodingAt: 'KODLAMA ZAMANI (beyan)',
+    releaseAt: 'SÜRÜM (beyan)',
+    software: 'YAZILIM (beyan)',
+    source: 'KAYNAK'
+  },
+  fileTimes: { name: 'KAYIT', createdAt: 'OLUŞTURULMA', modifiedAt: 'DEĞİŞTİRİLME', accessedAt: 'ERİŞİM' },
   integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
@@ -978,6 +996,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   custodyLog: 'İşlem günlüğü',
   notationKey: 'Gösterim anahtarı',
   embedded: 'Gömülü bilgi tablosu',
+  fileTimes: 'Dosya zamanları tablosu',
   integrity: 'Bütünlük tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
@@ -996,7 +1015,8 @@ export const REPORT_COLUMN_WEIGHTS = {
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
   notationKey: { symbol: 14, meaning: 60 },
-  embedded: { name: 14, recordingAt: 16, software: 18, source: 14 },
+  embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
+  fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
   integrity: { name: 14, sha256: 30, verify: 11, log: 13 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
@@ -1722,9 +1742,12 @@ export function emptyCase(over = {}) {
       // KAYIT TAKMA ADI (v2.406): raporda özgün dosya adı yerine KAYIT-01.
       // VARSAYILAN AÇIK (gizlilik); kullanıcı Biçim panelinden kapatabilir.
       anonRecords: true,
-      // Gömülü metadata (cihaz beyanı) rapora girsin mi? VARSAYILAN KAPALI:
-      // beyan niteliğindedir, kullanıcı bilinçli açmalıdır.
-      includeEmbedded: false,
+      // Gömülü metadata (cihaz beyanı) rapora girsin mi? VARSAYILAN AÇIK:
+      // dosyadan okunan etiket bilgisi raporda görünür; bilirkişi bölümü
+      // kapatabilir. `embeddedExplicit` kullanıcının bilinçli seçimini işaretler;
+      // eski dosyalarda bu alan yoksa varsayılan uygulanır (v2.418).
+      includeEmbedded: true,
+      embeddedExplicit: false,
       // Konuşmacı yöntem notu (v2.303): otomatik ön-atama kullanıldıysa rapora
       // dürüst bir yöntem cümlesi eklenir. VARSAYILAN KAPALI; kullanıcı açar.
       speakerMethod: false,
@@ -2561,6 +2584,23 @@ export function bestSpeakerMatch(targetVec, candidates) {
 }
 
 /**
+ * Gömülü metadata tarihini milisaniyeye çevirir. RIFF INFO tarihi
+ * `YYYY:MM:DD[ HH:MM[:SS]]` biçimindedir; `Date.parse` bunu YANLIŞ
+ * yorumlayabilir (2024:05:01 → 2024-01-01). Bu yüzden açıkça çözülür.
+ * Çözülemeyen değer NaN döner; uydurma tarih üretilmez.
+ */
+export function metaDateMs(raw) {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return NaN;
+  const riff = s.match(/^(\d{4}):(\d{2}):(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (riff) {
+    return Date.UTC(+riff[1], +riff[2] - 1, +riff[3], +(riff[4] || 0), +(riff[5] || 0), +(riff[6] || 0));
+  }
+  if (/^\d{4}$/.test(s)) return Date.UTC(+s, 0, 1);
+  const t = Date.parse(s);
+  return Number.isFinite(t) ? t : NaN;
+}
+/**
  * KANIT ZAMAN TUTARLILIĞI (v2.308, A1). Gömülü metadata'nın **beyan** ettiği
  * kayıt tarihi, dosyanın **gözlenen** değişiklik zamanından belirgin biçimde
  * SONRA ise çelişki bildirir (bir dosya, kaydedilmeden önce değiştirilmiş olamaz).
@@ -2573,8 +2613,8 @@ export function evidenceTimeConflict(origin) {
   const embRaw = o.embedded && o.embedded.recordingAt ? String(o.embedded.recordingAt) : '';
   const ft = o.fileTimes && typeof o.fileTimes === 'object' ? o.fileTimes : {};
   const fileRaw = ft.modifiedAt || ft.createdAt || '';
-  const emb = embRaw ? Date.parse(embRaw) : NaN;
-  const file = fileRaw ? Date.parse(String(fileRaw)) : NaN;
+  const emb = embRaw ? metaDateMs(embRaw) : NaN;
+  const file = fileRaw ? metaDateMs(String(fileRaw)) : NaN;
   if (!Number.isFinite(emb) || !Number.isFinite(file)) return { conflict: false };
   const tolMs = 24 * 60 * 60 * 1000;
   if (emb - file > tolMs) {
@@ -2816,11 +2856,13 @@ export function normalizeMaterial(src = {}) {
       },
       embedded: {
         source: str(isObj(origin.embedded) ? origin.embedded.source : ''),
+        container: str(isObj(origin.embedded) ? origin.embedded.container : ''),
         recordingAt: str(isObj(origin.embedded) ? origin.embedded.recordingAt : ''),
         encodingAt: str(isObj(origin.embedded) ? origin.embedded.encodingAt : ''),
         releaseAt: str(isObj(origin.embedded) ? origin.embedded.releaseAt : ''),
         software: str(isObj(origin.embedded) ? origin.embedded.software : ''),
-        readAt: str(isObj(origin.embedded) ? origin.embedded.readAt : '')
+        readAt: str(isObj(origin.embedded) ? origin.embedded.readAt : ''),
+        reader: Math.max(0, Number(isObj(origin.embedded) ? origin.embedded.reader : 0) || 0)
       },
       deviceInfo: str(origin.deviceInfo),
       // Edinme tutanağı bilinmeyen alanlarıyla birlikte korunur; v2.208.
@@ -3087,7 +3129,8 @@ export function normalizeCase(src = {}) {
       no: str(report.no || c.reportNo),
       noManual: report.noManual === true,
       anonRecords: report.anonRecords !== false,
-      includeEmbedded: !!report.includeEmbedded,
+      includeEmbedded: report.embeddedExplicit === true ? !!report.includeEmbedded : true,
+      embeddedExplicit: report.embeddedExplicit === true,
       speakerMethod: !!report.speakerMethod,
       methodText: str(report.methodText ?? c.methodText),
       // Boş iç içe alan düz alandan (eski/göç) doldurulur: `??` boş dizeyi

@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.417** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **2968 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.420** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **2999 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.417** |
-| Açık konu | **v2.418:** yeni konu seçimi (kullanıcı belirleyecek). |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.420** |
+| Açık konu | **v2.421:** yeni konu seçimi (kullanıcı belirleyecek). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -66,6 +66,8 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 - **Rapor kâğıdı `contentEditable` değildir;** düzenleme model alanlarını yazan panelde olur (üç çıktı eşitliği).
 - **Yeni sekme/panel:** yükseklik dayatmayın; kırpmayı `scrollHeight > clientHeight` ile ölçün.
 - **Ölçüm şemaları sürümlenir** (`LEVELS_SCHEMA`, `SILENCE_SCHEMA`…); eski kayıt atılır, yeniden ölçülür.
+- **Gömülü metadata okuyucusu sürümlenir** (`EMBEDDED_READER`); okuyucu iyileşince `embedded.reader` eski kayıtlar bir kez yeniden okunur.
+- **Beyan ≠ etiket:** `origin.recordingAt/recordingDevice` kullanıcı beyanıdır; `origin.embedded` dosya etiketidir. Etiket beyana **otomatik yazılmaz**.
 - **Sürükle-bırak tek yol değildir:** düğme/menü/klavye yedeği korunur.
 
 ## v3 veri şeması (özet)
@@ -89,7 +91,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.417.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.420.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

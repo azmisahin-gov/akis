@@ -147,11 +147,11 @@ const EXPOSE = [
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
-  'delilToolText', 'originRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT',
+  'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
-  'readEmbeddedMeta', 'parseId3v2', 'parseMp4Meta', 'parseWavMeta', 'parseFlacMeta', 'embeddedSummary', 'embeddedRows', 'mp4EpochToIso',
+  'readEmbeddedMeta', 'readEmbeddedMetaTail', 'parseId3v2', 'parseMp4Meta', 'parseWavMeta', 'parseWavMetaTail', 'parseFlacMeta', 'embeddedSummary', 'embeddedRows', 'embeddedContainer', 'mp4EpochToIso',
   // v2.227 — rapor iskeleti, türetilmiş numara, ekler, revizyon
   'reportBodyOrder', 'reportNumberMap', 'reportNumberLabelMap', 'reportHeadingText', 'reportSubHeadings',
   'reportSectionTitle', 'reportUiLabel', 'reportLetter',
@@ -184,7 +184,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialTreeLines', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'assignmentSectionParts', 'assignmentLeadText', 'REPORT_UI_LABELS',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
@@ -3628,7 +3628,7 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     eq('SCSI + removable → usb', T.delilOriginFromPack({ ...pack, device: { ...pack.device, busType: 'SCSI', removable: true } }).mediumType, 'usb');
     eq('SD → memory_card', T.delilOriginFromPack({ ...pack, device: { ...pack.device, busType: 'SD' } }).mediumType, 'memory_card');
     eq('Card Reader modeli → memory_card', T.delilOriginFromPack({ ...pack, device: { ...pack.device, busType: 'SCSI', model: 'Realtek PCIE Card Reader', removable: true } }).mediumType, 'memory_card');
-    eq('cihaz etiketi model + seri', origin.mediumLabel, 'SanDisk · SN123');
+    eq('cihaz etiketi yalnız etiket', origin.mediumLabel, '');
     eq('teslim eden boş (operatör edinme tutanağında)', origin.deliveredBy, '');
     eq('teslim tarihi boş (alınma ayrı)', origin.deliveredAt, '');
     eq('operatör edinme tutanağında', origin.acquisition.operator.name, 'Ahmet Yılmaz');
@@ -3728,14 +3728,14 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
 
     // --- v2.212: cihaz etiketi (varsa) ortam etiketine girer ------------
     eq(
-      'etiket + model + seri',
+      'etiket yalnız etiket',
       T.delilOriginFromPack({ ...pack, device: { ...pack.device, label: 'DELIL-7' } }).mediumLabel,
-      'DELIL-7 · SanDisk · SN123'
+      'DELIL-7'
     );
     eq(
       'etiket yoksa uydurulmaz',
       T.delilOriginFromPack({ ...pack, device: { ...pack.device, label: '' } }).mediumLabel,
-      'SanDisk · SN123'
+      ''
     );
 
     // --- v2.212: köken tablosu teslim yerini taşır ----------------------
@@ -3758,6 +3758,19 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     const orow2 = T.originRows(oc)[0];
     eq('kayıt cihazı ayrı sütun', orow2[6], 'Cep telefonu');
     eq('kayıt tarihi ayrı sütun', /2026/.test(orow2[7]), true);
+
+    // --- v2.419: gözlenen dosya zamanları ayrı tabloda -----------------
+    eq('dosya zamanı yoksa satır yok', T.originFileTimeRows(oc).length, 0);
+    om.origin.fileTimes = {
+      createdAt: '2023-11-02T14:33:12',
+      modifiedAt: '2023-11-03T09:05:00',
+      accessedAt: ''
+    };
+    const ftRow = T.originFileTimeRows(oc)[0];
+    eq('dosya zamanı 4 sütun', ftRow.length, 4);
+    eq('oluşturulma biçimli', ftRow[1], '02.11.2023 14:33');
+    eq('değiştirilme biçimli', ftRow[2], '03.11.2023 09:05');
+    eq('erişim boş', ftRow[3], '—');
 
     // --- v2.213: envanter tablosu 7 ayrı sütun --------------------------
     const ic = T.emptyCaseForTest({ id: 'c4' });
@@ -4072,6 +4085,57 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     eq('özet metni', /kayıt: 2026-03-12T14:20/.test(T.embeddedSummary(r)), true);
     eq('boş özet', T.embeddedSummary({}), '');
 
+    // --- ID3v2.3 TYER/TDAT/TIME (v2.418)
+    const f23 = (id, text) => {
+      const body = cat(Uint8Array.from([0]), ascii(text));
+      return cat(ascii(id), be32(body.length), Uint8Array.from([0, 0]), body);
+    };
+    const frames23 = cat(f23('TYER', '2021'), f23('TDAT', '0403'), f23('TIME', '1020'), f23('TSSE', 'RecApp 2.0'));
+    const id323 = cat(ascii('ID3'), Uint8Array.from([3, 0, 0]), syncsafe(frames23.length), frames23);
+    const r23 = T.parseId3v2(id323);
+    eq('ID3v2.3 TYER/TDAT/TIME', r23.recordingAt, '2021-03-04 10:20');
+    eq('ID3v2.3 yazılım', r23.software, 'RecApp 2.0');
+    eq('ID3v2.3 kaynak', r23.source, 'ID3v2.3');
+
+    // --- ID3v2.2 (3 harfli çerçeve kimliği)
+    const f22 = (id, text) => {
+      const body = cat(Uint8Array.from([0]), ascii(text));
+      const n = body.length;
+      return cat(ascii(id), Uint8Array.from([(n >> 16) & 255, (n >> 8) & 255, n & 255]), body);
+    };
+    const frames22 = cat(f22('TYE', '2020'), f22('TDA', '0506'), f22('TIM', '0710'), f22('TSS', 'OldRec'));
+    const id322 = cat(ascii('ID3'), Uint8Array.from([2, 0, 0]), syncsafe(frames22.length), frames22);
+    const r22 = T.parseId3v2(id322);
+    eq('ID3v2.2 tarih', r22.recordingAt, '2020-06-05 07:10');
+    eq('ID3v2.2 yazılım', r22.software, 'OldRec');
+    eq('ID3v2.2 kaynak', r22.source, 'ID3v2.2');
+
+    // --- WAV kuyruk: data sonrası LIST INFO (büyük dosya senaryosu)
+    const wavChunk = (id, body) =>
+      cat(ascii(id), le32(body.length), body, body.length % 2 ? Uint8Array.from([0]) : new Uint8Array(0));
+    const infoTail = wavChunk(
+      'LIST',
+      cat(
+        ascii('INFO'),
+        wavChunk('ICRD', cat(ascii('2024:05:01'), Uint8Array.from([0]))),
+        wavChunk('ISFT', cat(ascii('TailRec'), Uint8Array.from([0])))
+      )
+    );
+    const tailBuf = cat(new Uint8Array(1000), infoTail);
+    const rTail = T.parseWavMetaTail(tailBuf);
+    eq('WAV kuyruk kayıt zamanı', rTail.recordingAt, '2024:05:01');
+    eq('WAV kuyruk yazılım', rTail.software, 'TailRec');
+    eq('WAV kuyruk kaynak', rTail.source, 'WAV INFO (son)');
+    eq('birleşik kuyruk okur', T.readEmbeddedMetaTail(tailBuf).recordingAt, '2024:05:01');
+
+    // --- Konteyner imzası (uzantıya güvenmez)
+    eq('konteyner WAV', T.embeddedContainer(cat(ascii('RIFF'), le32(4), ascii('WAVE'))), 'WAV');
+    eq('konteyner MP3', T.embeddedContainer(cat(ascii('ID3'), Uint8Array.from([4, 0, 0]))), 'MP3');
+
+    // --- RIFF tarihi `2024:05:01` doğru ay olarak çözülür
+    eq('RIFF tarih ayı', new Date(__schemaMod.metaDateMs('2024:05:01')).toISOString().slice(0, 10), '2024-05-01');
+    eq('RIFF tarih + saat', new Date(__schemaMod.metaDateMs('2024:05:01 10:20')).toISOString().slice(0, 16), '2024-05-01T10:20');
+
     // --- Rapor satırları: yalnız gömülü verisi olan kayıt
     const rc = T.emptyCaseForTest({ id: 'cEmb' });
     const m1 = T.emptyMaterialForTest({ id: 'e1', fileName: 'a.m4a' });
@@ -4081,14 +4145,25 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     const erows = T.embeddedRows(rc);
     eq('gömülü satır sayısı', erows.length, 1);
     eq('gömülü satır takma adı', erows[0][0], 'KAYIT-01');
-    eq('gömülü satır kaynak', erows[0][3], 'MP4/M4A');
+    eq('gömülü satır kaynak', erows[0][5], 'MP4/M4A');
+    eq('gömülü satır kayıt zamanı biçimli', erows[0][1], '12.03.2026 14:20');
+    eq('gömülü satır kodlama boş', erows[0][2], '—');
+    eq('gömülü satır yazılım', erows[0][4], 'PhoneRecorder 2.0');
 
     // --- Şema: gömülü alan ve rapor anahtarı korunur
     const normM = __schemaMod.normalizeMaterial({ ...T.emptyMaterialForTest({ id: 'e3' }), origin: { embedded: { recordingAt: 'R', software: 'S' } } });
     eq('şema gömülü metadata korur', normM.origin.embedded.recordingAt + '/' + normM.origin.embedded.software, 'R/S');
-    eq('rapor anahtarı varsayılan kapalı', __schemaMod.emptyCase({}).report.includeEmbedded, false);
+    eq('şema okuyucu sürümü', normM.origin.embedded.reader, 0);
+    eq('rapor anahtarı varsayılan AÇIK', __schemaMod.emptyCase({}).report.includeEmbedded, true);
+    eq('açık seçim işareti varsayılan kapalı', __schemaMod.emptyCase({}).report.embeddedExplicit, false);
     const normC = __schemaMod.normalizeCase({ ...T.emptyCaseForTest({ id: 'e4' }), report: { includeEmbedded: true } });
     eq('rapor anahtarı korunur', normC.report.includeEmbedded, true);
+    const normOff = __schemaMod.normalizeCase({
+      ...T.emptyCaseForTest({ id: 'e5' }),
+      report: { includeEmbedded: false, embeddedExplicit: true }
+    });
+    eq('bilinçli kapatma korunur', normOff.report.includeEmbedded, false);
+    eq('eski dosya varsayılana çekilir', __schemaMod.normalizeCase({ ...T.emptyCaseForTest({ id: 'e6' }), report: { includeEmbedded: false } }).report.includeEmbedded, true);
   }
 }
 
@@ -5139,10 +5214,12 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const store = T.store;
   for (const k of ['akis.autoMeasure', 'akis.autoEmbedded', 'akis.autoSpeakers']) store.removeItem(k);
   eq('otomatik ölçüm varsayılan açık', T.autoMeasurePref(), true);
-  eq('gömülü otomatik varsayılan kapalı', T.autoEmbeddedPref(), false);
+  eq('gömülü otomatik varsayılan AÇIK', T.autoEmbeddedPref(), true);
   eq('ön-atama varsayılan kapalı', T.autoSpeakersPref(), false);
   store.setItem('akis.autoMeasure', '0');
   eq('ölçüm kapatılabilir', T.autoMeasurePref(), false);
+  store.setItem('akis.autoEmbedded', '0');
+  eq('gömülü kapatılabilir', T.autoEmbeddedPref(), false);
   store.setItem('akis.autoEmbedded', '1');
   eq('gömülü açılabilir', T.autoEmbeddedPref(), true);
   store.setItem('akis.autoSpeakers', '1');
@@ -7984,7 +8061,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     physicalItems: 'index,type,label,serial,seal,condition,related,returned',
     custodyLog: 'material,time,event,detail',
     notationKey: 'symbol,meaning',
-    embedded: 'name,recordingAt,software,source',
+    embedded: 'name,recordingAt,encodingAt,releaseAt,software,source',
     integrity: 'name,sha256,verify,log'
   };
   for (const [table, keys] of Object.entries(expect)) {
@@ -8161,31 +8238,42 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     ]
   }];
 
-  // 2) Ağaç: cihaz/klasör/dosya; düz envanter listesi değil.
-  const lines = T.materialTreeLines(c);
+  // 2) Maddi unsurlar: cihaz/ortam düzeyi ÖZET (tam dosya ağacı DEĞİL).
+  const lines = T.materialSummaryLines(c);
   const joined = lines.join('\n');
-  eq('ağaç zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
-  eq('ağaç fizikî dosya özeti', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
-  eq('ağaç cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
-  eq('ağaç ilgili ses kaydı takma ad', joined.includes('→ ilgili ses kaydı: KAYIT-01'), true);
-  eq('ağaç dijital ortam', joined.includes('Dijital ortam'), true);
-  eq('ağaç klasör', joined.includes('ses/'), true);
-  eq('ağaç dosya + boyut', /k1\.wav · /.test(joined), true);
-  eq('ağaç girintili (metin ağacı)', lines.some((l) => /^ {2}• /.test(l)), true);
-  // TEKNİK ENVANTER TABLOSU ile karışmaz: SHA-256 / biçim sütunu ağaçta yok.
-  eq('ağaçta SHA-256 yok', /[0-9a-f]{64}/.test(joined), false);
+  eq('özet zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
+  eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
+  eq('özet cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
+  eq('özet ilgili ses kaydı takma ad', joined.includes('→ ilgili ses kaydı: KAYIT-01'), true);
+  eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), true);
+  eq('özet dosya ağacı taşımaz', joined.includes('ses/'), false);
 
-  // 3) Kapatılan sütun ağaçta da görünmez (Senaryo 67 sözleşmesi).
+  // 3) Dizin ağacı "Dosya teknik envanteri" bölümünde: tüm dosyalar + boyut.
+  const inv = T.caseInventoryTreeLines(c);
+  const invJoined = inv.join('\n');
+  eq('envanter ağacı klasör', invJoined.includes('ses/'), true);
+  eq('envanter ağacı ses dosyası', /k1\.wav · /.test(invJoined), true);
+  eq('envanter ağacı ses dışı dosya', invJoined.includes('bilgi.txt'), true);
+  eq('envanter ağacında SHA-256 yok', /[0-9a-f]{64}/.test(invJoined), false);
+
+  // 3b) Ses dosyası raporda takma adla görünür (gizlilik).
+  const cAlias = { ...c, materials: [{ id: 'm1', name: 'k1.wav', fileName: 'k1.wav' }] };
+  const aliasTree = T.caseInventoryTreeLines(cAlias).join('\n');
+  eq('envanter ağacı ses dosyasını takma adla yazar', aliasTree.includes('KAYIT-01'), true);
+  eq('envanter ağacı özgün ses adını yazmaz', aliasTree.includes('k1.wav'), false);
+
+  // 4) Kapatılan sütun özette de görünmez (Senaryo 67 sözleşmesi).
   const cOff = { ...c, report: { columns: { physicalItems: { serial: false } } } };
-  eq('seri no kapalıysa ağaçta yok', T.materialTreeLines(cOff).join('\n').includes('SN-111'), false);
+  eq('seri no kapalıysa özette yok', T.materialSummaryLines(cOff).join('\n').includes('SN-111'), false);
 
-  // 4) Kayıt yoksa UYDURMA yok; s3 dürüst cümle basar.
-  eq('kayıt yoksa ağaç boş', T.materialTreeLines(T.emptyCaseForTest({ id: 'e402' })).length, 0);
+  // 5) Kayıt yoksa UYDURMA yok; s3 dürüst cümle basar.
+  eq('kayıt yoksa özet boş', T.materialSummaryLines(T.emptyCaseForTest({ id: 'e402' })).length, 0);
+  eq('kayıt yoksa envanter ağacı boş', T.caseInventoryTreeLines(T.emptyCaseForTest({ id: 'e402' })).length, 0);
 
-  // 5) Satır sınırı: çok büyük ağaç kısaltılır, sessizce kesilmez.
+  // 6) Satır sınırı: çok büyük ağaç kısaltılır, sessizce kesilmez.
   const big = T.emptyCaseForTest({ id: 'b402' });
   big.disks = [{ id: 'dk2', device: { model: 'X' }, files: Array.from({ length: 200 }, (_, i) => ({ name: `f${i}.wav`, relPath: `ses/f${i}.wav`, role: 'audio', sizeBytes: 1 })) }];
-  const bigLines = T.materialTreeLines(big);
+  const bigLines = T.caseInventoryTreeLines(big);
   eq('ağaç satır sınırı', bigLines.length <= T.MATERIAL_TREE_MAX_LINES + 2, true);
   eq('kısaltma söylenir', bigLines.join('\n').includes(T.REPORT_TEXT.materialTreeTruncated), true);
 

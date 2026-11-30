@@ -533,6 +533,7 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
     deliveredByRegistry: 'K-77',
     deliveredAt: '2026-11-21',
     deliveryPlace: 'Ankara 3. Sulh Ceza Mahkemesi',
+    fileTimes: { createdAt: '2023-11-02T14:33:12', modifiedAt: '2023-11-03T09:05:00', accessedAt: '' },
     acquisition: {
       schema: 'akis.delil.v1',
       acquiredAt: '2026-11-22T10:15:00+03:00',
@@ -561,6 +562,9 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
   // v2.212 — teslim zinciri: eden + sicil, yer, tarih.
   checkShared('teslim eden + sicil', 'Mehmet Kaya · K-77', H, U, D);
   checkShared('teslim yeri', 'Ankara 3. Sulh Ceza Mahkemesi', H, U, D);
+  // v2.419 — gözlenen dosya zamanları ayrı tabloda, üç çıktıda aynı.
+  checkShared('dosya zamanı başlığı', REPORT_TEXT.fileTimeHeading, H, U, D);
+  checkShared('gözlenen dosya zamanı', '02.11.2023 14:33', H, U, D);
   // v2.213 — CİHAZ ve ETİKET ayrı sütun.
   checkShared('cihaz etiketi ayrı sütun', 'DELIL-7', H, U, D);
   // v2.213 — kayıt cihazı/tarihi bilinmiyorsa "bilinmiyor" yazılır.
@@ -634,12 +638,12 @@ console.log('\n[Senaryo 16] gömülü metadata (cihaz beyanı) aç/kapa');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('gömülü başlık', SEC_TITLE.embeddedInfo, H, U, D);
   checkShared('gömülü açıklama', REPORT_TEXT.embeddedIntro, H, U, D);
-  checkShared('gömülü kayıt zamanı', '2026-03-12T14:20:00.000Z', H, U, D);
+  checkShared('gömülü kayıt zamanı', '12.03.2026 14:20', H, U, D);
   checkShared('gömülü yazılım', 'PhoneRecorder 2.0', H, U, D);
   checkShared('gömülü kaynak', 'MP4/M4A', H, U, D);
 
   const off = withMaterial();
-  off.report = { ...(off.report || {}), includeEmbedded: false };
+  off.report = { ...(off.report || {}), includeEmbedded: false, embeddedExplicit: true };
   off.materials[0].origin = { ...(off.materials[0].origin || {}), embedded: c.materials[0].origin.embedded };
   const H2 = htmlText(off), U2 = await udfText(off), D2 = await docxText(off);
   check(

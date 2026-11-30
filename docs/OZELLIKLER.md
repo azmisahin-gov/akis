@@ -1,4 +1,4 @@
-# Özellikler (v2.417 — mevcut durum)
+# Özellikler (v2.420 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,10 +6,31 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Maddi unsurlar ve dosya envanteri (v2.420)
+- **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Tam dosya ağacı burada yoktur.
+- **Dosya teknik envanteri:** tüm dosyaların (ses + ses dışı) dizin ağacı + boyut, ardından ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256).
+- **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…) yazılır; “Raporda kayıt adları” ayarına uyar.
+- **Sınır:** ağaç 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı elle yüklemede “dizin ağacı yok” denir.
+
+## Delil edinme bilgisi ve tekrar temizliği (v2.419)
+
+- **Kalıcı panel:** Kayıt bilgileri → “Delil edinme (paket beyanı)” ortam (model/etiket/seri/kapasite), kopya türü, araç, write-blocker, operatör, alınma, paket doğrulaması, paket/dosya yolu ve dosya zamanlarını gösterir. Paket dışı kayıtta “edinme tutanağı yok” der.
+- **Tek sahiplik:** ortam etiketi yalnız “Kayıt kökeni”nde; model/seri yalnız “Delil edinme”de. Aynı değer iki tabloda tekrarlanmaz.
+- **Adlar:** “DELİL ORTAMI” kaynak disk/USB/SD’dir (kayıt cihazı değil); “PAKET DOĞRULAMASI” SHA-256 paket kontrolüdür; kayıt cihazı/tarihi “(beyan)” etiketlidir.
+- **Dosya zamanları:** raporda ayrı tablo (KAYIT · OLUŞTURULMA · DEĞİŞTİRİLME · ERİŞİM); kayıt zamanı değildir; sütunlar kapatılabilir.
+
+## Gömülü dosya bilgileri (v2.418)
+
+- **Okunan biçimler:** MP4/M4A `mvhd`/`©day`/`©too`; ID3v2.2 (`TYE`/`TDA`/`TIM`/`TSS`), ID3v2.3 (`TYER`/`TDAT`/`TIME`/`TSSE`), ID3v2.4 (`TDRC`/`TDEN`/`TDRL`/`TSSE`); WAV `bext` ve `LIST-INFO` (ses verisinden **sonra** yazılmışsa kuyruk taramasıyla); streaming/RF64/BW64 WAV; FLAC Vorbis `DATE`/`ENCODER`. Konteyner **bayt imzasından** tanınır; uzantıya güvenilmez.
+- **Okuma durumu:** `Kayıt bilgileri → Gömülü metadata` satırı “Okunmadı” / “Okundu (WAV) — dosyada gömülü metadata bulunamadı” / “kayıt: … · okundu …” ayrımını yazar. “Dosyadan oku” düğmesi her zaman yeniden okur.
+- **Otomatik tamamlama:** `embedded.reader` sürümü eskiyse dosya açılışında ve çözümleme sırasında bir kez yeniden okunur; sonuç işlem günlüğüne yazılır.
+- **Rapor:** “Dosyaya gömülü bilgiler” bölümü **varsayılan açık**; 6 sütun: KAYIT · KAYIT ZAMANI (beyan) · KODLAMA ZAMANI (beyan) · SÜRÜM (beyan) · YAZILIM (beyan) · KAYNAK. Bilinçli kapatma `report.embeddedExplicit` ile korunur.
+- **Sınır:** Etiket **beyandır**, doğrulanmış kayıt zamanı değildir; kullanıcı beyanı alanlarına otomatik yazılmaz. RIFF tarihi `2024:05:01` doğru çözülür (`metaDateMs`); dosya zamanıyla çelişki uyarısı 1 gün toleransla çalışır.
+
 ## Çözümleme sonrası otomatik hazırlık (v2.417)
 
 - **Ayarlar → Model → Otomatik ölçüm** (varsayılan açık): çözümleme bitince seviye/kırpılma, gürültü tabanı, SNR, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Ses **bir kez** çözülür; sonuç işlem günlüğüne yazılır; hata ölçüm panelinde ve günlükte görünür.
-- **Gömülü bilgileri rapora otomatik dahil et** (varsayılan kapalı): dosyadan okunan cihaz beyanını rapora ekler; rapor hazırlığındaki tek tıkla da açılır.
+- **Gömülü bilgileri rapora dahil et** (v2.418’den beri varsayılan açık): dosyadan okunan etiket raporda görünür; bilirkişi kapatabilir.
 - **Anonim konuşmacı ön-ataması** (varsayılan kapalı): boş bölümleri S1/S2… gruplarına ayırır; kimlik tespiti değildir; ilk seferde yaklaşık 97 MB model indirir. Mevcut atamalar korunur.
 - **Geçersizleştirme:** bölüm zamanı değişince sessizlik ve perde; konuşmacı değişince perde sıfırlanır; gerektiğinde yeniden ölçülür.
 - **Sınır:** spektrogram “incelendi” beyanı, bölüm onayı, sorular/cevaplar ve uzman metinleri otomatikleştirilmez.
@@ -1075,11 +1096,12 @@ Araç **Ses → Edinme aracını indir** ile tek zip olarak iner
   paketteki TÜM dosyaları (ses + ses dışı) klasör ağacıyla gösterir; arama ve
   paket seçimi vardır. Ses satırı ilgili kaydı açar. Envanter `case.disks[].files`
   alanında tutulur (ad, yol, boyut, SHA-256, rol, materyal bağı).
-- **Gömülü metadata — cihaz beyanı (v2.217):** MP4/M4A `mvhd`/`©day`/`©too`,
-  ID3v2.3/2.4 `TDRC`/`TDEN`/`TDRL`/`TSSE`, WAV `bext`/`LIST-INFO`, FLAC Vorbis
+- **Gömülü metadata — cihaz beyanı (v2.217, genişletildi v2.418):** MP4/M4A
+  `mvhd`/`©day`/`©too`, ID3v2.2/2.3/2.4 tarih ve yazılım alanları, WAV
+  `bext`/`LIST-INFO` (kuyruk dahil), streaming/RF64/BW64 WAV, FLAC Vorbis
   `DATE`/`ENCODER` okunur. `origin.embedded` alanında saklanır. **Beyandır**;
-  doğrulanmaz. Rapora **varsayılan kapalı** (`report.includeEmbedded`); Rapor
-  görünümündeki anahtarla açılır. Kapalıyken bölüm çizilmez.
+  doğrulanmaz. Rapora **varsayılan açık** (`report.includeEmbedded`); bilinçli
+  kapatma `report.embeddedExplicit` ile korunur. Kapalıyken bölüm çizilmez.
 - **Gözlenen dosya zamanları (v2.216):** her dosyanın oluşturulma/değiştirilme/
   erişim zamanı `origin.fileTimes` alanına yazılır. Bunlar **kayıt zamanı
   değildir**; rapor köken tablosunun altında bu sınırı yazar.

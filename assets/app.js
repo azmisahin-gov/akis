@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.417';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.417';
-import { HELP_HTML } from './help-content.js?v=2.417';
+} from './schema.js?v=2.420';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.420';
+import { HELP_HTML } from './help-content.js?v=2.420';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.417';
+const APP_VERSION = '2.420';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -269,10 +269,16 @@ const REPORT_TEXT = {
   expertFieldHeading: 'UZMANLIK ALANI',
   defaultTitle: 'Bilirkişi',
   defaultInventoryIntro:
-    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır. Dijital dosyaların teknik özellikleri ayrı “Dosya teknik envanteri” bölümünde gösterilmiştir.',
+    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır. Dizin ağacı ve dijital dosyaların teknik özellikleri ayrı “Dosya teknik envanteri” bölümünde gösterilmiştir.',
   inventoryPointer:
-    'Dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
-  fileInventoryIntro: 'İncelemeye sunulan dijital dosyaların teknik özellikleri aşağıdaki tabloda gösterilmiştir.',
+    'Dizin ağacı (tüm dosyalar) ile dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
+  inventoryTreeHeading: 'DİZİN VE DOSYA AĞACI (delil paketinden)',
+  inventoryTreeNote:
+    'Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.',
+  inventoryTreeEmpty:
+    'Dizin ağacı yok: kayıtlar delil paketi dışında (elle) eklendiği için kaynak dizin yapısı bulunmuyor.',
+  fileInventoryIntro:
+    'İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   notationKeyIntro: 'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
@@ -300,22 +306,31 @@ const REPORT_TEXT = {
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   originIntro:
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
-  originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI', 'KAYIT TARİHİ'],
+  originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI (beyan)', 'KAYIT TARİHİ (beyan)'],
   originUnknown: 'bilinmiyor',
   originEmpty: '—',
   // v2.216: gözlenen dosya zamanları KAYIT zamanı değildir; raporda açıkça yazar.
   originFileTimeNote:
     'Ortamdaki dosya zamanları (oluşturulma/değiştirilme/erişim) yalnız edinme sırasında okunan gözlemlerdir; kayıt zamanı değildir. Kopyalama, dosya sistemi ve saat dilimi bu değerleri değiştirebilir. Kayıt cihazı ve kayıt tarihi yalnız beyan varsa yazılır; yoksa “bilinmiyor” yazar.',
+  fileTimeHeading: 'Ortamdan gözlenen dosya zamanları (kayıt zamanı değildir)',
+  fileTimeHeaders: ['KAYIT', 'OLUŞTURULMA', 'DEĞİŞTİRİLME', 'ERİŞİM'],
   // DELİL EDİNME (v2.208): yalnız delil paketinden gelen kayıtlar için.
   // v2.212: metin ürün kimliği taşımaz ("uygulama", marka adı yok). Cihaz
   // bilgisi edinme tutanağındaki BEYANDIR; cihaz bu ortamda okunmaz.
   acqIntro:
-    'Aşağıdaki bilgiler, delilin alındığı cihazdan edinme aracıyla çıkarılan tutanağa dayanır. Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. "Doğrulandı" yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa "Doğrulanamadı" yazılır.',
-  acqHeaders: ['KAYIT', 'CİHAZ', 'ETİKET', 'SERİ NO', 'YÖNTEM', 'ARAÇ', 'OPERATÖR', 'ALINMA', 'DOĞRULAMA'],
+    'Aşağıdaki bilgiler, delilin alındığı dijital ortamdan edinme aracıyla çıkarılan tutanağa dayanır. “Delil ortamı” kaydın alındığı disk/USB/SD karttır; kayıt cihazı değildir (kayıt cihazı ve tarihi yalnız beyan varsa “Kayıt kökeni” tablosunda yazar). Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. “Doğrulandı” yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa “Doğrulanamadı” yazılır.',
+  acqHeaders: ['KAYIT', 'DELİL ORTAMI', 'ETİKET', 'SERİ NO', 'YÖNTEM', 'ARAÇ', 'OPERATÖR', 'ALINMA', 'PAKET DOĞRULAMASI'],
   // GÖMÜLÜ METADATA (v2.217): yalnız kullanıcı açarsa rapora girer.
   embeddedIntro:
     'Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz.',
-  embeddedHeaders: ['KAYIT', 'KAYIT ZAMANI (beyan)', 'YAZILIM (beyan)', 'KAYNAK'],
+  embeddedHeaders: [
+    'KAYIT',
+    'KAYIT ZAMANI (beyan)',
+    'KODLAMA ZAMANI (beyan)',
+    'SÜRÜM (beyan)',
+    'YAZILIM (beyan)',
+    'KAYNAK'
+  ],
   // TARAFSIZLIK BEYANI (v2.341): 56.12 künyesindeki alan "hâl beyanı"dır
   // (engel bulunmadığı / varsa açıklama ve bildirilen merci). Taahhüt metni
   // DEĞİLDİR; uygulama kendiliğinden beyan yazmaz.
@@ -410,7 +425,7 @@ Object.assign(REPORT_TEXT, {
   materialTreeEmpty:
     'Fizikî materyal teslim kaydı bulunmamaktadır. Dosya yalnız elektronik (UYAP) erişimle incelendiyse bu bölüm boş kalır; bu bir eksiklik değildir. İncelenen dijital dosyalar “Dosya teknik envanteri” bölümünde listelenmiştir.',
   materialTreeTruncated:
-    '… (daha fazla dosya var; tam liste “Dosya teknik envanteri” bölümündedir.)',
+    '… (daha fazla dosya var; tam liste delil paketindedir.)',
   physicalOpeningTitle: 'ZARF AÇMA VE MATERYAL SAYIM TUTANAĞI',
   physicalOpeningIntro:
     'Teslim alınan fizikî dosya ve/veya materyallerin zarfı aşağıdaki bilgilerle açılmış ve sayılmıştır. Yalnız girilen bilgi basılır; boş alan “—” olarak görünür ve uydurma yapılmaz.',
@@ -3831,6 +3846,7 @@ function materialCardHtml(m) {
       <div class="card-pane ${tab === 'record' ? 'on' : ''}" data-pane="record" role="tabpanel">
         <div class="pane-section"><div class="pane-title">Kayıt bilgileri</div><div id="record-panel-${esc(m.id)}">${recordPanelHtml(m)}</div></div>
         <div class="pane-section"><div class="pane-title">Kayıt kökeni ve teslim zinciri (beyan)<span class="info-i" tabindex="0" data-tip="Kaydın hangi ortamdan geldiğini ve nasıl teslim edildiğini belgeler. Uzman beyanına dayanır; uygulama ortamı kendiliğinden tespit etmez. Bu alanlar bir ölçüm değildir.">i</span></div><div id="origin-panel-${esc(m.id)}">${originPanelHtml(m)}</div></div>
+        <div class="pane-section"><div class="pane-title">Delil edinme (paket beyanı)<span class="info-i" tabindex="0" data-tip="Delil paketinden (delil.json/disk.json) okunan edinme bilgisidir: kaynak ortam, kopya türü, araç, operatör, alınma zamanı, paket doğrulaması ve gözlenen dosya zamanları. Cihaz bu ortamda okunmaz; beyandır.">i</span></div><div id="acq-panel-${esc(m.id)}">${acquisitionPanelHtml(m)}</div></div>
       </div>
     </div>
     ${narrowBarHtml(m)}`;
@@ -6111,8 +6127,68 @@ async function measureSpeakerPitch(m) {
 // Çözümleme sonrası DETERMİNİSTİK ölçümler: seviye, sessizlik, (konuşmacı
 // varsa) perde. Ses BİR kez çözülür. Spektrogram beyanı, onay ve uzman
 // metinleri otomatikleştirilmez. Hata sessiz kalmaz: günlüğe ve ekrana yazılır.
+// Gömülü metadata'yı gerekiyorsa okur. `reader` sürümü eskiyse yeniden okunur;
+// böylece düzeltilen ayrıştırıcı eski "boş" kayıtlara da girer.
+async function ensureEmbeddedRead(m) {
+  if (!m || !m.origin) return false;
+  const e = m.origin.embedded;
+  if (e && e.readAt && Number(e.reader) >= EMBEDDED_READER) return false;
+  const c = currentCase();
+  if (!c) return false;
+  const blob = await getAudioBlob(c, m);
+  if (!blob) return false;
+  m.origin = m.origin || {};
+  m.origin.embedded = await audioEmbedded(blob);
+  logEvent(
+    m,
+    'Gömülü metadata okundu',
+    embeddedSummary(m.origin.embedded) || 'Dosyada gömülü metadata bulunamadı.'
+  );
+  return true;
+}
+// Eski/okunmamış kayıtlar için sessiz arka plan tamamlama. Her dosya bir kez
+// okunur; hata kullanıcıyı kilitlemez, konsola ve günlüğe yazılır.
+const embeddedBackfillBusy = new Set();
+async function backfillEmbedded(c) {
+  if (!c || embeddedBackfillBusy.has(c.id)) return;
+  const pending = (c.materials || []).filter((m) => {
+    const e = m && m.origin && m.origin.embedded;
+    return !e || !e.readAt || Number(e.reader) < EMBEDDED_READER;
+  });
+  if (!pending.length) return;
+  embeddedBackfillBusy.add(c.id);
+  try {
+    let changed = 0;
+    for (const m of pending) {
+      try {
+        if (await ensureEmbeddedRead(m)) changed += 1;
+      } catch (e) {
+        console.warn('Gömülü metadata okunamadı', e);
+      }
+    }
+    if (!changed) return;
+    persist();
+    renderAudioList();
+    renderOverview();
+    if (currentCase() === c) {
+      for (const m of pending) {
+        const host = $(`#origin-panel-${m.id}`);
+        if (host) host.innerHTML = originPanelHtml(m);
+      }
+    }
+  } finally {
+    embeddedBackfillBusy.delete(c.id);
+  }
+}
 async function autoMeasureMaterial(m) {
-  if (!m || !((m.segments || []).length)) return { skipped: true, reason: 'no-segments' };
+  if (!m) return { skipped: true, reason: 'no-material' };
+  // Gömülü etiket ölçümden bağımsızdır; bölüm olmasa da okunur.
+  try {
+    if (await ensureEmbeddedRead(m)) persist();
+  } catch (e) {
+    console.warn('Gömülü metadata okunamadı', e);
+  }
+  if (!((m.segments || []).length)) return { skipped: true, reason: 'no-segments' };
   const needLevels = !(m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA);
   const needSilence = (m.segments || []).some(
     (s) => !(s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA)
@@ -10228,7 +10304,7 @@ function autoMeasurePref() {
   return autoBoolPref(AUTO_MEASURE_KEY, true);
 }
 function autoEmbeddedPref() {
-  return autoBoolPref(AUTO_EMBEDDED_KEY, false);
+  return autoBoolPref(AUTO_EMBEDDED_KEY, true);
 }
 function autoSpeakersPref() {
   return autoBoolPref(AUTO_SPEAKERS_KEY, false);
@@ -11485,8 +11561,10 @@ function delilOriginFromPack(pack) {
   const model = String(d.model || '');
   const isCard = /sd|mmc|card reader/i.test(bus + ' ' + model);
   const isRemovable = d.removable === true || /usb/i.test(bus);
-  // Etiket (varsa) önce gelir; yoksa uydurulmaz.
-  const label = [d.label, d.model, d.serial].filter(Boolean).join(' · ');
+  // Ortam etiketi YALNIZ etikettir; model/seri "Delil edinme" tablosunda ayrı
+  // sütunlardadır. Aynı değeri iki tabloda tekrarlamak yerine tek sahip kuralı
+  // uygulanır (v2.419). Etiket yoksa boş kalır; uydurulmaz.
+  const label = String(d.label || '').trim();
   const tool = delilToolText(meth.tool);
   const wb = meth.hardwareWriteBlocker ? 'donanım write-blocker: evet' : 'donanım write-blocker: hayır';
   return {
@@ -11545,12 +11623,32 @@ function delilStateLabel(state) {
   );
 }
 // Gömülü metadata satırları (cihaz beyanı). Değer yoksa satır yazılmaz.
+// Gömülü tarihleri rapor biçimine çevirir. RIFF INFO tarihi `2024:05:01`
+// biçimindedir; ISO değerler `niceDateTime` ile yazılır. Çözülemeyen değer
+// HAM kalır (uydurma yok).
+function metaDateText(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  const m = s.match(/^(\d{4}):(\d{2}):(\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?$/);
+  if (m) {
+    const d = `${m[3]}.${m[2]}.${m[1]}`;
+    return m[4] ? `${d} ${m[4]}:${m[5]}` : d;
+  }
+  return niceDateTime(s);
+}
 function embeddedRows(c) {
   const out = [];
   for (const m of (c && c.materials) || []) {
     const e = m.origin && m.origin.embedded;
     if (!e || !embeddedSummary(e)) continue;
-    out.push([reportRecordName(c, m), e.recordingAt || '—', e.software || '—', e.source || '—']);
+    out.push([
+      reportRecordName(c, m),
+      metaDateText(e.recordingAt) || '—',
+      metaDateText(e.encodingAt) || '—',
+      metaDateText(e.releaseAt) || '—',
+      e.software || '—',
+      e.source || e.container || '—'
+    ]);
   }
   return out;
 }
@@ -11660,7 +11758,30 @@ async function audioTech(blob, name) {
 // ===== GÖMÜLÜ METADATA (CİHAZ BEYANI) — v2.217 ========================
 // Dosyanın KENDİ metadata'sıdır: doğrulanmamıştır, değiştirilebilir ve cihazın
 // saat ayarı yanlış olabilir. Bu yüzden "kayıt zamanı" DEĞİL, "cihaz beyanı"dır.
-const EMBEDDED_EMPTY = { source: '', recordingAt: '', encodingAt: '', releaseAt: '', software: '' };
+const EMBEDDED_EMPTY = {
+  source: '',
+  container: '',
+  recordingAt: '',
+  encodingAt: '',
+  releaseAt: '',
+  software: '',
+  readAt: '',
+  reader: 0
+};
+// Okuyucu sürümü: ayrıştırıcı iyileştikçe artar. Eski "boş" okumalar bu sürüm
+// görülünce yeniden denenir; aksi hâlde düzeltilen ayrıştırıcı eski kayda girmez.
+const EMBEDDED_READER = 2;
+// ID3 tarih parçaları: TYER (yyyy), TDAT (ddMM), TIME (HHmm).
+function id3DateText(year, ddat, time) {
+  const y = String(year || '').trim().slice(0, 4);
+  if (!/^\d{4}$/.test(y)) return '';
+  const dm = String(ddat || '').trim().match(/^(\d{2})(\d{2})$/);
+  const tm = String(time || '').trim().match(/^(\d{2})(\d{2})$/);
+  let out = y;
+  if (dm) out += `-${dm[2]}-${dm[1]}`;
+  if (tm) out += `${dm ? ' ' : '-01-01 '}${tm[1]}:${tm[2]}`;
+  return out;
+}
 function embeddedText(bytes, encoding) {
   const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes || []);
   const clean = (t) => String(t || '').replace(/\u0000+$/g, '').trim();
@@ -11684,20 +11805,56 @@ function mp4EpochToIso(sec) {
   }
 }
 function parseId3v2(buf) {
-  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf || []);
+  const raw = buf instanceof Uint8Array ? buf : new Uint8Array(buf || []);
   const out = {};
-  if (u8.length < 10 || u8[0] !== 0x49 || u8[1] !== 0x44 || u8[2] !== 0x33) return out;
-  const ver = u8[3];
-  if (ver < 3) return out; // v2.2 çerçeve kimliği farklı
-  const flags = u8[5];
-  const size = ((u8[6] & 0x7f) << 21) | ((u8[7] & 0x7f) << 14) | ((u8[8] & 0x7f) << 7) | (u8[9] & 0x7f);
-  let off = 10;
-  const end = Math.min(u8.length, 10 + size);
-  if (flags & 0x40 && off + 4 <= end) {
-    const eh = ((u8[off] & 0x7f) << 21) | ((u8[off + 1] & 0x7f) << 14) | ((u8[off + 2] & 0x7f) << 7) | (u8[off + 3] & 0x7f);
-    off += 4 + eh;
+  if (raw.length < 10 || raw[0] !== 0x49 || raw[1] !== 0x44 || raw[2] !== 0x33) return out;
+  const ver = raw[3];
+  if (ver < 2) return out;
+  const flags = raw[5];
+  const size = ((raw[6] & 0x7f) << 21) | ((raw[7] & 0x7f) << 14) | ((raw[8] & 0x7f) << 7) | (raw[9] & 0x7f);
+  const end = Math.min(raw.length, 10 + size);
+  let body = raw.subarray(10, end);
+  if (flags & 0x80) {
+    const tmp = new Uint8Array(body.length);
+    let n = 0;
+    for (let i = 0; i < body.length; i++) {
+      tmp[n++] = body[i];
+      if (body[i] === 0xff && body[i + 1] === 0x00) i++;
+    }
+    body = tmp.subarray(0, n);
   }
-  while (off + 10 <= end) {
+  const u8 = body;
+  const fields = {};
+  const textOf = (start, len) =>
+    len > 0 && start + len <= u8.length ? embeddedText(u8.subarray(start, start + len), u8[start]) : '';
+  if (ver === 2) {
+    let off = 0;
+    while (off + 6 <= u8.length) {
+      const id = String.fromCharCode(u8[off], u8[off + 1], u8[off + 2]);
+      if (!/^[A-Z0-9]{3}$/.test(id)) break;
+      const fsize = (u8[off + 3] << 16) | (u8[off + 4] << 8) | u8[off + 5];
+      const fstart = off + 6;
+      if (fsize <= 0 || fstart + fsize > u8.length) break;
+      const txt = textOf(fstart + 1, fsize - 1);
+      if (txt) fields[id] = txt;
+      off = fstart + fsize;
+    }
+    out.source = 'ID3v2.2';
+    out.recordingAt = id3DateText(fields.TYE, fields.TDA, fields.TIM);
+    if (fields.TSS) out.software = fields.TSS;
+    else if (fields.TEN) out.software = fields.TEN;
+    if (fields.TOR) out.releaseAt = fields.TOR;
+    return out;
+  }
+  let off = 0;
+  if (flags & 0x40 && off + 4 <= u8.length) {
+    const eh =
+      ver === 4
+        ? ((u8[off] & 0x7f) << 21) | ((u8[off + 1] & 0x7f) << 14) | ((u8[off + 2] & 0x7f) << 7) | (u8[off + 3] & 0x7f)
+        : ((u8[off] << 24) | (u8[off + 1] << 16) | (u8[off + 2] << 8) | u8[off + 3]) >>> 0;
+    off += 4 + Math.max(0, eh);
+  }
+  while (off + 10 <= u8.length) {
     const id = String.fromCharCode(u8[off], u8[off + 1], u8[off + 2], u8[off + 3]);
     if (!/^[A-Z0-9]{4}$/.test(id)) break;
     const fsize =
@@ -11705,17 +11862,22 @@ function parseId3v2(buf) {
         ? ((u8[off + 4] & 0x7f) << 21) | ((u8[off + 5] & 0x7f) << 14) | ((u8[off + 6] & 0x7f) << 7) | (u8[off + 7] & 0x7f)
         : ((u8[off + 4] << 24) | (u8[off + 5] << 16) | (u8[off + 6] << 8) | u8[off + 7]) >>> 0;
     const fstart = off + 10;
-    if (fsize <= 0 || fstart + fsize > end) break;
-    if (id === 'TDRC' || id === 'TDEN' || id === 'TDRL' || id === 'TSSE') {
-      const txt = embeddedText(u8.subarray(fstart + 1, fstart + fsize), u8[fstart]);
-      if (id === 'TDRC') out.recordingAt = txt;
-      else if (id === 'TDEN') out.encodingAt = txt;
-      else if (id === 'TDRL') out.releaseAt = txt;
-      else out.software = txt;
+    if (fsize <= 0 || fstart + fsize > u8.length) break;
+    const compressed = ver === 4 ? (u8[off + 8] & 0x08) !== 0 : (u8[off + 8] & 0x80) !== 0;
+    const encrypted = ver === 4 ? (u8[off + 8] & 0x04) !== 0 : (u8[off + 8] & 0x40) !== 0;
+    if (!compressed && !encrypted) {
+      const txt = textOf(fstart + 1, fsize - 1);
+      if (txt) fields[id] = txt;
     }
     off = fstart + fsize;
   }
   out.source = `ID3v2.${ver}`;
+  const year = fields.TYER || (fields.TDRC ? String(fields.TDRC).slice(0, 4) : '');
+  out.recordingAt = fields.TDRC || id3DateText(year, fields.TDAT, fields.TIME);
+  if (fields.TDEN) out.encodingAt = fields.TDEN;
+  if (fields.TDRL) out.releaseAt = fields.TDRL;
+  if (fields.TSSE) out.software = fields.TSSE;
+  else if (fields.TENC) out.software = fields.TENC;
   return out;
 }
 function parseMp4Meta(buf) {
@@ -11770,7 +11932,7 @@ function parseWavMeta(buf) {
   const out = {};
   if (u8.length < 12) return out;
   const tag = (o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
-  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return out;
+  if (!['RIFF', 'RF64', 'BW64'].includes(tag(0)) || tag(8) !== 'WAVE') return out;
   const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
   const field = (o, n) => embeddedText(u8.subarray(o, o + n), 0).replace(/\u0000/g, '').trim();
   let o = 12;
@@ -11778,6 +11940,17 @@ function parseWavMeta(buf) {
     const id = tag(o);
     const size = dv.getUint32(o + 4, true);
     const body = o + 8;
+    // 0 / 0xFFFFFFFF = bilinmeyen veya streaming boyut (RF64 data dahil).
+    // Sonraki chunk'lar bu tamponda aranır; büyük dosyada kuyruk taraması devralır.
+    if (size === 0 || size === 0xffffffff) {
+      if (id === 'data') {
+        const tail = parseWavMetaTail(u8.subarray(o));
+        for (const k of ['recordingAt', 'encodingAt', 'releaseAt', 'software', 'source']) {
+          if (!out[k] && tail[k]) out[k] = tail[k];
+        }
+      }
+      break;
+    }
     if (body + size > u8.length) break;
     if (id === 'bext' && size >= 338) {
       const date = field(body + 320, 10);
@@ -11799,6 +11972,54 @@ function parseWavMeta(buf) {
       if (!out.source) out.source = 'WAV INFO';
     }
     o = body + size + (size % 2);
+  }
+  return out;
+}
+// Kuyruk tamponunda WAV chunk'larını arar. `data` chunk'ı büyük olduğunda
+// (veya boyutu 0/0xFFFFFFFF olduğunda) baş tarama ondan sonrasını göremez;
+// `LIST-INFO`/`bext` dosyanın sonuna yazılmış olabilir.
+function parseWavMetaTail(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf || []);
+  const out = {};
+  if (u8.length < 16) return out;
+  const tag = (o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+  const field = (o, n) => embeddedText(u8.subarray(o, Math.min(u8.length, o + n)), 0).replace(/\u0000/g, '').trim();
+  const find = (id) => {
+    for (let i = 0; i + 8 <= u8.length; i++) {
+      if (tag(i) !== id) continue;
+      const size = dv.getUint32(i + 4, true);
+      const body = i + 8;
+      if (size < 8 || body + size > u8.length) continue;
+      if (id === 'LIST' && tag(body) !== 'INFO') continue;
+      if (id === 'bext' && size < 338) continue;
+      return { body, size };
+    }
+    return null;
+  };
+  const bext = find('bext');
+  if (bext) {
+    const date = field(bext.body + 320, 10);
+    const time = field(bext.body + 330, 8);
+    const originator = field(bext.body + 256, 32);
+    if (date) out.recordingAt = time ? `${date} ${time}` : date;
+    if (originator && !out.software) out.software = originator;
+    out.source = 'WAV bext (son)';
+  }
+  const list = find('LIST');
+  if (list) {
+    let p = list.body + 4;
+    while (p + 8 <= list.body + list.size) {
+      const iid = tag(p);
+      if (!/^[A-Z0-9]{4}$/.test(iid)) break;
+      const isz = dv.getUint32(p + 4, true);
+      if (p + 8 + isz > u8.length) break;
+      const txt = field(p + 8, isz);
+      if (iid === 'ICRD' && txt && !out.recordingAt) out.recordingAt = txt;
+      if (iid === 'ISFT' && txt && !out.software) out.software = txt;
+      p += 8 + isz + (isz % 2);
+    }
+    if (!out.source) out.source = 'WAV INFO (son)';
   }
   return out;
 }
@@ -11911,9 +12132,22 @@ function parseMp4MetaTail(buf) {
   return out;
 }
 // Kuyruk tamponu için ayrıştırıcılar; baş tarafta bulunamayan alanları doldurur.
+const EMBEDDED_FIELDS = ['recordingAt', 'encodingAt', 'releaseAt', 'software', 'source'];
+// Dosya konteynerini yalnız BAYT İMZASINDAN tanır; uzantıya güvenmez.
+function embeddedContainer(buf) {
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf || []);
+  const tag = (o) => String.fromCharCode(u8[o], u8[o + 1], u8[o + 2], u8[o + 3]);
+  if (u8.length >= 12 && ['RIFF', 'RF64', 'BW64'].includes(tag(0)) && tag(8) === 'WAVE') return 'WAV';
+  if (u8.length >= 4 && tag(0) === 'fLaC') return 'FLAC';
+  if (u8.length >= 4 && tag(0) === 'OggS') return 'OGG';
+  if (u8.length >= 8 && tag(4) === 'ftyp') return 'MP4/M4A';
+  if (u8.length >= 3 && tag(0).slice(0, 3) === 'ID3') return 'MP3';
+  if (u8.length >= 2 && u8[0] === 0xff && (u8[1] & 0xe0) === 0xe0) return 'MP3';
+  return '';
+}
 function readEmbeddedMetaTail(buf) {
   const out = { ...EMBEDDED_EMPTY };
-  for (const fn of [parseId3v1, parseMp4MetaTail]) {
+  for (const fn of [parseId3v1, parseMp4MetaTail, parseWavMetaTail]) {
     let r = null;
     try {
       r = fn(buf);
@@ -11921,7 +12155,7 @@ function readEmbeddedMetaTail(buf) {
       r = null;
     }
     if (!r) continue;
-    for (const k of ['recordingAt', 'encodingAt', 'releaseAt', 'software', 'source']) {
+    for (const k of EMBEDDED_FIELDS) {
       if (!out[k] && r[k]) out[k] = String(r[k]);
     }
   }
@@ -11931,6 +12165,7 @@ function readEmbeddedMetaTail(buf) {
 // okunamazsa dosya yine işlenir), ama sonuç "boş" olarak dürüst kalır.
 function readEmbeddedMeta(buf) {
   const out = { ...EMBEDDED_EMPTY };
+  out.container = embeddedContainer(buf);
   for (const fn of [parseId3v2, parseMp4Meta, parseWavMeta, parseFlacMeta]) {
     let r = null;
     try {
@@ -11939,29 +12174,29 @@ function readEmbeddedMeta(buf) {
       r = null;
     }
     if (!r) continue;
-    for (const k of ['recordingAt', 'encodingAt', 'releaseAt', 'software', 'source']) {
+    for (const k of EMBEDDED_FIELDS) {
       if (!out[k] && r[k]) out[k] = String(r[k]);
     }
   }
   return out;
 }
 async function audioEmbedded(blob) {
-  const empty = { ...EMBEDDED_EMPTY, readAt: new Date().toISOString() };
+  const empty = { ...EMBEDDED_EMPTY, readAt: new Date().toISOString(), reader: EMBEDDED_READER };
   try {
     const HEAD = 8 * 1024 * 1024;
     const TAIL = 4 * 1024 * 1024;
     const head = await blob.slice(0, Math.min(blob.size, HEAD)).arrayBuffer();
     const out = readEmbeddedMeta(head);
-    // v2.309 (A3): büyük dosyada metadata SONDA olabilir (ID3v1 / MP4 moov).
-    // Baş taraf kayıt tarihi vermediyse KUYRUĞU da oku ve boş alanları doldur.
-    if (blob.size > HEAD && !out.recordingAt) {
+    // Büyük dosyada metadata SONDA olabilir (ID3v1, MP4 moov, WAV LIST/bext).
+    // Baş taraf bir alanı bulamadıysa kuyruk da okunur; alanlar birleştirilir.
+    if (blob.size > HEAD) {
       const tail = await blob.slice(Math.max(0, blob.size - TAIL), blob.size).arrayBuffer();
       const rt = readEmbeddedMetaTail(tail);
-      for (const k of ['recordingAt', 'encodingAt', 'releaseAt', 'software', 'source']) {
+      for (const k of EMBEDDED_FIELDS) {
         if (!out[k] && rt[k]) out[k] = rt[k];
       }
     }
-    return { ...out, readAt: new Date().toISOString() };
+    return { ...out, readAt: new Date().toISOString(), reader: EMBEDDED_READER };
   } catch (e) {
     return empty;
   }
@@ -12126,6 +12361,7 @@ async function addAudioFiles(files, opts = {}) {
     if (autoEmbeddedPref() && embeddedSummary(m.origin.embedded)) {
       c.report = c.report || {};
       c.report.includeEmbedded = true;
+      c.report.embeddedExplicit = true;
     }
     c.materials.push(m);
     logEvent(
@@ -13828,7 +14064,15 @@ const REPORT_TYPES = {
 // Bu, kaydın nereden geldiğini ve nasıl teslim edildiğini belgeler.
 function originPanelHtml(m) {
   const o = m.origin || {};
-  const embTxt = embeddedSummary(o.embedded);
+  const emb = o.embedded || {};
+  const embTxt = embeddedSummary(emb);
+  // "Okunmadı" ile "okundu ama dosyada yok" AYRI durumlardır; kullanıcı
+  // hangisinin geçerli olduğunu bilmeli (v2.418).
+  const embState = !emb.readAt
+    ? 'Okunmadı — “Dosyadan oku” ile dosyanın kendi etiketini okuyun.'
+    : embTxt
+      ? `${embTxt} · okundu ${niceDateTime(emb.readAt)}`
+      : `Okundu (${emb.container || 'biçim bilinmiyor'}) — dosyada gömülü metadata bulunamadı.`;
   const typeOpts = MEDIUM_TYPE.map(
     (code) =>
       `<option value="${esc(code)}" ${o.mediumType === code ? 'selected' : ''}>${esc(MEDIUM_TYPE_LABEL[code] || code)}</option>`
@@ -13850,7 +14094,7 @@ function originPanelHtml(m) {
     <div class="seg-field"><label>Kayıt tarihi (varsa)</label><input type="date" data-origin="${esc(m.id)}" data-origin-key="recordingAt" value="${esc(o.recordingAt || '')}"></div>
   </div>
   <div class="seg-field"><label>Gömülü metadata (cihaz beyanı)</label>
-    <div class="origin-embedded">${embTxt ? esc(embTxt) : 'Okunmadı veya dosyada yok'}</div>
+    <div class="origin-embedded">${esc(embState)}</div>
     <button type="button" class="mini-button" data-read-embedded="${esc(m.id)}" title="Dosyanın kendi metadata'sını yeniden okur. Cihaz beyanıdır; doğrulanmış kayıt zamanı değildir.">Dosyadan oku</button>
   </div>${(() => {
     const tc = evidenceTimeConflict(o);
@@ -13860,6 +14104,43 @@ function originPanelHtml(m) {
         )}) dosyanın değişiklik zamanından (${esc(tc.fileAt)}) SONRA görünüyor. İnceleyin.</div>`
       : '';
   })()}`;
+}
+function acquisitionPanelHtml(m) {
+  const a = m && m.origin && m.origin.acquisition;
+  if (!a) {
+    return '<p class="drawer-note">Bu kayıt bir delil paketinden gelmedi; edinme tutanağı yok. Elle eklenen kayıtta teslim bilgisi “Kayıt kökeni” bölümündedir.</p>';
+  }
+  const d = a.device || {};
+  const meth = a.method || {};
+  const op = a.operator || {};
+  const ft = (m.origin && m.origin.fileTimes) || {};
+  const medium = [d.model, d.label ? `etiket ${d.label}` : '', d.serial ? `seri ${d.serial}` : '', d.sizeBytes ? fmtSize(d.sizeBytes) : '', d.busType]
+    .filter(Boolean)
+    .join(' · ');
+  const times = [
+    ft.createdAt ? `oluşturulma ${niceDateTime(ft.createdAt)}` : '',
+    ft.modifiedAt ? `değiştirilme ${niceDateTime(ft.modifiedAt)}` : '',
+    ft.accessedAt ? `erişim ${niceDateTime(ft.accessedAt)}` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const rows = [
+    ['Delil ortamı', medium || '—'],
+    ['Kopya türü', delilCopyTypeLabel(meth.copyType)],
+    ['Araç', delilToolText(meth.tool)],
+    ['Write-blocker', meth.hardwareWriteBlocker ? 'donanım: evet' : 'donanım: hayır'],
+    ['Operatör', [op.name, op.registry, op.organization].filter(Boolean).join(' · ') || '—'],
+    ['Alınma', a.acquiredAt ? niceDateTime(a.acquiredAt) : '—'],
+    ['Paket doğrulaması', a.hashState ? delilStateLabel(a.hashState) : '—'],
+    ['Paket yolu', a.packagePath || '—'],
+    ['Dosya yolu (kaynak)', a.fileRelPath || '—'],
+    ['Dosya zamanları (gözlem)', times || '—'],
+    ['Not', a.notes || '—']
+  ];
+  return `<table class="record-table"><tbody>${rows
+    .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(String(r[1] == null ? '' : r[1]))}</td></tr>`)
+    .join('')}</tbody></table>
+    <p class="drawer-note">Kaynak: delil.json / disk.json (paket beyanı). Cihaz bu ortamda okunmaz; “Doğrulandı” yalnız SHA-256 özeti tutuyorsa yazılır.</p>`;
 }
 function originRows(c) {
   const out = [];
@@ -13876,6 +14157,20 @@ function originRows(c) {
       o.deliveryPlace || REPORT_TEXT.originEmpty,
       o.recordingDevice || REPORT_TEXT.originUnknown,
       o.recordingAt ? niceDate(o.recordingAt) : REPORT_TEXT.originUnknown
+    ]);
+  }
+  return out;
+}
+function originFileTimeRows(c) {
+  const out = [];
+  for (const m of (c && c.materials) || []) {
+    const ft = (m.origin && m.origin.fileTimes) || {};
+    if (!ft.createdAt && !ft.modifiedAt && !ft.accessedAt) continue;
+    out.push([
+      reportRecordName(c, m),
+      ft.createdAt ? niceDateTime(ft.createdAt) : '—',
+      ft.modifiedAt ? niceDateTime(ft.modifiedAt) : '—',
+      ft.accessedAt ? niceDateTime(ft.accessedAt) : '—'
     ]);
   }
   return out;
@@ -16100,24 +16395,34 @@ function physicalItemStateText(item) {
 // Teknik dosya envanteri TABLOSUNDAN ayrıdır; biri "ne teslim edildi", diğeri
 // "hangi dosya hangi teknik özellikte" sorusunu cevaplar. Uydurma satır yoktur.
 const MATERIAL_TREE_MAX_LINES = 80;
-function inventoryTreeLines(node, depth, out) {
+function inventoryTreeLines(node, depth, out, nameOf) {
   const pad = '  '.repeat(depth);
+  const label = typeof nameOf === 'function' ? nameOf : (f) => (f && f.base) || '';
   for (const d of node.dirs) {
     if (out.length >= MATERIAL_TREE_MAX_LINES) return;
     out.push(`${pad}${d.name}/`);
-    inventoryTreeLines(d, depth + 1, out);
+    inventoryTreeLines(d, depth + 1, out, nameOf);
   }
   for (const f of node.files) {
     if (out.length >= MATERIAL_TREE_MAX_LINES) return;
     const size = Number(f && f.sizeBytes) || 0;
-    out.push(`${pad}${f.base}${size ? ` · ${fmtSize(size)}` : ''}`);
+    out.push(`${pad}${label(f)}${size ? ` · ${fmtSize(size)}` : ''}`);
   }
 }
-function materialTreeLines(c) {
+// SES dosyası raporda TAKMA ADLA görünür (v2.406 gizlilik kuralı). Ses dışı
+// dosyalar dizin yapısını korumak için adıyla yazılır.
+function inventoryDisplayName(c, f) {
+  const name = String((f && f.base) || '');
+  if (!name) return '';
+  if (f && f.role === 'audio') return reportRecordNameByText(c, name);
+  return name;
+}
+// S3 "Maddi unsurlar": NE TESLİM ALINDI sorusunu cevaplar. Tam dosya ağacı
+// burada YOKTUR; ağaç "Dosya teknik envanteri" bölümündedir (v2.420).
+function materialSummaryLines(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const out = [];
   const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
-  // Zarf açma/sayım bilgisi (varsa) ağacın başında.
   if (pf.openedAt || pf.openedBy || pf.witness) {
     const bits = ['Zarf açma/sayım'];
     if (pf.openedAt) bits.push(niceDateTime(pf.openedAt));
@@ -16134,8 +16439,6 @@ function materialTreeLines(c) {
     push(0, `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`);
   }
   const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
-  // "Rapor alanları" sütun seçimi BURADA da geçerlidir: kapatılan sütunun
-  // ayırt edici değeri ağaçta da görünmez (v2.402 / Senaryo 67).
   const show = (k) => reportColumnOn(c, 'physicalItems', k);
   for (const it of pf.items) {
     const bits = [];
@@ -16150,6 +16453,27 @@ function materialTreeLines(c) {
     const mat = mats.get(it.materialId);
     if (show('related') && mat) push(2, `→ ilgili ses kaydı: ${reportRecordName(c, mat)}`);
   }
+  for (const d of Array.isArray(c && c.disks) ? c.disks : []) {
+    const dev = (d && d.device) || {};
+    const bits = ['Dijital ortam'];
+    if (dev.model) bits.push(dev.model);
+    if (dev.label) bits.push(dev.label);
+    if (dev.serial) bits.push(`seri ${dev.serial}`);
+    if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
+    if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
+    const files = Array.isArray(d && d.files) ? d.files : [];
+    if (files.length) {
+      const counts = inventoryCounts(files);
+      bits.push(`${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`);
+    }
+    push(1, `• ${bits.join(' · ')}`);
+  }
+  return out;
+}
+// "Dosya teknik envanteri" bölümünün dizin ağacı: TÜM dosyalar (ses + ses dışı),
+// kaynak cihazdaki yol ve boyutlarla. Ses dosyaları takma adla yazılır.
+function caseInventoryTreeLines(c) {
+  const out = [];
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
   let truncated = false;
   for (const d of disks) {
@@ -16161,17 +16485,20 @@ function materialTreeLines(c) {
     if (dev.serial) bits.push(`seri ${dev.serial}`);
     if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
     if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
-    push(1, `• ${bits.join(' · ')}`);
+    out.push(`• ${bits.join(' · ')}`);
     const files = Array.isArray(d && d.files) ? d.files : [];
-    if (!files.length) { push(2, '(dosya listesi yok)'); continue; }
+    if (!files.length) {
+      out.push('  (dosya listesi yok)');
+      continue;
+    }
     const sub = [];
-    inventoryTreeLines(inventoryTree(files), 2, sub);
+    inventoryTreeLines(inventoryTree(files), 1, sub, (f) => inventoryDisplayName(c, f));
     for (const line of sub) {
       if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
       out.push(line);
     }
   }
-  if (truncated) push(2, REPORT_TEXT.materialTreeTruncated);
+  if (truncated) out.push(REPORT_TEXT.materialTreeTruncated);
   return out;
 }
 function physicalHandoverRows(c) {
@@ -16825,6 +17152,7 @@ function applyReportSnapshot(c, snap) {
   if (snap.blocks) r.blocks = normalizeReportBlocks(snap.blocks);
   if (snap.columns) r.columns = normalizeReportColumns(snap.columns);
   r.includeEmbedded = !!snap.includeEmbedded;
+  r.embeddedExplicit = true;
   r.speakerMethod = !!snap.speakerMethod;
   r.pageView = !!snap.pageView;
   r.methodText = snap.methodText || '';
@@ -18386,7 +18714,7 @@ function renderReport() {
       return out + `</div>`;
     },
     s3: () => {
-      const lines = materialTreeLines(c);
+      const lines = materialSummaryLines(c);
       const tree = lines.length
         ? `<pre class="paper-tree">${esc(lines.join('\n'))}</pre>`
         : `<p class="paper-muted">${esc(REPORT_TEXT.materialTreeEmpty)}</p>`;
@@ -18400,7 +18728,13 @@ function renderReport() {
         : t.rows.length
           ? paperTable(t)
           : `<p class="paper-muted">${esc(REPORT_TEXT.noMaterials)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3><p>${esc(REPORT_TEXT.originIntro)}</p>${body}<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p></div>`;
+      const ftRows = originFileTimeRows(c);
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
+      const ftHtml = ftRows.length
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
+          (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT))
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3><p>${esc(REPORT_TEXT.originIntro)}</p>${body}<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>${ftHtml}</div>`;
     },
     embeddedInfo: () => {
       const embRows = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
@@ -18556,7 +18890,13 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('levels'))}</h3><p>${esc(defaultTextFor('levelIntro'))}</p>${body}</div>`;
     },
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
-    fileInventory: () => `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`,
+    fileInventory: () => {
+      const treeLines = caseInventoryTreeLines(c);
+      const tree = treeLines.length
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(treeLines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
+        : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
+      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${tree}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
+    },
     custodyLog: () => `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${recordBlockHtml(c, 'custodyLog')}</div>`,
     notationKey: () => `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3><p>${esc(REPORT_TEXT.notationKeyIntro)}</p>${recordBlockHtml(c, 'notationKey')}</div>`,
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
@@ -18892,7 +19232,7 @@ function docxXml(c) {
       return out;
     },
     s3: () => {
-      const dTree = materialTreeLines(c);
+      const dTree = materialSummaryLines(c);
       return (
         headingXml(H('s3')) +
         wP(REPORT_TEXT.defaultInventoryIntro, { keep: true }) +
@@ -18905,6 +19245,8 @@ function docxXml(c) {
     origin: () => {
       const dOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, dOrg);
+      const ftRows = originFileTimeRows(c);
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       return (
         headingXml(H('origin')) +
         wP(REPORT_TEXT.originIntro, { keep: true }) +
@@ -18913,7 +19255,13 @@ function docxXml(c) {
           : t.rows.length
             ? wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })
             : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true })) +
-        wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
+        (ftRows.length
+          ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            (ftT.empty
+              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+              : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true }))
+          : '')
       );
     },
     embeddedInfo: () => {
@@ -19115,11 +19463,21 @@ function docxXml(c) {
       );
     },
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
-    fileInventory: () =>
-      headingXml(H('fileInventory')) +
-      wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
-      recordBlockXml(c, 'fileInventory', { noteAfter: true }) +
-      wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true }),
+    fileInventory: () => {
+      const treeLines = caseInventoryTreeLines(c);
+      const tree = treeLines.length
+        ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+          treeLines.map((line) => wP(line, { size: 16, keepLines: true })).join('') +
+          wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
+      return (
+        headingXml(H('fileInventory')) +
+        wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
+        tree +
+        recordBlockXml(c, 'fileInventory', { noteAfter: true }) +
+        wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
+      );
+    },
     custodyLog: () => headingXml(H('custodyLog')) + wP(REPORT_TEXT.custodyLogIntro, { keep: true }) + recordBlockXml(c, 'custodyLog'),
     notationKey: () => headingXml(H('notationKey')) + wP(REPORT_TEXT.notationKeyIntro, { keep: true }) + recordBlockXml(c, 'notationKey'),
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
@@ -19519,7 +19877,7 @@ async function udfDocument(opts = {}) {
     s3: () => {
       el.push(h(H('s3')));
       el.push(paragraph(REPORT_TEXT.defaultInventoryIntro));
-      const treeLines = materialTreeLines(c);
+      const treeLines = materialSummaryLines(c);
       if (treeLines.length) for (const line of treeLines) el.push(paragraph(line, { size: 9, after: 1 }));
       else el.push(paragraph(REPORT_TEXT.materialTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
       el.push(paragraph(REPORT_TEXT.inventoryPointer, { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -19527,12 +19885,19 @@ async function udfDocument(opts = {}) {
     origin: () => {
       const uOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, uOrg);
+      const ftRows = originFileTimeRows(c);
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       el.push(h(H('origin')));
       el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else if (t.rows.length) el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
       else el.push(paragraph(REPORT_TEXT.noMaterials, { size: 9, italic: true, color: 'muted', after: 7 }));
       el.push(paragraph(REPORT_TEXT.originFileTimeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (ftRows.length) {
+        el.push(paragraph(REPORT_TEXT.fileTimeHeading, { size: 9, bold: true, after: 3 }));
+        if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+        else el.push(table([[...ftT.headers], ...ftT.rows], ftT.widths, { header: true }));
+      }
     },
     embeddedInfo: () => {
       const uEmb = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
@@ -19748,6 +20113,14 @@ async function udfDocument(opts = {}) {
     fileInventory: () => {
       el.push(h(H('fileInventory')));
       el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+      const treeLines = caseInventoryTreeLines(c);
+      if (treeLines.length) {
+        el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
+        for (const line of treeLines) el.push(paragraph(line, { size: 8, after: 1 }));
+        el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      } else {
+        el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
       recordBlockUdf(c, 'fileInventory', el, { paragraph, paragraphLines, table });
       el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
     },
@@ -21464,6 +21837,7 @@ function setupEvents() {
     renderOverview();
     await renderAudioList();
     renderQueue();
+    backfillEmbedded(currentCase());
   });
   // Künye HER görünümden açılır (v2.167): Ses görünümünde deşifre yazarken
   // mahkeme/esas no düzeltmek için görünüm değiştirmek gerekmez.
@@ -23435,6 +23809,7 @@ if (readyBox)
       if (c) {
         c.report = c.report || {};
         c.report.includeEmbedded = true;
+        c.report.embeddedExplicit = true;
         persist();
         renderReport();
         showToast('Gömülü bilgiler rapora dahil edildi (cihaz beyanı).');
@@ -23501,6 +23876,7 @@ $('#autoEmbeddedToggle')?.addEventListener('change', (e) => {
   if (c) {
     c.report = c.report || {};
     c.report.includeEmbedded = !!e.target.checked;
+    c.report.embeddedExplicit = true;
     persist();
     renderReport();
   }
@@ -23531,12 +23907,13 @@ $('#autoSpeakerToggle')?.addEventListener('change', async (e) => {
   );
 });
 $('#reportFullBtn').addEventListener('click', () => setReportFull(true));
-// Gömülü metadata rapora girsin mi? (v2.217) — varsayılan KAPALI.
+// Gömülü metadata rapora girsin mi? (v2.418) — varsayılan AÇIK.
 $('#reportEmbeddedToggle')?.addEventListener('change', (e) => {
   const c = currentCase();
   if (!c) return;
   c.report = c.report || {};
   c.report.includeEmbedded = !!e.target.checked;
+  c.report.embeddedExplicit = true;
   persist();
   renderReport();
 });
@@ -25258,6 +25635,21 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.420': {
+    title: 'Maddi unsurlar özetler, dosya ağacı envanterde',
+    body:
+      '“Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar” bölümü artık ne teslim alındığını özetler: fizikî dosya, materyal kalemleri, dijital ortam ve dosya sayısı. Tam dizin ve dosya ağacı “Dosya teknik envanteri” bölümüne taşındı; ses dışı dosyalar da boyutlarıyla görünür. Ses dosyaları ağaçta raporda takma adla (KAYIT-01…) yazılır; özgün ad sızmaz. Aynı ağaç artık iki bölümde tekrarlanmaz. Ağaç 80 satırda kesilirse “tam liste delil paketindedir” yazar; paket dışı elle eklenen kayıtta “dizin ağacı yok” denir. Kanıt, deşifre ve onay değişmez.'
+  },
+  '2.419': {
+    title: 'Delil edinme bilgisi görünür, tekrarlar kalktı',
+    body:
+      'Delil paketinden gelen edinme bilgisi artık Kayıt bilgileri → “Delil edinme (paket beyanı)” panelinde kalıcı olarak görünür: kaynak ortam (model/etiket/seri/kapasite), kopya türü, araç, write-blocker, operatör, alınma zamanı, paket doğrulaması, paket/dosya yolu ve gözlenen dosya zamanları. Rapor “Kayıt kökeni” tablosunda kayıt cihazı/tarihi “(beyan)” olarak işaretlenir; “Delil edinme” tablosunda kaynak ortam “DELİL ORTAMI” adını taşır ve doğrulama sütunu “PAKET DOĞRULAMASI” olur. Paket ortam etiketi artık yalnız etikettir; model/seri aynı tabloda tekrarlanmaz. Gözlenen dosya zamanları raporda ayrı tabloda görünür; kayıt zamanı değildir. Cihaz bilgisi beyandır; kanıt, deşifre ve onay değişmez.'
+  },
+  '2.418': {
+    title: 'Gömülü dosya bilgileri artık okunuyor ve görünüyor',
+    body:
+      'Ses dosyasına gömülü etiketler daha eksiksiz okunur: WAV dosyasında ses verisinden sonra yazılmış LIST/bext, boyutu bilinmeyen (streaming) WAV, RF64/BW64, MP3 ID3v2.2 ve ID3v2.3 tarih alanları (TYER/TDAT/TIME) artık tanınır. Eski kayıtlarda etiket okunmamışsa dosya açılışında bir kez okunur ve işlem günlüğüne yazılır. “Kayıt bilgileri” panelinde “Okunmadı” ile “Okundu, dosyada yok” ayrı yazar. Gömülü bilgiler rapora varsayılan olarak girer (bilirkişi kapatabilir); raporda kayıt, kodlama ve sürüm tarihleri ayrı sütunlarda gösterilir. Okunan değerler beyandır; kayıt zamanı kanıtı değildir. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.417': {
     title: 'Çözümleme sonrası otomatik hazırlık',
     body:
@@ -25443,36 +25835,6 @@ const VERSION_NOTICES = {
     body:
       'Rapor iskeleti sadeleşti: satırlardaki EK/G/✎ düğmeleri kaldırıldı; her bölüm satırında tek “Düzenle” düğmesi var. Satıra tıklayınca bölüm SEÇİLİR (belgede vurgulanır ve o bölüme kaydırılır) ama sağ çekmece kendiliğinden AÇILMAZ; çekmeceyi yalnız “Düzenle” açar. Çekmecede artık bölüm başlığı düzenleme ve “EKLER’e taşı / Gövdeye al” var (satırdan kalkan işlevler buraya taşındı; taşımanın öteki yolu sürükle-bırak). Sağ çekmece açılınca ekranın karartması yumuşatıldı. Kanıt/metin/onay değişmez.'
   },
-  '2.374': {
-    title: 'İskelette eke taşınan bölüm artık tek yerde',
-    body:
-      'Rapor iskeletinde eke taşınmış bölüm artık GÖVDE listesinde görünmüyor; ilgili EK’in ALTINDA (EK-7.1, EK-8.2… gibi) çocuk satır olarak duruyor. Yani iskelet raporla birebir: bir bölüm tek yerde. Gövdedeki bir bölümün EK düğmesi onu önerilen gruba taşır; taşınınca gövdeden çıkar, ekin altına gelir. Çocuk satırı aç/kapa, başlık düzenle (✎) ve “G” (gövdeye geri al) taşır; sürükleyip gövdeye/başka eke taşınabilir. Kanıt/metin/onay değişmez.'
-  },
-  '2.373': {
-    title: 'Sol iskelet daraltma',
-    body:
-      'Rapor iskeletinin başlığında ‹ / › düğmesi var. Basınca sol sütun 48 px ince raya iner; belge alanı genişler ve kâğıt ortalanır (A4 oranı korunur). Tekrar basınca iskelet geri açılır. Tercih bu tarayıcıda saklanır (dosyaya yazılmaz), sonraki açılışta korunur. Dar ekranda (≤900 px) zaten “Bölümler” düğmesi vardır.'
-  },
-  '2.372': {
-    title: 'Tablo çizgisi ve yoğunluk',
-    body:
-      'Rapor → ⚙ → Biçim sekmesinde iki yeni seçim var: “Tablo çizgisi” (Tam çerçeve · Yalnız yatay çizgi · Çizgisiz) ve “Yoğunluk” (Rahat · Sıkı). Bu ayarlar ekran + yazdırma/PDF + Word (DOCX) çıktısına uygulanır; METİN DEĞİŞMEZ. Yeni dosyada varsayılan “Yalnız yatay çizgi + Rahat”; mevcut dosyalarınızın görünümü korunur. Not: UDF (UYAP) tablo kenarlığı UYAP şablonundan gelir; tablo stili/yoğunluk UDF’e uygulanmaz.'
-  },
-  '2.371': {
-    title: 'Sürükle-bırak: gövde ↔ ek',
-    body:
-      'Rapor iskeletinde bölümleri sürükleyerek düzenleyin: bir gövde bölümünü EK başlığına sürükleyin → o eke taşınır (EK-N.M). Sürüklerken boş gruplar (EK-7…EK-10) görünür olur ve bırakma hedefi olur. EK’e taşınmış (rozetli) bir bölümü gövde listesine bırakın → eke bağı kalkar ve bıraktığınız yere sıralanır. Her taşıma Ctrl+Z ile geri alınır. Sürükleme tek yol değildir: EK düğmesi ve ↑↓ çalışmaya devam eder; filtre/arama açıkken sürükleme kapalıdır.'
-  },
-  '2.370': {
-    title: 'Varsayılan düzen tek tıkla',
-    body:
-      'Rapor iskeletinin altındaki “Tümünü aç / Tümünü kapat” yanına “Varsayılan düzen” düğmesi eklendi. Basınca bölüm görünürlüğü, sıra, numara biçimi ve teknik bölümlerin gruplu eklere (EK-7…EK-10) yerleşimi BAŞLANGIÇ (Öneri A) düzenine döner. Başlık/etiket/tablo alanları, özel ekler, serbest bloklar, kanıt ve onaylar KORUNUR; onay ister, Ctrl+Z ile geri alınır. Mevcut dosyalarınızın sırası siz basmadıkça değişmez. Beğendiğiniz düzeni “＋ Bu düzeni kaydet” ile profil olarak saklayabilirsiniz.'
-  },
-  '2.369': {
-    title: 'Teknik bölümler gruplu eklere taşındı',
-    body:
-      'Yeni dosyada rapor daha okunaklı akar: kapsam → sorular → yöntem → bulgular/transkript → cevaplar → sınırlılıklar → okuma → sonuç. Teknik/ölçüm bölümleri (köken, konuşmacılar, süreler, ölçümler, teknik/beyanlar) artık gövdeyi kesmez; EKLER altında gruplu basılır (EK-7…EK-10) ve her bölüm EK-N.1, EK-N.2… alt başlığıyla görünür. MEVCUT dosyalarınızın sırası DEĞİŞMEZ. Uygulamak isterseniz: Rapor → ⚙ → Ekler → “Teknik bölümleri eklere taşı (Öneri A)” (onay ister, Ctrl+Z ile geri alınır). Tek tek taşımak için bölüm satırındaki EK düğmesi bölümü önerilen gruba taşır.'
-  },
   '2.87': {
     title: 'Kayıt sorunu giderildi — çalışmanız artık kaydediliyor',
     body:
@@ -25574,6 +25936,10 @@ async function init() {
   positionDueNotice();
   refreshUsage();
   refreshStorage();
-  restoreAudioUrls().then(() => renderAudioList());
+  restoreAudioUrls().then(() => {
+    renderAudioList();
+    // Eski kayıtlarda gömülü etiket okunmamış olabilir; arka planda tamamla.
+    backfillEmbedded(currentCase());
+  });
 }
 init().catch((e) => { console.error(e); });

@@ -117,3 +117,53 @@ uyarısı) otomatik test edilir.
 - **Geçersizleştirme:** zaman değişince sessizlik/perde, konuşmacı değişince
   perde sıfırlanır.
 - **Sınır:** spektrogram beyanı, onay ve uzman metinleri otomatikleşmez.
+
+## 8. v2.418 — Gömülü metadata okuma ve görünürlük
+
+**Giderilenler (ölçülmüş):**
+
+- WAV’da ses verisinden sonra yazılmış `LIST-INFO`/`bext` büyük dosyada
+  okunmuyordu → kuyruk taraması eklendi (`parseWavMetaTail`).
+- `data` boyutu `0`/`0xFFFFFFFF` (streaming) olan WAV’da sonraki chunk’lar
+  okunmuyordu → veri chunk’ından sonra arama yapılır.
+- RF64/BW64 başlığı tanınmıyordu → `RIFF` ile birlikte kabul edilir.
+- MP3 ID3v2.3 `TYER`/`TDAT`/`TIME` ve ID3v2.2 çerçeveleri okunmuyordu → eklendi.
+- Boş okunan eski kayıt hiç yeniden okunmuyordu → `embedded.reader` sürümü ve
+  açılışta/çözümlemede bir kez yenileme eklendi.
+- `encodingAt`/`releaseAt` ayrıştırılıp rapora girmiyordu → 6 sütunlu tabloya
+  eklendi.
+- “Okunmadı veya dosyada yok” iki durumu birleştiriyordu → ayrı durum metni.
+- `includeEmbedded` varsayılan kapalıydı; bölüm açık görünüp boş kalıyordu →
+  varsayılan açık + `embeddedExplicit` ile bilinçli kapatma.
+- RIFF tarihi `2024:05:01` `Date.parse` ile yanlış çözülüyordu → `metaDateMs`.
+
+**Kalan borç (sıradaki sürümler):**
+
+- **Maddi unsurlar / envanter:** s3 ağacı ile UI “Delil envanteri” aynı
+  `inventoryTree` bileşenini kullanır; teknik envanter tablosunda **yol sütunu
+  yok** ve **ses dışı dosyalar yok**; ağaç 80 satırda kesilip “tam liste
+  envanterde” der. Bunlar v2.419–v2.420 kapsamındadır.
+
+## 9. v2.419 — Delil edinme bilgisi ve tekrar temizliği
+
+- **Giderildi:** paket ortam etiketi artık yalnız etiket; model/seri yalnız
+  “Delil edinme” tablosunda. Aynı değer iki tabloda tekrarlanmıyor.
+- **Giderildi:** kalıcı, salt-okunur **Delil edinme (paket beyanı)** paneli
+  eklendi; operatör/araç/kopya türü/alınma/paket doğrulaması/yol bilgisi
+  yükleme penceresi kapandıktan sonra da görünür.
+- **Giderildi:** gözlenen dosya zamanları arayüzde ve raporda ayrı tabloda
+  görünür; “kayıt zamanı değildir” uyarısı korunur.
+- **Giderildi:** “CİHAZ” → “DELİL ORTAMI”; “DOĞRULAMA” → “PAKET DOĞRULAMASI”;
+  kökende kayıt cihazı/tarihi “(beyan)” etiketli.
+- **Kalan:** maddi unsurlar ağacı ile dosya teknik envanteri arasındaki tekrar
+  ve eksik yol/ses dışı dosya kapsamı (v2.420).
+
+## 10. v2.420 — Maddi unsurlar ve dosya envanteri
+- **Giderildi:** maddi unsurlar ağacı ile “Delil envanteri” aynı `inventoryTree`
+  bileşenini iki bölümde tekrarlıyordu. s3 artık özet; tam ağaç yalnız “Dosya
+  teknik envanteri” bölümünde.
+- **Giderildi:** teknik envanterde ses dışı dosyalar yoktu ve yol sütunu yoktu.
+  Ağaç artık tüm dosyaları kaynak yolda ve boyutla gösterir.
+- **Giderildi:** ağaç 80 satırda kesilip “tam liste envanterde” diyordu; not
+  “tam liste delil paketindedir” olarak dürüstleştirildi.
+- **Giderildi:** ağaçta ses dosyaları özgün adla görünüyordu; takma ada çevrildi.
