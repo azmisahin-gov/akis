@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.425** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3039 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.426** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3041 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.425** |
-| Açık konu | **v2.426:** rapor bölümleri analizi (kod yok) — `docs/RAPOR_BOLUMLERI_PLANI.md`. |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.426** (push sonrası) |
+| Açık konu | **v2.427:** `s5` (0 bayt ayrımı + başlık satırı eşitliği). Analiz: `docs/RAPOR_BOLUM_ANALIZI.md`. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -91,7 +91,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.425.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.426.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
@@ -121,3 +121,4 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Tarihsel planlar (okunmaz) | `docs/ARSIV/OKUBENI.md` |
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
 | Rapor bölümleri iyileştirme planı (v2.426+) | `docs/RAPOR_BOLUMLERI_PLANI.md` |
+| Rapor bölümleri analizi, öncelik ve kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` |

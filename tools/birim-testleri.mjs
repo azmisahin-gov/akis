@@ -7218,14 +7218,22 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   c.physicalFile = pf;
   const b = T.physicalAnnexBlock(c);
   eq('karışık blok', b.kind, 'blocks');
-  // Sıra: giriş · teslim · dizi-pusulası uyarısı · materyaller · iade · eksik uyarısı
-  eq('blok sayısı', b.blocks.length, 6);
+  // Sıra: giriş · teslim · dizi-pusulası uyarısı · materyaller · iade (v2.426)
+  eq('blok sayısı', b.blocks.length, 5);
   eq('teslim tablosu başlığı', b.blocks[1].title, T.REPORT_TEXT.physicalHandoverHeading);
   eq('dizi pusulası uyarısı', b.blocks[2].text, T.REPORT_TEXT.physicalNoIndexWarning);
   eq('materyal tablosu 3 satır', b.blocks[3].rows.length, 3);
   eq('materyal iade sütunu', b.blocks[3].rows[1][7], T.REPORT_TEXT.physicalNotReturned);
   eq('iade tablosunda eksik uyarısı', b.blocks[4].rows.some((r) => /İADE EDİLMEDİ/.test(r[1])), true);
-  eq('kapanış uyarısı', b.blocks[5].text, T.REPORT_TEXT.physicalMissingWarning);
+  // v2.426 — Eksik uyarısı TEK KEZ: iade tablosunun "Uyarı" satırı.
+  eq('eksik uyarısı bir kez (satır)', b.blocks[4].rows.filter((r) => r[1] === T.REPORT_TEXT.physicalMissingWarning).length, 1);
+  eq(
+    'uyarı metni bloklarda TEK kez',
+    JSON.stringify(b.blocks).split(T.REPORT_TEXT.physicalMissingWarning).length - 1,
+    1
+  );
+  // v2.426 — İade tamam değilse "İade edildi" YAZILMAZ (çelişki yok).
+  eq('iade kısmi', b.blocks[4].rows[0][1], T.REPORT_TEXT.physicalReturnPartial);
   eq('dizi pusulası "verilmedi" satırı', b.blocks[1].rows.some((r) => r[0] === 'Dizi pusulası' && r[1] === 'Verilmedi'), true);
   eq('uyarı metni blokta', b.blocks.some((x) => x.kind === 'para' && x.text === T.REPORT_TEXT.physicalNoIndexWarning), true);
 

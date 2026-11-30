@@ -670,3 +670,23 @@ Bir bölüm sürümü ancak şunların **hepsi** doğruysa kapanır:
    + yardım ekranı (gerekiyorsa sürüm notu).
 
 
+
+---
+
+## 8. Alınan kararlar (kullanıcı onayı: "en mantıklısını uygula")
+
+Kullanıcı, 6. bölümdeki soruların yanıtını bu oturuma bıraktı. Aşağıdaki
+kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
+
+| # | Konu | Karar | Gerekçe | Sürüm |
+|---|---|---|---|---|
+| 1 | `readingText` varsayılanı | **Açık kalır** | Okunabilirlik bilinçli bir özellik; giriş metni tekrarı zaten açıklıyor. Varsayılanı çevirmek mevcut raporların görünümünü sessizce değiştirirdi. | v2.439 (yalnız metin/başlık netliği) |
+| 2 | Boş kayıt bölümleri | **Çizilmez; neden iskelette yazar** | Değişmez kural: "bölüm tümüyle boşsa çizilmez ve nedeni rapor kontrolünde yazar." | `handoverRecord` v2.426 (yapıldı) · `fileInventory` v2.445 · `custodyLog` v2.446 |
+| 3 | `s3` ↔ `packagingRecord` | **Tek sahip `packagingRecord`** | Aynı bilgi iki bölümde olmaz; açma/kapatma tutanağı kendi bölümüdür. | v2.432 |
+| 4 | Gösterim anahtarı | **Tam sözlük kalır** | Tanımsız işaret bırakmamak adli metinde daha önemli; uzunluk okunabilirlik işidir, içerik kırpma değil. | v2.447 (yalnız düzen) |
+| 5 | Cevapsız soru | **"Cevap girilmedi" + gerekçe** | "Henüz" son raporda yanlış izlenim verir; gerekçe yoksa "gerekçe belirtilmedi" yazılır, uydurulmaz. | v2.428 |
+| 6 | Metin özelleştirmesi | **Global varsayılan kalır** | Boilerplate (dayanak, ölçüm açıklaması) dosyalar arası aynı olmalı; dosyaya özel metin üç anlatı alanında zaten var. | v2.448 (yalnız netlik) |
+| 7 | İade tutarlılığı | **Tamam değilse "kısmen kayıtlı" + tek uyarı** | Vaka ve materyal düzeyi birlikte aranır; çelişkili "İade edildi" yazılmaz. | v2.426 (yapıldı) |
+| 8 | İmza bloğu | **Yer eklenmez; tarih alt bilgide kalır** | Uydurma yer yazılamaz; yeni alan açmadan tarih zaten alt bilgide. | v2.449 (yalnız literal düzeltmesi) |
+
+> Karar değişikliği gerekirse **önce bu tablo** güncellenir, sonra kod.

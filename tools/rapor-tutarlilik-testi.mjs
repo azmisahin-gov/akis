@@ -845,7 +845,15 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   check('kayıt kapalı: teslim tutanağı yok (U)', !UN.includes('MATERYAL TESLİM VE İADE TUTANAĞI'));
   check('kayıt kapalı: teslim tutanağı yok (D)', !DN.includes('MATERYAL TESLİM VE İADE TUTANAĞI'));
 
-  const rec = baseCase({ report: { sections: { ...RECORD_SECTIONS } } });
+  // v2.426 — Kayıt bölümü AÇIK olsa da veri yoksa çizilmez. "Açık → görünür"
+  // ölçütü için kayıt verisi verilir; aksi hâlde bölüm (doğru olarak) düşer.
+  const rec = baseCase({
+    report: { sections: { ...RECORD_SECTIONS } },
+    physicalFile: {
+      handover: { delivered: true, at: '2026-01-02T09:00', deliveredBy: 'Görevli A' },
+      items: [{ id: 'p1', type: 'usb', label: 'USB-1' }]
+    }
+  });
   const HA = htmlText(rec), UA = await udfText(rec), DA = await docxText(rec);
   checkShared('kayıt: teslim tutanağı', 'MATERYAL TESLİM VE İADE TUTANAĞI', HA, UA, DA);
   checkShared('kayıt: teknik envanter', 'DOSYA TEKNİK ENVANTERİ', HA, UA, DA);
@@ -1568,11 +1576,19 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('EK-1 uydurma sayfa sayısı yazmaz', !/Sayfa sayısı[\s\S]{0,40}\d+/.test(H));
   check('fizikî blokta uygulama adı yok', !/AKİS/.test(U) && !/AKİS/.test(D));
 
-  // --- Kayıt YOKSA: dürüst açıklama, uydurma satır yok
+  // --- Kayıt YOKSA: bölüm ÇİZİLMEZ (v2.426). Neden, rapor iskeletindeki
+  // "veri yok" rozetinde yazar; mahkemeye boş başlık/boş cümle gitmez.
   const cEmpty = S.normalizeCase({ ...withMaterial() });
   const HE = htmlText(cEmpty);
   const UE = await udfText(cEmpty);
-  checkShared('kayıt yoksa dürüst açıklama', REPORT_TEXT.physicalAnnexEmpty, HE, UE, await docxText(cEmpty));
+  const DE = await docxText(cEmpty);
+  check('kayıt yoksa teslim bölümü çizilmez (H)', !HE.includes(SEC_TITLE.handoverRecord));
+  check('kayıt yoksa teslim bölümü çizilmez (U)', !UE.includes(SEC_TITLE.handoverRecord));
+  check('kayıt yoksa teslim bölümü çizilmez (D)', !DE.includes(SEC_TITLE.handoverRecord));
+  check(
+    'kayıt yoksa "kayıt girilmemiştir" cümlesi basılmaz',
+    ![HE, UE, DE].some((t) => t.includes(REPORT_TEXT.physicalAnnexEmpty))
+  );
   check('kayıt yoksa "Teslim alındı" yazmaz', !HE.includes('Teslim alındı'));
 
   // --- AYRI TUTANAK BELGELERİ: kendi başlığı, imza alanı, "Rapor eki" YOK
@@ -1600,6 +1616,37 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('iade tutanağı fark açıklaması', 'CD-A bulunamadı; DVD-B kutusu hasarlı.', HR, UR, DR);
   checkShared('iade tutanağı eksik uyarısı', REPORT_TEXT.physicalMissingWarning, HR, UR, DR);
   check('iade tutanağında "Rapor eki" YOK', !HR.includes('Rapor eki'));
+}
+
+// Senaryo 46b (v2.426): İADE TUTARLILIĞI. Vaka düzeyinde "iade edildi"
+// seçilip materyaller tek tek işaretlenmediyse rapor ÇELİŞKİ yazmaz:
+// özet "kısmen kayıtlı" der, eksik uyarısı BİR KEZ basılır.
+{
+  console.log('\n[Senaryo 46b] iade tutarlılığı (v2.426)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: {
+      handover: { delivered: true, at: '2026-11-20T09:30', deliveredBy: 'Görevli A', receivedBy: 'Örnek Bilirkişi' },
+      items: [
+        { id: 'i1', type: 'usb', label: 'USB-1', returned: true },
+        { id: 'i2', type: 'usb', label: 'USB-2' }
+      ],
+      returned: true,
+      return: { at: '2026-11-25T16:00', returnedBy: 'Örnek Bilirkişi', receivedBy: 'Görevli A' }
+    }
+  });
+  const H = htmlText(c);
+  const U = await udfText(c);
+  const D = await docxText(c);
+  checkShared('iade kısmi özeti', REPORT_TEXT.physicalReturnPartial, H, U, D);
+  const countOf = (t, s) => t.split(s).length - 1;
+  check('iade özeti "İade edildi" demez (H)', countOf(H, REPORT_TEXT.physicalReturned) === 1, String(countOf(H, REPORT_TEXT.physicalReturned)));
+  check('iade özeti "İade edildi" demez (U)', countOf(U, REPORT_TEXT.physicalReturned) === 1, String(countOf(U, REPORT_TEXT.physicalReturned)));
+  check('iade özeti "İade edildi" demez (D)', countOf(D, REPORT_TEXT.physicalReturned) === 1, String(countOf(D, REPORT_TEXT.physicalReturned)));
+  check('eksik uyarısı BİR kez (H)', countOf(H, REPORT_TEXT.physicalMissingWarning) === 1, String(countOf(H, REPORT_TEXT.physicalMissingWarning)));
+  check('eksik uyarısı BİR kez (U)', countOf(U, REPORT_TEXT.physicalMissingWarning) === 1, String(countOf(U, REPORT_TEXT.physicalMissingWarning)));
+  check('eksik uyarısı BİR kez (D)', countOf(D, REPORT_TEXT.physicalMissingWarning) === 1, String(countOf(D, REPORT_TEXT.physicalMissingWarning)));
 }
 
 // Senaryo 47: belge paketi (ZIP) HER BELGEYİ İKİ BİÇİMDE taşır (v2.331).

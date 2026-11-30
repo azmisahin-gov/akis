@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.425.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.426.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.426 — Teslim/iade tutanağı kendi içinde tutarlı
+
+**KULLANICI NE GÖRECEK:** Fizikî dosya “iade edildi” işaretliyken materyaller tek tek işaretlenmemişse tutanak artık **“İade edildi” yazmıyor**. Özet satırı “İade kısmen kayıtlı: materyal bazında iade işaretlenmemiş kayıt var” der; eksik materyal uyarısı **yalnız bir kez** basılır. Böylece aynı tutanakta “İade edildi” ile “1 İADE EDİLMEDİ” yan yana gelmez. Fizikî dosya kaydı hiç yoksa “Materyal teslim ve iade tutanağı” bölümü **çizilmez** (boş başlık ve “kayıt girilmemiştir” cümlesi rapora girmez); nedeni rapor iskeletindeki “veri yok” rozetinde yazar. Ayrı teslim/açma/iade tutanakları değişmez.
+
+- **Tek metin kaynağı:** `REPORT_TEXT.physicalReturnPartial`; iade özeti `physicalReturnComplete()` sonucundan türetilir. HTML/DOCX/UDF aynı satırı basar.
+- **Tekrar kaldırıldı:** eksik uyarısı yalnız iade tablosunun “Uyarı” satırında; blok sonundaki ikinci paragraf kaldırıldı.
+- **Boş bölüm kuralı:** `reportBlockRenders('handoverRecord')` → fizikî kayıt yoksa bölüm düşer; `reportBlockEmptyReason` nedeni söyler. Ayrı tutanak belgesi (`__tutanakKind`) her zaman çizilir.
+- **Kanıt:** `rapor` Senaryo 46 (boş kayıt → bölüm yok) + 46b (kısmi iade → çelişki yok, uyarı bir kez); `birim` fizikî blok sırası ve tek uyarı; `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** kanıt, deşifre, onay ve üç çıktının metni değişmez; yalnız tutanak ifadesi ve boş bölüm davranışı düzeltildi.
 
 ## v2.425 — Dosya akışı görsel zaman çizgisi
 

@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.425';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.425';
-import { HELP_HTML } from './help-content.js?v=2.425';
+} from './schema.js?v=2.426';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.426';
+import { HELP_HTML } from './help-content.js?v=2.426';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.425';
+const APP_VERSION = '2.426';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -454,6 +454,9 @@ Object.assign(REPORT_TEXT, {
   physicalNoItems: 'Ayrı fizikî materyal teslim alınmamıştır.',
   physicalNotReturned: 'İade edilmedi',
   physicalReturned: 'İade edildi',
+  // v2.426 — vaka düzeyinde "iade edildi" seçilip materyaller tek tek
+  // işaretlenmediyse "İade edildi" YAZILMAZ: tutanak kendi içinde çelişmesin.
+  physicalReturnPartial: 'İade kısmen kayıtlı: materyal bazında iade işaretlenmemiş kayıt var',
   physicalChanged: 'Durum/mühür değişti',
   physicalMissingWarning:
     'UYARI: Teslim alınan materyallerden biri veya birkaçı iade edilmemiş olarak kayıtlıdır. İade işlemi tamamlanmış sayılmaz.',
@@ -15727,6 +15730,11 @@ function reportBlockRenders(c, key) {
       return !!(c.report && c.report.includeEmbedded) && embeddedRows(c).length > 0;
     case 'packagingRecord':
       return hasPackagingRecord(c);
+    // v2.426 — Fizikî dosya kaydı yoksa bölüm ÇİZİLMEZ (boş başlık ve
+    // "kayıt girilmemiştir" cümlesi mahkemeye gitmez). Neden, iskeletteki
+    // "veri yok" rozetinde yazar. Ayrı tutanak belgesi her zaman çizilir.
+    case 'handoverRecord':
+      return !!c.__tutanakKind || physicalFileActive(c.physicalFile);
     case 'acquisition':
       return acquisitionRows(c).length > 0;
     case 'answers':
@@ -15759,6 +15767,8 @@ function reportBlockEmptyReason(c, key) {
         : 'Gömülü metadata “rapora dahil” seçilmedi.';
     case 'packagingRecord':
       return 'Zarf/ambalaj açma veya kapatma kaydı yok.';
+    case 'handoverRecord':
+      return 'Fizikî dosya teslim/iade kaydı yok.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -16715,12 +16725,16 @@ function physicalReturnRows(c) {
   const r = pf.return;
   const counts = physicalCounts(pf);
   if (!pf.returned) {
-    const rows = [['İade', 'İade edilmedi']];
+    const rows = [['İade', REPORT_TEXT.physicalNotReturned]];
     if (counts.items) rows.push(['Teslim alınan materyal', `${counts.items} adet · iade edilen ${counts.returned}`]);
+    if (counts.missing) rows.push(['Uyarı', REPORT_TEXT.physicalMissingWarning]);
     return rows;
   }
+  // v2.426 — "İade edildi" YALNIZ iade tamamsa yazılır (vaka düzeyi + materyal
+  // bazında işaret). Aksi hâlde aynı tutanakta "İade edildi" ile
+  // "1 İADE EDİLMEDİ" yan yana geliyordu (ölçüldü).
   const rows = [
-    ['İade', 'İade edildi'],
+    ['İade', physicalReturnComplete(pf) ? REPORT_TEXT.physicalReturned : REPORT_TEXT.physicalReturnPartial],
     ['İade tarihi ve saati', niceDateTime(r.at)],
     ['İade eden bilirkişi', pfText(r.returnedBy)],
     ['İade alan görevli', pfText(r.receivedBy)],
@@ -16853,7 +16867,8 @@ function physicalAnnexBlock(c) {
       : { kind: 'para', text: REPORT_TEXT.physicalNoItems }
   );
   blocks.push({ kind: 'table', title: REPORT_TEXT.physicalReturnHeading, headers: REPORT_TEXT.physicalReturnHeaders, rows: physicalReturnRows(c) });
-  if (physicalMissingItems(pf).length) blocks.push({ kind: 'para', text: REPORT_TEXT.physicalMissingWarning });
+  // v2.426 — Eksik materyal uyarısı TEK KEZ: iade tablosunun "Uyarı" satırında
+  // yazar (physicalReturnRows). Burada ikinci kez basılmaz.
   return { kind: 'blocks', blocks };
 }
 // AYRI TUTANAK BELGESİ (v2.330): teslim alma ve iade için ayrı çıktı.
@@ -26137,6 +26152,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.426': {
+    title: 'Teslim/iade tutanağı kendi içinde tutarlı',
+    body:
+      'Fizikî dosya “iade edildi” işaretliyken materyaller tek tek işaretlenmemişse tutanak artık “İade edildi” yazmıyor: özet “İade kısmen kayıtlı: materyal bazında iade işaretlenmemiş kayıt var” der ve eksik uyarısı yalnız bir kez basılır. Böylece aynı tutanakta “İade edildi” ile “1 İADE EDİLMEDİ” yan yana gelmez. Fizikî dosya kaydı hiç yoksa “Materyal teslim ve iade tutanağı” bölümü çizilmez (boş başlık ve “kayıt girilmemiştir” cümlesi rapora girmez); nedeni rapor iskeletindeki “veri yok” rozetinde yazar. Ayrı teslim/açma/iade tutanakları değişmez. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.425': {
     title: 'Dosya akışı görsel zaman çizgisi',
     body:

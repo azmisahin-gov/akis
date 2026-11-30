@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.425.**
+yazılır. **Güncel sürüm: v2.426.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.425):** **v2.425 uygulandı** (dosya akışı görsel zaman çizgisi).
-> v2.401–v2.424 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** rapor bölümleri analizi (v2.426, kod yok) —
-> `docs/RAPOR_BOLUMLERI_PLANI.md`.
+> **DURUM (mevcut v2.426):** **v2.426 uygulandı** (teslim/iade tutanağı tutarlılığı).
+> v2.401–v2.425 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.427 `s5` (0 bayt ayrımı + kayıt başlık satırı eşitliği).
+> Analiz ve öncelik listesi: `docs/RAPOR_BOLUM_ANALIZI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.426 — Teslim/iade tutanağı kendi içinde tutarlı (TAMAMLANDI)
+- **İade özeti:** `physicalReturnComplete()` false ise “İade edildi” yazılmaz; “İade kısmen kayıtlı…” basılır.
+- **Tek uyarı:** eksik materyal uyarısı yalnız iade tablosunun “Uyarı” satırında.
+- **Boş bölüm:** fizikî kayıt yoksa `handoverRecord` çizilmez; neden iskelette yazar. Ayrı tutanak belgesi etkilenmez.
+- **Nöbetçi:** `rapor` (46 + 46b), `birim` (3041), `sema` (570), `tasarim`, `surum` yeşil.
 ## v2.425 — Dosya akışı görsel zaman çizgisi (TAMAMLANDI)
 - **Görsel:** dikey çizgi, ilerleme çubuğu, “N/8 tamam”; yeşil tik / mavi sıradaki / altın engel.
 - **Erişilebilirlik:** `role=progressbar`, `aria-valuenow`, `aria-current="step"`.
