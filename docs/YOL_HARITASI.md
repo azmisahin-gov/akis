@@ -2,20 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.439.**
+yazılır. **Güncel sürüm: v2.440.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.438):** **v2.438 uygulandı** (görevlendirme bölümü).
-> v2.401–2.437 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.439 `questions`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.440):** **v2.440 uygulandı** (Maddi unsurlar bölümü).
+> v2.401–2.439 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.441 `method`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.440 — Maddi unsurlar bölümü (TAMAMLANDI)
+- **Tekrar:** `materialSummaryLines` zarf açma satırını üretmez; `examinedItemsParts` yalnız bölüm çiziliyorsa atıf ekler.
+- **Boş hâl:** ağaç yoksa giriş cümlesi basılmaz; `materialTreeEmpty` yazar.
+- **Atıf:** dosya envanteri kapalıysa `inventoryPointer` yazılmaz.
+- **Kanıt:** `rapor` Senaryo 70/85; `birim` maddi unsurlar özeti; `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** ağaçtaki fizikî materyal/dijital ortam satırları ve üç çıktı değişmez.
+- **Belge:** DEVIR_NOTU kanonik tablo başlıkları şema ile eşit; surum-testi denetler.
 ## v2.439 — Sorular bölümü (TAMAMLANDI)
 - **Cümle:** soru yoksa merci türüne göre: Mahkemece / Cumhuriyet Başsavcılığınca / İcra Müdürlüğünce / Kurumca.
 - **Tek kaynak:** `questionsFallbackText` → `questionSource`.

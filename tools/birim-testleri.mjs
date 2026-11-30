@@ -8436,7 +8436,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 2) Maddi unsurlar: cihaz/ortam düzeyi ÖZET (tam dosya ağacı DEĞİL).
   const lines = T.materialSummaryLines(c);
   const joined = lines.join('\n');
-  eq('özet zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
+  eq('özet zarf açma verisini TEKRARLAMAZ', /Zarf açma\/sayım/.test(joined), false);
   eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
   eq('özet cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
   eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);

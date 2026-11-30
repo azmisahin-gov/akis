@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.439.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.440.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.440 — Maddi unsurlar: zarf açma tekrarı ve atıflar
+
+**KULLANICI NE GÖRECEK:** Maddi unsurlar bölümü artık zarf açma/sayım bilgisini tekrar etmez; bu bilgi ayrı zarf/ambalaj tutanağı bölümündedir ve buraya yalnız atıf yazılır. “Dosya teknik envanteri” bölümü kapalıysa ona yapılan atıf da yazılmaz. Hiç fizikî/dijital materyal yoksa “aşağıdadır” denmez; tek dürüst cümle yazar. Üç çıktı aynı satırları basar.
+
+- **Tekrar:** `materialSummaryLines` zarf açma satırını üretmez; `examinedItemsParts` yalnız bölüm çiziliyorsa atıf ekler.
+- **Boş hâl:** ağaç yoksa giriş cümlesi basılmaz; `materialTreeEmpty` yazar.
+- **Atıf:** dosya envanteri kapalıysa `inventoryPointer` yazılmaz.
+- **Kanıt:** `rapor` Senaryo 70/85; `birim` maddi unsurlar özeti; `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** ağaçtaki fizikî materyal/dijital ortam satırları ve üç çıktı değişmez.
+- **Belge:** `docs/DEVIR_NOTU.md` kanonik tablo başlıkları şema ile eşitlendi; `surum-testi` artık eşitliği denetler.
 ## v2.439 — Soru yok cümlesi merci türüne göre
 
 **KULLANICI NE GÖRECEK:** Dosyada soru yoksa rapor artık **soruyu yönelten makamı** doğru söyler: mahkemede “Mahkemece”, savcılıkta “Cumhuriyet Başsavcılığınca”, icra müdürlüğünde “İcra Müdürlüğünce”, kurumda “Kurumca bilirkişiye soru yöneltilmemiştir.” Önce her türde “Görevlendirme yazısında…” yazıyordu; kurum raporunda “görevlendirme” geçmesi yanlıştı.

@@ -2256,7 +2256,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('ağaç resmî giriş cümlesi', REPORT_TEXT.defaultInventoryIntro, H, U, D);
-  checkShared('ağaç zarf açma', 'Zarf açma/sayım', H, U, D);
+  check('ağaçta zarf açma verisi TEKRAR ETMEZ', !H.includes('Zarf açma/sayım ·') && !U.includes('Zarf açma/sayım ·') && !D.includes('Zarf açma/sayım ·'), '');
+  checkShared('zarf açma bilgisi paketleme bölümünde', 'Zarf/ambalajın açıldığı tarih ve saat', H, U, D);
+  checkShared('zarf açma atfı', REPORT_TEXT.packagingPointer, H, U, D);
   checkShared('ağaç cihaz türü', 'USB flaş bellek', H, U, D);
   checkShared('ağaç seri no', 'seri SN-111', H, U, D);
   checkShared('ağaç kapasite', '32 GB', H, U, D);
@@ -2733,6 +2735,40 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`sorular kapalı: başlık yok (${name})`, !out.includes('BİLİRKİŞİNİN CEVAPLAMASI'), '');
     check(`sorular kapalı: soru yok (${name})`, !out.includes('BİRİNCİ SORU İŞARETİ'), '');
     check(`sorular kapalı: maddi unsurlar 3 (${name})`, out.includes('3. BİLİRKİŞİDEN GÖZLEMLENMESİ'), '');
+  }
+}
+// Senaryo 85 (v2.440): MADDİ UNSURLAR — açma verisi tekrarı, dosya envanteri
+// kapalıyken atıf, ağaç yokken "aşağıdadır" çelişkisi.
+{
+  console.log('\n[Senaryo 85] maddi unsurlar: tekrar, atıf, boş ağaç (v2.440)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: {
+      openedAt: '2026-11-20T09:30',
+      openedBy: 'Örnek Bilirkişi',
+      witness: 'Zabıt Kâtibi Ayşe Yılmaz',
+      items: [{ id: 'pf1', type: 'usb', label: 'Kingston DT-1', serial: 'SN-111', capacity: '32 GB', seal: 'M-1' }],
+      handover: { delivered: true, folders: '2', pages: '340', condition: 'sağlam' },
+      return: {}
+    }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('maddi unsurlar: paketleme atfı', REPORT_TEXT.packagingPointer, H, U, D);
+  check('maddi unsurlar: açan adı ağaçta yok', !/Zarf açma\/sayım[^\n]*Örnek Bilirkişi/.test(H), '');
+
+  const offInv = S.normalizeCase({ ...c, report: { sections: { fileInventory: false } } });
+  const HI = htmlText(offInv), UI = await udfText(offInv), DI = await docxText(offInv);
+  for (const [name, out] of [['HTML', HI], ['UDF', UI], ['DOCX', DI]]) {
+    check(`envanter kapalı: dosya envanteri atfı yok (${name})`, !out.includes('Dosya teknik envanteri'), '');
+    check(`envanter kapalı: maddi unsurlar yine var (${name})`, out.includes('BİLİRKİŞİDEN GÖZLEMLENMESİ'), '');
+  }
+
+  const empty = S.normalizeCase({ ...baseCase(), materials: [], physicalFile: {}, disks: [] });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`ağaç yok: "aşağıdadır" yok (${name})`, !out.includes('materyaller aşağıdadır'), '');
+    check(`ağaç yok: dürüst cümle (${name})`, out.includes(REPORT_TEXT.materialTreeEmpty), '');
   }
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

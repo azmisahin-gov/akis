@@ -711,7 +711,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.437 | **bölüm listesi** — liste adı = sayfa başlığı (tek kaynak) | **uygulandı** |
 | v2.438 | **assignment** — başlık sırası + “Teknik inceleme konusu” | **uygulandı** |
 | v2.439 | **questions** — soru yok cümlesi merci türüne göre | **uygulandı** |
-| v2.440+ | `examinedItems`, `method`, … `signature` | sırada |
+| v2.440 | **examinedItems** — Maddi unsurlar bölümü | **uygulandı** |
+| v2.441+ | `method`, `origin`, `packagingRecord`, `embeddedInfo`, `acquisition`, `integrity`, `findings`, `readingText`, `speakers`, `speakerDurations`, `levels`, `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

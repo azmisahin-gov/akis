@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.439';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.439';
-import { HELP_HTML } from './help-content.js?v=2.439';
+} from './schema.js?v=2.440';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.440';
+import { HELP_HTML } from './help-content.js?v=2.440';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.439';
+const APP_VERSION = '2.440';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -278,9 +278,11 @@ const REPORT_TEXT = {
   expertFieldHeading: 'UZMANLIK ALANI',
   defaultTitle: 'Bilirkişi',
   defaultInventoryIntro:
-    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır. Dizin ağacı ve dijital dosyaların teknik özellikleri ayrı “Dosya teknik envanteri” bölümünde gösterilmiştir.',
+    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır.',
   inventoryPointer:
     'Dizin ağacı (tüm dosyalar) ile dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
+  packagingPointer:
+    'Zarf açma/sayım bilgisi ayrı zarf/ambalaj tutanağı bölümündedir.',
   inventoryTreeHeading: 'DİZİN VE DOSYA AĞACI (delil paketinden)',
   inventoryTreeNote:
     'Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.',
@@ -16783,13 +16785,6 @@ function materialSummaryLines(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const out = [];
   const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
-  if (pf.openedAt || pf.openedBy || pf.witness) {
-    const bits = ['Zarf açma/sayım'];
-    if (pf.openedAt) bits.push(niceDateTime(pf.openedAt));
-    if (pf.openedBy) bits.push(`açan: ${pf.openedBy}`);
-    if (pf.witness) bits.push(`tanık: ${pf.witness}`);
-    push(0, bits.join(' · '));
-  }
   const h = pf.handover || {};
   if (h.delivered) {
     const parts = [];
@@ -16829,6 +16824,22 @@ function materialSummaryLines(c) {
     push(1, `• ${bits.join(' · ')}`);
   }
   return out;
+}
+// MADDİ UNSURLAR (v2.440): ağaç YALNIZ teslim alınan/ölçülen veriyi taşır.
+// Zarf açma bilgisi paketleme bölümünün konusudur; burada TEKRAR EDİLMEZ,
+// yalnız o bölüm çiziliyorsa atıf yapılır. Dosya envanteri atfı da bölüm
+// kapalıysa yazılmaz (dangling atıf olmaz).
+function examinedItemsParts(c) {
+  const lines = materialSummaryLines(c);
+  const refs = [];
+  if (reportSectionOn(c, 'packagingRecord') && hasPackagingRecord(c)) refs.push(REPORT_TEXT.packagingPointer);
+  if (reportSectionOn(c, 'fileInventory') && reportBlockRenders(c, 'fileInventory')) refs.push(REPORT_TEXT.inventoryPointer);
+  return {
+    lines,
+    intro: lines.length ? REPORT_TEXT.defaultInventoryIntro : '',
+    empty: lines.length ? '' : REPORT_TEXT.materialTreeEmpty,
+    refs
+  };
 }
 // "Dosya teknik envanteri" bölümünün dizin ağacı: TÜM dosyalar (ses + ses dışı),
 // kaynak cihazdaki yol ve boyutlarla. Ses dosyaları takma adla yazılır.
@@ -19312,11 +19323,12 @@ function renderReport() {
       return out + `</div>`;
     },
     examinedItems: () => {
-      const lines = materialSummaryLines(c);
-      const tree = lines.length
-        ? `<pre class="paper-tree">${esc(lines.join('\n'))}</pre>`
-        : `<p class="paper-muted">${esc(REPORT_TEXT.materialTreeEmpty)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3><p>${esc(REPORT_TEXT.defaultInventoryIntro)}</p>${tree}<p class="paper-muted">${esc(REPORT_TEXT.inventoryPointer)}</p></div>`;
+      const m = examinedItemsParts(c);
+      const tree = m.lines.length
+        ? `<pre class="paper-tree">${esc(m.lines.join('\n'))}</pre>`
+        : `<p class="paper-muted">${esc(m.empty)}</p>`;
+      const refs = m.refs.map((r) => `<p class="paper-muted">${esc(r)}</p>`).join('');
+      return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3>${m.intro ? `<p>${esc(m.intro)}</p>` : ''}${tree}${refs}</div>`;
     },
     origin: () => {
       const orgRows = originRows(c);
@@ -19891,14 +19903,14 @@ function docxXml(c) {
       return out;
     },
     examinedItems: () => {
-      const dTree = materialSummaryLines(c);
+      const m = examinedItemsParts(c);
       return (
         headingXml(H('examinedItems')) +
-        wP(REPORT_TEXT.defaultInventoryIntro, { keep: true }) +
-        (dTree.length
-          ? dTree.map((line) => wP(line, { size: 18, keepLines: true })).join('')
-          : wP(REPORT_TEXT.materialTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
-        wP(REPORT_TEXT.inventoryPointer, { color: '74869A', size: 17, italic: true })
+        (m.intro ? wP(m.intro, { keep: true }) : '') +
+        (m.lines.length
+          ? m.lines.map((line) => wP(line, { size: 18, keepLines: true })).join('')
+          : wP(m.empty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
+        m.refs.map((r) => wP(r, { color: '74869A', size: 17, italic: true })).join('')
       );
     },
     origin: () => {
@@ -20604,11 +20616,11 @@ async function udfDocument(opts = {}) {
     },
     examinedItems: () => {
       el.push(h(H('examinedItems')));
-      el.push(paragraph(REPORT_TEXT.defaultInventoryIntro));
-      const treeLines = materialSummaryLines(c);
-      if (treeLines.length) for (const line of treeLines) el.push(paragraph(line, { size: 9, after: 1 }));
-      else el.push(paragraph(REPORT_TEXT.materialTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
-      el.push(paragraph(REPORT_TEXT.inventoryPointer, { size: 9, italic: true, color: 'muted', after: 7 }));
+      const m = examinedItemsParts(c);
+      if (m.intro) el.push(paragraph(m.intro));
+      if (m.lines.length) for (const line of m.lines) el.push(paragraph(line, { size: 9, after: 1 }));
+      else el.push(paragraph(m.empty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      for (const r of m.refs) el.push(paragraph(r, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     origin: () => {
       const uOrg = originRows(c);
@@ -26441,6 +26453,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.440': {
+    title: 'Maddi unsurlar: zarf açma tekrarı ve atıflar',
+    body:
+      'Maddi unsurlar bölümü artık zarf açma/sayım bilgisini tekrar etmez; bu bilgi ayrı zarf/ambalaj tutanağı bölümündedir ve buraya yalnız atıf yazılır. “Dosya teknik envanteri” bölümü kapalıysa ona yapılan atıf da yazılmaz. Hiç fizikî/dijital materyal yoksa “aşağıdadır” denmez; tek dürüst cümle yazar. Üç çıktı aynı satırları basar.'
+  },
   '2.439': {
     title: 'Soru yok cümlesi merci türüne göre',
     body:

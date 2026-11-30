@@ -19,6 +19,7 @@ import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { REPORT_SECTION_DEFS } from '../assets/schema.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -152,6 +153,16 @@ check(
   !!clSection && /[-*]\s/.test(clSection),
   clSection ? `${clSection.split('\n').length} satır` : 'bölüm yok'
 );
+
+// 4b) DEVIR_NOTU kanonik tablo başlıkları ŞEMA ile aynı olmalı (v2.440).
+{
+  const devir = read('docs/DEVIR_NOTU.md');
+  const rows = [...devir.matchAll(/^\| \d+ \| `([^`]+)` \| ([^|]+?) \|/gm)].map((m) => [m[1], m[2].trim()]);
+  check('DEVIR_NOTU kanonik tablo 27 satır', rows.length === REPORT_SECTION_DEFS.length, `${rows.length}/${REPORT_SECTION_DEFS.length}`);
+  const byKey = Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, d.title]));
+  const bad = rows.filter(([k, t]) => byKey[k] && byKey[k] !== t);
+  check('DEVIR_NOTU başlıkları şema ile aynı', bad.length === 0, bad.map(([k, t]) => `${k}: "${t}" ≠ "${byKey[k]}"`).join(' · '));
+}
 
 // 5) Yol haritası: güncel sürüm satırı ve ilgili başlık.
 const roadmap = read('docs/YOL_HARITASI.md');
