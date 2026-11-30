@@ -1,5 +1,5 @@
 # Sıradaki Plan — v2.401 → v2.406
-> **SIRADAKİ (v2.435):** `s2` — soru yoksa fallback cümlesi merci türüne göre
+> **SIRADAKİ (v2.436):** `s2` — soru yoksa fallback cümlesi merci türüne göre
 > (`questionSource`: Mahkemece / Cumhurbaşkanlığı… / Kurumca). Sonra `s3`, `s4`…
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 

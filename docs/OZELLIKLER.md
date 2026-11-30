@@ -1,4 +1,4 @@
-# Özellikler (v2.434 — mevcut durum)
+# Özellikler (v2.435 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1429,6 +1429,16 @@ Notlar zaman damgalıdır; sabitlenebilir, aranabilir, kopyalanabilir ve tek tı
 cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktılarına
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
+
+## Sıra tek kaynak (v2.435)
+
+Bölüm sırası artık **tek yerden** gelir: `REPORT_BODY_ORDER` ile
+`REPORT_SECTION_DEFS` aynı sırayı verir. Kanonik sunuş:
+**kapak → içindekiler → künye → görevlendirme → …**. İçindekiler numaralı
+içeriğin önündedir. Ayrıca sütun başlığı iki listesi (`REPORT_TEXT.*Headers` ile
+`REPORT_COLUMN_LABELS`) eşitliği **testle** korunur; düzenleyicide eksik kalan
+“veriye git” hedefleri (`packagingRecord`, `s5`, `legalBasis`) tamamlandı.
+Koruyan test: `birim [90a]` + sıra testleri.
 
 ## İçindekiler (v2.434)
 

@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.434';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.434';
-import { HELP_HTML } from './help-content.js?v=2.434';
+} from './schema.js?v=2.435';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.435';
+import { HELP_HTML } from './help-content.js?v=2.435';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.434';
+const APP_VERSION = '2.435';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -15558,6 +15558,10 @@ function reportSectionDerivedTarget(key) {
     kapak: 'case',
     toc: 'case',
     identity: 'case',
+    // v2.435 — eksik hedefler: veriye git düğmesi çalışsın.
+    packagingRecord: 'case',
+    s5: 'audio',
+    legalBasis: 'case',
     s1: 'case',
     s2: 'questions',
     s3: 'case',
@@ -26441,6 +26445,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.435': {
+    title: 'Sıra tek kaynak: içindekiler künyenin önünde',
+    body:
+      'Bölüm sırası artık tek yerden geliyor: kanonik sunuş kapak → İÇİNDEKİLER → KÜNYE → GÖREVLENDİRME… İçindekiler, numaralı içeriğin önünde duruyor; iskelet listesi ile belge aynı sırayı gösteriyor. Ayrıca sütun başlıklarının iki listesi arasındaki eşitlik testle korunuyor ve düzenleyicide eksik kalan “veriye git” hedefleri (teslim tutanağı, bulgular, hukuki dayanak) tamamlandı. Rapor içeriği ve numaralar değişmez; yalnız sıra tutarlılığı sağlanır.'
+  },
   '2.434': {
     title: 'İsteğe bağlı içindekiler sayfası',
     body:

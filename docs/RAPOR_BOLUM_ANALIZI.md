@@ -706,7 +706,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.432 | `kurum` profili (merci türü + etiketler) | **uygulandı** |
 | v2.433 | `kapak` (isteğe bağlı, varsayılan kapalı) | **uygulandı** |
 | v2.434 | `toc` (içindekiler; sayfa numarası yok) | **uygulandı** |
-| v2.435+ | `s2`, `s3`, … `signature` | sırada |
+| v2.435 | **sıra/tutarlılık** — içindekiler künyeden önce, hedefler, başlık testi | **uygulandı** |
+| v2.436+ | `s2`, `s3`, … `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

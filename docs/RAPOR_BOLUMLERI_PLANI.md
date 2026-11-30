@@ -27,8 +27,8 @@
 | # | Anahtar | Başlık | Grup |
 |---|---|---|---|
 | 1 | `kapak` | Kapak (isteğe bağlı, numarasız) | Kapsam |
-| 2 | `identity` | Künye | Kapsam |
-| 3 | `toc` | İçindekiler (isteğe bağlı, numarasız) | Kapsam |
+| 2 | `toc` | İçindekiler (isteğe bağlı, numarasız) | Kapsam |
+| 3 | `identity` | Künye | Kapsam |
 | 4 | `s1` | Görevlendirme, incelemenin konusu ve sınırları | Kapsam |
 | 5 | `s2` | Bilirkişinin cevaplaması gereken sorular | Kapsam |
 | 6 | `s3` | Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar | Kapsam |

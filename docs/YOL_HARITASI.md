@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.434.**
+yazılır. **Güncel sürüm: v2.435.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.434):** **v2.434 uygulandı** (isteğe bağlı içindekiler).
-> v2.401–v2.433 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.435 `s2`** (soru fallback’i merci türüne göre).
+> **DURUM (mevcut v2.435):** **v2.435 uygulandı** (sıra tek kaynak).
+> v2.401–v2.434 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.436 `s2`** (soru fallback’i merci türüne göre).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.435 — Sıra tek kaynak (TAMAMLANDI)
+- **Sıra:** kapak → İÇİNDEKİLER → KÜNYE → GÖREVLENDİRME… (şema + gövde aynı).
+- **Test:** başlık kaynağı eşitliği (13 tablo) + sıra testleri.
+- **Hedef:** `packagingRecord`, `s5`, `legalBasis` “veriye git”.
+- **Nöbetçi:** `birim` (3063), `sema` (571), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.434 — İsteğe bağlı içindekiler (TAMAMLANDI)
 - **Bölüm:** `toc` — numarasız, kendi sayfası, varsayılan kapalı.
 - **İçerik:** gövde sırasıyla numaralı başlıklar; kendini/kapağı listelemez; sayfa no yok.

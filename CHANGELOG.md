@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.434.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.435.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.435 — Sıra tek kaynak: içindekiler künyenin önünde
+
+**KULLANICI NE GÖRECEK:** Bölüm sırası artık **tek yerden** geliyor: kanonik sunuş **kapak → İÇİNDEKİLER → KÜNYE → GÖREVLENDİRME…** İçindekiler, numaralı içeriğin **önünde** duruyor; iskelet listesi ile belge aynı sırayı gösteriyor. Ayrıca düzenleyicide eksik kalan “veriye git” hedefleri (**teslim tutanağı, bulgular, hukuki dayanak**) tamamlandı.
+
+- **Sıra:** `REPORT_SECTION_DEFS` ile `REPORT_BODY_ORDER` artık aynı (tek kaynak).
+- **Başlık testi:** `REPORT_TEXT.*Headers` ile `REPORT_COLUMN_LABELS` eşitliği testle korunur (`birim [90a]`).
+- **Hedefler:** `packagingRecord → case`, `s5 → audio`, `legalBasis → case`.
+- **Kanıt:** `birim` (3063), `sema` (571), `rapor`, `tasarim`, `surum` yeşil.
+- **Sınır:** rapor içeriği/numaralar değişmez; eski dosyaların kullanıcı sırası korunur.
 
 ## v2.434 — İsteğe bağlı içindekiler sayfası
 

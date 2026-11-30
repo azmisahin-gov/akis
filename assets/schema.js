@@ -733,9 +733,11 @@ export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // yalnız eski çağrılar için tutulur.
 export const REPORT_MAIN_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 export const REPORT_BODY_ORDER = [
+  // v2.435 — SIRA TEK KAYNAK: içindekiler (numarasız), numaralı içeriğin
+  // ÖNÜNDE: kapak → içindekiler → künye → görevlendirme…
   'kapak',
-  'identity',
   'toc',
+  'identity',
   's1',
   's2',
   's3',
