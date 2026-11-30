@@ -3496,5 +3496,23 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`anahtar kapalı: satır yok (${name})`, !out.includes('[duyulmuyor]'), '');
   }
 }
+// Senaryo 106 (v2.460): HUKUKİ VE YÖNTEMSEL DAYANAKLAR — metin, kapalı hâl,
+// mevzuat künyesi, üç çıktı.
+{
+  console.log('\n[Senaryo 106] hukuki dayanak: metin, kapalı, künye (v2.460)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({ ...baseCase(), materials: [] });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('dayanak başlığı', 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR', H, U, D);
+  checkShared('dayanak metni', REPORT_TEXT.annexLegalText, H, U, D);
+  checkShared('dayanak hukuki görüş yok', 'Bu bölüm hukuki görüş içermez', H, U, D);
+  checkShared('dayanak doğrulanmamış künye yok', 'doğrulanmamış mevzuat maddesi', H, U, D);
+  const off = S.normalizeCase({ ...c, report: { sections: { legalBasis: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`dayanak kapalı: başlık yok (${name})`, !out.includes('HUKUKİ VE YÖNTEMSEL DAYANAKLAR'), '');
+    check(`dayanak kapalı: metin yok (${name})`, !out.includes('Bu bölüm hukuki görüş içermez'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

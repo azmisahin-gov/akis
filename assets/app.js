@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.459';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.459';
-import { HELP_HTML } from './help-content.js?v=2.459';
+} from './schema.js?v=2.460';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.460';
+import { HELP_HTML } from './help-content.js?v=2.460';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.459';
+const APP_VERSION = '2.460';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26520,6 +26520,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.460': {
+    title: 'Hukuki ve yöntemsel dayanaklar bölümü denetimi',
+    body:
+      'Görünürde **hiçbir şey değişmez**. Hukuki ve yöntemsel dayanaklar bölümü denetlendi: metin üç çıktıda aynı; bölüm hukuki görüş içermediğini ve doğrulanmamış mevzuat künyesi kullanılmadığını açıkça söyler; kapalıyken üç çıktıda da yok.'
+  },
   '2.459': {
     title: 'Gösterim anahtarı bölümü denetimi',
     body:

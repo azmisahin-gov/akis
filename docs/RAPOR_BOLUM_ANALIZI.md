@@ -731,7 +731,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.457 | **fileInventory** — Dosya teknik envanteri bölümü | **uygulandı** |
 | v2.458 | **custodyLog** — Muhafaza günlüğü bölümü | **uygulandı** |
 | v2.459 | **notationKey** — Gösterim anahtarı bölümü | **uygulandı** |
-| v2.460+ | `legalBasis`, `signature` | sırada |
+| v2.460 | **legalBasis** — Hukuki dayanak bölümü | **uygulandı** |
+| v2.461+ | `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

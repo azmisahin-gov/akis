@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.459.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.460.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,12 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.460 — Hukuki ve yöntemsel dayanaklar bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Hukuki ve yöntemsel dayanaklar bölümü denetlendi: metin üç çıktıda aynı; bölüm hukuki görüş içermediğini ve doğrulanmamış mevzuat künyesi kullanılmadığını açıkça söyler; kapalıyken üç çıktıda da yok.
+
+- **Denetim:** `rapor` Senaryo 106 (metin, kapalı hâl, künye cümlesi).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.459 — Gösterim anahtarı bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Gösterim anahtarı denetlendi: konuşmacı kodları, metin işaretleri ve gözlem işaretleri tabloları üç çıktıda aynı; bölüm kapalıyken üç çıktıda da yok.
