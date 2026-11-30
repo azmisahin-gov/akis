@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.437';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.437';
-import { HELP_HTML } from './help-content.js?v=2.437';
+} from './schema.js?v=2.438';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.438';
+import { HELP_HTML } from './help-content.js?v=2.438';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.437';
+const APP_VERSION = '2.438';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2481,13 +2481,15 @@ function assignmentLeadText(c) {
   return `${(spec && spec.assignmentTerm) || 'Görevlendirme'}: ${date} tarihli yazı ile yapılmıştır.`;
 }
 function assignmentSectionParts(c) {
+  // Sıra BAŞLIKLA aynıdır: görevlendirme → incelemenin konusu → sınırlar.
+  // "Teknik" sıfatı, KÜNYE'deki dava/inceleme konusuyla karışmayı önler.
   const parts = [];
   const lead = assignmentLeadText(c);
   if (lead) parts.push({ label: '', text: lead });
+  const exam = examinationSubjectText(c);
+  if (exam) parts.push({ label: 'Teknik inceleme konusu', text: exam });
   const scope = String((c && c.assignmentScope) || '').trim();
   if (scope) parts.push({ label: 'Kapsam ve sınırlar', text: scope });
-  const exam = examinationSubjectText(c);
-  if (exam) parts.push({ label: 'İnceleme konusu', text: exam });
   return parts;
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
@@ -26438,6 +26440,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.438': {
+    title: 'Görevlendirme bölümü başlığıyla aynı sırada',
+    body:
+      'Görevlendirme bölümü artık başlığının sırasını izler: önce görevlendirme/talep yazısı, sonra teknik inceleme konusu, en son kapsam ve sınırlar. “İnceleme konusu” satırı “Teknik inceleme konusu” oldu; böylece KÜNYE’deki dava/inceleme konusuyla karışmaz. Bölüm kapatılınca üç çıktıda da görünmez ve numarada boşluk kalmaz. Veri yoksa uydurma değer yazılmaz; tek açık cümle yazar.'
+  },
   '2.437': {
     title: 'Bölüm listesi tek kaynak: liste adı = sayfa başlığı',
     body:

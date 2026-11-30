@@ -1818,20 +1818,21 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     assignmentScope: 'KAPSAM İŞARETİ'
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  // §1 bloğu: kapsam işaretinden sonraki 400 karakter.
+  // §1 bloğu: görevlendirme başlığından sorular başlığına kadar.
   const sec = (s) => {
-    const i = s.indexOf('KAPSAM İŞARETİ');
-    return i < 0 ? '' : s.slice(i, i + 400);
+    const i = s.indexOf('GÖREVLENDİRME, İNCELEMENİN KONUSU');
+    const j = s.indexOf('BİLİRKİŞİNİN CEVAPLAMASI', i);
+    return i < 0 ? '' : s.slice(i, j > i ? j : i + 600);
   };
   for (const [name, out] of [['HTML', H], ['UDF', U], ['DOCX', D]]) {
-    check(`§1 inceleme konusu satırı (${name})`, sec(out).includes('İnceleme konusu:') && sec(out).includes(EXAM), sec(out).replace(/\s+/g, ' ').slice(0, 90));
+    check(`§1 inceleme konusu satırı (${name})`, sec(out).includes('Teknik inceleme konusu:') && sec(out).includes(EXAM), sec(out).replace(/\s+/g, ' ').slice(0, 90));
     check(`§1 dava konusunu TEKRARLAMAZ (${name})`, !sec(out).includes(SUBJ), sec(out).replace(/\s+/g, ' ').slice(0, 90));
   }
 
   const c2 = __schemaMod.normalizeCase({ ...withMaterial(), reportType: 'hukuk', subject: SUBJ, assignmentScope: 'KAPSAM İŞARETİ' });
   const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
   for (const [name, out] of [['HTML', H2], ['UDF', U2], ['DOCX', D2]]) {
-    check(`inceleme konusu boşsa satır yok (${name})`, !sec(out).includes('İnceleme konusu:'), sec(out).replace(/\s+/g, ' ').slice(0, 90));
+    check(`inceleme konusu boşsa satır yok (${name})`, !sec(out).includes('Teknik inceleme konusu:'), sec(out).replace(/\s+/g, ' ').slice(0, 90));
   }
 }
 
@@ -2308,7 +2309,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.431: merci adı KÜNYEDE; görevlendirme cümlesi tekrar etmez.
   checkShared('görevlendirme bilgisi', 'Görevlendirme: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
   checkShared('kapsam ve sınırlar', 'Kapsam ve sınırlar:', H, U, D);
-  checkShared('inceleme konusu', 'İnceleme konusu:', H, U, D);
+  checkShared('inceleme konusu', 'Teknik inceleme konusu:', H, U, D);
   // 4) Soru yoksa açık cümle.
   checkShared('soru yok cümlesi', REPORT_TEXT.noQuestionsText, H, U, D);
   // 5) Dil: tarafımca; "bilirkişi tarafından" yok; eşleştirme yeni terim.
@@ -2660,6 +2661,46 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { sections: { contents: true } }
   });
   checkShared('kurum içindekiler başlığı', '2. TALEP, İNCELEMENİN KONUSU VE SINIRLARI', htmlText(onK), await udfText(onK), await docxText(onK));
+}
+// Senaryo 83 (v2.438): GÖREVLENDİRME bölümü — başlık sırası, tür-farkında
+// etiket, kapalı hâl ve veri yok hâli üç çıktıda aynı olmalı.
+{
+  console.log('\n[Senaryo 83] görevlendirme: sıra, ad, kapalı, veri yok (v2.438)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    assignmentDate: '2026-01-01',
+    assignmentScope: 'KAPSAM İŞARETİ',
+    examinationSubject: 'TEKNİK KONU İŞARETİ'
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  for (const [name, out] of [['HTML', H], ['UDF', U], ['DOCX', D]]) {
+    const iExam = out.indexOf('Teknik inceleme konusu:');
+    const iScope = out.indexOf('Kapsam ve sınırlar:');
+    check(`görevlendirme: teknik konu etiketi (${name})`, iExam >= 0, '');
+    check(`görevlendirme: kapsam etiketi (${name})`, iScope >= 0, '');
+    check(`görevlendirme: başlık sırası konu → sınırlar (${name})`, iExam >= 0 && iScope > iExam, `${iExam}/${iScope}`);
+    check(`görevlendirme: eski "İnceleme konusu:" etiketi yok (${name})`, !out.includes('İnceleme konusu:'), '');
+  }
+  // Bölüm kapatılınca üç çıktıda da yok; numara boşluğu kalmaz.
+  const off = S.normalizeCase({ ...c, report: { sections: { assignment: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`görevlendirme kapalı: başlık yok (${name})`, !out.includes('GÖREVLENDİRME, İNCELEMENİN KONUSU'), '');
+    check(`görevlendirme kapalı: içerik yok (${name})`, !out.includes('KAPSAM İŞARETİ') && !out.includes('TEKNİK KONU İŞARETİ'), '');
+    check(`görevlendirme kapalı: sorular 2 (${name})`, out.includes('2. BİLİRKİŞİNİN CEVAPLAMASI'), '');
+  }
+  // Veri yok: uydurma değer yok; tek açık cümle üç çıktıda aynı.
+  const empty = S.normalizeCase({ ...baseCase(), assignmentDate: '', assignmentScope: '', examinationSubject: '' });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`görevlendirme veri yok: açık cümle (${name})`, out.includes(REPORT_TEXT.defaultScope), '');
+    check(
+      `görevlendirme veri yok: sahte etiket yok (${name})`,
+      !out.includes('Görevlendirme:') && !out.includes('Kapsam ve sınırlar:') && !out.includes('Teknik inceleme konusu:'),
+      ''
+    );
+  }
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

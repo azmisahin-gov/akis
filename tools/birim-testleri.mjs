@@ -8551,8 +8551,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('üç parça var', parts.length, 3);
   // v2.431: merci adı künyede; cümlede tekrar etmez.
   eq('görevlendirme bilgisi var', /^Görevlendirme: 01\.01\.2026 tarihli yazı ile yapılmıştır\.$/.test(parts[0].text), true);
-  eq('kapsam etiketi', parts[1].label, 'Kapsam ve sınırlar');
-  eq('inceleme konusu etiketi', parts[2].label, 'İnceleme konusu');
+  eq('inceleme konusu etiketi', parts[1].label, 'Teknik inceleme konusu');
+  eq('kapsam etiketi', parts[2].label, 'Kapsam ve sınırlar');
   const e = T.emptyCaseForTest({ id: 'd403b' });
   eq('boş görevlendirme parça üretmez', T.assignmentSectionParts(e).length, 0);
   eq('tarih yoksa görevlendirme cümlesi yok', T.assignmentLeadText({ court: 'X' }), '');

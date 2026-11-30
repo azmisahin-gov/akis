@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.437.**
+yazılır. **Güncel sürüm: v2.438.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.437):** **v2.437 uygulandı** (bölüm listesi tek kaynak).
-> v2.401–v2.436 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.438 `assignment`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.438):** **v2.438 uygulandı** (görevlendirme bölümü).
+> v2.401–2.437 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.439 `questions`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.438 — Görevlendirme bölümü (TAMAMLANDI)
+- **Sıra:** görevlendirme → teknik inceleme konusu → kapsam ve sınırlar (başlıkla aynı).
+- **Ad:** “İnceleme konusu” → “Teknik inceleme konusu”; KÜNYE ile karışma biter.
+- **Nöbetçi:** `rapor` Senaryo 83, `birim` görevlendirme parçaları, `sema`, `tasarim`, `surum` yeşil.
 ## v2.437 — Bölüm listesi tek kaynak (TAMAMLANDI)
 - **Ad:** iskelet listesi = sayfa başlığı; statik kısa ad listesi kaldırıldı.
 - **Kurum:** `kurum` profilinde liste “Talep, incelemenin konusu ve sınırları”.

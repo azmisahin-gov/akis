@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.437.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.438.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.438 — Görevlendirme bölümü başlığıyla aynı sırada
+
+**KULLANICI NE GÖRECEK:** Görevlendirme bölümü artık **başlığının sırasını** izler: önce görevlendirme/talep yazısı, sonra **teknik inceleme konusu**, en son **kapsam ve sınırlar**. “İnceleme konusu” satırının adı “Teknik inceleme konusu” oldu; böylece KÜNYE’deki dava/inceleme konusuyla karışmaz. Bölüm kapatılınca üç çıktıda da görünmez ve numarada boşluk kalmaz. Veri yoksa uydurma değer yazılmaz; tek açık cümle yazar.
+
+- **Sıra:** `assignmentSectionParts` başlıkla aynı sırada: görevlendirme → teknik inceleme konusu → kapsam ve sınırlar.
+- **Ad:** “İnceleme konusu” → “Teknik inceleme konusu” (KÜNYE ile karışma biter).
+- **Kanıt:** `rapor` Senaryo 83 (üç çıktıda etiket, sıra, kapalı hâl, veri yok hâli); Senaryo 55/71 güncellendi; `birim` görevlendirme parçaları.
+- **Sınır:** veri alanları, üç çıktının metni ve numaralar değişmez; yalnız sıra ve etiket.
 
 ## v2.437 — Bölüm listesi tek kaynak: liste adı = sayfa başlığı
 
