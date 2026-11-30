@@ -10759,3 +10759,17 @@ EKLER gösterebilir. **Yama yapma; tek konu = tek sürümde temiz yeniden yap.**
 - **Korunan:** `asrText`, `transcribedWithModel`, `transcribedAt`; `expectedText`
   ve `referenceSegments` eski veri olarak şemada kalır, arayüzden kalkar.
 - **Test:** `birim` 2988 → 2942; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.
+
+---
+
+## v2.416 — Doğrulama özeti (2026-11-30)
+
+- **Yer:** Rapor → Kontrol sekmesinde, “Rapor hazırlığı” kartının üstünde.
+- **İçerik:** bölüm durumu; metin değişikliği (değişiklik/değişmeyen/yalnız
+  biçim/ilk metin yok/metin yok); en çok değişen 5 bölüm (tıkla → bölüme git);
+  tutarlılık (terim, konuşmacı kodu, zaman, kapsam).
+- **Sınır:** rapora girmez; değerlendirme notu değildir. İlk metin yoksa
+  karşılaştırma yapılamaz; yalnız son metin vardır.
+- **Veri:** yeni kalıcı alan yok; mevcut bölüm metinleri anlık karşılaştırılır.
+- **Test:** `birim` 2955; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.
+  Yasaklı sözcük denetimi karta ve yardım metnine bağlandı.

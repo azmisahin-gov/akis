@@ -1,10 +1,20 @@
-# Özellikler (v2.415 — mevcut durum)
+# Özellikler (v2.416 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Doğrulama özeti (v2.416)
+
+- **Yer:** Rapor → Kontrol sekmesinde, “Rapor hazırlığı” kartının üstünde.
+- **Bölüm durumu:** toplam bölüm, onaylı, kontrol bekleyen, belirsiz, anlaşılmadı.
+- **Metin değişikliği:** değişiklik yapılan, değişmeyen, yalnız biçim değişti, ilk metin yok, metin yok.
+- **En çok değişen bölümler:** değişen kelime sayısına göre ilk 5; tıklanınca ilgili bölüme gider.
+- **Tutarlılık:** terim yazım farkı, konuşmacı kodu çakışması, zaman sorunu, kapsam ve bölümlenmemiş aralık.
+- **Sınır:** rapora girmez; bir değerlendirme notu değildir. İlk metin yoksa karşılaştırma yapılamaz; yalnız son metin vardır.
+- **Nöbetçi:** `birim`, `tasarim` ve `surum` testleri kartı, yasaklı sözcükleri ve belge/yardım kapsamını denetler.
 
 ## WER kaldırıldı (v2.415)
 
@@ -198,7 +208,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   Eski kayıtlarda alan boştur; uydurma yapılmaz.
 - **Hızlı onaya uygun filtresi (v2.80):** sol panelde **Hızlı onaya uygun**
   sekmesi yalnız *gözlemlenebilir* ölçütü geçen bekleyen bölümleri listeler.
-  Uydurma bir doğruluk yüzdesi **yoktur**; dışlama nedenleri metinle yazılır:
+  Uydurma bir puan **yoktur**; dışlama nedenleri metinle yazılır:
   anlamlı metin yok, süre geçersiz, çok kısa bölüm (<1,2 sn), model tekrarı,
   üst üste konuşma / anlaşılmaz işareti, öncekiyle çakışan aralık.
 - **Toplu onay (v2.80):** `✓ N hızlı onayla` düğmesi **yalnız** bu ölçütü

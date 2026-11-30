@@ -97,3 +97,11 @@ uyarısı) otomatik test edilir.
   Bağımsız referans yoksa ölçülemez; uzmanın kendi metni referanssa döngüseldir.
 - **Etki:** ASR bölümleme, deşifre, onay, hash, delil günlüğü ve diğer rapor
   bölümleri değişmedi.
+
+## 6. v2.416 — Doğrulama özeti
+
+- **Eklendi:** Rapor → Kontrol sekmesinde iç kontrol kartı. Bölüm durumu,
+  metin değişikliği, en çok değişen bölümler ve tutarlılık özeti.
+- **Sınır:** rapora girmez; değerlendirme notu değildir. İlk metin yoksa
+  karşılaştırma yapılamaz; yalnız son metin vardır.
+- **Veri:** yeni kalıcı alan yok; mevcut bölüm metinleri anlık karşılaştırılır.

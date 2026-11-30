@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.415.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.416.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.416 — Doğrulama özeti eklendi
+
+**KULLANICI NE GÖRECEK:** Rapor → Kontrol sekmesinde yeni **Doğrulama Özeti** kartı var. Metinleri düzelttikten sonra hangi bölümlerde değişiklik yapıldığını, kaç bölümün değişmediğini, ilk metni olmayan bölümleri ve en çok değişen bölümleri gösterir. Terim yazım farkı, konuşmacı kodu çakışması, zaman sorunu ve kapsam tek bakışta görünür.
+
+- **Bölüm durumu:** toplam bölüm · onaylı · kontrol bekleyen · belirsiz · anlaşılmadı.
+- **Metin değişikliği:** değişiklik yapılan · değişmeyen · yalnız biçim değişti · ilk metin yok · metin yok.
+- **En çok değişen bölümler:** değişen kelime sayısına göre ilk 5; tıklanınca ilgili bölüme gider.
+- **Tutarlılık:** terim yazım farkı · konuşmacı kodu çakışması · zaman sorunu · kapsam ve bölümlenmemiş aralık.
+- **Sınır:** rapora girmez; bir değerlendirme notu değildir. İlk metin yoksa karşılaştırma yapılamaz; yalnız son metin vardır.
+- **Veri:** yeni kalıcı alan yok; mevcut bölüm metinleri ve ilk metin anlık karşılaştırılır.
+- **Nöbetçi:** `birim`, `tasarim` ve `surum` testleri kartı, yasaklı sözcükleri ve belge/yardım kapsamını denetler.
+- **Sıradaki iş:** kullanıcı seçecek (v2.417).
 
 ## v2.415 — Kelime hata oranı (WER) kaldırıldı
 

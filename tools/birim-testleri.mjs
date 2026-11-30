@@ -172,6 +172,7 @@ const EXPOSE = [
   'discardMaterialMedia', 'purgeCaseMedia', 'objectUrls', 'audioGraphs', 'blobKey', 'closeAudioGraph',
   'storeBlob', 'deleteBlob', 'audioPersistWarningHtml',
   'measurementStatus', 'measurementStatusText', 'MEASURE_ALL_STEPS', 'measurementPanelHtml',
+  'verificationSummary', 'verificationSummaryHtml', 'VERIFICATION_TEXT',
   'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
@@ -5093,6 +5094,41 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('perde bulunamadı ayrımı', /perde ölçülemedi \(ölçüm yapıldı\)/.test(js), true);
 }
 
+
+// [117] v2.416 — Doğrulama özeti: metin düzeltmelerinden sonra kontrol.
+{
+  console.log('[117] Doğrulama özeti (v2.416)');
+  const c = T.emptyCaseForTest({ id: 'cVerify' });
+  c.materials = [
+    {
+      id: 'm1',
+      name: 'kayit.wav',
+      duration: 25,
+      segments: [
+        { id: 's1', start: '00:00:00.000', end: '00:00:05.000', text: 'bir iki', asrText: 'bir iki', review: 'approved' },
+        { id: 's2', start: '00:00:05.000', end: '00:00:10.000', text: 'bir iki üç', asrText: 'bir iki', review: 'approved' },
+        { id: 's3', start: '00:00:10.000', end: '00:00:15.000', text: 'elle yazıldı', review: 'approved' },
+        { id: 's4', start: '00:00:15.000', end: '00:00:20.000', text: '', asrText: 'dört', review: 'pending' },
+        { id: 's5', start: '00:00:20.000', end: '00:00:25.000', text: 'bir iki', asrText: 'Bir, iki!', review: 'approved' }
+      ]
+    }
+  ];
+  const v = T.verificationSummary(c);
+  eq('toplam bölüm', v.segmentCount, 5);
+  eq('değişiklik yapılan', v.edited, 1);
+  eq('değişmeyen', v.unchanged, 1);
+  eq('yalnız biçim değişti', v.formatOnly, 1);
+  eq('ilk metin yok', v.noInitial, 1);
+  eq('metin yok', v.noFinal, 1);
+  eq('en çok değişen sayısı', v.topEdited.length, 1);
+  eq('değişen kelime', v.topEdited[0].changedWords, 1);
+  eq('bölüm indeksi', v.topEdited[0].index, 1);
+  const html = T.verificationSummaryHtml(c);
+  eq('kart başlığı', html.includes('DOĞRULAMA ÖZETİ'), true);
+  eq('rapora girmez notu', html.includes('rapora girmez'), true);
+  eq('yasaklı sözcük yok', /ASR|WER|doğruluk|hata oranı|puan|model/i.test(html), false);
+  eq('boş dosyada veri yok', T.verificationSummary(T.emptyCaseForTest({ id: 'empty' })).hasData, false);
+}
 
 // [118] v2.272 — Gözlem bayrakları: yankı ve kesinti (tek tanım noktası).
 {

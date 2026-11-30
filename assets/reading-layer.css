@@ -1578,6 +1578,84 @@ input::placeholder, textarea::placeholder {
    madde + sayı. Satır tıklanınca ilgili görünüme gider. Metin KESİLMEZ; satır
    sığmazsa sarar (v2.130 dersi).
    ============================================================================ */
+/* v2.416 — Doğrulama Özeti: metin düzeltmelerinden sonra kontrol kartı.
+   Raporun parçası değildir; yalnız Rapor → Kontrol sekmesinde görünür.
+   Metin KESİLMEZ; sığmayan öğe sarar. */
+.verify-card {
+  margin: 0 0 10px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+}
+.verify-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.verify-head b { font-size: var(--fs-xs); color: var(--ink); }
+.verify-head small { font-size: var(--fs-2xs); color: var(--ink-3); }
+.verify-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+.verify-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+}
+.verify-chip b {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.verify-section { margin: 8px 0 0; }
+.verify-section h4 {
+  margin: 0 0 4px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.verify-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.verify-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  width: 100%;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 5px 8px;
+  font: inherit;
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.verify-item:hover { border-color: var(--accent); color: var(--ink); }
+.verify-time { font-family: var(--font-mono); color: var(--ink-2); }
+.verify-name { flex: 1 1 160px; overflow-wrap: anywhere; }
+.verify-count { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.verify-note {
+  margin: 6px 0 0;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
 .readiness-card {
   margin: 0 0 10px;
   border: 1px solid var(--line);

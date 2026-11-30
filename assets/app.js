@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.415';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.415';
-import { HELP_HTML } from './help-content.js?v=2.415';
+} from './schema.js?v=2.416';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.416';
+import { HELP_HTML } from './help-content.js?v=2.416';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.415';
+const APP_VERSION = '2.416';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2605,6 +2605,181 @@ function caseWorkload(c) {
     hasData: segmentCount > 0 || mats.length > 0
   };
 }
+// ---- DOĞRULAMA ÖZETİ (v2.416) -------------------------------------------
+// Uzman metinleri düzelttikten sonra kontrol için sayım. Raporun parçası
+// değildir; hiçbir çıktıya basılmaz. "İlk metin" otomatik gelen taslaktır,
+// "son metin" bilirkişinin düzelttiği metindir. Karşılaştırma dış referans
+// gerektirmez; puan/iddia üretmez.
+const VERIFICATION_TEXT = {
+  title: 'DOĞRULAMA ÖZETİ',
+  hint: 'Metinleri düzelttikten sonra kontrol için sayım. Rapora girmez.',
+  empty: 'Henüz bölüm yok. Ses kaydı ekleyip bölümlere ayırdığınızda özet burada görünür.',
+  labels: {
+    segments: 'Bölüm',
+    approved: 'Onaylı',
+    pending: 'Kontrol bekleyen',
+    ambiguous: 'Belirsiz',
+    inaudible: 'Anlaşılmadı',
+    edited: 'Değişiklik yapılan',
+    unchanged: 'Değişmeyen',
+    formatOnly: 'Yalnız biçim değişti',
+    noInitial: 'İlk metin yok',
+    noFinal: 'Metin yok',
+    terms: 'Terim yazım farkı',
+    speakerCodes: 'Konuşmacı kodu çakışması',
+    timeIssues: 'Zaman sorunu',
+    coverage: 'Kapsam',
+    gaps: 'Bölümlenmemiş aralık',
+    top: 'En çok değişen bölümler',
+    noTop: 'Değişiklik yapılan bölüm yok.',
+    note: 'Bu özet yalnız kontrol amaçlıdır; rapora girmez. İlk metin yoksa karşılaştırma yapılamaz.'
+  }
+};
+function normalizeForCompare(text) {
+  return trLowerCase(text)
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+function compareWords(text) {
+  const n = normalizeForCompare(text);
+  return n ? n.split(' ') : [];
+}
+function verificationSummary(c) {
+  const w = caseWorkload(c);
+  const base = {
+    hasData: !!(w && w.hasData),
+    segmentCount: (w && w.segmentCount) || 0,
+    review: (w && w.review) || { approved: 0, inaudible: 0, relisten: 0, ambiguous: 0, machine: 0, pending: 0 },
+    needsWork: (w && w.needsWork) || 0,
+    edited: 0,
+    unchanged: 0,
+    formatOnly: 0,
+    noInitial: 0,
+    noFinal: 0,
+    topEdited: [],
+    terms: 0,
+    speakerConflicts: 0,
+    timeIssues: (w && w.flags && w.flags.time) || 0,
+    coveragePct: (w && w.coveragePct != null) ? w.coveragePct : null,
+    coverageGaps: (w && w.flags && w.flags.coverageGaps) || 0
+  };
+  if (!base.hasData) return base;
+  for (const m of (c && c.materials) || []) {
+    (m.segments || []).forEach((seg, index) => {
+      const initial = String(seg && seg.asrText || '').trim();
+      const final = String(seg && seg.text || '').trim();
+      if (!initial) {
+        base.noInitial += 1;
+        return;
+      }
+      if (!final) {
+        base.noFinal += 1;
+        return;
+      }
+      if (initial === final) {
+        base.unchanged += 1;
+        return;
+      }
+      const iw = compareWords(initial);
+      const fw = compareWords(final);
+      if (iw.join(' ') === fw.join(' ')) {
+        base.formatOnly += 1;
+        return;
+      }
+      const changedWords = editDistance(iw, fw);
+      base.edited += 1;
+      base.topEdited.push({
+        materialId: m.id,
+        materialName: m.name || '',
+        index,
+        start: seg.start,
+        end: seg.end,
+        changedWords,
+        initialWords: iw.length,
+        finalWords: fw.length
+      });
+    });
+  }
+  base.topEdited.sort((a, b) => b.changedWords - a.changedWords || a.index - b.index);
+  base.topEdited = base.topEdited.slice(0, 5);
+  base.terms = ((c && c.materials) || []).reduce((n, m) => n + materialTermIssues(m).length, 0);
+  base.speakerConflicts = speakerCodeIssues(c).length;
+  return base;
+}
+function verificationSummaryHtml(c) {
+  const v = verificationSummary(c);
+  const T = VERIFICATION_TEXT;
+  const chip = (label, n, hint) =>
+    `<span class="verify-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(String(n))}</b></span>`;
+  if (!v.hasData) {
+    return (
+      `<div class="verify-card"><div class="verify-head"><b>${esc(T.title)}</b><small>${esc(T.hint)}</small></div>` +
+      `<p class="verify-note">${esc(T.empty)}</p></div>`
+    );
+  }
+  const top = v.topEdited.length
+    ? `<div class="verify-list">` +
+      v.topEdited
+        .map(
+          (x) =>
+            `<button type="button" class="verify-item" data-verify-material="${esc(x.materialId)}" data-verify-index="${x.index}" title="Bölüme git">` +
+            `<span class="verify-time">${esc(tcRange(x.start, x.end))}</span>` +
+            `<span class="verify-name">${esc(x.materialName || 'Kayıt')}</span>` +
+            `<span class="verify-count">${x.changedWords} kelime</span>` +
+            `</button>`
+        )
+        .join('') +
+      `</div>`
+    : `<p class="verify-note">${esc(T.labels.noTop)}</p>`;
+  const coverage =
+    v.coveragePct != null
+      ? chip(T.labels.coverage, `%${v.coveragePct}`, 'Bölümlerin kapladığı ses oranı.')
+      : chip(T.labels.coverage, 'hesaplanamadı', 'Ses süresi bilinmediği için kapsam hesaplanamadı.');
+  const gaps = v.coverageGaps > 0 ? chip(T.labels.gaps, v.coverageGaps, 'Bölümlerin arasında kalan süre; konuşma yok demek değildir.') : '';
+  return (
+    `<div class="verify-card">` +
+    `<div class="verify-head"><b>${esc(T.title)}</b><small>${esc(T.hint)}</small></div>` +
+    `<div class="verify-chips">` +
+    chip(T.labels.segments, v.segmentCount) +
+    chip(T.labels.approved, v.review.approved) +
+    chip(T.labels.pending, v.needsWork, 'Onaylanmamış toplam bölüm.') +
+    chip(T.labels.ambiguous, v.review.ambiguous) +
+    chip(T.labels.inaudible, v.review.inaudible) +
+    `</div>` +
+    `<div class="verify-section"><h4>Metin değişikliği</h4><div class="verify-chips">` +
+    chip(T.labels.edited, v.edited, 'Son metin ilk metinden farklı.') +
+    chip(T.labels.unchanged, v.unchanged, 'İki metin aynı.') +
+    chip(T.labels.formatOnly, v.formatOnly, 'Yalnız noktalama/büyük harf farkı; kelimeler aynı.') +
+    chip(T.labels.noInitial, v.noInitial, 'Eski kayıt veya elle eklenen bölüm; karşılaştırma yapılamaz.') +
+    chip(T.labels.noFinal, v.noFinal, 'Son metin boş.') +
+    `</div>` +
+    `<h4>${esc(T.labels.top)}</h4>${top}</div>` +
+    `<div class="verify-section"><h4>Tutarlılık</h4><div class="verify-chips">` +
+    chip(T.labels.terms, v.terms, 'Aynı terimin farklı yazımları; Aa panelinde düzeltilir.') +
+    chip(T.labels.speakerCodes, v.speakerConflicts, 'Aynı konuşmacı kodu birden çok kişide.') +
+    chip(T.labels.timeIssues, v.timeIssues, 'Çakışan/yinelenen zaman aralıkları.') +
+    coverage +
+    gaps +
+    `</div></div>` +
+    `<p class="verify-note">${esc(T.labels.note)}</p>` +
+    `</div>`
+  );
+}
+function renderVerificationSummary(c) {
+  const host = $('#verificationSummary');
+  if (host) host.innerHTML = verificationSummaryHtml(c);
+}
+async function jumpToVerificationSegment(materialId, index) {
+  const c = currentCase();
+  const m = c && c.materials.find((x) => x.id === materialId);
+  if (!m) return;
+  switchView('audio');
+  await renderAudioList();
+  goToSegment(m, index);
+  setActiveSegment(m, index, { scroll: true });
+}
+
 function workloadSummaryHtml(w) {
   if (!w || !w.hasData) {
     return `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div></div><p class="wl-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>`;
@@ -16587,6 +16762,7 @@ function renderPageGuides() {
   }
 }
 function renderReportReadiness(c) {
+  renderVerificationSummary(c);
   const el = $('#reportReadiness');
   if (!el) return;
   const r = reportReadiness(c);
@@ -23096,6 +23272,11 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
 $('#reportCheckChip')?.addEventListener('click', () => setReportMode('check'));
+$('#verificationSummary')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-verify-material]');
+  if (!b) return;
+  jumpToVerificationSegment(b.dataset.verifyMaterial, Number(b.dataset.verifyIndex));
+});
 // v2.366 — ≤900 px'te iskelet varsayılan gizli; "Bölümler" açar/kapatır.
 $('#reportOutlineBtn')?.addEventListener('click', () => {
   const ws = $('#reportWorkspace');
@@ -24786,6 +24967,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.416': {
+    title: 'Doğrulama özeti eklendi',
+    body:
+      'Rapor → Kontrol sekmesinde yeni Doğrulama Özeti var. Metinleri düzelttikten sonra hangi bölümlerde değişiklik yapıldığını, kaç bölümün değişmediğini, ilk metni olmayan bölümleri ve en çok değişen bölümleri gösterir. Terim yazım farkı, konuşmacı kodu çakışması, zaman sorunu ve kapsam tek bakışta görünür. Bu özet rapora girmez; bir değerlendirme notu değildir. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.415': {
     title: 'Kelime hata oranı (WER) kaldırıldı',
     body:

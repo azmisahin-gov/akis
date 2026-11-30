@@ -4,7 +4,7 @@ Bilirkişiler için ses kaydı inceleme, konuşma çözümleme (deşifre) ve rap
 hazırlama aracı. Tamamen tarayıcıda çalışır; Python veya Node.js kurulumu
 gerektirmez.
 
-**Sürüm:** v2.415 · **Lisans:** özel / kurumsal kullanım
+**Sürüm:** v2.416 · **Lisans:** özel / kurumsal kullanım
 
 > Sürüm numarası tek kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`.
 > Arayüzdeki etiket buradan yazılır. Her güncellemede bu değer, `CHANGELOG.md`
@@ -55,6 +55,7 @@ başlatır ve Microsoft Edge'i açar. Bu yol internet olmadan çalışmak içind
   dalga formu, spektrogram (FFT).
 - **Konuşmacı yönetimi:** rol, cinsiyet (uzman beyanı), yaş aralığı, not; perde
   (temel frekans) ölçümü ve konuşmacı eşleştirme önerisi.
+- **Doğrulama özeti:** metinleri düzelttikten sonra değişiklik, kontrol ve tutarlılık sayımı; rapora girmez.
 - **Dijital delil güvenliği:** SHA-256, teknik envanter, delil işlem günlüğü,
   kayıt kökeni ve teslim zinciri.
 - **Rapor:** 23 bölüm (görevlendirme · sorular · maddi unsurlar · yöntem · köken · gömülü bilgiler · delil edinme · bütünlük · kayıt bazında bulgular ve deşifre · okuma metni · konuşmacılar · süreler · seviye · cevaplar · sınırlılıklar · sonuç · teknik özellikler · teslim/iade · envanter · işlem günlüğü · gösterim anahtarı · hukuki dayanaklar · imza), konuşmacı tabloları ve gözlem sütunu. UDF birincil, DOCX yardımcı çıktı.

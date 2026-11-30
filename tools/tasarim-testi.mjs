@@ -3253,5 +3253,25 @@ console.log('\n[2dk] Gizlilik ve çıktı kimliği (v2.406)');
   check('belgeler manifesti ürün sürümü taşımaz', /manifestVersion: 2/.test(app) && !/schema: 'akis\.documents\.v2'[\s\S]{0,200}appVersion: APP_VERSION/.test(app));
   check('paket manifesti eşleme taşır', /alias: `KAYIT-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}`/.test(app));
 }
+console.log('\n[2dl] Doğrulama özeti (v2.416)');
+{
+  const html = read('index.html');
+  const app = read('assets/app.js');
+  const layer = read('assets/reading-layer.css');
+  const help = read('assets/help-content.js');
+  check('kart HTML içinde', /id="verificationSummary"/.test(html));
+  check('kart Kontrol sekmesinde', /data-rside-section="check"[\s\S]{0,400}id="verificationSummary"/.test(html));
+  check('özet üreticisi var', /function verificationSummary\(/.test(app) && /function verificationSummaryHtml\(/.test(app));
+  check('render bağlı', /function renderReportReadiness[\s\S]{0,200}renderVerificationSummary\(c\)/.test(app));
+  check('bölüme git bağlı', /data-verify-material=/.test(app) && /function jumpToVerificationSegment\(/.test(app));
+  check('kart token kullanır', /\.verify-card\s*\{[^}]*var\(--surface-2\)/.test(layer) && /\.verify-chip\s*\{[^}]*var\(--line\)/.test(layer));
+  check('kartta ham hex yok', !/\.verify-[a-z-]+\s*\{[^}]*#[0-9a-fA-F]{3,8}/.test(layer));
+  check('kartta kırpma yok', !/\.verify-[a-z-]+\s*\{[^}]*overflow:\s*hidden/.test(layer));
+  const txt = (app.match(/const VERIFICATION_TEXT = \{[\s\S]*?\n\};/) || [''])[0];
+  check('özet metninde yasaklı sözcük yok', txt.length > 100 && !/ASR|WER|doğruluk|hata oranı|puan|model/i.test(txt));
+  check('yardım konusu var', /<h3>Doğrulama özeti<\/h3>/.test(help));
+  const helpSec = (help.match(/<h3>Doğrulama özeti<\/h3>[\s\S]*?<\/p>/) || [''])[0];
+  check('yardım metninde yasaklı sözcük yok', helpSec.length > 50 && !/ASR|WER|doğruluk|hata oranı|puan|model/i.test(helpSec));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

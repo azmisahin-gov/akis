@@ -2,18 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.415.**
+yazılır. **Güncel sürüm: v2.416.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.415):** **v2.415 uygulandı** (WER kaldırıldı).
-> v2.401–v2.414 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.416).
+> **DURUM (mevcut v2.416):** **v2.416 uygulandı** (Doğrulama Özeti).
+> v2.401–v2.415 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. **Sıradaki iş:** kullanıcı seçecek (v2.417).
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.416 — Doğrulama özeti (TAMAMLANDI)
+
+- **Yer:** Rapor → Kontrol sekmesinde, “Rapor hazırlığı” kartının üstünde.
+- **İçerik:** bölüm durumu, metin değişikliği, en çok değişen 5 bölüm, tutarlılık (terim/konuşmacı kodu/zaman/kapsam).
+- **Tıklama:** en çok değişen bölüm → ilgili bölüme gider.
+- **Sınır:** rapora girmez; değerlendirme notu değildir. İlk metin yoksa karşılaştırma yapılamaz.
+- **Veri:** yeni kalıcı alan yok; anlık karşılaştırma.
+- **Nöbetçi:** `birim`, `tasarim`, `surum`.
 
 ## v2.415 — Kelime hata oranı (WER) kaldırıldı (TAMAMLANDI)
 
