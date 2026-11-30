@@ -2415,5 +2415,27 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('"Konuşmacı belirtilmedi" YOK (U)', !U.includes(REPORT_TEXT.unassignedSpeaker));
   check('"Konuşmacı belirtilmedi" YOK (D)', !D.includes(REPORT_TEXT.unassignedSpeaker));
 }
+// Senaryo 78 (v2.430): künyede zorunlu alan eksikse bölüm İÇİNDE tek satır
+// uyarı yazar (araç çubuğundaki uyarı bölüme taşınmaz); rol adları tür-farkında.
+{
+  console.log('\n[Senaryo 78] künye eksik alan uyarısı (v2.430)');
+  const S = __schemaMod;
+  const eksik = S.normalizeCase({ ...baseCase(), court: '', fileNo: '' });
+  const H = htmlText(eksik), U = await udfText(eksik), D = await docxText(eksik);
+  checkShared('künye eksik uyarısı', REPORT_TEXT.identityMissingNote, H, U, D);
+  checkShared('eksik alan adı (mahkeme)', 'Mahkeme', H, U, D);
+  checkShared('eksik alan adı (dosya no)', 'DOSYA NO', H, U, D);
+
+  const tam = S.normalizeCase({ ...baseCase() });
+  const H2 = htmlText(tam), U2 = await udfText(tam), D2 = await docxText(tam);
+  check('tam künyede uyarı yok (H)', !H2.includes(REPORT_TEXT.identityMissingNote));
+  check('tam künyede uyarı yok (U)', !U2.includes(REPORT_TEXT.identityMissingNote));
+  check('tam künyede uyarı yok (D)', !D2.includes(REPORT_TEXT.identityMissingNote));
+
+  const sv = S.normalizeCase({ ...baseCase({ reportType: 'savcilik' }) });
+  const HS = htmlText(sv), US = await udfText(sv), DS = await docxText(sv);
+  checkShared('savcılık rolü şüpheli', 'ŞÜPHELİ', HS, US, DS);
+  checkShared('savcılık merci etiketi', 'Cumhuriyet Başsavcılığı', HS, US, DS);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

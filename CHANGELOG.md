@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.429.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.430.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.430 — Künyede eksik alan raporun içinde görünür
+
+**KULLANICI NE GÖRECEK:** Mahkeme/merci veya dosya numarası boşsa raporun **ilk bölümü** artık bunu tek satırla söyler: **“Künyede zorunlu alan eksik: Mahkeme, DOSYA NO.”** Etiketler rapor türüne göre yazılır (savcılıkta “Cumhuriyet Başsavcılığı / SORUŞTURMA NO”). Boş alan tabloya uydurma satır olarak eklenmez; eksikliği bu satır bildirir.
+
+- **Tek kaynak:** `missingIdentityFields` / `missingIdentityText`; üç çıktı aynı satırı basar.
+- **Rol adları:** tür-farkında künye (savcılık → ŞÜPHELİ) testle korunur.
+- **Kanıt:** `rapor` Senaryo 78; `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** uydurma satır yok; kanıt, deşifre ve onay değişmez.
 
 ## v2.429 — Bağlanmamış konuşmacı etiketi artık görünür
 

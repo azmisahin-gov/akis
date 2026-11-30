@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.429.**
+yazılır. **Güncel sürüm: v2.430.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.429):** **v2.429 uygulandı** (bağlanmamış konuşmacı etiketi).
-> v2.401–v2.428 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** P0 bitti → plan sırası **v2.430 `s1`**.
+> **DURUM (mevcut v2.430):** **v2.430 uygulandı** (künye eksik alan uyarısı).
+> v2.401–v2.429 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.431 `s2`** (merci türüne göre soru fallback'i).
 > Analiz ve öncelik listesi: `docs/RAPOR_BOLUM_ANALIZI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.430 — Künyede eksik alan raporun içinde görünür (TAMAMLANDI)
+- **Satır:** `identityMissingNote` + tür-farkında alan adları (Mahkeme / DOSYA NO…).
+- **Kural:** boş alan tabloya yazılmaz; eksiklik tek satırda söylenir.
+- **Nöbetçi:** `rapor` (78), `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
 ## v2.429 — Bağlanmamış konuşmacı etiketi artık görünür (TAMAMLANDI)
 - **Metin:** `unlinkedSpeakerNote` + etiket listesi; “etiket girilmemiştir” çelişkisi kalktı.
 - **Tablo:** atanmamış bölümler etikete göre gruplanır; S1 bölüm/süre ile görünür.

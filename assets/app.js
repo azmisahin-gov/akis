@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.429';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.429';
-import { HELP_HTML } from './help-content.js?v=2.429';
+} from './schema.js?v=2.430';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.430';
+import { HELP_HTML } from './help-content.js?v=2.430';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.429';
+const APP_VERSION = '2.430';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -257,6 +257,9 @@ const REPORT_TEXT = {
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
     'Görevlendirme bilgisi, inceleme konusu ve kapsam/sınır bilgisi girilmemiştir.',
+  // v2.430 — künyede ZORUNLU alan eksikse bölüm içinde tek satır uyarı yazar.
+  // Boş alan tabloya satır olarak eklenmez (uydurma yok); eksikliği bu satır söyler.
+  identityMissingNote: 'Künyede zorunlu alan eksik:',
   noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   // v2.428 — cevapsız soru: son raporda "henüz" DENMEZ; gerekçe yazılır.
@@ -2502,6 +2505,18 @@ function reportIdentityRows(c) {
   add(roles.defendant, p.defendant || (c && c.parties && c.parties.defendant) || (c && c.defendant));
   add(roles.defendantCounsel, p.defendantCounsel || (c && c.defendantCounsel));
   return rows;
+}
+// v2.430 — s1: hangi ZORUNLU künye alanı boş? Etiketler rapor türünden gelir.
+function missingIdentityFields(c) {
+  const spec = reportTypeSpec(c && c.reportType);
+  const out = [];
+  if (!String((c && c.court) || '').trim()) out.push(spec.merci || 'Mahkeme / merci');
+  if (!String((c && c.fileNo) || '').trim()) out.push(spec.fileNo || 'Dosya no');
+  return out;
+}
+function missingIdentityText(c) {
+  const fields = missingIdentityFields(c);
+  return fields.length ? `${REPORT_TEXT.identityMissingNote} ${fields.join(', ')}.` : '';
 }
 function updateCaseName(c) {
   c.name = c.fileNo ? `${c.fileNo} · ${c.court || 'İnceleme dosyası'}` : c.court || 'Yeni inceleme dosyası';
@@ -19152,7 +19167,8 @@ function renderReport() {
             .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
             .join('')}</tbody></table>`
         : '';
-      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${idTable}${body}</div>`;
+      const missing = missingIdentityText(c);
+      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${idTable}${body}</div>`;
     },
     s2: () => {
       let out = `<div class="paper-section"><h3>${esc(H('s2'))}</h3>`;
@@ -19693,6 +19709,9 @@ function docxXml(c) {
       const idRows = reportIdentityRows(c);
       return (
         headingXml(H('s1')) +
+        (missingIdentityText(c)
+          ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
+          : '') +
         (idRows.length ? wTable(idRows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
         (parts.length
           ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
@@ -20383,6 +20402,8 @@ async function udfDocument(opts = {}) {
   const blocks = {
     s1: () => {
       el.push(h(H('s1')));
+      if (missingIdentityText(c))
+        el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
       const idRows = reportIdentityRows(c);
       if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
       const parts = assignmentSectionParts(c);
@@ -26244,6 +26265,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.430': {
+    title: 'Künyede eksik alan raporun içinde görünür',
+    body:
+      'Mahkeme/merci veya dosya numarası boşsa raporun ilk bölümü artık bunu tek satırla söyler: “Künyede zorunlu alan eksik: Mahkeme, DOSYA NO.” Etiketler rapor türüne göre yazılır (savcılıkta “Cumhuriyet Başsavcılığı / SORUŞTURMA NO”). Boş alan tabloya uydurma satır olarak eklenmez; eksikliği bu satır bildirir. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.429': {
     title: 'Bağlanmamış konuşmacı etiketi artık görünür',
     body:
