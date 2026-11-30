@@ -2343,5 +2343,27 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('kapatınca özgün ad', ORIG, H2, U2, D2);
   check('kapatınca KAYIT-01 yok', !H2.includes('KAYIT-01'));
 }
+// Senaryo 75 (v2.427): s5 kayıt başlık satırı ÜÇ ÇIKTIDA BİREBİR aynı olmalı
+// (eskiden HTML "·", DOCX/UDF dikey çizgi kullanıyordu). 0 bayt kayıt ise
+// "henüz deşifre edilmedi" değil "ses çözümlenemedi" der.
+{
+  console.log('\n[Senaryo 75] kayıt başlığı eşitliği ve 0 bayt (v2.427)');
+  const S = __schemaMod;
+  const c1 = S.normalizeCase(withMaterial());
+  const H1 = htmlText(c1), U1 = await udfText(c1), D1 = await docxText(c1);
+  const meta1 = 'Süre: 00:00:12 · Biçim: WAV · Deşifre bölümü: 1';
+  checkShared('kayıt başlık satırı birebir', meta1, H1, U1, D1);
+
+  const c2 = S.normalizeCase({
+    ...withMaterial(),
+    materials: [{ id: 'm0', name: 'bozuk.wav', size: 0, duration: 0, segments: [], log: [] }]
+  });
+  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
+  checkShared('0 bayt açıklaması', REPORT_TEXT.emptyRecordNote, H2, U2, D2);
+  check('0 bayt: "henüz deşifre" YOK (H)', !H2.includes(REPORT_TEXT.noTranscript));
+  check('0 bayt: "henüz deşifre" YOK (U)', !U2.includes(REPORT_TEXT.noTranscript));
+  check('0 bayt: "henüz deşifre" YOK (D)', !D2.includes(REPORT_TEXT.noTranscript));
+  checkShared('0 bayt başlık satırı', 'Süre: Bilinmiyor · Biçim: WAV · Deşifre bölümü: 0', H2, U2, D2);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

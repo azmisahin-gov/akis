@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.426';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.426';
-import { HELP_HTML } from './help-content.js?v=2.426';
+} from './schema.js?v=2.427';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.427';
+import { HELP_HTML } from './help-content.js?v=2.427';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.426';
+const APP_VERSION = '2.427';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -295,6 +295,9 @@ const REPORT_TEXT = {
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
+  // v2.427 — 0 bayt/bozuk dosya "henüz deşifre edilmedi" DEĞİLDİR: teknik
+  // arıza açıkça yazılır (üç çıktı aynı cümleyi basar).
+  emptyRecordNote: 'Bu kaydın dosyası 0 bayt (boş/bozuk); ses çözümlenemedi. Deşifre oluşturulamaz.',
   inventoryNote:
     'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
@@ -14387,6 +14390,15 @@ function reportRecordNameByText(c, name) {
   if (!reportRecordAliases(c)) return original || '—';
   return reportRecordMap(c).get(original) || original || '—';
 }
+// v2.427 — s5 kayıt başlık satırı TEK KAYNAK. Üç çıktı aynı ayırıcıyı kullanır
+// (eskiden HTML "·", DOCX/UDF dikey çizgi yazıyordu).
+function recordMetaText(m) {
+  const dur = matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor';
+  return `Süre: ${dur} · Biçim: ${matFormat(m)} · ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`;
+}
+function materialEmptyFile(m) {
+  return matSize(m) === 0;
+}
 // "A.wav: 120 Hz; B.wav: 118 Hz" → "KAYIT-01: 120 Hz; KAYIT-02: 118 Hz".
 function aliasPitchText(c, text) {
   if (!reportRecordAliases(c)) return String(text || '');
@@ -19193,7 +19205,8 @@ function renderReport() {
       if (materials.length) {
         for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
-          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'} · Biçim: ${esc(matFormat(m))} · ${esc(REPORT_TEXT.segmentCountLabel)}: ${(m.segments || []).length}</p>`;
+          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">${esc(recordMetaText(m))}</p>`;
+          if (materialEmptyFile(m)) out += `<p class="paper-warn">${esc(REPORT_TEXT.emptyRecordNote)}</p>`;
           {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
@@ -19217,7 +19230,7 @@ function renderReport() {
             out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
             if (amb.length)
               out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
-          } else out += `<p>${esc(REPORT_TEXT.noTranscript)}</p>`;
+          } else if (!materialEmptyFile(m)) out += `<p>${esc(REPORT_TEXT.noTranscript)}</p>`;
         }
       } else out += `<p>${esc(REPORT_TEXT.noMaterials)}</p>`;
       return out + `</div>`;
@@ -19782,10 +19795,9 @@ function docxXml(c) {
         // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
         if (!c.__annexDoc && i > 0) out += pageBreakPara;
         out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
-        out += wP(
-          `Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'}  |  Biçim: ${matFormat(m)}  |  ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`,
-          { color: '6F8295', size: 17, keep: true }
-        );
+        out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
+        if (materialEmptyFile(m))
+          out += wP(REPORT_TEXT.emptyRecordNote, { bold: true, color: '9A6B2D', size: 17, keepLines: true });
         {
           const spkTable = materialSpeakerRows(c, m);
           if (spkTable.rows.length) {
@@ -19811,7 +19823,7 @@ function docxXml(c) {
           out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
           if (amb.length)
             out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
-        } else out += wP(REPORT_TEXT.noTranscript);
+        } else if (!materialEmptyFile(m)) out += wP(REPORT_TEXT.noTranscript);
       }
       return out;
     },
@@ -20443,12 +20455,8 @@ async function udfDocument(opts = {}) {
       if (c.materials?.length) {
         c.materials.forEach((m, i) => {
           el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
-          el.push(
-            paragraph(
-              `Süre: ${matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor'}   |   Biçim: ${matFormat(m)}   |   ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`,
-              { size: 9, color: 'muted', after: 3 }
-            )
-          );
+          el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
+          if (materialEmptyFile(m)) el.push(paragraph(REPORT_TEXT.emptyRecordNote, { size: 9, bold: true, color: 'gold', after: 4 }));
           {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
@@ -20488,7 +20496,7 @@ async function udfDocument(opts = {}) {
             el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
             if (amb.length)
               el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
-          } else el.push(paragraph(REPORT_TEXT.noTranscript, { italic: true, color: 'muted' }));
+          } else if (!materialEmptyFile(m)) el.push(paragraph(REPORT_TEXT.noTranscript, { italic: true, color: 'muted' }));
         });
       } else el.push(paragraph(REPORT_TEXT.noMaterials));
     },
@@ -26152,6 +26160,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.427': {
+    title: 'Kayıt başlığı üç çıktıda aynı; bozuk dosya açıkça yazar',
+    body:
+      'Bulgular bölümündeki kayıt başlık satırı (“Süre · Biçim · Deşifre bölümü”) artık HTML, Word ve UDF çıktısında birebir aynı. 0 bayt (boş/bozuk) bir kayıt ise “henüz deşifre metni oluşturulmamıştır” demiyor: “Bu kaydın dosyası 0 bayt (boş/bozuk); ses çözümlenemedi. Deşifre oluşturulamaz.” yazıyor. Böylece teknik arıza, eksik iş gibi görünmez. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.426': {
     title: 'Teslim/iade tutanağı kendi içinde tutarlı',
     body:

@@ -5762,9 +5762,12 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('unassignedSegments tanımlı', typeof T.unassignedSegments, 'function');
   if (typeof T.unassignedSegments === 'function') eq('unassigned sayısı', T.unassignedSegments(m).length, 1);
 
-  // Üç çıktıda "bilinmiyor" süre dili TEK: en az 3 yerde matDuration koşulu.
+  // v2.427 — s5 kayıt başlık satırı TEK KAYNAK: üç üretici `recordMetaText`
+  // çağırır; süre metni tek yerde kurulur (eskiden üç kopya vardı ve ayırıcı
+  // HTML'de "·", DOCX/UDF'te dikey çizgi olduğu için metinler ayrışıyordu).
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('üç çıktıda süre "Bilinmiyor" koşulu', (js.match(/matDuration\(m\) \? fmtTime\(matDuration\(m\)\) : 'Bilinmiyor'/g) || []).length >= 3, true);
+  eq('kayıt başlığı tek kaynak', (js.match(/recordMetaText\(m\)/g) || []).length >= 3, true);
+  eq('başlık satırı üreticide kopyalanmaz', /Süre: \$\{matDuration\(m\)/.test(js), false);
 }
 
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.426.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.427.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.427 — Kayıt başlığı üç çıktıda aynı; bozuk dosya açıkça yazar
+
+**KULLANICI NE GÖRECEK:** Bulgular bölümündeki kayıt başlık satırı (“Süre · Biçim · Deşifre bölümü”) artık **HTML, Word ve UDF çıktısında birebir aynı**. 0 bayt (boş/bozuk) bir kayıt ise “henüz deşifre metni oluşturulmamıştır” demiyor: **“Bu kaydın dosyası 0 bayt (boş/bozuk); ses çözümlenemedi. Deşifre oluşturulamaz.”** yazıyor. Böylece teknik arıza, eksik iş gibi görünmez.
+
+- **Tek kaynak:** `recordMetaText(m)` — üç üretici de bu satırı çağırır; ayırıcı/süre metni tek yerde.
+- **0 bayt:** `REPORT_TEXT.emptyRecordNote`; bu durumda genel “henüz deşifre” cümlesi basılmaz.
+- **Kanıt:** `rapor` Senaryo 75 (başlık satırı üç çıktıda birebir + 0 bayt metni); `birim` tek kaynak denetimi; `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** kanıt, deşifre ve onay değişmez; yalnız metin/ifade düzeltildi.
 
 ## v2.426 — Teslim/iade tutanağı kendi içinde tutarlı
 
