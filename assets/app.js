@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.448';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.448';
-import { HELP_HTML } from './help-content.js?v=2.448';
+} from './schema.js?v=2.449';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.449';
+import { HELP_HTML } from './help-content.js?v=2.449';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.448';
+const APP_VERSION = '2.449';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -26498,6 +26498,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.449': {
+    title: 'Konuşmacılar bölümü denetimi',
+    body:
+      'Görünürde **hiçbir şey değişmez**. Konuşmacılar bölümü denetlendi: bağlı kişi, bağlanmamış etiket, kişi notları, kod çakışması, yöntem notu ve dipnot üç çıktıda aynı. Bölüm kapatılınca üç çıktıda da yok; konuşmacı yoksa tek açık cümle yazar.'
+  },
   '2.448': {
     title: 'Okuma metni: üç çıktıda aynı paragraf yapısı',
     body:

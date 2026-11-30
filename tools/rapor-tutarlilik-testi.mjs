@@ -3094,5 +3094,47 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`okuma metni veri yok: bölüm yok (${name})`, !out.includes('OKUMA METNİ'), '');
   }
 }
+// Senaryo 95 (v2.449): KONUŞMACILAR — bağlı kişi, bağlanmamış etiket,
+// notlar, yöntem notu, kapalı/veri yok, üç çıktı.
+{
+  console.log('\n[Senaryo 95] konuşmacılar: kişi, bağsız etiket, notlar (v2.449)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    speakers: [{ id: 'p1', code: 'K1', label: 'Ahmet Yılmaz', role: 'plaintiff', gender: 'male', ageRange: '40-50', notes: 'Kişi notu' }],
+    materials: [{
+      ...withMaterial().materials[0],
+      speakerAutoAt: '2026-03-10T10:00',
+      speakers: [{ id: 'sp1', name: 'S1', personId: 'p1', role: 'plaintiff', gender: 'male', ageRange: '40-50', pitch: 120 }],
+      segments: [
+        { start: '00:00:00', end: '00:00:05', speaker: 'S1', speakerId: 'sp1', text: 'merhaba', review: 'onaylandi' },
+        { start: '00:00:05', end: '00:00:09', speaker: 'S2', speakerId: '', text: 'ikinci', review: 'onaylandi' }
+      ]
+    }],
+    report: { speakerMethod: true }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('konuşmacı başlığı', 'KONUŞMACILAR', H, U, D);
+  checkShared('konuşmacı giriş', REPORT_TEXT.speakerIntro, H, U, D);
+  checkShared('konuşmacı kod notu', REPORT_TEXT.speakerCodeNote, H, U, D);
+  checkShared('konuşmacı adı', 'Ahmet Yılmaz', H, U, D);
+  checkShared('konuşmacı rolü', 'DAVACI', H, U, D);
+  checkShared('konuşmacı notu', 'Kişi notu', H, U, D);
+  checkShared('konuşmacı bağsız not', REPORT_TEXT.unlinkedSpeakerNote, H, U, D);
+  checkShared('konuşmacı eşleme', 'KAYIT-01', H, U, D);
+  checkShared('konuşmacı dipnot', REPORT_TEXT.speakerFootnote, H, U, D);
+  checkShared('konuşmacı yöntem notu', REPORT_TEXT.speakerMethodNote, H, U, D);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { speakers: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`konuşmacı kapalı: başlık yok (${name})`, !out.includes('KONUŞMACILAR'), '');
+    check(`konuşmacı kapalı: giriş yok (${name})`, !out.includes(REPORT_TEXT.speakerIntro), '');
+    check(`konuşmacı kapalı: bulgular 7 (${name})`, out.includes('7. KAYIT BAZINDA BULGULAR'), '');
+  }
+  const none = S.normalizeCase({ ...withMaterial(), speakers: [], materials: [{ ...withMaterial().materials[0], speakers: [], segments: [] }] });
+  const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
+  checkShared('konuşmacı yok cümlesi', REPORT_TEXT.noSpeakerText, HN, UN, DN);
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

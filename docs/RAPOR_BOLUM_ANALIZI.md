@@ -720,7 +720,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.446 | **integrity** — Bütünlük bölümü | **uygulandı** |
 | v2.447 | **findings** — Bulgular bölümü | **uygulandı** |
 | v2.448 | **readingText** — Okuma metni bölümü | **uygulandı** |
-| v2.449+ | `speakers`, `speakerDurations`, `levels`, `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
+| v2.449 | **speakers** — Konuşmacılar bölümü | **uygulandı** |
+| v2.450+ | `speakerDurations`, `levels`, `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma
