@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.460';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.460';
-import { HELP_HTML } from './help-content.js?v=2.460';
+} from './schema.js?v=2.461';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.461';
+import { HELP_HTML } from './help-content.js?v=2.461';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.460';
+const APP_VERSION = '2.461';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -20262,7 +20262,7 @@ function docxXml(c) {
     signature: () => {
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
       const imp = String((c.report && c.report.impartiality) || '').trim();
-      return `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || 'BİLİRKİŞİ', { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 })}<w:r><w:br/></w:r>${imp ? `${wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 })}<w:r><w:br/></w:r>` : ''}${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`;
+      return `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || REPORT_TEXT.defaultExpert, { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 })}<w:r><w:br/></w:r>${imp ? `${wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 })}<w:r><w:br/></w:r>` : ''}${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`;
     }
   };
 
@@ -26520,6 +26520,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.461': {
+    title: 'İmza: DOCX varsayılan adı tek kaynak',
+    body:
+      'İmza ve alt bilgi bölümünde DOCX çıktısındaki sabit “BİLİRKİŞİ” adı kaldırıldı; üç çıktı da artık aynı tek kaynaktan (varsayılan bilirkişi adı) besleniyor. Ad, unvan, sicil, uzmanlık alanı ve tarafsızlık beyanı üç çıktıda aynı; sicil yoksa “—” yazılır, uydurulmaz. Bölüm kapatılınca üç çıktıda da yok. Tarih alt bilgide kalır; imza bloğuna yer eklenmez.'
+  },
   '2.460': {
     title: 'Hukuki ve yöntemsel dayanaklar bölümü denetimi',
     body:

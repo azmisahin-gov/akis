@@ -3514,5 +3514,41 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`dayanak kapalı: metin yok (${name})`, !out.includes('Bu bölüm hukuki görüş içermez'), '');
   }
 }
+// Senaryo 107 (v2.461): İMZA VE ALT BİLGİ — alanlar, varsayılanlar,
+// kapalı hâl, DOCX literal düzeltmesi, üç çıktı.
+{
+  console.log('\n[Senaryo 107] imza: alanlar, varsayılan, kapalı (v2.461)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    expertName: 'Ayşe Yılmaz', expertTitle: 'Ses ve Görüntü Bilirkişisi', registryNo: 'R-42',
+    expertField: '56.12', report: { impartiality: 'Tarafsızlık beyanı metni.' }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('imza ad', 'Ayşe Yılmaz', H, U, D);
+  checkShared('imza unvan', 'Ses ve Görüntü Bilirkişisi', H, U, D);
+  checkShared('imza sicil etiketi', REPORT_TEXT.registryNoLabel, H, U, D);
+  checkShared('imza sicil', 'R-42', H, U, D);
+  checkShared('imza uzmanlık etiketi', REPORT_TEXT.expertFieldHeading, H, U, D);
+  checkShared('imza uzmanlık', '56.12', H, U, D);
+  checkShared('imza tarafsızlık', 'Tarafsızlık beyanı metni.', H, U, D);
+  checkShared('imza etiketi', REPORT_TEXT.signatureLabel, H, U, D);
+
+  const def = S.normalizeCase({ ...baseCase(), expertName: '', expertTitle: '', registryNo: '', expertField: '' });
+  const HD = htmlText(def), UD = await udfText(def), DD = await docxText(def);
+  checkShared('imza varsayılan ad', REPORT_TEXT.defaultExpert, HD, UD, DD);
+  checkShared('imza varsayılan unvan', REPORT_TEXT.defaultTitle, HD, UD, DD);
+  checkShared('imza sicil yok', REPORT_TEXT.emptyFileNo, HD, UD, DD);
+
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  check('DOCX imza varsayılanı tek kaynak', /signature: \(\) => \{[\s\S]{0,700}wRun\(c\.expertName \|\| REPORT_TEXT\.defaultExpert/.test(js), '');
+
+  const off = S.normalizeCase({ ...c, report: { sections: { signature: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`imza kapalı: ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
+    check(`imza kapalı: sicil yok (${name})`, !out.includes('R-42'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.460.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.461.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.461 — İmza: DOCX varsayılan adı tek kaynak
+
+**KULLANICI NE GÖRECEK:** İmza ve alt bilgi bölümünde DOCX çıktısındaki sabit “BİLİRKİŞİ” adı kaldırıldı; üç çıktı da artık aynı tek kaynaktan (varsayılan bilirkişi adı) besleniyor. Ad, unvan, sicil, uzmanlık alanı ve tarafsızlık beyanı üç çıktıda aynı; sicil yoksa “—” yazılır, uydurulmaz. Bölüm kapatılınca üç çıktıda da yok. Tarih alt bilgide kalır; imza bloğuna yer eklenmez.
+
+- **Tek kaynak:** DOCX `REPORT_TEXT.defaultExpert` kullanır.
+- **Kanıt:** `rapor` Senaryo 107 (alanlar, varsayılanlar, kapalı, DOCX literal).
+- **Sınır:** imza alanları, tarih/yer kararı değişmez.
 ## v2.460 — Hukuki ve yöntemsel dayanaklar bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Hukuki ve yöntemsel dayanaklar bölümü denetlendi: metin üç çıktıda aynı; bölüm hukuki görüş içermediğini ve doğrulanmamış mevzuat künyesi kullanılmadığını açıkça söyler; kapalıyken üç çıktıda da yok.

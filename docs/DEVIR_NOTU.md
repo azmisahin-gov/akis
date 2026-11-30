@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.460 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.461 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.460** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.461** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3123 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.460** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.461** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -49,26 +49,27 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.438 | `assignment` | Başlık sırası; “Teknik inceleme konusu”; kapalı/veri yok testleri |
 | v2.439 | `questions` | Soru yok cümlesi merci türüne göre; kapalı hâl testi |
 | v2.440 | `examinedItems` | Zarf açma tekrarı kalktı; atıflar koşullu; boş ağaç çelişkisi bitti |
-| v2.441 | `method` | Yöntem bölümü |
-| v2.442 | `origin` | Kayıt kökeni bölümü |
-| v2.443 | `packagingRecord` | Zarf/ambalaj bölümü |
-| v2.444 | `embeddedInfo` | Gömülü bilgiler bölümü |
-| v2.445 | `acquisition` | Delil edinme bölümü |
-| v2.446 | `integrity` | Bütünlük bölümü |
-| v2.447 | `findings` | Bulgular bölümü |
-| v2.448 | `readingText` | Okuma metni bölümü |
-| v2.449 | `speakers` | Konuşmacılar bölümü |
-| v2.450 | `speakerDurations` | Konuşmacı süreleri bölümü |
-| v2.451 | `levels` | Ses seviyesi bölümü |
-| v2.452 | `answers` | Cevaplar bölümü |
-| v2.453 | `limits` | Sınırlılıklar bölümü |
-| v2.454 | `conclusion` | Gerekçeli sonuç bölümü |
-| v2.455 | `tech` | Teknik özellikler bölümü |
-| v2.456 | `handoverRecord` | Teslim/iade tutanağı bölümü |
-| v2.457 | `fileInventory` | Dosya teknik envanteri bölümü |
-| v2.458 | `custodyLog` | Muhafaza günlüğü bölümü |
-| v2.459 | `notationKey` | Gösterim anahtarı bölümü |
-| v2.460 | `legalBasis` | Hukuki dayanak bölümü |
+| v2.441 | `method` | UDF paragraf yapısı (boş satır = paragraf) |
+| v2.442 | `origin` | Başlık “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; boş hâl |
+| v2.443 | `packagingRecord` | Zarf giriş cümlesi açma/kapatma kaydına uyar |
+| v2.444 | `embeddedInfo` | Başlık “(DOSYA ETİKETİ)”; panel/ipucu dili |
+| v2.445 | `acquisition` | Write-blocker yalnız bilinirse; boş kayıt bölüm açmaz |
+| v2.446 | `integrity` | Denetim; ürün davranışı değişmedi |
+| v2.447 | `findings` | Denetim; ürün davranışı değişmedi |
+| v2.448 | `readingText` | Başlık/metin ayrı paragraf; UDF tek paragraf |
+| v2.449 | `speakers` | Denetim; ürün davranışı değişmedi |
+| v2.450 | `speakerDurations` | Denetim; ürün davranışı değişmedi |
+| v2.451 | `levels` | Denetim; ürün davranışı değişmedi |
+| v2.452 | `answers` | Cevap metni üç çıktıda tek paragraf |
+| v2.453 | `limits` | Paragraf + açık “sınırlılık yok” cümlesi + dosya etiketi |
+| v2.454 | `conclusion` | UDF paragraf yapısı |
+| v2.455 | `tech` | Denetim; ürün davranışı değişmedi |
+| v2.456 | `handoverRecord` | Denetim; başlık 56.12 şablonuyla aynı |
+| v2.457 | `fileInventory` | Boş envanter bölümü çizilmez |
+| v2.458 | `custodyLog` | Boş günlük çizilmez; “Rapor tarihi” satırı çıktı |
+| v2.459 | `notationKey` | Denetim; ürün davranışı değişmedi |
+| v2.460 | `legalBasis` | Denetim; ürün davranışı değişmedi |
+| v2.461 | `signature` | DOCX imza varsayılan adı tek kaynak |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -112,10 +113,14 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 4. Sıradaki iş — v2.461 `signature`
+## 4. Bölüm turu tamamlandı — #4→#27 (v2.437–v2.461)
 
-**Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
-doğrulanır.) Sıra: **#4 → #27**, atlamadan.
+Kullanıcının talimatıyla #4 `assignment` → #27 `signature` arasındaki tüm bölümler
+tek tek denetlendi. Her bölümde açık/kapalı/veri yok hâli, üç çıktı eşitliği,
+numara/sıra, kırpma, dil ve test ölçütleri uygulandı; değişiklik gereken bölümlerde
+kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
+
+### Yeni turda uygulanacak kontrol listesi
 
 ### Her bölümde yapılacak kontrol (eksiksiz)
 
@@ -147,11 +152,13 @@ doğrulanır.) Sıra: **#4 → #27**, atlamadan.
 
 ---
 
-## 5. Sürüm haritası (kalan)
+## 5. Sürüm haritası
 
-| Sürüm | Bölüm | Sürüm | Bölüm |
-|---|---|---|---|
-| **v2.461** | `signature` | | |
+Tur tamamlandı; planlanan kalan sürüm yok. Sürüm geçmişi `CHANGELOG.md` ve
+`docs/YOL_HARITASI.md` dosyalarındadır.
+
+---|---|---|---|
+
 
 
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
@@ -176,13 +183,12 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 ## 7. Bilinen açık noktalar (bölüm turunda bakılacak)
 
 1. **`origin` başlığı** v2.442’de “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; tutanak başlığıyla (“MATERYAL TESLİM VE İADE TUTANAĞI”) karışma bitti. #22 kararı: `handoverRecord` başlığı 56.12 şablonuyla aynı kalır (“MATERYAL TESLİM VE İADE TUTANAĞI”); karışma `origin` adıyla çözüldü.
-2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi.
-3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8).
-4. **`limits` ↔ `embeddedInfo`** çapraz satır: atıf mı, tekrar mı — netleştirilecek.
-5. **`notationKey`** 42 satır (30 etiket + 12 gözlem): uzunluk/okunabilirlik.
+2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi (v2.455 denetiminde yer değiştirilmedi).
+3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8). v2.448’de yalnız paragraf yapısı düzeltildi.
+4. **`limits` ↔ `embeddedInfo`:** çapraz satır ölçüm özetidir; v2.453’te “dosya etiketi” diline çekildi. Tekrar değil, ölçüm özeti olarak korunur.
+5. **`notationKey`** tam sözlük korunur (karar §8/4); v2.459’da üç tablo ve üç çıktı eşitliği doğrulandı.
 6. **`answers`** sırası: ölçümlerden sonra (kanıt sonrası cevap) — değiştirilmedi.
-7. **`fileInventory` / `custodyLog`** boşken “kayıt yok” diyerek çiziliyor; “boş bölüm
-   çizilmez” kuralına çekilmesi değerlendirilecek.
+7. **`fileInventory` / `custodyLog`** boşken artık çizilmiyor (v2.457 / v2.458); neden iskelette yazar.
 8. **Sütun başlığı iki kaynak** (`REPORT_TEXT.*Headers` ↔ `REPORT_COLUMN_LABELS`):
    eşitlik artık testle korunuyor; yine de tek kaynağa indirilebilir (borç).
 9. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel;
