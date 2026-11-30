@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.430';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.430';
-import { HELP_HTML } from './help-content.js?v=2.430';
+} from './schema.js?v=2.431';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.431';
+import { HELP_HTML } from './help-content.js?v=2.431';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.430';
+const APP_VERSION = '2.431';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -260,6 +260,8 @@ const REPORT_TEXT = {
   // v2.430 — künyede ZORUNLU alan eksikse bölüm içinde tek satır uyarı yazar.
   // Boş alan tabloya satır olarak eklenmez (uydurma yok); eksikliği bu satır söyler.
   identityMissingNote: 'Künyede zorunlu alan eksik:',
+  // v2.431 — kimlik ayrı bölümdür; kapatılırsa rapor kimliksiz kalır.
+  kunyeClosedWarning: 'Künye bölümü kapalı: rapor mahkeme/dosya no taşımaz.',
   noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   // v2.428 — cevapsız soru: son raporda "henüz" DENMEZ; gerekçe yazılır.
@@ -2472,10 +2474,8 @@ function examinationSubjectText(c) {
 function assignmentLeadText(c) {
   const date = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
   if (!date) return '';
-  const court = String((c && c.court) || '').trim();
-  return court
-    ? `Görevlendirme: ${court} tarafından ${date} tarihli yazı ile yapılmıştır.`
-    : `Görevlendirme: ${date} tarihli yazı ile yapılmıştır.`;
+  // v2.431 — merci adı KÜNYEDE yazar; burada TEKRAR EDİLMEZ.
+  return `Görevlendirme: ${date} tarihli yazı ile yapılmıştır.`;
 }
 function assignmentSectionParts(c) {
   const parts = [];
@@ -2489,6 +2489,8 @@ function assignmentSectionParts(c) {
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
 // Rapor mahkemeye tek başına sunulabilir olmalıdır; künye üst yazıya bırakılmaz.
+// KÜNYE satırları (v2.431): dosya kimliği tek yerde. Sıra sabittir; boş alan
+// satır üretmez. Üç çıktı (HTML/DOCX/UDF) yalnız bu işlevi çağırır.
 function reportIdentityRows(c) {
   const spec = reportTypeSpec(c && c.reportType);
   const roles = (spec && spec.roles) || {};
@@ -2500,10 +2502,14 @@ function reportIdentityRows(c) {
   };
   add((spec && spec.merci) || 'Mahkeme / merci', c && c.court);
   add((spec && spec.fileNo) || 'Dosya no', c && c.fileNo);
-  add(roles.plaintiff, p.plaintiff || (c && c.parties && c.parties.plaintiff) || (c && c.plaintiff));
-  add(roles.plaintiffCounsel, p.plaintiffCounsel || (c && c.plaintiffCounsel));
-  add(roles.defendant, p.defendant || (c && c.parties && c.parties.defendant) || (c && c.defendant));
-  add(roles.defendantCounsel, p.defendantCounsel || (c && c.defendantCounsel));
+  add('RAPOR NO', reportNoFor(c));
+  add((spec && spec.subject) || 'Konu', c && c.subject);
+  add((spec && spec.date) || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
+  add(roles.plaintiff || 'Taraf', p.plaintiff || (c && c.plaintiff));
+  add(roles.plaintiffCounsel || 'Vekil', p.plaintiffCounsel || (c && c.plaintiffCounsel));
+  add(roles.defendant || 'Karşı taraf', p.defendant || (c && c.defendant));
+  add(roles.defendantCounsel || 'Karşı taraf vekili', p.defendantCounsel || (c && c.defendantCounsel));
+  add('İnceleme tarihi', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
   return rows;
 }
 // v2.430 — s1: hangi ZORUNLU künye alanı boş? Etiketler rapor türünden gelir.
@@ -15484,6 +15490,7 @@ function reportSectionEditableFields(key) {
 }
 function reportSectionDerivedTarget(key) {
   const map = {
+    identity: 'case',
     s1: 'case',
     s2: 'questions',
     s3: 'case',
@@ -15811,6 +15818,9 @@ function reportBlockRenders(c, key) {
     // "veri yok" rozetinde yazar. Ayrı tutanak belgesi her zaman çizilir.
     case 'handoverRecord':
       return !!c.__tutanakKind || physicalFileActive(c.physicalFile);
+    // v2.431 — künye: satır varsa VEYA zorunlu alan eksikse çizilir (uyarı görünür).
+    case 'identity':
+      return reportIdentityRows(c).length > 0 || missingIdentityFields(c).length > 0;
     case 'acquisition':
       return acquisitionRows(c).length > 0;
     case 'answers':
@@ -15845,6 +15855,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Zarf/ambalaj açma veya kapatma kaydı yok.';
     case 'handoverRecord':
       return 'Fizikî dosya teslim/iade kaydı yok.';
+    case 'identity':
+      return 'Künye alanları girilmedi.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -19114,6 +19126,8 @@ function renderReport() {
   const anlasilmadi = allSegs.filter((s) => segReview(s) === 'inaudible').length;
   if (anlasilmadi)
     warnings.push(`${anlasilmadi} bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir.`);
+  // v2.431 — künye kapatılırsa rapor kimliksiz kalır; sessiz geçmez.
+  if (!reportSectionOn(c, 'identity')) warnings.push(REPORT_TEXT.kunyeClosedWarning);
   // v2.428 — cevapsız soru sessiz geçmez: sayı ve yapılacak iş yazılır.
   const unanswered = (c.questions || []).filter((q) => !questionAnswered(q)).length;
   if (unanswered) warnings.push(`${unanswered} sorunun cevabı girilmedi; gerekçesi yazılmalı.`);
@@ -19161,14 +19175,18 @@ function renderReport() {
             .map((p) => `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`)
             .join('')
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
-      const idRows = reportIdentityRows(c);
-      const idTable = idRows.length
-        ? `<table class="paper-table cover-fields"><tbody>${idRows
+      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
+    },
+    // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
+    identity: () => {
+      const rows = reportIdentityRows(c);
+      const missing = missingIdentityText(c);
+      const table = rows.length
+        ? `<table class="paper-table cover-fields"><tbody>${rows
             .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
             .join('')}</tbody></table>`
         : '';
-      const missing = missingIdentityText(c);
-      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${idTable}${body}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${table}</div>`;
     },
     s2: () => {
       let out = `<div class="paper-section"><h3>${esc(H('s2'))}</h3>`;
@@ -19704,15 +19722,20 @@ function docxXml(c) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
-    s1: () => {
-      const parts = assignmentSectionParts(c);
-      const idRows = reportIdentityRows(c);
+    identity: () => {
+      const rows = reportIdentityRows(c);
       return (
-        headingXml(H('s1')) +
+        headingXml(H('identity')) +
         (missingIdentityText(c)
           ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
           : '') +
-        (idRows.length ? wTable(idRows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '')
+      );
+    },
+    s1: () => {
+      const parts = assignmentSectionParts(c);
+      return (
+        headingXml(H('s1')) +
         (parts.length
           ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
           : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
@@ -20400,12 +20423,15 @@ async function udfDocument(opts = {}) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
-    s1: () => {
-      el.push(h(H('s1')));
+    identity: () => {
+      el.push(h(H('identity')));
       if (missingIdentityText(c))
         el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
       const idRows = reportIdentityRows(c);
       if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
+    },
+    s1: () => {
+      el.push(h(H('s1')));
       const parts = assignmentSectionParts(c);
       if (parts.length) {
         for (const p of parts) el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
@@ -26265,6 +26291,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.431': {
+    title: 'Künye ayrı bölüm: rapor kimliğiyle başlıyor',
+    body:
+      'Rapor artık “1. KÜNYE” ile başlıyor: mahkeme/merci, dosya no, rapor no, dava/soruşturma konusu, dava/suç/takip tarihi, taraflar ve vekilleri, inceleme tarihi. Dosya kimliği kapatılabilir bir bölümün içinde değil; “Görevlendirme…” bölümünü kapatsanız da künye kalır. Merci adı görevlendirme cümlesinde artık tekrar etmez. Boş alan satır olarak basılmaz; mahkeme veya dosya no boşsa künye içinde tek satır uyarı yazar. Künye kapatılırsa rapor öncesi kontrol uyarır. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.430': {
     title: 'Künyede eksik alan raporun içinde görünür',
     body:

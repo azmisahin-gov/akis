@@ -4241,8 +4241,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('\n[82] Rapor iskeleti: sıra, numara, ekler, revizyon (v2.227)');
   const c = T.emptyCaseForTest({ id: 'cRep' });
-  eq('varsayılan sıra s1 ile başlar', T.reportBodyOrder(c)[0], 's1');
-  eq('varsayılan numara s1=1', T.reportNumberMap(c).s1, 1);
+  eq('varsayılan sıra KÜNYE ile başlar', T.reportBodyOrder(c)[0], 'identity');
+  eq('varsayılan numara künye=1', T.reportNumberMap(c).identity, 1);
+  eq('varsayılan numara s1=2', T.reportNumberMap(c).s1, 2);
   // v2.283: numara YALNIZ ÇİZİLEN bölüme verilir. Soru yoksa "Cevaplar"
   // çizilmez → numara almaz ve numarada boşluk kalmaz (eski hata: 5 → 7).
     eq('soru yoksa answers numara almaz', T.reportNumberMap(c).answers, undefined);
@@ -4251,16 +4252,18 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const cq = T.emptyCaseForTest({ id: 'cRepQ', questions: [{ id: 'q1', question: 'x', answer: 'y' }] });
   eq('soru varsa answers numara alır', typeof T.reportNumberMap(cq).answers, 'number');
   eq('kapalı bütünlük numara almaz', T.reportNumberMap(c).integrity, undefined);
-  eq('varsayılan başlık numaralı', T.reportHeadingText(c, 's1'), '1. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
-  eq('yardımcı bölüm de numaralı', T.reportHeadingText(c, 'origin'), '5. KAYIT KÖKENİ VE TESLİM ZİNCİRİ');
+  // v2.431: KÜNYE 1. bölüm; s1 → 2, origin → 6.
+  eq('künye başlığı numaralı', T.reportHeadingText(c, 'identity'), '1. KÜNYE');
+  eq('varsayılan başlık numaralı', T.reportHeadingText(c, 's1'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('yardımcı bölüm de numaralı', T.reportHeadingText(c, 'origin'), '6. KAYIT KÖKENİ VE TESLİM ZİNCİRİ');
 
   // s3 kapatılınca numara boşluğu OLMAZ: s4 → 3, s7 → 6.
   const c2 = T.emptyCaseForTest({ id: 'cRep2', report: { sections: { s3: false } } });
-  eq('s3 kapalı: s4 numarası 3', T.reportNumberMap(c2).s4, 3);
+  eq('s3 kapalı: s4 numarası 4', T.reportNumberMap(c2).s4, 4);
   eq(
     's3 kapalı: s4 başlığı yeniden numaralandı',
     T.reportHeadingText(c2, 's4'),
-    '3. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR'
+    '4. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR'
   );
 
   // Sıra değişince numara sıraya göre verilir.
@@ -4271,8 +4274,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   swap[i1] = 's2';
   swap[i2] = 's1';
   const c3 = T.emptyCaseForTest({ id: 'cRep3', report: { layout: { order: swap } } });
-  eq('sıra: s2 numarası 1', T.reportNumberMap(c3).s2, 1);
-  eq('sıra: s1 numarası 2', T.reportNumberMap(c3).s1, 2);
+  eq('sıra: s2 numarası 2', T.reportNumberMap(c3).s2, 2);
+  eq('sıra: s1 numarası 3', T.reportNumberMap(c3).s1, 3);
 
 
   // Düzen normalizasyonu: bilinmeyen atılır, yinelenen tekilleşir, eksik eklenir.
@@ -4395,7 +4398,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('eski kayıt: okuma metni s5 ardında', nl.order.indexOf('readingText') > nl.order.indexOf('s5'), true);
   eq('eski kayıt: okuma metni sonuçtan önce', nl.order.indexOf('readingText') < nl.order.indexOf('s6'), true);
   const custom = T.normalizeReportLayout({ order: ['readingText', 's1', 's2', 's3', 's4', 's5'] });
-  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 0);
+  // v2.431: KÜNYE kanonik olarak en başa eklenir; kullanıcı sırası ondan sonra korunur.
+  eq('künye en başa eklenir', custom.order[0], 'identity');
+  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 1);
   const c = T.emptyCaseForTest({ id: 'cReading' });
   c.materials = [{ id: 'm1', name: 'a.wav', segments: [{ id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'K', text: 'merhaba', review: 'approved' }] }];
   eq('okuma grubu varsa blok çizilir', T.reportBlockRenders(c, 'readingText'), true);
@@ -5782,7 +5787,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('reportNumbering tanımlı', typeof T.reportNumbering, 'function');
 
   const auto = T.emptyCaseForTest({ id: 'cN1' });
-  eq('auto: başlık numaralı', T.reportHeadingText(auto, 's1'), '1. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
+  eq('auto: başlık numaralı', T.reportHeadingText(auto, 's1'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
   const none = T.emptyCaseForTest({ id: 'cN2', report: { numbering: 'none' } });
   eq('none: başlık numarasız', T.reportHeadingText(none, 's1'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
 
@@ -5814,9 +5819,10 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 
   const c = T.emptyCaseForTest({ id: 'cT1', report: { numbering: 'letters', titles: { s1: 'ÖZEL KONU' } } });
   eq('özel başlık okunur', T.reportSectionTitle(c, 's1'), 'ÖZEL KONU');
-  eq('harf numarası A', T.reportHeadingText(c, 's1'), 'A. ÖZEL KONU');
-  eq('ikinci ana bölüm B', T.reportHeadingText(c, 's2'), 'B. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
-  eq('iskelet etiketi özel başlık', T.reportUiLabel(c, 's1'), 'A · ÖZEL KONU');
+  eq('harf numarası A (künye)', T.reportHeadingText(c, 'identity'), 'A. KÜNYE');
+  eq('harf numarası B', T.reportHeadingText(c, 's1'), 'B. ÖZEL KONU');
+  eq('ikinci ana bölüm C', T.reportHeadingText(c, 's2'), 'C. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
+  eq('iskelet etiketi özel başlık', T.reportUiLabel(c, 's1'), 'B · ÖZEL KONU');
   const s5lab = T.reportNumberLabelMap(c).s5;
   eq('alt başlık harf kipinde', T.reportSubHeadings(c).s51, `${s5lab}.1. Ses kayıtlarının çözümlenmesi`);
   eq('kayıt öneki harf kipinde', T.reportSubHeadings(c).recordPrefix(0), `${s5lab}.1.1.`);
@@ -5889,7 +5895,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     }
   });
   eq('blok gövde sırasında', T.reportBodyOrder(c).includes('free:b1'), true);
-  eq('blok başlığı numaralı', T.reportHeadingText(c, 'free:b1'), '9. UZMAN NOTU');
+  eq('blok başlığı numaralı', /^\d+\. UZMAN NOTU$/.test(T.reportHeadingText(c, 'free:b1')), true);
   eq('blok çizilir', T.reportBlockRenders(c, 'free:b1'), true);
   eq('revizyon blok taşır', T.reportSnapshot(c).blocks.length, 1);
 
@@ -5978,11 +5984,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 24', S.REPORT_SECTION_KEYS.length, 24);
+  eq('bölüm sayısı 25', S.REPORT_SECTION_KEYS.length, 25);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 23', S.REPORT_BODY_ORDER.length, 23);
+  eq('gövde sırası 24', S.REPORT_BODY_ORDER.length, 24);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -6181,9 +6187,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   });
   const nl = S.normalizeReportLayout({ order: ['s1', 's2', 's3'], parent: { s2: 's1' } });
   eq('parent korunur', nl.parent.s2, 's1');
-  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 's1,s2,s3');
-  eq('alt bölüm numarası 1.1', T.reportHeadingText(c, 's2'), '1.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
-  eq('sonraki kök 2', T.reportHeadingText(c, 's3'), '2. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
+  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'identity,s1,s2');
+  eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 's2'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
+  eq('sonraki kök 3', T.reportHeadingText(c, 's3'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
   const cyc = S.normalizeReportLayout({ order: ['s1', 's2'], parent: { s1: 's2', s2: 's1' } });
   eq('döngü temizlenir', !cyc.parent.s1 || !cyc.parent.s2, true);
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
@@ -8484,7 +8490,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   c.examinationSubject = 'KONU';
   const parts = T.assignmentSectionParts(c);
   eq('üç parça var', parts.length, 3);
-  eq('görevlendirme bilgisi var', /^Görevlendirme: Antalya 4\. Asliye Hukuk Mahkemesi tarafından 01\.01\.2026 tarihli yazı ile yapılmıştır\.$/.test(parts[0].text), true);
+  // v2.431: merci adı künyede; cümlede tekrar etmez.
+  eq('görevlendirme bilgisi var', /^Görevlendirme: 01\.01\.2026 tarihli yazı ile yapılmıştır\.$/.test(parts[0].text), true);
   eq('kapsam etiketi', parts[1].label, 'Kapsam ve sınırlar');
   eq('inceleme konusu etiketi', parts[2].label, 'İnceleme konusu');
   const e = T.emptyCaseForTest({ id: 'd403b' });

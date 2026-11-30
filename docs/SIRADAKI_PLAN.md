@@ -1,7 +1,8 @@
 # Sıradaki Plan — v2.401 → v2.406
-> **SIRADAKİ (v2.426):** Rapor bölümleri analizi. Kod değiştirilmez; 24 bölüm
-> sunuş sırasıyla incelenir ve bulgular `docs/RAPOR_BOLUM_ANALIZI.md` dosyasına
-> yazılır. Ayrıntı ve ilk oturum talimatı: `docs/RAPOR_BOLUMLERI_PLANI.md`.
+> **SIRADAKİ (v2.432):** `kurum` merci profili — mahkeme dışı kurumlara rapor
+> (Merci: Kurum/Kuruluş, REFERANS NO, TALEP EDEN/İLGİLİ, TEKNİK İNCELEME RAPORU).
+> Sonra v2.433 KAPAK, v2.434 İÇİNDEKİLER. Sıra ve kararlar:
+> `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 
 > **DURUM: TAMAMLANDI (v2.406).** Altı adımın tamamı uygulandı ve yayına alındı:

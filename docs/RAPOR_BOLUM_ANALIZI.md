@@ -6,7 +6,7 @@
 > **Kod değişmedi.** Yalnız okuma, ölçüm ve belgeleme yapıldı.
 >
 > **Durum:** v2.425 · `bash tools/test.sh` → **3039 birim + 570 şema** +
-> rapor/sürüm/tasarım yeşil · 24 bölüm (23 gövde + imza) · üç çıktı aynı metni üretir.
+> rapor/sürüm/tasarım yeşil · **25 bölüm (24 gövde + imza)** · üç çıktı aynı metni üretir.
 >
 > **İlgili belgeler:** `docs/RAPOR_BOLUMLERI_PLANI.md` (devir planı),
 > `docs/METIN_ENVANTERI.md` (metin envanteri), `docs/MIMARI.md` (mimari).
@@ -690,3 +690,25 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | 8 | İmza bloğu | **Yer eklenmez; tarih alt bilgide kalır** | Uydurma yer yazılamaz; yeni alan açmadan tarih zaten alt bilgide. | v2.449 (yalnız literal düzeltmesi) |
 
 > Karar değişikliği gerekirse **önce bu tablo** güncellenir, sonra kod.
+
+---
+
+## 9. Uygulama günlüğü (kararlar → sürümler)
+
+| Sürüm | Bölüm | Durum |
+|---|---|---|
+| v2.426 | `handoverRecord` — iade tutarlılığı, boş bölüm | **uygulandı** |
+| v2.427 | `s5` — kayıt başlığı eşitliği, 0 bayt | **uygulandı** |
+| v2.428 | `answers` — cevapsız soru gerekçesi | **uygulandı** |
+| v2.429 | `speakers` — bağlanmamış konuşmacı etiketi | **uygulandı** |
+| v2.430 | `s1` — künye eksik alan uyarısı | **uygulandı** |
+| v2.431 | **`identity` (KÜNYE)** — ayrı ilk bölüm | **uygulandı** |
+| v2.432 | `kurum` profili (merci türü + etiketler) | sırada |
+| v2.433 | `kapak` (isteğe bağlı, varsayılan kapalı) | sırada |
+| v2.434 | `toc` (içindekiler; sayfa numarası yok) | sırada |
+| v2.435+ | `s2`, `s3`, … `signature` | sırada |
+
+**v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
+kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma
+istemedik). Başlık kullanıcıya **KÜNYE** görünür. Merci adı görevlendirme
+cümlesinden çıkarıldı (tekrar yok).

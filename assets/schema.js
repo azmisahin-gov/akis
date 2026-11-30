@@ -659,6 +659,11 @@ export function expertFieldParts(v) {
 // `def` = varsayılan açık mı. Sıra `REPORT_BODY_ORDER` ile verilir; kullanıcı
 // `case.report.layout.order` ile değiştirebilir.
 export const REPORT_SECTION_DEFS = [
+  // Künye (v2.431): dosya kimliği AYRI bölümdür. Kapatılabilir bir bölümün
+  // içinde kalmaz; "görevlendirme" bölümü kapatılsa da mahkeme/dosya no kalır.
+  // Anahtar `identity`: eski sürümlerde kullanılmış `kunye` anahtarıyla
+  // ÇAKIŞMAZ (o anahtar kaldırılmıştı; eski dosyalarda false kalmış olabilir).
+  { key: 'identity', def: true, group: 'scope', title: 'KÜNYE' },
   // Görev, kapsam ve yöntem
   { key: 's1', def: true, group: 'scope', title: 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI' },
   { key: 's2', def: true, group: 'scope', title: 'BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR' },
@@ -721,6 +726,7 @@ export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
 // yalnız eski çağrılar için tutulur.
 export const REPORT_MAIN_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 export const REPORT_BODY_ORDER = [
+  'identity',
   's1',
   's2',
   's3',

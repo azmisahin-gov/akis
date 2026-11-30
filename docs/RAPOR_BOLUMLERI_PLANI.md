@@ -22,34 +22,35 @@
 8. **Bölüm parametriktir:** başlık düzenlenebilir, sütunlar açılıp kapanabilir,
    bölüm kapatılabilir; kapalı bölüm üç çıktıya da girmez.
 
-## 1. Sunuş sırası — 24 bölüm
+## 1. Sunuş sırası — 25 bölüm
 
 | # | Anahtar | Başlık | Grup |
 |---|---|---|---|
-| 1 | `s1` | Görevlendirme, incelemenin konusu ve sınırları | Kapsam |
-| 2 | `s2` | Bilirkişinin cevaplaması gereken sorular | Kapsam |
-| 3 | `s3` | Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar | Kapsam |
-| 4 | `s4` | İnceleme yöntemi, bilimsel ve teknik dayanaklar | Kapsam |
-| 5 | `origin` | Kayıt kökeni ve teslim zinciri | Delil |
-| 6 | `packagingRecord` | Zarf/ambalaj açma, kapatma ve mühürleme tutanağı | Delil |
-| 7 | `embeddedInfo` | Dosyaya gömülü bilgiler (cihaz beyanı) | Delil |
-| 8 | `acquisition` | Delil edinme ve doğrulama | Delil |
-| 9 | `integrity` | Orijinalin korunması ve bütünlük kaydı | Delil |
-| 10 | `s5` | Kayıt bazında bulgular ve deşifre | Bulgular |
-| 11 | `readingText` | Okuma metni | Bulgular |
-| 12 | `speakers` | Konuşmacılar | Ölçüm |
-| 13 | `speakerDurations` | Konuşmacı süreleri | Ölçüm |
-| 14 | `levels` | Ses seviyesi ve kırpılma ölçümü | Ölçüm |
-| 15 | `answers` | Görevlendirme sorularına cevaplar | Değerlendirme |
-| 16 | `limits` | Anlaşılabilirlik ve teknik sınırlılıklar | Değerlendirme |
-| 17 | `s6` | Gerekçeli sonuç | Değerlendirme |
-| 18 | `tech` | Teknik özellikler ve inceleme ortamı | Ayrıntı |
-| 19 | `handoverRecord` | Materyal teslim ve iade tutanağı | Kayıtlar |
-| 20 | `fileInventory` | Dosya teknik envanteri | Kayıtlar |
-| 21 | `custodyLog` | Zincirleme muhafaza / işlem günlüğü | Kayıtlar |
-| 22 | `notationKey` | Deşifre gösterim anahtarı | Kayıtlar |
-| 23 | `legalBasis` | Hukuki ve yöntemsel dayanaklar | Kayıtlar |
-| 24 | `signature` | İmza ve alt bilgi (numarasız, kapanış) | Kapanış |
+| 1 | `identity` | KÜNYE | Kapsam |
+| 2 | `s1` | Görevlendirme, incelemenin konusu ve sınırları | Kapsam |
+| 3 | `s2` | Bilirkişinin cevaplaması gereken sorular | Kapsam |
+| 4 | `s3` | Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar | Kapsam |
+| 5 | `s4` | İnceleme yöntemi, bilimsel ve teknik dayanaklar | Kapsam |
+| 6 | `origin` | Kayıt kökeni ve teslim zinciri | Delil |
+| 7 | `packagingRecord` | Zarf/ambalaj açma, kapatma ve mühürleme tutanağı | Delil |
+| 8 | `embeddedInfo` | Dosyaya gömülü bilgiler (cihaz beyanı) | Delil |
+| 9 | `acquisition` | Delil edinme ve doğrulama | Delil |
+| 10 | `integrity` | Orijinalin korunması ve bütünlük kaydı | Delil |
+| 11 | `s5` | Kayıt bazında bulgular ve deşifre | Bulgular |
+| 12 | `readingText` | Okuma metni | Bulgular |
+| 13 | `speakers` | Konuşmacılar | Ölçüm |
+| 14 | `speakerDurations` | Konuşmacı süreleri | Ölçüm |
+| 15 | `levels` | Ses seviyesi ve kırpılma ölçümü | Ölçüm |
+| 16 | `answers` | Görevlendirme sorularına cevaplar | Değerlendirme |
+| 17 | `limits` | Anlaşılabilirlik ve teknik sınırlılıklar | Değerlendirme |
+| 18 | `s6` | Gerekçeli sonuç | Değerlendirme |
+| 19 | `tech` | Teknik özellikler ve inceleme ortamı | Ayrıntı |
+| 20 | `handoverRecord` | Materyal teslim ve iade tutanağı | Kayıtlar |
+| 21 | `fileInventory` | Dosya teknik envanteri | Kayıtlar |
+| 22 | `custodyLog` | Zincirleme muhafaza / işlem günlüğü | Kayıtlar |
+| 23 | `notationKey` | Deşifre gösterim anahtarı | Kayıtlar |
+| 24 | `legalBasis` | Hukuki ve yöntemsel dayanaklar | Kayıtlar |
+| 25 | `signature` | İmza ve alt bilgi (numarasız, kapanış) | Kapanış |
 
 > Sıra `REPORT_BODY_ORDER` ile verilir; kullanıcı `report.layout.order` ile
 > değiştirebilir. Numaralar **açık** bölümlere göre türetilir; boşluk kalmaz.
@@ -150,4 +151,4 @@ Her bölüm için şu başlıklarla ölçüm yapılır ve tabloya yazılır:
 - Testler: **3039 birim + 570 şema** + rapor/sürüm/tasarım yeşil
 - Canlı: <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.425**
 - Son commit: `3ee0882` (dosya akışı görsel zaman çizgisi)
-- Rapor: **23 gövde bölümü + imza = 24**; üç çıktı aynı metni üretir.
+- Rapor: **24 gövde bölümü + imza = 25**; üç çıktı aynı metni üretir.

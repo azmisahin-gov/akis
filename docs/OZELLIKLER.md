@@ -1,4 +1,4 @@
-# Özellikler (v2.430 — mevcut durum)
+# Özellikler (v2.431 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1430,16 +1430,26 @@ cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktıların
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
 
-## 1. bölüm başlığı 56.12 diliyle (v2.355)
+## Künye ayrı bölüm (v2.431)
 
-Raporun 1. bölümü **"GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI"** başlığıyla
+Rapor **1. KÜNYE** ile başlar: mahkeme/merci, dosya no, **rapor no**, dava/soruşturma
+konusu, dava/suç/takip tarihi, taraflar ve vekilleri, inceleme tarihi. Dosya kimliği
+artık **kapatılabilir bir bölümün içinde değildir**; görevlendirme bölümü kapatılsa
+da künye kalır. Boş alan satır olarak basılmaz; zorunlu alan (merci, dosya no) boşsa
+künye içinde tek satır uyarı yazar. Merci adı görevlendirme cümlesinde **tekrar
+edilmez**. Künye kapatılırsa rapor öncesi kontrol uyarır. Bölüm anahtarı `identity`,
+başlık `KÜNYE`; üç çıktı aynı satırları basar. Koruyan test: `rapor 79`, `birim`.
+
+## Görevlendirme bölümü 56.12 diliyle (v2.355)
+
+Raporun **2. bölümü** **"GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI"** başlığıyla
 gelir (56.12 ana şablonu); iskelet etiketi de aynı dili kullanır. Başlık tek
 kaynaktan gelir (`REPORT_SECTION_DEFS`), kullanıcı başlığı korunur. Ölü ikinci
 başlık listesi (`REPORT_TEXT.sections`) kaldırıldı.
 
 ## Dava konusu ≠ inceleme konusu (v2.354)
 
-Rapor künyesindeki konu (`subject`) hukuki uyuşmazlığı; 1. bölümdeki **İnceleme
+Rapor künyesindeki konu (`subject`) hukuki uyuşmazlığı; görevlendirme bölümündeki **İnceleme
 konusu** (`examinationSubject`) bilirkişiye verilen teknik görevi anlatır. İkisi
 ayrı alandır; inceleme konusu boşsa 1. bölümde satır yazılmaz. Form yer tutucusu
 türe göre değişir. İnceleme görünümündeki alan **"Görevlendirme kapsamı ve

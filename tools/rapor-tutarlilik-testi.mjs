@@ -816,8 +816,9 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   const H = htmlText(noS3),
     U = await udfText(noS3),
     D = await docxText(noS3);
-  checkShared('s3 kapalı: bölüm yeniden numaralandı', '3. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR', H, U, D);
-  const stale = '4. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR';
+  // v2.431: KÜNYE ilk bölüm olduğu için numaralar bir kaydı (4 → 5).
+  checkShared('s3 kapalı: bölüm yeniden numaralandı', '4. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR', H, U, D);
+  const stale = '5. İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR';
   check('s3 kapalı: eski 4 numarası kalmadı (H)', !H.includes(stale));
   check('s3 kapalı: eski 4 numarası kalmadı (U)', !U.includes(stale));
   check('s3 kapalı: eski 4 numarası kalmadı (D)', !D.includes(stale));
@@ -832,8 +833,8 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   const H2 = htmlText(reordered),
     U2 = await udfText(reordered),
     D2 = await docxText(reordered);
-  const first = '1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR';
-  const second = '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI';
+  const first = '2. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR';
+  const second = '3. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI';
   for (const [n, txt] of [['H', H2], ['U', U2], ['D', D2]]) {
     check(`sıra değişti: s2 önce (${n})`, txt.indexOf(first) >= 0 && txt.indexOf(first) < txt.indexOf(second));
   }
@@ -1289,7 +1290,8 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   c.report = { numbering: 'letters', titles: { s1: 'ÖZEL KONU BAŞLIĞI' } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('özel başlık üç çıktıda', 'ÖZEL KONU BAŞLIĞI', H, U, D);
-  checkShared('harf numarası (A.)', 'A. ÖZEL KONU BAŞLIĞI', H, U, D);
+  // v2.431: KÜNYE 'A.' oldu; kullanıcı başlığı 'B.' alır.
+  checkShared('harf numarası (B.)', 'B. ÖZEL KONU BAŞLIĞI', H, U, D);
   check('harf alt başlık biçimi (H)', /[A-Z]\.1\. Ses kayıtlarının çözümlenmesi/.test(H), 'yok');
   check('harf alt başlık biçimi (U)', /[A-Z]\.1\. Ses kayıtlarının çözümlenmesi/.test(U), 'yok');
   check('harf alt başlık biçimi (D)', /[A-Z]\.1\. Ses kayıtlarının çözümlenmesi/.test(D), 'yok');
@@ -2274,7 +2276,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('ilk duyulma–son duyulma', 'İLK DUYULMA – SON DUYULMA', H, U, D);
   check('eski İLK – SON yok', !H.includes('İLK – SON') && !U.includes('İLK – SON') && !D.includes('İLK – SON'));
   // 3) Görevlendirme üç parça.
-  checkShared('görevlendirme bilgisi', 'Görevlendirme: Antalya 4. Asliye Hukuk Mahkemesi tarafından 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  // v2.431: merci adı KÜNYEDE; görevlendirme cümlesi tekrar etmez.
+  checkShared('görevlendirme bilgisi', 'Görevlendirme: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
   checkShared('kapsam ve sınırlar', 'Kapsam ve sınırlar:', H, U, D);
   checkShared('inceleme konusu', 'İnceleme konusu:', H, U, D);
   // 4) Soru yoksa açık cümle.
@@ -2436,6 +2439,56 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HS = htmlText(sv), US = await udfText(sv), DS = await docxText(sv);
   checkShared('savcılık rolü şüpheli', 'ŞÜPHELİ', HS, US, DS);
   checkShared('savcılık merci etiketi', 'Cumhuriyet Başsavcılığı', HS, US, DS);
+}
+// Senaryo 79 (v2.431): KÜNYE ayrı ilk bölüm. Kimlik kapatılabilir bölümün
+// içinde kalmaz; merci adı görevlendirme cümlesinde tekrar etmez.
+{
+  console.log('\n[Senaryo 79] künye ayrı bölüm (v2.431)');
+  const S = __schemaMod;
+  const c = S.normalizeCase(baseCase());
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('künye başlığı numaralı', '1. KÜNYE', H, U, D);
+  checkShared('görevlendirme ikinci', '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI', H, U, D);
+  checkShared('künye mahkeme', 'Antalya 4. Asliye Hukuk Mahkemesi', H, U, D);
+  checkShared('künye dosya no', '2026/214 E.', H, U, D);
+  checkShared('künye rapor no', 'RAPOR NO', H, U, D);
+  checkShared('künye konu etiketi', 'DAVA KONUSU', H, U, D);
+  checkShared('künye konu değeri', 'Depozito uyuşmazlığı', H, U, D);
+  checkShared('künye dava tarihi', '01.12.2025', H, U, D);
+  checkShared('künye davacı', 'Deniz Aras', H, U, D);
+  checkShared('künye davalı', 'Mert Yalçın', H, U, D);
+  checkShared('künye inceleme tarihi', '05.01.2026', H, U, D);
+  checkShared('görevlendirme cümlesi', 'Görevlendirme: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  const countOf = (t, s) => t.split(s).length - 1;
+  check('merci adı raporda TEK kez (H)', countOf(H, 'Antalya 4. Asliye Hukuk Mahkemesi') === 1, String(countOf(H, 'Antalya 4. Asliye Hukuk Mahkemesi')));
+  check('merci adı raporda TEK kez (U)', countOf(U, 'Antalya 4. Asliye Hukuk Mahkemesi') === 1, String(countOf(U, 'Antalya 4. Asliye Hukuk Mahkemesi')));
+  check('merci adı raporda TEK kez (D)', countOf(D, 'Antalya 4. Asliye Hukuk Mahkemesi') === 1, String(countOf(D, 'Antalya 4. Asliye Hukuk Mahkemesi')));
+  check('eski tekrar cümlesi YOK', !(H + U + D).includes('tarafından 01.01.2026 tarihli yazı'));
+
+  // Boş konu/tarih satırı basılmaz (uydurma yok).
+  const c2 = S.normalizeCase({ ...baseCase(), subject: '', caseDate: '' });
+  const H2 = htmlText(c2);
+  check('konu boşsa satır yok', !H2.includes('DAVA KONUSU'));
+  check('tarih boşsa satır yok', !H2.includes('DAVA TARİHİ'));
+
+  // Zorunlu alan eksikse uyarı KÜNYEDE (görevlendirmede değil).
+  const c3 = S.normalizeCase({ ...baseCase(), court: '', fileNo: '' });
+  const H3 = htmlText(c3), U3 = await udfText(c3), D3 = await docxText(c3);
+  checkShared('eksik künye uyarısı', REPORT_TEXT.identityMissingNote, H3, U3, D3);
+  check(
+    'uyarı künyede (görevlendirmeden önce)',
+    H3.indexOf(REPORT_TEXT.identityMissingNote) < H3.indexOf('2. GÖREVLENDİRME')
+  );
+
+  // Künye kapatılırsa: uyarı + görevlendirme 1 olur.
+  const c4 = S.normalizeCase({ ...baseCase(), report: { sections: { identity: false } } });
+  const H4 = htmlText(c4), U4 = await udfText(c4), D4 = await docxText(c4);
+  check('künye kapalı: bölüm yok (H)', !H4.includes('1. KÜNYE'));
+  check('künye kapalı: görevlendirme 1 (H)', H4.includes('1. GÖREVLENDİRME'), '');
+  check('künye kapalı: görevlendirme 1 (U)', U4.includes('1. GÖREVLENDİRME'), '');
+  check('künye kapalı: görevlendirme 1 (D)', D4.includes('1. GÖREVLENDİRME'), '');
+  const warn = els.get('#reportWarning').innerHTML;
+  check('künye kapalı uyarısı', warn.includes(REPORT_TEXT.kunyeClosedWarning), warn.slice(0, 90));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

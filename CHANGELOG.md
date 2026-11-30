@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.430.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.431.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.431 — Künye ayrı bölüm: rapor kimliğiyle başlıyor
+
+**KULLANICI NE GÖRECEK:** Rapor artık **“1. KÜNYE”** ile başlıyor: mahkeme/merci, dosya no, **rapor no**, dava/soruşturma konusu, dava/suç/takip tarihi, taraflar ve vekilleri, inceleme tarihi. Dosya kimliği **kapatılabilir bir bölümün içinde değil**; “Görevlendirme…” bölümünü kapatsanız da künye kalır. Merci adı görevlendirme cümlesinde **artık tekrar etmez**. Boş alan satır olarak basılmaz; mahkeme veya dosya no boşsa künye içinde tek satır uyarı yazar. Künye kapatılırsa rapor öncesi kontrol uyarır.
+
+- **Yeni bölüm:** `identity` (başlık **KÜNYE**), gövde sırasının başında, varsayılan açık; numara otomatik **1**.
+- **Tek kaynak:** `reportIdentityRows()`; HTML/DOCX/UDF aynı satırları basar.
+- **S1 sadeleşti:** yalnız görevlendirme · kapsam · inceleme konusu; kimlik tablosu ve eksik-alan uyarısı künyeye taşındı.
+- **Numara kayması:** künye açıkken eski “1. GÖREVLENDİRME” → “2.”; kapatılırsa yeniden “1.” olur (boşluk yok).
+- **Kanıt:** `rapor` Senaryo 79; `birim` (3046), `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** kanıt, deşifre ve onay değişmez; yeni kullanıcı alanı eklenmedi.
 
 ## v2.430 — Künyede eksik alan raporun içinde görünür
 
