@@ -3471,5 +3471,30 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`muhafaza kapalı: başlık yok (${name})`, !out.includes('ZİNCİRLEME MUHAFAZA'), '');
   }
 }
+// Senaryo 105 (v2.459): DEŞİFRE GÖSTERİM ANAHTARI — üç tablo, kapalı hâl,
+// üç çıktı.
+{
+  console.log('\n[Senaryo 105] gösterim anahtarı: üç tablo, kapalı (v2.459)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({ ...baseCase(), materials: [] });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('anahtar başlığı', 'DEŞİFRE GÖSTERİM ANAHTARI', H, U, D);
+  checkShared('anahtar giriş', REPORT_TEXT.notationKeyIntro, H, U, D);
+  checkShared('anahtar konuşmacı tablosu', 'Konuşmacı kodları', H, U, D);
+  checkShared('anahtar metin tablosu', 'Metin işaretleri', H, U, D);
+  checkShared('anahtar gözlem tablosu', 'Gözlem işaretleri', H, U, D);
+  checkShared('anahtar S kodu', 'S1, S2…', H, U, D);
+  checkShared('anahtar K kodu', 'K1, K2…', H, U, D);
+  checkShared('anahtar metin işareti', '[duyulmuyor]', H, U, D);
+  const obs = (__schemaMod.OBS_DEFS && __schemaMod.OBS_DEFS[0] && __schemaMod.OBS_DEFS[0].label) || '';
+  if (obs) checkShared('anahtar gözlem işareti', obs, H, U, D);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { notationKey: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`anahtar kapalı: başlık yok (${name})`, !out.includes('DEŞİFRE GÖSTERİM ANAHTARI'), '');
+    check(`anahtar kapalı: satır yok (${name})`, !out.includes('[duyulmuyor]'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

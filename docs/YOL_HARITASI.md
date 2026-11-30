@@ -2,20 +2,23 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.458.**
+yazılır. **Güncel sürüm: v2.459.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.458):** **v2.458 uygulandı** (Muhafaza günlüğü bölümü).
-> v2.401–2.457 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.459 `notationKey`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.459):** **v2.459 uygulandı** (Gösterim anahtarı bölümü).
+> v2.401–2.458 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.460 `legalBasis`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.459 — Gösterim anahtarı bölümü (TAMAMLANDI)
+- **Denetim:** `rapor` Senaryo 105 (üç tablo, satırlar, kapalı hâl).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.458 — Muhafaza günlüğü bölümü (TAMAMLANDI)
 - **Boş bölüm:** `reportBlockRenders('custodyLog')` olay yoksa false.
 - **Temizlik:** kronolojiden “Rapor tarihi” satırı kaldırıldı (delil işlemi değil).
