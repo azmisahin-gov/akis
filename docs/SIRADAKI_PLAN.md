@@ -1,7 +1,6 @@
 # Sıradaki Plan — v2.401 → v2.406
-> **SIRADAKİ (v2.432):** `kurum` merci profili — mahkeme dışı kurumlara rapor
-> (Merci: Kurum/Kuruluş, REFERANS NO, TALEP EDEN/İLGİLİ, TEKNİK İNCELEME RAPORU).
-> Sonra v2.433 KAPAK, v2.434 İÇİNDEKİLER. Sıra ve kararlar:
+> **SIRADAKİ (v2.433):** `kapak` — isteğe bağlı, numarasız, kendi sayfası,
+> **varsayılan kapalı**. Sonra v2.434 İÇİNDEKİLER. Sıra ve kararlar:
 > `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 

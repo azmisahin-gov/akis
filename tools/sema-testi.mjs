@@ -194,7 +194,9 @@ console.log('\n[3] Kod ve etiket bütünlüğü');
     const extra = Object.keys(labels).filter((k) => !codes.includes(k));
     ok(`${name}: fazladan etiket yok`, extra.length === 0, extra.join(','));
   }
-  ok('REPORT_TYPE dört tür', REPORT_TYPE.length === 4);
+  // v2.432 — kurum profili eklendi (mahkeme dışı).
+  ok('REPORT_TYPE beş tür', REPORT_TYPE.length === 5);
+  ok('kurum profili tür listesinde', REPORT_TYPE.includes('kurum'));
   ok('kodlar Türkçe metin değil (ASCII)', MATERIAL_STATUS.every((s) => /^[a-z]+$/.test(s)));
 }
 

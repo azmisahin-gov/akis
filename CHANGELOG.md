@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.431.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.432.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.432 — Kurum profili: mahkeme dışı kurumlara rapor
+
+**KULLANICI NE GÖRECEK:** Rapor türüne **“Kurum / Kuruluş (mahkeme dışı)”** eklendi. Bu profilde belge adı **TEKNİK İNCELEME RAPORU**, merci **Kurum / Kuruluş**, numara **REFERANS NO**, taraflar **TALEP EDEN / İLGİLİ**, konu **İNCELEME KONUSU**, tarih **OLAY TARİHİ** olur; görevlendirme cümlesi **“Talep: …”** diye başlar, bölüm başlığı **“TALEP, İNCELEMENİN KONUSU VE SINIRLARI”** olur. Üst yazıda **“T.C.” basılmaz**.
+
+- **Tek kaynak:** `REPORT_TYPES.kurum` (etiketler, roller, belge adı, terim, bölüm başlığı).
+- **Tür listesi:** `REPORT_TYPE` beş tür; form seçeneği eklendi.
+- **Üst yazı:** `republic: false` → T.C. satırı üç çıktıda da basılmaz.
+- **Kanıt:** `rapor` Senaryo 80; `birim` (3046), `sema` (571), `tasarim`, `surum` yeşil.
+- **Sınır:** yeni veri alanı yok; kanıt, deşifre ve onay değişmez.
 
 ## v2.431 — Künye ayrı bölüm: rapor kimliğiyle başlıyor
 

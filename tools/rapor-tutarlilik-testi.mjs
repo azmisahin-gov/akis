@@ -139,6 +139,15 @@ async function docxTextLetter(c) {
   return [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map((m) => m[1]).join('\n')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 }
+// DOCX üst bilgisi (header1.xml) AYRI parçadır; belge başlığı orada yazar.
+async function docxHeaderText(c) {
+  downloads.length = 0; setCase(c); await makeDocx();
+  const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
+  const zip = await JSZip.loadAsync(buf);
+  const xml = (await zip.file('word/header1.xml').async('string')) || '';
+  return [...xml.matchAll(/<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>/g)].map((m) => m[1]).join('\n')
+    .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+}
 async function docxText(c) {
   downloads.length = 0; setCase(c); await makeDocx();
   const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
@@ -2489,6 +2498,55 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('künye kapalı: görevlendirme 1 (D)', D4.includes('1. GÖREVLENDİRME'), '');
   const warn = els.get('#reportWarning').innerHTML;
   check('künye kapalı uyarısı', warn.includes(REPORT_TEXT.kunyeClosedWarning), warn.slice(0, 90));
+}
+// Senaryo 80 (v2.432): KURUM profili — mahkeme dışı kurumlara rapor.
+// Etiketler türden gelir; üst yazıda 'T.C.' basılmaz.
+{
+  console.log('\n[Senaryo 80] kurum profili (v2.432)');
+  const S = __schemaMod;
+  const k = S.normalizeCase(
+    baseCase({ reportType: 'kurum', court: 'Örnek Kurum', fileNo: 'KRM-2026/019', subject: 'Sözleşme uyuşmazlığı' })
+  );
+  const H = htmlText(k), U = await udfText(k), D = await docxText(k);
+  // Belge adı ÜST BİLGİDE yazar (UDF'te üst bilgi yoktur; gövde metni değildir).
+  check('kurum belge adı (H üst şerit)', H.includes('TEKNİK İNCELEME RAPORU'), '');
+  check('kurum belge adı (D üst bilgi)', (await docxHeaderText(k)).includes('TEKNİK İNCELEME RAPORU'), '');
+  checkShared('kurum merci etiketi', 'Kurum / Kuruluş', H, U, D);
+  checkShared('kurum numara etiketi', 'REFERANS NO', H, U, D);
+  checkShared('kurum konu etiketi', 'İNCELEME KONUSU', H, U, D);
+  checkShared('kurum talep eden rolü', 'TALEP EDEN', H, U, D);
+  checkShared('kurum ilgili rolü', 'İLGİLİ', H, U, D);
+  checkShared('kurum bölüm başlığı', '2. TALEP, İNCELEMENİN KONUSU VE SINIRLARI', H, U, D);
+  checkShared('kurum görevlendirme cümlesi', 'Talep: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  check('kurumda "Görevlendirme:" cümlesi yok', !(H + U + D).includes('Görevlendirme: 01.01.2026'));
+
+  const lc = baseCase({
+    reportType: 'kurum',
+    court: 'Örnek Kurum',
+    fileNo: 'KRM-2026/019',
+    expert: { name: 'Örnek Bilirkişi', registryNo: 'R-1' },
+    assignment: { date: '2026-10-12' },
+    report: { date: '2026-11-15' },
+    letter: { place: 'Antalya' }
+  });
+  setCase(lc);
+  const LH = letterPaperHtml(lc).replace(/<[^>]+>/g, '\n');
+  const LU = await udfTextLetter(lc);
+  const LD = await docxTextLetter(lc);
+  check('kurum üst yazısında T.C. yok (H)', !LH.includes('T.C.'));
+  check('kurum üst yazısında T.C. yok (U)', !LU.includes('T.C.'));
+  check('kurum üst yazısında T.C. yok (D)', !LD.includes('T.C.'));
+  checkShared('kurum muhatabı', 'ÖRNEK KURUMA', LH, LU, LD);
+
+  const lh = baseCase({
+    expert: { name: 'Örnek Bilirkişi', registryNo: 'R-1' },
+    assignment: { date: '2026-10-12' },
+    report: { date: '2026-11-15' }
+  });
+  setCase(lh);
+  check('hukuk üst yazısında T.C. var (H)', letterPaperHtml(lh).includes('T.C.'));
+  check('hukuk üst yazısında T.C. var (U)', (await udfTextLetter(lh)).includes('T.C.'));
+  check('hukuk üst yazısında T.C. var (D)', (await docxTextLetter(lh)).includes('T.C.'));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

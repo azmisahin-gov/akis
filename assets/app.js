@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.431';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.431';
-import { HELP_HTML } from './help-content.js?v=2.431';
+} from './schema.js?v=2.432';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.432';
+import { HELP_HTML } from './help-content.js?v=2.432';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.431';
+const APP_VERSION = '2.432';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2458,7 +2458,8 @@ function applyRoleLabels(type) {
       hukuk: 'Dava konusunu kısa ve tarafsız şekilde yazın (ör. depozito iadesi talebi).',
       ceza: 'İnceleme konusunu kısa ve tarafsız şekilde yazın (ör. olay ve suç isnadı).',
       savcilik: 'Soruşturma konusunu kısa ve tarafsız şekilde yazın.',
-      icra: 'Takip konusunu kısa ve tarafsız şekilde yazın.'
+      icra: 'Takip konusunu kısa ve tarafsız şekilde yazın.',
+      kurum: 'İnceleme konusunu kısa ve tarafsız şekilde yazın.'
     };
     subjectEl.placeholder = ph[type] || ph.hukuk;
   }
@@ -2475,7 +2476,9 @@ function assignmentLeadText(c) {
   const date = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
   if (!date) return '';
   // v2.431 — merci adı KÜNYEDE yazar; burada TEKRAR EDİLMEZ.
-  return `Görevlendirme: ${date} tarihli yazı ile yapılmıştır.`;
+  // v2.432 — terim türden gelir (kurumda "Talep", mahkemede "Görevlendirme").
+  const spec = reportTypeSpec(c && c.reportType);
+  return `${(spec && spec.assignmentTerm) || 'Görevlendirme'}: ${date} tarihli yazı ile yapılmıştır.`;
 }
 function assignmentSectionParts(c) {
   const parts = [];
@@ -14275,6 +14278,28 @@ const REPORT_TYPES = {
     date: 'TAKİP TARİHİ',
     questionSource: 'İcra Müdürlüğünce',
     assignmentLabel: 'Görevlendirme yazısı'
+  },
+  // v2.432 — MAHKEME DIŞI KURUM profili. Aynı rapor motoru; yalnız etiketler
+  // ve belge adı değişir. Yeni veri alanı gerekmez (court = kurum adı).
+  kurum: {
+    label: 'KURUM / KURULUŞ (mahkeme dışı)',
+    heading: 'TEKNİK İNCELEME RAPORU',
+    merci: 'Kurum / Kuruluş',
+    fileNo: 'REFERANS NO',
+    roles: {
+      plaintiff: 'TALEP EDEN',
+      plaintiffCounsel: 'TALEP EDEN VEKİLİ',
+      defendant: 'İLGİLİ',
+      defendantCounsel: 'İLGİLİ VEKİLİ'
+    },
+    subject: 'İNCELEME KONUSU',
+    date: 'OLAY TARİHİ',
+    questionSource: 'Kurumca',
+    assignmentLabel: 'Talep yazısı',
+    assignmentTerm: 'Talep',
+    sectionTitles: { s1: 'TALEP, İNCELEMENİN KONUSU VE SINIRLARI' },
+    // Resmî yazışma değil: üst yazıda 'T.C.' basılmaz.
+    republic: false
   }
 };
 // Konuşmacı tablosu satırlarını üretir (HTML/DOCX/UDF ortak veri).
@@ -15739,6 +15764,10 @@ function reportSectionTitle(c, key) {
   }
   const custom = c && c.report && c.report.titles && c.report.titles[key];
   if (typeof custom === 'string' && custom.trim()) return custom.trim();
+  // v2.432 — rapor türüne özel varsayılan başlık (ör. kurumda "TALEP, …").
+  const spec = reportTypeSpec(c && c.reportType);
+  const perType = spec && spec.sectionTitles && spec.sectionTitles[key];
+  if (typeof perType === 'string' && perType.trim()) return perType.trim();
   const def = REPORT_SECTION_DEFS.find((d) => d.key === key);
   return (def && def.title) || key;
 }
@@ -18105,6 +18134,8 @@ function letterModel(c) {
     ready: missing.length === 0,
     missing,
     court,
+    // v2.432 — kurum profilinde üst yazıda 'T.C.' basılmaz.
+    republic: reportTypeSpec(c && c.reportType).republic !== false,
     // Muhatap TAMAMI BÜYÜK HARF (standart §2.2); elle yazılan değer korunur.
     courtLine: String(L.addressee || '').trim()
       ? String(L.addressee).trim()
@@ -18155,7 +18186,7 @@ function letterPaperHtml(c) {
           .map((a) => `<li>${esc(a.no)} – ${esc(a.display)}</li>`)
           .join('')}</ul></div>`;
   return (
-    `<div class="letter-head"><div class="letter-republic">T.C.</div><div class="letter-court">${esc(m.courtLine)}</div></div>` +
+    `<div class="letter-head">${m.republic ? '<div class="letter-republic">T.C.</div>' : ''}<div class="letter-court">${esc(m.courtLine)}</div></div>` +
     `<div class="letter-meta">${meta}</div>` +
     m.paragraphs.map((p) => `<p class="letter-para">${esc(p)}</p>`).join('') +
     `<p class="letter-closing">${esc(m.closing)}</p>` +
@@ -19689,7 +19720,8 @@ function docxLetterXml(c) {
     );
   let out = '';
   // `T.C.` — AKİS tasarım tercihi: ortada, SİYAH, sade (kalın değil).
-  out += wP('T.C.', { bold: false, color: '000000', size: 24, align: 'center', after: 20 });
+  if (reportTypeSpec(c && c.reportType).republic !== false)
+    out += wP('T.C.', { bold: false, color: '000000', size: 24, align: 'center', after: 20 });
   out += wP(m.courtLine, { bold: true, size: 24, align: 'center', after: 240 });
   out += wP(`${LETTER_TEXT.fileNoLabel} ${m.fileNo}`, { size: 24, after: 20 });
   out += wP(`${LETTER_TEXT.subjectLabel} ${m.subject}`, { size: 24, after: 20 });
@@ -20792,7 +20824,8 @@ async function udfDocument(opts = {}) {
       throw new Error(`Üst yazı hazır değil: ${letterMissingRows(m).map((r) => r.label).join(', ')} eksik.`);
     }
     // `T.C.` — AKİS tasarım tercihi: ortada, siyah, sade.
-    el.push(paragraph('T.C.', { size: 12, bold: false, color: 'black', align: 1, after: 4 }));
+    if (reportTypeSpec(c && c.reportType).republic !== false)
+      el.push(paragraph('T.C.', { size: 12, bold: false, color: 'black', align: 1, after: 4 }));
     el.push(paragraph(m.courtLine, { size: 12, bold: true, align: 1, after: 16 }));
     el.push(paragraph(`${LETTER_TEXT.fileNoLabel} ${m.fileNo}`, { size: 12, after: 2 }));
     el.push(paragraph(`${LETTER_TEXT.subjectLabel} ${m.subject}`, { size: 12, after: 2 }));
@@ -26291,6 +26324,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.432': {
+    title: 'Kurum profili: mahkeme dışı kurumlara rapor',
+    body:
+      'Rapor türüne “Kurum / Kuruluş (mahkeme dışı)” eklendi. Bu profilde belge adı “TEKNİK İNCELEME RAPORU”, merci “Kurum / Kuruluş”, numara “REFERANS NO”, taraflar “TALEP EDEN / İLGİLİ”, konu “İNCELEME KONUSU”, tarih “OLAY TARİHİ” olur; görevlendirme cümlesi “Talep: …” diye başlar ve bölüm başlığı “TALEP, İNCELEMENİN KONUSU VE SINIRLARI” olur. Üst yazıda “T.C.” basılmaz. Yeni alan gerekmez; kanıt, deşifre ve onay değişmez.'
+  },
   '2.431': {
     title: 'Künye ayrı bölüm: rapor kimliğiyle başlıyor',
     body:

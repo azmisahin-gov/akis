@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.431.**
+yazılır. **Güncel sürüm: v2.432.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.431):** **v2.431 uygulandı** (KÜNYE ayrı ilk bölüm).
-> v2.401–v2.430 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.432 `kurum` profili** (mahkeme dışı kurumlara rapor).
+> **DURUM (mevcut v2.432):** **v2.432 uygulandı** (kurum profili).
+> v2.401–v2.431 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.433 KAPAK** (isteğe bağlı, varsayılan kapalı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.432 — Kurum profili (TAMAMLANDI)
+- **Tür:** `kurum` — TEKNİK İNCELEME RAPORU · Kurum/Kuruluş · REFERANS NO · TALEP EDEN/İLGİLİ.
+- **Metin:** “Talep: …” cümlesi, “TALEP, İNCELEMENİN KONUSU VE SINIRLARI” başlığı.
+- **Üst yazı:** `republic:false` → T.C. yok (üç çıktı).
+- **Nöbetçi:** `rapor` (80), `birim` (3046), `sema` (571), `tasarim`, `surum` yeşil.
 ## v2.431 — Künye ayrı bölüm (TAMAMLANDI)
 - **Bölüm:** `identity` / KÜNYE; gövde sırasının başında, varsayılan açık, numara 1.
 - **İçerik:** merci, dosya no, rapor no, konu, tarih, taraflar+vekiller, inceleme tarihi.

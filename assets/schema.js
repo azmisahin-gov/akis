@@ -332,7 +332,8 @@ export function emptyObs(over = {}) {
 }
 
 /** Rapor türü. */
-export const REPORT_TYPE = ['hukuk', 'ceza', 'savcilik', 'icra'];
+// v2.432 — `kurum`: mahkeme dışı kurum/kuruluş profili (aynı rapor motoru).
+export const REPORT_TYPE = ['hukuk', 'ceza', 'savcilik', 'icra', 'kurum'];
 
 /** Ekip üyesi rolü (ortak çalışma) — TEK KAYNAK (v2.204). */
 export const TEAM_ROLE_DEFS = [

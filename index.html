@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.431'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.432'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.431">
-  <link rel="stylesheet" href="assets/app.css?v=2.431">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.432">
+  <link rel="stylesheet" href="assets/app.css?v=2.432">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.431">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.432">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.431"></script>
+  <script type="module" src="assets/app.js?v=2.432"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -414,7 +414,7 @@
       <p class="drawer-note">Raporun kapak ve giriş bölümlerinde kullanılır. Zorunlu alanlar * ile işaretlidir; değişiklikler otomatik kaydedilir.</p>
           <div class="form-section-title"><span>01</span><div><h3>Zorunlu bilgiler</h3><p>Rapor kapağı ve künyesi için gereken beş alan; hepsi ilk ekranda.</p></div></div>
           <div class="form-grid three">
-            <label class="field"><span>Rapor türü *</span><select id="reportType"><option value="hukuk">Hukuk Mahkemeleri – İdare/Vergi Mahkemeleri</option><option value="ceza">Ceza Mahkemeleri</option><option value="savcilik">Cumhuriyet Başsavcılığı</option><option value="icra">İcra Müdürlüğü</option></select></label>
+            <label class="field"><span>Rapor türü *</span><select id="reportType"><option value="hukuk">Hukuk Mahkemeleri – İdare/Vergi Mahkemeleri</option><option value="ceza">Ceza Mahkemeleri</option><option value="savcilik">Cumhuriyet Başsavcılığı</option><option value="icra">İcra Müdürlüğü</option><option value="kurum">Kurum / Kuruluş (mahkeme dışı)</option></select></label>
             <label class="field span-2"><span>Mahkeme / merci adı *</span><input id="court" placeholder="Örn. Antalya 4. Asliye Hukuk Mahkemesi"></label>
           </div>
           <div class="form-grid two">

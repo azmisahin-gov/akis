@@ -1,4 +1,4 @@
-# Özellikler (v2.431 — mevcut durum)
+# Özellikler (v2.432 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1429,6 +1429,17 @@ Notlar zaman damgalıdır; sabitlenebilir, aranabilir, kopyalanabilir ve tek tı
 cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktılarına
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
+
+## Kurum profili (v2.432)
+
+Rapor yalnız mahkemelere değil **kurum/kuruluşa** da sunulabilir: “Rapor türü”
+listesine **Kurum / Kuruluş (mahkeme dışı)** eklendi. Bu profilde belge adı
+**TEKNİK İNCELEME RAPORU**, merci **Kurum / Kuruluş**, numara **REFERANS NO**,
+taraflar **TALEP EDEN / İLGİLİ**, konu **İNCELEME KONUSU**, tarih **OLAY TARİHİ**
+olur; görevlendirme cümlesi **“Talep: …”** diye başlar ve bölüm başlığı
+**“TALEP, İNCELEMENİN KONUSU VE SINIRLARI”** olur. Üst yazıda **“T.C.” basılmaz**.
+Yeni veri alanı gerekmez; mevcut künye alanları kullanılır. Üç çıktı aynı
+etiketleri basar. Koruyan test: `rapor 80`, `sema` (tür listesi).
 
 ## Künye ayrı bölüm (v2.431)
 
