@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.453';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.453';
-import { HELP_HTML } from './help-content.js?v=2.453';
+} from './schema.js?v=2.454';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.454';
+import { HELP_HTML } from './help-content.js?v=2.454';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.453';
+const APP_VERSION = '2.454';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -20920,7 +20920,7 @@ async function udfDocument(opts = {}) {
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
     conclusion: () => {
       el.push(h(H('conclusion')));
-      el.push(paragraphLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
+      el.push(narrativeLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
     },
     levels: () => {
       const uLevel = levelRowsForCase(c);
@@ -26510,6 +26510,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.454': {
+    title: 'Gerekçeli sonuç: üç çıktıda aynı paragraf yapısı',
+    body:
+      'Gerekçeli sonuç bölümü üç çıktıda aynı paragraf yapısını veriyor: UYAP (UDF) çıktısı boş satırla ayrılan paragrafları artık HTML/Word gibi bölüyor. Bölüm kapatılınca üç çıktıda da yok. Varsayılan metin değişmez.'
+  },
   '2.453': {
     title: 'Sınırlılıklar: paragraf, açık yok cümlesi, dosya etiketi',
     body:

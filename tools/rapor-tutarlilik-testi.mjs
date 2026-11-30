@@ -3310,5 +3310,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`sınırlılık kapalı: başlık yok (${name})`, !out.includes('ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR'), '');
   }
 }
+// Senaryo 100 (v2.454): GEREKÇELİ SONUÇ — paragraf yapısı, varsayılan
+// metin, kapalı hâl, üç çıktı.
+{
+  console.log('\n[Senaryo 100] sonuç: paragraf, varsayılan, kapalı (v2.454)');
+  const S = __schemaMod;
+  const mk = (conclusionText) => S.normalizeCase({ ...baseCase(), conclusionText });
+  const c1 = mk('A1\n\nA2\nA3'), c2 = mk('B1\n\nB2\n\nB3');
+  const count = (t, re) => (t.match(re) || []).length;
+  const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
+  const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
+  const u1 = count(await udfRaw(c1), /<paragraph[ >]/g), u2 = count(await udfRaw(c2), /<paragraph[ >]/g);
+  check('sonuç paragraf: HTML boş satırı izler', h2 === h1 + 1, `${h1}/${h2}`);
+  check('sonuç paragraf: DOCX boş satırı izler', d2 === d1 + 1, `${d1}/${d2}`);
+  check('sonuç paragraf: UDF boş satırı izler', u2 === u1 + 1, `${u1}/${u2}`);
+
+  const def = mk('');
+  const HD = htmlText(def), UD = await udfText(def), DD = await docxText(def);
+  checkShared('sonuç varsayılan metni', REPORT_TEXT.defaultConclusion, HD, UD, DD);
+  checkShared('sonuç başlığı', 'GEREKÇELİ SONUÇ', HD, UD, DD);
+
+  const off = S.normalizeCase({ ...mk('SONUÇ İŞARETİ'), report: { sections: { conclusion: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`sonuç kapalı: başlık yok (${name})`, !out.includes('GEREKÇELİ SONUÇ'), '');
+    check(`sonuç kapalı: metin yok (${name})`, !out.includes('SONUÇ İŞARETİ'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

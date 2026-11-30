@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.453.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.454.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.454 — Gerekçeli sonuç: üç çıktıda aynı paragraf yapısı
+
+**KULLANICI NE GÖRECEK:** Gerekçeli sonuç bölümü üç çıktıda aynı paragraf yapısını veriyor: UYAP (UDF) çıktısı boş satırla ayrılan paragrafları artık HTML/Word gibi bölüyor. Bölüm kapatılınca üç çıktıda da yok. Varsayılan metin değişmez.
+
+- **Paragraf:** UDF `narrativeLines` (HTML/DOCX ile aynı bölme).
+- **Kanıt:** `rapor` Senaryo 100 (paragraf, varsayılan metin, kapalı hâl).
+- **Sınır:** metin ve numara değişmez.
 ## v2.453 — Sınırlılıklar: paragraf, açık yok cümlesi, dosya etiketi
 
 **KULLANICI NE GÖRECEK:** Sınırlılıklar bölümü üç çıktıda aynı paragraf yapısını veriyor; UYAP (UDF) çıktısı artık iç satır sonlarını ayrı paragraf saymıyor. Kullanıcı metni yoksa ve ölçülmüş sınırlılık da yoksa rapor bunu açıkça söyler: “İnceleme kayıtlarında ayrıca belirtilmiş bir teknik sınırlılık bulunmamaktadır.” Gömülü metadata satırı da artık “dosya etiketi” der.

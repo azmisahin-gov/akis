@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.453.**
+yazılır. **Güncel sürüm: v2.454.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.453):** **v2.453 uygulandı** (Sınırlılıklar bölümü).
-> v2.401–2.452 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.454 `conclusion`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.454):** **v2.454 uygulandı** (Gerekçeli sonuç bölümü).
+> v2.401–2.453 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.455 `tech`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.454 — Gerekçeli sonuç bölümü (TAMAMLANDI)
+- **Paragraf:** UDF `narrativeLines` (HTML/DOCX ile aynı bölme).
+- **Kanıt:** `rapor` Senaryo 100 (paragraf, varsayılan metin, kapalı hâl).
+- **Sınır:** metin ve numara değişmez.
 ## v2.453 — Sınırlılıklar bölümü (TAMAMLANDI)
 - **Paragraf:** UDF `limitsParagraphs` (HTML/DOCX ile aynı bölme).
 - **Yok cümlesi:** kullanıcı metni ve ölçüm yoksa açık cümle; kullanıcı varsayılanı korunur.
