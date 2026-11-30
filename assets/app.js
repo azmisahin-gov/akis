@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.428';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.428';
-import { HELP_HTML } from './help-content.js?v=2.428';
+} from './schema.js?v=2.429';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.429';
+import { HELP_HTML } from './help-content.js?v=2.429';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.428';
+const APP_VERSION = '2.429';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -366,6 +366,10 @@ const REPORT_TEXT = {
   deliveryCheckStateMissing: 'Eksik',
   deliveryCheckStateInfo: 'Bilgi',
   unassignedSpeaker: 'Konuşmacı belirtilmedi',
+  // v2.429 — deşifrede etiket var ama kişi kaydı yok: "etiket girilmemiştir"
+  // DEMEK YANLIŞTI (aynı raporda S1 görünüyordu). Etiketler açıkça yazılır.
+  unlinkedSpeakerNote:
+    'Deşifrede kullanılan konuşmacı etiketleri kişi kaydına bağlanmamış; bu bölüm yalnız kişi kaydına bağlı konuşmacıları listeler.',
   emptySpeaker: 'Belirtilmemiş',
   timeDash: '—',
   signatureLabel: 'İmza',
@@ -5458,11 +5462,22 @@ function speakerLegendItems(m) {
 }
 function materialSpeakerLine(m) {
   const items = speakerLegendItems(m);
-  const un = unassignedSegments(m).length;
-  if (!items.length && !un) return '';
+  const groups = unassignedGroups(m);
+  if (!items.length && !groups.length) return '';
   const parts = items.map((x) => `${x.code ? x.code + ' · ' : ''}${x.name} (${x.count} bölüm)`);
-  if (un) parts.push(`${REPORT_TEXT.unassignedSpeaker} (${un} bölüm)`);
+  for (const g of groups) parts.push(`${g.label || REPORT_TEXT.unassignedSpeaker} (${g.list.length} bölüm)`);
   return REPORT_TEXT.recordSpeakersPrefix + parts.join(' · ');
+}
+// v2.429 — Atanmamış bölümler ETİKETE göre gruplanır: deşifrede "S1" yazıyorsa
+// "Konuşmacı belirtilmedi" demek çelişkiydi (ölçüldü).
+function unassignedGroups(m) {
+  const map = new Map();
+  for (const sg of unassignedSegments(m)) {
+    const label = String((sg && sg.speaker) || '').trim();
+    if (!map.has(label)) map.set(label, []);
+    map.get(label).push(sg);
+  }
+  return [...map.entries()].map(([label, list]) => ({ label, list }));
 }
 // Liste başındaki açıklama satırı: "Bu kaydın konuşmacıları: S1 · Kiracı (12)".
 // S kodları kayıt başına olduğu için bu satır olmadan S1 bağlamsız kalıyordu.
@@ -5520,12 +5535,11 @@ function materialSpeakerRows(c, m) {
   const cells = rows.map((r) => [r.code, r.name, r.count, r.total, r.span].concat(hasPerson ? [r.person] : []));
   // ATANMAMIŞ BÖLÜMLER (v2.283): tablo yalnız ATANMIŞ konuşmacıları listeliyordu;
   // 68 bölümlük kayıtta 13 bölüm görünüyor, kalan 55 bölüm "yok" sanılıyordu.
-  const un = unassignedSegments(m);
-  if (un.length) {
+  for (const g of unassignedGroups(m)) {
     let total = 0;
     let first = '';
     let last = '';
-    for (const sg of un) {
+    for (const sg of g.list) {
       total += segDurationSec(sg);
       const a = sg.start ? timecode(secondsFromTimecode(sg.start)) : '';
       const b = sg.end ? timecode(secondsFromTimecode(sg.end)) : '';
@@ -5534,8 +5548,8 @@ function materialSpeakerRows(c, m) {
     }
     const row = {
       code: '—',
-      name: REPORT_TEXT.unassignedSpeaker,
-      count: `${un.length} bölüm`,
+      name: g.label || REPORT_TEXT.unassignedSpeaker,
+      count: `${g.list.length} bölüm`,
       total: total ? fmtShort(total) : '—',
       span: first && last ? tcRange(first, last) : '—',
       person: '—'
@@ -5670,6 +5684,29 @@ function speakerForSegment(m, s) {
   if (byId) return byId;
   const name = String(s.speaker || '');
   return name ? (m.speakers || []).find((x) => x.name === name) || null : null;
+}
+// v2.429 — Kişi kaydına BAĞLANMAMIŞ konuşmacı etiketleri (bölümde yazılı olan).
+// Rapor "etiket yok" diyemez: etiket var, yalnız kişiye bağlı değil.
+function unlinkedSpeakerLabels(m) {
+  const out = [];
+  for (const sg of (m && m.segments) || []) {
+    if (speakerForSegment(m, sg)) continue;
+    const label = String((sg && sg.speaker) || '').trim();
+    if (label && !out.includes(label)) out.push(label);
+  }
+  return out;
+}
+function speakerUnlinkedLabels(c) {
+  const out = [];
+  for (const m of (c && c.materials) || []) {
+    for (const label of unlinkedSpeakerLabels(m)) if (!out.includes(label)) out.push(label);
+  }
+  return out;
+}
+function speakerUnlinkedText(c) {
+  const labels = speakerUnlinkedLabels(c);
+  if (!labels.length) return '';
+  return `${REPORT_TEXT.unlinkedSpeakerNote} (${labels.join(', ')})`;
 }
 // KONUŞMACI SES TUTARLILIĞI (v2.265): bölüm bazında perde ölçer, konuşmacı
 // profilleriyle karşılaştırır. İŞARET üretir; otomatik değiştirmez.
@@ -19191,12 +19228,15 @@ function renderReport() {
         ? `<p class="paper-muted"><b>Notlar:</b></p><ul class="paper-list">${notes.map((n) => `<li>${esc(n.code)} · ${esc(n.name)}: ${esc(n.note)}</li>`).join('')}</ul>`
         : '';
       const spk = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, spkRows);
+      const unlinked = speakerUnlinkedText(c);
       const spkTable = spk.empty
         ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
         : spk.rows.length
           ? paperTable(spk)
-          : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3><p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>${conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : ''}${spkTable}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}${notesHtml}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>${speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : ''}</div>`;
+          : unlinked
+            ? ''
+            : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
+      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3><p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>${conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : ''}${unlinked ? `<p class="paper-muted"><b>${esc(unlinked)}</b></p>` : ''}${spkTable}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}${notesHtml}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>${speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : ''}</div>`;
     },
     speakerDurations: () => {
       const rows = speakerDurationReportRows(c);
@@ -19761,13 +19801,18 @@ function docxXml(c) {
         wP(REPORT_TEXT.speakerIntro, { keep: true }) +
         wP(REPORT_TEXT.speakerCodeNote, { color: '6F8295', size: 17, keep: true }) +
         (conf ? wP(conf, { bold: true, color: '9A6B2D', size: 18 }) : '') +
+        (speakerUnlinkedText(c)
+          ? wP(speakerUnlinkedText(c), { color: '6F8295', size: 17, italic: true, keepLines: true })
+          : '') +
         (() => {
           const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
           return st.empty
             ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
             : st.rows.length
               ? wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: true })
-              : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
+              : speakerUnlinkedText(c)
+                ? ''
+                : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
         })() +
         (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
         (notes.length
@@ -20435,11 +20480,14 @@ async function udfDocument(opts = {}) {
       el.push(paragraph(REPORT_TEXT.speakerIntro, { size: 10 }));
       el.push(paragraph(REPORT_TEXT.speakerCodeNote, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (conf) el.push(paragraph(conf, { size: 10, bold: true, color: 'gold', after: 4 }));
+      if (speakerUnlinkedText(c))
+        el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
       {
         const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, uSpk);
         if (st.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
         else if (st.rows.length) el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
-        else el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
+        else if (!speakerUnlinkedText(c))
+          el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
       }
       if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (notes.length) {
@@ -26196,6 +26244,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.429': {
+    title: 'Bağlanmamış konuşmacı etiketi artık görünür',
+    body:
+      'Deşifrede “S1” gibi bir konuşmacı etiketi geçtiği hâlde o etiket bir konuşmacı/kişi kaydına bağlanmamışsa rapor artık “Konuşmacı etiketi girilmemiştir” demiyor. Bunun yerine etiketleri açıkça yazar (“… kişi kaydına bağlanmamış; bu bölüm yalnız kişi kaydına bağlı konuşmacıları listeler (S1)”) ve kayıt bazındaki konuşmacı tablosunda etiket, bölüm sayısı ve süresiyle görünür. Böylece aynı raporda “etiket yok” ile “S1” çelişmez. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.428': {
     title: 'Cevapsız soru gerekçesiyle yazılır',
     body:

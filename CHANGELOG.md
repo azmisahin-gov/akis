@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.428.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.429.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.429 — Bağlanmamış konuşmacı etiketi artık görünür
+
+**KULLANICI NE GÖRECEK:** Deşifrede **“S1”** gibi bir konuşmacı etiketi geçtiği hâlde o etiket bir konuşmacı/kişi kaydına bağlanmamışsa rapor artık **“Konuşmacı etiketi girilmemiştir”** demiyor. Etiketleri açıkça yazar ve **kayıt bazındaki konuşmacı tablosunda** etiket, bölüm sayısı ve süresiyle görünür. Böylece aynı raporda “etiket yok” ile “S1” çelişmez.
+
+- **Tek kaynak:** `unlinkedSpeakerLabels(m)` / `speakerUnlinkedText(c)`; üç çıktı aynı cümleyi basar.
+- **Tablo:** atanmamış bölümler artık etikete göre gruplanır (`unassignedGroups`); “Konuşmacı belirtilmedi” yalnız gerçekten etiketsiz bölümlerde yazar.
+- **Okuma metni:** kayıt konuşmacı satırı da etiketi gösterir.
+- **Kanıt:** `rapor` Senaryo 77; `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** kimlik tespiti yapılmaz; kanıt, deşifre ve onay değişmez.
 
 ## v2.428 — Cevapsız soru gerekçesiyle yazılır
 

@@ -2365,5 +2365,55 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('0 bayt: "henüz deşifre" YOK (D)', !D2.includes(REPORT_TEXT.noTranscript));
   checkShared('0 bayt başlık satırı', 'Süre: Bilinmiyor · Biçim: WAV · Deşifre bölümü: 0', H2, U2, D2);
 }
+// Senaryo 76 (v2.428): cevapsız soru "henüz girilmemiştir" demez; gerekçe yazar.
+{
+  console.log('\n[Senaryo 76] cevapsız soru ve gerekçe (v2.428)');
+  const S = __schemaMod;
+  const base = withMaterial();
+  const c = S.normalizeCase({
+    ...base,
+    questions: [
+      { id: 'q1', question: 'Kayıtta kimler konuşuyor?', answer: '', noAnswerReason: 'Kayıt anlaşılamadığı için cevaplanamadı.' },
+      { id: 'q2', question: 'Kaç kişi konuşuyor?', answer: 'İki kişi.', noAnswerReason: '' },
+      { id: 'q3', question: 'Süre nedir?', answer: '' }
+    ]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('cevapsız soru metni', REPORT_TEXT.noAnswerText, H, U, D);
+  checkShared('gerekçe etiketi', REPORT_TEXT.noAnswerReasonLabel, H, U, D);
+  checkShared('girilen gerekçe', 'Kayıt anlaşılamadığı için cevaplanamadı.', H, U, D);
+  checkShared('gerekçe yoksa dürüst metin', REPORT_TEXT.noAnswerReasonMissing, H, U, D);
+  checkShared('cevaplı soru metni', 'İki kişi.', H, U, D);
+  check('eski "henüz girilmemiştir" cümlesi YOK (H)', !H.includes('teknik cevap henüz girilmemiştir'));
+  check('eski "henüz girilmemiştir" cümlesi YOK (U)', !U.includes('teknik cevap henüz girilmemiştir'));
+  check('eski "henüz girilmemiştir" cümlesi YOK (D)', !D.includes('teknik cevap henüz girilmemiştir'));
+  // Rapor öncesi kontrol: cevapsız soru sayısı görünür.
+  const warn = els.get('#reportWarning').innerHTML;
+  check('rapor uyarısı: cevapsız soru sayısı', /2 sorunun cevabı girilmedi/.test(warn), warn.slice(0, 80));
+  // Model alanı korunur (kullanıcı verisi).
+  const q1 = c.questions.find((x) => x.id === 'q1');
+  check('gerekçe alanı normalize edilir', q1.noAnswerReason === 'Kayıt anlaşılamadığı için cevaplanamadı.', String(q1.noAnswerReason));
+}
+// Senaryo 77 (v2.429): deşifrede etiket var ama kişi kaydı yok. Rapor
+// "Konuşmacı etiketi girilmemiştir" DEMEZ; etiketleri yazar.
+{
+  console.log('\n[Senaryo 77] bağlanmamış konuşmacı etiketi (v2.429)');
+  const S = __schemaMod;
+  const base = withMaterial();
+  base.materials[0].speakers = [];
+  base.speakers = [];
+  base.materials[0].segments[0].speaker = 'S1';
+  base.materials[0].segments[0].speakerId = '';
+  const c = S.normalizeCase(base);
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('bağlanmamış etiket notu', REPORT_TEXT.unlinkedSpeakerNote, H, U, D);
+  checkShared('etiket adı listede', 'S1', H, U, D);
+  check('"etiket girilmemiştir" YOK (H)', !H.includes(REPORT_TEXT.noSpeakerText));
+  check('"etiket girilmemiştir" YOK (U)', !U.includes(REPORT_TEXT.noSpeakerText));
+  check('"etiket girilmemiştir" YOK (D)', !D.includes(REPORT_TEXT.noSpeakerText));
+  check('"Konuşmacı belirtilmedi" YOK (H)', !H.includes(REPORT_TEXT.unassignedSpeaker));
+  check('"Konuşmacı belirtilmedi" YOK (U)', !U.includes(REPORT_TEXT.unassignedSpeaker));
+  check('"Konuşmacı belirtilmedi" YOK (D)', !D.includes(REPORT_TEXT.unassignedSpeaker));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.428.**
+yazılır. **Güncel sürüm: v2.429.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.428):** **v2.428 uygulandı** (cevapsız soru gerekçesi).
-> v2.401–v2.427 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.429 `speakers` (bağlanmamış konuşmacı uyarısı).
+> **DURUM (mevcut v2.429):** **v2.429 uygulandı** (bağlanmamış konuşmacı etiketi).
+> v2.401–v2.428 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** P0 bitti → plan sırası **v2.430 `s1`**.
 > Analiz ve öncelik listesi: `docs/RAPOR_BOLUM_ANALIZI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.429 — Bağlanmamış konuşmacı etiketi artık görünür (TAMAMLANDI)
+- **Metin:** `unlinkedSpeakerNote` + etiket listesi; “etiket girilmemiştir” çelişkisi kalktı.
+- **Tablo:** atanmamış bölümler etikete göre gruplanır; S1 bölüm/süre ile görünür.
+- **Nöbetçi:** `rapor` (77), `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
 ## v2.428 — Cevapsız soru gerekçesiyle yazılır (TAMAMLANDI)
 - **Alan:** `question.noAnswerReason` + panelde “Cevap girilmediyse gerekçe”.
 - **Rapor:** “Cevap girilmemiştir.” + gerekçe; “henüz” yok; gerekçe yoksa dürüst metin.
