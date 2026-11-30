@@ -2839,5 +2839,70 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`köken veri yok: "aşağıda gösterilmiştir" yok (${name})`, !out.includes('teslim edildiği aşağıda gösterilmiştir'), '');
   }
 }
+// Senaryo 88 (v2.443): ZARF/AMBALAJ — açma/kapatma kaydı, materyal tablosu,
+// kapalı hâl, veri yok hâli.
+{
+  console.log('\n[Senaryo 88] zarf/ambalaj: kayıt, tablo, kapalı, veri yok (v2.443)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: {
+      openedAt: '2026-11-20T09:30', openedBy: 'Örnek Bilirkişi', witness: 'Zabıt Kâtibi Ayşe Yılmaz',
+      openingNote: 'Mühür sağlamdı.', closedAt: '2026-11-21T16:00', closedBy: 'Örnek Bilirkişi',
+      closedWitness: 'Zabıt Kâtibi Ayşe Yılmaz', newSeal: 'M-2', closingNote: 'Yeniden mühürlendi.',
+      items: [{ id: 'pf1', type: 'usb', label: 'Kingston DT-1', seal: 'M-1', opened: true, closedAt: '2026-11-21T16:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-2', closingNote: 'Yeni mühür.' }],
+      handover: {}, return: {}
+    }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('zarf başlığı', 'ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI', H, U, D);
+  checkShared('zarf giriş cümlesi', REPORT_TEXT.packagingIntro, H, U, D);
+  checkShared('zarf açma etiketi', 'Zarf/ambalajın açıldığı tarih ve saat', H, U, D);
+  checkShared('zarf açan', 'Açan (bilirkişi)', H, U, D);
+  checkShared('zarf açma notu', 'Mühür sağlamdı.', H, U, D);
+  checkShared('zarf kapatma etiketi', 'Kapatıldığı tarih ve saat', H, U, D);
+  checkShared('zarf yeni mühür', 'M-2', H, U, D);
+  checkShared('zarf materyal başlığı', REPORT_TEXT.packagingItemHeading, H, U, D);
+  checkShared('zarf materyal türü', 'USB flaş bellek', H, U, D);
+  checkShared('zarf notu', REPORT_TEXT.packagingNote, H, U, D);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { packagingRecord: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`zarf kapalı: başlık yok (${name})`, !out.includes('ZARF/AMBALAJ AÇMA'), '');
+    check(`zarf kapalı: paketleme girişi yok (${name})`, !out.includes(REPORT_TEXT.packagingIntro), '');
+    check(`zarf kapalı: bulgular 7 (${name})`, out.includes('7. KAYIT BAZINDA BULGULAR'), '');
+  }
+  const empty = S.normalizeCase({ ...baseCase(), physicalFile: {} });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`zarf veri yok: bölüm yok (${name})`, !out.includes('ZARF/AMBALAJ AÇMA'), '');
+    check(`zarf veri yok: bulgular 7 (${name})`, out.includes('7. KAYIT BAZINDA BULGULAR'), '');
+  }
+}
+// Senaryo 89 (v2.443): ZARF/AMBALAJ giriş cümlesi GERÇEK kayda uyar.
+// Yalnız açma varsa "kapatılmıştır" DENMEZ; yalnız kapatma varsa "açılmış" DENMEZ.
+{
+  console.log('\n[Senaryo 89] zarf/ambalaj giriş cümlesi duruma uyar (v2.443)');
+  const S = __schemaMod;
+  const openOnly = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: { openedAt: '2026-11-20T09:30', openedBy: 'Örnek Bilirkişi', items: [], handover: {}, return: {} }
+  });
+  const HO = htmlText(openOnly), UO = await udfText(openOnly), DO = await docxText(openOnly);
+  checkShared('zarf yalnız açma: giriş', REPORT_TEXT.packagingIntroOpen, HO, UO, DO);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`zarf yalnız açma: "kapatılmıştır" yok (${name})`, !out.includes('kapatılmıştır'), '');
+  }
+  const closeOnly = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: { closedAt: '2026-11-21T16:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-2', items: [], handover: {}, return: {} }
+  });
+  const HC = htmlText(closeOnly), UC = await udfText(closeOnly), DC = await docxText(closeOnly);
+  checkShared('zarf yalnız kapatma: giriş', REPORT_TEXT.packagingIntroClose, HC, UC, DC);
+  for (const [name, out] of [['HTML', HC], ['UDF', UC], ['DOCX', DC]]) {
+    check(`zarf yalnız kapatma: "açılmış" yok (${name})`, !out.includes('zarfı/ambalajı aşağıdaki bilgilerle açılmış'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

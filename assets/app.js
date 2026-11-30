@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.442';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.442';
-import { HELP_HTML } from './help-content.js?v=2.442';
+} from './schema.js?v=2.443';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.443';
+import { HELP_HTML } from './help-content.js?v=2.443';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.442';
+const APP_VERSION = '2.443';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -298,6 +298,10 @@ const REPORT_TEXT = {
   materialLogHeading: 'KAYIT BAZINDA İŞLEM GÜNLÜĞÜ',
   packagingIntro:
     'Fizikî dosya veya materyalin zarfı/ambalajı aşağıdaki bilgilerle açılmış ve kapatılmıştır. Yalnız girilen bilgi basılır; boş alan “—” görünür, uydurma yapılmaz.',
+  packagingIntroOpen:
+    'Fizikî dosya veya materyalin zarfı/ambalajı aşağıdaki bilgilerle açılmıştır. Yalnız girilen bilgi basılır; boş alan “—” görünür, uydurma yapılmaz.',
+  packagingIntroClose:
+    'Fizikî dosya veya materyalin zarfı/ambalajı aşağıdaki bilgilerle kapatılmıştır. Yalnız girilen bilgi basılır; boş alan “—” görünür, uydurma yapılmaz.',
   packagingItemHeading: 'Materyal bazında açma / kapatma',
   packagingNote:
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
@@ -16995,6 +16999,26 @@ function hasPackagingRecord(c) {
   if (packagingRootRows(c).length) return true;
   return (pf.items || []).some((it) => it.opened || it.closedAt || it.closedBy || it.newSeal || it.closingNote);
 }
+// v2.443 — Giriş cümlesi KAYDA uyar: yalnız açma varsa "kapatılmıştır" denmez;
+// yalnız kapatma varsa "açılmış" denmez. Uydurma durum beyanı yazılmaz.
+function hasPackagingOpen(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (pf.openedAt || pf.openedBy || pf.witness || pf.openingNote) return true;
+  return (pf.items || []).some((it) => it.opened);
+}
+function hasPackagingClose(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (pf.closedAt || pf.closedBy || pf.newSeal || pf.closingNote) return true;
+  return (pf.items || []).some((it) => it.closedAt || it.closedBy || it.newSeal || it.closingNote);
+}
+function packagingIntroText(c) {
+  const open = hasPackagingOpen(c);
+  const close = hasPackagingClose(c);
+  if (open && close) return REPORT_TEXT.packagingIntro;
+  if (open) return REPORT_TEXT.packagingIntroOpen;
+  if (close) return REPORT_TEXT.packagingIntroClose;
+  return REPORT_TEXT.packagingIntro;
+}
 function physicalItemRows(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   return pf.items.map((it, i) => {
@@ -19365,7 +19389,7 @@ function renderReport() {
         ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.packagingItemHeading)}</b></p>` +
           (itemT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(itemT))
         : '';
-      return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3><p>${esc(REPORT_TEXT.packagingIntro)}</p>${rootTable}${itemHtml}<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p></div>`;
+      return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3><p>${esc(packagingIntroText(c))}</p>${rootTable}${itemHtml}<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p></div>`;
     },
     embeddedInfo: () => {
       const embRows = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
@@ -19947,7 +19971,7 @@ function docxXml(c) {
       const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
       return (
         headingXml(H('packagingRecord')) +
-        wP(REPORT_TEXT.packagingIntro, { keep: true }) +
+        wP(packagingIntroText(c), { keep: true }) +
         (root.length ? wTable(root, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
         (showItems
           ? wP(REPORT_TEXT.packagingItemHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
@@ -20655,7 +20679,7 @@ async function udfDocument(opts = {}) {
       const showItems = items.length && (root.length || hasPackagingRecord(c));
       if (!root.length && !showItems) return;
       el.push(h(H('packagingRecord')));
-      el.push(paragraph(REPORT_TEXT.packagingIntro, { size: 10 }));
+      el.push(paragraph(packagingIntroText(c), { size: 10 }));
       if (root.length) el.push(table(root, [170, 340], { header: false, shadeFirstCol: true }));
       if (showItems) {
         el.push(paragraph(REPORT_TEXT.packagingItemHeading, { size: 9, bold: true, after: 3 }));
@@ -26463,6 +26487,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.443': {
+    title: 'Zarf/ambalaj giriş cümlesi kayda uyar',
+    body:
+      'Zarf/ambalaj bölümünün giriş cümlesi artık kayda uyar: yalnız açma bilgisi varsa “kapatılmıştır” denmez, yalnız kapatma bilgisi varsa “açılmış” denmez. Böylece açılmamış bir zarf kapatılmış gibi veya kapatılmamış bir zarf kapatılmış gibi okunmaz. Bölüm kapatılınca üç çıktıda da yoktur; hiç kayıt yoksa bölüm hiç çizilmez ve numara boşluğu kalmaz.'
+  },
   '2.442': {
     title: 'Kayıt kökeni başlığı ve boş hâli',
     body:

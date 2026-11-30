@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.442.**
+yazılır. **Güncel sürüm: v2.443.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.442):** **v2.442 uygulandı** (Kayıt kökeni bölümü).
-> v2.401–2.441 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.443 `packagingRecord`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.443):** **v2.443 uygulandı** (Zarf/ambalaj bölümü).
+> v2.401–2.442 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.444 `embeddedInfo`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.443 — Zarf/ambalaj bölümü (TAMAMLANDI)
+- **Durum:** `packagingIntroText` açma/kapatma verisine göre üç cümleden birini seçer.
+- **Kanıt:** `rapor` Senaryo 88 (kayıt, tablo, kapalı, veri yok) ve 89 (yalnız açma, yalnız kapatma).
+- **Sınır:** tablolar, veriler ve üç çıktı değişmez; yalnız giriş cümlesi.
 ## v2.442 — Kayıt kökeni bölümü (TAMAMLANDI)
 - **Ad:** `origin` başlığı → “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; tutanak başlığıyla çakışma bitti.
 - **Boş hâl:** kayıt yoksa giriş ve dosya zamanı notu basılmaz; `noMaterials` yazar.
