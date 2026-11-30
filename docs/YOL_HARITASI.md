@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.457.**
+yazılır. **Güncel sürüm: v2.458.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.457):** **v2.457 uygulandı** (Dosya teknik envanteri bölümü).
-> v2.401–2.456 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.458 `custodyLog`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.458):** **v2.458 uygulandı** (Muhafaza günlüğü bölümü).
+> v2.401–2.457 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.459 `notationKey`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.458 — Muhafaza günlüğü bölümü (TAMAMLANDI)
+- **Boş bölüm:** `reportBlockRenders('custodyLog')` olay yoksa false.
+- **Temizlik:** kronolojiden “Rapor tarihi” satırı kaldırıldı (delil işlemi değil).
+- **Kanıt:** `rapor` Senaryo 104; Senaryo 54 güncellendi.
+- **Sınır:** gerçek olaylar ve materyal günlüğü değişmez.
 ## v2.457 — Dosya teknik envanteri bölümü (TAMAMLANDI)
 - **Boş bölüm:** `reportBlockRenders('fileInventory')` dosya/ağaç yoksa false; neden iskelette.
 - **Kanıt:** `rapor` Senaryo 103; Senaryo 54 güncellendi.

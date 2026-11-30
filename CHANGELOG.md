@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.457.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.458.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.458 — Muhafaza günlüğü: boş bölüm ve rapor tarihi satırı
+
+**KULLANICI NE GÖRECEK:** Zincirleme muhafaza / işlem günlüğü bölümü artık veri yokken hiç çizilmez; nedeni iskelette yazar. Ayrıca günlükten “Rapor tarihi” satırı çıkarıldı: rapor tarihi bir delil işlemi değildir, künyede ve imza alt bilgisinde zaten yazar. Gerçek teslim/açma/edinme/çözümleme/iade olayları ve materyal günlüğü üç çıktıda aynı.
+
+- **Boş bölüm:** `reportBlockRenders('custodyLog')` olay yoksa false.
+- **Temizlik:** kronolojiden “Rapor tarihi” satırı kaldırıldı (delil işlemi değil).
+- **Kanıt:** `rapor` Senaryo 104; Senaryo 54 güncellendi.
+- **Sınır:** gerçek olaylar ve materyal günlüğü değişmez.
 ## v2.457 — Dosya envanteri: boş bölüm çizilmez
 
 **KULLANICI NE GÖRECEK:** Dosya teknik envanteri bölümü artık veri yokken hiç çizilmez. Önce başlık ve “Teknik envanter kaydı yok.” cümlesi rapora gidiyordu; artık ne dosya ne dizin ağacı varsa bölüm düşer ve nedeni iskeletteki “veri yok” rozetinde yazar. Veri varsa dizin ağacı, teknik tablo ve not üç çıktıda aynı.

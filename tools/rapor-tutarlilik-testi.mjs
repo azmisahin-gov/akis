@@ -1795,7 +1795,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('envanter boş cümlesi', 'İncelemeye sunulan ses kaydı bulunmamaktadır.', H, U, D);
   checkShared('konuşmacı boş cümlesi', 'Konuşmacı etiketi girilmemiştir.', H, U, D);
   check('boş envanter bölümü çizilmez', !H.includes('DOSYA TEKNİK ENVANTERİ') && !U.includes('DOSYA TEKNİK ENVANTERİ') && !D.includes('DOSYA TEKNİK ENVANTERİ'));
-  checkShared('EK-3 boş cümlesi', 'Kayıtlı işlem günlüğü yok.', H, U, D);
+  check('boş muhafaza bölümü çizilmez', !H.includes('ZİNCİRLEME MUHAFAZA') && !U.includes('ZİNCİRLEME MUHAFAZA') && !D.includes('ZİNCİRLEME MUHAFAZA'));
   check('görünmez karakter (ZWSP) yok', !(H + U + D).includes('\u200b'));
   check('boş envanterde sütun başlığı basılmaz', !H.includes('DOSYA BİÇİMİ') && !U.includes('DOSYA BİÇİMİ') && !D.includes('DOSYA BİÇİMİ'));
   check('boş konuşmacıda sütun başlığı basılmaz', !H.includes('YAŞ ARALIĞI') && !U.includes('YAŞ ARALIĞI') && !D.includes('YAŞ ARALIĞI'));
@@ -3440,6 +3440,35 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
     check(`envanter kapalı: başlık yok (${name})`, !out.includes('DOSYA TEKNİK ENVANTERİ'), '');
+  }
+}
+// Senaryo 104 (v2.458): ZİNCİRLEME MUHAFAZA — boş bölüm çizilmez, kronoloji
+// ve materyal günlüğü, kapalı hâl, üç çıktı.
+{
+  console.log('\n[Senaryo 104] muhafaza günlüğü: boş, kronoloji, kapalı (v2.458)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    physicalFile: { handover: { delivered: true, at: '2026-03-01T10:00', deliveredBy: 'Görevli A' }, items: [], return: {} },
+    materials: [{ ...withMaterial().materials[0], log: [{ at: '2026-03-10T10:00', event: 'Edinildi', detail: 'Ayrıntı işareti' }] }]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('muhafaza başlığı', 'ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ', H, U, D);
+  checkShared('muhafaza giriş', REPORT_TEXT.custodyLogIntro, H, U, D);
+  checkShared('muhafaza kronoloji başlığı', REPORT_TEXT.chronologyHeading, H, U, D);
+  checkShared('muhafaza materyal günlüğü', REPORT_TEXT.materialLogHeading, H, U, D);
+  checkShared('muhafaza olay', 'Edinildi', H, U, D);
+  checkShared('muhafaza ayrıntı', 'Ayrıntı işareti', H, U, D);
+
+  const empty = S.normalizeCase({ ...baseCase(), materials: [], physicalFile: {} });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`muhafaza boş: bölüm yok (${name})`, !out.includes('ZİNCİRLEME MUHAFAZA'), '');
+  }
+  const off = S.normalizeCase({ ...c, report: { sections: { custodyLog: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`muhafaza kapalı: başlık yok (${name})`, !out.includes('ZİNCİRLEME MUHAFAZA'), '');
   }
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

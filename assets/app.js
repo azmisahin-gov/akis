@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.457';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.457';
-import { HELP_HTML } from './help-content.js?v=2.457';
+} from './schema.js?v=2.458';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.458';
+import { HELP_HTML } from './help-content.js?v=2.458';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.457';
+const APP_VERSION = '2.458';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -15957,6 +15957,9 @@ function reportBlockRenders(c, key) {
     // ağacı varsa başlık ve "kayıt yok" cümlesi rapora gitmez; neden iskelette.
     case 'fileInventory':
       return inventoryRows(c).length > 0 || caseInventoryTreeLines(c).length > 0;
+    // v2.458 — boş muhafaza günlüğü ÇİZİLMEZ (karar §8/2); neden iskelette.
+    case 'custodyLog':
+      return caseChronologyRows(c).length > 0 || (c.materials || []).some((m) => (m && m.log || []).length > 0);
     default:
       return true;
   }
@@ -15995,6 +15998,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Okuma metni oluşturacak bölüm yok.';
     case 'fileInventory':
       return 'Teknik envanter için dosya veya dizin ağacı yok.';
+    case 'custodyLog':
+      return 'Kayıtlı işlem günlüğü yok.';
     case 'terms':
       return 'Terim listesi için en az 2 kez geçen anlamlı sözcük yok.';
     default:
@@ -17229,7 +17234,6 @@ function caseChronologyRows(c) {
     if (m.transcribedAt)
       push(m.transcribedAt, 'Çözümleme tamamlandı', '', reportRecordName(c, m), `${(m.segments || []).length} bölüm`);
   }
-  if (c && c.report && c.report.date) push(c.report.date, 'Rapor tarihi', '', (c.report && c.report.no) || '', '');
   if (pf.closedAt || pf.closedBy) {
     push(
       pf.closedAt,
@@ -26516,6 +26520,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.458': {
+    title: 'Muhafaza günlüğü: boş bölüm ve rapor tarihi satırı',
+    body:
+      'Zincirleme muhafaza / işlem günlüğü bölümü artık veri yokken hiç çizilmez; nedeni iskelette yazar. Ayrıca günlükten “Rapor tarihi” satırı çıkarıldı: rapor tarihi bir delil işlemi değildir, künyede ve imza alt bilgisinde zaten yazar. Gerçek teslim/açma/edinme/çözümleme/iade olayları ve materyal günlüğü üç çıktıda aynı.'
+  },
   '2.457': {
     title: 'Dosya envanteri: boş bölüm çizilmez',
     body:
