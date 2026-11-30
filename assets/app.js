@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.452';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.452';
-import { HELP_HTML } from './help-content.js?v=2.452';
+} from './schema.js?v=2.453';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.453';
+import { HELP_HTML } from './help-content.js?v=2.453';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.452';
+const APP_VERSION = '2.453';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -418,6 +418,7 @@ Object.assign(REPORT_TEXT, {
   limitsIntro:
     'Aşağıda inceleme sırasında gerçekten karşılaşılan teknik sınırlılıklar açıklanmıştır. Sınırlılık yoksa bu açıkça belirtilir; ölçülmeyen değer yazılmaz ve konuşmanın anlamı bağlamdan tamamlanmaz.',
   limitsMeasuredPrefix: 'Bölüm işaretlerinden ölçülen: ',
+  noLimitations: 'İnceleme kayıtlarında ayrıca belirtilmiş bir teknik sınırlılık bulunmamaktadır.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
     'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki özetler, hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
@@ -17620,7 +17621,7 @@ function limitsMeasuredLines(c) {
   if (f.embeddedCount) {
     const included = !!(c && c.report && c.report.includeEmbedded);
     lines.push(
-      `${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu beyandır, kayıt zamanı kanıtı değildir.` +
+      `${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu dosya etiketidir, kayıt zamanı kanıtı değildir.` +
         (included ? '' : ' Bu bölüm rapora dahil edilmedi.')
     );
   }
@@ -17630,6 +17631,17 @@ function limitsMeasuredLines(c) {
   if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
   if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
   return lines;
+}
+// v2.453 — Sınırlılık paragrafları TEK KAYNAK: kullanıcı metni yoksa ve
+// ölçülmüş sınırlılık da yoksa "kayda geçirilmiş sınırlılık yok" AÇIKÇA yazılır
+// (giriş cümlesi bunu vaat eder). Kullanıcı varsayılanı varsa ona dokunulmaz.
+function limitsParagraphs(c) {
+  const userText = String((c && c.limitationsText) || '').trim();
+  const text = userText || defaultTextFor('limitationsText');
+  const paragraphs = narrativeParagraphs(text);
+  if (!userText && text === REPORT_TEXT.defaultLimitations && !limitsMeasuredLines(c).length)
+    paragraphs.push(REPORT_TEXT.noLimitations);
+  return paragraphs;
 }
 // YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
 function methodDraftText() {
@@ -19511,7 +19523,7 @@ function renderReport() {
       const measLines = limitsMeasuredLines(c);
       return (
         `<div class="paper-section"><h3>${esc(H('limits'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` +
-        narrativeParagraphs(c.limitationsText || defaultTextFor('limitationsText')).map((p) => `<p>${esc(p)}</p>`).join('') +
+        limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') +
         (measLines.length
           ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
               .map((l) => `<li>${esc(l)}</li>`)
@@ -20148,7 +20160,7 @@ function docxXml(c) {
       return (
         headingXml(H('limits')) +
         wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) +
-        narrativeParagraphs(c.limitationsText || defaultTextFor('limitationsText')).map((p) => wP(p)).join('') +
+        limitsParagraphs(c).map((p) => wP(p)).join('') +
         (measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
             measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
@@ -20867,7 +20879,7 @@ async function udfDocument(opts = {}) {
       const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
       el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      el.push(paragraphLines(c.limitationsText || defaultTextFor('limitationsText'), { justify: true }));
+      for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
       if (measLines.length) {
         el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
         for (const l of measLines) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
@@ -26498,6 +26510,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.453': {
+    title: 'Sınırlılıklar: paragraf, açık yok cümlesi, dosya etiketi',
+    body:
+      'Sınırlılıklar bölümü üç çıktıda aynı paragraf yapısını veriyor; UYAP (UDF) çıktısı artık iç satır sonlarını ayrı paragraf saymıyor. Kullanıcı metni yoksa ve ölçülmüş sınırlılık da yoksa rapor bunu açıkça söyler: “İnceleme kayıtlarında ayrıca belirtilmiş bir teknik sınırlılık bulunmamaktadır.” Gömülü metadata satırı da artık “dosya etiketi” der.'
+  },
   '2.452': {
     title: 'Cevaplar: üç çıktıda tek paragraf',
     body:

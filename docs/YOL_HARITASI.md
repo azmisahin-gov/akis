@@ -2,20 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.452.**
+yazılır. **Güncel sürüm: v2.453.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.452):** **v2.452 uygulandı** (Cevaplar bölümü).
-> v2.401–2.451 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.453 `limits`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.453):** **v2.453 uygulandı** (Sınırlılıklar bölümü).
+> v2.401–2.452 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.454 `conclusion`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.453 — Sınırlılıklar bölümü (TAMAMLANDI)
+- **Paragraf:** UDF `limitsParagraphs` (HTML/DOCX ile aynı bölme).
+- **Yok cümlesi:** kullanıcı metni ve ölçüm yoksa açık cümle; kullanıcı varsayılanı korunur.
+- **Dil:** gömülü metadata “dosya etiketi”.
+- **Kanıt:** `rapor` Senaryo 99; Senaryo 72 güncellendi; `birim` gömülü etiket.
+- **Sınır:** ölçülen satırlar ve numara değişmez.
 ## v2.452 — Cevaplar bölümü (TAMAMLANDI)
 - **Paragraf:** UDF cevabı `paragraph` ile tek paragraf (HTML/DOCX ile aynı).
 - **Kanıt:** `rapor` Senaryo 98 (cevap, gerekçe, dayanak, paragraf, kapalı, veri yok).

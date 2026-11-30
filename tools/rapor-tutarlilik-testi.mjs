@@ -2343,7 +2343,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('sınırlılık: seviye/kırpılma', 'kayıtta ses düzeyi ve tepe kırpılma ölçüldü', H, U, D);
   checkShared('sınırlılık: sessizlik', 'bölümde sessizlik oranı ölçüldü', H, U, D);
   checkShared('sınırlılık: konuşmacı tutarlılığı', 'konuşmacı ses tutarlılığı ölçüldü', H, U, D);
-  checkShared('sınırlılık: gömülü metadata beyan', 'gömülü metadata okundu; bu beyandır', H, U, D);
+  checkShared('sınırlılık: gömülü metadata etiket', 'gömülü metadata okundu; bu dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
   checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım.', H, U, D);
@@ -3065,7 +3065,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     ...withMaterial(),
     materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text, review: 'onaylandi' }] }]
   });
-  const c1 = mk('A1\n\nA2'), c2 = mk('B1 B2');
+  const c1 = mk('A1\n\nA2\nA3'), c2 = mk('B1\n\nB2\n\nB3');
   const count = (t, re) => (t.match(re) || []).length;
   const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
   const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
@@ -3268,6 +3268,46 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
   for (const [name, out] of [['HTML', HN], ['UDF', UN], ['DOCX', DN]]) {
     check(`cevap soru yok: bölüm yok (${name})`, !out.includes('GÖREVLENDİRME SORULARINA CEVAPLAR'), '');
+  }
+}
+// Senaryo 99 (v2.453): SINIRLILIKLAR — paragraf yapısı, ölçülen satırlar,
+// açık "yok" cümlesi, gömülü etiket dili, kapalı hâl.
+{
+  console.log('\n[Senaryo 99] sınırlılıklar: paragraf, ölçüm, yok cümlesi (v2.453)');
+  const S = __schemaMod;
+  const mk = (limitationsText, extra = {}) => S.normalizeCase({ ...baseCase(), limitationsText, ...extra });
+  const c1 = mk('A1\n\nA2\nA3'), c2 = mk('B1\n\nB2\n\nB3');
+  const count = (t, re) => (t.match(re) || []).length;
+  const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
+  const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
+  const u1 = count(await udfRaw(c1), /<paragraph[ >]/g), u2 = count(await udfRaw(c2), /<paragraph[ >]/g);
+  check('sınırlılık paragraf: HTML boş satırı izler', h2 === h1 + 1, `${h1}/${h2}`);
+  check('sınırlılık paragraf: DOCX boş satırı izler', d2 === d1 + 1, `${d1}/${d2}`);
+  check('sınırlılık paragraf: UDF boş satırı izler', u2 === u1 + 1, `${u1}/${u2}`);
+
+  const none = mk('');
+  const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
+  checkShared('sınırlılık yok cümlesi', REPORT_TEXT.noLimitations, HN, UN, DN);
+
+  const meas = S.normalizeCase({
+    ...withMaterial({ hallucinationWarning: '' }),
+    materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'a', review: 'inaudible' }] }]
+  });
+  const HM = htmlText(meas), UM = await udfText(meas), DM = await docxText(meas);
+  checkShared('sınırlılık ölçülen satır', '1 bölüm anlaşılmadı.', HM, UM, DM);
+
+  const emb = S.normalizeCase({
+    ...withMaterial(),
+    materials: [{ ...withMaterial().materials[0], origin: { embedded: { recordingAt: '2026-03-10T10:00:00' } } }]
+  });
+  const HE = htmlText(emb), UE = await udfText(emb), DE = await docxText(emb);
+  checkShared('sınırlılık gömülü etiket', 'bu dosya etiketidir', HE, UE, DE);
+  check('sınırlılıkta "bu beyandır" yok', !(HE + UE + DE).includes('bu beyandır'), '');
+
+  const off = S.normalizeCase({ ...meas, report: { sections: { limits: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`sınırlılık kapalı: başlık yok (${name})`, !out.includes('ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR'), '');
   }
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

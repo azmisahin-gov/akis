@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.452.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.453.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.453 — Sınırlılıklar: paragraf, açık yok cümlesi, dosya etiketi
+
+**KULLANICI NE GÖRECEK:** Sınırlılıklar bölümü üç çıktıda aynı paragraf yapısını veriyor; UYAP (UDF) çıktısı artık iç satır sonlarını ayrı paragraf saymıyor. Kullanıcı metni yoksa ve ölçülmüş sınırlılık da yoksa rapor bunu açıkça söyler: “İnceleme kayıtlarında ayrıca belirtilmiş bir teknik sınırlılık bulunmamaktadır.” Gömülü metadata satırı da artık “dosya etiketi” der.
+
+- **Paragraf:** UDF `limitsParagraphs` (HTML/DOCX ile aynı bölme).
+- **Yok cümlesi:** kullanıcı metni ve ölçüm yoksa açık cümle; kullanıcı varsayılanı korunur.
+- **Dil:** gömülü metadata “dosya etiketi”.
+- **Kanıt:** `rapor` Senaryo 99; Senaryo 72 güncellendi; `birim` gömülü etiket.
+- **Sınır:** ölçülen satırlar ve numara değişmez.
 ## v2.452 — Cevaplar: üç çıktıda tek paragraf
 
 **KULLANICI NE GÖRECEK:** Cevaplar bölümünde cevap metni artık üç çıktıda tek paragraf: UYAP (UDF) çıktısı iç satır sonlarını ayrı paragraf saymıyor. Cevapsız soru, gerekçe ve dayanak satırları değişmez. Bölüm kapalıyken üç çıktıda da yok; soru yoksa hiç çizilmez.

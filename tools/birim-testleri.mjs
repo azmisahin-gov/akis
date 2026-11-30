@@ -8617,7 +8617,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sınırlılık seviye', /ses düzeyi ve tepe kırpılma ölçüldü; 1 kayıtta tepe kırpılma saptandı/.test(limText), true);
   eq('sınırlılık sessizlik', /sessizlik oranı ölçüldü \(en yüksek %40\)/.test(limText), true);
   eq('sınırlılık konuşmacı', /konuşmacı ses tutarlılığı ölçüldü; 1 bölüm şüpheli/.test(limText), true);
-  eq('sınırlılık gömülü', /gömülü metadata okundu; bu beyandır/.test(limText), true);
+  eq('sınırlılık gömülü', /gömülü metadata okundu; bu dosya etiketidir/.test(limText), true);
   const cOffEmb = { ...c, report: { ...(c.report || {}), includeEmbedded: false } };
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
