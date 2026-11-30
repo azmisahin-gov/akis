@@ -10,7 +10,8 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > **DURUM (mevcut v2.425):** **v2.425 uygulandı** (dosya akışı görsel zaman çizgisi).
 > v2.401–v2.424 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** kullanıcı seçecek.
+> **Sıradaki iş:** rapor bölümleri analizi (v2.426, kod yok) —
+> `docs/RAPOR_BOLUMLERI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.

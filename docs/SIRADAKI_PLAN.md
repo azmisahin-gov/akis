@@ -1,4 +1,8 @@
 # Sıradaki Plan — v2.401 → v2.406
+> **SIRADAKİ (v2.426):** Rapor bölümleri analizi. Kod değiştirilmez; 24 bölüm
+> sunuş sırasıyla incelenir ve bulgular `docs/RAPOR_BOLUM_ANALIZI.md` dosyasına
+> yazılır. Ayrıntı ve ilk oturum talimatı: `docs/RAPOR_BOLUMLERI_PLANI.md`.
+
 
 > **DURUM: TAMAMLANDI (v2.406).** Altı adımın tamamı uygulandı ve yayına alındı:
 > v2.401 belge kimliği · v2.402 zarf açma/maddi unsurlar · v2.403 terminoloji/dil ·
