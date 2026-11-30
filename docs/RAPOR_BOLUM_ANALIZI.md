@@ -717,7 +717,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.443 | **packagingRecord** — Zarf/ambalaj bölümü | **uygulandı** |
 | v2.444 | **embeddedInfo** — Gömülü bilgiler bölümü | **uygulandı** |
 | v2.445 | **acquisition** — Delil edinme bölümü | **uygulandı** |
-| v2.446+ | `integrity`, `findings`, `readingText`, `speakers`, `speakerDurations`, `levels`, `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
+| v2.446 | **integrity** — Bütünlük bölümü | **uygulandı** |
+| v2.447+ | `findings`, `readingText`, `speakers`, `speakerDurations`, `levels`, `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

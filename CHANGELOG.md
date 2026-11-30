@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.445.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.446.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.446 — Bütünlük bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Kullanıcıya yansıyan bir değişiklik yok. Bütünlük bölümü (varsayılan kapalı) denetlendi: açıkken SHA-256, doğrulama ve delil günlüğü durumu üç çıktıda aynı; kapalıyken üç çıktıda da yok ve numara boşluğu kalmıyor; malzeme yokken bölüm çizilmiyor. Bu davranışı koruyan kapsam testi eklendi.
+
+- **Denetim:** `rapor` Senaryo 92 (kapalı, açık, hash yok, günlük boş, malzeme yok, numara).
+- **Sonuç:** ürün davranışı değişmedi; mevcut davranış testle sabitlendi.
+- **Sınır:** rapor metni ve üç çıktı aynı.
 ## v2.445 — Delil edinme: write-blocker iddiası ve boş kayıt
 
 **KULLANICI NE GÖRECEK:** Delil edinme tablosu artık write-blocker için yalnız bilinen durumu yazar: alan açıkça “evet” ise evet, açıkça “hayır” ise hayır; alan hiç yoksa write-blocker iddiası yazılmaz. Önce alan yokken “hayır” yazıyordu; bu, yapılmamış bir tespiti varmış gibi gösteriyordu. Ayrıca hiçbir gerçek alanı olmayan boş edinme kaydı bölüm açmaz.

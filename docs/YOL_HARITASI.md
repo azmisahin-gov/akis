@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.445.**
+yazılır. **Güncel sürüm: v2.446.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.445):** **v2.445 uygulandı** (Delil edinme bölümü).
-> v2.401–2.444 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.446 `integrity`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.446):** **v2.446 uygulandı** (Bütünlük bölümü).
+> v2.401–2.445 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.447 `findings`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.446 — Bütünlük bölümü (TAMAMLANDI)
+- **Denetim:** `rapor` Senaryo 92 (kapalı, açık, hash yok, günlük boş, malzeme yok, numara).
+- **Sonuç:** ürün davranışı değişmedi; mevcut davranış testle sabitlendi.
+- **Sınır:** rapor metni ve üç çıktı aynı.
 ## v2.445 — Delil edinme bölümü (TAMAMLANDI)
 - **Uydurma:** `hardwareWriteBlocker` yoksa “hayır” yazılmaz; bilinmiyorsa sessiz kalır.
 - **Boş kayıt:** tüm alanlar boşsa satır/bölüm üretilmez.

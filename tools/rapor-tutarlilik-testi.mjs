@@ -2989,5 +2989,44 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`edinme veri yok: bölüm yok (${name})`, !out.includes('DELİL EDİNME VE DOĞRULAMA'), '');
   }
 }
+// Senaryo 92 (v2.446): BÜTÜNLÜK — varsayılan kapalı, açıkken üç çıktı aynı,
+// veri yok hâli, numara.
+{
+  console.log('\n[Senaryo 92] bütünlük: kapalı, açık, veri yok, numara (v2.446)');
+  const S = __schemaMod;
+  const base = withMaterial();
+  const H0 = htmlText(S.normalizeCase(base)), U0 = await udfText(S.normalizeCase(base)), D0 = await docxText(S.normalizeCase(base));
+  for (const [name, out] of [['HTML', H0], ['UDF', U0], ['DOCX', D0]]) {
+    check(`bütünlük varsayılan KAPALI (${name})`, !out.includes('ORİJİNALİN KORUNMASI'), '');
+    check(`bütünlük kapalı: bulgular 7 (${name})`, out.includes('7. KAYIT BAZINDA BULGULAR'), '');
+  }
+  const HASH = 'a'.repeat(64);
+  const on = S.normalizeCase({
+    ...base,
+    materials: [{ ...base.materials[0], sha256: HASH, lastVerify: { state: 'verified' }, log: [{ at: '2026-03-10T10:00', event: 'Edinildi', detail: '' }] }],
+    report: { sections: { integrity: true } }
+  });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('bütünlük başlığı', 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI', H, U, D);
+  checkShared('bütünlük giriş cümlesi', REPORT_TEXT.integrityIntro, H, U, D);
+  checkShared('bütünlük SHA-256 başlığı', 'SHA-256', H, U, D);
+  checkShared('bütünlük hash tam', HASH, H, U, D);
+  checkShared('bütünlük doğrulandı', 'Doğrulandı', H, U, D);
+  checkShared('bütünlük günlük durumu', 'Eski kayıt (hash yok)', H, U, D);
+  checkShared('bütünlük notu', 'Hesaplanan dosya özetleri ve doğrulama durumları ayrıca gösterilir.', H, U, D);
+  checkShared('bütünlük numarası 7', '7. ORİJİNALİN KORUNMASI', H, U, D);
+
+  const noHash = S.normalizeCase({ ...base, report: { sections: { integrity: true } } });
+  const HH = htmlText(noHash), UH = await udfText(noHash), DH = await docxText(noHash);
+  checkShared('bütünlük hash yok', REPORT_TEXT.integrityNoHash, HH, UH, DH);
+  checkShared('bütünlük doğrulanmadı', REPORT_TEXT.integrityNotVerified, HH, UH, DH);
+  checkShared('bütünlük günlük boş', 'Günlük boş', HH, UH, DH);
+
+  const noMat = S.normalizeCase({ ...baseCase(), materials: [], report: { sections: { integrity: true } } });
+  const HM = htmlText(noMat), UM = await udfText(noMat), DM = await docxText(noMat);
+  for (const [name, out] of [['HTML', HM], ['UDF', UM], ['DOCX', DM]]) {
+    check(`bütünlük malzeme yok: bölüm yok (${name})`, !out.includes('ORİJİNALİN KORUNMASI'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
