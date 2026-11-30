@@ -3136,5 +3136,50 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
   checkShared('konuşmacı yok cümlesi', REPORT_TEXT.noSpeakerText, HN, UN, DN);
 }
+// Senaryo 96 (v2.450): KONUŞMACI SÜRELERİ — tablo, kapalı hâl, veri yok,
+// sıfır süre kuralı, üç çıktı.
+{
+  console.log('\n[Senaryo 96] konuşmacı süreleri: tablo, kapalı, veri yok (v2.450)');
+  const S = __schemaMod;
+  const mk = (segments) => S.normalizeCase({
+    ...withMaterial(),
+    speakers: [{ id: 'p1', code: 'K1', label: 'Ahmet Yılmaz', role: 'plaintiff', gender: 'male', ageRange: '40-50' }],
+    materials: [{
+      ...withMaterial().materials[0],
+      speakers: [{ id: 'sp1', name: 'S1', personId: 'p1', role: 'plaintiff', gender: 'male', ageRange: '40-50' }],
+      segments
+    }]
+  });
+  const c = mk([
+    { start: '00:00:00', end: '00:00:05', speaker: 'S1', speakerId: 'sp1', text: 'a', review: 'onaylandi' },
+    { start: '00:00:05', end: '00:00:09', speaker: 'S1', speakerId: 'sp1', text: 'b', review: 'onaylandi' }
+  ]);
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('süre başlığı', 'KONUŞMACI SÜRELERİ', H, U, D);
+  checkShared('süre kod sütunu', 'KOD', H, U, D);
+  checkShared('süre sütunu', 'SÜRE (dk:sn)', H, U, D);
+  checkShared('süre aralığı sütunu', 'İLK DUYULMA – SON DUYULMA', H, U, D);
+  checkShared('süre adı', 'Ahmet Yılmaz', H, U, D);
+  checkShared('süre bölüm sayısı', '2 bölüm', H, U, D);
+  checkShared('süre değeri', '00:09', H, U, D);
+  checkShared('süre aralığı', '00:00:00.000 – 00:00:05.000', H, U, D);
+  checkShared('süre eşleme', 'KAYIT-01', H, U, D);
+  checkShared('süre dipnotu', REPORT_TEXT.speakerFootnote, H, U, D);
+
+  const zero = mk([{ start: '00:00:05', end: '00:00:05', speaker: 'S1', speakerId: 'sp1', text: 'a', review: 'onaylandi' }]);
+  const HZ = htmlText(zero), UZ = await udfText(zero), DZ = await docxText(zero);
+  checkShared('süre sıfır: tire', '—', HZ, UZ, DZ);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { speakerDurations: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`süre kapalı: başlık yok (${name})`, !out.includes('KONUŞMACI SÜRELERİ'), '');
+  }
+  const none = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
+  for (const [name, out] of [['HTML', HN], ['UDF', UN], ['DOCX', DN]]) {
+    check(`süre veri yok: bölüm yok (${name})`, !out.includes('KONUŞMACI SÜRELERİ'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

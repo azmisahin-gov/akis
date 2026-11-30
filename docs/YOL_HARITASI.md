@@ -2,20 +2,23 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.449.**
+yazılır. **Güncel sürüm: v2.450.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.449):** **v2.449 uygulandı** (Konuşmacılar bölümü).
-> v2.401–2.448 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.450 `speakerDurations`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.450):** **v2.450 uygulandı** (Konuşmacı süreleri bölümü).
+> v2.401–2.449 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.451 `levels`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.450 — Konuşmacı süreleri bölümü (TAMAMLANDI)
+- **Denetim:** `rapor` Senaryo 96 (tablo, sıfır süre, kapalı, veri yok).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.449 — Konuşmacılar bölümü (TAMAMLANDI)
 - **Denetim:** `rapor` Senaryo 95 (kişi, bağsız etiket, notlar, yöntem notu, kapalı, veri yok).
 - **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.

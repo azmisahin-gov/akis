@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.449.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.450.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,12 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.450 — Konuşmacı süreleri bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Konuşmacı süreleri bölümü denetlendi: kod, etiket, kayıt, bölüm sayısı, süre ve ilk–son duyulma üç çıktıda aynı; süre sıfırsa “—” yazılır; bölüm kapalıyken veya süre satırı yokken çizilmez.
+
+- **Denetim:** `rapor` Senaryo 96 (tablo, sıfır süre, kapalı, veri yok).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.449 — Konuşmacılar bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Konuşmacılar bölümü denetlendi: bağlı kişi, bağlanmamış etiket, kişi notları, kod çakışması, yöntem notu ve dipnot üç çıktıda aynı. Bölüm kapatılınca üç çıktıda da yok; konuşmacı yoksa tek açık cümle yazar.
