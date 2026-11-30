@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.456';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.456';
-import { HELP_HTML } from './help-content.js?v=2.456';
+} from './schema.js?v=2.457';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.457';
+import { HELP_HTML } from './help-content.js?v=2.457';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.456';
+const APP_VERSION = '2.457';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -15953,6 +15953,10 @@ function reportBlockRenders(c, key) {
       return speakerDurationRows(c).length > 0;
     case 'terms':
       return frequentTerms(c).length > 0;
+    // v2.457 — boş envanter bölümü ÇİZİLMEZ (karar §8/2): ne dosya ne dizin
+    // ağacı varsa başlık ve "kayıt yok" cümlesi rapora gitmez; neden iskelette.
+    case 'fileInventory':
+      return inventoryRows(c).length > 0 || caseInventoryTreeLines(c).length > 0;
     default:
       return true;
   }
@@ -15989,6 +15993,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Seviye/kırpılma ölçümü yapılmadı.';
     case 'readingText':
       return 'Okuma metni oluşturacak bölüm yok.';
+    case 'fileInventory':
+      return 'Teknik envanter için dosya veya dizin ağacı yok.';
     case 'terms':
       return 'Terim listesi için en az 2 kez geçen anlamlı sözcük yok.';
     default:
@@ -26510,6 +26516,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.457': {
+    title: 'Dosya envanteri: boş bölüm çizilmez',
+    body:
+      'Dosya teknik envanteri bölümü artık veri yokken hiç çizilmez. Önce başlık ve “Teknik envanter kaydı yok.” cümlesi rapora gidiyordu; artık ne dosya ne dizin ağacı varsa bölüm düşer ve nedeni iskeletteki “veri yok” rozetinde yazar. Veri varsa dizin ağacı, teknik tablo ve not üç çıktıda aynı.'
+  },
   '2.456': {
     title: 'Teslim/iade tutanağı bölümü denetimi',
     body:

@@ -875,6 +875,7 @@ console.log('\n[Senaryo 22] rapor sırası, türetilmiş numara, ekler (v2.227)'
   // v2.426 — Kayıt bölümü AÇIK olsa da veri yoksa çizilmez. "Açık → görünür"
   // ölçütü için kayıt verisi verilir; aksi hâlde bölüm (doğru olarak) düşer.
   const rec = baseCase({
+    ...withMaterial(),
     report: { sections: { ...RECORD_SECTIONS } },
     physicalFile: {
       handover: { delivered: true, at: '2026-01-02T09:00', deliveredBy: 'Görevli A' },
@@ -1793,7 +1794,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('envanter boş cümlesi', 'İncelemeye sunulan ses kaydı bulunmamaktadır.', H, U, D);
   checkShared('konuşmacı boş cümlesi', 'Konuşmacı etiketi girilmemiştir.', H, U, D);
-  checkShared('EK-2 boş cümlesi', 'Teknik envanter kaydı yok.', H, U, D);
+  check('boş envanter bölümü çizilmez', !H.includes('DOSYA TEKNİK ENVANTERİ') && !U.includes('DOSYA TEKNİK ENVANTERİ') && !D.includes('DOSYA TEKNİK ENVANTERİ'));
   checkShared('EK-3 boş cümlesi', 'Kayıtlı işlem günlüğü yok.', H, U, D);
   check('görünmez karakter (ZWSP) yok', !(H + U + D).includes('\u200b'));
   check('boş envanterde sütun başlığı basılmaz', !H.includes('DOSYA BİÇİMİ') && !U.includes('DOSYA BİÇİMİ') && !D.includes('DOSYA BİÇİMİ'));
@@ -3408,6 +3409,37 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
     check(`tutanak kapalı: başlık yok (${name})`, !out.includes('MATERYAL TESLİM VE İADE TUTANAĞI'), '');
     check(`tutanak kapalı: teslim başlığı yok (${name})`, !out.includes(REPORT_TEXT.physicalHandoverHeading), '');
+  }
+}
+// Senaryo 103 (v2.457): DOSYA TEKNİK ENVANTERİ — boş bölüm çizilmez,
+// tablo/ağaç, kapalı hâl, üç çıktı.
+{
+  console.log('\n[Senaryo 103] dosya envanteri: boş, tablo, kapalı (v2.457)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    disks: [{ id: 'dk1', capturedAt: '2026-11-20T10:00:00Z', device: { model: 'Kingston', serial: 'DKS-9', sizeBytes: 32000000000 }, files: [{ name: 'k1.wav', relPath: 'ses/k1.wav', role: 'audio', sizeBytes: 1024 }] }]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('envanter başlığı', 'DOSYA TEKNİK ENVANTERİ', H, U, D);
+  checkShared('envanter giriş', REPORT_TEXT.fileInventoryIntro, H, U, D);
+  checkShared('envanter tablo biçimi', 'WAV', H, U, D);
+  checkShared('envanter tablo boyutu', '1000 B', H, U, D);
+  checkShared('envanter tablo örnekleme', '16.000 Hz', H, U, D);
+  checkShared('envanter ağaç başlığı', REPORT_TEXT.inventoryTreeHeading, H, U, D);
+  checkShared('envanter ağaç dosyası', 'ses/', H, U, D);
+  checkShared('envanter notu', REPORT_TEXT.inventoryNote, H, U, D);
+
+  const empty = S.normalizeCase({ ...baseCase(), materials: [], disks: [] });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`envanter boş: bölüm yok (${name})`, !out.includes('DOSYA TEKNİK ENVANTERİ'), '');
+  }
+
+  const off = S.normalizeCase({ ...c, report: { sections: { fileInventory: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`envanter kapalı: başlık yok (${name})`, !out.includes('DOSYA TEKNİK ENVANTERİ'), '');
   }
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

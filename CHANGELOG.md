@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.456.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.457.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.457 — Dosya envanteri: boş bölüm çizilmez
+
+**KULLANICI NE GÖRECEK:** Dosya teknik envanteri bölümü artık veri yokken hiç çizilmez. Önce başlık ve “Teknik envanter kaydı yok.” cümlesi rapora gidiyordu; artık ne dosya ne dizin ağacı varsa bölüm düşer ve nedeni iskeletteki “veri yok” rozetinde yazar. Veri varsa dizin ağacı, teknik tablo ve not üç çıktıda aynı.
+
+- **Boş bölüm:** `reportBlockRenders('fileInventory')` dosya/ağaç yoksa false; neden iskelette.
+- **Kanıt:** `rapor` Senaryo 103; Senaryo 54 güncellendi.
+- **Sınır:** veri varsa tablo/ağaç değişmez.
 ## v2.456 — Teslim/iade tutanağı bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Teslim/iade tutanağı bölümü denetlendi: teslim, materyal ve iade tabloları üç çıktıda aynı; fizikî kayıt yoksa bölüm çizilmez; kapalıyken üç çıktıda da yok. Başlık 56.12 şablonundaki “MATERYAL TESLİM VE İADE TUTANAĞI” olarak korunur; köken bölümü yeniden adlandırıldığı için karışma kalmadı.
