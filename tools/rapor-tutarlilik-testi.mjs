@@ -3181,5 +3181,49 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`süre veri yok: bölüm yok (${name})`, !out.includes('KONUŞMACI SÜRELERİ'), '');
   }
 }
+// Senaryo 97 (v2.451): SES SEVİYESİ — ölçüm tablosu, eski şema, kapalı,
+// veri yok, Türkçe sayı biçimi, üç çıktı.
+{
+  console.log('\n[Senaryo 97] ses seviyesi: tablo, şema, kapalı, veri yok (v2.451)');
+  const S = __schemaMod;
+  const lv = {
+    ok: true, schema: LEVELS_SCHEMA, peakDb: -3.2, rmsDb: -18.4, clippedRatio: 0.0004,
+    clippedSamples: 4, noiseFloorDb: -61.5, noiseFloor: 0.00084, snrDb: 43.1,
+    channels: 2, peakChannel: 1, clipChannel: 2,
+    rolloff: { rolloffHz: 8000 }, stereo: { balanceDb: -0.5, correlation: 0.75 },
+    at: '2026-02-01T10:00:00.000Z'
+  };
+  const c = S.normalizeCase({ ...withMaterial(), materials: [{ ...withMaterial().materials[0], levels: lv }] });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('seviye başlığı', 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ', H, U, D);
+  checkShared('seviye giriş', REPORT_TEXT.levelIntro, H, U, D);
+  checkShared('seviye tepe sütunu', 'TEPE (dBFS)', H, U, D);
+  checkShared('seviye RMS sütunu', 'RMS (dBFS)', H, U, D);
+  checkShared('seviye tepe değeri', '-3,2', H, U, D);
+  checkShared('seviye RMS değeri', '-18,4', H, U, D);
+  checkShared('seviye kırpılma oranı', '%0,040', H, U, D);
+  checkShared('seviye gürültü tabanı', '-61,5 dBFS', H, U, D);
+  checkShared('seviye SNR', '43,1 dB', H, U, D);
+  checkShared('seviye tepe kanal', 'tepe kanal 1', H, U, D);
+  checkShared('seviye kırpılma kanal', 'kırpılma kanal 2', H, U, D);
+  checkShared('seviye bant P95', 'bant P95', H, U, D);
+  checkShared('seviye denge', 'denge: -0,5 dB', H, U, D);
+
+  const old = S.normalizeCase({ ...withMaterial(), materials: [{ ...withMaterial().materials[0], levels: { ...lv, schema: LEVELS_SCHEMA - 1 } }] });
+  const HOld = htmlText(old), UOld = await udfText(old), DOld = await docxText(old);
+  for (const [name, out] of [['HTML', HOld], ['UDF', UOld], ['DOCX', DOld]]) {
+    check(`seviye eski şema: bölüm yok (${name})`, !out.includes('SES SEVİYESİ VE KIRPILMA'), '');
+  }
+  const off = S.normalizeCase({ ...c, report: { sections: { levels: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`seviye kapalı: başlık yok (${name})`, !out.includes('SES SEVİYESİ VE KIRPILMA'), '');
+  }
+  const none = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
+  for (const [name, out] of [['HTML', HN], ['UDF', UN], ['DOCX', DN]]) {
+    check(`seviye veri yok: bölüm yok (${name})`, !out.includes('SES SEVİYESİ VE KIRPILMA'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

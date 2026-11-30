@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.450.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.451.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,12 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.451 — Ses seviyesi bölümü denetimi
+
+**KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Ses seviyesi bölümü denetlendi: tepe/RMS, kırpılma oranı, gürültü tabanı, SNR ve ek ölçümler üç çıktıda aynı; eski şema ölçümü rapora girmez; ölçüm yokken bölüm çizilmez.
+
+- **Denetim:** `rapor` Senaryo 97 (tablo, eski şema, kapalı, veri yok).
+- **Sonuç:** ürün davranışı değişmedi; kapsam testi eklendi.
 ## v2.450 — Konuşmacı süreleri bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Konuşmacı süreleri bölümü denetlendi: kod, etiket, kayıt, bölüm sayısı, süre ve ilk–son duyulma üç çıktıda aynı; süre sıfırsa “—” yazılır; bölüm kapalıyken veya süre satırı yokken çizilmez.
