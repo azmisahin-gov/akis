@@ -723,7 +723,8 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.449 | **speakers** — Konuşmacılar bölümü | **uygulandı** |
 | v2.450 | **speakerDurations** — Konuşmacı süreleri bölümü | **uygulandı** |
 | v2.451 | **levels** — Ses seviyesi bölümü | **uygulandı** |
-| v2.452+ | `answers`, `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
+| v2.452 | **answers** — Cevaplar bölümü | **uygulandı** |
+| v2.453+ | `limits`, `conclusion`, `tech`, `handoverRecord`, `fileInventory`, `custodyLog`, `notationKey`, `legalBasis`, `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı
 kaldırılmış bir bölüme aitti ve eski dosyalarda `false` kalmış olabilir; çakışma

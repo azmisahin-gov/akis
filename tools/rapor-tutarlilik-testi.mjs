@@ -3225,5 +3225,50 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`seviye veri yok: bölüm yok (${name})`, !out.includes('SES SEVİYESİ VE KIRPILMA'), '');
   }
 }
+// Senaryo 98 (v2.452): CEVAPLAR — cevap paragrafı, cevapsız gerekçesi,
+// dayanak, kapalı/veri yok, üç çıktı.
+{
+  console.log('\n[Senaryo 98] cevaplar: paragraf, gerekçe, kapalı, veri yok (v2.452)');
+  const S = __schemaMod;
+  const mk = (answer) => S.normalizeCase({
+    ...baseCase(),
+    questions: [
+      { id: 'q1', question: 'BİRİNCİ SORU', answer },
+      { id: 'q2', question: 'İKİNCİ SORU', answer: '', noAnswerReason: 'GEREKÇE İŞARETİ' }
+    ]
+  });
+  const c = mk('CEVAP METNİ');
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('cevap başlığı', 'GÖREVLENDİRME SORULARINA CEVAPLAR', H, U, D);
+  checkShared('cevap giriş', REPORT_TEXT.answersIntro, H, U, D);
+  checkShared('cevap soru 1', 'BİRİNCİ SORU', H, U, D);
+  checkShared('cevap soru 2', 'İKİNCİ SORU', H, U, D);
+  checkShared('cevap metni', 'CEVAP METNİ', H, U, D);
+  checkShared('cevapsız cümlesi', REPORT_TEXT.noAnswerText, H, U, D);
+  checkShared('cevapsız gerekçe', 'GEREKÇE İŞARETİ', H, U, D);
+  checkShared('cevap dayanağı', 'Dayanak:', H, U, D);
+  checkShared('cevap numarası', '.1. BİRİNCİ SORU', H, U, D);
+
+  const c1 = mk('A1\n\nA2'), c2 = mk('B1 B2');
+  const count = (t, re) => (t.match(re) || []).length;
+  const h1 = count(htmlRaw(c1), /<p[ >]/g), h2 = count(htmlRaw(c2), /<p[ >]/g);
+  const d1 = count(await docxRaw(c1), /<w:p[ >]/g), d2 = count(await docxRaw(c2), /<w:p[ >]/g);
+  const u1 = count(await udfRaw(c1), /<paragraph[ >]/g), u2 = count(await udfRaw(c2), /<paragraph[ >]/g);
+  check('cevap paragraf: HTML satır kırmaz', h2 === h1, `${h1}/${h2}`);
+  check('cevap paragraf: DOCX satır kırmaz', d2 === d1, `${d1}/${d2}`);
+  check('cevap paragraf: UDF satır kırmaz', u2 === u1, `${u1}/${u2}`);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { answers: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`cevap kapalı: başlık yok (${name})`, !out.includes('GÖREVLENDİRME SORULARINA CEVAPLAR'), '');
+    check(`cevap kapalı: cevap yok (${name})`, !out.includes('CEVAP METNİ'), '');
+  }
+  const none = S.normalizeCase({ ...baseCase(), questions: [] });
+  const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
+  for (const [name, out] of [['HTML', HN], ['UDF', UN], ['DOCX', DN]]) {
+    check(`cevap soru yok: bölüm yok (${name})`, !out.includes('GÖREVLENDİRME SORULARINA CEVAPLAR'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

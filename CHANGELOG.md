@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.451.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.452.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.452 — Cevaplar: üç çıktıda tek paragraf
+
+**KULLANICI NE GÖRECEK:** Cevaplar bölümünde cevap metni artık üç çıktıda tek paragraf: UYAP (UDF) çıktısı iç satır sonlarını ayrı paragraf saymıyor. Cevapsız soru, gerekçe ve dayanak satırları değişmez. Bölüm kapalıyken üç çıktıda da yok; soru yoksa hiç çizilmez.
+
+- **Paragraf:** UDF cevabı `paragraph` ile tek paragraf (HTML/DOCX ile aynı).
+- **Kanıt:** `rapor` Senaryo 98 (cevap, gerekçe, dayanak, paragraf, kapalı, veri yok).
+- **Sınır:** cevap metni ve numaralar değişmez.
 ## v2.451 — Ses seviyesi bölümü denetimi
 
 **KULLANICI NE GÖRECEK:** Görünürde **hiçbir şey değişmez**. Ses seviyesi bölümü denetlendi: tepe/RMS, kırpılma oranı, gürültü tabanı, SNR ve ek ölçümler üç çıktıda aynı; eski şema ölçümü rapora girmez; ölçüm yokken bölüm çizilmez.
