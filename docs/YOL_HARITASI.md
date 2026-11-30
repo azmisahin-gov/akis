@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.441.**
+yazılır. **Güncel sürüm: v2.442.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.441):** **v2.441 uygulandı** (Yöntem bölümü).
-> v2.401–2.440 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.442 `origin`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.442):** **v2.442 uygulandı** (Kayıt kökeni bölümü).
+> v2.401–2.441 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.443 `packagingRecord`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.442 — Kayıt kökeni bölümü (TAMAMLANDI)
+- **Ad:** `origin` başlığı → “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; tutanak başlığıyla çakışma bitti.
+- **Boş hâl:** kayıt yoksa giriş ve dosya zamanı notu basılmaz; `noMaterials` yazar.
+- **Kanıt:** `rapor` Senaryo 87 (başlık, tablo, dosya zamanı, kapalı hâl, veri yok); `birim` numaralı başlık; `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** tablo sütunları/verileri ve üç çıktı değişmez; yalnız başlık ve boş hâl.
 ## v2.441 — Yöntem bölümü (TAMAMLANDI)
 - **Paragraf:** UDF `narrativeLines` → `narrativeParagraphs` (HTML/DOCX ile aynı bölme).
 - **Kanıt:** `rapor` Senaryo 86 (üç çıktıda paragraf sayısı, kapalı hâl, varsayılan metin).

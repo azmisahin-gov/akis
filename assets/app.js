@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.441';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.441';
-import { HELP_HTML } from './help-content.js?v=2.441';
+} from './schema.js?v=2.442';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.442';
+import { HELP_HTML } from './help-content.js?v=2.442';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.441';
+const APP_VERSION = '2.442';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -19344,7 +19344,11 @@ function renderReport() {
         ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
           (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT))
         : '';
-      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3><p>${esc(REPORT_TEXT.originIntro)}</p>${body}<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>${ftHtml}</div>`;
+      const meta = orgRows.length
+        ? `<p>${esc(REPORT_TEXT.originIntro)}</p>`
+        : '';
+      const note = orgRows.length ? `<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>` : '';
+      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}${note}${ftHtml}</div>`;
     },
     packagingRecord: () => {
       const root = packagingRootRows(c);
@@ -19920,13 +19924,13 @@ function docxXml(c) {
       const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       return (
         headingXml(H('origin')) +
-        wP(REPORT_TEXT.originIntro, { keep: true }) +
+        (dOrg.length ? wP(REPORT_TEXT.originIntro, { keep: true }) : '') +
         (t.empty
           ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
           : t.rows.length
             ? wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })
             : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true })) +
-        wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
+        (dOrg.length ? wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
         (ftRows.length
           ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
             (ftT.empty
@@ -20634,11 +20638,11 @@ async function udfDocument(opts = {}) {
       const ftRows = originFileTimeRows(c);
       const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       el.push(h(H('origin')));
-      el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
+      if (uOrg.length) el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else if (t.rows.length) el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
       else el.push(paragraph(REPORT_TEXT.noMaterials, { size: 9, italic: true, color: 'muted', after: 7 }));
-      el.push(paragraph(REPORT_TEXT.originFileTimeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (uOrg.length) el.push(paragraph(REPORT_TEXT.originFileTimeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
       if (ftRows.length) {
         el.push(paragraph(REPORT_TEXT.fileTimeHeading, { size: 9, bold: true, after: 3 }));
         if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -26459,6 +26463,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.442': {
+    title: 'Kayıt kökeni başlığı ve boş hâli',
+    body:
+      'Kayıt kökeni bölümünün başlığı “KAYIT KÖKENİ VE TESLİM ZİNCİRİ” yerine “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; böylece fizikî dosya teslim/iade tutanağıyla adı karışmaz. Bölümde yalnız gerçek teslim/ortam bilgisi gösterilir; hiç kayıt yoksa “aşağıda gösterilmiştir” denmez, tek dürüst cümle yazar. Kapalıyken üç çıktıda da yoktur, numara boşluğu kalmaz.'
+  },
   '2.441': {
     title: 'Yöntem bölümü üç çıktıda aynı paragraf yapısında',
     body:

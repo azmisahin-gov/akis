@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.441 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.442 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.441** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.442** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3123 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.441** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.442** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -50,6 +50,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.439 | `questions` | Soru yok cümlesi merci türüne göre; kapalı hâl testi |
 | v2.440 | `examinedItems` | Zarf açma tekrarı kalktı; atıflar koşullu; boş ağaç çelişkisi bitti |
 | v2.441 | `method` | Yöntem bölümü |
+| v2.442 | `origin` | Kayıt kökeni bölümü |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -66,7 +67,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 | 5 | `questions` | BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR | açık | 3 |
 | 6 | `examinedItems` | BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR | açık | 4 |
 | 7 | `method` | İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR | açık | 5 |
-| 8 | `origin` | KAYIT KÖKENİ VE TESLİM ZİNCİRİ | açık | 6 |
+| 8 | `origin` | KAYIT KÖKENİ VE TESLİM BİLGİLERİ | açık | 6 |
 | 9 | `packagingRecord` | ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI | açık | 7 |
 | 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI) | açık | 8 |
 | 11 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
@@ -93,7 +94,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 4. Sıradaki iş — v2.442 `origin`
+## 4. Sıradaki iş — v2.443 `packagingRecord`
 
 **Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
 doğrulanır.) Sıra: **#4 → #27**, atlamadan.
@@ -132,16 +133,16 @@ doğrulanır.) Sıra: **#4 → #27**, atlamadan.
 
 | Sürüm | Bölüm | Sürüm | Bölüm |
 |---|---|---|---|
-| **v2.442** | `origin` | v2.443 | `packagingRecord` |
-| v2.444 | `embeddedInfo` | v2.445 | `acquisition` |
-| v2.446 | `integrity` | v2.447 | `findings` |
-| v2.448 | `readingText` | v2.449 | `speakers` |
-| v2.450 | `speakerDurations` | v2.451 | `levels` |
-| v2.452 | `answers` | v2.453 | `limits` |
-| v2.454 | `conclusion` | v2.455 | `tech` |
-| v2.456 | `handoverRecord` | v2.457 | `fileInventory` |
-| v2.458 | `custodyLog` | v2.459 | `notationKey` |
-| v2.460 | `legalBasis` | v2.461 | `signature` |
+| **v2.443** | `packagingRecord` | v2.444 | `embeddedInfo` |
+| v2.445 | `acquisition` | v2.446 | `integrity` |
+| v2.447 | `findings` | v2.448 | `readingText` |
+| v2.449 | `speakers` | v2.450 | `speakerDurations` |
+| v2.451 | `levels` | v2.452 | `answers` |
+| v2.453 | `limits` | v2.454 | `conclusion` |
+| v2.455 | `tech` | v2.456 | `handoverRecord` |
+| v2.457 | `fileInventory` | v2.458 | `custodyLog` |
+| v2.459 | `notationKey` | v2.460 | `legalBasis` |
+| v2.461 | `signature` | | |
 
 
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
@@ -165,9 +166,7 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Bilinen açık noktalar (bölüm turunda bakılacak)
 
-1. **`origin` başlığı** “teslim zinciri” ile `handoverRecord` “teslim tutanağı” karışıyor
-   (öneri: “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; `handoverRecord` → “FİZİKÎ DOSYA TESLİM VE
-   İADE TUTANAĞI”). Karar verilmedi.
+1. **`origin` başlığı** v2.442’de “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; tutanak başlığıyla (“MATERYAL TESLİM VE İADE TUTANAĞI”) karışma bitti. `handoverRecord` adını “FİZİKÎ DOSYA TESLİM VE İADE TUTANAĞI” yapma kararı #22’de verilecek.
 2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi.
 3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8).
 4. **`limits` ↔ `embeddedInfo`** çapraz satır: atıf mı, tekrar mı — netleştirilecek.

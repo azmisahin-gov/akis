@@ -209,7 +209,7 @@ wsl --unmount \\.\PHYSICALDRIVE2
   **eklenmez**; manifestte kayıtlı kalır, doğrulama penceresinde **"Ses dışı
   (atlandı)"** görünür. Böylece `-IncludeAll` güvenlidir.
 - Delil günlüğüne zincir kaydı yazılır (`logEvent`).
-- Raporun **"KAYIT KÖKENİ VE TESLİM ZİNCİRİ"** tablosuna cihaz, yöntem, araç,
+- Raporun **"KAYIT KÖKENİ VE TESLİM BİLGİLERİ"** tablosuna cihaz, yöntem, araç,
   operatör ve hash girer.
 - Raporda yöntem dürüstçe yazılır: *"Yazılımsal salt-okunur dosya kopyası;
   donanım write-blocker kullanılmadı."*

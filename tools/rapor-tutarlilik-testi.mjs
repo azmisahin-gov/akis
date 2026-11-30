@@ -2799,5 +2799,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HD = htmlText(def), UD = await udfText(def), DD = await docxText(def);
   checkShared('yöntem varsayılan metni', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım.', HD, UD, DD);
 }
+// Senaryo 87 (v2.442): KAYIT KÖKENİ — başlık çakışması, tablo, kapalı hâl,
+// veri yok hâli.
+{
+  console.log('\n[Senaryo 87] kayıt kökeni: başlık, tablo, kapalı, veri yok (v2.442)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    materials: [{
+      ...withMaterial().materials[0],
+      origin: {
+        mediumType: 'optical', mediumLabel: 'FLASH-1', deliveredBy: 'Ahmet Yılmaz',
+        deliveredByRegistry: 'S-9', deliveredAt: '2026-03-12', deliveryPlace: 'Ankara 3. Sulh Ceza Mahkemesi',
+        recordingDevice: 'cep telefonu', recordingAt: '2026-03-11',
+        fileTimes: { createdAt: '2026-03-10T10:00', modifiedAt: '2026-03-10T11:00', accessedAt: '' }
+      }
+    }]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('köken yeni başlık', 'KAYIT KÖKENİ VE TESLİM BİLGİLERİ', H, U, D);
+  check('köken başlığı tutanakla çakışmaz', 'KAYIT KÖKENİ VE TESLİM BİLGİLERİ' !== SEC_TITLE.handoverRecord, SEC_TITLE.handoverRecord);
+  checkShared('köken ortam etiketi', 'FLASH-1', H, U, D);
+  checkShared('köken teslim eden + sicil', 'Ahmet Yılmaz · S-9', H, U, D);
+  checkShared('köken teslim yeri', 'Ankara 3. Sulh Ceza Mahkemesi', H, U, D);
+  checkShared('köken cihaz beyanı', 'cep telefonu', H, U, D);
+  checkShared('köken dosya zamanı başlığı', REPORT_TEXT.fileTimeHeading, H, U, D);
+  checkShared('köken dosya zamanı', '10.03.2026', H, U, D);
+
+  const off = S.normalizeCase({ ...c, report: { sections: { origin: false } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`köken kapalı: başlık yok (${name})`, !out.includes('KAYIT KÖKENİ VE TESLİM'), '');
+    check(`köken kapalı: bulgular 6 (${name})`, out.includes('6. KAYIT BAZINDA BULGULAR'), '');
+  }
+  const empty = S.normalizeCase({ ...baseCase(), materials: [] });
+  const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`köken veri yok: dürüst cümle (${name})`, out.includes(REPORT_TEXT.noMaterials), '');
+    check(`köken veri yok: "aşağıda gösterilmiştir" yok (${name})`, !out.includes('teslim edildiği aşağıda gösterilmiştir'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

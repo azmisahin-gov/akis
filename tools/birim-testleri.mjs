@@ -4261,7 +4261,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // v2.431: KÜNYE 1. bölüm; s1 → 2, origin → 6.
   eq('künye başlığı numaralı', T.reportHeadingText(c, 'identity'), '1. KÜNYE');
   eq('varsayılan başlık numaralı', T.reportHeadingText(c, 'assignment'), '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
-  eq('yardımcı bölüm de numaralı', T.reportHeadingText(c, 'origin'), '6. KAYIT KÖKENİ VE TESLİM ZİNCİRİ');
+  eq('yardımcı bölüm de numaralı', T.reportHeadingText(c, 'origin'), '6. KAYIT KÖKENİ VE TESLİM BİLGİLERİ');
 
   // s3 kapatılınca numara boşluğu OLMAZ: s4 → 3, s7 → 6.
   const c2 = T.emptyCaseForTest({ id: 'cRep2', report: { sections: { examinedItems: false } } });

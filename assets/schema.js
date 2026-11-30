@@ -677,7 +677,7 @@ export const REPORT_SECTION_DEFS = [
   { key: 'examinedItems', def: true, group: 'scope', title: 'BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR' },
   { key: 'method', def: true, group: 'scope', title: 'İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR' },
   // Delilin kimliği ve güvenilirliği
-  { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ' },
+  { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM BİLGİLERİ' },
   { key: 'packagingRecord', def: true, group: 'evidence', title: 'ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI' },
   { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)' },
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },

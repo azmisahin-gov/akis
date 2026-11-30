@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.441.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.442.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.442 — Kayıt kökeni başlığı ve boş hâli
+
+**KULLANICI NE GÖRECEK:** Kayıt kökeni bölümünün başlığı “KAYIT KÖKENİ VE TESLİM ZİNCİRİ” yerine “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; böylece fizikî dosya teslim/iade tutanağıyla adı karışmaz. Bölümde yalnız gerçek teslim/ortam bilgisi gösterilir; hiç kayıt yoksa “aşağıda gösterilmiştir” denmez, tek dürüst cümle yazar. Kapalıyken üç çıktıda da yoktur, numara boşluğu kalmaz.
+
+- **Ad:** `origin` başlığı → “KAYIT KÖKENİ VE TESLİM BİLGİLERİ”; tutanak başlığıyla çakışma bitti.
+- **Boş hâl:** kayıt yoksa giriş ve dosya zamanı notu basılmaz; `noMaterials` yazar.
+- **Kanıt:** `rapor` Senaryo 87 (başlık, tablo, dosya zamanı, kapalı hâl, veri yok); `birim` numaralı başlık; `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** tablo sütunları/verileri ve üç çıktı değişmez; yalnız başlık ve boş hâl.
 ## v2.441 — Yöntem bölümü üç çıktıda aynı paragraf yapısında
 
 **KULLANICI NE GÖRECEK:** Yöntem bölümü artık üç çıktıda aynı paragraf yapısını veriyor. Boş satırla ayrılan paragraflar HTML ve Word’de olduğu gibi UYAP (UDF) çıktısında da tek paragraf kalır; önce her satır ayrı paragraf oluyordu. Bölüm kapatılınca üç çıktıda da yoktur ve numara boşluğu kalmaz.
