@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.443';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.443';
-import { HELP_HTML } from './help-content.js?v=2.443';
+} from './schema.js?v=2.444';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.444';
+import { HELP_HTML } from './help-content.js?v=2.444';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.443';
+const APP_VERSION = '2.444';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -11886,7 +11886,7 @@ function delilStateLabel(state) {
     }[state] || 'Doğrulanamadı'
   );
 }
-// Gömülü metadata satırları (cihaz beyanı). Değer yoksa satır yazılmaz.
+// Gömülü metadata satırları (dosya etiketi). Değer yoksa satır yazılmaz.
 // Gömülü tarihleri rapor biçimine çevirir. RIFF INFO tarihi `2024:05:01`
 // biçimindedir; ISO değerler `niceDateTime` ile yazılır. Çözülemeyen değer
 // HAM kalır (uydurma yok).
@@ -12025,9 +12025,9 @@ async function audioTech(blob, name) {
   info.format = audioFormatLabel(name, info.codec);
   return info;
 }
-// ===== GÖMÜLÜ METADATA (CİHAZ BEYANI) — v2.217 ========================
+// ===== GÖMÜLÜ METADATA (DOSYA ETİKETİ) — v2.217 ========================
 // Dosyanın KENDİ metadata'sıdır: doğrulanmamıştır, değiştirilebilir ve cihazın
-// saat ayarı yanlış olabilir. Bu yüzden "kayıt zamanı" DEĞİL, "cihaz beyanı"dır.
+// saat ayarı yanlış olabilir. Bu yüzden "kayıt zamanı" DEĞİL, "dosya etiketi"dir.
 const EMBEDDED_EMPTY = {
   source: '',
   container: '',
@@ -14385,9 +14385,9 @@ function originPanelHtml(m) {
     <div class="seg-field"><label>Kayıt cihazı (varsa)</label><input data-origin="${esc(m.id)}" data-origin-key="recordingDevice" value="${esc(o.recordingDevice || '')}" placeholder="Örn. cep telefonu, ses kayıt cihazı"></div>
     <div class="seg-field"><label>Kayıt tarihi (varsa)</label><input type="date" data-origin="${esc(m.id)}" data-origin-key="recordingAt" value="${esc(o.recordingAt || '')}"></div>
   </div>
-  <div class="seg-field"><label>Gömülü metadata (cihaz beyanı)</label>
+  <div class="seg-field"><label>Gömülü metadata (dosya etiketi)</label>
     <div class="origin-embedded">${esc(embState)}</div>
-    <button type="button" class="mini-button" data-read-embedded="${esc(m.id)}" title="Dosyanın kendi metadata'sını yeniden okur. Cihaz beyanıdır; doğrulanmış kayıt zamanı değildir.">Dosyadan oku</button>
+    <button type="button" class="mini-button" data-read-embedded="${esc(m.id)}" title="Dosyanın kendi metadata'sını yeniden okur. Dosya etiketidir; doğrulanmış kayıt zamanı değildir.">Dosyadan oku</button>
   </div>${(() => {
     const tc = evidenceTimeConflict(o);
     return tc.conflict
@@ -15097,7 +15097,7 @@ function reportReadiness(c) {
     'Gömülü bilgiler rapora dahil edilmedi',
     c && c.report && c.report.includeEmbedded ? 0 : embRows,
     'report',
-    'Dosyadan okunan cihaz beyanı raporda görünmüyor; tek tıkla dahil edin.',
+    'Dosyadan okunan dosya etiketi raporda görünmüyor; tek tıkla dahil edin.',
     '',
     'embedInclude'
   );
@@ -23029,7 +23029,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     e.preventDefault();
     setActiveMaterial(btn.dataset.invMaterial);
   });
-  // Gömülü metadata (cihaz beyanı) — dosyadan yeniden oku (v2.217).
+  // Gömülü metadata (dosya etiketi) — dosyadan yeniden oku (v2.217).
   $('#view-audio')?.addEventListener('click', async (e) => {
     const btn = e.target && e.target.closest ? e.target.closest('[data-read-embedded]') : null;
     if (!btn) return;
@@ -24667,7 +24667,7 @@ if (readyBox)
         c.report.embeddedExplicit = true;
         persist();
         renderReport();
-        showToast('Gömülü bilgiler rapora dahil edildi (cihaz beyanı).');
+        showToast('Gömülü bilgiler rapora dahil edildi (dosya etiketi).');
       }
     }
     if (filter) {
@@ -24737,7 +24737,7 @@ $('#autoEmbeddedToggle')?.addEventListener('change', (e) => {
   }
   showToast(
     e.target.checked
-      ? 'Gömülü bilgiler rapora dahil edilecek (cihaz beyanı).'
+      ? 'Gömülü bilgiler rapora dahil edilecek (dosya etiketi).'
       : 'Gömülü bilgiler rapora otomatik dahil edilmeyecek.'
   );
 });
@@ -26487,6 +26487,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.444': {
+    title: 'Gömülü bilgiler: dosya etiketi',
+    body:
+      'Dosyaya gömülü bilgiler bölümünün başlığı “DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)” yerine “(DOSYA ETİKETİ)” oldu. Bu değerler dosyanın kendi etiketidir; cihazın doğrulanmış beyanı değildir. Aynı terim düzenleme panelinde, ipuçlarında ve bildirimlerde de kullanılır. Bölüm yalnız siz açarsanız ve dosyada okunmuş etiket varsa girer; kapalıyken üç çıktıda da yoktur.'
+  },
   '2.443': {
     title: 'Zarf/ambalaj giriş cümlesi kayda uyar',
     body:

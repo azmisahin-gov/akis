@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.443 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.444 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.443** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.444** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3123 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.443** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.444** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -52,6 +52,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.441 | `method` | Yöntem bölümü |
 | v2.442 | `origin` | Kayıt kökeni bölümü |
 | v2.443 | `packagingRecord` | Zarf/ambalaj bölümü |
+| v2.444 | `embeddedInfo` | Gömülü bilgiler bölümü |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -70,7 +71,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 | 7 | `method` | İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR | açık | 5 |
 | 8 | `origin` | KAYIT KÖKENİ VE TESLİM BİLGİLERİ | açık | 6 |
 | 9 | `packagingRecord` | ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI | açık | 7 |
-| 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI) | açık | 8 |
+| 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ) | açık | 8 |
 | 11 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
 | 12 | `integrity` | ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI | kapalı | — |
 | 13 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
@@ -95,7 +96,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 4. Sıradaki iş — v2.444 `embeddedInfo`
+## 4. Sıradaki iş — v2.445 `acquisition`
 
 **Başlangıç: #4 `assignment`.** (#3 `identity` v2.431’de tamamlandı; istenirse yeniden
 doğrulanır.) Sıra: **#4 → #27**, atlamadan.
@@ -134,15 +135,15 @@ doğrulanır.) Sıra: **#4 → #27**, atlamadan.
 
 | Sürüm | Bölüm | Sürüm | Bölüm |
 |---|---|---|---|
-| **v2.444** | `embeddedInfo` | v2.445 | `acquisition` |
-| v2.446 | `integrity` | v2.447 | `findings` |
-| v2.448 | `readingText` | v2.449 | `speakers` |
-| v2.450 | `speakerDurations` | v2.451 | `levels` |
-| v2.452 | `answers` | v2.453 | `limits` |
-| v2.454 | `conclusion` | v2.455 | `tech` |
-| v2.456 | `handoverRecord` | v2.457 | `fileInventory` |
-| v2.458 | `custodyLog` | v2.459 | `notationKey` |
-| v2.460 | `legalBasis` | v2.461 | `signature` |
+| **v2.445** | `acquisition` | v2.446 | `integrity` |
+| v2.447 | `findings` | v2.448 | `readingText` |
+| v2.449 | `speakers` | v2.450 | `speakerDurations` |
+| v2.451 | `levels` | v2.452 | `answers` |
+| v2.453 | `limits` | v2.454 | `conclusion` |
+| v2.455 | `tech` | v2.456 | `handoverRecord` |
+| v2.457 | `fileInventory` | v2.458 | `custodyLog` |
+| v2.459 | `notationKey` | v2.460 | `legalBasis` |
+| v2.461 | `signature` | | |
 
 
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.

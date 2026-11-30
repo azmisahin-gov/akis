@@ -679,7 +679,7 @@ export const REPORT_SECTION_DEFS = [
   // Delilin kimliği ve güvenilirliği
   { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM BİLGİLERİ' },
   { key: 'packagingRecord', def: true, group: 'evidence', title: 'ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI' },
-  { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)' },
+  { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ)' },
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },
   { key: 'integrity', def: false, group: 'evidence', title: 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI' },
   // Bulgular

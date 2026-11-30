@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.443.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.444.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.444 — Gömülü bilgiler: dosya etiketi
+
+**KULLANICI NE GÖRECEK:** Dosyaya gömülü bilgiler bölümünün başlığı “DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)” yerine “(DOSYA ETİKETİ)” oldu. Bu değerler dosyanın kendi etiketidir; cihazın doğrulanmış beyanı değildir. Aynı terim düzenleme panelinde, ipuçlarında ve bildirimlerde de kullanılır. Bölüm yalnız siz açarsanız ve dosyada okunmuş etiket varsa girer; kapalıyken üç çıktıda da yoktur.
+
+- **Ad:** `embeddedInfo` → “(DOSYA ETİKETİ)”.
+- **Dil:** panel etiketi, ipucu ve bildirimler “dosya etiketi”.
+- **Kanıt:** `rapor` Senaryo 90 (başlık, aç/kapa, veri yok, üç çıktı); `birim` “cihaz beyanı iddiası kalktı”.
+- **Sınır:** okunan değerler ve tablo sütunları değişmez.
 ## v2.443 — Zarf/ambalaj giriş cümlesi kayda uyar
 
 **KULLANICI NE GÖRECEK:** Zarf/ambalaj bölümünün giriş cümlesi artık kayda uyar: yalnız açma bilgisi varsa “kapatılmıştır” denmez, yalnız kapatma bilgisi varsa “açılmış” denmez. Böylece açılmamış bir zarf kapatılmış gibi veya kapatılmamış bir zarf kapatılmış gibi okunmaz. Bölüm kapatılınca üç çıktıda da yoktur; hiç kayıt yoksa bölüm hiç çizilmez ve numara boşluğu kalmaz.

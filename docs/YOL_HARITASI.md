@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.443.**
+yazılır. **Güncel sürüm: v2.444.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.443):** **v2.443 uygulandı** (Zarf/ambalaj bölümü).
-> v2.401–2.442 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** **v2.444 `embeddedInfo`** (bölüm bölüm denetim #4→#27).
+> **DURUM (mevcut v2.444):** **v2.444 uygulandı** (Gömülü bilgiler bölümü).
+> v2.401–2.443 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** **v2.445 `acquisition`** (bölüm bölüm denetim #4→#27).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.444 — Gömülü bilgiler bölümü (TAMAMLANDI)
+- **Ad:** `embeddedInfo` → “(DOSYA ETİKETİ)”.
+- **Dil:** panel etiketi, ipucu ve bildirimler “dosya etiketi”.
+- **Kanıt:** `rapor` Senaryo 90 (başlık, aç/kapa, veri yok, üç çıktı); `birim` “cihaz beyanı iddiası kalktı”.
+- **Sınır:** okunan değerler ve tablo sütunları değişmez.
 ## v2.443 — Zarf/ambalaj bölümü (TAMAMLANDI)
 - **Durum:** `packagingIntroText` açma/kapatma verisine göre üç cümleden birini seçer.
 - **Kanıt:** `rapor` Senaryo 88 (kayıt, tablo, kapalı, veri yok) ve 89 (yalnız açma, yalnız kapatma).

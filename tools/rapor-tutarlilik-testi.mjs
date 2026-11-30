@@ -2904,5 +2904,40 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`zarf yalnız kapatma: "açılmış" yok (${name})`, !out.includes('zarfı/ambalajı aşağıdaki bilgilerle açılmış'), '');
   }
 }
+// Senaryo 90 (v2.444): GÖMÜLÜ BİLGİLER — başlık dosya etiketi, aç/kapa,
+// veri yok hâli, üç çıktı.
+{
+  console.log('\n[Senaryo 90] gömülü bilgiler: başlık, aç/kapa, veri yok (v2.444)');
+  const S = __schemaMod;
+  const withEmb = (extra = {}) => S.normalizeCase({
+    ...withMaterial(),
+    materials: [{
+      ...withMaterial().materials[0],
+      origin: { embedded: { recordingAt: '2026-03-10T10:00:00', encodingAt: '2026-03-10T11:00:00', releaseAt: '2026-03-10T12:00:00', software: 'Örnek Yazılım 1.0', source: 'ID3v2.3', container: 'MP3' } }
+    }],
+    ...extra
+  });
+  const on = withEmb({ report: { includeEmbedded: true } });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('gömülü başlık dosya etiketi', 'DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ)', H, U, D);
+  check('gömülü başlıkta cihaz beyanı yok', !(H + U + D).includes('CİHAZ BEYANI'), '');
+  checkShared('gömülü giriş cümlesi', REPORT_TEXT.embeddedIntro, H, U, D);
+  checkShared('gömülü tablo başlığı', 'KAYIT ZAMANI (beyan)', H, U, D);
+  checkShared('gömülü yazılım', 'Örnek Yazılım 1.0', H, U, D);
+  checkShared('gömülü kaynak', 'ID3v2.3', H, U, D);
+  checkShared('gömülü tarih biçimi', '10.03.2026', H, U, D);
+
+  const off = withEmb({ report: { includeEmbedded: false, embeddedExplicit: true } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
+    check(`gömülü kapalı: başlık yok (${name})`, !out.includes('DOSYAYA GÖMÜLÜ BİLGİLER'), '');
+    check(`gömülü kapalı: etiket yok (${name})`, !out.includes('Örnek Yazılım 1.0'), '');
+  }
+  const many = S.normalizeCase({ ...baseCase(), report: { includeEmbedded: true } });
+  const HE = htmlText(many), UE = await udfText(many), DE = await docxText(many);
+  for (const [name, out] of [['HTML', HE], ['UDF', UE], ['DOCX', DE]]) {
+    check(`gömülü veri yok: bölüm yok (${name})`, !out.includes('DOSYAYA GÖMÜLÜ BİLGİLER'), '');
+  }
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
