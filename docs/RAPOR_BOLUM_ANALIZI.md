@@ -705,7 +705,7 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.431 | **`identity` (KÜNYE)** — ayrı ilk bölüm | **uygulandı** |
 | v2.432 | `kurum` profili (merci türü + etiketler) | **uygulandı** |
 | v2.433 | `kapak` (isteğe bağlı, varsayılan kapalı) | **uygulandı** |
-| v2.434 | `toc` (içindekiler; sayfa numarası yok) | sırada |
+| v2.434 | `toc` (içindekiler; sayfa numarası yok) | **uygulandı** |
 | v2.435+ | `s2`, `s3`, … `signature` | sırada |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı

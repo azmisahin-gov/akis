@@ -1,4 +1,4 @@
-# Özellikler (v2.433 — mevcut durum)
+# Özellikler (v2.434 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1429,6 +1429,16 @@ Notlar zaman damgalıdır; sabitlenebilir, aranabilir, kopyalanabilir ve tek tı
 cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktılarına
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında
 bırakılır. Silme onaylıdır ve Ctrl+Z ile geri alınır.
+
+## İçindekiler (v2.434)
+
+İsteğe bağlı **İÇİNDEKİLER** sayfası eklendi; **varsayılan kapalı**. Açıldığında
+kendi sayfasında ve **numarasız** basılır; gövde sırasıyla **yalnız numaralı ve
+çizilen** bölümleri listeler (`1. KÜNYE`, `2. GÖREVLENDİRME…`). Kendini, kapağı
+ve diğer numarasız bölümleri listelemez. **Sayfa numarası yazılmaz** (DOCX/UDF’te
+alanla hesaplanır, UYAP’ta tutmayabilir; tutmayan numara uydurma olur). Bölüm
+kapalıysa listeden de düşer. Üç çıktı aynı satırları basar. Koruyan test:
+`rapor 82`, `birim`.
 
 ## Kapak (v2.433)
 

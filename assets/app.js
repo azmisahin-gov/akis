@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.433';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.433';
-import { HELP_HTML } from './help-content.js?v=2.433';
+} from './schema.js?v=2.434';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.434';
+import { HELP_HTML } from './help-content.js?v=2.434';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.433';
+const APP_VERSION = '2.434';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2492,6 +2492,17 @@ function assignmentSectionParts(c) {
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
 // Rapor mahkemeye tek başına sunulabilir olmalıdır; künye üst yazıya bırakılmaz.
+// İÇİNDEKİLER satırları (v2.434): gövde sırasıyla, yalnız NUMARALI ve ÇİZİLEN
+// bölümler. Kendini ve diğer numarasız bölümleri listelemez. Sayfa numarası YOK.
+function reportTocLines(c) {
+  const out = [];
+  for (const key of reportBodyOrder(c)) {
+    if (key === 'toc' || reportSectionUnnumbered(key)) continue;
+    if (!reportBlockRenders(c, key)) continue;
+    out.push(reportHeadingText(c, key));
+  }
+  return out;
+}
 // KAPAK modeli (v2.433): üç çıktı aynı satırları basar. Yeni veri alanı yok;
 // künye alanları + bilirkişi kimliği kullanılır. Boş satır basılmaz.
 function reportCoverModel(c) {
@@ -15545,6 +15556,7 @@ function reportSectionEditableFields(key) {
 function reportSectionDerivedTarget(key) {
   const map = {
     kapak: 'case',
+    toc: 'case',
     identity: 'case',
     s1: 'case',
     s2: 'questions',
@@ -15768,8 +15780,9 @@ function reportNumberLabelMap(c) {
   const labels = {};
   const counters = {};
   for (const key of reportBodyOrder(c)) {
-    if (!reportBlockRenders(c, key)) continue;
+    // Numarasız bölüm numarayı almaz; KAPISI çağrılmadan atlanır (özyineleme yok).
     if (reportSectionUnnumbered(key)) continue;
+    if (!reportBlockRenders(c, key)) continue;
     const p = parent[key] || '';
     counters[p] = (counters[p] || 0) + 1;
     const n = counters[p];
@@ -15785,7 +15798,7 @@ function reportNumberMap(c) {
   // v2.289 — KULLANICI: "tüm gövde alanlarında otomatik numara oluşmuyor".
   // Artık ANA bölüm/alt blok ayrımı YOK: çizilen her gövde bölümü numara alır.
   const order = reportBodyOrder(c);
-  return mainSectionNumbers(order, (k) => reportBlockRenders(c, k) && !reportSectionUnnumbered(k), order);
+  return mainSectionNumbers(order, (k) => !reportSectionUnnumbered(k) && reportBlockRenders(c, k), order);
 }
 // Başlık: kullanıcı düzenlemesi varsa o, yoksa tanımdaki varsayılan (v2.285).
 // v2.433 — NUMARASIZ bölüm (kapak, içindekiler, imza): numara almaz, numarayı
@@ -15884,6 +15897,9 @@ function reportBlockRenders(c, key) {
     // "veri yok" rozetinde yazar. Ayrı tutanak belgesi her zaman çizilir.
     case 'handoverRecord':
       return !!c.__tutanakKind || physicalFileActive(c.physicalFile);
+    // v2.434 — içindekiler: listelenecek numaralı bölüm yoksa çizilmez.
+    case 'toc':
+      return reportTocLines(c).length > 0;
     // v2.433 — kapak yalnız veri varsa çizilir (boş kapak sayfası olmaz).
     case 'kapak':
       return reportIdentityRows(c).length > 0;
@@ -15928,6 +15944,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Künye alanları girilmedi.';
     case 'kapak':
       return 'Kapak için künye alanı girilmedi.';
+    case 'toc':
+      return 'İçindekiler için numaralı bölüm yok.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -19250,6 +19268,15 @@ function renderReport() {
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
     },
+    // İÇİNDEKİLER (v2.434): numaralı başlık listesi; sayfa numarası yok.
+    toc: () => {
+      const lines = reportTocLines(c);
+      return (
+        `<div class="paper-section"><h3>${esc(H('toc'))}</h3><ul class="paper-toc">` +
+        lines.map((t) => `<li>${esc(t)}</li>`).join('') +
+        `</ul></div><div class="paper-page-break"></div>`
+      );
+    },
     // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
     kapak: () => {
       const m = reportCoverModel(c);
@@ -19812,6 +19839,10 @@ function docxXml(c) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
+    toc: () => {
+      const lines = reportTocLines(c);
+      return headingXml(H('toc')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
+    },
     kapak: () => {
       const m = reportCoverModel(c);
       let out = '';
@@ -20525,6 +20556,11 @@ async function udfDocument(opts = {}) {
   const H = (k) => reportHeadingText(c, k, map);
 
   const blocks = {
+    toc: () => {
+      el.push(h(H('toc')));
+      for (const t of reportTocLines(c)) el.push(paragraph(t, { size: 11, after: 4 }));
+      el.push(pageBreak());
+    },
     kapak: () => {
       const m = reportCoverModel(c);
       if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
@@ -26405,6 +26441,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.434': {
+    title: 'İsteğe bağlı içindekiler sayfası',
+    body:
+      'Rapor düzenine isteğe bağlı “İÇİNDEKİLER” sayfası eklendi; varsayılan kapalı. Açtığınızda kendi sayfasında ve numarasız basılır; bölümleri gövde sırasıyla listeler (1. KÜNYE, 2. GÖREVLENDİRME…), kendini ve kapağı listelemez. Sayfa numarası yazılmaz: DOCX/UDF’te sayfa numarası alanla hesaplanır ve UYAP editöründe tutmayabilir; tutmayan numara uydurma olur. Kapalı bölüm listeden de düşer. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.433': {
     title: 'İsteğe bağlı kapak sayfası',
     body:

@@ -665,6 +665,9 @@ export const REPORT_SECTION_DEFS = [
   // KAPAK (v2.433): isteğe bağlı ön sayfa. NUMARASIZ ve kendi sayfasında.
   // Varsayılan KAPALI: mevcut rapor görünümü değişmez.
   { key: 'kapak', def: false, group: 'scope', title: 'KAPAK', unnumbered: true },
+  // İÇİNDEKİLER (v2.434): isteğe bağlı, NUMARASIZ, kendi sayfası. Yalnız
+  // numaralı bölümleri listeler; sayfa numarası yazmaz. Varsayılan KAPALI.
+  { key: 'toc', def: false, group: 'scope', title: 'İÇİNDEKİLER', unnumbered: true },
   // Anahtar `identity`: eski sürümlerde kullanılmış `kunye` anahtarıyla
   // ÇAKIŞMAZ (o anahtar kaldırılmıştı; eski dosyalarda false kalmış olabilir).
   { key: 'identity', def: true, group: 'scope', title: 'KÜNYE' },
@@ -732,6 +735,7 @@ export const REPORT_MAIN_KEYS = ['s1', 's2', 's3', 's4', 's5', 's6'];
 export const REPORT_BODY_ORDER = [
   'kapak',
   'identity',
+  'toc',
   's1',
   's2',
   's3',

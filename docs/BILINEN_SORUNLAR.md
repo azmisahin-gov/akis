@@ -204,3 +204,16 @@ uyarısı) otomatik test edilir.
 - **Eklendi:** dikey çizgi, ilerleme çubuğu, “N/8 tamam”.
 - **Eklendi:** tamamlanan/sıradaki/engel durum renkleri ve metinleri; aria.
 - **Sınır:** yalnız ekran; rapor ve yazdırma değişmez.
+
+## 6. UI önizlemesi ile belge çıktısı görsel farkı (v2.434 notu — açık)
+
+Kullanıcı gözlemi: **UDF ve DOCX çıktıları doğru**, ancak tarayıcıdaki rapor
+önizlemesi aynı görünmüyor. Bu bir **içerik** sapması değildir (üç çıktı metni
+`rapor-tutarlilik-testi` ile korunur); görsel/ölçü farkıdır.
+
+Olası nedenler (ölçülmedi): tarayıcı yazı tipi ikamesi, zoom/DPI, ekran ile A4
+oranı farkı, `--paper-scale` ölçeği, yazdırma kenar boşlukları.
+
+**Durum:** ertelendi. Öncelik düşük (belge çıktısı doğru). Ele alınırsa ölçüm
+şartı: aynı dosyada HTML ekran görüntüsü + PDF/DOCX sayfa görüntüsü yan yana;
+fark `font-family`, `font-size`, `line-height`, `margin` bazında yazılır.

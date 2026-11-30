@@ -1530,6 +1530,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('ek belgesi: bölüm başlığı', originTitle, HA, UA, DA);
   check('ek belgesi: kapak yok', !HA.includes(REPORT_TYPES.hukuk.heading));
   check('ek belgesi: içindekiler yok', !HA.includes(SEC_TITLE.toc));
+  check('ek belgesi: içindekiler kapalı (model)', doc.report.sections.toc === false);
   check('ek belgesi: imza yok', !HA.includes('Bilirkişi imza'));
   check('ek belgesi: uygulama adı yok', !/AKİS/.test(UA) && !/AKİS/.test(DA));
   // 3) Rapor içi ek belgesi: yalnız o ek.
@@ -1633,6 +1634,8 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('teslim tutanağında iade tablosu YOK', !HH.includes(REPORT_TEXT.physicalReturnHeading));
   check('teslim tutanağında kapak YOK', !HH.includes(REPORT_TYPES.hukuk.heading));
   check('teslim tutanağında içindekiler YOK', !HH.includes(SEC_TITLE.toc));
+  // v2.434: `toc` anahtarı artık TANIMLI; kontrol boş yere geçmiyor.
+  check('teslim tutanağında içindekiler kapalı (model)', docH.report.sections.toc === false);
   check('teslim tutanağında uygulama adı YOK', !/AKİS/.test(UH) && !/AKİS/.test(DH));
 
   const docR = T_physicalTutanakCase(c, 'return');
@@ -2605,6 +2608,58 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { sections: { kapak: true } }
   });
   checkShared('kurum kapak ilgi', 'tarihli talep yazısı', htmlText(onK), await udfText(onK), await docxText(onK));
+}
+// Senaryo 82 (v2.434): İÇİNDEKİLER isteğe bağlı, numarasız, kendi sayfası.
+// Yalnız numaralı bölümler listelenir; sayfa numarası YAZILMAZ.
+{
+  console.log('\n[Senaryo 82] içindekiler (v2.434)');
+  const S = __schemaMod;
+  const off = S.normalizeCase(baseCase());
+  const H0 = htmlText(off), U0 = await udfText(off), D0 = await docxText(off);
+  check('içindekiler varsayılan KAPALI (H)', !H0.includes('İÇİNDEKİLER'), '');
+  check('içindekiler varsayılan KAPALI (U)', !U0.includes('İÇİNDEKİLER'), '');
+  check('içindekiler varsayılan KAPALI (D)', !D0.includes('İÇİNDEKİLER'), '');
+
+  const on = S.normalizeCase({ ...baseCase(), report: { sections: { toc: true } } });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('içindekiler başlığı', 'İÇİNDEKİLER', H, U, D);
+  checkShared('içindekiler 1. satır', '1. KÜNYE', H, U, D);
+  checkShared('içindekiler 2. satır', '2. GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI', H, U, D);
+  checkShared('içindekiler 3. satır', '3. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR', H, U, D);
+  // Sıra gövdeyle aynı: künye → görevlendirme → sorular.
+  check(
+    'içindekiler gövde sırasını izler',
+    H.indexOf('1. KÜNYE') < H.indexOf('2. GÖREVLENDİRME') &&
+      H.indexOf('2. GÖREVLENDİRME') < H.indexOf('3. BİLİRKİŞİNİN')
+  );
+  // Kendini listelemez: başlık bir kez.
+  const countOf = (t, s) => t.split(s).length - 1;
+  check('içindekiler kendini listelemez (H)', countOf(H, 'İÇİNDEKİLER') === 1, String(countOf(H, 'İÇİNDEKİLER')));
+  check('içindekiler kendini listelemez (U)', countOf(U, 'İÇİNDEKİLER') === 1, String(countOf(U, 'İÇİNDEKİLER')));
+  check('içindekiler kendini listelemez (D)', countOf(D, 'İÇİNDEKİLER') === 1, String(countOf(D, 'İÇİNDEKİLER')));
+  // Sayfa numarası yazılmaz (uydurma olmaz): "… 12" gibi satır sonu yok.
+  check('içindekilerde sayfa numarası yok (H)', !/KÜNYE\s*\.{2,}\s*\d+/.test(H) && !/KÜNYE\s+\d+$/.test(H), '');
+  // Numarayı kaydırmaz.
+  checkShared('içindekiler numarayı kaydırmaz', '1. KÜNYE', H, U, D);
+  const breaksD = (t) => (t.match(/<w:br w:type="page"\/>/g) || []).length;
+  const breaksH = (t) => (t.match(/paper-page-break/g) || []).length;
+  const breaksU = (t) => (t.match(/<page-break>/g) || []).length;
+  check('içindekiler kendi sayfası (DOCX +1)', breaksD(await docxRaw(on)) === breaksD(await docxRaw(off)) + 1);
+  check('içindekiler kendi sayfası (HTML +1)', breaksH(htmlRaw(on)) === breaksH(htmlRaw(off)) + 1);
+  check('içindekiler kendi sayfası (UDF +1)', breaksU(await udfRaw(on)) === breaksU(await udfRaw(off)) + 1);
+
+  // Kapak açıkken de listeye girmez (numarasız).
+  const both = S.normalizeCase({ ...baseCase(), report: { sections: { kapak: true, toc: true } } });
+  const HB = htmlText(both);
+  check('kapak içindekilere girmez', !HB.includes('KAPAK'), '');
+  // Kurum profilinde bölüm adı tür-farkında.
+  const onK = S.normalizeCase({
+    ...baseCase(),
+    reportType: 'kurum',
+    court: 'Örnek Kurum',
+    report: { sections: { toc: true } }
+  });
+  checkShared('kurum içindekiler başlığı', '2. TALEP, İNCELEMENİN KONUSU VE SINIRLARI', htmlText(onK), await udfText(onK), await docxText(onK));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

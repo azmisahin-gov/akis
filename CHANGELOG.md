@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.433.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.434.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.434 — İsteğe bağlı içindekiler sayfası
+
+**KULLANICI NE GÖRECEK:** Rapor düzenine isteğe bağlı **İÇİNDEKİLER** sayfası eklendi; **varsayılan kapalı**. Açtığınızda kendi sayfasında ve **numarasız** basılır; bölümleri gövde sırasıyla listeler (**1. KÜNYE, 2. GÖREVLENDİRME…**), kendini ve kapağı listelemez. **Sayfa numarası yazılmaz** (DOCX/UDF’te alanla hesaplanır, UYAP’ta tutmayabilir). Kapalı bölüm listeden de düşer.
+
+- **Yeni bölüm:** `toc`, `unnumbered: true`, `def: false`.
+- **Tek kaynak:** `reportTocLines()`; HTML/DOCX/UDF aynı satırları basar.
+- **Numaralandırma:** numarasız bölümler numarayı almaz **ve kaydırmaz** (özyineleme yok).
+- **Ölü test düzeltildi:** `SEC_TITLE.toc` artık tanımlı; tutanak/ek belgelerinde “içindekiler kapalı” modelden doğrulanıyor.
+- **Kanıt:** `rapor` Senaryo 82; `birim` (3048), `sema` (571), `tasarim`, `surum` yeşil.
+- **Sınır:** yeni veri alanı yok; kanıt, deşifre ve onay değişmez.
 
 ## v2.433 — İsteğe bağlı kapak sayfası
 

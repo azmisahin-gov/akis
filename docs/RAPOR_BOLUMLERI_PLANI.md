@@ -22,35 +22,37 @@
 8. **Bölüm parametriktir:** başlık düzenlenebilir, sütunlar açılıp kapanabilir,
    bölüm kapatılabilir; kapalı bölüm üç çıktıya da girmez.
 
-## 1. Sunuş sırası — 25 bölüm
+## 1. Sunuş sırası — 27 bölüm
 
 | # | Anahtar | Başlık | Grup |
 |---|---|---|---|
-| 1 | `identity` | KÜNYE | Kapsam |
-| 2 | `s1` | Görevlendirme, incelemenin konusu ve sınırları | Kapsam |
-| 3 | `s2` | Bilirkişinin cevaplaması gereken sorular | Kapsam |
-| 4 | `s3` | Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar | Kapsam |
-| 5 | `s4` | İnceleme yöntemi, bilimsel ve teknik dayanaklar | Kapsam |
-| 6 | `origin` | Kayıt kökeni ve teslim zinciri | Delil |
-| 7 | `packagingRecord` | Zarf/ambalaj açma, kapatma ve mühürleme tutanağı | Delil |
-| 8 | `embeddedInfo` | Dosyaya gömülü bilgiler (cihaz beyanı) | Delil |
-| 9 | `acquisition` | Delil edinme ve doğrulama | Delil |
-| 10 | `integrity` | Orijinalin korunması ve bütünlük kaydı | Delil |
-| 11 | `s5` | Kayıt bazında bulgular ve deşifre | Bulgular |
-| 12 | `readingText` | Okuma metni | Bulgular |
-| 13 | `speakers` | Konuşmacılar | Ölçüm |
-| 14 | `speakerDurations` | Konuşmacı süreleri | Ölçüm |
-| 15 | `levels` | Ses seviyesi ve kırpılma ölçümü | Ölçüm |
-| 16 | `answers` | Görevlendirme sorularına cevaplar | Değerlendirme |
-| 17 | `limits` | Anlaşılabilirlik ve teknik sınırlılıklar | Değerlendirme |
-| 18 | `s6` | Gerekçeli sonuç | Değerlendirme |
-| 19 | `tech` | Teknik özellikler ve inceleme ortamı | Ayrıntı |
-| 20 | `handoverRecord` | Materyal teslim ve iade tutanağı | Kayıtlar |
-| 21 | `fileInventory` | Dosya teknik envanteri | Kayıtlar |
-| 22 | `custodyLog` | Zincirleme muhafaza / işlem günlüğü | Kayıtlar |
-| 23 | `notationKey` | Deşifre gösterim anahtarı | Kayıtlar |
-| 24 | `legalBasis` | Hukuki ve yöntemsel dayanaklar | Kayıtlar |
-| 25 | `signature` | İmza ve alt bilgi (numarasız, kapanış) | Kapanış |
+| 1 | `kapak` | Kapak (isteğe bağlı, numarasız) | Kapsam |
+| 2 | `identity` | Künye | Kapsam |
+| 3 | `toc` | İçindekiler (isteğe bağlı, numarasız) | Kapsam |
+| 4 | `s1` | Görevlendirme, incelemenin konusu ve sınırları | Kapsam |
+| 5 | `s2` | Bilirkişinin cevaplaması gereken sorular | Kapsam |
+| 6 | `s3` | Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar | Kapsam |
+| 7 | `s4` | İnceleme yöntemi, bilimsel ve teknik dayanaklar | Kapsam |
+| 8 | `origin` | Kayıt kökeni ve teslim zinciri | Delil |
+| 9 | `packagingRecord` | Zarf/ambalaj açma, kapatma ve mühürleme tutanağı | Delil |
+| 10 | `embeddedInfo` | Dosyaya gömülü bilgiler (cihaz beyanı) | Delil |
+| 11 | `acquisition` | Delil edinme ve doğrulama | Delil |
+| 12 | `integrity` | Orijinalin korunması ve bütünlük kaydı | Delil |
+| 13 | `s5` | Kayıt bazında bulgular ve deşifre | Bulgular |
+| 14 | `readingText` | Okuma metni | Bulgular |
+| 15 | `speakers` | Konuşmacılar | Ölçüm |
+| 16 | `speakerDurations` | Konuşmacı süreleri | Ölçüm |
+| 17 | `levels` | Ses seviyesi ve kırpılma ölçümü | Ölçüm |
+| 18 | `answers` | Görevlendirme sorularına cevaplar | Değerlendirme |
+| 19 | `limits` | Anlaşılabilirlik ve teknik sınırlılıklar | Değerlendirme |
+| 20 | `s6` | Gerekçeli sonuç | Değerlendirme |
+| 21 | `tech` | Teknik özellikler ve inceleme ortamı | Ayrıntı |
+| 22 | `handoverRecord` | Materyal teslim ve iade tutanağı | Kayıtlar |
+| 23 | `fileInventory` | Dosya teknik envanteri | Kayıtlar |
+| 24 | `custodyLog` | Zincirleme muhafaza / işlem günlüğü | Kayıtlar |
+| 25 | `notationKey` | Deşifre gösterim anahtarı | Kayıtlar |
+| 26 | `legalBasis` | Hukuki ve yöntemsel dayanaklar | Kayıtlar |
+| 27 | `signature` | İmza ve alt bilgi (numarasız, kapanış) | Kapanış |
 
 > Sıra `REPORT_BODY_ORDER` ile verilir; kullanıcı `report.layout.order` ile
 > değiştirebilir. Numaralar **açık** bölümlere göre türetilir; boşluk kalmaz.
@@ -151,4 +153,4 @@ Her bölüm için şu başlıklarla ölçüm yapılır ve tabloya yazılır:
 - Testler: **3039 birim + 570 şema** + rapor/sürüm/tasarım yeşil
 - Canlı: <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.425**
 - Son commit: `3ee0882` (dosya akışı görsel zaman çizgisi)
-- Rapor: **24 gövde bölümü + imza = 25**; üç çıktı aynı metni üretir.
+- Rapor: **26 gövde bölümü + imza = 27**; üç çıktı aynı metni üretir.

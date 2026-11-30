@@ -4403,7 +4403,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // v2.431: KÜNYE kanonik olarak en başa eklenir; kullanıcı sırası ondan sonra korunur.
   eq('kapak en başa eklenir', custom.order[0], 'kapak');
   eq('künye ikinci sıraya eklenir', custom.order[1], 'identity');
-  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 2);
+  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 3);
   const c = T.emptyCaseForTest({ id: 'cReading' });
   c.materials = [{ id: 'm1', name: 'a.wav', segments: [{ id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'K', text: 'merhaba', review: 'approved' }] }];
   eq('okuma grubu varsa blok çizilir', T.reportBlockRenders(c, 'readingText'), true);
@@ -5987,11 +5987,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 26', S.REPORT_SECTION_KEYS.length, 26);
+  eq('bölüm sayısı 27', S.REPORT_SECTION_KEYS.length, 27);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 25', S.REPORT_BODY_ORDER.length, 25);
+  eq('gövde sırası 26', S.REPORT_BODY_ORDER.length, 26);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -6190,7 +6190,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   });
   const nl = S.normalizeReportLayout({ order: ['s1', 's2', 's3'], parent: { s2: 's1' } });
   eq('parent korunur', nl.parent.s2, 's1');
-  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'kapak,identity,s1');
+  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'kapak,identity,toc');
   eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 's2'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
   eq('sonraki kök 3', T.reportHeadingText(c, 's3'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
   const cyc = S.normalizeReportLayout({ order: ['s1', 's2'], parent: { s1: 's2', s2: 's1' } });
