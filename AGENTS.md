@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.424** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.425** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3039 birim + 570 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.424** |
-| Açık konu | **v2.425:** tasarımsal iyileştirmeler (kullanıcı seçecek). |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.425** |
+| Açık konu | **v2.426:** yeni konu seçimi (kullanıcı belirleyecek). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -91,7 +91,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.424.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.425.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

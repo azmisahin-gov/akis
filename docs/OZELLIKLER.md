@@ -1,10 +1,16 @@
-# Özellikler (v2.424 — mevcut durum)
+# Özellikler (v2.425 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dosya akışı görsel zaman çizgisi (v2.425)
+- **Görsel:** 8 adımı bağlayan dikey çizgi, ilerleme çubuğu, “N/8 tamam”.
+- **Durum:** tamamlanan yeşil tik, sıradaki mavi vurgu, eksik/engel altın uyarı; metin de yazar.
+- **Erişilebilirlik:** progressbar + aria-valuenow, aria-current.
+- **Sınır:** panel yazdırılmaz, rapora girmez; renkler token.
 
 ## Dosya akışı rehberi ve hazırlık uyarıları (v2.424)
 - **8 adım:** künye → fizikî dosya → açma/sayım → edinim → çözümleme/kontrol → rapor → üst yazı/teslim → arşiv.

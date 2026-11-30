@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.424'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.425'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.424">
-  <link rel="stylesheet" href="assets/app.css?v=2.424">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.425">
+  <link rel="stylesheet" href="assets/app.css?v=2.425">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.424">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.425">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.424"></script>
+  <script type="module" src="assets/app.js?v=2.425"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -168,7 +168,7 @@
           <div class="stat-card"><span>KONTROL</span><strong id="statChecked">0%</strong><small>Denetlenen metin</small></div>
         </div>
         <div class="content-grid">
-          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">İŞ AKIŞI</div><h3>Dosya akışı</h3></div><span class="subtle-pill">Baştan sona</span></div>
+          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">İŞ AKIŞI</div><h3>Dosya akışı</h3></div><span class="subtle-pill" id="flowProgress">0/8 tamam</span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
             <div class="workflow-list">
               <button class="workflow-step" data-flow-target="case"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
               <button class="workflow-step" data-flow-target="physical"><span class="step-number">02</span><span><b>Fizikî dosya teslimi</b><small>Teslim tarihi, teslim eden, klasör/sayfa</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>

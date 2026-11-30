@@ -199,3 +199,8 @@ uyarısı) otomatik test edilir.
 - **Eklendi:** 8 adımlı dosya akışı paneli; durumlar veriden, tıklama ilgili ekrana.
 - **Eklendi:** teknik ortam boş, 0 bayt kayıt ve UYAP alındısı yok uyarıları.
 - **Sınır:** panel rapora girmez; arşiv kullanıcı onayıyla yapılır.
+
+## 15. v2.425 — Dosya akışı görsel zaman çizgisi
+- **Eklendi:** dikey çizgi, ilerleme çubuğu, “N/8 tamam”.
+- **Eklendi:** tamamlanan/sıradaki/engel durum renkleri ve metinleri; aria.
+- **Sınır:** yalnız ekran; rapor ve yazdırma değişmez.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.424.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.425.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.425 — Dosya akışı görsel zaman çizgisi
+
+**KULLANICI NE GÖRECEK:** Özet ekranındaki 8 adımlı **Dosya akışı** artık görsel bir zaman çizgisi: adımları birbirine bağlayan dikey çizgi, üstte **ilerleme çubuğu** ve “3/8 tamam” sayacı. Tamamlanan adım **yeşil tik**, sıradaki adım **mavi vurgu**, eksik/engel olan adım **altın uyarı** ile işaretlenir. Durum yalnız renkle değil **metinle** de yazar. Panel yazdırılmaz ve rapora girmez.
+
+- **Görsel:** `.flow-progress` + `.workflow-step.is-done/.is-current/.is-blocked`; renkler tasarım tokenlarından (`--green`, `--accent`, `--gold`), ham hex yok.
+- **Erişilebilirlik:** ilerleme `role=progressbar` + `aria-valuenow`; sıradaki adım `aria-current="step"`.
+- **Sınır:** dekoratif değil; adım metni ve durum metni her zaman görünür. Rapor çıktısı değişmez.
+- **Testler:** `tasarim` akış çizgisi/ilerleme/durum sınıflarını ve token kullanımını denetler; `birim` 3039, `sema` 570, `rapor`/`surum` yeşil.
+- **Sıradaki iş:** kullanıcı seçecek.
 
 ## v2.424 — Dosya akışı rehberi ve hazırlık uyarıları
 

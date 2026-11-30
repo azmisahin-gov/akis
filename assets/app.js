@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.424';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.424';
-import { HELP_HTML } from './help-content.js?v=2.424';
+} from './schema.js?v=2.425';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.425';
+import { HELP_HTML } from './help-content.js?v=2.425';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.424';
+const APP_VERSION = '2.425';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3453,16 +3453,29 @@ function flowSteps(c) {
 }
 function renderFlowSteps(c) {
   if (!c) return;
-  for (const st of flowSteps(c)) {
+  const steps = flowSteps(c);
+  const done = steps.filter((st) => st.done).length;
+  const current = steps.find((st) => !st.done);
+  for (const st of steps) {
     const el = $(`#flowStep${st.n}`);
     if (!el) continue;
     el.textContent = st.status;
     const btn = el.closest ? el.closest('.workflow-step') : null;
     if (btn) {
       btn.classList.toggle('is-done', !!st.done);
+      btn.classList.toggle('is-current', st === current);
+      btn.classList.toggle('is-blocked', /^(Eksik|Engel)/.test(String(st.status || '')));
       btn.setAttribute('data-flow-target', st.target);
+      if (st === current) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
     }
   }
+  const progress = $('#flowProgress');
+  if (progress) progress.textContent = `${done}/8 tamam`;
+  const wrap = $('#flowProgressWrap');
+  if (wrap) wrap.setAttribute('aria-valuenow', String(done));
+  const bar = $('#flowProgressBar');
+  if (bar) bar.style.width = `${Math.round((done / 8) * 100)}%`;
 }
 function renderOverview() {
   refreshSampleAction();
@@ -26124,6 +26137,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.425': {
+    title: 'Dosya akışı görsel zaman çizgisi',
+    body:
+      'Özet ekranındaki 8 adımlı Dosya akışı artık görsel bir zaman çizgisi: adımları birbirine bağlayan dikey çizgi, üstte ilerleme çubuğu ve “N/8 tamam” sayacı. Tamamlanan adım yeşil tik, sıradaki adım mavi vurgu, eksik/engel olan adım altın uyarı ile işaretlenir. Durum yalnız renkle değil metinle de yazar. Panel yazdırılmaz ve rapora girmez. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.424': {
     title: 'Dosya akışı rehberi ve hazırlık uyarıları',
     body:
@@ -26318,11 +26336,6 @@ const VERSION_NOTICES = {
     title: 'Rapor iskeleti sıfırdan: 36 düz bölüm',
     body:
       'Rapor iskeleti baştan yazıldı: 36 bölüm TEK DÜZ listede, grup başlığı ve “EK” kavramı YOK. Yeni dosyada hepsi kapalı başlar; istediğinizi açıp ↑↓ veya sürükleyerek sıralarsınız. Eski “ek” içerikleri (teslim tutanağı, teknik envanter, işlem günlüğü, gösterim anahtarı, son kontrol listesi, hukuki dayanaklar) artık normal bölüm. Üç çıktı (HTML/Word/UDF) aynı metni üretir. Eski dosyalarınız bozulmaz; açık bölümleri korunur.'
-  },
-  '2.379': {
-    title: 'Liste ve panelde “EK” kaldırıldı',
-    body:
-      'Rapor iskeletindeki “EKLER” ve “EK LİSTESİ” satırları kaldırıldı; liste artık yalnız gerçek içerik bölümlerini (30 bölüm) tek düz sırada gösterir. Sağ çekmecedeki “Ekler” sekmesi de kaldırıldı (Kontrol · Alanlar · Biçim · Revizyon kaldı). Böylece iskelette/panelde “EK” kavramı görünmez; her bölümü aç/kapa ve sırala. Rapor çıktısındaki EKLER bölümü yalnız eski dosyalarda “EKLER” açık kaldıysa görünür.'
   },
   '2.87': {
     title: 'Kayıt sorunu giderildi — çalışmanız artık kaydediliyor',

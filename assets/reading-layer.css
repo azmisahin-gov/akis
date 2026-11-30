@@ -2025,6 +2025,97 @@ input::placeholder, textarea::placeholder {
   background: var(--surface);
 }
 
+/* 2b-2) Dosya akışı: dikey zaman çizgisi, ilerleme ve durum renkleri.
+   Renk yalnız DEKOR değildir; her durumun metni de yazılır (erişilebilirlik). */
+#view-overview .workflow-panel { overflow: visible; }
+#view-overview .flow-progress {
+  height: 6px;
+  margin: -6px 0 12px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  overflow: hidden;
+}
+#view-overview .flow-progress > span {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--green));
+  transition: width .25s ease;
+}
+#view-overview .workflow-list { position: relative; }
+#view-overview .workflow-step { position: relative; }
+#view-overview .workflow-step .step-number { position: relative; z-index: 1; }
+#view-overview .workflow-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 25px;
+  top: 43px;
+  bottom: -7px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--line);
+  z-index: 0;
+}
+#view-overview .workflow-step.is-done:not(:last-child)::before { background: var(--green); }
+#view-overview .workflow-step.is-done .step-number {
+  background: var(--green-soft);
+  color: var(--green);
+}
+#view-overview .workflow-step.is-done .step-number::after {
+  content: "✓";
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 16px;
+  height: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green);
+  color: var(--surface);
+  font-size: var(--fs-2xs);
+  line-height: 1;
+}
+#view-overview .workflow-step.is-done .step-state {
+  color: var(--green);
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+#view-overview .workflow-step.is-current {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#view-overview .workflow-step.is-current .step-number {
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+#view-overview .workflow-step.is-current .step-state {
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--surface);
+  font-weight: 700;
+}
+#view-overview .workflow-step.is-blocked .step-number {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+#view-overview .workflow-step.is-blocked .step-state {
+  color: var(--gold);
+  border-color: var(--gold);
+  background: var(--gold-soft);
+}
+#view-overview .workflow-step.is-current.is-blocked .step-state {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+@media (prefers-reduced-motion: reduce) {
+  #view-overview .flow-progress > span { transition: none; }
+}
+
 /* 2c) Hızlı erişim: çerçeveli kartlar, ikon rozetli. */
 #view-overview .quick-panel { display: flex; flex-direction: column; gap: 8px; }
 #view-overview .quick-action {

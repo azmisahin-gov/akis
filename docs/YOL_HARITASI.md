@@ -2,19 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.424.**
+yazılır. **Güncel sürüm: v2.425.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.424):** **v2.424 uygulandı** (dosya akışı rehberi ve hazırlık uyarıları).
-> v2.401–v2.423 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** kullanıcı seçecek (tasarımsal iyileştirmeler).
+> **DURUM (mevcut v2.425):** **v2.425 uygulandı** (dosya akışı görsel zaman çizgisi).
+> v2.401–v2.424 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** kullanıcı seçecek.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.425 — Dosya akışı görsel zaman çizgisi (TAMAMLANDI)
+- **Görsel:** dikey çizgi, ilerleme çubuğu, “N/8 tamam”; yeşil tik / mavi sıradaki / altın engel.
+- **Erişilebilirlik:** `role=progressbar`, `aria-valuenow`, `aria-current="step"`.
+- **Sınır:** panel yazdırılmaz, rapora girmez; renkler token.
+- **Nöbetçi:** `tasarim` akış görsellerini denetler; `birim` (3039), `sema` (570), `rapor`/`surum` yeşil.
 ## v2.424 — Dosya akışı rehberi ve hazırlık uyarıları (TAMAMLANDI)
 - **8 adım:** künye → fizikî dosya → açma/sayım → edinim → çözümleme/kontrol → rapor → üst yazı/teslim → arşiv.
 - **Durumlar veriden:** teslim/materyal/ortam/bölüm/engel sayıları; adıma tıklayınca ilgili ekran.
