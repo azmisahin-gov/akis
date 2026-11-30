@@ -214,6 +214,10 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('çözümleme uyarısı etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
   checkShared('kontrol uyarısı etiketi', REPORT_TEXT.languageWarningPrefix, H, U, D);
   checkShared('gözlem sütunu başlığı', REPORT_TEXT.segmentHeadersObs[4], H, U, D);
+  // v2.422 — rapor künyesi ve onay özeti üç çıktıda aynı.
+  checkShared('rapor künyesi dosya no', '2026/214 E.', H, U, D);
+  checkShared('rapor künyesi taraf', 'Deniz Aras', H, U, D);
+  checkShared('onay özeti', 'Kontrol durumu:', H, U, D);
 }
 
 // Senaryo 2: malzeme yok, soru yok, mahkeme adı boş
@@ -565,6 +569,10 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
   // v2.419 — gözlenen dosya zamanları ayrı tabloda, üç çıktıda aynı.
   checkShared('dosya zamanı başlığı', REPORT_TEXT.fileTimeHeading, H, U, D);
   checkShared('gözlenen dosya zamanı', '02.11.2023 14:33', H, U, D);
+  // v2.422 — write-blocker ve delil zinciri kronolojisi.
+  checkShared('write-blocker bilgisi', 'write-blocker: hayır', H, U, D);
+  checkShared('delil zinciri başlığı', REPORT_TEXT.chronologyHeading, H, U, D);
+  checkShared('kronoloji edinim satırı', 'Delil edinildi', H, U, D);
   // v2.213 — CİHAZ ve ETİKET ayrı sütun.
   checkShared('cihaz etiketi ayrı sütun', 'DELIL-7', H, U, D);
   // v2.213 — kayıt cihazı/tarihi bilinmiyorsa "bilinmiyor" yazılır.
@@ -587,6 +595,44 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
     'paket yokken delil bölümü yok',
     !H0.includes(SEC_TITLE.acquisition) && !U0.includes(SEC_TITLE.acquisition) && !D0.includes(SEC_TITLE.acquisition)
   );
+}
+
+// Senaryo 14b (v2.423): açma/kapatma tutanağı ve materyal → çoklu kayıt bağı.
+console.log('\n[Senaryo 14b] açma/kapatma ve materyal bağı (v2.423)');
+{
+  const c = withMaterial();
+  c.physicalFile = {
+    openedAt: '2026-11-30T14:10',
+    openedBy: 'Örnek Bilirkişi',
+    witness: 'Tanık',
+    closedAt: '2026-11-30T17:00',
+    closedBy: 'Örnek Bilirkişi',
+    newSeal: 'YENI-01',
+    items: [
+      {
+        id: 'pf1',
+        type: 'usb',
+        label: 'USB-01',
+        opened: true,
+        diskId: 'd1',
+        closedAt: '2026-11-30T17:00',
+        closedBy: 'Örnek Bilirkişi',
+        newSeal: 'YENI-01'
+      }
+    ]
+  };
+  c.disks = [
+    {
+      id: 'd1',
+      device: { model: 'Kingston' },
+      files: [{ name: 'a.wav', relPath: 'ses/a.wav', role: 'audio', materialId: 'm1', sizeBytes: 1000 }]
+    }
+  ];
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('açma/kapatma başlığı', SEC_TITLE.packagingRecord, H, U, D);
+  checkShared('açan bilirkişi', 'Örnek Bilirkişi', H, U, D);
+  checkShared('yeni mühür', 'YENI-01', H, U, D);
+  checkShared('materyal bağlı kayıt', 'KAYIT-01', H, U, D);
 }
 
 // Senaryo 15 (v2.212): delil bölümü de "rapor bilirkişi adına yazılır"
@@ -1518,7 +1564,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('iade tablosu başlığı', REPORT_TEXT.physicalReturnHeading, H, U, D);
   checkShared('eksik materyal uyarısı', REPORT_TEXT.physicalMissingWarning, H, U, D);
   checkShared('dizi pusulası verilmedi uyarısı', REPORT_TEXT.physicalNoIndexWarning, H, U, D);
-  checkShared('ilişkili ses kaydı takma ad', 'Evet · KAYIT-01', H, U, D);
+  checkShared('ilişkili kayıt takma adı', 'KAYIT-01', H, U, D);
   check('EK-1 uydurma sayfa sayısı yazmaz', !/Sayfa sayısı[\s\S]{0,40}\d+/.test(H));
   check('fizikî blokta uygulama adı yok', !/AKİS/.test(U) && !/AKİS/.test(D));
 

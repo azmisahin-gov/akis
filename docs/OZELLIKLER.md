@@ -1,10 +1,22 @@
-# Özellikler (v2.421 — mevcut durum)
+# Özellikler (v2.423 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Açma/kapatma tutanağı ve materyal bağı (v2.423)
+- **Yeni bölüm:** “Zarf/Ambalaj Açma, Kapatma ve Mühürleme Tutanağı”; kök açma/kapatma + materyal bazında açıldı/kapatıldı/yeni mühür.
+- **Veri:** `closedAt/closedBy/closedWitness/newSeal/closingNote`; materyale `diskId`.
+- **Bağ:** USB-01 → o ortamdaki KAYIT-01, KAYIT-02…; teslim tablosunda “İLGİLİ KAYIT”.
+- **Sınır:** veri yoksa bölüm çizilmez; yeni mühür eski mührün yerine geçer, ikisi de korunur.
+
+## Rapor künyesi ve delil zinciri (v2.422)
+- **Künye:** raporun ilk bölümünde mahkeme/merci, dosya no ve taraflar/vekiller; rapor üst yazıya bakmadan anlaşılır.
+- **Delil zinciri kronolojisi:** teslim, açma, edinim, çözümleme, rapor, iade ve UYAP takdimi tarih sırasıyla; yalnız kayıtlı zamanlar, eksik “—”.
+- **Kontrol/onay özeti:** bulgular girişinde onaylı/anlaşılmadı/belirsiz/yeniden dinle/kontrol bekleyen sayıları.
+- **Edinme:** YÖNTEM hücresinde write-blocker ve salt-okunur bilgisi.
 
 ## Uçtan uca denetim düzeltmeleri (v2.421)
 - **Tümünü aç:** tüm bölümleri açar, belge eklerinden çıkarır ve gömülü bilgileri rapora katar. Aynı içerik hem raporda hem EK-2… dosyasında bulunmaz.

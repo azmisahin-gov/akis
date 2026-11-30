@@ -2,18 +2,31 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.421.**
+yazılır. **Güncel sürüm: v2.423.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.421):** **v2.421 uygulandı** (uçtan uca denetim düzeltmeleri).
-> v2.401–v2.420 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.423):** **v2.423 uygulandı** (açma/kapatma tutanağı ve materyal bağı).
+> v2.401–v2.422 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** kullanıcı seçecek.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.423 — Açma/kapatma tutanağı ve materyal bağı (TAMAMLANDI)
+- **Yeni bölüm:** zarf/ambalaj açma, kapatma/yeniden mühürleme; veri yoksa çizilmez.
+- **Veri:** kök ve materyal düzeyinde kapatma alanları; materyale `diskId` bağı.
+- **Rapor:** “İLGİLİ KAYIT” gerçek KAYIT kodlarını gösterir; maddi unsurlar özetinde bağ görünür.
+- **Kronoloji:** açma/kapatma olayları eklendi.
+- **Nöbetçi:** `birim` (3029), `sema` (570), `rapor`, `tasarim`, `surum`.
+## v2.422 — Rapor künyesi ve delil zinciri görünür (TAMAMLANDI)
+- **Künye:** raporun ilk bölümünde mahkeme, dosya no, taraflar/vekiller.
+- **Kronoloji:** teslim → açma → edinim → çözümleme → rapor → iade → UYAP; eksik zaman “—”.
+- **Onay özeti:** bulgular girişinde onaylı/anlaşılmadı/belirsiz/yeniden dinle/kontrol bekleyen sayıları.
+- **Edinme:** write-blocker ve salt-okunur bilgisi YÖNTEM hücresinde.
+- **Nöbetçi:** `birim` (3023), `sema` (570), `rapor`, `tasarim`, `surum`.
 
 ## v2.421 — Uçtan uca denetim düzeltmeleri (TAMAMLANDI)
 - **Tümünü aç:** bölümleri belge eklerinden çıkarır, gömülü bilgileri rapora katar; çift üretim yok.

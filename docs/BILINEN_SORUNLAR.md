@@ -180,3 +180,17 @@ uyarısı) otomatik test edilir.
   “FİZİKÎ DURUM” oldu.
 - **Eklendi:** üst yazı tek başına indirilirken eksik ek uyarısı; sınırlılıkta
   0 bayt dosya ve rapora dahil edilmeyen gömülü bilgi satırı.
+
+## 12. v2.422 — Rapor künyesi ve delil zinciri
+- **Eklendi:** rapor ilk bölümünde mahkeme, dosya no, taraflar/vekiller.
+- **Eklendi:** işlem günlüğü başında türetilmiş delil zinciri kronolojisi; yalnız kayıtlı tarihler.
+- **Eklendi:** bulgular girişinde kontrol/onay özeti.
+- **Eklendi:** edinme tablosunda write-blocker ve salt-okunur.
+- **Kalan:** açma/kapatma-mühürleme bölümü ve fizikî materyal ↔ çoklu kayıt bağı (v2.423).
+
+## 13. v2.423 — Açma/kapatma tutanağı ve materyal bağı
+- **Giderildi:** açma kaydı yalnız 3. bölümde tek satırdı; kapatma/yeniden
+  mühürleme kaydı yoktu. Ayrı rapor bölümü ve alanlar eklendi.
+- **Giderildi:** fizikî materyal tek kayda bağlanabiliyordu; `diskId` ile o
+  ortamdaki tüm kayıtlar bağlanır ve “İLGİLİ KAYIT” gerçek kodları gösterir.
+- **Giderildi:** kronolojiye açma/kapatma olayları eklendi.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.421.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.423.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.423 — Açma/kapatma tutanağı ve materyal bağı
+
+**KULLANICI NE GÖRECEK:** Fizikî dosya veya materyalin zarfı/ambalajı açılırken ve **inceleme sonrası kapatılırken** tarih, kapatan, tanık ve yeni mühür no yazılabilir. Bu bilgiler raporda yeni **“Zarf/Ambalaj Açma, Kapatma ve Mühürleme Tutanağı”** bölümünde görünür; bölüm veri yoksa çizilmez, bilirkişi isterse kapatır. Fizikî materyal artık **dijital ortama** bağlanabilir: USB-01 → o ortamdaki **KAYIT-01, KAYIT-02…**; teslim tablosunda “İLGİLİ KAYIT” sütunu gerçek kayıt kodlarını gösterir. Kronolojiye açma/kapatma olayları da girer.
+
+- **Yeni bölüm:** `packagingRecord`; kök açma/kapatma alanları + materyal bazında açıldı/kapatıldı/yeni mühür tablosu. Üç çıktıda aynı.
+- **Veri:** `physicalFile` köküne `closedAt/closedBy/closedWitness/newSeal/closingNote`; materyale `diskId` ve aynı kapatma alanları. Eski dosyalar bozulmaz; eksik alan boş kalır.
+- **Bağ:** `linkedRecordNames` önce `materialId`, sonra `diskId` üzerinden kayıtları çözer; aynı kayıt tekrar etmez.
+- **Rapor:** “İLGİLİ KAYIT” sütunu KAYIT-01, KAYIT-02… yazar; maddi unsurlar özetinde “→ ilgili kayıt: …” görünür.
+- **Sınır:** Yeni mühür no eski mührün yerine geçer; ikisi de kayıtta korunur. Açma/kapatma kaydı yoksa bölüm çizilmez; uydurma satır yok.
+- **Testler:** `birim` **3023 → 3029**; `rapor` açma/kapatma ve materyal bağını üç çıktıda denetler. `sema`, `tasarim`, `surum` yeşil.
+- **Sıradaki iş:** kullanıcı seçecek.
+
+## v2.422 — Rapor künyesi ve delil zinciri görünür
+
+**KULLANICI NE GÖRECEK:** Rapor artık **kendi künyesiyle** başlar: mahkeme/merci, dosya no ve taraflar ilk bölümde yazar; rapor üst yazıya bakmadan anlaşılır. “Zincirleme muhafaza / işlem günlüğü” bölümünün başında **delil zinciri kronolojisi** tablosu vardır: teslim, zarf/ambalaj açma, edinim, çözümleme, rapor, iade ve UYAP takdimi tarih sırasıyla görünür. Bulgular girişinde **kontrol/onay özeti** (kaç bölüm onaylandı, anlaşılmadı, belirsiz, yeniden dinlenecek) tek satırdır. Edinme tablosunda **write-blocker ve salt-okunur** bilgisi yazar.
+
+- **Rapor künyesi:** `reportIdentityRows` mahkeme, dosya no, taraf/vekil satırlarını rapor türüne göre üretir; üç çıktıda aynıdır.
+- **Kronoloji:** `caseChronologyRows` yalnız **kayıtlı** tarihlerden türetilir; eksik zaman “—” görünür, uydurma saat yazılmaz. Yalnız tarih verilen olay gün sonuna sıralanır.
+- **Onay özeti:** `reviewSummaryText` bölüm onaylarını sayar; rapora girer, değerlendirme değildir.
+- **Edinme:** YÖNTEM hücresi “Mantıksal kopya · write-blocker: hayır · salt-okunur” gibi tek hücrede okunur.
+- **Değişmeyen sınır:** Kronoloji yeni kanıt üretmez; yalnız mevcut kayıtları sıralar. Kanıt, deşifre ve onay değişmez.
+- **Testler:** `birim` **3011 → 3023**; `rapor` künye/kronoloji/write-blocker/onay özetini üç çıktıda denetler. `sema`, `tasarim`, `surum` yeşil.
+- **Sıradaki iş:** açma/kapatma-mühürleme bölümü ve fizikî materyal ↔ çoklu kayıt bağı (v2.423).
 
 ## v2.421 — Uçtan uca denetim düzeltmeleri
 

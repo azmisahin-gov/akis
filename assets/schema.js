@@ -666,6 +666,7 @@ export const REPORT_SECTION_DEFS = [
   { key: 's4', def: true, group: 'scope', title: 'İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR' },
   // Delilin kimliği ve güvenilirliği
   { key: 'origin', def: true, group: 'evidence', title: 'KAYIT KÖKENİ VE TESLİM ZİNCİRİ' },
+  { key: 'packagingRecord', def: true, group: 'evidence', title: 'ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI' },
   { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (CİHAZ BEYANI)' },
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },
   { key: 'integrity', def: false, group: 'evidence', title: 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI' },
@@ -725,6 +726,7 @@ export const REPORT_BODY_ORDER = [
   's3',
   's4',
   'origin',
+  'packagingRecord',
   'embeddedInfo',
   'acquisition',
   'integrity',
@@ -878,7 +880,9 @@ export const REPORT_COLUMN_TABLES = {
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
   // sütunlarıyla görünür; kapatılan sütun üç çıktıda da basılmaz.
   physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
+  packagingItems: ['index', 'type', 'label', 'seal', 'opened', 'closedAt', 'closedBy', 'newSeal', 'note'],
   custodyLog: ['material', 'time', 'event', 'detail'],
+  chronology: ['time', 'event', 'actor', 'record', 'detail'],
   notationKey: ['symbol', 'meaning'],
   embedded: ['name', 'recordingAt', 'encodingAt', 'releaseAt', 'software', 'source'],
   fileTimes: ['name', 'createdAt', 'modifiedAt', 'accessedAt'],
@@ -965,10 +969,22 @@ export const REPORT_COLUMN_LABELS = {
     serial: 'SERİ NO',
     seal: 'MÜHÜR / AMBALAJ',
     condition: 'FİZİKÎ DURUM',
-    related: 'İLGİLİ',
+    related: 'İLGİLİ KAYIT',
     returned: 'İADE'
   },
+  packagingItems: {
+    index: 'SIRA',
+    type: 'TÜR',
+    label: 'MARKA / ETİKET',
+    seal: 'MÜHÜR / AMBALAJ',
+    opened: 'AÇILDI',
+    closedAt: 'KAPATILDI',
+    closedBy: 'KAPATAN',
+    newSeal: 'YENİ MÜHÜR',
+    note: 'NOT'
+  },
   custodyLog: { material: 'KAYIT', time: 'ZAMAN', event: 'OLAY', detail: 'AYRINTI' },
+  chronology: { time: 'ZAMAN', event: 'OLAY', actor: 'YAPAN', record: 'KAYIT / BELGE', detail: 'AYRINTI' },
   notationKey: { symbol: 'İŞARET', meaning: 'ANLAMI' },
   embedded: {
     name: 'KAYIT',
@@ -993,7 +1009,9 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   speakerDurations: 'Konuşmacı süreleri',
   materialSpeakers: 'Kayıt konuşmacı tablosu',
   physicalItems: 'Teslim/iade materyalleri',
+  packagingItems: 'Açma/kapatma materyalleri',
   custodyLog: 'İşlem günlüğü',
+  chronology: 'Delil zinciri kronolojisi',
   notationKey: 'Gösterim anahtarı',
   embedded: 'Gömülü bilgi tablosu',
   fileTimes: 'Dosya zamanları tablosu',
@@ -1013,7 +1031,9 @@ export const REPORT_COLUMN_WEIGHTS = {
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
+  packagingItems: { index: 6, type: 8, label: 12, seal: 10, opened: 8, closedAt: 12, closedBy: 10, newSeal: 10, note: 16 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
+  chronology: { time: 14, event: 24, actor: 16, record: 14, detail: 32 },
   notationKey: { symbol: 14, meaning: 60 },
   embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
   fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
@@ -1837,7 +1857,13 @@ export function emptyPhysicalItem(over = {}) {
     condition: '', // teslim anındaki fizikî durum
     related: false, // inceleme göreviyle ilgili mi
     materialId: '', // ilişkili ses kaydı (varsa)
+    diskId: '', // ilişkili dijital ortam (case.disks) — çoklu kayıt bağı
     opened: false, // açıldı/incelendi mi (varsayılan HAYIR)
+    closedAt: '', // kapatma / yeniden mühürleme
+    closedBy: '',
+    closedWitness: '',
+    newSeal: '',
+    closingNote: '',
     returned: false,
     returnSeal: '',
     returnCondition: '',
@@ -1900,6 +1926,13 @@ export function emptyPhysicalFile(over = {}) {
     openedBy: '',
     witness: '',
     openingNote: '',
+    // KAPATMA / YENİDEN MÜHÜRLEME (v2.423): inceleme sonrası zarf/ambalaj
+    // kapatılırken tarih, kapatan, tanık ve yeni mühür no. Uydurma yok.
+    closedAt: '',
+    closedBy: '',
+    closedWitness: '',
+    newSeal: '',
+    closingNote: '',
     // Teslim alma
     handover: {
       delivered: false, // fizikî dosya teslim alındı mı (UYAP erişimi bunun dışındadır)
@@ -1946,7 +1979,13 @@ export function normalizePhysicalItem(src = {}) {
     condition: str(s.condition),
     related: s.related === true,
     materialId: str(s.materialId),
+    diskId: str(s.diskId),
     opened: s.opened === true,
+    closedAt: str(s.closedAt),
+    closedBy: str(s.closedBy),
+    closedWitness: str(s.closedWitness),
+    newSeal: str(s.newSeal),
+    closingNote: str(s.closingNote),
     returned: s.returned === true,
     returnSeal: str(s.returnSeal),
     returnCondition: str(s.returnCondition),
@@ -1978,6 +2017,11 @@ export function normalizePhysicalFile(src = {}) {
     openedBy: str(p.openedBy),
     witness: str(p.witness),
     openingNote: str(p.openingNote),
+    closedAt: str(p.closedAt),
+    closedBy: str(p.closedBy),
+    closedWitness: str(p.closedWitness),
+    newSeal: str(p.newSeal),
+    closingNote: str(p.closingNote),
     handover: {
       ...base.handover,
       ...h,

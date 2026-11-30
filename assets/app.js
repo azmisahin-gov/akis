@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.421';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.421';
-import { HELP_HTML } from './help-content.js?v=2.421';
+} from './schema.js?v=2.423';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.423';
+import { HELP_HTML } from './help-content.js?v=2.423';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.421';
+const APP_VERSION = '2.423';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -280,6 +280,17 @@ const REPORT_TEXT = {
   fileInventoryIntro:
     'İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
+  chronologyHeading: 'DELİL ZİNCİRİ KRONOLOJİSİ',
+  chronologyIntro:
+    'Teslim, açma, edinim, çözümleme, rapor ve iade olayları tarih sırasıyla aşağıdadır. Yalnız kayıtlı tarih/saatler yazılır; eksik zaman “—” görünür.',
+  chronologyHeaders: ['ZAMAN', 'OLAY', 'YAPAN', 'KAYIT / BELGE', 'AYRINTI'],
+  materialLogHeading: 'KAYIT BAZINDA İŞLEM GÜNLÜĞÜ',
+  packagingIntro:
+    'Fizikî dosya veya materyalin zarfı/ambalajı aşağıdaki bilgilerle açılmış ve kapatılmıştır. Yalnız girilen bilgi basılır; boş alan “—” görünür, uydurma yapılmaz.',
+  packagingItemHeading: 'Materyal bazında açma / kapatma',
+  packagingNote:
+    'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
+  packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro: 'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
@@ -437,7 +448,7 @@ Object.assign(REPORT_TEXT, {
   physicalReturnHeading: 'Fizikî dosya iadesi',
   physicalItemsHeading: 'Teslim alınan fizikî materyaller',
   physicalHandoverHeaders: ['KONU', 'KAYIT'],
-  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'SERİ NO', 'MÜHÜR / AMBALAJ', 'FİZİKÎ DURUM', 'İLGİLİ', 'İADE'],
+  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'SERİ NO', 'MÜHÜR / AMBALAJ', 'FİZİKÎ DURUM', 'İLGİLİ KAYIT', 'İADE'],
   physicalReturnHeaders: ['KONU', 'KAYIT'],
   physicalIndexUnknown: 'Dizi pusulası durumu belirtilmedi',
   physicalNoItems: 'Ayrı fizikî materyal teslim alınmamıştır.',
@@ -2459,6 +2470,25 @@ function assignmentSectionParts(c) {
   if (exam) parts.push({ label: 'İnceleme konusu', text: exam });
   return parts;
 }
+// Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
+// Rapor mahkemeye tek başına sunulabilir olmalıdır; künye üst yazıya bırakılmaz.
+function reportIdentityRows(c) {
+  const spec = reportTypeSpec(c && c.reportType);
+  const roles = (spec && spec.roles) || {};
+  const p = (c && c.parties) || {};
+  const rows = [];
+  const add = (label, value) => {
+    const v = String(value == null ? '' : value).trim();
+    if (v) rows.push([label, v]);
+  };
+  add((spec && spec.merci) || 'Mahkeme / merci', c && c.court);
+  add((spec && spec.fileNo) || 'Dosya no', c && c.fileNo);
+  add(roles.plaintiff, p.plaintiff || (c && c.parties && c.parties.plaintiff) || (c && c.plaintiff));
+  add(roles.plaintiffCounsel, p.plaintiffCounsel || (c && c.plaintiffCounsel));
+  add(roles.defendant, p.defendant || (c && c.parties && c.parties.defendant) || (c && c.defendant));
+  add(roles.defendantCounsel, p.defendantCounsel || (c && c.defendantCounsel));
+  return rows;
+}
 function updateCaseName(c) {
   c.name = c.fileNo ? `${c.fileNo} · ${c.court || 'İnceleme dosyası'}` : c.court || 'Yeni inceleme dosyası';
   renderCaseSelect();
@@ -3022,6 +3052,17 @@ function renderPhysicalForm() {
     ['<option value="">— ilişki yok —</option>']
       .concat(mats.map((m) => `<option value="${esc(m.id)}" ${sel === m.id ? 'selected' : ''}>${esc(m.name || m.id)}</option>`))
       .join('');
+  const disks = c.disks || [];
+  const diskOpts = (sel) =>
+    ['<option value="">— ilişki yok —</option>']
+      .concat(
+        disks.map((d) => {
+          const dev = (d && d.device) || {};
+          const label = [dev.model, dev.label, dev.serial].filter(Boolean).join(' · ') || 'Dijital ortam';
+          return `<option value="${esc(d.id)}" ${sel === d.id ? 'selected' : ''}>${esc(label)}</option>`;
+        })
+      )
+      .join('');
   const field = (label, group, key, value, opts = {}) =>
     `<label class="field${opts.wide ? ' span-2' : ''}"><span>${esc(label)}</span>` +
     (opts.textarea
@@ -3047,6 +3088,7 @@ function renderPhysicalForm() {
             `</div><div class="seg-row2">` +
             `<label class="seg-field"><span>Teslim anındaki durum</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="condition" value="${esc(it.condition)}" placeholder="Örn. sağlam, kutusuz"></label>` +
             `<label class="seg-field"><span>İlgili ses kaydı</span><select data-pf-item="${esc(it.id)}" data-pf-item-key="materialId">${matOpts(it.materialId)}</select></label>` +
+            `<label class="seg-field"><span>İlgili dijital ortam</span><select data-pf-item="${esc(it.id)}" data-pf-item-key="diskId">${diskOpts(it.diskId)}</select></label>` +
             `</div><div class="pf-item-flags">` +
             `<label class="pf-check"><input type="checkbox" data-pf-item-check="${esc(it.id)}:related" ${it.related ? 'checked' : ''}> İnceleme göreviyle ilgili</label>` +
             `<label class="pf-check"><input type="checkbox" data-pf-item-check="${esc(it.id)}:opened" ${it.opened ? 'checked' : ''}> Açıldı / incelendi</label>` +
@@ -3056,6 +3098,15 @@ function renderPhysicalForm() {
               ? `<div class="seg-row2"><label class="seg-field"><span>İade mühür / ambalaj</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="returnSeal" value="${esc(it.returnSeal)}" placeholder="Varsa"></label>` +
                 `<label class="seg-field"><span>İade anındaki durum</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="returnCondition" value="${esc(it.returnCondition)}" placeholder="Varsa"></label></div>`
               : '') +
+            `<div class="seg-row2">` +
+            `<label class="seg-field"><span>Kapatıldığı tarih / saat</span><input type="datetime-local" data-pf-item="${esc(it.id)}" data-pf-item-key="closedAt" value="${esc(it.closedAt)}"></label>` +
+            `<label class="seg-field"><span>Kapatan (bilirkişi)</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="closedBy" value="${esc(it.closedBy)}" placeholder="Ad soyad"></label>` +
+            `</div><div class="seg-row2">` +
+            `<label class="seg-field"><span>Kapatma tanığı</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="closedWitness" value="${esc(it.closedWitness)}" placeholder="Ad soyad / unvan"></label>` +
+            `<label class="seg-field"><span>Yeni mühür / ambalaj no</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="newSeal" value="${esc(it.newSeal)}" placeholder="Varsa"></label>` +
+            `</div><div class="seg-row2">` +
+            `<label class="seg-field span-2"><span>Kapatma notu</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="closingNote" value="${esc(it.closingNote)}" placeholder="Kapatma durumu, mühür notu"></label>` +
+            `</div>` +
             `</div>`
           );
         })
@@ -3096,6 +3147,15 @@ function renderPhysicalForm() {
     field('Açan (bilirkişi)', 'root', 'openedBy', pf.openedBy, { placeholder: 'Ad soyad' }) +
     field('Tanık', 'root', 'witness', pf.witness, { placeholder: 'Ad soyad / unvan' }) +
     field('Not', 'root', 'openingNote', pf.openingNote, { wide: true, textarea: true, placeholder: 'Zarfın durumu, mühür no, sayım notu' }) +
+    `</div>` +
+    `<div class="form-grid three">` +
+    field('Kapatıldığı tarih ve saat', 'root', 'closedAt', pf.closedAt, { type: 'datetime-local' }) +
+    `</div>` +
+    `<div class="form-grid two">` +
+    field('Kapatan (bilirkişi)', 'root', 'closedBy', pf.closedBy, { placeholder: 'Ad soyad' }) +
+    field('Kapatma tanığı', 'root', 'closedWitness', pf.closedWitness, { placeholder: 'Ad soyad / unvan' }) +
+    field('Yeni mühür / ambalaj no', 'root', 'newSeal', pf.newSeal, { placeholder: 'Varsa' }) +
+    field('Kapatma notu', 'root', 'closingNote', pf.closingNote, { placeholder: 'Kapatma durumu, mühür notu' }) +
     `</div>` +
     `<div class="form-divider"></div>` +
     `<div class="form-section-title"><span>a</span><div><h3>Fizikî materyaller</h3><p>USB, CD, DVD, harici disk, mühürlü zarf… Her biri ayrı satır. İçerikleri burada analiz edilmez.</p></div></div>` +
@@ -11672,7 +11732,13 @@ function acquisitionRows(c) {
       d.model || '—',
       d.label || '—',
       d.serial || '—',
-      delilCopyTypeLabel(meth.copyType),
+      [
+        delilCopyTypeLabel(meth.copyType),
+        meth.hardwareWriteBlocker ? 'write-blocker: evet' : 'write-blocker: hayır',
+        meth.readOnly ? 'salt-okunur' : ''
+      ]
+        .filter(Boolean)
+        .join(' · '),
       delilToolText(meth.tool),
       opCell,
       a.acquiredAt ? niceDate(String(a.acquiredAt).slice(0, 10)) : '—',
@@ -15554,6 +15620,8 @@ function reportBlockRenders(c, key) {
   switch (key) {
     case 'embeddedInfo':
       return !!(c.report && c.report.includeEmbedded) && embeddedRows(c).length > 0;
+    case 'packagingRecord':
+      return hasPackagingRecord(c);
     case 'acquisition':
       return acquisitionRows(c).length > 0;
     case 'answers':
@@ -15584,6 +15652,8 @@ function reportBlockEmptyReason(c, key) {
       return c.report && c.report.includeEmbedded
         ? 'Gömülü metadata bulunamadı.'
         : 'Gömülü metadata “rapora dahil” seçilmedi.';
+    case 'packagingRecord':
+      return 'Zarf/ambalaj açma veya kapatma kaydı yok.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -16454,8 +16524,8 @@ function materialSummaryLines(c) {
     if (show('condition') && it.condition) bits.push(it.condition);
     if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
     push(1, `• ${bits.join(' · ')}`);
-    const mat = mats.get(it.materialId);
-    if (show('related') && mat) push(2, `→ ilgili ses kaydı: ${reportRecordName(c, mat)}`);
+    const linked = linkedRecordNames(c, it);
+    if (show('related') && linked.length) push(2, `→ ilgili kayıt: ${linked.join(', ')}`);
   }
   for (const d of Array.isArray(c && c.disks) ? c.disks : []) {
     const dev = (d && d.device) || {};
@@ -16566,11 +16636,68 @@ function physicalReturnRows(c) {
   if (counts.missing) rows.push(['Uyarı', REPORT_TEXT.physicalMissingWarning]);
   return rows;
 }
+// Fizikî materyalin bağlı olduğu kayıtlar: tekil `materialId` veya dijital
+// ortam (`diskId`) üzerinden çoklu. Rapor "İLGİLİ KAYIT" sütununu besler.
+function linkedRecordNames(c, it) {
+  const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
+  const out = [];
+  const addMat = (id) => {
+    const m = mats.get(id);
+    if (!m) return;
+    const n = reportRecordName(c, m);
+    if (!out.includes(n)) out.push(n);
+  };
+  if (it && it.materialId) addMat(it.materialId);
+  if (it && it.diskId) {
+    const disk = ((c && c.disks) || []).find((d) => d && d.id === it.diskId);
+    if (disk) for (const f of disk.files || []) if (f && f.materialId) addMat(f.materialId);
+    for (const m of (c && c.materials) || []) {
+      if (m && m.origin && m.origin.acquisition && m.origin.acquisition.diskId === it.diskId) addMat(m.id);
+    }
+  }
+  return out;
+}
+function packagingRootRows(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const rows = [];
+  const add = (label, value) => {
+    const v = String(value == null ? '' : value).trim();
+    if (v) rows.push([label, v]);
+  };
+  add('Zarf/ambalajın açıldığı tarih ve saat', pf.openedAt ? niceDateTime(pf.openedAt) : '');
+  add('Açan (bilirkişi)', pf.openedBy);
+  add('Tanık', pf.witness);
+  add('Açma notu', pf.openingNote);
+  add('Kapatıldığı tarih ve saat', pf.closedAt ? niceDateTime(pf.closedAt) : '');
+  add('Kapatan (bilirkişi)', pf.closedBy);
+  add('Kapatma tanığı', pf.closedWitness);
+  add('Yeni mühür / ambalaj no', pf.newSeal);
+  add('Kapatma notu', pf.closingNote);
+  return rows;
+}
+function packagingItemRows(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  return pf.items.map((it, i) => [
+    String(i + 1),
+    PHYSICAL_ITEM_LABEL[it.type] || it.type,
+    pfText(it.label),
+    pfText(it.seal),
+    it.opened ? 'Evet' : 'Hayır',
+    it.closedAt ? niceDateTime(it.closedAt) : '—',
+    pfText(it.closedBy),
+    pfText(it.newSeal),
+    pfText(it.closingNote)
+  ]);
+}
+function hasPackagingRecord(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (packagingRootRows(c).length) return true;
+  return (pf.items || []).some((it) => it.opened || it.closedAt || it.closedBy || it.newSeal || it.closingNote);
+}
 function physicalItemRows(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
-  const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
   return pf.items.map((it, i) => {
-    const mat = it.materialId ? mats.get(it.materialId) : null;
+    const linked = linkedRecordNames(c, it);
     return [
       String(i + 1),
       PHYSICAL_ITEM_LABEL[it.type] || it.type,
@@ -16578,7 +16705,7 @@ function physicalItemRows(c) {
       pfText(it.serial),
       pfText(it.seal),
       pfText(it.condition),
-      it.related ? (mat ? `Evet · ${reportRecordName(c, mat)}` : 'Evet') : 'Hayır',
+      linked.length ? linked.join(', ') : it.related ? 'Evet' : 'Hayır',
       physicalItemStateText(it)
     ];
   });
@@ -16711,6 +16838,99 @@ function physicalTutanakBlocks(c, kind) {
 }
 // Kayıt bölümlerinin içeriği (teslim, envanter, günlük, gösterim anahtarı,
 // kontrol listesi, dayanaklar). Üç çıktı bu tek kaynaktan beslenir.
+// Delil zinciri kronolojisi: mevcut kayıtlı tarihlerden TÜRETİLİR; yeni alan
+// gerekmez. Eksik tarih uydurulmaz, “—” yazılır ve sıralamada sona düşer.
+function caseChronologyRows(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const rows = [];
+  const push = (at, event, actor, record, detail) =>
+    rows.push([String(at || ''), event, String(actor || ''), String(record || ''), String(detail || '')]);
+  const h = pf.handover || {};
+  if (h.delivered || h.at) {
+    push(
+      h.at,
+      'Fizikî dosya teslim alındı',
+      [h.deliveredBy, h.receivedBy].filter(Boolean).join(' · '),
+      '',
+      [h.folders ? `${h.folders} klasör/cilt` : '', h.pages ? `${h.pages} sayfa` : ''].filter(Boolean).join(' · ')
+    );
+  }
+  if (pf.openedAt || pf.openedBy) {
+    push(
+      pf.openedAt,
+      'Zarf/ambalaj açıldı',
+      [pf.openedBy, pf.witness ? `tanık: ${pf.witness}` : ''].filter(Boolean).join(' · '),
+      '',
+      pf.openingNote
+    );
+  }
+  for (const m of (c && c.materials) || []) {
+    const a = m.origin && m.origin.acquisition;
+    if (a && (a.acquiredAt || (a.operator && a.operator.name))) {
+      push(
+        a.acquiredAt,
+        'Delil edinildi',
+        [a.operator && a.operator.name, a.operator && a.operator.registry].filter(Boolean).join(' · '),
+        reportRecordName(c, m),
+        [
+          delilCopyTypeLabel(a.method && a.method.copyType),
+          delilToolText(a.method && a.method.tool),
+          a.method && a.method.hardwareWriteBlocker ? 'write-blocker: evet' : ''
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      );
+    }
+    if (m.addedAt) push(m.addedAt, 'Dosyaya eklendi', '', reportRecordName(c, m), '');
+    if (m.transcribedAt)
+      push(m.transcribedAt, 'Çözümleme tamamlandı', '', reportRecordName(c, m), `${(m.segments || []).length} bölüm`);
+  }
+  if (c && c.report && c.report.date) push(c.report.date, 'Rapor tarihi', '', (c.report && c.report.no) || '', '');
+  if (pf.closedAt || pf.closedBy) {
+    push(
+      pf.closedAt,
+      'Zarf/ambalaj kapatıldı / yeniden mühürlendi',
+      [pf.closedBy, pf.closedWitness ? `tanık: ${pf.closedWitness}` : ''].filter(Boolean).join(' · '),
+      '',
+      [pf.newSeal ? `yeni mühür: ${pf.newSeal}` : '', pf.closingNote].filter(Boolean).join(' · ')
+    );
+  }
+  const r = pf.return || {};
+  if (pf.returned || r.at) {
+    push(r.at, 'Fizikî dosya iade edildi', [r.returnedBy, r.receivedBy].filter(Boolean).join(' · '), '', r.note);
+  }
+  const uy = (c && c.uyapReceipt) || {};
+  if (uy.at || uy.portalNo) {
+    push(
+      uy.at,
+      'UYAP’a gönderildi / takdim edildi',
+      '',
+      uy.fileName,
+      [uy.docType, uy.portalNo ? `portal no: ${uy.portalNo}` : ''].filter(Boolean).join(' · ')
+    );
+  }
+  if (c && c.archivedAt) push(c.archivedAt, 'Dosya arşivlendi', '', '', '');
+  const ordered = rows
+    .map((row, i) => {
+      const ms = Date.parse(row[0]);
+      // Yalnız tarih (saat yok) verilen olay gün sonuna yerleşir; uydurma saat
+      // yazılmaz, yalnız sıralama netleşir.
+      const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(row[0]);
+      return { row, i, ms: Number.isFinite(ms) && dateOnly ? ms + 86399000 : ms };
+    })
+    .sort((a, b) => {
+      const av = Number.isFinite(a.ms) ? a.ms : Infinity;
+      const bv = Number.isFinite(b.ms) ? b.ms : Infinity;
+      return av === bv ? a.i - b.i : av - bv;
+    });
+  return ordered.map(({ row }) => [
+    row[0] ? niceDateTime(row[0]) : '—',
+    row[1] || '—',
+    row[2] || '—',
+    row[3] || '—',
+    row[4] || '—'
+  ]);
+}
 function recordSectionDefs(c) {
   const materials = c.materials || [];
   const logRows = [];
@@ -17026,6 +17246,17 @@ function narrativeParagraphs(text) {
   if (!s) return [];
   const parts = /\n\s*\n/.test(s) ? s.split(/\n\s*\n/) : s.split(/\n/);
   return parts.map((x) => x.trim()).filter(Boolean);
+}
+// Mahkemeye "uzman gerçekten kontrol etti mi?" sorusunun tek satırlık cevabı.
+function reviewSummaryText(c) {
+  const f = narrativeFacts(c);
+  if (!f.segmentCount) return '';
+  const r = f.review || {};
+  return (
+    `Kontrol durumu: ${f.segmentCount} bölümün ${r.approved || 0} tanesi onaylandı; ` +
+    `${r.inaudible || 0} anlaşılmadı, ${r.ambiguous || 0} belirsiz, ${r.relisten || 0} yeniden dinlenecek, ` +
+    `${r.pending || 0} kontrol bekliyor.`
+  );
 }
 // SINIRLILIK: yalnız ölçülmüş/gerçekleşmiş kalemler. Ölçüm yoksa satır yok.
 function limitsMeasuredLines(c) {
@@ -18731,7 +18962,13 @@ function renderReport() {
             .map((p) => `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`)
             .join('')
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${body}</div>`;
+      const idRows = reportIdentityRows(c);
+      const idTable = idRows.length
+        ? `<table class="paper-table cover-fields"><tbody>${idRows
+            .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
+            .join('')}</tbody></table>`
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('s1'))}</h3>${idTable}${body}</div>`;
     },
     s2: () => {
       let out = `<div class="paper-section"><h3>${esc(H('s2'))}</h3>`;
@@ -18762,6 +18999,23 @@ function renderReport() {
           (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT))
         : '';
       return `<div class="paper-section"><h3>${esc(H('origin'))}</h3><p>${esc(REPORT_TEXT.originIntro)}</p>${body}<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>${ftHtml}</div>`;
+    },
+    packagingRecord: () => {
+      const root = packagingRootRows(c);
+      const items = packagingItemRows(c);
+      const showItems = items.length && (root.length || hasPackagingRecord(c));
+      if (!root.length && !showItems) return '';
+      const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
+      const rootTable = root.length
+        ? `<table class="paper-table cover-fields"><tbody>${root
+            .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
+            .join('')}</tbody></table>`
+        : '';
+      const itemHtml = showItems
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.packagingItemHeading)}</b></p>` +
+          (itemT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(itemT))
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3><p>${esc(REPORT_TEXT.packagingIntro)}</p>${rootTable}${itemHtml}<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p></div>`;
     },
     embeddedInfo: () => {
       const embRows = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
@@ -18815,7 +19069,7 @@ function renderReport() {
     },
     s5: () => {
       const s5sub = reportSubHeadings(c);
-      let out = `<div class="paper-section"><h3>${esc(H('s5'))}</h3><h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>`;
+      let out = `<div class="paper-section"><h3>${esc(H('s5'))}</h3><h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
       if (materials.length) {
         for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
@@ -18924,7 +19178,16 @@ function renderReport() {
         : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${tree}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
     },
-    custodyLog: () => `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${recordBlockHtml(c, 'custodyLog')}</div>`,
+    custodyLog: () => {
+      const chRows = caseChronologyRows(c);
+      const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
+      const chHtml = chRows.length
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.chronologyHeading)}</b></p><p class="paper-muted">${esc(REPORT_TEXT.chronologyIntro)}</p>` +
+          (chT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(chT)) +
+          `<p class="paper-muted"><b>${esc(REPORT_TEXT.materialLogHeading)}</b></p>`
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${chHtml}${recordBlockHtml(c, 'custodyLog')}</div>`;
+    },
     notationKey: () => `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3><p>${esc(REPORT_TEXT.notationKeyIntro)}</p>${recordBlockHtml(c, 'notationKey')}</div>`,
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
     signature: () => {
@@ -19235,8 +19498,10 @@ function docxXml(c) {
   const blocks = {
     s1: () => {
       const parts = assignmentSectionParts(c);
+      const idRows = reportIdentityRows(c);
       return (
         headingXml(H('s1')) +
+        (idRows.length ? wTable(idRows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
         (parts.length
           ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
           : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
@@ -19289,6 +19554,25 @@ function docxXml(c) {
               ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
               : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true }))
           : '')
+      );
+    },
+    packagingRecord: () => {
+      const root = packagingRootRows(c);
+      const items = packagingItemRows(c);
+      const showItems = items.length && (root.length || hasPackagingRecord(c));
+      if (!root.length && !showItems) return '';
+      const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
+      return (
+        headingXml(H('packagingRecord')) +
+        wP(REPORT_TEXT.packagingIntro, { keep: true }) +
+        (root.length ? wTable(root, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (showItems
+          ? wP(REPORT_TEXT.packagingItemHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            (itemT.empty
+              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+              : wTable([[...itemT.headers], ...itemT.rows], { widths: itemT.widths, header: true, keepLast: true }))
+          : '') +
+        wP(REPORT_TEXT.packagingNote, { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
     embeddedInfo: () => {
@@ -19370,7 +19654,7 @@ function docxXml(c) {
     },
     s5: () => {
       const s5sub = reportSubHeadings(c);
-      let out = headingXml(H('s5')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true });
+      let out = headingXml(H('s5')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) + (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
       for (let i = 0; i < c.materials.length; i++) {
         const m = c.materials[i];
         // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
@@ -19505,7 +19789,23 @@ function docxXml(c) {
         wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
       );
     },
-    custodyLog: () => headingXml(H('custodyLog')) + wP(REPORT_TEXT.custodyLogIntro, { keep: true }) + recordBlockXml(c, 'custodyLog'),
+    custodyLog: () => {
+      const chRows = caseChronologyRows(c);
+      const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
+      return (
+        headingXml(H('custodyLog')) +
+        wP(REPORT_TEXT.custodyLogIntro, { keep: true }) +
+        (chRows.length
+          ? wP(REPORT_TEXT.chronologyHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            wP(REPORT_TEXT.chronologyIntro, { color: '74869A', size: 17, italic: true, keepLines: true }) +
+            (chT.empty
+              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+              : wTable([[...chT.headers], ...chT.rows], { widths: chT.widths, header: true, keepLast: true })) +
+            wP(REPORT_TEXT.materialLogHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true })
+          : '') +
+        recordBlockXml(c, 'custodyLog')
+      );
+    },
     notationKey: () => headingXml(H('notationKey')) + wP(REPORT_TEXT.notationKeyIntro, { keep: true }) + recordBlockXml(c, 'notationKey'),
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
     signature: () => {
@@ -19880,6 +20180,8 @@ async function udfDocument(opts = {}) {
   const blocks = {
     s1: () => {
       el.push(h(H('s1')));
+      const idRows = reportIdentityRows(c);
+      if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
       const parts = assignmentSectionParts(c);
       if (parts.length) {
         for (const p of parts) el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
@@ -19925,6 +20227,25 @@ async function udfDocument(opts = {}) {
         if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
         else el.push(table([[...ftT.headers], ...ftT.rows], ftT.widths, { header: true }));
       }
+    },
+    packagingRecord: () => {
+      const root = packagingRootRows(c);
+      const items = packagingItemRows(c);
+      const showItems = items.length && (root.length || hasPackagingRecord(c));
+      if (!root.length && !showItems) return;
+      el.push(h(H('packagingRecord')));
+      el.push(paragraph(REPORT_TEXT.packagingIntro, { size: 10 }));
+      if (root.length) el.push(table(root, [170, 340], { header: false, shadeFirstCol: true }));
+      if (showItems) {
+        el.push(paragraph(REPORT_TEXT.packagingItemHeading, { size: 9, bold: true, after: 3 }));
+        const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
+        el.push(
+          itemT.empty
+            ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
+            : table([[...itemT.headers], ...itemT.rows], itemT.widths, { header: true })
+        );
+      }
+      el.push(paragraph(REPORT_TEXT.packagingNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     embeddedInfo: () => {
       const uEmb = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
@@ -19998,6 +20319,7 @@ async function udfDocument(opts = {}) {
       el.push(h(H('s5')));
       el.push(paragraph(s5sub.s51, { size: 12, bold: true, color: 'mid', before: 5, after: 4 }));
       el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
       if (c.materials?.length) {
         c.materials.forEach((m, i) => {
           el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
@@ -20154,6 +20476,18 @@ async function udfDocument(opts = {}) {
     custodyLog: () => {
       el.push(h(H('custodyLog')));
       el.push(paragraph(REPORT_TEXT.custodyLogIntro, { size: 10 }));
+      const chRows = caseChronologyRows(c);
+      const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
+      if (chRows.length) {
+        el.push(paragraph(REPORT_TEXT.chronologyHeading, { size: 9, bold: true, after: 3 }));
+        el.push(paragraph(REPORT_TEXT.chronologyIntro, { size: 9, italic: true, color: 'muted', after: 7 }));
+        el.push(
+          chT.empty
+            ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
+            : table([[...chT.headers], ...chT.rows], chT.widths, { header: true })
+        );
+        el.push(paragraph(REPORT_TEXT.materialLogHeading, { size: 9, bold: true, after: 3 }));
+      }
       recordBlockUdf(c, 'custodyLog', el, { paragraph, paragraphLines, table });
     },
     notationKey: () => {
@@ -25680,6 +26014,16 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.423': {
+    title: 'Açma/kapatma tutanağı ve materyal bağı',
+    body:
+      'Fizikî dosya veya materyalin zarfı/ambalajı açılırken ve inceleme sonrası kapatılırken tarih, kapatan, tanık ve yeni mühür no yazılabilir. Bu bilgiler raporda ayrı “Zarf/Ambalaj Açma, Kapatma ve Mühürleme Tutanağı” bölümünde görünür; veri yoksa bölüm çizilmez, bilirkişi isterse kapatır. Fizikî materyal artık dijital ortama bağlanabilir: USB-01 → o ortamdaki KAYIT-01, KAYIT-02…; teslim tablosunda “İLGİLİ KAYIT” sütunu gerçek kayıt kodlarını gösterir. Kronolojiye açma/kapatma olayları da girer. Yeni mühür no eski mührün yerine geçer; ikisi de kayıtta korunur. Kanıt, deşifre ve onay değişmez.'
+  },
+  '2.422': {
+    title: 'Rapor künyesi ve delil zinciri görünür',
+    body:
+      'Rapor artık kendi künyesiyle başlar: mahkeme/merci, dosya no ve taraflar ilk bölümde yazar. “Zincirleme muhafaza / işlem günlüğü” bölümünün başında delil zinciri kronolojisi vardır: teslim, açma, edinim, çözümleme, rapor, iade ve UYAP takdimi tarih sırasıyla görünür; eksik zaman “—” olur. Bulgular girişinde kontrol/onay özeti (onaylandı, anlaşılmadı, belirsiz, yeniden dinlenecek, kontrol bekleyen) tek satırdır. Edinme tablosunda write-blocker ve salt-okunur bilgisi yazar. Kronoloji yeni kanıt üretmez; yalnız mevcut kayıtları sıralar. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.421': {
     title: 'Uçtan uca denetim düzeltmeleri',
     body:
@@ -25869,16 +26213,6 @@ const VERSION_NOTICES = {
     title: 'İskelet dümdüz tek liste',
     body:
       'Rapor iskeleti artık TEK DÜZ LİSTE: “Ön bölüm / Gövde / Ekler / İmza” grup başlıkları YOK, EKLER listesi YOK, “EK-N” rozeti ve “ekte basılıyor” yazısı YOK. Tüm bölümler alt alta tek listede; her satırda aç/kapa, yukarı/aşağı ve Düzenle var. Hepsi varsayılan KAPALI; neyi açıp kapatacağınızı ve sırasını siz belirlersiniz. Eke taşıma geçici olarak listede yok (rapor çıktısındaki EKLER aynen durur).'
-  },
-  '2.377': {
-    title: 'Tek düz liste + yeni dosya kapalı',
-    body:
-      'Rapor iskeleti artık TEK DÜZ LİSTE: her bölüm tek listede (ideal sırada). Eke taşınan bölüm aynı listede “EK-N” çipiyle görünür; alt öğe/iç içe (nesting) YOK — ek sıralarken “kaybolma” hatası kökten kalkar. Yeni dosya: TÜM bölümler varsayılan KAPALI başlar (rapor boş). İstediğinizi iskeletten açarsınız, istediğinizi sürükleyip EKLER’e taşırsınız; hepsi tek listede yukarı/aşağı taşınır. “Varsayılan düzen” düğmesi önerilen bölüm setini topluca açar. Mevcut dosyalarınızın görünürlüğü KORUNUR.'
-  },
-  '2.376': {
-    title: 'Eke atadım kayboldu — düzeltildi',
-    body:
-      'Bir bölümü EKLER’e taşıdığınızda (çekmecedeki düğme veya sürükleme) iskelet artık otomatik olarak o satıra kayar ve satır kısa süre parlar; böylece taşınan bölüm/ek gözden kaybolmaz. Ekleri ↑↓ ile sıralarken de taşınan ek görünür kalır. İçerik zaten kaybolmuyordu; satır listenin en altında kalıp görünmüyordu. Kanıt/metin/onay değişmez.'
   },
   '2.87': {
     title: 'Kayıt sorunu giderildi — çalışmanız artık kaydediliyor',

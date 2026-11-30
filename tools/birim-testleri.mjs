@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount',
+  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -3682,7 +3682,7 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     eq('satır cihaz (sürücü harfi yok)', rows[0][1], 'SanDisk');
     eq('satır etiket ayrı sütun', rows[0][2], '—');
     eq('satır seri no', rows[0][3], 'SN123');
-    eq('satır yöntem', rows[0][4], 'Mantıksal kopya');
+    eq('satır yöntem + write-blocker', rows[0][4], 'Mantıksal kopya · write-blocker: hayır · salt-okunur');
     // Eski paketler alet adını kendi yazar; kanıt tahrif edilmez.
     eq('eski paket araç adı korunur', rows[0][5], 'AKIS Edinme v1.0');
     // v2.212: operatör hücresi sicili taşır (Ad Soyad · Sicil).
@@ -3771,6 +3771,71 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     eq('oluşturulma biçimli', ftRow[1], '02.11.2023 14:33');
     eq('değiştirilme biçimli', ftRow[2], '03.11.2023 09:05');
     eq('erişim boş', ftRow[3], '—');
+
+    // --- v2.422: rapor künyesi (mahkeme, dosya no, taraflar) -------------
+    oc.court = 'Ankara 3. Sulh Ceza Mahkemesi';
+    oc.fileNo = '2026/214 E.';
+    oc.parties = { plaintiff: 'Ahmet Yılmaz', defendant: 'Mehmet Kaya' };
+    const idRows = T.reportIdentityRows(oc);
+    const idText = idRows.map((r) => r.join(': ')).join(' | ');
+    eq('künye mahkeme', idText.includes('Ankara 3. Sulh Ceza Mahkemesi'), true);
+    eq('künye dosya no', idText.includes('2026/214 E.'), true);
+    eq('künye taraf', idText.includes('Ahmet Yılmaz'), true);
+
+    // --- v2.422: delil zinciri kronolojisi ------------------------------
+    oc.physicalFile = {
+      handover: { delivered: true, at: '2026-11-30T14:00', deliveredBy: 'Kâtip', receivedBy: 'Bilirkişi' },
+      openedAt: '2026-11-30T14:10',
+      openedBy: 'Bilirkişi',
+      witness: 'Tanık',
+      returned: true,
+      return: { at: '2026-11-30T18:00', returnedBy: 'Bilirkişi', receivedBy: 'Kâtip' }
+    };
+    om.origin.acquisition = { ...om.origin.acquisition, acquiredAt: '2026-11-30T15:00' };
+    om.addedAt = '2026-11-30T15:10';
+    om.transcribedAt = '2026-11-30T16:00';
+    oc.report.date = '2026-11-30';
+    const chron = T.caseChronologyRows(oc);
+    const chronText = chron.map((r) => r.join(' | ')).join('\n');
+    eq('kronoloji teslim', /Fizikî dosya teslim alındı/.test(chronText), true);
+    eq('kronoloji açma', /Zarf\/ambalaj açıldı/.test(chronText), true);
+    eq('kronoloji edinim', /Delil edinildi/.test(chronText), true);
+    eq('kronoloji çözümleme', /Çözümleme tamamlandı/.test(chronText), true);
+    eq('kronoloji iade', /Fizikî dosya iade edildi/.test(chronText), true);
+    const teslimIdx = chron.findIndex((r) => r[1] === 'Fizikî dosya teslim alındı');
+    const iadeIdx = chron.findIndex((r) => r[1] === 'Fizikî dosya iade edildi');
+    eq('kronoloji tarih sırası', teslimIdx >= 0 && iadeIdx > teslimIdx, true);
+    eq('kronoloji eksik zaman —', T.caseChronologyRows(T.emptyCaseForTest({ id: 'ec' })).length, 0);
+
+    // --- v2.423: açma/kapatma ve materyal → çoklu kayıt bağı ------------
+    const pc = T.emptyCaseForTest({ id: 'pc' });
+    pc.physicalFile = {
+      openedAt: '2026-11-30T14:10',
+      openedBy: 'Bilirkişi',
+      witness: 'Tanık',
+      closedAt: '2026-11-30T17:00',
+      closedBy: 'Bilirkişi',
+      newSeal: 'YENI-01',
+      items: [{ id: 'i1', type: 'usb', label: 'USB-01', opened: true, closedAt: '2026-11-30T17:00', closedBy: 'Bilirkişi', newSeal: 'YENI-01' }]
+    };
+    eq('açma kaydı var', T.hasPackagingRecord(pc), true);
+    eq('açma kök satırı', T.packagingRootRows(pc).some((r) => r[0].includes('açıldığı')), true);
+    eq('kapatma kök satırı', T.packagingRootRows(pc).some((r) => r[0].includes('Kapatıldığı')), true);
+    eq('materyal kapatma mühür', T.packagingItemRows(pc)[0][7], 'YENI-01');
+    eq('açma kaydı yoksa bölüm yok', T.hasPackagingRecord(T.emptyCaseForTest({ id: 'pn' })), false);
+
+    const lc = T.emptyCaseForTest({ id: 'lc' });
+    lc.materials = [{ id: 'lm1', name: 'a.wav' }, { id: 'lm2', name: 'b.wav' }];
+    lc.disks = [{ id: 'ld1', files: [{ materialId: 'lm1' }, { materialId: 'lm2' }] }];
+    eq('disk bağı iki kayıt', T.linkedRecordNames(lc, { diskId: 'ld1' }).join(','), 'KAYIT-01,KAYIT-02');
+
+    // --- v2.422: onay/kontrol özeti ------------------------------------
+    const rs = T.reviewSummaryText({ materials: [{ id: 'rm', segments: [
+      { id: 's1', start: '00:00:00', end: '00:00:01', text: 'a', review: 'approved' },
+      { id: 's2', start: '00:00:01', end: '00:00:02', text: 'b', review: 'inaudible' }
+    ] }] });
+    eq('onay özeti toplam', /2 bölümün 1 tanesi onaylandı/.test(rs), true);
+    eq('onay özeti anlaşılmadı', /1 anlaşılmadı/.test(rs), true);
 
     // --- v2.213: envanter tablosu 7 ayrı sütun --------------------------
     const ic = T.emptyCaseForTest({ id: 'c4' });
@@ -5908,11 +5973,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 23', S.REPORT_SECTION_KEYS.length, 23);
+  eq('bölüm sayısı 24', S.REPORT_SECTION_KEYS.length, 24);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 22', S.REPORT_BODY_ORDER.length, 22);
+  eq('gövde sırası 23', S.REPORT_BODY_ORDER.length, 23);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -8260,7 +8325,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('özet zarf açmayı taşır', /Zarf açma\/sayım[\s\S]*açan: Örnek Bilirkişi[\s\S]*tanık: Zabıt Kâtibi Ayşe/.test(joined), true);
   eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
   eq('özet cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
-  eq('özet ilgili ses kaydı takma ad', joined.includes('→ ilgili ses kaydı: KAYIT-01'), true);
+  eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);
   eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), true);
   eq('özet dosya ağacı taşımaz', joined.includes('ses/'), false);
 
