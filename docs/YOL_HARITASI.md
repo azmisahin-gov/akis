@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.427.**
+yazılır. **Güncel sürüm: v2.428.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.427):** **v2.427 uygulandı** (kayıt başlığı eşitliği + 0 bayt).
-> v2.401–v2.426 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.428 `answers` (cevapsız soru metni + gerekçe).
+> **DURUM (mevcut v2.428):** **v2.428 uygulandı** (cevapsız soru gerekçesi).
+> v2.401–v2.427 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.429 `speakers` (bağlanmamış konuşmacı uyarısı).
 > Analiz ve öncelik listesi: `docs/RAPOR_BOLUM_ANALIZI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.428 — Cevapsız soru gerekçesiyle yazılır (TAMAMLANDI)
+- **Alan:** `question.noAnswerReason` + panelde “Cevap girilmediyse gerekçe”.
+- **Rapor:** “Cevap girilmemiştir.” + gerekçe; “henüz” yok; gerekçe yoksa dürüst metin.
+- **Uyarı:** rapor öncesi kontrolde cevapsız soru sayısı.
+- **Nöbetçi:** `rapor` (76), `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
 ## v2.427 — Kayıt başlığı üç çıktıda aynı; bozuk dosya açıkça yazar (TAMAMLANDI)
 - **Tek kaynak:** `recordMetaText(m)`; HTML/DOCX/UDF aynı ayırıcıyı kullanır.
 - **0 bayt:** `emptyRecordNote`; genel “henüz deşifre” cümlesi basılmaz.

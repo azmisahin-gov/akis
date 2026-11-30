@@ -2932,6 +2932,8 @@ export function normalizeQuestion(src = {}) {
     no: str(q.no),
     question: str(q.question),
     answer: str(q.answer),
+    // v2.428 — cevapsız sorunun GEREKÇESİ kullanıcı verisidir (kaybolmaz).
+    noAnswerReason: str(q.noAnswerReason),
     answerRev: Math.max(0, Math.floor(Number(q.answerRev) || 0)),
     evidence,
     // v2: `basis` serbest metindi → basisNote'a taşınır, kaybolmaz.

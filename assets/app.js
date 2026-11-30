@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.427';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.427';
-import { HELP_HTML } from './help-content.js?v=2.427';
+} from './schema.js?v=2.428';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.428';
+import { HELP_HTML } from './help-content.js?v=2.428';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.427';
+const APP_VERSION = '2.428';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -259,7 +259,11 @@ const REPORT_TEXT = {
     'Görevlendirme bilgisi, inceleme konusu ve kapsam/sınır bilgisi girilmemiştir.',
   noQuestionsText: 'Görevlendirme yazısında bilirkişiye soru yöneltilmemiştir.',
   defaultQuestion: 'Soru metni girilmemiştir.',
-  defaultAnswer: 'Bu soruya ilişkin teknik cevap henüz girilmemiştir.',
+  // v2.428 — cevapsız soru: son raporda "henüz" DENMEZ; gerekçe yazılır.
+  defaultAnswer: 'Bu soruya ilişkin cevap girilmemiştir.',
+  noAnswerText: 'Bu soruya ilişkin cevap girilmemiştir.',
+  noAnswerReasonLabel: 'Cevapsız kalma gerekçesi',
+  noAnswerReasonMissing: 'gerekçe belirtilmedi.',
   defaultBasis: 'Belirtilmemiş',
   defaultLimitations:
     'İncelemede karşılaşılan teknik sınırlılıklar varsa, somut kayıt ve zaman aralıklarıyla açıklanır.',
@@ -3578,6 +3582,13 @@ function clipText(text, n = 80) {
 // Soru dayanağı (v2.300): serbest not (`basisNote`) + yapılandırılmış bölüm
 // bağları (`evidence`) TEK metne çevrilir. Üç çıktı da bunu kullanır; böylece
 // HTML/DOCX/UDF aynı "Dayanak" metnini üretir. Bağ çözülemezse yazılmaz.
+// v2.428 — Cevap var mı? Tek ölçüt; üç çıktı ve uyarı aynı işlevi kullanır.
+function questionAnswered(q) {
+  return !!String((q && q.answer) || '').trim();
+}
+function answeredAnswerText(q) {
+  return questionAnswered(q) ? String(q.answer).trim() : REPORT_TEXT.noAnswerText;
+}
 function questionBasisText(c, q) {
   const note = String((q && (q.basisNote || q.basis)) || '').trim();
   const parts = [];
@@ -3717,6 +3728,7 @@ function renderQuestions() {
     div.innerHTML =
       `<label class="field"><span>${i + 1}. Soru</span><textarea rows="2" data-q="${i}" data-k="question" placeholder="Mahkemenin sorusu">${esc(q.question || '')}</textarea></label>` +
       `<label class="field"><span>Teknik cevap</span><textarea rows="3" data-q="${i}" data-k="answer" placeholder="Doğrulanmış teknik bulgulara dayalı cevap">${esc(q.answer || '')}</textarea></label>` +
+      `<label class="field"><span>Cevap girilmediyse gerekçe</span><input data-q="${i}" data-k="noAnswerReason" value="${esc(q.noAnswerReason || '')}" placeholder="Örn. kayıt anlaşılamadığı için cevaplanamadı"></label>` +
       `<label class="field"><span>Dayanak notu (serbest)</span><input data-q="${i}" data-k="basisNote" value="${esc(q.basisNote || q.basis || '')}" placeholder="Kayıt adı, zaman aralığı, kısa açıklama"></label>` +
       `<div class="field"><span>Dayanak bölümleri (zaman damgalı)</span><div class="q-ev-list">${questionEvidenceChipsHtml(c, q, i)}</div>` +
       `<div class="q-ev-add"><select data-q-ev-src="${i}" aria-label="Dayanak eklenecek bölüm">${optionsHtml}</select><button type="button" class="mini-button" data-q-ev-add="${i}">＋ Bölüm ekle</button></div>` +
@@ -19050,6 +19062,9 @@ function renderReport() {
   const anlasilmadi = allSegs.filter((s) => segReview(s) === 'inaudible').length;
   if (anlasilmadi)
     warnings.push(`${anlasilmadi} bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir.`);
+  // v2.428 — cevapsız soru sessiz geçmez: sayı ve yapılacak iş yazılır.
+  const unanswered = (c.questions || []).filter((q) => !questionAnswered(q)).length;
+  if (unanswered) warnings.push(`${unanswered} sorunun cevabı girilmedi; gerekçesi yazılmalı.`);
   if (materials.some((m) => m.languageWarning)) warnings.push(REPORT_TEXT.warnLanguage);
   if (materials.some((m) => m.hallucinationWarning)) warnings.push(REPORT_TEXT.warnHallucination);
   const blankSegs = allSegs.filter((s) => isHallucination(s.text)).length;
@@ -19242,7 +19257,11 @@ function renderReport() {
       let out = `<div class="paper-section"><h3>${esc(H('answers'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.answersIntro)}</p>`;
       for (let i = 0; i < c.questions.length; i++) {
         const q = c.questions[i];
-        out += `<h4>${na}.${i + 1}. ${esc(q.question || REPORT_TEXT.defaultQuestion)}</h4><p>${esc(q.answer || REPORT_TEXT.defaultAnswer)}</p><p class="paper-muted"><b>Dayanak:</b> ${esc(questionBasisText(c, q))}</p>`;
+        out += `<h4>${na}.${i + 1}. ${esc(q.question || REPORT_TEXT.defaultQuestion)}</h4><p>${esc(answeredAnswerText(q))}</p>` +
+          (questionAnswered(q)
+            ? ''
+            : `<p class="paper-muted"><b>${esc(REPORT_TEXT.noAnswerReasonLabel)}:</b> ${esc(String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing)}</p>`) +
+          `<p class="paper-muted"><b>Dayanak:</b> ${esc(questionBasisText(c, q))}</p>`;
       }
       return out + `</div>`;
     },
@@ -19840,7 +19859,14 @@ function docxXml(c) {
           after: 60,
           keep: true
         });
-        out += wP(q.answer || REPORT_TEXT.defaultAnswer);
+        out += wP(answeredAnswerText(q));
+        if (!questionAnswered(q))
+          out += wP(`${REPORT_TEXT.noAnswerReasonLabel}: ${String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing}`, {
+            color: '657D92',
+            size: 17,
+            italic: true,
+            keepLines: true
+          });
         out += wP(`Dayanak: ${questionBasisText(c, q)}`, { color: '657D92', size: 17, italic: true, keepLines: true });
       });
       return out;
@@ -20515,7 +20541,16 @@ async function udfDocument(opts = {}) {
             after: 3
           })
         );
-        el.push(paragraphLines(q.answer || REPORT_TEXT.defaultAnswer, { justify: true }));
+        el.push(paragraphLines(answeredAnswerText(q), { justify: true }));
+        if (!questionAnswered(q))
+          el.push(
+            paragraph(`${REPORT_TEXT.noAnswerReasonLabel}: ${String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing}`, {
+              size: 9,
+              italic: true,
+              color: 'muted',
+              after: 4
+            })
+          );
         el.push(
           paragraph(`Dayanak: ${questionBasisText(c, q)}`, {
             size: 9,
@@ -20779,7 +20814,8 @@ function isEmptyCase(c) {
   // yazılmış dosya "boş" sayılırsa kayda yazılmaz ve notlar SESSİZCE kaybolur
   // (v2.356'da ölçüldü). Boş metinli not dosyayı doldurmaz.
   if ((c.notebook || []).some((n) => String((n && n.text) || '').trim())) return false;
-  if ((c.questions || []).some((q) => String(q?.question || '').trim() || String(q?.answer || '').trim())) return false;
+  if ((c.questions || []).some((q) => String(q?.question || '').trim() || String(q?.answer || '').trim() || String(q?.noAnswerReason || '').trim()))
+    return false;
   const filled = [
     c.court,
     c.fileNo,
@@ -26160,6 +26196,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.428': {
+    title: 'Cevapsız soru gerekçesiyle yazılır',
+    body:
+      'Sorular panelinde yeni “Cevap girilmediyse gerekçe” alanı var. Cevabı boş bırakılan soru için rapor artık “Bu soruya ilişkin cevap girilmemiştir.” ve gerekçeyi yazar; “henüz” ifadesi kullanılmaz, gerekçe girilmemişse “gerekçe belirtilmedi.” denir. Cevapsız soru sayısı rapor öncesi kontrolde de görünür. Gerekçe dosya verisidir; pakete ve yedeğe girer. Kanıt, deşifre ve onay değişmez.'
+  },
   '2.427': {
     title: 'Kayıt başlığı üç çıktıda aynı; bozuk dosya açıkça yazar',
     body:

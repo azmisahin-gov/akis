@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.427.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.428.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.428 — Cevapsız soru gerekçesiyle yazılır
+
+**KULLANICI NE GÖRECEK:** Sorular panelinde yeni **“Cevap girilmediyse gerekçe”** alanı var. Cevabı boş bırakılan soru için rapor artık **“Bu soruya ilişkin cevap girilmemiştir.”** ve gerekçeyi yazar; **“henüz” ifadesi kullanılmaz**, gerekçe girilmemişse “gerekçe belirtilmedi.” denir. Cevapsız soru sayısı **rapor öncesi kontrolde** de görünür.
+
+- **Tek ölçüt:** `questionAnswered(q)`; üç çıktı ve uyarı aynı işlevi kullanır (`answeredAnswerText`).
+- **Yeni veri alanı:** `question.noAnswerReason` — normalize edilir, boş dosya ölçütüne girer (kaybolmaz).
+- **Kanıt:** `rapor` Senaryo 76 (üç çıktı + uyarı + normalize); `birim` (3042), `sema` (570), `tasarim`, `surum` yeşil.
+- **Sınır:** kanıt, deşifre ve onay değişmez; soru metni değiştirilmeden aktarılır.
 
 ## v2.427 — Kayıt başlığı üç çıktıda aynı; bozuk dosya açıkça yazar
 
