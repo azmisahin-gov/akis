@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.469'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.470'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.469">
-  <link rel="stylesheet" href="assets/app.css?v=2.469">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.470">
+  <link rel="stylesheet" href="assets/app.css?v=2.470">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.469">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.470">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.469"></script>
+  <script type="module" src="assets/app.js?v=2.470"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -171,7 +171,7 @@
           <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">İŞ AKIŞI</div><h3>Dosya akışı</h3></div><span class="subtle-pill" id="flowProgress">0/8 tamam</span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
             <div class="workflow-list">
               <button class="workflow-step" data-flow-target="case"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="physical"><span class="step-number">02</span><span><b>Fizikî dosya teslimi</b><small>Teslim tarihi, teslim eden, klasör/sayfa</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="physical"><span class="step-number">02</span><span><b>Fizikî teslim / UYAP</b><small>Fizikî dosya veya elektronik erişim</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
               <button class="workflow-step" data-flow-target="opening"><span class="step-number">03</span><span><b>Açma ve materyal sayımı</b><small>Zarf/ambalaj, mühür, USB/CD/DVD</small></span><span class="step-state" id="flowStep3">Bekliyor</span></button>
               <button class="workflow-step" data-flow-target="audio"><span class="step-number">04</span><span><b>Delil edinme</b><small>Edinim paketi ve dijital ortam</small></span><span class="step-state" id="flowStep4">Bekliyor</span></button>
               <button class="workflow-step" data-flow-target="audio"><span class="step-number">05</span><span><b>Çözümleme ve kontrol</b><small>Deşifre, onay, ölçüm</small></span><span class="step-state" id="flowStep5">Bekliyor</span></button>

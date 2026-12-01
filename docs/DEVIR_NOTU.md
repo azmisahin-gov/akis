@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.469** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3162 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.470** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3168 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.469** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.470** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -77,6 +77,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.467 | Kalem ↔ ortam bağı | Envanterde “fizikî kalem: 1. …”; iş akışı “N bağsız”; iki hazırlık önerisi |
 | v2.468 | Deliller kaynakları | “Ses” → “Deliller”; paket fizikî kaleme bağlanır; UYAP ortam türü; manuel “Diğer kaynak” |
 | v2.469 | Kaynak özeti | Fizikî kalem (bağlı/bağsız), dijital ortam, kayıt kaynak dağılımı; kayıt başlığında “Kaynak: …” |
+| v2.470 | UYAP akışı | İş akışı 2. adım “Fizikî teslim / UYAP”; UYAP-only dosyada 3–4. adımlar UYAP der |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

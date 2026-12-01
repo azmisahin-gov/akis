@@ -1624,6 +1624,7 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
   check('kaynak özeti kabı', /id="sourceSummary"/.test(html));
   check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
+  check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(html));
 }
 
 console.log('\n[2bh] Delil teslim zinciri ve alet deneyimi (v2.212)');

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.469.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.470.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.470 — İş akışı: fizikî teslim veya UYAP kaynağı
+
+**KULLANICI NE GÖRECEK:** Dosya akışının 2. adımı **“Fizikî teslim / UYAP”** oldu. UYAP’tan kayıt eklediyseniz 2. adım “N UYAP kaydı” der; fizikî materyal yoksa 3. adım “Gerekmiyor (UYAP)”, 4. adım “UYAP erişimi” olur. Adım tıklaması UYAP-only dosyada Deliller’e gider. Fizikî teslim akışı değişmez.
+
+- **İş akışı:** UYAP/elektronik erişim kaynak adımını tamamlar.
+- **Adım 2:** “Fizikî teslim / UYAP”.
+- **Sınır:** rapor metni ve üç çıktı değişmez; UYAP ortam türü köken tablosunda zaten görünür.
 
 ## v2.469 — Kaynak özeti ve kayıt kaynağı
 

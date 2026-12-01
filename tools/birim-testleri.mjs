@@ -6164,6 +6164,32 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('arşiv açık', f[7].done, false);
 }
 
+// [184d] v2.470 — UYAP/elektronik erişim kaynak adımını tamamlar.
+{
+  console.log('[184d] UYAP kaynak akışı (v2.470)');
+  const c = T.emptyCaseForTest({ id: 'flowUyap' });
+  c.court = 'Mahkeme';
+  c.fileNo = '2026/1';
+  c.expert = { name: 'Uzman' };
+  c.subject = 'Konu';
+  c.materials = [{
+    id: 'm1',
+    name: 'a.wav',
+    size: 1000,
+    origin: { mediumType: 'uyap' },
+    segments: [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'a', review: 'approved' }]
+  }];
+  c.report = { tech: { workstation: 'PC' } };
+  c.uyapReceipt = { at: '2026-11-30T12:00', portalNo: 'P-1' };
+  const f = T.flowSteps(c);
+  eq('UYAP kaynak tamam', f[1].done, true);
+  eq('UYAP kaynak durumu', /UYAP/.test(f[1].status), true);
+  eq('UYAP açma gerekmiyor', f[2].done, true);
+  eq('UYAP açma durumu', /Gerekmiyor/.test(f[2].status), true);
+  eq('UYAP edinim tamam', f[3].done, true);
+  eq('UYAP edinim durumu', /UYAP/.test(f[3].status), true);
+}
+
 // [134] v2.292 — Atanmamış bölüm kümeleme: eşik üstü gruplar; atama yapmaz.
 {
   console.log('[134] Konuşmacı gömme kümeleme (v2.292)');

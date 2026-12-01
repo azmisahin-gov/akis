@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.469';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.469';
-import { HELP_HTML } from './help-content.js?v=2.469';
+} from './schema.js?v=2.470';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.470';
+import { HELP_HTML } from './help-content.js?v=2.470';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.469';
+const APP_VERSION = '2.470';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3515,10 +3515,16 @@ function flowSteps(c) {
   ].filter(Boolean).length;
   const physicalOk = !!(pf.handover.delivered || pf.items.length);
   const openingOk = !!(pf.openedAt || pf.items.some((i) => i.opened));
+  // v2.470 — UYAP / elektronik erişim fizikî teslim değildir; kaynak adımını
+  // tamamlar. Fizikî materyal yoksa açma adımı "Gerekmiyor" olur.
+  const uyapCount = mats.filter((m) => m && m.origin && m.origin.mediumType === 'uyap').length;
+  const sourceOk = physicalOk || uyapCount > 0;
+  const openingDone = openingOk || (!physicalOk && uyapCount > 0);
   const acqCount =
     (c && Array.isArray(c.disks) ? c.disks.length : 0) ||
     mats.filter((m) => m && m.origin && m.origin.acquisition).length;
   const acqOk = acqCount > 0;
+  const acqDone = acqOk || uyapCount > 0;
   // v2.467 — Aynı cihaz iki yerde kalırsa rapor iki ayrı cihaz gibi görünür.
   // İş akışı, eşleşmeyen kalem/ortam varsa "bağsız" diye söyler (engellemez).
   const diskList = c && Array.isArray(c.disks) ? c.disks : [];
@@ -3541,9 +3547,9 @@ function flowSteps(c) {
   const archived = isArchivedCase(c);
   return [
     { n: 1, status: identityMissing ? `Eksik: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
-    { n: 2, status: physicalOk ? 'Teslim alındı' : 'Bekliyor', done: physicalOk, target: 'physical' },
-    { n: 3, status: openingOk ? `${pf.items.length} materyal` : 'Bekliyor', done: openingOk, target: 'opening' },
-    { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : 'Bekliyor', done: acqOk, target: 'audio' },
+    { n: 2, status: physicalOk ? 'Teslim alındı' : uyapCount ? `${uyapCount} UYAP kaydı` : 'Bekliyor', done: sourceOk, target: physicalOk ? 'physical' : 'audio' },
+    { n: 3, status: openingOk ? `${pf.items.length} materyal` : (!physicalOk && uyapCount ? 'Gerekmiyor (UYAP)' : 'Bekliyor'), done: openingDone, target: 'opening' },
+    { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : (uyapCount ? 'UYAP erişimi' : 'Bekliyor'), done: acqDone, target: 'audio' },
     {
       n: 5,
       status: f.segmentCount
@@ -26753,6 +26759,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.470': {
+    title: 'İş akışı: fizikî teslim veya UYAP',
+    body:
+      'Dosya akışının 2. adımı “Fizikî teslim / UYAP” oldu. UYAP’tan kayıt eklediyseniz 2. adım “N UYAP kaydı” der; fizikî materyal yoksa 3. adım “Gerekmiyor (UYAP)”, 4. adım “UYAP erişimi” olur. Fizikî teslim akışı değişmez; rapor metni aynı kalır.'
+  },
   '2.469': {
     title: 'Kaynak özeti ve kayıt kaynağı',
     body:
