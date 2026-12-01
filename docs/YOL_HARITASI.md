@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.462.**
+yazılır. **Güncel sürüm: v2.463.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.461):** **v2.461 uygulandı** (İmza ve alt bilgi bölümü).
-> v2.401–2.460 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.463):** **v2.463 uygulandı** (belge sayı ve liste tazeliği).
+> v2.401–2.462 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.463 — Belge sayı ve liste tazeliği (TAMAMLANDI)
+- **Belgeler:** README, OZELLIKLER, RAPOR_BOLUM_ANALIZI ve RAPOR_BOLUMLERI_PLANI'de rapor bölüm sayısı/listesi **27 kayda** (24 numaralı + 3 numarasız) çekildi.
+- **Künye:** README'deki listeye eksik **KÜNYE** eklendi.
+- **Sınır:** kod, rapor metni ve üç çıktı değişmedi; `birim` (3130), `rapor`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.462 — Teslim/açma tutanağı (TAMAMLANDI)
 - **Tutanak:** teslim/açma tutanağında iade sütunu yok; iade yalnız iade tutanağında.
 - **İade:** yeni mühür satırı (M-4) iade tablosunda.

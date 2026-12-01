@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.462.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.463.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.463 — Belge sayı ve liste tazeliği
+
+**KULLANICI NE GÖRECEK:** Rapor bölüm sayısı ve listesi artık tüm belgelerde aynı: **27 kayıt** = 24 numaralı bölüm + 3 numarasız (kapak, içindekiler, imza). README, özellik envanteri, analiz ve plan belgelerindeki eski “23 bölüm”, “25 bölüm” ve künyesiz listeler düzeltildi. Uygulama davranışı, rapor metni ve üç çıktı **değişmez**.
+
+- **README:** rapor bölüm listesi 27 kayda göre yenilendi; eksik **KÜNYE** eklendi.
+- **OZELLIKLER:** “23 bölüm” listesi 27 kayda göre düzeltildi; v2.412 tarihçesindeki “künye/içindekiler kaldırıldı” notu güncel yapıyla çelişmeyecek biçimde işaretlendi.
+- **Analiz/plan belgeleri:** “25 bölüm (24 gövde + imza)” ve “24 bölüm” ifadeleri güncel yapıya çekildi.
+- **Sınır:** kod, rapor metni ve test davranışı değişmedi; `bash tools/test.sh` yeşil.
 
 ## v2.462 — Teslim/açma tutanağı geçmişe dönük iade göstermez
 

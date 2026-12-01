@@ -6,7 +6,11 @@
 > **Kod değişmedi.** Yalnız okuma, ölçüm ve belgeleme yapıldı.
 >
 > **Durum:** v2.425 · `bash tools/test.sh` → **3039 birim + 570 şema** +
-> rapor/sürüm/tasarım yeşil · **25 bölüm (24 gövde + imza)** · üç çıktı aynı metni üretir.
+> rapor/sürüm/tasarım yeşil · üç çıktı aynı metni üretir.
+>
+> **Güncel yapı (v2.463):** **27 kayıt** — 24 numaralı bölüm + 3 numarasız
+> (kapak, içindekiler, imza). Aşağıdaki analiz o günkü 24 gövde + imza yapısına
+> göre yazılmıştır; kapak ve içindekiler sonradan isteğe bağlı bölüm olarak eklendi.
 >
 > **İlgili belgeler:** `docs/RAPOR_BOLUMLERI_PLANI.md` (devir planı),
 > `docs/METIN_ENVANTERI.md` (metin envanteri), `docs/MIMARI.md` (mimari).

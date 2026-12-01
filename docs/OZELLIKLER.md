@@ -1,4 +1,4 @@
-# Özellikler (v2.462 — mevcut durum)
+# Özellikler (v2.463 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -168,6 +168,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Ön bilgi bölümleri kaldırıldı (v2.412)
 
 - **Kaldırıldı:** rapor künyesi, raporun kısa özeti, içindekiler. Rapor doğrudan **1. bölümle** başlar.
+- **Güncel yapı (v2.431+):** künye yeniden ayrı ilk bölüm oldu; kapak ve içindekiler v2.433–v2.434'te isteğe bağlı, numarasız bölüm olarak geri geldi. Yukarıdaki satır v2.412 tarihçesidir.
 - **Bilgi korunur:** bilirkişi adı/unvanı/sicil/uzmanlık alanı ve tarafsızlık beyanı **imza bloğunda**; rapor no ve tarih üst/alt bilgide.
 - **Temizlik:** `REPORT_FIELD_DEFS` ve künye/özet alan görünürlüğü, “Künye düzeni” biçim seçeneği ve ön bölüm üreticileri kaldırıldı. **Tablo sütunları** ayarı duruyor.
 - **Bölüm sayısı 32**; imza bloğu varsayılan açık.
@@ -978,14 +979,15 @@ uzmanlık alanını gösterir.
 - **OpenOffice/LibreOffice tablo hizası (v2.260):** DOCX tablo hücresi yatay dolgusu
   **0** + paragraf girintisi (90) → **tablo kenarlığı metin marjıyla aynı hizada**;
   "sola çıkıntı" olmaz. (`rapor` 29.)
-- **Parametrik rapor — bölüm aç/kapa (v2.219; güncel yapı v2.413):** Rapor
-  görünümünde "Rapor bölümleri" paneli; **23 bölüm** (görevlendirme, sorular,
-  maddi unsurlar, yöntem, köken, gömülü bilgiler, delil edinme, bütünlük, kayıt
-  bazında bulgular ve deşifre, okuma metni, konuşmacılar, süreler, seviye,
-  cevaplar, sınırlılıklar, sonuç, teknik özellikler, teslim/iade, envanter,
-  işlem günlüğü, gösterim anahtarı, hukuki dayanaklar, imza) tek tek
-  açılır/kapatılır. Kapalı bölüm **üç çıktıya da** girmez. Tercih
-  `case.report.sections`'ta saklanır.
+- **Parametrik rapor — bölüm aç/kapa (v2.219; güncel yapı v2.463):** Rapor
+  görünümünde "Rapor bölümleri" paneli; **27 kayıt** (24 numaralı bölüm + 3
+  numarasız: kapak, içindekiler, imza) — kapak, içindekiler, künye,
+  görevlendirme, sorular, maddi unsurlar, yöntem, köken, zarf/ambalaj
+  açma-kapatma, gömülü bilgiler, delil edinme, bütünlük, kayıt bazında bulgular
+  ve deşifre, okuma metni, konuşmacılar, süreler, seviye, cevaplar,
+  sınırlılıklar, sonuç, teknik özellikler, teslim/iade, envanter, işlem günlüğü,
+  gösterim anahtarı, hukuki dayanaklar, imza — tek tek açılır/kapatılır. Kapalı
+  bölüm **üç çıktıya da** girmez. Tercih `case.report.sections`'ta saklanır.
 - **56.12 şablon bölümleri (v2.220; v2.412–v2.413'te kaldırıldı):** rapor
   künyesi, kısa özet, ses iyileştirme, ASR/yapay zekâ, görev alanı dışı beyan,
   gizlilik ve EK-1…EK-7 bölümleri rapora basılmaz. Veriler eski dosyalarda

@@ -5,7 +5,7 @@
 > **raporun çıktısını** (HTML/PDF, DOCX, UDF) mahkeme için en iyi hâle
 > getirmektir.
 >
-> **İlk oturumda kod değiştirilmez.** Önce 24 bölümün tamamı analiz edilir,
+> **İlk oturumda kod değiştirilmez.** Önce 27 kaydın tamamı analiz edilir,
 > bulgular `docs/RAPOR_BOLUM_ANALIZI.md` dosyasına yazılır ve kullanıcıya
 > sunulur. Uygulama, kullanıcı onayından sonra **bölüm bölüm** yapılır.
 
@@ -76,7 +76,7 @@ Her bölüm için şu başlıklarla ölçüm yapılır ve tabloya yazılır:
 
 ## 3. Çalışma akışı
 
-1. **Analiz oturumu (kod yok):** 24 bölümü yukarıdaki 10 soruyla incele;
+1. **Analiz oturumu (kod yok):** 27 kaydı yukarıdaki 10 soruyla incele;
    `docs/RAPOR_BOLUM_ANALIZI.md` üret; öncelik ve risk listesi çıkar.
 2. **Kullanıcıya sunum:** Bölüm bölüm öneri; hangi sırayla uygulanacağına karar.
 3. **Uygulama:** **Tek bölüm = tek sürüm** (v2.426, v2.427…). Her sürümde:
@@ -87,7 +87,7 @@ Her bölüm için şu başlıklarla ölçüm yapılır ve tabloya yazılır:
      YOL_HARITASI, AGENTS),
    - `bash tools/test.sh` yeşil,
    - commit + push + canlı doğrulama.
-4. **Bölüm sırası:** 1 → 24. Kullanıcı isterse bir bölümü atlar veya öne alır.
+4. **Bölüm sırası:** 1 → 27 (kapak, içindekiler ve imza numarasız). Kullanıcı isterse bir bölümü atlar veya öne alır.
 5. **Kapsam dışı:** UI süslemesi, yeni özellik çoğaltma. Odak: **rapor çıktısı**.
 
 ## 4. Bölüm bazlı ön notlar (analizde doğrulanacak)
@@ -140,7 +140,7 @@ Her bölüm için şu başlıklarla ölçüm yapılır ve tabloya yazılır:
 ## 6. Yeni oturumun ilk talimatı (kopyala-yapıştır)
 
 > AKİS deposunda **rapor bölümleri analizine** başla. Kod değiştirme.
-> `docs/RAPOR_BOLUMLERI_PLANI.md` dosyasını oku. 24 bölümü sunuş sırasıyla,
+> `docs/RAPOR_BOLUMLERI_PLANI.md` dosyasını oku. 27 kaydı sunuş sırasıyla,
 > her bölüm için 10 soruluk şablonla incele. Bulguları
 > `docs/RAPOR_BOLUM_ANALIZI.md` dosyasına yaz: amaç, veri kaynağı, bugünkü üç
 > çıktı, eksik/yanlış, özelleştirme, otomasyon, tablo/tasarım, mahkeme dili,

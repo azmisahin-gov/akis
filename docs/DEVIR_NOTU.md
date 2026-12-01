@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.462** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.463** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3130 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.462** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.463** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -70,6 +70,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.459 | `notationKey` | Denetim; ürün davranışı değişmedi |
 | v2.460 | `legalBasis` | Denetim; ürün davranışı değişmedi |
 | v2.461 | `signature` | DOCX imza varsayılan adı tek kaynak |
+| v2.463 | Belge tazeliği | README/özellik/analiz/plan: bölüm sayısı ve listesi 27 kayda çekildi; kod davranışı değişmedi |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

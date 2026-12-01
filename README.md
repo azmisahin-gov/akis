@@ -4,7 +4,7 @@ Bilirkişiler için ses kaydı inceleme, konuşma çözümleme (deşifre) ve rap
 hazırlama aracı. Tamamen tarayıcıda çalışır; Python veya Node.js kurulumu
 gerektirmez.
 
-**Sürüm:** v2.462 · **Lisans:** özel / kurumsal kullanım
+**Sürüm:** v2.463 · **Lisans:** özel / kurumsal kullanım
 
 > Sürüm numarası tek kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`.
 > Arayüzdeki etiket buradan yazılır. Her güncellemede bu değer, `CHANGELOG.md`
@@ -59,7 +59,7 @@ başlatır ve Microsoft Edge'i açar. Bu yol internet olmadan çalışmak içind
 - **Otomatik hazırlık:** çözümleme sonrası seviye, sessizlik ve (konuşmacı varsa) perde ölçümü; gömülü bilgiler için tek tık.
 - **Dijital delil güvenliği:** SHA-256, teknik envanter, delil işlem günlüğü,
   kayıt kökeni ve teslim zinciri.
-- **Rapor:** 23 bölüm (görevlendirme · sorular · maddi unsurlar · yöntem · köken · gömülü bilgiler · delil edinme · bütünlük · kayıt bazında bulgular ve deşifre · okuma metni · konuşmacılar · süreler · seviye · cevaplar · sınırlılıklar · sonuç · teknik özellikler · teslim/iade · envanter · işlem günlüğü · gösterim anahtarı · hukuki dayanaklar · imza), konuşmacı tabloları ve gözlem sütunu. UDF birincil, DOCX yardımcı çıktı.
+- **Rapor:** **27 kayıt** — 24 numaralı bölüm + 3 numarasız (kapak, içindekiler, imza): kapak · içindekiler · künye · görevlendirme · sorular · maddi unsurlar · yöntem · köken · zarf/ambalaj açma-kapatma · gömülü bilgiler · delil edinme · bütünlük · kayıt bazında bulgular ve deşifre · okuma metni · konuşmacılar · süreler · seviye · cevaplar · sınırlılıklar · sonuç · teknik özellikler · teslim/iade · envanter · işlem günlüğü · gösterim anahtarı · hukuki dayanaklar · imza; konuşmacı tabloları ve gözlem sütunu. UDF birincil, DOCX yardımcı çıktı.
 
 ## Belgeler
 
