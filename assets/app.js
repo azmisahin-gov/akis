@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.478';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.478';
-import { HELP_HTML } from './help-content.js?v=2.478';
+} from './schema.js?v=2.479';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.479';
+import { HELP_HTML } from './help-content.js?v=2.479';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.478';
+const APP_VERSION = '2.479';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2586,17 +2586,31 @@ function reportIdentityRows(c) {
     const v = String(value == null ? '' : value).trim();
     if (v) rows.push([label, v]);
   };
-  add((spec && spec.merci) || 'Mahkeme / merci', c && c.court);
+  const court = String((c && c.court) || '').trim();
+  const plaintiff = String(p.plaintiff || (c && c.plaintiff) || '').trim();
+  const sameParty =
+    !!court && !!plaintiff && court.toLocaleLowerCase('tr-TR') === plaintiff.toLocaleLowerCase('tr-TR');
+  add((spec && spec.merci) || 'Mahkeme / merci', court);
   add((spec && spec.fileNo) || 'Dosya no', c && c.fileNo);
   add('RAPOR NO', reportNoFor(c));
   add((spec && spec.subject) || 'Konu', c && c.subject);
   add((spec && spec.date) || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
-  add(roles.plaintiff || 'Taraf', p.plaintiff || (c && c.plaintiff));
+  // v2.479 — kurum profili: raporun sunulduğu kurum aynı zamanda talebi
+  // yapan taraftır. Aynı adı iki satırda yazmak yerine tek satır + açıklama.
+  if (!sameParty) add(roles.plaintiff || 'Taraf', plaintiff);
   add(roles.plaintiffCounsel || 'Vekil', p.plaintiffCounsel || (c && c.plaintiffCounsel));
   add(roles.defendant || 'Karşı taraf', p.defendant || (c && c.defendant));
   add(roles.defendantCounsel || 'Karşı taraf vekili', p.defendantCounsel || (c && c.defendantCounsel));
   add('İnceleme tarihi', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
   return rows;
+}
+function identitySamePartyText(c) {
+  if (!c || c.reportType !== 'kurum') return '';
+  const court = String(c.court || '').trim();
+  const plaintiff = String((c.parties && c.parties.plaintiff) || c.plaintiff || '').trim();
+  if (!court || !plaintiff) return '';
+  if (court.toLocaleLowerCase('tr-TR') !== plaintiff.toLocaleLowerCase('tr-TR')) return '';
+  return 'Raporun sunulduğu kurum aynı zamanda talebi yapan taraftır.';
 }
 // v2.430 — assignment: hangi ZORUNLU künye alanı boş? Etiketler rapor türünden gelir.
 function missingIdentityFields(c) {
@@ -14586,7 +14600,7 @@ const REPORT_TYPES = {
   kurum: {
     label: 'KURUM / KURULUŞ (mahkeme dışı)',
     heading: 'TEKNİK İNCELEME RAPORU',
-    merci: 'Kurum / Kuruluş',
+    merci: 'Raporun Sunulacağı Kurum / Kuruluş',
     fileNo: 'REFERANS NO',
     roles: {
       plaintiff: 'TALEP EDEN',
@@ -14600,6 +14614,14 @@ const REPORT_TYPES = {
     assignmentLabel: 'Talep yazısı',
     assignmentTerm: 'Talep',
     sectionTitles: { assignment: 'TALEP, İNCELEMENİN KONUSU VE SINIRLARI' },
+    // v2.479 — üst yazı ve eksik alan dili kurum profilini izler.
+    letterPossessive: 'Kurumunuzun',
+    letterAssignmentTerm: 'talep yazısı',
+    letterSubject: 'Teknik İnceleme Raporunun Sunulması',
+    letterReportLabel: 'Teknik İnceleme Raporu',
+    letterBodyIntro:
+      'Kurumunuzun talebi kapsamında hazırlanan teknik inceleme raporu EK-1 olarak sunulmaktadır.',
+    letterMissingCourt: 'Raporun Sunulacağı Kurum / Kuruluş',
     // Resmî yazışma değil: üst yazıda 'T.C.' basılmaz.
     republic: false
   }
@@ -18754,7 +18776,8 @@ const LETTER_TEXT = {
   reportAnnexLabel: 'Bilirkişi Raporu',
   defaultSectionsLabel: 'Bölüm eki',
   fallbackAnnexLabel: 'Ek',
-  referenceFromAssignment: (dateText) => `Mahkemenizin ${dateText} tarihli görevlendirme yazısı.`,
+  referenceFromAssignment: (dateText, spec) =>
+    `${(spec && spec.letterPossessive) || 'Mahkemenizin'} ${dateText} tarihli ${(spec && spec.letterAssignmentTerm) || 'görevlendirme yazısı'}.`,
   missing: {
     court: 'Mahkeme adı girilmedi — üst yazı yazılamaz.',
     fileNo: 'Dosya numarası girilmedi — üst yazı yazılamaz.',
@@ -18823,16 +18846,16 @@ function trSentenceCase(text) {
   return s ? s.charAt(0).toLocaleUpperCase('tr-TR') + s.slice(1) : '';
 }
 
-function letterAnnexLabel(item) {
+function letterAnnexLabel(item, c) {
   if (!item) return LETTER_TEXT.fallbackAnnexLabel;
-  if (item.kind === 'report') return LETTER_TEXT.reportAnnexLabel;
+  if (item.kind === 'report') return (c && reportTypeSpec(c.reportType).letterReportLabel) || LETTER_TEXT.reportAnnexLabel;
   if (item.kind === 'sections') return String(item.label || '').trim() || LETTER_TEXT.defaultSectionsLabel;
   return String(item.title || '').trim() || LETTER_TEXT.fallbackAnnexLabel;
 }
 
 /** Ek listesinde GÖRÜNEN ad: baş harfleri büyük (standart §2.3). */
-function letterAnnexDisplayLabel(a) {
-  return trTitleCase(letterAnnexLabel(a));
+function letterAnnexDisplayLabel(a, c) {
+  return trTitleCase(letterAnnexLabel(a, c));
 }
 
 /** EK listesi: numara TÜRETİLİR (bitişik), etiket tek kaynaktan. */
@@ -18842,8 +18865,8 @@ function letterAnnexRows(c) {
     kind: a.kind,
     key: a.key || '',
     no: a.no,
-    label: letterAnnexLabel(a),
-    display: letterAnnexDisplayLabel(a)
+    label: letterAnnexLabel(a, c),
+    display: letterAnnexDisplayLabel(a, c)
   }));
 }
 
@@ -18853,8 +18876,10 @@ function letterAnnexRows(c) {
  * ayrılmış paragraflar); varsayılanla BİRLEŞTİRİLMEZ.
  */
 function letterDefaultBody(c, annexRows) {
+  const spec = reportTypeSpec(c && c.reportType);
   const out = [
-    'Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır.'
+    spec.letterBodyIntro ||
+      'Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır.'
   ];
   const others = (annexRows || []).filter((x) => x.kind !== 'report');
   if (others.length) {
@@ -18869,6 +18894,7 @@ function letterDefaultBody(c, annexRows) {
  */
 function letterModel(c) {
   const L = normalizeLetter((c && c.letter) || {});
+  const spec = reportTypeSpec(c && c.reportType);
   const court = String((c && c.court) || '').trim();
   const fileNo = String((c && c.fileNo) || '').trim();
   const expert = String(((c && c.expert) || {}).name || '').trim();
@@ -18878,6 +18904,18 @@ function letterModel(c) {
   if (!court) missing.push('court');
   if (!fileNo) missing.push('fileNo');
   if (!expert) missing.push('expert');
+  const fileNoMissing =
+    spec.fileNo === 'REFERANS NO'
+      ? 'Referans numarası'
+      : spec.fileNo === 'SORUŞTURMA NO'
+        ? 'Soruşturma numarası'
+        : 'Dosya numarası';
+  const courtMissing = spec.letterMissingCourt || 'Mahkeme';
+  const missingLabels = {
+    court: { label: courtMissing, text: `${courtMissing} adı girilmedi — üst yazı yazılamaz.` },
+    fileNo: { label: fileNoMissing, text: `${fileNoMissing} girilmedi — üst yazı yazılamaz.` },
+    expert: { label: 'Bilirkişi adı', text: 'Bilirkişi adı girilmedi — üst yazı yazılamaz.' }
+  };
   const annexes = letterAnnexRows(c);
   const dateSrc = L.date || (c && c.report && c.report.date) || (c && c.reportDate) || '';
   const bodyRaw = String(L.bodyText || '').trim();
@@ -18894,18 +18932,24 @@ function letterModel(c) {
     L.showReference === false
       ? ''
       : String(L.referenceText || '').trim() ||
-        (assignmentDate ? LETTER_TEXT.referenceFromAssignment(niceDate(assignmentDate)) : '');
+        (assignmentDate ? LETTER_TEXT.referenceFromAssignment(niceDate(assignmentDate), spec) : '');
   return {
     ready: missing.length === 0,
     missing,
+    missingLabels,
     court,
     // v2.432 — kurum profilinde üst yazıda 'T.C.' basılmaz.
-    republic: reportTypeSpec(c && c.reportType).republic !== false,
+    republic: spec.republic !== false,
     // Muhatap TAMAMI BÜYÜK HARF (standart §2.2); elle yazılan değer korunur.
+    // v2.479 — kurumda nokta ile biten kısaltmada (A.Ş., Ltd. Şti.) otomatik
+    // yönelme eki risklidir; ad olduğu gibi yazılır. Diğer adlarda ek üretilir.
+    // Resmî makam satırı gerekiyorsa “Muhatap” alanına elle yazılır.
     courtLine: String(L.addressee || '').trim()
       ? String(L.addressee).trim()
-      : trDativeAttached(court.toLocaleUpperCase('tr-TR')),
-    subject: String(L.subject || '').trim() || LETTER_TEXT.subject,
+      : c && c.reportType === 'kurum' && /\.$/.test(court)
+        ? court
+        : trDativeAttached(court.toLocaleUpperCase('tr-TR')),
+    subject: String(L.subject || '').trim() || spec.letterSubject || LETTER_TEXT.subject,
     fileNo,
     reference,
     paragraphs,
@@ -18922,8 +18966,12 @@ function letterModel(c) {
 
 /** Eksik alanların nereye gidileceğini söyleyen satırlar (sessiz engel yok). */
 function letterMissingRows(m) {
-  const where = { court: 'Mahkeme', fileNo: 'Dosya numarası', expert: 'Bilirkişi adı' };
-  return (m.missing || []).map((k) => ({ key: k, label: where[k] || k, text: LETTER_TEXT.missing[k] || '' }));
+  const labels = (m && m.missingLabels) || {};
+  return (m.missing || []).map((k) => ({
+    key: k,
+    label: (labels[k] && labels[k].label) || k,
+    text: (labels[k] && labels[k].text) || LETTER_TEXT.missing[k] || ''
+  }));
 }
 
 /**
@@ -18998,10 +19046,10 @@ function renderLetterFields(c) {
       : '') +
     letterFieldHtml('Yer', 'place', L.place, { placeholder: 'ör. Antalya', title: 'Yazının altına yazılacak yer. Boşsa yalnız tarih yazılır.' }) +
     letterFieldHtml('Tarih', 'date', L.date, { type: 'date', title: 'Üst yazının kendi tarihi. Boşsa ilk açılışta BİR KEZ bugün yazılır ve kayda geçer; sonra değişmez.' }) +
-    letterFieldHtml('Konu', 'subject', L.subject, { placeholder: LETTER_TEXT.subject, title: 'Boşsa varsayılan konu yazılır.' }) +
+    letterFieldHtml('Konu', 'subject', L.subject, { placeholder: m.subject, title: 'Boşsa varsayılan konu yazılır.' }) +
     letterFieldHtml('Muhatap (isteğe bağlı)', 'addressee', L.addressee, {
-      placeholder: m.courtLine || 'Mahkeme adından üretilir',
-      title: 'Boş bırakılırsa mahkeme adından üretilir (kesme işaretsiz, bitişik ek).'
+      placeholder: m.courtLine || 'Muhatap adı',
+      title: 'Boş bırakılırsa dosyadaki merci/kurum adından üretilir. Özel kuruluşta resmî makam satırını buraya yazın.'
     }) +
     letterFieldHtml('İlgi (isteğe bağlı)', 'referenceText', L.referenceText, {
       placeholder: m.reference || 'Görevlendirme tarihinden üretilir',
@@ -19038,7 +19086,7 @@ function documentsZipName(c) {
 function deliveryDocuments(c) {
   const out = [{ key: 'letter', kind: 'letter', no: '—', label: 'Üst yazı' }];
   for (const a of letterAnnexNumbering(c && c.letterAnnexes)) {
-    out.push({ key: `annex:${a.no}`, kind: a.kind, no: a.no, label: letterAnnexLabel(a) });
+    out.push({ key: `annex:${a.no}`, kind: a.kind, no: a.no, label: letterAnnexLabel(a, c) });
   }
   return out;
 }
@@ -19104,7 +19152,7 @@ function annexFileName(c, a) {
   // v2.387 — dosya adı standardı: EK-01 (iki hane) + tarih (YYYY-MM-DD).
   const n = parseInt(String(a.no || '').replace(/\D+/g, ''), 10) || 1;
   const no = 'EK-' + String(n).padStart(2, '0');
-  return `${no}_${safeName(letterAnnexLabel(a))}_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
+  return `${no}_${safeName(letterAnnexLabel(a, c))}_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
 }
 
 /** EK-1 rapor adı: tek indirme ve ZIP aynı adı kullanır (v2.394). */
@@ -19163,7 +19211,7 @@ async function buildDocumentsZip(opts = {}) {
   if (wanted('letter')) await emit('—', 'letter', 'Üst yazı', { letter: true });
   for (const a of letterAnnexNumbering(c.letterAnnexes)) {
     if (!wanted(`annex:${a.no}`)) continue;
-    const label = letterAnnexLabel(a);
+    const label = letterAnnexLabel(a, c);
     if (a.kind === 'report') {
       await emit(a.no, 'report', label, {});
       continue;
@@ -19667,7 +19715,7 @@ function renderLetterAnnexes(c) {
           `<button type="button" class="la-btn" data-letter-annex-del="${esc(a.id)}" title="Eki kaldır" aria-label="Eki kaldır">×</button>`;
       return `<li data-annex-id="${esc(a.id)}" class="la-row${letterAnnexEditId === a.id ? ' is-editing' : ''}"><b>${esc(
         a.no
-      )}</b><span class="la-label">${esc(letterAnnexLabel(a))}</span><span class="la-tools">${tools}</span></li>`;
+      )}</b><span class="la-label">${esc(letterAnnexLabel(a, c))}</span><span class="la-tools">${tools}</span></li>`;
     })
     .join('');
   renderLetterAnnexEditor(c, rows);
@@ -20036,12 +20084,13 @@ function renderReport() {
     identity: () => {
       const rows = reportIdentityRows(c);
       const missing = missingIdentityText(c);
+      const sameParty = identitySamePartyText(c);
       const table = rows.length
         ? `<table class="paper-table cover-fields"><tbody>${rows
             .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
             .join('')}</tbody></table>`
         : '';
-      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${table}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${table}${sameParty ? `<p class="paper-muted">${esc(sameParty)}</p>` : ''}</div>`;
     },
     questions: () => {
       let out = `<div class="paper-section"><h3>${esc(H('questions'))}</h3>`;
@@ -20611,12 +20660,14 @@ function docxXml(c) {
     },
     identity: () => {
       const rows = reportIdentityRows(c);
+      const sameParty = identitySamePartyText(c);
       return (
         headingXml(H('identity')) +
         (missingIdentityText(c)
           ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
           : '') +
-        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '')
+        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
     assignment: () => {
@@ -21349,6 +21400,8 @@ async function udfDocument(opts = {}) {
         el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
       const idRows = reportIdentityRows(c);
       if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
+      const sameParty = identitySamePartyText(c);
+      if (sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     assignment: () => {
       el.push(h(H('assignment')));
@@ -25327,7 +25380,7 @@ async function confirmLetterOnlyDownload() {
     // Liste/odak bozulmasın: satır etiketini ve üst yazı kâğıdını tazele
     // (kâğıt ayrı düğümdedir; odak kaybolmaz).
     const row = document.querySelector(`#letterAnnexList [data-annex-id="${letterAnnexEditId}"] .la-label`);
-    if (row) row.textContent = letterAnnexLabel(a);
+    if (row) row.textContent = letterAnnexLabel(a, c);
     const paper = $('#letterPreview');
     if (paper) paper.innerHTML = letterPaperHtml(c);
   });
@@ -27268,6 +27321,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.479': {
+    title: 'Kurum profili ve üst yazı dili',
+    body:
+      'Mahkeme dışı bir kurum/şirket için rapor hazırlarken üst yazı artık “Mahkemenizin…” demiyor; “Kurumunuzun talebi kapsamında hazırlanan teknik inceleme raporu EK-1 olarak sunulmaktadır.” yazıyor. Konu “Teknik İnceleme Raporunun Sunulması”, EK-1 etiketi “Teknik İnceleme Raporu”, ilgi satırı “Kurumunuzun … tarihli talep yazısı” olur. Künyede raporun sunulduğu kurum ile talep eden aynı ise aynı ad iki kez yazılmaz; tek satır + “Raporun sunulduğu kurum aynı zamanda talebi yapan taraftır.” notu düşülür. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.478': {
     title: 'Maddi unsurlar: fizikî teslim; dijital içerik envanterde',
     body:

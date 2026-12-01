@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps',
+  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -9130,6 +9130,44 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuçta sıfır yok', /\b0\b/.test(conMixed), false);
   const lim = T.limitsMeasuredLines(make(['approved', 'approved', 'machine'])).join(' ');
   eq('sınırlılıkta makine taslağı', /1 bölüm otomatik çözümleme taslağıdır/.test(lim), true);
+}
+// [206] v2.479 — KURUM PROFİLİ: merci, talep eden tekrarı ve üst yazı dili.
+{
+  console.log('\n[206] Kurum profili ve üst yazı (v2.479)');
+  const c = T.emptyCaseForTest({
+    id: 'kurum1',
+    reportType: 'kurum',
+    court: 'Örnek Kurum A.Ş.',
+    fileNo: 'REF-2026-1',
+    expert: { name: 'Uzman Kişi', registryNo: '123' },
+    subject: 'İnceleme konusu.',
+    parties: { plaintiff: 'Örnek Kurum A.Ş.', defendant: 'Ali Veli' },
+    assignment: { date: '2026-10-12' },
+    report: { date: '2026-11-15' },
+    letter: { place: 'İstanbul' }
+  });
+  const rows = T.reportIdentityRows(c);
+  eq('kurum merci etiketi', rows[0][0], 'Raporun Sunulacağı Kurum / Kuruluş');
+  eq('aynı taraf iki kez yazılmaz', rows.filter((r) => r[0] === 'TALEP EDEN').length, 0);
+  eq('aynı taraf notu', T.identitySamePartyText(c), 'Raporun sunulduğu kurum aynı zamanda talebi yapan taraftır.');
+  const c2 = { ...c, parties: { plaintiff: 'Başka Kişi', defendant: 'Ali Veli' } };
+  eq('farklı taraf yazılır', T.reportIdentityRows(c2).some((r) => r[0] === 'TALEP EDEN'), true);
+  eq('farklı tarafta not yok', T.identitySamePartyText(c2), '');
+
+  const m = T.letterModel(c);
+  eq('kurum konu', m.subject, 'Teknik İnceleme Raporunun Sunulması');
+  eq('kurum muhatap (otomatik ek yok)', m.courtLine, 'Örnek Kurum A.Ş.');
+  eq('kurum gövde', /Kurumunuzun talebi kapsamında hazırlanan teknik inceleme raporu/.test(m.paragraphs[0]), true);
+  eq('kurum gövdede mahkeme yok', /Mahkemenizin/.test(m.paragraphs.join(' ')), false);
+  eq('kurum ilgi', /Kurumunuzun 12\.10\.2026 tarihli talep yazısı/.test(m.reference), true);
+  eq('kurum rapor etiketi', T.letterAnnexLabel({ kind: 'report' }, c), 'Teknik İnceleme Raporu');
+
+  const emptyK = T.emptyCaseForTest({ id: 'kE', reportType: 'kurum' });
+  const me = T.letterModel(emptyK);
+  const rowsM = T.letterMissingRows(me);
+  eq('kurum eksik merci etiketi', rowsM[0].label, 'Raporun Sunulacağı Kurum / Kuruluş');
+  eq('kurum eksik referans etiketi', rowsM[1].label, 'Referans numarası');
+  eq('kurum eksik metni', /adı girilmedi/.test(rowsM[0].text), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.478.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.479.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.479 — Kurum profili ve üst yazı dili
+
+**KULLANICI NE GÖRECEK:** Mahkeme dışı bir kurum/şirket için rapor hazırlarken üst yazı artık “Mahkemenizin…” demiyor; “Kurumunuzun talebi kapsamında hazırlanan teknik inceleme raporu EK-1 olarak sunulmaktadır.” yazıyor. Konu “Teknik İnceleme Raporunun Sunulması”, EK-1 etiketi “Teknik İnceleme Raporu”, ilgi satırı “Kurumunuzun … tarihli talep yazısı” olur. Künyede raporun sunulduğu kurum ile talep eden aynı ise aynı ad iki kez yazılmaz; tek satır + “Raporun sunulduğu kurum aynı zamanda talebi yapan taraftır.” notu düşülür.
+
+- **Merci etiketi:** kurumda “Raporun Sunulacağı Kurum / Kuruluş”.
+- **Eksik alan:** “Kurum / Kuruluş adı girilmedi”, “Referans numarası girilmedi”.
+- **Muhatap:** nokta ile biten kısaltmada (A.Ş., Ltd. Şti.) otomatik yönelme eki yapılmaz; resmî makam satırı “Muhatap” alanına yazılır.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız etiket ve üst yazı metni.
 
 ## v2.478 — Maddi unsurlar: yalnız fizikî teslim; dijital içerik envanterde
 

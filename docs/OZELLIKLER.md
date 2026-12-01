@@ -1,4 +1,4 @@
-# Özellikler (v2.478 — mevcut durum)
+# Özellikler (v2.479 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1488,16 +1488,22 @@ bilirkişi kimliği. Sabit “T.C.” satırı yoktur; yalnız dosya verisi bas�
 açıkken gövde numaraları **kaymaz** (1. KÜNYE, 2. GÖREVLENDİRME…). Üç çıktı aynı
 satırları basar; kapaktan sonra sayfa kırılır. Koruyan test: `rapor 81`, `birim`.
 
-## Kurum profili (v2.432)
+## Kurum profili (v2.432, üst yazı v2.479)
 
 Rapor yalnız mahkemelere değil **kurum/kuruluşa** da sunulabilir: “Rapor türü”
 listesine **Kurum / Kuruluş (mahkeme dışı)** eklendi. Bu profilde belge adı
-**TEKNİK İNCELEME RAPORU**, merci **Kurum / Kuruluş**, numara **REFERANS NO**,
+**TEKNİK İNCELEME RAPORU**, merci **Raporun Sunulacağı Kurum / Kuruluş**, numara **REFERANS NO**,
 taraflar **TALEP EDEN / İLGİLİ**, konu **İNCELEME KONUSU**, tarih **OLAY TARİHİ**
 olur; görevlendirme cümlesi **“Talep: …”** diye başlar ve bölüm başlığı
-**“TALEP, İNCELEMENİN KONUSU VE SINIRLARI”** olur. Üst yazıda **“T.C.” basılmaz**.
-Yeni veri alanı gerekmez; mevcut künye alanları kullanılır. Üç çıktı aynı
-etiketleri basar. Koruyan test: `rapor 80`, `sema` (tür listesi).
+**“TALEP, İNCELEMENİN KONUSU VE SINIRLARI”** olur. Üst yazıda **“T.C.” basılmaz**;
+gövde **“Kurumunuzun talebi kapsamında hazırlanan teknik inceleme raporu…”**,
+konu **“Teknik İnceleme Raporunun Sunulması”**, EK-1 etiketi **“Teknik İnceleme Raporu”**,
+ilgi satırı **“Kurumunuzun … tarihli talep yazısı”** olur. Raporun sunulduğu kurum
+talep edenle aynıysa aynı ad iki kez yazılmaz; “Raporun sunulduğu kurum aynı
+zamanda talebi yapan taraftır.” notu düşülür. Nokta ile biten kısaltmada (A.Ş.,
+Ltd. Şti.) otomatik yönelme eki yapılmaz; resmî makam satırı **Muhatap** alanına
+yazılır. Yeni veri alanı gerekmez; mevcut künye alanları kullanılır. Üç çıktı aynı
+etiketleri basar. Koruyan test: `rapor 80`, `sema` (tür listesi), `birim [206]`.
 
 ## Künye ayrı bölüm (v2.431)
 
