@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.464** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3126 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.465** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3136 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.464** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.465** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -72,6 +72,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.461 | `signature` | DOCX imza varsayılan adı tek kaynak |
 | v2.463 | Belge tazeliği | README/özellik/analiz/plan: bölüm sayısı ve listesi 27 kayda çekildi; kod davranışı değişmedi |
 | v2.464 | Varsayılan arşiv | `DEFAULT_ARCHIVED_SECTIONS = []`; yeni dosyada 27 bölüm açık ve ana raporda |
+| v2.465 | Maddi unsurlar | Fizikî dosya → kalem → kayıt; dijital ortam → içerik + kayıt; bağ yoksa “belirtilmedi” |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

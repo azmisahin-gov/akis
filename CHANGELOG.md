@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.464.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.465.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.465 — Maddi unsurlar: hiyerarşik ağaç ve dijital ortam kayıtları
+
+**KULLANICI NE GÖRECEK:** “Maddi unsurlar” bölümü artık daha düzenli bir ağaç: **Fizikî dosya → kalemler → ilgili kayıtlar** ve **Dijital ortam → ortam → içerik + ilgili kayıtlar**. Dijital ortamın hangi kayıtlara (KAYIT-01…) karşılık geldiği artık yazıyor. Bağ kurulmamışsa “ilgili kayıt: belirtilmedi” der; kayıt adı uydurulmaz. Fizikî dosya teslim alınmadıysa ortam satırı boşluğa asılı kalmaz. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+- **Hiyerarşi:** fizikî kalemler numaralı; dijital ortam ayrı başlık; içerik ve kayıtlar alt satır.
+- **Dijital ortam kayıtları:** dosya bağları ve edinim `diskId` üzerinden kayıt adları (KAYIT-01…) listelenir.
+- **Bağ yok hâli:** “→ ilgili kayıt: belirtilmedi”; sessiz boşluk ve uydurma ad yok.
+- **Sınır:** veri kaynağı, ölçüm ve diğer bölümler değişmedi.
 
 ## v2.464 — Yeni dosyada tüm bölümler açık (varsayılan arşiv kaldırıldı)
 

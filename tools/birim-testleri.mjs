@@ -8452,6 +8452,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);
   eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), true);
   eq('özet dosya ağacı taşımaz', joined.includes('ses/'), false);
+  // v2.465 — Hiyerarşi: kalemler numaralı; dijital ortam ayrı başlık + alt satır.
+  eq('fizikî kalem numaralı', /^  1\. USB flaş bellek/m.test(joined), true);
+  eq('dijital ortam başlığı ayrı satır', lines.includes('Dijital ortam'), true);
+  eq('dijital ortam kalemi numaralı', /^  1\. Kingston DataTraveler/m.test(joined), true);
+  eq('dijital ortam içerik alt satırı', joined.includes('→ içerik: 2 dosya · 1 ses'), true);
+  eq('bağlanmamış kalem belirtilmedi', joined.includes('→ ilgili kayıt: belirtilmedi'), true);
 
   // 3) Dizin ağacı "Dosya teknik envanteri" bölümünde: tüm dosyalar + boyut.
   const inv = T.caseInventoryTreeLines(c);
@@ -8518,6 +8524,34 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // Mevcut teslim/iade başlıkları BOZULMADI.
   eq('teslim tutanağı başlığı korunur', T.physicalTutanakTitle('handover'), 'FİZİKÎ DOSYA TESLİM TUTANAĞI');
   eq('iade tutanağı başlığı korunur', T.physicalTutanakTitle('return'), 'FİZİKÎ DOSYA İADE TUTANAĞI');
+}
+
+// [196b] v2.465 — Dijital ortam kayıtları: ilişkili/ilişkisiz hâl.
+{
+  console.log('\n[196b] Dijital ortam kayıtları (v2.465)');
+  const c = T.emptyCaseForTest({ id: 'pf465' });
+  c.materials = [
+    { id: 'm1', name: 'a.wav', fileName: 'a.wav' },
+    { id: 'm2', name: 'b.wav', fileName: 'b.wav' }
+  ];
+  c.physicalFile = { handover: { delivered: true, folders: '1' }, items: [{ id: 'pf1', type: 'usb', related: true, materialId: 'm1' }] };
+  c.disks = [{
+    id: 'dk1',
+    device: { model: 'Kingston', sizeBytes: 1000 },
+    files: [
+      { name: 'a.wav', role: 'audio', sizeBytes: 500, materialId: 'm1' },
+      { name: 'b.wav', role: 'audio', sizeBytes: 500, materialId: 'm2' }
+    ]
+  }];
+  const joined = T.materialSummaryLines(c).join('\n');
+  eq('fizikî kalem kaydı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);
+  eq('dijital ortam içeriği', joined.includes('→ içerik: 2 dosya · 2 ses'), true);
+  eq('dijital ortam kayıtları', joined.includes('→ ilgili kayıt: KAYIT-01, KAYIT-02'), true);
+  // İlişkisiz hâl: uydurma ad yok; açıkça "belirtilmedi" yazar.
+  c.disks[0].files = [{ name: 'a.wav', role: 'audio', sizeBytes: 500 }];
+  const unlinked = T.materialSummaryLines(c).join('\n');
+  eq('ilişkisiz ortam belirtilmedi', unlinked.includes('→ ilgili kayıt: belirtilmedi'), true);
+  eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(unlinked), false);
 }
 // [197] v2.403 — Terminoloji, başlık ve dil birliği.
 {

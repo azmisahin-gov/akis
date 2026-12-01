@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.464';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.464';
-import { HELP_HTML } from './help-content.js?v=2.464';
+} from './schema.js?v=2.465';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.465';
+import { HELP_HTML } from './help-content.js?v=2.465';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.464';
+const APP_VERSION = '2.465';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -16817,49 +16817,77 @@ function inventoryDisplayName(c, f) {
   if (f && (f.role === 'audio' || f.role === 'video')) return reportRecordNameByText(c, name);
   return name;
 }
+// Dijital ortamın bağlı kayıtları: dosya bağları + edinim kaydı (diskId).
+function linkedDiskRecordNames(c, d) {
+  const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
+  const out = [];
+  const addMat = (id) => {
+    const m = mats.get(id);
+    if (!m) return;
+    const n = reportRecordName(c, m);
+    if (!out.includes(n)) out.push(n);
+  };
+  for (const f of (d && d.files) || []) if (f && f.materialId) addMat(f.materialId);
+  for (const m of (c && c.materials) || []) {
+    if (m && m.origin && m.origin.acquisition && m.origin.acquisition.diskId === (d && d.id)) addMat(m.id);
+  }
+  return out;
+}
 // S3 "Maddi unsurlar": NE TESLİM ALINDI sorusunu cevaplar. Tam dosya ağacı
 // burada YOKTUR; ağaç "Dosya teknik envanteri" bölümündedir (v2.420).
+// v2.465 — HİYERARŞİ: fizikî dosya → kalemler → ilgili kayıtlar; dijital
+// ortam → ortam → içerik + ilgili kayıtlar. Bağ yoksa "belirtilmedi" yazar;
+// sessiz boşluk bırakmaz, kayıt adı da uydurmaz.
 function materialSummaryLines(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const out = [];
   const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
   const h = pf.handover || {};
-  if (h.delivered) {
-    const parts = [];
-    if (String(h.folders || '').trim()) parts.push(`${h.folders} klasör/cilt`);
-    if (String(h.pages || '').trim()) parts.push(`${h.pages} sayfa`);
-    if (String(h.condition || '').trim()) parts.push(`durum: ${h.condition}`);
-    push(0, `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`);
-  }
-  const mats = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
   const show = (k) => reportColumnOn(c, 'physicalItems', k);
-  for (const it of pf.items) {
-    const bits = [];
-    if (show('type')) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
-    if (show('label') && it.label) bits.push(it.label);
-    if (show('serial') && it.serial) bits.push(`seri ${it.serial}`);
-    if (it.capacity) bits.push(it.capacity);
-    if (show('seal') && it.seal) bits.push(`mühür ${it.seal}`);
-    if (show('condition') && it.condition) bits.push(it.condition);
-    if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
-    push(1, `• ${bits.join(' · ')}`);
-    const linked = linkedRecordNames(c, it);
-    if (show('related') && linked.length) push(2, `→ ilgili kayıt: ${linked.join(', ')}`);
-  }
-  for (const d of Array.isArray(c && c.disks) ? c.disks : []) {
-    const dev = (d && d.device) || {};
-    const bits = ['Dijital ortam'];
-    if (dev.model) bits.push(dev.model);
-    if (dev.label) bits.push(dev.label);
-    if (dev.serial) bits.push(`seri ${dev.serial}`);
-    if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
-    if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
-    const files = Array.isArray(d && d.files) ? d.files : [];
-    if (files.length) {
-      const counts = inventoryCounts(files);
-      bits.push(`${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`);
+  const relatedLine = (depth, names) =>
+    push(depth, `→ ilgili kayıt: ${names.length ? names.join(', ') : 'belirtilmedi'}`);
+  if (h.delivered || pf.items.length) {
+    if (h.delivered) {
+      const parts = [];
+      if (String(h.folders || '').trim()) parts.push(`${h.folders} klasör/cilt`);
+      if (String(h.pages || '').trim()) parts.push(`${h.pages} sayfa`);
+      if (String(h.condition || '').trim()) parts.push(`durum: ${h.condition}`);
+      push(0, `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`);
+    } else {
+      push(0, 'Fizikî dosya');
     }
-    push(1, `• ${bits.join(' · ')}`);
+    pf.items.forEach((it, i) => {
+      const bits = [];
+      if (show('type')) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
+      if (show('label') && it.label) bits.push(it.label);
+      if (show('serial') && it.serial) bits.push(`seri ${it.serial}`);
+      if (it.capacity) bits.push(it.capacity);
+      if (show('seal') && it.seal) bits.push(`mühür ${it.seal}`);
+      if (show('condition') && it.condition) bits.push(it.condition);
+      if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
+      push(1, `${i + 1}. ${bits.join(' · ')}`);
+      if (show('related')) relatedLine(2, linkedRecordNames(c, it));
+    });
+  }
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  if (disks.length) {
+    push(0, 'Dijital ortam');
+    disks.forEach((d, i) => {
+      const dev = (d && d.device) || {};
+      const bits = [];
+      if (dev.model) bits.push(dev.model);
+      if (dev.label) bits.push(dev.label);
+      if (dev.serial) bits.push(`seri ${dev.serial}`);
+      if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
+      if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
+      push(1, `${i + 1}. ${bits.length ? bits.join(' · ') : 'Ortam bilgisi girilmedi'}`);
+      const files = Array.isArray(d && d.files) ? d.files : [];
+      if (files.length) {
+        const counts = inventoryCounts(files);
+        push(2, `→ içerik: ${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`);
+      }
+      if (show('related')) relatedLine(2, linkedDiskRecordNames(c, d));
+    });
   }
   return out;
 }
@@ -26542,6 +26570,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.465': {
+    title: 'Maddi unsurlar: hiyerarşik ağaç ve dijital ortam kayıtları',
+    body:
+      '“Maddi unsurlar” bölümü daha düzenli bir ağaç oldu: Fizikî dosya → kalemler → ilgili kayıtlar; Dijital ortam → ortam → içerik + ilgili kayıtlar. Dijital ortamın hangi kayıtlara (KAYIT-01…) karşılık geldiği yazıyor. Bağ yoksa “ilgili kayıt: belirtilmedi” der; kayıt adı uydurulmaz. Üç çıktı aynı metni üretir.'
+  },
   '2.464': {
     title: 'Yeni dosyada tüm bölümler açık',
     body:

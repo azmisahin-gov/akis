@@ -1,4 +1,4 @@
-# Özellikler (v2.464 — mevcut durum)
+# Özellikler (v2.465 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -38,7 +38,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Sınırlılık:** 0 bayt (boş/bozuk) dosya ve rapora dahil edilmeyen gömülü bilgi açıkça yazılır.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
-- **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Tam dosya ağacı burada yoktur.
+- **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Hiyerarşiktir: fizikî dosya → kalemler → ilgili kayıtlar; dijital ortam → içerik + ilgili kayıtlar. Bağ yoksa “ilgili kayıt: belirtilmedi” yazar. Tam dosya ağacı burada yoktur.
 - **Dosya teknik envanteri:** tüm dosyaların (ses + ses dışı) dizin ağacı + boyut, ardından ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256).
 - **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…) yazılır; “Raporda kayıt adları” ayarına uyar.
 - **Sınır:** ağaç 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı elle yüklemede “dizin ağacı yok” denir.
@@ -1563,13 +1563,14 @@ teslim ve iade tarihlerinden ayrıdır. **Zarf açma ve materyal sayım tutanağ
 ayrı UDF/DOCX belgesi olarak indirilir; teslim ve iade tutanakları korunur.
 
 Raporun **“Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar”**
-bölümü düz dosya listesi değil, **cihaz/ortam düzeyinde metin ağacıdır**: fizikî
-dosya özeti, materyal türü/etiketi/seri no/kapasite/mühür ve edinilen dijital
-ortamın klasör/dosya ağacı (boyutlarla). **Teknik dosya envanteri tablosundan
-ayrıdır**; biri “ne teslim edildi”, diğeri “hangi dosya hangi teknik özellikte
-incelendi” sorusunu cevaplar. Fizikî kayıt yoksa uydurma satır basılmaz; “Rapor
-alanları”nda kapatılan materyal sütunu (ör. seri no) ağaçta da görünmez. Üç
-çıktı (HTML/DOCX/UDF) aynı metni üretir.
+bölümü düz dosya listesi değil, **hiyerarşik metin ağacıdır**: fizikî dosya →
+kalemler → ilgili kayıtlar; dijital ortam → içerik (dosya/ses/boyut) + ilgili
+kayıtlar. Kayıt bağı dosya bağları ve edinim `diskId` üzerinden kurulur; bağ
+yoksa “ilgili kayıt: belirtilmedi” yazar, kayıt adı uydurulmaz. **Teknik dosya
+envanteri tablosundan ayrıdır**; biri “ne teslim edildi”, diğeri “hangi dosya
+hangi teknik özellikte incelendi” sorusunu cevaplar. Fizikî kayıt yoksa uydurma
+satır basılmaz; “Rapor alanları”nda kapatılan materyal sütunu (ör. seri no)
+ağaçta da görünmez. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
 
 ## Terminoloji, başlık ve dil birliği (v2.403)
 
