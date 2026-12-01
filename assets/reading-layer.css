@@ -5182,3 +5182,7 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 @media (prefers-reduced-motion: reduce) { .process-progress > span, .pm-chev { transition: none; } }
 .process-progress { flex: none; }
 .pm-body > .button { align-self: flex-start; }
+/* v2.487 — Süreç görünümü kendi içinde kayar (ana alan kilitli). Öğeler
+   sıkışmaz; sığmayan aşamalar erişilebilir kalır. */
+#view-process { overflow-y: auto; }
+#view-process.active > * { flex: 0 0 auto; }

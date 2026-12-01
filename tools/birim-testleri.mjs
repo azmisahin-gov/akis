@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages',
+  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -9325,6 +9325,29 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ilk aşama güncel', stages[0].current, true);
   eq('yalnız bir güncel', stages.filter((s) => s.current).length, 1);
   eq('boş dosyada künye engelli', stages[0].blocked, true);
+
+  // v2.487 — Dosya değişince süreç haritası eski dosyanın durumunu taşımaz.
+  const oldCase = T.emptyCaseForTest({ id: 'pmOld' });
+  oldCase.court = 'Eski Mahkeme';
+  oldCase.fileNo = '2026/1';
+  oldCase.expert = { name: 'Eski Uzman' };
+  oldCase.subject = 'Eski konu';
+  oldCase.materials = [{
+    id: 'm1',
+    name: 'a.wav',
+    size: 10,
+    origin: { acquisition: { acquiredAt: '2026-11-30T10:00' } },
+    segments: [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'a', review: 'approved' }]
+  }];
+  T.renderProcess(oldCase);
+  const oldHero = els.get('#processHero').innerHTML;
+  const oldState = els.get('#pmState1').textContent;
+  const newCase = T.emptyCaseForTest({ id: 'pmNew' });
+  T.renderProcess(newCase, true);
+  eq('süreç yeni dosyada yeniden çizilir', els.get('#processBody').dataset.caseId, 'pmNew');
+  eq('süreç durumu yeni dosyaya geçer', els.get('#pmState1').textContent, 'Eksik: 4');
+  eq('süreç başlığı yeni dosyaya geçer', els.get('#processHero').innerHTML !== oldHero, true);
+  eq('eski durum farklıydı', oldState !== 'Eksik: 4', true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

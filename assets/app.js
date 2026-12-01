@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.486';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.486';
-import { HELP_HTML } from './help-content.js?v=2.486';
+} from './schema.js?v=2.487';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.487';
+import { HELP_HTML } from './help-content.js?v=2.487';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.486';
+const APP_VERSION = '2.487';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -1133,6 +1133,13 @@ function dueNoticeHtml(text) {
 
 function currentCase() {
   return appState.cases.find((c) => c.id === appState.activeCaseId) || null;
+}
+// v2.487 — Süreç haritası ARŞİVLİ veya eski dosyayı göstermez: aktif dosya
+// görünür değilse ilk görünür dosyaya düşer; görünür dosya yoksa null.
+function processCase() {
+  const c = currentCase();
+  if (c && !isArchivedCase(c)) return c;
+  return visibleCases(appState.cases)[0] || null;
 }
 // Depolama dolduğunda veri SESSİZCE kaybolmamalı. Önce küçük deneme yapılır;
 // başarısızsa kullanıcı büyük uyarıyla uyarılır ve "Dışa aktar" önerilir.
@@ -2279,7 +2286,8 @@ function switchView(name) {
       : name === 'process'
         ? 'SÜREÇ HARİTASI / AKİS'
         : `0${['overview', 'case', 'audio', 'questions', 'report'].indexOf(name)} / AKİS`;
-  if (name === 'process') renderProcess(currentCase());
+  // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
+  if (name === 'process') renderProcess(processCase(), true);
   if (name === 'case') renderCasePage(currentCase());
   if (name === 'report') {
     renderReport();
@@ -3726,11 +3734,13 @@ function renderProcessStatus(c) {
   if (hero) hero.innerHTML = processHeroHtml(c);
 }
 
-function renderProcess(c) {
+function renderProcess(c, force) {
+  // Arşivli dosya süreç haritasına giremez (v2.487).
+  if (c && isArchivedCase(c)) c = null;
   const body = $('#processBody');
   if (body) {
     const id = c ? String(c.id || '') : '';
-    if (body.dataset.caseId !== id) {
+    if (force || body.dataset.caseId !== id) {
       body.dataset.caseId = id;
       body.innerHTML = c
         ? processMapHtml(c)
@@ -3867,7 +3877,8 @@ function renderOverview() {
   // Dosya SAYFASI açıksa künye/teslim/eksikler de tazelenir (v2.315).
   if (document.body && document.body.dataset && document.body.dataset.view === 'case') renderCasePage(c);
   // Süreç haritası açıksa aşama durumları veriden tazelenir (v2.486).
-  if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(c);
+  // Arşivli dosya seçili kaldıysa görünür dosyaya düşülür (v2.487).
+  if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(processCase());
 }
 // Alt durum çubuğu: hangi dosyada olduğumuzu ve genel durumu her an gösterir.
 // Genel görünüm sayfasındaki tekrarın yerini alır.
@@ -27623,6 +27634,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.487': {
+    title: 'Süreç haritası: kaydırma ve eski dosya düzeltmesi',
+    body:
+      'Süreç sayfası artık ekrana sığmadığında kendi içinde kayıyor; 8. aşamaya kadar inilebiliyor. Yeni dosya açtığınızda veya eski dosyayı arşivlediğinizde harita o anki dosyadan yeniden çiziliyor; önceki dosyanın “2/8, Hazır, Üst yazı hazır” gibi durumları ekranda kalmıyor. Arşivli dosya hiçbir koşulda süreç haritasında gösterilmiyor. Veri, rapor ve üç çıktı değişmez.'
+  },
   '2.486': {
     title: 'Bilirkişi süreç haritası',
     body:

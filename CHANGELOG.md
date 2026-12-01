@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.486.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.487.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.487 — Süreç haritası: kaydırma ve eski dosya düzeltmesi
+
+**KULLANICI NE GÖRECEK:** Süreç sayfası artık ekrana sığmadığında **kendi içinde kayıyor**; 8. aşamaya kadar inilebiliyor. Yeni dosya açtığınızda veya eski dosyayı arşivlediğinizde harita **o anki dosyadan** yeniden çiziliyor; önceki dosyanın “2/8, Hazır, Üst yazı hazır” gibi durumları ekranda kalmıyor. Arşivli dosya hiçbir koşulda süreç haritasında gösterilmiyor.
+
+- **Kaydırma:** `#view-process` kendi kaydırma alanıdır; öğeler sıkışmaz, alt aşamalar erişilir.
+- **Eski dosya:** görünüm her açılışta yeniden çizilir; arşivli dosya atlanır.
+- **Sınır:** veri, rapor ve üç çıktı değişmez; yalnız çalışma ekranı.
 
 ## v2.486 — Bilirkişi süreç haritası
 
