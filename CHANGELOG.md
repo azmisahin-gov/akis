@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.476.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.477.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.477 — Gerekçeli sonuç ve kontrol özeti dili
+
+**KULLANICI NE GÖRECEK:** Gerekçeli sonuç ve bulgular girişindeki “Bölümlerin 23 tanesi onaylanmış, 0 tanesi anlaşılmadı…” gibi makine dili kalktı. Artık yalnız gerçekleşen durumlar yazılır: “Bölümlerin tamamı dinlenerek incelenmiştir.” veya “21 bölüm dinlenerek incelenmiştir; 2 bölüm anlaşılmadı olarak işaretlenmiştir.” Otomatik çözümleme taslağı kalan bölümler ayrıca söylenir. Tam kapsamda “Ses kapsamı %100” yerine “Sesin tamamı bölümlere ayrılmıştır.” yazar.
+
+- **Sıfır sayım yok:** “0 tanesi belirsiz” gibi ifadeler basılmaz.
+- **Dil:** “onaylandı” yerine rapor bağlamında “dinlenerek incelenmiştir”; “kontrol bekliyor” yerine “inceleme beklemektedir”.
+- **Makine taslağı:** `machine` durumundaki bölüm “otomatik çözümleme taslağı olup henüz incelenmemiştir” diye yazılır; “tamamı incelendi” yanılgısı biter.
+- **Kapsam:** tam kapsamda doğal cümle; eksik kapsamda yüzde + aralık sayısı.
+- **Kapanış:** “Bu tespitler, yukarıda açıklanan yöntem ve ölçümlere dayanmaktadır.”
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız rapor metni.
 
 ## v2.476 — Buton etiketi: “Bölüm ekle”
 

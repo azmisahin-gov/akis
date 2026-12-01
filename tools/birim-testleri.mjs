@@ -143,7 +143,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -3845,8 +3845,9 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
       { id: 's1', start: '00:00:00', end: '00:00:01', text: 'a', review: 'approved' },
       { id: 's2', start: '00:00:01', end: '00:00:02', text: 'b', review: 'inaudible' }
     ] }] });
-    eq('onay özeti toplam', /2 bölümün 1 tanesi onaylandı/.test(rs), true);
-    eq('onay özeti anlaşılmadı', /1 anlaşılmadı/.test(rs), true);
+    eq('onay özeti toplam', /İnceleme durumu \(2 bölüm\)/.test(rs), true);
+    eq('onay özeti onaylı', /1 bölüm dinlenerek incelenmiştir/.test(rs), true);
+    eq('onay özeti anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(rs), true);
 
     // --- v2.213: envanter tablosu 7 ayrı sütun --------------------------
     const ic = T.emptyCaseForTest({ id: 'c4' });
@@ -8796,7 +8797,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 3) Sonuç TASLAĞI: sayılar; hukuki kanaat yok.
   const con = T.conclusionDraftText(c);
   eq('sonuç materyal/bölüm', con.includes('1 ses kaydı ve 8 bölüm değerlendirilmiştir.'), true);
-  eq('sonuç onay dağılımı', con.includes('2 tanesi onaylanmış'), true);
+  eq('sonuç onay dağılımı', /2 bölüm dinlenerek incelenmiştir/.test(con), true);
   eq('sonuç ölçüm özeti', /Ölçümler: .*ses düzeyi ve tepe kırpılma ölçülmüştür/.test(con), true);
   eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
@@ -9076,6 +9077,51 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('kapsam aralığı geçersiz', T.coverageGapRange(4, 4, 10), null);
   eq('kapsam aralığı süre yoksa ham', JSON.stringify(T.coverageGapRange(2, 4, 0)), JSON.stringify({ a: 2, b: 4 }));
   eq('kapsam aralığı ters', T.coverageGapRange(6, 2, 10), null);
+}
+// [205] v2.477 — GEREKÇELİ SONUÇ VE KONTROL ÖZETİ: sıfır sayım yok.
+{
+  console.log('\n[205] Sonuç ve kontrol özeti dili (v2.477)');
+  const make = (statuses) => {
+    const c = T.emptyCaseForTest({ id: 'c477', fileNo: '2026/1' });
+    const m = T.emptyMaterialForTest({ id: 'm1', name: 'a.wav' });
+    m.duration = statuses.length * 3;
+    m.segments = statuses.map((r, i) =>
+      T.emptySegmentForTest({
+        id: `s${i}`,
+        start: `00:00:0${i * 3}.000`,
+        end: `00:00:0${i * 3 + 3}.000`,
+        text: r === 'inaudible' ? '' : 'metin',
+        speaker: 'S1',
+        review: r
+      })
+    );
+    c.materials = [m];
+    return c;
+  };
+  const all = T.reviewSummaryText(make(['approved', 'approved', 'approved']));
+  eq('tamamı onaylı özet', all, 'İnceleme durumu (3 bölüm): Bölümlerin tamamı dinlenerek incelenmiştir.');
+  const mixed = T.reviewSummaryText(make(['approved', 'approved', 'inaudible']));
+  eq('karma özet onaylı sayısı', /2 bölüm dinlenerek incelenmiştir/.test(mixed), true);
+  eq('karma özet anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(mixed), true);
+  eq('karma özette sıfır yok', /\b0\b/.test(mixed), false);
+  const machine = T.reviewSummaryText(make(['approved', 'approved', 'machine']));
+  eq('makine taslağı ayrıca yazılır', /1 bölüm otomatik çözümleme taslağı olup henüz incelenmemiştir/.test(machine), true);
+  const pend = T.reviewSummaryText(make(['approved', 'approved', 'pending']));
+  eq('bekleyen bölüm yazılır', /1 bölüm inceleme beklemektedir/.test(pend), true);
+  eq('bekleyen özette sıfır yok', /\b0\b/.test(pend), false);
+
+  const conAll = T.conclusionDraftText(make(['approved', 'approved', 'approved']));
+  eq('sonuç tamamı incelendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(conAll), true);
+  eq('sonuçta "0 tanesi" yok', /0 tanesi/.test(conAll), false);
+  eq('sonuç tam kapsam doğal', /Sesin tamamı bölümlere ayrılmıştır/.test(conAll), true);
+  eq('sonuçta yüzde 100 ifadesi yok', /Ses kapsamı %100/.test(conAll), false);
+  eq('sonuç kapanışı', /Bu tespitler, yukarıda açıklanan yöntem ve ölçümlere dayanmaktadır/.test(conAll), true);
+  eq('ölçüm yoksa Ölçümler başlığı yok', /Ölçümler:/.test(conAll), false);
+  const conMixed = T.conclusionDraftText(make(['approved', 'approved', 'inaudible']));
+  eq('sonuç anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(conMixed), true);
+  eq('sonuçta sıfır yok', /\b0\b/.test(conMixed), false);
+  const lim = T.limitsMeasuredLines(make(['approved', 'approved', 'machine'])).join(' ');
+  eq('sınırlılıkta makine taslağı', /1 bölüm otomatik çözümleme taslağıdır/.test(lim), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

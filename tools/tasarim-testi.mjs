@@ -1664,7 +1664,7 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('fizikî durum sütunu', /FİZİKÎ DURUM/.test(appJs) && /condition: 'FİZİKÎ DURUM'/.test(read('assets/schema.js')));
   check('rapor künyesi mahkeme/dosya/taraflar', /function reportIdentityRows/.test(appJs) && /parties/.test(appJs));
   check('delil zinciri kronolojisi', /function caseChronologyRows/.test(appJs) && /chronologyHeading/.test(appJs));
-  check('onay/kontrol özeti', /function reviewSummaryText/.test(appJs) && /Kontrol durumu:/.test(appJs));
+  check('onay/kontrol özeti', /function reviewSummaryText/.test(appJs) && /İnceleme durumu/.test(appJs));
   check('edinme tablosunda write-blocker', /write-blocker: hayır/.test(appJs));
   check('açma/kapatma bölümü var', /packagingRecord/.test(read('assets/schema.js')) && /function packagingRootRows/.test(appJs));
   check('materyal disk bağı var', /diskId/.test(appJs) && /function linkedRecordNames/.test(appJs));

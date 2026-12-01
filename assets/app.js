@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.476';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.476';
-import { HELP_HTML } from './help-content.js?v=2.476';
+} from './schema.js?v=2.477';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.477';
+import { HELP_HTML } from './help-content.js?v=2.477';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.476';
+const APP_VERSION = '2.477';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -18226,15 +18226,29 @@ function narrativeParagraphs(text) {
   return parts.map((x) => x.trim()).filter(Boolean);
 }
 // Mahkemeye "uzman gerçekten kontrol etti mi?" sorusunun tek satırlık cevabı.
+// v2.477 — SIFIR SAYIM YOK: "0 tanesi belirsiz" gibi makine dili yerine yalnız
+// gerçekleşen durumlar yazılır. Otomatik çözümleme taslağı da ayrıca söylenir;
+// aksi hâlde "tamamı incelendi" yanılgısı doğardı.
+function reviewStatusSentences(f) {
+  const total = Number(f && f.segmentCount) || 0;
+  if (!total) return [];
+  const r = (f && f.review) || {};
+  const approved = Number(r.approved) || 0;
+  if (approved === total) return ['Bölümlerin tamamı dinlenerek incelenmiştir.'];
+  const out = [];
+  if (approved) out.push(`${approved} bölüm dinlenerek incelenmiştir.`);
+  if (r.inaudible) out.push(`${r.inaudible} bölüm anlaşılmadı olarak işaretlenmiştir.`);
+  if (r.ambiguous) out.push(`${r.ambiguous} bölüm belirsiz okuma olarak işaretlenmiştir.`);
+  if (r.relisten) out.push(`${r.relisten} bölümün yeniden dinlenmesi gerekmektedir.`);
+  if (r.machine) out.push(`${r.machine} bölüm otomatik çözümleme taslağı olup henüz incelenmemiştir.`);
+  if (r.pending) out.push(`${r.pending} bölüm inceleme beklemektedir.`);
+  return out;
+}
 function reviewSummaryText(c) {
   const f = narrativeFacts(c);
-  if (!f.segmentCount) return '';
-  const r = f.review || {};
-  return (
-    `Kontrol durumu: ${f.segmentCount} bölümün ${r.approved || 0} tanesi onaylandı; ` +
-    `${r.inaudible || 0} anlaşılmadı, ${r.ambiguous || 0} belirsiz, ${r.relisten || 0} yeniden dinlenecek, ` +
-    `${r.pending || 0} kontrol bekliyor.`
-  );
+  const s = reviewStatusSentences(f);
+  if (!s.length) return '';
+  return `İnceleme durumu (${f.segmentCount} bölüm): ${s.join(' ')}`;
 }
 // SINIRLILIK: yalnız ölçülmüş/gerçekleşmiş kalemler. Ölçüm yoksa satır yok.
 function limitsMeasuredLines(c) {
@@ -18244,6 +18258,7 @@ function limitsMeasuredLines(c) {
   if (r.inaudible) lines.push(`${r.inaudible} bölüm anlaşılmadı.`);
   if (r.ambiguous) lines.push(`${r.ambiguous} bölüm belirsiz okuma olarak işaretlendi.`);
   if (r.relisten) lines.push(`${r.relisten} bölüm yeniden dinlenecek.`);
+  if (r.machine) lines.push(`${r.machine} bölüm otomatik çözümleme taslağıdır; bilirkişi incelemesi beklemektedir.`);
   if (f.levelsMeasured)
     lines.push(
       `${f.levelsMeasured} kayıtta ses düzeyi ve tepe kırpılma ölçüldü` +
@@ -18300,10 +18315,7 @@ function conclusionDraftText(c) {
     return bits.join(' ');
   }
   bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${f.segmentCount} bölüm değerlendirilmiştir.`);
-  bits.push(
-    `Bölümlerin ${f.review.approved} tanesi onaylanmış, ${f.review.inaudible} tanesi anlaşılmadı olarak işaretlenmiş, ` +
-      `${f.review.ambiguous} tanesi belirsiz okuma, ${f.review.pending} tanesi kontrol beklemektedir.`
-  );
+  bits.push(reviewStatusSentences(f).join(' '));
   const ms = [];
   if (f.levelsMeasured)
     ms.push(
@@ -18315,10 +18327,12 @@ function conclusionDraftText(c) {
   if (ms.length) bits.push(`Ölçümler: ${ms.join('; ')}.`);
   if (f.coverageKnown)
     bits.push(
-      `Ses kapsamı %${f.coveragePct}` + (f.gaps ? `; ${f.gaps} bölümlenmemiş aralık bulunmaktadır.` : '.')
+      f.gaps
+        ? `Ses kapsamı %${f.coveragePct} olup ${f.gaps} bölümlenmemiş aralık bulunmaktadır.`
+        : 'Sesin tamamı bölümlere ayrılmıştır.'
     );
   if (f.long) bits.push(`${f.long} bölüm 45 saniyenin üzerindedir.`);
-  bits.push('Bu bulgular, yukarıdaki ölçüm ve değerlendirmelere dayanmaktadır.');
+  bits.push('Bu tespitler, yukarıda açıklanan yöntem ve ölçümlere dayanmaktadır.');
   return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
@@ -27242,6 +27256,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.477': {
+    title: 'Gerekçeli sonuç ve kontrol özeti dili',
+    body:
+      'Gerekçeli sonuç ve bulgular girişindeki “Bölümlerin 23 tanesi onaylanmış, 0 tanesi anlaşılmadı…” gibi makine dili kalktı. Artık yalnız gerçekleşen durumlar yazılır: “Bölümlerin tamamı dinlenerek incelenmiştir.” veya “21 bölüm dinlenerek incelenmiştir; 2 bölüm anlaşılmadı olarak işaretlenmiştir.” Otomatik çözümleme taslağı kalan bölümler ayrıca söylenir. Tam kapsamda “Ses kapsamı %100” yerine “Sesin tamamı bölümlere ayrılmıştır.” yazar. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.476': {
     title: 'Buton etiketi: “Bölüm ekle”',
     body:

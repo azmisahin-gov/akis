@@ -243,7 +243,7 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   // v2.422 — rapor künyesi ve onay özeti üç çıktıda aynı.
   checkShared('rapor künyesi dosya no', '2026/214 E.', H, U, D);
   checkShared('rapor künyesi taraf', 'Deniz Aras', H, U, D);
-  checkShared('onay özeti', 'Kontrol durumu:', H, U, D);
+  checkShared('onay özeti', 'İnceleme durumu (', H, U, D);
 }
 
 // Senaryo 1b: okunamayan (boş olmayan) dosya — rapor dili resmî, "henüz" yok.
