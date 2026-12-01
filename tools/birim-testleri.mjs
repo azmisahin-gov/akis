@@ -8626,7 +8626,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('edinimsiz kalemde edinim satırı yok', /→ edinim/.test(u), false);
   // Envanterde ortam, fizikî kaleme açıkça bağlanır (ikinci cihaz izlenimi yok).
   const invJoined = T.caseInventoryTreeLines(c).join('\n');
-  eq('envanter ortamı fizikî kaleme bağlanır', invJoined.includes('fizikî kalem: 1. USB flaş bellek'), true);
+  eq('envanter ağacı kısa kök', /■ Dijital ortam 1 · Kingston/.test(invJoined), true);
+  const diskRows = T.digitalMediumRows(c);
+  eq('envanter ortamı fizikî kaleme bağlanır', diskRows[0][0], 'fizikî kalem 1');
 }
 
 // [196d] v2.467 — Kalem ↔ dijital ortam bağı: hazırlık ve iş akışı uyarısı.
@@ -9288,7 +9290,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   }];
   const lines = T.caseInventoryTreeLines(c);
   const joined = lines.join('\n');
-  eq('ağaç kökü', /■ Dijital ortam/.test(joined), true);
+  eq('ağaç kökü kısa', /■ Dijital ortam 1 · Kingston/.test(joined), true);
+  eq('ağaç kökünde seri tekrarı yok', /DKS|seri/.test(joined), false);
   eq('ağaç ilk dal', /├─ SES\//.test(joined), true);
   eq('ağaç son dal', /└─ VIDEO\//.test(joined), true);
   eq('ağaç dosya dalı', /└─ b\.txt · /.test(joined), true);

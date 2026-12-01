@@ -1,4 +1,4 @@
-# Özellikler (v2.484 — mevcut durum)
+# Özellikler (v2.485 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -55,7 +55,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
 - **Maddi unsurlar (v2.478):** ne teslim alındığını özetler: fizikî dosya ve kalemler (tür, etiket, seri, kapasite, mühür, durum). Dijital içerik ve `KAYIT-01…` bağları bu bölümde **gösterilmez**; teslim anında dışarıdan gözlenebilen fizikî bilgi yazılır.
-- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu (ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT) + tüm dosyaların dizin ağacı + ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256). Ağaç **v2.484**’te `├─`, `└─`, `│` bağlantılarıyla gerçek dallar hâlinde gösterilir. Fizikî kalemle eşleşen ortamda model/seri tekrar edilmez; “fizikî kalem 1” atfı verilir.
+- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu (ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT) + tüm dosyaların dizin ağacı + ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256). Ağaç **v2.484–v2.485**’te `├─`, `└─`, `│` bağlantılarıyla gerçek dallar hâlinde gösterilir; kök satırı kısadır (`■ Dijital ortam 1 · model`) ve DOCX/UDF’te monospace yazılır. Fizikî kalemle eşleşen ortamda model/seri tekrar edilmez; “fizikî kalem 1” atfı verilir.
 - **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…) yazılır; “Raporda kayıt adları” ayarına uyar.
 - **Kalem ↔ ortam bağı:** Dosya teknik envanterinde her dijital ortam “fizikî kalem: 1. …” diye yazılır. İş akışının 4. adımı ve rapor hazırlığı eşleşmemiş kalem/ortam varsa “bağsız” uyarısı verir (öneri; engellemez).
 - **Sınır:** ağaç 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı elle yüklemede “dizin ağacı yok” denir.

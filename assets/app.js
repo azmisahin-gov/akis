@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.484';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.484';
-import { HELP_HTML } from './help-content.js?v=2.484';
+} from './schema.js?v=2.485';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.485';
+import { HELP_HTML } from './help-content.js?v=2.485';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.484';
+const APP_VERSION = '2.485';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -17565,19 +17565,13 @@ function caseInventoryTreeLines(c) {
   const out = [];
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
   let truncated = false;
-  for (const d of disks) {
+  for (let di = 0; di < disks.length; di++) {
+    const d = disks[di];
     if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
     if (out.length) out.push('');
     const dev = (d && d.device) || {};
-    const bits = ['Dijital ortam'];
-    if (dev.model) bits.push(dev.model);
-    if (dev.label) bits.push(dev.label);
-    if (dev.serial) bits.push(`seri ${dev.serial}`);
-    if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
-    if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
-    const ref = physicalItemRefForDisk(c, d && d.id);
-    if (ref) bits.push(`fizikî kalem: ${ref}`);
-    out.push(`■ ${bits.join(' · ')}`);
+    const devLabel = dev.model || dev.label || 'Ortam';
+    out.push(`■ Dijital ortam ${di + 1} · ${devLabel}`);
     const files = Array.isArray(d && d.files) ? d.files : [];
     if (!files.length) {
       out.push('└─ (dosya listesi yok)');
@@ -20531,8 +20525,9 @@ function docxSz(v) {
   const n = Math.round(Number(v) * __docxFmt.scale);
   return Number.isFinite(n) ? Math.max(8, n) : v;
 }
-function wRun(text, { bold = false, color = null, size = 20, italic = false } = {}) {
-  return `<w:r><w:rPr>${bold ? '<w:b/>' : ''}${italic ? '<w:i/>' : ''}${color ? `<w:color w:val="${color}"/>` : ''}<w:sz w:val="${docxSz(size)}"/><w:rFonts w:ascii="${__docxFmt.font}" w:hAnsi="${__docxFmt.font}" w:eastAsia="${__docxFmt.font}"/></w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r>`;
+function wRun(text, { bold = false, color = null, size = 20, italic = false, font = null } = {}) {
+  const f = font || __docxFmt.font;
+  return `<w:r><w:rPr>${bold ? '<w:b/>' : ''}${italic ? '<w:i/>' : ''}${color ? `<w:color w:val="${color}"/>` : ''}<w:sz w:val="${docxSz(size)}"/><w:rFonts w:ascii="${f}" w:hAnsi="${f}" w:eastAsia="${f}"/></w:rPr><w:t xml:space="preserve">${xesc(text)}</w:t></w:r>`;
 }
 function wP(
   text = '',
@@ -20546,7 +20541,8 @@ function wP(
     after = 80,
     keep = false,
     keepLines = false,
-    italic = false
+    italic = false,
+    font = null
   } = {}
 ) {
   // v2.384 — `keepLines`: paragraf SAYFA ARASINDA BÖLÜNMEZ. Kısa açıklama
@@ -20554,7 +20550,7 @@ function wP(
   const ppr = `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${keep ? '<w:keepNext/>' : ''}${keepLines ? '<w:keepLines/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing w:before="${before}" w:after="${after}" w:line="300" w:lineRule="auto"/></w:pPr>`;
   const runs = String(text)
     .split('\n')
-    .map((line, i) => (i ? '<w:r><w:br/></w:r>' : '') + wRun(line, { bold, color, size, italic }))
+    .map((line, i) => (i ? '<w:r><w:br/></w:r>' : '') + wRun(line, { bold, color, size, italic, font }))
     .join('');
   return `<w:p>${ppr}${runs}</w:p>`;
 }
@@ -21057,7 +21053,7 @@ function docxXml(c) {
       const treeLines = caseInventoryTreeLines(c);
       const tree = treeLines.length
         ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-          treeLines.map((line) => wP(line, { size: 16, keepLines: true })).join('') +
+          treeLines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
           wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
         : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
       const diskRows = digitalMediumRows(c);
@@ -21351,7 +21347,7 @@ async function udfDocument(opts = {}) {
     pale: udfSignedColor('EAF0F6'),
     line: udfSignedColor('D9E2EB')
   };
-  function addText(value) {
+  function addText(value, font = null) {
     let text = String(value ?? '')
       .replace(/\r\n?/g, ' ')
       .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
@@ -21360,12 +21356,12 @@ async function udfDocument(opts = {}) {
       start = codePointOffset;
     textParts.push(text, '\n');
     codePointOffset += length + 1;
-    return `<content startOffset="${start}" length="${length}" family="${udfFamily}" size="11" bold="false" italic="false" underline="false" foreground="${colors.body}" background="-1" />`;
+    return `<content startOffset="${start}" length="${length}" family="${font || udfFamily}" size="11" bold="false" italic="false" underline="false" foreground="${colors.body}" background="-1" />`;
   }
   // v2.386 — ÇOK PARÇALI paragraf (etiket gri + değer koyu) için tek run
   // üreticisi. `paragraph` bunu kullanır; davranış aynı kalır.
-  function runRef(text, { size = 11, bold = false, italic = false, color = 'body' } = {}) {
-    const ref = addText(text);
+  function runRef(text, { size = 11, bold = false, italic = false, color = 'body', font = null } = {}) {
+    const ref = addText(text, font);
     const fg = colors[color] ?? colors.body;
     const szEf = Math.round(size * udfScale * 10) / 10; // punto ölçeği (v2.238)
     return ref
@@ -21377,13 +21373,14 @@ async function udfDocument(opts = {}) {
   }
   function paragraph(
     text,
-    { size = 11, bold = false, italic = false, color = 'body', align = 0, before = 0, after = 5, justify = false } = {}
+    { size = 11, bold = false, italic = false, color = 'body', align = 0, before = 0, after = 5, justify = false, font = null } = {}
   ) {
     return `<paragraph Alignment="${align}" SpaceBefore="${before}" SpaceAfter="${after}" LineSpacing="1.15">${runRef(text, {
       size,
       bold,
       italic,
-      color
+      color,
+      font
     })}</paragraph>`;
   }
   function paragraphRuns(parts, { align = 0, before = 0, after = 4 } = {}) {
@@ -21805,7 +21802,7 @@ async function udfDocument(opts = {}) {
       const treeLines = caseInventoryTreeLines(c);
       if (treeLines.length) {
         el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
-        for (const line of treeLines) el.push(paragraph(line, { size: 8, after: 1 }));
+        for (const line of treeLines) el.push(paragraph(line, { size: 8, after: 1, font: 'Courier New' }));
         el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
       } else {
         el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -27429,6 +27426,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.485': {
+    title: 'Dizin ağacı: kısa kök ve monospace',
+    body:
+      'Dosya teknik envanterindeki ağacın kök satırı kısaldı: “■ Dijital ortam 1 · Kingston DataTraveler 2.0”. Seri no, boyut, alınma tarihi ve fizikî kalem bağı yalnız üstteki “Dijital ortamlar” tablosunda kalır; ağaçta tekrar edilmez. Ağaç satırları DOCX ve UDF çıktısında Courier New ile yazılır; ├─, └─, │ dalları hizalı görünür. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.484': {
     title: 'Kapsam sınırları, hukuki dayanak ve dosya ağacı',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.484.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.485.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.485 — Dizin ağacı: kısa kök ve monospace
+
+**KULLANICI NE GÖRECEK:** Dosya teknik envanterindeki ağacın kök satırı kısaldı: **“■ Dijital ortam 1 · Kingston DataTraveler 2.0”**. Seri no, boyut, alınma tarihi ve fizikî kalem bağı yalnız üstteki **“Dijital ortamlar”** tablosunda kalır; ağaçta tekrar edilmez. Ağaç satırları DOCX ve UDF çıktısında **Courier New** ile yazılır; `├─`, `└─`, `│` dalları hizalı görünür.
+
+- **Kök:** dijital ortam numarası + model/etiket; tam künye tabloda.
+- **DOCX/UDF:** ağaç satırları monospace; HTML zaten monospace.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız gösterim.
 
 ## v2.484 — Kapsam sınırları, hukuki dayanak ve dosya ağacı
 
