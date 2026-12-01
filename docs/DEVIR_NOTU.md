@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.476 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.480 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.476** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3238 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.480** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3285 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.476** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.480** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -84,6 +84,10 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.474 | Uyarı türleri + dil | `warningKind`; ham teknik hata yerine “Değerlendirme notu:”; 0 baytta biçim “Belirlenemedi” |
 | v2.475 | Kapsam boşluğu | Git (sessiz hata yok) · Dinle (4 sn) · Bölüm ekle; otomatik bölme yok |
 | v2.476 | Etiket | Artı işareti yerine düz “Bölüm ekle” |
+| v2.477 | Sonuç dili | Sıfır sayım yok; “tamamı dinlenerek incelenmiştir”; makine taslağı ayrı |
+| v2.478 | Maddi unsurlar | Yalnız fizikî teslim; dijital ortam tablosu envanterde |
+| v2.479 | Kurum + üst yazı | “Kurumunuzun talebi…”, “Teknik İnceleme Raporu”, talep eden tekrarı yok |
+| v2.480 | Yöntem | Yalnız yöntem; SHA-256 ilgili bölüme atıf; varsayılan metin uyarısı |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
