@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.487.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.488.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.488 — Arşivli dosya artık çalışma dosyası olmuyor
+
+**KULLANICI NE GÖRECEK:** Bir dosyayı arşivledikten sonra Özet, Dosya, Deliller, Süreç ve Rapor ekranları artık o dosyanın verilerini göstermiyor. Depoda yalnız arşivli dosya kalsa bile uygulama boş bir çalışma alanı açar; arşivli veri “Arşiv (N)” penceresinde durur ve “Geri al” ile çalışma alanına döner.
+
+- **Kök neden:** boş yeni dosya kayda yazılmadığı için yeniden açılışta depoda yalnız arşivli dosya kalıyor ve aktif dosya o oluyordu.
+- **Düzeltme:** `pickActiveCase` yalnız görünür dosyayı seçer; görünür dosya yoksa `ensureActiveCase` boş çalışma alanı açar. Yükleme, geri alma, içe aktarma, birleştirme, test kaldırma ve kalıcı silme yolları aynı kurala bağlandı.
+- **Sınır:** veri silinmez; arşivden geri alınca dosya yeniden aktif olur.
 
 ## v2.487 — Süreç haritası: kaydırma ve eski dosya düzeltmesi
 

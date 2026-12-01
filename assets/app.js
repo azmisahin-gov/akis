@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.487';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.487';
-import { HELP_HTML } from './help-content.js?v=2.487';
+} from './schema.js?v=2.488';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.488';
+import { HELP_HTML } from './help-content.js?v=2.488';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.487';
+const APP_VERSION = '2.488';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -1131,8 +1131,31 @@ function dueNoticeHtml(text) {
   );
 }
 
+// v2.488 — ARŞİVLİ DOSYA ÇALIŞMA DOSYASI OLAMAZ. Eski davranış: arşivlenen
+// dosya `activeCaseId` olarak kalıyordu; boş yeni dosya kayda yazılmadığı için
+// yeniden açılışta depoda yalnız arşivli dosya kalıyor ve Özet onu gösteriyordu.
+// Artık aktif dosya her zaman GÖRÜNÜR dosyadır. Seçim saf fonksiyondadır.
+function pickActiveCase(cases, activeId) {
+  const list = Array.isArray(cases) ? cases : [];
+  const c = list.find((x) => x.id === activeId);
+  if (c && !isArchivedCase(c)) return c;
+  return visibleCases(list)[0] || null;
+}
 function currentCase() {
-  return appState.cases.find((c) => c.id === appState.activeCaseId) || null;
+  const c = pickActiveCase(appState.cases, appState.activeCaseId);
+  if (c && c.id !== appState.activeCaseId) appState.activeCaseId = c.id;
+  return c;
+}
+// Görünür dosya yoksa boş bir çalışma alanı açar. Arşivli dosya geri gelmez;
+// arşivdeki veri "Arşiv (N)" penceresinden geri alınır.
+function ensureActiveCase() {
+  const c = currentCase();
+  if (c) return c;
+  const fresh = freshCase();
+  appState.cases.push(fresh);
+  appState.activeCaseId = fresh.id;
+  renderCaseSelect();
+  return fresh;
 }
 // v2.487 — Süreç haritası ARŞİVLİ veya eski dosyayı göstermez: aktif dosya
 // görünür değilse ilk görünür dosyaya düşer; görünür dosya yoksa null.
@@ -1366,7 +1389,7 @@ async function undoLast() {
     syncCaseMirrors(c);
     defineCaseMirrors(c);
   }
-  if (!currentCase() && appState.cases.length) appState.activeCaseId = appState.cases[0].id;
+  ensureActiveCase();
   renderUndoState();
   persist();
   renderCaseSelect();
@@ -1939,7 +1962,10 @@ async function loadState() {
     }
   }
   appState = { ...stored, cases: ok };
-  if (!ok.some((c) => c.id === appState.activeCaseId)) appState.activeCaseId = ok[0] ? ok[0].id : null;
+  const visOk = visibleCases(ok);
+  if (!visOk.some((c) => c.id === appState.activeCaseId)) {
+    appState.activeCaseId = visOk[0] ? visOk[0].id : null;
+  }
 
   // Yüklenemeyen dosyalar sessizce yok sayılmaz: kullanıcı bilir, ham veri
   // kurtarma alanına konur. Otomatik silme YOK.
@@ -1962,12 +1988,9 @@ async function loadState() {
     const cleaned = dropEmptyCases(appState.cases);
     if (cleaned.dropped) appState.cases = cleaned.cases;
   }
-  if (!appState.cases.length) {
-    const c = freshCase();
-    appState.cases.push(c);
-    appState.activeCaseId = c.id;
-  }
-  if (!currentCase()) appState.activeCaseId = appState.cases[0].id;
+  // Yalnız arşivli dosya kaldıysa boş çalışma alanı açılır; arşivli dosya
+  // aktif gösterilmez (v2.488).
+  ensureActiveCase();
   clearLastSnapshot();
   // Dosya AÇMAK düzenleme değildir; `updatedAt` tazelenmez (v2.95).
   persist({ touch: false });
@@ -2317,9 +2340,9 @@ function renderCaseSelect() {
   // Verileri SİLİNMEZ; "Arşiv (N)" düğmesinden geri alınır.
   const shown = visibleCases(appState.cases);
   // Aktif dosya arşivlenmişse seçici boş görünmesin: ilk görünür dosyaya geç.
-  if (shown.length && !shown.some((c) => c.id === appState.activeCaseId)) {
-    appState.activeCaseId = shown[0].id;
-  }
+  // Görünür dosya yoksa aktif kimlik temizlenir; ensureActiveCase boş dosya açar.
+  if (!shown.length) appState.activeCaseId = null;
+  else if (!shown.some((c) => c.id === appState.activeCaseId)) appState.activeCaseId = shown[0].id;
   sel.innerHTML = shown
     .map((c) => {
       // BOŞ TASLAK "dosya" gibi görünmez (v2.109): kayda yazılmadığı için
@@ -3846,7 +3869,8 @@ function renderFlowSteps(c) {
 }
 function renderOverview() {
   refreshSampleAction();
-  const c = currentCase();
+  // Görünür dosya yoksa boş çalışma alanı açılır; arşivli dosya gösterilmez.
+  const c = ensureActiveCase();
   if (!c) return;
   $('#welcomeTitle').textContent = c.court || 'Çalışmaya başlayın';
   $('#welcomeSub').textContent = c.fileNo
@@ -22960,7 +22984,7 @@ async function importArchive(zip, arch) {
   // dosya gelen dosyaya çekilir. v2.101'de boş dosya kalıyor, ekran
   // "toplamda üç kayıt" gösteriyordu.
   appState.cases = dropEmptyCases(appState.cases).cases;
-  if (!currentCase()) appState.activeCaseId = appState.cases[0].id;
+  ensureActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -23057,7 +23081,7 @@ async function importProject(file) {
   appState.activeCaseId = c.id;
   // Boş çalışma alanı (veri içermiyor) yeni dosyanın yanında bırakılmaz.
   appState.cases = dropEmptyCases(appState.cases).cases;
-  if (!currentCase()) appState.activeCaseId = appState.cases[0].id;
+  ensureActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -23119,8 +23143,9 @@ async function removeSamples() {
   const ids = new Set(samples.map((c) => c.id));
   appState.cases = (appState.cases || []).filter((c) => !ids.has(c.id));
   if (ids.has(appState.activeCaseId)) {
-    appState.activeCaseId = (visibleCases(appState.cases)[0] || appState.cases[0] || {}).id || null;
+    appState.activeCaseId = (visibleCases(appState.cases)[0] || {}).id || null;
   }
+  ensureActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -27107,7 +27132,8 @@ async function purgeCaseById(id) {
   // (v2.275). Aksi hâlde silinen ses, sayfa yenilenene kadar çalınabiliyordu.
   const mediaResult = await purgeCaseMedia(c);
   appState.cases = (appState.cases || []).filter((x) => x.id !== id);
-  if (appState.activeCaseId === id) appState.activeCaseId = (visibleCases(appState.cases)[0] || appState.cases[0] || {}).id || null;
+  if (appState.activeCaseId === id) appState.activeCaseId = (visibleCases(appState.cases)[0] || {}).id || null;
+  ensureActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -27634,6 +27660,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.488': {
+    title: 'Arşivli dosya artık çalışma dosyası olmuyor',
+    body:
+      'Bir dosyayı arşivledikten sonra Özet, Dosya, Deliller, Süreç ve Rapor ekranları artık o dosyanın verilerini göstermiyor. Depoda yalnız arşivli dosya kalsa bile uygulama boş bir çalışma alanı açar; arşivli veri “Arşiv (N)” penceresinde durur ve “Geri al” ile çalışma alanına döner. Veri silinmez.'
+  },
   '2.487': {
     title: 'Süreç haritası: kaydırma ve eski dosya düzeltmesi',
     body:

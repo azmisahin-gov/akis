@@ -253,7 +253,9 @@ const REQUIRED_TOPICS = [
   // v2.417 — çözümleme sonrası otomatik hazırlık.
   ['otomatik hazırlık', /Otomatik ölçüm|Çözümleme sonrası hazırlık/],
   // v2.486 — bilirkişi süreç haritası (ayrı görünüm).
-  ['süreç haritası', /Bilirkişi süreç haritası|Süreç haritası/i]
+  ['süreç haritası', /Bilirkişi süreç haritası|Süreç haritası/i],
+  // v2.488 — arşivli dosya çalışma dosyası olamaz.
+  ['arşivli dosya aktif olmaz', /Arşivli dosya çalışma dosyası olamaz|arşivli dosya aktif/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));

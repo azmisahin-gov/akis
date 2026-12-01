@@ -1,10 +1,15 @@
-# Özellikler (v2.487 — mevcut durum)
+# Özellikler (v2.488 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Arşivli dosya çalışma dosyası olamaz (v2.488)
+- **Kural:** arşivlenen dosya çalışma dosyası olarak açılmaz; Özet, Dosya, Deliller, Süreç ve Rapor onu göstermez.
+- **Yükleme:** depoda yalnız arşivli dosya kalsa bile boş yeni çalışma alanı açılır; arşivli veri “Arşiv (N)”de kalır.
+- **Geri alma:** “Arşiv (N)” → “Geri al” dosyayı yeniden aktif yapar; veri silinmez.
 
 ## Bilirkişi süreç haritası (v2.486)
 - **Yer:** soldaki ray → **Süreç**; Özet ekranındaki **Harita →** düğmesi de açar.

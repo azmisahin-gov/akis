@@ -155,7 +155,7 @@ const EXPOSE = [
   // v2.227 — rapor iskeleti, türetilmiş numara, ekler, revizyon
   'reportBodyOrder', 'reportNumberMap', 'reportNumberLabelMap', 'reportHeadingText', 'reportSubHeadings',
   'reportSectionTitle', 'reportUiLabel', 'reportLetter',
-  'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
+  'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
   'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
@@ -9348,6 +9348,21 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('süreç durumu yeni dosyaya geçer', els.get('#pmState1').textContent, 'Eksik: 4');
   eq('süreç başlığı yeni dosyaya geçer', els.get('#processHero').innerHTML !== oldHero, true);
   eq('eski durum farklıydı', oldState !== 'Eksik: 4', true);
+}
+// [214] v2.488 — Arşivli dosya aktif çalışma dosyası olamaz.
+{
+  console.log('\n[214] Arşivli dosya aktif olamaz (v2.488)');
+  const archived = T.emptyCaseForTest({ id: 'arc1' });
+  archived.court = 'Arşiv Mahkemesi';
+  archived.fileNo = '2020/1';
+  archived.status = 'archived';
+  const visible = T.emptyCaseForTest({ id: 'vis1' });
+  visible.court = 'Görünür';
+  eq('yalnız arşivli varsa aktif dosya yok', T.pickActiveCase([archived], 'arc1'), null);
+  const picked = T.pickActiveCase([archived, visible], 'arc1');
+  eq('arşivli aktif kimlik görünür dosyaya düşer', picked && picked.id, 'vis1');
+  eq('görünür aktif kimlik korunur', T.pickActiveCase([archived, visible], 'vis1').id, 'vis1');
+  eq('arşivli dosya asla seçilmez', T.pickActiveCase([archived, visible], 'arc1') !== archived, true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

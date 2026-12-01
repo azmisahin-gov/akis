@@ -1691,6 +1691,7 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('süreç kartları kırpmaz (overflow hidden yok)', !/\.pm-(stage|body|sum)[^{]*\{[^}]*overflow:\s*hidden/.test(pmCss));
   check('süreç görünümü kendi içinde kayar', /#view-process\s*\{[^}]*overflow-y:\s*auto/.test(layer));
   check('süreç öğeleri sıkışmaz', /#view-process\.active\s*>\s*\*\s*\{[^}]*flex:\s*0 0 auto/.test(layer));
+  check('arşivli dosya aktif seçilmez', /function pickActiveCase/.test(appJs) && /function ensureActiveCase/.test(appJs));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));
