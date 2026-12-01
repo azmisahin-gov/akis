@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.494';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.494';
-import { HELP_HTML } from './help-content.js?v=2.494';
+} from './schema.js?v=2.495';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.495';
+import { HELP_HTML } from './help-content.js?v=2.495';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.494';
+const APP_VERSION = '2.495';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -12660,7 +12660,7 @@ function validateDelilPack(pack) {
     if (!f || typeof f !== 'object') return 'Dosya kaydı geçersiz.';
     if (!f.name || !(f.relPath || f.packagePath)) return 'Dosya adı veya yolu eksik.';
   }
-  if (!pack.device || (!pack.device.model && !pack.device.serial))
+  if (!pack.device || (!pack.device.model && !pack.device.serial && !delilUsbIdText(pack.device)))
     return 'Cihaz bilgisi (model veya seri no) eksik.';
   if (!pack.method || !pack.method.copyType) return 'Edinme yöntemi (copyType) eksik.';
   return null;
@@ -12931,6 +12931,14 @@ function embeddedRows(c) {
   }
   return out;
 }
+// USB VID/PID edinme tutanağından gelir; yalnız dört haneli onaltılık çift
+// geçerliyse yazılır. Okunamayan/eksik kimlik uydurulmaz (v2.495).
+function delilUsbIdText(d) {
+  const vid = String((d && d.vid) || '').trim().toUpperCase();
+  const pid = String((d && d.pid) || '').trim().toUpperCase();
+  if (!/^[0-9A-F]{4}$/.test(vid) || !/^[0-9A-F]{4}$/.test(pid)) return '';
+  return `VID ${vid} · PID ${pid}`;
+}
 // Rapor: yalnız delil paketinden gelen kayıtlar girer. Paket yoksa bölüm
 // hiç çizilmez (yapılmayan edinme rapora yazılmaz).
 function acquisitionRows(c) {
@@ -12943,7 +12951,7 @@ function acquisitionRows(c) {
     const op = a.operator || {};
     // BOŞ KAYIT BÖLÜM AÇMAZ (v2.445): hiçbir gerçek alan yoksa satır üretme.
     const hasData = !!(
-      d.model || d.label || d.serial ||
+      d.model || d.label || d.serial || d.vid || d.pid ||
       meth.copyType || (meth.tool && String(meth.tool.name || '').trim()) ||
       typeof meth.hardwareWriteBlocker === 'boolean' || meth.readOnly ||
       op.name || a.acquiredAt || a.hashState
@@ -12960,10 +12968,12 @@ function acquisitionRows(c) {
     if (meth.readOnly) methodBits.push('salt-okunur');
     // CİHAZ ve ETİKET ayrı sütun (v2.213). Sürücü harfi (D:) YAZILMAZ: kanıt
     // kimliği değildir, platform değişince harf de değişir. Harf yalnız
-    // delil.json teknik izinde (device.volumes) kalır.
+    // delil.json teknik izinde (device.volumes) kalır. USB VID/PID varsa
+    // cihaz hücresine eklenir (v2.495); yoksa uydurulmaz.
+    const usbId = delilUsbIdText(d);
     out.push([
       reportRecordName(c, m),
-      d.model || '—',
+      [d.model || '', usbId].filter(Boolean).join(' · ') || '—',
       d.label || '—',
       d.serial || '—',
       methodBits.join(' · ') || '—',
@@ -14171,7 +14181,7 @@ function renderDelilResult(summary, pack, results, fileName) {
   body.innerHTML =
     `<div class="delil-meta">` +
     `<div><b>Paket:</b> ${esc(fileName || '—')}</div>` +
-    `<div><b>Cihaz:</b> ${esc([d.label, d.model].filter(Boolean).join(' · ') || '—')} · <b>Seri:</b> ${esc(d.serial || '—')} · ${esc(fmtBytes(d.sizeBytes || 0))}</div>` +
+    `<div><b>Cihaz:</b> ${esc([d.label, d.model, delilUsbIdText(d)].filter(Boolean).join(' · ') || '—')} · <b>Seri:</b> ${esc(d.serial || '—')} · ${esc(fmtBytes(d.sizeBytes || 0))}</div>` +
     `<div><b>Yöntem:</b> ${esc(delilCopyTypeLabel(meth.copyType))} · <b>Araç:</b> ${esc(tool)} · <b>Write-blocker:</b> ${meth.hardwareWriteBlocker ? 'evet' : 'hayır'}</div>` +
     `<div><b>Operatör:</b> ${esc(op.name || '—')}${op.registry ? ' · ' + esc(op.registry) : ''} · <b>Alınma:</b> ${esc(String((pack && pack.acquiredAt) || '—').slice(0, 19).replace('T', ' '))}</div>` +
     `<div>${deliveredParts.length ? deliveredParts.join(' · ') : '<b>Teslim bilgisi:</b> pakette yok'}</div>` +
@@ -15535,7 +15545,7 @@ function acquisitionPanelHtml(m) {
   const meth = a.method || {};
   const op = a.operator || {};
   const ft = (m.origin && m.origin.fileTimes) || {};
-  const medium = [d.model, d.label ? `etiket ${d.label}` : '', d.serial ? `seri ${d.serial}` : '', d.sizeBytes ? fmtSize(d.sizeBytes) : '', d.busType]
+  const medium = [d.model, delilUsbIdText(d), d.label ? `etiket ${d.label}` : '', d.serial ? `seri ${d.serial}` : '', d.sizeBytes ? fmtSize(d.sizeBytes) : '', d.busType]
     .filter(Boolean)
     .join(' · ');
   const times = [
@@ -18271,7 +18281,9 @@ function linkedDiskRecordNames(c, d) {
 function diskMetaText(d) {
   const dev = (d && d.device) || {};
   const bits = [];
+  const usb = delilUsbIdText(dev);
   if (dev.model) bits.push(dev.model);
+  if (usb) bits.push(usb);
   if (dev.label) bits.push(dev.label);
   if (dev.serial) bits.push(`seri ${dev.serial}`);
   if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
@@ -28399,6 +28411,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.495': {
+    title: 'USB kimliği (VID/PID)',
+    body:
+      'Bazı USB bellekler model olarak “VendorCo ProductCode” gibi yer tutucu ad bildirir; birim etiketi de boş olabilir. Edinim aracı artık cihazın USB kimliğini (VID/PID) okuyup pakete yazar. Raporun “Delil edinme” tablosunda cihaz hücresi “VendorCo ProductCode · VID 0781 · PID 5567” biçiminde görünür. Kimlik okunamazsa hiç yazılmaz; uydurulmaz. VID/PID tek başına adli kimlik kanıtı değildir.'
+  },
   '2.494': {
     title: 'Ön envanter / tespit tutanağı',
     body:

@@ -14,8 +14,8 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.494** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3326 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.495** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.494** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
@@ -102,6 +102,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.492 | Risk/mevzuat | Disiplin riski, sicil/kod, SEGBİS, bir hafta; rapor kapsam yorumu |
 | v2.493 | Kapsam yazısı | Önizleme penceresi + son oluşturma kaydı |
 | v2.494 | Ön envanter | Envanter + uzmanlık yönlendirmesi; UDF/DOCX/önizleme |
+| v2.495 | USB kimliği | VID/PID edinme aracında ve rapor cihaz hücresinde; okunamazsa boş (uydurulmaz) |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

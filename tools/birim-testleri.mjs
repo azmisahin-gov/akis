@@ -3710,6 +3710,48 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     c2.materials = [m2];
     eq('paket yoksa satır yok', T.acquisitionRows(c2).length, 0);
 
+    // --- v2.495: USB VID/PID yalnız okunabildiğinde yazılır ---------------
+    // Ucuz denetleyiciler "VendorCo ProductCode" gibi yer tutucu model
+    // bildirir; VID/PID kimliği güçlendirir. Değer yoksa/bozuksa yazılmaz.
+    const vidPack = {
+      ...pack,
+      device: {
+        ...pack.device,
+        model: 'VendorCo ProductCode',
+        serial: '000000000000',
+        vid: '0781',
+        pid: '5567'
+      }
+    };
+    const vOrigin = T.delilOriginFromPack(vidPack);
+    eq('VID/PID tutanakta korunur', `${vOrigin.acquisition.device.vid}:${vOrigin.acquisition.device.pid}`, '0781:5567');
+    const vc = T.emptyCaseForTest({ id: 'c4' });
+    const vm = T.emptyMaterialForTest({ id: 'm4', fileName: 'a.wav' });
+    vm.origin.acquisition = { ...vOrigin.acquisition, hashState: 'verified' };
+    vc.materials = [vm];
+    eq(
+      'cihaz hücresi VID/PID taşır',
+      T.acquisitionRows(vc)[0][1],
+      'VendorCo ProductCode · VID 0781 · PID 5567'
+    );
+    const badVid = { ...pack, device: { ...pack.device, vid: '78', pid: 'ZZZZ' } };
+    const bc = T.emptyCaseForTest({ id: 'c5' });
+    const bm = T.emptyMaterialForTest({ id: 'm5', fileName: 'b.wav' });
+    bm.origin.acquisition = { ...T.delilOriginFromPack(badVid).acquisition, hashState: 'verified' };
+    bc.materials = [bm];
+    eq('eksik/bozuk VID/PID yazılmaz', T.acquisitionRows(bc)[0][1], 'SanDisk');
+    const halfVid = { ...pack, device: { ...pack.device, vid: '0781' } };
+    const hc = T.emptyCaseForTest({ id: 'c6' });
+    const hm = T.emptyMaterialForTest({ id: 'm6', fileName: 'c.wav' });
+    hm.origin.acquisition = { ...T.delilOriginFromPack(halfVid).acquisition, hashState: 'verified' };
+    hc.materials = [hm];
+    eq('yalnız VID varsa yazılmaz', T.acquisitionRows(hc)[0][1], 'SanDisk');
+    eq(
+      'yalnız VID/PID cihaz kimliği sayılır',
+      T.validateDelilPack({ ...pack, device: { busType: 'USB', vid: '0781', pid: '5567' } }),
+      null
+    );
+
     // --- v2.212: alet adı ürün markası değil, aletin kendisidir ---------
     const hasV212 = typeof T.delilToolText === 'function' && typeof T.originRows === 'function';
     eq('v2.212 fonksiyonları tanımlı (alet metni, köken satırı)', hasV212, true);

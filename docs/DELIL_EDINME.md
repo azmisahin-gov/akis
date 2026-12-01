@@ -80,6 +80,8 @@ gerçek delile uygulanır.
     "busType": "USB",
     "model": "SanDisk Cruzer",
     "serial": "4C530001…",
+    "vid": "0781",
+    "pid": "5567",
     "label": "DELIL-7",
     "sizeBytes": 16000000000,
     "volumes": ["E:"]
@@ -89,7 +91,7 @@ gerçek delile uygulanır.
     "hardwareWriteBlocker": false,
     "copyType": "logical-file-copy",
     "image": null,
-    "tool": { "name": "Edinim", "version": "1.3", "engine": "PowerShell" }
+    "tool": { "name": "Edinim", "version": "1.4", "engine": "PowerShell" }
   },
   "content": {
     "root": "icerik/4C530001",
@@ -129,8 +131,15 @@ kişi/kurum; `operator` = edinmeyi fiilen yapan kişi. İkisi aynı değildir.
 zarf içinde elden teslim, kargo vb.) ayrı bir alan olarak **henüz yok**; sonraki
 sürümde değerlendirilecektir.
 
+**USB kimliği (v2.495):** `device.vid` / `device.pid` **isteğe bağlıdır**; araç
+diskin USB üst öğesinden okur, okuyamazsa **boş bırakır**. Ucuz bellekler model
+olarak `VendorCo ProductCode` gibi yer tutucu ad bildirebilir ve birim etiketi
+boş olabilir; bu normaldir, hata değildir. VID/PID cihaz modelini gösterir;
+tek başına adli kimlik kanıtı değildir. Raporda cihaz hücresinde
+`model · VID 0781 · PID 5567` biçiminde görünür; okunamayan değer yazılmaz.
+
 **Alet adı (v2.212/v2.213):** `method.tool.name` ürün markası değil, aletin
-kendisidir (`Edinim`). Raporun ARAÇ sütununa `Edinim v1.3` yazılır; motor bilgisi
+kendisidir (`Edinim`). Raporun ARAÇ sütununa `Edinim v1.4` yazılır; motor bilgisi
 (`PowerShell`/`Rust`) teknik izde kalır. Ürün adı rapora girmez.
 
 `copyType` değerleri:

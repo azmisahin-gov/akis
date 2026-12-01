@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.494** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3326 birim + 583 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.495** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.494** (push sonrası) |
-| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**; **v2.474 çözümleme uyarı türleri + rapor dili**; **v2.475 kapsam boşluğu gezinmesi**; **v2.476 “Bölüm ekle” etiketi**; **v2.477 sonuç ve kontrol özeti dili**; **v2.478 maddi unsurlar/fizikî teslim + dijital ortam tablosu**; **v2.479 kurum profili ve üst yazı dili**; **v2.480 yöntem metni + hazırlık maddesi**; **v2.481 yöntem üç alt başlık + veriye dayalı taslak**; **v2.482 dosya zamanları + 0 bayt yerleşimi**; **v2.483 okuma metni okunabilirliği**; **v2.484 kapsam sınırları + hukuki dayanak + ağaç**; **v2.485 ağaç kısa kök + monospace**; **v2.486 bilirkişi süreç haritası görünümü**; **v2.487 süreç haritası kaydırma + eski dosya düzeltmesi**; **v2.488 arşivli dosya çalışma dosyası olmaz**; **v2.489 edinim paketi ilerlemesi**; **v2.490 kapsam ve sınırlılık**; **v2.491 kapsam yazıları**; **v2.492 risk ve mevzuat izi**; **v2.493 kapsam yazısı önizleme ve kayıt**; **v2.494 ön envanter/tespit tutanağı**. Yeni konu için kullanıcı talimatı beklenir. **Devir: `docs/DEVIR_NOTU.md`** |
+| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**; **v2.474 çözümleme uyarı türleri + rapor dili**; **v2.475 kapsam boşluğu gezinmesi**; **v2.476 “Bölüm ekle” etiketi**; **v2.477 sonuç ve kontrol özeti dili**; **v2.478 maddi unsurlar/fizikî teslim + dijital ortam tablosu**; **v2.479 kurum profili ve üst yazı dili**; **v2.480 yöntem metni + hazırlık maddesi**; **v2.481 yöntem üç alt başlık + veriye dayalı taslak**; **v2.482 dosya zamanları + 0 bayt yerleşimi**; **v2.483 okuma metni okunabilirliği**; **v2.484 kapsam sınırları + hukuki dayanak + ağaç**; **v2.485 ağaç kısa kök + monospace**; **v2.486 bilirkişi süreç haritası görünümü**; **v2.487 süreç haritası kaydırma + eski dosya düzeltmesi**; **v2.488 arşivli dosya çalışma dosyası olmaz**; **v2.489 edinim paketi ilerlemesi**; **v2.490 kapsam ve sınırlılık**; **v2.491 kapsam yazıları**; **v2.492 risk ve mevzuat izi**; **v2.493 kapsam yazısı önizleme ve kayıt**; **v2.494 ön envanter/tespit tutanağı**; **v2.495 USB VID/PID (VendorCo/etiket boşluğu)**. Yeni konu için kullanıcı talimatı beklenir. **Devir: `docs/DEVIR_NOTU.md`** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -92,7 +92,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.494.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.495.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.494.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.495.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.495 — USB VID/PID
+
+**KULLANICI NE GÖRECEK:** Bazı USB bellekler model olarak “VendorCo ProductCode” gibi yer tutucu ad bildirir; birim etiketi de boş olabilir. Edinim aracı artık cihazın USB kimliğini (VID/PID) okuyup pakete yazar. Raporun “Delil edinme ve doğrulama” tablosunda cihaz hücresi `VendorCo ProductCode · VID 0781 · PID 5567` biçiminde görünür. Kimlik okunamazsa **hiç yazılmaz**; uydurulmaz.
+
+- **Araç:** `edinme.ps1` 1.4; VID/PID diskin USB üst öğesinden okunur, okunamazsa boş kalır.
+- **Paket:** `delil.json` ve `disk.json` içinde `device.vid` / `device.pid` (dört haneli onaltılık).
+- **Rapor:** cihaz hücresi model + VID/PID; etiket ve seri ayrı sütunlarda kalır; üç çıktı aynı metni üretir.
+- **Panel:** “Delil edinme (paket beyanı)” panelinde ortam satırında görünür.
+- **Sınır:** VID/PID cihaz modelini gösterir; tek başına adli kimlik kanıtı değildir. Etiket/seri okunamıyorsa “—” kalır.
 
 ## v2.494 — Ön envanter / tespit tutanağı
 

@@ -98,9 +98,9 @@ $ErrorActionPreference = 'Stop'
 try { chcp.com 65001 | Out-Null } catch {}
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
-# Alet adı ÜRÜN MARKASI DEĞİL, aletin kendisidir. Raporda "Edinim v1.1".
+# Alet adı ÜRÜN MARKASI DEĞİL, aletin kendisidir. Raporda "Edinim v1.4".
 $ToolName = 'Edinim'
-$ToolVersion = '1.3'
+$ToolVersion = '1.4'
 $ToolEngine = 'PowerShell'
 $Schema = 'akis.delil.v1'
 $script:LogPath = $null
@@ -145,6 +145,44 @@ function ConvertTo-SafeName {
   if (-not $n) { return $Fallback }
   if ($n.Length -gt 64) { $n = $n.Substring(0, 64) }
   return $n
+}
+
+# USB VID/PID: cihazın USB üst öğesinden okunur. Okunamazsa BOŞ kalır
+# (uydurulmaz). Ucuz denetleyiciler "VendorCo ProductCode" gibi yer tutucu
+# model bildirir; VID/PID kimliği güçlendirir (v2.495).
+function Get-UsbVidPid {
+  param([string]$DiskPath, [int]$DiskNumber)
+  $out = [ordered]@{ vid = ''; pid = '' }
+  $canPnp = [bool](Get-Command Get-PnpDevice -ErrorAction SilentlyContinue)
+  try {
+    $inst = ''
+    # Get-Disk.Path: \\?\usbstor#disk&ven_...#... → USBSTOR\DISK&VEN_...#...
+    if ($DiskPath) { $inst = ($DiskPath -replace '^\\\\\?\\', '' -replace '#', '\') }
+    if (-not $inst) {
+      $dd = Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction SilentlyContinue |
+        Where-Object { $_.Index -eq $DiskNumber } | Select-Object -First 1
+      if ($dd) { $inst = [string]$dd.PNPDeviceID }
+    }
+    $cur = $inst
+    # USBSTOR → USB\VID_xxxx&PID_yyyy üst zinciri (en çok 4 adım).
+    for ($i = 0; $i -lt 4 -and $cur; $i++) {
+      if ($cur -match '^USB\\VID_([0-9A-Fa-f]{4})&PID_([0-9A-Fa-f]{4})') {
+        $out.vid = $Matches[1].ToUpperInvariant()
+        $out.pid = $Matches[2].ToUpperInvariant()
+        break
+      }
+      if (-not $canPnp) { break }
+      $parent = ''
+      try {
+        $parent = [string](Get-PnpDeviceProperty -InstanceId $cur -KeyName 'DEVPKEY_Device_Parent' -ErrorAction Stop).Data
+      }
+      catch { $parent = '' }
+      if (-not $parent -or $parent -eq $cur) { break }
+      $cur = $parent
+    }
+  }
+  catch {}
+  return $out
 }
 
 function Read-Answer {
@@ -250,6 +288,9 @@ $device = [ordered]@{
   busType   = ''
   model     = ''
   serial    = ''
+  # USB kimliği (varsa). Okunamazsa boş kalır; uydurulmaz.
+  vid       = ''
+  pid       = ''
   # Birim etiketi (varsa). Uydurulmaz; boşsa boş kalır.
   label     = ''
   sizeBytes = 0
@@ -303,11 +344,15 @@ try {
     $device.busType = [string]$disk.BusType
     $device.model = [string]$disk.FriendlyName
     $device.serial = [string]$disk.SerialNumber
+    $usbId = Get-UsbVidPid -DiskPath ([string]$disk.Path) -DiskNumber $diskNumber
+    $device.vid = $usbId.vid
+    $device.pid = $usbId.pid
     $device.label = if ($vol) { [string]$vol.FileSystemLabel } else { '' }
     $device.sizeBytes = [int64]$disk.Size
     $device.volumes = @("$driveLetter`:")
     $device.removable = $isRemovable
-    Write-Log "Cihaz: $($device.model) | seri: $($device.serial) | etiket: $($device.label) | $($device.sizeBytes) bayt | $($device.busType)"
+    $usbLog = if ($device.vid -and $device.pid) { " | USB $($device.vid):$($device.pid)" } else { '' }
+    Write-Log "Cihaz: $($device.model)$usbLog | seri: $($device.serial) | etiket: $($device.label) | $($device.sizeBytes) bayt | $($device.busType)"
 
     # Önce salt-okunur; başarısızsa devam etme.
     $dp = @"
@@ -417,6 +462,8 @@ attributes disk
   $deviceMeta = [ordered]@{
     model     = $device.model
     serial    = $device.serial
+    vid       = $device.vid
+    pid       = $device.pid
     label     = $device.label
     busType   = $device.busType
     sizeBytes = $device.sizeBytes
@@ -579,7 +626,8 @@ attributes disk
   Write-Host ("  Paket        : {0}" -f $zipPath)
   Write-Host ("  Dosya        : {0} (her biri SHA-256 ile)" -f $entries.Count)
   Write-Host ("  Yapı         : {0}/<kaynak yolu>" -f $contentRoot)
-  Write-Host ("  Cihaz        : {0} | seri {1}{2}" -f $device.model, $device.serial, $(if ($device.label) { ' | etiket ' + $device.label } else { '' }))
+  $usbText = if ($device.vid -and $device.pid) { " | USB $($device.vid):$($device.pid)" } else { '' }
+  Write-Host ("  Cihaz        : {0}{1} | seri {2}{3}" -f $device.model, $usbText, $device.serial, $(if ($device.label) { ' | etiket ' + $device.label } else { '' }))
   Write-Host ("  Operatör     : {0}{1}" -f $Operator, $(if ($opRegOut) { ' | ' + $opRegOut } else { '' }))
   Write-Host ("  Teslim eden  : {0}{1}" -f $(if ($DeliveredBy) { $DeliveredBy } else { '(bilinmiyor)' }), $(if ($DeliveredByRegistry) { ' | ' + $DeliveredByRegistry } else { '' }))
   Write-Host ("  Teslim yeri  : {0}" -f $(if ($DeliveryPlace) { $DeliveryPlace } else { '(bilinmiyor)' }))

@@ -1,4 +1,4 @@
-# Edinim 1.3 — Delil Edinme (Windows, Tier 1)
+# Edinim 1.4 — Delil Edinme (Windows, Tier 1)
 
 > **Durum:** Deneysel. Bu araç **doğrulanmış adli araç değildir**. Kurgusal bir
 > USB'de test edilmeden gerçek delile uygulanmamalıdır. Donanım write-blocker
@@ -121,11 +121,11 @@ Gerçek delilde `-Simulate` **kullanılmaz**.
 
 | Alan | Nereden |
 |---|---|
-| ARAÇ | `Edinim v1.3` (ürün adı yazılmaz) |
+| ARAÇ | `Edinim v1.4` (ürün adı yazılmaz) |
 | OPERATÖR | `Ad Soyad · Sicil` |
 | TESLİM EDEN | `Ad Soyad · Sicil` (köken tablosu) |
 | TESLİM TARİHİ / YERİ | Paketten veya elle |
-| CİHAZ / ETİKET / SERİ | Marka-model, birim etiketi, seri no |
+| CİHAZ / ETİKET / SERİ | Marka-model, birim etiketi, seri no; okunabildiyse `VID 0781 · PID 5567` |
 | KAYIT CİHAZI / KAYIT TARİHİ | Dosya metadata'sından okunamazsa **bilinmiyor**; uzman girer |
 
 Sürücü harfi (`E:`, `D:`) **rapora yazılmaz**: kanıt kimliği değildir ve işletim

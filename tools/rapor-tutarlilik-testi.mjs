@@ -628,7 +628,7 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
       schema: 'akis.delil.v1',
       acquiredAt: '2026-11-22T10:15:00+03:00',
       operator: { name: 'Ahmet Yılmaz', registry: '1234', organization: 'Kurum' },
-      device: { busType: 'USB', model: 'SanDisk', serial: 'SN123', label: 'DELIL-7', sizeBytes: 16000000000, volumes: ['E:'] },
+      device: { busType: 'USB', model: 'SanDisk', serial: 'SN123', label: 'DELIL-7', sizeBytes: 16000000000, volumes: ['E:'], vid: '0781', pid: '5567' },
       method: {
         readOnly: 'diskpart',
         hardwareWriteBlocker: false,
@@ -642,6 +642,8 @@ console.log('\n[Senaryo 14] delil edinme bilgisi (v2.208, v2.212)');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('delil başlığı', SEC_TITLE.acquisition, H, U, D);
   checkShared('cihaz modeli', 'SanDisk', H, U, D);
+  // v2.495 — USB VID/PID (okunabildiyse) üç çıktıda aynı.
+  checkShared('USB kimliği', 'VID 0781 · PID 5567', H, U, D);
   checkShared('seri no', 'SN123', H, U, D);
   checkShared('yöntem', 'Mantıksal kopya', H, U, D);
   checkShared('doğrulama durumu', 'Doğrulandı', H, U, D);

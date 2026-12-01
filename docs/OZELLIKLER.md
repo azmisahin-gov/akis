@@ -1,4 +1,4 @@
-# Özellikler (v2.494 — mevcut durum)
+# Özellikler (v2.495 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1153,7 +1153,7 @@ uzmanlık alanını gösterir.
 - DOCX çıktısında üst bilgi, alt bilgi ve sayfa numarası.
 - UDF çıktısı `templates/BOS.udf` sayfa ayarları ve stillerini korur.
 
-## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 1.2)
+## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 1.4)
 
 Ayrı edinme aracı + tarayıcıda doğrulama. Tarayıcı USB'yi **görmez**; edinme
 `tools/edinme/edinme.ps1` ile yapılır, AKİS yalnız **doğrular ve belgeler**.
@@ -1166,9 +1166,11 @@ Araç **Deliller → Diğer kaynak → Edinme aracını indir** ile tek zip olar
 - **Doğrulama:** her dosyanın SHA-256 özeti yeniden hesaplanır; üç durum:
   **Doğrulandı** / **Uyuşmuyor** / **Doğrulanamadı**. Hash yoksa
   "Doğrulandı" denmez.
-- **Cihaz bilgisi:** model, seri no, birim etiketi (varsa), kapasite, yöntem,
-  araç, operatör (ad + sicil), alınma zamanı. Bu bilgiler **edinme
-  tutanağının beyanıdır**; cihaz bu ortamda okunmaz.
+- **Cihaz bilgisi:** model, seri no, **USB VID/PID (v2.495; yalnız okunabildiyse)**,
+  birim etiketi (varsa), kapasite, yöntem, araç, operatör (ad + sicil), alınma
+  zamanı. Bu bilgiler **edinme tutanağının beyanıdır**; cihaz bu ortamda okunmaz.
+  Ucuz belleklerin `VendorCo ProductCode` gibi yer tutucu model bildirmesi ve
+  etiketin boş olması normaldir; okunamayan değer **uydurulmaz**.
 - **Teslim zinciri (v2.212):** **Teslim eden** (flash'ı veren kişi/kurum, ad +
   isteğe bağlı sicil/kayıt no) ile **operatör** (edinmeyi yapan) **ayrı**
   kaydedilir; teslim tarihi ve teslim yeri isteğe bağlıdır. Boş alan
