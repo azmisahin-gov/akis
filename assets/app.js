@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.483';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.483';
-import { HELP_HTML } from './help-content.js?v=2.483';
+} from './schema.js?v=2.484';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.484';
+import { HELP_HTML } from './help-content.js?v=2.484';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.483';
+const APP_VERSION = '2.484';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -353,7 +353,7 @@ const REPORT_TEXT = {
   obsLabels: OBS_LABEL,
   segmentHeadersObs: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
   levelIntro:
-    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez.',
+    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez. Bu ölçümler deşifrenin güvenilirliğini değerlendirmeye yardımcı destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Görevlendirme yalnız deşifre ile sınırlıysa bu bölüm kapatılabilir.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   originIntro:
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
@@ -434,7 +434,11 @@ REPORT_TEXT.noInventoryRow = [REPORT_TEXT.noMaterials, '', '', '', ''];
 // rapor görünümü değişmez. Metinler tek kaynakta toplanır (HTML/DOCX/UDF aynı).
 Object.assign(REPORT_TEXT, {
   annexLegalText:
-    'Yöntemsel dayanaklar dosyaya ve görevlendirme kararına göre tarafımca değerlendirilir. Bu bölüm hukuki görüş içermez; kullanılan yöntem, araç ve dayanakları açıklar. Bu raporda doğrulanmamış mevzuat maddesi, standart sürümü veya künye bilgisi kullanılmamıştır. Uluslararası teknik rehberler ancak gerçekten kullanıldıysa tam başlık, sürüm ve tarihle belirtilmelidir; aksi hâlde anılmaz.',
+    'Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir. Somut dosyada uygulanacak usul hükümleri, yargı kolu ve görevlendirme kararına göre değişebilir. Bu bölüm hukuki görüş veya hukuki nitelendirme değildir; uygulanacak hükümler görevlendiren merci tarafından belirlenir.\n\n' +
+    'Genel çerçeve: 6754 sayılı Bilirkişilik Kanunu ve yürürlükteki Bilirkişilik Yönetmeliği (bilirkişinin görevi, bağımsızlığı, tarafsızlığı, gizliliği, rapor ve usul); 5271 sayılı Ceza Muhakemesi Kanunu (bilirkişiye başvurma ve raporla ilgili hükümler); 6100 sayılı Hukuk Muhakemeleri Kanunu (hukuk yargılamasında bilirkişilik ve rapor); 6698 sayılı Kişisel Verilerin Korunması Kanunu (kişisel veri ve özel nitelikli veri, veri güvenliği, gizlilik, işleme ve aktarım şartları); 5237 sayılı Türk Ceza Kanunu (özel hayatın gizliliği ve haberleşmeye ilişkin hükümler). Somut dosyada uygulanabilir maddeler görevlendiren merci tarafından değerlendirilir; bu sayım hukuki nitelendirme değildir.\n\n' +
+    'Resmî rehberler: Adalet Bakanlığı Bilirkişilik Daire Başkanlığının “Bilirkişilerin Uyacağı Rehber İlkeler ve Bilirkişi Raporlarında Bulunması Gereken Standartlar” başlıklı resmî rehberi ile “Bilirkişilik Temel ve Alt Uzmanlık Alanları ile Bu Alanlara Göre Aranan Nitelikler” listesi; 56.12 “Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı Mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)” alt uzmanlık tanımı. Kişisel Verileri Koruma Kurumunun “Özel Nitelikli Kişisel Verilerin İşlenmesine İlişkin Rehber”i (Şubat 2025, Yayın No 51) özel nitelikli veri ayrımı bakımından kontrol kaynağıdır.\n\n' +
+    'Zorunluluk / yöntemsel tercih ayrımı: Bilirkişinin uzmanlık sınırları içinde kalması, bağımsız ve tarafsız davranması, gizliliğe uyması, görevlendirme sorularını gerekçeli ve anlaşılır biçimde cevaplaması ve hukuki nitelendirmeden kaçınması temel yükümlülüklerdir. Milisaniyeli zaman damgası, SHA-256, belirli transkript işaretleri, iki aşamalı dinleme, ikinci kişi kontrolü, belirli yazılım veya ekipman kullanımı her durumda kanunda zorunlu tutulmuş tek tip bir form değildir; teknik yöntem tercihi veya dosyaya/merci talimatına bağlı yöntemsel tercihlerdir. Yapılmayan işlem yapılmış gibi yazılmaz.\n\n' +
+    'Uluslararası teknik rehberler veya laboratuvar standartları kullanılmışsa tam başlık, sürüm/tarih ve hangi yönteme dayanak yapıldığı ayrıca belirtilmelidir. Bu kaynaklar Türkiye’de doğrudan mevzuat hükmü olarak ileri sürülmeden, uygulanma koşulları açıklanarak kullanılmalıdır. Ceza muhakemesinde ses/görüntü kaydına ilişkin özel hükümler, her ses dosyası incelemesine otomatik uygulanan evrensel bir işlem şartı olarak yorumlanmamalıdır; somut elde etme ve inceleme koşulları yetkili merci tarafından değerlendirilir.',
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
   annexNoInventory: 'Teknik envanter kaydı yok.',
   techIntro:
@@ -17381,19 +17385,28 @@ function physicalItemStateText(item) {
 // Teknik dosya envanteri TABLOSUNDAN ayrıdır; biri "ne teslim edildi", diğeri
 // "hangi dosya hangi teknik özellikte" sorusunu cevaplar. Uydurma satır yoktur.
 const MATERIAL_TREE_MAX_LINES = 80;
-function inventoryTreeLines(node, depth, out, nameOf) {
-  const pad = '  '.repeat(depth);
+function inventoryTreeLines(node, depth, out, nameOf, prefixes) {
   const label = typeof nameOf === 'function' ? nameOf : (f) => (f && f.base) || '';
-  for (const d of node.dirs) {
+  // v2.484 — GERÇEK AĞAÇ: ├─ / └─ / │ bağlantıları. Düz girinti yerine
+  // dallar görünür; okunaklı ve kopyalanabilir ASCII ağaç.
+  const pre = (prefixes || []).join('');
+  const entries = [
+    ...node.dirs.map((d) => ({ type: 'dir', d })),
+    ...node.files.map((f) => ({ type: 'file', f }))
+  ];
+  entries.forEach((e, i) => {
     if (out.length >= MATERIAL_TREE_MAX_LINES) return;
-    out.push(`${pad}${d.name}/`);
-    inventoryTreeLines(d, depth + 1, out, nameOf);
-  }
-  for (const f of node.files) {
-    if (out.length >= MATERIAL_TREE_MAX_LINES) return;
-    const size = Number(f && f.sizeBytes) || 0;
-    out.push(`${pad}${label(f)}${size ? ` · ${fmtSize(size)}` : ''}`);
-  }
+    const last = i === entries.length - 1;
+    const branch = last ? '└─ ' : '├─ ';
+    const nextPrefixes = [...(prefixes || []), last ? '   ' : '│  '];
+    if (e.type === 'dir') {
+      out.push(`${pre}${branch}${e.d.name}/`);
+      inventoryTreeLines(e.d, depth + 1, out, nameOf, nextPrefixes);
+    } else {
+      const size = Number(e.f && e.f.sizeBytes) || 0;
+      out.push(`${pre}${branch}${label(e.f)}${size ? ` · ${fmtSize(size)}` : ''}`);
+    }
+  });
 }
 // SES dosyası raporda TAKMA ADLA görünür (v2.406 gizlilik kuralı). Ses dışı
 // dosyalar dizin yapısını korumak için adıyla yazılır.
@@ -17554,6 +17567,7 @@ function caseInventoryTreeLines(c) {
   let truncated = false;
   for (const d of disks) {
     if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
+    if (out.length) out.push('');
     const dev = (d && d.device) || {};
     const bits = ['Dijital ortam'];
     if (dev.model) bits.push(dev.model);
@@ -17563,14 +17577,14 @@ function caseInventoryTreeLines(c) {
     if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
     const ref = physicalItemRefForDisk(c, d && d.id);
     if (ref) bits.push(`fizikî kalem: ${ref}`);
-    out.push(`• ${bits.join(' · ')}`);
+    out.push(`■ ${bits.join(' · ')}`);
     const files = Array.isArray(d && d.files) ? d.files : [];
     if (!files.length) {
-      out.push('  (dosya listesi yok)');
+      out.push('└─ (dosya listesi yok)');
       continue;
     }
     const sub = [];
-    inventoryTreeLines(inventoryTree(files), 1, sub, (f) => inventoryDisplayName(c, f));
+    inventoryTreeLines(inventoryTree(files), 1, sub, (f) => inventoryDisplayName(c, f), []);
     for (const line of sub) {
       if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
       out.push(line);
@@ -18029,7 +18043,10 @@ function recordSectionDefs(c) {
     },
     // EK-5 "SON KONTROL LİSTESİ" (v2.339, A-2): ilk tablo TESLİM KONTROLÜ,
     // ikincisi sayısal özet. Üç çıktı (HTML/DOCX/UDF) aynı satırları basar.
-    legalBasis: { kind: 'para', text: defaultTextFor('annexLegalText') }
+    legalBasis: {
+      kind: 'blocks',
+      blocks: narrativeParagraphs(defaultTextFor('annexLegalText')).map((text) => ({ kind: 'para', text }))
+    }
   };
   return defs;
 }
@@ -27412,6 +27429,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.484': {
+    title: 'Kapsam sınırları, hukuki dayanak ve dosya ağacı',
+    body:
+      '“Ses seviyesi ve kırpılma ölçümü” artık bunun deşifre güvenilirliğine destek verisi olduğunu, ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti olmadığını açıkça söyler; görevlendirme yalnız deşifre ise bölüm kapatılabilir. “Hukuki ve yöntemsel dayanaklar” bölümü boş bir savunma cümlesi yerine beş paragraflık bir çerçeve verir: genel kanunlar, resmî rehberler, 56.12 alt uzmanlık tanımı, zorunluluk/yöntemsel tercih ayrımı ve uluslararası standartların yalnız gerçekten kullanıldıysa künyesiyle yazılması. Dosya teknik envanterindeki dizin ağacı artık ├─, └─, │ bağlantılarıyla gerçek ağaç gibi görünür. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.483': {
     title: 'Okuma metni daha okunaklı',
     body:

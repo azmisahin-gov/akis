@@ -8711,8 +8711,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // (Otomatik not terimi [10]'da gerçek segmentli kayıtla sınanır.)
   // 4) Üçüncü kişi "bilirkişi tarafından" rapor metinlerinden kalkar.
   eq('sonuç tarafımca', /tarafımca yazılır/.test(R.defaultConclusion), true);
-  eq('yöntem dayanağı tarafımca', /tarafımca değerlendirilir/.test(R.annexLegalText), true);
-  eq('hukuki görüş içermez', /hukuki görüş içermez/.test(R.annexLegalText), true);
+  eq('yöntem dayanağı merciye bırakılır', /görevlendiren merci tarafından belirlenir/.test(R.annexLegalText), true);
+  eq('hukuki görüş/nitelendirme yok', /hukuki görüş veya hukuki nitelendirme değildir/.test(R.annexLegalText), true);
+  eq('temel kanunlar anılır', /6754 sayılı Bilirkişilik Kanunu/.test(R.annexLegalText) && /6100 sayılı Hukuk Muhakemeleri Kanunu/.test(R.annexLegalText) && /6698 sayılı Kişisel Verilerin Korunması Kanunu/.test(R.annexLegalText), true);
+  eq('56.12 kapsamı anılır', /56\.12/.test(R.annexLegalText) && /Ses Kayıtlarının Metin Haline Dönüştürülmesi/.test(R.annexLegalText), true);
+  eq('doğrulanmamış tarih yok', /18\.07\.2025/.test(R.annexLegalText), false);
   // 5) Ses düzeyi: ÖLÇÜLEN; "tahmin" denmez; sınır açık.
   eq('düzey ölçüldü', /ölçülen düzey/.test(R.levelIntro), true);
   eq('tahmin denmez', /tahmini/.test(R.levelIntro), false);
@@ -9270,6 +9273,38 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('UI başlığı ayrıntılı kalır', /2 bölüm · Onaylandı/.test(T.readingGroupsFor(m)[0].head), true);
   const norm = __schemaMod.normalizeCase({ id: 'c483', report: { readingTime: true } });
   eq('readingTime şemada korunur', norm.report.readingTime, true);
+}
+// [211] v2.484 — DOSYA AĞACI: gerçek ├─ / └─ / │ bağlantıları.
+{
+  console.log('\n[211] Dizin ağacı gösterimi (v2.484)');
+  const c = T.emptyCaseForTest({ id: 'tree484' });
+  c.disks = [{
+    id: 'd1',
+    device: { model: 'Kingston' },
+    files: [
+      { name: 'a.wav', relPath: 'SES/a.wav', role: 'audio', sizeBytes: 10 },
+      { name: 'b.txt', relPath: 'VIDEO/b.txt', role: 'other', sizeBytes: 5 }
+    ]
+  }];
+  const lines = T.caseInventoryTreeLines(c);
+  const joined = lines.join('\n');
+  eq('ağaç kökü', /■ Dijital ortam/.test(joined), true);
+  eq('ağaç ilk dal', /├─ SES\//.test(joined), true);
+  eq('ağaç son dal', /└─ VIDEO\//.test(joined), true);
+  eq('ağaç dosya dalı', /└─ b\.txt · /.test(joined), true);
+  eq('ağaç dikey bağ', /│  └─ a\.wav|└─ a\.wav/.test(joined), true);
+}
+// [212] v2.484 — Kapsam sınırları: düzey ölçümü destek verisi; hukuki dayanak.
+{
+  console.log('\n[212] Kapsam sınırları ve hukuki dayanak (v2.484)');
+  const R = T.REPORT_TEXT;
+  eq('hukuki dayanak beş paragraf', R.annexLegalText.split(/\n\n/).length, 5);
+  eq('hukuki dayanak yargı koluna bırakır', /görevlendiren merci tarafından belirlenir/.test(R.annexLegalText), true);
+  eq('hukuki dayanak CMK evrensel değil', /evrensel bir işlem şartı olarak yorumlanmamalıdır/.test(R.annexLegalText), true);
+  eq('düzey ölçümü destek verisi', /destek verisidir/.test(R.levelIntro), true);
+  eq('düzey ayrı bilirkişilik değil', /ayrı bir akustik\/teknik bilirkişilik değerlendirmesi/.test(R.levelIntro), true);
+  eq('düzey ölçümü isteğe bağlı', /kapatılabilir/.test(R.levelIntro), true);
+  eq('düzey montaj tespiti değil', /montaj tespiti değildir/.test(R.levelIntro), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

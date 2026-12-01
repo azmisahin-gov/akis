@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.483.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.484.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.484 — Kapsam sınırları, hukuki dayanak ve dosya ağacı
+
+**KULLANICI NE GÖRECEK:** “Ses seviyesi ve kırpılma ölçümü” artık bunun **deşifre güvenilirliğine destek verisi** olduğunu, ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti olmadığını açıkça söyler; görevlendirme yalnız deşifre ise bölüm kapatılabilir. “Hukuki ve yöntemsel dayanaklar” bölümü boş bir savunma cümlesi yerine beş paragraflık bir çerçeve verir: genel kanunlar, resmî rehberler, 56.12 alt uzmanlık tanımı, zorunluluk/yöntemsel tercih ayrımı ve uluslararası standartların yalnız gerçekten kullanıldıysa künyesiyle yazılması. Dosya teknik envanterindeki dizin ağacı artık `├─`, `└─`, `│` bağlantılarıyla gerçek ağaç gibi görünür.
+
+- **Düzey bölümü:** destek verisi; ayrı bilirkişilik/montaj/kalibre iddiası değil; isteğe bağlı kapatılabilir.
+- **Hukuki dayanak:** 6754, 5271, 6100, 6698, 5237 sayılı kanunlar; Adalet Bakanlığı resmî rehberi ve alt uzmanlık listesi; KVKK özel nitelikli veri rehberi; hukuki nitelendirme yapılmaz.
+- **Zorunluluk ayrımı:** temel yükümlülükler ile milisaniye zaman damgası, SHA-256, iki aşamalı dinleme, ikinci kişi kontrolü gibi yöntemsel tercihler ayrılır; yapılmayan iş yapılmış gibi yazılmaz.
+- **Ağaç:** gerçek dallar; HTML’de monospace, DOCX/UDF’te okunur bağlantılar.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız metin/kapsam ve gösterim.
 
 ## v2.483 — Okuma metni daha okunaklı
 

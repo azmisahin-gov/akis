@@ -1,4 +1,4 @@
-# Özellikler (v2.483 — mevcut durum)
+# Özellikler (v2.484 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -55,7 +55,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
 - **Maddi unsurlar (v2.478):** ne teslim alındığını özetler: fizikî dosya ve kalemler (tür, etiket, seri, kapasite, mühür, durum). Dijital içerik ve `KAYIT-01…` bağları bu bölümde **gösterilmez**; teslim anında dışarıdan gözlenebilen fizikî bilgi yazılır.
-- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu (ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT) + tüm dosyaların dizin ağacı + ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256). Fizikî kalemle eşleşen ortamda model/seri tekrar edilmez; “fizikî kalem 1” atfı verilir.
+- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu (ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT) + tüm dosyaların dizin ağacı + ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256). Ağaç **v2.484**’te `├─`, `└─`, `│` bağlantılarıyla gerçek dallar hâlinde gösterilir. Fizikî kalemle eşleşen ortamda model/seri tekrar edilmez; “fizikî kalem 1” atfı verilir.
 - **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…) yazılır; “Raporda kayıt adları” ayarına uyar.
 - **Kalem ↔ ortam bağı:** Dosya teknik envanterinde her dijital ortam “fizikî kalem: 1. …” diye yazılır. İş akışının 4. adımı ve rapor hazırlığı eşleşmemiş kalem/ortam varsa “bağsız” uyarısı verir (öneri; engellemez).
 - **Sınır:** ağaç 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı elle yüklemede “dizin ağacı yok” denir.
@@ -1612,11 +1612,20 @@ DUYULMA – SON DUYULMA”**dır. Dosyalar arası kişi eşleştirmesi raporda
 Görevlendirme bölümü **üç parçadır**: görevlendirme bilgisi · kapsam ve sınırlar
 · inceleme konusu; boş alan uydurma cümle üretmez. Soru yoksa **“Görevlendirme
 yazısında bilirkişiye soru yöneltilmemiştir.”** yazılır. Rapor kendi işini
-**birinci kişiyle** anlatır; **hukuki ve yöntemsel dayanaklar** bölümü hukuki görüş
- içermez, doğrulanmamış mevzuat/standart künyesi yazılmaz. **Gizlilik** metni
+**birinci kişiyle** anlatır. **Hukuki ve yöntemsel dayanaklar (v2.484)** beş
+paragraflık genel çerçevedir: 6754, 5271, 6100, 6698 ve 5237 sayılı kanunlar;
+Adalet Bakanlığı Bilirkişilik Daire Başkanlığı resmî rehberi ve alt uzmanlık
+listesi; 56.12 alt uzmanlık tanımı; KVKK özel nitelikli veri rehberi. Bölüm
+**hukuki görüş/nitelendirme içermez**; somut dosyada uygulanacak hükümler
+görevlendiren merci tarafından belirlenir. Zorunlu yükümlülükler ile milisaniye
+zaman damgası, SHA-256, iki aşamalı dinleme, ikinci kişi kontrolü gibi yöntemsel
+tercihler ayrılır; yapılmayan iş yapılmış gibi yazılmaz. **Gizlilik** metni
 tamamlanmıştır (yetkili merci de paylaşmamalıdır). **Ses düzeyi** değerleri
-**ölçülür**, “tahmin” denmez; kalibre edilmiş dB SPL ölçümü olmadığı açıkça
-yazılır. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+**ölçülür**, “tahmin” denmez; kalibre edilmiş dB SPL ölçümü olmadığı ve bunun
+**deşifre güvenilirliğine destek verisi** olduğu açıkça yazılır; ayrı akustik/
+teknik bilirkişilik, kayıt zinciri analizi veya montaj tespiti değildir;
+görevlendirme yalnız deşifre ise bölüm kapatılabilir. Üç çıktı (HTML/DOCX/UDF)
+aynı metni üretir.
 
 ## Otomatik anlatım taslakları (v2.404)
 

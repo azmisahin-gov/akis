@@ -2378,7 +2378,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('soru yok cümlesi', REPORT_TEXT.noQuestionsText, H, U, D);
   // 5) Dil: tarafımca; "bilirkişi tarafından" yok; eşleştirme yeni terim.
   check('sonuçta tarafımca', H.includes('tarafımca yazılır'));
-  check('hukuki dayanak hukuki görüş içermez', H.includes('hukuki görüş içermez'));
+  check('hukuki dayanak hukuki görüş içermez', H.includes('hukuki görüş veya hukuki nitelendirme değildir'));
   check('raporda üçüncü kişi bilirkişi tarafından yok', !/bilirkişi tarafından/i.test(H) && !/bilirkişi tarafından/i.test(U) && !/bilirkişi tarafından/i.test(D));
   check('uzman eşleştirmesi kalktı', !/uzman eşleştirmesi/i.test(H) && !/uzman eşleştirmesi/i.test(U) && !/uzman eşleştirmesi/i.test(D));
   // 6) Ses düzeyi: ölçülen; tahmin denmez.
@@ -3570,9 +3570,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const c = S.normalizeCase({ ...baseCase(), materials: [] });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('dayanak başlığı', 'HUKUKİ VE YÖNTEMSEL DAYANAKLAR', H, U, D);
-  checkShared('dayanak metni', REPORT_TEXT.annexLegalText, H, U, D);
-  checkShared('dayanak hukuki görüş yok', 'Bu bölüm hukuki görüş içermez', H, U, D);
-  checkShared('dayanak doğrulanmamış künye yok', 'doğrulanmamış mevzuat maddesi', H, U, D);
+  checkShared('dayanak metni', 'Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir.', H, U, D);
+  checkShared('dayanak hukuki görüş yok', 'hukuki görüş veya hukuki nitelendirme değildir', H, U, D);
+  checkShared('dayanak 56.12 kapsamı', '56.12', H, U, D);
   const off = S.normalizeCase({ ...c, report: { sections: { legalBasis: false } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
