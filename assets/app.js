@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.482';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.482';
-import { HELP_HTML } from './help-content.js?v=2.482';
+} from './schema.js?v=2.483';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.483';
+import { HELP_HTML } from './help-content.js?v=2.483';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.482';
+const APP_VERSION = '2.483';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -252,7 +252,7 @@ const REPORT_TEXT = {
   // RAPOR "OKUMA METNİ" (v2.202). Paragraf görünümüyle AYNI gruplama; rapora
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
   readingIntro:
-    'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir okuma biçimidir. Ayrıntılı (zaman damgalı) bölüm tablosu ve cümle zamanları değişmez; bu bölüm yalnız okunabilirliği artırır.',
+    'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir.',
   emptyFileNo: '—',
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
@@ -11767,12 +11767,29 @@ function paragraphSpeakerLabel(m, name) {
 // DEĞİŞMEZ. Grup başlığı ayrıntılı tablodakiyle aynı konuşmacı etiketini ve
 // zaman aralığını kullanır; kontrol bekleyen grup AÇIKÇA işaretlenir.
 function readingGroupsFor(m) {
-  return paragraphGroups((m && m.segments) || []).map((g) => ({
-    head: `${paragraphSpeakerLabel(m, g.speaker)} · ${tcRange(g.start, g.end)} · ${g.count} bölüm · ${g.status}`,
-    status: g.status,
-    count: g.count,
-    text: g.text || '(metin yok)'
-  }));
+  return paragraphGroups((m && m.segments) || []).map((g) => {
+    const speakerLabel = paragraphSpeakerLabel(m, g.speaker);
+    return {
+      speaker: g.speaker,
+      speakerLabel,
+      start: g.start,
+      end: g.end,
+      head: `${speakerLabel} · ${tcRange(g.start, g.end)} · ${g.count} bölüm · ${g.status}`,
+      status: g.status,
+      count: g.count,
+      text: g.text || '(metin yok)'
+    };
+  });
+}
+// v2.483 — OKUMA METNİ BAŞLIĞI sade: konuşmacı; istenirse zaman aralığı;
+// 1'den çok bölüm varsa sayı; yalnız onaylı DEĞİLSE durum. "1 bölüm · Onaylandı"
+// her satırda tekrarlanmaz. Ayrıntılı zaman/onay tablosu Bulgular bölümündedir.
+function readingHead(c, g) {
+  const bits = [g.speakerLabel || g.head || ''];
+  if (c && c.report && c.report.readingTime) bits.push(tcRange(g.start, g.end));
+  if (Number(g.count) > 1) bits.push(`${g.count} bölüm`);
+  if (g.status && g.status !== 'Onaylandı') bits.push(g.status);
+  return bits.filter(Boolean).join(' · ');
 }
 function paragraphViewText(m) {
   return readingGroupsFor(m)
@@ -19968,6 +19985,8 @@ function renderReport() {
   if (embToggle) embToggle.checked = !!(c.report && c.report.includeEmbedded);
   const spkMethodToggle = $('#reportSpeakerMethodToggle');
   if (spkMethodToggle) spkMethodToggle.checked = !!(c.report && c.report.speakerMethod);
+  const readingTimeToggle = $('#reportReadingTimeToggle');
+  if (readingTimeToggle) readingTimeToggle.checked = !!(c.report && c.report.readingTime);
   renderReportReadiness(c);
   // TESLİM (v2.312): araç çubuğunda HER İKİ modda da görünen tek çip.
   const dinfo = deliveryInfo(c);
@@ -20342,7 +20361,7 @@ function renderReport() {
           const spkLine = materialSpeakerLine(m);
           if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
         }
-        for (const g of groups) parts.push(`<p><b>${esc(g.head)}</b></p><p>${esc(g.text)}</p>`);
+        for (const g of groups) parts.push(`<p class="paper-reading-head"><b>${esc(readingHead(c, g))}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
       }
       if (!parts.length) return '';
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>${parts.join('')}</div>`;
@@ -20993,7 +21012,7 @@ function docxXml(c) {
           if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
         }
         for (const g of groups) {
-          out += wP(g.head, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+          out += wP(readingHead(c, g), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
           out += wP(g.text);
         }
       }
@@ -21734,7 +21753,7 @@ async function udfDocument(opts = {}) {
           if (spkLine) el.push(paragraph(spkLine, { size: 9, color: 'muted', after: 2 }));
         }
         for (const g of groups) {
-          el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+          el.push(paragraph(readingHead(c, g), { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
           el.push(paragraph(g.text, { justify: true }));
         }
       }
@@ -25678,6 +25697,15 @@ $('#reportSpeakerMethodToggle')?.addEventListener('change', (e) => {
   persist();
   renderReport();
 });
+// Okuma metninde zaman aralıkları gösterilsin mi? (v2.483) — varsayılan KAPALI.
+$('#reportReadingTimeToggle')?.addEventListener('change', (e) => {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.readingTime = !!e.target.checked;
+  persist();
+  renderReport();
+});
 // Rapor bölümleri (v2.219) — aç/kapa; önizleme ANINDA tazelenir.
 // Karar tek kapıdan: `setReportSection` (persist + renderReport).
 // Rapor çalışma modu (v2.228): Düzenle / Kontrol. Mod UI tercihidir.
@@ -27384,6 +27412,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.483': {
+    title: 'Okuma metni daha okunaklı',
+    body:
+      '“Okuma metni” artık her konuşmacı bloğunda “S1 · Kiracı · 1 bölüm · Onaylandı” gibi ayrıntıyı tekrarlamıyor. Blok başlığı sade: konuşmacı adı; 1’den çok bölüm varsa “2 bölüm”; yalnız onaylı değilse “Anlaşılmadı / Belirsiz okuma / İnceleme bekliyor” yazıyor. Onaylı bölümlerde durum etiketi basılmıyor. Zaman aralıkları isteğe bağlı: Rapor → Ayarlar → Rapora giren içerik → “Okuma metninde zaman aralıkları” (varsayılan kapalı). Ayrıntılı zaman/onay tablosu Bulgular bölümünde kalır. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.482': {
     title: 'Dosya zamanları edinmede; 0 bayt kayıt kompakt',
     body:

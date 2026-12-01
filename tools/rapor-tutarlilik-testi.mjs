@@ -2007,8 +2007,9 @@ console.log('\n[Senaryo 61] okuma metni durumu + kısa kayıt adı (v2.383)');
     { id: 'g2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'Kiracı', speakerId: 'sp1', text: 'ikinci kısım', review: 'inaudible' }
   ];
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('okuma metni onay durumu', '· 1 bölüm · Onaylandı', H, U, D);
-  checkShared('okuma metni anlaşılmadı durumu', '· 1 bölüm · Anlaşılmadı', H, U, D);
+  checkShared('okuma metni onay durumu', 'S1 · Kiracı', H, U, D);
+  check('onaylı durum etiketi tekrarlanmaz', !H.includes('· Onaylandı'), true);
+  checkShared('okuma metni anlaşılmadı durumu', 'S1 · Kiracı · Anlaşılmadı', H, U, D);
   checkShared('okuma metni anlaşılmadı metni KORUNUR', 'ikinci kısım', H, U, D);
   checkShared('kısa kayıt adı', 'Kayıt 1', H, U, D);
   checkShared('kayıt eşlemesi tam adı taşır', 'Kayıt 1 = ses_01_uzun_dosya_adi.wav', H, U, D);
@@ -3145,7 +3146,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('okuma metni metin', 'OKUMA İŞARETİ', H, U, D);
   checkShared('okuma metni paragraf başlığı', '1 bölüm', H, U, D);
   checkShared('okuma metni zaman aralığı', '00:00:00', H, U, D);
-  check('okuma metni başlık ve metin ayrı paragraf (HTML)', /<p><b>[^<]*<\/b><\/p><p>OKUMA İŞARETİ<\/p>/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
+  check('okuma metni başlık ve metin ayrı paragraf (HTML)', /<p class="paper-reading-head"><b>[^<]*<\/b><\/p><p class="paper-reading-text">OKUMA İŞARETİ<\/p>/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
 
   const off = S.normalizeCase({ ...mk('OKUMA İŞARETİ'), report: { sections: { readingText: false, findings: false } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);

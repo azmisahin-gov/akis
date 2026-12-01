@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.482.**
+yazılır. **Güncel sürüm: v2.483.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.482):** **v2.482 uygulandı** (dosya zamanları edinmede; 0 bayt kompakt).
-> v2.401–2.482 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.483 — okuma metni okunabilirliği.
+> **DURUM (mevcut v2.483):** **v2.483 uygulandı** (okuma metni okunabilirliği).
+> v2.401–2.483 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.483 — Okuma metni okunabilirliği (TAMAMLANDI)
+- **Başlık:** konuşmacı; isteğe bağlı zaman; 1’den çoksa bölüm; yalnız onaylı değilse durum.
+- **Ayar:** “Okuma metninde zaman aralıkları” (varsayılan kapalı).
+- **Metin:** ayrı paragraf + satır aralığı + iki yana yaslama.
+- **Nöbetçi:** `birim` (3309), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.482 — Dosya zamanları + 0 bayt yerleşimi (TAMAMLANDI)
 - **Dosya zamanları:** Kayıt kökeni → Delil edinme; yalnız zaman varsa bölüm açılır.
 - **0 bayt/okunamayan:** bulgularda tam kayıt yok; “İncelenemeyen kayıtlar” tablosu.

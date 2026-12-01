@@ -142,7 +142,7 @@ const EXPOSE = [
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
-  'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor',
+  'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
@@ -9246,6 +9246,30 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('0 bayt kayıt adı', rows[0][0], 'KAYIT-02');
   eq('0 bayt nedeni resmî', /0 bayt/.test(rows[0][1]) && /deşifre ve teknik ölçüm oluşturulamamıştır/.test(rows[0][1]), true);
   eq('0 bayt kayıt hazırlıkta kalır', T.reportReadiness(c).items.some((x) => x.key === 'emptyFiles'), true);
+}
+// [210] v2.483 — OKUMA METNİ: sade başlık, durum yalnız onaylı değilse.
+{
+  console.log('\n[210] Okuma metni okunabilirliği (v2.483)');
+  const m = T.emptyMaterialForTest({ id: 'm483', name: 'a.wav' });
+  m.speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', role: 'complainant', gender: 'unspecified' }];
+  m.segments = [
+    T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:05.000', text: 'merhaba', speaker: 'Kiracı', review: 'approved' }),
+    T.emptySegmentForTest({ id: 's2', start: '00:00:05.000', end: '00:00:10.000', text: 'dünya', speaker: 'Kiracı', review: 'approved' }),
+    T.emptySegmentForTest({ id: 's3', start: '00:00:10.000', end: '00:00:15.000', text: 'ikinci', speaker: 'Kiracı', review: 'inaudible' })
+  ];
+  const groups = T.readingGroupsFor(m);
+  eq('okuma grubu var', groups.length, 2);
+  const c = { report: {} };
+  const approvedHead = T.readingHead(c, groups[0]);
+  eq('onaylı başlık sade', approvedHead, 'S1 · Kiracı · 2 bölüm');
+  eq('onaylı durum etiketi yok', /Onaylandı/.test(approvedHead), false);
+  const inaudibleHead = T.readingHead(c, groups[1]);
+  eq('anlaşılmadı durumu yazılır', inaudibleHead, 'S1 · Kiracı · Anlaşılmadı');
+  const timed = T.readingHead({ report: { readingTime: true } }, groups[0]);
+  eq('zaman aralığı isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(timed), true);
+  eq('UI başlığı ayrıntılı kalır', /2 bölüm · Onaylandı/.test(T.readingGroupsFor(m)[0].head), true);
+  const norm = __schemaMod.normalizeCase({ id: 'c483', report: { readingTime: true } });
+  eq('readingTime şemada korunur', norm.report.readingTime, true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

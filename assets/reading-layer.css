@@ -4954,6 +4954,22 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   .report-paper .paper-tree { break-inside: avoid; }
 }
 
+/* v2.483 — OKUMA METNİ: konuşmacı başlığı sade, metin okunaklı.
+   Ayrıntılı zaman/onay tablosu Bulgular bölümünde kalır. */
+.report-paper .paper-reading-head {
+  margin: 10px 0 2px;
+  line-height: 1.35;
+}
+.report-paper .paper-reading-text {
+  margin: 0 0 10px;
+  line-height: 1.65;
+  text-align: justify;
+}
+@media print {
+  .report-paper .paper-reading-head { break-after: avoid; }
+  .report-paper .paper-reading-text { orphans: 3; widows: 3; }
+}
+
 /* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
    tablo hücresi sarar; durum çipi metin + renk taşır. */
 .delivery-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }

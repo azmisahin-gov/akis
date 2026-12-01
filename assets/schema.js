@@ -1795,6 +1795,9 @@ export function emptyCase(over = {}) {
       // Konuşmacı yöntem notu (v2.303): otomatik ön-atama kullanıldıysa rapora
       // dürüst bir yöntem cümlesi eklenir. VARSAYILAN KAPALI; kullanıcı açar.
       speakerMethod: false,
+      // Okuma metninde zaman aralıkları gösterilsin mi? VARSAYILAN KAPALI:
+      // okuma metni sade kalsın; ayrıntı Bulgular tablosundadır (v2.483).
+      readingTime: false,
       methodText: '',
       limitationsText: '',
       conclusionText: '',
@@ -3205,6 +3208,7 @@ export function normalizeCase(src = {}) {
       includeEmbedded: report.embeddedExplicit === true ? !!report.includeEmbedded : true,
       embeddedExplicit: report.embeddedExplicit === true,
       speakerMethod: !!report.speakerMethod,
+      readingTime: !!report.readingTime,
       methodText: str(report.methodText ?? c.methodText),
       // Boş iç içe alan düz alandan (eski/göç) doldurulur: `??` boş dizeyi
       // geçirmediği için `||` kullanılır.
