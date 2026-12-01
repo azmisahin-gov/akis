@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.465.**
+yazılır. **Güncel sürüm: v2.466.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.465):** **v2.465 uygulandı** (maddi unsurlar hiyerarşisi).
-> v2.401–2.464 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.466):** **v2.466 uygulandı** (aynı cihaz tek kayıt).
+> v2.401–2.465 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.466 — Aynı cihaz tek kayıt (TAMAMLANDI)
+- **Birleştirme:** `item.diskId` → edinim kalemin altında; “Dijital ortam” bloğu ikinci kez çizilmez.
+- **Edinimsiz kalem:** “→ edinim: belirtilmedi”.
+- **Eşleşmeyen ortam:** “Dijital ortam” + “→ fizikî kalem: belirtilmedi”.
+- **Nöbetçi:** `birim` (3141), `rapor`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.465 — Maddi unsurlar: hiyerarşi ve ortam kayıtları (TAMAMLANDI)
 - **Ağaç:** Fizikî dosya → kalemler → ilgili kayıtlar; Dijital ortam → içerik + kayıtlar.
 - **Kayıt bağı:** `linkedDiskRecordNames` dosya bağları + `origin.acquisition.diskId`.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.465.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.466.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.466 — Aynı cihaz tek kayıt: fizikî kalem + edinim
+
+**KULLANICI NE GÖRECEK:** Klasörde teslim alınan USB ile ondan alınan dijital kopya artık **iki ayrı cihaz gibi görünmez**. Raporda tek kayıt: `1. USB flaş bellek` altında `→ edinim: …`, onun altında içerik ve ilgili kayıtlar. Edinim yapılmamış kalemde “→ edinim: belirtilmedi” yazar; uydurma cihaz/özellik yazılmaz. Fizikî kalemle eşleşmeyen dijital ortam ayrı “Dijital ortam” bloğunda kalır ve “→ fizikî kalem: belirtilmedi” der.
+
+- **Aynı cihaz:** `physicalFile.items[].diskId` ile bağlı ortam, kalemin altında tek kez yazılır; ikinci kez listelenmez.
+- **Ortak ortam:** aynı dijital ortam birden çok kaleme bağlıysa kısa atıf verilir, ayrıntı ortam bloğunda kalır.
+- **Sınır:** veri modeli ve giriş alanları değişmedi; mevcut dosyalar aynı veriyle doğru okunur.
 
 ## v2.465 — Maddi unsurlar: hiyerarşik ağaç ve dijital ortam kayıtları
 

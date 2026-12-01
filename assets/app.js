@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.465';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.465';
-import { HELP_HTML } from './help-content.js?v=2.465';
+} from './schema.js?v=2.466';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.466';
+import { HELP_HTML } from './help-content.js?v=2.466';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.465';
+const APP_VERSION = '2.466';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -16836,16 +16836,48 @@ function linkedDiskRecordNames(c, d) {
 // S3 "Maddi unsurlar": NE TESLİM ALINDI sorusunu cevaplar. Tam dosya ağacı
 // burada YOKTUR; ağaç "Dosya teknik envanteri" bölümündedir (v2.420).
 // v2.465 — HİYERARŞİ: fizikî dosya → kalemler → ilgili kayıtlar; dijital
-// ortam → ortam → içerik + ilgili kayıtlar. Bağ yoksa "belirtilmedi" yazar;
-// sessiz boşluk bırakmaz, kayıt adı da uydurmaz.
+// ortam → ortam → içerik + ilgili kayıtlar. Bağ yoksa "belirtilmedi" yazar.
+// v2.466 — AYNI CİHAZ TEK KAYIT: fizikî kalem ile ona bağlı dijital ortam
+// (item.diskId) ayrı iki cihaz gibi gösterilmez; edinim, kalemin altında
+// yazılır. Ortam başka bir kalemle eşleşmiyorsa "Dijital ortam" bloğunda kalır.
+function diskMetaText(d) {
+  const dev = (d && d.device) || {};
+  const bits = [];
+  if (dev.model) bits.push(dev.model);
+  if (dev.label) bits.push(dev.label);
+  if (dev.serial) bits.push(`seri ${dev.serial}`);
+  if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
+  if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
+  return bits.join(' · ');
+}
+function diskContentText(d) {
+  const files = Array.isArray(d && d.files) ? d.files : [];
+  if (!files.length) return '';
+  const counts = inventoryCounts(files);
+  return `${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`;
+}
 function materialSummaryLines(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const out = [];
   const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
   const h = pf.handover || {};
   const show = (k) => reportColumnOn(c, 'physicalItems', k);
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  const diskById = new Map(disks.filter((d) => d && d.id).map((d) => [d.id, d]));
+  const refCount = new Map();
+  for (const it of pf.items) {
+    if (!it || !it.diskId || !diskById.has(it.diskId)) continue;
+    refCount.set(it.diskId, (refCount.get(it.diskId) || 0) + 1);
+  }
+  const usedDiskIds = new Set();
   const relatedLine = (depth, names) =>
     push(depth, `→ ilgili kayıt: ${names.length ? names.join(', ') : 'belirtilmedi'}`);
+  const acquisitionLines = (depth, d, names) => {
+    push(depth, `→ edinim: ${diskMetaText(d) || 'cihaz bilgisi girilmedi'}`);
+    const content = diskContentText(d);
+    if (content) push(depth + 1, `→ içerik: ${content}`);
+    if (show('related')) relatedLine(depth + 1, names);
+  };
   if (h.delivered || pf.items.length) {
     if (h.delivered) {
       const parts = [];
@@ -16866,26 +16898,28 @@ function materialSummaryLines(c) {
       if (show('condition') && it.condition) bits.push(it.condition);
       if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
       push(1, `${i + 1}. ${bits.join(' · ')}`);
-      if (show('related')) relatedLine(2, linkedRecordNames(c, it));
+      const d = it.diskId ? diskById.get(it.diskId) : null;
+      const shared = d && (refCount.get(it.diskId) || 0) > 1;
+      if (d && !shared) {
+        usedDiskIds.add(d.id);
+        acquisitionLines(2, d, linkedRecordNames(c, it));
+      } else if (d && shared) {
+        push(2, `→ edinim: ${diskMetaText(d) || 'cihaz bilgisi girilmedi'} (ortak dijital ortam)`);
+        if (show('related')) relatedLine(2, linkedRecordNames(c, it));
+      } else {
+        push(2, '→ edinim: belirtilmedi');
+        if (show('related')) relatedLine(2, linkedRecordNames(c, it));
+      }
     });
   }
-  const disks = Array.isArray(c && c.disks) ? c.disks : [];
-  if (disks.length) {
+  const remaining = disks.filter((d) => !(d && usedDiskIds.has(d.id)));
+  if (remaining.length) {
     push(0, 'Dijital ortam');
-    disks.forEach((d, i) => {
-      const dev = (d && d.device) || {};
-      const bits = [];
-      if (dev.model) bits.push(dev.model);
-      if (dev.label) bits.push(dev.label);
-      if (dev.serial) bits.push(`seri ${dev.serial}`);
-      if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
-      if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
-      push(1, `${i + 1}. ${bits.length ? bits.join(' · ') : 'Ortam bilgisi girilmedi'}`);
-      const files = Array.isArray(d && d.files) ? d.files : [];
-      if (files.length) {
-        const counts = inventoryCounts(files);
-        push(2, `→ içerik: ${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`);
-      }
+    remaining.forEach((d, i) => {
+      push(1, `${i + 1}. ${diskMetaText(d) || 'Ortam bilgisi girilmedi'}`);
+      if (pf.items.length) push(2, '→ fizikî kalem: belirtilmedi');
+      const content = diskContentText(d);
+      if (content) push(2, `→ içerik: ${content}`);
       if (show('related')) relatedLine(2, linkedDiskRecordNames(c, d));
     });
   }
@@ -26570,6 +26604,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.466': {
+    title: 'Aynı cihaz tek kayıt',
+    body:
+      'Klasörde teslim alınan USB ile ondan alınan dijital kopya artık iki ayrı cihaz gibi görünmez. Raporda tek kayıt: fizikî kalemin altında “→ edinim: …”, onun altında içerik ve ilgili kayıtlar. Edinim yapılmamış kalemde “→ edinim: belirtilmedi” yazar; uydurma cihaz bilgisi yazılmaz. Fizikî kalemle eşleşmeyen ortam ayrı “Dijital ortam” bloğunda kalır.'
+  },
   '2.465': {
     title: 'Maddi unsurlar: hiyerarşik ağaç ve dijital ortam kayıtları',
     body:

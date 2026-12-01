@@ -8553,6 +8553,39 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ilişkisiz ortam belirtilmedi', unlinked.includes('→ ilgili kayıt: belirtilmedi'), true);
   eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(unlinked), false);
 }
+
+// [196c] v2.466 — Aynı cihaz: fizikî kalem + edinim TEK kayıt olarak görünür.
+{
+  console.log('\n[196c] Aynı cihaz tek kayıt (v2.466)');
+  const c = T.emptyCaseForTest({ id: 'pf466' });
+  c.materials = [
+    { id: 'm1', name: 'a.wav', fileName: 'a.wav' },
+    { id: 'm2', name: 'b.wav', fileName: 'b.wav' }
+  ];
+  c.physicalFile = {
+    handover: { delivered: true, folders: '1' },
+    items: [{ id: 'pf1', type: 'usb', label: 'DT-1', serial: 'SN-1', diskId: 'dk1', related: true }]
+  };
+  c.disks = [{
+    id: 'dk1',
+    device: { model: 'Kingston DataTraveler 2.0', serial: 'DKS-9', sizeBytes: 1000 },
+    capturedAt: '2026-11-30',
+    files: [
+      { name: 'a.wav', role: 'audio', sizeBytes: 500, materialId: 'm1' },
+      { name: 'b.wav', role: 'audio', sizeBytes: 500, materialId: 'm2' }
+    ]
+  }];
+  const lines = T.materialSummaryLines(c);
+  const joined = lines.join('\n');
+  eq('aynı cihaz tek kayıt', /Fizikî dosya[\s\S]*1\. USB flaş bellek[\s\S]*→ edinim: Kingston DataTraveler 2\.0/.test(joined), true);
+  eq('ikinci dijital ortam bloğu yok', lines.includes('Dijital ortam'), false);
+  eq('edinim içeriği', joined.includes('→ içerik: 2 dosya · 2 ses'), true);
+  eq('edinim kayıtları', joined.includes('→ ilgili kayıt: KAYIT-01, KAYIT-02'), true);
+  // Edinim yapılmamış kalem: uydurma yok, açıkça "belirtilmedi".
+  c.physicalFile.items.push({ id: 'pf2', type: 'memory_card', related: true });
+  const u = T.materialSummaryLines(c).join('\n');
+  eq('edinimsiz kalem belirtilmedi', u.includes('→ edinim: belirtilmedi'), true);
+}
 // [197] v2.403 — Terminoloji, başlık ve dil birliği.
 {
   console.log('\n[197] Terminoloji ve dil birliği (v2.403)');
