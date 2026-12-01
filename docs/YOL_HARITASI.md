@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.481.**
+yazılır. **Güncel sürüm: v2.482.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.481):** **v2.481 uygulandı** (yöntem üç alt başlık + veriye dayalı taslak).
-> v2.401–2.481 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.482 — dosya zamanları ve 0 bayt kayıt yerleşimi.
+> **DURUM (mevcut v2.482):** **v2.482 uygulandı** (dosya zamanları edinmede; 0 bayt kompakt).
+> v2.401–2.482 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.483 — okuma metni okunabilirliği.
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.482 — Dosya zamanları + 0 bayt yerleşimi (TAMAMLANDI)
+- **Dosya zamanları:** Kayıt kökeni → Delil edinme; yalnız zaman varsa bölüm açılır.
+- **0 bayt/okunamayan:** bulgularda tam kayıt yok; “İncelenemeyen kayıtlar” tablosu.
+- **Nöbetçi:** `birim` (3302), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.481 — Yöntem üç alt başlık (TAMAMLANDI)
 - **Metin:** İnceleme yöntemi · Bilimsel dayanak · Teknik dayanak.
 - **Taslak:** gerçek kayıt/bölüm sayısı; uydurma ölçüm/mevzuat yok.

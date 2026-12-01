@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.481.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.482.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.482 — Dosya zamanları edinmede; 0 bayt kayıt kompakt
+
+**KULLANICI NE GÖRECEK:** “Ortamdan gözlenen dosya zamanları” tablosu artık **Kayıt kökeni** bölümünde değil, **Delil edinme ve doğrulama** bölümünde. Çünkü bu değerler edinme sırasında okunan gözlemlerdir; köken/teslim bilgisiyle karışmaz. Ayrıca 0 bayt/okunamayan kayıt, bulgularda boş bir “Süre · Biçim · Deşifre bölümü: 0” kaydı açmaz; bulguların sonunda **“İncelenemeyen kayıtlar”** tablosunda tek satır neden yazar. Kayıt yine Dosya teknik envanterinde ve teknik sınırlılıklarda görünür.
+
+- **Dosya zamanları:** Delil edinme bölümünde; yalnız dosya zamanı varsa da bölüm çizilir.
+- **0 bayt/okunamayan kayıt:** bulgularda tam kayıt bölümü yok; “İncelenemeyen kayıtlar” tablosunda KAYIT + neden.
+- **Gizleme yok:** kayıt envanterde ve sınırlılıklarda kalır; yalnız gereksiz boş bölüm açmaz.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız gösterim yeri.
 
 ## v2.481 — Yöntem: yöntem · bilimsel dayanak · teknik dayanak
 

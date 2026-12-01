@@ -184,7 +184,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9225,6 +9225,27 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölümü ayrı ayrı dinledim/.test(draft), true);
   eq('taslak bilimsel dayanak', /Bilimsel dayanak:/.test(draft), true);
   eq('taslak teknik dayanak', /Teknik dayanak:/.test(draft), true);
+}
+// [209] v2.482 — Dosya zamanları edinmede; 0 bayt kayıt kompakt.
+{
+  console.log('\n[209] Dosya zamanları ve 0 bayt yerleşimi (v2.482)');
+  const c = T.emptyCaseForTest({ id: 'm482', reportType: 'hukuk' });
+  const m = T.emptyMaterialForTest({ id: 'm1', name: 'a.wav' });
+  m.size = 1000;
+  m.origin = m.origin || {};
+  m.origin.fileTimes = { createdAt: '2026-01-01T10:00:00Z', modifiedAt: '2026-01-02T10:00:00Z', accessedAt: '2026-01-03T10:00:00Z' };
+  c.materials = [m];
+  eq('dosya zamanı satırı üretilir', T.originFileTimeRows(c).length, 1);
+  eq('dosya zamanı edinme bölümünü açar', T.reportBlockRenders(c, 'acquisition'), true);
+
+  const zero = T.emptyMaterialForTest({ id: 'mz', name: 'bozuk.wav' });
+  zero.size = 0;
+  c.materials = [m, zero];
+  const rows = T.unanalyzedRows(c);
+  eq('0 bayt incelenemeyen satırı', rows.length, 1);
+  eq('0 bayt kayıt adı', rows[0][0], 'KAYIT-02');
+  eq('0 bayt nedeni resmî', /0 bayt/.test(rows[0][1]) && /deşifre ve teknik ölçüm oluşturulamamıştır/.test(rows[0][1]), true);
+  eq('0 bayt kayıt hazırlıkta kalır', T.reportReadiness(c).items.some((x) => x.key === 'emptyFiles'), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

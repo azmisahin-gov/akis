@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.481';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.481';
-import { HELP_HTML } from './help-content.js?v=2.481';
+} from './schema.js?v=2.482';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.482';
+import { HELP_HTML } from './help-content.js?v=2.482';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.481';
+const APP_VERSION = '2.482';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -333,6 +333,8 @@ const REPORT_TEXT = {
   genericAnalysisNote:
     'Bu kayıtta çözümleme tamamlanamamış veya metin güvenilir biçimde elde edilememiştir; kayıt ses üzerinden ayrıca değerlendirilmelidir.',
   formatUnread: 'Belirlenemedi',
+  unanalyzedHeading: 'İncelenemeyen kayıtlar',
+  unanalyzedHeaders: ['KAYIT', 'NEDEN'],
   inventoryNote:
     'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
@@ -14850,6 +14852,13 @@ function recordMetaText(m) {
 function materialEmptyFile(m) {
   return matSize(m) === 0;
 }
+// v2.482 — 0 bayt/okunamayan kayıt, bulgularda tam kayıt bölümü açmaz.
+// Kayıt envanterde ve sınırlılıklarda görünür; burada tek satır neden yazar.
+function unanalyzedRows(c) {
+  return ((c && c.materials) || [])
+    .filter((m) => m && materialEmptyFile(m))
+    .map((m) => [reportRecordName(c, m), REPORT_TEXT.emptyRecordNote]);
+}
 // "A.wav: 120 Hz; B.wav: 118 Hz" → "KAYIT-01: 120 Hz; KAYIT-02: 118 Hz".
 function aliasPitchText(c, text) {
   if (!reportRecordAliases(c)) return String(text || '');
@@ -16511,7 +16520,7 @@ function reportBlockRenders(c, key) {
     case 'identity':
       return reportIdentityRows(c).length > 0 || missingIdentityFields(c).length > 0;
     case 'acquisition':
-      return acquisitionRows(c).length > 0;
+      return acquisitionRows(c).length > 0 || originFileTimeRows(c).length > 0;
     case 'answers':
       // Soru yoksa "Cevaplar" bölümü çizilmez (boş başlık/fallback yerine hiç).
       return Array.isArray(c.questions) && c.questions.length > 0;
@@ -20149,17 +20158,10 @@ function renderReport() {
         : t.rows.length
           ? paperTable(t)
           : `<p class="paper-muted">${esc(REPORT_TEXT.noMaterials)}</p>`;
-      const ftRows = originFileTimeRows(c);
-      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
-      const ftHtml = ftRows.length
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
-          (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT))
-        : '';
       const meta = orgRows.length
         ? `<p>${esc(REPORT_TEXT.originIntro)}</p>`
         : '';
-      const note = orgRows.length ? `<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>` : '';
-      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}${note}${ftHtml}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}</div>`;
     },
     packagingRecord: () => {
       const root = packagingRootRows(c);
@@ -20189,12 +20191,21 @@ function renderReport() {
     },
     acquisition: () => {
       const acqRows = acquisitionRows(c);
-      if (!acqRows.length) return '';
+      const ftRows = originFileTimeRows(c);
+      if (!acqRows.length && !ftRows.length) return '';
       const t = reportTableColumns(c, 'acquisition', REPORT_TEXT.acqHeaders, acqRows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('acquisition'))}</h3><p>${esc(REPORT_TEXT.acqIntro)}</p>${body}</div>`;
+      const body = acqRows.length
+        ? t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : paperTable(t)
+        : '';
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
+      const ftHtml = ftRows.length
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
+          (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT)) +
+          `<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>`
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('acquisition'))}</h3><p>${esc(REPORT_TEXT.acqIntro)}</p>${body}${ftHtml}</div>`;
     },
     speakers: () => {
       const spkRows = speakerReportRows(c);
@@ -20237,8 +20248,8 @@ function renderReport() {
       if (materials.length) {
         for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
+          if (materialEmptyFile(m)) continue;
           out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">${esc(recordMetaText(m))}</p>`;
-          if (materialEmptyFile(m)) out += `<p class="paper-warn">${esc(REPORT_TEXT.emptyRecordNote)}</p>`;
           {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
@@ -20268,6 +20279,10 @@ function renderReport() {
             out += `<p>${esc(noT)}</p>`;
           }
         }
+        const un = unanalyzedRows(c);
+        if (un.length)
+          out += `<h4>${esc(REPORT_TEXT.unanalyzedHeading)}</h4>` +
+            paperTable({ headers: REPORT_TEXT.unanalyzedHeaders, rows: un, widths: [12, 40] });
       } else out += `<p>${esc(REPORT_TEXT.noMaterials)}</p>`;
       return out + `</div>`;
     },
@@ -20743,8 +20758,6 @@ function docxXml(c) {
     origin: () => {
       const dOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, dOrg);
-      const ftRows = originFileTimeRows(c);
-      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       return (
         headingXml(H('origin')) +
         (dOrg.length ? wP(REPORT_TEXT.originIntro, { keep: true }) : '') +
@@ -20752,14 +20765,7 @@ function docxXml(c) {
           ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
           : t.rows.length
             ? wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })
-            : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true })) +
-        (dOrg.length ? wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
-        (ftRows.length
-          ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-            (ftT.empty
-              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-              : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true }))
-          : '')
+            : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true }))
       );
     },
     packagingRecord: () => {
@@ -20795,14 +20801,25 @@ function docxXml(c) {
     },
     acquisition: () => {
       const dAcq = acquisitionRows(c);
-      if (!dAcq.length) return '';
+      const ftRows = originFileTimeRows(c);
+      if (!dAcq.length && !ftRows.length) return '';
       const t = reportTableColumns(c, 'acquisition', REPORT_TEXT.acqHeaders, dAcq);
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       return (
         headingXml(H('acquisition')) +
         wP(REPORT_TEXT.acqIntro, { keep: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
+        (dAcq.length
+          ? t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+            : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true })
+          : '') +
+        (ftRows.length
+          ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            (ftT.empty
+              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+              : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true })) +
+            wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+          : '')
       );
     },
     speakers: () => {
@@ -20866,16 +20883,16 @@ function docxXml(c) {
     findings: () => {
       const s5sub = reportSubHeadings(c);
       let out = headingXml(H('findings')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) + (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
+      let rendered = 0;
       for (let i = 0; i < c.materials.length; i++) {
         const m = c.materials[i];
+        if (materialEmptyFile(m)) continue;
         // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
         // ardından). Böylece deşifre tablosu sayfa dibinde başlamaz ve
         // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
-        if (!c.__annexDoc && i > 0) out += pageBreakPara;
+        if (!c.__annexDoc && rendered > 0) out += pageBreakPara;
         out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
         out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
-        if (materialEmptyFile(m))
-          out += wP(REPORT_TEXT.emptyRecordNote, { bold: true, color: '9A6B2D', size: 17, keepLines: true });
         {
           const spkTable = materialSpeakerRows(c, m);
           if (spkTable.rows.length) {
@@ -20906,7 +20923,12 @@ function docxXml(c) {
           const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
           out += wP(noT);
         }
+        rendered++;
       }
+      const un = unanalyzedRows(c);
+      if (un.length)
+        out += headingXml(REPORT_TEXT.unanalyzedHeading, 2) +
+          wTable([[...REPORT_TEXT.unanalyzedHeaders], ...un], { widths: [2400, 6600], header: true, keepLast: true });
       return out;
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
@@ -21471,19 +21493,11 @@ async function udfDocument(opts = {}) {
     origin: () => {
       const uOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, uOrg);
-      const ftRows = originFileTimeRows(c);
-      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       el.push(h(H('origin')));
       if (uOrg.length) el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else if (t.rows.length) el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
       else el.push(paragraph(REPORT_TEXT.noMaterials, { size: 9, italic: true, color: 'muted', after: 7 }));
-      if (uOrg.length) el.push(paragraph(REPORT_TEXT.originFileTimeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-      if (ftRows.length) {
-        el.push(paragraph(REPORT_TEXT.fileTimeHeading, { size: 9, bold: true, after: 3 }));
-        if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
-        else el.push(table([[...ftT.headers], ...ftT.rows], ftT.widths, { header: true }));
-      }
     },
     packagingRecord: () => {
       const root = packagingRootRows(c);
@@ -21518,12 +21532,22 @@ async function udfDocument(opts = {}) {
     },
     acquisition: () => {
       const uAcq = acquisitionRows(c);
-      if (!uAcq.length) return;
+      const ftRows = originFileTimeRows(c);
+      if (!uAcq.length && !ftRows.length) return;
       const t = reportTableColumns(c, 'acquisition', REPORT_TEXT.acqHeaders, uAcq);
+      const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       el.push(h(H('acquisition')));
       el.push(paragraph(REPORT_TEXT.acqIntro, { size: 10 }));
-      if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
-      else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+      if (uAcq.length) {
+        if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+        else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+      }
+      if (ftRows.length) {
+        el.push(paragraph(REPORT_TEXT.fileTimeHeading, { size: 9, bold: true, after: 3 }));
+        if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+        else el.push(table([[...ftT.headers], ...ftT.rows], ftT.widths, { header: true }));
+        el.push(paragraph(REPORT_TEXT.originFileTimeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
     },
     speakers: () => {
       const uSpk = speakerReportRows(c);
@@ -21582,9 +21606,9 @@ async function udfDocument(opts = {}) {
       if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
       if (c.materials?.length) {
         c.materials.forEach((m, i) => {
+          if (materialEmptyFile(m)) return;
           el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
           el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
-          if (materialEmptyFile(m)) el.push(paragraph(REPORT_TEXT.emptyRecordNote, { size: 9, bold: true, color: 'gold', after: 4 }));
           {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
@@ -21630,6 +21654,11 @@ async function udfDocument(opts = {}) {
             el.push(paragraph(noT, { italic: true, color: 'muted' }));
           }
         });
+        const un = unanalyzedRows(c);
+        if (un.length) {
+          el.push(paragraph(REPORT_TEXT.unanalyzedHeading, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+          el.push(table([[...REPORT_TEXT.unanalyzedHeaders], ...un], [120, 390], { header: true }));
+        }
       } else el.push(paragraph(REPORT_TEXT.noMaterials));
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
@@ -27355,6 +27384,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.482': {
+    title: 'Dosya zamanları edinmede; 0 bayt kayıt kompakt',
+    body:
+      '“Ortamdan gözlenen dosya zamanları” tablosu artık Kayıt kökeni bölümünde değil, Delil edinme ve doğrulama bölümünde. Çünkü bu değerler edinme sırasında okunan gözlemlerdir; köken/teslim bilgisiyle karışmaz. Ayrıca 0 bayt/okunamayan kayıt, bulgularda boş bir “Süre · Biçim · Deşifre bölümü: 0” kaydı açmaz; bulguların sonunda “İncelenemeyen kayıtlar” tablosunda tek satır neden yazar. Kayıt yine Dosya teknik envanterinde ve teknik sınırlılıklarda görünür. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.481': {
     title: 'Yöntem: yöntem · bilimsel dayanak · teknik dayanak',
     body:

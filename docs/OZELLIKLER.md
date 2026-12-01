@@ -1,4 +1,4 @@
-# Özellikler (v2.481 — mevcut durum)
+# Özellikler (v2.482 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -65,7 +65,8 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Kalıcı panel:** Kayıt bilgileri → “Delil edinme (paket beyanı)” ortam (model/etiket/seri/kapasite), kopya türü, araç, write-blocker, operatör, alınma, paket doğrulaması, paket/dosya yolu ve dosya zamanlarını gösterir. Paket dışı kayıtta “edinme tutanağı yok” der.
 - **Tek sahiplik:** ortam etiketi yalnız “Kayıt kökeni”nde; model/seri yalnız “Delil edinme”de. Aynı değer iki tabloda tekrarlanmaz.
 - **Adlar:** “DELİL ORTAMI” kaynak disk/USB/SD’dir (kayıt cihazı değil); “PAKET DOĞRULAMASI” SHA-256 paket kontrolüdür; kayıt cihazı/tarihi “(beyan)” etiketlidir.
-- **Dosya zamanları:** raporda ayrı tablo (KAYIT · OLUŞTURULMA · DEĞİŞTİRİLME · ERİŞİM); kayıt zamanı değildir; sütunlar kapatılabilir.
+- **Dosya zamanları:** Delil edinme ve doğrulama bölümünde ayrı tablo (KAYIT · OLUŞTURULMA · DEĞİŞTİRİLME · ERİŞİM); kayıt zamanı değildir; sütunlar kapatılabilir. Yalnız dosya zamanı varsa bölüm yine çizilir.
+- **İncelenemeyen kayıtlar (v2.482):** 0 bayt/okunamayan kayıt bulgularda tam kayıt bölümü açmaz; bulguların sonunda “İncelenemeyen kayıtlar” tablosunda KAYIT + neden yazar. Kayıt envanterde ve teknik sınırlılıklarda kalır; gizlenmez.
 
 ## Gömülü dosya bilgileri (v2.418)
 

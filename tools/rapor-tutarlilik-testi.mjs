@@ -2459,7 +2459,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('0 bayt: "henüz deşifre" YOK (H)', !H2.includes(REPORT_TEXT.noTranscript));
   check('0 bayt: "henüz deşifre" YOK (U)', !U2.includes(REPORT_TEXT.noTranscript));
   check('0 bayt: "henüz deşifre" YOK (D)', !D2.includes(REPORT_TEXT.noTranscript));
-  checkShared('0 bayt başlık satırı', `Süre: Bilinmiyor · Biçim: ${REPORT_TEXT.formatUnread} · Deşifre bölümü: 0`, H2, U2, D2);
+  checkShared('0 bayt incelenemeyen başlığı', REPORT_TEXT.unanalyzedHeading, H2, U2, D2);
+  check(
+    '0 bayt kayıt meta satırı yok',
+    !H2.includes('Süre: Bilinmiyor') && !U2.includes('Süre: Bilinmiyor') && !D2.includes('Süre: Bilinmiyor'),
+    true
+  );
 }
 // Senaryo 76 (v2.428): cevapsız soru "henüz girilmemiştir" demez; gerekçe yazar.
 {
@@ -2891,7 +2896,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
     check(`köken kapalı: başlık yok (${name})`, !out.includes('KAYIT KÖKENİ VE TESLİM'), '');
-    check(`köken kapalı: bulgular 6 (${name})`, out.includes('6. KAYIT BAZINDA BULGULAR'), '');
+    check(`köken kapalı: bulgular var (${name})`, /\d+\. KAYIT BAZINDA BULGULAR/.test(out), '');
   }
   const empty = S.normalizeCase({ ...baseCase(), materials: [] });
   const HE = htmlText(empty), UE = await udfText(empty), DE = await docxText(empty);
