@@ -7,7 +7,7 @@
 | Mahkeme | Antalya 4. Asliye Hukuk Mahkemesi (kurgusal dosya) |
 | Bilirkişi | Örnek Bilirkişi · 56.12 · B-1234 |
 | Rapor tarihi | 26.11.2026 |
-| Üretim sürümü | AKİS **v2.461** |
+| Üretim sürümü | AKİS **v2.461** · örnek **v2** |
 | Üretim | `node tools/denetim-ornek-uret.mjs` |
 | Doğrulama | `bash denetim/dogrula.sh` |
 
@@ -35,6 +35,7 @@ denetçi bu formdan ve `OKUBENI.md` dosyasından bilir.
 | USB / CD / mühürlü zarf | Simüle | `physicalFile` kaydı; cihaz takılmadı |
 | Edinim (write-blocker, kopyalama) | Simüle | `delil.json` ve `origin.acquisition` |
 | Mahkeme / kişiler / beyanlar | Kurgusal | Gerçek kişi veya dosya yok |
+| PDF imza | Örnek sınırı | İmzasız örnek nüsha; asıl nüsha ıslak/e-imzalı |
 
 ## 3. Dosya haritası
 
@@ -63,6 +64,12 @@ denetçi bu formdan ve `OKUBENI.md` dosyasından bilir.
     dogrula.sh
   varyantlar/
 ```
+
+## 3b. V2 düzeltmeleri ve yeniden denetim
+
+- Düzeltme günlüğü: `V2_DEGISIKLIKLER.md`
+- Yeniden denetim talimatı: `denetim/05_DENETIM_TALIMATI.md`
+- V2 öz denetim özeti: `denetim/06_V2_DENETIM_SONUCU.md`
 
 ## 4. Yeniden üretim
 

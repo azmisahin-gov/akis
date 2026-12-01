@@ -54,6 +54,15 @@ tek bir tutarlı kurguda gösterir.
 | `denetim/` | Denetim bilgi formu, senaryo matrisi, rol rehberleri, doğrulama |
 | `varyantlar/` | Eksik veri, eski şema, bozuk zincir, kurum, bağlanmamış etiket |
 
+## V2 düzeltmeleri
+
+İlk PDF denetimindeki bulgular `V2_DEGISIKLIKLER.md` dosyasında tek tek
+kapatıldı. Yeniden denetim talimatı `denetim/05_DENETIM_TALIMATI.md`, öz denetim
+özeti `denetim/06_V2_DENETIM_SONUCU.md` dosyasındadır.
+
+**İmza notu:** PDF çıktısı imzasız örnek nüshadır; ıslak/e-imza asıl nüshada
+aranır. Uygulama e-imza üretmez.
+
 ## Doğrulama
 
 ```bash
@@ -70,8 +79,8 @@ Bu betik:
 - rapor gövdesinde “sentetik/gerçek dava değildir” gibi denetim dışı ibare
   **bulunmadığını**,
 - işlem günlüğü zincirinin doğruluğunu,
-- varyantların (eksik veri, eski şema, bozuk zincir, kurum, bağlanmamış etiket)
-  beklenen davranışı verdiğini denetler.
+- varyantların (eksik veri, eski şema, bozuk zincir, kurum, bağlanmamış etiket,
+  zaman sorunu) beklenen davranışı verdiğini denetler.
 
 ## Denetçiye not
 
@@ -88,4 +97,4 @@ Bu betik:
 node tools/denetim-ornek-uret.mjs
 ```
 
-Sürüm: **v2.461** · Üretim: 2026-11-30
+Uygulama sürümü: **v2.461** · Örnek sürümü: **v2** (denetim düzeltmeleri) · Üretim: 2026-12-01

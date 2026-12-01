@@ -10,7 +10,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | | |
 |---|---|
 | Sürüm | **v2.461** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3123 birim + 581 şema** + rapor/sürüm/tasarım yeşil |
+| Testler | `bash tools/test.sh` → **3125 birim + 581 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.461** (push sonrası) |
 | Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). Yeni konu için kullanıcı talimatı beklenir. **Devir: `docs/DEVIR_NOTU.md`** |

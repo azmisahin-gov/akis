@@ -111,6 +111,10 @@ for (const dir of dirs) {
     check('kurumda davacı/davalı yok', !t.includes('DAVACI') && !t.includes('DAVALI'));
   } else if (dir === 'baglanmamis_etiket') {
     check('bağlanmamış etiket uyarısı', t.includes('kişi kaydına bağlanmamış'));
+    check('cevapsız soru gerekçesi', t.includes('cevap girilmemiştir') && t.includes('fatura veya hesap dökümü bulunmamaktadır'));
+  } else if (dir === 'zaman_sorunu') {
+    check('zaman sorunu bildirilir', /zaman sorunu/i.test(t));
+    check('çakışan zaman kodu', t.includes('00:00:03.087'));
   }
 }
 

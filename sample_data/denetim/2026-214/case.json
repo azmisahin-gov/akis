@@ -220,18 +220,18 @@
     }
   ],
   "physicalFile": {
-    "openedAt": "2026-11-10T09:00",
+    "openedAt": "2026-11-10T09:00:00+03:00",
     "openedBy": "Örnek Bilirkişi",
     "witness": "Zabıt Kâtibi Ayşe Yılmaz",
     "openingNote": "Zarf ve mühürler sağlamdı; sayım tutanağa işlendi.",
-    "closedAt": "2026-11-24T16:00",
+    "closedAt": "2026-11-24T16:00:00+03:00",
     "closedBy": "Örnek Bilirkişi",
     "closedWitness": "Zabıt Kâtibi Ayşe Yılmaz",
     "newSeal": "M-4",
     "closingNote": "Materyaller iade edildi; zarf yeniden mühürlendi.",
     "handover": {
       "delivered": true,
-      "at": "2026-11-10T09:00",
+      "at": "2026-11-10T09:00:00+03:00",
       "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
       "receivedBy": "Örnek Bilirkişi",
       "folders": "1",
@@ -254,12 +254,12 @@
         "materialId": "m1",
         "diskId": "dk-usb",
         "opened": true,
-        "closedAt": "2026-11-24T16:00",
+        "closedAt": "2026-11-24T16:00:00+03:00",
         "closedBy": "Örnek Bilirkişi",
         "newSeal": "M-4",
         "closingNote": "Kayıt 1 ve 2 bu ortamdan alınmıştır.",
         "returned": true,
-        "returnSeal": "M-4",
+        "returnSeal": "M-1",
         "returnCondition": "sağlam",
         "note": "Kayıt 1 ve 2 bu ortamdan alınmıştır.",
         "closedWitness": ""
@@ -276,12 +276,12 @@
         "materialId": "m3",
         "diskId": "dk-cd",
         "opened": true,
-        "closedAt": "2026-11-24T16:00",
+        "closedAt": "2026-11-24T16:00:00+03:00",
         "closedBy": "Örnek Bilirkişi",
         "newSeal": "M-4",
         "closingNote": "CD iade edildi.",
         "returned": true,
-        "returnSeal": "M-4",
+        "returnSeal": "M-2",
         "returnCondition": "sağlam",
         "note": "İçinde CD-1 bulunmaktadır.",
         "closedWitness": ""
@@ -298,12 +298,12 @@
         "materialId": "m3",
         "diskId": "dk-cd",
         "opened": true,
-        "closedAt": "2026-11-24T16:00",
+        "closedAt": "2026-11-24T16:00:00+03:00",
         "closedBy": "Örnek Bilirkişi",
         "newSeal": "M-4",
         "closingNote": "Kayıt 3 bu ortamdan alınmıştır.",
         "returned": true,
-        "returnSeal": "M-4",
+        "returnSeal": "M-2",
         "returnCondition": "sağlam",
         "note": "Kayıt 3 bu ortamdan alınmıştır.",
         "closedWitness": ""
@@ -319,21 +319,21 @@
         "related": false,
         "materialId": "",
         "opened": false,
-        "returned": false,
+        "returned": true,
+        "returnSeal": "",
+        "returnCondition": "sağlam",
         "note": "",
         "diskId": "",
         "closedAt": "",
         "closedBy": "",
         "closedWitness": "",
         "newSeal": "",
-        "closingNote": "",
-        "returnSeal": "",
-        "returnCondition": ""
+        "closingNote": ""
       }
     ],
     "returned": true,
     "return": {
-      "at": "2026-11-24T16:00",
+      "at": "2026-11-24T16:00:00+03:00",
       "returnedBy": "Örnek Bilirkişi",
       "receivedBy": "Zabıt Kâtibi Ayşe Yılmaz",
       "folders": "1",
@@ -347,7 +347,7 @@
         "id": "d1",
         "name": "dizi_pusulasi.pdf",
         "kind": "index",
-        "at": "2026-11-10T09:05",
+        "at": "2026-11-10T09:05:00+03:00",
         "size": 884,
         "sha256": "075de37f89935aab0a31e8a36202e5b70c51b4d0bab2eefdb4eb9097d83e6795",
         "note": "Mahkemece düzenlenen dizi pusulası."
@@ -362,9 +362,9 @@
     "includeEmbedded": true,
     "embeddedExplicit": true,
     "speakerMethod": true,
-    "methodText": "İnceleme kapsamında tarafıma teslim edilen fizikî dosya ve dijital ortamlar ayrı ayrı kayıt altına alındı. USB ve CD ortamlarındaki ses dosyaları, teslim tutanağındaki seri ve mühür bilgileriyle eşleştirildi. Orijinal ortamlar korunarak çalışma kopyaları üzerinde inceleme yürütüldü.\n\nKayıtların dosya bütünlüğü SHA-256 özetiyle doğrulandı. Deşifre sırasında konuşmalar zaman aralıklarına ayrıldı; konuşmacılar kayıt içi S1/S2 kodlarıyla gösterildi. Duyulmayan veya belirsiz bölümler tahminle tamamlanmadı; her biri kontrol durumuyla işaretlendi.\n\nSes düzeyi, tepe kırpılma, gürültü tabanı ve sessizlik oranı kayıt örneklerinden ölçüldü. Ölçümler kalibre edilmiş ses basınç düzeyi (dB SPL) değildir; dosya içi dBFS değerleridir. Teknik sınırlılıklar, ilgili kayıt ve zaman aralıklarıyla birlikte ayrı bölümde açıklandı.",
+    "methodText": "İnceleme kapsamında tarafıma teslim edilen fizikî dosya ve dijital ortamlar ayrı ayrı kayıt altına alındı. USB ve CD ortamlarındaki ses dosyaları, teslim tutanağındaki seri ve mühür bilgileriyle eşleştirildi. USB ortamı donanım write-blocker ile salt-okunur bağlandı; CD-ROM salt-okunur sürücüde okundu. Orijinal ortamlar korunarak çalışma kopyaları üzerinde inceleme yürütüldü.\n\nKayıtların dosya bütünlüğü SHA-256 özetiyle doğrulandı; özetler delil paketindeki manifestle karşılaştırıldı. Deşifre sırasında konuşmalar 10 ms çözünürlüklü zaman aralıklarına ayrıldı; konuşmacılar kayıt içi S1/S2 kodlarıyla gösterildi. Duyulmayan veya belirsiz bölümler tahminle tamamlanmadı; her biri kontrol durumuyla işaretlendi. Üst üste binen konuşmalarda yalnız baskın konuşmacının sözleri yazıya geçirildi; diğer konuşmacının sözleri çözümlenemedi.\n\nSes düzeyi, tepe kırpılma, gürültü tabanı ve sessizlik oranı kayıt örneklerinden ölçüldü; tepe/RMS dBFS, kırpılma örnek oranı ve sessizlik 20 ms RMS pencereleriyle hesaplandı. Perde ölçümü 200 ms pencerelerde otokorelasyonla yapıldı. Konuşmacı eşleştirmesi yalnız perde ölçümüne dayanmaz; kayıt bağlamı, konuşma sırası ve taraf beyanları birlikte değerlendirildi. Bu bir adli ses kimliklendirmesi (56.11) değildir; kimlik tespiti yapılmamıştır. Ölçümler kalibre edilmiş ses basınç düzeyi (dB SPL) değildir; dosya içi dBFS değerleridir. Teknik sınırlılıklar, ilgili kayıt ve zaman aralıklarıyla birlikte ayrı bölümde açıklandı.",
     "summaryIntroText": "",
-    "limitationsText": "İkinci kayıt cep telefonuyla, dar bantta alınmıştır; 14–18. saniyeler arasında konuşmalar üst üste biner. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır. Üçüncü kayıt sesli mesaj olarak iletilmiştir; karşı tarafın doğrudan konuşması yerine kayda bırakılmış beyan niteliğindedir.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır.",
+    "limitationsText": "İkinci kayıt cep telefonuyla, dar bantta alınmıştır; 14–18. saniyeler arasında konuşmalar üst üste biner. Bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiş; diğer konuşmacının sözleri çözümlenememiştir. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır. Üçüncü kayıt sesli mesaj olarak iletilmiştir; karşı tarafın doğrudan konuşması yerine kayda bırakılmış beyan niteliğindedir.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır. Konuşmacı eşleştirmesi kayıt içi etiketlerin tutarlılığıyla sınırlıdır; adli ses kimliklendirmesi (56.11) kapsamında kimlik tespiti yapılmamıştır. Kayıt 3’ün ilk bölümü (00:00:00.100–00:00:03.137) perde ölçümünde şüpheli olarak işaretlenmiştir; kısa bölüm ve sesli mesaj koşulları nedeniyle bu ölçüm kimlik değerlendirmesinde kullanılmamıştır.",
     "conclusionText": "İncelenen üç kayıtta kiracı Deniz Aras ile ev sahibi Mert Yalçın arasındaki depozito hesabı, boya ve temizlik masrafı, anahtar teslimi ve ödeme takvimi konuşulmaktadır. Kiracı, daireyi iki ay önce teslim ettiğini ve yazılı hesap istediğini belirtmiştir. Ev sahibi, boya ve temizlik için üç bin lira kesinti yaptığını ve kalan tutarı cuma gününe kadar göndereceğini söylemiştir.\n\nBirinci kayıtta hesabın gönderilmesine ilişkin ifade belirsiz okuma olarak işaretlenmiştir; üçüncü kayıtta ise “cuma gününe kadar” ifadesi açıkça yer almaktadır. Ancak takvimde hangi tarihe karşılık geldiği kayıtlarda belirtilmemiştir. Bu nedenle kesin bir ödeme tarihi yazılmamıştır.\n\nBu raporda hukuki değerlendirme yapılmamış; yalnız kayıtlarda yer alan beyanlar ve teknik ölçümler aktarılmıştır.",
     "sections": {
       "cover": true,
@@ -418,6 +418,7 @@
         "answers",
         "limits",
         "free:b1",
+        "free:b2",
         "conclusion",
         "tech",
         "handoverRecord",
@@ -433,6 +434,12 @@
         "id": "b1",
         "title": "TEKNİK NOT",
         "text": "CD ortamındaki ses dosyası, mühürlü zarf açıldıktan sonra salt-okunur bağlantıyla kopyalanmıştır. Zarf mührü M-2 olarak kayıtlıdır; kopyalama sonrası zarf yeniden M-4 mührüyle kapatılmıştır. Bu not, rapor gövdesindeki ölçümleri değiştirmez.",
+        "on": true
+      },
+      {
+        "id": "b2",
+        "title": "ZAMAN VE KAPSAM NOTU",
+        "text": "Kayıt 1: 00:00:27.000–00:00:29.000 arasında konuşma yoktur. Kayıt 2: 00:00:14.000–00:00:18.000 arasında konuşmalar üst üste biner; bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiştir. Kayıt 3: bölüm sınırları 00:00:03.137’de bitişik olacak şekilde düzeltilmiş; çakışma yoktur. Kapsam boşlukları ve zaman sorunları bu notta ve sınırlılıklar bölümünde gösterilmiştir.",
         "on": true
       }
     ],
@@ -705,9 +712,9 @@
     {
       "id": "q5",
       "question": "Boya ve temizlik masrafına ilişkin fatura veya hesap dökümü dosyada var mı?",
-      "answer": "",
-      "noAnswerReason": "Dosyada fatura veya hesap dökümü bulunmamaktadır; taraflar yalnız sözlü beyanda bulunmuştur.",
-      "basisNote": "Dosya kapsamı.",
+      "answer": "İncelemeye sunulan fizikî dosyanın 214 sayfası 11.11.2026 tarihinde gözden geçirilmiş; fatura veya hesap dökümüne rastlanmamıştır. Taraflar yalnız sözlü beyanda bulunmuştur.",
+      "noAnswerReason": "",
+      "basisNote": "Fizikî dosya taraması ve kayıt 3.",
       "evidence": [
         {
           "materialId": "m3",
@@ -1714,7 +1721,7 @@
           "role": "defendant",
           "gender": "male",
           "ageRange": "40-50",
-          "personId": "",
+          "personId": "p2",
           "notes": "",
           "pitch": 116.05263157894737,
           "pitchSamples": 2,
@@ -1897,7 +1904,7 @@
       },
       "status": "review",
       "synthetic": false,
-      "addedAt": "2026-11-10T09:30:00+03:00",
+      "addedAt": "2026-11-10T10:10:00+03:00",
       "transcribedAt": "2026-11-12T11:00:00+03:00",
       "transcribedWithModel": "İnsan denetimli deşifre",
       "asrAt": "2026-11-12T11:00:00+03:00",
@@ -1915,7 +1922,7 @@
         "fileTimes": {
           "createdAt": "2025-12-08T18:40:00+03:00",
           "modifiedAt": "2025-12-08T18:40:00+03:00",
-          "accessedAt": "2026-11-10T10:00:00+03:00"
+          "accessedAt": "2026-11-10T10:10:00+03:00"
         },
         "embedded": {
           "source": "",
@@ -1924,7 +1931,7 @@
           "encodingAt": "",
           "releaseAt": "",
           "software": "",
-          "readAt": "2026-11-10T09:35:00+03:00",
+          "readAt": "2026-11-10T10:11:00+03:00",
           "reader": 2
         },
         "deviceInfo": "",
@@ -2025,7 +2032,7 @@
         },
         {
           "id": "m3-s2",
-          "start": "00:00:03.087",
+          "start": "00:00:03.137",
           "end": "00:00:06.262",
           "speaker": "Ev sahibi",
           "review": "approved",
@@ -2048,12 +2055,12 @@
           "reviewedAt": "2026-11-15T09:00:00+03:00",
           "silence": {
             "ok": true,
-            "ratio": 0.6289308176100629,
-            "silentSec": 1.9968553459119496,
-            "durationSec": 3.175,
+            "ratio": 0.6114649681528662,
+            "silentSec": 1.910828025477707,
+            "durationSec": 3.125,
             "rmsFloor": 0,
-            "rmsPeak": 0.2467116591190804,
-            "threshold": 0.07401349773572412,
+            "rmsPeak": 0.24049126519455555,
+            "threshold": 0.07214737955836666,
             "channel": 1,
             "channels": 1,
             "channelRms": 0.1217496122965181,
@@ -2346,44 +2353,44 @@
           "hash": "5f078c96"
         },
         {
-          "at": "2026-11-10T09:35:00+03:00",
+          "at": "2026-11-10T10:11:00+03:00",
           "actor": "Örnek Bilirkişi",
           "event": "Gömülü etiket okundu",
           "detail": "Dosyada gömülü metadata bulunamadı",
           "prevHash": "5f078c96",
-          "hash": "aa6fbe51"
+          "hash": "24c3dce9"
         },
         {
           "at": "2026-11-12T11:00:00+03:00",
           "actor": "Örnek Bilirkişi",
           "event": "Çözümleme tamamlandı",
           "detail": "7 bölüm",
-          "prevHash": "aa6fbe51",
-          "hash": "54bf54b2"
+          "prevHash": "24c3dce9",
+          "hash": "cc580804"
         },
         {
           "at": "2026-11-15T09:00:00+03:00",
           "actor": "Örnek Bilirkişi",
           "event": "Bölümler kontrol edildi",
           "detail": "Tüm bölümler onaylandı",
-          "prevHash": "54bf54b2",
-          "hash": "78af5d00"
+          "prevHash": "cc580804",
+          "hash": "d8f3575f"
         },
         {
           "at": "2026-11-15T10:05:00+03:00",
           "actor": "Örnek Bilirkişi",
           "event": "Konuşmacı perde ölçümü",
           "detail": "1 konuşmacı",
-          "prevHash": "78af5d00",
-          "hash": "3f5a52ef"
+          "prevHash": "d8f3575f",
+          "hash": "73640fd6"
         },
         {
           "at": "2026-11-15T10:10:00+03:00",
           "actor": "Örnek Bilirkişi",
           "event": "Seviye ve sessizlik ölçüldü",
           "detail": "Tepe/RMS/kırpılma ve bölüm sessizliği",
-          "prevHash": "3f5a52ef",
-          "hash": "f396334d"
+          "prevHash": "73640fd6",
+          "hash": "b8cb5a92"
         }
       ],
       "lastVerify": {
@@ -2435,7 +2442,7 @@
           {
             "index": 1,
             "speakerId": "m3-sp1",
-            "hz": 161.0738255033557,
+            "hz": 160,
             "ambiguous": false
           },
           {
@@ -2489,8 +2496,8 @@
             "index": 1,
             "speakerId": "m3-sp1",
             "prevHz": 78.17589576547232,
-            "hz": 161.0738255033557,
-            "ratio": 1.060402684563758
+            "hz": 160,
+            "ratio": 1.0466666666666664
           }
         ]
       },
@@ -2514,6 +2521,9 @@
   "expertName": "Örnek Bilirkişi",
   "expertTitle": "Ses ve Görüntü Bilirkişisi",
   "registryNo": "B-1234",
+  "methodText": "İnceleme kapsamında tarafıma teslim edilen fizikî dosya ve dijital ortamlar ayrı ayrı kayıt altına alındı. USB ve CD ortamlarındaki ses dosyaları, teslim tutanağındaki seri ve mühür bilgileriyle eşleştirildi. USB ortamı donanım write-blocker ile salt-okunur bağlandı; CD-ROM salt-okunur sürücüde okundu. Orijinal ortamlar korunarak çalışma kopyaları üzerinde inceleme yürütüldü.\n\nKayıtların dosya bütünlüğü SHA-256 özetiyle doğrulandı; özetler delil paketindeki manifestle karşılaştırıldı. Deşifre sırasında konuşmalar 10 ms çözünürlüklü zaman aralıklarına ayrıldı; konuşmacılar kayıt içi S1/S2 kodlarıyla gösterildi. Duyulmayan veya belirsiz bölümler tahminle tamamlanmadı; her biri kontrol durumuyla işaretlendi. Üst üste binen konuşmalarda yalnız baskın konuşmacının sözleri yazıya geçirildi; diğer konuşmacının sözleri çözümlenemedi.\n\nSes düzeyi, tepe kırpılma, gürültü tabanı ve sessizlik oranı kayıt örneklerinden ölçüldü; tepe/RMS dBFS, kırpılma örnek oranı ve sessizlik 20 ms RMS pencereleriyle hesaplandı. Perde ölçümü 200 ms pencerelerde otokorelasyonla yapıldı. Konuşmacı eşleştirmesi yalnız perde ölçümüne dayanmaz; kayıt bağlamı, konuşma sırası ve taraf beyanları birlikte değerlendirildi. Bu bir adli ses kimliklendirmesi (56.11) değildir; kimlik tespiti yapılmamıştır. Ölçümler kalibre edilmiş ses basınç düzeyi (dB SPL) değildir; dosya içi dBFS değerleridir. Teknik sınırlılıklar, ilgili kayıt ve zaman aralıklarıyla birlikte ayrı bölümde açıklandı.",
+  "limitationsText": "İkinci kayıt cep telefonuyla, dar bantta alınmıştır; 14–18. saniyeler arasında konuşmalar üst üste biner. Bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiş; diğer konuşmacının sözleri çözümlenememiştir. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır. Üçüncü kayıt sesli mesaj olarak iletilmiştir; karşı tarafın doğrudan konuşması yerine kayda bırakılmış beyan niteliğindedir.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır. Konuşmacı eşleştirmesi kayıt içi etiketlerin tutarlılığıyla sınırlıdır; adli ses kimliklendirmesi (56.11) kapsamında kimlik tespiti yapılmamıştır. Kayıt 3’ün ilk bölümü (00:00:00.100–00:00:03.137) perde ölçümünde şüpheli olarak işaretlenmiştir; kısa bölüm ve sesli mesaj koşulları nedeniyle bu ölçüm kimlik değerlendirmesinde kullanılmamıştır.",
+  "conclusionText": "İncelenen üç kayıtta kiracı Deniz Aras ile ev sahibi Mert Yalçın arasındaki depozito hesabı, boya ve temizlik masrafı, anahtar teslimi ve ödeme takvimi konuşulmaktadır. Kiracı, daireyi iki ay önce teslim ettiğini ve yazılı hesap istediğini belirtmiştir. Ev sahibi, boya ve temizlik için üç bin lira kesinti yaptığını ve kalan tutarı cuma gününe kadar göndereceğini söylemiştir.\n\nBirinci kayıtta hesabın gönderilmesine ilişkin ifade belirsiz okuma olarak işaretlenmiştir; üçüncü kayıtta ise “cuma gününe kadar” ifadesi açıkça yer almaktadır. Ancak takvimde hangi tarihe karşılık geldiği kayıtlarda belirtilmemiştir. Bu nedenle kesin bir ödeme tarihi yazılmamıştır.\n\nBu raporda hukuki değerlendirme yapılmamış; yalnız kayıtlarda yer alan beyanlar ve teknik ölçümler aktarılmıştır.",
   "notebook": [],
   "uyapReceipt": {
     "at": "",

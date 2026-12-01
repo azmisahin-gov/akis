@@ -3810,6 +3810,9 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     const teslimIdx = chron.findIndex((r) => r[1] === 'Fizikî dosya teslim alındı');
     const iadeIdx = chron.findIndex((r) => r[1] === 'Fizikî dosya iade edildi');
     eq('kronoloji tarih sırası', teslimIdx >= 0 && iadeIdx > teslimIdx, true);
+    const evIdx = (name) => chron.findIndex((r) => r[1] === name);
+    eq('kronoloji teslim < edinim', evIdx('Fizikî dosya teslim alındı') < evIdx('Delil edinildi'), true);
+    eq('kronoloji edinim < iade', evIdx('Delil edinildi') < evIdx('Fizikî dosya iade edildi'), true);
     eq('kronoloji eksik zaman —', T.caseChronologyRows(T.emptyCaseForTest({ id: 'ec' })).length, 0);
 
     // --- v2.423: açma/kapatma ve materyal → çoklu kayıt bağı ------------

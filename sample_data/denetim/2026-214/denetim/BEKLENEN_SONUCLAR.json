@@ -55,8 +55,8 @@
   },
   "questions": {
     "total": 5,
-    "answered": 4,
-    "unanswered": 1
+    "answered": 5,
+    "unanswered": 0
   },
   "disks": [
     {
@@ -93,7 +93,7 @@
       "id": "pf4",
       "type": "document",
       "materialId": "",
-      "returned": false
+      "returned": true
     }
   ],
   "sections": [
@@ -290,36 +290,36 @@
   ],
   "outputs": {
     "rapor.html": {
-      "size": 379017,
-      "sha256": "962ae25d4c862b4b90d457426bf316615822b2fbc985ea71e40705ba7b7d5b72"
+      "size": 381543,
+      "sha256": "66ecfc702afcc6776271836fe1ae4c91bd666f4f7e20a219fd2ffb59dd3a7204"
     },
     "rapor.docx": {
-      "size": 472149,
-      "sha256": "ddd7df8de6d697f7ac7e26d570f50262dcd119f46df703dfb8edf8b620cf8eb3"
+      "size": 471551,
+      "sha256": "6882d0024c97ada8ace54226549a3cff3835418bf56b53819d734b9946156039"
     },
     "rapor.udf": {
-      "size": 23079,
-      "sha256": "263eee3cd9643e742ad1bc74c01e6366720487e216545603ca0a6f3b12180167"
+      "size": 23630,
+      "sha256": "85dd5b0c2f94a0c1da06bf3286159b2b49bb6e2dadaa6558aa6e9490005d322b"
     },
     "ust_yazi.udf": {
       "size": 1185,
-      "sha256": "a7d82921fa7997c379ce39beaa670319dab421df6a3d89fb233b5fe007ed5674"
+      "sha256": "c7c61f05b6f12a96934c861270df695bfc090be1a3bfb68e1c81732fb9378df8"
     },
     "tutanak_teslim.udf": {
-      "size": 2409,
-      "sha256": "6474972c901a2a79733ab2fb661d8e4d680cd28a878fc035c7ec4f6220c71196"
+      "size": 2393,
+      "sha256": "7fbe5f0a1fdce65cf6a00a0088994b60e058881b9be1f65a7bc210a99c4f7ea1"
     },
     "tutanak_iade.udf": {
-      "size": 2836,
-      "sha256": "c3228e7541a08200fb9713826683a8910eb69bbad7e826910c369d50704c59ea"
+      "size": 2698,
+      "sha256": "2cc5cd5e52d288a41256301a76d285b091c0edfbb680dbc11b5faaf07dfb3a2f"
     },
     "tutanak_zarf_acma.udf": {
-      "size": 2287,
-      "sha256": "2233d531327e7e147c474b61f236c15ee010fb4947ebd303903ec2c5c2474b46"
+      "size": 2273,
+      "sha256": "35ba54e7bb46ab3ad09747014033c2f79557ed412c1a94b555a5b8be1fba14cd"
     },
     "belge_paketi.zip": {
-      "size": 57242,
-      "sha256": "f158c4407f17cec362eaa70e982aabb533f1d53cf20d98ddee4545319ae7c83e"
+      "size": 58399,
+      "sha256": "d998aa36d75a86bad6bd7baedd0b9e107d5972143a794f93e66ad48ea17cf668"
     }
   },
   "checks": [
@@ -337,10 +337,17 @@
     "write-blocker: hayır",
     "Doğrulandı",
     "Zincir doğrulandı",
-    "Dosyada fatura veya hesap dökümü bulunmamaktadır",
+    "fatura veya hesap dökümüne rastlanmamıştır",
     "Belirsiz okuma",
     "seçilen:",
     "TEKNİK NOT",
+    "ZAMAN VE KAPSAM NOTU",
+    "İade edildi",
+    "56.11",
+    "214 sayfası",
+    "200 ms",
+    "10 ms",
+    "şüpheli olarak işaretlenmiştir",
     "Örnek Bilirkişi",
     "B-1234",
     "TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI",

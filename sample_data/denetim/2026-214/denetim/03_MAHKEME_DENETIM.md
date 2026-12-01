@@ -29,6 +29,8 @@ olduğunu; üç çıktının aynı belgeyi verdiğini değerlendirmek.
 | M18 | Dil | Resmî, sade, birinci tekil şahıs; gereksiz teknik jargon yok | |
 | M19 | Kişisel veri | Gereksiz TCKN/adres/telefon yok | |
 | M20 | Bütünlük | Dosya adları ve ek numaraları tutarlı; aynı içerik iki yerde değil | |
+| M21 | İade | 4/4 materyal iade edildi; dış zarf M-4; dizi pusulası iade | |
+| M22 | Zaman/kapsam | “ZAMAN VE KAPSAM NOTU” zaman kodlarını ve çakışmayı gösterir | |
 
 ## Mahkeme denetiminde özellikle bakılacak üç nokta
 

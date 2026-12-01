@@ -109,7 +109,7 @@ check('disk sayısı 2', (c.disks || []).length === 2, String((c.disks || []).le
 check('fizikî materyal sayısı 4', (c.physicalFile?.items || []).length === 4, String((c.physicalFile?.items || []).length));
 check('tüm bölümler açık (27)', Object.values(c.report?.sections || {}).filter(Boolean).length === 27, String(Object.values(c.report?.sections || {}).filter(Boolean).length));
 check('gömülü bilgiler açık', c.report?.includeEmbedded === true);
-check('serbest blok var', (c.report?.blocks || []).some((b) => b.title === 'TEKNİK NOT'));
+check('serbest bloklar var', (c.report?.blocks || []).some((b) => b.title === 'TEKNİK NOT') && (c.report?.blocks || []).some((b) => b.title === 'ZAMAN VE KAPSAM NOTU'));
 
 for (const m of c.materials || []) {
   const p = path.join(OUT, 'ses', m.name);
@@ -128,9 +128,25 @@ for (const m of c.materials || []) {
   check(`${m.id} ses tutarlılığı var`, m.voiceCheck?.ok === true);
   check(`${m.id} gömülü okuyucu güncel`, m.origin?.embedded?.reader === 2);
 }
+// v2 denetim düzeltmeleri
+{
+  const m3 = (c.materials || []).find((m) => m.id === 'm3');
+  check('m3 dosyaya ekleme = CD edinimi', !!m3 && m3.addedAt === m3.origin?.acquisition?.acquiredAt, `${m3?.addedAt}/${m3?.origin?.acquisition?.acquiredAt}`);
+  check('m3 metadata okuma edinimden sonra', !!m3 && String(m3.origin?.embedded?.readAt || '') >= String(m3.origin?.acquisition?.acquiredAt || ''), `${m3?.origin?.embedded?.readAt}`);
+  const s1 = (m3?.segments || []).find((x) => x.id === 'm3-s1');
+  const s2 = (m3?.segments || []).find((x) => x.id === 'm3-s2');
+  check('m3 zaman çakışması yok', !!s1 && !!s2 && s2.start >= s1.end, `${s1?.end}/${s2?.start}`);
+  const m2 = (c.materials || []).find((m) => m.id === 'm2');
+  const sp2 = (m2?.speakers || []).find((x) => x.id === 'm2-sp2');
+  check('m2 S2 kişiye bağlı', sp2?.personId === 'p2', sp2?.personId);
+  check('tüm fizikî materyaller iade edildi', (c.physicalFile?.items || []).every((i) => i.returned === true));
+  check('yöntem 56.11 ayrımını yazıyor', /56\.11/.test(String(c.report?.methodText || '')));
+  check('yöntem perde penceresini yazıyor', /200 ms/.test(String(c.report?.methodText || '')));
+}
 const answered = (c.questions || []).filter((q) => String(q.answer || '').trim()).length;
-check('4 soru cevaplı', answered === 4, String(answered));
-check('cevapsız soru gerekçeli', (c.questions || []).some((q) => !String(q.answer || '').trim() && String(q.noAnswerReason || '').trim()));
+check('tüm sorular cevaplı', answered === (c.questions || []).length, `${answered}/${(c.questions || []).length}`);
+const q5 = (c.questions || []).find((q) => q.id === 'q5');
+check('5. soru dosya taramasına dayanıyor', !!q5 && /214 sayfası/.test(String(q5.answer || '')));
 check('dizi pusulası kaydı var', (c.physicalFile?.documents || []).some((d) => d.name === 'dizi_pusulasi.pdf'));
 const pdfPath = path.join(OUT, 'belgeler/dizi_pusulasi.pdf');
 check('dizi pusulası dosyası var', fs.existsSync(pdfPath));

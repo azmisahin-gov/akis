@@ -1,65 +1,69 @@
 {
-  "generatedAt": "2026-12-01T00:44:31.818Z",
+  "generatedAt": "2026-12-01T02:20:01.239Z",
   "files": {
     "OKUBENI.md": {
-      "size": 4194,
-      "sha256": "de4499e2c70ae135553ba520ff0333416999749c2d9858b88cbf26f25bd32e32"
+      "size": 4635,
+      "sha256": "362d18a13289c9269bd7a710f9add337f2ed4eff8774e606468281ff2b034642"
+    },
+    "V2_DEGISIKLIKLER.md": {
+      "size": 5342,
+      "sha256": "63200d444d8758286fa77d102af0c526bd504977ff8c0e7f12b5d6baff225309"
     },
     "beklenen_ciktilar/belge_paketi.zip": {
-      "size": 57242,
-      "sha256": "f158c4407f17cec362eaa70e982aabb533f1d53cf20d98ddee4545319ae7c83e"
+      "size": 58399,
+      "sha256": "d998aa36d75a86bad6bd7baedd0b9e107d5972143a794f93e66ad48ea17cf668"
     },
     "beklenen_ciktilar/rapor.docx": {
-      "size": 472149,
-      "sha256": "ddd7df8de6d697f7ac7e26d570f50262dcd119f46df703dfb8edf8b620cf8eb3"
+      "size": 471551,
+      "sha256": "6882d0024c97ada8ace54226549a3cff3835418bf56b53819d734b9946156039"
     },
     "beklenen_ciktilar/rapor.html": {
-      "size": 379017,
-      "sha256": "962ae25d4c862b4b90d457426bf316615822b2fbc985ea71e40705ba7b7d5b72"
+      "size": 381543,
+      "sha256": "66ecfc702afcc6776271836fe1ae4c91bd666f4f7e20a219fd2ffb59dd3a7204"
     },
     "beklenen_ciktilar/rapor.udf": {
-      "size": 23079,
-      "sha256": "263eee3cd9643e742ad1bc74c01e6366720487e216545603ca0a6f3b12180167"
+      "size": 23630,
+      "sha256": "85dd5b0c2f94a0c1da06bf3286159b2b49bb6e2dadaa6558aa6e9490005d322b"
     },
     "beklenen_ciktilar/tutanak_iade.docx": {
-      "size": 49402,
-      "sha256": "e9b53a73e53cff748c96210bb00971abe7afae12242933984a3f73c8f11fa595"
+      "size": 48321,
+      "sha256": "87176e25b1801ce34af0b543d76a8216d9d57abbb49abe5ffcfc3391967f6f21"
     },
     "beklenen_ciktilar/tutanak_iade.html": {
-      "size": 324882,
-      "sha256": "5df7413f82c590af15c73ec617858690fbc3023caf5f251ca024184e66e51070"
+      "size": 324574,
+      "sha256": "ed82893e2d7c4a9ad6228753812565ce9dc2dba3c5b2e32cb1c9f3a8544b59e2"
     },
     "beklenen_ciktilar/tutanak_iade.udf": {
-      "size": 2836,
-      "sha256": "c3228e7541a08200fb9713826683a8910eb69bbad7e826910c369d50704c59ea"
+      "size": 2698,
+      "sha256": "2cc5cd5e52d288a41256301a76d285b091c0edfbb680dbc11b5faaf07dfb3a2f"
     },
     "beklenen_ciktilar/tutanak_teslim.docx": {
-      "size": 39578,
-      "sha256": "eb158f64b5e1a474b102746a86d0cd8706eae6aa79f57c856333a15a1a927fc9"
+      "size": 39543,
+      "sha256": "a1c4a9b83d0c52ca41565c60ba6891379ba08db3a738f632eff26b0e7aa9d729"
     },
     "beklenen_ciktilar/tutanak_teslim.html": {
-      "size": 323966,
-      "sha256": "cd1539a932d847ec19cd8b00aae4d5e80616ba028e0305e98e1c9c2eec5225fe"
+      "size": 323931,
+      "sha256": "b3716349019febaf4a022dd9efa94e4d1beb0ea7d3cadb16c1ecaba9a09f918f"
     },
     "beklenen_ciktilar/tutanak_teslim.udf": {
-      "size": 2409,
-      "sha256": "6474972c901a2a79733ab2fb661d8e4d680cd28a878fc035c7ec4f6220c71196"
+      "size": 2393,
+      "sha256": "7fbe5f0a1fdce65cf6a00a0088994b60e058881b9be1f65a7bc210a99c4f7ea1"
     },
     "beklenen_ciktilar/tutanak_zarf_acma.docx": {
-      "size": 36921,
-      "sha256": "609c688e0bb2cbffd5370dfadb6cd202b7a5a39f61a75541a8e15dcebb51e8f8"
+      "size": 36886,
+      "sha256": "7dc27844e4943edb1db34283bbece78173480c7bb36dcaee9f4a5a586b31996c"
     },
     "beklenen_ciktilar/tutanak_zarf_acma.html": {
-      "size": 323727,
-      "sha256": "ed01bf90672df0802045ec85c86adbc566653af324ee77ce8d838e651912077f"
+      "size": 323692,
+      "sha256": "bf0423eef9f88d866d520dc86462c860be24c1ee1f7a66ba195b23238337a459"
     },
     "beklenen_ciktilar/tutanak_zarf_acma.udf": {
-      "size": 2287,
-      "sha256": "2233d531327e7e147c474b61f236c15ee010fb4947ebd303903ec2c5c2474b46"
+      "size": 2273,
+      "sha256": "35ba54e7bb46ab3ad09747014033c2f79557ed412c1a94b555a5b8be1fba14cd"
     },
     "beklenen_ciktilar/ust_yazi.docx": {
       "size": 13214,
-      "sha256": "ab09fe49ef69d326a734030667ceafd0334104bd70ff291c0ba230819e0d3e12"
+      "sha256": "068f8fa83a2be13ae3bd0d08bf2c9bd208b0af01de71a3b56a6b6022768ca0f7"
     },
     "beklenen_ciktilar/ust_yazi.html": {
       "size": 322427,
@@ -67,23 +71,23 @@
     },
     "beklenen_ciktilar/ust_yazi.udf": {
       "size": 1185,
-      "sha256": "a7d82921fa7997c379ce39beaa670319dab421df6a3d89fb233b5fe007ed5674"
+      "sha256": "c7c61f05b6f12a96934c861270df695bfc090be1a3bfb68e1c81732fb9378df8"
     },
     "belgeler/dizi_pusulasi.pdf": {
       "size": 884,
       "sha256": "075de37f89935aab0a31e8a36202e5b70c51b4d0bab2eefdb4eb9097d83e6795"
     },
     "case.json": {
-      "size": 78603,
-      "sha256": "27a9757830da9a65586999db7792ec430f460f82e423ebd039e509f46da7a0f5"
+      "size": 84292,
+      "sha256": "de97b18a9c51c32de1a0548ccddd5c7d3e871f4159999dee99209f341d8da1db"
     },
     "dava.akis": {
-      "size": 3587045,
-      "sha256": "852ac0cad26c04319f409cae64c836ede3efdcb07eac2bdee429672077306c6d"
+      "size": 3589010,
+      "sha256": "effd101b4a08c3083e28b58ff7d497f59fedd03d95e9811d6fe93a83f34c0adc"
     },
     "delil_cd.zip": {
       "size": 753910,
-      "sha256": "7b14b7b5cbcfc16db0ec019cfe836df2b999778522e05dc0285067896d0f9f43"
+      "sha256": "2e689077bbe9954cd1989bd40d277b5338e105accff521340583365c1cecda04"
     },
     "delil_paketi_acik/delil_cd/delil.json": {
       "size": 1428,
@@ -119,35 +123,43 @@
     },
     "delil_usb.zip": {
       "size": 2823961,
-      "sha256": "b03034428d60e96b4c54a09dd20066cd26bafb54e4c28675ea3ca58e36bb444d"
+      "sha256": "feac042aededadde9b99a6432edb8deadac9f54d262ad4b357d3c56e03d0a46d"
     },
     "denetim/00_DENETIM_BILGI_FORMU.md": {
-      "size": 3904,
-      "sha256": "33341fe4a745cbda208863607e18d8aa119d1e4e0c2d24e6d09fccbd98209ae6"
+      "size": 4223,
+      "sha256": "edb877d9ea42e17e5e37c77d283c18b4ed8742a4f9686e0a283b48b532067493"
     },
     "denetim/00_SENARYO_MATRISI.md": {
-      "size": 4067,
-      "sha256": "8af09bf3940dfaf87a1568b952a2feb56ec58425e0b86b30e5924900bda9f133"
+      "size": 4243,
+      "sha256": "bb8e97b124f22a389afc54e0fe9dd84f07d691df849b3ce8c792c3bef597cea5"
     },
     "denetim/01_HUKUKI_DENETIM.md": {
       "size": 2925,
       "sha256": "98e8fa47d56a8355bb7464581dd4d8e8a217e71894927c50c9014c39bc6a5a3e"
     },
     "denetim/02_TEKNIK_DENETIM.md": {
-      "size": 4466,
-      "sha256": "e73a584a69c1789bf6adf374813833c464cfbbb560605263d4558ba78289730c"
+      "size": 4788,
+      "sha256": "5df47f1a06ec222509601df5a5f071ef1795fcfc74a7a2810276efd31684545a"
     },
     "denetim/03_MAHKEME_DENETIM.md": {
-      "size": 2908,
-      "sha256": "0729b5a1f78ae90e30ac25b2847fa35f4a65cb06110913511040d2b75e6e09f1"
+      "size": 3089,
+      "sha256": "c59b961dbb9eb59960215475778546a21079a483cad85de0b85fd2dce93e659f"
     },
     "denetim/04_KURUM_DENETIM.md": {
       "size": 1949,
       "sha256": "bac95a982711bbc72082a5d474f8b8068aab9c241ae729ce37efd09ed5fdebfd"
     },
+    "denetim/05_DENETIM_TALIMATI.md": {
+      "size": 3051,
+      "sha256": "538f7e12684369b60838296ecbe66dece438e1f0a6802932c4a9ccebd1ffcc72"
+    },
+    "denetim/06_V2_DENETIM_SONUCU.md": {
+      "size": 2782,
+      "sha256": "f1d4ec7afb37914c95a2ab63702e53da19f2f04162c36afea24e427e21c364f3"
+    },
     "denetim/BEKLENEN_SONUCLAR.json": {
-      "size": 8379,
-      "sha256": "cbe362b534899cc3c7a7fb55a2c60643b8de8bade1b834d06725a0e0654825d6"
+      "size": 8524,
+      "sha256": "e5b8593907750fac7edc89b7cc53b53b226f75c15fcbd142c660d2e87c97e583"
     },
     "denetim/dogrula.sh": {
       "size": 169,
@@ -174,40 +186,48 @@
       "sha256": "6371d3a4757965b0f03b8b976955d44bf89b47f9eca3ad5a8bb72453a44557b3"
     },
     "varyantlar/baglanmamis_etiket/dava.akis": {
-      "size": 3587066,
-      "sha256": "a9d108026ae64800bdd73cf1ceb3e16044611831252bc91fc972e1277a8e111f"
+      "size": 3589007,
+      "sha256": "4455192811025323442577bfd2ba14b841c22445d48adff34c357f9ef075b34e"
     },
     "varyantlar/bozuk_zincir/README.md": {
       "size": 310,
       "sha256": "69008c89ae245171f27b2793eadfbd72833ef19cd6ee03eef5c766d145477f8b"
     },
     "varyantlar/bozuk_zincir/dava.akis": {
-      "size": 3587069,
-      "sha256": "9311bb206183c316a166c6d6abb35abbe27c5be05d1b8065a6ffe0714c29730c"
+      "size": 3589031,
+      "sha256": "a00d7bb74e1c62bada194e126141af16f59948542f444f35e0e2a332adf5ed0c"
     },
     "varyantlar/eksik_veri/README.md": {
       "size": 444,
       "sha256": "881bba058441e91e649087876ccc9a50935ac291f834a97effa17cd9f784777b"
     },
     "varyantlar/eksik_veri/dava.akis": {
-      "size": 4642,
-      "sha256": "cd52c6507da13418b2a41d04ecb043e3795a9df08e3d0a0245cc34dff74494d4"
+      "size": 5097,
+      "sha256": "c3436c739be7ef52ffcd30a6ec97d3a7def878fa48ff6f3cb8edbe840ef9bda6"
     },
     "varyantlar/eski_sema/README.md": {
       "size": 457,
       "sha256": "f694e895b0139ef93981fc2ac2b47386ccba8ae1970fe854958d41f05c8bd01b"
     },
     "varyantlar/eski_sema/dava.akis": {
-      "size": 3587008,
-      "sha256": "fc87b2e58d543c6964aac0b532d111733ad32f8ba33711b11fc04cf9c85e4bc5"
+      "size": 3588971,
+      "sha256": "be37de859c0c079adeead9fb6c4a24fad9ad6cdaa669653f0aae6d944620f934"
     },
     "varyantlar/kurum/README.md": {
       "size": 461,
       "sha256": "2d1883dc69fc17dbf7160ae8aa817a0bc4be4ab2d08cdf972d4eca7c232cd54e"
     },
     "varyantlar/kurum/dava.akis": {
-      "size": 3586981,
-      "sha256": "021953bcd752c3ec14763b2ac5c29fbf7c26f6ab7dea093f064bb4fa56ff90d8"
+      "size": 3588955,
+      "sha256": "d91133bf61d11cc1dd7499ea50a60ab80012b23aaaf3b8d69336354344304c03"
+    },
+    "varyantlar/zaman_sorunu/README.md": {
+      "size": 290,
+      "sha256": "762cbd8fb1047a2e11e30bfcbea986991868351b6b73bd40433fae1c5c162e4c"
+    },
+    "varyantlar/zaman_sorunu/dava.akis": {
+      "size": 3589020,
+      "sha256": "b0af12ad062b6f6d2c702e71ec300f8556177f58c4458501e55a2cd69f286448"
     }
   }
 }

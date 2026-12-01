@@ -46,13 +46,16 @@ Tam özetler `case.json`, `delil_*.zip` içindeki `delil.json` ve
 | T13 | Ses tutarlılığı | `voiceCheck.ok=true`; üç kayıtta points/profiles var | |
 | T14 | Deşifre | 19 segment; 17 onaylı, 1 belirsiz, 1 anlaşılmadı | |
 | T15 | Belirsiz okuma | İki okuma ve seçim yazılı; sesle uyumlu | |
-| T16 | Konuşmacı eşleştirme | K1 iki kayıtta; K2 bir kayıtta; m2 S2 kişiye bağlı değil | |
-| T17 | Soru dayanağı | 5 soru; 4 cevap, 1 gerekçeli cevapsız; her cevapta segment bağı | |
+| T16 | Konuşmacı eşleştirme | K1 ve K2 üç kayıtta; bağsız etiket varyantta | |
+| T17 | Soru dayanağı | 5 soru; 5 cevap; her cevapta segment bağı | |
 | T18 | Günlük zinciri | Her materyalde 7 girdi; `verifyLogChain` **ok** | |
 | T19 | Bütünlük | `lastVerify.state=verified`; SHA-256 raporda tam | |
 | T20 | Üç çıktı | HTML/DOCX/UDF aynı ana metinleri taşır | |
 | T21 | Kırpma | HTML tablo/hücrelerinde sessiz kesme yok; uzun hash sarar | |
 | T22 | Yeniden üretim | `node tools/denetim-ornek-uret.mjs` aynı dosyaları üretir | |
+| T23 | Kayıt-03 kronolojisi | `addedAt = acquiredAt = 10:10`; metadata 10:11 | |
+| T24 | İade | 4/4 materyal “İade edildi”; dış zarf M-4 | |
+| T25 | Zaman | Ana dosyada çakışma yok; çakışma `zaman_sorunu` varyantında | |
 
 ## 3. Ölçümlerin yeniden üretimi
 
@@ -74,6 +77,8 @@ aynı kaynak formülleri kullanır.
 - Fiziksel USB/CD gerçekten takılmamıştır; `delil.json` ve `origin.acquisition`
   simüle edilmiştir. Hash, dosyanın **iç tutarlılığını** gösterir; gerçek
   dünyadaki kökenini tek başına kanıtlamaz.
+- Ana dosyada zaman çakışması yoktur; çakışma davranışı `varyantlar/zaman_sorunu`
+  içinde ayrıca sınanır.
 - “Sonsuz (sayısal sessizlik)” SNR değeri, gürültü tabanının tam sıfır olmasından
   kaynaklanır; bu bir hata değil, ölçümün doğal sonucudur.
 

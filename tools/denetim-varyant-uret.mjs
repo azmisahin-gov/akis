@@ -133,6 +133,10 @@ Beklenen:
   c.name = '2026/214 E. · Bağlanmamış etiket varyantı';
   const seg = (c.materials[1].segments || []).find((s) => s.id === 'm2-s3');
   if (seg) { seg.speaker = 'S3'; seg.speakerId = ''; }
+  const sp2 = (c.materials[1].speakers || []).find((x) => x.id === 'm2-sp2');
+  if (sp2) sp2.personId = '';
+  const q5 = (c.questions || []).find((q) => q.id === 'q5');
+  if (q5) { q5.answer = ''; q5.noAnswerReason = 'Dosyada fatura veya hesap dökümü bulunmamaktadır; taraflar yalnız sözlü beyanda bulunmuştur.'; }
   await writeVariant('baglanmamis_etiket', c, `# Bağlanmamış konuşmacı etiketi varyantı
 
 Amaç: deşifrede kullanılan bir konuşmacı etiketinin kişi kaydına bağlanmadığı
@@ -146,6 +150,25 @@ Beklenen:
 
 Not: Bu varyant kasıtlı bir **etiketleme** senaryosudur; sesin kendisi
 değişmemiştir.
+`);
+}
+
+// 6) Zaman sorunu: m3'te 50 ms çakışma.
+{
+  const c = clone();
+  c.id = 'case-denetim-2026-214-zaman';
+  c.name = '2026/214 E. · Zaman sorunu varyantı';
+  const s2 = (c.materials[2].segments || []).find((s) => s.id === 'm3-s2');
+  if (s2) s2.start = '00:00:03.087';
+  await writeVariant('zaman_sorunu', c, `# Zaman sorunu varyantı
+
+Amaç: bölüm sınırları çakıştığında raporun zaman sorununu **gizlemediğini**
+göstermek.
+
+Beklenen:
+- Sınırlılıklar bölümünde zaman sorunu bildirilir.
+- Çakışan zaman kodu (00:00:03.087) raporda görünür.
+- Üç çıktı aynı metni verir.
 `);
 }
 
