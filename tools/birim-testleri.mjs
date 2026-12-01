@@ -140,7 +140,7 @@ const EXPOSE = [
   'showToast', 'showSaveFailureBanner', 'showStorageBanner',
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
-  'segmentCoverage', 'coveragePctText',
+  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
@@ -9055,6 +9055,27 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('okunamayan dosya notu resmî', /teknik olarak okunamamıştır/.test(R.decodeFailedNote), true);
   eq('rapor notu etiketi değerlendirme notu', R.evidenceWarningPrefix, 'Değerlendirme notu:');
   eq('dil uyarısı etiketi resmî', R.languageWarningPrefix, 'Dil değerlendirmesi:');
+}
+// [204] v2.475 — KAPSAM BOŞLUĞU: sessiz "Git" yok; dinle ve isteğe bağlı bölüm.
+{
+  console.log('\n[204] Kapsam boşluğu gezinmesi (v2.475)');
+  const m = {
+    id: 'm1',
+    duration: 10,
+    segments: [
+      { start: '00:00:00.000', end: '00:00:04.000' },
+      { start: '00:00:06.000', end: '00:00:10.000' }
+    ]
+  };
+  const html = T.coveragePanelHtml(m);
+  eq('kapsam paneli Git düğmesi', html.includes('data-cov-goto='), true);
+  eq('kapsam paneli Dinle düğmesi', html.includes('data-cov-play='), true);
+  eq('kapsam paneli Bölüm ekle düğmesi', html.includes('data-cov-add='), true);
+  eq('kapsam paneli otomatik bölünmez der', /Otomatik bölünmez/.test(html), true);
+  eq('kapsam aralığı sınırlanır', JSON.stringify(T.coverageGapRange(-1, 12, 10)), JSON.stringify({ a: 0, b: 10 }));
+  eq('kapsam aralığı geçersiz', T.coverageGapRange(4, 4, 10), null);
+  eq('kapsam aralığı süre yoksa ham', JSON.stringify(T.coverageGapRange(2, 4, 0)), JSON.stringify({ a: 2, b: 4 }));
+  eq('kapsam aralığı ters', T.coverageGapRange(6, 2, 10), null);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

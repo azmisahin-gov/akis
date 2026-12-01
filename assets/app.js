@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.474';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.474';
-import { HELP_HTML } from './help-content.js?v=2.474';
+} from './schema.js?v=2.475';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.475';
+import { HELP_HTML } from './help-content.js?v=2.475';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.474';
+const APP_VERSION = '2.475';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -9896,7 +9896,7 @@ function coverageButtonHtml(m) {
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const head =
-    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk "konuşma yok" demek değildir; yalnız bölümlenmemiş aralıktır. Hiçbir zaman otomatik düzeltilmez.</small></div>';
+    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk "konuşma yok" demek değildir; yalnız bölümlenmemiş aralıktır. Otomatik bölünmez: dinleyip isterseniz “Bölüm ekle” ile boş bölüm oluşturun, metni siz yazın.</small></div>';
   if (!cov.ok) {
     return `${head}<div class="term-empty">Kayıt süresi bilinmiyor (ses henüz yüklenmemiş olabilir); kapsama hesaplanamadı. Sonuç uydurulmadı.</div>`;
   }
@@ -9914,7 +9914,10 @@ function coveragePanelHtml(m) {
       cov.gaps
         .map(
           (g) =>
-            `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span><button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getir">Git</button></div>`
+            `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
+              `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getir">Git</button>` +
+              `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı kısa süre dinlet">Dinle</button>` +
+              `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">＋ Bölüm</button></div>`
         )
         .join('')
     );
@@ -9953,15 +9956,122 @@ function refreshCoverage(m, root) {
   if (panel && !panel.hidden) panel.innerHTML = coveragePanelHtml(m);
 }
 // "Git": oynatıcıyı boşluğun başına getirir; oynatmayı KENDİLİĞİNDEN başlatmaz.
+// v2.475 — sessiz hata yok: oynatıcı/ses yoksa kullanıcı nedenini görür.
+let rangePreviewTimer = null;
+function coverageGapRange(a, b, duration) {
+  const lo = Math.max(0, Number(a) || 0);
+  const total = Number(duration) || 0;
+  const hi = total > 0 ? Math.min(total, Number(b) || 0) : Number(b) || 0;
+  if (!(hi > lo)) return null;
+  return { a: lo, b: hi };
+}
 function seekPlayerTo(m, sec, card) {
   const player = (card || document).querySelector('audio');
-  if (!player || !Number.isFinite(sec)) return false;
+  if (!player) {
+    showToast('Oynatıcı bulunamadı; kaydı açıp tekrar deneyin.', true);
+    return false;
+  }
+  if (!Number.isFinite(sec)) {
+    showToast('Konum geçersiz; aralık okunamadı.', true);
+    return false;
+  }
+  if (!player.src && !player.currentSrc) {
+    showToast('Ses dosyası bu tarayıcıda yüklenmedi; konumlanamadı. Kaydı yeniden ekleyin.', true);
+    return false;
+  }
   try {
     player.currentTime = Math.max(0, sec);
   } catch (e) {
+    showToast('Ses konumu değiştirilemedi: ' + e.message, true);
     return false;
   }
   showToast(`Konum: ${timecode(sec)}`);
+  return true;
+}
+// "Dinle": boşluğun ilk 4 saniyesini (en az 0,6 sn) dinletir; sonra durur.
+// Oynatma başlatılamazsa sessiz kalmaz.
+function playRangePreview(m, a, b, card) {
+  const player = (card || document).querySelector('audio');
+  if (!player || (!player.src && !player.currentSrc)) {
+    showToast('Ses dosyası bu tarayıcıda yüklenmedi; aralık dinlenemiyor. Kaydı yeniden ekleyin.', true);
+    return false;
+  }
+  const lo = Math.max(0, Number(a) || 0);
+  const hi = Math.max(lo, Number(b) || lo);
+  try {
+    if (rangePreviewTimer) clearTimeout(rangePreviewTimer);
+    player.currentTime = lo;
+    const p = player.play();
+    if (p && typeof p.catch === 'function')
+      p.catch(() => showToast('Oynatma başlatılamadı; sayfaya bir kez tıklayıp tekrar deneyin.', true));
+  } catch (e) {
+    showToast('Oynatma başlatılamadı: ' + e.message, true);
+    return false;
+  }
+  const ms = Math.max(600, Math.min(4000, (hi - lo) * 1000));
+  rangePreviewTimer = setTimeout(() => {
+    try {
+      player.pause();
+    } catch (e) {}
+    rangePreviewTimer = null;
+  }, ms);
+  showToast(`Aralık dinleniyor: ${timecode(lo)} – ${timecode(hi)}`);
+  return true;
+}
+// Boşluğu OTOMATİK bölmez; yalnız kullanıcı "＋ Bölüm" derse boş bir bölüm
+// oluşturur. Metin uydurulmaz; uzman dinleyip yazar veya [sessizlik] etiketler.
+function addGapSegment(id, a, b) {
+  const c = currentCase();
+  const m = c && c.materials.find((x) => x.id === id);
+  if (!m) return false;
+  const r = coverageGapRange(a, b, m.duration);
+  if (!r) {
+    showToast('Aralık geçersiz; bölüm eklenmedi.', true);
+    return false;
+  }
+  snapshotForUndo('kapsam boşluğu bölüm olarak eklendi');
+  ensureSpeakers(m);
+  const at = m.segments.findIndex((s) => secondsFromTimecode(s.start) > r.a);
+  const idx = at < 0 ? m.segments.length : at;
+  const prev = m.segments[idx - 1] || m.segments[idx] || null;
+  let spk = prev ? speakerForSegment(m, prev) : null;
+  if (!spk) spk = speakerIndexList(m)[0] || null;
+  if (!spk) {
+    spk = {
+      id: uid(),
+      code: '',
+      name: 'Konuşmacı 1',
+      label: 'Konuşmacı 1',
+      role: 'unspecified',
+      gender: 'unspecified',
+      ageRange: '',
+      notes: '',
+      pitch: null,
+      pitchAt: null
+    };
+    m.speakers.push(spk);
+    assignSpeakerCodes(m.speakers);
+  }
+  const seg = {
+    id: newId('sg'),
+    start: timecode(r.a),
+    end: timecode(r.b),
+    speaker: '',
+    speakerId: '',
+    text: '',
+    checked: false,
+    review: 'pending',
+    textRev: 0
+  };
+  setSegmentSpeakerByName(m, seg, spk.name);
+  m.segments.splice(idx, 0, seg);
+  m.activeSeg = idx;
+  persist();
+  const card = $(`[data-transcribe="${CSS.escape(id)}"]`)?.closest('.audio-card');
+  if (card) renderSegments(m, card);
+  renderSpeakersPanel(m);
+  renderOverview();
+  showToast(`Boşluk bölüm olarak eklendi: ${timecode(r.a)} – ${timecode(r.b)}. Metni dinleyerek siz yazın.`);
   return true;
 }
 // Dar ekranda (≤900 px) düzenleme alanı listenin ALTINDA kalır; ölçüm
@@ -24014,6 +24124,13 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const [id, at] = b.dataset.covGoto.split('|');
       const m = c.materials.find((x) => x.id === id);
       if (m) seekPlayerTo(m, Number(at), b.closest('.audio-card'));
+    } else if (b.dataset.covPlay !== undefined) {
+      const [id, a, bb] = b.dataset.covPlay.split('|');
+      const m = c.materials.find((x) => x.id === id);
+      if (m) playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'));
+    } else if (b.dataset.covAdd !== undefined) {
+      const [id, a, bb] = b.dataset.covAdd.split('|');
+      addGapSegment(id, Number(a), Number(bb));
     } else if (b.dataset.mainPlay !== undefined) {
       const mm = c.materials.find((x) => x.id === b.dataset.mainPlay);
       if (mm) playWholeRecording(mm);
@@ -27125,6 +27242,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.475': {
+    title: 'Kapsam boşluğu: sessiz “Git” yok, isteğe bağlı bölüm',
+    body:
+      'Deşifredeki “Kapsam” panelinde her boşluk satırında Git, Dinle ve ＋ Bölüm vardır. Git oynatıcıyı aralığın başına getirir; ses yüklenmemişse sessiz kalmaz, nedenini söyler. Dinle aralığın ilk 4 saniyesini dinletip durur. ＋ Bölüm yalnız sizin isteğinizle boş bir deşifre bölümü oluşturur; metin uydurulmaz, dinleyip siz yazarsınız veya [sessizlik] etiketlersiniz. Boşluklar otomatik bölünmez; “konuşma yok” sayılmaz. Rapor ve kanıt değişmez.'
+  },
   '2.474': {
     title: 'Çözümleme uyarıları türlere ayrıldı; rapor dili resmîleşti',
     body:

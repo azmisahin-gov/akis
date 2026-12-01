@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.474.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.475.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.475 — Kapsam boşluğu: sessiz “Git” yok, isteğe bağlı bölüm
+
+**KULLANICI NE GÖRECEK:** Deşifredeki “Kapsam %51 · 7 boşluk” panelinde her boşluk satırında artık **Git**, **Dinle** ve **＋ Bölüm** var. **Git** oynatıcıyı aralığın başına getirir; ses yüklenmemişse sessiz kalmaz, nedenini söyler. **Dinle** aralığın ilk 4 saniyesini (en az 0,6 sn) dinletip durur. **＋ Bölüm** yalnız sizin isteğinizle boş bir deşifre bölümü oluşturur; metin uydurulmaz, dinleyip siz yazarsınız veya `[sessizlik]` etiketlersiniz. Boşluklar otomatik bölünmez; “konuşma yok” sayılmaz.
+
+- **Git:** hata durumunda `role=alert` bildirim; sessiz `false` yok.
+- **Dinle:** 4 sn önizleme; oynatma engellenirse açıklama.
+- **Bölüm:** aralık süreye göre kırpılır, sıralı eklenir, geri alınabilir (`Ctrl+Z`).
+- **Rapor:** değişmez; kapsam toplamı ve bölümlenmemiş aralık sayısı aynı kalır.
+- **Sınır:** Otomatik bölümleme YOK; boşluk “konuşma yok” demek değildir.
 
 ## v2.474 — Çözümleme uyarıları türlere ayrıldı; rapor dili resmîleşti
 
