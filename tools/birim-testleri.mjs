@@ -150,7 +150,7 @@ const EXPOSE = [
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
   'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
-  'assignmentSectionParts', 'scopePanelHtml',
+  'assignmentSectionParts', 'scopePanelHtml', 'addScopeLetterRecord', 'scopeLetterRecordText',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9478,6 +9478,21 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const d = T.emptyCaseForTest({ id: 'scope3' });
   d.disks = [{ id: 'd', files: [{ name: 'a.jpg', role: 'other', sizeBytes: 1 }] }];
   eq('medya kapsam yorumu', T.assignmentSectionParts(d).some((p) => p.label === 'Kapsam yorumu' && /Dosyada video\/resim/.test(p.text)), true);
+}
+// [219] v2.493 — Kapsam yazısı kaydı ve önizleme.
+{
+  console.log('\n[219] Kapsam yazısı kaydı ve önizleme (v2.493)');
+  const c = T.emptyCaseForTest({ id: 'rec1' });
+  eq('kayıt yok', T.scopeLetterRecordText(c, 'clarify'), 'Henüz oluşturulmadı.');
+  T.addScopeLetterRecord(c, 'clarify', 'udf', 'x.udf', '2026-12-01T10:30:00.000Z');
+  eq('kayıt var', /Son oluşturma:/.test(T.scopeLetterRecordText(c, 'clarify')), true);
+  eq('kayıt biçimi UDF', /UDF/.test(T.scopeLetterRecordText(c, 'clarify')), true);
+  eq('kayıt türü ayrı', T.scopeLetterRecordText(c, 'outOfScope'), 'Henüz oluşturulmadı.');
+  eq('auditLog kaydı', c.auditLog.some((r) => r.event === 'Kapsam yazısı oluşturuldu' && r.kind === 'clarify'), true);
+  c.assignmentScope = 'Flash bellek içindeki ses ve görüntü kayıtlarının çözümü.';
+  const html = T.scopePanelHtml(c);
+  eq('kartta önizle düğmesi', /data-scope-letter-preview="clarify"/.test(html), true);
+  eq('kartta kayıt metni', /Son oluşturma:/.test(html), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

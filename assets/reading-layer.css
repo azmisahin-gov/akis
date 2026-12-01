@@ -5358,3 +5358,11 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 .scope-risk summary { cursor: pointer; color: var(--gold); font-weight: 600; }
 .scope-risk ul { margin: 6px 0 0; padding-left: 18px; }
 .scope-risk li { margin: 4px 0; }
+.scope-letter-dialog { width: min(820px, calc(100vw - 30px)); }
+.scope-letter-dialog .dialog-body { max-height: 72vh; }
+.scope-letter-preview .report-paper { max-width: none; box-shadow: none; }
+.scope-letter-rec {
+  flex-basis: 100%;
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}

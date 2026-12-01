@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.492';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.492';
-import { HELP_HTML } from './help-content.js?v=2.492';
+} from './schema.js?v=2.493';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.493';
+import { HELP_HTML } from './help-content.js?v=2.493';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.492';
+const APP_VERSION = '2.493';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3634,10 +3634,13 @@ function scopePanelHtml(c) {
     `</tbody></table>`;
   const lb = (kind, fmt, label) =>
     `<button type="button" class="mini-button" data-scope-letter="${kind}" data-scope-letter-format="${fmt}" title="Mahkemeye sunulacak kapsam yazısını ${label} olarak indir">${label}</button>`;
+  const lprev = (kind) =>
+    `<button type="button" class="mini-button" data-scope-letter-preview="${kind}" title="Yazıyı indirmeden önce ekranda gör">Önizle</button>`;
+  const lrec = (kind) => `<small class="scope-letter-rec">${esc(scopeLetterRecordText(c, kind))}</small>`;
   const letters =
     `<details class="scope-letters"><summary>Kapsam yazıları (mahkemeye)</summary>` +
-    `<div class="scope-letter-row"><b>Kapsam netleştirme talebi</b><span>${lb('clarify', 'udf', 'UDF')}${lb('clarify', 'docx', 'DOCX')}</span></div>` +
-    `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span></div>` +
+    `<div class="scope-letter-row"><b>Kapsam netleştirme talebi</b><span>${lprev('clarify')}${lb('clarify', 'udf', 'UDF')}${lb('clarify', 'docx', 'DOCX')}</span>${lrec('clarify')}</div>` +
+    `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lprev('outOfScope')}${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span>${lrec('outOfScope')}</div>` +
     `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir.</p></details>`;
   return (
     `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
@@ -3720,6 +3723,54 @@ function scopeLetterCase(c, kind) {
     letterSkipAnnexes: true
   };
 }
+// v2.493 — Kapsam yazısı kaydı: hangi yazı, hangi biçimde, ne zaman üretildi.
+// `auditLog` dosya verisidir; normalize `...c` ile korunur. Rapora girmez;
+// yalnız Kapsam kartında ve işlem günlüğünde görünür.
+function addScopeLetterRecord(c, kind, format, fileName, at) {
+  if (!c) return null;
+  const rec = {
+    at: at || new Date().toISOString(),
+    event: 'Kapsam yazısı oluşturuldu',
+    kind,
+    format: String(format || '').toLowerCase(),
+    fileName: String(fileName || ''),
+    by: String((c.expert && c.expert.name) || '')
+  };
+  c.auditLog = Array.isArray(c.auditLog) ? c.auditLog : [];
+  c.auditLog.push(rec);
+  return rec;
+}
+function scopeLetterRecordText(c, kind) {
+  const rec = (Array.isArray(c && c.auditLog) ? c.auditLog : [])
+    .filter((r) => r && r.event === 'Kapsam yazısı oluşturuldu' && r.kind === kind)
+    .slice(-1)[0];
+  return rec
+    ? `Son oluşturma: ${niceDateTime(rec.at)} · ${String(rec.format || '').toUpperCase()}`
+    : 'Henüz oluşturulmadı.';
+}
+function recordScopeLetter(c, kind, format, fileName) {
+  addScopeLetterRecord(c, kind, format, fileName);
+  persist();
+  if (document.body && document.body.dataset && document.body.dataset.view === 'case') renderCasePage(c);
+}
+function openScopeLetterPreview(kind) {
+  const c = currentCase();
+  if (!c) return;
+  const lm = letterModel(c);
+  if (!lm.ready) {
+    showToast('Yazı için mahkeme/merci, dosya no ve bilirkişi adı gerekli.', true);
+    return;
+  }
+  const temp = scopeLetterCase(c, kind);
+  const body = $('#scopeLetterPreviewBody');
+  if (body) body.innerHTML = `<div class="report-paper letter-paper">${letterPaperHtml(temp)}</div>`;
+  const dlg = $('#scopeLetterPreviewDialog');
+  if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
+  }
+}
 async function generateScopeLetter(kind, format) {
   const c = currentCase();
   if (!c) return;
@@ -3734,11 +3785,13 @@ async function generateScopeLetter(kind, format) {
     if (format === 'docx') {
       const out = await docxDocument({ case: temp, letter: true, fileName });
       downloadBlob(out.blob, out.name);
-      showToast('Kapsam yazısı Word kopyası indirildi.');
+      recordScopeLetter(c, kind, format, out.name);
+      showToast('Kapsam yazısı Word kopyası oluşturuldu.');
     } else {
       const out = await udfDocument({ case: temp, letter: true, fileName });
       downloadBlob(out.blob, out.name);
-      showToast('Kapsam yazısı UDF indirildi. UYAP Editöründe son görünümü kontrol edin.');
+      recordScopeLetter(c, kind, format, out.name);
+      showToast('Kapsam yazısı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.');
     }
   } catch (e) {
     showToast('Yazı oluşturulamadı: ' + (e && e.message ? e.message : e), true);
@@ -24280,6 +24333,12 @@ function setupEvents() {
       generateScopeLetter(scopeLetter.dataset.scopeLetter, scopeLetter.dataset.scopeLetterFormat);
       return;
     }
+    // v2.493 — Yazı önizlemesi.
+    const scopePrev = t.closest('[data-scope-letter-preview]');
+    if (scopePrev) {
+      openScopeLetterPreview(scopePrev.dataset.scopeLetterPreview);
+      return;
+    }
     const go = t.closest('[data-case-goto]');
     if (go) {
       const target = go.dataset.caseGoto;
@@ -24672,6 +24731,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#delilResultClose')?.addEventListener('click', () => $('#delilResultDialog')?.close());
   // İlerleme penceresi işlem sürerken Esc ile kapanmaz; iş bitince kendisi kapanır.
   $('#delilProgressDialog')?.addEventListener('cancel', (e) => e.preventDefault());
+  $('#closeScopeLetterPreview')?.addEventListener('click', () => $('#scopeLetterPreviewDialog')?.close());
   $('#delilResultReport')?.addEventListener('click', () => {
     $('#delilResultDialog')?.close();
     switchView('report');
@@ -28096,6 +28156,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.493': {
+    title: 'Kapsam yazısı önizleme ve kayıt',
+    body:
+      'Kapsam yazılarında “Önizle” düğmesi var; yazıyı UDF/DOCX indirmeden önce ekranda görürsünüz. Yazı oluşturulunca Kapsam kartında “Son oluşturma: tarih · UDF/DOCX” yazar. Kayıt dosyanın işlem günlüğüne de yazılır. Kayıt rapora girmez; yazı hukuki görüş değildir.'
+  },
   '2.492': {
     title: 'Risk ve mevzuat izi',
     body:

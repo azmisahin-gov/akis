@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.492.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.493.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.493 — Kapsam yazısı önizleme ve kayıt
+
+**KULLANICI NE GÖRECEK:** Kapsam yazılarında **Önizle** düğmesi var; yazıyı UDF/DOCX indirmeden önce ekranda görürsünüz. Yazı oluşturulunca Kapsam kartında **“Son oluşturma: tarih · UDF/DOCX”** yazar. Kayıt dosyanın işlem günlüğüne de yazılır.
+
+- **Önizleme:** yazı kâğıdı aynı üst yazı düzeninde açılır; çıktı üretmez.
+- **Kayıt:** hangi yazı, hangi biçimde, ne zaman; son 20 kayıt dosyada.
+- **Sınır:** kayıt rapora girmez; yazı hukuki görüş değildir.
 
 ## v2.492 — Risk ve mevzuat izi
 

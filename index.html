@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.492'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.493'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.492">
-  <link rel="stylesheet" href="assets/app.css?v=2.492">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.493">
+  <link rel="stylesheet" href="assets/app.css?v=2.493">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.492">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.493">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.492"></script>
+  <script type="module" src="assets/app.js?v=2.493"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -591,6 +591,12 @@
       <div class="delil-prog-meta"><span id="delilProgCount">—</span><span id="delilProgFile" class="delil-prog-file"></span></div>
       <p class="delil-prog-note">Bu pencere işlem bitince kapanır. Paket büyükse SHA-256 doğrulaması zaman alabilir.</p>
     </div>
+  </dialog>
+
+  <!-- KAPSAM YAZISI ÖNİZLEMESİ (v2.493) — indirmeden önce metni gösterir. -->
+  <dialog id="scopeLetterPreviewDialog" class="help-dialog scope-letter-dialog">
+    <div class="dialog-head"><div><div class="eyebrow">KAPSAM YAZISI</div><h2>Önizleme</h2></div><button id="closeScopeLetterPreview" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-body"><div id="scopeLetterPreviewBody" class="scope-letter-preview"></div></div>
   </dialog>
 
   <dialog id="typeConfirmDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SON ONAY</div><h2 id="typeConfirmTitle">Kalıcı silme</h2></div><button id="closeTypeConfirm" class="icon-button" aria-label="Kapat">×</button></div>
