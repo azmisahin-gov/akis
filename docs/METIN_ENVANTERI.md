@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.473 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.474 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -567,7 +567,67 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Bu kaydın dosyası 0 bayt (boş/bozuk); ses çözümlenemedi. Deşifre oluşturulamaz.
+> İncelemeye konu kayıt dosyası boş (0 bayt) olup okunabilir ses verisi içermemektedir; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.
+
+**`decodeFailedNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Kayıt dosyasındaki ses verisi teknik olarak okunamamıştır; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.
+
+**`modelFailedNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Otomatik çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.
+
+**`partialTextNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Kaydın bazı bölümlerinde güvenilir konuşma metni elde edilememiştir; bu bölümler ses kaydı üzerinden ayrıca değerlendirilmelidir. Anlaşılamayan içerik tahminle tamamlanmamıştır.
+
+**`noSpeechNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Kayıtta güvenilir biçimde belirlenebilen konuşma içeriği bulunmamaktadır; kayıt ses üzerinden ayrıca değerlendirilmelidir.
+
+**`windowsFailedNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Kaydın bazı aralıklarında çözümleme tamamlanamamıştır; bu aralıklar ses kaydı üzerinden ayrıca dinlenmelidir.
+
+**`genericAnalysisNote`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bu kayıtta çözümleme tamamlanamamış veya metin güvenilir biçimde elde edilememiştir; kayıt ses üzerinden ayrıca değerlendirilmelidir.
 
 **`inventoryHeaders`**
 
@@ -658,6 +718,36 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Durum:** Aktif
 
 > Deşifrede kullanılan konuşmacı etiketleri kişi kaydına bağlanmamış; bu bölüm yalnız kişi kaydına bağlı konuşmacıları listeler.
+
+**`warnDecode`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bazı kayıtlarda ses verisi teknik olarak okunamamıştır; bu kayıtlar bakımından deşifre oluşturulamamıştır.
+
+**`warnModel`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bazı kayıtlarda otomatik çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.
+
+**`warnWindows`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bazı kayıtlarda çözümleme tamamlanamayan aralıklar vardır; bu aralıklar ses üzerinden ayrıca dinlenmelidir.
 
 **`noLimitations`**
 
@@ -875,26 +965,26 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 18683 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 18760 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 19724 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
-| `renderReport` | 19726 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
-| `renderReport` | 19731 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
-| `renderReport` | 19743 | parça (dinamik) | kayıt 0 bayt (boş/bozuk); deşifre oluşturulamaz. |
-| `renderReport` | 19746 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 19757 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 19763 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 19766 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 19769 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 19778 | parça (dinamik) | deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 19780 | parça (dinamik) | deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 19788 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `udfDocument` | 20958 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 20961 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 20966 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 21545 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 21558 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 21559 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 18741 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 18818 | belge metni | Bu alanları Dosya bilgileri çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 19782 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
+| `renderReport` | 19784 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
+| `renderReport` | 19789 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
+| `renderReport` | 19801 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
+| `renderReport` | 19804 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 19815 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 19821 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 19824 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 19827 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 19847 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 19849 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 19857 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `udfDocument` | 21035 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 21038 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 21043 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 21626 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 21639 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 21640 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -924,6 +1014,8 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `noMaterials` | İncelemeye sunulan ses kaydı bulunmamaktadır. |
 | `segmentCountLabel` | Deşifre bölümü |
 | `noTranscript` | Bu kayıt için henüz deşifre metni oluşturulmamıştır. |
+| `noTranscriptFailed` | Bu kayıt için deşifre metni oluşturulamamıştır. |
+| `formatUnread` | Belirlenemedi |
 | `noColumns` | Bu tablo için alan seçilmedi. |
 | `noSpeakerText` | Konuşmacı etiketi girilmemiştir. |
 | `originUnknown` | bilinmiyor |
@@ -943,8 +1035,8 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `registryNoLabel` | Bilirkişilik Sicil No |
 | `chromeReportNoLabel` | RAPOR NO |
 | `chromeReportDateLabel` | RAPOR TARİHİ |
-| `evidenceWarningPrefix` | Çözümleme uyarısı: |
-| `languageWarningPrefix` | Kontrol uyarısı: |
+| `evidenceWarningPrefix` | Değerlendirme notu: |
+| `languageWarningPrefix` | Dil değerlendirmesi: |
 | `warnMissingFields` | Mahkeme/merci, dosya numarası veya bilirkişi adı eksik. |
 | `warnNoMaterials` | Rapora eklenecek ses kaydı bulunmuyor. |
 | `warnPreReport` | Rapor öncesi kontrol: |

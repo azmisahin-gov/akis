@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.473';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.473';
-import { HELP_HTML } from './help-content.js?v=2.473';
+} from './schema.js?v=2.474';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.474';
+import { HELP_HTML } from './help-content.js?v=2.474';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.473';
+const APP_VERSION = '2.474';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -310,9 +310,25 @@ const REPORT_TEXT = {
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
+  noTranscriptFailed: 'Bu kayıt için deşifre metni oluşturulamamıştır.',
   // v2.427 — 0 bayt/bozuk dosya "henüz deşifre edilmedi" DEĞİLDİR: teknik
-  // arıza açıkça yazılır (üç çıktı aynı cümleyi basar).
-  emptyRecordNote: 'Bu kaydın dosyası 0 bayt (boş/bozuk); ses çözümlenemedi. Deşifre oluşturulamaz.',
+  // arıza açıkça yazılır (üç çıktı aynı cümleyi basar). v2.474 — rapor dili:
+  // program hatası değil, bilirkişinin teknik tespiti gibi yazılır.
+  emptyRecordNote:
+    'İncelemeye konu kayıt dosyası boş (0 bayt) olup okunabilir ses verisi içermemektedir; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.',
+  decodeFailedNote:
+    'Kayıt dosyasındaki ses verisi teknik olarak okunamamıştır; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.',
+  modelFailedNote:
+    'Otomatik çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.',
+  partialTextNote:
+    'Kaydın bazı bölümlerinde güvenilir konuşma metni elde edilememiştir; bu bölümler ses kaydı üzerinden ayrıca değerlendirilmelidir. Anlaşılamayan içerik tahminle tamamlanmamıştır.',
+  noSpeechNote:
+    'Kayıtta güvenilir biçimde belirlenebilen konuşma içeriği bulunmamaktadır; kayıt ses üzerinden ayrıca değerlendirilmelidir.',
+  windowsFailedNote:
+    'Kaydın bazı aralıklarında çözümleme tamamlanamamıştır; bu aralıklar ses kaydı üzerinden ayrıca dinlenmelidir.',
+  genericAnalysisNote:
+    'Bu kayıtta çözümleme tamamlanamamış veya metin güvenilir biçimde elde edilememiştir; kayıt ses üzerinden ayrıca değerlendirilmelidir.',
+  formatUnread: 'Belirlenemedi',
   inventoryNote:
     'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
@@ -390,11 +406,17 @@ const REPORT_TEXT = {
   // SAYFA ÜST/ALT BİLGİSİ (v2.410): dört köşenin etiketleri tek kaynak.
   chromeReportNoLabel: 'RAPOR NO',
   chromeReportDateLabel: 'RAPOR TARİHİ',
-  evidenceWarningPrefix: 'Çözümleme uyarısı:',
-  languageWarningPrefix: 'Kontrol uyarısı:',
+  evidenceWarningPrefix: 'Değerlendirme notu:',
+  languageWarningPrefix: 'Dil değerlendirmesi:',
   warnMissingFields: 'Mahkeme/merci, dosya numarası veya bilirkişi adı eksik.',
   warnNoMaterials: 'Rapora eklenecek ses kaydı bulunmuyor.',
   warnLanguage: 'En az bir kaydın deşifresinde dil tutarsızlığı olasılığı bulundu.',
+  warnDecode:
+    'Bazı kayıtlarda ses verisi teknik olarak okunamamıştır; bu kayıtlar bakımından deşifre oluşturulamamıştır.',
+  warnModel:
+    'Bazı kayıtlarda otomatik çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.',
+  warnWindows:
+    'Bazı kayıtlarda çözümleme tamamlanamayan aralıklar vardır; bu aralıklar ses üzerinden ayrıca dinlenmelidir.',
   warnHallucination:
     'Bazı bölümlerde konuşma içeriğini güvenilir biçimde belirlemeye elverişli olmayan metinler bulunmaktadır. Bu bölümler ses kaydı üzerinden ayrıca değerlendirilmelidir. Duyulmayan veya anlaşılamayan içerik tahmin yoluyla tamamlanmamıştır.',
   warnPreReport: 'Rapor öncesi kontrol:'
@@ -12610,7 +12632,7 @@ function inventoryRows(c) {
     if (m.spectrogramReviewed) chParts.push('Spektrogram incelendi');
     out.push([
       reportRecordName(c, m),
-      matFormat(m),
+      reportRecordFormat(m),
       fmtSize(matSize(m)),
       matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor',
       chParts.join(' · '),
@@ -14153,6 +14175,7 @@ async function transcribe(id, opts = {}) {
     const pipe = await ensureModel();
     m.status = 'transcribing';
     m.hallucinationWarning = null;
+    m.warningKind = null;
     m.progress = 0;
     persist();
     refreshAudioStatusZone(m);
@@ -14202,6 +14225,7 @@ async function transcribe(id, opts = {}) {
     m.segments = collected;
     const fillerCount = collected.length - meaningful.length;
     if (m.failedWindows) {
+      m.warningKind = 'windows';
       m.hallucinationWarning =
         (m.hallucinationWarning ? m.hallucinationWarning + ' ' : '') +
         `${m.failedWindows} pencere çözümlenemedi; bu bölümler kayıttan elle dinlenip doldurulmalıdır.`;
@@ -14209,15 +14233,18 @@ async function transcribe(id, opts = {}) {
     delete m.failedWindows;
     if (!collected.length) {
       m.status = 'empty';
+      m.warningKind = 'no-speech';
       m.hallucinationWarning = 'Model bu kayıtta konuşma tespit edemedi. Kaydı elle dinleyip bölümleri kendiniz girin.';
     } else if (!meaningful.length) {
       m.status = 'empty';
+      m.warningKind = 'no-text';
       m.hallucinationWarning =
         'Model bu kayıtta anlamlı konuşma metni üretemedi (çıktı yalnızca anlamsız simge/token içeriyordu ve ayıklandı). ' +
         'Sonuç rapora aktarılmamalıdır. Denenebilecekler: (1) "Çözümleme ve model ayarları"nda Large-v3-turbo modelini seçip yükleyin; ' +
         '(2) kayıt kalitesini kontrol edin; (3) gerekirse bölümleri elle girin.';
     } else {
       if (fillerCount) {
+        m.warningKind = 'filler';
         m.hallucinationWarning = `${fillerCount} bölümde anlamlı metin yerine dolgu ifadesi üretildi; bu bölümler uzman tarafından dinlenerek doldurulmalıdır.`;
       }
       m.status = 'review';
@@ -14262,6 +14289,7 @@ async function transcribe(id, opts = {}) {
     // ve uyarı metninde tutulur (kullanıcı ne yapacağını görsün).
     m.status = 'error';
     m.statusNote = isLoad ? 'model-yuklenemedi' : 'cozumleme-hatasi';
+    m.warningKind = isLoad ? 'model' : isDecodeError(e) ? 'decode' : 'error';
     m.hallucinationWarning = isLoad
       ? 'Model yüklenemedi. "Çözümleme ve model ayarları"ndan modeli yeniden yükleyip tekrar deneyin. Ayrıntı: ' +
         String(e && e.message)
@@ -14274,9 +14302,12 @@ async function transcribe(id, opts = {}) {
 }
 // Tarayıcının İngilizce çözme hatası kullanıcıya Türkçe söylenir (v2.283):
 // "Unable to decode audio data" tek başına ne olduğunu anlatmıyordu.
+function isDecodeError(e) {
+  return /unable to decode|decodeAudioData|EncodingError/i.test(String((e && e.message) || e || ''));
+}
 function decodeErrorText(e) {
   const raw = String((e && e.message) || e || '');
-  if (/unable to decode|decodeAudioData|EncodingError/i.test(raw)) {
+  if (isDecodeError(e)) {
     return 'Ses verisi çözümlenemedi (dosya bozuk, boş veya desteklenmeyen biçimde olabilir).';
   }
   return raw || 'bilinmeyen hata';
@@ -14644,9 +14675,36 @@ function reportRecordNameByText(c, name) {
 }
 // v2.427 — s5 kayıt başlık satırı TEK KAYNAK. Üç çıktı aynı ayırıcıyı kullanır
 // (eskiden HTML "·", DOCX/UDF dikey çizgi yazıyordu).
+function reportRecordFormat(m) {
+  if (!m) return REPORT_TEXT.formatUnread;
+  if (materialEmptyFile(m)) return REPORT_TEXT.formatUnread;
+  if (m.status === 'error' && !(m.tech && m.tech.codec)) return REPORT_TEXT.formatUnread;
+  return matFormat(m);
+}
+function materialWarningKind(m) {
+  if (!m) return '';
+  const k = String(m.warningKind || '').trim();
+  if (k) return k;
+  if (!m.hallucinationWarning) return '';
+  if (m.status === 'error') return m.statusNote === 'model-yuklenemedi' ? 'model' : 'decode';
+  return 'content';
+}
+function reportMaterialWarning(m) {
+  if (!m || !m.hallucinationWarning) return '';
+  // 0 bayt kayıtta ayrı `emptyRecordNote` basılır; aynı teknik arızayı iki kez
+  // yazmamak için burada not üretilmez.
+  if (materialEmptyFile(m)) return '';
+  const k = materialWarningKind(m);
+  if (k === 'model') return REPORT_TEXT.modelFailedNote;
+  if (k === 'decode') return REPORT_TEXT.decodeFailedNote;
+  if (k === 'no-speech') return REPORT_TEXT.noSpeechNote;
+  if (k === 'no-text' || k === 'filler') return REPORT_TEXT.partialTextNote;
+  if (k === 'windows') return REPORT_TEXT.windowsFailedNote;
+  return REPORT_TEXT.genericAnalysisNote;
+}
 function recordMetaText(m) {
   const dur = matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor';
-  return `Süre: ${dur} · Biçim: ${matFormat(m)} · ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`;
+  return `Süre: ${dur} · Biçim: ${reportRecordFormat(m)} · ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`;
 }
 function materialEmptyFile(m) {
   return matSize(m) === 0;
@@ -18098,7 +18156,7 @@ function limitsMeasuredLines(c) {
     );
   }
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
-  if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt (boş/bozuk); ses çözümlenemedi.`);
+  if (emptyFiles) lines.push(`${emptyFiles} kayıt dosyası boş (0 bayt) olduğundan deşifre ve teknik ölçüm oluşturulamamıştır.`);
   if (f.coverageKnown && f.gaps) lines.push(`Ses kapsamı %${f.coveragePct}; ${f.gaps} bölümlenmemiş aralık var.`);
   if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
   if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
@@ -19743,7 +19801,7 @@ function renderReport() {
   if (closedCriticalNames.length)
     warnings.push(`Raporda kapalı kritik bölüm: ${closedCriticalNames.join(', ')}. Rapor bu bölümler olmadan çıkar.`);
   const emptyFileCount = materials.filter((m) => m && (m.size === 0 || m.sizeBytes === 0)).length;
-  if (emptyFileCount) warnings.push(`${emptyFileCount} kayıt 0 bayt (boş/bozuk); deşifre oluşturulamaz.`);
+  if (emptyFileCount) warnings.push(`${emptyFileCount} kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz.`);
   // TESLİM (v2.312): gecikme sessiz geçmez; rapor ekranında metinle uyarır.
   if (dinfo.level === 'late')
     warnings.push(`Son teslim tarihi ${Math.abs(dinfo.daysLeft)} gün önce geçti; rapor gecikmeli teslim ediliyor.`);
@@ -19776,11 +19834,22 @@ function renderReport() {
   const unanswered = (c.questions || []).filter((q) => !questionAnswered(q)).length;
   if (unanswered) warnings.push(`${unanswered} sorunun cevabı girilmedi; gerekçesi yazılmalı.`);
   if (materials.some((m) => m.languageWarning)) warnings.push(REPORT_TEXT.warnLanguage);
-  if (materials.some((m) => m.hallucinationWarning)) warnings.push(REPORT_TEXT.warnHallucination);
-  const blankSegs = allSegs.filter((s) => isHallucination(s.text)).length;
-  if (blankSegs) warnings.push(`${blankSegs} deşifre bölümünde anlamlı metin yok (dolgu/boş).`);
-  const repSegs = allSegs.filter((s) => segmentRepetitionFlag(s)).length;
-  if (repSegs) warnings.push(`${repSegs} deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın.`);
+  // v2.474 — tek bir serbest uyarı metni altı farklı durumu aynı cümleyle
+  // anlatıyordu; 0 bayt/bozuk dosyada "bölümlerde metin" uyarısı yanlıştı.
+  const hwMaterials = materials.filter((m) => m && m.hallucinationWarning);
+  const kindCount = (kinds) => hwMaterials.filter((m) => kinds.includes(materialWarningKind(m))).length;
+  const decodeWarn = kindCount(['decode', 'error']);
+  if (decodeWarn) warnings.push(REPORT_TEXT.warnDecode);
+  const modelWarn = kindCount(['model']);
+  if (modelWarn) warnings.push(REPORT_TEXT.warnModel);
+  const windowsWarn = kindCount(['windows']);
+  if (windowsWarn) warnings.push(REPORT_TEXT.warnWindows);
+  const contentWarn = kindCount(['filler', 'no-speech', 'no-text', 'content', '']);
+  if (contentWarn) warnings.push(REPORT_TEXT.warnHallucination);
+  const blankSegs = allSegs.filter((s) => segReview(s) === 'approved' && isHallucination(s.text)).length;
+  if (blankSegs) warnings.push(`${blankSegs} onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş).`);
+  const repSegs = allSegs.filter((s) => segReview(s) === 'approved' && segmentRepetitionFlag(s)).length;
+  if (repSegs) warnings.push(`${repSegs} onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın.`);
   // UZUN BÖLÜM STANDARDI (v2.200): raporda görünür hatırlatma. Birleştirme
   // engellenmez; yalnız "45 sn üstü" sayısı ve standart yazılır.
   const longSegs = allSegs.filter((s) => segmentLengthInfo(segDurationSec(s)).level === 'long');
@@ -19979,8 +20048,9 @@ function renderReport() {
                 : `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordSpeakersHeading)}</b></p>` + paperTable(st);
             }
           }
-          if (m.hallucinationWarning)
-            out += `<p class="paper-muted">${esc(REPORT_TEXT.evidenceWarningPrefix)} ${esc(m.hallucinationWarning)}</p>`;
+          const reportWarn = reportMaterialWarning(m);
+          if (reportWarn)
+            out += `<p class="paper-muted">${esc(REPORT_TEXT.evidenceWarningPrefix)} ${esc(reportWarn)}</p>`;
           if (m.languageWarning)
             out += `<p class="paper-muted">${esc(REPORT_TEXT.languageWarningPrefix)} ${esc(m.languageWarning)}</p>`;
           if (m.segments?.length) {
@@ -19993,7 +20063,10 @@ function renderReport() {
             out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
             if (amb.length)
               out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
-          } else if (!materialEmptyFile(m)) out += `<p>${esc(REPORT_TEXT.noTranscript)}</p>`;
+          } else if (!materialEmptyFile(m) && !reportWarn) {
+            const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+            out += `<p>${esc(noT)}</p>`;
+          }
         }
       } else out += `<p>${esc(REPORT_TEXT.noMaterials)}</p>`;
       return out + `</div>`;
@@ -20605,8 +20678,9 @@ function docxXml(c) {
                 wTable([[...st.headers], ...st.rows], { header: true });
           }
         }
-        if (m.hallucinationWarning)
-          out += wP(`${REPORT_TEXT.evidenceWarningPrefix} ${m.hallucinationWarning}`, { color: '9A6B2D', size: 17 });
+        const reportWarn = reportMaterialWarning(m);
+        if (reportWarn)
+          out += wP(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, { color: '9A6B2D', size: 17 });
         if (m.languageWarning)
           out += wP(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, { color: '9A6B2D', size: 17 });
         if (m.segments?.length) {
@@ -20620,7 +20694,10 @@ function docxXml(c) {
           out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
           if (amb.length)
             out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
-        } else if (!materialEmptyFile(m)) out += wP(REPORT_TEXT.noTranscript);
+        } else if (!materialEmptyFile(m) && !reportWarn) {
+          const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+          out += wP(noT);
+        }
       }
       return out;
     },
@@ -21303,9 +21380,10 @@ async function udfDocument(opts = {}) {
               }
             }
           }
-          if (m.hallucinationWarning)
+          const reportWarn = reportMaterialWarning(m);
+          if (reportWarn)
             el.push(
-              paragraph(`${REPORT_TEXT.evidenceWarningPrefix} ${m.hallucinationWarning}`, {
+              paragraph(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, {
                 size: 9,
                 italic: true,
                 color: 'muted'
@@ -21330,7 +21408,10 @@ async function udfDocument(opts = {}) {
             el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
             if (amb.length)
               el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
-          } else if (!materialEmptyFile(m)) el.push(paragraph(REPORT_TEXT.noTranscript, { italic: true, color: 'muted' }));
+          } else if (!materialEmptyFile(m) && !reportWarn) {
+            const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+            el.push(paragraph(noT, { italic: true, color: 'muted' }));
+          }
         });
       } else el.push(paragraph(REPORT_TEXT.noMaterials));
     },
@@ -27044,6 +27125,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.474': {
+    title: 'Çözümleme uyarıları türlere ayrıldı; rapor dili resmîleşti',
+    body:
+      '“Bazı bölümlerde konuşma içeriğini güvenilir biçimde belirlemeye elverişli olmayan metinler…” uyarısı artık her durumda çıkmaz. 0 bayt/bozuk dosyada “deşifre oluşturulamadı”, model yüklenemediğinde “otomatik çözümleme yürütülemedi”, dolgu/boş metinde “güvenilir konuşma metni elde edilemedi” ayrı söylenir. Rapordaki ham teknik hata ve İngilizce tarayıcı mesajları kaldırıldı; yerine “Değerlendirme notu:” ile resmî cümle gelir. 0 bayt/okunamayan dosyada “Biçim: AAC/WAV” iddia edilmez; “Belirlenemedi” yazılır ve “henüz” denmez. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.473': {
     title: 'Rapor hazırlığı eksikleri ve “git” gezinmesi',
     body:

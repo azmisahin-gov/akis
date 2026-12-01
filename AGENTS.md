@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.473** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3207 birim + 583 şema** + rapor/sürüm/tasarım yeşil |
+| Sürüm | **v2.474** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3230 birim + 583 şema** + rapor/sürüm/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.473** (push sonrası) |
-| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**. Sıradaki: v2.474 çözümleme uyarı türleri ve rapor dili. **Devir: `docs/DEVIR_NOTU.md`** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.474** (push sonrası) |
+| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**; **v2.474 çözümleme uyarı türleri + rapor dili**. Sıradaki: v2.475 kapsam boşluğu gezinmesi. **Devir: `docs/DEVIR_NOTU.md`** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -92,7 +92,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.473.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.474.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

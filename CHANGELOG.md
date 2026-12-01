@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.473.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.474.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.474 — Çözümleme uyarıları türlere ayrıldı; rapor dili resmîleşti
+
+**KULLANICI NE GÖRECEK:** “Bazı bölümlerde konuşma içeriğini güvenilir biçimde belirlemeye elverişli olmayan metinler…” uyarısı artık her durumda çıkmaz. 0 bayt/bozuk dosyada “deşifre oluşturulamadı”, model yüklenemediğinde “otomatik çözümleme yürütülemedi”, dolgu/boş metinde “güvenilir konuşma metni elde edilemedi” ayrı ayrı söylenir. Rapor içindeki ham teknik hata cümleleri (“Çözümleme sırasında hata oluştu…”, İngilizce tarayıcı hatası) kaldırıldı; yerine bilirkişinin teknik tespiti gibi yazılmış resmî cümleler gelir.
+
+- **Uyarı türü:** `warningKind` (`decode`, `model`, `filler`, `no-speech`, `no-text`, `windows`) kayda yazılır; eski kayıtlar `status`/`statusNote`tan sınıflanır.
+- **Rapor dili:** “Değerlendirme notu:” ve “Dil değerlendirmesi:” etiketleri; 0 bayt, okunamayan dosya, model hatası, dolgu ve konuşma yok için ayrı resmî cümleler.
+- **Biçim dürüstlüğü:** 0 bayt veya okunamayan dosyada “Biçim: AAC/WAV” iddia edilmez; “Belirlenemedi” yazılır. Envanter ve kayıt başlığı aynı kuralı kullanır.
+- **“Henüz” kalktı:** okunamayan/boş kayıtta “henüz deşifre metni oluşturulmamıştır” denmez; “oluşturulamamıştır” yazılır.
+- **Tekrar yok:** 0 bayt kayıtta `emptyRecordNote` ile decode uyarısı üst üste basılmaz.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız uyarı sınıflandırması ve rapor metni.
 
 ## v2.473 — Rapor hazırlığı eksikleri ve “git” gezinmesi
 

@@ -2890,6 +2890,9 @@ export function normalizeMaterial(src = {}) {
       ? (Array.isArray(m.segments) && m.segments.length ? 'partial' : 'pending')
       : pick(m.status, MATERIAL_STATUS, 'pending'),
     statusNote: str(m.statusNote),
+    // v2.474 — çözümleme uyarısının TÜRÜ (decode/model/filler/no-speech/...).
+    // Serbest uyarı metni UI'da ayrıntı taşır; rapor resmî notu bu koddan seçer.
+    warningKind: str(m.warningKind),
     transcribedWithModel: str(m.transcribedWithModel),
     transcribedAt: str(m.transcribedAt),
     segments,

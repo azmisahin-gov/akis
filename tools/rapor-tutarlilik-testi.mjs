@@ -246,6 +246,45 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('onay özeti', 'Kontrol durumu:', H, U, D);
 }
 
+// Senaryo 1b: okunamayan (boş olmayan) dosya — rapor dili resmî, "henüz" yok.
+{
+  const c = withMaterial({
+    segments: [],
+    status: 'error',
+    statusNote: 'cozumleme-hatasi',
+    warningKind: 'decode',
+    hallucinationWarning: 'Çözümleme sırasında hata oluştu: ses verisi çözümlenemedi.'
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1b] okunamayan dosya');
+  checkShared('okunamayan dosya notu', REPORT_TEXT.decodeFailedNote, H, U, D);
+  check('okunamayan dosyada "henüz" yok', !/henüz deşifre metni/.test(H + U + D), true);
+  check('okunamayan dosyada teknik hata cümlesi yok', !/Çözümleme sırasında hata oluştu|Unable to decode/.test(H + U + D), true);
+  checkShared('değerlendirme notu etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
+}
+
+// Senaryo 1c: 0 bayt dosya — tek resmî cümle; decode uyarısı tekrarlanmaz.
+{
+  const c = withMaterial({
+    size: 0,
+    duration: 0,
+    segments: [],
+    status: 'error',
+    statusNote: 'cozumleme-hatasi',
+    warningKind: 'decode',
+    hallucinationWarning: 'Çözümleme sırasında hata oluştu: ses verisi çözümlenemedi.'
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1c] 0 bayt dosya');
+  checkShared('0 bayt dosya notu', REPORT_TEXT.emptyRecordNote, H, U, D);
+  check(
+    '0 bayt dosyada decode notu tekrarlanmaz',
+    !H.includes(REPORT_TEXT.decodeFailedNote) && !U.includes(REPORT_TEXT.decodeFailedNote) && !D.includes(REPORT_TEXT.decodeFailedNote),
+    true
+  );
+  checkShared('0 bayt biçim belirlenemedi', REPORT_TEXT.formatUnread, H, U, D);
+}
+
 // Senaryo 2: malzeme yok, soru yok, mahkeme adı boş
 {
   const c = baseCase({ court: '' });
@@ -2399,7 +2438,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('0 bayt: "henüz deşifre" YOK (H)', !H2.includes(REPORT_TEXT.noTranscript));
   check('0 bayt: "henüz deşifre" YOK (U)', !U2.includes(REPORT_TEXT.noTranscript));
   check('0 bayt: "henüz deşifre" YOK (D)', !D2.includes(REPORT_TEXT.noTranscript));
-  checkShared('0 bayt başlık satırı', 'Süre: Bilinmiyor · Biçim: WAV · Deşifre bölümü: 0', H2, U2, D2);
+  checkShared('0 bayt başlık satırı', `Süre: Bilinmiyor · Biçim: ${REPORT_TEXT.formatUnread} · Deşifre bölümü: 0`, H2, U2, D2);
 }
 // Senaryo 76 (v2.428): cevapsız soru "henüz girilmemiştir" demez; gerekçe yazar.
 {
@@ -3036,7 +3075,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const S = __schemaMod;
   const base = withMaterial({ hallucinationWarning: 'Dolgu uyarısı.', languageWarning: 'Dil uyarısı.' });
   const H = htmlText(S.normalizeCase(base)), U = await udfText(S.normalizeCase(base)), D = await docxText(S.normalizeCase(base));
-  checkShared('bulgular uyarı 1', 'Dolgu uyarısı.', H, U, D);
+  checkShared('bulgular uyarı 1', REPORT_TEXT.genericAnalysisNote, H, U, D);
   checkShared('bulgular uyarı 2', 'Dil uyarısı.', H, U, D);
   checkShared('bulgular kayıt başlığı', 'KAYIT-01', H, U, D);
   checkShared('bulgular konuşmacı başlığı', REPORT_TEXT.recordSpeakersHeading, H, U, D);

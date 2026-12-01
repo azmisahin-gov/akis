@@ -176,7 +176,7 @@ const EXPOSE = [
   'autoMeasurePref', 'autoEmbeddedPref', 'autoSpeakersPref', 'autoMeasureMaterial',
   'computeLevelsFromChannels', 'computePitchForSpeaker', 'autoPrepState',
   'segObsText',
-  'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'unassignedSegments', 'reportNumbering',
+  'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'isDecodeError', 'reportRecordFormat', 'materialWarningKind', 'reportMaterialWarning', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
   'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD',
   'userDefaults', 'saveUserDefaults', 'defaultTextFor', 'USER_DEFAULT_FIELDS', 'USER_DEFAULTS_KEY',
@@ -8788,7 +8788,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const cOffEmb = { ...c, report: { ...(c.report || {}), includeEmbedded: false } };
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
-  eq('0 bayt sınırlılık', /1 kayıt 0 bayt/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
+  eq('0 bayt sınırlılık', /1 kayıt dosyası boş \(0 bayt\)/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
   eq('sınırlılık kapsam', /Ses kapsamı %\d+; 1 bölümlenmemiş aralık/.test(limText), true);
   eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyenin üzerindedir/.test(limText), true);
   // Ölçüm yoksa satır yok.
@@ -9021,6 +9021,40 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     eq('dosya no → dosya çekmecesi', f && f.caseDrawer, true);
     eq('dosya no → alan odağı', f && f.focus, '#fileNo');
   }
+}
+// [203] v2.474 — ÇÖZÜMLEME UYARISI TÜRLERE AYRILIR; rapor dili resmîleşir.
+{
+  console.log('\n[203] Çözümleme uyarısı türleri ve rapor dili (v2.474)');
+  const R = T.REPORT_TEXT;
+  const empty = { size: 0, status: 'error', warningKind: 'decode', hallucinationWarning: 'x', segments: [] };
+  eq('0 bayt için ayrı teknik not yok', T.reportMaterialWarning(empty), '');
+  eq('0 bayt biçim belirlenemedi', T.reportRecordFormat(empty), R.formatUnread);
+  const dec = { size: 1000, status: 'error', statusNote: 'cozumleme-hatasi', warningKind: 'decode', hallucinationWarning: 'x', segments: [] };
+  eq('decode notu', T.reportMaterialWarning(dec), R.decodeFailedNote);
+  eq('decode biçim belirlenemedi', T.reportRecordFormat(dec), R.formatUnread);
+  const mod = { size: 1000, status: 'error', statusNote: 'model-yuklenemedi', warningKind: 'model', hallucinationWarning: 'x' };
+  eq('model notu', T.reportMaterialWarning(mod), R.modelFailedNote);
+  eq('dolgu notu', T.reportMaterialWarning({ size: 1000, status: 'review', warningKind: 'filler', hallucinationWarning: 'x' }), R.partialTextNote);
+  eq('konuşma yok notu', T.reportMaterialWarning({ size: 1000, status: 'empty', warningKind: 'no-speech', hallucinationWarning: 'x' }), R.noSpeechNote);
+  eq('pencere hatası notu', T.reportMaterialWarning({ size: 1000, status: 'review', warningKind: 'windows', hallucinationWarning: 'x' }), R.windowsFailedNote);
+  eq('bilinmeyen hata notu', T.reportMaterialWarning({ size: 1000, status: 'error', warningKind: 'error', hallucinationWarning: 'x' }), R.genericAnalysisNote);
+  eq('uyarı yoksa not yok', T.reportMaterialWarning({ size: 1000 }), '');
+  // Eski kayıt (warningKind yok): durum ve statusNote'tan sınıflanır.
+  eq('eski model hatası', T.materialWarningKind({ status: 'error', statusNote: 'model-yuklenemedi', hallucinationWarning: 'x' }), 'model');
+  eq('eski decode hatası', T.materialWarningKind({ status: 'error', statusNote: 'cozumleme-hatasi', hallucinationWarning: 'x' }), 'decode');
+  eq('eski içerik uyarısı', T.materialWarningKind({ status: 'review', hallucinationWarning: 'x' }), 'content');
+  eq('uyarı yoksa tür yok', T.materialWarningKind({ status: 'review' }), '');
+  // Biçim: normal dosyada uzantı etiketi korunur; okunamayan dosyada iddia edilmez.
+  eq('normal biçim korunur', T.reportRecordFormat({ size: 1000, name: 'a.aac', tech: {} }), 'AAC');
+  eq('hata ama codec okunduysa codec yazılır', T.reportRecordFormat({ size: 1000, status: 'error', tech: { codec: 'PCM (WAV)' } }), 'WAV');
+  eq('decode hatası sınıflanır', T.isDecodeError(new Error('Unable to decode audio data')), true);
+  eq('model hatası decode değil', T.isDecodeError(new Error('Model yüklenemedi')), false);
+  // Rapor dili: "program hatası" ifadesi kullanıcı rapor metinlerinde kalmaz.
+  eq('boş kayıt notu 0 bayt der', /0 bayt/.test(R.emptyRecordNote), true);
+  eq('boş kayıt notu resmî', /deşifre ve teknik ölçüm oluşturulamamıştır/.test(R.emptyRecordNote), true);
+  eq('okunamayan dosya notu resmî', /teknik olarak okunamamıştır/.test(R.decodeFailedNote), true);
+  eq('rapor notu etiketi değerlendirme notu', R.evidenceWarningPrefix, 'Değerlendirme notu:');
+  eq('dil uyarısı etiketi resmî', R.languageWarningPrefix, 'Dil değerlendirmesi:');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
