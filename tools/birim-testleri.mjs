@@ -178,7 +178,7 @@ const EXPOSE = [
   'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'isDecodeError', 'reportRecordFormat', 'materialWarningKind', 'reportMaterialWarning', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
-  'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD',
+  'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD', 'PREV_DEFAULT_METHOD_V2',
   'userDefaults', 'saveUserDefaults', 'defaultTextFor', 'USER_DEFAULT_FIELDS', 'USER_DEFAULTS_KEY',
   'textLibrary', 'saveLibraryEntry', 'removeLibraryEntry', 'libraryFor', 'TEXT_LIBRARY_KEY', 'TEXT_LIBRARY_MAX',
   // v2.330 — fizikî dosya teslim ve iade
@@ -2858,6 +2858,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
       reportDate: '2026-01-02', registryNo: '12345',
       questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
       conclusionText: 'Kanaat metni.',
+      methodText: 'Yöntem metni.',
       report: { tech: { workstation: 'PC' } },
       uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' },
       materials: [mat()]
@@ -4352,7 +4353,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const sha = 'a'.repeat(64);
   const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
   const mat = (o) => Object.assign({ id: 'm1', name: 'a.wav', duration: 10, sha256: sha, origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' }, speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }], segments: [seg()], log: [] }, o);
-  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', examinationSubject: 'Teknik konu.', assignmentScope: 'Kapsam.', limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '1', conclusionText: 'Kanaat.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
+  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', examinationSubject: 'Teknik konu.', assignmentScope: 'Kapsam.', limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '1', conclusionText: 'Kanaat.', methodText: 'Yöntem metni.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
   eq('tam dosya ready', T.reportRecordStatus(base({})).code, 'ready');
   const blocked = T.reportRecordStatus(base({ fileNo: '' }));
   eq('dosya no boş blocked', blocked.code, 'blocked');
@@ -7891,7 +7892,7 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   const jargon = /(otomatik konuşma tanıma|\bASR\b|yapay zek|model çıktısı|ham model|diarizasyon|speaker embedding|pipeline|otomatik ön atama)/i;
   eq('yöntemde jargon yok', jargon.test(method), false);
   // 2) SHA-256 KOŞULLU yazılır (her dosyada hesaplandı iddiası yok).
-  eq('SHA-256 koşullu', /hesaplanmışsa/.test(method) && /hesaplanmamışsa/.test(method), true);
+  eq('SHA-256 ayrıntısı ilgili bölüme atıf', /SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir/.test(method), true);
   eq('koşulsuz SHA-256 iddiası yok', /her dosyanın SHA-256 özeti hesaplanır/i.test(method), false);
   // 4) Konuşmacı metinleri: tek S/K açıklaması, jargon yok, kimlik iddiası yok.
   eq('yöntem notunda jargon yok', /(anonim kümeleme|embedding|pipeline)/i.test(R.speakerMethodNote), false);
@@ -8953,6 +8954,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     reportDate: '2026-01-02', registryNo: '12345',
     questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
     conclusionText: 'Kanaat metni.',
+    methodText: 'Yöntem metni.',
     report: { tech: { workstation: 'PC' } },
     uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' },
     materials: [mat()]
@@ -9168,6 +9170,34 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('kurum eksik merci etiketi', rowsM[0].label, 'Raporun Sunulacağı Kurum / Kuruluş');
   eq('kurum eksik referans etiketi', rowsM[1].label, 'Referans numarası');
   eq('kurum eksik metni', /adı girilmedi/.test(rowsM[0].text), true);
+}
+// [207] v2.480 — YÖNTEM METNİ: varsayılan beyan uyarısı ve daraltılmış metin.
+{
+  console.log('\n[207] Yöntem metni ve hazırlık (v2.480)');
+  T.store.removeItem('akis.defaults');
+  const base = T.emptyCaseForTest({ id: 'm480', methodText: 'Kendi yöntem metnim.' });
+  eq('özel yöntemde madde yok', !!T.reportReadiness(base).items.find((x) => x.key === 'method'), false);
+  const emptyMethod = T.reportReadiness({ ...base, methodText: '' });
+  const item = emptyMethod.items.find((x) => x.key === 'method');
+  eq('varsayılan yöntem yakalanır', !!item, true);
+  eq('yöntem uzman kontrolü', item && item.severity, 'expert');
+  eq('yöntem hedefi rapor', item && item.target, 'report');
+  eq('yöntem eylemi bölüm', item && item.action, 'method');
+  const route = T.readinessRoute('report', 'method');
+  eq('yöntem eylemi bölüm düzenleyici', route && route.editSection, 'method');
+
+  const D = T.DEFAULT_METHOD;
+  eq('varsayılan yöntem üç paragraf', T.narrativeParagraphs(D).length, 3);
+  eq('varsayılan yöntemde SHA-256 ayrıntısı yok', /SHA-256 özeti hesaplanmışsa/.test(D), false);
+  eq('varsayılan yöntem koşullu kontrol', /Kontrol edilmemiş bölüm varsa/.test(D), true);
+  eq('varsayılan yöntem kanaat üretmez', /kanaat|suç|sorumluluk/i.test(D), false);
+  eq('varsayılan yöntem ilgili bölüme atıf yapar', /ilgili bölümlerde gösterilmiştir/.test(D), true);
+
+  const store = T.store;
+  store.removeItem('akis.defaults');
+  const s1 = { cases: [{ id: 'c1', methodText: T.PREV_DEFAULT_METHOD_V2, materials: [] }], activeCaseId: 'c1' };
+  T.stripDerivedFields(s1);
+  eq('v2.474 varsayılanı yeni metne çevrilir', s1.cases[0].methodText, T.defaultTextFor('methodText'));
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

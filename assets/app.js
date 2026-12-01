@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.479';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.479';
-import { HELP_HTML } from './help-content.js?v=2.479';
+} from './schema.js?v=2.480';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.480';
+import { HELP_HTML } from './help-content.js?v=2.480';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.479';
+const APP_VERSION = '2.480';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -798,11 +798,16 @@ Otomatik konuşma çözümleme çıktısı, dinlemeyi destekleyen bir taslak ola
 const LEGACY_DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan dijital ses dosyalarının dosya adları, biçimleri, boyutları, süreleri ve teknik özellikleri kaydedilir. Orijinal dosyanın içerik baytları değiştirilmeden uygulama depolamasında tutulur. Otomatik çözümleme için ses verisi tarayıcı belleğine alınarak işlenir; kaynak ses dosyası üzerinde düzenleme yapılmaz.
 
 Otomatik konuşma çözümleme çıktısı, dinlemeyi destekleyen bir taslak olarak değerlendirilir ve rapora aktarılmadan önce ilgili ses bölümleriyle karşılaştırılarak uzman tarafından kontrol edilir. Kontrol edilmeyen bölümler ayrıca işaretlenir. Konuşma bölümleri, elde edilen zaman bilgileriyle gösterilir. Konuşmacı etiketleri otomatik kimlik tespiti anlamına gelmez; kayıt içindeki kişileri ayırt etmek amacıyla uzman tarafından girilir. Anlaşılmayan veya üst üste gelen konuşmalar tahmin edilmez; kontrol sırasında uygun biçimde işaretlenir. Kayıt niteliğinin değerlendirmeyi sınırladığı durumlar ayrıca belirtilir.`;
-const DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım. Dosyaların tanımlayıcı bilgilerini ve teknik özelliklerini kaydettim. Orijinal kayıtları koruyarak inceleme çalışmalarını bunların çalışma kopyaları üzerinde yürüttüm. Konuşma içeriklerini zaman bilgileriyle birlikte yazılı hâle getirdim.
+const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı ele aldım. Dosyaların tanımlayıcı bilgilerini ve teknik özelliklerini kaydettim. Orijinal kayıtları koruyarak inceleme çalışmalarını bunların çalışma kopyaları üzerinde yürüttüm. Konuşma içeriklerini zaman bilgileriyle birlikte yazılı hâle getirdim.
 
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
+const DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim. Deşifre metnini zaman bilgileriyle birlikte oluşturdum; konuşmacıları kayıt içinde ayırt etmek amacıyla etiketledim.
+
+İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrol edilmemiş bölüm varsa bunları ayrıca işaretledim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
+
+Dosyaların teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir.`;
 
 // KULLANICI VARSAYILANLARI (v2.342). Depo: yalnız bu tarayıcı (`akis.defaults`).
 // KURAL: varsayılan metin DOSYAYA YAZILMAZ; boş alanın yerine basılır. Böylece
@@ -1738,7 +1743,7 @@ function stripDerivedFields(state) {
     // Eski yöntem metni aracın kendisini anıyordu; kayıtlı dosyalarda da
     // rapora sızmasın diye yeni metne çevrilir. Yalnız eski varsayılanla
     // birebir aynıysa değiştirilir; bilirkişinin yazdığı metne dokunulmaz.
-    if (c.methodText === LEGACY_DEFAULT_METHOD || c.methodText === PREV_DEFAULT_METHOD) {
+    if ([LEGACY_DEFAULT_METHOD, PREV_DEFAULT_METHOD, PREV_DEFAULT_METHOD_V2].includes(c.methodText)) {
       c.methodText = defaultTextFor('methodText');
       cleaned = true;
     }
@@ -15187,6 +15192,7 @@ const READINESS_SEVERITY = {
   examinationSubject: 'expert',
   answers: 'expert',
   limitations: 'expert',
+  method: 'expert',
   language: 'expert',
   hallucination: 'expert',
   inaudible: 'expert',
@@ -15518,6 +15524,20 @@ function reportReadiness(c) {
     '',
     'conclusion'
   );
+  // v2.480 — yöntem metni varsayılan metinse bilirkişi doğrulamalı; varsayılan
+  // metin "dinledim / kontrol ettim" gibi beyanlar taşır.
+  const methodUser = txt(c && c.methodText);
+  const methodText = methodUser || txt(defaultTextFor('methodText'));
+  const methodPlaceholder = !methodUser && methodText === DEFAULT_METHOD;
+  add(
+    'method',
+    'Varsayılan yöntem metni kullanılıyor',
+    methodPlaceholder ? 1 : 0,
+    'report',
+    'Yöntem metnini kendi incelemenize göre doğrulayın veya düzenleyin; varsayılan metin beyan içerir.',
+    '',
+    'method'
+  );
   // v2.473 — sınırlılık bölümü boşken yer tutucu cümle rapora giriyordu.
   // Kullanıcının kendi varsayılan metni varsa uyarı çıkmaz (bilinçli metindir).
   const limText = txt(c && c.limitationsText) || txt(defaultTextFor('limitationsText'));
@@ -15662,7 +15682,7 @@ function readinessRoute(target, action) {
       };
     if (a === 'uyapReceipt') return { view: 'report', deliveryDialog: true };
     if (a === 'identity') return { view: 'case', caseDrawer: true, focus: '#court' };
-    if (a === 'conclusion' || a === 'limits') return { view: 'report', editSection: a };
+    if (a === 'method' || a === 'conclusion' || a === 'limits') return { view: 'report', editSection: a };
     if (a === 'sections') return { view: 'report' };
     return { view: 'report', reportSettings: true, sideTab: 'check' };
   }
@@ -19955,6 +19975,11 @@ function renderReport() {
     String(defaultTextFor('limitationsText') || '').trim() === REPORT_TEXT.defaultLimitations
   )
     warnings.push('Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır.');
+  if (
+    !String(c.methodText || '').trim() &&
+    String(defaultTextFor('methodText') || '').trim() === DEFAULT_METHOD
+  )
+    warnings.push('İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın.');
   const closedCriticalNames = [
     ['assignment', 'Görevlendirme'],
     ['findings', 'Bulgular ve deşifre'],
@@ -27321,6 +27346,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.480': {
+    title: 'Yöntem metni daraltıldı; varsayılan uyarısı',
+    body:
+      'İnceleme yöntemi varsayılan metni artık yalnız yöntemi anlatır: dinleme, deşifre, konuşmacı etiketleme, kontrol ve tahmin yasağı. Dosya teknik özellikleri, orijinalin korunması ve SHA-256 için “ilgili bölümlerde gösterilmiştir” atfı verilir. Rapor hazırlığında “Varsayılan yöntem metni kullanılıyor” maddesi çıkar; yöntemi kendi incelemenize göre doğrulamanız/düzenlemeniz istenir. Eski varsayılan metni taşıyan dosyalar yeni metne bir kez çevrilir; bilirkişinin kendi yazdığı metne dokunulmaz. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.479': {
     title: 'Kurum profili ve üst yazı dili',
     body:

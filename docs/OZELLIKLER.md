@@ -1,4 +1,4 @@
-# Özellikler (v2.479 — mevcut durum)
+# Özellikler (v2.480 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1627,6 +1627,12 @@ tıklamayla alana yazılır. Dolu alanda **onay** istenir. **Otomatik hukuki kan
 yoktur.**
 
 **Yöntem üç paragraftır:** yöntem · bilimsel dayanak · teknik dayanak.
+**Varsayılan yöntem (v2.480)** yalnız yöntemi anlatır; dosya teknik özellikleri,
+orijinalin korunması ve SHA-256 için ilgili bölümlere atıf verir. Yöntem boşsa
+ve yerleşik varsayılan kullanılıyorsa rapor hazırlığı **“Varsayılan yöntem metni
+kullanılıyor”** maddesiyle uyarır; “git” bölüm düzenleyiciyi açar. Eski
+varsayılan metni taşıyan dosyalar bir kez yeni metne çevrilir; bilirkişinin kendi
+metnine dokunulmaz.
 **Sınırlılıklar** ölçümlerden otomatik beslenir: anlaşılmadı/belirsiz/yeniden
 dinlenecek sayıları; ölçüldüyse seviye/kırpılma, sessizlik, konuşmacı ses
 tutarlılığı, gömülü metadata, ses kapsamı, 45 sn üstü bölüm ve zaman sorunları.

@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.479.**
+yazılır. **Güncel sürüm: v2.480.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.479):** **v2.479 uygulandı** (kurum profili ve üst yazı dili).
-> v2.401–2.479 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.480 — yöntem metni ve `method` hazırlık maddesi.
+> **DURUM (mevcut v2.480):** **v2.480 uygulandı** (yöntem metni + hazırlık maddesi).
+> v2.401–2.480 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.480 — Yöntem metni ve hazırlık maddesi (TAMAMLANDI)
+- **Metin:** yalnız yöntem; teknik/ SHA-256 ilgili bölümlere atıf; koşullu kontrol cümlesi.
+- **Hazırlık:** varsayılan yöntem metni uyarısı; “git” bölüm düzenleyici.
+- **Göç:** v2.474 varsayılanı yeni metne çevrilir.
+- **Nöbetçi:** `birim` (3285), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.479 — Kurum profili ve üst yazı dili (TAMAMLANDI)
 - **Kurum:** merci “Raporun Sunulacağı Kurum / Kuruluş”; eksik etiketleri referans/kurum.
 - **Üst yazı:** “Kurumunuzun talebi…”, “Teknik İnceleme Raporu”, “talep yazısı”.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.479.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.480.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.480 — Yöntem metni: daraltıldı ve varsayılan uyarısı
+
+**KULLANICI NE GÖRECEK:** İnceleme yöntemi varsayılan metni artık yalnız yöntemi anlatır: dinleme, deşifre, konuşmacı etiketleme, kontrol ve tahmin yasağı. Dosya teknik özellikleri, orijinalin korunması ve SHA-256 için “ilgili bölümlerde gösterilmiştir” atfı verilir. Rapor hazırlığında “Varsayılan yöntem metni kullanılıyor” maddesi çıkar; yöntemi kendi incelemenize göre doğrulamanız/düzenlemeniz istenir. Eski varsayılan metni taşıyan dosyalar yeni metne bir kez çevrilir; bilirkişinin kendi yazdığı metne dokunulmaz.
+
+- **Metin:** “ayrı ayrı dinledim / deşifre metnini oluşturdum”; yapılmamış işi yapılmış gibi söyleyen “kontrolü tamamlanmamış bölümleri belirttim” yerine **koşullu** “Kontrol edilmemiş bölüm varsa…”.
+- **Atıf:** teknik özellik/orijinalin korunması/SHA-256 ilgili bölümlerde; yöntemde ayrıntı tekrarı yok.
+- **Hazırlık:** `method` maddesi (uzman); “git” bölüm düzenleyiciyi açar.
+- **Göç:** v2.474 varsayılanı `PREV_DEFAULT_METHOD_V2` ile yeni metne çevrilir.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız varsayılan metin ve denetim.
 
 ## v2.479 — Kurum profili ve üst yazı dili
 
