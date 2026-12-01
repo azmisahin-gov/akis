@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.493';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.493';
-import { HELP_HTML } from './help-content.js?v=2.493';
+} from './schema.js?v=2.494';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.494';
+import { HELP_HTML } from './help-content.js?v=2.494';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.493';
+const APP_VERSION = '2.494';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3637,11 +3637,14 @@ function scopePanelHtml(c) {
   const lprev = (kind) =>
     `<button type="button" class="mini-button" data-scope-letter-preview="${kind}" title="Yazıyı indirmeden önce ekranda gör">Önizle</button>`;
   const lrec = (kind) => `<small class="scope-letter-rec">${esc(scopeLetterRecordText(c, kind))}</small>`;
+  const db = (fmt) =>
+    `<button type="button" class="mini-button" data-scope-doc="preInventory" data-scope-doc-format="${fmt}" title="Ön envanter / tespit tutanağını ${fmt.toUpperCase()} olarak indir">${fmt.toUpperCase()}</button>`;
   const letters =
     `<details class="scope-letters"><summary>Kapsam yazıları (mahkemeye)</summary>` +
     `<div class="scope-letter-row"><b>Kapsam netleştirme talebi</b><span>${lprev('clarify')}${lb('clarify', 'udf', 'UDF')}${lb('clarify', 'docx', 'DOCX')}</span>${lrec('clarify')}</div>` +
     `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lprev('outOfScope')}${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span>${lrec('outOfScope')}</div>` +
-    `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir.</p></details>`;
+    `<div class="scope-letter-row"><b>Ön envanter / tespit tutanağı</b><span><button type="button" class="mini-button" data-scope-doc-preview="preInventory" title="Belgeyi indirmeden önce ekranda gör">Önizle</button>${db('udf')}${db('docx')}</span>${lrec('preInventory')}</div>` +
+    `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir. <b>Ön envanter / tespit tutanağı bilirkişi raporu değildir;</b> yalnız dosya envanteri ve yönlendirme önerisidir.</p></details>`;
   return (
     `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
     `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
@@ -3695,6 +3698,159 @@ function scopeLetterModel(c, kind) {
       'Görüntü ve resim dosyalarının adli yönden incelenmesi talep ediliyorsa, bu incelemenin 56.11 (Adli Ses ve Görüntü İnceleme ve Çözümlemeleri) veya işin niteliğine göre 18.06 (Görüntü, Ses, Sinyal, Grafik İşleme ve Analizi) alanında kayıtlı bir bilirkişi tarafından yapılması için gereğinin takdirini talep ederim. 56.12 alanı ses kayıtlarının metne dönüştürülmesi alanıdır; görüntü/resim incelemesi bu alanın dışındadır.'
     ]
   };
+}
+// v2.494 — ÖN ENVANTER / TESPİT TUTANAĞI. Bu bir bilirkişi raporu DEĞİLDİR;
+// dosya içeriğinin adli değerlendirmesi yapılmamıştır. Yalnız dosya türü,
+// sayı, boyut, SHA-256 ve hangi uzmanlık alanlarının gerekebileceğine dair
+// ön tespit gösterilir. 18.07 / 56.20 yönlendirmesi öneridir; kesin alan
+// bölge kurulunun güncel listesine göre belirlenir.
+function preInventoryType(f) {
+  const name = String((f && f.name) || '');
+  if (isVideoFileName(name) || (f && f.role === 'video')) return 'Video';
+  if (isAudioFileName(name) || (f && f.role === 'audio')) return 'Ses';
+  if (isImageFileName(name)) return 'Resim';
+  return 'Diğer';
+}
+function preInventoryState(f) {
+  const t = preInventoryType(f);
+  if (t === 'Ses') return 'Ses kaydı (incelenecek)';
+  if (t === 'Video') return 'Yalnız ses kanalı';
+  if (t === 'Resim') return 'İncelenmedi (56.12 dışı)';
+  return 'İncelenmedi';
+}
+function preInventoryModel(c) {
+  const lm = letterModel(c);
+  const counts = scopeCounts(c);
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  const allFiles = [];
+  for (const d of disks) for (const f of (d && d.files) || []) allFiles.push(f);
+  const rows = [];
+  if (allFiles.length) {
+    for (const f of allFiles.slice(0, 200)) {
+      rows.push([
+        String((f && (f.name || f.relPath)) || '—'),
+        preInventoryType(f),
+        fmtSize(Number(f && f.sizeBytes) || 0),
+        String((f && f.sha256) || '—'),
+        preInventoryState(f)
+      ]);
+    }
+  } else {
+    for (const m of ((c && c.materials) || []).slice(0, 200)) {
+      rows.push([
+        String((m && m.name) || '—'),
+        isVideoMaterial(m) ? 'Video' : 'Ses',
+        fmtSize(matSize(m)),
+        String((m && m.sha256) || '—'),
+        isVideoMaterial(m) ? 'Yalnız ses kanalı' : 'Ses kaydı (incelenecek)'
+      ]);
+    }
+  }
+  const fileNote = allFiles.length > 200
+    ? 'İlk 200 dosya gösterilmiştir; tam liste dosya envanterindedir.'
+    : allFiles.length
+      ? ''
+      : 'Dosya envanteri yok; yalnız materyal listesi gösterilmiştir.';
+  return {
+    ready: lm.ready,
+    title: 'ÖN ENVANTER / TESPİT TUTANAĞI',
+    intro:
+      'Bu belge, teslim edilen dijital ortamdaki dosyaların teknik envanterini ve hangi uzmanlık alanlarının gerekebileceğine ilişkin ön tespiti gösterir. Bu bir bilirkişi raporu değildir; dosya içeriklerinin adli değerlendirmesi yapılmamıştır.',
+    summaryHeaders: ['DOSYA TÜRÜ', 'SAYI'],
+    summaryRows: [
+      ['Ses', String(counts.audio)],
+      ['Video', String(counts.video)],
+      ['Resim', String(counts.image)],
+      ['Diğer', String(counts.other)],
+      ['Toplam', String(counts.total)]
+    ],
+    fileHeaders: ['DOSYA', 'TÜR', 'BOYUT', 'SHA-256', 'DURUM'],
+    fileRows: rows,
+    fileNote,
+    routingHeaders: ['DOSYA TÜRÜ', 'İLGİLİ UZMANLIK ALANI', 'NOT'],
+    routingRows: [
+      ['Ses kayıtları', '56.12', 'Metne dönüştürme (deşifre)'],
+      ['Video — ses kanalı', '56.12', 'Yalnız ses kanalı metne dönüştürülür'],
+      ['Video — görüntü akışı', '56.11 / 18.06', 'İşin niteliğine göre'],
+      ['Resimler', '56.11 / 18.06', 'İşin niteliğine göre'],
+      ['Diğer dijital veri / depolama', '18.07 / 56.20', 'Bölge kurulunun güncel listesine göre'],
+      ['Belgeler', 'Belgenin niteliğine göre', 'Belge inceleme alanı']
+    ],
+    routingNote:
+      'Bu tablo yönlendirme önerisidir; kesin uzmanlık alanı ve görevlendirme, bölge kurulunun güncel listesi ve görevlendiren merciin takdirine göre belirlenir.',
+    notes: [
+      'Envanter ≠ adli inceleme: dosya adı, boyut ve SHA-256 kaydı içerik incelemesi değildir.',
+      'SHA-256 bütünlük izidir; tek başına dosyanın özgünlüğünü veya değiştirilmemiş olduğunu kanıtlamaz.',
+      'Bu belge bilirkişi raporu değildir; rapor yerine kullanılmaz.'
+    ],
+    courtLine: lm.courtLine,
+    fileNo: lm.fileNo,
+    dateText: lm.dateText,
+    signerName: lm.signerName,
+    signerTitle: lm.signerTitle,
+    signerRegistry: lm.signerRegistry
+  };
+}
+function preInventoryHtml(c) {
+  const m = preInventoryModel(c);
+  const tbl = (headers, rows, widths) =>
+    `<table class="scope-table pre-inventory-table">` +
+    (widths ? `<colgroup>${widths.map((w) => `<col style="width:${w}%">`).join('')}</colgroup>` : '') +
+    `<thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('') +
+    `</tbody></table>`;
+  return (
+    `<div class="pre-inventory">` +
+    `<div class="letter-head">${m.courtLine ? `<div class="letter-court">${esc(m.courtLine)}</div>` : ''}</div>` +
+    `<p><b>Dosya No:</b> ${esc(m.fileNo || '—')} · <b>Tarih:</b> ${esc(m.dateText || '—')}</p>` +
+    `<h2>${esc(m.title)}</h2>` +
+    `<p>${esc(m.intro)}</p>` +
+    `<h3>Özet</h3>${tbl(m.summaryHeaders, m.summaryRows, [70, 30])}` +
+    `<h3>Dosya listesi</h3>` +
+    (m.fileRows.length ? tbl(m.fileHeaders, m.fileRows, [30, 10, 12, 30, 18]) : '') +
+    (m.fileNote ? `<p class="paper-muted">${esc(m.fileNote)}</p>` : '') +
+    `<h3>Yönlendirme</h3>${tbl(m.routingHeaders, m.routingRows, [25, 20, 55])}<p class="paper-muted">${esc(m.routingNote)}</p>` +
+    `<h3>Notlar</h3><ul>${m.notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` +
+    `<p class="paper-signature"><span>${esc(m.signerName)}<br>${esc(m.signerTitle)}${m.signerRegistry ? '<br>' + esc(m.signerRegistry) : ''}</span></p>` +
+    `</div>`
+  );
+}
+function openPreInventoryPreview() {
+  const c = currentCase();
+  if (!c) return;
+  const m = preInventoryModel(c);
+  if (!m.ready) {
+    showToast('Ön envanter için mahkeme/merci, dosya no ve bilirkişi adı gerekli.', true);
+    return;
+  }
+  const body = $('#scopeLetterPreviewBody');
+  if (body) body.innerHTML = `<div class="report-paper letter-paper">${preInventoryHtml(c)}</div>`;
+  const dlg = $('#scopeLetterPreviewDialog');
+  if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
+  }
+}
+async function generatePreInventory(format) {
+  const c = currentCase();
+  if (!c) return;
+  const m = preInventoryModel(c);
+  if (!m.ready) {
+    showToast('Ön envanter için mahkeme/merci, dosya no ve bilirkişi adı gerekli.', true);
+    return;
+  }
+  const fileName = `On_Envanter_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
+  try {
+    const out = format === 'docx'
+      ? await docxDocument({ case: c, preInventory: true, fileName })
+      : await udfDocument({ case: c, preInventory: true, fileName });
+    downloadBlob(out.blob, out.name);
+    recordScopeLetter(c, 'preInventory', format, out.name);
+    showToast(format === 'docx' ? 'Ön envanter Word kopyası oluşturuldu.' : 'Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.');
+  } catch (e) {
+    showToast('Ön envanter oluşturulamadı: ' + (e && e.message ? e.message : e), true);
+  }
 }
 function scopeLetterFileName(c, kind) {
   const base = kind === 'outOfScope' ? 'Kapsam_Disi_Bildirim' : 'Kapsam_Netlestirme_Talebi';
@@ -21396,6 +21552,44 @@ function docxLetterXml(c) {
 }
 
 
+// v2.494 — Ön envanter / tespit tutanağı DOCX. Bilirkişi raporu DEĞİLDİR;
+// dosya envanteri + uzmanlık yönlendirmesi. Metin `preInventoryModel`den gelir
+// (UDF ile aynı kaynak).
+function preInventoryDocxXml(c) {
+  docxFormatInit(c, LETTER_FORMAT);
+  const m = preInventoryModel(c);
+  if (!m.ready) {
+    return wP('Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik.', {
+      bold: true,
+      color: 'B23B3B'
+    });
+  }
+  const para = (text) => wP(text, { size: 24, align: 'both', after: 120 });
+  let out = '';
+  out += wP('T.C.', { bold: false, color: '000000', size: 24, align: 'center', after: 20 });
+  out += wP(m.courtLine, { bold: true, size: 24, align: 'center', after: 200 });
+  out += wP(`Dosya No: ${m.fileNo}`, { size: 24, after: 20 });
+  out += wP(`Tarih: ${m.dateText}`, { size: 24, after: 20 });
+  out += wP('', { size: 24, after: 120 });
+  out += wP(m.title, { bold: true, size: 28, align: 'center', after: 160 });
+  out += para(m.intro);
+  out += wP('Özet', { bold: true, size: 24, after: 80 });
+  out += wTable([m.summaryHeaders, ...m.summaryRows], { header: true, widths: [40, 10] });
+  out += wP('Dosya listesi', { bold: true, size: 24, after: 80 });
+  if (m.fileRows.length) out += wTable([m.fileHeaders, ...m.fileRows], { header: true, widths: [30, 12, 12, 30, 16] });
+  if (m.fileNote) out += wP(m.fileNote, { italic: true, color: '74869A', size: 17, keepLines: true });
+  out += wP('Yönlendirme', { bold: true, size: 24, after: 80 });
+  out += wTable([m.routingHeaders, ...m.routingRows], { header: true, widths: [25, 20, 55] });
+  out += wP(m.routingNote, { italic: true, color: '74869A', size: 17, keepLines: true });
+  out += wP('Notlar', { bold: true, size: 24, after: 80 });
+  for (const n of m.notes) out += wP(`• ${n}`, { size: 22, after: 40 });
+  out += wP('', { size: 24, after: 200 });
+  out += wP(m.signerName, { bold: true, size: 24, align: 'right', after: 20 });
+  out += wP(m.signerTitle, { size: 24, align: 'right', after: 20 });
+  if (m.signerRegistry) out += wP(m.signerRegistry, { size: 22, align: 'right', after: 20 });
+  return docxWrapBody(out);
+}
+
 function docxXml(c) {
   docxFormatInit(c);
   const on = (k) => reportSectionOn(c, k);
@@ -21830,10 +22024,11 @@ async function docxDocument(opts = {}) {
   // opts.case: belge eki için geçici kopya (v2.324); opts.fileName: ad geçersiz kılma.
   const c = (opts && opts.case) || currentCase();
   const letterMode = !!(opts && opts.letter);
+  const preInventoryMode = !!(opts && opts.preInventory);
   if (!window.JSZip) {
     throw new Error('DOCX oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edin.');
   }
-  docxFormatInit(c);
+  docxFormatInit(c, letterMode || preInventoryMode ? LETTER_FORMAT : undefined);
   const zip = new JSZip();
   zip.file(
     '[Content_Types].xml',
@@ -21846,7 +22041,7 @@ async function docxDocument(opts = {}) {
       `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`
     );
   const w = zip.folder('word');
-  const docXml = letterMode ? docxLetterXml(c) : docxXml(c);
+  const docXml = preInventoryMode ? preInventoryDocxXml(c) : letterMode ? docxLetterXml(c) : docxXml(c);
   // v2.385 — UDF'te olduğu gibi DOCX de yazılmadan ÖNCE doğrulanır. Bozuk
   // XML üretilirse dosya indirilmez; sessizce "açılamayan DOCX" oluşmaz.
   {
@@ -21886,9 +22081,9 @@ async function docxDocument(opts = {}) {
     `<w:tbl><w:tblPr><w:tblW w:w="${chromeTw}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${border}<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${chromeLeft}"/><w:gridCol w:w="${chromeRight}"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cells[0]}${cells[1]}</w:tr></w:tbl>`;
   const chrome = reportChrome(c);
   const chromeExpert = expertFieldParts((c && c.expertField) || '').main || '';
-  const chromeHdrLeft = letterMode ? `Dosya No: ${(c && c.fileNo) || '—'}` : chrome.topLeft;
-  const chromeHdrRight = letterMode ? 'ÜST YAZI' : chrome.topRight;
-  const chromeFtrLeft = letterMode ? chromeExpert : chrome.bottomLeft;
+  const chromeHdrLeft = letterMode || preInventoryMode ? `Dosya No: ${(c && c.fileNo) || '—'}` : chrome.topLeft;
+  const chromeHdrRight = preInventoryMode ? 'ÖN ENVANTER' : letterMode ? 'ÜST YAZI' : chrome.topRight;
+  const chromeFtrLeft = letterMode || preInventoryMode ? chromeExpert : chrome.bottomLeft;
   const headerXml = chromeTable(
     [
       chromeCell(wRun(chromeHdrLeft, { color: chromeInk, size: 17 }), 'left', chromeLeft),
@@ -21922,13 +22117,19 @@ async function docxDocument(opts = {}) {
   });
   const docxName =
     (opts && opts.fileName) ||
-    (letterMode
-      ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
-      : reportFileNameBase(c));
+    (preInventoryMode
+      ? `On_Envanter_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
+      : letterMode
+        ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
+        : reportFileNameBase(c));
   return {
     blob,
     name: `${docxName}.docx`,
-    message: letterMode ? 'Üst yazı Word kopyası indirildi.' : 'Word raporu indirildi.'
+    message: preInventoryMode
+      ? 'Ön envanter Word kopyası oluşturuldu.'
+      : letterMode
+        ? 'Üst yazı Word kopyası indirildi.'
+        : 'Word raporu indirildi.'
   };
 }
 // ASCII DOSYA ADI (v2.406): dışa giden belgeler/paketler taşınabilir olmalı.
@@ -21990,10 +22191,11 @@ async function makeUdf(opts = {}) {
 async function udfDocument(opts = {}) {
   const c = (opts && opts.case) || currentCase();
   const letterMode = !!(opts && opts.letter);
+  const preInventoryMode = !!(opts && opts.preInventory);
   // Rapor biçimi: font + gövde puntosu + kenar boşluğu + yön UDF'e uygulanır.
   // Varsayılan font Times New Roman (resmî); kullanıcı değiştirirse UDF de izler.
   // Üst yazı KENDİ biçimini kullanır (12 pt, 15 mm) — rapor biçiminden bağımsız.
-  const fmt = letterMode ? LETTER_FORMAT : reportFormat(c);
+  const fmt = letterMode || preInventoryMode ? LETTER_FORMAT : reportFormat(c);
   const udfScale = fmt.fontSizePt / 11;
   // Yazı tipi ÜÇ çıktıya da uygulanır (v2.254). Varsayılan Times New Roman (resmî);
   // kullanıcı değiştirirse UDF de aynı aileyi kullanır → UDF/DOCX/PDF tutarlı.
@@ -22561,7 +22763,33 @@ async function udfDocument(opts = {}) {
     }
   };
 
-  if (letterMode) {
+  if (preInventoryMode) {
+    // ÖN ENVANTER / TESPİT TUTANAĞI (v2.494). Bilirkişi raporu DEĞİLDİR;
+    // dosya envanteri + uzmanlık yönlendirmesi. Metin `preInventoryModel`den.
+    const m = preInventoryModel(c);
+    if (!m.ready) throw new Error('Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik.');
+    el.push(paragraph('T.C.', { size: 12, bold: false, color: 'black', align: 1, after: 4 }));
+    el.push(paragraph(m.courtLine, { size: 12, bold: true, align: 1, after: 12 }));
+    el.push(paragraph(`Dosya No: ${m.fileNo}`, { size: 12, after: 2 }));
+    el.push(paragraph(`Tarih: ${m.dateText}`, { size: 12, after: 2 }));
+    el.push(paragraph('', { size: 12, after: 8 }));
+    el.push(paragraph(m.title, { size: 14, bold: true, align: 1, after: 10 }));
+    el.push(paragraph(m.intro, { size: 12, justify: true, after: 10 }));
+    el.push(paragraph('Özet', { size: 11, bold: true, after: 3 }));
+    el.push(table([m.summaryHeaders, ...m.summaryRows], [40, 10], { header: true }));
+    el.push(paragraph('Dosya listesi', { size: 11, bold: true, before: 6, after: 3 }));
+    if (m.fileRows.length) el.push(table([m.fileHeaders, ...m.fileRows], [30, 12, 12, 30, 16], { header: true }));
+    if (m.fileNote) el.push(paragraph(m.fileNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+    el.push(paragraph('Yönlendirme', { size: 11, bold: true, before: 6, after: 3 }));
+    el.push(table([m.routingHeaders, ...m.routingRows], [25, 20, 55], { header: true }));
+    el.push(paragraph(m.routingNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+    el.push(paragraph('Notlar', { size: 11, bold: true, before: 6, after: 3 }));
+    for (const n of m.notes) el.push(paragraph(`• ${n}`, { size: 10, after: 2 }));
+    el.push(paragraph('', { size: 12, after: 10 }));
+    el.push(paragraph(m.signerName, { size: 12, bold: true, align: 2, after: 2 }));
+    el.push(paragraph(m.signerTitle, { size: 12, align: 2, after: 2 }));
+    if (m.signerRegistry) el.push(paragraph(m.signerRegistry, { size: 11, align: 2, after: 2 }));
+  } else if (letterMode) {
     // ÜST YAZI (v2.327): standart §2. `T.C.` yok, `Sayı:` yok, hitap satırı yok;
     // imza çizgisi yalnız 'physical' kipte. Metin `letterModel`den gelir.
     const m = letterModel(c);
@@ -22628,15 +22856,19 @@ async function udfDocument(opts = {}) {
   const blob = await outZip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
   const udfName =
     (opts && opts.fileName) ||
-    (letterMode
-      ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
-      : reportFileNameBase(c));
+    (preInventoryMode
+      ? `On_Envanter_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
+      : letterMode
+        ? `UstYazi_${safeName(c.fileNo || 'Bilirkisi')}_${dateToday()}`
+        : reportFileNameBase(c));
   return {
     blob,
     name: `${udfName}.udf`,
-    message: letterMode
-      ? 'Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.'
-      : 'UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin.'
+    message: preInventoryMode
+      ? 'Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.'
+      : letterMode
+        ? 'Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.'
+        : 'UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin.'
   };
 }
 // Çalışma paketi (yedek) oluşturma ve doğrulama saf fonksiyonlara ayrıldı;
@@ -24337,6 +24569,17 @@ function setupEvents() {
     const scopePrev = t.closest('[data-scope-letter-preview]');
     if (scopePrev) {
       openScopeLetterPreview(scopePrev.dataset.scopeLetterPreview);
+      return;
+    }
+    // v2.494 — Ön envanter / tespit tutanağı.
+    const scopeDoc = t.closest('[data-scope-doc]');
+    if (scopeDoc) {
+      generatePreInventory(scopeDoc.dataset.scopeDocFormat);
+      return;
+    }
+    const scopeDocPrev = t.closest('[data-scope-doc-preview]');
+    if (scopeDocPrev) {
+      openPreInventoryPreview();
       return;
     }
     const go = t.closest('[data-case-goto]');
@@ -28156,6 +28399,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.494': {
+    title: 'Ön envanter / tespit tutanağı',
+    body:
+      'Dosya → Kapsam ve sınırlar → “Kapsam yazıları” içinde “Ön envanter / tespit tutanağı” satırı var. Belge; dosya türü, sayı, boyut ve SHA-256 listesini, incelenmeyen dosyaları ve hangi uzmanlık alanlarının gerekebileceğini gösterir. UDF/DOCX indirilir veya önizlenir. Belge bilirkişi raporu değildir; dosya içeriğinin adli değerlendirmesi yapılmamıştır. Yönlendirme öneridir; kesin alan bölge kurulunun güncel listesine göre belirlenir.'
+  },
   '2.493': {
     title: 'Kapsam yazısı önizleme ve kayıt',
     body:

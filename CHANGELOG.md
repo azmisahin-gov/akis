@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.493.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.494.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.494 — Ön envanter / tespit tutanağı
+
+**KULLANICI NE GÖRECEK:** Dosya → Kapsam ve sınırlar → “Kapsam yazıları” içinde **Ön envanter / tespit tutanağı** satırı var. Belge; dosya türü, sayı, boyut ve SHA-256 listesini, incelenmeyen dosyaları ve **hangi uzmanlık alanlarının gerekebileceğini** gösterir. UDF/DOCX indirilir veya önizlenir. Belge **bilirkişi raporu değildir**; dosya içeriğinin adli değerlendirmesi yapılmamıştır.
+
+- **Yönlendirme:** ses → 56.12; video ses → 56.12; video görüntü/resim → 56.11/18.06; diğer dijital veri → 18.07/56.20; belge → niteliğine göre. Kesin alan bölge kurulunun güncel listesine göre belirlenir.
+- **Sınır:** envanter ≠ adli inceleme; SHA-256 bütünlük izidir; yönlendirme öneridir.
+- **Kayıt:** oluşturma tarihi/biçimi Kapsam kartında ve işlem günlüğünde.
 
 ## v2.493 — Kapsam yazısı önizleme ve kayıt
 

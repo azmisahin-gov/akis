@@ -265,7 +265,9 @@ const REQUIRED_TOPICS = [
   // v2.492 — risk ve mevzuat izi.
   ['risk ve mevzuat', /48\/62|SEGBİS|disiplin/i],
   // v2.493 — kapsam yazısı önizleme ve kayıt.
-  ['kapsam yazısı önizleme/kayıt', /Kapsam yazısı (önizleme|kaydı)|Önizle/i]
+  ['kapsam yazısı önizleme/kayıt', /Kapsam yazısı (önizleme|kaydı)|Önizle/i],
+  // v2.494 — ön envanter / tespit tutanağı.
+  ['ön envanter/tespit', /Ön envanter|tespit tutanağı/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -318,7 +320,9 @@ const HELP_TOPICS = [
   ['disiplin riski', /48\/62|disiplin yaptırımı/],
   ['SEGBİS', /SEGBİS/],
   // v2.493 — kapsam yazısı önizleme.
-  ['kapsam yazısı önizleme', /Önizle/]
+  ['kapsam yazısı önizleme', /Önizle/],
+  // v2.494 — ön envanter / tespit tutanağı.
+  ['ön envanter/tespit', /Ön envanter/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

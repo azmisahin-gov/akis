@@ -1712,6 +1712,10 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kapsam yazısı önizleme penceresi', /id="scopeLetterPreviewDialog"/.test(html) && /id="scopeLetterPreviewBody"/.test(html) && /function openScopeLetterPreview/.test(appJs));
   check('kapsam yazısı önizle düğmesi', /data-scope-letter-preview=/.test(appJs) && /\.scope-letter-preview/.test(layer));
   check('kapsam yazısı kaydı', /addScopeLetterRecord/.test(appJs) && /scopeLetterRecordText/.test(appJs) && /\.scope-letter-rec/.test(layer));
+  // v2.494 — Ön envanter / tespit tutanağı.
+  check('ön envanter düğmesi ve modeli', /data-scope-doc="preInventory"/.test(appJs) && /function preInventoryModel/.test(appJs) && /function generatePreInventory/.test(appJs));
+  check('ön envanter UDF/DOCX üretir', /preInventoryDocxXml/.test(appJs) && /preInventory: true/.test(appJs));
+  check('ön envanter rapor değildir', /bilirkişi raporu değildir/i.test(appJs));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));
@@ -3012,9 +3016,9 @@ console.log('\n[2dx] Kapak sırası + yazdırma üst/alt bilgi (v2.363)');
   check('iskelet render çağrısı bağlı', /renderPrintChrome\(c\);/.test(app));
   // DOCX üst/alt bilgi: iki sütun + sayfa alanları.
   check('DOCX üst bilgi iki sütun tablo', /const chromeTable = \(cells, border\)/.test(app));
-  check('DOCX üst sol rapor başlığı', /const chromeHdrLeft = letterMode \? .* : chrome\.topLeft;/.test(app));
-  check('DOCX üst sağ rapor no', /const chromeHdrRight = letterMode \? 'ÜST YAZI' : chrome\.topRight;/.test(app));
-  check('DOCX alt sol rapor tarihi', /const chromeFtrLeft = letterMode \? chromeExpert : chrome\.bottomLeft;/.test(app));
+  check('DOCX üst sol rapor başlığı', /const chromeHdrLeft = letterMode \|\| preInventoryMode \? .* : chrome\.topLeft;/.test(app));
+  check('DOCX üst sağ rapor no', /const chromeHdrRight = preInventoryMode \? 'ÖN ENVANTER' : letterMode \? 'ÜST YAZI' : chrome\.topRight;/.test(app));
+  check('DOCX alt sol rapor tarihi', /const chromeFtrLeft = letterMode \|\| preInventoryMode \? chromeExpert : chrome\.bottomLeft;/.test(app));
   check('DOCX alt bilgi PAGE/NUMPAGES', /w:instr="PAGE"[\s\S]{0,200}w:instr="NUMPAGES"/.test(app));
   check('eski birleşik üst bilgi kalktı', !/BİLİRKİŞİ RAPORU\s+\|\s+UZMANLIK ALANI/.test(app));
 }

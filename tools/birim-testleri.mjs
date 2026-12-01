@@ -151,6 +151,7 @@ const EXPOSE = [
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
   'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
   'assignmentSectionParts', 'scopePanelHtml', 'addScopeLetterRecord', 'scopeLetterRecordText',
+  'preInventoryModel', 'preInventoryHtml', 'preInventoryDocxXml',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9493,6 +9494,33 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const html = T.scopePanelHtml(c);
   eq('kartta önizle düğmesi', /data-scope-letter-preview="clarify"/.test(html), true);
   eq('kartta kayıt metni', /Son oluşturma:/.test(html), true);
+}
+// [220] v2.494 — Ön envanter / tespit tutanağı.
+{
+  console.log('\n[220] Ön envanter / tespit tutanağı (v2.494)');
+  const c = T.emptyCaseForTest({ id: 'pre1' });
+  c.court = 'Antalya 4. Asliye Hukuk Mahkemesi';
+  c.fileNo = '2026/1';
+  c.expert = { name: 'Örnek Bilirkişi', registryNo: 'TEST-1', title: 'Bilirkişi' };
+  c.report = { date: '2026-12-01' };
+  c.disks = [{ id: 'd1', files: [
+    { name: 'a.wav', role: 'audio', sizeBytes: 10, sha256: 'a'.repeat(64) },
+    { name: 'b.mp4', role: 'video', sizeBytes: 20, sha256: 'b'.repeat(64) },
+    { name: 'k.jpg', role: 'other', sizeBytes: 30, sha256: 'c'.repeat(64) },
+    { name: 'n.txt', role: 'other', sizeBytes: 5, sha256: 'd'.repeat(64) }
+  ] }];
+  const m = T.preInventoryModel(c);
+  eq('ön envanter başlığı', m.title, 'ÖN ENVANTER / TESPİT TUTANAĞI');
+  eq('ön envanter rapor değildir', /bilirkişi raporu değildir/i.test(m.intro), true);
+  eq('ön envanter özet ses', m.summaryRows.some((r) => r[0] === 'Ses' && r[1] === '1'), true);
+  eq('ön envanter dosya satırı', m.fileRows.length, 4);
+  eq('ön envanter yönlendirme 56.12', m.routingRows.some((r) => r[1] === '56.12'), true);
+  eq('ön envanter yönlendirme 18.07/56.20', m.routingRows.some((r) => /18\.07 \/ 56\.20/.test(r[1])), true);
+  eq('ön envanter notu', m.notes.some((n) => /bilirkişi raporu değildir/i.test(n)), true);
+  const html = T.preInventoryHtml(c);
+  eq('ön envanter html başlığı', /ÖN ENVANTER \/ TESPİT TUTANAĞI/.test(html), true);
+  eq('ön envanter html rapor değildir', /bilirkişi raporu değildir/i.test(html), true);
+  eq('ön envanter html 56.12', /56\.12/.test(html), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -5366,3 +5366,7 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   font-size: var(--fs-2xs);
   color: var(--ink-3);
 }
+.pre-inventory h2 { font-size: var(--fs-xl); margin: var(--sp-3) 0 var(--sp-2); color: var(--ink); }
+.pre-inventory h3 { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-2); color: var(--ink); }
+.pre-inventory-table { table-layout: fixed; }
+.pre-inventory-table th { white-space: normal; }

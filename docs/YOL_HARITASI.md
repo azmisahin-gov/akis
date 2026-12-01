@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.493.**
+yazılır. **Güncel sürüm: v2.494.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.493):** **v2.493 uygulandı** (kapsam yazısı önizleme ve kayıt).
-> v2.401–2.493 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.494):** **v2.494 uygulandı** (ön envanter / tespit tutanağı).
+> v2.401–2.494 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.494 — Ön envanter / tespit tutanağı (TAMAMLANDI)
+- **Belge:** dosya türü/sayı/boyut/SHA-256 + incelenmeyenler + uzmanlık yönlendirmesi.
+- **Yönlendirme:** 56.12 · 56.11/18.06 · 18.07/56.20; kesin alan bölge listesine göre.
+- **Sınır:** bilirkişi raporu değildir; içerik adli değerlendirmesi yok.
+- **Nöbetçi:** `birim` (3415), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.493 — Kapsam yazısı önizleme ve kayıt (TAMAMLANDI)
 - **Önizle:** yazıyı indirmeden önce ekranda gösterir.
 - **Kayıt:** son oluşturma tarihi/biçimi Kapsam kartında ve işlem günlüğünde.

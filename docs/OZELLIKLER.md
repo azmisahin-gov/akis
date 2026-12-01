@@ -1,10 +1,16 @@
-# Özellikler (v2.493 — mevcut durum)
+# Özellikler (v2.494 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Ön envanter / tespit tutanağı (v2.494)
+- **Belge:** ön envanter / tespit tutanağı; **bilirkişi raporu değildir**.
+- **İçerik:** dosya türü, sayı, boyut, SHA-256, incelenmeyen dosyalar; 56.12/56.11/18.06/18.07/56.20 yönlendirmesi.
+- **Biçim:** UDF + DOCX + önizleme.
+- **Sınır:** içerik adli değerlendirmesi yok; yönlendirme öneridir.
 
 ## Kapsam yazısı önizleme ve kayıt (v2.493)
 - **Önizle:** yazıyı indirmeden önce ekranda gösterir.
