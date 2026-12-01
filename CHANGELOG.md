@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.471.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.472.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.472 — Üst kaynak şeridi kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Deliller sayfasındaki ayrı “DELİL KAYNAKLARI” şeridi kaldırıldı. **“Kaynaklar”** düğmesi artık **Kayıtlar** panelinin başlığında. Deşifre alanı sayfanın en üstünden başlar; ekstra bar yok. Düğmenin ipucunda fizikî kalem / dijital ortam / kayıt sayıları görünür.
+
+- **Kaynaklar:** aynı diyalog; “Kaynaklar” düğmesiyle.
+- **Sınır:** veri ve rapor değişmez.
 
 ## v2.471 — Deşifre alanı üstte: kaynaklar diyalogda
 

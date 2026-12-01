@@ -1181,3 +1181,6 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .source-toolbar-summary b{color:var(--navy)}
 .sources-dialog .dialog-body{max-height:82vh;overflow-y:auto}
 .sources-dialog .source-strip{margin-bottom:10px}
+
+/* v2.472 — Kaynaklar düğmesi kayıt paneli başlığında */
+.panel-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}

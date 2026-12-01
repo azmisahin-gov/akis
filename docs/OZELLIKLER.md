@@ -1,4 +1,4 @@
-# Özellikler (v2.471 — mevcut durum)
+# Özellikler (v2.472 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -40,13 +40,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Deliller: kaynak odaklı giriş (v2.468)
 
 - **Sekme adı:** “Ses” → **Deliller**; sayfa açılışında **kayıt listesi + deşifre alanı** tam yükseklikte.
-- **Kaynaklar:** **“Kaynakları yönet”** diyaloğunda; fizikî materyal, dijital ortam, UYAP/elle, envanter ve kaynak özeti.
+- **Kaynaklar:** **Kayıtlar** paneli başlığındaki **“Kaynaklar”** düğmesiyle açılan diyalogda; fizikî materyal, dijital ortam, UYAP/elle, envanter ve kaynak özeti.
 - **Fizikî materyal:** diyalogdan **Fizikî dosyaya git** → materyal kartında **“Delil paketini yükle ve bağla”**; paket kaleme otomatik bağlanır (`linkPhysicalItemToDisk`), boş etiket/seri/kapasite doldurulur; kullanıcı değeri ezilmez.
 - **Diğer kaynak:** elle dosya, **UYAP / elektronik erişim**, e-posta, bulut; kaynak türü ekleme sırasında sorulur. **UYAP’tan kayıt ekle** türü ön seçer.
 - **Yedek yol:** fizikî kalem yoksa “Delil paketi yükle” **Diğer kaynak** altında kalır.
 - **Kaynak özeti (v2.469):** fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıt kaynak dağılımı; seçili kaydın başlığında **“Kaynak: …”** yazar.
 - **UYAP akışı (v2.470):** İş akışı 2. adım **“Fizikî teslim / UYAP”**; UYAP kaydı varsa “N UYAP kaydı”; fizikî materyal yoksa 3. adım **“Gerekmiyor (UYAP)”**, 4. adım **“UYAP erişimi”**.
-- **Deşifre üstte (v2.471):** sayfa açılışında transkripsiyon alanı en üstte; kaynak yönetimi diyalogda.
+- **Deşifre üstte (v2.471–v2.472):** sayfa açılışında transkripsiyon alanı en üstte; ayrı kaynak şeridi yok; kaynak yönetimi “Kaynaklar” düğmesiyle diyalogda.
 - **Sınır:** rapor metni değişmez; `uyap` ortam türü köken tablosunda görünür.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)

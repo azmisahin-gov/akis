@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.471'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.472'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.471">
-  <link rel="stylesheet" href="assets/app.css?v=2.471">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.472">
+  <link rel="stylesheet" href="assets/app.css?v=2.472">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.471">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.472">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.471"></script>
+  <script type="module" src="assets/app.js?v=2.472"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -197,11 +197,7 @@
         <div id="casePageBody"></div>
       </section>
       <section class="view" id="view-audio">
-        <div class="source-toolbar">
-          <div><div class="eyebrow">DELİL KAYNAKLARI</div><div class="source-toolbar-summary" id="sourceToolbarSummary"></div></div>
-          <button id="openSourcesBtn" class="button button-primary button-small" title="Fizikî materyal, dijital ortam, UYAP ve diğer kaynakları yönet">Kaynakları yönet</button>
-        </div>
-<div class="panel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="subtle-pill" id="audioListLabel">0 kayıt</span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP'tan veya elle ses/video kaydı ekleyin.</span></div></div></div>
+<div class="panel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span><button id="openSourcesBtn" class="mini-button" title="Fizikî materyal, dijital ortam, UYAP ve diğer kaynakları yönet">Kaynaklar</button></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP'tan veya elle ses/video kaydı ekleyin.</span></div></div></div>
         <div class="panel detail-panel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
       </section>
 

@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.471';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.471';
-import { HELP_HTML } from './help-content.js?v=2.471';
+} from './schema.js?v=2.472';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.472';
+import { HELP_HTML } from './help-content.js?v=2.472';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.471';
+const APP_VERSION = '2.472';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3968,18 +3968,18 @@ function sourceSummaryHtml(c) {
     .join('');
   return `<div class="source-summary-line">${line}</div>` + (pills ? `<div class="source-summary-pills">${pills}</div>` : '');
 }
-function sourceToolbarText(c) {
+function sourceCountsText(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const disks = (c && c.disks) || [];
   const mats = (c && c.materials) || [];
-  return `Fizikî kalem: <b>${pf.items.length}</b> · Dijital ortam: <b>${disks.length}</b> · Kayıt: <b>${mats.length}</b>`;
+  return `Fizikî kalem: ${pf.items.length} · Dijital ortam: ${disks.length} · Kayıt: ${mats.length}`;
 }
 function renderSourceSummary() {
   const c = currentCase();
   const detail = $('#sourceSummary');
   if (detail) detail.innerHTML = c ? sourceSummaryHtml(c) : '';
-  const bar = $('#sourceToolbarSummary');
-  if (bar) bar.innerHTML = c ? sourceToolbarText(c) : '';
+  const btn = $('#openSourcesBtn');
+  if (btn) btn.title = c ? `${sourceCountsText(c)} — kaynakları yönet` : 'Kaynakları yönet';
 }
 function sourcesDialogClose() {
   const d = $('#sourcesDialog');
@@ -26786,6 +26786,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.472': {
+    title: 'Üst kaynak şeridi kaldırıldı',
+    body:
+      'Deliller sayfasındaki ayrı “DELİL KAYNAKLARI” şeridi kaldırıldı. “Kaynaklar” düğmesi artık Kayıtlar panelinin başlığında; ipucunda fizikî kalem / dijital ortam / kayıt sayıları görünür. Deşifre alanı sayfanın en üstünden başlar. Veri ve rapor değişmez.'
+  },
   '2.471': {
     title: 'Deşifre alanı üstte, kaynaklar diyalogda',
     body:
