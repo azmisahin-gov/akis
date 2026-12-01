@@ -1526,22 +1526,12 @@ export function reportSectionArchived(c, key) {
   return !!(v && (v[k] === true || v[key] === true));
 }
 /**
- * YENİ DOSYA için önerilen arşiv (v2.389): teknik/ölçüm/tutanak ayrıntıları
- * çalışma listesinden çıkarılır; raporda YALNIZ çekirdek bölümler kalır.
- * Kullanıcı istediğini Arşiv panelinden geri alır. Mevcut dosyalar DEĞİŞMEZ.
+ * VARSAYILAN ARŞİV (v2.464): BOŞ. Yeni dosyada hiçbir bölüm arşivlenmez;
+ * ses/metin transkripsiyon raporunda tüm bölümler gerekebilir. Arşiv yalnız
+ * kullanıcı isteğiyle ("Bu bölümü arşive al") uygulanır. Boş bölüm zaten
+ * `reportBlockRenders` ile çizilmez; açık olması boş sayfa üretmez.
  */
-export const DEFAULT_ARCHIVED_SECTIONS = [
-  'embeddedInfo',
-  'acquisition',
-  'integrity',
-  'speakerDurations',
-  'levels',
-  'tech',
-  'handoverRecord',
-  'custodyLog',
-  'notationKey',
-  'legalBasis'
-];
+export const DEFAULT_ARCHIVED_SECTIONS = [];
 /** Önerilen arşivi (teknik/ölçüm/tutanak) anahtar→true haritasına çevirir. */
 export function defaultArchivedMap() {
   const out = {};

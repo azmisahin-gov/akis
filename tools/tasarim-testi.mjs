@@ -2549,7 +2549,7 @@ console.log('\n[2ej] İskelet tek düz liste (v2.377)');
   check('gövde listesi tüm bölümleri içerir (atlama yok)', !/if \(annexPlacementOf\(c, key\)\) continue;/.test(app));
   check('iç içe çocuk satırı YOK (annexChildRow kaldırıldı)', !/const annexChildRow =/.test(app));
   check('ekler yalnız başlık listesi (çocuk yok)', !/groupSecs\.forEach/.test(app) && !/for \(const sk of standalonePlaced\)/.test(app));
-  check('yeni dosya hepsi kapalı (freshCase)', /sections: emptyReportSections\(Object\.fromEntries\(REPORT_SECTION_DEFS\.map\(\(d\) => \[d\.key, false\]\)\)\)/.test(app));
+  check('yeni dosya hepsi açık (freshCase)', /sections: emptyReportSections\(Object\.fromEntries\(REPORT_SECTION_DEFS\.map\(\(d\) => \[d\.key, true\]\)\)\)/.test(app));
 }
 
 
@@ -3232,7 +3232,7 @@ console.log('\n[2eq] Çoklu bölüm eki (v2.394)');
   check('varsayılan gruplar düğmesi', /data-letter-default-groups/.test(html));
   check('bölüm tooltip grup önerisi', /Önerilen grup:/.test(app));
   check('varsayılan gruplar fonksiyonu', /function defaultSectionAnnexGroups\(/.test(app) && /function defaultLetterAnnexes\(/.test(app));
-  check('yeni dosyada varsayılan gruplar', /c\.letterAnnexes = defaultLetterAnnexes\(c\)/.test(app));
+  check('yeni dosyada varsayılan grup yok (EK-1)', /c\.letterAnnexes = \[\{ id: 'la1', kind: 'report' \}\]/.test(app));
   check('otomatik Teknik Bilgiler kümesi kaldırıldı', !/LETTER_ANNEX_DEFAULT_SECTIONS/.test(app));
   check('çoklu ek: ekleme fonksiyonu async', /async function addLetterAnnex\(/.test(app));
   check('çoklu ek: grup sorar', /function askAnnexGroup\(/.test(app) && /await askAnnexGroup\(c\)/.test(app));

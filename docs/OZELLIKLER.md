@@ -1,4 +1,4 @@
-# Özellikler (v2.463 — mevcut durum)
+# Özellikler (v2.464 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -145,7 +145,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 - Kullanılmayan bölüm **çalışma listesinden çıkarılır** (Düzenle → “Bu bölümü arşive al”); raporda, üç çıktıda ve üst yazıda **kullanılmaz**.
 - **Silme değildir:** ses, deşifre, ölçüm ve kanıt yerinde kalır; **Arşiv (N)** panelinden **Geri al** ile listeye döner (kapalı başlar).
-- **Yeni dosyada** önerilen 20 teknik/ölçüm/tutanak bölümü arşivde başlar; “Çekirdek raporu kur” mevcut dosyaya da uygular.
+- **Yeni dosyada** hiçbir bölüm arşivde değildir; tüm bölümler açık ve ana raporda başlar. Veri yoksa bölüm çizilmez. Kullanıcı istemediği bölümü tek tek arşive alır.
 - Profil/birleştirme arşivi açamaz; arşiv paketle taşınır, yenilemede korunur, revizyona girer.
 
 ## Üst yazı yeniden yapıldı (v2.387)

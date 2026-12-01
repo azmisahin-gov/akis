@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.463.**
+yazılır. **Güncel sürüm: v2.464.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.463):** **v2.463 uygulandı** (belge sayı ve liste tazeliği).
-> v2.401–2.462 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.464):** **v2.464 uygulandı** (yeni dosyada tüm bölümler açık).
+> v2.401–2.463 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.464 — Yeni dosyada tüm bölümler açık (TAMAMLANDI)
+- **Arşiv:** `DEFAULT_ARCHIVED_SECTIONS = []`; yeni dosyada varsayılan arşiv yok.
+- **Görünürlük:** `freshCase()` tüm bölümleri açık başlatır; gömülü bilgi dahil.
+- **Yerleşim:** varsayılan belge eki grupları kaldırıldı; tüm bölümler ana raporda.
+- **Nöbetçi:** `birim` (3126), `rapor`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.463 — Belge sayı ve liste tazeliği (TAMAMLANDI)
 - **Belgeler:** README, OZELLIKLER, RAPOR_BOLUM_ANALIZI ve RAPOR_BOLUMLERI_PLANI'de rapor bölüm sayısı/listesi **27 kayda** (24 numaralı + 3 numarasız) çekildi.
 - **Künye:** README'deki listeye eksik **KÜNYE** eklendi.

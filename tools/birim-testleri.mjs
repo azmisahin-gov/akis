@@ -6045,7 +6045,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
-// [132] v2.380 — TEK DÜZ LİSTE: 23 bölüm, EK kavramı yok, yeni dosya kapalı.
+// [132] v2.380 — TEK DÜZ LİSTE: 27 bölüm, EK kavramı yok, yeni dosya açık.
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
@@ -6055,7 +6055,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
   eq('gövde sırası 26', S.REPORT_BODY_ORDER.length, 26);
   const fresh = T.freshCase();
-  eq('yeni dosya tüm bölümler kapalı', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === false), true);
+  eq('yeni dosya tüm bölümler açık', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === true), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
   const mig = S.normalizeReportSections({ reading: true, embedded: true, annex: true, s7: true });
   eq('göç reading→readingText', mig.readingText, true);
@@ -6104,12 +6104,12 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 }
 
 
-// [184] v2.377 — yeni dosya: TÜM bölümler varsayılan KAPALI; boş taslak boş kalır.
+// [184] v2.464 — yeni dosya: TÜM bölümler varsayılan AÇIK; boş taslak boş kalır.
 {
-  console.log('[184] Yeni dosya tüm bölümler kapalı (v2.377)');
+  console.log('[184] Yeni dosya tüm bölümler açık (v2.464)');
   const fresh = T.freshCase();
   const keys = T.REPORT_SECTION_DEFS.map((d) => d.key);
-  eq('hepsi kapalı', keys.every((k) => fresh.report.sections[k] === false), true);
+  eq('hepsi açık', keys.every((k) => fresh.report.sections[k] === true), true);
   eq('boş taslak hâlâ boş sayılır', T.isEmptyCase(fresh), true);
 }
 
@@ -6118,8 +6118,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[184b] Tümünü aç: bölümler raporda, ekler kalkar (v2.421)');
   const c = T.freshCase();
-  eq('varsayılan belge ekleri var', c.letterAnnexes.length > 1, true);
-  eq('yeni dosyada bölümler kapalı', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === false), true);
+  eq('yeni dosyada yalnız EK-1 (rapor)', c.letterAnnexes.length, 1);
+  eq('yeni dosyada bölümler açık', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === true), true);
   T.setAllReportSections(c, true);
   eq('tümü aç: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === true), true);
   eq('tümü aç: yalnız EK-1 kalır', c.letterAnnexes.length, 1);
@@ -8222,17 +8222,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // ÖNERİLEN ARŞİV: anahtarlar geçerli; çekirdek bölümler arşivde DEĞİL.
   const defs = new Set(S.REPORT_SECTION_KEYS);
   eq('önerilen arşiv anahtarları geçerli', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => defs.has(k)), true);
-  eq('önerilen arşiv 10 bölüm', S.DEFAULT_ARCHIVED_SECTIONS.length, 10);
+  eq('önerilen arşiv yok', S.DEFAULT_ARCHIVED_SECTIONS.length, 0);
   for (const core of ['assignment', 'questions', 'examinedItems', 'method', 'origin', 'findings', 'speakers', 'answers', 'limits', 'conclusion', 'signature']) {
     eq(`çekirdek arşivde değil: ${core}`, S.DEFAULT_ARCHIVED_SECTIONS.includes(core), false);
   }
-  eq('defaultArchivedMap true üretir', S.defaultArchivedMap().levels, true);
-  // YENİ DOSYA: önerilen arşivle başlar; çekirdek arşivde DEĞİL.
+  eq('defaultArchivedMap boş', Object.keys(S.defaultArchivedMap()).length, 0);
+  // YENİ DOSYA: varsayılan arşiv YOK; hiçbir bölüm gizli değil.
   const f = T.freshCase();
-  eq('yeni dosya önerilen arşivle başlar', !!f.report.archived.levels, true);
-  eq('yeni dosyada 10 arşiv', Object.keys(f.report.archived).length, 10);
-  eq('yeni dosyada s5 arşivde değil', !!f.report.archived.findings, false);
-  eq('yeni dosyada imza arşivde değil', !!f.report.archived.signature, false);
+  eq('yeni dosyada arşiv yok', Object.keys(f.report.archived).length, 0);
+  eq('yeni dosyada hiçbir bölüm arşivde değil', S.DEFAULT_ARCHIVED_SECTIONS.every((k) => !f.report.archived[k]), true);
 }
 // [190] v2.391 — Bilirkişi UNVANI ayrı alan (uzmanlık alanından farklı).
 {
@@ -8365,19 +8363,16 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   ]).map((a) => a.no);
   eq('EK numaraları bitişik', names.join(','), 'EK-1,EK-2,EK-3');
 }
-// [194] v2.394b — Yeni dosyada önerilen gruplar + arşivli bölüm dışarıda.
+// [194] v2.464 — Yeni dosyada varsayılan grup YOK; tüm bölümler ana raporda.
 {
-  console.log('\n[194] Varsayılan bölüm grupları (v2.394)');
+  console.log('\n[194] Varsayılan bölüm grupları (v2.394 / v2.464)');
   const S = __schemaMod;
   const fresh = T.freshCase();
   const groups = (fresh.letterAnnexes || []).filter((a) => a.kind === 'sections');
-  eq('yeni dosyada önerilen gruplar var', groups.length >= 1, true);
-  eq('Kapsam ve Yöntem grubu var', groups.some((g) => g.label === 'Kapsam ve Yöntem'), true);
-  eq('grup adları boş değil', groups.every((g) => String(g.label || '').trim()), true);
+  eq('yeni dosyada varsayılan grup yok', groups.length, 0);
+  eq('yeni dosyada yalnız EK-1 rapor', fresh.letterAnnexes.length, 1);
   const moved = S.letterMovedSectionKeys(fresh.letterAnnexes);
-  const archived = new Set(S.DEFAULT_ARCHIVED_SECTIONS || []);
-  eq('arşivli bölüm varsayılan gruba girmez', [...moved].some((k) => archived.has(k)), false);
-  eq('bölümler tek sahipli', [...moved].every((k) => !!S.letterSectionOwner(fresh.letterAnnexes, k)), true);
+  eq('hiçbir bölüm belge ekine taşınmaz', moved.size, 0);
 }
 // [195] v2.401 — BELGE KİMLİĞİ: rapor no + sicil etiketi tek kaynak.
 {

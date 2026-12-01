@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.463';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.463';
-import { HELP_HTML } from './help-content.js?v=2.463';
+} from './schema.js?v=2.464';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.464';
+import { HELP_HTML } from './help-content.js?v=2.464';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.463';
+const APP_VERSION = '2.464';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -1569,11 +1569,13 @@ function freshCase() {
       methodText: defaultTextFor('methodText'),
       limitationsText: '',
       conclusionText: '',
-      // v2.377 — YENİ dosya: HEPSİ VARSAYILAN KAPALI. Kullanıcı iskeletten istediğini
-      // açar / eke sürükler. "Varsayılan düzen" düğmesi önerilen seti topluca açar.
-      sections: emptyReportSections(Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, false]))),
-      // v2.389 — YENİ dosya: önerilen teknik/ölçüm/tutanak bölümleri ARŞİVDE.
-      // Çalışma listesinde yalnız çekirdek bölümler görünür. Mevcut dosyalar DEĞİŞMEZ.
+      // v2.464 — YENİ dosya: TÜM bölümler AÇIK, varsayılan arşiv YOK.
+      // Ses/metin transkripsiyon raporunda tüm bölümler gerekli. Boş bölüm
+      // reportBlockRenders ile çizilmez; açık olması boş sayfa üretmez.
+      sections: emptyReportSections(Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, true]))),
+      includeEmbedded: true,
+      embeddedExplicit: true,
+      // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
       archived: defaultArchivedMap()
     },
     questions: [],
@@ -1592,7 +1594,9 @@ function freshCase() {
   c.report.no = reportNoFor(c);
   // v2.394 — YENİ dosya: bölümler önerilen gruplarla gelir (EK-2…). Kullanıcı
   // gereksiz grubu siler; bölümler o zaman rapora döner. Arşivli bölüm girmez.
-  c.letterAnnexes = defaultLetterAnnexes(c);
+  // v2.464 — VARSAYILAN GRUP KALDIRILDI: tüm bölümler ANA RAPORDA açık başlar.
+  // "Varsayılan gruplar" düğmesiyle isteyen kullanıcı grupları sonradan ekler.
+  c.letterAnnexes = [{ id: 'la1', kind: 'report' }];
   syncCaseMirrors(c);
   defineCaseMirrors(c);
   return c;
@@ -16261,7 +16265,10 @@ function renderReportSections(c) {
     `<details class="rsec-archive" id="reportArchive"><summary>Arşiv (${archivedKeys.length})</summary>` +
     `<p class="rsec-note">Arşivdeki bölümler <b>raporda ve üst yazıda kullanılmaz</b>. Veri silinmez; “Geri al” listeye döndürür (kapalı başlar).</p>` +
     (archiveRows || `<p class="rsec-note">Arşivde bölüm yok.</p>`) +
-    `<div class="rsec-archive-actions"><button type="button" class="mini-button" data-report-archive-default="1" title="Önerilen teknik/ölçüm/tutanak bölümlerini arşive alır; çekirdek rapor kalır. Veri silinmez.">Çekirdek raporu kur (${DEFAULT_ARCHIVED_SECTIONS.length} arşiv · ${REPORT_SECTION_DEFS.length - DEFAULT_ARCHIVED_SECTIONS.length} açık)</button></div></details>`;
+    (DEFAULT_ARCHIVED_SECTIONS.length
+      ? `<div class="rsec-archive-actions"><button type="button" class="mini-button" data-report-archive-default="1" title="Önerilen teknik/ölçüm/tutanak bölümlerini arşive alır; çekirdek rapor kalır. Veri silinmez.">Çekirdek raporu kur (${DEFAULT_ARCHIVED_SECTIONS.length} arşiv · ${REPORT_SECTION_DEFS.length - DEFAULT_ARCHIVED_SECTIONS.length} açık)</button></div>`
+      : '') +
+    `</details>`;
   // Kullanıcı profilleri (v2.288): yalnız düzen taşır; kanıt/metin taşımaz.
   const profiles = normalizeReportProfiles(c.report && c.report.userProfiles);
   if (!profiles.some((p) => p.id === reportProfileSel)) reportProfileSel = profiles[0] ? profiles[0].id : '';
@@ -26535,6 +26542,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.464': {
+    title: 'Yeni dosyada tüm bölümler açık',
+    body:
+      'Yeni bir dosya açtığınızda hiçbir bölüm artık arşivde gelmez; 27 bölümün tamamı açık ve ana raporda başlar. Delil edinme, bütünlük, gömülü bilgi, ölçüm, tutanak ve hukuki dayanak bölümleri de dahildir. Veri girilmemiş bölüm raporda çizilmez; boş sayfa oluşmaz. İstemediğiniz bölümü “Bu bölümü arşive al” ile çıkarabilirsiniz. Mevcut dosyalarınızın arşiv ve yerleşimi değişmez.'
+  },
   '2.463': {
     title: 'Belge sayı ve liste tazeliği',
     body:
@@ -26878,7 +26890,7 @@ const VERSION_NOTICES = {
   '2.389': {
     title: 'Bölüm arşivi: kullanılmayan bölümler listeden çıkar, geri alınabilir',
     body:
-      'Rapor iskeletinde kullanmadığınız bölümleri “Bu bölümü arşive al” ile ÇALIŞMA LİSTESİNDEN çıkarabilirsiniz. Arşivdeki bölüm raporda, üç çıktıda ve üst yazıda KULLANILMAZ; yanlışlıkla hiçbir alana girmez. Silme DEĞİLDİR: ses, deşifre, ölçüm ve kanıt yerinde kalır. İskeletin altındaki “Arşiv (N)” panelinden “Geri al” ile listeye döner (kapalı başlar; açmak sizin kararınız). Yeni dosyada önerilen 20 teknik/ölçüm/tutanak bölümü arşivde başlar; “Çekirdek raporu kur” ile mevcut dosyanızda 20 bölüm arşive alınır, 16 çekirdek bölüm açılır (minimal ama dolu rapor). Profil uygulaması ve paket birleştirme arşivi AÇAMAZ. Amaç: en az bölümle, çekirdek bir rapor.'
+      'Rapor iskeletinde kullanmadığınız bölümleri “Bu bölümü arşive al” ile ÇALIŞMA LİSTESİNDEN çıkarabilirsiniz. Arşivdeki bölüm raporda, üç çıktıda ve üst yazıda KULLANILMAZ; yanlışlıkla hiçbir alana girmez. Silme DEĞİLDİR: ses, deşifre, ölçüm ve kanıt yerinde kalır. İskeletin altındaki “Arşiv (N)” panelinden “Geri al” ile listeye döner (kapalı başlar; açmak sizin kararınız). Yeni dosyada hiçbir bölüm arşivde değildir; tüm bölümler AÇIK başlar ve ana raporda yer alır. Veri yoksa bölüm çizilmez (nedeni iskelette yazar). Profil uygulaması ve paket birleştirme arşivi AÇAMAZ. Amaç: gereken her bölüm erişilebilir olsun; gereksiz olanı siz arşive alın.'
   },
   '2.388': {
     title: 'Hiç gösterme: bölüm kalıcı olarak kapatılabilir',
