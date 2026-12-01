@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.468.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.469.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.469 — Kaynak özeti ve kayıt kaynağı
+
+**KULLANICI NE GÖRECEK:** Deliller görünümünde **kaynak özeti** şeridi: kaç fizikî kalem var (bağlı/bağsız), kaç dijital ortam var ve kayıtlar hangi kaynaktan geliyor. Seçili kaydın başlığında **Kaynak:** satırı (ör. “1. USB flaş bellek”, “UYAP / elektronik erişim”, “Kaynak belirtilmedi”) yazar. Böylece aynı cihazın nereden geldiği tek bakışta görünür.
+
+- **Kaynak özeti:** fizikî kalem sayısı, bağlı/bağsız, dijital ortam sayısı, kayıt kaynağı dağılımı.
+- **Kayıt başlığı:** seçili kaydın üst bilgisinde Kaynak satırı; kayıt çipinin ipucunda da kaynak.
+- **Sınır:** rapor metni değişmedi; yalnız ekran özeti.
 
 ## v2.468 — Deliller: kaynak odaklı giriş, paket fizikî kaleme bağlanır
 

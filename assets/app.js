@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.468';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.468';
-import { HELP_HTML } from './help-content.js?v=2.468';
+} from './schema.js?v=2.469';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.469';
+import { HELP_HTML } from './help-content.js?v=2.469';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.468';
+const APP_VERSION = '2.469';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3889,7 +3889,7 @@ function audioStatusZoneHtml(m) {
   const status = materialStatusLabel(m);
   const stCode = materialStatus(m);
   const stCls = stCode === 'error' || stCode === 'empty' || stCode === 'cancelled' || stCode === 'partial' ? 'bad' : stCode === 'review' ? 'good' : '';
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -3923,6 +3923,51 @@ function setActiveMaterial(id) {
   renderMaterialDetail();
 }
 // Kompakt kayıt satırı: sıra, dosya adı, süre/boyut, durum ve kontrol ilerlemesi.
+// v2.469 — Kayıt kaynağı: fizikî kalem → dijital ortam → UYAP/elle.
+// Okunur etiket; kayıt bağlıysa kalem numarası + adı, değilse ortam türü.
+function materialSourceInfo(c, m) {
+  const a = m && m.origin && m.origin.acquisition;
+  const disks = (c && c.disks) || [];
+  if (a && a.diskId) {
+    const d = disks.find((x) => x && x.id === a.diskId);
+    if (d) {
+      const pf = normalizePhysicalFile(c && c.physicalFile);
+      const idx = pf.items.findIndex((it) => it && it.diskId === d.id);
+      if (idx >= 0) {
+        const it = pf.items[idx];
+        const name = [PHYSICAL_ITEM_LABEL[it.type] || it.type, it.label].filter(Boolean).join(' ');
+        return { code: 'physical', label: `${idx + 1}. ${name}`.trim() };
+      }
+      return { code: 'digital', label: 'Dijital ortam' };
+    }
+  }
+  const t = m && m.origin && m.origin.mediumType;
+  if (t && t !== 'unspecified') return { code: t, label: MEDIUM_TYPE_LABEL[t] || t };
+  return { code: 'unspecified', label: 'Kaynak belirtilmedi' };
+}
+function sourceSummaryHtml(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const disks = (c && c.disks) || [];
+  const linked = pf.items.filter((it) => it && it.diskId).length;
+  const line =
+    `Fizikî kalem: <b>${pf.items.length}</b> (bağlı ${linked} · bağsız ${pf.items.length - linked})` +
+    ` · Dijital ortam: <b>${disks.length}</b>`;
+  const groups = new Map();
+  for (const m of (c && c.materials) || []) {
+    const s = materialSourceInfo(c, m);
+    groups.set(s.label, (groups.get(s.label) || 0) + 1);
+  }
+  const pills = [...groups.entries()]
+    .map(([label, n]) => `<span class="source-pill">${esc(label)} <b>${n}</b></span>`)
+    .join('');
+  return `<div class="source-summary-line">${line}</div>` + (pills ? `<div class="source-summary-pills">${pills}</div>` : '');
+}
+function renderSourceSummary() {
+  const el = $('#sourceSummary');
+  if (!el) return;
+  const c = currentCase();
+  el.innerHTML = c ? sourceSummaryHtml(c) : '';
+}
 function materialRowHtml(m, i) {
   // Yatay şerit için kompakt "çip": numara, dosya adı, süre, durum, yüzde.
   // Dikey liste 190px yer kaplıyordu ve deşifre alanını aşağı itiyordu;
@@ -3936,7 +3981,7 @@ function materialRowHtml(m, i) {
   const stCode = materialStatus(m);
   const stCls = stCode === 'error' || stCode === 'empty' || stCode === 'cancelled' || stCode === 'partial' ? 'bad' : stCode === 'review' ? 'good' : '';
   const short = status.length > 20 ? status.slice(0, 18) + '…' : status;
-  return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(m.name)} — ${esc(status)}">
+  return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(m.name)} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
     <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(m.name)}</span></span>
     <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(short)}</span>${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
   </div>`;
@@ -4332,6 +4377,7 @@ async function renderMaterialDetail() {
 async function renderAudioList() {
   const c = currentCase();
   if (!c) return;
+  renderSourceSummary();
   renderMaterialList();
   await renderMaterialDetail();
 }
@@ -26707,6 +26753,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.469': {
+    title: 'Kaynak özeti ve kayıt kaynağı',
+    body:
+      'Deliller görünümünde kaynak özeti şeridi: fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıtların kaynak dağılımı. Seçili kaydın başlığında “Kaynak: …” yazar (ör. 1. USB flaş bellek, UYAP / elektronik erişim, Kaynak belirtilmedi). Rapor metni değişmez.'
+  },
   '2.468': {
     title: 'Deliller: kaynak odaklı giriş',
     body:

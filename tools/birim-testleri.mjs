@@ -185,7 +185,7 @@ const EXPOSE = [
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
-  'linkPhysicalItemToDisk',
+  'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
@@ -8627,6 +8627,26 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('boş seri doldurulur', c.physicalFile.items[0].serial, 'S1');
   eq('boş kapasite doldurulur', !!c.physicalFile.items[0].capacity, true);
   eq('olmayan kalem false', T.linkPhysicalItemToDisk(c, 'yok', 'dk1'), false);
+}
+
+// [196f] v2.469 — Kayıt kaynağı ve kaynak özeti.
+{
+  console.log('\n[196f] Kayıt kaynağı özeti (v2.469)');
+  const c = T.emptyCaseForTest({ id: 'src469' });
+  c.physicalFile = { items: [{ id: 'pf1', type: 'usb', label: 'DT-1', diskId: 'dk1' }] };
+  c.disks = [{ id: 'dk1', device: { model: 'Kingston' } }];
+  c.materials = [
+    { id: 'm1', origin: { acquisition: { diskId: 'dk1' } } },
+    { id: 'm2', origin: { mediumType: 'uyap' } },
+    { id: 'm3', origin: { mediumType: 'unspecified' } }
+  ];
+  eq('kaynak fizikî kalem', T.materialSourceInfo(c, c.materials[0]).label, '1. USB flaş bellek DT-1');
+  eq('kaynak UYAP', T.materialSourceInfo(c, c.materials[1]).label, 'UYAP / elektronik erişim');
+  eq('kaynak belirtilmedi', T.materialSourceInfo(c, c.materials[2]).label, 'Kaynak belirtilmedi');
+  const sum = T.sourceSummaryHtml(c);
+  eq('özet fizikî kalem sayısı', sum.includes('Fizikî kalem: <b>1</b>'), true);
+  eq('özet dijital ortam', sum.includes('Dijital ortam: <b>1</b>'), true);
+  eq('özet UYAP pill', sum.includes('UYAP / elektronik erişim <b>1</b>'), true);
 }
 // [197] v2.403 — Terminoloji, başlık ve dil birliği.
 {

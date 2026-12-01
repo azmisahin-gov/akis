@@ -1622,6 +1622,8 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   check('fizikî kalem paket düğmesi', /data-pf-item-delil=/.test(appJs));
   check('paket kaleme otomatik bağlanır', /linkPhysicalItemToDisk\(c, opts\.physicalItemId/.test(appJs));
   check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
+  check('kaynak özeti kabı', /id="sourceSummary"/.test(html));
+  check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
 }
 
 console.log('\n[2bh] Delil teslim zinciri ve alet deneyimi (v2.212)');

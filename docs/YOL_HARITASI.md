@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.468.**
+yazılır. **Güncel sürüm: v2.469.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.468):** **v2.468 uygulandı** (Deliller kaynakları).
-> v2.401–2.467 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.469):** **v2.469 uygulandı** (kaynak özeti).
+> v2.401–2.468 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.469 — Kaynak özeti ve kayıt kaynağı (TAMAMLANDI)
+- **Özet:** fizikî kalem (bağlı/bağsız), dijital ortam, kayıt kaynağı dağılımı.
+- **Kayıt:** seçili kayıt başlığında ve çip ipucunda “Kaynak: …”.
+- **Nöbetçi:** `birim` (3162), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.468 — Deliller kaynakları ve paket bağı (TAMAMLANDI)
 - **Ad:** “Ses” → “Deliller”; giriş iki kaynak kartına ayrıldı.
 - **Paket:** fizikî kalem kartından yüklenir; `linkPhysicalItemToDisk` otomatik bağlar.

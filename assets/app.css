@@ -1166,3 +1166,10 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .source-card .drawer-note{margin:0 0 10px;font-size:11px;color:var(--ink-3);line-height:1.5}
 .source-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .source-card small{font-size:11px;color:#9aa6b2;margin-top:8px;letter-spacing:.4px}
+
+/* v2.469 — Deliller kaynak özeti */
+.source-strip > .source-summary{grid-column:1/-1}
+.source-summary{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);font-size:11px;color:var(--ink-3)}
+.source-summary b{color:var(--navy)}
+.source-summary-pills{display:flex;flex-wrap:wrap;gap:4px}
+.source-pill{border:1px solid var(--line);border-radius:20px;padding:2px 8px;background:var(--surface-2);color:var(--ink-2)}

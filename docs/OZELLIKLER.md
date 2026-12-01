@@ -1,4 +1,4 @@
-# Özellikler (v2.468 — mevcut durum)
+# Özellikler (v2.469 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -43,6 +43,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Fizikî materyal:** USB/SD/zarf kartında **“Delil paketini yükle ve bağla”**; paket kaleme otomatik bağlanır (`linkPhysicalItemToDisk`), boş etiket/seri/kapasite doldurulur; kullanıcı değeri ezilmez.
 - **Diğer kaynak:** elle dosya, **UYAP / elektronik erişim**, e-posta, bulut; kaynak türü ekleme sırasında sorulur. **UYAP’tan kayıt ekle** türü ön seçer.
 - **Yedek yol:** fizikî kalem yoksa “Delil paketi yükle” **Diğer kaynak** altında kalır.
+- **Kaynak özeti (v2.469):** fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıt kaynak dağılımı; seçili kaydın başlığında **“Kaynak: …”** yazar.
 - **Sınır:** rapor metni değişmez; `uyap` ortam türü köken tablosunda görünür.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
