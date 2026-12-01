@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.480 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.483 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.480** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3285 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.483** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3309 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.480** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.483** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -88,6 +88,9 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.478 | Maddi unsurlar | Yalnız fizikî teslim; dijital ortam tablosu envanterde |
 | v2.479 | Kurum + üst yazı | “Kurumunuzun talebi…”, “Teknik İnceleme Raporu”, talep eden tekrarı yok |
 | v2.480 | Yöntem | Yalnız yöntem; SHA-256 ilgili bölüme atıf; varsayılan metin uyarısı |
+| v2.481 | Yöntem üçlü | İnceleme yöntemi + Bilimsel dayanak + Teknik dayanak; veriye dayalı taslak |
+| v2.482 | Zaman/0 bayt | Dosya zamanları edinmede; 0 bayt “İncelenemeyen kayıtlar” tablosunda |
+| v2.483 | Okuma metni | Sade başlık; durum yalnız onaylı değilse; zaman isteğe bağlı |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
