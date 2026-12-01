@@ -285,6 +285,27 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('0 bayt biçim belirlenemedi', REPORT_TEXT.formatUnread, H, U, D);
 }
 
+// Senaryo 1d: dijital ortam özeti Dosya teknik envanteri bölümünde (v2.478).
+{
+  const c = withMaterial();
+  c.disks = [{
+    id: 'dk1',
+    device: { model: 'Kingston DataTraveler' },
+    files: [
+      { name: 'a.wav', role: 'audio', sizeBytes: 1000, materialId: 'm1' },
+      { name: 'bilgi.txt', role: 'other', sizeBytes: 10 }
+    ]
+  }];
+  c.physicalFile = { handover: { delivered: true }, items: [{ id: 'pf1', type: 'usb', label: 'DT-1', diskId: 'dk1' }] };
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1d] dijital ortam özeti');
+  checkShared('dijital ortam başlığı', REPORT_TEXT.diskSummaryHeading, H, U, D);
+  checkShared('dijital ortam sütunu', REPORT_TEXT.diskSummaryHeaders[0], H, U, D);
+  checkShared('dijital ortam fizikî kalem bağı', 'fizikî kalem 1', H, U, D);
+  checkShared('dijital ortam notu', REPORT_TEXT.diskSummaryNote, H, U, D);
+  check('maddi unsurlarda edinim tekrarı yok', !H.includes('→ edinim') && !U.includes('→ edinim') && !D.includes('→ edinim'), true);
+}
+
 // Senaryo 2: malzeme yok, soru yok, mahkeme adı boş
 {
   const c = baseCase({ court: '' });

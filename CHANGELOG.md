@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.477.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.478.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.478 — Maddi unsurlar: yalnız fizikî teslim; dijital içerik envanterde
+
+**KULLANICI NE GÖRECEK:** “Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar” bölümü artık yalnız **fizikî teslimi** anlatır: fizikî dosya ve kalem türü, etiket, seri no, kapasite, mühür, durum. Aynı seri/kapasitenin “edinim” satırında tekrarı bitti; dijital içerik ve `KAYIT-01…` bağları bu bölümden çıktı. Dijital ortamların içeriği, dosya/ses sayısı, boyutu ve ilgili kayıtları artık **Dosya teknik envanteri** bölümündeki “Dijital ortamlar” tablosunda gösterilir.
+
+- **Maddi unsurlar:** fizikî dosya + kalem listesi; `→ edinim`, `→ içerik`, `→ ilgili kayıt` satırları yok.
+- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu (ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT); fizikî kalemle eşleşen ortamda model/seri tekrar edilmez, “fizikî kalem 1” atfı verilir.
+- **Atıf:** Maddi unsurlar bölümünde dijital içerik ve kayıt bağının Dosya teknik envanteri bölümünde olduğu yazar.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız gösterim yeri ve tekrar.
 
 ## v2.477 — Gerekçeli sonuç ve kontrol özeti dili
 

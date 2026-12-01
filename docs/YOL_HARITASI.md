@@ -2,20 +2,24 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.477.**
+yazılır. **Güncel sürüm: v2.478.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.477):** **v2.477 uygulandı** (sonuç ve kontrol özeti dili).
-> v2.401–2.477 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** v2.478 — maddi unsurlar: fizikî tablo; dijital içerik sonraki bölümlerde.
+> **DURUM (mevcut v2.478):** **v2.478 uygulandı** (maddi unsurlar/fizikî teslim + dijital ortam tablosu).
+> v2.401–2.478 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.479 — kurum profili ve üst yazı.
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.478 — Maddi unsurlar: fizikî teslim + dijital ortam tablosu (TAMAMLANDI)
+- **Maddi unsurlar:** yalnız fizikî dosya/kalem; edinim/içerik/kayıt satırı yok.
+- **Dosya teknik envanteri:** “Dijital ortamlar” tablosu; fizikî kalem atfı; içerik/bağ tek yerde.
+- **Nöbetçi:** `birim` (3259), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.477 — Sonuç ve kontrol özeti dili (TAMAMLANDI)
 - **Sıfır sayım yok:** yalnız gerçekleşen durumlar; “tamamı dinlenerek incelenmiştir”.
 - **Makine taslağı:** ayrıca söylenir; “tamamı incelendi” yanılgısı biter.

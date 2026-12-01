@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.477';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.477';
-import { HELP_HTML } from './help-content.js?v=2.477';
+} from './schema.js?v=2.478';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.478';
+import { HELP_HTML } from './help-content.js?v=2.478';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.477';
+const APP_VERSION = '2.478';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -280,7 +280,11 @@ const REPORT_TEXT = {
   defaultInventoryIntro:
     'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır.',
   inventoryPointer:
-    'Dizin ağacı (tüm dosyalar) ile dosyaların biçim, boyut, süre, kanal, örnekleme hızı ve SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
+    'Dijital ortamların içeriği, ilgili kayıtları, dizin ağacı ve dosyaların biçim, boyut, süre, kanal, örnekleme hızı ile SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
+  diskSummaryHeading: 'Dijital ortamlar',
+  diskSummaryHeaders: ['ORTAM', 'DOSYA', 'SES', 'BOYUT', 'İLGİLİ KAYIT'],
+  diskSummaryNote:
+    'Ortam fizikî bir kalemle eşleşiyorsa “fizikî kalem” numarası yazılır; cihazın etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir. İçerik ve kayıt bağı bu tabloda gösterilir.',
   packagingPointer:
     'Zarf açma/sayım bilgisi ayrı zarf/ambalaj tutanağı bölümündedir.',
   inventoryTreeHeading: 'DİZİN VE DOSYA AĞACI (delil paketinden)',
@@ -17375,27 +17379,14 @@ function diskContentText(d) {
   return `${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`;
 }
 function materialSummaryLines(c) {
+  // v2.478 — Yalnız FİZİKÎ TESLİM: teslim anında dışarıdan gözlenebilen
+  // dosya/kalem bilgisi. Dijital içerik ve kayıt bağı burada gösterilmez;
+  // onlar Dosya teknik envanteri bölümündedir.
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const out = [];
   const push = (depth, text) => out.push(`${'  '.repeat(depth)}${text}`);
   const h = pf.handover || {};
   const show = (k) => reportColumnOn(c, 'physicalItems', k);
-  const disks = Array.isArray(c && c.disks) ? c.disks : [];
-  const diskById = new Map(disks.filter((d) => d && d.id).map((d) => [d.id, d]));
-  const refCount = new Map();
-  for (const it of pf.items) {
-    if (!it || !it.diskId || !diskById.has(it.diskId)) continue;
-    refCount.set(it.diskId, (refCount.get(it.diskId) || 0) + 1);
-  }
-  const usedDiskIds = new Set();
-  const relatedLine = (depth, names) =>
-    push(depth, `→ ilgili kayıt: ${names.length ? names.join(', ') : 'belirtilmedi'}`);
-  const acquisitionLines = (depth, d, names) => {
-    push(depth, `→ edinim: ${diskMetaText(d) || 'cihaz bilgisi girilmedi'}`);
-    const content = diskContentText(d);
-    if (content) push(depth + 1, `→ içerik: ${content}`);
-    if (show('related')) relatedLine(depth + 1, names);
-  };
   if (h.delivered || pf.items.length) {
     if (h.delivered) {
       const parts = [];
@@ -17416,32 +17407,34 @@ function materialSummaryLines(c) {
       if (show('condition') && it.condition) bits.push(it.condition);
       if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
       push(1, `${i + 1}. ${bits.join(' · ')}`);
-      const d = it.diskId ? diskById.get(it.diskId) : null;
-      const shared = d && (refCount.get(it.diskId) || 0) > 1;
-      if (d && !shared) {
-        usedDiskIds.add(d.id);
-        acquisitionLines(2, d, linkedRecordNames(c, it));
-      } else if (d && shared) {
-        push(2, `→ edinim: ${diskMetaText(d) || 'cihaz bilgisi girilmedi'} (ortak dijital ortam)`);
-        if (show('related')) relatedLine(2, linkedRecordNames(c, it));
-      } else {
-        push(2, '→ edinim: belirtilmedi');
-        if (show('related')) relatedLine(2, linkedRecordNames(c, it));
-      }
-    });
-  }
-  const remaining = disks.filter((d) => !(d && usedDiskIds.has(d.id)));
-  if (remaining.length) {
-    push(0, 'Dijital ortam');
-    remaining.forEach((d, i) => {
-      push(1, `${i + 1}. ${diskMetaText(d) || 'Ortam bilgisi girilmedi'}`);
-      if (pf.items.length) push(2, '→ fizikî kalem: belirtilmedi');
-      const content = diskContentText(d);
-      if (content) push(2, `→ içerik: ${content}`);
-      if (show('related')) relatedLine(2, linkedDiskRecordNames(c, d));
     });
   }
   return out;
+}
+// Dijital ortam özeti (v2.478): içerik ve kayıt bağı YALNIZ Dosya teknik
+// envanteri bölümünde gösterilir. Fizikî kalemle eşleşen ortamda model/seri
+// tekrar edilmez; kaleme atıf verilir.
+function digitalMediumRows(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  const itemIndex = new Map(pf.items.map((it, i) => [it.id, i]));
+  return disks.map((d) => {
+    const linked = pf.items.filter((it) => it && it.diskId === d.id);
+    const ortam = linked.length
+      ? linked.map((it) => `fizikî kalem ${(itemIndex.get(it.id) ?? 0) + 1}`).join(', ')
+      : diskMetaText(d) || 'Ortam bilgisi girilmedi';
+    const counts = inventoryCounts((d && d.files) || []);
+    const recs = linked.length
+      ? [...new Set(linked.flatMap((it) => linkedRecordNames(c, it)))]
+      : linkedDiskRecordNames(c, d);
+    return [
+      ortam,
+      String(counts.total),
+      String(counts.audio),
+      fmtSize(counts.bytes),
+      recs.length ? recs.join(', ') : 'belirtilmedi'
+    ];
+  });
 }
 // MADDİ UNSURLAR (v2.440): ağaç YALNIZ teslim alınan/ölçülen veriyi taşır.
 // Zarf açma bilgisi paketleme bölümünün konusudur; burada TEKRAR EDİLMEZ,
@@ -20273,7 +20266,13 @@ function renderReport() {
       const tree = treeLines.length
         ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(treeLines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
         : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${tree}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
+      const diskRows = digitalMediumRows(c);
+      const diskTable = diskRows.length
+        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
+          paperTable({ headers: REPORT_TEXT.diskSummaryHeaders, rows: diskRows, widths: [18, 7, 6, 10, 22] }) +
+          `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${diskTable}${tree}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
     },
     custodyLog: () => {
       const chRows = caseChronologyRows(c);
@@ -20918,9 +20917,16 @@ function docxXml(c) {
           treeLines.map((line) => wP(line, { size: 16, keepLines: true })).join('') +
           wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
         : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
+      const diskRows = digitalMediumRows(c);
+      const diskTable = diskRows.length
+        ? wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+          wTable([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], { header: true, widths: [18, 7, 6, 10, 22] }) +
+          wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        : '';
       return (
         headingXml(H('fileInventory')) +
         wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
+        diskTable +
         tree +
         recordBlockXml(c, 'fileInventory', { noteAfter: true }) +
         wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
@@ -21638,6 +21644,12 @@ async function udfDocument(opts = {}) {
     fileInventory: () => {
       el.push(h(H('fileInventory')));
       el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+      const diskRows = digitalMediumRows(c);
+      if (diskRows.length) {
+        el.push(paragraph(REPORT_TEXT.diskSummaryHeading, { size: 9, bold: true, after: 3 }));
+        el.push(table([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], [18, 7, 6, 10, 22], { header: true }));
+        el.push(paragraph(REPORT_TEXT.diskSummaryNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
       const treeLines = caseInventoryTreeLines(c);
       if (treeLines.length) {
         el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
@@ -27256,6 +27268,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.478': {
+    title: 'Maddi unsurlar: fizikî teslim; dijital içerik envanterde',
+    body:
+      '“Maddi unsurlar” bölümü artık yalnız fizikî teslimi anlatır: fizikî dosya ve kalem türü, etiket, seri no, kapasite, mühür, durum. Aynı seri/kapasitenin “edinim” satırında tekrarı bitti; dijital içerik ve KAYIT-01… bağları bu bölümden çıktı. Dijital ortamların içeriği, dosya/ses sayısı, boyutu ve ilgili kayıtları artık Dosya teknik envanteri bölümündeki “Dijital ortamlar” tablosunda gösterilir. Fizikî kalemle eşleşen ortamda model/seri tekrar edilmez; “fizikî kalem 1” atfı verilir. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.477': {
     title: 'Gerekçeli sonuç ve kontrol özeti dili',
     body:

@@ -184,7 +184,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -8479,15 +8479,19 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('özet zarf açma verisini TEKRARLAMAZ', /Zarf açma\/sayım/.test(joined), false);
   eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
   eq('özet cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
-  eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);
-  eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), true);
+  eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), false);
+  eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), false);
   eq('özet dosya ağacı taşımaz', joined.includes('ses/'), false);
-  // v2.465 — Hiyerarşi: kalemler numaralı; dijital ortam ayrı başlık + alt satır.
+  // v2.478 — Maddi unsurlar YALNIZ fizikî teslimi anlatır; dijital içerik ve
+  // kayıt bağı Dosya teknik envanteri bölümündedir.
   eq('fizikî kalem numaralı', /^  1\. USB flaş bellek/m.test(joined), true);
-  eq('dijital ortam başlığı ayrı satır', lines.includes('Dijital ortam'), true);
-  eq('dijital ortam kalemi numaralı', /^  1\. Kingston DataTraveler/m.test(joined), true);
-  eq('dijital ortam içerik alt satırı', joined.includes('→ içerik: 2 dosya · 1 ses'), true);
-  eq('bağlanmamış kalem belirtilmedi', joined.includes('→ ilgili kayıt: belirtilmedi'), true);
+  eq('maddi unsurlarda edinim/içerik/bağ yok', /→ edinim|→ içerik|→ ilgili kayıt|Dijital ortam/.test(joined), false);
+  const diskRows = T.digitalMediumRows(c);
+  eq('dijital ortam tablosu satırı', diskRows.length, 1);
+  eq('dijital ortam ortam bilgisi', /Kingston DataTraveler/.test(diskRows[0][0]), true);
+  eq('dijital ortam dosya sayısı', diskRows[0][1], '2');
+  eq('dijital ortam ses sayısı', diskRows[0][2], '1');
+  eq('dijital ortam kaydı', diskRows[0][4], 'belirtilmedi');
 
   // 3) Dizin ağacı "Dosya teknik envanteri" bölümünde: tüm dosyalar + boyut.
   const inv = T.caseInventoryTreeLines(c);
@@ -8574,14 +8578,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     ]
   }];
   const joined = T.materialSummaryLines(c).join('\n');
-  eq('fizikî kalem kaydı', joined.includes('→ ilgili kayıt: KAYIT-01'), true);
-  eq('dijital ortam içeriği', joined.includes('→ içerik: 2 dosya · 2 ses'), true);
-  eq('dijital ortam kayıtları', joined.includes('→ ilgili kayıt: KAYIT-01, KAYIT-02'), true);
+  eq('maddi unsurlar dijital bağ taşımaz', /→ ilgili kayıt|→ içerik|Dijital ortam/.test(joined), false);
+  const rows = T.digitalMediumRows(c);
+  eq('dijital ortam içeriği', rows[0][1] + ' dosya · ' + rows[0][2] + ' ses', '2 dosya · 2 ses');
+  eq('dijital ortam kayıtları', rows[0][4], 'KAYIT-01, KAYIT-02');
   // İlişkisiz hâl: uydurma ad yok; açıkça "belirtilmedi" yazar.
   c.disks[0].files = [{ name: 'a.wav', role: 'audio', sizeBytes: 500 }];
-  const unlinked = T.materialSummaryLines(c).join('\n');
-  eq('ilişkisiz ortam belirtilmedi', unlinked.includes('→ ilgili kayıt: belirtilmedi'), true);
-  eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(unlinked), false);
+  const rowsUnlinked = T.digitalMediumRows(c);
+  eq('ilişkisiz ortam belirtilmedi', rowsUnlinked[0][4], 'belirtilmedi');
+  eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(rowsUnlinked[0][4]), false);
 }
 
 // [196c] v2.466 — Aynı cihaz: fizikî kalem + edinim TEK kayıt olarak görünür.
@@ -8607,14 +8612,17 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   }];
   const lines = T.materialSummaryLines(c);
   const joined = lines.join('\n');
-  eq('aynı cihaz tek kayıt', /Fizikî dosya[\s\S]*1\. USB flaş bellek[\s\S]*→ edinim: Kingston DataTraveler 2\.0/.test(joined), true);
-  eq('ikinci dijital ortam bloğu yok', lines.includes('Dijital ortam'), false);
-  eq('edinim içeriği', joined.includes('→ içerik: 2 dosya · 2 ses'), true);
-  eq('edinim kayıtları', joined.includes('→ ilgili kayıt: KAYIT-01, KAYIT-02'), true);
-  // Edinim yapılmamış kalem: uydurma yok, açıkça "belirtilmedi".
+  eq('aynı cihaz fizikî satırda', /Fizikî dosya[\s\S]*1\. USB flaş bellek[\s\S]*seri SN-1/.test(joined), true);
+  eq('maddi unsurlarda edinim tekrarı yok', /→ edinim|→ içerik|→ ilgili kayıt|Dijital ortam/.test(joined), false);
+  const rows = T.digitalMediumRows(c);
+  eq('dijital ortam fizikî kaleme bağlanır', rows[0][0], 'fizikî kalem 1');
+  eq('dijital ortam içeriği', rows[0][1] + ' dosya · ' + rows[0][2] + ' ses', '2 dosya · 2 ses');
+  eq('dijital ortam kayıtları', rows[0][4], 'KAYIT-01, KAYIT-02');
+  // Edinim yapılmamış kalem: uydurma yok; maddi unsurlar yalnız kalemi yazar.
   c.physicalFile.items.push({ id: 'pf2', type: 'memory_card', related: true });
   const u = T.materialSummaryLines(c).join('\n');
-  eq('edinimsiz kalem belirtilmedi', u.includes('→ edinim: belirtilmedi'), true);
+  eq('edinimsiz kalem maddi unsurlarda', /2\. Hafıza kartı/.test(u), true);
+  eq('edinimsiz kalemde edinim satırı yok', /→ edinim/.test(u), false);
   // Envanterde ortam, fizikî kaleme açıkça bağlanır (ikinci cihaz izlenimi yok).
   const invJoined = T.caseInventoryTreeLines(c).join('\n');
   eq('envanter ortamı fizikî kaleme bağlanır', invJoined.includes('fizikî kalem: 1. USB flaş bellek'), true);
