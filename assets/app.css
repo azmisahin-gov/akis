@@ -1173,3 +1173,11 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .source-summary b{color:var(--navy)}
 .source-summary-pills{display:flex;flex-wrap:wrap;gap:4px}
 .source-pill{border:1px solid var(--line);border-radius:20px;padding:2px 8px;background:var(--surface-2);color:var(--ink-2)}
+
+/* v2.471 — Deliller: kompakt kaynak araç çubuğu + kaynak diyaloğu */
+.source-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);margin:0 0 8px}
+.source-toolbar .eyebrow{margin:0}
+.source-toolbar-summary{font-size:11px;color:var(--ink-3);margin-top:2px}
+.source-toolbar-summary b{color:var(--navy)}
+.sources-dialog .dialog-body{max-height:82vh;overflow-y:auto}
+.sources-dialog .source-strip{margin-bottom:10px}

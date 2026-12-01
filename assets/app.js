@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.470';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.470';
-import { HELP_HTML } from './help-content.js?v=2.470';
+} from './schema.js?v=2.471';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.471';
+import { HELP_HTML } from './help-content.js?v=2.471';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.470';
+const APP_VERSION = '2.471';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3968,11 +3968,22 @@ function sourceSummaryHtml(c) {
     .join('');
   return `<div class="source-summary-line">${line}</div>` + (pills ? `<div class="source-summary-pills">${pills}</div>` : '');
 }
+function sourceToolbarText(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const disks = (c && c.disks) || [];
+  const mats = (c && c.materials) || [];
+  return `Fizikî kalem: <b>${pf.items.length}</b> · Dijital ortam: <b>${disks.length}</b> · Kayıt: <b>${mats.length}</b>`;
+}
 function renderSourceSummary() {
-  const el = $('#sourceSummary');
-  if (!el) return;
   const c = currentCase();
-  el.innerHTML = c ? sourceSummaryHtml(c) : '';
+  const detail = $('#sourceSummary');
+  if (detail) detail.innerHTML = c ? sourceSummaryHtml(c) : '';
+  const bar = $('#sourceToolbarSummary');
+  if (bar) bar.innerHTML = c ? sourceToolbarText(c) : '';
+}
+function sourcesDialogClose() {
+  const d = $('#sourcesDialog');
+  if (d && d.open) d.close();
 }
 function materialRowHtml(m, i) {
   // Yatay şerit için kompakt "çip": numara, dosya adı, süre, durum, yüzde.
@@ -13084,6 +13095,7 @@ async function importDelilPack(file, opts = {}) {
   await renderAudioList();
   if (opts && opts.physicalItemId) renderPhysicalForm();
   else switchView('audio');
+  sourcesDialogClose();
   renderDelilResult(summary, pack, results, file.name);
   const parts = [];
   if (summary.verified) parts.push(`${summary.verified} doğrulandı`);
@@ -23284,7 +23296,22 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#audioInput').addEventListener('change', async (e) => {
     const files = [...e.target.files];
     if (files.length) await addAudioFiles(files);
+    sourcesDialogClose();
     e.target.value = '';
+  });
+  // v2.471 — Kaynakları yönet diyaloğu: kaynak kartları ve envanter burada.
+  $('#openSourcesBtn')?.addEventListener('click', () => {
+    const d = $('#sourcesDialog');
+    if (!d) return;
+    renderSourceSummary();
+    renderDelilInventory();
+    d.showModal();
+  });
+  $('#closeSources')?.addEventListener('click', sourcesDialogClose);
+  $('#sourcesGoPhysical')?.addEventListener('click', () => {
+    sourcesDialogClose();
+    switchView('case');
+    setCaseDrawer(true);
   });
   // DELİL PAKETİ (v2.208): ZIP içinde delil.json + ses dosyaları.
   const delilInput = $('#importDelilInput');
@@ -26759,6 +26786,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.471': {
+    title: 'Deşifre alanı üstte, kaynaklar diyalogda',
+    body:
+      'Deliller sayfası açılınca artık en üstte kayıt listesi ve deşifre alanı gelir. Fizikî materyal, dijital ortam, UYAP ve elle dosya işlemleri “Kaynakları yönet” diyaloğuna taşındı. Üstteki ince şerit fizikî kalem, dijital ortam ve kayıt sayılarını gösterir. Veri ve rapor değişmez.'
+  },
   '2.470': {
     title: 'İş akışı: fizikî teslim veya UYAP',
     body:

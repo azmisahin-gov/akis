@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.470** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.471** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3168 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.470** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.471** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -78,6 +78,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.468 | Deliller kaynakları | “Ses” → “Deliller”; paket fizikî kaleme bağlanır; UYAP ortam türü; manuel “Diğer kaynak” |
 | v2.469 | Kaynak özeti | Fizikî kalem (bağlı/bağsız), dijital ortam, kayıt kaynak dağılımı; kayıt başlığında “Kaynak: …” |
 | v2.470 | UYAP akışı | İş akışı 2. adım “Fizikî teslim / UYAP”; UYAP-only dosyada 3–4. adımlar UYAP der |
+| v2.471 | Deşifre üstte | Kaynaklar “Kaynakları yönet” diyaloğunda; kayıt listesi + deşifre tam yükseklikte |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

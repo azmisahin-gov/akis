@@ -1405,22 +1405,15 @@ input::placeholder, textarea::placeholder {
     min-height: 0;
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
-    /* v2.468 — Üç satır: (1) kaynak kartları, (2) delil envanteri,
-       (3) kayıt listesi + detay. Yeni kaynak şeridi ızgaraya açıkça yerleşir;
-       örtük satıra düşüp düzeni bozmaz. */
-    grid-template-rows: auto auto minmax(0, 1fr);
+    /* v2.471 — İki satır: (1) kompakt kaynak araç çubuğu, (2) kayıt listesi +
+       detay. Kaynak kartları ve envanter diyalogdadır; deşifre alanı üstte. */
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 8px;
     overflow: hidden !important; /* v2.129: overflow:visible !important */
   }
-  #view-audio > .source-strip { grid-column: 1 / -1; grid-row: 1; margin: 0; }
-  /* Delil envanteri (v2.216): dosya ağacı derin ve geniş; TAM GENİŞLİK üst
-     satırda durur. Kapalıyken tek satırlık özet; açılınca ağaç okunaklı olur. */
-  #view-audio > .delil-inventory {
-    grid-column: 1 / -1; grid-row: 2;
-    margin: 0; min-height: 0;
-  }
+  #view-audio > .source-toolbar { grid-column: 1 / -1; grid-row: 1; margin: 0; }
   #view-audio > .panel:not(.detail-panel) {
-    grid-column: 1; grid-row: 3;
+    grid-column: 1; grid-row: 2;
     min-height: 0; overflow: auto; margin: 0;
   }
   /* v2.142 — Kayıt sütunu: başlık GÖRÜNÜR (kullanıcı devtools'ta fark etti),
@@ -1434,7 +1427,7 @@ input::placeholder, textarea::placeholder {
   #view-audio > .panel:not(.detail-panel) .panel-heading h3 { font-size: var(--fs-xs); margin: 0; }
 
   #view-audio > .detail-panel {
-    grid-column: 2; grid-row: 3;
+    grid-column: 2; grid-row: 2;
     min-height: 0; overflow: hidden;
     display: flex; flex-direction: column; margin: 0;
   }

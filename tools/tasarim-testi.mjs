@@ -1623,6 +1623,8 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   check('paket kaleme otomatik bağlanır', /linkPhysicalItemToDisk\(c, opts\.physicalItemId/.test(appJs));
   check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
   check('kaynak özeti kabı', /id="sourceSummary"/.test(html));
+  check('kaynak araç çubuğu', /id="sourceToolbarSummary"/.test(html) && /id="openSourcesBtn"/.test(html));
+  check('kaynak diyaloğu', /id="sourcesDialog"/.test(html) && /id="closeSources"/.test(html));
   check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
   check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(html));
 }
@@ -1752,24 +1754,24 @@ console.log('\n[2bm] Masaüstü ızgarası: delil envanteri kendi satırında (v
   // sağ sütun içeriğinden aşağı inmez (ezme değil, panel kaydırır).
   const rl = read('assets/reading-layer.css').replace(/\/\*[\s\S]*?\*\//g, '');
   check(
-    'üç satırlı ızgara (kaynak · envanter · liste)',
-    /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*auto\s+auto\s+minmax\(0,\s*1fr\)/.test(rl)
+    'iki satırlı ızgara (araç çubuğu · kayıt/detay)',
+    /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\)/.test(rl)
   );
   check(
-    'envanter tam genişlik 2. satırda',
-    /#view-audio > \.delil-inventory\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*2/.test(rl)
+    'kaynaklar diyalogda',
+    /id="sourcesDialog"[\s\S]*id="delilInventory"/.test(html)
   );
   check(
-    'kaynak şeridi 1. satırda tam genişlik',
-    /#view-audio > \.source-strip\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
+    'kaynak araç çubuğu 1. satırda tam genişlik',
+    /#view-audio > \.source-toolbar\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
   );
   check(
-    'kayıt listesi 3. satırda',
-    /#view-audio > \.panel:not\(\.detail-panel\)\s*\{[^}]*grid-row:\s*3/.test(rl)
+    'kayıt listesi 2. satırda',
+    /#view-audio > \.panel:not\(\.detail-panel\)\s*\{[^}]*grid-row:\s*2/.test(rl)
   );
   check(
-    'detay paneli 3. satırda (tam yükseklik)',
-    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*3/.test(rl)
+    'detay paneli 2. satırda (tam yükseklik)',
+    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*2/.test(rl)
   );
   check(
     'detay sağ sütunu içeriğinden aşağı inmez (örtüşme yok)',
