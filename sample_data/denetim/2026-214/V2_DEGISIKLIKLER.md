@@ -17,6 +17,17 @@ düzeltmeleri ve her düzeltmenin kanıtını gösterir.
 | 10 | “Şüpheli bölüm hangisi?” sorusu yanıtsızdı. | **Düzeltildi.** Kayıt 3’ün ilk bölümü (00:00:00.100–00:00:03.137) perde ölçümünde şüpheli; kimlik değerlendirmesinde kullanılmadı. | `report.limitationsText`; `dogrula.sh` “şüpheli olarak işaretlenmiştir”. |
 | 11 | Kronoloji tablosu “tarih sırasıyla” diyordu ama karışık saat dilimleri (bazı +03:00, bazı yerel) nedeniyle sıra bozuluyordu. | **Düzeltildi.** Tüm fizikî/kronoloji zamanları +03:00; tablo artık 09:00 → 09:30 → 10:10 → 12.11 → 24.11 sırasında. | `case.json` → `physicalFile.*At`, `caseChronologyRows`; `birim` “kronoloji teslim < edinim” ve “kronoloji edinim < iade”. |
 
+
+## İkinci tur (bağımsız denetim) düzeltmeleri
+
+| # | İkinci tur bulgusu | V2 durumu | Kanıt |
+|---|---|---|---|
+| R1 | 10.11.2026 teslim/açma tutanakları 24.11.2026 iade durumunu taşıyordu. | **Düzeltildi (v2.462).** Teslim/açma tutanaklarında İADE sütunu yok; iade yalnız iade tutanağında ve ana raporun teslim/iade bölümünde. | `physicalTutanakItemTable(c,false)`; `birim` “teslim tutanağında İADE sütunu YOK”. |
+| R2 | Aynı M-4 mührü USB, zarf ve CD’ye ayrı ayrı yazılmış; iade tutanağında M-4 yoktu. | **Düzeltildi.** Materyallerin kendi mühürleri korunur (`newSeal` boş); dış zarf M-4 yalnız packaging ve iade tablosunda. | `physicalReturnRows` “Yeni mühür / ambalaj no”; `case.json` `physicalFile.items[].newSeal=''`. |
+| R3 | Perde değerleri konuşmacı eşleştirmesini desteklemiyor; K3 perde belirsiz. | **Açıkça sınırlandı.** Perde kimlik/eşleştirme kanıtı sayılmadı; K1’de iki konuşmacı arasındaki 1,7 Hz farkın ayrıştırıcı olmadığı yazıldı. | `report.limitationsText`, `speakers[p2].notes`. |
+| R4 | Gürültü tabanı 0 / SNR “sonsuz”; K3 dar bant; spektrogram beyanı. | **Açıklandı.** Dijital sıfır oranı, “sonsuz” SNR’nin akustik gürültü yokluğu olmadığı, K3’ün dar bant olduğu yazıldı; spektrogram beyanı kaldırıldı. | `report.limitationsText`; `spectrogramReviewed=false`. |
+| R5 | Üst yazı ilgi tarihi 10.11, rapor 20.10; erişim zamanları edinimden önce; dosya adı tarihi açıklanmamış. | **Düzeltildi.** `assignment.date=20.10.2026`; erişim zamanları 09:30/10:10; README’de üretim tarihi notu. | `case.json assignment.date`, `origin.fileTimes.accessedAt`; `OKUBENI.md`. |
+
 ## İlk denetimde “0 / 4 iade” görünmesinin nedeni
 
 İki ayrı sorun birleşmişti:

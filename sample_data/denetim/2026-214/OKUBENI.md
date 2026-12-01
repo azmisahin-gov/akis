@@ -63,6 +63,9 @@ kapatıldı. Yeniden denetim talimatı `denetim/05_DENETIM_TALIMATI.md`, öz den
 **İmza notu:** PDF çıktısı imzasız örnek nüshadır; ıslak/e-imza asıl nüshada
 aranır. Uygulama e-imza üretmez.
 
+**Tarih notu:** Dosya adlarındaki `2026-12-01`, paketin üretim/indirme tarihidir;
+rapor tarihi **26.11.2026**’dır.
+
 ## Doğrulama
 
 ```bash
@@ -97,4 +100,4 @@ Bu betik:
 node tools/denetim-ornek-uret.mjs
 ```
 
-Uygulama sürümü: **v2.461** · Örnek sürümü: **v2** (denetim düzeltmeleri) · Üretim: 2026-12-01
+Uygulama sürümü: **v2.462** · Örnek sürümü: **v2** (denetim düzeltmeleri) · Üretim: 2026-12-01

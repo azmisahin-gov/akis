@@ -733,6 +733,7 @@ kararlar **bağlayıcıdır**; ilgili bölüm sürümünde uygulanır.
 | v2.459 | **notationKey** — Gösterim anahtarı bölümü | **uygulandı** |
 | v2.460 | **legalBasis** — Hukuki dayanak bölümü | **uygulandı** |
 | v2.461 | **signature** — İmza ve alt bilgi bölümü | **uygulandı** |
+| v2.462 | **handoverRecord** — teslim/açma tutanağında iade sütunu yok; iade mührü | **uygulandı** |
 | — | **Tur tamamlandı** — #4→#27 | — |
 
 **v2.431 kararı:** künye ayrı bölümdür; anahtar `identity` (eski `kunye` anahtarı

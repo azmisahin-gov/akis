@@ -259,10 +259,12 @@ Object.assign(c, {
   team: [{ id: 'tm1', name: 'Örnek Bilirkişi', role: 'expert', registryNo: 'B-1234', institution: '', email: '', phone: '', organization: 'Antalya Bilirkişilik Bölge Kurulu' }],
   speakers: [
     { id: 'p1', code: 'K1', label: 'Deniz Aras', name: 'Deniz Aras', role: 'complainant', gender: 'female', ageRange: '30-40', notes: 'Her iki kayıtta da konuşan kişi (tarafımca yapılan eşleştirme).', verifiedAt: '2026-11-15T09:30:00+03:00', verifiedBy: 'Örnek Bilirkişi' },
-    { id: 'p2', code: 'K2', label: 'Mert Yalçın', name: 'Mert Yalçın', role: 'defendant', gender: 'male', ageRange: '40-50', notes: 'Kayıt 1 ve 3’te konuşan kişi (tarafımca yapılan eşleştirme).', verifiedAt: '', verifiedBy: '' }
+    { id: 'p2', code: 'K2', label: 'Mert Yalçın', name: 'Mert Yalçın', role: 'defendant', gender: 'male', ageRange: '40-50', notes: 'Kayıt 1, 2 ve 3’teki ev sahibi; eşleştirme konuşma bağlamı ve beyanlara dayanır, perde tek başına kullanılmadı.', verifiedAt: '', verifiedBy: '' }
   ],
   mergeLog: []
 });
+
+c.assignment = { ...(c.assignment || {}), date: c.assignmentDate };
 
 // --- materyaller ----------------------------------------------------------
 function baseMaterial(id, origin, segments, speakers) {
@@ -284,8 +286,8 @@ function baseMaterial(id, origin, segments, speakers) {
     transcribedAt: AT.transcribe,
     transcribedWithModel: 'İnsan denetimli deşifre',
     asrAt: AT.transcribe,
-    spectrogramReviewed: id === 'm1',
-    spectrogramReviewedAt: id === 'm1' ? '2026-11-13T14:00:00+03:00' : '',
+    spectrogramReviewed: false,
+    spectrogramReviewedAt: '',
     origin,
     segments,
     speakers,
@@ -369,7 +371,7 @@ const m1 = baseMaterial('m1', {
   mediumType: 'usb', mediumLabel: 'KINGSTON-DT1', deliveredBy: 'Zabıt Kâtibi Ayşe Yılmaz', deliveredByRegistry: '',
   deliveredAt: '2026-11-10', deliveryPlace: 'Antalya 4. Asliye Hukuk Mahkemesi',
   recordingDevice: 'Cep telefonu (bilirkişi beyanı)', recordingAt: '2025-12-01',
-  fileTimes: { createdAt: '2025-12-01T14:20:00+03:00', modifiedAt: '2025-12-01T14:20:00+03:00', accessedAt: '2026-11-10T09:20:00+03:00' },
+  fileTimes: { createdAt: '2025-12-01T14:20:00+03:00', modifiedAt: '2025-12-01T14:20:00+03:00', accessedAt: '2026-11-10T09:30:00+03:00' },
   embedded: { source: 'WAV INFO', recordingAt: '2025-12-01 14:20:00', encodingAt: '', releaseAt: '', software: 'VoiceRecorder 3.2', readAt: AT.read, reader: 2 },
   deviceInfo: ''
 }, m1seg, m1sp);
@@ -379,7 +381,7 @@ const m2 = baseMaterial('m2', {
   mediumType: 'usb', mediumLabel: 'KINGSTON-DT1', deliveredBy: 'Zabıt Kâtibi Ayşe Yılmaz', deliveredByRegistry: '',
   deliveredAt: '2026-11-10', deliveryPlace: 'Antalya 4. Asliye Hukuk Mahkemesi',
   recordingDevice: 'Cep telefonu (bilirkişi beyanı)', recordingAt: '2025-12-05',
-  fileTimes: { createdAt: '2025-12-05T16:10:00+03:00', modifiedAt: '2025-12-05T16:10:00+03:00', accessedAt: '2026-11-10T09:21:00+03:00' },
+  fileTimes: { createdAt: '2025-12-05T16:10:00+03:00', modifiedAt: '2025-12-05T16:10:00+03:00', accessedAt: '2026-11-10T09:30:00+03:00' },
   embedded: { source: 'WAV INFO', recordingAt: '2025-12-05 16:10:00', encodingAt: '', releaseAt: '', software: 'VoiceRecorder 3.2', readAt: AT.read, reader: 2 },
   deviceInfo: ''
 }, m2seg, m2sp);
@@ -484,9 +486,9 @@ const physicalFile = {
   newSeal: 'M-4', closingNote: 'Materyaller iade edildi; zarf yeniden mühürlendi.',
   handover: { delivered: true, at: '2026-11-10T09:00:00+03:00', deliveredBy: 'Zabıt Kâtibi Ayşe Yılmaz', receivedBy: 'Örnek Bilirkişi', folders: '1', pages: '214', condition: 'sağlam', indexDelivered: 'yes', indexNote: '', note: '' },
   items: [
-    { id: 'pf1', type: 'usb', label: 'KINGSTON-DT1', serial: 'SN-001', capacity: '32 GB', seal: 'M-1', condition: 'sağlam', related: true, materialId: 'm1', diskId: 'dk-usb', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-4', closingNote: 'Kayıt 1 ve 2 bu ortamdan alınmıştır.', returned: true, returnSeal: 'M-1', returnCondition: 'sağlam', note: 'Kayıt 1 ve 2 bu ortamdan alınmıştır.' },
-    { id: 'pf2', type: 'sealed_envelope', label: 'ZARF-1', serial: 'Z-1', capacity: '', seal: 'M-2', condition: 'sağlam', related: true, materialId: 'm3', diskId: 'dk-cd', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-4', closingNote: 'CD iade edildi.', returned: true, returnSeal: 'M-2', returnCondition: 'sağlam', note: 'İçinde CD-1 bulunmaktadır.' },
-    { id: 'pf3', type: 'cd', label: 'CD-1', serial: 'CD-1', capacity: '700 MB', seal: 'M-2', condition: 'sağlam', related: true, materialId: 'm3', diskId: 'dk-cd', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: 'M-4', closingNote: 'Kayıt 3 bu ortamdan alınmıştır.', returned: true, returnSeal: 'M-2', returnCondition: 'sağlam', note: 'Kayıt 3 bu ortamdan alınmıştır.' },
+    { id: 'pf1', type: 'usb', label: 'KINGSTON-DT1', serial: 'SN-001', capacity: '32 GB', seal: 'M-1', condition: 'sağlam', related: true, materialId: 'm1', diskId: 'dk-usb', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: '', closingNote: 'Kayıt 1 ve 2 bu ortamdan alınmıştır.', returned: true, returnSeal: 'M-1', returnCondition: 'sağlam', note: 'Kayıt 1 ve 2 bu ortamdan alınmıştır.' },
+    { id: 'pf2', type: 'sealed_envelope', label: 'ZARF-1', serial: 'Z-1', capacity: '', seal: 'M-2', condition: 'sağlam', related: true, materialId: 'm3', diskId: 'dk-cd', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: '', closingNote: 'CD iade edildi.', returned: true, returnSeal: 'M-2', returnCondition: 'sağlam', note: 'İçinde CD-1 bulunmaktadır.' },
+    { id: 'pf3', type: 'cd', label: 'CD-1', serial: 'CD-1', capacity: '700 MB', seal: 'M-2', condition: 'sağlam', related: true, materialId: 'm3', diskId: 'dk-cd', opened: true, closedAt: '2026-11-24T16:00:00+03:00', closedBy: 'Örnek Bilirkişi', newSeal: '', closingNote: 'Kayıt 3 bu ortamdan alınmıştır.', returned: true, returnSeal: 'M-2', returnCondition: 'sağlam', note: 'Kayıt 3 bu ortamdan alınmıştır.' },
     { id: 'pf4', type: 'document', label: 'Dizi pusulası', serial: '', capacity: '', seal: '', condition: 'sağlam', related: false, materialId: '', opened: false, returned: true, returnSeal: '', returnCondition: 'sağlam', note: '' }
   ],
   returned: true,
@@ -518,7 +520,7 @@ c.report = {
   layout: { order, parent: {} },
   titles: { speakerDurations: 'KONUŞMACI SÜRELERİ (KAYIT BAZINDA)' },
   blocks: [
-    { id: 'b1', title: 'TEKNİK NOT', text: 'CD ortamındaki ses dosyası, mühürlü zarf açıldıktan sonra salt-okunur bağlantıyla kopyalanmıştır. Zarf mührü M-2 olarak kayıtlıdır; kopyalama sonrası zarf yeniden M-4 mührüyle kapatılmıştır. Bu not, rapor gövdesindeki ölçümleri değiştirmez.', on: true },
+    { id: 'b1', title: 'TEKNİK NOT', text: 'CD ortamındaki ses dosyası, mühürlü zarf açıldıktan sonra salt-okunur bağlantıyla kopyalanmıştır. Zarf mührü M-2 olarak kayıtlıdır; iade sırasında 24.11.2026 16:00’da dış zarf M-4 mührüyle yeniden kapatılmıştır. Bu not, rapor gövdesindeki ölçümleri değiştirmez.', on: true },
     { id: 'b2', title: 'ZAMAN VE KAPSAM NOTU', text: 'Kayıt 1: 00:00:27.000–00:00:29.000 arasında konuşma yoktur. Kayıt 2: 00:00:14.000–00:00:18.000 arasında konuşmalar üst üste biner; bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiştir. Kayıt 3: bölüm sınırları 00:00:03.137’de bitişik olacak şekilde düzeltilmiş; çakışma yoktur. Kapsam boşlukları ve zaman sorunları bu notta ve sınırlılıklar bölümünde gösterilmiştir.', on: true }
   ],
   includeEmbedded: true,
@@ -526,7 +528,7 @@ c.report = {
   speakerMethod: true,
   impartiality: 'Bu raporda yer alan görüşler, tarafıma teslim edilen kayıtlar ve teknik ölçümlerle sınırlıdır; taraflardan hiçbirinin menfaatine göre düzenlenmemiştir.',
   methodText: 'İnceleme kapsamında tarafıma teslim edilen fizikî dosya ve dijital ortamlar ayrı ayrı kayıt altına alındı. USB ve CD ortamlarındaki ses dosyaları, teslim tutanağındaki seri ve mühür bilgileriyle eşleştirildi. USB ortamı donanım write-blocker ile salt-okunur bağlandı; CD-ROM salt-okunur sürücüde okundu. Orijinal ortamlar korunarak çalışma kopyaları üzerinde inceleme yürütüldü.\n\nKayıtların dosya bütünlüğü SHA-256 özetiyle doğrulandı; özetler delil paketindeki manifestle karşılaştırıldı. Deşifre sırasında konuşmalar 10 ms çözünürlüklü zaman aralıklarına ayrıldı; konuşmacılar kayıt içi S1/S2 kodlarıyla gösterildi. Duyulmayan veya belirsiz bölümler tahminle tamamlanmadı; her biri kontrol durumuyla işaretlendi. Üst üste binen konuşmalarda yalnız baskın konuşmacının sözleri yazıya geçirildi; diğer konuşmacının sözleri çözümlenemedi.\n\nSes düzeyi, tepe kırpılma, gürültü tabanı ve sessizlik oranı kayıt örneklerinden ölçüldü; tepe/RMS dBFS, kırpılma örnek oranı ve sessizlik 20 ms RMS pencereleriyle hesaplandı. Perde ölçümü 200 ms pencerelerde otokorelasyonla yapıldı. Konuşmacı eşleştirmesi yalnız perde ölçümüne dayanmaz; kayıt bağlamı, konuşma sırası ve taraf beyanları birlikte değerlendirildi. Bu bir adli ses kimliklendirmesi (56.11) değildir; kimlik tespiti yapılmamıştır. Ölçümler kalibre edilmiş ses basınç düzeyi (dB SPL) değildir; dosya içi dBFS değerleridir. Teknik sınırlılıklar, ilgili kayıt ve zaman aralıklarıyla birlikte ayrı bölümde açıklandı.',
-  limitationsText: 'İkinci kayıt cep telefonuyla, dar bantta alınmıştır; 14–18. saniyeler arasında konuşmalar üst üste biner. Bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiş; diğer konuşmacının sözleri çözümlenememiştir. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır. Üçüncü kayıt sesli mesaj olarak iletilmiştir; karşı tarafın doğrudan konuşması yerine kayda bırakılmış beyan niteliğindedir.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır. Konuşmacı eşleştirmesi kayıt içi etiketlerin tutarlılığıyla sınırlıdır; adli ses kimliklendirmesi (56.11) kapsamında kimlik tespiti yapılmamıştır. Kayıt 3’ün ilk bölümü (00:00:00.100–00:00:03.137) perde ölçümünde şüpheli olarak işaretlenmiştir; kısa bölüm ve sesli mesaj koşulları nedeniyle bu ölçüm kimlik değerlendirmesinde kullanılmamıştır.',
+  limitationsText: 'İkinci kayıt cep telefonuyla alınmıştır; üçüncü kayıt sesli mesaj olarak dar bantta (P95 773 Hz) alınmıştır. İkinci kayıtta 14–18. saniyeler arasında konuşmalar üst üste biner; bu aralıkta yalnız baskın konuşmacının sözleri yazıya geçirilmiş, diğer konuşmacının sözleri çözümlenememiştir. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır. Konuşmacı eşleştirmesi kayıt içi etiketlerin tutarlılığıyla sınırlıdır; adli ses kimliklendirmesi (56.11) kapsamında kimlik tespiti yapılmamıştır. Kayıt 3’ün ilk bölümü (00:00:00.100–00:00:03.137) perde ölçümünde şüpheli olarak işaretlenmiştir; kısa bölüm ve sesli mesaj koşulları nedeniyle bu ölçüm kimlik değerlendirmesinde kullanılmamıştır.\n\nKayıtlarda 20 ms pencerelerin yaklaşık altıda biri tam dijital sıfırdır; bu nedenle gürültü tabanı 0 ve SNR “sonsuz” görünmektedir. Bu, akustik gürültünün yokluğu değil, dijital sessizliktir. Perde ölçümü kimlik/eşleştirme kanıtı değildir; kayıt 1’de iki konuşmacının perde farkı 1,7 Hz olup ayrıştırıcı değildir.',
   conclusionText: 'İncelenen üç kayıtta kiracı Deniz Aras ile ev sahibi Mert Yalçın arasındaki depozito hesabı, boya ve temizlik masrafı, anahtar teslimi ve ödeme takvimi konuşulmaktadır. Kiracı, daireyi iki ay önce teslim ettiğini ve yazılı hesap istediğini belirtmiştir. Ev sahibi, boya ve temizlik için üç bin lira kesinti yaptığını ve kalan tutarı cuma gününe kadar göndereceğini söylemiştir.\n\nBirinci kayıtta hesabın gönderilmesine ilişkin ifade belirsiz okuma olarak işaretlenmiştir; üçüncü kayıtta ise “cuma gününe kadar” ifadesi açıkça yer almaktadır. Ancak takvimde hangi tarihe karşılık geldiği kayıtlarda belirtilmemiştir. Bu nedenle kesin bir ödeme tarihi yazılmamıştır.\n\nBu raporda hukuki değerlendirme yapılmamış; yalnız kayıtlarda yer alan beyanlar ve teknik ölçümler aktarılmıştır.',
   tech: {
     workstation: 'Dell OptiPlex 7010 · Intel Core i7 · 32 GB RAM',
@@ -555,7 +557,7 @@ c.letter = {
 };
 c.letterAnnexes = [
   { id: 'la1', kind: 'report' },
-  { id: 'la2', kind: 'custom', title: 'EK-2 DİZİ PUSULASI ÖZETİ', content: 'Dizi pusulası 10.11.2026 tarihinde teslim alınmıştır. Fizikî dosya 214 sayfa, USB bellek KINGSTON-DT1 (SN-001) ve mühürlü zarf içinde CD-1 olarak kayıtlıdır. Ayrıntı, teslim ve iade tutanağında yer alır.' }
+  { id: 'la2', kind: 'custom', title: 'DİZİ PUSULASI ÖZETİ', content: 'Dizi pusulası 10.11.2026 tarihinde teslim alınmıştır. Fizikî dosya 214 sayfa, USB bellek KINGSTON-DT1 (SN-001) ve mühürlü zarf içinde CD-1 olarak kayıtlıdır. Ayrıntı, teslim ve iade tutanağında yer alır.' }
 ];
 
 // --- normalize + yaz ------------------------------------------------------

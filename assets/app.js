@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.461';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.461';
-import { HELP_HTML } from './help-content.js?v=2.461';
+} from './schema.js?v=2.462';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.462';
+import { HELP_HTML } from './help-content.js?v=2.462';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.461';
+const APP_VERSION = '2.462';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -293,7 +293,7 @@ const REPORT_TEXT = {
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   chronologyHeading: 'DELİL ZİNCİRİ KRONOLOJİSİ',
   chronologyIntro:
-    'Teslim, açma, edinim, çözümleme, rapor ve iade olayları tarih sırasıyla aşağıdadır. Yalnız kayıtlı tarih/saatler yazılır; eksik zaman “—” görünür.',
+    'Teslim, açma, edinim, çözümleme ve iade olayları tarih sırasıyla aşağıdadır. Yalnız kayıtlı tarih/saatler yazılır; eksik zaman “—” görünür.',
   chronologyHeaders: ['ZAMAN', 'OLAY', 'YAPAN', 'KAYIT / BELGE', 'AYRINTI'],
   materialLogHeading: 'KAYIT BAZINDA İŞLEM GÜNLÜĞÜ',
   packagingIntro:
@@ -467,6 +467,10 @@ Object.assign(REPORT_TEXT, {
   physicalOpeningHeaders: ['KONU', 'KAYIT'],
   physicalIntro:
     'Aşağıdaki kayıt, tarafıma fizikî olarak teslim edilen dava dosyası ve materyaller ile inceleme sonunda yapılan iadeyi gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
+  physicalHandoverIntro:
+    'Aşağıdaki kayıt, tarafıma fizikî olarak teslim edilen dava dosyası ve materyalleri gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
+  physicalReturnIntro:
+    'Aşağıdaki kayıt, inceleme sonunda fizikî olarak iade edilen dava dosyası ve materyalleri gösterir. Dosya içeriği tek tek sayılmadıysa bu durum açıkça yazılır; sayılmadığı hâlde sayılmış gibi gösterilmez. Materyallerin içeriği bu bölümün kapsamı dışındadır.',
   physicalHandoverHeading: 'Fizikî dosya teslimi',
   physicalReturnHeading: 'Fizikî dosya iadesi',
   physicalItemsHeading: 'Teslim alınan fizikî materyaller',
@@ -16959,6 +16963,7 @@ function physicalReturnRows(c) {
         (counts.missing ? ` · ${counts.missing} İADE EDİLMEDİ` : '')
     ]);
   }
+  if (pf.newSeal) rows.push(['Yeni mühür / ambalaj no', pfText(pf.newSeal)]);
   if (r.differences) rows.push(['Farklılık / eksiklik / hasar', pfText(r.differences)]);
   if (r.note) rows.push(['Not', pfText(r.note)]);
   if (counts.missing) rows.push(['Uyarı', REPORT_TEXT.physicalMissingWarning]);
@@ -17058,6 +17063,16 @@ function physicalItemRows(c) {
     ];
   });
 }
+// v2.462 — TESLİM/AÇMA TUTANAĞI GEÇMİŞE DÖNÜK İADE GÖSTERMEZ.
+// İade sütunu yalnız iade tutanağında ve ana raporun teslim/iade bölümünde
+// bulunur; 10.11.2026 tarihli teslim/açma tutanağı 24.11.2026 iade durumunu
+// taşıyamaz.
+function physicalTutanakItemTable(c, includeReturn) {
+  const rows = physicalItemRows(c);
+  if (includeReturn) return { headers: REPORT_TEXT.physicalItemHeaders, rows };
+  const headers = REPORT_TEXT.physicalItemHeaders.slice(0, 7);
+  return { headers, rows: rows.map((r) => r.slice(0, 7)) };
+}
 function physicalSignatureTable(c, kind) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   if (kind === 'opening') {
@@ -17148,10 +17163,10 @@ function physicalTutanakBlocks(c, kind) {
       headers: REPORT_TEXT.physicalOpeningHeaders,
       rows: physicalOpeningRows(c)
     });
-    const oItems = physicalItemRows(c);
+    const oItems = physicalTutanakItemTable(c, false);
     blocks.push(
-      oItems.length
-        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: REPORT_TEXT.physicalItemHeaders, rows: oItems }
+      oItems.rows.length
+        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: oItems.headers, rows: oItems.rows }
         : { kind: 'para', text: REPORT_TEXT.physicalNoItems }
     );
     const oSig = physicalSignatureTable(c, 'opening');
@@ -17160,23 +17175,23 @@ function physicalTutanakBlocks(c, kind) {
     return blocks;
   }
   if (kind === 'return') {
-    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalIntro });
+    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalReturnIntro });
     blocks.push({ kind: 'table', title: REPORT_TEXT.physicalHandoverHeading, headers: REPORT_TEXT.physicalHandoverHeaders, rows: physicalHandoverRows(c) });
-    const itemRows = physicalItemRows(c);
+    const itemRows = physicalTutanakItemTable(c, true);
     blocks.push(
-      itemRows.length
-        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: REPORT_TEXT.physicalItemHeaders, rows: itemRows }
+      itemRows.rows.length
+        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: itemRows.headers, rows: itemRows.rows }
         : { kind: 'para', text: REPORT_TEXT.physicalNoItems }
     );
     blocks.push({ kind: 'table', title: REPORT_TEXT.physicalReturnHeading, headers: REPORT_TEXT.physicalReturnHeaders, rows: physicalReturnRows(c) });
   } else {
-    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalIntro });
+    blocks.push({ kind: 'para', text: REPORT_TEXT.physicalHandoverIntro });
     blocks.push({ kind: 'table', title: REPORT_TEXT.physicalHandoverHeading, headers: REPORT_TEXT.physicalHandoverHeaders, rows: physicalHandoverRows(c) });
     if (pf.handover.indexDelivered === 'no') blocks.push({ kind: 'para', text: REPORT_TEXT.physicalNoIndexWarning });
-    const itemRows = physicalItemRows(c);
+    const itemRows = physicalTutanakItemTable(c, false);
     blocks.push(
-      itemRows.length
-        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: REPORT_TEXT.physicalItemHeaders, rows: itemRows }
+      itemRows.rows.length
+        ? { kind: 'table', title: REPORT_TEXT.physicalItemsHeading, headers: itemRows.headers, rows: itemRows.rows }
         : { kind: 'para', text: REPORT_TEXT.physicalNoItems }
     );
   }
@@ -26520,6 +26535,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.462': {
+    title: 'Teslim/açma tutanağı geçmişe dönük iade göstermez',
+    body:
+      'Ayrı teslim ve zarf açma tutanakları artık 24.11.2026 iade durumunu taşımaz; iade sütunu yalnız iade tutanağında ve ana raporun teslim/iade bölümünde görünür. İade tablosuna “Yeni mühür / ambalaj no” satırı eklendi; dış zarfın M-4 mührü iade tutanağında görünür. Kronoloji girişi artık “rapor” olayını vaat etmez.'
+  },
   '2.461': {
     title: 'İmza: DOCX varsayılan adı tek kaynak',
     body:

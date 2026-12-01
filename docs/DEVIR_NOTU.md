@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.461** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3125 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.462** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3130 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.461** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.462** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:

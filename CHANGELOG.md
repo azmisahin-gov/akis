@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.461.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.462.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.462 — Teslim/açma tutanağı geçmişe dönük iade göstermez
+
+**KULLANICI NE GÖRECEK:** Ayrı **teslim** ve **zarf açma** tutanakları artık 24.11.2026 tarihli iade durumunu taşımaz; “İADE” sütunu yalnız **iade tutanağında** ve ana raporun teslim/iade bölümünde görünür. İade tablosuna “Yeni mühür / ambalaj no” satırı eklendi; dış zarfın M-4 mührü iade tutanağında okunur. Kronoloji girişi artık “rapor” olayını vaat etmez.
+
+- **Tutanak:** `physicalTutanakItemTable(c, false)` teslim/açma tutanağında iade sütununu çıkarır.
+- **İade:** `physicalReturnRows` yeni mühür satırını basar.
+- **Dil:** kronoloji girişi yalnız gerçekten gösterilen olayları sayar.
+- **Kanıt:** `birim` (3130), `rapor`, `sema`, `tasarim`, `surum` yeşil.
+- **Sınır:** ana raporun teslim/iade bölümü ve diğer bölümler değişmez.
 
 ## v2.461 — İmza: DOCX varsayılan adı tek kaynak
 

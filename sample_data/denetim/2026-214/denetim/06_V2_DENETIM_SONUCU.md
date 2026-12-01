@@ -24,6 +24,17 @@ gösterir. Otomatik kanıt: `denetim/dogrula.sh`.
 - `dogrula.sh` ilgili kontrolü **GEÇTİ** verdi.
 - `V2_DEGISIKLIKLER.md` her bulgu için dosya/alan kanıtı verir.
 
+
+## İkinci tur (bağımsız denetim) sonucu
+
+| Bulgu | Durum | Not |
+|---|---|---|
+| R1 geçmişe dönük iade | **Kapandı** | Teslim/açma tutanağında İADE sütunu yok (v2.462) |
+| R2 mühür numarası | **Kapandı** | Dış zarf M-4 yalnız iade tablosunda; materyaller kendi mühründe |
+| R3 perde/eşleştirme | **Sınırlandı** | Perde kimlik kanıtı değil; 1,7 Hz fark ayrıştırıcı değil |
+| R4 gürültü/SNR/dar bant | **Açıklandı** | Dijital sıfır ve “sonsuz” SNR sınırı yazılı; K3 dar bant |
+| R5 tarih/erişim/export | **Kapandı** | İlgi 20.10; erişim 09:30/10:10; üretim tarihi notu |
+
 ## Kapanmayan / örnek sınırı olan noktalar
 
 1. **Fiziksel medya simülasyonu:** USB/CD gerçekten takılmadı; `delil.json` ve

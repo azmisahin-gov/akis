@@ -7,7 +7,7 @@
 | Mahkeme | Antalya 4. Asliye Hukuk Mahkemesi (kurgusal dosya) |
 | Bilirkişi | Örnek Bilirkişi · 56.12 · B-1234 |
 | Rapor tarihi | 26.11.2026 |
-| Üretim sürümü | AKİS **v2.461** · örnek **v2** |
+| Üretim sürümü | AKİS **v2.462** · örnek **v2** |
 | Üretim | `node tools/denetim-ornek-uret.mjs` |
 | Doğrulama | `bash denetim/dogrula.sh` |
 
@@ -36,6 +36,7 @@ denetçi bu formdan ve `OKUBENI.md` dosyasından bilir.
 | Edinim (write-blocker, kopyalama) | Simüle | `delil.json` ve `origin.acquisition` |
 | Mahkeme / kişiler / beyanlar | Kurgusal | Gerçek kişi veya dosya yok |
 | PDF imza | Örnek sınırı | İmzasız örnek nüsha; asıl nüsha ıslak/e-imzalı |
+| Dosya adı tarihi | Üretim tarihi | `2026-12-01` indirme/üretim tarihidir; rapor 26.11.2026 |
 
 ## 3. Dosya haritası
 

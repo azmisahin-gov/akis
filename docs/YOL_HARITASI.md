@@ -2,7 +2,7 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.461.**
+yazılır. **Güncel sürüm: v2.462.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
@@ -16,6 +16,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.462 — Teslim/açma tutanağı (TAMAMLANDI)
+- **Tutanak:** teslim/açma tutanağında iade sütunu yok; iade yalnız iade tutanağında.
+- **İade:** yeni mühür satırı (M-4) iade tablosunda.
+- **Nöbetçi:** `birim` (3130), `rapor`, `sema`, `tasarim`, `surum` yeşil.
 ## v2.461 — İmza ve alt bilgi bölümü (TAMAMLANDI)
 - **Tek kaynak:** DOCX `REPORT_TEXT.defaultExpert` kullanır.
 - **Kanıt:** `rapor` Senaryo 107 (alanlar, varsayılanlar, kapalı, DOCX literal).

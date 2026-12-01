@@ -1,5 +1,5 @@
 {
-  "version": "2.461",
+  "version": "2.462",
   "case": {
     "id": "case-denetim-2026-214",
     "court": "Antalya 4. Asliye Hukuk Mahkemesi",
@@ -290,36 +290,36 @@
   ],
   "outputs": {
     "rapor.html": {
-      "size": 381543,
-      "sha256": "66ecfc702afcc6776271836fe1ae4c91bd666f4f7e20a219fd2ffb59dd3a7204"
+      "size": 381988,
+      "sha256": "d7f30cec4e446f92edb5c5174b8c9509ec75f6701f4d83c25df2f850a7f90b90"
     },
     "rapor.docx": {
-      "size": 471551,
-      "sha256": "6882d0024c97ada8ace54226549a3cff3835418bf56b53819d734b9946156039"
+      "size": 473025,
+      "sha256": "1ab7959b9f9c30534e672694a1088e0ee6fc71b9048aa221794601e2c24247b5"
     },
     "rapor.udf": {
-      "size": 23630,
-      "sha256": "85dd5b0c2f94a0c1da06bf3286159b2b49bb6e2dadaa6558aa6e9490005d322b"
+      "size": 23743,
+      "sha256": "7c3378e5b8eab12e046ba20226884e45408544340def0713a4dfdc41a659ffe2"
     },
     "ust_yazi.udf": {
-      "size": 1185,
-      "sha256": "c7c61f05b6f12a96934c861270df695bfc090be1a3bfb68e1c81732fb9378df8"
+      "size": 1184,
+      "sha256": "0235aec82816748288fc13b1885520cec6619633ef08067c0d9e3f8f6ed2fccb"
     },
     "tutanak_teslim.udf": {
-      "size": 2393,
-      "sha256": "7fbe5f0a1fdce65cf6a00a0088994b60e058881b9be1f65a7bc210a99c4f7ea1"
+      "size": 2298,
+      "sha256": "128afe1101171548ef3b93c2c11a789790265927316f604d77bee91de01e4858"
     },
     "tutanak_iade.udf": {
       "size": 2698,
-      "sha256": "2cc5cd5e52d288a41256301a76d285b091c0edfbb680dbc11b5faaf07dfb3a2f"
+      "sha256": "7e0ac69160cdb1050971a15a10f253d79b4ade88725fe52193d3aa847d988812"
     },
     "tutanak_zarf_acma.udf": {
-      "size": 2273,
-      "sha256": "35ba54e7bb46ab3ad09747014033c2f79557ed412c1a94b555a5b8be1fba14cd"
+      "size": 2202,
+      "sha256": "6563e8c12dc841228ff3ad0c32744311294b64ca1ca894c05f5b3e71bd8668b8"
     },
     "belge_paketi.zip": {
-      "size": 58399,
-      "sha256": "d998aa36d75a86bad6bd7baedd0b9e107d5972143a794f93e66ad48ea17cf668"
+      "size": 58628,
+      "sha256": "82a5385a039095fe9e4eb9484d890e3f4edbf63f6f596f3ad8b24d254a41c307"
     }
   },
   "checks": [

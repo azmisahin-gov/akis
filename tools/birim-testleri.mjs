@@ -7327,6 +7327,18 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const blocksH = T.physicalTutanakBlocks(c, 'handover');
   eq('teslim tutanağında iade tablosu YOK', blocksH.some((x) => x.title === T.REPORT_TEXT.physicalReturnHeading), false);
   eq('teslim tutanağında imza tablosu var', blocksH.some((x) => x.title === 'İmzalar'), true);
+  eq('teslim tutanağı girişinde “iade” vaadi yok', /iade/i.test(String(blocksH[0] && blocksH[0].text || '')), false);
+  const hItems = blocksH.find((x) => x.title === T.REPORT_TEXT.physicalItemsHeading);
+  eq('teslim tutanağında İADE sütunu YOK', !!hItems && hItems.headers.includes('İADE'), false);
+  const blocksR = T.physicalTutanakBlocks(c, 'return');
+  const rItems = blocksR.find((x) => x.title === T.REPORT_TEXT.physicalItemsHeading);
+  eq('iade tutanağında İADE sütunu var', !!rItems && rItems.headers.includes('İADE'), true);
+  const cR = JSON.parse(JSON.stringify(c));
+  cR.physicalFile.returned = true;
+  cR.physicalFile.newSeal = 'M-9';
+  cR.physicalFile.return = { ...(cR.physicalFile.return || {}), at: '2026-12-01T10:00:00+03:00' };
+  eq('iade tablosunda yeni mühür satırı', T.physicalReturnRows(cR).some((r) => r[0] === 'Yeni mühür / ambalaj no'), true);
+  eq('kronoloji girişinde “rapor” olayı yok', /rapor ve iade/.test(T.REPORT_TEXT.chronologyIntro), false);
   const sig = T.physicalSignatureTable(c, 'handover');
   eq('imza sütunları', sig.headers.join('|'), 'TESLİM EDEN (Görevli)|TESLİM ALAN (Bilirkişi)');
   eq('imza satırı adlar', sig.rows[0][0], 'Görevli A');
