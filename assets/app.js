@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.475';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.475';
-import { HELP_HTML } from './help-content.js?v=2.475';
+} from './schema.js?v=2.476';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.476';
+import { HELP_HTML } from './help-content.js?v=2.476';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.475';
+const APP_VERSION = '2.476';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -9917,7 +9917,7 @@ function coveragePanelHtml(m) {
             `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
               `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getir">Git</button>` +
               `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı kısa süre dinlet">Dinle</button>` +
-              `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">＋ Bölüm</button></div>`
+              `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">Bölüm ekle</button></div>`
         )
         .join('')
     );
@@ -27242,10 +27242,15 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.476': {
+    title: 'Buton etiketi: “Bölüm ekle”',
+    body:
+      'Kapsam boşluğu satırındaki ve sürüm notundaki artı işaretli etiket “Bölüm ekle” oldu. Bazı yazı tiplerinde artı işareti kutu olarak görünüyordu; düz metin her yerde okunur. Davranış, veri ve rapor değişmez.'
+  },
   '2.475': {
     title: 'Kapsam boşluğu: sessiz “Git” yok, isteğe bağlı bölüm',
     body:
-      'Deşifredeki “Kapsam” panelinde her boşluk satırında Git, Dinle ve ＋ Bölüm vardır. Git oynatıcıyı aralığın başına getirir; ses yüklenmemişse sessiz kalmaz, nedenini söyler. Dinle aralığın ilk 4 saniyesini dinletip durur. ＋ Bölüm yalnız sizin isteğinizle boş bir deşifre bölümü oluşturur; metin uydurulmaz, dinleyip siz yazarsınız veya [sessizlik] etiketlersiniz. Boşluklar otomatik bölünmez; “konuşma yok” sayılmaz. Rapor ve kanıt değişmez.'
+      'Deşifredeki “Kapsam” panelinde her boşluk satırında Git, Dinle ve Bölüm ekle vardır. Git oynatıcıyı aralığın başına getirir; ses yüklenmemişse sessiz kalmaz, nedenini söyler. Dinle aralığın ilk 4 saniyesini dinletip durur. Bölüm ekle yalnız sizin isteğinizle boş bir deşifre bölümü oluşturur; metin uydurulmaz, dinleyip siz yazarsınız veya [sessizlik] etiketlersiniz. Boşluklar otomatik bölünmez; “konuşma yok” sayılmaz. Rapor ve kanıt değişmez.'
   },
   '2.474': {
     title: 'Çözümleme uyarıları türlere ayrıldı; rapor dili resmîleşti',
