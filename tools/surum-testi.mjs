@@ -251,7 +251,9 @@ const REQUIRED_TOPICS = [
   // v2.416 — metin düzeltmelerinden sonra iç kontrol.
   ['doğrulama özeti', /Doğrulama özeti|DOĞRULAMA ÖZETİ/],
   // v2.417 — çözümleme sonrası otomatik hazırlık.
-  ['otomatik hazırlık', /Otomatik ölçüm|Çözümleme sonrası hazırlık/]
+  ['otomatik hazırlık', /Otomatik ölçüm|Çözümleme sonrası hazırlık/],
+  // v2.486 — bilirkişi süreç haritası (ayrı görünüm).
+  ['süreç haritası', /Bilirkişi süreç haritası|Süreç haritası/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -401,7 +403,12 @@ const REQUIRED_IDS = [
   ['gömülü otomatik anahtarı', 'autoEmbeddedToggle'],
   // v2.483 — okuma metninde zaman aralıkları.
   ['okuma zamanı anahtarı', 'reportReadingTimeToggle'],
-  ['ön-atama anahtarı', 'autoSpeakerToggle']
+  ['ön-atama anahtarı', 'autoSpeakerToggle'],
+  // v2.486 — bilirkişi süreç haritası görünümü.
+  ['süreç görünümü', 'view-process'],
+  ['süreç haritası gövdesi', 'processBody'],
+  ['süreç haritası başlığı', 'processHero'],
+  ['süreç ilerlemesi', 'processProgress']
   // `defaultsSearch` JS ile üretilir (statik HTML'de yok); tasarim [2dv] denetler.
 ];
 for (const [label, id] of REQUIRED_IDS) {

@@ -1,10 +1,18 @@
-# Özellikler (v2.485 — mevcut durum)
+# Özellikler (v2.486 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bilirkişi süreç haritası (v2.486)
+- **Yer:** soldaki ray → **Süreç**; Özet ekranındaki **Harita →** düğmesi de açar.
+- **İçerik:** görevlendirmeden teslime 8 aşama; her aşamada “ne yapılır” listesi, çıktı belgesi ve karar kapısı.
+- **Durum:** `flowSteps`'ten gelir; tamamlanan/güncel/engelli sınıfları ve “N/8 tamam”.
+- **Şimdi:** ilk tamamlanmamış aşama üstte “ŞİMDİ” kartında; tek tıkla ilgili ekran açılır.
+- **Dikey şeritler:** zincirleme muhafaza, süre, gizlilik/KVKK, kalite kontrol.
+- **Sınır:** çalışma rehberidir; rapora girmez ve üç çıktıyı etkilemez.
 
 ## Dosya akışı görsel zaman çizgisi (v2.425)
 - **Görsel:** 8 adımı bağlayan dikey çizgi, ilerleme çubuğu, “N/8 tamam”.

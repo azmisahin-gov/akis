@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.485'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.486'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.485">
-  <link rel="stylesheet" href="assets/app.css?v=2.485">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.486">
+  <link rel="stylesheet" href="assets/app.css?v=2.486">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.485">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.486">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.485"></script>
+  <script type="module" src="assets/app.js?v=2.486"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -128,6 +128,7 @@
       </div>
       <nav class="rail-nav">
         <button class="nav-item active" data-view="overview" title="Genel görünüm" aria-label="Genel görünüm"><span class="nav-icon">▦</span><span class="rail-label">Özet</span></button>
+        <button class="nav-item" data-view="process" title="Bilirkişi süreç haritası — görevden teslime" aria-label="Bilirkişi süreç haritası"><span class="nav-icon">◈</span><span class="rail-label">Süreç</span></button>
         <button class="nav-item" id="navCase" data-goto="case" title="Dosya bilgileri ve görevlendirme (çekmece)" aria-label="Dosya bilgileri"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
         <button class="nav-item" data-view="audio" title="Delil kaynakları ve kayıtlar" aria-label="Delil kaynakları ve kayıtlar"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
         <button class="nav-item" data-view="questions" title="İnceleme ve sorular" aria-label="İnceleme ve sorular"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>
@@ -168,7 +169,7 @@
           <div class="stat-card"><span>KONTROL</span><strong id="statChecked">0%</strong><small>Denetlenen metin</small></div>
         </div>
         <div class="content-grid">
-          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">İŞ AKIŞI</div><h3>Dosya akışı</h3></div><span class="subtle-pill" id="flowProgress">0/8 tamam</span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
+          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">SÜREÇ</div><h3>Dosya akışı</h3></div><span class="panel-head-actions"><span class="subtle-pill" id="flowProgress">0/8 tamam</span><button type="button" class="mini-button" data-goto="process" title="Bilirkişi süreç haritasını aç — aşamalar, karar kapıları ve çıktı belgeleri">Harita →</button></span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
             <div class="workflow-list">
               <button class="workflow-step" data-flow-target="case"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
               <button class="workflow-step" data-flow-target="physical"><span class="step-number">02</span><span><b>Fizikî teslim / UYAP</b><small>Fizikî dosya veya elektronik erişim</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
@@ -191,6 +192,34 @@
         <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü göstergeleri (ölçülen)"></div>
       </section>
 
+      <section class="view" id="view-process">
+        <div class="section-intro">
+          <div>
+            <div class="eyebrow">SÜREÇ HARİTASI</div>
+            <h2>Bilirkişi süreç haritası</h2>
+            <p>Görevlendirme haberinden rapor teslimine kadar her aşama: ne yapılır, hangi belge doğar, hangi kapıda durulur.</p>
+          </div>
+          <span class="subtle-pill" id="processProgress">0/8 tamam</span>
+        </div>
+        <div class="process-progress" id="processProgressWrap" role="progressbar" aria-label="Süreç ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="processProgressBar"></span></div>
+        <div id="processHero" class="panel process-hero" aria-live="polite"></div>
+        <div class="process-grid">
+          <div id="processBody" class="process-timeline" aria-label="Süreç adımları"></div>
+          <aside class="process-side" aria-label="Süreci kesen şeritler">
+            <div class="panel pm-side-card">
+              <div class="eyebrow">HER ADIMDA</div>
+              <h3>Dört şerit</h3>
+              <dl class="pm-rails">
+                <div><dt>Zincirleme muhafaza</dt><dd>Kim, ne zaman, nereden, hangi araçla, hangi hash.</dd></div>
+                <div><dt>Süre</dt><dd>Görev tarihi + verilen süre = son teslim; kalan gün görünür.</dd></div>
+                <div><dt>Gizlilik / KVKK</dt><dd>Özel nitelikli veri; erişim, paylaşım ve saklama sınırı.</dd></div>
+                <div><dt>Kalite kontrol</dt><dd>İkinci göz, üç çıktı eşitliği, ölçülmeyen değer yazılmaz.</dd></div>
+              </dl>
+            </div>
+            <p class="pm-note">Bu harita çalışma rehberidir; <b>rapora girmez</b>. Durumlar veriden hesaplanır; adımları tıklama sırası belgeye yazılmaz. Bir aşama “dikkat” gösteriyorsa, o kapı kapanmadan sonraki aşamaya geçmeyin.</p>
+          </aside>
+        </div>
+      </section>
 
       <section class="view" id="view-case">
         <div class="section-intro"><div><div class="eyebrow">01 / DOSYA</div><h2>Dosya bilgileri ve görevlendirme</h2><p>Künye, taraflar ve teslim durumu. Düzenleme sağdaki çekmecede yapılır; form burada çoğaltılmaz.</p></div><span class="subtle-pill" id="casePageStatus">—</span></div>

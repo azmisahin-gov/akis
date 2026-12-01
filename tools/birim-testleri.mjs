@@ -158,7 +158,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps',
+  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -9308,6 +9308,23 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('düzey ayrı bilirkişilik değil', /ayrı bir akustik\/teknik bilirkişilik değerlendirmesi/.test(R.levelIntro), true);
   eq('düzey ölçümü isteğe bağlı', /kapatılabilir/.test(R.levelIntro), true);
   eq('düzey montaj tespiti değil', /montaj tespiti değildir/.test(R.levelIntro), true);
+}
+// [213] v2.486 — Bilirkişi süreç haritası: 8 aşama, kapılar, veriden durum.
+{
+  console.log('\n[213] Bilirkişi süreç haritası (v2.486)');
+  const c = T.emptyCaseForTest({ id: 'pm0' });
+  const stages = T.processMapStages(c);
+  eq('süreç 8 aşama', stages.length, 8);
+  eq('süreç sırası 1..8', stages.map((s) => s.n).join(','), '1,2,3,4,5,6,7,8');
+  eq('her aşamada başlık', stages.every((s) => !!s.title && s.title.length > 2), true);
+  eq('her aşamada yapılacaklar (>=2)', stages.every((s) => Array.isArray(s.does) && s.does.length >= 2), true);
+  eq('her aşamada çıktı', stages.every((s) => !!s.output), true);
+  eq('her aşamada karar kapısı', stages.every((s) => !!s.gate), true);
+  eq('hedef geçerli', stages.every((s) => ['case', 'physical', 'opening', 'audio', 'report', 'letter', 'archive'].includes(s.target)), true);
+  eq('durum akıştan gelir', stages[0].status, T.flowSteps(c)[0].status);
+  eq('ilk aşama güncel', stages[0].current, true);
+  eq('yalnız bir güncel', stages.filter((s) => s.current).length, 1);
+  eq('boş dosyada künye engelli', stages[0].blocked, true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

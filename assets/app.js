@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.485';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.485';
-import { HELP_HTML } from './help-content.js?v=2.485';
+} from './schema.js?v=2.486';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.486';
+import { HELP_HTML } from './help-content.js?v=2.486';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.485';
+const APP_VERSION = '2.486';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2266,6 +2266,7 @@ function switchView(name) {
   document.body.dataset.view = name;
   const labels = {
     overview: 'Genel görünüm',
+    process: 'Bilirkişi süreç haritası',
     case: 'Dosya bilgileri',
     audio: 'Deliller',
     questions: 'İnceleme ve sorular',
@@ -2275,7 +2276,10 @@ function switchView(name) {
   $('#topEyebrow').textContent =
     name === 'overview'
       ? 'ÇALIŞMA ALANI'
-      : `0${['overview', 'case', 'audio', 'questions', 'report'].indexOf(name)} / AKİS`;
+      : name === 'process'
+        ? 'SÜREÇ HARİTASI / AKİS'
+        : `0${['overview', 'case', 'audio', 'questions', 'report'].indexOf(name)} / AKİS`;
+  if (name === 'process') renderProcess(currentCase());
   if (name === 'case') renderCasePage(currentCase());
   if (name === 'report') {
     renderReport();
@@ -3551,6 +3555,191 @@ function renderCasePage(c) {
     `</div>`;
 }
 
+// v2.486 — Bilirkişi süreç haritası. Aşama numaraları `flowSteps` ile aynıdır;
+// DURUM tek kaynaktan (flowSteps) gelir, burada yalnız rehber metni tutulur.
+// `gate` = o aşamada durulması gereken karar kapısı; `output` = doğan belge.
+const PROCESS_STAGE_META = [
+  {
+    n: 1,
+    title: 'Künye ve görev',
+    lead: 'Görevlendirme yazısını okuyun; kapsamı, süreyi ve teslim yerini çıkarın.',
+    does: ['Mahkeme/merci, dosya no ve taraflar', 'Görevlendirme tarihi ve verilen süre', 'Uzmanlık alanı ve sicil bilgisi'],
+    output: 'Kabul veya iade beyanı · takvim',
+    gate: 'Uzmanlık alanı uymuyorsa dosya iade edilir; süre girilmezse son teslim hesaplanmaz.',
+    target: 'case'
+  },
+  {
+    n: 2,
+    title: 'Fizikî teslim / UYAP',
+    lead: 'Dosyayı fizikî olarak teslim alın veya UYAP üzerinden erişin; teslim kaydını doldurun.',
+    does: ['Kimden, ne zaman ve nerede teslim alındı', 'Zarf/ambalaj ve mühür durumu', 'Fizikî yoksa UYAP erişim kaydı'],
+    output: 'Teslim tutanağı · kaynak kaydı',
+    gate: 'UYAP erişimi fizikî teslim sayılmaz; ikisi ayrı yazılır.',
+    target: 'physical'
+  },
+  {
+    n: 3,
+    title: 'Açma ve materyal sayımı',
+    lead: 'Zarfı açın, materyali sayın ve dijital ortamı kaydedin.',
+    does: ['Zarf açma/kapatma tutanağı', 'USB, CD, DVD ve seri no', 'Kayıt listesi ve kalem eşleştirmesi'],
+    output: 'Açma tutanağı · materyal listesi',
+    gate: 'Sayım tutmuyorsa tutanağa yazın; eksik veya bağsız kalem gizlenmez.',
+    target: 'opening'
+  },
+  {
+    n: 4,
+    title: 'Delil edinme ve bütünlük',
+    lead: 'Cihazı salt-okunur alın, kopyalayın ve SHA-256 ile doğrulayın.',
+    does: ['Model, seri no ve ortam bilgisi', 'Salt-okunur veya donanım write-blocker', 'Kopya ve SHA-256 doğrulaması'],
+    output: 'Edinim kaydı · hash · envanter',
+    gate: 'Hash tutmuyorsa paket geçersizdir; orijinal dosya değiştirilmez.',
+    target: 'audio'
+  },
+  {
+    n: 5,
+    title: 'Çözümleme ve kontrol',
+    lead: 'Otomatik taslağı dinleyerek düzeltin; konuşmacıları etiketleyin.',
+    does: ['İki aşamalı dinleme', 'Bölümleme ve konuşmacı ataması', 'Onay durumu ve okuma metni'],
+    output: 'Deşifre · konuşmacı listesi',
+    gate: 'Kontrol edilmeyen deşifre onaylı sayılmaz; duyulmayan içerik tahminle tamamlanmaz.',
+    target: 'audio'
+  },
+  {
+    n: 6,
+    title: 'Ölçüm, cevap ve rapor',
+    lead: 'Ölçümleri, soruların cevabını ve gerekçeli sonucu yazın; hazırlık engellerini kapatın.',
+    does: ['Ses seviyesi, kırpılma ve sınırlılık', 'Görevlendirme sorularının cevabı', 'Bölüm düzeni, numara ve içindekiler'],
+    output: 'Rapor (UDF · DOCX · PDF)',
+    gate: 'Ölçülmeyen değer yazılmaz; engel varken rapor teslim edilmez.',
+    target: 'report'
+  },
+  {
+    n: 7,
+    title: 'Üst yazı ve teslim',
+    lead: 'Üst yazıyı hazırlayın, imzalayın ve UYAP’a yükleyin.',
+    does: ['Üst yazı ve belge ekleri', 'İmza (bilirkişinin yetkili ortamında)', 'UYAP alındı no veya teslim kaydı'],
+    output: 'İmzalı rapor · üst yazı · alındı',
+    gate: 'E-imza üretilmez ve UYAP’a gönderim uygulama tarafından yapılmaz.',
+    target: 'letter'
+  },
+  {
+    n: 8,
+    title: 'İade ve arşiv',
+    lead: 'Materyali iade edin ve dosyayı arşive alın.',
+    does: ['Materyal iade tutanağı', 'Kalan materyal kontrolü', 'Dosyayı arşivle'],
+    output: 'İade tutanağı · arşiv',
+    gate: 'İade edilmeyen materyal varsa tutanakta görünür; gizlenmez.',
+    target: 'archive'
+  }
+];
+
+// Aşama meta bilgisini `flowSteps` durumuyla birleştirir. `current` = ilk
+// tamamlanmamış aşama; `blocked` = durum metni "Eksik"/"Engel" ile başlıyor.
+function processMapStages(c) {
+  const steps = flowSteps(c);
+  const firstOpen = steps.find((s) => !s.done);
+  return PROCESS_STAGE_META.map((m) => {
+    const st = steps.find((s) => s.n === m.n) || {};
+    const status = st.status || '—';
+    return {
+      ...m,
+      status,
+      done: !!st.done,
+      blocked: /^(Eksik|Engel)/.test(String(status)),
+      current: !!firstOpen && firstOpen.n === m.n,
+      target: st.target || m.target
+    };
+  });
+}
+
+function processMapHtml(c) {
+  return processMapStages(c)
+    .map(
+      (s) =>
+        `<details class="pm-stage${s.current ? ' is-current' : ''}${s.done ? ' is-done' : ''}${s.blocked ? ' is-blocked' : ''}" id="pmStage${s.n}" data-pm-stage="${s.n}"${s.current ? ' open aria-current="step"' : ''}>` +
+        `<summary class="pm-sum">` +
+        `<span class="pm-num">${String(s.n).padStart(2, '0')}</span>` +
+        `<span class="pm-main"><b>${esc(s.title)}</b><small>${esc(s.lead)}</small></span>` +
+        `<span class="pm-state" id="pmState${s.n}">${esc(s.status)}</span>` +
+        `<span class="pm-chev" aria-hidden="true">›</span>` +
+        `</summary>` +
+        `<div class="pm-body">` +
+        `<div class="pm-block"><span class="pm-block-title">Ne yapılır</span><ul>${s.does.map((d) => `<li>${esc(d)}</li>`).join('')}</ul></div>` +
+        `<div class="pm-meta"><span>Çıktı</span><b>${esc(s.output)}</b></div>` +
+        `<p class="pm-attn"><span>Dikkat</span> ${esc(s.gate)}</p>` +
+        `<button type="button" class="button button-light button-small" data-flow-target="${esc(s.target)}">İlgili ekrana git →</button>` +
+        `</div>` +
+        `</details>`
+    )
+    .join('');
+}
+
+function processHeroHtml(c) {
+  if (!c) {
+    return '<p class="pm-hero-empty">Dosya yok. Başlamak için yeni dosya açın veya paketten yükleyin.</p>';
+  }
+  const current = processMapStages(c).find((s) => s.current);
+  if (!current) {
+    return (
+      `<div class="pm-hero-body"><span class="pm-hero-eyebrow">TAMAM</span>` +
+      `<b class="pm-hero-title">Sekiz adımın tamamı kapandı</b>` +
+      `<p class="pm-hero-lead">Rapor teslim edildi; dosya arşivde.</p>` +
+      `<div class="pm-hero-foot"><button type="button" class="button button-light button-small" data-flow-target="report">Raporu aç →</button></div></div>`
+    );
+  }
+  return (
+    `<div class="pm-hero-body"><span class="pm-hero-eyebrow">ŞİMDİ · ${String(current.n).padStart(2, '0')}</span>` +
+    `<b class="pm-hero-title">${esc(current.title)}</b>` +
+    `<p class="pm-hero-lead">${esc(current.lead)}</p>` +
+    `<div class="pm-hero-foot"><span class="pm-hero-state${current.blocked ? ' is-blocked' : ''}">${esc(current.status)}</span>` +
+    `<button type="button" class="button button-primary button-small" data-flow-target="${esc(current.target)}">Bu adıma git →</button></div></div>`
+  );
+}
+
+function renderProcessStatus(c) {
+  if (!c) {
+    const emptyPill = $('#processProgress');
+    if (emptyPill) emptyPill.textContent = '0/8 tamam';
+    const emptyHero = $('#processHero');
+    if (emptyHero) emptyHero.innerHTML = processHeroHtml(null);
+    return;
+  }
+  const stages = processMapStages(c);
+  const done = stages.filter((s) => s.done).length;
+  const pill = $('#processProgress');
+  if (pill) pill.textContent = `${done}/8 tamam`;
+  const wrap = $('#processProgressWrap');
+  if (wrap) wrap.setAttribute('aria-valuenow', String(done));
+  const bar = $('#processProgressBar');
+  if (bar) bar.style.width = `${Math.round((done / 8) * 100)}%`;
+  for (const s of stages) {
+    const stageEl = $(`#pmStage${s.n}`);
+    if (stageEl) {
+      stageEl.classList.toggle('is-done', s.done);
+      stageEl.classList.toggle('is-current', s.current);
+      stageEl.classList.toggle('is-blocked', s.blocked);
+    }
+    const stateEl = $(`#pmState${s.n}`);
+    if (stateEl) stateEl.textContent = s.status;
+  }
+  const hero = $('#processHero');
+  if (hero) hero.innerHTML = processHeroHtml(c);
+}
+
+function renderProcess(c) {
+  const body = $('#processBody');
+  if (body) {
+    const id = c ? String(c.id || '') : '';
+    if (body.dataset.caseId !== id) {
+      body.dataset.caseId = id;
+      body.innerHTML = c
+        ? processMapHtml(c)
+        : '<div class="empty-state"><b>Dosya yok</b><span>Yeni dosya açın veya paketten yükleyin; süreç burada başlar.</span></div>';
+    }
+  }
+  renderProcessStatus(c);
+}
+
 // v2.424 — 8 adımlı dosya akışı. Durumlar VERİDEN hesaplanır; tıklama
 // sırası rapora yazılmaz, yalnız bilirkişiye yol gösterir.
 function flowSteps(c) {
@@ -3677,6 +3866,8 @@ function renderOverview() {
   refreshNotebookBadge();
   // Dosya SAYFASI açıksa künye/teslim/eksikler de tazelenir (v2.315).
   if (document.body && document.body.dataset && document.body.dataset.view === 'case') renderCasePage(c);
+  // Süreç haritası açıksa aşama durumları veriden tazelenir (v2.486).
+  if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(c);
 }
 // Alt durum çubuğu: hangi dosyada olduğumuzu ve genel durumu her an gösterir.
 // Genel görünüm sayfasındaki tekrarın yerini alır.
@@ -23523,30 +23714,36 @@ function setFocusMode(on) {
   } catch (e) {}
   showToast(on ? 'Odak modu açık. Kenar çubuğu gizlendi. Çıkmak için Esc.' : 'Odak modu kapalı.');
 }
+// v2.486 — Akış hedefi tek yerde: Özet paneli ve süreç haritası aynı davranır.
+function goFlowTarget(t) {
+  if (t === 'case' || t === 'physical' || t === 'opening' || t === 'archive') {
+    switchView('case');
+    setCaseDrawer(true);
+    if (t === 'archive')
+      showToast('Dosyayı arşivlemek için çekmecedeki “Bu dosyayı arşivle” düğmesini kullanın.');
+    return;
+  }
+  if (t === 'audio') return switchView('audio');
+  if (t === 'report') return switchView('report');
+  if (t === 'letter') {
+    switchView('report');
+    setReportDoc('letter');
+  }
+}
+
 function setupEvents() {
   $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
   $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   $$('[data-view]');
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   // v2.424 — dosya akışı adımları ilgili ekrana götürür.
-  $('#workflowPanel')?.addEventListener('click', (e) => {
+  const flowClick = (e) => {
     const b = e.target.closest ? e.target.closest('[data-flow-target]') : null;
-    if (!b) return;
-    const t = b.dataset.flowTarget;
-    if (t === 'case' || t === 'physical' || t === 'opening' || t === 'archive') {
-      switchView('case');
-      setCaseDrawer(true);
-      if (t === 'archive')
-        showToast('Dosyayı arşivlemek için çekmecedeki “Bu dosyayı arşivle” düğmesini kullanın.');
-      return;
-    }
-    if (t === 'audio') return switchView('audio');
-    if (t === 'report') return switchView('report');
-    if (t === 'letter') {
-      switchView('report');
-      setReportDoc('letter');
-    }
-  });
+    if (b) goFlowTarget(b.dataset.flowTarget);
+  };
+  $('#workflowPanel')?.addEventListener('click', flowClick);
+  // v2.486 — süreç haritası aynı hedefleri kullanır.
+  $('#view-process')?.addEventListener('click', flowClick);
   $('#caseSelect').addEventListener('change', async (e) => {
     appState.activeCaseId = e.target.value;
     persist();
@@ -27426,6 +27623,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.486': {
+    title: 'Bilirkişi süreç haritası',
+    body:
+      'Soldaki raya “Süreç” eklendi. Görevlendirme haberinden rapor teslimine kadar sekiz aşama tek sayfada: her aşamada ne yapılır, hangi belge doğar ve hangi kapıda durulur yazar. Üstteki “ŞİMDİ” kartı ilk tamamlanmamış aşamayı söyler; tek tıkla ilgili ekrana götürür. Durumlar veriden hesaplanır. Özet ekranındaki “Harita →” düğmesi de açar. Bu harita çalışma rehberidir; rapora girmez.'
+  },
   '2.485': {
     title: 'Dizin ağacı: kısa kök ve monospace',
     body:

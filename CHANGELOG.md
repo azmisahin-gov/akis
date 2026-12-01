@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.485.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.486.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.486 — Bilirkişi süreç haritası
+
+**KULLANICI NE GÖRECEK:** Soldaki raya **Süreç** eklendi. Görevlendirme haberinden rapor teslimine kadar sekiz aşama tek sayfada görünüyor; her aşamada **ne yapılır**, **hangi belge doğar** ve **hangi kapıda durulur** yazıyor. Özet ekranındaki **Harita →** düğmesi de bu sayfayı açar. Üstteki **ŞİMDİ** kartı ilk tamamlanmamış aşamayı söyler ve tek tıkla ilgili ekrana götürür. Durumlar veriden hesaplanır; harita **rapora girmez**.
+
+- **Yer:** ray → Süreç; Özet → “Harita →”.
+- **Aşamalar:** künye/görev · fizikî teslim/UYAP · açma/sayım · delil edinme/bütünlük · çözümleme/kontrol · ölçüm/cevap/rapor · üst yazı/teslim · iade/arşiv.
+- **Her aşama:** “Ne yapılır” listesi · çıktı belgesi · karar kapısı (dikkat).
+- **Dikey şeritler:** zincirleme muhafaza · süre · gizlilik/KVKK · kalite kontrol.
+- **Sınır:** çalışma rehberidir; rapora ve üç çıktıya girmez; durum `flowSteps`'ten gelir.
 
 ## v2.485 — Dizin ağacı: kısa kök ve monospace
 
