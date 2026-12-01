@@ -1,4 +1,4 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.461 sonrası)
+# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.476 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.472** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3168 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.476** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3238 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.472** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.476** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -80,6 +80,10 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.470 | UYAP akışı | İş akışı 2. adım “Fizikî teslim / UYAP”; UYAP-only dosyada 3–4. adımlar UYAP der |
 | v2.471 | Deşifre üstte | Kaynaklar “Kaynakları yönet” diyaloğunda; kayıt listesi + deşifre tam yükseklikte |
 | v2.472 | Üst şerit kaldırıldı | “Kaynaklar” düğmesi kayıt başlığında; deşifre sayfanın en üstünde |
+| v2.473 | Hazırlık + “git” | Kapsam/konu/cevapsız soru/sınırlılık/kapalı kritik bölüm sayılır; boş sayfa ve no-op gezinme bitti |
+| v2.474 | Uyarı türleri + dil | `warningKind`; ham teknik hata yerine “Değerlendirme notu:”; 0 baytta biçim “Belirlenemedi” |
+| v2.475 | Kapsam boşluğu | Git (sessiz hata yok) · Dinle (4 sn) · Bölüm ekle; otomatik bölme yok |
+| v2.476 | Etiket | Artı işareti yerine düz “Bölüm ekle” |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
