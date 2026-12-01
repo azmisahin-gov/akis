@@ -1701,6 +1701,10 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kapsam rapora girer', /scopeParagraphs\(c\)/.test(appJs) && /unexaminedTableModel\(c\)/.test(appJs) && /sha256IntegrityNote/.test(appJs));
   check('kapsam görüntü analizi iddiası yok', !/görüntü incelendi|video incelendi/i.test(appJs));
   check('kapsam tablosu kendi içinde sarar', /\.scope-table/.test(layer) && /\.scope-quote/.test(layer));
+  // v2.491 — Kapsam yazıları (UDF/DOCX).
+  check('kapsam yazıları düğmeleri', /data-scope-letter="\$\{kind\}"/.test(appJs) && /lb\('clarify', 'udf'/.test(appJs) && /lb\('outOfScope', 'udf'/.test(appJs));
+  check('kapsam yazıları UDF/DOCX üretir', /docxDocument\(\{ case: temp, letter: true/.test(appJs) && /udfDocument\(\{ case: temp, letter: true/.test(appJs));
+  check('kapsam yazısında ek başlığı yok', /m\.annexes\.length === 0/.test(appJs));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));

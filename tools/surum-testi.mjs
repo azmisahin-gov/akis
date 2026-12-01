@@ -259,7 +259,9 @@ const REQUIRED_TOPICS = [
   // v2.489 — edinim paketi ilerlemesi.
   ['edinim paketi ilerlemesi', /Edinim paketi ilerlemesi/i],
   // v2.490 — kapsam ve sınırlılık.
-  ['kapsam ve sınırlılık', /Kapsam ve sınırlılık|Kapsam ve sınırlar/i]
+  ['kapsam ve sınırlılık', /Kapsam ve sınırlılık|Kapsam ve sınırlar/i],
+  // v2.491 — kapsam yazıları.
+  ['kapsam yazıları', /Kapsam yazıları|Kapsam netleştirme talebi/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -305,7 +307,9 @@ const HELP_TOPICS = [
   // v2.417 — otomatik hazırlık.
   ['otomatik hazırlık', /Çözümleme sonrası otomatik hazırlık/],
   // v2.490 — kapsam ve sınırlar.
-  ['kapsam ve sınırlar', /Kapsam ve sınırlar \(56\.12\)/]
+  ['kapsam ve sınırlar', /Kapsam ve sınırlar \(56\.12\)/],
+  // v2.491 — kapsam yazıları.
+  ['kapsam yazıları', /Kapsam yazıları/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

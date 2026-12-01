@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.490';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.490';
-import { HELP_HTML } from './help-content.js?v=2.490';
+} from './schema.js?v=2.491';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.491';
+import { HELP_HTML } from './help-content.js?v=2.491';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.490';
+const APP_VERSION = '2.491';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3595,6 +3595,13 @@ function scopePanelHtml(c) {
     `<table class="scope-table"><thead><tr><th>İş</th><th>56.12</th><th>56.11</th><th>18.06</th></tr></thead><tbody>` +
     SCOPE_LIMIT_ROWS.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') +
     `</tbody></table>`;
+  const lb = (kind, fmt, label) =>
+    `<button type="button" class="mini-button" data-scope-letter="${kind}" data-scope-letter-format="${fmt}" title="Mahkemeye sunulacak kapsam yazısını ${label} olarak indir">${label}</button>`;
+  const letters =
+    `<details class="scope-letters"><summary>Kapsam yazıları (mahkemeye)</summary>` +
+    `<div class="scope-letter-row"><b>Kapsam netleştirme talebi</b><span>${lb('clarify', 'udf', 'UDF')}${lb('clarify', 'docx', 'DOCX')}</span></div>` +
+    `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span></div>` +
+    `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir.</p></details>`;
   return (
     `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
     `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
@@ -3604,6 +3611,7 @@ function scopePanelHtml(c) {
     warning +
     `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
     `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
+    letters +
     `<p class="scope-panel-note">Kapsam paragrafı rapora otomatik girer; görüntü/resim analizi yapılmış gibi yazılmaz.</p>`
   );
 }
@@ -3617,6 +3625,85 @@ function scopeSummaryHtml(c) {
     `<p class="scope-ready-line">${esc(parts.join(' · '))}</p>` +
     (hits.length ? `<p class="scope-ready-warn">${esc(REPORT_TEXT.scopeWarning)}</p>` : '')
   );
+}
+// v2.491 — Mahkemeye yazılacak iki kapsam yazısı. Metinler bilirkişinin
+// beyanıdır; hukuki görüş değildir. Görevlendirme metni AYNEN alıntılanır.
+function scopeLetterModel(c, kind) {
+  const scope = String((c && c.assignmentScope) || '').trim();
+  const quote = scope
+    ? `Görevlendirme yazınızda “${scope}” ifadesi yer almaktadır.`
+    : 'Görevlendirme yazısında inceleme konusunun kapsamı ve sınırları açıkça belirtilmemiştir.';
+  if (kind === 'outOfScope') {
+    return {
+      subject: 'Kapsam dışı inceleme talebi hakkında',
+      paragraphs: [
+        quote,
+        '56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) alanı ses kayıtlarının metne dönüştürülmesi alanıdır. Görüntü ve resim dosyalarının görsel içerik incelemesi bu alanın dışındadır.',
+        'Bu nedenle görüntü/resim incelemesi 56.11 (Adli Ses ve Görüntü İnceleme ve Çözümlemeleri) veya işin niteliğine göre 18.06 (Görüntü, Ses, Sinyal, Grafik İşleme ve Analizi) alanında kayıtlı bir bilirkişi tarafından yapılmalıdır. Bu alandan bilirkişi görevlendirilmesini talep ederim.',
+        '56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesi işine devam edebileceğimi arz ederim.'
+      ]
+    };
+  }
+  return {
+    subject: 'Görevlendirme kapsamının açıklığa kavuşturulması talebi',
+    paragraphs: [
+      quote,
+      '6754 sayılı Bilirkişilik Kanunu’nun 3/6. maddesi ile Bilirkişilik Yönetmeliği’nin 51. maddesi uyarınca inceleme konusunun kapsamı ve sınırları ile cevaplanması gereken soruların yazılı olarak bildirilmesi gerekmektedir.',
+      'Bu nedenle; 1) İncelemenin yalnızca ses kayıtlarının metne dönüştürülmesiyle mi sınırlı olduğu, 2) Video dosyalarının yalnızca ses kanallarının mı yoksa görüntü akışlarının da mı inceleneceği, 3) Resim ve görüntü dosyaları üzerinde içerik, kişi, nesne veya görüntü bütünlüğü incelemesi istenip istenmediği hususlarının açıklığa kavuşturulmasını arz ederim.',
+      'Görüntü ve resim dosyalarının adli yönden incelenmesi talep ediliyorsa, bu incelemenin 56.11 (Adli Ses ve Görüntü İnceleme ve Çözümlemeleri) veya işin niteliğine göre 18.06 (Görüntü, Ses, Sinyal, Grafik İşleme ve Analizi) alanında kayıtlı bir bilirkişi tarafından yapılması için gereğinin takdirini talep ederim. 56.12 alanı ses kayıtlarının metne dönüştürülmesi alanıdır; görüntü/resim incelemesi bu alanın dışındadır.'
+    ]
+  };
+}
+function scopeLetterFileName(c, kind) {
+  const base = kind === 'outOfScope' ? 'Kapsam_Disi_Bildirim' : 'Kapsam_Netlestirme_Talebi';
+  return `${base}_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
+}
+// Üst yazı üretiminden yararlanmak için geçici kopya: rapor eki EKLENMEZ,
+// konu/gövde kapsam yazısından gelir. Gerçek dosya DEĞİŞTİRİLMEZ.
+function scopeLetterCase(c, kind) {
+  const m = scopeLetterModel(c, kind);
+  const L = (c && c.letter) || {};
+  return {
+    ...c,
+    letter: {
+      ...L,
+      subject: m.subject,
+      bodyText: m.paragraphs.join('\n\n'),
+      addressee: '',
+      place: String(L.place || '').trim(),
+      date: String(L.date || (c && c.report && c.report.date) || (c && c.reportDate) || dateToday()).trim(),
+      signerTitle: String(L.signerTitle || (c && c.expert && c.expert.title) || '').trim(),
+      showReference: true,
+      referenceText: '',
+      signatureMode: 'none'
+    },
+    letterAnnexes: [],
+    letterSkipAnnexes: true
+  };
+}
+async function generateScopeLetter(kind, format) {
+  const c = currentCase();
+  if (!c) return;
+  const lm = letterModel(c);
+  if (!lm.ready) {
+    showToast('Yazı için mahkeme/merci, dosya no ve bilirkişi adı gerekli.', true);
+    return;
+  }
+  const temp = scopeLetterCase(c, kind);
+  const fileName = scopeLetterFileName(c, kind);
+  try {
+    if (format === 'docx') {
+      const out = await docxDocument({ case: temp, letter: true, fileName });
+      downloadBlob(out.blob, out.name);
+      showToast('Kapsam yazısı Word kopyası indirildi.');
+    } else {
+      const out = await udfDocument({ case: temp, letter: true, fileName });
+      downloadBlob(out.blob, out.name);
+      showToast('Kapsam yazısı UDF indirildi. UYAP Editöründe son görünümü kontrol edin.');
+    }
+  } catch (e) {
+    showToast('Yazı oluşturulamadı: ' + (e && e.message ? e.message : e), true);
+  }
 }
 function renderCasePage(c) {
   const host = $('#casePageBody');
@@ -19473,7 +19560,8 @@ function letterModel(c) {
     fileNo: { label: fileNoMissing, text: `${fileNoMissing} girilmedi — üst yazı yazılamaz.` },
     expert: { label: 'Bilirkişi adı', text: 'Bilirkişi adı girilmedi — üst yazı yazılamaz.' }
   };
-  const annexes = letterAnnexRows(c);
+  // v2.491 — Kapsam yazıları rapor eki taşımaz (geçici kopyada işaretlenir).
+  const annexes = c && c.letterSkipAnnexes ? [] : letterAnnexRows(c);
   const dateSrc = L.date || (c && c.report && c.report.date) || (c && c.reportDate) || '';
   const bodyRaw = String(L.bodyText || '').trim();
   const paragraphs = bodyRaw
@@ -19548,13 +19636,15 @@ function letterPaperHtml(c) {
     `<p>${esc(LETTER_TEXT.subjectLabel)} ${esc(m.subject)}</p>` +
     (m.reference ? `<p>${esc(LETTER_TEXT.referenceLabel)} ${esc(m.reference)}</p>` : '');
   const annex =
-    m.annexes.length === 1
-      ? `<div class="letter-annex"><p>${esc(LETTER_TEXT.annexHeading)} ${esc(m.annexes[0].no)} – ${esc(
-          m.annexes[0].display
-        )}</p></div>`
-      : `<div class="letter-annex"><p>${esc(LETTER_TEXT.annexHeading)}</p><ul>${m.annexes
-          .map((a) => `<li>${esc(a.no)} – ${esc(a.display)}</li>`)
-          .join('')}</ul></div>`;
+    m.annexes.length === 0
+      ? ''
+      : m.annexes.length === 1
+        ? `<div class="letter-annex"><p>${esc(LETTER_TEXT.annexHeading)} ${esc(m.annexes[0].no)} – ${esc(
+            m.annexes[0].display
+          )}</p></div>`
+        : `<div class="letter-annex"><p>${esc(LETTER_TEXT.annexHeading)}</p><ul>${m.annexes
+            .map((a) => `<li>${esc(a.no)} – ${esc(a.display)}</li>`)
+            .join('')}</ul></div>`;
   return (
     `<div class="letter-head">${m.republic ? '<div class="letter-republic">T.C.</div>' : ''}<div class="letter-court">${esc(m.courtLine)}</div></div>` +
     `<div class="letter-meta">${meta}</div>` +
@@ -21205,7 +21295,7 @@ function docxLetterXml(c) {
   out += wP('', { size: 24, after: 120 });
   if (m.annexes.length === 1) {
     out += wP(`${LETTER_TEXT.annexHeading} ${m.annexes[0].no} – ${m.annexes[0].display}`, { size: 24, after: 20 });
-  } else {
+  } else if (m.annexes.length > 1) {
     out += wP(LETTER_TEXT.annexHeading, { bold: true, size: 24, after: 20 });
     for (const a of m.annexes) out += wP(`    ${a.no} – ${a.display}`, { size: 24, after: 20 });
   }
@@ -22401,12 +22491,14 @@ async function udfDocument(opts = {}) {
     el.push(paragraph(m.signerTitle, { size: 12, align: 2, after: 2 }));
     if (m.signerRegistry) el.push(paragraph(m.signerRegistry, { size: 11, align: 2, after: 2 }));
     if (m.signatureLine) el.push(paragraph('____________________________', { size: 12, align: 2, after: 2 }));
-    el.push(paragraph('', { size: 12, after: 10 }));
-    if (m.annexes.length === 1) {
-      el.push(paragraph(`${LETTER_TEXT.annexHeading} ${m.annexes[0].no} – ${m.annexes[0].display}`, { size: 12, after: 2 }));
-    } else {
-      el.push(paragraph(LETTER_TEXT.annexHeading, { size: 12, bold: true, after: 2 }));
-      for (const a of m.annexes) el.push(paragraph(`    ${a.no} – ${a.display}`, { size: 12, after: 2 }));
+    if (m.annexes.length) {
+      el.push(paragraph('', { size: 12, after: 10 }));
+      if (m.annexes.length === 1) {
+        el.push(paragraph(`${LETTER_TEXT.annexHeading} ${m.annexes[0].no} – ${m.annexes[0].display}`, { size: 12, after: 2 }));
+      } else {
+        el.push(paragraph(LETTER_TEXT.annexHeading, { size: 12, bold: true, after: 2 }));
+        for (const a of m.annexes) el.push(paragraph(`    ${a.no} – ${a.display}`, { size: 12, after: 2 }));
+      }
     }
 } else {
   if (c.synthetic)
@@ -24141,6 +24233,12 @@ function setupEvents() {
       switchView('questions');
       const scopeTab = document.querySelector('.split-item[data-qtab="scope"]');
       if (scopeTab) scopeTab.click();
+      return;
+    }
+    // v2.491 — Kapsam yazıları (mahkemeye; rapora girmez).
+    const scopeLetter = t.closest('[data-scope-letter]');
+    if (scopeLetter) {
+      generateScopeLetter(scopeLetter.dataset.scopeLetter, scopeLetter.dataset.scopeLetterFormat);
       return;
     }
     const go = t.closest('[data-case-goto]');
@@ -27959,6 +28057,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.491': {
+    title: 'Kapsam yazıları: netleştirme ve kapsam dışı bildirim',
+    body:
+      'Dosya → Kapsam ve sınırlar kartında “Kapsam yazıları (mahkemeye)” bölümü açıldı. İki yazı UDF veya DOCX indirilebilir: Kapsam netleştirme talebi ve Kapsam dışı bildirim ve uzman talebi. Görevlendirme metni yazıya aynen girer; 6754 m. 3/6 ve Yönetmelik m. 51’e dayanır. Yazılar rapora girmez; bilirkişi beyanıdır, hukuki görüş değildir.'
+  },
   '2.490': {
     title: 'Kapsam ve sınırlılık',
     body:

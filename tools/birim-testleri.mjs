@@ -149,6 +149,7 @@ const EXPOSE = [
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
+  'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9423,6 +9424,37 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('tablo sütunu 4', model.headers.length, 4);
   // Görüntü/resim analizi iddiası YOK.
   eq('görüntü incelendi iddiası yok', /görüntü incelendi|video incelendi/i.test(paras.join(' ')), false);
+}
+// [217] v2.491 — Kapsam yazıları: netleştirme + kapsam dışı bildirim.
+{
+  console.log('\n[217] Kapsam yazıları (v2.491)');
+  const c = T.emptyCaseForTest({ id: 'letter1' });
+  c.court = 'Antalya 4. Asliye Hukuk Mahkemesi';
+  c.fileNo = '2026/1';
+  c.expert = { name: 'Örnek Bilirkişi', registryNo: 'TEST-1', title: 'Bilirkişi' };
+  c.assignmentScope = 'Flash bellek içindeki ses ve görüntü kayıtlarının çözümü ile resimlerin incelenmesi.';
+  c.report = { date: '2026-12-01' };
+  c.letterAnnexes = [{ kind: 'report' }];
+  const m = T.scopeLetterModel(c, 'clarify');
+  eq('yazı konusu', m.subject, 'Görevlendirme kapsamının açıklığa kavuşturulması talebi');
+  eq('tam ifade alıntısı', m.paragraphs[0].includes('Flash bellek içindeki ses ve görüntü kayıtlarının çözümü'), true);
+  eq('6754 3/6 anılır', /6754 sayılı Bilirkişilik Kanunu’nun 3\/6\. maddesi/.test(m.paragraphs.join(' ')), true);
+  eq('Yönetmelik 51 anılır', /Bilirkişilik Yönetmeliği’nin 51\. maddesi/.test(m.paragraphs.join(' ')), true);
+  eq('üç soru', /1\)/.test(m.paragraphs[2]) && /2\)/.test(m.paragraphs[2]) && /3\)/.test(m.paragraphs[2]), true);
+  const o = T.scopeLetterModel(c, 'outOfScope');
+  eq('kapsam dışı konu', o.subject, 'Kapsam dışı inceleme talebi hakkında');
+  eq('56.11/18.06 anılır', /56\.11/.test(o.paragraphs.join(' ')) && /18\.06/.test(o.paragraphs.join(' ')), true);
+  const temp = T.scopeLetterCase(c, 'clarify');
+  eq('geçici kopyada ek yok', temp.letterAnnexes.length, 0);
+  const lm = T.letterModel(temp);
+  eq('harf modeli hazır', lm.ready, true);
+  eq('harf modeli ek yok', lm.annexes.length, 0);
+  eq('gövde kapsam yazısı', lm.paragraphs[0].includes('Flash bellek'), true);
+  const html = T.letterPaperHtml(temp);
+  eq('html Ek: yok', /Ek:/.test(html), false);
+  const xml = T.docxLetterXml(temp);
+  eq('docx Ek: yok', /Ek:/.test(xml), false);
+  eq('dosya adı ASCII', /^Kapsam_Netlestirme_Talebi_2026_1_/.test(T.scopeLetterFileName(c, 'clarify')), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

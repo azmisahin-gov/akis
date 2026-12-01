@@ -5323,3 +5323,23 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 .scope-ready-head b { color: var(--ink); }
 .scope-ready-line { margin: 4px 0 0; font-size: var(--fs-2xs); color: var(--ink-2); }
 .scope-ready-warn { margin: 6px 0 0; font-size: var(--fs-2xs); color: var(--gold); }
+.scope-letters { margin-top: var(--sp-3); }
+.scope-letters summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--accent);
+}
+.scope-letter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  padding: var(--sp-2) 0;
+  border-bottom: 1px dashed var(--line);
+  font-size: var(--fs-sm);
+}
+.scope-letter-row:last-of-type { border-bottom: 0; }
+.scope-letter-row b { color: var(--ink); font-weight: 600; }
+.scope-letter-row span { display: flex; gap: 6px; flex-wrap: wrap; }

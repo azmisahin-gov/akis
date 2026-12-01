@@ -1,10 +1,16 @@
-# Özellikler (v2.490 — mevcut durum)
+# Özellikler (v2.491 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapsam yazıları (v2.491)
+- **İki yazı:** kapsam netleştirme talebi; kapsam dışı bildirim ve uzman talebi.
+- **Biçim:** UDF + DOCX; görevlendirme metni aynen alıntılanır; rapor eki yoktur.
+- **Dayanak:** 6754 m. 3/6 ve Yönetmelik m. 51; 56.11/18.06 yönlendirmesi.
+- **Sınır:** yazılar bilirkişi beyanıdır; rapora girmez, hukuki görüş değildir.
 
 ## Kapsam ve sınırlılık (v2.490)
 - **Kapsam kartı:** Dosya sayfasında ses/video/resim/diğer sayıları, görevlendirme metni (aynen), kapsam uyarısı ve 56.12/56.11/18.06 sınır tablosu.
