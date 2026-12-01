@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.480.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.481.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.481 — Yöntem: yöntem · bilimsel dayanak · teknik dayanak
+
+**KULLANICI NE GÖRECEK:** “İnceleme yöntemi, bilimsel ve teknik dayanaklar” başlığı artık üç parçayı da açıkça yanıtlar. Varsayılan metin üç alt başlıklıdır: **İnceleme yöntemi**, **Bilimsel dayanak**, **Teknik dayanak**. “Taslak oluştur” bu üç parçayı korur ve ilk paragrafa dosyadaki gerçek kayıt/bölüm sayısını yazar; uydurma ölçüm veya mevzuat künyesi eklemez.
+
+- **Yöntem:** dinleme, zaman damgalı deşifre, konuşmacı etiketleme, insan kontrolü, tahmin yasağı.
+- **Bilimsel dayanak:** doğrudan dinleme + kayıtla karşılaştırma; kimlik tespiti değildir; belirsizlik gizlenmez; tek otomatik çıktıya dayanılmaz.
+- **Teknik dayanak:** teknik özellikler/orijinalin korunması/SHA-256 ilgili bölümlerde; otomatik çözümleme yalnız ön taslak; ölçülmeyen değer yazılmaz.
+- **Taslak:** “2 ses kaydı ve 3 bölümü ayrı ayrı dinledim” gibi gerçek sayı; kayıt yoksa varsayılan metin.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız yöntem metni.
 
 ## v2.480 — Yöntem metni: daraltıldı ve varsayılan uyarısı
 

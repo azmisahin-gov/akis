@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.480';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.480';
-import { HELP_HTML } from './help-content.js?v=2.480';
+} from './schema.js?v=2.481';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.481';
+import { HELP_HTML } from './help-content.js?v=2.481';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.480';
+const APP_VERSION = '2.481';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -803,11 +803,11 @@ const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kay�
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
-const DEFAULT_METHOD = `İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim. Deşifre metnini zaman bilgileriyle birlikte oluşturdum; konuşmacıları kayıt içinde ayırt etmek amacıyla etiketledim.
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim. Deşifre metnini zaman bilgileriyle birlikte oluşturdum; konuşmacıları kayıt içinde ayırt etmek amacıyla etiketledim. Otomatik çözümleme çıktısını yalnız taslak olarak kullandım; metni ses kaydıyla karşılaştırarak kontrol ettim. Kontrol edilmemiş bölüm varsa bunları ayrıca işaretledim; duyulmayan içeriği tahminle tamamlamadım.
 
-İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrol edilmemiş bölüm varsa bunları ayrıca işaretledim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
+Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
 
-Dosyaların teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir.`;
+Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Otomatik çözümleme yalnız ön taslak üretir; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
 
 // KULLANICI VARSAYILANLARI (v2.342). Depo: yalnız bu tarayıcı (`akis.defaults`).
 // KURAL: varsayılan metin DOSYAYA YAZILMAZ; boş alanın yerine basılır. Böylece
@@ -18334,8 +18334,17 @@ function limitsParagraphs(c) {
   return paragraphs;
 }
 // YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
-function methodDraftText() {
-  return String(defaultTextFor('methodText') || '').trim();
+function methodDraftText(c) {
+  const base = String(defaultTextFor('methodText') || '').trim();
+  const f = narrativeFacts(c);
+  if (!f.materialCount) return base;
+  const lead = f.segmentCount
+    ? `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${f.segmentCount} bölümü ayrı ayrı dinledim.`
+    : `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydını ayrı ayrı dinledim.`;
+  return base.replace(
+    /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim\./,
+    lead
+  );
 }
 // SINIRLILIK TASLAĞI: yalnız ölçülen kalemler.
 function limitationsDraftText(c) {
@@ -27346,6 +27355,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.481': {
+    title: 'Yöntem: yöntem · bilimsel dayanak · teknik dayanak',
+    body:
+      '“İnceleme yöntemi, bilimsel ve teknik dayanaklar” başlığı artık üç parçayı da açıkça yanıtlar. Varsayılan metin üç alt başlıklıdır: İnceleme yöntemi, Bilimsel dayanak, Teknik dayanak. “Taslak oluştur” bu üç parçayı korur ve ilk paragrafa dosyadaki gerçek kayıt/bölüm sayısını yazar; uydurma ölçüm veya mevzuat künyesi eklemez. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.480': {
     title: 'Yöntem metni daraltıldı; varsayılan uyarısı',
     body:

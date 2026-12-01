@@ -2408,8 +2408,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
   checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim.', H, U, D);
-  checkShared('yöntem 2. paragraf', 'İlk metin taslağının hazırlanmasında', H, U, D);
-  checkShared('yöntem 3. paragraf', 'Dosyaların teknik özellikleri, orijinalin korunması', H, U, D);
+  checkShared('yöntem 2. paragraf', 'Bilimsel dayanak:', H, U, D);
+  checkShared('yöntem 3. paragraf', 'Ses dosyalarının teknik özellikleri, orijinalin korunması', H, U, D);
   // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
   checkShared('sonuç varsayılanı', 'tarafımca yazılır', H, U, D);
   check('sonuç taslağı otomatik girmez', !H.includes('Bu bulgular, yukarıdaki ölçüm') && !U.includes('Bu bulgular, yukarıdaki ölçüm') && !D.includes('Bu bulgular, yukarıdaki ölçüm'));

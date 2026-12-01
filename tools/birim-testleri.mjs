@@ -7888,7 +7888,7 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   const R = T.REPORT_TEXT;
   const method = T.DEFAULT_METHOD || '';
   // 1) Yöntem metni BİRİNCİ KİŞİ ve sade: jargon yok.
-  eq('yöntem birinci kişi', /(aldım|kaydettim|yürüttüm|düzenledim|açıkladım)/.test(method), true);
+  eq('yöntem birinci kişi', /(dinledim|oluşturdum|kullandım|kontrol ettim|işaretledim)/.test(method), true);
   const jargon = /(otomatik konuşma tanıma|\bASR\b|yapay zek|model çıktısı|ham model|diarizasyon|speaker embedding|pipeline|otomatik ön atama)/i;
   eq('yöntemde jargon yok', jargon.test(method), false);
   // 2) SHA-256 KOŞULLU yazılır (her dosyada hesaplandı iddiası yok).
@@ -9198,6 +9198,33 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const s1 = { cases: [{ id: 'c1', methodText: T.PREV_DEFAULT_METHOD_V2, materials: [] }], activeCaseId: 'c1' };
   T.stripDerivedFields(s1);
   eq('v2.474 varsayılanı yeni metne çevrilir', s1.cases[0].methodText, T.defaultTextFor('methodText'));
+}
+// [208] v2.481 — YÖNTEM: üç alt başlık ve ölçülen veriye dayalı taslak.
+{
+  console.log('\n[208] Yöntem: yöntem + bilimsel + teknik dayanak (v2.481)');
+  const D = T.DEFAULT_METHOD;
+  eq('yöntem alt başlığı', /^İnceleme yöntemi:/m.test(D), true);
+  eq('bilimsel dayanak alt başlığı', /^Bilimsel dayanak:/m.test(D), true);
+  eq('teknik dayanak alt başlığı', /^Teknik dayanak:/m.test(D), true);
+  eq('üç paragraf', T.narrativeParagraphs(D).length, 3);
+  eq('bilimsel dayanak kimlik iddiası taşımaz', /kimlik tespiti değildir/.test(D), true);
+  eq('teknik dayanak ölçüm sınırı', /Ölçüm yapılmayan değer yazılmaz/.test(D), true);
+  eq('mevzuat künyesi uydurulmaz', /(kanun|yönetmelik|TBK|CMK)\s*(m\.|madde)/i.test(D), false);
+
+  const c = T.emptyCaseForTest({ id: 'm481' });
+  const m1 = T.emptyMaterialForTest({ id: 'm1', name: 'a.wav' });
+  m1.segments = [
+    T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' }),
+    T.emptySegmentForTest({ id: 's2', start: '00:00:05.000', end: '00:00:10.000', text: 'b', speaker: 'S1', review: 'approved' })
+  ];
+  const m2 = T.emptyMaterialForTest({ id: 'm2', name: 'b.wav' });
+  m2.segments = [T.emptySegmentForTest({ id: 's3', start: '00:00:00.000', end: '00:00:05.000', text: 'c', speaker: 'S1', review: 'approved' })];
+  c.materials = [m1, m2];
+  const draft = T.methodDraftText(c);
+  eq('taslak üç paragraf', T.narrativeParagraphs(draft).length, 3);
+  eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölümü ayrı ayrı dinledim/.test(draft), true);
+  eq('taslak bilimsel dayanak', /Bilimsel dayanak:/.test(draft), true);
+  eq('taslak teknik dayanak', /Teknik dayanak:/.test(draft), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
