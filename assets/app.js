@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.466';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.466';
-import { HELP_HTML } from './help-content.js?v=2.466';
+} from './schema.js?v=2.467';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.467';
+import { HELP_HTML } from './help-content.js?v=2.467';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.466';
+const APP_VERSION = '2.467';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -3511,6 +3511,14 @@ function flowSteps(c) {
     (c && Array.isArray(c.disks) ? c.disks.length : 0) ||
     mats.filter((m) => m && m.origin && m.origin.acquisition).length;
   const acqOk = acqCount > 0;
+  // v2.467 — Aynı cihaz iki yerde kalırsa rapor iki ayrı cihaz gibi görünür.
+  // İş akışı, eşleşmeyen kalem/ortam varsa "bağsız" diye söyler (engellemez).
+  const diskList = c && Array.isArray(c.disks) ? c.disks : [];
+  const linkedDiskIds = new Set(pf.items.map((i) => i && i.diskId).filter(Boolean));
+  const unlinkedDisks = diskList.filter((d) => d && d.id && !linkedDiskIds.has(d.id));
+  const unlinkedItems = pf.items.filter((i) => i && !i.diskId && !i.materialId);
+  const unlinkedCount =
+    (pf.items.length ? unlinkedDisks.length : 0) + (diskList.length ? unlinkedItems.length : 0);
   const analysisOk = f.segmentCount > 0 && (r.pending || 0) === 0;
   const ready = readinessSummary(reportReadiness(c));
   const reportOk = mats.length > 0 && ready.blocking === 0;
@@ -3527,7 +3535,7 @@ function flowSteps(c) {
     { n: 1, status: identityMissing ? `Eksik: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
     { n: 2, status: physicalOk ? 'Teslim alındı' : 'Bekliyor', done: physicalOk, target: 'physical' },
     { n: 3, status: openingOk ? `${pf.items.length} materyal` : 'Bekliyor', done: openingOk, target: 'opening' },
-    { n: 4, status: acqOk ? `${acqCount} ortam` : 'Bekliyor', done: acqOk, target: 'audio' },
+    { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : 'Bekliyor', done: acqOk, target: 'audio' },
     {
       n: 5,
       status: f.segmentCount
@@ -14884,6 +14892,8 @@ const READINESS_SEVERITY = {
   origin: 'advisory',
   timeConflict: 'advisory',
   longSegments: 'advisory',
+  diskItemLink: 'advisory',
+  itemDiskLink: 'advisory',
   questions: 'advisory',
   // Fizikî dosya iadesi (v2.330): eksik materyal varsa bilirkişi karar vermeli.
   physicalMissing: 'expert',
@@ -15047,6 +15057,31 @@ function reportReadiness(c) {
     pfMissing.length
       ? `${pfMissing.map((x) => `${PHYSICAL_ITEM_LABEL[x.type] || x.type} ${x.label || ''}`.trim()).join(', ')} — iade işlemi tamamlanmış sayılmaz.`
       : '',
+    '',
+    'physical'
+  );
+  // FİZİKÎ KALEM ↔ DİJİTAL ORTAM (v2.467): aynı cihaz iki yerde kalırsa
+  // rapor iki ayrı cihaz gibi görünür. Bağ yoksa ÖNERİ maddesi çıkar.
+  const pfLink = normalizePhysicalFile(c && c.physicalFile);
+  const diskList = c && Array.isArray(c.disks) ? c.disks : [];
+  const linkedDiskIds = new Set(pfLink.items.map((i) => i && i.diskId).filter(Boolean));
+  const unlinkedDisks = diskList.filter((d) => d && d.id && !linkedDiskIds.has(d.id));
+  add(
+    'diskItemLink',
+    'Fizikî kalemle eşleşmeyen dijital ortam',
+    pfLink.items.length ? unlinkedDisks.length : 0,
+    'physical',
+    'Ortam hangi teslim alınan kaleme ait? Materyal kaleminde “İlgili dijital ortam” seçin; rapor tek cihaz olarak yazsın.',
+    '',
+    'physical'
+  );
+  const unlinkedItems = pfLink.items.filter((i) => i && !i.diskId && !i.materialId);
+  add(
+    'itemDiskLink',
+    'Dijital ortamla eşleşmeyen fizikî kalem',
+    diskList.length ? unlinkedItems.length : 0,
+    'physical',
+    'Kalem açılmadıysa normaldir. Açıldıysa edinim oluşturup kaleme bağlayın; rapor iki ayrı cihaz göstermesin.',
     '',
     'physical'
   );
@@ -16943,6 +16978,16 @@ function examinedItemsParts(c) {
 }
 // "Dosya teknik envanteri" bölümünün dizin ağacı: TÜM dosyalar (ses + ses dışı),
 // kaynak cihazdaki yol ve boyutlarla. Ses dosyaları takma adla yazılır.
+function physicalItemRefForDisk(c, diskId) {
+  if (!diskId) return '';
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const hits = pf.items.map((it, i) => ({ it, i })).filter(({ it }) => it && it.diskId === diskId);
+  if (!hits.length) return '';
+  const { it, i } = hits[0];
+  const name = [PHYSICAL_ITEM_LABEL[it.type] || it.type, it.label].filter(Boolean).join(' ');
+  const extra = hits.length > 1 ? ` (+${hits.length - 1})` : '';
+  return `${i + 1}. ${name}${extra}`.trim();
+}
 function caseInventoryTreeLines(c) {
   const out = [];
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
@@ -16956,6 +17001,8 @@ function caseInventoryTreeLines(c) {
     if (dev.serial) bits.push(`seri ${dev.serial}`);
     if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
     if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
+    const ref = physicalItemRefForDisk(c, d && d.id);
+    if (ref) bits.push(`fizikî kalem: ${ref}`);
     out.push(`• ${bits.join(' · ')}`);
     const files = Array.isArray(d && d.files) ? d.files : [];
     if (!files.length) {
@@ -26604,6 +26651,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.467': {
+    title: 'Kalem ↔ dijital ortam bağı doğrulaması',
+    body:
+      'Dosya teknik envanterinde her dijital ortam hangi fizikî kaleme ait olduğunu yazar (fizikî kalem: 1. USB flaş bellek). İş akışının “Delil edinme” adımı eşleşmemiş kalem/ortam varsa “N bağsız” der. Rapor hazırlığında iki öneri maddesi çıkar; bağ kurulunca düşer. Bunlar öneridir, raporu engellemez ve uydurma cihaz yazmaz.'
+  },
   '2.466': {
     title: 'Aynı cihaz tek kayıt',
     body:

@@ -1,4 +1,4 @@
-# Özellikler (v2.466 — mevcut durum)
+# Özellikler (v2.467 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -41,6 +41,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Hiyerarşiktir: fizikî dosya → kalemler → ilgili kayıtlar; dijital ortam → içerik + ilgili kayıtlar. Fizikî kalem ile bağlı dijital ortam aynı cihazsa **tek kayıt** olarak yazılır; edinim kalemin altında görünür. Bağ yoksa “ilgili kayıt: belirtilmedi” / “edinim: belirtilmedi” yazar. Tam dosya ağacı burada yoktur.
 - **Dosya teknik envanteri:** tüm dosyaların (ses + ses dışı) dizin ağacı + boyut, ardından ses dosyalarının teknik tablosu (biçim/kanal/örnekleme/SHA-256).
 - **Gizlilik:** ağaçtaki ses dosyaları takma adla (KAYIT-01…) yazılır; “Raporda kayıt adları” ayarına uyar.
+- **Kalem ↔ ortam bağı:** Dosya teknik envanterinde her dijital ortam “fizikî kalem: 1. …” diye yazılır. İş akışının 4. adımı ve rapor hazırlığı eşleşmemiş kalem/ortam varsa “bağsız” uyarısı verir (öneri; engellemez).
 - **Sınır:** ağaç 80 satırda kesilirse “tam liste delil paketindedir”; paket dışı elle yüklemede “dizin ağacı yok” denir.
 
 ## Delil edinme bilgisi ve tekrar temizliği (v2.419)
@@ -126,10 +127,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Çoklu bölüm eki (v2.394)
 
 - Üst yazı → **Belge ekleri** → **＋ Bölüm eki**: grup adı sorulur (öneri listesi: Kapsam ve Yöntem · Delil ve Köken · Bulgular ve Deşifre · Ölçümler ve Konuşmacılar · Değerlendirme ve Sonuç · Teknik Ayrıntı · Tutanak ve Kayıtlar) ve aynı bölüm listesinden seçim yapılır. **Birden çok bölüm eki** (EK-2, EK-3, EK-4…) oluşturulabilir.
-- **Yeni dosyada varsayılan gruplar:** Bölümler önerilen grup adlarıyla (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Tutanak ve Kayıtlar) **EK-2…** olarak hazırlanır. Arşivli bölüm varsayılan gruba girmez. Gereksiz grubu silince bölümleri rapora döner. Mevcut dosyada **Varsayılan gruplar** düğmesi aynı kurulumu yapar (onay + Ctrl+Z).
+- **Yeni dosyada varsayılan grup YOKTUR:** Bölümler ana raporda açık başlar. **Varsayılan gruplar** düğmesi bölümleri önerilen grup adlarıyla (Kapsam ve Yöntem, Delil ve Köken, Bulgular ve Deşifre, Ölçümler ve Konuşmacılar, Değerlendirme ve Sonuç, Tutanak ve Kayıtlar) **EK-2…** olarak ayırır. Arşivli bölüm varsayılan gruba girmez. Gereksiz grubu silince bölümleri rapora döner (onay + Ctrl+Z).
 - **Grup önerisi tooltip'te:** Rapor iskeletinde bölüm başlığının ipucunda ve ek düzenleyicideki bölüm seçeneklerinde **“Önerilen grup: …”** yazar.
 - **Tek sahip:** Bir bölüm aynı anda ya raporda ya **tek bir** bölüm ekinde bulunur. Yeni eke alınınca diğer ekten çıkar; ekten çıkarılınca başka ekte değilse rapora döner; ek silinince bölümleri rapora döner.
-- **Otomatik “Teknik Bilgiler” eki YOKTUR.** Yeni dosyada bölümler önerilen gruplarla gelir; ekleri kullanıcı adlandırıp değiştirir. Eski dosyadaki EK-2 korunur; `×` ile kaldırılabilir.
+- **Otomatik “Teknik Bilgiler” eki YOKTUR.** Yeni dosyada bölümler ana raporda açık başlar; varsayılan grupları isteyen düğmeyle oluşturur. Eski dosyadaki EK-2 korunur; `×` ile kaldırılabilir.
 - **EK-1 dosya adı birliği:** Rapor tek başına indirilince de `EK-01_Bilirkisi_Raporu_<no>_<tarih>` adını alır; ZIP içiyle aynıdır.
 - Numaralar sıraya göre bitişiktir (EK-1 sabit); üç çıktı (HTML/DOCX/UDF) aynı EK içeriğini üretir.
 
@@ -1571,8 +1572,10 @@ kurulur; bağ yoksa “ilgili kayıt: belirtilmedi” / “edinim: belirtilmedi�
 yazar, kayıt adı uydurulmaz. **Teknik dosya envanteri tablosundan ayrıdır**;
 biri “ne teslim edildi”, diğeri “hangi dosya hangi teknik özellikte incelendi”
 sorusunu cevaplar. Fizikî kayıt yoksa uydurma satır basılmaz; “Rapor
-alanları”nda kapatılan materyal sütunu (ör. seri no) ağaçta da görünmez. Üç
-çıktı (HTML/DOCX/UDF) aynı metni üretir.
+alanları”nda kapatılan materyal sütunu (ör. seri no) ağaçta da görünmez.
+Teknik dosya envanterinde her ortam “fizikî kalem: 1. …” diye kaleme bağlanır;
+iş akışının 4. adımı ve rapor hazırlığı eşleşmemiş kalem/ortam varsa “bağsız”
+uyarısı verir. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
 
 ## Terminoloji, başlık ve dil birliği (v2.403)
 

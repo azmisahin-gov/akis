@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.466.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.467.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.467 — Kalem ↔ dijital ortam bağı: iş akışı ve envanter doğrulaması
+
+**KULLANICI NE GÖRECEK:** “Dosya teknik envanteri” bölümünde her dijital ortam artık hangi fizikî kaleme ait olduğunu yazar (`fizikî kalem: 1. USB flaş bellek`). İş akışının “Delil edinme” adımı, eşleşmemiş kalem/ortam varsa “N bağsız” der. Rapor hazırlığında iki öneri maddesi çıkar: “Fizikî kalemle eşleşmeyen dijital ortam” ve “Dijital ortamla eşleşmeyen fizikî kalem”. Bağ kurulunca maddeler düşer. Bunlar öneridir; raporu engellemez, uydurma cihaz yazmaz.
+
+- **Envanter:** disk satırına fizikî kalem numarası ve adı eklenir.
+- **İş akışı:** 4. adım “N ortam · M bağsız” gösterir.
+- **Hazırlık:** iki öneri maddesi; hedef “Fizikî dosya”.
+- **Sınır:** veri modeli ve diğer bölümler değişmedi.
 
 ## v2.466 — Aynı cihaz tek kayıt: fizikî kalem + edinim
 

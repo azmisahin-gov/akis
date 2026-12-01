@@ -8585,6 +8585,33 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   c.physicalFile.items.push({ id: 'pf2', type: 'memory_card', related: true });
   const u = T.materialSummaryLines(c).join('\n');
   eq('edinimsiz kalem belirtilmedi', u.includes('→ edinim: belirtilmedi'), true);
+  // Envanterde ortam, fizikî kaleme açıkça bağlanır (ikinci cihaz izlenimi yok).
+  const invJoined = T.caseInventoryTreeLines(c).join('\n');
+  eq('envanter ortamı fizikî kaleme bağlanır', invJoined.includes('fizikî kalem: 1. USB flaş bellek'), true);
+}
+
+// [196d] v2.467 — Kalem ↔ dijital ortam bağı: hazırlık ve iş akışı uyarısı.
+{
+  console.log('\n[196d] Kalem ↔ ortam bağı (v2.467)');
+  const c = T.emptyCaseForTest({ id: 'pf467' });
+  c.court = 'Mahkeme';
+  c.fileNo = '2026/1';
+  c.expertName = 'Uzman';
+  c.subject = 'Konu';
+  c.physicalFile = { handover: { delivered: true }, items: [{ id: 'pf1', type: 'usb' }] };
+  c.disks = [{ id: 'dk1', device: { model: 'Kingston' }, files: [] }];
+  const r = T.reportReadiness(c);
+  eq('eşleşmemiş ortam maddesi var', r.items.some((x) => x.key === 'diskItemLink'), true);
+  eq('eşleşmemiş ortam öneri', T.readinessSeverity('diskItemLink'), 'advisory');
+  eq('eşleşmemiş kalem maddesi var', r.items.some((x) => x.key === 'itemDiskLink'), true);
+  eq('eşleşmemiş kalem öneri', T.readinessSeverity('itemDiskLink'), 'advisory');
+  eq('akışta bağsız uyarısı', /bağsız/.test(T.flowSteps(c)[3].status), true);
+  // Bağ kurulunca maddeler ve uyarı düşer.
+  c.physicalFile.items[0].diskId = 'dk1';
+  const r2 = T.reportReadiness(c);
+  eq('bağ kurulunca ortam maddesi yok', r2.items.some((x) => x.key === 'diskItemLink'), false);
+  eq('bağ kurulunca kalem maddesi yok', r2.items.some((x) => x.key === 'itemDiskLink'), false);
+  eq('bağ kurulunca akışta bağsız yok', /bağsız/.test(T.flowSteps(c)[3].status), false);
 }
 // [197] v2.403 — Terminoloji, başlık ve dil birliği.
 {

@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.466** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3141 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.467** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3150 birim + 581 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.466** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.467** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -74,6 +74,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.464 | Varsayılan arşiv | `DEFAULT_ARCHIVED_SECTIONS = []`; yeni dosyada 27 bölüm açık ve ana raporda |
 | v2.465 | Maddi unsurlar | Fizikî dosya → kalem → kayıt; dijital ortam → içerik + kayıt; bağ yoksa “belirtilmedi” |
 | v2.466 | Aynı cihaz | `item.diskId` → edinim kalemin altında; aynı ortam ikinci kez yazılmaz |
+| v2.467 | Kalem ↔ ortam bağı | Envanterde “fizikî kalem: 1. …”; iş akışı “N bağsız”; iki hazırlık önerisi |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
