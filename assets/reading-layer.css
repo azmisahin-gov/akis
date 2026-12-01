@@ -1396,7 +1396,7 @@ input::placeholder, textarea::placeholder {
   .statusbar { flex: 0 0 auto; height: 24px; margin-top: 4px; }
   .main-area > .view.active { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 
-  /* Ses görünümü: kayıtlar (sol sütun) + kayıt başlığı + liste + düzenleme */
+  /* Ses/Deliller görünümü: kaynaklar + kayıtlar (sol) + detay (sağ) */
   #view-audio.active {
     /* v2.131 `#view-audio.active{flex:0 0 auto}` idi; masaüstü kabuğunda
        görünüm kalan yüksekliği DOLDURMALI (id özgüllüğü nedeniyle burada
@@ -1404,28 +1404,21 @@ input::placeholder, textarea::placeholder {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: 220px minmax(0, 1fr);
-    /* v2.218 — Üç satır: (1) delil envanteri tam genişlik, (2) yükleme alanı,
-       (3) kayıt listesi + detay. v2.216'da envanter bu ızgaraya yerleştirilmeden
-       eklendiği için örtük satıra düşüyor, 220px sütunda 418px yer kaplayıp
-       listeyi 194px'e sıkıştırıyor ve detayı yarım bırakıyordu (ölçüldü). */
+    grid-template-columns: 240px minmax(0, 1fr);
+    /* v2.468 — Üç satır: (1) kaynak kartları, (2) delil envanteri,
+       (3) kayıt listesi + detay. Yeni kaynak şeridi ızgaraya açıkça yerleşir;
+       örtük satıra düşüp düzeni bozmaz. */
     grid-template-rows: auto auto minmax(0, 1fr);
     gap: 8px;
     overflow: hidden !important; /* v2.129: overflow:visible !important */
   }
+  #view-audio > .source-strip { grid-column: 1 / -1; grid-row: 1; margin: 0; }
   /* Delil envanteri (v2.216): dosya ağacı derin ve geniş; TAM GENİŞLİK üst
      satırda durur. Kapalıyken tek satırlık özet; açılınca ağaç okunaklı olur. */
   #view-audio > .delil-inventory {
-    grid-column: 1 / -1; grid-row: 1;
+    grid-column: 1 / -1; grid-row: 2;
     margin: 0; min-height: 0;
   }
-  #view-audio > .upload-zone {
-    grid-column: 1; grid-row: 2;
-    padding: 8px 10px; margin: 0; min-height: 0;
-  }
-  #view-audio > .upload-zone .upload-icon,
-  #view-audio > .upload-zone h3,
-  #view-audio > .upload-zone small { display: none; }
   #view-audio > .panel:not(.detail-panel) {
     grid-column: 1; grid-row: 3;
     min-height: 0; overflow: auto; margin: 0;
@@ -1441,7 +1434,7 @@ input::placeholder, textarea::placeholder {
   #view-audio > .panel:not(.detail-panel) .panel-heading h3 { font-size: var(--fs-xs); margin: 0; }
 
   #view-audio > .detail-panel {
-    grid-column: 2; grid-row: 2 / span 2;
+    grid-column: 2; grid-row: 3;
     min-height: 0; overflow: hidden;
     display: flex; flex-direction: column; margin: 0;
   }

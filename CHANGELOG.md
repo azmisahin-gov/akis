@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.467.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.468.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.468 — Deliller: kaynak odaklı giriş, paket fizikî kaleme bağlanır
+
+**KULLANICI NE GÖRECEK:** “Ses” sekmesinin adı **Deliller** oldu. Giriş iki kaynağa ayrıldı:
+1. **Fizikî materyal** → USB/SD/zarf kartında “Delil paketini yükle ve bağla”. Paket o kaleme otomatik bağlanır; aynı cihaz iki kez yazılmaz.
+2. **Diğer kaynak** → elle dosya, **UYAP / elektronik erişim**, e-posta veya fizikî kalem olmayan delil paketi. Kaynak türü ekleme sırasında sorulur ve raporda görünür.
+
+- **Sekme/başlık:** “Ses” → “Deliller”; sayfa başlığı ve kayıt paneli buna göre.
+- **Delil paketi:** birincil yol fizikî kalem kartı; diğer kaynakta yedek yol kaldı.
+- **UYAP:** ortam türü “UYAP / elektronik erişim” eklendi; “UYAP’tan kayıt ekle” kaynak türünü ön seçer.
+- **Aynı cihaz:** paket yüklenince `item.diskId` otomatik kurulur; boş etiket/seri/kapasite paketten dolar, kullanıcı değeri ezilmez.
+- **Manuel yükleme:** kaldırılmadı; “Diğer kaynak” altında ikincil yol. Kaynak türü sorulur, köken boşsa rapor hazırlığı uyarır.
+- **Sınır:** rapor metni ve üç çıktı değişmedi; mevcut dosyalar aynı veriyle okunur.
 
 ## v2.467 — Kalem ↔ dijital ortam bağı: iş akışı ve envanter doğrulaması
 

@@ -185,6 +185,7 @@ const EXPOSE = [
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'linkPhysicalItemToDisk',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
@@ -8612,6 +8613,20 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('bağ kurulunca ortam maddesi yok', r2.items.some((x) => x.key === 'diskItemLink'), false);
   eq('bağ kurulunca kalem maddesi yok', r2.items.some((x) => x.key === 'itemDiskLink'), false);
   eq('bağ kurulunca akışta bağsız yok', /bağsız/.test(T.flowSteps(c)[3].status), false);
+}
+
+// [196e] v2.468 — Paket kaleme bağlanır (aynı cihaz), kullanıcı değeri ezilmez.
+{
+  console.log('\n[196e] Fizikî kalem ↔ paket bağı (v2.468)');
+  const c = T.emptyCaseForTest({ id: 'link468' });
+  c.physicalFile = { items: [{ id: 'pf1', type: 'usb', label: 'KULLANICI-ETİKET' }] };
+  c.disks = [{ id: 'dk1', device: { label: 'DT-1', serial: 'S1', sizeBytes: 1024 } }];
+  eq('bağ kurulur', T.linkPhysicalItemToDisk(c, 'pf1', 'dk1'), true);
+  eq('kalem ortama bağlanır', c.physicalFile.items[0].diskId, 'dk1');
+  eq('kullanıcı etiketi EZİLMEZ', c.physicalFile.items[0].label, 'KULLANICI-ETİKET');
+  eq('boş seri doldurulur', c.physicalFile.items[0].serial, 'S1');
+  eq('boş kapasite doldurulur', !!c.physicalFile.items[0].capacity, true);
+  eq('olmayan kalem false', T.linkPhysicalItemToDisk(c, 'yok', 'dk1'), false);
 }
 // [197] v2.403 — Terminoloji, başlık ve dil birliği.
 {

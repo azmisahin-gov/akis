@@ -1157,3 +1157,12 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 
 /* Analiz sekmesi artık daha sade: yalnız spektrogram + köken + konuşmacılar */
 #view-audio .card-pane[data-pane="listen"] .pane-section:first-child{padding-top:0}
+
+/* v2.468 — Deliller: kaynak kartları (fizikî materyal / diğer kaynak) */
+.source-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:0 0 14px}
+.source-card{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px 16px;box-shadow:0 3px 12px #17385e05}
+.source-card.upload-zone{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;border-style:dashed;margin:0}
+.source-card h3{font:700 14px Manrope;color:var(--navy);margin:3px 0 5px}
+.source-card .drawer-note{margin:0 0 10px;font-size:11px;color:var(--ink-3);line-height:1.5}
+.source-actions{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.source-card small{font-size:11px;color:#9aa6b2;margin-top:8px;letter-spacing:.4px}

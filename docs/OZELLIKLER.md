@@ -1,4 +1,4 @@
-# Özellikler (v2.467 — mevcut durum)
+# Özellikler (v2.468 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -36,6 +36,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Envanter ağacı:** ses ve video materyalleri `materialId` ile takma ada çevrilir; ağaç ile teknik tablo aynı KAYIT kodunu gösterir.
 - **Fizikî materyal:** sütun adı “FİZİKÎ DURUM”.
 - **Sınırlılık:** 0 bayt (boş/bozuk) dosya ve rapora dahil edilmeyen gömülü bilgi açıkça yazılır.
+
+## Deliller: kaynak odaklı giriş (v2.468)
+
+- **Sekme adı:** “Ses” → **Deliller**; sayfa başlığı ve kayıt paneli buna göre.
+- **Fizikî materyal:** USB/SD/zarf kartında **“Delil paketini yükle ve bağla”**; paket kaleme otomatik bağlanır (`linkPhysicalItemToDisk`), boş etiket/seri/kapasite doldurulur; kullanıcı değeri ezilmez.
+- **Diğer kaynak:** elle dosya, **UYAP / elektronik erişim**, e-posta, bulut; kaynak türü ekleme sırasında sorulur. **UYAP’tan kayıt ekle** türü ön seçer.
+- **Yedek yol:** fizikî kalem yoksa “Delil paketi yükle” **Diğer kaynak** altında kalır.
+- **Sınır:** rapor metni değişmez; `uyap` ortam türü köken tablosunda görünür.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)
 - **Maddi unsurlar:** ne teslim alındığını özetler (fizikî dosya, USB/CD/DVD/zarf, seri/kapasite/mühür, dijital ortam + dosya sayısı). Hiyerarşiktir: fizikî dosya → kalemler → ilgili kayıtlar; dijital ortam → içerik + ilgili kayıtlar. Fizikî kalem ile bağlı dijital ortam aynı cihazsa **tek kayıt** olarak yazılır; edinim kalemin altında görünür. Bağ yoksa “ilgili kayıt: belirtilmedi” / “edinim: belirtilmedi” yazar. Tam dosya ağacı burada yoktur.
@@ -220,7 +228,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 ## Arayüz düzeni (v2.27–v2.31)
 
-- **Dar ikon rayı** (68px): Özet · Ses · İnceleme · Rapor. Aktif öğe altın
+- **Dar ikon rayı** (68px): Özet · Dosya · Deliller · İnceleme · Rapor. Aktif öğe altın
   çizgiyle işaretlenir; ses kaydı sayısı rozet olarak görünür.
 - **Üst bar:** çalışma dosyası seçici, sayfa başlığı, kayıt durumu, içe/dışa
   aktarma düğmeleri her an görünür.
@@ -386,7 +394,7 @@ Ayrıntılı yapı ve kurallar: [`MIMARI.md`](MIMARI.md).
   ("MAHKEMESİ'NE", "BAŞSAVCILIĞI'NA", "MÜDÜRLÜĞÜ'NE").
 - Görevlendirme tarihi, verilen süre (gün) ve son teslim tarihi alanları.
 
-## Ses kayıtları
+## Kayıtlar (ses ve video)
 
 - **Kayıt listesi (master–detail):** üstte kompakt kayıt listesi (sıra, dosya
   adı, süre/boyut, durum, kontrol ilerlemesi; sabit yükseklikte, kendi içinde
@@ -395,7 +403,7 @@ Ayrıntılı yapı ve kurallar: [`MIMARI.md`](MIMARI.md).
 - **Kayıt adı kırpılmaz (v2.277):** listede dosya adı üç noktayla kısaltılmaz;
   uzun ad **sarar** (satır, adın uzunluğu kadar uzar). Ad rengi temaya bağlıdır;
   koyu temada da okunur (kontrast 12.7:1). Numara rozeti çok satırlı adda üstte hizalanır.
-- Sürükle-bırak veya dosya seçme; WAV, MP3, M4A, OGG, FLAC, AAC.
+- **Diğer kaynak → dosya seçme** veya sürükle-bırak; WAV, MP3, M4A, OGG, FLAC, AAC.
 - Toplu dosya ekleme.
 - Kayıt başına teknik envanter: dosya adı, biçim, boyut, süre, codec, kanal
   sayısı, örnekleme frekansı, bit derinliği, SHA-256 özeti.
@@ -403,7 +411,7 @@ Ayrıntılı yapı ve kurallar: [`MIMARI.md`](MIMARI.md).
 - Canvas tabanlı dalga formu: tıklayarak konuma gitme, bölüm aralıklarının
   görsel işaretlenmesi, oynatma imleci.
 - Kayıt kaldırma.
-- **Video dosyalarından ses (v2.248):** "Ses dosyası ekle" MP4 · MOV · M4V · WEBM ·
+- **Video dosyalarından ses (v2.248):** **Dosya seç** MP4 · MOV · M4V · WEBM ·
   OGV kabul eder. 56.12 kapsamında video konteynerindeki **yalnızca ses** metne
   dönüştürülür; **görüntü incelenmez.** Kartta ve delil günlüğünde bu yazar;
   envanter biçimi "MP4 (video)" gibi görünür. Tarayıcının çözebildiği ses kodekleri
@@ -1090,11 +1098,12 @@ uzmanlık alanını gösterir.
 
 Ayrı edinme aracı + tarayıcıda doğrulama. Tarayıcı USB'yi **görmez**; edinme
 `tools/edinme/edinme.ps1` ile yapılır, AKİS yalnız **doğrular ve belgeler**.
-Araç **Ses → Edinme aracını indir** ile tek zip olarak iner
+Araç **Deliller → Diğer kaynak → Edinme aracını indir** ile tek zip olarak iner
 (`edinme.ps1`, `BASLAT.bat`, `OKUBENI.md`).
 
 - **Paket:** ZIP içinde `delil.json` + `ses/` dosyaları.
-- **Yükleme:** Ses görünümü → **Delil paketi yükle**.
+- **Yükleme (v2.468):** fizikî materyal kartı → **Delil paketini yükle ve bağla**.
+  Fizikî kalem yoksa **Deliller → Diğer kaynak → Delil paketi yükle**.
 - **Doğrulama:** her dosyanın SHA-256 özeti yeniden hesaplanır; üç durum:
   **Doğrulandı** / **Uyuşmuyor** / **Doğrulanamadı**. Hash yoksa
   "Doğrulandı" denmez.
@@ -1105,7 +1114,7 @@ Araç **Ses → Edinme aracını indir** ile tek zip olarak iner
   isteğe bağlı sicil/kayıt no) ile **operatör** (edinmeyi yapan) **ayrı**
   kaydedilir; teslim tarihi ve teslim yeri isteğe bağlıdır. Boş alan
   **uydurulmaz**. **TCKN istenmez.** Bilgiler paketten gelir veya elle girilir
-  (Ses → kayıt → **Kayıt kökeni ve teslim zinciri**).
+  (Deliller → kayıt → **Kayıt kökeni ve teslim zinciri**).
 - **Sürücü harfi raporda yok (v2.212):** `E:`/`D:` kanıt kimliği değildir ve
   platform değişince değişir; yalnız `delil.json` teknik izinde kalır.
 - **Alet adı:** raporun ARAÇ sütunu ürün adını değil aleti yazar
@@ -1126,7 +1135,7 @@ Araç **Ses → Edinme aracını indir** ile tek zip olarak iner
   Kök = seri no (yoksa etiket/model); klasör kaynağında klasör adı. `relPath`
   kaynak yolu, `packagePath` paket içi yoldur. Varsayılan **tüm dosyalar**;
   `-AudioOnly` yalnız ses. v1 paketler açılmaya devam eder.
-- **Delil envanteri (v2.216):** Ses görünümünde katlanır **Delil envanteri** paneli
+- **Delil envanteri (v2.216):** Deliller görünümünde katlanır **Delil envanteri** paneli
   paketteki TÜM dosyaları (ses + ses dışı) klasör ağacıyla gösterir; arama ve
   paket seçimi vardır. Ses satırı ilgili kaydı açar. Envanter `case.disks[].files`
   alanında tutulur (ad, yol, boyut, SHA-256, rol, materyal bağı).

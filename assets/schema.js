@@ -187,6 +187,7 @@ export const MEDIUM_TYPE_DEFS = [
   { key: 'disk_image', label: 'Sabit disk / imaj' },
   { key: 'email', label: 'E-posta eki' },
   { key: 'cloud', label: 'Bulut / ağ paylaşımı' },
+  { key: 'uyap', label: 'UYAP / elektronik erişim' },
   { key: 'memory_card', label: 'Hafıza kartı' },
   { key: 'phone', label: 'Telefon' },
   { key: 'other', label: 'Diğer' }

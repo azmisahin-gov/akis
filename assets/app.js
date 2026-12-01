@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.467';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.467';
-import { HELP_HTML } from './help-content.js?v=2.467';
+} from './schema.js?v=2.468';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.468';
+import { HELP_HTML } from './help-content.js?v=2.468';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.467';
+const APP_VERSION = '2.468';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2230,7 +2230,7 @@ function switchView(name) {
   const labels = {
     overview: 'Genel görünüm',
     case: 'Dosya bilgileri',
-    audio: 'Ses kayıtları',
+    audio: 'Deliller',
     questions: 'İnceleme ve sorular',
     report: 'Rapor oluştur'
   };
@@ -3130,6 +3130,7 @@ function physicalPanelHtml(c) {
 // ---- Fizikî dosya: çekmece formu (v2.330) --------------------------------
 // TEK düzenleyici burasıdır (form kimlikleri çoğaltılmaz). Her alan `data-pf*`
 // ile işaretlenir; işleyici `#caseDrawer` delegasyonundadır.
+let pfDelilItemId = '';
 function pfOpts(list, labelMap, sel) {
   return list
     .map((k) => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>${esc(labelMap[k] || k)}</option>`)
@@ -3189,6 +3190,12 @@ function renderPhysicalForm() {
             `<label class="pf-check"><input type="checkbox" data-pf-item-check="${esc(it.id)}:opened" ${it.opened ? 'checked' : ''}> Açıldı / incelendi</label>` +
             `<label class="pf-check"><input type="checkbox" data-pf-item-check="${esc(it.id)}:returned" ${it.returned ? 'checked' : ''}> İade edildi</label>` +
             `</div>` +
+            `<div class="pf-item-link">` +
+            (it.diskId
+              ? `<span class="pf-badge pf-ok">Dijital ortam bağlı</span>`
+              : `<span class="pf-badge pf-warn">Dijital ortam bağlı değil</span>`) +
+            `<button type="button" class="mini-button" data-pf-item-delil="${esc(it.id)}" title="Delil paketini (.zip) bu kaleme bağlar; paket yüklenince dijital ortam ve kayıtlar bu kaleme bağlanır.">Delil paketini yükle ve bağla</button>` +
+            `</div>` +
             (it.returned
               ? `<div class="seg-row2"><label class="seg-field"><span>İade mühür / ambalaj</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="returnSeal" value="${esc(it.returnSeal)}" placeholder="Varsa"></label>` +
                 `<label class="seg-field"><span>İade anındaki durum</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="returnCondition" value="${esc(it.returnCondition)}" placeholder="Varsa"></label></div>`
@@ -3219,6 +3226,7 @@ function renderPhysicalForm() {
     : '<p class="drawer-note">Dizi pusulası veya imzalı tutanak kopyası eklenmedi.</p>';
   host.innerHTML =
     `<div class="pf-form">` +
+    `<input type="file" id="pfDelilInput" accept=".zip,application/zip" hidden>` +
     `<div class="form-grid three">` +
     `<label class="field"><span>Fizikî dosya teslim alındı mı?</span><select data-pf="handover" data-pf-key="delivered"><option value="no" ${h.delivered ? '' : 'selected'}>Hayır (yalnız UYAP erişimi olabilir)</option><option value="yes" ${h.delivered ? 'selected' : ''}>Evet, teslim alındı</option></select></label>` +
     field('Teslim tarihi ve saati', 'handover', 'at', h.at, { type: 'datetime-local' }) +
@@ -3947,7 +3955,7 @@ function renderMaterialList() {
   root.classList.toggle('empty-list', !mats.length);
   if (!mats.length) {
     root.innerHTML =
-      '<div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz ses kaydı eklenmedi</b><span>İncelemeye sunulan ses dosyalarını ekleyin.</span></div>';
+      '<div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP’tan veya elle ses/video kaydı ekleyin.</span></div>';
     return;
   }
   activeMaterial();
@@ -12565,6 +12573,8 @@ async function audioDuration(blob) {
 // seri numarasını göremez (teknik sınır); bu bilgi uzman beyanıdır. Aynı
 // ortamdan gelen dosyalar tek beyanı paylaşır — bu, adli pratikteki
 // "delil teslim alındı" işlemidir, dosya sayısı kadar tekrarlanmaz.
+// v2.468 — Elle ekleme / UYAP: kaynak türü ön seçimi.
+let intakePresetMedium = '';
 function intakeDialogHtml(fill) {
   const sel = $('#intakeMediumType');
   if (!sel) return;
@@ -12579,7 +12589,8 @@ function askIntake(count) {
   return new Promise((resolve) => {
     const dlg = $('#intakeDialog');
     if (!dlg) return resolve(null);
-    intakeDialogHtml();
+    intakeDialogHtml({ mediumType: intakePresetMedium || 'unspecified' });
+    intakePresetMedium = '';
     $('#intakeCount').textContent = String(count);
     $('#intakeMediumLabel').value = '';
     $('#intakeDeliveredBy').value = '';
@@ -12718,7 +12729,7 @@ async function addAudioFiles(files, opts = {}) {
 }
 // Delil paketi (v2.208): delil.json + ses dosyaları. Tarayıcı cihazı görmez;
 // yalnız hash doğrular. Uyuşmazlıkta sessizce "doğrulandı" denmez.
-async function importDelilPack(file) {
+async function importDelilPack(file, opts = {}) {
   if (!window.JSZip) throw new Error('Delil paketi açma bileşeni yüklenemedi. Sayfayı yenileyin.');
   const c = currentCase();
   if (!c) return;
@@ -13011,10 +13022,16 @@ async function importDelilPack(file) {
       invRec.content.directories = [...dirSet].sort();
     }
   }
+  // v2.468 — Paket bir fizikî kaleme bağlanacaksa aynı cihaz tek kayıt olur:
+  // kalem ↔ dijital ortam bağı kurulur; boş cihaz alanları paketten doldurulur.
+  if (opts && opts.physicalItemId) {
+    linkPhysicalItemToDisk(c, opts.physicalItemId, diskId || (invRec && invRec.id));
+  }
   persist();
   renderOverview();
   await renderAudioList();
-  switchView('audio');
+  if (opts && opts.physicalItemId) renderPhysicalForm();
+  else switchView('audio');
   renderDelilResult(summary, pack, results, file.name);
   const parts = [];
   if (summary.verified) parts.push(`${summary.verified} doğrulandı`);
@@ -16975,6 +16992,22 @@ function examinedItemsParts(c) {
     empty: lines.length ? '' : REPORT_TEXT.materialTreeEmpty,
     refs
   };
+}
+// Fizikî kalem ↔ dijital ortam bağı (v2.468): paket yüklenince kalem, ortama
+// bağlanır; boş etiket/seri/kapasite paketten doldurulur. Kullanıcı değeri EZİLMEZ.
+function linkPhysicalItemToDisk(c, itemId, diskId) {
+  if (!c || !itemId) return false;
+  const pf = normalizePhysicalFile(c.physicalFile);
+  const it = pf.items.find((x) => x && x.id === itemId);
+  if (!it) return false;
+  if (diskId) it.diskId = diskId;
+  const disk = ((c && c.disks) || []).find((d) => d && d.id === diskId);
+  const dev = (disk && disk.device) || {};
+  if (!it.label && dev.label) it.label = dev.label;
+  if (!it.serial && dev.serial) it.serial = dev.serial;
+  if (!it.capacity && dev.sizeBytes) it.capacity = fmtSize(dev.sizeBytes);
+  c.physicalFile = pf;
+  return true;
 }
 // "Dosya teknik envanteri" bölümünün dizin ağacı: TÜM dosyalar (ses + ses dışı),
 // kaynak cihazdaki yol ve boyutlarla. Ses dosyaları takma adla yazılır.
@@ -22965,6 +22998,18 @@ function setupEvents() {
       if (f) attachPhysicalDoc(f);
       return;
     }
+    if (el.id === 'pfDelilInput') {
+      const f = el.files && el.files[0];
+      el.value = '';
+      if (f) {
+        const itemId = pfDelilItemId;
+        pfDelilItemId = '';
+        importDelilPack(f, { physicalItemId: itemId }).catch((err) =>
+          showToast('Delil paketi yüklenemedi: ' + (err && err.message ? err.message : err), true)
+        );
+      }
+      return;
+    }
     if (el.id === 'whoEditingSelect') {
       const c = currentCase();
       if (c) {
@@ -23001,6 +23046,13 @@ function setupEvents() {
     const pfRemove = e.target.closest('[data-pf-item-remove]');
     if (pfRemove) {
       removePhysicalItem(pfRemove.dataset.pfItemRemove);
+      return;
+    }
+    const pfDelil = e.target.closest('[data-pf-item-delil]');
+    if (pfDelil) {
+      pfDelilItemId = pfDelil.dataset.pfItemDelil;
+      const inp = $('#pfDelilInput');
+      if (inp) inp.click();
       return;
     }
     const pfDocOpen = e.target.closest('[data-pf-doc-open]');
@@ -23232,6 +23284,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!e.target || e.target.id !== 'invFilter') return;
     invState.filter = e.target.value;
     renderInvTree();
+  });
+  $('#uyapImportBtn')?.addEventListener('click', () => {
+    intakePresetMedium = 'uyap';
+    $('#audioInput')?.click();
   });
   delilInput?.addEventListener('change', async (e) => {
     const f = e.target.files && e.target.files[0];
@@ -26651,6 +26707,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.468': {
+    title: 'Deliller: kaynak odaklı giriş',
+    body:
+      '“Ses” sekmesinin adı Deliller oldu. Giriş iki kaynağa ayrıldı: fizikî materyal kartından “Delil paketini yükle ve bağla” (paket kaleme otomatik bağlanır) ve “Diğer kaynak” (elle dosya, UYAP / elektronik erişim, e-posta). UYAP için yeni ortam türü ve “UYAP’tan kayıt ekle” düğmesi geldi. Manuel yükleme kaldırılmadı; ikincil yol olarak duruyor ve kaynak türü sorulur.'
+  },
   '2.467': {
     title: 'Kalem ↔ dijital ortam bağı doğrulaması',
     body:

@@ -358,7 +358,7 @@ console.log('\n[2o] Masaüstü kabuğu: sabit çerçeve, paneller kendi kaydır�
   check('ana alan taşmıyor (kabuk sabit)', /\.main-area\s*\{[^}]*overflow:\s*hidden\s*!important/.test(block));
   check(
     'ses görünümü üç bölmeli ızgara',
-    /#view-audio\.active\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*220px\s+minmax\(0,\s*1fr\)/.test(block)
+    /#view-audio\.active\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*240px\s+minmax\(0,\s*1fr\)/.test(block)
   );
   check('bölüm listesi kendi içinde kayar', /#view-audio \.seg-list\s*\{[^}]*overflow-y:\s*auto\s*!important/.test(block));
   check(
@@ -1611,6 +1611,19 @@ console.log('\n[2bg] Delil paketi: yükleme, doğrulama, rapor (v2.208)');
   check('delil stilinde ham hex yok', !/\.delil-[^{]*\{[^}]*#[0-9a-fA-F]{3,8}/.test(layer));
 }
 
+console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
+{
+  const appJs = read('assets/app.js');
+  const html = read('index.html');
+  check('Deliller sekmesi', /rail-label">Deliller/.test(html));
+  check('Deliller sayfa başlığı', /audio: 'Deliller'/.test(appJs));
+  check('UYAP kaynak düğmesi', /id="uyapImportBtn"/.test(html));
+  check('diğer kaynak kartı', /DİĞER KAYNAK/.test(html));
+  check('fizikî kalem paket düğmesi', /data-pf-item-delil=/.test(appJs));
+  check('paket kaleme otomatik bağlanır', /linkPhysicalItemToDisk\(c, opts\.physicalItemId/.test(appJs));
+  check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
+}
+
 console.log('\n[2bh] Delil teslim zinciri ve alet deneyimi (v2.212)');
 {
   const appJs = read('assets/app.js');
@@ -1736,21 +1749,24 @@ console.log('\n[2bm] Masaüstü ızgarası: delil envanteri kendi satırında (v
   // sağ sütun içeriğinden aşağı inmez (ezme değil, panel kaydırır).
   const rl = read('assets/reading-layer.css').replace(/\/\*[\s\S]*?\*\//g, '');
   check(
-    'üç satırlı ızgara (envanter · yükleme · liste)',
+    'üç satırlı ızgara (kaynak · envanter · liste)',
     /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*auto\s+auto\s+minmax\(0,\s*1fr\)/.test(rl)
   );
   check(
-    'envanter tam genişlik üst satırda',
-    /#view-audio > \.delil-inventory\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
+    'envanter tam genişlik 2. satırda',
+    /#view-audio > \.delil-inventory\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*2/.test(rl)
   );
-  check('yükleme alanı 2. satırda', /#view-audio > \.upload-zone\s*\{[^}]*grid-row:\s*2/.test(rl));
+  check(
+    'kaynak şeridi 1. satırda tam genişlik',
+    /#view-audio > \.source-strip\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
+  );
   check(
     'kayıt listesi 3. satırda',
     /#view-audio > \.panel:not\(\.detail-panel\)\s*\{[^}]*grid-row:\s*3/.test(rl)
   );
   check(
-    'detay paneli 2–3. satırı kaplar (tam yükseklik)',
-    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*2\s*\/\s*span\s*2/.test(rl)
+    'detay paneli 3. satırda (tam yükseklik)',
+    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*3/.test(rl)
   );
   check(
     'detay sağ sütunu içeriğinden aşağı inmez (örtüşme yok)',

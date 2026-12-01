@@ -2,20 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.467.**
+yazılır. **Güncel sürüm: v2.468.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.467):** **v2.467 uygulandı** (kalem ↔ ortam bağı doğrulaması).
-> v2.401–2.466 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.468):** **v2.468 uygulandı** (Deliller kaynakları).
+> v2.401–2.467 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.468 — Deliller kaynakları ve paket bağı (TAMAMLANDI)
+- **Ad:** “Ses” → “Deliller”; giriş iki kaynak kartına ayrıldı.
+- **Paket:** fizikî kalem kartından yüklenir; `linkPhysicalItemToDisk` otomatik bağlar.
+- **UYAP:** yeni ortam türü + “UYAP’tan kayıt ekle”.
+- **Manuel:** “Diğer kaynak” altında; kaynak türü sorulur.
+- **Nöbetçi:** `birim` (3156), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.467 — Kalem ↔ ortam bağı doğrulaması (TAMAMLANDI)
 - **Envanter:** disk satırı “fizikî kalem: 1. …” taşır.
 - **İş akışı:** 4. adım “N ortam · M bağsız”.

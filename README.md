@@ -4,7 +4,7 @@ Bilirkişiler için ses kaydı inceleme, konuşma çözümleme (deşifre) ve rap
 hazırlama aracı. Tamamen tarayıcıda çalışır; Python veya Node.js kurulumu
 gerektirmez.
 
-**Sürüm:** v2.467 · **Lisans:** özel / kurumsal kullanım
+**Sürüm:** v2.468 · **Lisans:** özel / kurumsal kullanım
 
 > Sürüm numarası tek kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`.
 > Arayüzdeki etiket buradan yazılır. Her güncellemede bu değer, `CHANGELOG.md`
@@ -27,7 +27,7 @@ başlatır ve Microsoft Edge'i açar. Bu yol internet olmadan çalışmak içind
 
 1. Genel görünüm ekranında **"Hazır test dosyalarını yükle"** seçeneğine basın.
    Dört kurgusal dosya ve on sentetik WAV kaydı çalışma alanına eklenir.
-2. **Ses kayıtları** bölümünde model olarak "Küçük model" seçip **"Modeli
+2. **Deliller** bölümünde model olarak "Küçük model" seçip **"Modeli
    yükle"**ye basın. İlk indirme internet gerektirir; sonrasında çözümleme
    tarayıcıda yapılır.
 3. Her kaydın yanındaki **"Çözümle"** ile çıkan zaman damgalı metni kaydı
