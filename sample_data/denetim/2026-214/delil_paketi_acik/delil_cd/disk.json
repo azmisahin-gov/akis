@@ -1,0 +1,41 @@
+{
+  "schema": "akis.disk.v1",
+  "capturedAt": "2026-11-10T10:10:00+03:00",
+  "source": {
+    "type": "physical",
+    "note": "Mühürlü zarf içinde CD · CD-1"
+  },
+  "device": {
+    "busType": "CD",
+    "model": "HL-DT-ST DVDRAM GH24NSD1",
+    "serial": "CD-1",
+    "label": "CD-1",
+    "sizeBytes": 734003200,
+    "volumes": [
+      "F:"
+    ]
+  },
+  "partitions": [
+    {
+      "number": 1,
+      "offsetBytes": 0,
+      "sizeBytes": 734003200,
+      "type": "ISO9660"
+    }
+  ],
+  "volumes": [
+    {
+      "label": "CD-1",
+      "fs": "ISO9660",
+      "serial": "2026-11-10-01",
+      "sizeBytes": 734003200
+    }
+  ],
+  "content": {
+    "root": "icerik/CD-1",
+    "directories": [
+      "SES"
+    ],
+    "fileCount": 1
+  }
+}

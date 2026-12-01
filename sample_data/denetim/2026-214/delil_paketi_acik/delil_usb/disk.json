@@ -1,0 +1,43 @@
+{
+  "schema": "akis.disk.v1",
+  "capturedAt": "2026-11-10T09:30:00+03:00",
+  "source": {
+    "type": "physical",
+    "note": "USB bellek · KINGSTON-DT1"
+  },
+  "device": {
+    "busType": "USB",
+    "model": "Kingston DataTraveler 3.0",
+    "serial": "SN-001",
+    "label": "KINGSTON-DT1",
+    "sizeBytes": 32000000000,
+    "volumes": [
+      "E:"
+    ]
+  },
+  "partitions": [
+    {
+      "number": 1,
+      "offsetBytes": 1048576,
+      "sizeBytes": 31998918656,
+      "type": "FAT32"
+    }
+  ],
+  "volumes": [
+    {
+      "label": "KINGSTON-DT1",
+      "fs": "FAT32",
+      "serial": "1A2B-3C4D",
+      "sizeBytes": 31998918656
+    }
+  ],
+  "content": {
+    "root": "icerik/SN-001",
+    "directories": [
+      "DCIM",
+      "DCIM/Voice",
+      "Notes"
+    ],
+    "fileCount": 3
+  }
+}

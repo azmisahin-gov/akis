@@ -1,0 +1,76 @@
+{
+  "schema": "akis.delil.v1",
+  "acquiredAt": "2026-11-10T09:30:00+03:00",
+  "operator": {
+    "name": "Örnek Bilirkişi",
+    "registry": "B-1234",
+    "organization": "Antalya Bilirkişilik Bölge Kurulu"
+  },
+  "delivery": {
+    "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+    "registry": "",
+    "deliveredAt": "2026-11-10",
+    "place": "Antalya 4. Asliye Hukuk Mahkemesi"
+  },
+  "device": {
+    "busType": "USB",
+    "model": "Kingston DataTraveler 3.0",
+    "serial": "SN-001",
+    "label": "KINGSTON-DT1",
+    "sizeBytes": 32000000000,
+    "volumes": [
+      "E:"
+    ]
+  },
+  "method": {
+    "readOnly": "diskpart attributes disk set readonly",
+    "hardwareWriteBlocker": true,
+    "copyType": "logical-file-copy",
+    "image": null,
+    "tool": {
+      "name": "Edinim",
+      "version": "1.3",
+      "engine": "PowerShell"
+    }
+  },
+  "content": {
+    "root": "icerik/SN-001",
+    "fileCount": 3
+  },
+  "files": [
+    {
+      "name": "ses_01_kira_gorusmesi.wav",
+      "relPath": "DCIM/Voice/ses_01_kira_gorusmesi.wav",
+      "packagePath": "icerik/SN-001/DCIM/Voice/ses_01_kira_gorusmesi.wav",
+      "sizeBytes": 2103924,
+      "sha256": "8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+      "createdAt": "2026-11-10T09:00:00+03:00",
+      "modifiedAt": "2026-11-10T09:00:00+03:00",
+      "accessedAt": "2026-11-10T09:00:00+03:00",
+      "role": "audio"
+    },
+    {
+      "name": "ses_02_teslim_kaydi.wav",
+      "relPath": "DCIM/Voice/ses_02_teslim_kaydi.wav",
+      "packagePath": "icerik/SN-001/DCIM/Voice/ses_02_teslim_kaydi.wav",
+      "sizeBytes": 1715064,
+      "sha256": "759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+      "createdAt": "2026-11-10T09:00:00+03:00",
+      "modifiedAt": "2026-11-10T09:00:00+03:00",
+      "accessedAt": "2026-11-10T09:00:00+03:00",
+      "role": "audio"
+    },
+    {
+      "name": "bilgi.txt",
+      "relPath": "Notes/bilgi.txt",
+      "packagePath": "icerik/SN-001/Notes/bilgi.txt",
+      "sizeBytes": 124,
+      "sha256": "9f969bafad492e2267f937c3adcb39b7451cc9d46e4c9665cf5309d0cca24dcb",
+      "createdAt": "2026-11-10T09:00:00+03:00",
+      "modifiedAt": "2026-11-10T09:00:00+03:00",
+      "accessedAt": "2026-11-10T09:00:00+03:00",
+      "role": "other"
+    }
+  ],
+  "notes": "USB bellek · donanım write-blocker kullanıldı."
+}

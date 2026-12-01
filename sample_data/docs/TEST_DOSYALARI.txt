@@ -13,3 +13,9 @@ KURGUSAL TEST DOSYALARI
 İki ses kaydı. Kısmi ödeme, taksit tarihi, kalan miktar ve mahsup konuşmaları. Tüm değerler kurgusaldır.
 
 Sesler eSpeak tabanlı sentetik Türkçe TTS ile oluşturulmuştur. Gerçek insan sesi, gerçek dosya veya gerçek olay içermez. Deşifre modellerini ve rapor iş akışını denemek içindir.
+
+5) Denetim örneği — 2026/214 E. (kira ve depozito uyuşmazlığı)
+Delil paketi (delil.json + disk.json), USB/CD/zarf edinimi, fizikî dosya,
+3 ses kaydı, 19 segment, 5 soru, ölçümler, işlem günlüğü, bütünlük, üst yazı,
+ayrı tutanaklar ve üç çıktı (HTML/DOCX/UDF). Denetim rehberleri ve varyantlar
+sample_data/denetim/2026-214/ içindedir. Kurgusaldır; fiziksel medya simüledir.

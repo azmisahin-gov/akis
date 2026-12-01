@@ -1,0 +1,2535 @@
+{
+  "schemaVersion": 3,
+  "schemaName": "akis.case",
+  "id": "case-denetim-2026-214",
+  "createdAt": "2026-11-10T08:50:00.000Z",
+  "updatedAt": "2026-11-26T11:00:00.000Z",
+  "status": "completed",
+  "reportType": "hukuk",
+  "court": "Antalya 4. Asliye Hukuk Mahkemesi",
+  "fileNo": "2026/214 E.",
+  "subject": "Depozito iadesi talebi (kira ilişkisi)",
+  "caseDate": "2025-12-01",
+  "inspectionDate": "2026-11-10",
+  "parties": {
+    "plaintiff": "Deniz Aras",
+    "plaintiffCounsel": "Av. Ece Yıldız",
+    "defendant": "Mert Yalçın",
+    "defendantCounsel": ""
+  },
+  "assignment": {
+    "date": "2026-11-10",
+    "dueDate": "2026-12-10",
+    "durationDays": "30",
+    "dueDateManual": true,
+    "scope": "Görevlendirme, dosyaya sunulan iki ses kaydıyla sınırlıdır. Kayıtlarda yer almayan olaylar, hukuki değerlendirme ve kanaat oluşturma inceleme kapsamı dışındadır.",
+    "body": ""
+  },
+  "expert": {
+    "name": "Örnek Bilirkişi",
+    "title": "Ses ve Görüntü Bilirkişisi",
+    "registryNo": "B-1234",
+    "field": "56.12 – Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)"
+  },
+  "team": [
+    {
+      "id": "tm1",
+      "name": "Örnek Bilirkişi",
+      "role": "expert",
+      "registryNo": "B-1234",
+      "institution": "",
+      "email": "",
+      "phone": "",
+      "organization": "Antalya Bilirkişilik Bölge Kurulu"
+    }
+  ],
+  "speakers": [
+    {
+      "id": "p1",
+      "code": "K1",
+      "label": "Deniz Aras",
+      "name": "Deniz Aras",
+      "role": "complainant",
+      "gender": "female",
+      "ageRange": "30-40",
+      "notes": "Her iki kayıtta da konuşan kişi (tarafımca yapılan eşleştirme).",
+      "verifiedAt": "2026-11-15T09:30:00+03:00",
+      "verifiedBy": "Örnek Bilirkişi"
+    },
+    {
+      "id": "p2",
+      "code": "K2",
+      "label": "Mert Yalçın",
+      "name": "Mert Yalçın",
+      "role": "defendant",
+      "gender": "male",
+      "ageRange": "40-50",
+      "notes": "Kayıt 1 ve 3’te konuşan kişi (tarafımca yapılan eşleştirme).",
+      "verifiedAt": "",
+      "verifiedBy": ""
+    }
+  ],
+  "disks": [
+    {
+      "id": "dk-usb",
+      "packName": "delil_usb.zip",
+      "capturedAt": "2026-11-10T09:30:00+03:00",
+      "source": {
+        "type": "physical",
+        "note": "USB bellek · KINGSTON-DT1"
+      },
+      "device": {
+        "busType": "USB",
+        "model": "Kingston DataTraveler 3.0",
+        "serial": "SN-001",
+        "label": "KINGSTON-DT1",
+        "sizeBytes": 32000000000,
+        "volumes": [
+          "E:"
+        ]
+      },
+      "partitions": [
+        {
+          "number": 1,
+          "offsetBytes": 1048576,
+          "sizeBytes": 31998918656,
+          "type": "FAT32"
+        }
+      ],
+      "volumes": [
+        {
+          "label": "KINGSTON-DT1",
+          "fs": "FAT32",
+          "serial": "1A2B-3C4D",
+          "sizeBytes": 31998918656
+        }
+      ],
+      "content": {
+        "root": "icerik/SN-001",
+        "directories": [
+          "DCIM",
+          "DCIM/Voice",
+          "Notes"
+        ],
+        "fileCount": 3
+      },
+      "files": [
+        {
+          "name": "ses_01_kira_gorusmesi.wav",
+          "relPath": "DCIM/Voice/ses_01_kira_gorusmesi.wav",
+          "packagePath": "icerik/SN-001/DCIM/Voice/ses_01_kira_gorusmesi.wav",
+          "sizeBytes": 2103924,
+          "sha256": "8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+          "role": "audio",
+          "materialId": "m1"
+        },
+        {
+          "name": "ses_02_teslim_kaydi.wav",
+          "relPath": "DCIM/Voice/ses_02_teslim_kaydi.wav",
+          "packagePath": "icerik/SN-001/DCIM/Voice/ses_02_teslim_kaydi.wav",
+          "sizeBytes": 1715064,
+          "sha256": "759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+          "role": "audio",
+          "materialId": "m2"
+        },
+        {
+          "name": "bilgi.txt",
+          "relPath": "Notes/bilgi.txt",
+          "packagePath": "icerik/SN-001/Notes/bilgi.txt",
+          "sizeBytes": 124,
+          "sha256": "9f969bafad492e2267f937c3adcb39b7451cc9d46e4c9665cf5309d0cca24dcb",
+          "role": "other"
+        }
+      ]
+    },
+    {
+      "id": "dk-cd",
+      "packName": "delil_cd.zip",
+      "capturedAt": "2026-11-10T10:10:00+03:00",
+      "source": {
+        "type": "physical",
+        "note": "Mühürlü zarf içinde CD · CD-1"
+      },
+      "device": {
+        "busType": "CD",
+        "model": "HL-DT-ST DVDRAM GH24NSD1",
+        "serial": "CD-1",
+        "label": "CD-1",
+        "sizeBytes": 734003200,
+        "volumes": [
+          "F:"
+        ]
+      },
+      "partitions": [
+        {
+          "number": 1,
+          "offsetBytes": 0,
+          "sizeBytes": 734003200,
+          "type": "ISO9660"
+        }
+      ],
+      "volumes": [
+        {
+          "label": "CD-1",
+          "fs": "ISO9660",
+          "serial": "2026-11-10-01",
+          "sizeBytes": 734003200
+        }
+      ],
+      "content": {
+        "root": "icerik/CD-1",
+        "directories": [
+          "SES"
+        ],
+        "fileCount": 1
+      },
+      "files": [
+        {
+          "name": "ses_03_depozito_mesaji.wav",
+          "relPath": "SES/ses_03_depozito_mesaji.wav",
+          "packagePath": "icerik/CD-1/SES/ses_03_depozito_mesaji.wav",
+          "sizeBytes": 1188908,
+          "sha256": "285760bc0c66c5c2964a5dbd7437e97038fa235b024278fc9b0489d9edc55081",
+          "role": "audio",
+          "materialId": "m3"
+        }
+      ]
+    }
+  ],
+  "letter": {
+    "place": "Antalya",
+    "date": "2026-11-26",
+    "addressee": "ANTALYA 4. ASLİYE HUKUK MAHKEMESİNE",
+    "subject": "Bilirkişi raporu hk.",
+    "bodyText": "Mahkemenizin yukarıda esas numarası yazılı dosyasında bilirkişi olarak görevlendirilmiş bulunmaktayım. İnceleme sonucunu gösteren rapor ekte sunulmuştur. Gereğini saygılarımla arz ederim.",
+    "referenceText": "",
+    "showReference": true,
+    "signatureMode": "electronic",
+    "signerTitle": "Ses ve Görüntü Bilirkişisi"
+  },
+  "letterAnnexes": [
+    {
+      "id": "la1",
+      "kind": "report"
+    },
+    {
+      "id": "la2",
+      "kind": "custom",
+      "title": "EK-2 DİZİ PUSULASI ÖZETİ",
+      "content": "Dizi pusulası 10.11.2026 tarihinde teslim alınmıştır. Fizikî dosya 214 sayfa, USB bellek KINGSTON-DT1 (SN-001) ve mühürlü zarf içinde CD-1 olarak kayıtlıdır. Ayrıntı, teslim ve iade tutanağında yer alır."
+    }
+  ],
+  "physicalFile": {
+    "openedAt": "2026-11-10T09:00",
+    "openedBy": "Örnek Bilirkişi",
+    "witness": "Zabıt Kâtibi Ayşe Yılmaz",
+    "openingNote": "Zarf ve mühürler sağlamdı; sayım tutanağa işlendi.",
+    "closedAt": "2026-11-24T16:00",
+    "closedBy": "Örnek Bilirkişi",
+    "closedWitness": "Zabıt Kâtibi Ayşe Yılmaz",
+    "newSeal": "M-4",
+    "closingNote": "Materyaller iade edildi; zarf yeniden mühürlendi.",
+    "handover": {
+      "delivered": true,
+      "at": "2026-11-10T09:00",
+      "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+      "receivedBy": "Örnek Bilirkişi",
+      "folders": "1",
+      "pages": "214",
+      "condition": "sağlam",
+      "indexDelivered": "yes",
+      "indexNote": "",
+      "note": ""
+    },
+    "items": [
+      {
+        "id": "pf1",
+        "type": "usb",
+        "label": "KINGSTON-DT1",
+        "serial": "SN-001",
+        "capacity": "32 GB",
+        "seal": "M-1",
+        "condition": "sağlam",
+        "related": true,
+        "materialId": "m1",
+        "diskId": "dk-usb",
+        "opened": true,
+        "closedAt": "2026-11-24T16:00",
+        "closedBy": "Örnek Bilirkişi",
+        "newSeal": "M-4",
+        "closingNote": "Kayıt 1 ve 2 bu ortamdan alınmıştır.",
+        "returned": true,
+        "returnSeal": "M-4",
+        "returnCondition": "sağlam",
+        "note": "Kayıt 1 ve 2 bu ortamdan alınmıştır.",
+        "closedWitness": ""
+      },
+      {
+        "id": "pf2",
+        "type": "sealed_envelope",
+        "label": "ZARF-1",
+        "serial": "Z-1",
+        "capacity": "",
+        "seal": "M-2",
+        "condition": "sağlam",
+        "related": true,
+        "materialId": "m3",
+        "diskId": "dk-cd",
+        "opened": true,
+        "closedAt": "2026-11-24T16:00",
+        "closedBy": "Örnek Bilirkişi",
+        "newSeal": "M-4",
+        "closingNote": "CD iade edildi.",
+        "returned": true,
+        "returnSeal": "M-4",
+        "returnCondition": "sağlam",
+        "note": "İçinde CD-1 bulunmaktadır.",
+        "closedWitness": ""
+      },
+      {
+        "id": "pf3",
+        "type": "cd",
+        "label": "CD-1",
+        "serial": "CD-1",
+        "capacity": "700 MB",
+        "seal": "M-2",
+        "condition": "sağlam",
+        "related": true,
+        "materialId": "m3",
+        "diskId": "dk-cd",
+        "opened": true,
+        "closedAt": "2026-11-24T16:00",
+        "closedBy": "Örnek Bilirkişi",
+        "newSeal": "M-4",
+        "closingNote": "Kayıt 3 bu ortamdan alınmıştır.",
+        "returned": true,
+        "returnSeal": "M-4",
+        "returnCondition": "sağlam",
+        "note": "Kayıt 3 bu ortamdan alınmıştır.",
+        "closedWitness": ""
+      },
+      {
+        "id": "pf4",
+        "type": "document",
+        "label": "Dizi pusulası",
+        "serial": "",
+        "capacity": "",
+        "seal": "",
+        "condition": "sağlam",
+        "related": false,
+        "materialId": "",
+        "opened": false,
+        "returned": false,
+        "note": "",
+        "diskId": "",
+        "closedAt": "",
+        "closedBy": "",
+        "closedWitness": "",
+        "newSeal": "",
+        "closingNote": "",
+        "returnSeal": "",
+        "returnCondition": ""
+      }
+    ],
+    "returned": true,
+    "return": {
+      "at": "2026-11-24T16:00",
+      "returnedBy": "Örnek Bilirkişi",
+      "receivedBy": "Zabıt Kâtibi Ayşe Yılmaz",
+      "folders": "1",
+      "condition": "sağlam",
+      "indexCompared": "yes",
+      "differences": "",
+      "note": ""
+    },
+    "documents": [
+      {
+        "id": "d1",
+        "name": "dizi_pusulasi.pdf",
+        "kind": "index",
+        "at": "2026-11-10T09:05",
+        "size": 884,
+        "sha256": "075de37f89935aab0a31e8a36202e5b70c51b4d0bab2eefdb4eb9097d83e6795",
+        "note": "Mahkemece düzenlenen dizi pusulası."
+      }
+    ]
+  },
+  "report": {
+    "date": "2026-11-26",
+    "no": "R-2026-214",
+    "noManual": false,
+    "anonRecords": true,
+    "includeEmbedded": true,
+    "embeddedExplicit": true,
+    "speakerMethod": true,
+    "methodText": "İnceleme kapsamında tarafıma teslim edilen fizikî dosya ve dijital ortamlar ayrı ayrı kayıt altına alındı. USB ve CD ortamlarındaki ses dosyaları, teslim tutanağındaki seri ve mühür bilgileriyle eşleştirildi. Orijinal ortamlar korunarak çalışma kopyaları üzerinde inceleme yürütüldü.\n\nKayıtların dosya bütünlüğü SHA-256 özetiyle doğrulandı. Deşifre sırasında konuşmalar zaman aralıklarına ayrıldı; konuşmacılar kayıt içi S1/S2 kodlarıyla gösterildi. Duyulmayan veya belirsiz bölümler tahminle tamamlanmadı; her biri kontrol durumuyla işaretlendi.\n\nSes düzeyi, tepe kırpılma, gürültü tabanı ve sessizlik oranı kayıt örneklerinden ölçüldü. Ölçümler kalibre edilmiş ses basınç düzeyi (dB SPL) değildir; dosya içi dBFS değerleridir. Teknik sınırlılıklar, ilgili kayıt ve zaman aralıklarıyla birlikte ayrı bölümde açıklandı.",
+    "summaryIntroText": "",
+    "limitationsText": "İkinci kayıt cep telefonuyla, dar bantta alınmıştır; 14–18. saniyeler arasında konuşmalar üst üste biner. Birinci kayıtta 27–29. saniyeler arasındaki iki saniyelik bölümde konuşma bulunmamaktadır. Üçüncü kayıt sesli mesaj olarak iletilmiştir; karşı tarafın doğrudan konuşması yerine kayda bırakılmış beyan niteliğindedir.\n\nOrijinal kayıt cihazı incelemeye sunulmamıştır; bu nedenle kayıt zincirinin cihaz tarafındaki doğruluğu bu raporun kapsamı dışındadır. Dosyaya gömülü etiketler yalnız dosya etiketi olarak değerlendirilmiş, kayıt zamanı kanıtı sayılmamıştır.",
+    "conclusionText": "İncelenen üç kayıtta kiracı Deniz Aras ile ev sahibi Mert Yalçın arasındaki depozito hesabı, boya ve temizlik masrafı, anahtar teslimi ve ödeme takvimi konuşulmaktadır. Kiracı, daireyi iki ay önce teslim ettiğini ve yazılı hesap istediğini belirtmiştir. Ev sahibi, boya ve temizlik için üç bin lira kesinti yaptığını ve kalan tutarı cuma gününe kadar göndereceğini söylemiştir.\n\nBirinci kayıtta hesabın gönderilmesine ilişkin ifade belirsiz okuma olarak işaretlenmiştir; üçüncü kayıtta ise “cuma gününe kadar” ifadesi açıkça yer almaktadır. Ancak takvimde hangi tarihe karşılık geldiği kayıtlarda belirtilmemiştir. Bu nedenle kesin bir ödeme tarihi yazılmamıştır.\n\nBu raporda hukuki değerlendirme yapılmamış; yalnız kayıtlarda yer alan beyanlar ve teknik ölçümler aktarılmıştır.",
+    "sections": {
+      "cover": true,
+      "contents": true,
+      "identity": true,
+      "assignment": true,
+      "questions": true,
+      "examinedItems": true,
+      "method": true,
+      "origin": true,
+      "packagingRecord": true,
+      "embeddedInfo": true,
+      "acquisition": true,
+      "integrity": true,
+      "findings": true,
+      "readingText": true,
+      "speakers": true,
+      "speakerDurations": true,
+      "levels": true,
+      "answers": true,
+      "limits": true,
+      "conclusion": true,
+      "tech": true,
+      "handoverRecord": true,
+      "fileInventory": true,
+      "custodyLog": true,
+      "notationKey": true,
+      "legalBasis": true,
+      "signature": true
+    },
+    "archived": {},
+    "layout": {
+      "order": [
+        "cover",
+        "contents",
+        "identity",
+        "assignment",
+        "questions",
+        "examinedItems",
+        "method",
+        "origin",
+        "packagingRecord",
+        "embeddedInfo",
+        "acquisition",
+        "integrity",
+        "findings",
+        "readingText",
+        "speakers",
+        "speakerDurations",
+        "levels",
+        "answers",
+        "limits",
+        "free:b1",
+        "conclusion",
+        "tech",
+        "handoverRecord",
+        "fileInventory",
+        "custodyLog",
+        "notationKey",
+        "legalBasis"
+      ],
+      "parent": {}
+    },
+    "blocks": [
+      {
+        "id": "b1",
+        "title": "TEKNİK NOT",
+        "text": "CD ortamındaki ses dosyası, mühürlü zarf açıldıktan sonra salt-okunur bağlantıyla kopyalanmıştır. Zarf mührü M-2 olarak kayıtlıdır; kopyalama sonrası zarf yeniden M-4 mührüyle kapatılmıştır. Bu not, rapor gövdesindeki ölçümleri değiştirmez.",
+        "on": true
+      }
+    ],
+    "userProfiles": [],
+    "labels": {},
+    "columns": {
+      "inventory": {
+        "name": true,
+        "format": true,
+        "size": true,
+        "duration": true,
+        "channels": true,
+        "sampleRate": true,
+        "sha256": true
+      },
+      "origin": {
+        "name": true,
+        "mediumType": true,
+        "mediumLabel": true,
+        "deliveredBy": true,
+        "deliveredAt": true,
+        "deliveryPlace": true,
+        "recordingDevice": true,
+        "recordingAt": true
+      },
+      "acquisition": {
+        "name": true,
+        "device": true,
+        "label": true,
+        "serial": true,
+        "method": true,
+        "tool": true,
+        "operator": true,
+        "acquiredAt": true,
+        "hashState": true
+      },
+      "wer": {
+        "material": true,
+        "model": true,
+        "ref": true,
+        "hyp": true,
+        "errors": true,
+        "wer": true
+      },
+      "levels": {
+        "name": true,
+        "peak": true,
+        "rms": true,
+        "clipped": true,
+        "noiseFloor": true,
+        "snr": true,
+        "extra": true
+      },
+      "segments": {
+        "time": true,
+        "speakerCode": true,
+        "speakerLabel": true,
+        "text": true,
+        "review": true,
+        "obs": true
+      },
+      "speakers": {
+        "code": true,
+        "label": true,
+        "material": true,
+        "role": true,
+        "gender": true,
+        "age": true,
+        "pitch": true,
+        "parts": true
+      },
+      "speakerDurations": {
+        "code": true,
+        "label": true,
+        "material": true,
+        "chapters": true,
+        "duration": true,
+        "span": true
+      },
+      "materialSpeakers": {
+        "code": true,
+        "label": true,
+        "chapters": true,
+        "duration": true,
+        "span": true,
+        "person": true
+      },
+      "physicalItems": {
+        "index": true,
+        "type": true,
+        "label": true,
+        "serial": true,
+        "seal": true,
+        "condition": true,
+        "related": true,
+        "returned": true
+      },
+      "packagingItems": {
+        "index": true,
+        "type": true,
+        "label": true,
+        "seal": true,
+        "opened": true,
+        "closedAt": true,
+        "closedBy": true,
+        "newSeal": true,
+        "note": true
+      },
+      "custodyLog": {
+        "material": true,
+        "time": true,
+        "event": true,
+        "detail": true
+      },
+      "chronology": {
+        "time": true,
+        "event": true,
+        "actor": true,
+        "record": true,
+        "detail": true
+      },
+      "notationKey": {
+        "symbol": true,
+        "meaning": true
+      },
+      "embedded": {
+        "name": true,
+        "recordingAt": true,
+        "encodingAt": true,
+        "releaseAt": true,
+        "software": true,
+        "source": true
+      },
+      "fileTimes": {
+        "name": true,
+        "createdAt": true,
+        "modifiedAt": true,
+        "accessedAt": true
+      },
+      "integrity": {
+        "name": true,
+        "sha256": true,
+        "verify": true,
+        "log": true
+      }
+    },
+    "numbering": "auto",
+    "titles": {
+      "speakerDurations": "KONUŞMACI SÜRELERİ (KAYIT BAZINDA)"
+    },
+    "pageView": false,
+    "tech": {
+      "workstation": "Dell OptiPlex 7010 · Intel Core i7 · 32 GB RAM",
+      "os": "Windows 11 Pro 24H2",
+      "software": "Ses çözümleme ve deşifre yazılımı (sürüm 2.4)",
+      "metaTool": "RIFF/ID3 metadata okuyucu (sürüm 1.2)",
+      "listening": "Sennheiser HD 280 Pro kapalı kulaklık",
+      "environment": "Sessiz inceleme odası · 22 °C",
+      "other": "Harici USB 3.0 bağlantı · salt-okunur disk politikası"
+    },
+    "format": {
+      "fontFamily": "times",
+      "fontSizePt": 11,
+      "marginsMm": {
+        "top": 15,
+        "right": 15,
+        "bottom": 15,
+        "left": 15
+      },
+      "orientation": "portrait",
+      "tableStyle": "grid",
+      "density": "comfortable",
+      "tableTheme": "neutral"
+    },
+    "impartiality": "Bu raporda yer alan görüşler, tarafıma teslim edilen kayıtlar ve teknik ölçümlerle sınırlıdır; taraflardan hiçbirinin menfaatine göre düzenlenmemiştir.",
+    "qcBy": "",
+    "qcScope": "",
+    "qcDate": "",
+    "revisions": []
+  },
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Dairenin teslim tarihi ve depozito tutarı nedir?",
+      "answer": "Kiracı, daireyi iki ay önce teslim ettiğini belirtmiştir. Depozito tutarı kayıtlarda açıkça zikredilmemiştir; dosya kapsamında ayrıca teyit edilmelidir.",
+      "basisNote": "Kayıt 1, ilk bölüm.",
+      "evidence": [
+        {
+          "materialId": "m1",
+          "segmentId": "m1-s1",
+          "note": "Teslim tarihi beyanı"
+        }
+      ],
+      "no": "",
+      "noAnswerReason": "",
+      "answerRev": 0,
+      "answeredBy": ""
+    },
+    {
+      "id": "q2",
+      "question": "Boya ve temizlik masrafına ilişkin tarafların beyanları nelerdir?",
+      "answer": "Kiracı, boyanın sözleşmede normal kullanım aşınması olarak geçtiğini ve yazılı hesap istediğini söylemiştir. Ev sahibi, boya ve temizlik için üç bin lira kesinti yaptığını belirtmiştir.",
+      "basisNote": "Kayıt 1 ve kayıt 3.",
+      "evidence": [
+        {
+          "materialId": "m1",
+          "segmentId": "m1-s3",
+          "note": "Kiracı beyanı"
+        },
+        {
+          "materialId": "m1",
+          "segmentId": "m1-s4",
+          "note": "Belirsiz okuma; seçim raporlanmıştır"
+        },
+        {
+          "materialId": "m3",
+          "segmentId": "m3-s4",
+          "note": "Kesinti beyanı"
+        }
+      ],
+      "no": "",
+      "noAnswerReason": "",
+      "answerRev": 0,
+      "answeredBy": ""
+    },
+    {
+      "id": "q3",
+      "question": "Depozito hesabının kapatılması için hangi tarih belirtilmiştir?",
+      "answer": "Kayıt 3’te “cuma gününe kadar” ifadesi açıkça yer almaktadır. Kayıt 1’deki aynı ifade anlaşılmadı olarak işaretlenmiştir. Takvimde hangi tarihe karşılık geldiği kayıtlarda belirtilmemiştir; kesin tarih yazılmamıştır.",
+      "basisNote": "Kayıt 1 ve kayıt 3.",
+      "evidence": [
+        {
+          "materialId": "m1",
+          "segmentId": "m1-s6",
+          "note": "Anlaşılmadı"
+        },
+        {
+          "materialId": "m3",
+          "segmentId": "m3-s5",
+          "note": "Cuma günü beyanı"
+        }
+      ],
+      "no": "",
+      "noAnswerReason": "",
+      "answerRev": 0,
+      "answeredBy": ""
+    },
+    {
+      "id": "q4",
+      "question": "Anahtar ve sayaçların teslimine ilişkin beyanlar nelerdir?",
+      "answer": "Kiracı, daireyi teslim ederken sayaçları ve anahtarları teslim ettiğini söylemiştir. Ev sahibi iki anahtar aldığını ve sayaç fotoğraflarını istediğini belirtmiştir.",
+      "basisNote": "Kayıt 2.",
+      "evidence": [
+        {
+          "materialId": "m2",
+          "segmentId": "m2-s1",
+          "note": ""
+        },
+        {
+          "materialId": "m2",
+          "segmentId": "m2-s2",
+          "note": ""
+        }
+      ],
+      "no": "",
+      "noAnswerReason": "",
+      "answerRev": 0,
+      "answeredBy": ""
+    },
+    {
+      "id": "q5",
+      "question": "Boya ve temizlik masrafına ilişkin fatura veya hesap dökümü dosyada var mı?",
+      "answer": "",
+      "noAnswerReason": "Dosyada fatura veya hesap dökümü bulunmamaktadır; taraflar yalnız sözlü beyanda bulunmuştur.",
+      "basisNote": "Dosya kapsamı.",
+      "evidence": [
+        {
+          "materialId": "m3",
+          "segmentId": "m3-s6",
+          "note": "Hesap dökümünün elden verileceği beyanı"
+        }
+      ],
+      "no": "",
+      "answerRev": 0,
+      "answeredBy": ""
+    }
+  ],
+  "materials": [
+    {
+      "id": "m1",
+      "name": "ses_01_kira_gorusmesi.wav",
+      "fileName": "ses_01_kira_gorusmesi.wav",
+      "type": "audio/wav",
+      "mimeType": "audio/wav",
+      "size": 2103924,
+      "sizeBytes": 2103924,
+      "duration": 47.705,
+      "durationSec": 47.705,
+      "sha256": "8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+      "tech": {
+        "codec": "PCM (WAV)",
+        "channels": 1,
+        "sampleRate": 22050,
+        "bitDepth": 16
+      },
+      "status": "review",
+      "synthetic": false,
+      "addedAt": "2026-11-10T09:30:00+03:00",
+      "transcribedAt": "2026-11-12T11:00:00+03:00",
+      "transcribedWithModel": "İnsan denetimli deşifre",
+      "asrAt": "2026-11-12T11:00:00+03:00",
+      "spectrogramReviewed": true,
+      "spectrogramReviewedAt": "2026-11-13T14:00:00+03:00",
+      "origin": {
+        "mediumType": "usb",
+        "mediumLabel": "KINGSTON-DT1",
+        "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+        "deliveredByRegistry": "",
+        "deliveredAt": "2026-11-10",
+        "deliveryPlace": "Antalya 4. Asliye Hukuk Mahkemesi",
+        "recordingDevice": "Cep telefonu (bilirkişi beyanı)",
+        "recordingAt": "2025-12-01",
+        "fileTimes": {
+          "createdAt": "2025-12-01T14:20:00+03:00",
+          "modifiedAt": "2025-12-01T14:20:00+03:00",
+          "accessedAt": "2026-11-10T09:20:00+03:00"
+        },
+        "embedded": {
+          "source": "WAV INFO",
+          "container": "",
+          "recordingAt": "2025-12-01 14:20:00",
+          "encodingAt": "",
+          "releaseAt": "",
+          "software": "VoiceRecorder 3.2",
+          "readAt": "2026-11-10T09:35:00+03:00",
+          "reader": 2
+        },
+        "deviceInfo": "",
+        "acquisition": {
+          "schema": "akis.delil.v1",
+          "acquiredAt": "2026-11-10T09:30:00+03:00",
+          "operator": {
+            "name": "Örnek Bilirkişi",
+            "registry": "B-1234",
+            "organization": "Antalya Bilirkişilik Bölge Kurulu"
+          },
+          "delivery": {
+            "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+            "registry": "",
+            "deliveredAt": "2026-11-10",
+            "place": "Antalya 4. Asliye Hukuk Mahkemesi"
+          },
+          "device": {
+            "busType": "USB",
+            "model": "Kingston DataTraveler 3.0",
+            "serial": "SN-001",
+            "label": "KINGSTON-DT1",
+            "sizeBytes": 32000000000,
+            "volumes": [
+              "E:"
+            ]
+          },
+          "method": {
+            "readOnly": "diskpart attributes disk set readonly",
+            "hardwareWriteBlocker": true,
+            "copyType": "logical-file-copy",
+            "image": null,
+            "tool": {
+              "name": "Edinim",
+              "version": "1.3",
+              "engine": "PowerShell"
+            }
+          },
+          "content": {
+            "root": "icerik/SN-001",
+            "fileCount": 3
+          },
+          "notes": "Donanım write-blocker kullanıldı; disk salt-okunur bağlandı.",
+          "hashState": "verified",
+          "manifestSha256": "8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+          "fileRelPath": "DCIM/Voice/ses_01_kira_gorusmesi.wav",
+          "packagePath": "icerik/SN-001/DCIM/Voice/ses_01_kira_gorusmesi.wav",
+          "diskId": "dk-usb"
+        }
+      },
+      "segments": [
+        {
+          "id": "m1-s1",
+          "start": "00:00:00.000",
+          "end": "00:00:06.000",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Merhaba, depozitoyu geri almak için aradım. Daireyi teslim edeli iki ay oldu.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.48,
+            "silentSec": 2.88,
+            "durationSec": 6,
+            "rmsFloor": 0.021640859114196703,
+            "rmsPeak": 0.35182425834219166,
+            "threshold": 0.12069587888259518,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s2",
+          "start": "00:00:06.000",
+          "end": "00:00:13.000",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Ben de onu söyleyecektim; duvarlarda boya vardı, onun masrafı var.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.48857142857142855,
+            "silentSec": 3.42,
+            "durationSec": 7,
+            "rmsFloor": 0,
+            "rmsPeak": 0.3107647297697592,
+            "threshold": 0.09322941893092776,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp2",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s3",
+          "start": "00:00:13.000",
+          "end": "00:00:20.000",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Boya sözleşmede normal kullanım aşınması olarak geçiyor. Sizden yazılı bir hesap istedim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.5085714285714286,
+            "silentSec": 3.56,
+            "durationSec": 7,
+            "rmsFloor": 0,
+            "rmsPeak": 0.30480723033693996,
+            "threshold": 0.09144216910108198,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s4",
+          "start": "00:00:20.000",
+          "end": "00:00:27.000",
+          "speaker": "Ev sahibi",
+          "review": "ambiguous",
+          "text": "Hesabı çıkardım ama elimde değil, yarın göndereceğim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "reading1": "Hesabı çıkardım ama elimde değil, yarın göndereceğim.",
+          "reading2": "Hesabı çıkardım ama elimde değil, yarın göndermeyeceğim.",
+          "chosen": "Hesabı çıkardım ama elimde değil, yarın göndereceğim.",
+          "silence": {
+            "ok": true,
+            "ratio": 0.4542857142857143,
+            "silentSec": 3.18,
+            "durationSec": 7,
+            "rmsFloor": 0.002470142759479424,
+            "rmsPeak": 0.32351197749943406,
+            "threshold": 0.0987826931814658,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp2",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s5",
+          "start": "00:00:29.000",
+          "end": "00:00:34.000",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Yarın göndermezseniz noter kanalıyla ihtar çekeceğim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.472,
+            "silentSec": 2.36,
+            "durationSec": 5,
+            "rmsFloor": 0,
+            "rmsPeak": 0.3155808667575531,
+            "threshold": 0.09467426002726592,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s6",
+          "start": "00:00:34.000",
+          "end": "00:00:40.000",
+          "speaker": "Ev sahibi",
+          "review": "inaudible",
+          "text": "[gürültü] İhtar çekmeyin, cuma gününe kadar göndereceğim.",
+          "obs": {
+            "noise": true,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "",
+          "reviewedAt": "",
+          "silence": {
+            "ok": true,
+            "ratio": 0.48,
+            "silentSec": 2.88,
+            "durationSec": 6,
+            "rmsFloor": 0,
+            "rmsPeak": 0.31322392948175837,
+            "threshold": 0.0939671788445275,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp2",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m1-s7",
+          "start": "00:00:40.000",
+          "end": "00:00:47.705",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Tamam, cuma gününü bekliyorum. Teşekkür ederim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.44559585492227977,
+            "silentSec": 3.4333110100689668,
+            "durationSec": 7.70498866213152,
+            "rmsFloor": 0,
+            "rmsPeak": 0.29930716547866765,
+            "threshold": 0.08979214964360029,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16347222849401746,
+            "schema": 2
+          },
+          "speakerId": "m1-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        }
+      ],
+      "speakers": [
+        {
+          "id": "m1-sp1",
+          "code": "S1",
+          "name": "Kiracı",
+          "label": "Kiracı",
+          "role": "complainant",
+          "gender": "female",
+          "ageRange": "30-40",
+          "personId": "p1",
+          "notes": "",
+          "pitch": 110.25,
+          "pitchSamples": 4,
+          "pitchAmbiguous": false,
+          "pitchOctaveHz": null,
+          "pitchAt": "2026-11-15T10:05:00+03:00",
+          "verifiedAt": "2026-11-15T09:30:00+03:00",
+          "verifiedBy": "Örnek Bilirkişi",
+          "pitchHz": 110.25,
+          "measuredAt": "2026-11-15T10:05:00+03:00"
+        },
+        {
+          "id": "m1-sp2",
+          "code": "S2",
+          "name": "Ev sahibi",
+          "label": "Ev sahibi",
+          "role": "defendant",
+          "gender": "male",
+          "ageRange": "40-50",
+          "personId": "p2",
+          "notes": "",
+          "pitch": 111.92893401015229,
+          "pitchSamples": 2,
+          "pitchAmbiguous": false,
+          "pitchOctaveHz": null,
+          "pitchAt": "2026-11-15T10:05:00+03:00",
+          "verifiedAt": "",
+          "verifiedBy": "",
+          "pitchHz": 111.92893401015229,
+          "measuredAt": "2026-11-15T10:05:00+03:00"
+        }
+      ],
+      "log": [
+        {
+          "at": "2026-11-10T09:30:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Delil paketinden alındı",
+          "detail": "USB · KINGSTON-DT1 · SN-001 · mantıksal kopya",
+          "prevHash": "",
+          "hash": "f511923b"
+        },
+        {
+          "at": "2026-11-10T09:30:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "SHA-256 doğrulandı",
+          "detail": "Özet: 8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+          "prevHash": "f511923b",
+          "hash": "eeb24b7d"
+        },
+        {
+          "at": "2026-11-10T09:35:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Gömülü etiket okundu",
+          "detail": "WAV INFO · kayıt 2025-12-01 14:20:00 · VoiceRecorder 3.2",
+          "prevHash": "eeb24b7d",
+          "hash": "968f1e4b"
+        },
+        {
+          "at": "2026-11-12T11:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Çözümleme tamamlandı",
+          "detail": "7 bölüm",
+          "prevHash": "968f1e4b",
+          "hash": "2684bb36"
+        },
+        {
+          "at": "2026-11-15T09:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Bölümler kontrol edildi",
+          "detail": "1 belirsiz okuma, 1 anlaşılmadı",
+          "prevHash": "2684bb36",
+          "hash": "8b991bd5"
+        },
+        {
+          "at": "2026-11-15T10:05:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Konuşmacı perde ölçümü",
+          "detail": "2 konuşmacı",
+          "prevHash": "8b991bd5",
+          "hash": "97eca8e5"
+        },
+        {
+          "at": "2026-11-15T10:10:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Seviye ve sessizlik ölçüldü",
+          "detail": "Tepe/RMS/kırpılma ve bölüm sessizliği",
+          "prevHash": "97eca8e5",
+          "hash": "839281bd"
+        }
+      ],
+      "lastVerify": {
+        "state": "verified",
+        "at": "2026-11-15T11:00:00+03:00",
+        "by": "Örnek Bilirkişi",
+        "note": "SHA-256 yeniden hesaplandı; özet tuttu."
+      },
+      "levels": {
+        "ok": true,
+        "durationSec": 47.70498866213152,
+        "sampleCount": 1051895,
+        "channels": 1,
+        "peak": 0.9998779296875,
+        "peakDb": -0.0010603539826469113,
+        "peakChannel": 1,
+        "clippedSamples": 0,
+        "clippedRatio": 0,
+        "clipChannel": 0,
+        "rms": 0.16347222849401746,
+        "rmsDb": -15.731120338512778,
+        "noiseFloor": 0,
+        "noiseFloorDb": null,
+        "speechLevel": 0.2792689889855204,
+        "speechLevelDb": -11.079545744282893,
+        "snrDb": null,
+        "schema": 3,
+        "analysisRate": 22050,
+        "stereo": null,
+        "rolloff": {
+          "rolloffHz": 2734.716796875,
+          "nyquistHz": 11025,
+          "percentile": 0.95,
+          "frames": 32
+        },
+        "at": "2026-11-15T10:10:00+03:00"
+      },
+      "voiceCheck": {
+        "ok": true,
+        "schema": 1,
+        "at": "2026-11-15T10:15:00+03:00",
+        "points": [
+          {
+            "index": 0,
+            "speakerId": "m1-sp1",
+            "hz": 110.25,
+            "ambiguous": false
+          },
+          {
+            "index": 1,
+            "speakerId": "m1-sp2",
+            "hz": 100.22727272727273,
+            "ambiguous": false
+          },
+          {
+            "index": 2,
+            "speakerId": "m1-sp1",
+            "hz": 88.91129032258064,
+            "ambiguous": false
+          },
+          {
+            "index": 3,
+            "speakerId": "m1-sp2",
+            "hz": 111.92893401015229,
+            "ambiguous": false
+          },
+          {
+            "index": 4,
+            "speakerId": "m1-sp1",
+            "hz": 88.91129032258064,
+            "ambiguous": false
+          },
+          {
+            "index": 6,
+            "speakerId": "m1-sp1",
+            "hz": 115.44502617801047,
+            "ambiguous": false
+          }
+        ],
+        "profiles": [
+          {
+            "speakerId": "m1-sp1",
+            "count": 4,
+            "medianHz": 99.58064516129032,
+            "reliable": true
+          },
+          {
+            "speakerId": "m1-sp2",
+            "count": 2,
+            "medianHz": 106.0781033687125,
+            "reliable": false
+          }
+        ],
+        "outliers": [],
+        "changes": []
+      },
+      "statusNote": "",
+      "referenceSegments": [],
+      "expectedText": "",
+      "voiceEmbed": null
+    },
+    {
+      "id": "m2",
+      "name": "ses_02_teslim_kaydi.wav",
+      "fileName": "ses_02_teslim_kaydi.wav",
+      "type": "audio/wav",
+      "mimeType": "audio/wav",
+      "size": 1715064,
+      "sizeBytes": 1715064,
+      "duration": 38.887,
+      "durationSec": 38.887,
+      "sha256": "759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+      "tech": {
+        "codec": "PCM (WAV)",
+        "channels": 1,
+        "sampleRate": 22050,
+        "bitDepth": 16
+      },
+      "status": "review",
+      "synthetic": false,
+      "addedAt": "2026-11-10T09:30:00+03:00",
+      "transcribedAt": "2026-11-12T11:00:00+03:00",
+      "transcribedWithModel": "İnsan denetimli deşifre",
+      "asrAt": "2026-11-12T11:00:00+03:00",
+      "spectrogramReviewed": false,
+      "spectrogramReviewedAt": null,
+      "origin": {
+        "mediumType": "usb",
+        "mediumLabel": "KINGSTON-DT1",
+        "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+        "deliveredByRegistry": "",
+        "deliveredAt": "2026-11-10",
+        "deliveryPlace": "Antalya 4. Asliye Hukuk Mahkemesi",
+        "recordingDevice": "Cep telefonu (bilirkişi beyanı)",
+        "recordingAt": "2025-12-05",
+        "fileTimes": {
+          "createdAt": "2025-12-05T16:10:00+03:00",
+          "modifiedAt": "2025-12-05T16:10:00+03:00",
+          "accessedAt": "2026-11-10T09:21:00+03:00"
+        },
+        "embedded": {
+          "source": "WAV INFO",
+          "container": "",
+          "recordingAt": "2025-12-05 16:10:00",
+          "encodingAt": "",
+          "releaseAt": "",
+          "software": "VoiceRecorder 3.2",
+          "readAt": "2026-11-10T09:35:00+03:00",
+          "reader": 2
+        },
+        "deviceInfo": "",
+        "acquisition": {
+          "schema": "akis.delil.v1",
+          "acquiredAt": "2026-11-10T09:30:00+03:00",
+          "operator": {
+            "name": "Örnek Bilirkişi",
+            "registry": "B-1234",
+            "organization": "Antalya Bilirkişilik Bölge Kurulu"
+          },
+          "delivery": {
+            "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+            "registry": "",
+            "deliveredAt": "2026-11-10",
+            "place": "Antalya 4. Asliye Hukuk Mahkemesi"
+          },
+          "device": {
+            "busType": "USB",
+            "model": "Kingston DataTraveler 3.0",
+            "serial": "SN-001",
+            "label": "KINGSTON-DT1",
+            "sizeBytes": 32000000000,
+            "volumes": [
+              "E:"
+            ]
+          },
+          "method": {
+            "readOnly": "diskpart attributes disk set readonly",
+            "hardwareWriteBlocker": true,
+            "copyType": "logical-file-copy",
+            "image": null,
+            "tool": {
+              "name": "Edinim",
+              "version": "1.3",
+              "engine": "PowerShell"
+            }
+          },
+          "content": {
+            "root": "icerik/SN-001",
+            "fileCount": 3
+          },
+          "notes": "Donanım write-blocker kullanıldı; disk salt-okunur bağlandı.",
+          "hashState": "verified",
+          "manifestSha256": "759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+          "fileRelPath": "DCIM/Voice/ses_02_teslim_kaydi.wav",
+          "packagePath": "icerik/SN-001/DCIM/Voice/ses_02_teslim_kaydi.wav",
+          "diskId": "dk-usb"
+        }
+      },
+      "segments": [
+        {
+          "id": "m2-s1",
+          "start": "00:00:00.000",
+          "end": "00:00:07.000",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Daireyi teslim ederken sayaçları ve anahtarları teslim ettim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.4342857142857143,
+            "silentSec": 3.04,
+            "durationSec": 7,
+            "rmsFloor": 0.005148688434229052,
+            "rmsPeak": 0.3236308316819079,
+            "threshold": 0.10069333140853272,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16506607810135046,
+            "schema": 2
+          },
+          "speakerId": "m2-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m2-s2",
+          "start": "00:00:07.000",
+          "end": "00:00:14.000",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Anahtarları aldım, iki tane. Sayaç fotoğraflarını da istiyorum.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": true,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.5771428571428572,
+            "silentSec": 4.04,
+            "durationSec": 7,
+            "rmsFloor": 0,
+            "rmsPeak": 0.332273094271015,
+            "threshold": 0.0996819282813045,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16506607810135046,
+            "schema": 2
+          },
+          "speakerId": "m2-sp2",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m2-s3",
+          "start": "00:00:14.000",
+          "end": "00:00:21.000",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Fotoğraflar elimde, mesajla gönderebilirim.",
+          "obs": {
+            "noise": false,
+            "overlap": true,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.4857142857142857,
+            "silentSec": 3.4,
+            "durationSec": 7,
+            "rmsFloor": 0,
+            "rmsPeak": 0.32188383364839107,
+            "threshold": 0.09656515009451731,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16506607810135046,
+            "schema": 2
+          },
+          "speakerId": "m2-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m2-s4",
+          "start": "00:00:21.000",
+          "end": "00:00:28.000",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Gönderin, kontrol edip depozito hesabını kapatayım.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.48857142857142855,
+            "silentSec": 3.42,
+            "durationSec": 7,
+            "rmsFloor": 0.0007536347106278098,
+            "rmsPeak": 0.3343883542873161,
+            "threshold": 0.10084405058363428,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16506607810135046,
+            "schema": 2
+          },
+          "speakerId": "m2-sp2",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m2-s5",
+          "start": "00:00:28.000",
+          "end": "00:00:38.887",
+          "speaker": "Kiracı",
+          "review": "approved",
+          "text": "Bugün gönderiyorum. Hesabı kapatınca yazılı bilgi verirseniz sevinirim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.48807339449541287,
+            "silentSec": 5.313669433522645,
+            "durationSec": 10.88702947845805,
+            "rmsFloor": 0,
+            "rmsPeak": 0.3114965089829565,
+            "threshold": 0.09344895269488694,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.16506607810135046,
+            "schema": 2
+          },
+          "speakerId": "m2-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        }
+      ],
+      "speakers": [
+        {
+          "id": "m2-sp1",
+          "code": "S1",
+          "name": "Kiracı",
+          "label": "Kiracı",
+          "role": "complainant",
+          "gender": "female",
+          "ageRange": "30-40",
+          "personId": "p1",
+          "notes": "",
+          "pitch": 100.68493150684931,
+          "pitchSamples": 3,
+          "pitchAmbiguous": false,
+          "pitchOctaveHz": null,
+          "pitchAt": "2026-11-15T10:05:00+03:00",
+          "verifiedAt": "2026-11-15T09:30:00+03:00",
+          "verifiedBy": "Örnek Bilirkişi",
+          "pitchHz": 100.68493150684931,
+          "measuredAt": "2026-11-15T10:05:00+03:00"
+        },
+        {
+          "id": "m2-sp2",
+          "code": "S2",
+          "name": "Ev sahibi",
+          "label": "Ev sahibi",
+          "role": "defendant",
+          "gender": "male",
+          "ageRange": "40-50",
+          "personId": "",
+          "notes": "",
+          "pitch": 116.05263157894737,
+          "pitchSamples": 2,
+          "pitchAmbiguous": false,
+          "pitchOctaveHz": null,
+          "pitchAt": "2026-11-15T10:05:00+03:00",
+          "verifiedAt": "",
+          "verifiedBy": "",
+          "pitchHz": 116.05263157894737,
+          "measuredAt": "2026-11-15T10:05:00+03:00"
+        }
+      ],
+      "log": [
+        {
+          "at": "2026-11-10T09:30:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Delil paketinden alındı",
+          "detail": "USB · KINGSTON-DT1 · SN-001 · mantıksal kopya",
+          "prevHash": "",
+          "hash": "f511923b"
+        },
+        {
+          "at": "2026-11-10T09:30:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "SHA-256 doğrulandı",
+          "detail": "Özet: 759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+          "prevHash": "f511923b",
+          "hash": "0e83a845"
+        },
+        {
+          "at": "2026-11-10T09:35:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Gömülü etiket okundu",
+          "detail": "WAV INFO · kayıt 2025-12-05 16:10:00 · VoiceRecorder 3.2",
+          "prevHash": "0e83a845",
+          "hash": "46a44a85"
+        },
+        {
+          "at": "2026-11-12T11:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Çözümleme tamamlandı",
+          "detail": "5 bölüm",
+          "prevHash": "46a44a85",
+          "hash": "b4cd6256"
+        },
+        {
+          "at": "2026-11-15T09:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Bölümler kontrol edildi",
+          "detail": "Konuşma çakışması işaretlendi",
+          "prevHash": "b4cd6256",
+          "hash": "41f6b865"
+        },
+        {
+          "at": "2026-11-15T10:05:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Konuşmacı perde ölçümü",
+          "detail": "2 konuşmacı",
+          "prevHash": "41f6b865",
+          "hash": "09658a11"
+        },
+        {
+          "at": "2026-11-15T10:10:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Seviye ve sessizlik ölçüldü",
+          "detail": "Tepe/RMS/kırpılma ve bölüm sessizliği",
+          "prevHash": "09658a11",
+          "hash": "eb377861"
+        }
+      ],
+      "lastVerify": {
+        "state": "verified",
+        "at": "2026-11-15T11:00:00+03:00",
+        "by": "Örnek Bilirkişi",
+        "note": "SHA-256 yeniden hesaplandı; özet tuttu."
+      },
+      "levels": {
+        "ok": true,
+        "durationSec": 38.88721088435374,
+        "sampleCount": 857463,
+        "channels": 1,
+        "peak": 0.99981689453125,
+        "peakDb": -0.0015905795200374015,
+        "peakChannel": 1,
+        "clippedSamples": 0,
+        "clippedRatio": 0,
+        "clipChannel": 0,
+        "rms": 0.16506607810135046,
+        "rmsDb": -15.646843344805262,
+        "noiseFloor": 0,
+        "noiseFloorDb": null,
+        "speechLevel": 0.2892337274357828,
+        "speechLevelDb": -10.775021310178893,
+        "snrDb": null,
+        "schema": 3,
+        "analysisRate": 22050,
+        "stereo": null,
+        "rolloff": {
+          "rolloffHz": 2368.65234375,
+          "nyquistHz": 11025,
+          "percentile": 0.95,
+          "frames": 32
+        },
+        "at": "2026-11-15T10:10:00+03:00"
+      },
+      "voiceCheck": {
+        "ok": true,
+        "schema": 1,
+        "at": "2026-11-15T10:15:00+03:00",
+        "points": [
+          {
+            "index": 0,
+            "speakerId": "m2-sp1",
+            "hz": 113.07692307692308,
+            "ambiguous": false
+          },
+          {
+            "index": 1,
+            "speakerId": "m2-sp2",
+            "hz": 105,
+            "ambiguous": false
+          },
+          {
+            "index": 2,
+            "speakerId": "m2-sp1",
+            "hz": 95.8695652173913,
+            "ambiguous": false
+          },
+          {
+            "index": 3,
+            "speakerId": "m2-sp2",
+            "hz": 116.05263157894737,
+            "ambiguous": false
+          },
+          {
+            "index": 4,
+            "speakerId": "m2-sp1",
+            "hz": 100.68493150684931,
+            "ambiguous": false
+          }
+        ],
+        "profiles": [
+          {
+            "speakerId": "m2-sp1",
+            "count": 3,
+            "medianHz": 100.68493150684931,
+            "reliable": true
+          },
+          {
+            "speakerId": "m2-sp2",
+            "count": 2,
+            "medianHz": 110.52631578947368,
+            "reliable": false
+          }
+        ],
+        "outliers": [],
+        "changes": []
+      },
+      "statusNote": "",
+      "referenceSegments": [],
+      "expectedText": "",
+      "voiceEmbed": null
+    },
+    {
+      "id": "m3",
+      "name": "ses_03_depozito_mesaji.wav",
+      "fileName": "ses_03_depozito_mesaji.wav",
+      "type": "audio/wav",
+      "mimeType": "audio/wav",
+      "size": 1188908,
+      "sizeBytes": 1188908,
+      "duration": 24.768,
+      "durationSec": 24.768,
+      "sha256": "285760bc0c66c5c2964a5dbd7437e97038fa235b024278fc9b0489d9edc55081",
+      "tech": {
+        "codec": "PCM (WAV)",
+        "channels": 1,
+        "sampleRate": 24000,
+        "bitDepth": 16
+      },
+      "status": "review",
+      "synthetic": false,
+      "addedAt": "2026-11-10T09:30:00+03:00",
+      "transcribedAt": "2026-11-12T11:00:00+03:00",
+      "transcribedWithModel": "İnsan denetimli deşifre",
+      "asrAt": "2026-11-12T11:00:00+03:00",
+      "spectrogramReviewed": false,
+      "spectrogramReviewedAt": null,
+      "origin": {
+        "mediumType": "cd",
+        "mediumLabel": "CD-1",
+        "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+        "deliveredByRegistry": "",
+        "deliveredAt": "2026-11-10",
+        "deliveryPlace": "Antalya 4. Asliye Hukuk Mahkemesi",
+        "recordingDevice": "Cep telefonu (bilirkişi beyanı)",
+        "recordingAt": "2025-12-08",
+        "fileTimes": {
+          "createdAt": "2025-12-08T18:40:00+03:00",
+          "modifiedAt": "2025-12-08T18:40:00+03:00",
+          "accessedAt": "2026-11-10T10:00:00+03:00"
+        },
+        "embedded": {
+          "source": "",
+          "container": "",
+          "recordingAt": "",
+          "encodingAt": "",
+          "releaseAt": "",
+          "software": "",
+          "readAt": "2026-11-10T09:35:00+03:00",
+          "reader": 2
+        },
+        "deviceInfo": "",
+        "acquisition": {
+          "schema": "akis.delil.v1",
+          "acquiredAt": "2026-11-10T10:10:00+03:00",
+          "operator": {
+            "name": "Örnek Bilirkişi",
+            "registry": "B-1234",
+            "organization": "Antalya Bilirkişilik Bölge Kurulu"
+          },
+          "delivery": {
+            "deliveredBy": "Zabıt Kâtibi Ayşe Yılmaz",
+            "registry": "",
+            "deliveredAt": "2026-11-10",
+            "place": "Antalya 4. Asliye Hukuk Mahkemesi"
+          },
+          "device": {
+            "busType": "CD",
+            "model": "HL-DT-ST DVDRAM GH24NSD1",
+            "serial": "CD-1",
+            "label": "CD-1",
+            "sizeBytes": 734003200,
+            "volumes": [
+              "F:"
+            ]
+          },
+          "method": {
+            "readOnly": "CD-ROM salt-okunur",
+            "hardwareWriteBlocker": false,
+            "copyType": "logical-file-copy",
+            "image": null,
+            "tool": {
+              "name": "Edinim",
+              "version": "1.3",
+              "engine": "PowerShell"
+            }
+          },
+          "content": {
+            "root": "icerik/CD-1",
+            "fileCount": 1
+          },
+          "notes": "CD-ROM salt-okunur sürücüde okundu; ayrı write-blocker kullanılmadı.",
+          "hashState": "verified",
+          "manifestSha256": "285760bc0c66c5c2964a5dbd7437e97038fa235b024278fc9b0489d9edc55081",
+          "fileRelPath": "SES/ses_03_depozito_mesaji.wav",
+          "packagePath": "icerik/CD-1/SES/ses_03_depozito_mesaji.wav",
+          "diskId": "dk-cd"
+        }
+      },
+      "segments": [
+        {
+          "id": "m3-s1",
+          "start": "00:00:00.100",
+          "end": "00:00:03.137",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Merhaba, ben Mert Yalçın.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": true,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.6381578947368421,
+            "silentSec": 1.9380855263157897,
+            "durationSec": 3.037,
+            "rmsFloor": 0,
+            "rmsPeak": 0.2658100920127392,
+            "threshold": 0.07974302760382175,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s2",
+          "start": "00:00:03.087",
+          "end": "00:00:06.262",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Depozito hesabı için aradım.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.6289308176100629,
+            "silentSec": 1.9968553459119496,
+            "durationSec": 3.175,
+            "rmsFloor": 0,
+            "rmsPeak": 0.2467116591190804,
+            "threshold": 0.07401349773572412,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s3",
+          "start": "00:00:06.262",
+          "end": "00:00:11.787",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Daireyi teslim aldıktan sonra boya ve temizlik masrafını hesapladım.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.51985559566787,
+            "silentSec": 2.872202166064982,
+            "durationSec": 5.525,
+            "rmsFloor": 0,
+            "rmsPeak": 0.24683595980122916,
+            "threshold": 0.07405078794036875,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s4",
+          "start": "00:00:11.787",
+          "end": "00:00:14.725",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Üç bin lira kesinti yaptım.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.6802721088435374,
+            "silentSec": 1.9986394557823128,
+            "durationSec": 2.938,
+            "rmsFloor": 0,
+            "rmsPeak": 0.2304550666993494,
+            "threshold": 0.06913652000980482,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s5",
+          "start": "00:00:14.725",
+          "end": "00:00:19.175",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Kalan tutarı cuma gününe kadar hesabınıza göndereceğim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.515695067264574,
+            "silentSec": 2.2948430493273544,
+            "durationSec": 4.45,
+            "rmsFloor": 0,
+            "rmsPeak": 0.23518681558894244,
+            "threshold": 0.07055604467668274,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s6",
+          "start": "00:00:19.175",
+          "end": "00:00:22.487",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Hesap dökümünü de elden vereceğim.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.5963855421686747,
+            "silentSec": 1.9752289156626506,
+            "durationSec": 3.312,
+            "rmsFloor": 0,
+            "rmsPeak": 0.2649216461566767,
+            "threshold": 0.079476493847003,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        },
+        {
+          "id": "m3-s7",
+          "start": "00:00:22.487",
+          "end": "00:00:24.700",
+          "speaker": "Ev sahibi",
+          "review": "approved",
+          "text": "Görüşmek üzere.",
+          "obs": {
+            "noise": false,
+            "overlap": false,
+            "inaudible": false,
+            "music": false,
+            "phone": false,
+            "noSpeech": false,
+            "echo": false,
+            "dropout": false,
+            "notAudible": false,
+            "distance": false,
+            "distortion": false,
+            "foreignLanguage": false
+          },
+          "reviewedBy": "Örnek Bilirkişi",
+          "reviewedAt": "2026-11-15T09:00:00+03:00",
+          "silence": {
+            "ok": true,
+            "ratio": 0.7477477477477478,
+            "silentSec": 1.654765765765766,
+            "durationSec": 2.213,
+            "rmsFloor": 0,
+            "rmsPeak": 0.26980867681804027,
+            "threshold": 0.08094260304541208,
+            "channel": 1,
+            "channels": 1,
+            "channelRms": 0.1217496122965181,
+            "schema": 2
+          },
+          "speakerId": "m3-sp1",
+          "speakerAuto": false,
+          "asrText": "",
+          "asrModel": "",
+          "asrAt": "",
+          "textRev": 0,
+          "proposal": null,
+          "lastEditBy": "",
+          "history": [],
+          "words": []
+        }
+      ],
+      "speakers": [
+        {
+          "id": "m3-sp1",
+          "code": "S1",
+          "name": "Ev sahibi",
+          "label": "Ev sahibi",
+          "role": "defendant",
+          "gender": "male",
+          "ageRange": "40-50",
+          "personId": "p2",
+          "notes": "",
+          "pitch": 147.23926380368098,
+          "pitchSamples": 6,
+          "pitchAmbiguous": true,
+          "pitchOctaveHz": 73.61963190184049,
+          "pitchAt": "2026-11-15T10:05:00+03:00",
+          "verifiedAt": "",
+          "verifiedBy": "",
+          "pitchHz": 147.23926380368098,
+          "measuredAt": "2026-11-15T10:05:00+03:00"
+        }
+      ],
+      "log": [
+        {
+          "at": "2026-11-10T10:10:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Delil paketinden alındı",
+          "detail": "CD · CD-1 · mantıksal kopya",
+          "prevHash": "",
+          "hash": "b95656c8"
+        },
+        {
+          "at": "2026-11-10T10:10:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "SHA-256 doğrulandı",
+          "detail": "Özet: 285760bc0c66c5c2964a5dbd7437e97038fa235b024278fc9b0489d9edc55081",
+          "prevHash": "b95656c8",
+          "hash": "5f078c96"
+        },
+        {
+          "at": "2026-11-10T09:35:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Gömülü etiket okundu",
+          "detail": "Dosyada gömülü metadata bulunamadı",
+          "prevHash": "5f078c96",
+          "hash": "aa6fbe51"
+        },
+        {
+          "at": "2026-11-12T11:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Çözümleme tamamlandı",
+          "detail": "7 bölüm",
+          "prevHash": "aa6fbe51",
+          "hash": "54bf54b2"
+        },
+        {
+          "at": "2026-11-15T09:00:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Bölümler kontrol edildi",
+          "detail": "Tüm bölümler onaylandı",
+          "prevHash": "54bf54b2",
+          "hash": "78af5d00"
+        },
+        {
+          "at": "2026-11-15T10:05:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Konuşmacı perde ölçümü",
+          "detail": "1 konuşmacı",
+          "prevHash": "78af5d00",
+          "hash": "3f5a52ef"
+        },
+        {
+          "at": "2026-11-15T10:10:00+03:00",
+          "actor": "Örnek Bilirkişi",
+          "event": "Seviye ve sessizlik ölçüldü",
+          "detail": "Tepe/RMS/kırpılma ve bölüm sessizliği",
+          "prevHash": "3f5a52ef",
+          "hash": "f396334d"
+        }
+      ],
+      "lastVerify": {
+        "state": "verified",
+        "at": "2026-11-15T11:00:00+03:00",
+        "by": "Örnek Bilirkişi",
+        "note": "SHA-256 yeniden hesaplandı; özet tuttu."
+      },
+      "levels": {
+        "ok": true,
+        "durationSec": 24.768,
+        "sampleCount": 594432,
+        "channels": 1,
+        "peak": 0.64971923828125,
+        "peakDb": -3.7454854704279072,
+        "peakChannel": 1,
+        "clippedSamples": 0,
+        "clippedRatio": 0,
+        "clipChannel": 0,
+        "rms": 0.1217496122965181,
+        "rmsDb": -18.29064826185603,
+        "noiseFloor": 0,
+        "noiseFloorDb": null,
+        "speechLevel": 0.22763642724193203,
+        "speechLevelDb": -12.85516478540801,
+        "snrDb": null,
+        "schema": 3,
+        "analysisRate": 24000,
+        "stereo": null,
+        "rolloff": {
+          "rolloffHz": 773.4375,
+          "nyquistHz": 12000,
+          "percentile": 0.95,
+          "frames": 32
+        },
+        "at": "2026-11-15T10:10:00+03:00"
+      },
+      "voiceCheck": {
+        "ok": true,
+        "schema": 1,
+        "at": "2026-11-15T10:15:00+03:00",
+        "points": [
+          {
+            "index": 0,
+            "speakerId": "m3-sp1",
+            "hz": 78.17589576547232,
+            "ambiguous": false
+          },
+          {
+            "index": 1,
+            "speakerId": "m3-sp1",
+            "hz": 161.0738255033557,
+            "ambiguous": false
+          },
+          {
+            "index": 2,
+            "speakerId": "m3-sp1",
+            "hz": 132.59668508287294,
+            "ambiguous": false
+          },
+          {
+            "index": 3,
+            "speakerId": "m3-sp1",
+            "hz": 147.23926380368098,
+            "ambiguous": false
+          },
+          {
+            "index": 4,
+            "speakerId": "m3-sp1",
+            "hz": 139.53488372093022,
+            "ambiguous": false
+          },
+          {
+            "index": 5,
+            "speakerId": "m3-sp1",
+            "hz": 148.14814814814815,
+            "ambiguous": false
+          }
+        ],
+        "profiles": [
+          {
+            "speakerId": "m3-sp1",
+            "count": 6,
+            "medianHz": 143.3870737623056,
+            "reliable": true
+          }
+        ],
+        "outliers": [
+          {
+            "index": 0,
+            "speakerId": "m3-sp1",
+            "hz": 78.17589576547232,
+            "expectedHz": 143.3870737623056,
+            "ratio": 0.8341596518761587,
+            "nearestSpeakerId": "",
+            "nearestHz": 0,
+            "kind": "deviation"
+          }
+        ],
+        "changes": [
+          {
+            "prevIndex": 0,
+            "index": 1,
+            "speakerId": "m3-sp1",
+            "prevHz": 78.17589576547232,
+            "hz": 161.0738255033557,
+            "ratio": 1.060402684563758
+          }
+        ]
+      },
+      "statusNote": "",
+      "referenceSegments": [],
+      "expectedText": "",
+      "voiceEmbed": null
+    }
+  ],
+  "shared": false,
+  "lastEditedBy": "tm1",
+  "mergeLog": [],
+  "expertField": "56.12 – Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)",
+  "examinationSubject": "Üç ses kaydındaki konuşmaların metne aktarılması ve depozito iadesine ilişkin beyanların tespiti",
+  "name": "2026/214 E. · Kira ve depozito uyuşmazlığı",
+  "assignmentScope": "Mahkemenin 2026/214 E. sayılı dosyasında, kiracı ile ev sahibi arasındaki depozito iadesi uyuşmazlığında, teslim edilen ses kayıtlarının çözümlenmesi ve beyanların tespiti ile sınırlıdır.",
+  "assignmentDate": "2026-10-20",
+  "reportDate": "2026-11-26",
+  "dueDate": "2026-11-30",
+  "assignmentDurationDays": "30",
+  "expertName": "Örnek Bilirkişi",
+  "expertTitle": "Ses ve Görüntü Bilirkişisi",
+  "registryNo": "B-1234",
+  "notebook": [],
+  "uyapReceipt": {
+    "at": "",
+    "docType": "",
+    "portalNo": "",
+    "fileName": "",
+    "note": ""
+  },
+  "signedUdf": {
+    "name": "",
+    "sha256": "",
+    "at": "",
+    "note": ""
+  },
+  "deliveryRecord": {
+    "lastZipAt": "",
+    "lastZipName": ""
+  }
+}

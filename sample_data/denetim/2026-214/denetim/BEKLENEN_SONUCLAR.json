@@ -1,0 +1,355 @@
+{
+  "version": "2.461",
+  "case": {
+    "id": "case-denetim-2026-214",
+    "court": "Antalya 4. Asliye Hukuk Mahkemesi",
+    "fileNo": "2026/214 E.",
+    "reportType": "hukuk",
+    "subject": "Depozito iadesi talebi (kira ilişkisi)",
+    "examinationSubject": "Üç ses kaydındaki konuşmaların metne aktarılması ve depozito iadesine ilişkin beyanların tespiti",
+    "assignmentDate": "2026-10-20",
+    "inspectionDate": "2026-11-10",
+    "reportDate": "2026-11-26",
+    "expertName": "Örnek Bilirkişi",
+    "registryNo": "B-1234"
+  },
+  "materials": [
+    {
+      "id": "m1",
+      "name": "ses_01_kira_gorusmesi.wav",
+      "sha256": "8889ebf4a3c05d69d4f934fd95dd39746363677daf8729d901e424650a971df5",
+      "size": 2103924,
+      "duration": 47.705,
+      "segments": 7,
+      "speakers": 2,
+      "levels": true,
+      "voiceCheck": true
+    },
+    {
+      "id": "m2",
+      "name": "ses_02_teslim_kaydi.wav",
+      "sha256": "759ffaa83a1279496476aba59045d6c1741537034c502abebd400f99379b6a92",
+      "size": 1715064,
+      "duration": 38.887,
+      "segments": 5,
+      "speakers": 2,
+      "levels": true,
+      "voiceCheck": true
+    },
+    {
+      "id": "m3",
+      "name": "ses_03_depozito_mesaji.wav",
+      "sha256": "285760bc0c66c5c2964a5dbd7437e97038fa235b024278fc9b0489d9edc55081",
+      "size": 1188908,
+      "duration": 24.768,
+      "segments": 7,
+      "speakers": 1,
+      "levels": true,
+      "voiceCheck": true
+    }
+  ],
+  "reviews": {
+    "approved": 17,
+    "ambiguous": 1,
+    "inaudible": 1
+  },
+  "questions": {
+    "total": 5,
+    "answered": 4,
+    "unanswered": 1
+  },
+  "disks": [
+    {
+      "id": "dk-usb",
+      "serial": "SN-001",
+      "files": 3
+    },
+    {
+      "id": "dk-cd",
+      "serial": "CD-1",
+      "files": 1
+    }
+  ],
+  "physicalItems": [
+    {
+      "id": "pf1",
+      "type": "usb",
+      "materialId": "m1",
+      "returned": true
+    },
+    {
+      "id": "pf2",
+      "type": "sealed_envelope",
+      "materialId": "m3",
+      "returned": true
+    },
+    {
+      "id": "pf3",
+      "type": "cd",
+      "materialId": "m3",
+      "returned": true
+    },
+    {
+      "id": "pf4",
+      "type": "document",
+      "materialId": "",
+      "returned": false
+    }
+  ],
+  "sections": [
+    {
+      "key": "cover",
+      "title": "KAPAK",
+      "def": false,
+      "unnumbered": true
+    },
+    {
+      "key": "contents",
+      "title": "İÇİNDEKİLER",
+      "def": false,
+      "unnumbered": true
+    },
+    {
+      "key": "identity",
+      "title": "KÜNYE",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "assignment",
+      "title": "GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "questions",
+      "title": "BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "examinedItems",
+      "title": "BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "method",
+      "title": "İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "origin",
+      "title": "KAYIT KÖKENİ VE TESLİM BİLGİLERİ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "packagingRecord",
+      "title": "ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "embeddedInfo",
+      "title": "DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ)",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "acquisition",
+      "title": "DELİL EDİNME VE DOĞRULAMA",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "integrity",
+      "title": "ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI",
+      "def": false,
+      "unnumbered": false
+    },
+    {
+      "key": "findings",
+      "title": "KAYIT BAZINDA BULGULAR VE DEŞİFRE",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "readingText",
+      "title": "OKUMA METNİ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "speakers",
+      "title": "KONUŞMACILAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "speakerDurations",
+      "title": "KONUŞMACI SÜRELERİ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "levels",
+      "title": "SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "answers",
+      "title": "GÖREVLENDİRME SORULARINA CEVAPLAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "limits",
+      "title": "ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "conclusion",
+      "title": "GEREKÇELİ SONUÇ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "tech",
+      "title": "TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI",
+      "def": false,
+      "unnumbered": false
+    },
+    {
+      "key": "handoverRecord",
+      "title": "MATERYAL TESLİM VE İADE TUTANAĞI",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "fileInventory",
+      "title": "DOSYA TEKNİK ENVANTERİ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "custodyLog",
+      "title": "ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "notationKey",
+      "title": "DEŞİFRE GÖSTERİM ANAHTARI",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "legalBasis",
+      "title": "HUKUKİ VE YÖNTEMSEL DAYANAKLAR",
+      "def": true,
+      "unnumbered": false
+    },
+    {
+      "key": "signature",
+      "title": "İMZA VE ALT BİLGİ",
+      "def": true,
+      "unnumbered": false
+    }
+  ],
+  "canonicalOrder": [
+    "cover",
+    "contents",
+    "identity",
+    "assignment",
+    "questions",
+    "examinedItems",
+    "method",
+    "origin",
+    "packagingRecord",
+    "embeddedInfo",
+    "acquisition",
+    "integrity",
+    "findings",
+    "readingText",
+    "speakers",
+    "speakerDurations",
+    "levels",
+    "answers",
+    "limits",
+    "conclusion",
+    "tech",
+    "handoverRecord",
+    "fileInventory",
+    "custodyLog",
+    "notationKey",
+    "legalBasis"
+  ],
+  "outputs": {
+    "rapor.html": {
+      "size": 379017,
+      "sha256": "962ae25d4c862b4b90d457426bf316615822b2fbc985ea71e40705ba7b7d5b72"
+    },
+    "rapor.docx": {
+      "size": 472149,
+      "sha256": "ddd7df8de6d697f7ac7e26d570f50262dcd119f46df703dfb8edf8b620cf8eb3"
+    },
+    "rapor.udf": {
+      "size": 23079,
+      "sha256": "263eee3cd9643e742ad1bc74c01e6366720487e216545603ca0a6f3b12180167"
+    },
+    "ust_yazi.udf": {
+      "size": 1185,
+      "sha256": "a7d82921fa7997c379ce39beaa670319dab421df6a3d89fb233b5fe007ed5674"
+    },
+    "tutanak_teslim.udf": {
+      "size": 2409,
+      "sha256": "6474972c901a2a79733ab2fb661d8e4d680cd28a878fc035c7ec4f6220c71196"
+    },
+    "tutanak_iade.udf": {
+      "size": 2836,
+      "sha256": "c3228e7541a08200fb9713826683a8910eb69bbad7e826910c369d50704c59ea"
+    },
+    "tutanak_zarf_acma.udf": {
+      "size": 2287,
+      "sha256": "2233d531327e7e147c474b61f236c15ee010fb4947ebd303903ec2c5c2474b46"
+    },
+    "belge_paketi.zip": {
+      "size": 57242,
+      "sha256": "f158c4407f17cec362eaa70e982aabb533f1d53cf20d98ddee4545319ae7c83e"
+    }
+  },
+  "checks": [
+    "Antalya 4. Asliye Hukuk Mahkemesi",
+    "2026/214 E.",
+    "R-2026-214",
+    "GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI",
+    "BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR",
+    "Üç bin lira",
+    "cuma gününe kadar",
+    "KINGSTON-DT1",
+    "SN-001",
+    "CD-1",
+    "write-blocker: evet",
+    "write-blocker: hayır",
+    "Doğrulandı",
+    "Zincir doğrulandı",
+    "Dosyada fatura veya hesap dökümü bulunmamaktadır",
+    "Belirsiz okuma",
+    "seçilen:",
+    "TEKNİK NOT",
+    "Örnek Bilirkişi",
+    "B-1234",
+    "TARAFSIZLIĞI ETKİLEYEBİLECEK HÂL BEYANI",
+    "MATERYAL TESLİM VE İADE TUTANAĞI",
+    "DOSYA TEKNİK ENVANTERİ",
+    "ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ",
+    "DEŞİFRE GÖSTERİM ANAHTARI",
+    "HUKUKİ VE YÖNTEMSEL DAYANAKLAR",
+    "İmza",
+    "RAPOR TARİHİ: 26.11.2026"
+  ]
+}
