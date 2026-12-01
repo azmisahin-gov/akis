@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.472.**
+yazılır. **Güncel sürüm: v2.473.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.472):** **v2.472 uygulandı** (üst kaynak şeridi kaldırıldı).
-> v2.401–2.471 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** yok (tur tamamlandı).
+> **DURUM (mevcut v2.473):** **v2.473 uygulandı** (rapor hazırlığı eksikleri + “git” gezinmesi).
+> v2.401–2.473 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **Sıradaki iş:** v2.474 — çözümleme uyarılarının türlere ayrılması ve rapor dili.
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.473 — Rapor hazırlığı eksikleri ve “git” gezinmesi (TAMAMLANDI)
+- **Hazırlık:** kapsam/sınırlar, teknik inceleme konusu, cevapsız soru, boş sınırlılık, kapalı KÜNYE ve kapalı kritik bölüm sayılır.
+- **Önem:** kapalı KÜNYE engelleyen; kapsam/soru/sınırlılık/bölüm uzman; tarih/sicil öneri.
+- **Gezinme:** `physical` → Dosya çekmecesi; `report` → ilgili çekmece/diyalog/bölüm; `questions` → Sorular sekmesi; `case` → alan odağı.
+- **Nöbetçi:** `birim` (3207), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.472 — Üst kaynak şeridi kaldırıldı (TAMAMLANDI)
 - **Kaynaklar düğmesi:** Kayıtlar paneli başlığında; ayrı şerit yok.
 - **Deşifre:** sayfanın en üstünden başlar.

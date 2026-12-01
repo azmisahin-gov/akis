@@ -1,4 +1,4 @@
-# Özellikler (v2.472 — mevcut durum)
+# Özellikler (v2.473 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -47,6 +47,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Kaynak özeti (v2.469):** fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıt kaynak dağılımı; seçili kaydın başlığında **“Kaynak: …”** yazar.
 - **UYAP akışı (v2.470):** İş akışı 2. adım **“Fizikî teslim / UYAP”**; UYAP kaydı varsa “N UYAP kaydı”; fizikî materyal yoksa 3. adım **“Gerekmiyor (UYAP)”**, 4. adım **“UYAP erişimi”**.
 - **Deşifre üstte (v2.471–v2.472):** sayfa açılışında transkripsiyon alanı en üstte; ayrı kaynak şeridi yok; kaynak yönetimi “Kaynaklar” düğmesiyle diyalogda.
+- **Rapor hazırlığı (v2.473):** görevlendirme kapsamı/sınırları, teknik inceleme konusu, cevapsız soru, boş teknik sınırlılık, kapalı KÜNYE ve kapalı kritik bölüm de denetlenir. Hazırlık satırındaki **git ›** boş sayfa açmaz: fizikî kalem/ortam Dosya çekmecesine, teknik ortam Rapor Alanları’na, UYAP alındısı Teslim penceresine, inceleme sorusu Sorular sekmesine gider. “Hazır” çipi ile rapor öncesi kontrol bandı aynı gerçeği söyler.
 - **Sınır:** rapor metni değişmez; `uyap` ortam türü köken tablosunda görünür.
 
 ## Maddi unsurlar ve dosya envanteri (v2.420)

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.472.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.473.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.473 — Rapor hazırlığı eksikleri ve “git” gezinmesi
+
+**KULLANICI NE GÖRECEK:** Rapor hazırlığı artık görevlendirme kapsamını/sınırlarını, teknik inceleme konusunu, cevapsız soruları, boş teknik sınırlılıkları, kapalı KÜNYE’yi ve kapalı kritik bölümleri de sayar. “Hazır” çipi ile rapor öncesi kontrol bandı aynı gerçeği söyler. Hazırlık satırlarındaki **git ›** artık boş sayfa açmaz: fizikî kalem/ortam satırları Dosya çekmecesini, teknik ortam Rapor Alanları’nı, UYAP alındısı Teslim penceresini, inceleme sorusu Sorular sekmesini açar.
+
+- **Hazırlık:** `examinationSubject`, `assignmentScope`, `answers`, `limitations`, `identity`, `sections`, `language`, `hallucination`, `inaudible`, `blankText`, `repetition`, `reportDate`, `registryNo` maddeleri eklendi.
+- **Önem:** kapalı KÜNYE **engelleyen**; kapsam, cevapsız soru, sınırlılık ve kapalı kritik bölüm **uzman**; tarih/sicil **öneri**.
+- **Gezinme:** `physical` hedefi artık `view-case` + Dosya çekmecesi; `report` hedefleri ilgili çekmece/diyalog/bölüm düzenleyici; `questions` hedefi doğrudan Sorular sekmesi; `case` hedefleri alan odağı.
+- **Bant:** rapor öncesi kontrol; teknik inceleme konusu, kapsam/sınırlar, sınırlılık yer tutucusu, kapalı kritik bölüm ve 0 bayt kayıt için de uyarır.
+- **Sınır:** Veri, kanıt, deşifre ve onay değişmez; yalnız denetim ve gezinme.
 
 ## v2.472 — Üst kaynak şeridi kaldırıldı
 

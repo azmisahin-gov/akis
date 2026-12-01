@@ -143,7 +143,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -2854,6 +2854,8 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     }, o);
     const base = (o) => Object.assign({
       id: 'c1', fileNo: '2026/1', court: 'Ankara 1. Asliye Hukuk Mahkemesi', expertName: 'A. Bilirkişi', subject: 'İnceleme konusu.',
+      examinationSubject: 'Teknik inceleme konusu.', assignmentScope: 'Kapsam ve sınırlar.', limitationsText: 'Teknik sınırlılık.',
+      reportDate: '2026-01-02', registryNo: '12345',
       questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
       conclusionText: 'Kanaat metni.',
       report: { tech: { workstation: 'PC' } },
@@ -4349,7 +4351,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const sha = 'a'.repeat(64);
   const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
   const mat = (o) => Object.assign({ id: 'm1', name: 'a.wav', duration: 10, sha256: sha, origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' }, speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }], segments: [seg()], log: [] }, o);
-  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', conclusionText: 'Kanaat.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
+  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', examinationSubject: 'Teknik konu.', assignmentScope: 'Kapsam.', limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '1', conclusionText: 'Kanaat.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
   eq('tam dosya ready', T.reportRecordStatus(base({})).code, 'ready');
   const blocked = T.reportRecordStatus(base({ fileNo: '' }));
   eq('dosya no boş blocked', blocked.code, 'blocked');
@@ -8919,6 +8921,106 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const empty = T.reportChrome({ id: '', reportType: 'hukuk', report: {}, reportDate: '' });
   eq('rapor no yoksa sağ üst boş', empty.topRight, '');
   eq('tarih yoksa sol alt boş', empty.bottomLeft, '');
+}
+// [202] v2.473 — RAPOR HAZIRLIĞI: görevlendirme kapsamı, cevapsız soru,
+// sınırlılık ve kapalı kritik bölüm de denetlenir; satırlar doğru yere gider.
+{
+  console.log('\n[202] Rapor hazırlığı: eksik alanlar ve gezinme (v2.473)');
+  const sha = 'a'.repeat(64);
+  const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
+  const mat = (o) => Object.assign({
+    id: 'm1', name: 'a.wav', duration: 10, sha256: sha,
+    levels: { ok: true, schema: T.LEVELS_SCHEMA, at: '2026-01-01T00:00:00Z' },
+    origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' },
+    speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }],
+    segments: [seg()], log: []
+  }, o);
+  const base = (o) => Object.assign({
+    id: 'c1', fileNo: '2026/1', court: 'Ankara 1. Asliye Hukuk Mahkemesi',
+    expertName: 'A. Bilirkişi', subject: 'İnceleme konusu.',
+    examinationSubject: 'Teknik inceleme konusu.',
+    assignmentScope: 'Kapsam ve sınırlar.',
+    limitationsText: 'Teknik sınırlılık.',
+    reportDate: '2026-01-02', registryNo: '12345',
+    questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
+    conclusionText: 'Kanaat metni.',
+    report: { tech: { workstation: 'PC' } },
+    uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' },
+    materials: [mat()]
+  }, o);
+  const item = (r, k) => r.items.find((x) => x.key === k);
+
+  const full = T.reportReadiness(base({}));
+  eq('tam dosya hazır', full.ok, true);
+  eq('tam dosyada madde yok', full.items.length, 0);
+
+  const noScope = item(T.reportReadiness(base({ assignmentScope: '  ' })), 'assignmentScope');
+  eq('görevlendirme kapsamı boş yakalanır', !!noScope, true);
+  eq('kapsam uzman kontrolü', noScope && noScope.severity, 'expert');
+  eq('kapsam hedefi inceleme', noScope && noScope.target, 'questions');
+  eq('kapsam eylemi kapsam sekmesi', noScope && noScope.action, 'scope');
+
+  const noExam = item(T.reportReadiness(base({ examinationSubject: '' })), 'examinationSubject');
+  eq('teknik inceleme konusu boş yakalanır', !!noExam, true);
+  eq('inceleme konusu hedefi dosya', noExam && noExam.target, 'case');
+  eq('inceleme konusu eylemi alan', noExam && noExam.action, 'examinationSubject');
+
+  const noAns = item(T.reportReadiness(base({ questions: [{ id: 'q1', question: 'Ne oldu?', answer: '  ' }] })), 'answers');
+  eq('cevapsız soru yakalanır', !!noAns, true);
+  eq('cevapsız soru uzman kontrolü', noAns && noAns.severity, 'expert');
+  eq('cevapsız soru hedefi inceleme', noAns && noAns.target, 'questions');
+  eq('cevapsız soru eylemi soru sekmesi', noAns && noAns.action, 'questions');
+
+  const noLim = item(T.reportReadiness(base({ limitationsText: '   ' })), 'limitations');
+  eq('sınırlılık boş yakalanır', !!noLim, true);
+  eq('sınırlılık hedefi rapor', noLim && noLim.target, 'report');
+  eq('sınırlılık eylemi bölüm', noLim && noLim.action, 'limits');
+
+  const closedIdentity = base({ report: { tech: { workstation: 'PC' }, sections: { identity: false } } });
+  const idItem = item(T.reportReadiness(closedIdentity), 'identity');
+  eq('kapalı künye yakalanır', !!idItem, true);
+  eq('kapalı künye engelleyen', idItem && idItem.severity, 'blocking');
+  eq('kapalı künye eylemi künye', idItem && idItem.action, 'identity');
+
+  const closedFindings = base({ report: { tech: { workstation: 'PC' }, sections: { findings: false } } });
+  const secItem = item(T.reportReadiness(closedFindings), 'sections');
+  eq('kapalı kritik bölüm yakalanır', !!secItem, true);
+  eq('kapalı kritik bölüm uzman kontrolü', secItem && secItem.severity, 'expert');
+  eq('kapalı kritik bölüm eylemi bölümler', secItem && secItem.action, 'sections');
+
+  const lang = item(T.reportReadiness(base({ materials: [mat({ languageWarning: 'x' })] })), 'language');
+  eq('dil uyarısı hazırlıkta', !!lang, true);
+  eq('dil uyarısı uzman kontrolü', lang && lang.severity, 'expert');
+  const hal = item(T.reportReadiness(base({ materials: [mat({ hallucinationWarning: 'x' })] })), 'hallucination');
+  eq('çözümleme uyarısı hazırlıkta', !!hal, true);
+  const inaud = item(T.reportReadiness(base({ materials: [mat({ segments: [seg({ review: 'inaudible', text: '' })] })] })), 'inaudible');
+  eq('anlaşılmadı maddesi', !!inaud, true);
+  const blankApproved = item(T.reportReadiness(base({ materials: [mat({ segments: [seg({ review: 'approved', text: '   ' })] })] })), 'blankText');
+  eq('onaylı boş metin yakalanır', !!blankApproved, true);
+  const blankPending = item(T.reportReadiness(base({ materials: [mat({ segments: [seg({ review: 'pending', text: '   ' })] })] })), 'blankText');
+  eq('bekleyen boş metin ayrıca sayılmaz', !!blankPending, false);
+  const repText = 'Evet. Evet. Evet. Evet.';
+  const repApproved = item(T.reportReadiness(base({ materials: [mat({ segments: [seg({ review: 'approved', text: repText })] })] })), 'repetition');
+  eq('onaylı model tekrarı yakalanır', !!repApproved, true);
+
+  eq('readinessRoute tanımlı', typeof T.readinessRoute, 'function');
+  if (typeof T.readinessRoute === 'function') {
+    const phys = T.readinessRoute('physical', 'physical');
+    eq('physical → dosya görünümü', phys && phys.view, 'case');
+    eq('physical → dosya çekmecesi', phys && phys.caseDrawer, true);
+    const tech = T.readinessRoute('report', 'techEnv');
+    eq('teknik ortam → alanlar sekmesi', tech && tech.sideTab, 'fields');
+    eq('teknik ortam → teknik kutusu', tech && tech.details, 'reportTechBox');
+    const uyap = T.readinessRoute('report', 'uyapReceipt');
+    eq('UYAP alındısı → teslim diyaloğu', uyap && uyap.deliveryDialog, true);
+    const conc = T.readinessRoute('report', 'conclusion');
+    eq('sonuç → bölüm düzenleyici', conc && conc.editSection, 'conclusion');
+    const q = T.readinessRoute('questions', 'questions');
+    eq('soru maddesi → soru sekmesi', q && q.qtab, 'questions');
+    const f = T.readinessRoute('case', 'fileNo');
+    eq('dosya no → dosya çekmecesi', f && f.caseDrawer, true);
+    eq('dosya no → alan odağı', f && f.focus, '#fileNo');
+  }
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

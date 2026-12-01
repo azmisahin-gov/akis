@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.472';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.472';
-import { HELP_HTML } from './help-content.js?v=2.472';
+} from './schema.js?v=2.473';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.473';
+import { HELP_HTML } from './help-content.js?v=2.473';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.472';
+const APP_VERSION = '2.473';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -14984,7 +14984,22 @@ const READINESS_SEVERITY = {
   // v2.424 — iş akışı / hazırlık uyarıları.
   techEnv: 'advisory',
   emptyFiles: 'expert',
-  uyapReceipt: 'advisory'
+  uyapReceipt: 'advisory',
+  // v2.473 — rapor gövdesini doğrudan etkileyen eksikler hazırlık özetinde de
+  // görünür; aksi hâlde "Hazır" çipi ile rapor öncesi kontrol bandı çelişiyordu.
+  identity: 'blocking',
+  sections: 'expert',
+  assignmentScope: 'expert',
+  examinationSubject: 'expert',
+  answers: 'expert',
+  limitations: 'expert',
+  language: 'expert',
+  hallucination: 'expert',
+  inaudible: 'expert',
+  blankText: 'expert',
+  repetition: 'expert',
+  reportDate: 'advisory',
+  registryNo: 'advisory'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -15051,16 +15066,56 @@ function reportReadiness(c) {
       severity: readinessSeverity(key)
     });
   };
-  add('fileNo', 'Dosya numarası boş', txt(c && c.fileNo) ? 0 : 1, 'case', 'Künye ve alt bilgi boş kalır.');
-  add('court', 'Mahkeme boş', txt(c && c.court) ? 0 : 1, 'case', 'Rapor başlığı varsayılan mahkeme adıyla yazılır.');
+  add('fileNo', 'Dosya numarası boş', txt(c && c.fileNo) ? 0 : 1, 'case', 'Künye ve alt bilgi boş kalır.', '', 'fileNo');
+  add('court', 'Mahkeme boş', txt(c && c.court) ? 0 : 1, 'case', 'Rapor başlığı varsayılan mahkeme adıyla yazılır.', '', 'court');
   add(
     'subject',
     'İnceleme konusu boş',
     txt(c && c.subject) ? 0 : 1,
     'case',
-    'Künyede ve 1. bölümde konu boş kalır; rapor eksik görünür.'
+    'Künyede ve 1. bölümde konu boş kalır; rapor eksik görünür.',
+    '',
+    'subject'
   );
-  add('expert', 'Bilirkişi adı boş', txt(c && c.expertName) ? 0 : 1, 'case', 'Künyede ad alanı boş kalır.');
+  add('expert', 'Bilirkişi adı boş', txt(c && c.expertName) ? 0 : 1, 'case', 'Künyede ad alanı boş kalır.', '', 'expertName');
+  // v2.473 — görevlendirme bölümünün iki ayrı parçası: teknik inceleme konusu
+  // ve kapsam/sınırlar. Biri boşsa bölüm başlığı vaat ettiği satırı basmıyordu.
+  add(
+    'examinationSubject',
+    'Teknik inceleme konusu boş',
+    txt(c && c.examinationSubject) ? 0 : 1,
+    'case',
+    'Görevlendirme bölümünde “Teknik inceleme konusu” satırı görünmez.',
+    '',
+    'examinationSubject'
+  );
+  add(
+    'assignmentScope',
+    'Görevlendirme kapsamı ve sınırları boş',
+    txt(c && c.assignmentScope) ? 0 : 1,
+    'questions',
+    'Raporda “Kapsam ve sınırlar” satırı görünmez; bölüm başlığı sınırları vaat eder.',
+    '',
+    'scope'
+  );
+  add(
+    'reportDate',
+    'Rapor tarihi girilmedi',
+    txt((c && c.reportDate) || (c && c.report && c.report.date)) ? 0 : 1,
+    'case',
+    'Belgenin alt bilgisinde rapor tarihi boş kalır.',
+    '',
+    'reportDate'
+  );
+  add(
+    'registryNo',
+    'Bilirkişilik sicil no girilmedi',
+    txt(c && c.registryNo) ? 0 : 1,
+    'case',
+    'İmza bloğunda sicil numarası “—” olarak görünür.',
+    '',
+    'registryNo'
+  );
   add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'audio', 'Envanter ve deşifre bölümleri boş görünür.');
   add(
     'noSegments',
@@ -15071,10 +15126,53 @@ function reportReadiness(c) {
   );
   const b = pendingBreakdown(segs);
   add('pending', 'Kontrol edilmemiş bölüm', b.total, 'audio', pendingSummaryText(segs), 'pending');
+  // v2.473 — cevapsız soru yalnız uyarı bandında kalıyordu; hazırlık özeti
+  // "Hazır" derken rapor cevapsız soruyla çıkabiliyordu.
+  const unanswered = (c && Array.isArray(c.questions) ? c.questions : []).filter((q) => !questionAnswered(q)).length;
+  add(
+    'answers',
+    'Cevapsız inceleme sorusu',
+    unanswered,
+    'questions',
+    'Raporda cevap yerine “Bu soruya ilişkin cevap girilmemiştir.” yazılır; gerekçe girin.',
+    '',
+    'questions'
+  );
   const amb = segs.filter((s) => segReview(s) === 'ambiguous' && !txt(s.chosen)).length;
   add('ambiguous', 'Belirsiz okumada seçim yok', amb, 'audio', 'Rapora "seçilmedi" olarak girer; belirsizlik gizlenmez.');
+  const inaudible = segs.filter((s) => segReview(s) === 'inaudible').length;
+  add(
+    'inaudible',
+    '“Anlaşılmadı” işaretli bölüm',
+    inaudible,
+    'audio',
+    'Bu bölümler için metin iddia edilmemelidir; raporda anlaşılmadı olarak yazılır.'
+  );
   const noSpk = segs.filter((s) => !txt(s.speaker) || txt(s.speaker) === 'Belirtilmedi').length;
   add('speaker', 'Konuşmacı atanmamış bölüm', noSpk, 'audio', 'Raporda konuşmacı sütunu boş kalır.');
+  // v2.473 — onaylanmış ama metni boş/dolgu ya da tekrarlı bölüm, "onaylı"
+  // görünüp rapora anlamsız metin taşıyordu. Bekleyen bölüm zaten "pending"
+  // maddesinde sayılır; burada yalnız onaylılar denetlenir (çift sayım yok).
+  const blankText = segs.filter((s) => segReview(s) === 'approved' && isHallucination(s.text)).length;
+  add(
+    'blankText',
+    'Onaylı ama anlamlı metni olmayan bölüm',
+    blankText,
+    'audio',
+    'Dolgu/boş metin onaylanmış; rapora anlamsız satır girer. Dinleyip düzeltin veya “anlaşılmadı” işaretleyin.',
+    '',
+    'blank'
+  );
+  const repetition = segs.filter((s) => segReview(s) === 'approved' && segmentRepetitionFlag(s)).length;
+  add(
+    'repetition',
+    'Onaylı ama model tekrarı olasılığı olan bölüm',
+    repetition,
+    'audio',
+    'Aynı ifade yineleniyor; kaydı dinleyerek doğrulayın.',
+    '',
+    'repetition'
+  );
   // KOD ÇAKIŞMASI (v2.262): kod KİMLİKTİR; iki kişi aynı kodu taşırsa rapor
   // iki kez "S1" yazar ve hangi bölümün kime ait olduğu okunamaz.
   const codeConf = speakerCodeIssues(c).reduce((n, i) => n + (i.speakerIds.length - 1), 0);
@@ -15101,6 +15199,28 @@ function reportReadiness(c) {
     'Rapor iki kez aynı kodu yazar; hangi bölümün kime ait olduğu okunamaz. Konuşmacılar panelinden "Çakışan kodları düzelt" ile giderin.',
     '',
     'speakerCodes'
+  );
+  // v2.473 — dil ve çözümleme uyarıları yalnız rapor öncesi bantta kalıyordu;
+  // hazırlık özeti bunları saymadığı için "Hazır" çipi yanıltıcıydı.
+  const langWarn = materials.filter((m) => m && m.languageWarning).length;
+  add(
+    'language',
+    'Dil tutarsızlığı olasılığı olan kayıt',
+    langWarn,
+    'audio',
+    REPORT_TEXT.warnLanguage + ' Kaydı dinleyerek doğrulayın.',
+    '',
+    'language'
+  );
+  const halWarn = materials.filter((m) => m && m.hallucinationWarning).length;
+  add(
+    'hallucination',
+    'Çözümleme uyarısı olan kayıt',
+    halWarn,
+    'audio',
+    'Bu kayıtta dolgu, eksik çözümleme veya okunamayan ses olabilir; kayıt kartındaki uyarıyı inceleyin.',
+    '',
+    'hallucination'
   );
   // KAPSAMA (v2.156): "Kapsam" düğmesi ile "Rapor hazırlığı" AYNI gerçeği
   // söyler. Boşluk = bölümlenmemiş aralık; süre bilinmiyorsa boşluk üretilmez
@@ -15200,7 +15320,49 @@ function reportReadiness(c) {
     'Gerekçeli sonuç yazılmadı',
     txt(c && c.conclusionText) ? 0 : 1,
     'report',
-    'Bölüm varsayılan açıklama metniyle yazılır; bilirkişi kanaatini yazın.'
+    'Bölüm varsayılan açıklama metniyle yazılır; bilirkişi kanaatini yazın.',
+    '',
+    'conclusion'
+  );
+  // v2.473 — sınırlılık bölümü boşken yer tutucu cümle rapora giriyordu.
+  // Kullanıcının kendi varsayılan metni varsa uyarı çıkmaz (bilinçli metindir).
+  const limText = txt(c && c.limitationsText) || txt(defaultTextFor('limitationsText'));
+  const limPlaceholder = !txt(c && c.limitationsText) && limText === REPORT_TEXT.defaultLimitations;
+  add(
+    'limitations',
+    'Teknik sınırlılıklar yazılmadı',
+    limPlaceholder ? 1 : 0,
+    'report',
+    'Bölüm varsayılan yer tutucu cümleyle yazılır; karşılaşılan sınırlılıkları somut kayıt ve zaman aralıklarıyla yazın.',
+    '',
+    'limits'
+  );
+  // v2.473 — künye kapatılırsa rapor kimliksiz kalır. Bu yalnız uyarı bandında
+  // kalıyordu; hazırlık özeti "Hazır" diyebiliyordu.
+  add(
+    'identity',
+    'Künye bölümü kapalı',
+    reportSectionOn(c, 'identity') ? 0 : 1,
+    'report',
+    REPORT_TEXT.kunyeClosedWarning,
+    '',
+    'identity'
+  );
+  const criticalSections = [
+    ['assignment', 'Görevlendirme'],
+    ['findings', 'Bulgular ve deşifre'],
+    ['conclusion', 'Gerekçeli sonuç'],
+    ['signature', 'İmza ve alt bilgi']
+  ];
+  const closedCritical = criticalSections.filter(([k]) => !reportSectionOn(c, k)).map(([, l]) => l);
+  add(
+    'sections',
+    'Raporda kapalı kritik bölüm',
+    closedCritical.length,
+    'report',
+    `Kapalı: ${closedCritical.join(', ')}. Rapor bu bölümler olmadan çıkar.`,
+    '',
+    'sections'
   );
   add(
     'hash',
@@ -15244,7 +15406,9 @@ function reportReadiness(c) {
     'Teknik ortam bilgisi girilmedi',
     REPORT_TECH_KEYS.every((k) => !txt(tech0[k])) ? 1 : 0,
     'report',
-    'Teknik özellikler bölümü boş kalır; iş istasyonu ve dinleme ortamı yazılmaz.'
+    'Teknik özellikler bölümü boş kalır; iş istasyonu ve dinleme ortamı yazılmaz.',
+    '',
+    'techEnv'
   );
   add(
     'emptyFiles',
@@ -15259,7 +15423,9 @@ function reportReadiness(c) {
     'UYAP alındısı girilmedi',
     txt(uy0.at) || txt(uy0.portalNo) ? 0 : 1,
     'report',
-    'Teslim kaydı boş; gönderim bilgisi işlenmemiş görünür.'
+    'Teslim kaydı boş; gönderim bilgisi işlenmemiş görünür.',
+    '',
+    'uyapReceipt'
   );
   add(
     'log',
@@ -15273,9 +15439,77 @@ function reportReadiness(c) {
     'İnceleme sorusu yok',
     c && Array.isArray(c.questions) && c.questions.length ? 0 : 1,
     'questions',
-    'Raporda varsayılan soru metni kullanılır.'
+    'Raporda varsayılan soru metni kullanılır.',
+    '',
+    'questions'
   );
   return { ok: items.length === 0, items };
+}
+// v2.473 — HAZIRLIK SATIRI GEZİNMESİ. Satır yalnız görünüm adı taşıdığı için
+// `physical` hedefi boş sayfa açıyor, `report` hedefi aynı sayfayı yeniden
+// çiziyordu. Eşleme SAF tutulur (test edilir); DOM işi `applyReadinessRoute`ta.
+function readinessRoute(target, action) {
+  const t = String(target || '');
+  const a = String(action || '');
+  if (t === 'physical') return { view: 'case', caseDrawer: true, focus: '#physicalFileForm [data-pf]' };
+  if (t === 'case') {
+    const focus = a === 'physical' ? '#physicalFileForm [data-pf]' : a ? `#${a}` : '';
+    return { view: 'case', caseDrawer: true, focus };
+  }
+  if (t === 'questions') return { view: 'questions', qtab: a === 'scope' ? 'scope' : 'questions' };
+  if (t === 'report') {
+    if (a === 'techEnv')
+      return {
+        view: 'report',
+        reportSettings: true,
+        sideTab: 'fields',
+        details: 'reportTechBox',
+        focus: '#reportTechFields input'
+      };
+    if (a === 'uyapReceipt') return { view: 'report', deliveryDialog: true };
+    if (a === 'identity') return { view: 'case', caseDrawer: true, focus: '#court' };
+    if (a === 'conclusion' || a === 'limits') return { view: 'report', editSection: a };
+    if (a === 'sections') return { view: 'report' };
+    return { view: 'report', reportSettings: true, sideTab: 'check' };
+  }
+  return { view: t || 'overview' };
+}
+function applyReadinessRoute(route, filter) {
+  if (!route) return;
+  if (filter) {
+    const m = activeMaterial();
+    if (m) {
+      m.uiFilter = filter;
+      persist();
+    }
+  }
+  switchView(route.view);
+  if (route.caseDrawer) {
+    populateCaseForm();
+    setCaseDrawer(true);
+  }
+  if (route.qtab) {
+    const btn = document.querySelector(`.split-item[data-qtab="${route.qtab}"]`);
+    if (btn) btn.click();
+  }
+  if (route.reportSettings) {
+    setReportSettings(true);
+    if (route.sideTab) applyReportSideTab(route.sideTab);
+  }
+  if (route.details) {
+    const d = document.getElementById(route.details);
+    if (d) d.open = true;
+  }
+  if (route.editSection) setReportEditSection(route.editSection);
+  if (route.deliveryDialog) openDeliveryDialog();
+  if (route.focus) {
+    const el = document.querySelector(route.focus);
+    if (el && typeof el.focus === 'function') {
+      try {
+        el.focus();
+      } catch (e) {}
+    }
+  }
 }
 function readinessRowHtml(it) {
   return `<button class="ready-row" data-ready-goto="${esc(it.target)}"${it.filter ? ` data-ready-filter="${esc(it.filter)}"` : ''}${it.action ? ` data-ready-action="${esc(it.action)}"` : ''} title="${esc(it.detail || '')}"><span class="ready-n">${it.count}</span><span class="ready-l">${esc(it.label)}</span><span class="ready-go">git ›</span></button>`;
@@ -19487,6 +19721,29 @@ function renderReport() {
   const checked = allSegs.filter((s) => isReviewed(s)).length;
   const warnings = [];
   if (!c.court || !c.fileNo || !c.expertName) warnings.push(REPORT_TEXT.warnMissingFields);
+  // v2.473 — hazırlık listesiyle aynı gerçek: görevlendirme bölümünün iki
+  // parçası, sınırlılık yer tutucusu ve kapalı kritik bölümler de söylenir.
+  if (!String(c.examinationSubject || '').trim())
+    warnings.push('Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez.');
+  if (!String(c.assignmentScope || '').trim())
+    warnings.push('Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez.');
+  if (
+    !String(c.limitationsText || '').trim() &&
+    String(defaultTextFor('limitationsText') || '').trim() === REPORT_TEXT.defaultLimitations
+  )
+    warnings.push('Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır.');
+  const closedCriticalNames = [
+    ['assignment', 'Görevlendirme'],
+    ['findings', 'Bulgular ve deşifre'],
+    ['conclusion', 'Gerekçeli sonuç'],
+    ['signature', 'İmza ve alt bilgi']
+  ]
+    .filter(([k]) => !reportSectionOn(c, k))
+    .map(([, l]) => l);
+  if (closedCriticalNames.length)
+    warnings.push(`Raporda kapalı kritik bölüm: ${closedCriticalNames.join(', ')}. Rapor bu bölümler olmadan çıkar.`);
+  const emptyFileCount = materials.filter((m) => m && (m.size === 0 || m.sizeBytes === 0)).length;
+  if (emptyFileCount) warnings.push(`${emptyFileCount} kayıt 0 bayt (boş/bozuk); deşifre oluşturulamaz.`);
   // TESLİM (v2.312): gecikme sessiz geçmez; rapor ekranında metinle uyarır.
   if (dinfo.level === 'late')
     warnings.push(`Son teslim tarihi ${Math.abs(dinfo.daysLeft)} gün önce geçti; rapor gecikmeli teslim ediliyor.`);
@@ -24976,8 +25233,9 @@ if (readyBox)
         persist();
       }
     }
-    switchView(target);
-    if (target === 'audio') {
+    const route = readinessRoute(target, action);
+    applyReadinessRoute(route, filter);
+    if (route.view === 'audio') {
       renderAudioList()
         .then(() => {
           // Kapsama satırı doğrudan boşluk listesini açar (v2.156): kullanıcı
@@ -26786,6 +27044,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.473': {
+    title: 'Rapor hazırlığı eksikleri ve “git” gezinmesi',
+    body:
+      'Rapor hazırlığı artık görevlendirme kapsamını/sınırlarını, teknik inceleme konusunu, cevapsız soruları, boş teknik sınırlılıkları, kapalı KÜNYE’yi ve kapalı kritik bölümleri de sayar. “Hazır” çipi ile rapor öncesi kontrol bandı aynı gerçeği söyler. Hazırlık satırındaki “git ›” boş sayfa açmaz: fizikî kalem/ortam satırları Dosya çekmecesini, teknik ortam Rapor Alanları’nı, UYAP alındısı Teslim penceresini, inceleme sorusu Sorular sekmesini açar. Veri, kanıt, deşifre ve onay değişmez.'
+  },
   '2.472': {
     title: 'Üst kaynak şeridi kaldırıldı',
     body:
