@@ -26,3 +26,5 @@ desktop.ini
 
 # Kurgusal demo paketi İZLENİR (kullanıcıya indirilebilir örnek; gerçek veri değil)
 !sample_data/demo/*.akis
+# Denetim örneği .akis paketleri İZLENİR (kurgusal denetim dosyası; gerçek veri değil)
+!sample_data/denetim/**/*.akis
