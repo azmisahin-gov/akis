@@ -1,10 +1,17 @@
-# Özellikler (v2.489 — mevcut durum)
+# Özellikler (v2.490 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapsam ve sınırlılık (v2.490)
+- **Kapsam kartı:** Dosya sayfasında ses/video/resim/diğer sayıları, görevlendirme metni (aynen), kapsam uyarısı ve 56.12/56.11/18.06 sınır tablosu.
+- **Rapor:** kapsam paragrafı (`limits`), “İncelenmeyen dosyalar” tablosu (`fileInventory`), SHA-256 bütünlük notu (`integrity`).
+- **Video:** yalnız ses kanalı; görüntü incelenmedi.
+- **Resim:** yalnız envanter; içerik incelemesi yok.
+- **Sınır:** görüntü/resim analizi eklenmez; uyarı raporu engellemez.
 
 ## Edinim paketi ilerlemesi (v2.489)
 - **Pencere:** paket açılırken “Paket açılıyor…”, “Manifesto okunuyor…”, “Dosyalar doğrulanıyor (n/N)”, “Kayıtlar oluşturuluyor (n/N)”, “Kaydediliyor…” yazar.

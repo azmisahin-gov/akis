@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.489'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.490'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.489">
-  <link rel="stylesheet" href="assets/app.css?v=2.489">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.490">
+  <link rel="stylesheet" href="assets/app.css?v=2.490">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.489">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.490">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.489"></script>
+  <script type="module" src="assets/app.js?v=2.490"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -240,8 +240,8 @@
           </nav>
           <div class="split-body">
             <div class="split-pane on" data-qpane="scope" role="tabpanel">
-              <label class="field"><span>Görevlendirme kapsamı ve sınırları</span><textarea id="assignmentScope" rows="12" placeholder="Ara kararda / görevlendirme yazısında belirtilen kapsamı ve sınırları mümkün olduğunca aynen ve tarafsız biçimde yazın."></textarea></label>
-              <p class="single-home-note-inline">Dava konusu ve inceleme konusu <b>Dosya bilgileri</b> çekmecesinde girilir; burada yalnız görevlendirmenin kapsamı ve sınırları yazılır.</p>
+              <label class="field"><span>Görevlendirme metni / kapsam ve sınırlar (aynen)</span><textarea id="assignmentScope" rows="12" placeholder="Ara kararda / görevlendirme yazısında belirtilen kapsamı ve sınırları mümkün olduğunca aynen ve tarafsız biçimde yazın."></textarea><small class="field-hint">Buraya görevlendirme yazısındaki ifadeyi <b>aynen</b> yazın. “Görüntü, resim, kişi/nesne tespiti, montaj” gibi ifadeler varsa kapsam uyarısı çıkar; bu işler 56.12 dışındadır.</small></label>
+              <p class="single-home-note-inline">Dava konusu ve inceleme konusu <b>Dosya bilgileri</b> çekmecesinde girilir; burada yalnız görevlendirmenin kapsamı ve sınırları yazılır. Ayrıntı: <b>Dosya → Kapsam ve sınırlar</b> kartı.</p>
             </div>
             <div class="split-pane" data-qpane="questions" role="tabpanel">
               <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small">＋ Soru ekle</button></div>

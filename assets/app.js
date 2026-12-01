@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.489';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.489';
-import { HELP_HTML } from './help-content.js?v=2.489';
+} from './schema.js?v=2.490';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.490';
+import { HELP_HTML } from './help-content.js?v=2.490';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.489';
+const APP_VERSION = '2.490';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -340,6 +340,25 @@ const REPORT_TEXT = {
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
   videoAudioNote:
     'Kesitteki video dosyalarından yalnızca ses kanalı çözümlenmiştir; görüntü incelenmemiştir.',
+  // v2.490 — KAPSAM VE SINIRLILIK. 56.12 ses deşifresi alanıdır; görüntü/resim
+  // içerik incelemesi bu alanın dışındadır. Metinler üç çıktıda AYNI.
+  scopeIntro:
+    'Bu rapor, 56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında, dosyaya teslim edilen dijital ortamdaki ses kayıtlarının metne dönüştürülmesine ilişkindir. Görüntü ve resim dosyalarının görsel içerik incelemesi bu raporun kapsamı dışındadır.',
+  scopeVideoNote:
+    'Video dosyalarından yalnızca ses kanalı çözümlenmiş ve metne dönüştürülmüştür; görüntü akışı incelenmemiştir.',
+  scopeImageNote:
+    'Teslim edilen dijital ortam içerisindeki resim ve görüntü dosyaları, dosya envanterinin oluşturulması amacıyla dosya adı, uzantı ve boyut bilgileriyle listelenmiştir. Bu dosyaların görsel içerikleri; kişi veya nesne tespiti, görüntü iyileştirme, montaj ya da manipülasyon yönünden incelenmemiştir. Bu rapor kapsamında söz konusu dosyalar hakkında görsel içerik değerlendirmesi yapılmamıştır.',
+  scopeOtherNote:
+    'Ses kaydı dışındaki diğer dosyalar yalnız dosya envanterinde listelenmiştir; bu dosyaların içeriği incelenmemiştir.',
+  unexaminedHeading: 'İncelenmeyen dosyalar',
+  unexaminedHeaders: ['DOSYA', 'TÜR', 'DURUM', 'GEREKÇE'],
+  unexaminedNote:
+    'Bu tablo yalnız dosya envanterini ve inceleme durumunu gösterir; görsel içerik değerlendirmesi değildir.',
+  unexaminedMore: (n) => `Tabloda ilk ${n} dosya gösterilmiştir; kalan dosyalar envanterde listelenmiştir.`,
+  sha256IntegrityNote:
+    'Hesaplanan SHA-256 özetleri dosya bütünlüğünün izlenmesine yönelik teknik kayıtlardır; tek başına dosyanın özgünlüğünü veya değiştirilmemiş olduğunu kanıtlamaz.',
+  scopeWarning:
+    'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler var. Bu iş 56.12 kapsamı dışında olabilir; 56.11/18.06 uzmanı gerekebilir.',
   // v2.235: tablo sütunları kapatılırsa boş tablo yerine bu satır yazılır.
   noColumns: 'Bu tablo için alan seçilmedi.',
   inventoryHeaders: ['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'],
@@ -3542,6 +3561,63 @@ function caseMissingItems(c) {
   if (!(c && c.questions && c.questions.length)) items.push({ key: 'questions', label: 'İnceleme sorusu yok', target: 'questions' });
   return items;
 }
+// v2.490 — Kapsam kartı: bilirkişi neyi yaptığını/yapmadığını tek bakışta
+// görür. Bu kart ÇALIŞMA REHBERİDİR; rapora yalnız kapsam paragrafı ve
+// "İncelenmeyen dosyalar" tablosu girer. Görüntü/resim analizi yoktur.
+const SCOPE_LIMIT_ROWS = [
+  ['Ses kaydını metne dönüştürme', 'Evet', '—', '—'],
+  ['Video dosyasının ses kanalını metne dönüştürme', 'Evet (metne dönüştürme)', '—', '—'],
+  ['Video görüntüsünü inceleme', 'Hayır', 'Evet', 'Gerektiğinde'],
+  ['Resim içeriği / kişi / nesne inceleme', 'Hayır', 'Evet', 'Evet'],
+  ['Konuşmacı kimliği tespiti', 'Hayır (deşifre değil)', 'Evet', '—'],
+  ['Montaj / ses sahteciliği analizi', 'Hayır', 'Evet', '—'],
+  ['Görüntü iyileştirme / filtreleme', 'Hayır', 'Evet', 'Evet']
+];
+function scopePanelHtml(c) {
+  const counts = scopeCounts(c);
+  const hits = scopeWarningHits(c);
+  const scope = String((c && c.assignmentScope) || '').trim();
+  const chip = (label, n, warn) =>
+    `<span class="scope-chip${n ? '' : ' is-zero'}${warn && n ? ' is-warn' : ''}"><span>${esc(label)}</span><b>${n}</b></span>`;
+  const chips = [
+    chip('Ses', counts.audio, false),
+    chip('Video (yalnız ses)', counts.video, true),
+    chip('Resim (incelenmedi)', counts.image, true),
+    chip('Diğer (incelenmedi)', counts.other, true)
+  ].join('');
+  const warning = hits.length
+    ? `<div class="scope-warn" role="status"><b>Kapsam uyarısı</b><p>${esc(REPORT_TEXT.scopeWarning)}</p><p class="scope-warn-hits">Bulunan ifadeler: ${esc(hits.join(', '))}</p></div>`
+    : '';
+  const quote = scope
+    ? `<blockquote class="scope-quote">${esc(scope)}</blockquote>`
+    : `<p class="scope-empty">Görevlendirme metni girilmedi. Kapsamı “İnceleme → Görevlendirme kapsamı” alanına aynen yazın.</p>`;
+  const table =
+    `<table class="scope-table"><thead><tr><th>İş</th><th>56.12</th><th>56.11</th><th>18.06</th></tr></thead><tbody>` +
+    SCOPE_LIMIT_ROWS.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') +
+    `</tbody></table>`;
+  return (
+    `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
+    `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
+    `<p class="scope-lead">Bu dosya <b>56.12</b> kapsamında ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü/resim içerik incelemesi yapılmaz.</p>` +
+    `<div class="scope-chips">${chips}</div>` +
+    quote +
+    warning +
+    `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
+    `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
+    `<p class="scope-panel-note">Kapsam paragrafı rapora otomatik girer; görüntü/resim analizi yapılmış gibi yazılmaz.</p>`
+  );
+}
+function scopeSummaryHtml(c) {
+  const counts = scopeCounts(c);
+  const hits = scopeWarningHits(c);
+  const parts = [`Ses ${counts.audio}`, `Video ${counts.video} (yalnız ses)`, `Resim ${counts.image} (incelenmedi)`];
+  if (counts.other) parts.push(`Diğer ${counts.other}`);
+  return (
+    `<div class="scope-ready-head"><b>Kapsam</b><span>56.12 · ses deşifresi</span></div>` +
+    `<p class="scope-ready-line">${esc(parts.join(' · '))}</p>` +
+    (hits.length ? `<p class="scope-ready-warn">${esc(REPORT_TEXT.scopeWarning)}</p>` : '')
+  );
+}
 function renderCasePage(c) {
   const host = $('#casePageBody');
   if (!host) return;
@@ -3580,6 +3656,7 @@ function renderCasePage(c) {
   host.innerHTML =
     `<div class="panel delivery-panel" aria-label="Teslim durumu">${deliveryPanelHtml(c)}</div>` +
     physicalPanelHtml(c) +
+    `<div class="panel scope-panel" aria-label="Kapsam ve sınırlar">${scopePanelHtml(c)}</div>` +
     `<div class="content-grid case-page-grid">` +
     `<div class="panel" aria-label="Dosya künyesi">${identity}</div>` +
     `<div class="panel" aria-label="Tamamlanacaklar">${missing}</div>` +
@@ -12293,6 +12370,115 @@ function videoNoteSuffix(c) {
   const n = reportVideoNote(c);
   return n ? ' ' + n : '';
 }
+// v2.490 — KAPSAM VE SINIRLILIK. Sayımlar yalnız gerçek dosya/envanter
+// verisinden gelir; görüntü/resim içerik incelemesi yapılmış gibi yazılmaz.
+const IMAGE_FILE_RE = /\.(jpe?g|png|gif|bmp|webp|tiff?|heic|heif|avif)$/i;
+function isImageFileName(name) {
+  return IMAGE_FILE_RE.test(String(name || ''));
+}
+const SCOPE_KEYWORDS = [
+  { re: /görüntü/i, label: 'görüntü' },
+  { re: /resim|fotoğraf/i, label: 'resim/fotoğraf' },
+  { re: /kamera|video görüntü|görüntü akışı/i, label: 'video görüntüsü' },
+  { re: /kişi tespiti|yüz tanıma|kimlik tespiti/i, label: 'kişi/yüz tespiti' },
+  { re: /nesne tespiti|plaka/i, label: 'nesne/plaka tespiti' },
+  { re: /montaj|manipülasyon|sahtecilik/i, label: 'montaj/manipülasyon' }
+];
+// Görevlendirme metninde 56.12 dışına işaret eden ifadeler (uyarı içindir;
+// raporu engellemez, hukuki nitelendirme yapmaz).
+function scopeWarningHits(c) {
+  const text = [
+    c && c.assignmentScope,
+    c && c.subject,
+    c && c.examinationSubject,
+    c && c.assignment && c.assignment.scope,
+    c && c.assignment && c.assignment.body
+  ]
+    .filter(Boolean)
+    .join('\n');
+  return SCOPE_KEYWORDS.filter((k) => k.re.test(text)).map((k) => k.label);
+}
+// Dosya envanteri + materyallerden ses/video/resim/diğer sayımı. Aynı dosya
+// iki kez sayılmaz (disk kaydı ile materyal eşleşmesi ada/kimliğe göre).
+function scopeCounts(c) {
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  const mats = Array.isArray(c && c.materials) ? c.materials : [];
+  let audio = 0;
+  let video = 0;
+  let image = 0;
+  let other = 0;
+  const linked = new Set();
+  const names = new Set();
+  for (const d of disks) {
+    for (const f of (d && d.files) || []) {
+      const name = String((f && f.name) || '');
+      if (name) names.add(name);
+      if (f && f.materialId) linked.add(f.materialId);
+      const role = (f && f.role) || (isVideoFileName(name) ? 'video' : isAudioFileName(name) ? 'audio' : 'other');
+      if (role === 'audio') audio++;
+      else if (role === 'video') video++;
+      else if (isImageFileName(name)) image++;
+      else other++;
+    }
+  }
+  for (const m of mats) {
+    if (!m || linked.has(m.id) || names.has(String(m.name || ''))) continue;
+    if (isVideoMaterial(m)) video++;
+    else audio++;
+  }
+  return { audio, video, image, other, total: audio + video + image + other };
+}
+// İncelenmeyen / kısmen incelenen dosyalar: video (yalnız ses), resim
+// (incelenmedi), diğer (ses kaydı değil). Ses kayıtları bu tabloya girmez.
+function unexaminedRows(c) {
+  const rows = [];
+  const seen = new Set();
+  const push = (name, type, status, reason) => {
+    const n = String(name || '');
+    if (!n) return;
+    const key = `${n}|${type}|${status}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    rows.push([n, type, status, reason]);
+  };
+  const disks = Array.isArray(c && c.disks) ? c.disks : [];
+  const mats = Array.isArray(c && c.materials) ? c.materials : [];
+  const names = new Set();
+  for (const d of disks) {
+    for (const f of (d && d.files) || []) {
+      const name = String((f && f.name) || '');
+      if (name) names.add(name);
+      if (isVideoFileName(name) || (f && f.role === 'video')) {
+        push(name, 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
+      } else if (!isMediaFileName(name)) {
+        if (isImageFileName(name)) push(name, 'Resim', 'İncelenmedi', '56.12 kapsamı dışı');
+        else push(name, 'Diğer', 'İncelenmedi', 'Ses kaydı değil');
+      }
+    }
+  }
+  for (const m of mats) {
+    if (!m || names.has(String(m.name || ''))) continue;
+    if (isVideoMaterial(m)) push(m.name, 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
+  }
+  return rows;
+}
+function unexaminedTableModel(c) {
+  const all = unexaminedRows(c);
+  const max = 100;
+  const rows = all.slice(0, max);
+  const note = all.length > max ? `${REPORT_TEXT.unexaminedNote} ${REPORT_TEXT.unexaminedMore(max)}` : REPORT_TEXT.unexaminedNote;
+  return { heading: REPORT_TEXT.unexaminedHeading, headers: REPORT_TEXT.unexaminedHeaders, rows, note, widths: [30, 12, 22, 36] };
+}
+// Rapora giren kapsam paragrafları. Video/resim/diğer varsa sınır cümlesi
+// eklenir; yoksa yalnız kapsam girişi yazılır.
+function scopeParagraphs(c) {
+  const counts = scopeCounts(c);
+  const out = [REPORT_TEXT.scopeIntro];
+  if (counts.video) out.push(REPORT_TEXT.scopeVideoNote);
+  if (counts.image) out.push(REPORT_TEXT.scopeImageNote);
+  if (counts.other) out.push(REPORT_TEXT.scopeOtherNote);
+  return out;
+}
 // UDF tablo hücresi için GÜVENLİ satır kırma: YALNIZ saf uzun hex dizileri
 // (ör. 64 karakterlik SHA-256) içine ZWSP koyar. Deşifre metni, zaman kodları,
 // tarihler ve uzun sözcükler DEĞİŞMEZ. (v2.252: v2.251 hâlâ uzun zaman
@@ -18967,6 +19153,7 @@ function renderReportReadiness(c) {
       r.ok ? 'Eksik görünmüyor' : `${r.items.length} konu eksik`
     } · denetim listesidir, onay değildir</small></div>` +
     `<p class="ready-concepts"><b>Dahil</b> = rapora girer (iskelet) · <b>Kontrol</b> = bölüm dinlenip onaylandı (ses görünümü).</p>` +
+    `<div class="scope-ready">${scopeSummaryHtml(c)}</div>` +
     readinessRowsHtml(r);
 }
 // ---- Rapor biçimi (v2.238, üç çıktıya uygulanır v2.254) -------------------
@@ -20640,6 +20827,7 @@ function renderReport() {
       const measLines = limitsMeasuredLines(c);
       return (
         `<div class="paper-section"><h3>${esc(H('limits'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` +
+        scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') +
         limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') +
         (measLines.length
           ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
@@ -20659,6 +20847,7 @@ function renderReport() {
         : paperTable(t, { cellClass: (i) => (i === hashIdx ? 'paper-hash' : '') });
       return (
         `<div class="paper-section"><h3>${esc(H('integrity'))}</h3><p>${esc(REPORT_TEXT.integrityIntro)}</p>` +
+        `<p class="paper-muted">${esc(REPORT_TEXT.sha256IntegrityNote)}</p>` +
         body +
         `<p class="paper-muted">${esc(defaultTextFor('integrityNote'))}</p></div>`
       );
@@ -20704,7 +20893,13 @@ function renderReport() {
           paperTable({ headers: REPORT_TEXT.diskSummaryHeaders, rows: diskRows, widths: [18, 7, 6, 10, 22] }) +
           `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
         : '';
-      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${diskTable}${tree}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
+      const un = unexaminedTableModel(c);
+      const unHtml = un.rows.length
+        ? `<p class="paper-muted"><b>${esc(un.heading)}</b></p>` +
+          paperTable({ headers: un.headers, rows: un.rows, widths: un.widths }) +
+          `<p class="paper-muted">${esc(un.note)}</p>`
+        : '';
+      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${diskTable}${tree}${unHtml}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
     },
     custodyLog: () => {
       const chRows = caseChronologyRows(c);
@@ -21298,6 +21493,7 @@ function docxXml(c) {
       return (
         headingXml(H('limits')) +
         wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) +
+        scopeParagraphs(c).map((p) => wP(p)).join('') +
         limitsParagraphs(c).map((p) => wP(p)).join('') +
         (measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
@@ -21311,6 +21507,7 @@ function docxXml(c) {
       return (
         headingXml(H('integrity')) +
         wP(REPORT_TEXT.integrityIntro, { keep: true }) +
+        wP(REPORT_TEXT.sha256IntegrityNote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
         (t.empty
           ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
           : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })) +
@@ -21366,11 +21563,18 @@ function docxXml(c) {
           wTable([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], { header: true, widths: [18, 7, 6, 10, 22] }) +
           wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
         : '';
+      const un = unexaminedTableModel(c);
+      const unXml = un.rows.length
+        ? wP(un.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+          wTable([[...un.headers], ...un.rows], { header: true, widths: un.widths }) +
+          wP(un.note, { color: '74869A', size: 17, italic: true, keepLines: true })
+        : '';
       return (
         headingXml(H('fileInventory')) +
         wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
         diskTable +
         tree +
+        unXml +
         recordBlockXml(c, 'fileInventory', { noteAfter: true }) +
         wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
       );
@@ -22038,6 +22242,7 @@ async function udfDocument(opts = {}) {
       const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
       el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
       for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
       if (measLines.length) {
         el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
@@ -22048,6 +22253,7 @@ async function udfDocument(opts = {}) {
     integrity: () => {
       el.push(h(H('integrity')));
       el.push(paragraphLines(REPORT_TEXT.integrityIntro, { justify: true }));
+      el.push(paragraph(REPORT_TEXT.sha256IntegrityNote, { size: 9, italic: true, color: 'muted', after: 7 }));
       const t = reportTableColumns(c, 'integrity', REPORT_TEXT.integrityHeaders, integrityRows(c));
       el.push(
         t.empty
@@ -22110,6 +22316,12 @@ async function udfDocument(opts = {}) {
         el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
       } else {
         el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
+      const un = unexaminedTableModel(c);
+      if (un.rows.length) {
+        el.push(paragraph(un.heading, { size: 9, bold: true, after: 3 }));
+        el.push(table([[...un.headers], ...un.rows], un.widths, { header: true }));
+        el.push(paragraph(un.note, { size: 9, italic: true, color: 'muted', after: 7 }));
       }
       recordBlockUdf(c, 'fileInventory', el, { paragraph, paragraphLines, table });
       el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -23922,6 +24134,13 @@ function setupEvents() {
     if (t.closest('[data-case-edit]')) {
       populateCaseForm();
       setCaseDrawer(true);
+      return;
+    }
+    // v2.490 — Kapsam kartı: görevlendirme metnini İnceleme görünümünde düzenle.
+    if (t.closest('[data-scope-edit]')) {
+      switchView('questions');
+      const scopeTab = document.querySelector('.split-item[data-qtab="scope"]');
+      if (scopeTab) scopeTab.click();
       return;
     }
     const go = t.closest('[data-case-goto]');
@@ -27740,6 +27959,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.490': {
+    title: 'Kapsam ve sınırlılık',
+    body:
+      'Dosya sayfasına “Kapsam ve sınırlar” kartı geldi: ses/video/resim/diğer sayıları, görevlendirme metni (aynen), kapsam uyarısı ve 56.12/56.11/18.06 sınır tablosu. Rapor “Teknik sınırlılıklar” bölümüne kapsam paragrafı, “Dosya teknik envanteri”ne “İncelenmeyen dosyalar” tablosu, “Bütünlük” bölümüne SHA-256 bütünlük notu otomatik girer. Video için yalnız ses kanalı; resimler için içerik incelemesi yapılmadı yazar. Görüntü/resim analizi eklenmez.'
+  },
   '2.489': {
     title: 'Edinim paketi yüklenirken ilerleme görünür',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.489.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.490.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.490 — Kapsam ve sınırlılık
+
+**KULLANICI NE GÖRECEK:** Dosya sayfasına **Kapsam ve sınırlar** kartı geldi: ses/video/resim/diğer sayıları, görevlendirme metni (aynen), kapsam uyarısı ve **56.12 / 56.11 / 18.06** sınır tablosu. Rapor “Teknik sınırlılıklar” bölümüne **kapsam paragrafı**, “Dosya teknik envanteri”ne **İncelenmeyen dosyalar** tablosu, “Bütünlük” bölümüne **SHA-256 bütünlük notu** otomatik girer. Video için “yalnız ses kanalı çözümlendi; görüntü incelenmedi”, resimler için “içerik incelemesi yapılmadı” yazar.
+
+- **Kapsam kartı:** sayılar + aynen görevlendirme metni + uyarı + sınır tablosu.
+- **Uyarı:** “görüntü, resim, kişi/nesne tespiti, montaj” ifadeleri; engellemez, sınırı gösterir.
+- **Rapor:** kapsam paragrafı + incelenmeyen dosyalar tablosu + SHA-256 notu; üç çıktı aynı.
+- **Sınır:** görüntü/resim analizi eklenmez; hukuki nitelendirme yok.
 
 ## v2.489 — Edinim paketi yüklenirken ilerleme görünür
 

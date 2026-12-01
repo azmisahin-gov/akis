@@ -257,7 +257,9 @@ const REQUIRED_TOPICS = [
   // v2.488 — arşivli dosya çalışma dosyası olamaz.
   ['arşivli dosya aktif olmaz', /Arşivli dosya çalışma dosyası olamaz|arşivli dosya aktif/i],
   // v2.489 — edinim paketi ilerlemesi.
-  ['edinim paketi ilerlemesi', /Edinim paketi ilerlemesi/i]
+  ['edinim paketi ilerlemesi', /Edinim paketi ilerlemesi/i],
+  // v2.490 — kapsam ve sınırlılık.
+  ['kapsam ve sınırlılık', /Kapsam ve sınırlılık|Kapsam ve sınırlar/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -301,7 +303,9 @@ const HELP_TOPICS = [
   // v2.416 — doğrulama özeti.
   ['doğrulama özeti', /Doğrulama özeti/],
   // v2.417 — otomatik hazırlık.
-  ['otomatik hazırlık', /Çözümleme sonrası otomatik hazırlık/]
+  ['otomatik hazırlık', /Çözümleme sonrası otomatik hazırlık/],
+  // v2.490 — kapsam ve sınırlar.
+  ['kapsam ve sınırlar', /Kapsam ve sınırlar \(56\.12\)/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

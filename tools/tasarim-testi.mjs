@@ -1696,6 +1696,11 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('süreç görünümü kendi içinde kayar', /#view-process\s*\{[^}]*overflow-y:\s*auto/.test(layer));
   check('süreç öğeleri sıkışmaz', /#view-process\.active\s*>\s*\*\s*\{[^}]*flex:\s*0 0 auto/.test(layer));
   check('arşivli dosya aktif seçilmez', /function pickActiveCase/.test(appJs) && /function ensureActiveCase/.test(appJs));
+  // v2.490 — Kapsam ve sınırlılık.
+  check('kapsam kartı ve sınırlar tablosu', /function scopePanelHtml/.test(appJs) && /scope-panel/.test(appJs) && /56\.11/.test(appJs) && /18\.06/.test(appJs));
+  check('kapsam rapora girer', /scopeParagraphs\(c\)/.test(appJs) && /unexaminedTableModel\(c\)/.test(appJs) && /sha256IntegrityNote/.test(appJs));
+  check('kapsam görüntü analizi iddiası yok', !/görüntü incelendi|video incelendi/i.test(appJs));
+  check('kapsam tablosu kendi içinde sarar', /\.scope-table/.test(layer) && /\.scope-quote/.test(layer));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));

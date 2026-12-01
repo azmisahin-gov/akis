@@ -148,6 +148,7 @@ const EXPOSE = [
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
+  'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9379,6 +9380,49 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   T.delilProgressSet('Paket açılıyor…', 0, 0, '');
   eq('toplam yoksa sayaç', els.get('#delilProgCount').textContent, '—');
   eq('toplam yoksa çubuk', els.get('#delilProgBar').style.width, '0%');
+}
+// [216] v2.490 — Kapsam ve sınırlılık: ses/video/resim sayımı, uyarı, rapor metni.
+{
+  console.log('\n[216] Kapsam ve sınırlılık (v2.490)');
+  const c = T.emptyCaseForTest({ id: 'scope1' });
+  c.assignmentScope = 'Flash bellek içindeki ses ve görüntü kayıtlarının çözümü ile resimlerin incelenmesi.';
+  c.materials = [
+    { id: 'm1', name: 'a.wav', type: 'audio/wav', size: 10, segments: [] },
+    { id: 'm2', name: 'b.mp4', type: 'video/mp4', size: 20, segments: [] }
+  ];
+  c.disks = [{
+    id: 'd1',
+    files: [
+      { name: 'a.wav', role: 'audio', materialId: 'm1', sizeBytes: 10 },
+      { name: 'b.mp4', role: 'video', materialId: 'm2', sizeBytes: 20 },
+      { name: 'kare1.jpg', role: 'other', materialId: '', sizeBytes: 30 },
+      { name: 'not.txt', role: 'other', materialId: '', sizeBytes: 5 }
+    ]
+  }];
+  const sc = T.scopeCounts(c);
+  eq('kapsam: ses 1', sc.audio, 1);
+  eq('kapsam: video 1', sc.video, 1);
+  eq('kapsam: resim 1', sc.image, 1);
+  eq('kapsam: diğer 1', sc.other, 1);
+  eq('kapsam: toplam 4', sc.total, 4);
+  const un = T.unexaminedRows(c);
+  eq('incelenmeyen: video satırı', un.some((r) => r[0] === 'b.mp4' && /Yalnız ses/.test(r[2])), true);
+  eq('incelenmeyen: resim satırı', un.some((r) => r[0] === 'kare1.jpg' && r[2] === 'İncelenmedi'), true);
+  eq('incelenmeyen: diğer satırı', un.some((r) => r[0] === 'not.txt' && /Ses kaydı değil/.test(r[3])), true);
+  eq('incelenmeyen: ses satırı yok', un.some((r) => r[0] === 'a.wav'), false);
+  const hits = T.scopeWarningHits(c);
+  eq('kapsam uyarısı: görüntü', hits.some((h) => /görüntü/i.test(h)), true);
+  eq('kapsam uyarısı: resim', hits.some((h) => /resim/i.test(h)), true);
+  const paras = T.scopeParagraphs(c);
+  eq('kapsam paragrafı var', paras.length >= 3, true);
+  eq('video notu var', paras.some((p) => /görüntü akışı incelenmemiştir/.test(p)), true);
+  eq('resim notu var', paras.some((p) => /görsel içerik/i.test(p)), true);
+  const model = T.unexaminedTableModel(c);
+  eq('tablo başlığı', model.heading, 'İncelenmeyen dosyalar');
+  eq('tablo satırı var', model.rows.length >= 3, true);
+  eq('tablo sütunu 4', model.headers.length, 4);
+  // Görüntü/resim analizi iddiası YOK.
+  eq('görüntü incelendi iddiası yok', /görüntü incelendi|video incelendi/i.test(paras.join(' ')), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
