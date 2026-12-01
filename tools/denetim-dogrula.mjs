@@ -128,6 +128,15 @@ for (const m of c.materials || []) {
   check(`${m.id} ses tutarlılığı var`, m.voiceCheck?.ok === true);
   check(`${m.id} gömülü okuyucu güncel`, m.origin?.embedded?.reader === 2);
 }
+// v3 denetim düzeltmeleri: görevlendirme kapsamı ve son tarih tek kaynak
+{
+  check('görevlendirme tarihi tek kaynak', c.assignment?.date === c.assignmentDate, `${c.assignment?.date}/${c.assignmentDate}`);
+  check('görevlendirme kapsamı tek kaynak', c.assignment?.scope === c.assignmentScope, '');
+  check('görev süresi tek kaynak', String(c.assignment?.durationDays) === String(c.assignmentDurationDays), `${c.assignment?.durationDays}/${c.assignmentDurationDays}`);
+  check('son tarih tek kaynak', c.assignment?.dueDate === c.dueDate, `${c.assignment?.dueDate}/${c.dueDate}`);
+  check('rapor tarihi son teslimden önce', String(c.report?.date || c.reportDate) <= String(c.dueDate), `${c.report?.date}/${c.dueDate}`);
+  check('kapsam metni kayıt sayısı uydurmuyor', !/iki ses kayd/i.test(String(c.assignmentScope || '')), '');
+}
 // v2 denetim düzeltmeleri
 {
   const m3 = (c.materials || []).find((m) => m.id === 'm3');

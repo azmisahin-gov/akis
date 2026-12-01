@@ -7,7 +7,7 @@
 | Mahkeme | Antalya 4. Asliye Hukuk Mahkemesi (kurgusal dosya) |
 | Bilirkişi | Örnek Bilirkişi · 56.12 · B-1234 |
 | Rapor tarihi | 26.11.2026 |
-| Üretim sürümü | AKİS **v2.462** · örnek **v2** |
+| Üretim sürümü | AKİS **v2.462** · örnek **v2.1** |
 | Üretim | `node tools/denetim-ornek-uret.mjs` |
 | Doğrulama | `bash denetim/dogrula.sh` |
 

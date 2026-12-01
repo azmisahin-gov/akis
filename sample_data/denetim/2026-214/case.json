@@ -19,10 +19,10 @@
   },
   "assignment": {
     "date": "2026-10-20",
-    "dueDate": "2026-12-10",
-    "durationDays": "30",
+    "dueDate": "2026-12-19",
+    "durationDays": "60",
     "dueDateManual": true,
-    "scope": "Görevlendirme, dosyaya sunulan iki ses kaydıyla sınırlıdır. Kayıtlarda yer almayan olaylar, hukuki değerlendirme ve kanaat oluşturma inceleme kapsamı dışındadır.",
+    "scope": "Mahkemenin 2026/214 E. sayılı dosyasında, kiracı ile ev sahibi arasındaki depozito iadesi uyuşmazlığında, teslim edilen ses kayıtlarının çözümlenmesi ve beyanların tespiti ile sınırlıdır.",
     "body": ""
   },
   "expert": {
@@ -2516,8 +2516,8 @@
   "assignmentScope": "Mahkemenin 2026/214 E. sayılı dosyasında, kiracı ile ev sahibi arasındaki depozito iadesi uyuşmazlığında, teslim edilen ses kayıtlarının çözümlenmesi ve beyanların tespiti ile sınırlıdır.",
   "assignmentDate": "2026-10-20",
   "reportDate": "2026-11-26",
-  "dueDate": "2026-11-30",
-  "assignmentDurationDays": "30",
+  "dueDate": "2026-12-19",
+  "assignmentDurationDays": "60",
   "expertName": "Örnek Bilirkişi",
   "expertTitle": "Ses ve Görüntü Bilirkişisi",
   "registryNo": "B-1234",

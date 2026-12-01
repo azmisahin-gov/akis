@@ -295,31 +295,31 @@
     },
     "rapor.docx": {
       "size": 473025,
-      "sha256": "1ab7959b9f9c30534e672694a1088e0ee6fc71b9048aa221794601e2c24247b5"
+      "sha256": "335079412537f9dabbfa60e9ac02d47a24c539545e8f6a1d4c6cc118e71be86a"
     },
     "rapor.udf": {
       "size": 23743,
-      "sha256": "7c3378e5b8eab12e046ba20226884e45408544340def0713a4dfdc41a659ffe2"
+      "sha256": "be21904cf9188b2f7ff71f1fd6a014d8be2056486afecde45d1c4ef89423cbff"
     },
     "ust_yazi.udf": {
       "size": 1184,
-      "sha256": "0235aec82816748288fc13b1885520cec6619633ef08067c0d9e3f8f6ed2fccb"
+      "sha256": "fb59ef8c701b579dbfbc5b2beeacbffddd82437da1bc6120d6620df0075c6900"
     },
     "tutanak_teslim.udf": {
       "size": 2298,
-      "sha256": "128afe1101171548ef3b93c2c11a789790265927316f604d77bee91de01e4858"
+      "sha256": "184985468c7ef53c3982eabf5956de7f7ff2e9fe4d19aa896ed5e5194a785b9c"
     },
     "tutanak_iade.udf": {
       "size": 2698,
-      "sha256": "7e0ac69160cdb1050971a15a10f253d79b4ade88725fe52193d3aa847d988812"
+      "sha256": "f8b0c25e95f9d19dbb240e1e785f2eccb459b66957f3fc403189a7553dcd6423"
     },
     "tutanak_zarf_acma.udf": {
       "size": 2202,
-      "sha256": "6563e8c12dc841228ff3ad0c32744311294b64ca1ca894c05f5b3e71bd8668b8"
+      "sha256": "759e0e74bc2c3c72d67265443707cd549ab08a104ab4aed15fcd60a47c1a58f2"
     },
     "belge_paketi.zip": {
-      "size": 58628,
-      "sha256": "82a5385a039095fe9e4eb9484d890e3f4edbf63f6f596f3ad8b24d254a41c307"
+      "size": 58641,
+      "sha256": "c9087bd47dfafca5c9fe0030b3e7880934e5f565abadc2ea3476f5c60fbdf1fc"
     }
   },
   "checks": [

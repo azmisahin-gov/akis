@@ -243,8 +243,8 @@ Object.assign(c, {
   assignmentDate: '2026-10-20',
   inspectionDate: '2026-11-10',
   reportDate: '2026-11-26',
-  dueDate: '2026-11-30',
-  assignmentDurationDays: '30',
+  dueDate: '2026-12-19',
+  assignmentDurationDays: '60',
   status: 'completed',
   shared: false,
   createdAt: '2026-11-10T08:50:00.000Z',
@@ -264,7 +264,7 @@ Object.assign(c, {
   mergeLog: []
 });
 
-c.assignment = { ...(c.assignment || {}), date: c.assignmentDate };
+c.assignment = { ...(c.assignment || {}), date: c.assignmentDate, dueDate: c.dueDate, durationDays: c.assignmentDurationDays, scope: c.assignmentScope };
 
 // --- materyaller ----------------------------------------------------------
 function baseMaterial(id, origin, segments, speakers) {

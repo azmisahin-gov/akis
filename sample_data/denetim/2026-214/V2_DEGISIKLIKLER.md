@@ -28,6 +28,14 @@ düzeltmeleri ve her düzeltmenin kanıtını gösterir.
 | R4 | Gürültü tabanı 0 / SNR “sonsuz”; K3 dar bant; spektrogram beyanı. | **Açıklandı.** Dijital sıfır oranı, “sonsuz” SNR’nin akustik gürültü yokluğu olmadığı, K3’ün dar bant olduğu yazıldı; spektrogram beyanı kaldırıldı. | `report.limitationsText`; `spectrogramReviewed=false`. |
 | R5 | Üst yazı ilgi tarihi 10.11, rapor 20.10; erişim zamanları edinimden önce; dosya adı tarihi açıklanmamış. | **Düzeltildi.** `assignment.date=20.10.2026`; erişim zamanları 09:30/10:10; README’de üretim tarihi notu. | `case.json assignment.date`, `origin.fileTimes.accessedAt`; `OKUBENI.md`. |
 
+
+## Üçüncü tur (URL/ChatGPT denetimi) düzeltmeleri
+
+| # | Üçüncü tur bulgusu | V2 durumu | Kanıt |
+|---|---|---|---|
+| F-01 | `assignment.scope` “iki ses kaydı” diyor; dosyada üç kayıt var. | **Düzeltildi.** `assignment.scope = assignmentScope`; kapsam metni kayıt sayısı uydurmuyor. | `case.json assignment.scope`; `dogrula.sh` “görevlendirme kapsamı tek kaynak” ve “kapsam metni kayıt sayısı uydurmuyor”. |
+| F-02 | `assignment.date=20.10.2026`, `assignment.dueDate=10.12.2026`, üst düzey `dueDate=30.11.2026`; 30 gün süre hiçbirini açıklamıyor. | **Düzeltildi.** Tek kaynak: görev 20.10.2026, süre **60 gün**, son teslim **19.12.2026**; rapor 26.11.2026 son teslimden önce. | `case.json assignment.date/dueDate/durationDays`, `dueDate`, `assignmentDurationDays`; `dogrula.sh` “son tarih tek kaynak” ve “rapor tarihi son teslimden önce”. |
+
 ## İlk denetimde “0 / 4 iade” görünmesinin nedeni
 
 İki ayrı sorun birleşmişti:

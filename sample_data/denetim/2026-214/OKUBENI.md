@@ -100,4 +100,4 @@ Bu betik:
 node tools/denetim-ornek-uret.mjs
 ```
 
-Uygulama sürümü: **v2.462** · Örnek sürümü: **v2** (denetim düzeltmeleri) · Üretim: 2026-12-01
+Uygulama sürümü: **v2.462** · Örnek sürümü: **v2.1** (üçüncü tur düzeltmeleri) · Üretim: 2026-12-01

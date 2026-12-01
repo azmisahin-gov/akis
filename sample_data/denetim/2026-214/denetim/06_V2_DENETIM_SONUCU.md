@@ -35,6 +35,16 @@ gösterir. Otomatik kanıt: `denetim/dogrula.sh`.
 | R4 gürültü/SNR/dar bant | **Açıklandı** | Dijital sıfır ve “sonsuz” SNR sınırı yazılı; K3 dar bant |
 | R5 tarih/erişim/export | **Kapandı** | İlgi 20.10; erişim 09:30/10:10; üretim tarihi notu |
 
+
+## Üçüncü tur (URL/ChatGPT) sonucu
+
+| Bulgu | Durum | Not |
+|---|---|---|
+| F-01 kapsam “iki kayıt” ↔ üç kayıt | **Kapandı** | `assignment.scope = assignmentScope`; kayıt sayısı yazmıyor |
+| F-02 çelişkili son tarihler | **Kapandı** | Görev 20.10, süre 60 gün, son teslim 19.12; rapor 26.11 |
+| Fiziksel iade doğrulaması | **Sınır** | Simüle medya; gerçek iade tutanağı asıl nüshada |
+| Konuşmacı eşleştirme | **Sınır** | Ses üzerinden bağımsız kimlik doğrulaması yapılmadı; 56.11 değil |
+
 ## Kapanmayan / örnek sınırı olan noktalar
 
 1. **Fiziksel medya simülasyonu:** USB/CD gerçekten takılmadı; `delil.json` ve
