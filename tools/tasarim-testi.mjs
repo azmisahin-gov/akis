@@ -1654,6 +1654,10 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('köken tablosu kayıt cihazı/tarihi ayrı', /'KAYIT CİHAZI \(beyan\)', 'KAYIT TARİHİ \(beyan\)'\]/.test(appJs));
   check('edinme tablosu ortam/etiket ayrı', /'DELİL ORTAMI', 'ETİKET', 'SERİ NO'/.test(appJs));
   check('paket doğrulaması ayrı adlandırılır', /'PAKET DOĞRULAMASI'\]/.test(appJs));
+  // v2.489 — Edinim paketi yüklenirken ilerleme görünür.
+  check('edinim paketi ilerleme penceresi', /id="delilProgressDialog"/.test(html) && /id="delilProgPhase"/.test(html) && /id="delilProgBar"/.test(html) && /id="delilProgCount"/.test(html) && /id="delilProgFile"/.test(html));
+  check('edinim paketi ilerlemesi koda bağlı', /function delilProgressSet/.test(appJs) && /delilProgressSet\('Dosyalar doğrulanıyor…'/.test(appJs) && /delilProgressSet\('Kayıtlar oluşturuluyor…'/.test(appJs));
+  check('edinim paketi ilerleme stili', /\.delil-prog-spin/.test(layer) && /\.delil-prog-file/.test(layer));
   check('kalıcı edinme paneli var', /function acquisitionPanelHtml/.test(appJs) && /id="acq-panel-/.test(appJs));
   check('dosya zamanları tablosu var', /function originFileTimeRows/.test(appJs) && /fileTimeHeaders/.test(appJs));
   check('maddi unsurlar özet kullanır', /materialSummaryLines\(c\)/.test(appJs) && !/materialTreeLines\(c\)/.test(appJs));

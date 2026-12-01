@@ -1,10 +1,15 @@
-# Özellikler (v2.488 — mevcut durum)
+# Özellikler (v2.489 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Edinim paketi ilerlemesi (v2.489)
+- **Pencere:** paket açılırken “Paket açılıyor…”, “Manifesto okunuyor…”, “Dosyalar doğrulanıyor (n/N)”, “Kayıtlar oluşturuluyor (n/N)”, “Kaydediliyor…” yazar.
+- **Gösterge:** gerçek sayaç, yüzde çubuğu ve o anki dosya adı; uydurma yüzde yok.
+- **Sınır:** işlem sürerken pencere Esc ile kapanmaz; hata olursa kapanır ve hata görünür.
 
 ## Arşivli dosya çalışma dosyası olamaz (v2.488)
 - **Kural:** arşivlenen dosya çalışma dosyası olarak açılmaz; Özet, Dosya, Deliller, Süreç ve Rapor onu göstermez.

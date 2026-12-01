@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.488** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.489** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3326 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.488** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.489** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -96,6 +96,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.486 | Süreç haritası | Ayrı “Süreç” görünümü: 8 aşama, karar kapıları, “ŞİMDİ” kartı; rapora girmez |
 | v2.487 | Süreç düzeltmesi | Kendi içinde kayar; yeni/arşivli dosyada harita sıfırdan çizilir |
 | v2.488 | Arşiv düzeltmesi | Arşivli dosya aktif olmaz; yalnız arşiv varsa boş çalışma alanı açılır |
+| v2.489 | Edinim ilerlemesi | Paket açma/doğrulama/kayıt fazları, sayaç ve dosya adı görünür |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

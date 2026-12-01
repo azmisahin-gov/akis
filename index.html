@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.488'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.489'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.488">
-  <link rel="stylesheet" href="assets/app.css?v=2.488">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.489">
+  <link rel="stylesheet" href="assets/app.css?v=2.489">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.488">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.489">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.488"></script>
+  <script type="module" src="assets/app.js?v=2.489"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -578,6 +578,18 @@
     <div class="dialog-body">
       <div id="delilResultBody"></div>
       <div class="dialog-actions"><button id="delilResultReport" class="button button-light">Raporu aç</button><button id="delilResultClose" class="button button-primary">Kapat</button></div>
+    </div>
+  </dialog>
+
+  <!-- EDİNİM PAKETİ İLERLEMESİ (v2.489) — paket açma ve SHA-256 doğrulaması
+       büyük dosyalarda uzun sürebilir; kullanıcı ne olduğunu görür. -->
+  <dialog id="delilProgressDialog" class="help-dialog delil-dialog delil-prog-dialog">
+    <div class="dialog-head"><div><div class="eyebrow">DELİL PAKETİ</div><h2>Paket yükleniyor</h2></div></div>
+    <div class="dialog-body">
+      <p class="delil-prog-phase"><span class="delil-prog-spin" aria-hidden="true"></span><span id="delilProgPhase" aria-live="polite">Paket açılıyor…</span></p>
+      <div class="progress-wrap delil-prog-wrap"><div class="progress-bar" id="delilProgBarWrap" role="progressbar" aria-label="Paket yükleme ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="delilProgBar"></span></div></div>
+      <div class="delil-prog-meta"><span id="delilProgCount">—</span><span id="delilProgFile" class="delil-prog-file"></span></div>
+      <p class="delil-prog-note">Bu pencere işlem bitince kapanır. Paket büyükse SHA-256 doğrulaması zaman alabilir.</p>
     </div>
   </dialog>
 

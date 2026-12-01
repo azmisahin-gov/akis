@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.488';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.488';
-import { HELP_HTML } from './help-content.js?v=2.488';
+} from './schema.js?v=2.489';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.489';
+import { HELP_HTML } from './help-content.js?v=2.489';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.488';
+const APP_VERSION = '2.489';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -13194,14 +13194,68 @@ async function addAudioFiles(files, opts = {}) {
     );
   }
 }
+// v2.489 — Edinim paketi ilerlemesi. Büyük pakette ZIP açma, SHA-256 ve
+// kayıt hazırlığı uzun sürer; kullanıcı fazı, dosyayı ve sayacı görür.
+// Yüzde yalnız gerçek sayımdan gelir; uydurma yüzde yok.
+function delilProgressPct(done, total) {
+  const d = Number(done) || 0;
+  const t = Number(total) || 0;
+  if (t <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((d / t) * 100)));
+}
+function delilProgressSet(phase, done, total, detail) {
+  const ph = $('#delilProgPhase');
+  if (ph) ph.textContent = phase || '';
+  const count = $('#delilProgCount');
+  if (count) count.textContent = total > 0 ? `${done} / ${total}` : '—';
+  const pct = delilProgressPct(done, total);
+  const wrap = $('#delilProgBarWrap');
+  if (wrap) wrap.setAttribute('aria-valuenow', String(pct));
+  const bar = $('#delilProgBar');
+  if (bar) bar.style.width = `${pct}%`;
+  const file = $('#delilProgFile');
+  if (file) file.textContent = detail || '';
+}
+function delilProgressOpen() {
+  const dlg = $('#delilProgressDialog');
+  if (!dlg) return;
+  delilProgressSet('Paket açılıyor…', 0, 0, '');
+  if (typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
+  }
+}
+function delilProgressClose() {
+  const dlg = $('#delilProgressDialog');
+  if (dlg && dlg.open) {
+    try {
+      dlg.close();
+    } catch (e) {}
+  }
+}
+// DOM güncellemesinin boyanmasına izin verir (uzun döngüde donmuş görünmez).
+const delilPaint = () => new Promise((resolve) => setTimeout(resolve, 0));
+async function importDelilPack(file, opts = {}) {
+  delilProgressOpen();
+  try {
+    return await importDelilPackRun(file, opts);
+  } finally {
+    delilProgressClose();
+  }
+}
 // Delil paketi (v2.208): delil.json + ses dosyaları. Tarayıcı cihazı görmez;
 // yalnız hash doğrular. Uyuşmazlıkta sessizce "doğrulandı" denmez.
-async function importDelilPack(file, opts = {}) {
+async function importDelilPackRun(file, opts = {}) {
   if (!window.JSZip) throw new Error('Delil paketi açma bileşeni yüklenemedi. Sayfayı yenileyin.');
   const c = currentCase();
   if (!c) return;
+  delilProgressSet('Paket açılıyor…', 0, 0, file && file.name);
+  await delilPaint();
   const zip = await JSZip.loadAsync(file);
   const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
+  delilProgressSet('Paket içeriği okunuyor…', 0, 0, `${names.length} dosya`);
+  await delilPaint();
   // ZIP girdi adlarını `/` üzerinden eşleştir; Windows .NET `\` yazabilir.
   const entryMap = new Map();
   const lowerMap = new Map();
@@ -13217,6 +13271,8 @@ async function importDelilPack(file, opts = {}) {
   };
   const manifestPath = findDelilManifestPath(names);
   if (!manifestPath) throw new Error('Pakette delil.json bulunamadı.');
+  delilProgressSet('Manifesto okunuyor…', 0, 0, manifestPath);
+  await delilPaint();
   let pack;
   try {
     pack = JSON.parse(await zip.file(manifestPath).async('string'));
@@ -13273,7 +13329,13 @@ async function importDelilPack(file, opts = {}) {
   const mp = manifestPath.replace(/\\/g, '/');
   const baseDir = mp.includes('/') ? mp.slice(0, mp.lastIndexOf('/') + 1) : '';
   const results = [];
-  for (const f of pack.files) {
+  const packFiles = Array.isArray(pack.files) ? pack.files : [];
+  delilProgressSet('Dosyalar doğrulanıyor…', 0, packFiles.length, '');
+  await delilPaint();
+  for (let fi = 0; fi < packFiles.length; fi++) {
+    const f = packFiles[fi];
+    delilProgressSet('Dosyalar doğrulanıyor…', fi, packFiles.length, f.name);
+    await delilPaint();
     // Ses ve VİDEO konteynerleri materyal olur (v2.248: videodan yalnız ses
     // çözülür). Diğer dosyalar (bilgi.txt vb.) manifestte kalır, "ses dışı atlandı".
     if (!isMediaFileName(f.name)) {
@@ -13304,6 +13366,8 @@ async function importDelilPack(file, opts = {}) {
     const state = delilFileState(f, nowHash);
     results.push({ file: f, state, packageState: state, blob, nowHash });
   }
+  delilProgressSet('Dosyalar doğrulandı', packFiles.length, packFiles.length, 'Tamamlandı');
+  await delilPaint();
   // Aynı ses (aynı SHA-256) dosyada zaten varsa YENİ KAYIT AÇILMAZ.
   // Mevcut kayıt korunur; düzenlemeler ve onaylar kaybolmaz.
   for (const r of results) {
@@ -13316,6 +13380,9 @@ async function importDelilPack(file, opts = {}) {
   }
   const summary = delilSummary(results);
   if (summary.mismatch || summary.missing) {
+    // Onay penceresi açılırken ilerleme penceresi kapanır (iki modal üst üste
+    // binmesin). Devam edilirse ilerleme yeniden açılır.
+    delilProgressClose();
     const devam = await askConfirm(
       'Delil paketi doğrulanamadı',
       `${summary.mismatch} dosyanın SHA-256 özeti uyuşmuyor, ${summary.missing} dosya pakette yok. ` +
@@ -13325,14 +13392,20 @@ async function importDelilPack(file, opts = {}) {
       showToast('Delil paketi yüklenmedi.');
       return;
     }
+    delilProgressOpen();
   }
   const origin = delilOriginFromPack(pack);
   let added = 0;
   let linked = 0;
   // v2.332: ses yazılamazsa "doğrulandı" demek yetmez; yazma hatası sayılır.
   let writeFailed = 0;
-  for (const r of results) {
+  delilProgressSet('Kayıtlar oluşturuluyor…', 0, results.length, '');
+  await delilPaint();
+  for (let ri = 0; ri < results.length; ri++) {
+    const r = results[ri];
     const f = r.file;
+    delilProgressSet('Kayıtlar oluşturuluyor…', ri, results.length, f && f.name);
+    await delilPaint();
     if (r.state === 'duplicate' && r.existing) {
       const ex = r.existing;
       r.material = ex;
@@ -13458,6 +13531,8 @@ async function importDelilPack(file, opts = {}) {
     objectUrls.set(blobKey(c, m), URL.createObjectURL(r.blob));
     added++;
   }
+  delilProgressSet('Kayıtlar oluşturuldu', results.length, results.length, 'Tamamlandı');
+  await delilPaint();
   // Envanter dosya listesi (ses + ses dışı) ve dizinler.
   if (invRec) {
     const byFile = new Map(results.map((r) => [r.file, r]));
@@ -13494,12 +13569,15 @@ async function importDelilPack(file, opts = {}) {
   if (opts && opts.physicalItemId) {
     linkPhysicalItemToDisk(c, opts.physicalItemId, diskId || (invRec && invRec.id));
   }
+  delilProgressSet('Kaydediliyor…', 1, 1, '');
+  await delilPaint();
   persist();
   renderOverview();
   await renderAudioList();
   if (opts && opts.physicalItemId) renderPhysicalForm();
   else switchView('audio');
   sourcesDialogClose();
+  delilProgressClose();
   renderDelilResult(summary, pack, results, file.name);
   const parts = [];
   if (summary.verified) parts.push(`${summary.verified} doğrulandı`);
@@ -24236,6 +24314,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   });
   $('#closeDelilResult')?.addEventListener('click', () => $('#delilResultDialog')?.close());
   $('#delilResultClose')?.addEventListener('click', () => $('#delilResultDialog')?.close());
+  // İlerleme penceresi işlem sürerken Esc ile kapanmaz; iş bitince kendisi kapanır.
+  $('#delilProgressDialog')?.addEventListener('cancel', (e) => e.preventDefault());
   $('#delilResultReport')?.addEventListener('click', () => {
     $('#delilResultDialog')?.close();
     switchView('report');
@@ -27660,6 +27740,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.489': {
+    title: 'Edinim paketi yüklenirken ilerleme görünür',
+    body:
+      '“Delil paketi yükle” artık sessiz çalışmıyor. Paket açılırken, manifesto okunurken, her dosyanın SHA-256 özeti hesaplanırken ve kayıtlar oluşturulurken bir ilerleme penceresi fazı, o anki dosyayı ve n / N sayacını gösterir. Yüzde çubuğu gerçek sayımdan gelir; iş bitince pencere kapanır ve doğrulama sonucu açılır. Doğrulama kuralı ve rapor metni değişmez.'
+  },
   '2.488': {
     title: 'Arşivli dosya artık çalışma dosyası olmuyor',
     body:

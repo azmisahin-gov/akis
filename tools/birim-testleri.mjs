@@ -147,7 +147,7 @@ const EXPOSE = [
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
-  'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT',
+  'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9363,6 +9363,22 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('arşivli aktif kimlik görünür dosyaya düşer', picked && picked.id, 'vis1');
   eq('görünür aktif kimlik korunur', T.pickActiveCase([archived, visible], 'vis1').id, 'vis1');
   eq('arşivli dosya asla seçilmez', T.pickActiveCase([archived, visible], 'arc1') !== archived, true);
+}
+// [215] v2.489 — Edinim paketi yükleme ilerlemesi.
+{
+  console.log('\n[215] Edinim paketi ilerlemesi (v2.489)');
+  eq('yüzde: 3/12', T.delilProgressPct(3, 12), 25);
+  eq('yüzde: toplam yok', T.delilProgressPct(0, 0), 0);
+  eq('yüzde: taşma sınırlanır', T.delilProgressPct(20, 12), 100);
+  T.delilProgressSet('Dosyalar doğrulanıyor…', 3, 12, 'a.wav');
+  eq('faz metni', els.get('#delilProgPhase').textContent, 'Dosyalar doğrulanıyor…');
+  eq('sayaç', els.get('#delilProgCount').textContent, '3 / 12');
+  eq('çubuk yüzdesi', els.get('#delilProgBar').style.width, '25%');
+  eq('aria yüzdesi', els.get('#delilProgBarWrap').getAttribute('aria-valuenow'), '25');
+  eq('dosya adı', els.get('#delilProgFile').textContent, 'a.wav');
+  T.delilProgressSet('Paket açılıyor…', 0, 0, '');
+  eq('toplam yoksa sayaç', els.get('#delilProgCount').textContent, '—');
+  eq('toplam yoksa çubuk', els.get('#delilProgBar').style.width, '0%');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.488.**
+yazılır. **Güncel sürüm: v2.489.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.488):** **v2.488 uygulandı** (arşivli dosya çalışma dosyası olmaz).
-> v2.401–2.488 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.489):** **v2.489 uygulandı** (edinim paketi ilerlemesi).
+> v2.401–2.489 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.489 — Edinim paketi ilerlemesi (TAMAMLANDI)
+- **Pencere:** faz · dosya · n/N · gerçek yüzde; Esc ile kapanmaz.
+- **Kapsam:** ZIP açma, manifesto, SHA-256 doğrulama, kayıt hazırlığı, kaydetme.
+- **Sınır:** doğrulama kuralı ve rapor metni değişmez.
+- **Nöbetçi:** `birim` (3355), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.488 — Arşivli dosya çalışma dosyası olmaz (TAMAMLANDI)
 - **Seçim:** `pickActiveCase` yalnız görünür dosyayı döndürür; arşivli dosya aktif olamaz.
 - **Yükleme:** görünür dosya yoksa `ensureActiveCase` boş çalışma alanı açar.

@@ -5186,3 +5186,55 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
    sıkışmaz; sığmayan aşamalar erişilebilir kalır. */
 #view-process { overflow-y: auto; }
 #view-process.active > * { flex: 0 0 auto; }
+
+/* v2.489 — EDİNİM PAKETİ İLERLEMESİ
+   Paket açma ve SHA-256 doğrulaması uzun sürebilir; kullanıcı fazı, dosyayı
+   ve sayacı görür. Yüzde yalnız gerçek sayımdan gelir. */
+.delil-prog-dialog .dialog-body { min-width: min(440px, 86vw); }
+.delil-prog-phase {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--ink);
+}
+.delil-prog-spin {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  border: 2px solid var(--line-2);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: delil-spin .8s linear infinite;
+}
+@keyframes delil-spin { to { transform: rotate(360deg); } }
+.delil-prog-wrap { margin-top: 0; }
+.delil-prog-dialog .progress-bar { height: 10px; }
+.delil-prog-dialog .progress-bar span {
+  background: linear-gradient(90deg, var(--accent), var(--green));
+}
+.delil-prog-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+.delil-prog-file {
+  color: var(--ink-3);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.delil-prog-note {
+  margin: var(--sp-3) 0 0;
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+  line-height: var(--lh-body);
+}
+@media (prefers-reduced-motion: reduce) {
+  .delil-prog-spin { animation: none; }
+}

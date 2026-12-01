@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.488.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.489.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.489 — Edinim paketi yüklenirken ilerleme görünür
+
+**KULLANICI NE GÖRECEK:** “Delil paketi yükle” artık sessiz çalışmıyor. Paket açılırken, manifesto okunurken, her dosyanın SHA-256 özeti hesaplanırken ve kayıtlar oluşturulurken bir **ilerleme penceresi** fazı, o anki dosyayı ve **n / N** sayacını gösterir. Yüzde çubuğu gerçek sayımdan gelir. İş bitince pencere kapanır ve doğrulama sonucu açılır.
+
+- **Fazlar:** paket açılıyor · manifesto okunuyor · dosyalar doğrulanıyor · kayıtlar oluşturuluyor · kaydediliyor.
+- **Gösterge:** faz metni, dönen halka, yüzde çubuğu, sayaç ve dosya adı; uydurma yüzde yok.
+- **Davranış:** pencere iş sürerken Esc ile kapanmaz; hata olursa kapanır ve hata görünür.
+- **Sınır:** doğrulama kuralları ve rapor metni değişmez.
 
 ## v2.488 — Arşivli dosya artık çalışma dosyası olmuyor
 

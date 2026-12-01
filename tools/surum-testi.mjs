@@ -255,7 +255,9 @@ const REQUIRED_TOPICS = [
   // v2.486 — bilirkişi süreç haritası (ayrı görünüm).
   ['süreç haritası', /Bilirkişi süreç haritası|Süreç haritası/i],
   // v2.488 — arşivli dosya çalışma dosyası olamaz.
-  ['arşivli dosya aktif olmaz', /Arşivli dosya çalışma dosyası olamaz|arşivli dosya aktif/i]
+  ['arşivli dosya aktif olmaz', /Arşivli dosya çalışma dosyası olamaz|arşivli dosya aktif/i],
+  // v2.489 — edinim paketi ilerlemesi.
+  ['edinim paketi ilerlemesi', /Edinim paketi ilerlemesi/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -410,7 +412,13 @@ const REQUIRED_IDS = [
   ['süreç görünümü', 'view-process'],
   ['süreç haritası gövdesi', 'processBody'],
   ['süreç haritası başlığı', 'processHero'],
-  ['süreç ilerlemesi', 'processProgress']
+  ['süreç ilerlemesi', 'processProgress'],
+  // v2.489 — edinim paketi ilerlemesi.
+  ['edinim ilerleme penceresi', 'delilProgressDialog'],
+  ['edinim ilerleme fazı', 'delilProgPhase'],
+  ['edinim ilerleme çubuğu', 'delilProgBar'],
+  ['edinim ilerleme sayacı', 'delilProgCount'],
+  ['edinim ilerleme dosyası', 'delilProgFile']
   // `defaultsSearch` JS ile üretilir (statik HTML'de yok); tasarim [2dv] denetler.
 ];
 for (const [label, id] of REQUIRED_IDS) {
