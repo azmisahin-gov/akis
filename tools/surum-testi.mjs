@@ -261,7 +261,9 @@ const REQUIRED_TOPICS = [
   // v2.490 — kapsam ve sınırlılık.
   ['kapsam ve sınırlılık', /Kapsam ve sınırlılık|Kapsam ve sınırlar/i],
   // v2.491 — kapsam yazıları.
-  ['kapsam yazıları', /Kapsam yazıları|Kapsam netleştirme talebi/i]
+  ['kapsam yazıları', /Kapsam yazıları|Kapsam netleştirme talebi/i],
+  // v2.492 — risk ve mevzuat izi.
+  ['risk ve mevzuat', /48\/62|SEGBİS|disiplin/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -309,7 +311,10 @@ const HELP_TOPICS = [
   // v2.490 — kapsam ve sınırlar.
   ['kapsam ve sınırlar', /Kapsam ve sınırlar \(56\.12\)/],
   // v2.491 — kapsam yazıları.
-  ['kapsam yazıları', /Kapsam yazıları/]
+  ['kapsam yazıları', /Kapsam yazıları/],
+  // v2.492 — disiplin riski ve SEGBİS.
+  ['disiplin riski', /48\/62|disiplin yaptırımı/],
+  ['SEGBİS', /SEGBİS/]
 ];
 for (const [label, rx] of HELP_TOPICS) {
   check(`Yardım ekranı '${label}' konusunu anıyor`, rx.test(helpHtml));

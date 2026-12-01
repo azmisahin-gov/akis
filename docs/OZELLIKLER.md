@@ -1,10 +1,16 @@
-# Özellikler (v2.491 — mevcut durum)
+# Özellikler (v2.492 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Risk ve mevzuat izi (v2.492)
+- **Kapsam kartı:** disiplin riski (Yönetmelik m. 48/62; 2020/17 örneği), sicil/kod doğrulama (60.14/58.14/56.12), SEGBİS notu, bir hafta bildirim kuralı (m. 11/2 ve 53/1).
+- **Rapor:** görevlendirme bölümünde koşullu kapsam yorumu.
+- **Yazı:** kapsam dışı bildirimde bir hafta kuralı.
+- **Belge:** BILIRKISILIK_CERCEVESI doğrulanmış kaynaklarla güncellendi.
 
 ## Kapsam yazıları (v2.491)
 - **İki yazı:** kapsam netleştirme talebi; kapsam dışı bildirim ve uzman talebi.

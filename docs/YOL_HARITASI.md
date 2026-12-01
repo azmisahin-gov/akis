@@ -2,20 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.491.**
+yazılır. **Güncel sürüm: v2.492.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.491):** **v2.491 uygulandı** (kapsam yazıları).
-> v2.401–2.491 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.492):** **v2.492 uygulandı** (risk ve mevzuat izi).
+> v2.401–2.492 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
+## v2.492 — Risk ve mevzuat izi (TAMAMLANDI)
+- **Kart:** disiplin riski, sicil/kod doğrulama, SEGBİS, bir hafta kuralı.
+- **Rapor:** görevlendirme bölümünde koşullu kapsam yorumu.
+- **Belge:** BILIRKISILIK_CERCEVESI doğrulanmış kaynaklarla güncellendi.
+- **Nöbetçi:** `birim` (3398), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.491 — Kapsam yazıları (TAMAMLANDI)
 - **İki yazı:** kapsam netleştirme talebi; kapsam dışı bildirim ve uzman talebi.
 - **Biçim:** UDF + DOCX; görevlendirme metni aynen; rapor eki yok.

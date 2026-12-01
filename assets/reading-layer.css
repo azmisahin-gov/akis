@@ -5343,3 +5343,18 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 .scope-letter-row:last-of-type { border-bottom: 0; }
 .scope-letter-row b { color: var(--ink); font-weight: 600; }
 .scope-letter-row span { display: flex; gap: 6px; flex-wrap: wrap; }
+.scope-risk {
+  margin: var(--sp-2) 0;
+  padding: 9px 12px;
+  border-left: 3px solid var(--gold);
+  border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  background: var(--gold-soft);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+}
+.scope-risk > b { color: var(--gold); }
+.scope-risk details { margin-top: 4px; }
+.scope-risk summary { cursor: pointer; color: var(--gold); font-weight: 600; }
+.scope-risk ul { margin: 6px 0 0; padding-left: 18px; }
+.scope-risk li { margin: 4px 0; }

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.491.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.492.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.492 — Risk ve mevzuat izi
+
+**KULLANICI NE GÖRECEK:** Dosya → Kapsam ve sınırlar kartında **“Disiplin riski”** kutusu ve **“Risk ve mevzuat notları”** açılır. Alan dışı iş kabulünün disiplin yaptırımına yol açabileceği (Yönetmelik m. 48/62; resmî örnek 2020/17), kendi sicil/kodunun doğrulanması (60.14 / 58.14 / 56.12), **SEGBİS** dışlaması ve **bir hafta** içinde bildirim kuralı (m. 11/2 ve 53/1) yazar. Kapsam dışı bildirim yazısına bir hafta kuralı eklendi. Raporun görevlendirme bölümünde koşullu **kapsam yorumu** çıkar. `BILIRKISILIK_CERCEVESI.md` doğrulanmış resmî kaynaklarla güncellendi.
+
+- **Kapsam kartı:** risk kutusu + mevzuat notları; rapora girmez.
+- **Yazı:** kapsam dışı bildirimde bir hafta kuralı.
+- **Rapor:** görev metninde görüntü/resim veya dosyada video/resim varsa kapsam yorumu.
+- **Belge:** 56.12/56.11/18.06 sınırı, doğrulanmış usul atıfları ve kaynaklar.
 
 ## v2.491 — Kapsam yazıları: netleştirme ve kapsam dışı bildirim
 

@@ -1705,6 +1705,9 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kapsam yazıları düğmeleri', /data-scope-letter="\$\{kind\}"/.test(appJs) && /lb\('clarify', 'udf'/.test(appJs) && /lb\('outOfScope', 'udf'/.test(appJs));
   check('kapsam yazıları UDF/DOCX üretir', /docxDocument\(\{ case: temp, letter: true/.test(appJs) && /udfDocument\(\{ case: temp, letter: true/.test(appJs));
   check('kapsam yazısında ek başlığı yok', /m\.annexes\.length === 0/.test(appJs));
+  // v2.492 — Risk/mevzuat notları.
+  check('kapsam risk kutusu', /scopeRiskSummary/.test(appJs) && /\.scope-risk/.test(layer) && /48\/62/.test(appJs) && /SEGBİS/.test(appJs));
+  check('kapsam risk notları yardımda', /Risk ve mevzuat/.test(appJs) && /bir hafta/.test(appJs));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));

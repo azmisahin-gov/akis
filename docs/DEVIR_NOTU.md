@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.491** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.492** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3326 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.491** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.492** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -99,6 +99,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.489 | Edinim ilerlemesi | Paket açma/doğrulama/kayıt fazları, sayaç ve dosya adı görünür |
 | v2.490 | Kapsam | Kapsam kartı, kapsam paragrafı, incelenmeyen dosyalar, SHA-256 notu |
 | v2.491 | Kapsam yazıları | Netleştirme talebi + kapsam dışı bildirim; UDF/DOCX |
+| v2.492 | Risk/mevzuat | Disiplin riski, sicil/kod, SEGBİS, bir hafta; rapor kapsam yorumu |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

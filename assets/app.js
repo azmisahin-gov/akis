@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.491';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.491';
-import { HELP_HTML } from './help-content.js?v=2.491';
+} from './schema.js?v=2.492';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.492';
+import { HELP_HTML } from './help-content.js?v=2.492';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.491';
+const APP_VERSION = '2.492';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -359,6 +359,23 @@ const REPORT_TEXT = {
     'Hesaplanan SHA-256 özetleri dosya bütünlüğünün izlenmesine yönelik teknik kayıtlardır; tek başına dosyanın özgünlüğünü veya değiştirilmemiş olduğunu kanıtlamaz.',
   scopeWarning:
     'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler var. Bu iş 56.12 kapsamı dışında olabilir; 56.11/18.06 uzmanı gerekebilir.',
+  // v2.492 — Uzmanın görmesi gereken mevzuat/risk notları (rapora GİRMEZ).
+  scopeRiskSummary:
+    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir (Yönetmelik m. 48/62). Ayrıntı: “Risk ve mevzuat notları”.',
+  scopeLegalHeading: 'Risk ve mevzuat notları',
+  scopeDisciplineNote:
+    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir: Bilirkişilik Yönetmeliği m. 48/62 uyarınca uyarma veya bir yıla kadar geçici listeden çıkarma uygulanabilir. Resmî örnek: İstanbul Bilirkişilik Bölge Kurulu 2020/17 (60.14 alanında kayıtlı bilirkişinin 60.03 alanında rapor düzenlemesi).',
+  scopeRegistryNote:
+    'Kendi sicil kaydınızdaki alan kodunu ve adını doğrulayın. Alan kodları sürümden sürüme değişebilir (60.14 / 58.14 / 56.12 gibi); varsayılan alan kodu 56.12’dir. Kesin kayıt, bölge kurulunuzun güncel listesidir.',
+  scopeSegbisNote:
+    'Alan adındaki “yargı mercilerince ses ve görüntü bilişim sisteminin kullanılması hariç” ibaresi, SEGBİS kullanımına ilişkin işleri dışarıda bırakır. Somut görevlendirmede SEGBİS kaydı varsa kapsamı merciden yazılı olarak netleştirin.',
+  scopeWeekNote:
+    'Görev uzmanlık alanınıza girmiyorsa, Bilirkişilik Yönetmeliği m. 11/2 ve 53/1 uyarınca en geç bir hafta içinde görevlendiren mercie yazılı bildirim yapın.',
+  // Raporun görevlendirme bölümüne giren kapsam yorumu (koşullu).
+  assignmentScopeInterpretation:
+    'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
+  assignmentScopeInterpretationMedia:
+    'Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
   // v2.235: tablo sütunları kapatılırsa boş tablo yerine bu satır yazılır.
   noColumns: 'Bu tablo için alan seçilmedi.',
   inventoryHeaders: ['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'],
@@ -2596,6 +2613,16 @@ function assignmentSectionParts(c) {
   if (exam) parts.push({ label: 'Teknik inceleme konusu', text: exam });
   const scope = String((c && c.assignmentScope) || '').trim();
   if (scope) parts.push({ label: 'Kapsam ve sınırlar', text: scope });
+  // v2.492 — Görev metni görüntü/resim istiyorsa veya dosyada video/resim
+  // varsa, raporun görevlendirme bölümünde kapsam yorumu yazılır. Bu, raporu
+  // tek başına okunabilir kılar; görüntü/resim incelenmiş gibi gösterilmez.
+  const hits = scopeWarningHits(c);
+  const counts = scopeCounts(c);
+  if (hits.length) {
+    parts.push({ label: 'Kapsam yorumu', text: REPORT_TEXT.assignmentScopeInterpretation });
+  } else if (counts.video || counts.image) {
+    parts.push({ label: 'Kapsam yorumu', text: REPORT_TEXT.assignmentScopeInterpretationMedia });
+  }
   return parts;
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
@@ -3588,6 +3615,16 @@ function scopePanelHtml(c) {
   const warning = hits.length
     ? `<div class="scope-warn" role="status"><b>Kapsam uyarısı</b><p>${esc(REPORT_TEXT.scopeWarning)}</p><p class="scope-warn-hits">Bulunan ifadeler: ${esc(hits.join(', '))}</p></div>`
     : '';
+  // v2.492 — Uzmanın görmesi gereken risk/mevzuat notları. Bu kutu RAPORA
+  // GİRMEZ; rapor yalnız kapsam yorumunu taşır.
+  const risk =
+    `<div class="scope-risk" role="note"><b>Disiplin riski</b> ${esc(REPORT_TEXT.scopeRiskSummary)}` +
+    `<details><summary>${esc(REPORT_TEXT.scopeLegalHeading)}</summary><ul>` +
+    `<li>${esc(REPORT_TEXT.scopeDisciplineNote)}</li>` +
+    `<li>${esc(REPORT_TEXT.scopeRegistryNote)}</li>` +
+    `<li>${esc(REPORT_TEXT.scopeSegbisNote)}</li>` +
+    `<li>${esc(REPORT_TEXT.scopeWeekNote)}</li>` +
+    `</ul></details></div>`;
   const quote = scope
     ? `<blockquote class="scope-quote">${esc(scope)}</blockquote>`
     : `<p class="scope-empty">Görevlendirme metni girilmedi. Kapsamı “İnceleme → Görevlendirme kapsamı” alanına aynen yazın.</p>`;
@@ -3609,6 +3646,7 @@ function scopePanelHtml(c) {
     `<div class="scope-chips">${chips}</div>` +
     quote +
     warning +
+    risk +
     `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
     `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
     letters +
@@ -3640,6 +3678,7 @@ function scopeLetterModel(c, kind) {
         quote,
         '56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) alanı ses kayıtlarının metne dönüştürülmesi alanıdır. Görüntü ve resim dosyalarının görsel içerik incelemesi bu alanın dışındadır.',
         'Bu nedenle görüntü/resim incelemesi 56.11 (Adli Ses ve Görüntü İnceleme ve Çözümlemeleri) veya işin niteliğine göre 18.06 (Görüntü, Ses, Sinyal, Grafik İşleme ve Analizi) alanında kayıtlı bir bilirkişi tarafından yapılmalıdır. Bu alandan bilirkişi görevlendirilmesini talep ederim.',
+        'Bilirkişilik Yönetmeliği’nin 11/2 ve 53/1. maddeleri uyarınca, görevin uzmanlık alanıma giren kısmı dışındaki talebi en geç bir hafta içinde görevlendiren mercie bildiriyorum.',
         '56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesi işine devam edebileceğimi arz ederim.'
       ]
     };
@@ -28057,6 +28096,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.492': {
+    title: 'Risk ve mevzuat izi',
+    body:
+      'Dosya → Kapsam ve sınırlar kartında “Disiplin riski” kutusu ve “Risk ve mevzuat notları” açıldı. Alan dışı iş kabulünün disiplin yaptırımına yol açabileceği (Yönetmelik m. 48/62; resmî örnek 2020/17), kendi sicil/kodunun doğrulanması (60.14 / 58.14 / 56.12), SEGBİS dışlaması ve bir hafta içinde bildirim kuralı (m. 11/2 ve 53/1) yazar. Kapsam dışı bildirim yazısına bir hafta kuralı eklendi. Raporun görevlendirme bölümünde koşullu kapsam yorumu çıkar.'
+  },
   '2.491': {
     title: 'Kapsam yazıları: netleştirme ve kapsam dışı bildirim',
     body:

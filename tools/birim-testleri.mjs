@@ -150,6 +150,7 @@ const EXPOSE = [
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
   'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
+  'assignmentSectionParts', 'scopePanelHtml',
   'acquisitionToolFileContent',
   'findDelilDiskPath', 'validateDiskDoc', 'delilFilePath', 'DELIL_DISK_SCHEMA',
   'fileTimesFromEntry', 'inventoryCounts', 'inventoryTree',
@@ -9455,6 +9456,28 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const xml = T.docxLetterXml(temp);
   eq('docx Ek: yok', /Ek:/.test(xml), false);
   eq('dosya adı ASCII', /^Kapsam_Netlestirme_Talebi_2026_1_/.test(T.scopeLetterFileName(c, 'clarify')), true);
+}
+// [218] v2.492 — Kapsam uyarıları: disiplin riski, sicil/SEGBİS, bir hafta.
+{
+  console.log('\n[218] Kapsam uyarıları ve mevzuat izi (v2.492)');
+  const c = T.emptyCaseForTest({ id: 'scope2' });
+  c.assignmentScope = 'Flash bellek içindeki ses ve görüntü kayıtlarının çözümü ile resimlerin incelenmesi.';
+  const o = T.scopeLetterModel(c, 'outOfScope');
+  eq('bir hafta kuralı yazıda', o.paragraphs.some((p) => /11\/2 ve 53\/1/.test(p) && /bir hafta/.test(p)), true);
+  const parts = T.assignmentSectionParts(c);
+  eq('rapor kapsam yorumu var', parts.some((p) => p.label === 'Kapsam yorumu' && /56\.12/.test(p.text)), true);
+  eq('disiplin notu 48/62', /48\/62/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
+  eq('disiplin notu 2020/17', /2020\/17/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
+  eq('sicil kodu notu', /60\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /58\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /56\.12/.test(T.REPORT_TEXT.scopeRegistryNote), true);
+  eq('SEGBİS notu', /SEGBİS/.test(T.REPORT_TEXT.scopeSegbisNote), true);
+  eq('bir hafta notu', /11\/2 ve 53\/1/.test(T.REPORT_TEXT.scopeWeekNote), true);
+  const html = T.scopePanelHtml(c);
+  eq('kartta disiplin riski', /Disiplin riski/.test(html) && /48\/62/.test(html), true);
+  eq('kartta SEGBİS', /SEGBİS/.test(html), true);
+  eq('kartta sicil kodu', /60\.14/.test(html), true);
+  const d = T.emptyCaseForTest({ id: 'scope3' });
+  d.disks = [{ id: 'd', files: [{ name: 'a.jpg', role: 'other', sizeBytes: 1 }] }];
+  eq('medya kapsam yorumu', T.assignmentSectionParts(d).some((p) => p.label === 'Kapsam yorumu' && /Dosyada video\/resim/.test(p.text)), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
