@@ -1,9 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.506 uygulandı.** Ana odak artık **mevcut web sürümünün tüm UI
-> bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği ve
-> sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
-> v2.507+ kapsamında değildir. Sıradaki adım **v2.507 UI envanteri ve ölçümü**.
+> **Durum:** **v2.507 uygulandı** (UI envanteri ve ölçümü). Ana odak **mevcut
+> web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği
+> ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
+> bu turun kapsamında değildir. Bulgular `docs/UI_DENETIMI.md`; sıradaki adım
+> **v2.508 kabuk ve gezinme**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -436,7 +437,7 @@ sonrakine geçilmez.
 | **v2.504** | İnceleme = deşifre çalışma alanı (TAMAMLANDI) | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşındı | Yüksek |
 | **v2.505** | Rapor araç çubuğu + Süreç konumu (TAMAMLANDI) | Rapor grupları; Süreç alt “Rehber”e | Düşük |
 | **v2.506** | Platform + depolama adaptörü (TAMAMLANDI) | Görünür değişiklik yok | Orta |
-| **v2.507** | UI envanteri ve ölçümü | Görünür değişiklik yok; denetim raporu | Düşük |
+| **v2.507** | UI envanteri ve ölçümü (TAMAMLANDI) | Görünür değişiklik yok; denetim raporu | Düşük |
 | **v2.508** | Kabuk ve gezinme sağlamlaştırma | Ray/üst şerit/durum çubuğu tutarlılığı | Düşük-orta |
 | **v2.509** | Formlar ve veri girişi | Dosya/kapsam/soru/rapor alanları; etiket, hata, autosave | Orta |
 | **v2.510** | Deliller ve İnceleme çalışma alanları | Kaynak/envanter, kayıt listesi, oynatıcı, deşifre, konuşmacı, ölçüm | Orta-yüksek |
@@ -512,7 +513,12 @@ sonrakine geçilmez.
 - **Kabul:** Tarayıcıda tüm dosya/paket işlemleri aynı; sahte adaptörle
   birim testleri; IndexedDB/localStorage göçü bozulmaz.
 
-### v2.507 — UI envanteri ve ölçümü
+### v2.507 — UI envanteri ve ölçümü (TAMAMLANDI)
+
+**Sonuç:** `tools/ui-denetim.mjs` (statik + gerçek Chromium) ve
+`docs/UI_DENETIMI.md` yazıldı. 1440/1024/720/360 ölçüldü; 14 bulgu (F1–F14)
+önceliklendirildi; `tools/ui-denetim-taban.json` regresyon tabanı (69 kimlik)
+oluşturuldu. Görünür tasarım değişmedi; rapor çıktıları değişmedi.
 
 **Amaç:** Düzeltmeden önce neyin bozuk olduğunu ölçmek; görünür tasarımı
 değiştirmemek.

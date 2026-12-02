@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.506';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.506';
-import { HELP_HTML } from './help-content.js?v=2.506';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.506';
-import { COMMANDS, commandById } from './commands.js?v=2.506';
-import { createStorage } from './storage/index.js?v=2.506';
-import { createPlatform } from './platform/index.js?v=2.506';
+} from './schema.js?v=2.507';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.507';
+import { HELP_HTML } from './help-content.js?v=2.507';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.507';
+import { COMMANDS, commandById } from './commands.js?v=2.507';
+import { createStorage } from './storage/index.js?v=2.507';
+import { createPlatform } from './platform/index.js?v=2.507';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.506';
+const APP_VERSION = '2.507';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28539,6 +28539,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.507': {
+    title: 'UI envanteri ve ölçümü',
+    body:
+      'Arayüzün tamamı ilk kez ölçüldü: 1440, 1024, 720 ve 360 px genişlikte her görünüm, klavye sırası, odak, diyalog tuzağı ve kırpma. Görünür ekran değişmez. Ölçüm, Dosya sayfasının masaüstünde kaydırılamadığını (alt bölümler erişilemiyor), 360 px\'te üst şeridin taştığını ve Rapor bölüm onay kutularının etiketsiz olduğunu gösterdi. Bulgular docs/UI_DENETIMI.md içinde; düzeltmeler sonraki sürümlerde.'
+  },
   '2.506': {
     title: 'Depolama ve platform adaptörü',
     body:

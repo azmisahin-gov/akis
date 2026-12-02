@@ -2,24 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.506.**
+yazılır. **Güncel sürüm: v2.507.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.506):** **v2.506 uygulandı** (depolama ve platform
-> adaptörü). Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin
-> düzeni, kullanılabilirliği ve sağlamlığı. Sıradaki adım **v2.507 UI envanteri
-> ve ölçümü**. **Tauri/masaüstü çalışması ertelendi.** v2.401–2.506
-> tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.507):** **v2.507 uygulandı** (UI envanteri ve ölçümü).
+> Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin düzeni,
+> kullanılabilirliği ve sağlamlığı. Sıradaki adım **v2.508 kabuk ve gezinme**.
+> Ölçüm bulguları `docs/UI_DENETIMI.md` (F1–F14); araç `tools/ui-denetim.mjs`.
+> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.507 tamamlandı.
+> Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
-## v2.507–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
-- **v2.507:** UI envanteri ve ölçümü (`docs/UI_DENETIMI.md`, `tools/ui-denetim.mjs`, 4 genişlik + klavye + kırpma).
+## v2.508–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
+- **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.
 - **v2.508:** Kabuk ve gezinme (ray, üst şerit, durum çubuğu, sekmeler, mobil ray).
 - **v2.509:** Formlar ve veri girişi (etiket, hata, autosave, Enter/Esc).
 - **v2.510:** Deliller ve İnceleme çalışma alanları (kaynak/envanter, oynatıcı, deşifre, konuşmacı, ölçüm).
@@ -30,6 +31,14 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **v2.515:** Performans ve CSS borcu (büyük liste, yeniden çizim, ölü CSS).
 - **v2.516:** UI regresyon kapısı (tam matris, ekran görüntüleri, kullanıcı onayı).
 - **Tauri:** ERTELENDİ; bu turda masaüstü çalışması yapılmaz.
+
+## v2.507 — UI envanteri ve ölçümü (TAMAMLANDI)
+- **Statik:** `tools/ui-denetim.mjs` — yinelenen `id`, `button type`, etiketsiz alan, diyalog adı, `th scope`, pozitif `tabindex`, çift `data-command`, kırık `aria`, `scrollIntoView`, CSS bütçeleri.
+- **Tarayıcı:** gerçek Chromium (CDP), demo dosyası tohumlu; 1440/1024/720/360; yatay taşma, kırpma, taşan öğe, kesik metin, dokunma hedefi, yazı boyutu.
+- **Klavye/katman:** Tab sırası, odak halkası, `aria-current`, diyalog adı/tuzağı/Esc/geri odak.
+- **Bulgular:** F1 Dosya sayfası masaüstünde kaydırılamıyor (E); F2 360 px kabuk taşması (E); F3/F4 360 px alan taşmaları (E); F6/F7 etiketsiz kontroller (U); F8/F9 `aria-current` ve odak halkası (U); F10 çip kesmesi (U); F11–F14 iyileştirmeler.
+- **Değişmeyen:** rapor metinleri, üç çıktı, veri şeması, görünür tasarım.
+- **Nöbetçi:** `node tools/ui-denetim.mjs --kati` (taban: 69 kimlik).
 
 ## v2.506 — Depolama ve platform adaptörü (TAMAMLANDI)
 - **Depolama:** `assets/storage/index.js`; dava durumu + blob'lar + kota. Eski localStorage göçü korunur.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.506.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.507.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.507 — UI envanteri ve ölçümü
+
+**KULLANICI NE GÖRECEK:** Görünür ekran değişmez; bu sürüm ölçüm sürümüdür. Arayüzün tamamı ilk kez gerçek tarayıcıda 1440, 1024, 720 ve 360 px genişlikte ölçüldü. Ölçüm üç engelleyen sorun buldu: (1) **Dosya sayfası masaüstünde kaydırılamıyor**, formun altındaki Kapsam, Fizikî dosya ve Arşiv bölümlerine ulaşılamıyor; (2) **360 px'te üst şerit taşıyor**, yardım ve odak düğmeleri ekran dışında kalıyor; (3) 360 px'te Dosya ekip alanları ve İnceleme araçları sağdan kesiliyor. Ayrıca Rapor bölüm onay kutularının 27'si ve Dosya kişi alanlarının 4'ü etiketsiz; aktif görünüm `aria-current` taşımıyor; sürüm düğmesinde odak halkası yok. Düzeltmeler v2.508–v2.516 aşamalarında yapılacak. Rapor metinleri ve üç çıktı değişmedi.
+
+- **Araç:** `tools/ui-denetim.mjs` — statik denetim (yinelenen `id`, `button type`, etiketsiz alan, diyalog adı, `th scope`, pozitif `tabindex`, çift `data-command`, kırık `aria`, `scrollIntoView`) + gerçek Chromium (CDP) ölçümü. `--statik`, `--ekran`, `--json`, `--kati` seçenekleri.
+- **Ölçüm:** Demo dosyası uygulama açılmadan IndexedDB'ye tohumlanır; her görünüm dört genişlikte açılır. Yatay taşma, sessiz kırpma, üç nokta ile kesilen metin, görünür alan dışına taşan öğe, 24 px altı hedef, 12 px altı yazı, etiketsiz kontrol, `scope`'suz `th` sayılır.
+- **Erişilemezlik ayrımı:** `overflow:hidden` + taşma tek başına kırpma sayılmaz; tekerlek kaydırmıyorsa "erişilemez" (E) sayılır. Dosya sayfası bulgusu bu ayrımla ortaya çıktı.
+- **Klavye:** 40 Tab → 25 durak; ekran dışı odak yok; `#helpDialog` adı, odak tuzağı, Esc ve geri odak doğru; `#appVersion` odak halkası eksik.
+- **Rapor:** `docs/UI_DENETIMI.md` envanter (20 satır), 14 bulgu (F1–F14), ölçüm matrisi, klavye/katman/bütçe sonuçları ve v2.508+ önceliği.
+- **Taban:** `tools/ui-denetim-taban.json` 69 bulgu kimliğini taşır; `--kati` yeni bulgu çıkarsa çıkış 1 verir (v2.516 regresyon kapısı).
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı eşitliği, veri şeması, görünür tasarım.
 
 ## v2.506 — Depolama ve platform adaptörü
 

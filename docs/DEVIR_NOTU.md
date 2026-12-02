@@ -1,4 +1,4 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.506 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.507 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -9,8 +9,9 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.507 UI envanteri
-> ve ölçümü**. Tauri/masaüstü çalışması **şimdilik ertelendi**.
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.507 UI envanteri ve ölçümü
+> tamamlandı**; sıradaki adım **v2.508 kabuk/gezinme**. Tauri/masaüstü
+> çalışması **şimdilik ertelendi**.
 
 ---
 
@@ -18,10 +19,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.506** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.507** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
-| Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.506** |
+| Git | `main` (v2.507 yerel commit; push kullanıcı onayı bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.506** (v2.507 push bekliyor) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -119,6 +120,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.504 | İnceleme = deşifre | Kayıt listesi + deşifre `#view-audio` (İnceleme); Deliller `#view-evidence` yalnız kaynak/envanter; Sorular sekmesi |
 | v2.505 | Rapor araç çubuğu | Belge · Kontrol · Çıktı grupları; `#reportDocActions` / `#reportOutputGroup`; Rehber ray başlığı |
 | v2.506 | Depolama/platform | `assets/storage` + `assets/platform`; `app.js` doğrudan IndexedDB/indirme/pano çağırmaz; göç korunur |
+| v2.507 | UI envanteri/ölçümü | `tools/ui-denetim.mjs`; 1440/1024/720/360; F1–F14; taban 69 kimlik; görünür tasarım değişmedi |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -203,10 +205,12 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-**Web UI sağlamlaştırma turu başlıyor.** Sıradaki adım **v2.507 UI envanteri
-ve ölçümü**; sonra sırasıyla v2.508 kabuk/gezinme, v2.509 formlar, v2.510
-Deliller/İnceleme, v2.511 Rapor, v2.512 katmanlar, v2.513 geri bildirim,
-v2.514 erişilebilirlik, v2.515 performans, v2.516 regresyon kapısı.
+**Web UI sağlamlaştırma turu sürüyor.** v2.507 envanteri ve ölçümü tamamlandı;
+bulgular `docs/UI_DENETIMI.md` (F1–F14). Sıradaki adım **v2.508 kabuk/gezinme**
+(F2 360 px taşması, F8 `aria-current`, F9 odak halkası); sonra sırasıyla
+v2.509 formlar (F1/F3/F5/F6/F7/F11), v2.510 Deliller/İnceleme (F4/F10),
+v2.511 Rapor (F14), v2.512 katmanlar, v2.513 geri bildirim,
+v2.514 erişilebilirlik (F12/F13), v2.515 performans, v2.516 regresyon kapısı.
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
 Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
 `CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.
