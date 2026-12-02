@@ -1,18 +1,16 @@
-# Yeni Oturum Talimatı — v2.517
+# Yeni Oturum Talimatı — v2.520
 
-> **DURUM (2026-12-02):** Bu talimat **uygulandı**. v2.517–v2.519 tamamlandı; sıradaki iş için `docs/DEVIR_NOTU.md` ve `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §5.
+> Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
+> **Durum (2026-12-02):** v2.517, v2.518 ve v2.519 tamamlandı. Sıradaki iş **v2.520 — Görev akışı ve yönlendirme**.
+> Kullanıcı v2.520 için açık onay vermediyse **önce onay al**.
 
-> Bu dosya, sıfırdan açılan yeni bir oturumun **ilk okuma sırasını** ve
-> **v2.517 kapsamını** tanımlar. Yeni oturum bu dosyayı görmeden ürün koduna
-> dokunmamalıdır.
-
-## 1. Okuma sırası (sıfırdan)
+## 1. Okuma sırası
 
 1. `AGENTS.md` — depo kuralları, sürüm, çalışma disiplini (otomatik yüklenir).
-2. `docs/DEVIR_NOTU.md` — devir durumu ve son sürümler.
-3. `docs/KULLANICI_AKISI_DENETIMI.md` — teşhis, durum modeli, hedef akış.
-4. `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` — dosya/fonksiyon/test sözleşmesi.
-5. `docs/CSS_BORCU.md`, `docs/PERFORMANS.md` — yalnız gerekiyorsa.
+2. `docs/DEVIR_NOTU.md` — devir durumu, son sürümler, açık noktalar.
+3. `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` **§5** — v2.520 sözleşmesi.
+4. `docs/KULLANICI_AKISI_DENETIMI.md` **§4–§6** — hedef uçtan uca akış ve ekran bulguları.
+5. `docs/SAYFA_DUZENI_PLANI.md` — yalnız gerekiyorsa.
 
 ## 2. İlk doğrulama (kod değiştirmeden)
 
@@ -20,55 +18,39 @@
 bash tools/test.sh
 node tools/akis-denetimi.mjs --kati
 node tools/ui-denetim.mjs --statik
+node tools/ui-denetim.mjs          # isteğe bağlı: 24 hücre
+git log --oneline -3; git status --short
+curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-- `test.sh`: **3447 birim + 583 şema** + rapor/sürüm/düzen/tasarım yeşil.
-- `akis-denetimi --kati`: bugün **17 bulgu** (E:6, U:11). Bu, v2.517’nin
-  gerekçesidir; hedef **0**. Bulgular `docs/KULLANICI_AKISI_DENETIMI.md` §1’de.
-- `ui-denetim --statik`: 0 bulgu.
+Beklenen: **3504 birim + 583 şema** yeşil; `akis-denetimi --kati` **0**; `ui-denetim --statik` **0**; canlı `version.json` **2.519**.
 
-## 3. Kullanıcı kararları (v2.517 için varsayılan)
+## 3. v2.520 kapsamı (plan §5)
 
-Kullanıcı “önerilen varsayımlarla başla” derse aşağıdakiler geçerlidir:
+- **`nextStep(c)` kartı:** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarında görünür; tek kaynak `nextStep` olur.
+- **Dosya oluşturma:** tek form + **“Kaydet ve devam et”**; kaydettikten sonra Deliller’e yönlendirir (v2.517’de temel var; akışı doğrula ve tamamla).
+- **Süreç haritası:** “ŞİMDİ” kartı `nextStep` ile aynı kaynaktan gelir; tıklama yalnız ilgili ekrana **bağlantı** verir, form açmaz.
+- **Boş durumlar:** her ekranda **tek birincil eylem** + neden.
+- **Akış testi:** `tools/akis-akis-testi.mjs`; temiz profilde S0 → künye → delil → inceleme → rapor → teslim adımlarını yürütür.
+- **Tıklama yolu hedefi:** dosya oluşturma ≤ 3, delil ekleme ≤ 2, incelemeye başlama ≤ 3.
 
-1. İlk açılış **karşılama ekranı** (doğrudan form değil).
-2. Dosya oluşturma **“Kaydet ve devam et”** ile açık adım.
-3. **Süreç** ana rehber; ayrı iş alanı değil.
-4. Rapor çıktısı hazırlık engeli varken **kapalı**; “Taslak indir” isteğe bağlı.
-5. Örnek dosyalar **Yardım → Örnekler** altında.
-6. Çalışma notları **dosya kapsamlı** (“Dosya notları”).
-7. Standart sözcük **“Dosya”**; “Dava” yalnız hukuki bağlamda.
+## 4. Değişmezler
 
-Kullanıcı bu varsayımları değiştirirse önce bu dosya ve plan güncellenir.
+- Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez**.
+- **Tek sürüm = tek konu**; v2.520 bitmeden v2.521’e geçilmez.
+- **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
+- **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
+- Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
+- Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 4. v2.517 kapsamı (tek sürüm, tek konu)
+## 5. v2.519’da kapanan kullanıcı geri bildirimleri
 
-- `loadState` boş depoda **dosya oluşturmaz** (`cases: []`, `activeCaseId: null`).
-- `ensureActiveCase` kaldırılır; **`createCase()`** yalnız açık “Yeni dosya”
-  eyleminde çalışır.
-- `freshCase` rapor tarihi/no yazmaz; `status:'draft'`.
-- `caseState`, `identityComplete`, `hasReviewedSegment`, `caseGate`, `nextStep`
-  saf fonksiyonları eklenir; görünümler kapıyı tek yerden okur.
-- S0 karşılama: Yeni dosya / Paketten yükle / Son dosyalar. Dosya kapsamlı
-  sayaç, teslim, hazırlık, rapor no, çıktı **görünmez**.
-- Dosya seçici: “Dosya seçilmedi” + ayrı “Yeni dosya oluştur”.
-- Etiketler: “Dava: …” → “Depolama: …”; “— Yeni dosya —” → “Dosya seçilmedi”;
-  “Yeni inceleme dosyası #id” → “Taslak dosya”; “Dosya ▾” → “Dosya işlemleri ▾”;
-  “Çalışma notları” → “Dosya notları”; “Geri al” → “İşlem geçmişi”.
-- Dosya menüsü: S0’da yalnız “Yeni dosya” + “Paketten yükle”; paket/birleştir/
-  arşiv dosya verisi oluşunca açılır.
-- Rapor/çıktı: `reportReadiness(c).blocking > 0` ise UDF/DOCX kapalı; gerekçe
-  görünür.
-- Testler: yeni saf fonksiyonlar + `akis-denetimi --kati` **0** +
-  `ui-denetim` 0 + `rapor-tutarlilik` değişmeden.
-
-## 5. Yapılmayacaklar
-
-- Rapor metinlerini, bölüm sırasını, üç çıktıyı değiştirmek.
-- `schema.js` veri modelini değiştirmek.
-- v2.517 bitmeden v2.518’e geçmek.
-- Testler yeşil olmadan commit/push.
-- Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği.
+- **Ayarlar:** Görünüm/Model/Depolama sekmeleri artık kesin ayrılır (`setHidden`); model paneli sızmıyor.
+- **Dosya sayfası:** dokuz bölüm **sekmeli**; sayfa ~735 px; Kapsam kartı Kapsam sekmesinde.
+- **İşlem geçmişi:** boşken de tıklanabilir; neden ve tutulan işlem türleri yazılı; gerçek işlemde (ör. not silme) çalıştığı doğrulandı.
+- **Yardım → Örnekler:** en üstte, kart görünümünde.
+- **Dosya notları:** çekmece padding’i, ekleme kartı, çerçeveli metin alanı düzeltildi.
+- **Depolama:** `loadState` yalnız gerçek değişiklikte yazar; sayfa yenileme depolamayı büyütmez. Eski stale IndexedDB sayfaları zararsızdır; **site verilerini temizlemeden önce paket alın**.
 
 ## 6. Bitmiş sayılma ölçütü
 
@@ -76,11 +58,9 @@ Kullanıcı bu varsayımları değiştirirse önce bu dosya ve plan güncellenir
 bash tools/test.sh                       # yeşil
 node tools/akis-denetimi.mjs --kati      # 0 bulgu
 node tools/ui-denetim.mjs --statik       # 0 bulgu
+node tools/ui-denetim.mjs                # 24 hücre 0 bulgu
 ```
 
-- Temiz profilde ilk ekran **dosya dashboard’u değil**, karşılama.
-- “Dava: 2 KB”, “Rapor tarihi”, “Engelleyen 5”, “RAPOR NO”, “— Yeni dosya —”
-  dosya yokken **görünmüyor**.
-- Sürüm zinciri: `APP_VERSION`, `CHANGELOG`, `docs/YOL_HARITASI.md`,
-  `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `DEVIR_NOTU`.
-- Commit (Türkçe) + push + canlı `version.json` doğrulaması.
+- Akış testi yeşil; her adımda tek birincil düğme ve “sıradaki adım” görünür.
+- Üç çıktı ve rapor metinleri değişmemiş.
+- Sürüm zinciri güncel; commit + push + canlı `version.json` doğrulanmış.

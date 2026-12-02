@@ -230,10 +230,6 @@ CSS borcu tamamlandı; **UI denetimi 0 bulgu**. **v2.516 kapısı kapandı**
 Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
 `CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.
 
----|---|---|---|
-
-
-
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ---
@@ -254,19 +250,15 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ---
 
-## 7. Bilinen açık noktalar (bölüm turunda bakılacak)
+## 7. Sonraki oturum / açık noktalar
 
-1. **`origin` başlığı** v2.442’de “KAYIT KÖKENİ VE TESLİM BİLGİLERİ” oldu; tutanak başlığıyla (“MATERYAL TESLİM VE İADE TUTANAĞI”) karışma bitti. #22 kararı: `handoverRecord` başlığı 56.12 şablonuyla aynı kalır (“MATERYAL TESLİM VE İADE TUTANAĞI”); karışma `origin` adıyla çözüldü.
-2. **`tech` yeri:** yöntemin (`method`) hemen ardına alınması önerildi; karar verilmedi (v2.455 denetiminde yer değiştirilmedi).
-3. **`readingText` tekrarı:** `findings` ile aynı cümleler; varsayılan açık (karar §8). v2.448’de yalnız paragraf yapısı düzeltildi.
-4. **`limits` ↔ `embeddedInfo`:** çapraz satır ölçüm özetidir; v2.453’te “dosya etiketi” diline çekildi. Tekrar değil, ölçüm özeti olarak korunur.
-5. **`notationKey`** tam sözlük korunur (karar §8/4); v2.459’da üç tablo ve üç çıktı eşitliği doğrulandı.
-6. **`answers`** sırası: ölçümlerden sonra (kanıt sonrası cevap) — değiştirilmedi.
-7. **`fileInventory` / `custodyLog`** boşken artık çizilmiyor (v2.457 / v2.458); neden iskelette yazar.
-8. **Sütun başlığı iki kaynak** (`REPORT_TEXT.*Headers` ↔ `REPORT_COLUMN_LABELS`):
-   eşitlik artık testle korunuyor; yine de tek kaynağa indirilebilir (borç).
-9. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel;
-   `docs/BILINEN_SORUNLAR.md` §6 — ertelendi.
+1. **Sıradaki iş v2.520 — Görev akışı ve yönlendirme.** Sözleşme `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §5. Kullanıcı açık onay vermediyse önce onay al.
+2. **v2.521 — Regresyon kapısı.** 24 hücre × klavye × tema × durumlar; `akis-denetimi` 0, `ui-denetim` 0, `rapor-tutarlilik` değişmeden; kullanıcı onayı.
+3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
+4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
+5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.
+6. **Rapor metinleri / üç çıktı / `schema.js`** bu turda değişmedi; sonraki sürümlerde de değişmemeli.
+7. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel; `docs/BILINEN_SORUNLAR.md` §6 — ertelendi.
 
 ---
 
