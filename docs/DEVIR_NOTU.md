@@ -19,6 +19,7 @@
 | Git | `main` = `origin/main` (push sonrası) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.499** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
+| Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
 Hızlı doğrulama:
 

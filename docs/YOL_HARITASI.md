@@ -21,6 +21,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **Rapor:** VID/PID cihaz hücresinde; okunamayan değer uydurulmaz.
 - **Yedek:** PowerShell 1.6 düğmesi korunur.
 - **Sınır:** Tier 2 ve Linux/macOS sonraki faz.
+- **Saha testi:** gerçek USB ile geçti (2026-12-02); PowerShell 1.6 yedek.
 - **Nöbetçi:** `birim` (3420), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 
 ## v2.498 — Edinim 0.2 native (TAMAMLANDI)

@@ -4,6 +4,10 @@
 > uygulamasıdır (`edinim.exe` + `BASLAT.bat`; GitHub Release). PowerShell 1.6
 > **yedek** olarak korunur. Aşağıdaki PowerShell komutları yalnız yedek araç
 > içindir; yeni araç aynı `delil.json` v1 paketini üretir.
+>
+> **Saha testi (2026-12-02):** Edinim 0.2.2 gerçek USB ile çalıştırıldı;
+> paket AKİS’e yüklendi ve kullanıcı onayı alındı. Cihaz ayrıntısı bu belgeye
+> yazılmadı (uydurma yok; değerler paketten gelir).
 
 > **Durum:** **Tier 1 uygulandı (v2.208).** Tier 2 (tam DD imajı) hâlâ
 > öneridir ve uygulanmamıştır. Tier 1 çıktısı "adli imaj" değil,

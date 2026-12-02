@@ -124,3 +124,4 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Rapor bölümleri iyileştirme planı (v2.426+) | `docs/RAPOR_BOLUMLERI_PLANI.md` |
 | Rapor bölümleri analizi, öncelik ve kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` |
 | **Devir notu (yeni oturum ilk talimatı)** | `docs/DEVIR_NOTU.md` |
+| **Edinim (native edinme aracı)** | [azmisahin-gov/edinim](https://github.com/azmisahin-gov/edinim) · v0.2.2 · devir: `docs/DEVIR_NOTU.md` |
