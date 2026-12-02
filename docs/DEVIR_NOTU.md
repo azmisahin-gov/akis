@@ -14,7 +14,7 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.496** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.497** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.496** |
@@ -104,6 +104,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.494 | Ön envanter | Envanter + uzmanlık yönlendirmesi; UDF/DOCX/önizleme |
 | v2.495 | USB kimliği | VID/PID edinme aracında ve rapor cihaz hücresinde; okunamazsa boş (uydurulmaz) |
 | v2.496 | Edinme 1.5 | Kimlik okuma isteğe bağlı; hata edinmeyi durdurmaz; hata dosyası + Enter |
+| v2.497 | Edinme 1.6 | Kendini yükseltir; sürümlü zip; hata penceresi (MessageBox) |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.496';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.496';
-import { HELP_HTML } from './help-content.js?v=2.496';
+} from './schema.js?v=2.497';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.497';
+import { HELP_HTML } from './help-content.js?v=2.497';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.496';
+const APP_VERSION = '2.497';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -14126,6 +14126,8 @@ async function importDelilPackRun(file, opts = {}) {
 // Edinme aracını TEK zip olarak indirir (v2.212). Tarayıcı USB'yi görmez;
 // araç ayrı çalışır. Zip: edinme.ps1 + BASLAT.bat + OKUBENI.md.
 const ACQ_TOOL_FILES = ['edinme.ps1', 'BASLAT.bat', 'OKUBENI.md'];
+// Araç sürümü zip adında görünür: eski zip ile yenisi karışmasın (v2.497).
+const ACQ_TOOL_VERSION = '1.6';
 // BOM'u ZIP'e yazarken GERİ KOY (v2.214): fetch().text() UTF-8 çözücüsü
 // baştaki BOM'u SİLER; BOM'suz .ps1'i Windows PowerShell 5.1 ANSI okur,
 // Türkçe ve "-" karakterleri bozulur, betik sözdizimi hatası verir.
@@ -14146,10 +14148,12 @@ async function downloadAcquisitionTool() {
     const a = document.createElement('a');
     const url = URL.createObjectURL(blob);
     a.href = url;
-    a.download = 'akis-edinme-araci.zip';
+    a.download = `akis-edinme-araci-${ACQ_TOOL_VERSION}.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
-    showToast('Edinme aracı indirildi. Zip içindeki BASLAT.bat dosyasını Yönetici olarak çalıştırın.');
+    showToast(
+      `Edinim ${ACQ_TOOL_VERSION} aracı indirildi. Zip'i yeni bir klasöre açın; BASLAT.bat yönetici iznini kendisi ister.`
+    );
   } catch (e) {
     showToast('Edinme aracı indirilemedi: ' + (e && e.message ? e.message : e), true);
   }
@@ -28411,6 +28415,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.497': {
+    title: 'Edinme aracı 1.6',
+    body:
+      'İndirilen zip artık sürümlüdür: akis-edinme-araci-1.6.zip. Araç yönetici iznini kendisi ister; boşluklu/parantezli klasör adları bozulmaz. Bir hata olursa pencere kapanmaz: hata penceresi çıkar ve masaüstüne AKIS-Edinim-Hata-*.txt yazılır. Zip’i yeniden indirin.'
+  },
   '2.496': {
     title: 'Edinme aracı 1.5',
     body:

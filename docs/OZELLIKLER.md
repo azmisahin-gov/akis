@@ -1,4 +1,4 @@
-# Özellikler (v2.496 — mevcut durum)
+# Özellikler (v2.497 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1153,7 +1153,7 @@ uzmanlık alanını gösterir.
 - DOCX çıktısında üst bilgi, alt bilgi ve sayfa numarası.
 - UDF çıktısı `templates/BOS.udf` sayfa ayarları ve stillerini korur.
 
-## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 1.4)
+## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 1.6)
 
 Ayrı edinme aracı + tarayıcıda doğrulama. Tarayıcı USB'yi **görmez**; edinme
 `tools/edinme/edinme.ps1` ile yapılır, AKİS yalnız **doğrular ve belgeler**.

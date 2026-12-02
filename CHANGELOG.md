@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.496.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.497.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.497 — Edinme aracı 1.6 (kendini yükseltir, hata penceresi)
+
+**KULLANICI NE GÖRECEK:** İndirilen zip artık sürümlüdür: `akis-edinme-araci-1.6.zip`. Araç yönetici iznini **kendisi** ister; boşluklu/parantezli klasör adları bozulmaz. Bir hata olursa pencere kapanmaz: **hata penceresi** çıkar ve masaüstüne `AKIS-Edinim-Hata-*.txt` yazılır. Başlangıç izi `%TEMP%\akis-edinim-baslatma.log` dosyasındadır.
+
+- **Yükseltme:** `BASLAT.bat` normal pencerede başlatır; `edinme.ps1` yönetici değilse kendini `-File "<tam yol>"` ile yükseltir.
+- **Görünürlük:** pencere başlığı ve banner sürümü gösterir; zip adı sürümlüdür (eski zip karışmaz).
+- **Hata:** Windows Forms MessageBox + hata dosyası + `delil.log`; pencere kapanıp hata kaybolmaz.
+- **Test:** Windows Server 2022 + Windows PowerShell 5.1 üzerinde ayrıştırma, simülasyon, boşluklu klasör ve hata yolu çalıştırıldı.
+- **Sınır:** VID/PID okunamazsa edinme durmaz; kimlik boş kalır.
 
 ## v2.496 — Edinme aracı 1.5 (sağlam başlatma)
 

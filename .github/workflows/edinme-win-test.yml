@@ -27,23 +27,14 @@ jobs:
           if ($e.Count) { $e | ForEach-Object { Write-Host "PARSE ERROR line $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
           Write-Host 'PARSE OK'
 
-      - name: 1.4 dosyasini 5.1 ile ayristir
+      - name: 1.3 dosyasini 5.1 ile ayristir
         shell: powershell
         run: |
-          git show be2699b:tools/edinme/edinme.ps1 > $env:TEMP\old14.ps1
+          git show afbc773:tools/edinme/edinme.ps1 > $env:TEMP\old13.ps1
           $t = $null; $e = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("$env:TEMP\old14.ps1", [ref]$t, [ref]$e) | Out-Null
+          [System.Management.Automation.Language.Parser]::ParseFile("$env:TEMP\old13.ps1", [ref]$t, [ref]$e) | Out-Null
           if ($e.Count) { $e | ForEach-Object { Write-Host "PARSE ERROR line $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
-          Write-Host 'PARSE OK (1.4)'
-
-      - name: Get-Command ve Get-Disk.Path davranisi
-        shell: powershell
-        run: |
-          $ErrorActionPreference = 'Stop'
-          try { $x = [bool](Get-Command Get-PnpDevice -ErrorAction SilentlyContinue); Write-Host "Get-Command OK: $x" }
-          catch { Write-Host "Get-Command THREW: $($_.Exception.Message)" }
-          try { $p = (Get-Disk -Number 0).Path; Write-Host "Disk.Path OK: $p" }
-          catch { Write-Host "Disk.Path THREW: $($_.Exception.Message)" }
+          Write-Host 'PARSE OK (1.3)'
 
       - name: Gecerli Get-UsbVidPid (disk 0)
         shell: powershell
@@ -56,18 +47,15 @@ jobs:
           try { $r = Get-UsbVidPid -DiskNumber 0; Write-Host "CURRENT OK vid='$($r.vid)' pid='$($r.pid)'" }
           catch { Write-Host "CURRENT THREW: $($_.Exception.Message)" }
 
-      - name: Eski 1.4 Get-UsbVidPid (disk 0)
+      - name: Yukseltme argumani (bosluklu yol)
         shell: powershell
         run: |
-          $ErrorActionPreference = 'Stop'
-          git show be2699b:tools/edinme/edinme.ps1 > $env:TEMP\old14.ps1
-          $src = Get-Content -Raw $env:TEMP\old14.ps1
-          $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref]$null, [ref]$null)
-          $fn = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-UsbVidPid' }, $true) | Select-Object -First 1
-          Invoke-Expression $fn.Extent.Text
-          $d = Get-Disk -Number 0
-          try { $r = Get-UsbVidPid -DiskPath ([string]$d.Path) -DiskNumber 0 -Serial ([string]$d.SerialNumber); Write-Host "OLD OK vid='$($r.vid)' pid='$($r.pid)'" }
-          catch { Write-Host "OLD THREW: $($_.Exception.Message)" }
+          $p = 'C:\akis test (1)\edinme\edinme.ps1'
+          $q = [char]34
+          $a = '-NoExit -NoProfile -ExecutionPolicy Bypass -File ' + $q + $p + $q
+          Write-Host $a
+          if ($a -notmatch '"C:\\akis test \(1\)\\edinme\\edinme.ps1"') { throw 'Yol tirnaklanmadi' }
+          Write-Host 'ELEV ARG OK'
 
       - name: Simulasyon calistirmasi
         shell: powershell
@@ -76,4 +64,38 @@ jobs:
           Set-Content -Path C:\veri\DCIM\Voice\a.txt -Value 'abc'
           & .\tools\edinme\edinme.ps1 -SourcePath C:\veri -OutDir C:\cikti -Operator 'Test' -Simulate -NonInteractive
           Write-Host "EXIT=$LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw 'Simulasyon basarisiz' }
           Get-ChildItem C:\cikti -Recurse | Select-Object -ExpandProperty FullName
+
+      - name: Bosluklu klasorden simulasyon
+        shell: powershell
+        run: |
+          $d = 'C:\akis test (1)\edinme'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          Copy-Item .\tools\edinme\* $d -Force
+          New-Item -ItemType Directory -Force C:\veri2 | Out-Null
+          Set-Content -Path C:\veri2\a.txt -Value 'abc'
+          & "$d\edinme.ps1" -SourcePath C:\veri2 -OutDir C:\cikti2 -Operator 'Test' -Simulate -NonInteractive
+          Write-Host "EXIT=$LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw 'Bosluklu klasor basarisiz' }
+          Get-ChildItem C:\cikti2 -Recurse | Select-Object -ExpandProperty FullName
+
+      - name: Hata yolu (pencere kapanmaz, hata dosyasi)
+        shell: powershell
+        run: |
+          Remove-Item "$env:USERPROFILE\Desktop\AKIS-Edinim-Hata-*.txt" -ErrorAction SilentlyContinue
+          & .\tools\edinme\edinme.ps1 -SourcePath C:\veri -OutDir C:\cikti3 -Operator 'Test' -NonInteractive
+          Write-Host "EXIT=$LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw 'Hata yolu exit kodu 0 olmali' }
+          $f = Get-ChildItem "$env:USERPROFILE\Desktop\AKIS-Edinim-Hata-*.txt" -ErrorAction SilentlyContinue
+          if (-not $f) { throw 'Hata dosyasi yazilmadi' }
+          Get-Content $f[0].FullName
+
+      - name: 1.3 simulasyon (karsilastirma)
+        shell: powershell
+        run: |
+          git show afbc773:tools/edinme/edinme.ps1 > $env:TEMP\old13.ps1
+          & $env:TEMP\old13.ps1 -SourcePath C:\veri -OutDir C:\cikti13 -Operator 'Test' -Simulate -NonInteractive
+          Write-Host "EXIT=$LASTEXITCODE"
+          if ($LASTEXITCODE -ne 0) { throw '1.3 simulasyon basarisiz' }
+          Get-ChildItem C:\cikti13 -Recurse | Select-Object -ExpandProperty FullName

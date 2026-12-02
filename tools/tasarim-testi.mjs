@@ -1719,11 +1719,23 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));
-  check('alet sürümü 1.5', /ToolVersion = '1\.5'/.test(ps1));
+  check('alet sürümü 1.6', /ToolVersion = '1\.6'/.test(ps1));
   check('USB VID/PID okunur', /function Get-UsbVidPid/.test(ps1) && /DEVPKEY_Device_Parent/.test(ps1));
   check(
     'USB kimliği edinmeyi durdurmaz',
     /USB kimliği İSTEĞE BAĞLIDIR/.test(ps1) && !/Get-Command Get-PnpDevice/.test(ps1)
+  );
+  check(
+    'araç sürümü tek kaynak (app ↔ ps1)',
+    (() => {
+      const v = (appJs.match(/const ACQ_TOOL_VERSION = '([^']+)'/) || [])[1] || '';
+      return !!v && new RegExp("ToolVersion = '" + v.replace(/\./g, '\\.') + "'").test(ps1);
+    })()
+  );
+  check('araç zip adı sürümlü', /akis-edinme-araci-\$\{ACQ_TOOL_VERSION\}\.zip/.test(appJs));
+  check(
+    'araç kendini yönetici olarak başlatır (yol boşlukları korunur)',
+    /Start-Process powershell -Verb RunAs/.test(ps1) && /\[char\]34/.test(ps1) && /-File "%AKIS_PS1%"/.test(read('tools/edinme/BASLAT.bat'))
   );
   check('VID/PID doğrulanır, yoksa yazılmaz', /function delilUsbIdText/.test(appJs) && /\^\[0-9A-F\]\{4\}\$/.test(appJs));
   check('sürücü yolu normalize edilir', /function Normalize-DrivePath/.test(ps1));

@@ -91,7 +91,7 @@ gerçek delile uygulanır.
     "hardwareWriteBlocker": false,
     "copyType": "logical-file-copy",
     "image": null,
-    "tool": { "name": "Edinim", "version": "1.5", "engine": "PowerShell" }
+    "tool": { "name": "Edinim", "version": "1.6", "engine": "PowerShell" }
   },
   "content": {
     "root": "icerik/4C530001",
@@ -140,8 +140,15 @@ hücresinde `model · VID 0781 · PID 5567` biçiminde görünür; okunamayan de
 yazılmaz.
 
 **Alet adı (v2.212/v2.213):** `method.tool.name` ürün markası değil, aletin
-kendisidir (`Edinim`). Raporun ARAÇ sütununa `Edinim v1.5` yazılır; motor bilgisi
+kendisidir (`Edinim`). Raporun ARAÇ sütununa `Edinim v1.6` yazılır; motor bilgisi
 (`PowerShell`/`Rust`) teknik izde kalır. Ürün adı rapora girmez.
+
+**Başlatma (v2.497):** `BASLAT.bat` betiği normal pencerede açar; betik yönetici
+değilse **kendini yönetici olarak yeniden başlatır** (yol tırnaklandığı için
+boşluklu/parantezli klasörler bozulmaz). Hata olursa pencere kapanmaz: hata
+penceresi çıkar, masaüstüne `AKIS-Edinim-Hata-*.txt` yazılır. Başlangıç izi
+`%TEMP%\akis-edinim-baslatma.log` dosyasındadır. İndirilen zip adı sürümlüdür
+(`akis-edinme-araci-1.6.zip`); eski zip'i kullanmayın.
 
 `copyType` değerleri:
 

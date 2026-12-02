@@ -2,19 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.496.**
+yazılır. **Güncel sürüm: v2.497.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.496):** **v2.496 uygulandı** (edinme aracı 1.5; sağlam başlatma).
-> v2.401–2.496 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.497):** **v2.497 uygulandı** (edinme aracı 1.6; kendini yükseltir, hata penceresi).
+> v2.401–2.497 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.497 — Edinme aracı 1.6 (TAMAMLANDI)
+- **Yükseltme:** araç kendini yönetici olarak başlatır; boşluklu yol korunur.
+- **Görünürlük:** sürümlü zip adı + pencere başlığı; eski zip ile karışmaz.
+- **Hata:** MessageBox + `AKIS-Edinim-Hata-*.txt` + `delil.log`; pencere kapanmaz.
+- **Test:** Windows 5.1'de ayrıştırma, simülasyon, boşluklu klasör, hata yolu.
+- **Nöbetçi:** `birim` (3420), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 
 ## v2.496 — Edinme aracı 1.5 (TAMAMLANDI)
 - **Neden:** 1.4'te USB kimliği adımı hata verince edinme duruyor, pencere kapanıyordu.

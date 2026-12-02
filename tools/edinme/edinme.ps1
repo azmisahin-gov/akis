@@ -98,13 +98,65 @@ $ErrorActionPreference = 'Stop'
 try { chcp.com 65001 | Out-Null } catch {}
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
-# Alet adı ÜRÜN MARKASI DEĞİL, aletin kendisidir. Raporda "Edinim v1.4".
+# Alet adı ÜRÜN MARKASI DEĞİL, aletin kendisidir. Raporda "Edinim v1.6".
 $ToolName = 'Edinim'
-$ToolVersion = '1.5'
+$ToolVersion = '1.6'
 $ToolEngine = 'PowerShell'
 $Schema = 'akis.delil.v1'
 $script:LogPath = $null
 $script:Failed = $false
+$script:CrashText = ''
+try { $Host.UI.RawUI.WindowTitle = 'AKIS Edinim ' + $ToolVersion } catch {}
+
+# --- 0a. Yönetici yükseltmesi ---------------------------------------------
+# BASLAT.bat betiği normal pencerede başlatır; diskpart için yönetici gerekir.
+# Betik kendini yükseltir; yol [char]34 ile tırnaklandığı için boşluklu
+# klasörler (ör. "...\akis edinme (1)\") bozulmaz.
+if (-not $Simulate) {
+  $isAdminNow = $false
+  try {
+    $isAdminNow = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
+      [Security.Principal.WindowsBuiltInRole]::Administrator
+    )
+  }
+  catch {}
+  if (-not $isAdminNow) {
+    $q = [char]34
+    $elevArg = '-NoExit -NoProfile -ExecutionPolicy Bypass -File ' + $q + $PSCommandPath + $q
+    foreach ($k in $PSBoundParameters.Keys) {
+      $v = $PSBoundParameters[$k]
+      if ($v -is [switch]) {
+        if ($v.IsPresent) { $elevArg += ' -' + $k }
+      }
+      elseif ($null -ne $v) {
+        $elevArg += ' -' + $k + ' ' + $q + [string]$v + $q
+      }
+    }
+    try {
+      Start-Process powershell -Verb RunAs -ArgumentList $elevArg -ErrorAction Stop
+    }
+    catch {
+      Write-Host ''
+      Write-Host ('Yönetici olarak başlatılamadı: ' + $_.Exception.Message) -ForegroundColor Red
+      Write-Host 'BASLAT.bat dosyasına sağ tıklayıp "Yönetici olarak çalıştır" deneyin.' -ForegroundColor Yellow
+      if (-not $NonInteractive) { Read-Host 'Kapatmak için Enter tuşuna basın' | Out-Null }
+    }
+    return
+  }
+}
+
+# Başlangıç izi: pencere kapanırsa nerede kalındığı görülsün.
+try {
+  $bootLog = Join-Path ([System.IO.Path]::GetTempPath()) 'akis-edinim-baslatma.log'
+  Set-Content -LiteralPath $bootLog -Encoding UTF8 -Value @(
+    ('AKIS Edinim ' + $ToolVersion),
+    ('Zaman   : ' + (Get-Date).ToString('s')),
+    ('PS      : ' + $PSVersionTable.PSVersion.ToString()),
+    ('Yol     : ' + $PSCommandPath),
+    ('Yonetici: evet')
+  )
+}
+catch {}
 
 function Write-Log {
   param([string]$Message)
@@ -119,6 +171,24 @@ function Fail {
   param([string]$Message)
   Write-Log ("HATA: " + $Message)
   throw $Message
+}
+
+# Hata penceresi: konsol kapansa bile hata görünür kalsın (Windows Forms).
+function Show-Crash {
+  param([string]$Text)
+  try {
+    Add-Type -AssemblyName System.Windows.Forms -ErrorAction Stop
+    [void][System.Windows.Forms.MessageBox]::Show(
+      $Text,
+      ('AKIS Edinim ' + $ToolVersion),
+      [System.Windows.Forms.MessageBoxButtons]::OK,
+      [System.Windows.Forms.MessageBoxIcon]::Error
+    )
+  }
+  catch {
+    Write-Host $Text -ForegroundColor Red
+    if (-not $NonInteractive) { Read-Host 'Kapatmak için Enter tuşuna basın' | Out-Null }
+  }
 }
 
 # --- 0. Sihirbaz -----------------------------------------------------------
@@ -653,7 +723,8 @@ catch {
   if ($script:LogPath) {
     try { Write-Log ('DURDURULDU: ' + $errText) } catch {}
   }
-  # Pencere kapanıp hata kaybolmasın: hata dosyası yaz ve beklet.
+  # Pencere kapanıp hata kaybolmasın: hata dosyası yaz ve sonra pencere göster.
+  $crash = ''
   try {
     $crashDir = [Environment]::GetFolderPath('Desktop')
     if (-not $crashDir) { $crashDir = [System.IO.Path]::GetTempPath() }
@@ -671,6 +742,9 @@ catch {
     Write-Host ('  Hata dosyası: ' + $crash) -ForegroundColor Yellow
   }
   catch {}
+  $script:CrashText = 'İŞLEM DURDURULDU.' + [Environment]::NewLine + [Environment]::NewLine + $errText
+  if ($crash) { $script:CrashText += [Environment]::NewLine + [Environment]::NewLine + 'Hata dosyası: ' + $crash }
+  if ($script:LogPath) { $script:CrashText += [Environment]::NewLine + 'Delil günlüğü: ' + $script:LogPath }
 }
 finally {
   if ($readOnlySet -and $diskNumber -ne $null) {
@@ -687,7 +761,7 @@ attributes disk clear readonly
     }
   }
   if ($script:Failed -and -not $NonInteractive) {
-    Write-Host ''
-    Read-Host '  Kapatmak için Enter tuşuna basın' | Out-Null
+    if ($script:CrashText) { Show-Crash $script:CrashText }
+    else { Read-Host '  Kapatmak için Enter tuşuna basın' | Out-Null }
   }
 }

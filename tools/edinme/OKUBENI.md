@@ -1,8 +1,15 @@
-# Edinim 1.5 — Delil Edinme (Windows, Tier 1)
+# Edinim 1.6 — Delil Edinme (Windows, Tier 1)
 
 > **Durum:** Deneysel. Bu araç **doğrulanmış adli araç değildir**. Kurgusal bir
 > USB'de test edilmeden gerçek delile uygulanmamalıdır. Donanım write-blocker
 > yoksa çıktı **"adli imaj" değil**, "belgelenmiş dosya kopyası"dır.
+
+> **1.6 — Başlatma ve hata:** İndirilen zip'in adı **`akis-edinme-araci-1.6.zip`**
+> olmalıdır; eski zip'i kullanmayın. `BASLAT.bat` aracı normal pencerede açar,
+> araç **yönetici iznini kendisi ister** (boşluklu klasör adları bozulmaz).
+> Bir hata olursa pencere kapanmaz: **hata penceresi** çıkar ve masaüstüne
+> `AKIS-Edinim-Hata-*.txt` yazılır. Başlangıç izi
+> `%TEMP%\akis-edinim-baslatma.log` dosyasındadır.
 
 Bu araç, USB/flaş/SD içindeki dosyaları kopyalar, her dosyanın **SHA-256**
 özetini hesaplar ve AKİS'in okuyabileceği bir **delil paketi** üretir.
@@ -121,7 +128,7 @@ Gerçek delilde `-Simulate` **kullanılmaz**.
 
 | Alan | Nereden |
 |---|---|
-| ARAÇ | `Edinim v1.5` (ürün adı yazılmaz) |
+| ARAÇ | `Edinim v1.6` (ürün adı yazılmaz) |
 | OPERATÖR | `Ad Soyad · Sicil` |
 | TESLİM EDEN | `Ad Soyad · Sicil` (köken tablosu) |
 | TESLİM TARİHİ / YERİ | Paketten veya elle |
