@@ -20,8 +20,8 @@
 |---|---|
 | Sürüm | **v2.511** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
-| Git | `main` (v2.511 yerel commit; push sonrası doğrulanacak) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.510** (v2.511 push bekliyor) |
+| Git | `main` = `origin/main` (push sonrası) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.511** |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
