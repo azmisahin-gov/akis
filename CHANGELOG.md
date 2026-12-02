@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.512.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.513.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.513 — Geri bildirim ve dayanıklılık
+
+**KULLANICI NE GÖRECEK:** **Depolama dolu** veya **kayıt yazılamıyor** uyarılarında artık **“Yeniden dene”** düğmesi var. Sorun sürerken uyarı başarı gibi kapanmaz; yer açıp yeniden denediğinizde kayıt tamamlanır ve üst şeritte **“Kayıt güncel”** görünür. **Geçersiz paket** yüklediğinizde görünür uyarı çıkar ve dosya girişi temizlenir; aynı dosyayı yeniden seçebilirsiniz. **Altı görünümün boş durumu** ölçüldü: her biri neden ve sonraki adımı yazıyor. Görünür tasarım ve rapor çıktıları değişmez.
+
+- **Yeniden deneme:** `#storageRetry` ve `#saveFailureRetry` → `persistNow()`. Hata sürerken şerit açık kalır; başarıda kapanır, `#saveState` “● Kayıt güncel” olur.
+- **Geçersiz paket:** `role=alert` toast (“Paketten yükleme başarısız: …”), dosya girişi `value=''` ile temizlenir; yeniden deneme yolu açık.
+- **Boş durum:** Özet 1567, Dosya 5421, Deliller 1022, İnceleme 416, Rapor 14756, Süreç 1842 karakter; her görünümde eylem düğmeleri var (15/79/6/3/181/9).
+- **Araç:** `tools/ui-denetim.mjs` artık depolama hatasını (IndexedDB yazımını bozarak), yeniden denemeyi, geçersiz paketi ve boş durumları gerçek tarayıcıda sınar.
+- **Nöbetçi:** `duzen-testi` 6 yeni kontrol (iki şeritte yeniden dene, `role=alert`, paket/delil hata metinleri).
+- **Bulgular:** 18 İ korunur (E:0, U:0).
 
 ## v2.512 — Çekmeceler ve diyaloglar klavye ile
 

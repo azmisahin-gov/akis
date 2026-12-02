@@ -911,6 +911,75 @@ async function runBrowser(report) {
   const dupIds = JSON.parse(await evaluate(`(() => { const m = new Map(); for (const el of document.querySelectorAll('[id]')) m.set(el.id, (m.get(el.id) || 0) + 1); return JSON.stringify([...m].filter(([, n]) => n > 1)); })()`));
   for (const [id, n] of dupIds) add(`calisma:yinelenen-id:${id}`, 'E', 'Kabuk', 'Çalışma zamanında yinelenen id', `#${id} ${n} kez`);
 
+  // --- v2.513 — Geri bildirim ve dayanıklılık -------------------------------
+  const feedback = { storage: null, import: null, empty: [] };
+  // 1) Depolama yazma hatası: kullanıcı görür mu, yeniden deneme var mı?
+  await evaluate(`document.querySelector('[data-view="case"]').click()`);
+  await sleep(350);
+  await evaluate(`(() => { window.__origPut = IDBObjectStore.prototype.put; IDBObjectStore.prototype.put = function () { const e = new Error('deneme: kota dolu'); e.name = 'QuotaExceededError'; throw e; }; })()`);
+  const edited = await evaluate(`(() => { const el = document.querySelector('#fileNo'); if (!el) return false; el.value = '2026/999 E.'; el.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
+  await sleep(1100);
+  const storageInfo = JSON.parse(await evaluate(`(() => { const b = document.getElementById('storageBanner') || document.getElementById('saveFailureBanner'); return JSON.stringify({ visible: !!b && !b.hidden, id: b ? b.id : null, role: b ? b.getAttribute('role') : null, retry: !!(document.getElementById('storageRetry') || document.getElementById('saveFailureRetry')), exportBtn: !!(document.getElementById('storageBannerExport') || document.getElementById('saveFailureExport')), text: b ? b.textContent.replace(/\\s+/g, ' ').trim().slice(0, 140) : '', saveState: (document.getElementById('saveState') || {}).textContent || '' }); })()`));
+  feedback.storage = storageInfo;
+  if (!edited) add('geri:depolama:alan', 'U', 'Geri bildirim', 'Depolama hatası denemesi yapılamadı', '#fileNo yok');
+  if (!storageInfo.visible) add('geri:depolama:gorunmez', 'E', 'Geri bildirim', 'Depolama yazma hatası kullanıcıya görünmüyor', 'şerit yok');
+  if (storageInfo.visible && storageInfo.role !== 'alert') add('geri:depolama:rol', 'U', 'Geri bildirim', 'Depolama hatası şeridi role=alert taşımıyor', storageInfo.id || '');
+  if (storageInfo.visible && !storageInfo.retry) add('geri:depolama:tekrar', 'U', 'Geri bildirim', 'Depolama hatasında yeniden deneme yolu yok', storageInfo.id || '');
+  if (storageInfo.visible && storageInfo.retry) {
+    await evaluate(`(document.getElementById('storageRetry') || document.getElementById('saveFailureRetry')).click()`);
+    await sleep(700);
+    const still = await evaluate(`(() => { const b = document.getElementById('storageBanner') || document.getElementById('saveFailureBanner'); return !!b && !b.hidden; })()`);
+    if (!still) add('geri:depolama:yanlis-basari', 'E', 'Geri bildirim', 'Hata sürerken kayıt başarılı gibi görünüyor', 'yeniden deneme hatayı gizledi');
+    await evaluate(`IDBObjectStore.prototype.put = window.__origPut; delete window.__origPut;`);
+    await evaluate(`(document.getElementById('storageRetry') || document.getElementById('saveFailureRetry')).click()`);
+    await sleep(900);
+    const fixed = await evaluate(`(() => { const b = document.getElementById('storageBanner') || document.getElementById('saveFailureBanner'); return JSON.stringify({ hidden: !b || b.hidden, save: (document.getElementById('saveState') || {}).textContent || '' }); })()`);
+    feedback.storageRetry = JSON.parse(fixed);
+    if (!JSON.parse(fixed).hidden) add('geri:depolama:tekrar-basarisiz', 'E', 'Geri bildirim', 'Yeniden deneme başarılı kaydı tamamlamıyor', fixed);
+  } else {
+    await evaluate(`if (window.__origPut) { IDBObjectStore.prototype.put = window.__origPut; delete window.__origPut; }`);
+  }
+
+  // 2) Geçersiz paket: hata görünür ve dosya girişi yeniden denenebilir olmalı.
+  const badPath = path.join(os.tmpdir(), `akis-bozuk-${process.pid}.akis`);
+  try {
+    fs.writeFileSync(badPath, 'bu bir AKIS paketi degil');
+    await send('DOM.enable');
+    const doc = await send('DOM.getDocument', { depth: -1 });
+    const q = await send('DOM.querySelector', { nodeId: doc.root.nodeId, selector: '#importProjectInput' });
+    if (q && q.nodeId) {
+      await send('DOM.setFileInputFiles', { files: [badPath], nodeId: q.nodeId });
+      await evaluate(`document.getElementById('importProjectInput').dispatchEvent(new Event('change', { bubbles: true }))`);
+      await sleep(1400);
+      const imp = JSON.parse(await evaluate(`(() => { const t = document.getElementById('toast'); return JSON.stringify({ show: !!t && t.classList.contains('show'), role: t ? t.getAttribute('role') : null, text: t ? t.textContent.trim().slice(0, 160) : '', cleared: (document.getElementById('importProjectInput') || {}).value === '' }); })()`));
+      feedback.import = imp;
+      if (!imp.show || imp.role !== 'alert') add('geri:ice-aktarma:gorunmez', 'E', 'Geri bildirim', 'Geçersiz paket hatası görünür uyarı üretmiyor', imp.text || 'toast yok');
+      if (!imp.cleared) add('geri:ice-aktarma:temizlenmedi', 'U', 'Geri bildirim', 'Hatalı dosya girişi temizlenmiyor; yeniden deneme zor', '');
+    } else {
+      add('geri:ice-aktarma:girdi', 'U', 'Geri bildirim', 'Paket dosya girişi bulunamadı', '#importProjectInput');
+    }
+  } catch (e) {
+    add('geri:ice-aktarma:arac', 'U', 'Geri bildirim', 'Paket hatası denemesi yapılamadı', e.message.slice(0, 120));
+  } finally {
+    try {
+      fs.rmSync(badPath, { force: true });
+    } catch {}
+  }
+
+  // 3) Boş durum: her görünüm neden ve sonraki adımı yazıyor mu?
+  await evaluate(`(async () => { await new Promise((resolve) => { const q = indexedDB.open('mihenk-pro-assets', 2); q.onsuccess = () => { const db = q.result; const tx = db.transaction('state', 'readwrite'); tx.objectStore('state').delete('mihenk.pro.cases.v1'); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); }; q.onerror = () => resolve(false); }); })()`);
+  await goto(base);
+  await sleep(1200);
+  for (const v of viewIds) {
+    await evaluate(`document.querySelector('[data-view="${v}"]').click()`);
+    await sleep(320);
+    const info = JSON.parse(await evaluate(`(() => { const a = document.querySelector('.view.active'); const vis = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0; }; const controls = [...a.querySelectorAll('button,a[href],input,select,textarea')].filter(vis).length; const text = (a.innerText || '').replace(/\\s+/g, ' ').trim(); return JSON.stringify({ id: a.id, len: text.length, text: text.slice(0, 160), controls }); })()`));
+    feedback.empty.push(info);
+    if (info.len < 20) add(`geri:bos:${v}:bos`, 'E', 'Geri bildirim', 'Boş durumda sayfa sessiz/boş', `${v}: ${info.len} karakter`);
+    else if (info.controls === 0) add(`geri:bos:${v}:eylem`, 'U', 'Geri bildirim', 'Boş durumda sonraki adım düğmesi yok', `${v}: ${info.text.slice(0, 60)}`);
+  }
+  report.feedback = feedback;
+
   // Tema: koyu temada da yatay taşma olmamalı (1440).
   await evaluate(`document.documentElement.dataset.theme = 'dark'`);
   await sleep(300);
@@ -994,6 +1063,14 @@ function printReport(report) {
     if (report.dialog) {
       console.log('\n== Katman (diyalog) ==');
       console.log(`#${report.dialog.id} · ad: ${report.dialog.name || '(yok)'} · odak kaçağı: ${report.dialog.escaped}/25 · Esc sonrası: ${JSON.stringify(report.dialog.after)}`);
+    }
+    if (report.feedback) {
+      console.log('\n== Geri bildirim (v2.513) ==');
+      const st = report.feedback.storage;
+      console.log(`Depolama hatası: ${st && st.visible ? 'görünür' : 'GÖRÜNMEZ'} · rol: ${st ? st.role : '-'} · yeniden dene: ${st && st.retry ? 'var' : 'YOK'} · tekrar sonrası: ${report.feedback.storageRetry ? JSON.stringify(report.feedback.storageRetry) : '-'}`);
+      const im = report.feedback.import;
+      console.log(`Geçersiz paket: ${im && im.show ? 'uyarı görünür' : 'UYARI YOK'} · rol: ${im ? im.role : '-'} · giriş temiz: ${im && im.cleared ? 'evet' : 'hayır'}`);
+      console.log('Boş durum: ' + report.feedback.empty.map((e) => `${e.id}:${e.len}k/${e.controls}d`).join(' · '));
     }
     if (report.layers) {
       console.log('\n== Katmanlar (v2.512) ==');

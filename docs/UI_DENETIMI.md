@@ -1,8 +1,8 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.512 katman düzeltmeleri uygulandı.** Ölçüm v2.507'de yapıldı;
-> F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
-> F14 v2.511'de, katman bulguları (16 diyalog + 5 çekmece) v2.512'de kapandı.
+> **Durum:** **v2.513 geri bildirim düzeltmeleri uygulandı.** Ölçüm v2.507'de
+> yapıldı; F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
+> F14 v2.511'de, katmanlar v2.512'de, geri bildirim v2.513'te kapandı.
 > **Yalnız F12 (yazı boyutu) ve F13 (dokunma hedefi)** iyileştirmeleri kaldı;
 > bunlar v2.514'te ele alınır.
 >
@@ -50,8 +50,8 @@ v2.508 sonrası 360 px'te **kabuk temizdir**; kalan 360 ✗'leri Dosya (F3) ve
 | 16 | Süreç haritası | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 17 | Diyaloglar (16) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | 16/16: ad, odak, tuzak, Esc, geri odak, arka plan kilidi |
 | 18 | Çekmeceler + menüler | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | 5/5 çekmece: rol, odak, tuzak, Esc, geri odak |
-| 19 | Toast / uyarı / ilerleme | — | — | — | — | — | — | — | v2.513 |
-| 20 | Boş / yükleniyor / hata durumları | — | — | — | — | — | — | — | v2.513 (bu ölçüm **dolu** hâl) |
+| 19 | Toast / uyarı / ilerleme | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | v2.513: hata görünür, role=alert, yeniden dene |
+| 20 | Boş / yükleniyor / hata durumları | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | v2.513: 6 görünümde metin + eylem |
 
 ## 3. Ölçüm yöntemi
 
@@ -122,7 +122,23 @@ tuzağı, Esc, geri odak ve arka plan kaydırmasını ölçer.
 - İlerleme penceresi Esc ile kapanır (içe aktarma arka planda sürer).
 - **Katman sorunu: 0.**
 
-## 6. Ölçüm matrisi (dolu dosya, v2.512 sonrası)
+## 5c. Geri bildirim denetimi (v2.513)
+
+Araç gerçek tarayıcıda dört yolu sınar:
+
+| Senaryo | Sonuç |
+|---|---|
+| Depolama yazımı bozuldu | Şerit **görünür**, `role=alert`, **“Yeniden dene”** var; hata sürerken şerit kapanmıyor |
+| Hata giderildi + yeniden dene | Şerit kapandı, `#saveState` = **“● Kayıt güncel”** |
+| Geçersiz `.akis` paketi | `role=alert` uyarı görünür (“Paketten yükleme başarısız…”); dosya girişi temiz, yeniden seçilebilir |
+| Boş durum (6 görünüm) | Her görünümde metin + eylem: Özet 1567/15, Dosya 5421/79, Deliller 1022/6, İnceleme 416/3, Rapor 14756/181, Süreç 1842/9 (karakter/düğme) |
+
+- Depolama ve kayıt hatası şeritlerinde `#storageRetry` / `#saveFailureRetry` →
+  `persistNow()`; başarıda şerit kapanır.
+- Paket yükleme hatası `role=alert` toast üretir; dosya girişi `value=''`.
+- **Geri bildirim sorunu: 0.**
+
+## 6. Ölçüm matrisi (dolu dosya, v2.513 sonrası)
 
 Değerler: yatay taşma px · taşan öğe · kırpılan kap · kesik metin ·
 24 px altı hedef · 12 px altı yazı · etiketsiz kontrol · `scope`'suz `th`.
@@ -166,6 +182,7 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 | Ekran dışı odak | 0 |
 | `aria-current` | **var** (`.nav-item.active` → `aria-current="page"`) |
 | Katmanlar | 16 diyalog + 5 çekmece: ad/odak/tuzak/Esc/geri odak/kaydırma kilidi **tamam** |
+| Geri bildirim | Depolama hatası görünür + yeniden dene; geçersiz paket uyarısı; boş durumlar metin + eylem |
 | `#helpDialog` adı | "Çalışma ve raporlama sınırları" |
 | Odak tuzağı | 25 Tab'da kaçak yok (tarayıcı sarmalama sentinel'i kabul edildi) |
 | Esc + geri odak | Diyalog kapandı, odak `#helpBtn`'e döndü |
@@ -179,11 +196,10 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 
 ## 8. v2.509+ öncelik sırası
 
-1. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
-2. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
+1. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
    kontrast, `prefers-reduced-motion`, üç tema.
-3. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
-4. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
+2. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
+3. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
 
 ## 9. Doğrulama komutları
 
@@ -192,10 +208,10 @@ bash tools/test.sh
 node tools/ui-denetim.mjs --statik          # tarayıcısız hızlı denetim
 node tools/ui-denetim.mjs                   # statik + gerçek Chromium
 node tools/ui-denetim.mjs --ekran           # ekran görüntüleri (.agent_tmp/ui-denetim)
-node tools/ui-denetim.mjs --kati            # v2.512 tabanına göre regresyon kapısı
+node tools/ui-denetim.mjs --kati            # v2.513 tabanına göre regresyon kapısı
 ```
 
-`tools/ui-denetim-taban.json` v2.512'de ölçülen 18 bulgu kimliğini taşır.
+`tools/ui-denetim-taban.json` v2.513'te ölçülen 18 bulgu kimliğini taşır.
 Düzeltmeler ilerledikçe bu liste **kısalır**; yeni kimlik çıkarsa regresyon var
 demektir.
 

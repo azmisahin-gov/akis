@@ -1,6 +1,6 @@
 {
-  "version": "2.512",
-  "note": "v2.512 UI denetimi tabanı — bu listede olmayan yeni bulgu regresyon sayılır.",
+  "version": "2.513",
+  "note": "v2.513 UI denetimi tabanı — bu listede olmayan yeni bulgu regresyon sayılır.",
   "ids": [
     "olcum:case@1440:kucuk-yazi",
     "olcum:case@360:kucuk-hedef",

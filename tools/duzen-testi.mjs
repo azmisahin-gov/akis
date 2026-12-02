@@ -234,6 +234,14 @@ check('katman kaydırma kilidi sınıfı', /layer-open/.test(app) && /body\.laye
 check('ana alan kaydırma kilidi satır içi', /layerBodyLock[\s\S]{0,900}setProperty\('overflow'/.test(app));
 check('ilerleme penceresi Esc ile kapanabilir', !/delilProgressDialog'\)\?\.addEventListener\('cancel', \(e\) => e\.preventDefault\(\)\)/.test(app));
 
+// 4k) Geri bildirim ve dayanıklılık (v2.513).
+check('depolama şeridinde yeniden dene var', /id="storageRetry"/.test(app) && /storageRetry[\s\S]{0,160}persistNow\(\)/.test(app));
+check('kayıt hatası şeridinde yeniden dene var', /id="saveFailureRetry"/.test(app) && /saveFailureRetry[\s\S]{0,160}persistNow\(\)/.test(app));
+check('depolama şeridi role=alert', /storageBanner[\s\S]{0,600}setAttribute\('role', 'alert'\)/.test(app));
+check('kayıt hatası şeridi role=alert', /saveFailureBanner[\s\S]{0,900}setAttribute\('role', 'alert'\)/.test(app));
+check('paket yükleme hatası görünür', /Paketten yükleme başarısız/.test(app));
+check('delil paketi hatası görünür', /Delil paketi yüklenemedi/.test(app));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

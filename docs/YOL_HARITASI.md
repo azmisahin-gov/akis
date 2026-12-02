@@ -2,30 +2,31 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.512.**
+yazılır. **Güncel sürüm: v2.513.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.512):** **v2.512 uygulandı** (çekmece ve diyalog katmanları).
+> **DURUM (mevcut v2.513):** **v2.513 uygulandı** (geri bildirim ve dayanıklılık).
 > Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin düzeni,
-> kullanılabilirliği ve sağlamlığı. Sıradaki adım **v2.513 geri bildirim ve dayanıklılık**.
+> kullanılabilirliği ve sağlamlığı. Sıradaki adım **v2.514 erişilebilirlik ve tasarım tokenları**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
-> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.512 tamamlandı.
+> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.513 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
-## v2.513–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
+## v2.514–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
 - **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.
 - **v2.508 (TAMAMLANDI):** Kabuk/gezinme; 360 px taşması (F2), `aria-current` (F8), odak halkası (F9).
 - **v2.509 (TAMAMLANDI):** Formlar; Dosya kaydırma (F1/F5), ekip alanları (F3), etiketsiz kontroller (F6/F7), `button type` (F11).
 - **v2.510 (TAMAMLANDI):** İnceleme dar ekran (F4), çip kesmesi (F10); 24 hücrenin tamamı ✓.
 - **v2.511 (TAMAMLANDI):** Tablo başlıkları (`th scope`, F14); rapor yüzeyi dört genişlikte temiz; üç çıktı değişmedi.
 - **v2.512 (TAMAMLANDI):** 5 çekmece + 16 diyalog; rol, odak, tuzak, Esc, geri odak, arka plan kilidi. Katman sorunu 0.
+- **v2.513 (TAMAMLANDI):** Depolama/kayıt hatasında "Yeniden dene"; geçersiz paket uyarısı; boş durumlar ölçüldü.
 - **v2.508:** Kabuk ve gezinme (ray, üst şerit, durum çubuğu, sekmeler, mobil ray).
 - **v2.509:** Formlar ve veri girişi (etiket, hata, autosave, Enter/Esc).
 - **v2.510:** Deliller ve İnceleme çalışma alanları (kaynak/envanter, oynatıcı, deşifre, konuşmacı, ölçüm).
@@ -36,6 +37,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **v2.515:** Performans ve CSS borcu (büyük liste, yeniden çizim, ölü CSS).
 - **v2.516:** UI regresyon kapısı (tam matris, ekran görüntüleri, kullanıcı onayı).
 - **Tauri:** ERTELENDİ; bu turda masaüstü çalışması yapılmaz.
+
+## v2.513 — Geri bildirim ve dayanıklılık (TAMAMLANDI)
+- **Yeniden dene:** depolama ve kayıt hatası şeritlerinde; hata sürerken başarı göstermez, başarıda kapanır.
+- **Geçersiz paket:** `role=alert` toast, dosya girişi temizlenir; yeniden seçilebilir.
+- **Boş durum:** altı görünümde metin + eylem (1567/5421/1022/416/14756/1842 karakter).
+- **Araç:** `ui-denetim` depolama hatası, yeniden deneme, geçersiz paket ve boş durumu sınar.
+- **Nöbetçi:** `duzen-testi` 6 yeni kontrol. Bulgular 18 İ (E:0, U:0).
 
 ## v2.512 — Çekmeceler ve diyaloglar klavye ile (TAMAMLANDI)
 - **Çekmece katmanı:** `openDrawerLayer`/`closeDrawerLayer`; odak içeri, Tab tuzağı, Esc, geri odak (yeniden çizimde kimlikle).

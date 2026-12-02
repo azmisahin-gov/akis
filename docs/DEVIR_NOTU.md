@@ -1,4 +1,4 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.512 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.513 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -9,8 +9,8 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.512 katmanlar tamamlandı**;
-> sıradaki adım **v2.513 geri bildirim**. Tauri/masaüstü çalışması **şimdilik ertelendi**.
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.513 geri bildirim tamamlandı**;
+> sıradaki adım **v2.514 erişilebilirlik**. Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
 
@@ -18,10 +18,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.512** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.513** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
-| Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.512** |
+| Git | `main` (v2.513 yerel commit; push sonrası doğrulanacak) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.512** (v2.513 push bekliyor) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -125,6 +125,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.510 | İnceleme dar ekran | F4 taşma, F10 çip kesmesi; 24 hücre ✓; bulgular 47→38 (E:0 U:0) |
 | v2.511 | Tablo başlıkları | F14 `th scope` 117→0; rapor yüzeyi temiz; üç çıktı değişmedi; bulgular 38→18 |
 | v2.512 | Katmanlar | 5 çekmece + 16 diyalog; rol/odak/tuzak/Esc/geri odak/kaydırma kilidi; katman sorunu 0 |
+| v2.513 | Geri bildirim | Depolama/kayıt hatasında "Yeniden dene"; geçersiz paket uyarısı; boş durumlar; bulgular 18 İ |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -211,8 +212,8 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 **Web UI sağlamlaştırma turu sürüyor.** v2.507 envanteri, v2.508 kabuk/gezinme,
 v2.509 formlar, v2.510 İnceleme dar ekran, v2.511 tablo başlıkları, v2.512
-katmanlar tamamlandı; bulgular `docs/UI_DENETIMI.md`. Sıradaki adım **v2.513
-geri bildirim**; sonra v2.514 erişilebilirlik (F12/F13), v2.515 performans,
+katmanlar, v2.513 geri bildirim tamamlandı; bulgular `docs/UI_DENETIMI.md`.
+Sıradaki adım **v2.514 erişilebilirlik** (F12/F13); sonra v2.515 performans,
 v2.516 regresyon kapısı.
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
 Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi

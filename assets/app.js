@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.512';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.512';
-import { HELP_HTML } from './help-content.js?v=2.512';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.512';
-import { COMMANDS, commandById } from './commands.js?v=2.512';
-import { createStorage } from './storage/index.js?v=2.512';
-import { createPlatform } from './platform/index.js?v=2.512';
+} from './schema.js?v=2.513';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.513';
+import { HELP_HTML } from './help-content.js?v=2.513';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.513';
+import { COMMANDS, commandById } from './commands.js?v=2.513';
+import { createStorage } from './storage/index.js?v=2.513';
+import { createPlatform } from './platform/index.js?v=2.513';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.512';
+const APP_VERSION = '2.513';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1370,10 +1370,12 @@ function showSaveFailureBanner(err) {
     '<div class="sb-body"><b>Değişiklikleriniz KAYDEDİLMİYOR</b>' +
     '<small>Son yaptığınız işlemler tarayıcıya yazılamadı; sayfayı yenilerseniz kaybolur. ' +
     'Hemen <b>Paket oluştur</b> ile çalışmanızı bilgisayarınıza alın, sonra sayfayı yenileyin.</small></div>' +
+    '<button class="button button-light button-small" id="saveFailureRetry" title="Sorun giderildiyse kaydı yeniden dener">Yeniden dene</button>' +
     '<button class="button button-primary button-small" id="saveFailureExport">Paket oluştur</button>' +
     '<button class="icon-button" id="saveFailureClose" aria-label="Kapat">×</button>';
   if (!el.dataset.wired) {
     el.dataset.wired = '1';
+    $('#saveFailureRetry')?.addEventListener('click', () => persistNow().catch(() => {}));
     $('#saveFailureExport')?.addEventListener('click', () => exportProject().catch((e) => showToast(e.message)));
     $('#saveFailureClose')?.addEventListener('click', hideSaveFailureBanner);
   }
@@ -1564,9 +1566,11 @@ function showStorageBanner() {
       '<div class="sb-body"><b>Depolama doldu — yeni değişiklikler KAYDEDİLMİYOR</b>' +
       '<small>Tarayıcının yerel alanı doldu. Şu andan sonra yaptığınız düzenlemeler kaybolur. ' +
       'Hemen <b>Paket oluştur</b> ile dosyayı bilgisayarınıza alın, sonra eski dosyaları silin.</small></div>' +
+      '<button class="button button-light button-small" id="storageRetry" title="Yer açtıysanız kaydı yeniden dener">Yeniden dene</button>' +
       '<button class="button button-primary button-small" id="storageBannerExport">Paket oluştur</button>' +
       '<button class="icon-button" id="storageBannerClose" aria-label="Kapat">×</button>';
     document.body.appendChild(el);
+    $('#storageRetry')?.addEventListener('click', () => persistNow().catch(() => {}));
     $('#storageBannerExport')?.addEventListener('click', () => exportProject().catch((e) => showToast(e.message)));
     $('#storageBannerClose')?.addEventListener('click', hideStorageBanner);
   }
@@ -28703,6 +28707,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.513': {
+    title: 'Hata görünür, yeniden deneme var',
+    body:
+      'Depolama dolu veya kayıt yazılamıyor uyarılarında artık "Yeniden dene" düğmesi var; sorun sürerken uyarı başarı gibi kapanmaz, yer açılıp yeniden denendiğinde kayıt tamamlanır ve "Kayıt güncel" görünür. Geçersiz paket yüklemesi görünür uyarı verir ve dosya girişini temizler; aynı dosyayı yeniden seçebilirsiniz. Altı görünümün boş durumu ölçüldü: her biri neden ve sonraki adımı yazıyor. Görünür tasarım ve rapor çıktıları değişmez.'
+  },
   '2.512': {
     title: 'Çekmeceler ve diyaloglar klavye ile',
     body:

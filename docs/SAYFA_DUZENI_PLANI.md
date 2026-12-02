@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.512 uygulandı** (çekmece ve diyalog katmanları). Ana odak
+> **Durum:** **v2.513 uygulandı** (geri bildirim ve dayanıklılık). Ana odak
 > **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
 > kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
 > **şimdilik ertelendi**; bu turun kapsamında değildir. Bulgular
-> `docs/UI_DENETIMI.md`; sıradaki adım **v2.513 geri bildirim ve dayanıklılık**.
+> `docs/UI_DENETIMI.md`; sıradaki adım **v2.514 erişilebilirlik ve tasarım tokenları**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -443,7 +443,7 @@ sonrakine geçilmez.
 | **v2.510** | Deliller ve İnceleme (TAMAMLANDI) | 360 px taşma, çip kesmesi; 24 hücre ✓ | Orta-yüksek |
 | **v2.511** | Rapor ve çıktı yüzeyi (TAMAMLANDI) | `th scope`, rapor yüzeyi ölçümü; üç çıktı değişmedi | Orta |
 | **v2.512** | Diyalog, çekmece ve katmanlar (TAMAMLANDI) | Rol, odak, tuzak, Esc, geri odak, kaydırma kilidi | Orta |
-| **v2.513** | Geri bildirim ve dayanıklılık | Yükleme/boş/hata/ilerleme; sessiz hata yok | Orta |
+| **v2.513** | Geri bildirim ve dayanıklılık (TAMAMLANDI) | Yeniden dene, hata görünürlüğü, boş durumlar | Orta |
 | **v2.514** | Erişilebilirlik ve tasarım tokenları | Kontrast, odak, klavye, reduced motion, temalar | Orta |
 | **v2.515** | Performans ve CSS borcu | Büyük liste, yeniden çizim, ölü CSS | Orta |
 | **v2.516** | UI regresyon kapısı | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
@@ -597,7 +597,12 @@ Katman sorunu 0; bulgular 18 İ (E:0, U:0).
 - **Kabul:** Klavye-only kullanılabilir; ekran okuyucu adları var; arka plan
   kaymıyor; odak kaybolmuyor.
 
-### v2.513 — Geri bildirim ve dayanıklılık
+### v2.513 — Geri bildirim ve dayanıklılık (TAMAMLANDI)
+
+**Sonuç:** Depolama ve kayıt hatası şeritlerine "Yeniden dene" eklendi; hata
+sürerken başarı göstermiyor. Geçersiz paket `role=alert` uyarı veriyor ve dosya
+girişini temizliyor. Altı görünümün boş durumu metin + eylem taşıyor.
+`ui-denetim` bu yolları gerçek tarayıcıda sınıyor. Bulgular 18 İ (E:0, U:0).
 
 - Toast/uyarı bandı, yükleme, ilerleme, boş durum, hata kurtarma.
 - Depolama dolu, model yükleme, içe aktarma hatası, silme/yazma hatası.
