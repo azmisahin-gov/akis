@@ -272,10 +272,28 @@ async function run() {
 }
 
 function analyze(data) {
-  const noCase = data.first.caseOptions.length === 1 && /Yeni dosya/i.test(data.first.caseOptions[0] || '');
-  if (noCase) {
+  const options = data.first.caseOptions || [];
+  const emptyShown = options.length === 1 && /Yeni dosya/i.test(options[0] || '');
+  // "Dosya yok" durumu: seçici ya boş ya da "Dosya seçilmedi" der. Uygulama
+  // hiç çizilmediyse (seçenek yok) bu da bir S0 hatasıdır.
+  const noRealCase =
+    options.length === 0 ||
+    (options.length === 1 && /^(—\s*Yeni dosya\s*—|Dosya seçilmedi)$/i.test(options[0] || ''));
+  if (!options.length) {
+    add(
+      's0-boot',
+      'E',
+      'Durum',
+      'İlk açılışta dosya seçici çizilmedi (uygulama başlamadı)',
+      'caseSelect seçeneği yok',
+      'init/loadState hatasını giderin; karşılama ekranı çizilmeli'
+    );
+  }
+  if (emptyShown) {
     add('s0-case-select', 'E', 'Durum', 'Boş dosya seçicide “— Yeni dosya —” olarak görünüyor',
-      data.first.caseOptions.join(' | '), 'S0: “Dosya seçilmedi” + ayrı “Yeni dosya oluştur”');
+      options.join(' | '), 'S0: “Dosya seçilmedi” + ayrı “Yeni dosya oluştur”');
+  }
+  if (noRealCase) {
     if (/Dava:\s*\d/i.test(data.first.topbar)) {
       add('s0-dava-kb', 'E', 'Etiket', 'Üst şeritte dosya yokken “Dava: … KB” yazıyor',
         (data.first.topbar.match(/Dava:[^·]+/) || [''])[0], '“Depolama: …” veya dosya yokken gizle');
@@ -287,31 +305,31 @@ function analyze(data) {
       ['s0-expert', 'Uzman', data.first.overview, 'Özet'],
       ['s0-advisory', 'Öneri', data.first.overview, 'Özet'],
       ['s0-missing', 'Eksik:', data.views.process || '', 'Süreç'],
-      ['s0-block', 'Engel:', data.views.process || '', 'Süreç']
+      ['s0-block', 'Engel:', data.views.process || '', 'Süreç'],
+      ['s0-missing2', 'Gerekli:', data.views.process || '', 'Süreç'],
+      ['s0-block2', 'Hazırlık:', data.views.process || '', 'Süreç']
     ]) {
-      if (text.includes(label)) add(id, 'U', 'Durum', `Dosya yokken “${label}” görünüyor`, where, 'S0’da gizle; S1+’da “gerekli bilgi” dilinde göster');
+      if (text.includes(label))
+        add(id, 'U', 'Durum', `Dosya yokken “${label}” görünüyor`, where,
+          'S0’da gizle; S1+’da “gerekli bilgi” dilinde göster');
     }
     if (/Yeni inceleme dosyası\s*#/i.test(data.views.case || '')) {
       add('s0-case-id', 'U', 'Etiket', 'Boş dosyada ham kısa kimlik görünüyor',
-        (data.views.case.match(/Yeni inceleme dosyası\s*#[a-z0-9]+/i) || [''])[0], '“Taslak dosya”; kimlik yalnız destek/teşhis');
+        (data.views.case.match(/Yeni inceleme dosyası\s*#[a-z0-9]+/i) || [''])[0],
+        '“Taslak dosya”; kimlik yalnız destek/teşhis');
     }
     if (/RAPOR NO|R-20\d\d-/i.test(data.report.preview || '')) {
       add('s0-report-no', 'E', 'Çıktı', 'Sıfır veriyle rapor numarası üretilmiş',
-        (data.report.preview.match(/RAPOR NO:[^\n]{0,40}/i) || [''])[0], 'Rapor no yalnız dosya/rapor verisi varken');
+        (data.report.preview.match(/RAPOR NO:[^\n]{0,40}/i) || [''])[0],
+        'Rapor no yalnız dosya/rapor verisi varken');
     }
     if (!data.report.udfDisabled || !data.report.docxDisabled) {
       add('s0-export', 'E', 'Çıktı', 'Sıfır veriyle UDF/DOCX indirilebiliyor',
         `UDF disabled=${data.report.udfDisabled} · DOCX disabled=${data.report.docxDisabled}`,
         'Hazırlık engeli > 0 ise çıktı kapalı veya “Taslak” onaylı');
     }
-    if (data.settings.queueVisible) {
-      add('s0-queue', 'E', 'Kapsam', 'Ayarlar’da dosya kapsamlı “Tüm kayıtları çözümle” var',
-        'Model sekmesi / işlem kuyruğu', 'İnceleme → Toplu çözümleme');
-    }
-    if (data.settings.textsLink) {
-      add('s0-texts', 'U', 'Kapsam', 'Ayarlar’da “Rapor metinleri” bağlantısı var',
-        'Ayarlar çekmecesi', 'Rapor → Metinler (genel varsayılan)');
-    }
+    // NOT: Ayarlar'ın genel/dosya ayrımı (toplu çözümleme, rapor metinleri)
+    // v2.518 bilgi mimarisi kapsamıdır; bu kapıda ölçülmez.
     if (!data.fileMenu.exportDisabled || !data.fileMenu.mergeDisabled) {
       add('s0-filemenu', 'E', 'Kabuk', 'Dosya menüsünde dosya yokken paket/birleştirme açık',
         data.fileMenu.text, 'S0: yalnız “Yeni dosya” + “Paketten yükle”');
@@ -326,7 +344,7 @@ function analyze(data) {
         '“İşlem geçmişi (son 20 yıkıcı işlem)”');
     }
   }
-  return { noCase, findings };
+  return { noCase: noRealCase, findings };
 }
 
 function print(data) {

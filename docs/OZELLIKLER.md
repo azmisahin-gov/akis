@@ -1,10 +1,19 @@
-# Özellikler (v2.516 — mevcut durum)
+# Özellikler (v2.517 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Durum modeli ve ilk açılış (v2.517)
+- **Dosya yok durumu:** İlk açılışta boş dosya açılmaz. Karşılama ekranı **Yeni dosya oluştur**, **Paketten yükle** ve varsa **son dosyalar** sunar; dosya seçici **“Dosya seçilmedi”** der.
+- **Durum modeli (tek kaynak):** `caseState` (`none → draft → identity → evidence → review → report → delivered`), `caseGate`, `nextStep`, `identityComplete`, `hasReviewedSegment`. Ray ve görünüm kapıları buradan okunur; dosya yokken Dosya/Deliller/İnceleme/Rapor pasiftir ve gerekçe yazılır.
+- **Taslak dosya:** `freshCase` rapor tarihi/no yazmaz. Künye formu **“Yeni dosya”** başlığı ve **“Kaydet ve devam et”** ile açılır; taslakta ham kısa kimlik gizlenir.
+- **Çıktı kapısı:** `reportReadiness` engeli > 0 iken UDF/DOCX kapalıdır; gerekçe görünür. Rapor no yalnız künye tamamlanınca türetilir.
+- **Etiket birliği:** “Depolama” (Dava değil), “Dosya notları”, “İşlem geçmişi”, “Dosya işlemleri ▾”. Süreçte S0 “Başlangıç”, S1+ “Gerekli/Hazırlık” dili.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
+- **Test:** `birim [221]`, `akis-denetimi --kati` (0), `ui-denetim` (0), `rapor-tutarlilik` değişmeden.
 
 ## Depolama ve platform adaptörü (v2.506)
 - **Depolama tek kapı:** `assets/storage/index.js` → `createStorage()`. `readState` (eski localStorage göçü dâhil), `writeState` (null = kaydı sil), `putAsset`/`getAsset`/`deleteAsset`, `estimate`.
@@ -1569,9 +1578,9 @@ silinirse not korunur, yalnız bağ "Bölüm silinmiş" olur. Notlar rapora girm
 kaydedilir, pakete ve arşive girer. Boş metinli not dosyayı doldurmaz. Hiç veri
 yoksa dosya yine kayda yazılmaz. Koruyan test: `birim [176]`.
 
-## Çalışma notları — kişisel defter (v2.356)
+## Dosya notları — kişisel defter (v2.356)
 
-Bilirkişi dosyayı incelerken not tutabilir: üst barda **📝** veya **Alt+N**.
+Bilirkişi dosyayı incelerken not tutabilir: üst barda **📝 Dosya notları** veya **Alt+N** (dosya kapsamlı).
 Notlar zaman damgalıdır; sabitlenebilir, aranabilir, kopyalanabilir ve tek tıkla
 cevaplanacak sorulara aktarılabilir. **Rapora, eklerine ve belge çıktılarına
 girmez** (otomatik test). Paket oluştururken notlar istenirse paket dışında

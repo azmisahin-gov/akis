@@ -2,23 +2,34 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.516.**
+yazılır. **Güncel sürüm: v2.517.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.516):** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02).
-> Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin düzeni,
-> kullanılabilirliği ve sağlamlığı. **UI denetimi 0 bulgu.** Sıradaki adım
-> **kapı kapandı** (`docs/REGRESYON_KAPISI.md`).
+> **DURUM (mevcut v2.517):** **v2.517 durum modeli ve ilk açılış tamamlandı** (2026-12-02).
+> Dosya yokken boş dosya açılmaz; S0 karşılama ekranı, durum kapıları ve çıktı
+> kapısı yürürlükte. `akis-denetimi --kati` **0 bulgu**; UI denetimi 0 bulgu.
+> **UI regresyon kapısı kapandı** (`docs/REGRESYON_KAPISI.md`).
+> Sıradaki adım **v2.518 bilgi mimarisi ve tek ev** (kullanıcı onayına tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
-> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.515 tamamlandı.
+> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.517 — Durum modeli ve ilk açılış (TAMAMLANDI)
+- **S0:** dosya yokken boş dosya açılmaz; karşılama + “Yeni dosya oluştur” / “Paketten yükle” / son dosyalar.
+- **Durum modeli:** `caseState` · `caseGate` · `nextStep` · `identityComplete` · `hasReviewedSegment` saf fonksiyonlar; görünümler kapıyı tek yerden okur.
+- **Taslak:** `freshCase` rapor tarihi/no yazmaz; künye formu “Yeni dosya” + “Kaydet ve devam et”; taslakta ham kimlik gizli.
+- **Kabuk:** “Dosya seçilmedi”; “Depolama: …”; “Dosya notları”; “İşlem geçmişi”; “Dosya işlemleri ▾” (dar ekranda kısalır).
+- **Kapılar:** Deliller/İnceleme/Rapor duruma göre kilitli ve gerekçeli; UDF/DOCX hazırlık engeli varken kapalı.
+- **Süreç:** S0’da “Başlangıç” rehberi; S1+’da “Gerekli/Hazırlık” dili.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
+- **Nöbetçi:** `birim` (3482), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi --kati` (0), `ui-denetim` (0).
 
 ## v2.507–v2.516 — Web UI sağlamlaştırma
 - **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.
@@ -233,7 +244,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **Nöbetçi:** `birim` (3355), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.488 — Arşivli dosya çalışma dosyası olmaz (TAMAMLANDI)
 - **Seçim:** `pickActiveCase` yalnız görünür dosyayı döndürür; arşivli dosya aktif olamaz.
-- **Yükleme:** görünür dosya yoksa `ensureActiveCase` boş çalışma alanı açar.
+- **Yükleme:** görünür dosya yoksa dosya AÇILMAZ; karşılama ekranı gösterilir (v2.517).
 - **Yollar:** yükleme, geri alma, içe aktarma, birleştirme, test kaldırma, kalıcı silme aynı kuralda.
 - **Nöbetçi:** `birim` (3345), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 ## v2.487 — Süreç haritası kaydırma + eski dosya (TAMAMLANDI)

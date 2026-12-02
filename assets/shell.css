@@ -321,3 +321,10 @@
     border-top: 0;
   }
 }
+
+
+/* v2.517 — Dar ekranda Dosya menüsü etiketi kısalır: "Dosya işlemleri ▾"
+   720 px'te başlığı ekran dışına itiyordu. Sözcük gizlenir, düğme kalır. */
+@media (max-width: 900px) {
+  .file-menu-extra { display: none; }
+}

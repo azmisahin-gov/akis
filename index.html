@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.516'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.517'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.516">
-  <link rel="stylesheet" href="assets/app.css?v=2.516">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.517">
+  <link rel="stylesheet" href="assets/app.css?v=2.517">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.516">
+  <link rel="stylesheet" href="assets/shell.css?v=2.517">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.516">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.517">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.516"></script>
+  <script type="module" src="assets/app.js?v=2.517"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -162,7 +162,7 @@
             <!-- v2.501 — Dosya işlemleri tek menüde. Düğme kimlikleri korunur;
                  mevcut olay bağları değişmez, yalnız yerleri sadeleşir. -->
             <div class="file-menu-wrap">
-              <button id="fileMenuBtn" class="button button-light button-small file-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu" title="Dosya işlemleri: yeni, paket, birleştir, arşiv">Dosya ▾</button>
+              <button id="fileMenuBtn" class="button button-light button-small file-menu-toggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu" title="Dosya işlemleri: yeni, paket, birleştir, arşiv">Dosya <span class="file-menu-extra">işlemleri</span> ▾</button>
               <div class="file-menu" id="fileMenu" role="menu" aria-label="Dosya işlemleri" hidden>
                 <button id="newCaseBtn" class="file-menu-item" type="button" role="menuitem" title="Yeni dosya" aria-label="Yeni dosya">＋ Yeni dosya</button>
                 <button id="importProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Paketi (.akis) bu bilgisayara EKLE — yeni kopya açar, mevcut dosyalarla birleştirmez">Paketten yükle</button>
@@ -178,10 +178,12 @@
             <h1 id="pageTitle">Genel görünüm</h1>
           </div>
         </div>
-        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="icon-button" id="notebookBtn" title="Çalışma notları (Alt+N) — rapora girmez" aria-label="Çalışma notları" type="button"><span aria-hidden="true">📝</span><span class="nb-count" id="notebookCount" hidden></span></button><button class="button button-light button-small" id="undoBtn" disabled title="Geri al (Ctrl+Z)" type="button">↶ 0</button><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
+        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="icon-button" id="notebookBtn" title="Dosya notları (Alt+N) — rapora girmez" aria-label="Dosya notları" type="button"><span aria-hidden="true">📝</span><span class="nb-count" id="notebookCount" hidden></span></button><button class="button button-light button-small" id="undoBtn" disabled title="İşlem geçmişi (Ctrl+Z)" type="button">↶ 0</button><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
       </header>
 
       <section class="view active" id="view-overview">
+        <div id="landingPanel" class="landing-panel" hidden></div>
+        <div id="draftPanel" class="draft-panel" hidden></div>
         <div class="welcome-row"><div><h2 id="welcomeTitle">Çalışmaya başlayın</h2><p id="welcomeSub">Dosya bilgilerini girin, ses kayıtlarını ekleyin ve inceleme raporunuzu hazırlayın.</p></div><button class="button button-light button-small" id="openCaseDrawer" type="button">✎ Dosya bilgilerini düzenle</button></div>
         <div class="panel delivery-panel" id="deliveryPanel" aria-label="Teslim durumu ve rapor hazırlığı"></div>
         <div class="stat-grid">
@@ -244,7 +246,7 @@
       </section>
 
       <section class="view" id="view-case">
-        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2>Dosya bilgileri ve görevlendirme</h2><p>Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="subtle-pill" id="casePageStatus">—</span></div>
+        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2 id="casePageTitle">Dosya bilgileri ve görevlendirme</h2><p id="casePageLead">Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="panel-head-actions"><span class="subtle-pill" id="casePageStatus">—</span><button type="button" class="button button-primary button-small" id="caseSaveNextBtn" hidden>Kaydet ve devam et</button></span></div>
         <div id="casePageBody"></div>
       </section>
       <section class="view" id="view-evidence">
@@ -259,6 +261,7 @@
             <button type="button" class="button button-light button-small" id="evidenceGoReview">İnceleme ve deşifre →</button>
           </span>
         </div>
+<div id="evidenceGate" class="view-gate-host" hidden></div>
 <section class="panel sources-panel" id="sourcesPanel" aria-labelledby="sourcesPanelTitle">
           <div class="panel-heading">
             <div><div class="eyebrow">KAYNAKLAR</div><h3 id="sourcesPanelTitle">Delil kaynakları ve envanter<span class="info-i" tabindex="0" data-tip="Fizikî materyalden delil paketi yükleyin; fizikî kalem yoksa UYAP/elle dosya ekleyin. Paket yüklenince kalem otomatik bağlanır; aynı cihaz iki kez yazılmaz.">i</span></h3></div>
@@ -304,6 +307,7 @@
             <button type="button" class="button button-light button-small" id="reviewGoEvidence">Deliller ve kaynaklar →</button>
           </span>
         </div>
+        <div id="reviewGate" class="view-gate-host" hidden></div>
         <div class="review-tabs" role="tablist" aria-label="İnceleme bölümleri">
           <button type="button" class="review-tab is-on" data-review-tab="transcript" role="tab" aria-selected="true">Deşifre</button>
           <button type="button" class="review-tab" data-review-tab="questions" role="tab" aria-selected="false">Sorular <span class="review-tab-n" id="reviewQuestionCount">0</span></button>
@@ -462,7 +466,7 @@
         <span class="sb-item" id="sbCase">—</span>
         <span class="sb-sep"></span>
         <span class="sb-item" id="sbDue" title="Son teslim tarihine kalan süre">Teslim: —</span>
-        <span class="sb-item"><b id="sbAudio">0</b> kayıt</span>
+        <span class="sb-item" id="sbAudioWrap"><b id="sbAudio">0</b> kayıt</span>
         <span class="sb-item" id="sbSegmentsWrap"><b id="sbSegments">0</b> bölüm</span>
         <span class="sb-item" id="sbCheckWrap">denetim <b id="sbChecked">%0</b><button type="button" class="sb-pending" id="sbPending" hidden></button></span>
         <span class="sb-spacer"></span>
@@ -510,9 +514,9 @@
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 
   <!-- Dosya bilgileri çekmecesi: form çalışma alanını işgal etmez. -->
-  <aside class="drawer notebook-drawer" id="notebookDrawer" aria-hidden="true" aria-label="Çalışma notları" role="dialog" aria-modal="true">
+  <aside class="drawer notebook-drawer" id="notebookDrawer" aria-hidden="true" aria-label="Dosya notları" role="dialog" aria-modal="true">
     <div class="drawer-head">
-      <div><div class="eyebrow">KİŞİSEL DEFTER</div><h2>Çalışma notları</h2></div>
+      <div><div class="eyebrow">KİŞİSEL DEFTER</div><h2>Dosya notları</h2></div>
       <button class="icon-button drawer-close" id="closeNotebook" aria-label="Kapat" type="button">×</button>
     </div>
     <p class="nb-hint"><b>Kişisel çalışma notu — rapora ve eklerine girmez.</b> Dosyayı incelerken tarih, kişi, iddia ve aklınıza gelenleri buraya yazın. İsterseniz bir notu tek tıkla cevaplanacak sorulara aktarabilirsiniz.</p>

@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.516';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.516';
-import { HELP_HTML } from './help-content.js?v=2.516';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.516';
-import { COMMANDS, commandById } from './commands.js?v=2.516';
-import { createStorage } from './storage/index.js?v=2.516';
-import { createPlatform } from './platform/index.js?v=2.516';
+} from './schema.js?v=2.517';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.517';
+import { HELP_HTML } from './help-content.js?v=2.517';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.517';
+import { COMMANDS, commandById } from './commands.js?v=2.517';
+import { createStorage } from './storage/index.js?v=2.517';
+import { createPlatform } from './platform/index.js?v=2.517';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.516';
+const APP_VERSION = '2.517';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1198,15 +1198,91 @@ function currentCase() {
   if (c && c.id !== appState.activeCaseId) appState.activeCaseId = c.id;
   return c;
 }
-// Görünür dosya yoksa boş bir çalışma alanı açar. Arşivli dosya geri gelmez;
-// arşivdeki veri "Arşiv (N)" penceresinden geri alınır.
-function ensureActiveCase() {
-  const c = currentCase();
-  if (c) return c;
+// v2.517 — DURUM MODELİ (saf; DOM'a yazmaz). Görünümler kapıyı TEK yerden
+// okur: `caseState` → `caseGate` / `nextStep`. Dosya yokken hiçbir dosya
+// kapsamlı sayaç, rapor no veya çıktı gösterilmez.
+function identityComplete(c) {
+  if (!c) return false;
+  const txt = (v) => String(v == null ? '' : v).trim();
+  return !!(
+    txt(c.court) &&
+    txt(c.fileNo) &&
+    txt((c.expert && c.expert.name) || c.expertName) &&
+    txt(c.subject)
+  );
+}
+function hasReviewedSegment(c) {
+  return ((c && c.materials) || []).some((m) => ((m && m.segments) || []).some((s) => isReviewed(s)));
+}
+function caseState(c, opts = {}) {
+  if (!c) return 'none';
+  if (isEmptyCase(c)) return 'draft';
+  if (!identityComplete(c)) return 'draft';
+  const mats = c.materials || [];
+  if (!mats.length) return 'identity';
+  if (!mats.some((m) => (m.segments || []).length)) return 'evidence';
+  if (!hasReviewedSegment(c)) return 'review';
+  // `light`: hazırlık denetimi (500 bölümde pahalı) atlanır. Görünüm
+  // kapıları için 'report' yeterlidir; 'delivered' yalnız çıktı/sonraki adım
+  // kararında gerekir. Tuş yolunda ağır iş yapılmaz (v2.515 kuralı).
+  if (opts.light) return 'report';
+  if (readinessSummary(reportReadiness(c)).blocking > 0) return 'report';
+  return 'delivered';
+}
+// Görünüm kapısı: her görünümün hangi durumdan itibaren açıldığı.
+const CASE_GATE_LEVEL = { overview: 0, process: 0, settings: 0, case: 1, evidence: 2, review: 3, report: 5 };
+const CASE_STATE_RANK = { none: 0, draft: 1, identity: 2, evidence: 3, review: 4, report: 5, delivered: 6 };
+function caseGateReason(view, state) {
+  if (view === 'case') return 'Önce yeni dosya oluşturun veya paketten yükleyin.';
+  if (view === 'evidence') {
+    return state === 'none'
+      ? 'Önce yeni dosya oluşturun veya paketten yükleyin.'
+      : 'Önce dosya künyesini tamamlayın: mahkeme, dosya no, bilirkişi ve konu.';
+  }
+  if (view === 'review') {
+    if (state === 'none') return 'Önce yeni dosya oluşturun veya paketten yükleyin.';
+    if (state === 'draft') return 'Önce dosya künyesini tamamlayın.';
+    return 'Önce en az bir delil kaydı ekleyin.';
+  }
+  if (view === 'report') {
+    if (state === 'none' || state === 'draft') return 'Önce yeni dosya oluşturun ve künyeyi tamamlayın.';
+    if (state === 'identity' || state === 'evidence')
+      return 'Rapor için önce en az bir kaydı çözümleyip bir bölümü kontrol edin.';
+    return 'Rapor hazırlığı tamamlanmadan rapor açılmaz.';
+  }
+  return 'Bu görünüm için önce dosya verisi gerekir.';
+}
+function caseGate(view, c) {
+  const state = caseState(c);
+  const need = CASE_GATE_LEVEL[view];
+  const allowed = need == null ? true : CASE_STATE_RANK[state] >= need;
+  return { allowed, state, reason: allowed ? '' : caseGateReason(view, state) };
+}
+function nextStep(c) {
+  const state = caseState(c);
+  if (state === 'none') return { view: 'overview', label: 'Yeni dosya oluştur', reason: 'Henüz dosya yok.' };
+  if (state === 'draft') return { view: 'case', label: 'Künyeyi tamamla', reason: 'Mahkeme, dosya no, bilirkişi ve konu gerekli.' };
+  if (state === 'identity') return { view: 'evidence', label: 'Delil ekle', reason: 'İnceleme için en az bir kaynak gerekli.' };
+  if (state === 'evidence') return { view: 'review', label: 'Kaydı çözümle ve incele', reason: 'Kayıt eklendi; deşifre henüz yok.' };
+  if (state === 'review') return { view: 'review', label: 'Dinle ve kontrol et', reason: 'Bölümler uzman kontrolü bekliyor.' };
+  if (state === 'report') return { view: 'report', label: 'Rapor hazırlığını tamamla', reason: 'Engelleyen eksikler kapatılmalı.' };
+  return { view: 'report', label: 'Teslim et veya arşivle', reason: 'Rapor hazır.' };
+}
+// Görünür dosya yoksa boş bir çalışma alanı AÇMAZ (v2.517). Yalnız aktif
+// kimliği görünür dosyaya hizalar; dosya yoksa null kalır.
+function syncActiveCase() {
+  const c = pickActiveCase(appState.cases, appState.activeCaseId);
+  appState.activeCaseId = c ? c.id : null;
+  return c;
+}
+// "Yeni dosya" TEK kapısı: boş taslak varsa onu yeniden kullanır; yoksa
+// taze taslak ekler. Kendiliğinden çağrılmaz.
+function createCase() {
+  const cur = currentCase();
+  if (cur && isEmptyCase(cur) && !isArchivedCase(cur)) return cur;
   const fresh = freshCase();
   appState.cases.push(fresh);
   appState.activeCaseId = fresh.id;
-  renderCaseSelect();
   return fresh;
 }
 // v2.487 — Süreç haritası ARŞİVLİ veya eski dosyayı göstermez: aktif dosya
@@ -1427,7 +1503,7 @@ async function undoLast() {
     syncCaseMirrors(c);
     defineCaseMirrors(c);
   }
-  ensureActiveCase();
+  syncActiveCase();
   renderUndoState();
   persist();
   renderCaseSelect();
@@ -1455,8 +1531,8 @@ function renderUndoState() {
   el.textContent = n ? `↶ ${n}` : '↶ 0';
   el.disabled = !n;
   el.title = n
-    ? `Geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}`
-    : 'Geri alınacak işlem yok';
+    ? `İşlem geçmişi — geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}`
+    : 'İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok';
 }
 
 // ---- Çoklu sekme yazma koruması (v2.84) -------------------------------
@@ -1672,7 +1748,9 @@ function freshCase() {
     expert: { name: '', registryNo: '', field: DEFAULT_EXPERT_FIELD },
     team: [],
     report: {
-      date: dateToday(),
+      // v2.517 — Yeni dosya rapor tarihi/no YAZMAZ; bunlar kullanıcı verisidir
+      // ve künye tamamlanınca yazılır. Boş taslak rapor gibi görünmez.
+      date: '',
       methodText: defaultTextFor('methodText'),
       limitationsText: '',
       conclusionText: '',
@@ -1697,8 +1775,7 @@ function freshCase() {
     // kod iç içe alanı kullanmalı; bunlar yalnız eski çağrılar içindir.
     synthetic: false
   };
-  // v2.401 — BELGE KİMLİĞİ: rapor numarası ilk üretimde yazılır.
-  c.report.no = reportNoFor(c);
+  // v2.517 — Rapor no ilk üretimde YAZILMAZ; kimlik tamamlanınca türetilir.
   // v2.394 — YENİ dosya: bölümler önerilen gruplarla gelir (EK-2…). Kullanıcı
   // gereksiz grubu siler; bölümler o zaman rapora döner. Arşivli bölüm girmez.
   // v2.464 — VARSAYILAN GRUP KALDIRILDI: tüm bölümler ANA RAPORDA açık başlar.
@@ -1911,6 +1988,11 @@ function normalizeRescueCases(rawCases) {
   }
   return { cases: ok, failed };
 }
+// Boş kurulumun başlangıç durumu: dosya YOK. Tek kaynak; okuma hatasında
+// kullanılmaz (o yolda veriye dokunulmaz).
+function emptyAppState() {
+  return { cases: [], activeCaseId: null };
+}
 async function loadState() {
   let stored = null;
   let migrated = false;
@@ -1933,7 +2015,7 @@ async function loadState() {
         'Kurtarma kopyası bulundu',
         `Yerel depo boş, ancak ${rescue.cases.length} dosyalık bir kurtarma kopyası var ` +
           `(${rescue.at ? new Date(rescue.at).toLocaleString('tr-TR') : 'zaman bilinmiyor'}). ` +
-          'Bu kopya geri yüklensin mi? "Vazgeç" derseniz boş yeni dosyayla başlanır ve kopya korunur.'
+          'Bu kopya geri yüklensin mi? "Vazgeç" derseniz karşılama ekranıyla başlanır ve kopya korunur.'
       );
       if (ok) {
         const { cases, failed } = normalizeRescueCases(rescue.cases);
@@ -1948,10 +2030,10 @@ async function loadState() {
         }
       }
     }
-    // Gerçekten boş kurulum: ilk dosyayı oluştur.
-    const c = freshCase();
-    appState = { cases: [c], activeCaseId: c.id };
-    persist();
+    // Gerçekten boş kurulum: DOSYA OLUŞTURULMAZ (v2.517). İlk açılış
+    // karşılama ekranıdır; dosya yalnız açık "Yeni dosya" eyleminde açılır.
+    appState = emptyAppState();
+    persist({ touch: false });
     return;
   }
   if (!Array.isArray(stored.cases)) {
@@ -2006,7 +2088,7 @@ async function loadState() {
   }
   // Yalnız arşivli dosya kaldıysa boş çalışma alanı açılır; arşivli dosya
   // aktif gösterilmez (v2.488).
-  ensureActiveCase();
+  syncActiveCase();
   clearLastSnapshot();
   // Dosya AÇMAK düzenleme değildir; `updatedAt` tazelenmez (v2.95).
   persist({ touch: false });
@@ -2339,10 +2421,54 @@ function setReviewTab(tab) {
   if (detail) detail.setAttribute('aria-hidden', hidden);
 }
 function renderEvidencePage() {
+  const c = currentCase();
+  const gate = caseGate('evidence', c);
+  const host = $('#evidenceGate');
+  const panel = $('#sourcesPanel');
+  if (host) {
+    setHidden(host, gate.allowed);
+    host.innerHTML = gate.allowed
+      ? ''
+      : gatePanelHtml(
+          'Deliller henüz açılmadı',
+          gate.reason,
+          gate.state === 'none'
+            ? '<button type="button" class="button button-primary button-small" data-landing-action="new">Yeni dosya oluştur</button>'
+            : '<button type="button" class="button button-primary button-small" data-landing-action="case">Künyeyi tamamla</button>'
+        );
+  }
+  setHidden(panel, !gate.allowed);
+  if (!gate.allowed) return;
   renderSourceSummary();
   renderDelilInventory();
 }
 function renderReviewPage(tab) {
+  const c = currentCase();
+  const gate = caseGate('review', c);
+  const host = $('#reviewGate');
+  const tabs = $('#view-audio > .review-tabs');
+  const records = $('#reviewRecordsPanel');
+  const detail = $('#reviewDetailPanel');
+  const questions = $('#view-audio > .review-questions');
+  if (host) {
+    setHidden(host, gate.allowed);
+    host.innerHTML = gate.allowed
+      ? ''
+      : gatePanelHtml(
+          'İnceleme henüz açılmadı',
+          gate.reason,
+          gate.state === 'identity'
+            ? '<button type="button" class="button button-primary button-small" data-command="view.evidence">Delil ekle</button>'
+            : '<button type="button" class="button button-primary button-small" data-landing-action="case">Dosyaya git</button>'
+        );
+  }
+  if (!gate.allowed) {
+    for (const el of [tabs, records, detail, questions]) setHidden(el, true);
+    return;
+  }
+  setHidden(records, false);
+  setHidden(detail, false);
+  setHidden(tabs, false);
   setReviewTab(tab || reviewTab);
   populateQuestionsForm();
   // Gizli görünümde çizilen tuvalin genişliği 0'dır; görünür olduktan sonra
@@ -2372,6 +2498,14 @@ function switchView(name) {
     name = 'review';
     wantTab = 'questions';
   }
+  // v2.517 — GÖRÜNÜM KAPISI tek yerden okunur. Kapalı görünüm açılmaz;
+  // neden söylenir ve Özet'e dönülür.
+  const gate = caseGate(name, currentCase());
+  if (!gate.allowed) {
+    showToast(gate.reason, true);
+    name = 'overview';
+    wantTab = '';
+  }
   const view = viewById(name);
   // Görünüm DOM kabuğu `domId` ile ayrılabilir: İnceleme, deşifre yerleşiminin
   // tek kaynağı olan `#view-audio` kimliğini korur.
@@ -2392,7 +2526,7 @@ function switchView(name) {
   document.body.dataset.view = name;
   // Başlık ve üst etiket TEK KAYNAKTAN: assets/views.js. Sabit numara yok;
   // numara yalnız süreç aşamalarında (1–8) kullanılır.
-  $('#pageTitle').textContent = view ? view.title : 'AKİS';
+  applyStateTitle(name);
   $('#topEyebrow').textContent = view ? view.eyebrow : 'ÇALIŞMA ALANI';
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
   if (name === 'process') renderProcess(processCase(), true);
@@ -2415,23 +2549,96 @@ function switchView(name) {
   flushOverviewRefresh();
 }
 
+// v2.517 — GÖRÜNÜM KAPISI: dosya kapsamlı görünümler durum modelinden
+// okunur. Ray düğmesi pasifleşir ve nedeni yazılır; kendi kapısını yazan
+// ikinci bir yer yoktur.
+function renderRailGates(c) {
+  // Durum BİR kez hesaplanır: 500 bölümlü dosyada her görünüm için hazırlık
+  // denetimini yeniden çalıştırmak tuş yolunu yavaşlatırdı (v2.515 kuralı).
+  const state = caseState(c, { light: true });
+  const rank = CASE_STATE_RANK[state];
+  for (const v of VIEWS) {
+    const btn = document.querySelector(`#railNav [data-view="${v.id}"]`);
+    if (!btn) continue;
+    const need = CASE_GATE_LEVEL[v.id];
+    const allowed = need == null || rank >= need;
+    btn.disabled = !allowed;
+    btn.title = allowed ? v.title : caseGateReason(v.id, state);
+  }
+}
+// Çıktı kapısı: hazırlık engeli varken UDF/DOCX kapalıdır (v2.517).
+function exportGateInfo(c) {
+  if (!c)
+    return { allowed: false, reason: 'Dosya seçilmedi. Önce yeni dosya oluşturun veya paketten yükleyin.' };
+  const state = caseState(c, { light: true });
+  if (CASE_STATE_RANK[state] < CASE_STATE_RANK.report)
+    return { allowed: false, reason: 'Önce en az bir kaydı çözümleyip bir bölümü kontrol edin.' };
+  const r = readinessSummary(reportReadiness(c));
+  if (r.blocking > 0)
+    return { allowed: false, reason: `Önce engelleyen ${r.blocking} eksik giderilmeli (Rapor → Kontrol).` };
+  return { allowed: true, reason: '' };
+}
+function updateExportGate(c) {
+  const info = exportGateInfo(c);
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2']) {
+    const b = $(sel);
+    if (!b) continue;
+    if (b.dataset.gateTitle == null) b.dataset.gateTitle = b.title || '';
+    b.disabled = !info.allowed;
+    b.title = info.allowed ? b.dataset.gateTitle : info.reason;
+  }
+}
+function renderShellGates(c) {
+  const noData = !c || isEmptyCase(c);
+  const exp = $('#exportProjectBtn');
+  if (exp) {
+    exp.disabled = noData;
+    exp.title = noData
+      ? 'Paket oluşturmak için önce dosya verisi girin.'
+      : 'Paket (.akis) oluştur — yalnız bu dosya veya tüm dosyalar; ses kayıtları dâhil';
+  }
+  const merge = $('#mergeProjectBtn');
+  if (merge) {
+    merge.disabled = noData;
+    merge.title = noData
+      ? 'Birleştirmek için önce dosya verisi girin.'
+      : 'Başka bir bilirkişinin gönderdiği .akis paketini BU dosyayla BİRLEŞTİR — kopya açmaz, çakışmaları gösterir';
+  }
+  setHidden($('#notebookBtn'), !c);
+  setHidden($('#undoBtn'), !c);
+  // Çıktı kapısı yalnız rapor yüzeyinde/veri yokken hesaplanır: hazırlık
+  // denetimi 500 bölümde pahalıdır ve özet tazelemesinde her tuşta gerekmez.
+  const activeView = (document.body && document.body.dataset && document.body.dataset.view) || '';
+  if (!c || activeView === 'report') updateExportGate(c);
+  renderRailGates(c);
+  renderBackupState();
+}
 function renderCaseSelect() {
   const sel = $('#caseSelect');
   // ARŞİVLİ DOSYALAR SEÇİCİDE GÖRÜNMEZ (v2.107): çalışma alanı sade kalır.
   // Verileri SİLİNMEZ; "Arşiv (N)" düğmesinden geri alınır.
   const shown = visibleCases(appState.cases);
   // Aktif dosya arşivlenmişse seçici boş görünmesin: ilk görünür dosyaya geç.
-  // Görünür dosya yoksa aktif kimlik temizlenir; ensureActiveCase boş dosya açar.
+  // Görünür dosya yoksa aktif kimlik temizlenir; dosya kendiliğinden açılmaz (v2.517).
   if (!shown.length) appState.activeCaseId = null;
   else if (!shown.some((c) => c.id === appState.activeCaseId)) appState.activeCaseId = shown[0].id;
-  sel.innerHTML = shown
-    .map((c) => {
-      // BOŞ TASLAK "dosya" gibi görünmez (v2.109): kayda yazılmadığı için
-      // zaten dosya değildir. Kullanıcı "ilk açılış boş" görür.
-      const label = isEmptyCase(c) ? '— Yeni dosya —' : caseDisplayName(c);
-      return `<option value="${esc(c.id)}" ${c.id === appState.activeCaseId ? 'selected' : ''}>${esc(label)}</option>`;
-    })
-    .join('');
+  if (sel) {
+    if (!shown.length) {
+      // S0: dosya yok. Seçici eylem gibi görünmez; ayrı "Yeni dosya" vardır.
+      sel.disabled = true;
+      sel.innerHTML = '<option value="" selected>Dosya seçilmedi</option>';
+      sel.setAttribute('aria-label', 'Dosya seçilmedi — yeni dosya oluşturun');
+    } else {
+      sel.disabled = false;
+      sel.setAttribute('aria-label', 'Çalışma dosyası');
+      sel.innerHTML = shown
+        .map((c) => {
+          // Taslakta ham kısa kimlik gösterilmez (v2.517); dosya no varsa görünür.
+          return `<option value="${esc(c.id)}" ${c.id === appState.activeCaseId ? 'selected' : ''}>${esc(caseDisplayName(c))}</option>`;
+        })
+        .join('');
+    }
+  }
   const archivedCount = (appState.cases || []).filter(isArchivedCase).length;
   const btn = $('#archiveBtn');
   if (btn) {
@@ -2443,6 +2650,7 @@ function renderCaseSelect() {
         ? 'Arşivde dosya yok. Arşivlenen dosyalar burada saklanır; verileri silinmez.'
         : `Arşivde ${archivedCount} dosya var. Aç, geri al veya (iki onayla) kalıcı sil.`;
   }
+  renderShellGates(currentCase());
 }
 const CASE_FIELDS = [
   'reportType',
@@ -2512,6 +2720,9 @@ function populateCaseForm() {
   // kalır; aksi hâlde "boş taslak kayda yazılmaz" kuralı (v2.109) bozulurdu.
   const ad = $('#assignmentDate');
   if (ad && !ad.value) ad.value = dateToday();
+  // v2.517 — Rapor tarihi modelde boş başlar; formda görünür varsayılan bugün.
+  const rd = $('#reportDate');
+  if (rd && !rd.value) rd.value = dateToday();
   updateDueDateHint(c);
   applyRoleLabels(c.reportType);
   renderTeam();
@@ -4073,9 +4284,23 @@ function renderCasePage(c) {
   const host = $('#casePageBody');
   if (!host) return;
   const status = $('#casePageStatus');
+  const draft = !!c && caseState(c, { light: true }) === 'draft';
+  const titleEl = $('#casePageTitle');
+  const leadEl = $('#casePageLead');
+  const saveBtn = $('#caseSaveNextBtn');
+  if (titleEl) titleEl.textContent = draft ? 'Yeni dosya' : 'Dosya bilgileri ve görevlendirme';
+  if (leadEl)
+    leadEl.textContent = draft
+      ? 'Künyeyi doldurun ve “Kaydet ve devam et” ile delil adımına geçin.'
+      : 'Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.';
+  const showSave = !!c && (draft || caseState(c) === 'identity');
+  setHidden(saveBtn, !showSave);
   if (!c) {
     if (status) status.textContent = '—';
-    host.innerHTML = '<div class="empty-state"><b>Dosya yok</b><span>Yeni dosya açın veya paketten yükleyin.</span></div>';
+    host.innerHTML =
+      '<div class="empty-state"><b>Dosya seçilmedi</b><span>Yeni dosya oluşturun veya paketten yükleyin.</span>' +
+      '<div class="landing-actions"><button type="button" class="button button-primary button-small" data-landing-action="new">Yeni dosya oluştur</button>' +
+      '<button type="button" class="button button-light button-small" data-landing-action="import">Paketten yükle</button></div></div>';
     return;
   }
   if (status) status.textContent = caseDisplayName(c);
@@ -4185,7 +4410,7 @@ function processMapStages(c) {
       ...m,
       status,
       done: !!st.done,
-      blocked: /^(Eksik|Engel)/.test(String(status)),
+      blocked: /^(Gerekli|Hazırlık)/.test(String(status)),
       current: !!firstOpen && firstOpen.n === m.n,
       target: st.target || m.target
     };
@@ -4238,8 +4463,13 @@ function processHeroHtml(c) {
 
 function renderProcessStatus(c) {
   if (!c) {
+    // S0: ilerleme sayısı yok; "Eksik/Engel" dili de yok (v2.517).
     const emptyPill = $('#processProgress');
-    if (emptyPill) emptyPill.textContent = '0/8 tamam';
+    if (emptyPill) emptyPill.textContent = 'Başlangıç';
+    const emptyWrap = $('#processProgressWrap');
+    if (emptyWrap) emptyWrap.setAttribute('aria-valuenow', '0');
+    const emptyBar = $('#processProgressBar');
+    if (emptyBar) emptyBar.style.width = '0%';
     const emptyHero = $('#processHero');
     if (emptyHero) emptyHero.innerHTML = processHeroHtml(null);
     return;
@@ -4276,7 +4506,7 @@ function renderProcess(c, force) {
       body.dataset.caseId = id;
       body.innerHTML = c
         ? processMapHtml(c)
-        : '<div class="empty-state"><b>Dosya yok</b><span>Yeni dosya açın veya paketten yükleyin; süreç burada başlar.</span></div>';
+        : `<div class="empty-state"><div class="empty-symbol">◈</div><b>Buradan başlayın</b><span>Yeni dosya oluşturun veya paketten yükleyin; süreç burada başlar.</span><div class="landing-actions"><button type="button" class="button button-primary button-small" data-landing-action="new">Yeni dosya oluştur</button><button type="button" class="button button-light button-small" data-landing-action="import">Paketten yükle</button></div></div>`;
     }
   }
   renderProcessStatus(c);
@@ -4328,7 +4558,7 @@ function flowSteps(c) {
   const deliveryOk = letterReady && !!(String(uy.at || '').trim() || String(uy.portalNo || '').trim());
   const archived = isArchivedCase(c);
   return [
-    { n: 1, status: identityMissing ? `Eksik: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
+    { n: 1, status: identityMissing ? `Gerekli: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
     { n: 2, status: physicalOk ? 'Teslim alındı' : uyapCount ? `${uyapCount} UYAP kaydı` : 'Bekliyor', done: sourceOk, target: physicalOk ? 'physical' : 'evidence' },
     { n: 3, status: openingOk ? `${pf.items.length} materyal` : (!physicalOk && uyapCount ? 'Gerekmiyor (UYAP)' : 'Bekliyor'), done: openingDone, target: 'opening' },
     { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : (uyapCount ? 'UYAP erişimi' : 'Bekliyor'), done: acqDone, target: 'evidence' },
@@ -4340,7 +4570,7 @@ function flowSteps(c) {
       done: analysisOk,
       target: 'audio'
     },
-    { n: 6, status: reportOk ? 'Hazır' : `Engel: ${ready.blocking}`, done: reportOk, target: 'report' },
+    { n: 6, status: reportOk ? 'Hazır' : `Hazırlık: ${ready.blocking}`, done: reportOk, target: 'report' },
     {
       n: 7,
       status: deliveryOk ? 'Tamamlandı' : letterReady ? 'Üst yazı hazır' : 'Bekliyor',
@@ -4363,7 +4593,7 @@ function renderFlowSteps(c) {
     if (btn) {
       btn.classList.toggle('is-done', !!st.done);
       btn.classList.toggle('is-current', st === current);
-      btn.classList.toggle('is-blocked', /^(Eksik|Engel)/.test(String(st.status || '')));
+      btn.classList.toggle('is-blocked', /^(Gerekli|Hazırlık)/.test(String(st.status || '')));
       btn.setAttribute('data-flow-target', st.target);
       if (st === current) btn.setAttribute('aria-current', 'step');
       else btn.removeAttribute('aria-current');
@@ -4376,11 +4606,137 @@ function renderFlowSteps(c) {
   const bar = $('#flowProgressBar');
   if (bar) bar.style.width = `${Math.round((done / 8) * 100)}%`;
 }
+// v2.517 — Özet üç moddan birini gösterir: karşılama (dosya yok), taslak
+// (künye eksik) ve pano (dosya verisi var). Dosya kapsamlı paneller yalnız
+// panoda çizilir; S0'da sayaç/teslim/rapor no görünmez.
+const OVERVIEW_DASHBOARD_SELECTORS = ['.welcome-row', '#deliveryPanel', '.stat-grid', '.content-grid', '.recent-panel', '#workloadPanel'];
+// `hidden` özniteliği bazı bileşenlerde display kuralıyla eziliyor (ör.
+// .welcome-row { display:flex }). Görünürlüğü KESİN yapmak için satır içi
+// display de yazılır; kaldırırken boşaltılır (CSS yeniden devralır).
+function setHidden(el, hidden) {
+  if (!el) return;
+  el.hidden = !!hidden;
+  el.style.display = hidden ? 'none' : '';
+}
+function setOverviewMode(mode) {
+  setHidden($('#landingPanel'), mode !== 'landing');
+  setHidden($('#draftPanel'), mode !== 'draft');
+  for (const sel of OVERVIEW_DASHBOARD_SELECTORS) setHidden($(sel), mode !== 'dashboard');
+}
+function gatePanelHtml(title, reason, action) {
+  return (
+    `<div class="panel view-gate-panel" role="status">` +
+    `<div class="view-gate-icon" aria-hidden="true">▤</div>` +
+    `<div><b>${esc(title)}</b><p>${esc(reason)}</p></div>` +
+    (action || '') +
+    `</div>`
+  );
+}
+function landingHtml() {
+  const archived = (appState.cases || []).filter(isArchivedCase).length;
+  const recents = visibleCases(appState.cases).filter((c) => !isEmptyCase(c));
+  return (
+    `<div class="panel landing-hero">` +
+    `<div class="eyebrow">BAŞLANGIÇ</div>` +
+    `<h2>AKİS’e hoş geldiniz</h2>` +
+    `<p>Henüz dosya yok. Yeni bir inceleme dosyası oluşturun veya daha önce oluşturduğunuz paketi yükleyin. ` +
+    `Dosya açılmadan hiçbir rapor, sayaç veya çıktı üretilmez.</p>` +
+    `<div class="landing-actions">` +
+    `<button type="button" class="button button-primary" data-landing-action="new">Yeni dosya oluştur</button>` +
+    `<button type="button" class="button button-light" data-landing-action="import">Paketten yükle</button>` +
+    (archived ? `<button type="button" class="button button-light" data-landing-action="archive">Arşivi aç (${archived})</button>` : '') +
+    `</div></div>` +
+    `<div class="panel landing-recents"><div class="panel-heading"><div><div class="eyebrow">SON DOSYALAR</div><h3>Bu bilgisayardaki dosyalar</h3></div></div>` +
+    (recents.length
+      ? recents
+          .map(
+            (c) =>
+              `<button type="button" class="quick-action" data-landing-case="${esc(c.id)}"><span class="quick-icon">▤</span><span><b>${esc(caseDisplayName(c))}</b><small>${esc(c.court || 'Mahkeme girilmedi')} · ${(c.materials || []).length} kayıt</small></span><span>›</span></button>`
+          )
+          .join('')
+      : `<p class="drawer-note">Bu bilgisayarda kayıtlı dosya yok. Yeni dosya oluşturarak başlayın.</p>`) +
+    `</div>`
+  );
+}
+function renderLanding() {
+  setOverviewMode('landing');
+  const host = $('#landingPanel');
+  if (host) host.innerHTML = landingHtml();
+}
+function renderDraftOverview(c) {
+  setOverviewMode('draft');
+  const host = $('#draftPanel');
+  if (!host) return;
+  const missing = caseMissingItems(c).filter((x) => ['court', 'fileNo', 'expert', 'subject'].includes(x.key));
+  host.innerHTML =
+    `<div class="panel draft-hero">` +
+    `<div class="eyebrow">YENİ DOSYA</div><h2>Künyeyi tamamlayın</h2>` +
+    `<p>Dosya oluşturuldu ancak resmî rapor için gerekli künye henüz eksik. ` +
+    `Aşağıdaki bilgiler girilmeden delil, inceleme ve rapor adımları açılmaz.</p>` +
+    (missing.length
+      ? `<ul class="draft-missing">${missing.map((x) => `<li>${esc(x.label)}</li>`).join('')}</ul>`
+      : `<p class="drawer-note">Künye tamam görünüyor.</p>`) +
+    `<div class="landing-actions"><button type="button" class="button button-primary" data-landing-action="case">Künyeyi tamamla</button></div></div>`;
+}
+function applyStateTitle(viewId) {
+  const v = viewById(viewId);
+  if (!v) return;
+  const st = caseState(currentCase(), { light: true });
+  const title =
+    viewId === 'overview'
+      ? st === 'none'
+        ? 'Başlangıç'
+        : st === 'draft'
+          ? 'Yeni dosya'
+          : v.title
+      : viewId === 'case' && st === 'draft'
+        ? 'Yeni dosya'
+        : v.title;
+  const el = $('#pageTitle');
+  if (el) el.textContent = title;
+}
+function startNewCase() {
+  const c = createCase();
+  persist();
+  renderCaseSelect();
+  populateCaseForm();
+  populateQuestionsForm();
+  renderOverview();
+  renderAudioList();
+  switchView('case');
+  focusCaseField('#court');
+}
+function selectCaseById(id) {
+  const c = (appState.cases || []).find((x) => x.id === id);
+  if (!c) return;
+  appState.activeCaseId = c.id;
+  persist();
+  renderCaseSelect();
+  populateCaseForm();
+  populateQuestionsForm();
+  renderOverview();
+  renderAudioList();
+  switchView('overview');
+}
 function renderOverview() {
   refreshSampleAction();
-  // Görünür dosya yoksa boş çalışma alanı açılır; arşivli dosya gösterilmez.
-  const c = ensureActiveCase();
-  if (!c) return;
+  const c = syncActiveCase();
+  renderStatusBar();
+  refreshNotebookBadge();
+  renderShellGates(c);
+  const activeView = (document.body && document.body.dataset && document.body.dataset.view) || 'overview';
+  applyStateTitle(activeView);
+  if (!c) {
+    renderLanding();
+    if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(processCase());
+    return;
+  }
+  if (caseState(c, { light: true }) === 'draft') {
+    renderDraftOverview(c);
+    if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(processCase());
+    return;
+  }
+  setOverviewMode('dashboard');
   $('#welcomeTitle').textContent = c.court || 'Çalışmaya başlayın';
   $('#welcomeSub').textContent = c.fileNo
     ? `Dosya: ${c.fileNo} · ${c.subject || 'İnceleme konusu henüz girilmedi.'}`
@@ -4417,19 +4773,38 @@ function renderOverview() {
 // Genel görünüm sayfasındaki tekrarın yerini alır.
 function renderStatusBar() {
   const c = currentCase();
-  if (!c) return;
-  const mats = c.materials || [];
-  const segs = mats.flatMap((m) => m.segments || []);
-  const checked = segs.filter((s) => isReviewed(s)).length;
-  const pct = segs.length ? Math.round((checked / segs.length) * 100) : 0;
   const set = (sel, val) => {
     const el = $(sel);
     if (el) el.textContent = val;
   };
+  const show = (sel, on) => setHidden($(sel), !on);
+  // S0 (v2.517): dosya kapsamlı sayaçlar gizlenir; yalnız dosya durumu ve
+  // model bilgisi kalır. "Dava" değil "Dosya" dili kullanılır.
+  if (!c) {
+    set('#sbCase', 'Dosya seçilmedi');
+    for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap']) show(sel, false);
+    set('#sbPending', '');
+    const modelEl = $('#sbModel');
+    if (modelEl) {
+      if (loadedModelId) {
+        modelEl.textContent = `${modelShortName(loadedModelId)} · ${asrPipeline && asrPipeline.__device === 'webgpu' ? 'GPU' : 'CPU'}`;
+        modelEl.classList.remove('none');
+      } else {
+        modelEl.textContent = 'model yüklenmedi';
+        modelEl.classList.add('none');
+      }
+    }
+    return;
+  }
+  for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap']) show(sel, true);
+  const mats = c.materials || [];
+  const segs = mats.flatMap((m) => m.segments || []);
+  const checked = segs.filter((s) => isReviewed(s)).length;
+  const pct = segs.length ? Math.round((checked / segs.length) * 100) : 0;
   set(
     '#sbCase',
     [c.fileNo, c.court].filter(Boolean).join(' · ') ||
-      (isEmptyCase(c) ? 'Henüz dosya yok — bilgi girin veya içe aktarın' : 'Yeni inceleme dosyası')
+      (isEmptyCase(c) ? 'Taslak dosya — künyeyi tamamlayın' : 'Dosya bilgisi girilmedi')
   );
   set('#sbAudio', String(mats.length));
   set('#sbSegments', String(segs.length));
@@ -21130,9 +21505,41 @@ function renderPrintChrome(c) {
   if (hdr) hdr.innerHTML = '';
   if (ftr) ftr.textContent = '';
 }
+// v2.517 — Rapor kapısı: dosya/inceleme yokken rapor çizilmez; çıktı düğmeleri
+// kapalıdır ve gerekçe görünür. Boş dosyada "RAPOR NO" üretilmez.
+function renderReportGate(c, gate) {
+  updateExportGate(c || null);
+  const preview = $('#reportPreview');
+  if (preview)
+    preview.innerHTML = gatePanelHtml(
+      'Rapor henüz açılmadı',
+      (gate && gate.reason) || 'Dosya seçilmedi. Önce yeni dosya oluşturun veya paketten yükleyin.',
+      ''
+    );
+  const letter = $('#letterPreview');
+  if (letter) letter.innerHTML = '';
+  const warning = $('#reportWarning');
+  if (warning) {
+    warning.classList.remove('show');
+    warning.innerHTML = '';
+  }
+  const sections = $('#reportSections');
+  if (sections) sections.innerHTML = '';
+  const skel = $('#reportSkeletonCount');
+  if (skel) skel.textContent = '';
+  const status = $('#reportStatus');
+  if (status) status.textContent = 'Rapor kapalı';
+}
 function renderReport() {
   const c = currentCase();
-  if (!c) return;
+  if (!c) return renderReportGate(null, null);
+  const gate = caseGate('report', c);
+  // Kapı yalnız GÖRÜNÜR rapor yüzeyinde uygulanır: üç çıktı üreticisi
+  // (HTML/DOCX/UDF) aynı metni vermeye devam eder; kullanıcı kapalı görünümü
+  // hiç açamaz (ray pasif + switchView kapısı).
+  const visible = !!(document.body && document.body.dataset && document.body.dataset.view === 'report');
+  if (!gate.allowed && visible) return renderReportGate(c, gate);
+  updateExportGate(c);
   applyDocumentTitle(c);
   const embToggle = $('#reportEmbeddedToggle');
   if (embToggle) embToggle.checked = !!(c.report && c.report.includeEmbedded);
@@ -23421,6 +23828,9 @@ function reportNoYear(c) {
 function reportNoFor(c) {
   const stored = String((c && c.report && c.report.no) || '').trim();
   if (stored) return stored;
+  // v2.517 — Rapor no yalnız dosya/rapor verisi varken türetilir. Boş taslak
+  // resmî belge kimliği taşımaz; kimlik tamamlanmadan numara yazılmaz.
+  if (!c || isEmptyCase(c) || !identityComplete(c)) return '';
   // Kısa kimlik bazen tire içerebilir (uid: zaman-rastgele). Rapor no
   // ALFANÜMERİK olmalı; tire/özel karakter atılır (v2.403'te ölçülen nadir hata).
   const short = caseShortId(c)
@@ -23447,8 +23857,12 @@ function reportChrome(c) {
 // kimlik (aynı adlı iki dosya birbirinden ayrılabilsin).
 function caseDisplayName(c) {
   if (!c) return '';
+  // v2.517 — Ham kısa kimlik ekranda görünmez. Dosya numarası kullanıcı
+  // verisidir ve görünür; kimliksiz taslak "Taslak dosya" olarak anılır.
+  if (isEmptyCase(c)) return 'Taslak dosya';
   const no = String(c.fileNo || '').trim();
   if (no) return no;
+  if (!identityComplete(c)) return 'Taslak dosya';
   const nm = String(c.name || '').trim() || 'Yeni inceleme dosyası';
   const short = caseShortId(c);
   return short ? `${nm} #${short}` : nm;
@@ -23507,6 +23921,9 @@ function backupState() {
 function renderBackupState() {
   const el = $('#backupState');
   if (!el) return;
+  // v2.517 — Paket hatırlatması dosya kapsamlıdır; S0'da görünmez.
+  const c = currentCase();
+  setHidden(el, !c || isEmptyCase(c));
   const st = backupState();
   el.textContent = st.text;
   el.className = 'backup-state ' + st.level;
@@ -23998,7 +24415,7 @@ async function importArchive(zip, arch) {
   // dosya gelen dosyaya çekilir. v2.101'de boş dosya kalıyor, ekran
   // "toplamda üç kayıt" gösteriyordu.
   appState.cases = dropEmptyCases(appState.cases).cases;
-  ensureActiveCase();
+  syncActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -24095,7 +24512,7 @@ async function importProject(file) {
   appState.activeCaseId = c.id;
   // Boş çalışma alanı (veri içermiyor) yeni dosyanın yanında bırakılmaz.
   appState.cases = dropEmptyCases(appState.cases).cases;
-  ensureActiveCase();
+  syncActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -24159,7 +24576,7 @@ async function removeSamples() {
   if (ids.has(appState.activeCaseId)) {
     appState.activeCaseId = (visibleCases(appState.cases)[0] || {}).id || null;
   }
-  ensureActiveCase();
+  syncActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -24317,7 +24734,10 @@ function refreshNotebookBadge() {
     badge.hidden = !n;
   }
   const btn = $('#notebookBtn');
-  if (btn) btn.title = `Çalışma notları (Alt+N) — ${n} not · rapora girmez`;
+  if (btn) {
+    btn.title = `Dosya notları (Alt+N) — ${n} not · rapora girmez`;
+    btn.setAttribute('aria-label', 'Dosya notları');
+  }
 }
 function notebookTimeText(iso) {
   const v = String(iso || '');
@@ -24787,6 +25207,21 @@ function setupEvents() {
     if (!el) return;
     if (runCommand(el.dataset.command)) e.preventDefault();
   });
+  // v2.517 — Karşılama/taslak ekranındaki eylemler (tek delegasyon).
+  document.addEventListener('click', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-landing-action],[data-landing-case]') : null;
+    if (!el) return;
+    e.preventDefault();
+    if (el.dataset.landingCase) return selectCaseById(el.dataset.landingCase);
+    const action = el.dataset.landingAction;
+    if (action === 'new') startNewCase();
+    else if (action === 'import') $('#importProjectInput').click();
+    else if (action === 'archive') $('#archiveBtn').click();
+    else if (action === 'case') {
+      switchView('case');
+      focusCaseField('#court');
+    }
+  });
   // v2.501 — Dosya menüsü: aç/kapat, dışarı tıklama, Esc, ok tuşları.
   const fileMenu = $('#fileMenu');
   const fileMenuBtn = $('#fileMenuBtn');
@@ -24852,30 +25287,27 @@ function setupEvents() {
     switchView('case');
     focusCaseField('#court');
   });
-  $('#newCaseBtn').addEventListener('click', () => {
-    const c = freshCase();
-    // Zaten boş bir çalışma alanı varsa yenisini eklemek "hayalet dosya"
-    // biriktirir (seçicide birden çok adsız kayıt). Boş kayıt yeni dosyayla
-    // DEĞİŞTİRİLİR; veri taşıyan kayıtlara dokunulmaz.
-    const cur = currentCase();
-    const replaced = cur && isEmptyCase(cur);
-    if (replaced) {
-      const i = appState.cases.findIndex((x) => x.id === cur.id);
-      if (i >= 0) appState.cases.splice(i, 1);
-    }
-    appState.cases.push(c);
-    appState.activeCaseId = c.id;
-    persist();
-    renderCaseSelect();
-    populateCaseForm();
-    populateQuestionsForm();
-    renderOverview();
-    renderAudioList();
-    switchView('case');
-    focusCaseField('#court');
-  });
+  // v2.517 — "Yeni dosya" TEK kapı: createCase boş taslağı yeniden kullanır.
+  $('#newCaseBtn').addEventListener('click', startNewCase);
   $('#casePageBody').addEventListener('input', readCaseForm);
   $('#casePageBody').addEventListener('change', readCaseForm);
+  // v2.517 — "Kaydet ve devam et": künye tamamsa Deliller'e geçer; eksikse
+  // kaydeder ve hangi bilgilerin gerektiğini söyler.
+  $('#caseSaveNextBtn')?.addEventListener('click', () => {
+    const c = currentCase();
+    if (!c) return;
+    readCaseForm();
+    persist();
+    if (identityComplete(c)) {
+      showToast('Künye kaydedildi. Delil kaynaklarını ekleyin.');
+      switchView('evidence');
+      return;
+    }
+    const missing = caseMissingItems(c).filter((x) => ['court', 'fileNo', 'expert', 'subject'].includes(x.key));
+    showToast(`Künye kaydedildi. Gerekli bilgi: ${missing.map((x) => x.label).join(', ')}`, true);
+    const first = missing[0] && missing[0].key;
+    focusCaseField(first === 'expert' ? '#expertName' : first ? `#${first}` : '#court');
+  });
   // SON TESLİM (v2.312): süreye göre hesapla — elle yazılmış işareti kaldırır.
   $('#dueDateAutoBtn')?.addEventListener('click', () => {
     const c = currentCase();
@@ -26676,8 +27108,15 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (btn.dataset.mode === 'remove') removeSamples();
     else loadSamples();
   });
-  $('#downloadDocxBtn').addEventListener('click', () => makeDocx().catch((e) => showToast(e.message)));
-  $('#downloadUdfBtn').addEventListener('click', () => makeUdf().catch((e) => showToast(e.message)));
+  // v2.517 — Çıktı kapısı: hazırlık engeli varken UDF/DOCX indirilmez; neden
+  // görünür. Düğme pasif olsa da klavye/komut yolunda kapı tekrar okunur.
+  const guardExport = (fn) => () => {
+    const info = exportGateInfo(currentCase());
+    if (!info.allowed) return showToast(info.reason, true);
+    fn().catch((e) => showToast(e.message));
+  };
+  $('#downloadDocxBtn').addEventListener('click', guardExport(() => makeDocx()));
+  $('#downloadUdfBtn').addEventListener('click', guardExport(() => makeUdf()));
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
   $$('#reportDocs [data-report-doc]').forEach((b) =>
@@ -27656,7 +28095,11 @@ window.addEventListener('resize', () => {
 });
 $('#reportBackBtn').addEventListener('click', () => setReportFull(false));
 $('#reportPrintBtn').addEventListener('click', () => window.print());
-$('#reportUdfBtn2').addEventListener('click', () => makeUdf().catch((e) => showToast(e.message)));
+$('#reportUdfBtn2').addEventListener('click', () => {
+  const info = exportGateInfo(currentCase());
+  if (!info.allowed) return showToast(info.reason, true);
+  makeUdf().catch((e) => showToast(e.message));
+});
 $('#drawerBackdrop').addEventListener('click', () => {
   setSettingsDrawer(false);
   setCaseDrawer(false);
@@ -28244,7 +28687,7 @@ async function purgeCaseById(id) {
   const mediaResult = await purgeCaseMedia(c);
   appState.cases = (appState.cases || []).filter((x) => x.id !== id);
   if (appState.activeCaseId === id) appState.activeCaseId = (visibleCases(appState.cases)[0] || {}).id || null;
-  ensureActiveCase();
+  syncActiveCase();
   persist();
   renderCaseSelect();
   populateCaseForm();
@@ -28372,11 +28815,11 @@ function renderUsage() {
     }
     // KISA görünen metin (v2.105): uzun etiket üst barda başlığı eziyordu.
     // Tam ayrıntı `title` ipucunda; görünen metin tek satırda kalmalı.
-    el.textContent = `Dava: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · kota bilinmiyor`;
+    el.textContent = `Depolama: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · kota bilinmiyor`;
     el.className = 'usage-state';
     el.title =
       'Tarayıcı bu ortamda kota bilgisi vermiyor (gizli mod olabilir).\n' +
-      `Dava verisi: ${fmtBytesShort(dataBytes)}\nİndirilen modeller: ${fmtBytesShort(modelBytes)}\n` +
+      `Dosya verisi: ${fmtBytesShort(dataBytes)}\nİndirilen modeller: ${fmtBytesShort(modelBytes)}\n` +
       'Veriler yine kaydedilir; paket oluşturmayı ihmal etmeyin.';
     return;
   }
@@ -28384,16 +28827,16 @@ function renderUsage() {
   // KISA görünen metin (v2.105): "Dava verisi: … · Model: … · Kota: … (%n)"
   // 302px yer kaplıyordu ve üst barda başlığı sıkıştırıyordu. Yüzde, dolu olma
   // oranını tek başına anlatır; tam sayılar title ipucunda.
-  el.textContent = `Dava: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · %${pct} dolu`;
+  el.textContent = `Depolama: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · %${pct} dolu`;
   el.className = 'usage-state' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
   el.title =
-    `Dava verisi (ses + deşifre + rapor): ${fmtBytesShort(dataBytes)}\n` +
+    `Dosya verisi (ses + deşifre + rapor): ${fmtBytesShort(dataBytes)}\n` +
     `İndirilen modeller (önbellek): ${fmtBytesShort(modelBytes)}\n` +
     `Toplam kullanılan: ${fmtBytesShort(usage)}\n` +
     `Tarayıcı kotası: ${fmtBytesShort(quota)}\n` +
     `Kalan: ${fmtBytesShort(quota - usage)}\n\n` +
-    'Model önbelleği dava verisinden ayrıdır; "Tüm model önbelleğini temizle" ile silinip yeniden indirilebilir. ' +
-    'Dava verisi silinirse geri gelmez; düzenli paket oluşturun.';
+    'Model önbelleği dosya verisinden ayrıdır; "Tüm model önbelleğini temizle" ile silinip yeniden indirilebilir. ' +
+    'Dosya verisi silinirse geri gelmez; düzenli paket oluşturun.';
 }
 async function refreshStorage() {
   try {
@@ -28771,6 +29214,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.517': {
+    title: 'Dosya yoksa boş dosya açılmıyor',
+    body:
+      'İlk açılış artık bir karşılama ekranı: dosya yokken boş bir dosya açılmıyor. “Yeni dosya oluştur” veya “Paketten yükle” ile başlarsınız. Dosya seçicide “Dosya seçilmedi”, üst şeritte “Depolama: …” yazar. Boş dosyada rapor tarihi, rapor no, teslim ve hazırlık sayaçları görünmez; UDF/DOCX kapalıdır. Dosya açılınca künye formu “Yeni dosya” başlığı ve “Kaydet ve devam et” düğmesiyle gelir; künye tamamlanmadan Deliller, İnceleme ve Rapor gerekçeli olarak kilitlidir. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.516': {
     title: 'UI regresyon kapısı',
     body:
@@ -29513,7 +29961,11 @@ async function init() {
       if (followShouldAutoStart(pref)) setFollow(true);
     } catch (e) {}
   } catch (e) {}
-  $('#reportDate').value = currentCase().reportDate || dateToday();
+  const initCase = currentCase();
+  const reportDateEl = $('#reportDate');
+  if (reportDateEl)
+    reportDateEl.value =
+      (initCase && (initCase.reportDate || (initCase.report && initCase.report.date))) || dateToday();
   detectDevice().then((ok) => {
     const b = $('#deviceBadge');
     if (b) b.textContent = ok ? '● WebGPU hızlandırma kullanılabilir' : '● WebGPU yok · WASM (CPU) kullanılacak';

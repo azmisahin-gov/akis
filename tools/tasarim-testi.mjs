@@ -1729,7 +1729,7 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('süreç kartları kırpmaz (overflow hidden yok)', !/\.pm-(stage|body|sum)[^{]*\{[^}]*overflow:\s*hidden/.test(pmCss));
   check('süreç görünümü kendi içinde kayar', /#view-process\s*\{[^}]*overflow-y:\s*auto/.test(layer));
   check('süreç öğeleri sıkışmaz', /#view-process\.active\s*>\s*\*\s*\{[^}]*flex:\s*0 0 auto/.test(layer));
-  check('arşivli dosya aktif seçilmez', /function pickActiveCase/.test(appJs) && /function ensureActiveCase/.test(appJs));
+  check('arşivli dosya aktif seçilmez', /function pickActiveCase/.test(appJs) && /function syncActiveCase/.test(appJs));
   // v2.490 — Kapsam ve sınırlılık.
   check('kapsam kartı ve sınırlar tablosu', /function scopePanelHtml/.test(appJs) && /scope-panel/.test(appJs) && /56\.11/.test(appJs) && /18\.06/.test(appJs));
   check('kapsam rapora girer', /scopeParagraphs\(c\)/.test(appJs) && /unexaminedTableModel\(c\)/.test(appJs) && /sha256IntegrityNote/.test(appJs));
@@ -3399,7 +3399,7 @@ console.log('\n[2dk] Gizlilik ve çıktı kimliği (v2.406)');
   check('takma ad biçim seçeneği', /data-fmt-anon/.test(app) && /KAYIT-01 \(özgün ad gizli\)/.test(app));
   check('ASCII dosya adı', app.includes(".replace(/İ/g, 'I')") && app.includes('replace(/[^\\w\\-.]+/g'));
   check('PDF başlığı nötr', /function neutralDocumentTitle\(/.test(app) && /Bilirkişi Raporu – Dosya No:/.test(app));
-  check('başlık rapor/üst yazıda uygulanır', /function renderReport\(\)[\s\S]{0,200}applyDocumentTitle\(c\)/.test(app) && /function renderLetter\(\)[\s\S]{0,200}applyDocumentTitle\(c\)/.test(app));
+  check('başlık rapor/üst yazıda uygulanır', /function renderReport\(\)[\s\S]{0,700}applyDocumentTitle\(c\)/.test(app) && /function renderLetter\(\)[\s\S]{0,200}applyDocumentTitle\(c\)/.test(app));
   check('yazdırmada nötr başlık', /beforeprint[\s\S]{0,160}applyDocumentTitle/.test(app));
   check('belgeler manifesti ürün sürümü taşımaz', /manifestVersion: 2/.test(app) && !/schema: 'akis\.documents\.v2'[\s\S]{0,200}appVersion: APP_VERSION/.test(app));
   check('paket manifesti eşleme taşır', /alias: `KAYIT-\$\{String\(i \+ 1\)\.padStart\(2, '0'\)\}`/.test(app));

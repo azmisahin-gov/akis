@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.516.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.517.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.517 — Durum modeli ve ilk açılış
+
+**KULLANICI NE GÖRECEK:** Uygulama artık **dosya yokken boş bir dosya açmıyor**. İlk açılış bir **karşılama ekranıdır**: “Yeni dosya oluştur”, “Paketten yükle” ve varsa son dosyalar. Dosya seçicide “— Yeni dosya —” yerine **“Dosya seçilmedi”** yazar; üst şeritte **“Dava: … KB”** yerine **“Depolama: …”** görünür. Boş dosyada **rapor tarihi, rapor no, teslim, hazırlık ve sayaçlar görünmez**; UDF/DOCX indirme kapalıdır. Dosya açıldığında künye formu **“Yeni dosya”** başlığı ve **“Kaydet ve devam et”** ile açık adım olur; künye tamamlanmadan Deliller, İnceleme ve Rapor **gerekçeli olarak kilitlidir**. Etiketler tek anlama çekildi: **Dosya işlemleri**, **Dosya notları**, **İşlem geçmişi**.
+
+- **Durum modeli (tek kaynak):** `caseState` (`none` → `draft` → `identity` → `evidence` → `review` → `report` → `delivered`), `caseGate`, `nextStep`, `identityComplete`, `hasReviewedSegment` saf fonksiyonları; görünümler kapıyı buradan okur.
+- **İlk açılış:** `loadState` boş depoda dosya oluşturmaz (`cases: []`, `activeCaseId: null`); `createCase` yalnız açık “Yeni dosya” eyleminde çalışır ve boş taslağı yeniden kullanır.
+- **Taslak dosya:** `freshCase` rapor tarihi/no yazmaz; `status:'draft'`. Rapor no yalnız künye tamamlanınca türetilir; taslakta ham kısa kimlik gizlenir (“Taslak dosya”).
+- **Kapılar:** Dosya yokken Dosya/Deliller/İnceleme/Rapor ray düğmeleri pasif ve nedeni yazılı; Deliller ve İnceleme gerekçeli boş durum gösterir. Rapor çıktısı `reportReadiness` engeli > 0 iken kapalı; gerekçe görünür.
+- **Süreç dili:** S0’da “Eksik/Engel” sayısı yok, “Başlangıç” rehberi var; S1+’da “Gerekli/Hazırlık” dili.
+- **Etiketler:** “Dava” → “Depolama”, “Çalışma notları” → “Dosya notları”, “Geri al” → “İşlem geçmişi”, “Dosya ▾” → “Dosya işlemleri ▾” (dar ekranda kısalır), “Yeni inceleme dosyası #id” → “Taslak dosya”.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js` veri modeli.
+- **Testler:** **3482 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.516 — UI regresyon kapısı
 

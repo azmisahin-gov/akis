@@ -1,5 +1,7 @@
 # Yeni Oturum Talimatı — v2.517
 
+> **DURUM (2026-12-02):** Bu talimat **uygulandı**. v2.517 tamamlandı; sıradaki iş için `docs/DEVIR_NOTU.md` ve `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §4.
+
 > Bu dosya, sıfırdan açılan yeni bir oturumun **ilk okuma sırasını** ve
 > **v2.517 kapsamını** tanımlar. Yeni oturum bu dosyayı görmeden ürün koduna
 > dokunmamalıdır.

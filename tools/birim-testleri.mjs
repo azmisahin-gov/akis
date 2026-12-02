@@ -147,6 +147,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
+  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
@@ -218,6 +219,8 @@ globalThis.__t.notebookMergePlanForTest = (a, b) => globalThis.__schema.notebook
 globalThis.__t.compareCasesForTest2 = (a, b) => globalThis.__schema.compareCases(a, b);
 globalThis.__t.compareCasesForTest = (a, b) => globalThis.__schema.compareCases(a, b);
 globalThis.__t.resetDb = () => { storage._reset(); };
+globalThis.__t.getAppState = () => appState;
+globalThis.__t.storage = storage;
 `;
 
 // Gerçek şema modülünü sandbox'a ver: app.js içindeki import bloğu buradan
@@ -1908,7 +1911,7 @@ console.log('\n[35] Arşivleme ve silme');
   eq('onay ifadesi dosya numarasını ister', T.deleteConfirmPhrase({ fileNo: '2024/7' }), '2024/7');
   // v2.108: dosya numarası yoksa GÖRÜNEN ad kullanılır (ham id değil).
   // Eski beklenti 'c9' idi; kullanıcı ham kimliği ekranda göremez.
-  eq('dosya numarası yoksa görünen ad kullanılır', T.deleteConfirmPhrase({ id: 'c9' }), 'Yeni inceleme dosyası #c9');
+  eq('dosya numarası yoksa görünen ad kullanılır', T.deleteConfirmPhrase({ id: 'c9' }), 'Taslak dosya');
   eq('doğru yazım kabul', T.deleteConfirmMatches({ fileNo: '2024/7' }, '2024/7'), true);
   eq('boşluklar kırpılır', T.deleteConfirmMatches({ fileNo: '2024/7' }, '  2024/7  '), true);
   eq('yanlış yazım reddedilir', T.deleteConfirmMatches({ fileNo: '2024/7' }, '2024/8'), false);
@@ -1949,23 +1952,25 @@ console.log('\n[36] Arşiv/silme: boş dosya ve görünmeyen kimlik');
 
   // 3) GÖRÜNEN AD: dosya no varsa o; yoksa ad + kısa kimlik (ayırt edilebilir).
   eq('dosya no varsa yalnız o', T.caseDisplayName({ id: 'x1y2z3', fileNo: '2024/9' }), '2024/9');
+  // v2.517 — Dosya numarası olmayan taslakta ham kısa kimlik GİZLENİR.
   eq(
-    'dosya no yoksa ad + kısa kimlik',
-    T.caseDisplayName({ id: 'mwp6t1x5-fdist0v', name: 'Yeni inceleme dosyası', fileNo: '' }),
-    'Yeni inceleme dosyası #dist0v'
+    'dosya no yoksa Taslak dosya',
+    T.caseDisplayName({ id: 'mwp6t1x5-fdist0v', name: 'Yeni inceleme dosyası', fileNo: '', court: 'M', subject: 'K', expert: { name: 'U' } }),
+    'Taslak dosya'
   );
   eq(
-    'aynı adlı iki dosya ayırt edilir',
-    T.caseDisplayName({ id: 'aaaaaaaa-111111', name: 'Yeni inceleme dosyası' }) !==
-      T.caseDisplayName({ id: 'bbbbbbbb-222222', name: 'Yeni inceleme dosyası' }),
+    'dosya no varsa aynı adlı dosyalar ayrılır',
+    T.caseDisplayName({ id: 'aaaaaaaa-111111', name: 'Yeni inceleme dosyası', fileNo: '2024/1' }) !==
+      T.caseDisplayName({ id: 'bbbbbbbb-222222', name: 'Yeni inceleme dosyası', fileNo: '2024/2' }),
     true
   );
+  eq('kimliksiz taslak "Taslak dosya"', T.caseDisplayName({ id: 'cccccccc-333333', name: 'X' }), 'Taslak dosya');
 
   // 4) SİLME ONAYI: ekranda GÖRÜNEN ifade istenir (ham uuid değil).
   const c = { id: 'mwp6t1x5-fdist0v', name: 'Yeni inceleme dosyası', fileNo: '' };
-  eq('silme onayı görünen adı ister', T.deleteConfirmPhrase(c), 'Yeni inceleme dosyası #dist0v');
+  eq('silme onayı görünen adı ister', T.deleteConfirmPhrase(c), 'Taslak dosya');
   eq('onay ifadesi ham uuid İÇERMEZ', /mwp6t1x5/.test(T.deleteConfirmPhrase(c)), false);
-  eq('görünen ad yazılınca eşleşir', T.deleteConfirmMatches(c, 'Yeni inceleme dosyası #dist0v'), true);
+  eq('görünen ad yazılınca eşleşir', T.deleteConfirmMatches(c, 'Taslak dosya'), true);
   eq('ham uuid yazılınca EŞLEŞMEZ', T.deleteConfirmMatches(c, 'mwp6t1x5-fdist0v'), false);
 
   // 5) Dosya no varsa onay ifadesi yalnız dosya numarasıdır (kısa, tanıdık).
@@ -2008,7 +2013,7 @@ console.log('\n[37] Boş çalışma alanı kayda yazılmaz');
   eq('null çalışma alanı boş', T.casesForStorage(null).length === 0, true);
 
   // 5) Boş taslak "dosya gibi" GÖRÜNMEZ: seçicide değil, "Yeni dosya" olarak.
-  eq('boş taslak için görünen ad', T.caseDisplayName(fresh), 'Yeni inceleme dosyası #' + T.caseShortId(fresh));
+  eq('boş taslak için görünen ad', T.caseDisplayName(fresh), 'Taslak dosya');
 }
 
 // --- 38. Paket oluşturma kapsamı ve adı (v2.110 · ad v2.123) --------------
@@ -6201,7 +6206,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const empty = T.emptyCaseForTest({ id: 'flow0' });
   const e = T.flowSteps(empty);
   eq('akış 8 adım', e.length, 8);
-  eq('boş dosyada künye eksik', /Eksik:/.test(e[0].status), true);
+  eq('boş dosyada künye gerekli', /Gerekli:/.test(e[0].status), true);
   eq('boş dosyada fizikî bekliyor', e[1].status, 'Bekliyor');
   eq('boş dosyada arşiv açık', e[7].status, 'Açık');
   const c = T.emptyCaseForTest({ id: 'flow1' });
@@ -8496,23 +8501,28 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
 {
   console.log('\n[195] Belge kimliği ve künye (v2.401)');
   const S = __schemaMod;
-  // Yeni dosyada rapor no İLK ÜRETİMDE yazılır; biçim R-<yıl>-<kısa kimlik>.
+  // v2.517 — Yeni dosyada rapor no ve rapor tarihi YAZILMAZ; belge kimliği
+  // ancak künye tamamlanınca türetilir.
   const fresh = T.freshCase();
-  eq('rapor no üretildi', /^R-\d{4}-[A-Z0-9]+$/.test(fresh.report.no), true);
-  eq('rapor no dosya numarası değil', fresh.report.no !== fresh.fileNo, true);
-  // Her açılışta DEĞİŞMEZ.
-  eq('rapor no sabit', T.reportNoFor(fresh), fresh.report.no);
+  eq('yeni dosyada rapor no yazılmaz', fresh.report.no, '');
+  eq('yeni dosyada rapor tarihi yazılmaz', fresh.report.date, '');
+  eq('boş taslakta rapor no yok', T.reportNoFor(fresh), '');
+  const named = { ...fresh, court: 'A', fileNo: '2026/1', subject: 'Konu', expert: { ...fresh.expert, name: 'B' } };
+  eq('kimlikli dosyada rapor no üretildi', /^R-\d{4}-[A-Z0-9]+$/.test(T.reportNoFor(named)), true);
+  eq('rapor no dosya numarası değil', T.reportNoFor(named) !== named.fileNo, true);
+  eq('rapor no sabit', T.reportNoFor(named), T.reportNoFor(named));
   // Elle yazılan değer korunur (otomatik üretim ezmez).
   const manual = T.emptyCaseForTest({ id: 'rno1' });
   manual.report = { date: '2026-02-10', no: 'R-2026-ÖZEL-1', noManual: true };
   eq('elle yazılan rapor no korunur', T.reportNoFor(manual), 'R-2026-ÖZEL-1');
   // Türetme: aynı dosyada deterministik.
   const legacy = T.emptyCaseForTest({ id: 'abc123', createdAt: '2025-06-01T10:00:00.000Z', report: { date: '' } });
+  legacy.court = 'A'; legacy.fileNo = '1'; legacy.subject = 'S'; legacy.expert = { name: 'B' };
   eq('türetilen rapor no yıl + kısa kimlik', T.reportNoFor(legacy), 'R-2025-ABC123');
   eq('türetme deterministik', T.reportNoFor(legacy), T.reportNoFor(legacy));
   // Kimlik yoksa UYDURMA yok.
   eq('kimliksiz rapor no boş', T.reportNoFor({ report: {} }), '');
-  eq('rapor no alfanümerik (tire atılır)', T.reportNoFor({ id: 'a-', createdAt: '2026-01-01' }), 'R-2026-A');
+  eq('rapor no alfanümerik (tire atılır)', T.reportNoFor({ id: 'a-', createdAt: '2026-01-01', court: 'M', fileNo: '1', subject: 'S', expert: { name: 'U' } }), 'R-2026-A');
 
   // SİCİL etiketi TEK KAYNAK: imza ve üst yazı aynı.
   eq('sicil etiketi tek kaynak', T.REPORT_TEXT.registryNoLabel, 'Bilirkişilik Sicil No');
@@ -9434,9 +9444,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const newCase = T.emptyCaseForTest({ id: 'pmNew' });
   T.renderProcess(newCase, true);
   eq('süreç yeni dosyada yeniden çizilir', els.get('#processBody').dataset.caseId, 'pmNew');
-  eq('süreç durumu yeni dosyaya geçer', els.get('#pmState1').textContent, 'Eksik: 4');
+  eq('süreç durumu yeni dosyaya geçer', els.get('#pmState1').textContent, 'Gerekli: 4');
   eq('süreç başlığı yeni dosyaya geçer', els.get('#processHero').innerHTML !== oldHero, true);
-  eq('eski durum farklıydı', oldState !== 'Eksik: 4', true);
+  eq('eski durum farklıydı', oldState !== 'Gerekli: 4', true);
 }
 // [214] v2.488 — Arşivli dosya aktif çalışma dosyası olamaz.
 {
@@ -9606,6 +9616,76 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ön envanter html başlığı', /ÖN ENVANTER \/ TESPİT TUTANAĞI/.test(html), true);
   eq('ön envanter html rapor değildir', /bilirkişi raporu değildir/i.test(html), true);
   eq('ön envanter html 56.12', /56\.12/.test(html), true);
+}
+// [221] v2.517 — Durum modeli ve ilk açılış (S0).
+// NEDEN: Uygulama dosya yokken kendiliğinden boş dosya açıyor ve onu dolu
+// gibi gösteriyordu. Durum modeli saf fonksiyonlarla tanımlanır; görünümler
+// kapıyı tek yerden okur.
+{
+  console.log('\n[221] Durum modeli ve ilk açılış (v2.517)');
+  eq('dosya yok → none', T.caseState(null), 'none');
+  const f = T.freshCase();
+  eq('taze dosya taslak', T.caseState(f), 'draft');
+  eq('taze dosya rapor tarihi yazmaz', f.report.date, '');
+  eq('taze dosya rapor no yazmaz', f.report.no, '');
+  eq('taze dosya durumu draft', f.status, 'draft');
+  eq('künye eksik', T.identityComplete(f), false);
+
+  const idc = T.freshCase();
+  idc.court = 'Mahkeme';
+  idc.fileNo = '2026/1';
+  idc.subject = 'Konu';
+  idc.expert.name = 'Uzman';
+  eq('künye tamam', T.identityComplete(idc), true);
+  eq('künye tamam, kayıt yok → identity', T.caseState(idc), 'identity');
+
+  const c = T.freshCase();
+  c.court = 'Mahkeme';
+  c.fileNo = '2026/1';
+  c.subject = 'Konu';
+  c.expert.name = 'Uzman';
+  c.materials = [{ id: 'm1', segments: [] }];
+  eq('kayıt var, bölüm yok → evidence', T.caseState(c), 'evidence');
+  c.materials[0].segments = [{ id: 's1', review: 'pending', text: 'x' }];
+  eq('bölüm var, onay yok → review', T.caseState(c), 'review');
+  eq('onaylı bölüm yok', T.hasReviewedSegment(c), false);
+  c.materials[0].segments[0].review = 'approved';
+  eq('onaylı bölüm var', T.hasReviewedSegment(c), true);
+  // Hazırlık engeli: künye bölümü kapalı (blocking).
+  c.report.sections.identity = false;
+  eq('onay var, hazırlık engeli → report', T.caseState(c), 'report');
+
+  eq('kapı: dosya yok → Dosya kapalı', T.caseGate('case', null).allowed, false);
+  eq('kapı: taslak → Dosya açık', T.caseGate('case', f).allowed, true);
+  eq('kapı: taslak → Deliller kapalı', T.caseGate('evidence', f).allowed, false);
+  eq('kapı: künye → Deliller açık', T.caseGate('evidence', idc).allowed, true);
+  eq('kapı: künye → İnceleme kapalı', T.caseGate('review', idc).allowed, false);
+  eq('kapı: kayıt → İnceleme açık', T.caseGate('review', c).allowed, true);
+  eq('kapı: onay → Rapor açık', T.caseGate('report', c).allowed, true);
+
+  eq('sonraki adım: dosya yok', T.nextStep(null).view, 'overview');
+  eq('sonraki adım: taslak', T.nextStep(f).view, 'case');
+  eq('sonraki adım: künye', T.nextStep(idc).view, 'evidence');
+
+  eq('çıktı kapalı: dosya yok', T.exportGateInfo(null).allowed, false);
+  eq('çıktı kapalı: hazırlık engeli', T.exportGateInfo(c).allowed, false);
+
+  // loadState boş depoda DOSYA OLUŞTURMAZ.
+  const orig = T.storage.readState;
+  T.storage.readState = async () => ({ state: null, migrated: false });
+  await T.loadState();
+  eq('boş depoda dosya yok', T.getAppState().cases.length, 0);
+  eq('boş depoda aktif dosya yok', T.getAppState().activeCaseId, null);
+  T.storage.readState = orig;
+
+  // createCase yalnız AÇIK eylemde dosya açar; boş taslağı yeniden kullanır.
+  T.setAppState({ cases: [], activeCaseId: null });
+  const c1 = T.createCase();
+  eq('createCase dosya oluşturur', T.getAppState().cases.length, 1);
+  eq('createCase aktif yapar', T.getAppState().activeCaseId, c1.id);
+  const c2 = T.createCase();
+  eq('boş taslak yeniden kullanılır', c2.id, c1.id);
+  eq('ikinci boş dosya yok', T.getAppState().cases.length, 1);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
