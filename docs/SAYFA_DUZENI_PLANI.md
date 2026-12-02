@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.507 uygulandı** (UI envanteri ve ölçümü). Ana odak **mevcut
-> web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği
-> ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
+> **Durum:** **v2.508 uygulandı** (kabuk ve gezinme). Ana odak **mevcut web
+> sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği ve
+> sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
 > bu turun kapsamında değildir. Bulgular `docs/UI_DENETIMI.md`; sıradaki adım
-> **v2.508 kabuk ve gezinme**.
+> **v2.509 formlar ve veri girişi**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -438,7 +438,7 @@ sonrakine geçilmez.
 | **v2.505** | Rapor araç çubuğu + Süreç konumu (TAMAMLANDI) | Rapor grupları; Süreç alt “Rehber”e | Düşük |
 | **v2.506** | Platform + depolama adaptörü (TAMAMLANDI) | Görünür değişiklik yok | Orta |
 | **v2.507** | UI envanteri ve ölçümü (TAMAMLANDI) | Görünür değişiklik yok; denetim raporu | Düşük |
-| **v2.508** | Kabuk ve gezinme sağlamlaştırma | Ray/üst şerit/durum çubuğu tutarlılığı | Düşük-orta |
+| **v2.508** | Kabuk ve gezinme (TAMAMLANDI) | 360 px taşması, `aria-current`, odak halkası | Düşük-orta |
 | **v2.509** | Formlar ve veri girişi | Dosya/kapsam/soru/rapor alanları; etiket, hata, autosave | Orta |
 | **v2.510** | Deliller ve İnceleme çalışma alanları | Kaynak/envanter, kayıt listesi, oynatıcı, deşifre, konuşmacı, ölçüm | Orta-yüksek |
 | **v2.511** | Rapor ve çıktı yüzeyi | Araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı | Orta |
@@ -533,7 +533,12 @@ değiştirmemek.
 - **Kabul:** Envanter tam; ölçüm raporu yazıldı; düzeltme listesi önceliklidir;
   `bash tools/test.sh` yeşil; rapor çıktıları değişmedi.
 
-### v2.508 — Kabuk ve gezinme
+### v2.508 — Kabuk ve gezinme (TAMAMLANDI)
+
+**Sonuç:** F2 (360 px üst şerit/ray taşması), F8 (`aria-current`), F9 (odak
+halkası) kapandı. `duzen-testi` 3, `tasarim-testi` 5 yeni kontrol kazandı.
+Ölçüm: 360 px'te Özet/Deliller/Rapor/Süreç temiz; kalan taşmalar Dosya (F3) ve
+İnceleme (F4) içeriğidir → v2.509/v2.510. Bulgular 69 → 60.
 
 - Ray, üst şerit, durum çubuğu, sayfa başlığı, sekmeler, mobil ray.
 - Aktif görünüm, `aria-current`, odak görünürlüğü, kısayollar, başlık tutarlılığı.

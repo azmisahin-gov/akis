@@ -183,6 +183,17 @@ check('adaptör testi var', fs.existsSync(path.join(ROOT, 'tools/adaptor-testi.m
 check('adaptör testi koşuya bağlı', /adaptor-testi\.mjs/.test(read('tools/test.sh')));
 
 
+// 4g) Kabuk ve gezinme sağlamlaştırma (v2.508).
+check('ray düğmesi aktif görünümü aria-current ile bildirir', /aria-current="page"/.test(app));
+check(
+  'switchView aria-current günceller',
+  /nav-item\[data-view\][\s\S]{0,320}aria-current/.test(app)
+);
+check(
+  'index.html başlangıç rayında aria-current var',
+  /data-view="overview"[^>]*aria-current="page"/.test(html)
+);
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

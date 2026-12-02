@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.507'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.508'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.507">
-  <link rel="stylesheet" href="assets/app.css?v=2.507">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.508">
+  <link rel="stylesheet" href="assets/app.css?v=2.508">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.507">
+  <link rel="stylesheet" href="assets/shell.css?v=2.508">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.507">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.508">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.507"></script>
+  <script type="module" src="assets/app.js?v=2.508"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -133,7 +133,7 @@
            `renderRail()` rayı assets/views.js kaydından yeniden çizer. -->
       <nav class="rail-nav" id="railNav" aria-label="Ana gezinme">
         <div class="rail-group" role="group" aria-label="Çalışma alanları">
-          <button class="nav-item active" data-view="overview" data-command="view.overview" title="Genel görünüm" aria-label="Genel görünüm"><span class="nav-icon">▦</span><span class="rail-label">Özet</span></button>
+          <button class="nav-item active" data-view="overview" data-command="view.overview" title="Genel görünüm" aria-label="Genel görünüm" aria-current="page"><span class="nav-icon">▦</span><span class="rail-label">Özet</span></button>
           <button class="nav-item" id="navCase" data-view="case" data-command="view.case" title="Dosya bilgileri ve görevlendirme" aria-label="Dosya bilgileri"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
           <button class="nav-item" data-view="evidence" data-command="view.evidence" title="Delil kaynakları ve envanter" aria-label="Delil kaynakları ve envanter"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
           <button class="nav-item" data-view="review" data-command="view.review" title="İnceleme ve deşifre" aria-label="İnceleme ve deşifre"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>

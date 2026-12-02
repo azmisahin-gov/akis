@@ -992,10 +992,17 @@ input::placeholder, textarea::placeholder {
   cursor: pointer;
   width: 100%;
 }
-.rail .version:hover, .rail .version:focus-visible {
+.rail .version:hover {
   color: var(--rail-ink);
   text-decoration: underline;
-  outline: none;
+}
+/* v2.508 — Odak görünür olmalı. ÖLÇÜM (v2.507): :focus-visible eşleşiyordu
+   ama outline:none + box-shadow:none idi; yalnız renk değişiyordu. */
+.rail .version:focus-visible {
+  color: var(--rail-ink);
+  text-decoration: underline;
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
 }
 
 /* Sürüm geçmişi satırları (diyalog içinde) */
@@ -5396,3 +5403,32 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 .pre-inventory h3 { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-2); color: var(--ink); }
 .pre-inventory-table { table-layout: fixed; }
 .pre-inventory-table th { white-space: normal; }
+
+
+/* ============================================================================
+   v2.508 — Dar ekran kabuğu: 360 px'te yatay taşma YOK
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.507, tools/ui-denetim.mjs):
+     360 px · üst şerit 442 px · ray alt şeridi 392 px
+     #helpBtn (right 362), #focusModeBtn (right 401), #topEyebrow (right 442)
+     ekran dışında; main-area scrollWidth 442 > clientWidth 360.
+   NEDEN: .top-left flex:0 0 auto + başlık nowrap; ray düğmeleri 44 px.
+   KURAL: sığmayan öğe SARAR; yatay sayfa taşması olmaz. Yatay kaydırma yalnız
+   ray navigasyonu içinde güvenlik ağı olarak kalır (dar cihazlarda).
+   ============================================================================ */
+@media (max-width: 640px) {
+  .top-left { flex: 1 1 100%; flex-wrap: wrap; row-gap: 6px; }
+  .top-title { flex: 1 1 auto; min-width: 0; }
+  .top-title h1 { white-space: normal; overflow-wrap: anywhere; }
+  .top-actions { flex: 1 1 100%; justify-content: flex-start; }
+  .rail { padding: 5px 6px; gap: 2px; }
+  .rail .nav-item { width: 40px; height: 42px; }
+  .rail-btn { width: 30px; height: 30px; }
+  .rail-nav { min-width: 0; overflow-x: auto; }
+  .rail-bottom { flex: 0 0 auto; gap: 2px; }
+}
+@media (max-width: 380px) {
+  .rail { padding: 5px 4px; }
+  .rail .nav-item { width: 34px; height: 40px; }
+  .rail-btn { width: 28px; height: 28px; }
+}

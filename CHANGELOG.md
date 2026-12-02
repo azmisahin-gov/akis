@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.507.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.508.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.508 — Kabuk ve gezinme sağlamlaştırma
+
+**KULLANICI NE GÖRECEK:** 360 px genişlikte (dar telefon) **üst şerit ve alt ray artık taşmıyor.** Yardım, odak modu ve ayarlar düğmeleri ekranda kalır; sayfa başlığı kesilmez, gerekirse alt satıra iner; ray düğmeleri daralır. Ekran okuyucu **aktif görünümü “geçerli sayfa”** olarak bildirir. **Sürüm düğmesinde klavye odak halkası** görünür (önceden yalnız renk değişiyordu). Masaüstü (1440/1024/720) görünümü değişmez; rapor metinleri, üç çıktı ve veri modeli değişmez.
+
+- **F2 — 360 px kabuk taşması (E):** Ölçüm (v2.507): üst şerit 442 px, `main-area` `scrollWidth 442 / clientWidth 360`; `#helpBtn`, `#focusModeBtn`, `#topEyebrow` ekran dışında. Düzeltme: `reading-layer.css` sonuna dar ekran kabuk bloğu — `.top-left` sarar, `.top-title h1` `white-space: normal`, `.top-actions` tam satır; `.rail .nav-item` 40 px, `.rail-btn` 30 px; ≤380 px'te 34/28 px. `.rail-nav` yalnız güvenlik ağı olarak yatay kayar. Sonuç: ray 360 px'e tam sığar (262 + 88 + dolgu), `rail-nav` taşmaz, `main-area` 360/360.
+- **F8 — `aria-current` (U):** `railButtonHtml` aktif görünüme `aria-current="page"` yazar; `switchView` her geçişte aktif düğmeye ekler, diğerlerinden kaldırır; `index.html` yedek rayında da vardır.
+- **F9 — odak halkası (U):** `.rail .version:focus-visible` kuralındaki `outline: none` kaldırıldı; `outline: 2px solid var(--gold)` + `outline-offset: 2px`. Ölçüm: `noRing` 1 → 0.
+- **Nöbetçi:** `duzen-testi` üç yeni kontrol (aria-current üretimi, `switchView` güncellemesi, index yedeği); `tasarim-testi` beş yeni kontrol (odak halkası, dar ekran kabuk bloğu, üst şerit sarma, ray ölçüleri, `rail-nav` kaydırma güvenliği).
+- **Ölçüm (v2.508):** `node tools/ui-denetim.mjs` → 360 px'te Özet/Deliller/Rapor/Süreç temiz; kalan 360 taşmaları Dosya (F3) ve İnceleme (F4) içeriğidir → v2.509/v2.510. Bulgular 69 → 60.
 
 ## v2.507 — UI envanteri ve ölçümü
 

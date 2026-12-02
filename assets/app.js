@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.507';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.507';
-import { HELP_HTML } from './help-content.js?v=2.507';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.507';
-import { COMMANDS, commandById } from './commands.js?v=2.507';
-import { createStorage } from './storage/index.js?v=2.507';
-import { createPlatform } from './platform/index.js?v=2.507';
+} from './schema.js?v=2.508';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.508';
+import { HELP_HTML } from './help-content.js?v=2.508';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.508';
+import { COMMANDS, commandById } from './commands.js?v=2.508';
+import { createStorage } from './storage/index.js?v=2.508';
+import { createPlatform } from './platform/index.js?v=2.508';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.507';
+const APP_VERSION = '2.508';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2247,11 +2247,15 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
     showToast(d.message || '', !!d.urgent);
   });
 }
+// v2.508 — Aktif görünüm yalnız `.active` sınıfıyla değil `aria-current` ile de
+// bildirilir. Ekran okuyucu "geçerli sayfa" der; ray yeniden çizilse de korunur.
+let currentViewId = 'overview';
 function railButtonHtml(v) {
   const navId = v.navId ? ` id="${v.navId}"` : '';
   const badge = v.badge ? `<span class="nav-count" id="${v.badge}">0</span>` : '';
+  const current = v.id === currentViewId ? ' aria-current="page"' : '';
   return (
-    `<button class="nav-item"${navId} data-view="${v.id}" data-command="view.${v.id}"` +
+    `<button class="nav-item"${navId} data-view="${v.id}" data-command="view.${v.id}"${current}` +
     ` title="${esc(v.title)}" aria-label="${esc(v.label)}">` +
     `<span class="nav-icon">${v.icon}</span><span class="rail-label">${esc(v.label)}</span>${badge}</button>`
   );
@@ -2366,7 +2370,13 @@ function switchView(name) {
   // tek kaynağı olan `#view-audio` kimliğini korur.
   const domId = view && view.domId ? view.domId : `view-${name}`;
   $$('.view').forEach((v) => v.classList.toggle('active', v.id === domId));
-  $$('.nav-item[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
+  currentViewId = name;
+  $$('.nav-item[data-view]').forEach((b) => {
+    const on = b.dataset.view === name;
+    b.classList.toggle('active', on);
+    if (on) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  });
   // "Dosya" ray düğmesi (v2.312/v2.315): yalnız Dosya sayfasında aktif.
   const navCase = $('#navCase');
   if (navCase) navCase.classList.toggle('active', name === 'case');
@@ -28539,6 +28549,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.508': {
+    title: 'Kabuk ve gezinme sağlamlaştırma',
+    body:
+      '360 px genişlikte üst şerit ve alt ray artık taşmıyor: yardım, odak ve ayarlar düğmeleri ekranda kalır, başlık kesilmez ve satır sarar, ray düğmeleri daralır. Ekran okuyucu aktif görünümü "geçerli sayfa" olarak bildirir (aria-current) ve sürüm düğmesinde klavye odak halkası görünür. Masaüstü görünümü değişmez; rapor çıktıları ve veri modeli değişmez.'
+  },
   '2.507': {
     title: 'UI envanteri ve ölçümü',
     body:

@@ -3422,5 +3422,28 @@ console.log('\n[2dn] Rapor araç çubuğu grupları (v2.505)');
   check('Rehber ray başlığı CSS', /\.rail-nav \.rail-caption\s*\{/.test(shell));
 }
 
+console.log('\n[2do] Dar ekran kabuğu ve odak halkası (v2.508)');
+{
+  const layer = read('assets/reading-layer.css');
+  const versionRule = (layer.match(/\.rail \.version:focus-visible\s*\{[^}]*\}/) || [''])[0];
+  check(
+    'sürüm düğmesinde görünür odak halkası',
+    /outline:\s*2px solid|box-shadow:\s*var\(--focus-ring\)/.test(versionRule),
+    versionRule ? versionRule.split('\n').slice(-4).join(' ') : 'kural bulunamadı'
+  );
+  const marker = layer.indexOf('v2.508 — Dar ekran kabuğu');
+  const mobile = marker > -1 ? layer.slice(marker, marker + 2200) : '';
+  check('dar ekran kabuk bloğu var', marker > -1);
+  check(
+    'üst şerit dar ekranda sarar',
+    /\.top-left\s*\{[^}]*flex-wrap:\s*wrap/.test(mobile) && /\.top-title h1\s*\{[^}]*white-space:\s*normal/.test(mobile)
+  );
+  check(
+    'ray düğmeleri dar ekranda sığar',
+    /\.rail \.nav-item\s*\{[^}]*width:\s*40px/.test(mobile) && /\.rail-btn\s*\{[^}]*width:\s*30px/.test(mobile)
+  );
+  check('ray navigasyonu yatay kaydırma güvenliği taşır', /\.rail-nav\s*\{[^}]*overflow-x:\s*auto/.test(mobile));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);
