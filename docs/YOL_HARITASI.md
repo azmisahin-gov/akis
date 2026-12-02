@@ -2,25 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.514.**
+yazılır. **Güncel sürüm: v2.516.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.514):** **v2.514 uygulandı** (erişilebilirlik ve tokenlar).
+> **DURUM (mevcut v2.516):** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor).
 > Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin düzeni,
 > kullanılabilirliği ve sağlamlığı. **UI denetimi 0 bulgu.** Sıradaki adım
-> **v2.515 performans ve CSS borcu**.
+> **kullanıcı onayı** (`docs/REGRESYON_KAPISI.md` §6).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
-> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.514 tamamlandı.
+> **Tauri/masaüstü çalışması ertelendi.** v2.401–2.515 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
-## v2.515–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
+## v2.507–v2.516 — Web UI sağlamlaştırma
 - **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.
 - **v2.508 (TAMAMLANDI):** Kabuk/gezinme; 360 px taşması (F2), `aria-current` (F8), odak halkası (F9).
 - **v2.509 (TAMAMLANDI):** Formlar; Dosya kaydırma (F1/F5), ekip alanları (F3), etiketsiz kontroller (F6/F7), `button type` (F11).
@@ -29,6 +29,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **v2.512 (TAMAMLANDI):** 5 çekmece + 16 diyalog; rol, odak, tuzak, Esc, geri odak, arka plan kilidi. Katman sorunu 0.
 - **v2.513 (TAMAMLANDI):** Depolama/kayıt hatasında "Yeniden dene"; geçersiz paket uyarısı; boş durumlar ölçüldü.
 - **v2.514 (TAMAMLANDI):** En küçük yazı 12 px, dokunma hedefi 24 px; durum çubuğu sarması; UI denetimi 0 bulgu.
+- **v2.515 (TAMAMLANDI):** Performans ve CSS borcu; 500 bölümde tuş başına 0,0 ms, kaydırma −98%, rapor −65%; 599 ölü CSS kanıtla silindi.
 - **v2.508:** Kabuk ve gezinme (ray, üst şerit, durum çubuğu, sekmeler, mobil ray).
 - **v2.509:** Formlar ve veri girişi (etiket, hata, autosave, Enter/Esc).
 - **v2.510:** Deliller ve İnceleme çalışma alanları (kaynak/envanter, oynatıcı, deşifre, konuşmacı, ölçüm).
@@ -37,8 +38,20 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **v2.513:** Geri bildirim ve dayanıklılık (yükleme/boş/hata/ilerleme; sessiz hata yok).
 - **v2.514:** Erişilebilirlik ve tasarım tokenları (kontrast, odak, klavye, reduced motion, temalar).
 - **v2.515:** Performans ve CSS borcu (büyük liste, yeniden çizim, ölü CSS).
-- **v2.516:** UI regresyon kapısı (tam matris, ekran görüntüleri, kullanıcı onayı).
+- **v2.516 (KAPI HAZIR):** UI regresyon kapısı; 24 hücre 0 bulgu, 16 diyalog + 5 çekmece 0 sorun, üç çıktı aynı; kullanıcı onayı bekleniyor.
 - **Tauri:** ERTELENDİ; bu turda masaüstü çalışması yapılmaz.
+
+## v2.516 — UI regresyon kapısı (KAPI HAZIR)
+- **Tam matris:** 6 görünüm × 4 genişlik; 0 bulgu (E:0, U:0, İ:0).
+- **Klavye/katman/geri bildirim/erişilebilirlik:** 0 sorun; 16 diyalog + 5 çekmece klavye ile kullanılabilir.
+- **Üç çıktı:** değişmeden geçti. **CSS/performans:** v2.515 sonuçları korunur.
+- **Onay:** kullanıcı kontrol listesi `docs/REGRESYON_KAPISI.md` §6; onaylanmadan kapı kapanmış sayılmaz.
+
+## v2.515 — Performans ve CSS borcu (TAMAMLANDI)
+- **Ölçüm:** 500 bölümlü dosyada gerçek Chromium (`tools/performans-testi.mjs`). Deşifre tuş başına 25,6 → **0,0 ms**; dosya formu 30,4 → **0,1 ms**; kaydırma 200 olay 52,7 → **0,7 ms**; rapor ilk çizim 2004 → **692 ms**.
+- **Yeniden çizim:** dosya özeti 200 ms, deşifre satırı 250 ms geciktirilir (tuş yolunda değil); kaydırma kare başına bir kez; rapor görünümü tek kez çizilir; zaman kodu çözümü sınırlı önbellekli.
+- **CSS borcu:** `tools/css-borcu.mjs` 599 ölü bildirimi kanıtla sildi (çözümleme haritası 171.519 anahtar aynı; katı ölü 0; 24/24 ekran bayt bayt aynı). `!important` 26+55 → **18+41**, `.main-area` 15 → **7**.
+- **Nöbetçi:** `tasarim-testi` [8] eşikleri düşürüldü; [2e0] performans kontrolleri eklendi. Ayrıntı: `docs/PERFORMANS.md`, `docs/CSS_BORCU.md`.
 
 ## v2.514 — Erişilebilirlik ve tasarım tokenları (TAMAMLANDI)
 - **F12:** `--fs-2xs` 12, `--fs-xs` 13; ham 11 px bildirimleri 12 px. 12 px altı yazı 0.

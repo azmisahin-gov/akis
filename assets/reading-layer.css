@@ -524,13 +524,13 @@ input::placeholder, textarea::placeholder {
 /* ---- Kaydırma: yalnız bölüm listesi ve detay kendi içinde --------------
    Sayfa gövdesi kaymaz; iki panel kendi içinde kayar. Uzun deşifrede
    başlık ve oynatıcı yerinde kalır. */
-#view-audio.active { overflow: hidden; }
-#view-audio .audio-content-zone { min-height: 0; overflow: hidden; }
+
+#view-audio .audio-content-zone { min-height: 0;  }
 #view-audio .card-pane.on[data-pane="transcript"] { display: flex; flex-direction: column; min-height: 0; }
 #view-audio .transcript-editor { display: flex; flex-direction: column; min-height: 0; }
 #view-audio .segments-root { min-height: 0; flex: 1 1 auto; }
-#view-audio .seg-workspace { min-height: 0; overflow: visible; }
-#view-audio .seg-list { overflow-y: auto; overscroll-behavior: contain; }
+
+
 .badge.prop { background: var(--gold-soft); color: var(--gold); border: 1px solid var(--gold); }
 .seg-item.has-proposal { border-left: 3px solid var(--gold); }
 
@@ -590,9 +590,9 @@ input::placeholder, textarea::placeholder {
   display: flex !important;
   flex-direction: column;
   gap: var(--sp-2);
-  height: auto !important;
+
   min-height: 0;
-  overflow: visible !important;
+
   padding: var(--sp-3);
 }
 #view-audio .seg-detail > * { flex: 0 0 auto; }
@@ -602,7 +602,7 @@ input::placeholder, textarea::placeholder {
   /* KONTROLLER SOLDA (v2.127): oynat/ok düğmeleri segment listesinin yanında
      kalsın. Önce `space-between` ile sağa yaslıydı; listeden 699 px uzaktaydı. */
   display: flex; align-items: center; justify-content: flex-start;
-  gap: var(--sp-2); padding-bottom: var(--sp-2);
+   padding-bottom: var(--sp-2);
   border-bottom: 1px solid var(--line); flex-wrap: wrap;
 }
 #view-audio .sd-nav { margin-left: var(--sp-2); }
@@ -649,13 +649,13 @@ input::placeholder, textarea::placeholder {
   color: var(--ink-2); flex: none;
 }
 #view-audio .sd-wave-canvas {
-  display: block; width: 100%; height: 88px;
+    height: 88px;
   cursor: crosshair; touch-action: none;
 }
 
 /* 4) Zamanlar: üç sütun (başlangıç / bitiş / süre) */
 #view-audio .sd-times {
-  display: grid; grid-template-columns: 1fr 1fr auto;
+  display: grid;
   gap: var(--sp-2); align-items: end;
 }
 #view-audio .sd-time { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
@@ -714,13 +714,13 @@ input::placeholder, textarea::placeholder {
 
 /* 8) Gözlem + araçlar: ince tek satırlar */
 #view-audio .sd-obs, #view-audio .sd-ops {
-  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  display: flex; flex-wrap: wrap; align-items: center;
 }
 #view-audio .sd-obs { padding-top: var(--sp-1); }
 #view-audio .sd-ops { opacity: .85; }
 
 @media (max-width: 640px) {
-  #view-audio .sd-times { grid-template-columns: 1fr 1fr; }
+
   #view-audio .sd-dur { grid-column: 1 / -1; text-align: left; padding: 0; }
   #view-audio .sd-actions .mini-button.primary { margin-left: 0; }
 }
@@ -739,14 +739,14 @@ input::placeholder, textarea::placeholder {
        yüksekliğini kendi sınırıyla yönetir (iç kaydırma).
      v2.120'de `height:100%` verilince detay 351px'e sıkışıp TAŞIYORDU
      (ölçüm: kutu 351px, içerik 496px). */
-  height: auto !important;
+
   max-height: none !important;
-  min-height: 0 !important;
+
   align-items: start !important;
-  overflow: visible !important;
+
 }
-#view-audio .seg-list { height: auto !important; max-height: 68vh; overflow-y: auto; }
-#view-audio .seg-detail { height: auto !important; overflow: visible !important; }
+
+#view-audio .seg-detail { height: auto !important;  }
 
 /* İki sütun gövde — METİN SOLDA (v2.127): metin, segment listesine BİTİŞİK
    olur; teknik kolon (dalga/zaman/konuşmacı) sağa geçer. Ölçüm: liste→metin
@@ -788,7 +788,7 @@ input::placeholder, textarea::placeholder {
   #view-audio .sd-body { grid-template-columns: 1fr; }
   #view-audio .sd-left { order: 2; }
   #view-audio .sd-right { order: 1; }
-  #view-audio .seg-list { height: auto !important; max-height: 40vh !important; }
+
 }
 
 /* ============================================================================
@@ -804,9 +804,9 @@ input::placeholder, textarea::placeholder {
    dayatmıyor. Liste kendi sınırıyla kayar: 200 bölümde sayfa uzamaz,
    ama alt bölümler KESİLMEZ (kaydırınca görünür). */
 #view-audio .seg-list {
-  height: auto !important;
-  max-height: 68vh !important;
-  min-height: 240px !important;
+
+
+
   overflow-y: auto !important;
   overscroll-behavior: contain;
 }
@@ -821,7 +821,7 @@ input::placeholder, textarea::placeholder {
 }
 /* Dar ekran: liste daha kısa, metin önce. */
 @media (max-width: 900px) {
-  #view-audio .seg-list { height: auto !important; max-height: 42vh !important; }
+
   #view-audio .seg-detail { max-height: none !important; overflow: visible !important; }
 }
 
@@ -1529,7 +1529,7 @@ input::placeholder, textarea::placeholder {
   #view-audio .seg-badges { grid-column: 3; justify-content: flex-end; }
   /* Düzenleme paneli: metin üstte, teknik panel altta (tam genişlik). */
   #view-audio .seg-detail .sd-body { display: flex; flex-direction: column; gap: 8px; }
-  #view-audio .seg-detail .sd-right { order: 1; }
+
   #view-audio .seg-detail .sd-left { order: 2; }
 
 }
@@ -1868,7 +1868,7 @@ input::placeholder, textarea::placeholder {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 6px;
+
     row-gap: 4px;
   }
   #view-audio .sd-primary {

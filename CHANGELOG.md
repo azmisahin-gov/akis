@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.514.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.516.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.516 — UI regresyon kapısı
+
+**KULLANICI NE GÖRECEK:** **Görünür değişiklik yok.** Bu sürüm, web arayüzünün tamamını tek kapıdan geçirir: **24 görünüm×genişlik hücresinde** taşma, kırpma ve kesik metin yok; **16 diyalog + 5 çekmece** klavye ile kullanılabiliyor; en küçük yazı **12 px**, dokunma hedefi **24 px**; üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor. Performans: 500 bölümlü dosyada tuş başına iş **0,0 ms**, kaydırma **−98%**, rapor ilk çizim **2004 → 692 ms**. 599 ölü CSS bildirimi kanıtla temizlendi. **Kapının kapanması için kullanıcı onayı bekleniyor** (`docs/REGRESYON_KAPISI.md` §6).
+
+- **Tam matris:** 6 görünüm × 4 genişlik (1440×900, 1024×768, 720×900, 360×800); 0 bulgu (E:0, U:0, İ:0).
+- **Klavye:** 40 `Tab`, 25 benzersiz durak, 0 odak göstergesiz, 0 ekran dışı odak.
+- **Katmanlar:** 16 diyalog + 5 çekmece; ad, odak, Tab tuzağı, Esc, geri odak, arka plan kilidi — 0 sorun.
+- **Geri bildirim:** depolama hatası + yeniden dene, geçersiz paket, altı boş durum — 0 sessiz hata.
+- **Ekran görüntüleri:** 24/24 üretildi; CSS temizliği öncesi/sonrası bayt bayt aynı.
+- **Üç çıktı:** `rapor-tutarlilik-testi` değişmeden geçti; rapor metinleri ve veri modeli değişmedi.
+- **Kapı belgesi:** `docs/REGRESYON_KAPISI.md` (ölçütler, matris, yeniden üretim, kullanıcı onayı listesi).
+- **Değişmeyen:** görünür tasarım, rapor metinleri, üç çıktı, veri modeli.
+
+## v2.515 — Performans ve CSS borcu
+
+**KULLANICI NE GÖRECEK:** **Deşifre yazarken ve dosya bilgilerini girerken ekran artık takılmıyor.** 500 bölümlü bir dosyada tuş başına iş **25,6 ms → 0,0 ms** (deşifre) ve **30,4 ms → 0,1 ms** (dosya formu) oldu; bölüm listesini kaydırmak **52,7 ms → 0,7 ms** düzeldi. **Rapor ilk açılışta iki kez çizilmiyor**: 2004 ms → **692 ms**. Yazdığınız satır ve özet, son tuştan 200–250 ms sonra **bir kez** tazelenir; yazarken bekletilmez. **Görünür tasarım değişmedi**: 24 ekran görüntüsü temizlik öncesiyle bayt bayt aynı. Rapor metinleri ve üç çıktı değişmez.
+
+- **Dosya formu:** her tuşta tüm özet (KPI, iş yükü, teslim, durum çubuğu, kapsam kartı) yeniden çiziliyordu; artık 200 ms sonra bir kez (`scheduleOverviewRefresh`). Görünüm değişiminde bekleyen tazeleme hemen çalışır.
+- **Deşifre:** her tuşta bölüm satırı yeniden kuruluyor ve vurgu katmanı için yerleşim ölçülüyordu; satır tazelemesi 250 ms'lik tek zamanlayıcıya katıldı, yazarken yerleşim ölçülmüyor. Tazelendiği ölçümle doğrulandı (satır önizlemesi + “Bekliyor” rozeti).
+- **Kaydırma:** her `scroll` olayında menü taraması yapılıyordu; artık kare başına bir kez, açık menü yoksa hiç yazma yok.
+- **Rapor:** `switchView` + `setReportDoc` aynı raporu iki kez çiziyordu; tek çağrıya indirildi.
+- **Zaman kodu:** `secondsFromTimecode` / `parseTimecodeStrict` rapor boyunca aynı metni binlerce kez ayrıştırıyordu; sınırlı (4096) saf önbellek eklendi.
+- **CSS borcu:** yeni `tools/css-borcu.mjs` 599 ölü bildirimi **kanıtla** sildi. Kanıt: `tokens + app + shell + reading-layer` çözümleme haritası **171.519 anahtar** aynı; katı ölü sayısı **0**; 24/24 ekran görüntüsü bayt bayt aynı. `!important` **26+55 → 18+41**, `.main-area` **15 → 7**, app.css **91.926 → 79.470 bayt**.
+- **Nöbetçi:** `tasarim-testi` [8] eşikleri düşürüldü (18/41/6/35/12/7) ve `css-borcu` katı tanımı **0** olarak bağlandı; yeni [2e0] performans kontrolleri (gecikmeli tazeleme, kaydırma karesi, tek rapor çizimi, yerleşim ölçmeme) eklendi.
+- **Araçlar:** `tools/performans-testi.mjs` (500 bölümlü gerçek Chromium ölçümü, `--karsilastir`, `--profil`), `tools/css-borcu.mjs` (kontrol/`--yaz` + kanıt).
+- **Değişmeyen:** rapor metinleri, üç çıktı, veri modeli, görünür bilgi mimarisi; UI denetimi 24 hücrede **0 bulgu**.
 
 ## v2.514 — Erişilebilirlik ve tasarım tokenları
 

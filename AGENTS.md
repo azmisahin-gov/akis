@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.514** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.516** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım yeşil |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.514** (push sonrası) |
-| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**; **v2.474 çözümleme uyarı türleri + rapor dili**; **v2.475 kapsam boşluğu gezinmesi**; **v2.476 “Bölüm ekle” etiketi**; **v2.477 sonuç ve kontrol özeti dili**; **v2.478 maddi unsurlar/fizikî teslim + dijital ortam tablosu**; **v2.479 kurum profili ve üst yazı dili**; **v2.480 yöntem metni + hazırlık maddesi**; **v2.481 yöntem üç alt başlık + veriye dayalı taslak**; **v2.482 dosya zamanları + 0 bayt yerleşimi**; **v2.483 okuma metni okunabilirliği**; **v2.484 kapsam sınırları + hukuki dayanak + ağaç**; **v2.485 ağaç kısa kök + monospace**; **v2.486 bilirkişi süreç haritası görünümü**; **v2.487 süreç haritası kaydırma + eski dosya düzeltmesi**; **v2.488 arşivli dosya çalışma dosyası olmaz**; **v2.489 edinim paketi ilerlemesi**; **v2.490 kapsam ve sınırlılık**; **v2.491 kapsam yazıları**; **v2.492 risk ve mevzuat izi**; **v2.493 kapsam yazısı önizleme ve kayıt**; **v2.494 ön envanter/tespit tutanağı**; **v2.495 USB VID/PID (VendorCo/etiket boşluğu)**; **v2.496 edinme aracı 1.5 (sağlam başlatma)**; **v2.497 edinme aracı 1.6 (kendini yükseltir, hata penceresi)**; **v2.498 Edinim 0.2 native indirme (1.6 yedek)**; **v2.499 Edinim 0.2.2 USB VID/PID**. **v2.506 Depolama/platform adaptörü** (tamamlandı); **v2.507 UI envanteri ve ölçümü**; **v2.508 kabuk/gezinme**; **v2.509 formlar**; **v2.510 İnceleme dar ekran**; **v2.511 tablo başlıkları**; **v2.512 katmanlar**; **v2.513 geri bildirim**; **v2.514 erişilebilirlik** (tamamlandı: en küçük yazı 12 px, dokunma hedefi 24 px; **UI denetimi 0 bulgu**). Yeni odak: **Web UI sağlamlaştırma** (tüm UI bileşenlerinin düzeni, kullanılabilirliği ve sağlamlığı). Sıradaki adım: **v2.515 performans ve CSS borcu** (ölü CSS, yeniden çizim, `!important`); sonra v2.516 regresyon kapısı. **Tauri ertelendi.** Plan `docs/SAYFA_DUZENI_PLANI.md`. **Devir: `docs/DEVIR_NOTU.md`** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.516** (push sonrası) |
+| Açık konu | **Bölüm turu tamamlandı** (#4→#27, v2.437–v2.461). **v2.463 belge tazeliği**; **v2.464 tüm bölümler açık**; **v2.465 maddi unsurlar hiyerarşisi**; **v2.466 aynı cihaz tek kayıt**; **v2.467 kalem ↔ ortam bağı**; **v2.468 Deliller kaynakları**; **v2.469 kaynak özeti**; **v2.470 UYAP kaynak akışı**; **v2.471 deşifre alanı üstte**; **v2.472 üst şerit kaldırıldı**; **v2.473 rapor hazırlığı eksikleri + “git” gezinmesi**; **v2.474 çözümleme uyarı türleri + rapor dili**; **v2.475 kapsam boşluğu gezinmesi**; **v2.476 “Bölüm ekle” etiketi**; **v2.477 sonuç ve kontrol özeti dili**; **v2.478 maddi unsurlar/fizikî teslim + dijital ortam tablosu**; **v2.479 kurum profili ve üst yazı dili**; **v2.480 yöntem metni + hazırlık maddesi**; **v2.481 yöntem üç alt başlık + veriye dayalı taslak**; **v2.482 dosya zamanları + 0 bayt yerleşimi**; **v2.483 okuma metni okunabilirliği**; **v2.484 kapsam sınırları + hukuki dayanak + ağaç**; **v2.485 ağaç kısa kök + monospace**; **v2.486 bilirkişi süreç haritası görünümü**; **v2.487 süreç haritası kaydırma + eski dosya düzeltmesi**; **v2.488 arşivli dosya çalışma dosyası olmaz**; **v2.489 edinim paketi ilerlemesi**; **v2.490 kapsam ve sınırlılık**; **v2.491 kapsam yazıları**; **v2.492 risk ve mevzuat izi**; **v2.493 kapsam yazısı önizleme ve kayıt**; **v2.494 ön envanter/tespit tutanağı**; **v2.495 USB VID/PID (VendorCo/etiket boşluğu)**; **v2.496 edinme aracı 1.5 (sağlam başlatma)**; **v2.497 edinme aracı 1.6 (kendini yükseltir, hata penceresi)**; **v2.498 Edinim 0.2 native indirme (1.6 yedek)**; **v2.499 Edinim 0.2.2 USB VID/PID**. **v2.506 Depolama/platform adaptörü** (tamamlandı); **v2.507 UI envanteri ve ölçümü**; **v2.508 kabuk/gezinme**; **v2.509 formlar**; **v2.510 İnceleme dar ekran**; **v2.511 tablo başlıkları**; **v2.512 katmanlar**; **v2.513 geri bildirim**; **v2.514 erişilebilirlik** (tamamlandı: en küçük yazı 12 px, dokunma hedefi 24 px); **v2.515 performans ve CSS borcu** (tamamlandı: 500 bölümde tuş başına 0,0 ms, kaydırma −98%, rapor −66%; 599 ölü CSS kanıtla silindi); **v2.516 UI regresyon kapısı** (24 hücre 0 bulgu; **kullanıcı onayı bekleniyor**). **UI denetimi 0 bulgu.** **Tauri ertelendi.** Plan `docs/SAYFA_DUZENI_PLANI.md`. **Devir: `docs/DEVIR_NOTU.md`** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -38,7 +38,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | `templates/BOS.udf` | UDF üretiminin temeli (ikili dosya) |
 | `sample_data/` | Kurgusal test verisi + demo `.akis` |
 | `docs/` | Güncel planlar, standartlar, mimari; tarihsel arşiv `docs/ARSIV/` (yeni oturumda okunmaz) |
-| `tools/` | `test.sh` + `*.mjs` testleri; UI ölçümü `tools/ui-denetim.mjs` (+ `ui-denetim-taban.json`) |
+| `tools/` | `test.sh` + `*.mjs` testleri; UI ölçümü `tools/ui-denetim.mjs` (+ taban), performans `tools/performans-testi.mjs`, CSS borcu `tools/css-borcu.mjs` |
 
 ## Değişmez ürün kuralları
 
@@ -72,6 +72,8 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 - **Gömülü metadata okuyucusu sürümlenir** (`EMBEDDED_READER`); okuyucu iyileşince `embedded.reader` eski kayıtlar bir kez yeniden okunur.
 - **Beyan ≠ etiket:** `origin.recordingAt/recordingDevice` kullanıcı beyanıdır; `origin.embedded` dosya etiketidir. Etiket beyana **otomatik yazılmaz**.
 - **Sürükle-bırak tek yol değildir:** düğme/menü/klavye yedeği korunur.
+- **Yazarken ağır iş tuş yolunda yapılmaz:** özet/satır tazelemesi 200–250 ms geciktirilir, kaydırma kare başına işlenir; metin alanı anında tepki verir (`tools/performans-testi.mjs`).
+- **Ölü CSS kanıtla silinir:** `tools/css-borcu.mjs`; çözümleme haritası ve 24 ekran görüntüsü aynı olmadan silme yok.
 
 ## v3 veri şeması (özet)
 
@@ -94,7 +96,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.514.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.516.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

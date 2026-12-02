@@ -1,4 +1,4 @@
-# Özellikler (v2.514 — mevcut durum)
+# Özellikler (v2.516 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -777,6 +777,14 @@ tuşları bozulmaz.
   paneli sağda hep görünür; panel ekrandan uzunsa kendi içinde kayar.
 - **CSS borcu nöbetçisi (v2.138):** stil borcu ölçülür; borcu artıran
   değişiklik testi kırar. Görünür davranış değişmez.
+- **Yazarken akıcılık + CSS borcu temizliği (v2.515):** 500 bölümlü dosyada
+  deşifre tuş başına 25,6 → **0,0 ms**, dosya formu 30,4 → **0,1 ms**, kaydırma
+  200 olay 52,7 → **0,7 ms**, rapor ilk çizim 2004 → **692 ms**. Özet/satır
+  tazelemesi son tuştan 200–250 ms sonra bir kez çalışır; yazarken bekletmez.
+  `tools/css-borcu.mjs` 599 ölü bildirimi **kanıtla** sildi (çözümleme haritası
+  171.519 anahtar aynı; 24/24 ekran bayt bayt aynı). `!important` 26+55 →
+  **18+41**, `.main-area` 15 → **7**. Ayrıntı: `docs/PERFORMANS.md`,
+  `docs/CSS_BORCU.md`.
 - **Rapor dar ekranda kırpılmaz (v2.137):** ≤900 px'te kâğıt iç boşluğu azalır,
   tablo hücreleri sarar; sağ kenar görünür. Çıktı (UDF/DOCX) değişmez.
 - **Rapor ekranı sürekli okuma (v2.246):** varsayılan **Sürekli** (normal belge

@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.514';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.514';
-import { HELP_HTML } from './help-content.js?v=2.514';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.514';
-import { COMMANDS, commandById } from './commands.js?v=2.514';
-import { createStorage } from './storage/index.js?v=2.514';
-import { createPlatform } from './platform/index.js?v=2.514';
+} from './schema.js?v=2.516';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.516';
+import { HELP_HTML } from './help-content.js?v=2.516';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.516';
+import { COMMANDS, commandById } from './commands.js?v=2.516';
+import { createStorage } from './storage/index.js?v=2.516';
+import { createPlatform } from './platform/index.js?v=2.516';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.514';
+const APP_VERSION = '2.516';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -712,6 +712,9 @@ function syncFloatingBackdrop() {
   b.hidden = !any;
 }
 function closeFloatingMenus(except) {
+  // Kaydırma sırasında her olayda DOM taraması yapılmaz: açık menü yoksa
+  // yazılacak bir şey de yoktur. (500 bölümlü listede ölçüldü.)
+  if (!except && !document.querySelector('.sd-quick-menu:not([hidden]), .sd-obs-menu[open], [data-quick-menu][aria-expanded="true"]')) return;
   $$('.sd-quick-menu').forEach((m) => {
     if (m !== except) {
       m.hidden = true;
@@ -2400,13 +2403,16 @@ function switchView(name) {
     populateCaseForm();
   }
   if (name === 'report') {
-    renderReport();
     // Belge sekmesi durumu (rapor/üst yazı) görünüm değişiminde de uygulanır;
-    // aksi hâlde paneller yanlış açık kalır (v2.323).
+    // aksi hâlde paneller yanlış açık kalır (v2.323). `setReportDoc` rapor
+    // modunda `renderReport`ü zaten çağırır: burada ikinci kez çağırmak
+    // 500 bölümlü dosyada raporu iki kez çiziyordu (v2.515 ölçümü).
     setReportDoc(reportDocMode);
   }
   if (name === 'evidence') renderEvidencePage();
   if (name === 'review') renderReviewPage(wantTab);
+  // Bekleyen özet tazelemesi görünüm değişiminde beklemeden çalışır.
+  flushOverviewRefresh();
 }
 
 function renderCaseSelect() {
@@ -2782,8 +2788,26 @@ function readCaseForm() {
   applyRoleLabels(c.reportType);
   updateCaseName(c);
   persist();
+  // Özet gizli görünümde de çiziliyordu: her tuşta tüm KPI/iş yükü/teslim
+  // panelleri yeniden kuruluyordu. Kullanıcı yazarken bunu görmez; son tuştan
+  // 200 ms sonra bir kez tazelenir. Görünüm değişiminde beklemeden çizilir.
+  scheduleOverviewRefresh();
+}
+
+let overviewRefreshTimer = null;
+function scheduleOverviewRefresh() {
+  clearTimeout(overviewRefreshTimer);
+  overviewRefreshTimer = setTimeout(() => {
+    overviewRefreshTimer = null;
+    renderOverview();
+  }, 200);
+}
+// Bekleyen özet tazelemesini hemen çalıştırır (görünüm değişimi/odak kaybı).
+function flushOverviewRefresh() {
+  if (overviewRefreshTimer === null) return;
+  clearTimeout(overviewRefreshTimer);
+  overviewRefreshTimer = null;
   renderOverview();
-  if (document.body && document.body.dataset && document.body.dataset.view === 'report') renderReport();
 }
 function populateQuestionsForm() {
   const c = currentCase();
@@ -8580,12 +8604,25 @@ function segCounts(m) {
 // sıfır süre, üst üste binen aralık. Gerekçe arayüzde gösterilir; uydurma bir
 // "doğruluk yüzdesi" sunulmaz.
 // Zaman damgasını saniyeye çevirir. Bölüm çalma ve öncelik hesabı bunu kullanır.
+// Zaman kodu çözümü SAF ve ÇOK TEKRAR EDER: rapor aynı bölümün süresini birçok
+// kez ister (uyarılar, konuşmacı süreleri, ölçümler). 500 bölümlü dosyada
+// profil ölçümü bu çözücüyü baş sıralarda gösterdi (v2.515). Sınırlı önbellek
+// değeri değiştirmez; yalnız aynı metni yeniden ayrıştırmaz.
+const __secondsCache = new Map();
+const __strictCache = new Map();
+const TC_CACHE_LIMIT = 4096;
 function secondsFromTimecode(t) {
-  const p = String(t || '').split(':');
-  if (p.some((x) => x !== '' && Number.isNaN(Number(x)))) return 0;
-  if (p.length === 3) return Number(p[0]) * 3600 + Number(p[1]) * 60 + Number(p[2]);
-  if (p.length === 2) return Number(p[0]) * 60 + Number(p[1]);
-  return Number(p[0]) || 0;
+  const key = String(t || '');
+  if (__secondsCache.has(key)) return __secondsCache.get(key);
+  const p = key.split(':');
+  let v;
+  if (p.some((x) => x !== '' && Number.isNaN(Number(x)))) v = 0;
+  else if (p.length === 3) v = Number(p[0]) * 3600 + Number(p[1]) * 60 + Number(p[2]);
+  else if (p.length === 2) v = Number(p[0]) * 60 + Number(p[1]);
+  else v = Number(p[0]) || 0;
+  if (__secondsCache.size >= TC_CACHE_LIMIT) __secondsCache.clear();
+  __secondsCache.set(key, v);
+  return v;
 }
 // KATI zaman kodu çözücü (v2.97). `secondsFromTimecode` çözemezse 0 döner —
 // 0 ise GEÇERLİ bir andır (kaydın başlangıcı). Bu yüzden "bozuk girdi" ile
@@ -8594,22 +8631,29 @@ function secondsFromTimecode(t) {
 // Kabul edilen biçim: [S:]DD:SS[(.|,)mmm] — Türkçe ondalık virgül de geçerli.
 // Sınırlar: dakika/saniye 0–59, ms en fazla 3 hane. Negatif reddedilir.
 function parseTimecodeStrict(t) {
-  const s = String(t == null ? '' : t).trim();
-  if (!s) return null;
-  // Virgül → nokta (Türkçe ondalık ayırıcı). Yalnız SON virgülü çevir.
-  const norm = s.replace(/,(\d{1,3})$/, '.$1');
-  const m = norm.match(/^(\d{1,3}):([0-5]\d):([0-5]\d)(?:\.(\d{1,3}))?$/);
-  if (m) {
-    const ms = m[4] ? Number(`0.${m[4]}`) : 0;
-    return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + ms;
+  const key = String(t == null ? '' : t);
+  if (__strictCache.has(key)) return __strictCache.get(key);
+  const s = key.trim();
+  let v = null;
+  if (s) {
+    // Virgül → nokta (Türkçe ondalık ayırıcı). Yalnız SON virgülü çevir.
+    const norm = s.replace(/,(\d{1,3})$/, '.$1');
+    const m = norm.match(/^(\d{1,3}):([0-5]\d):([0-5]\d)(?:\.(\d{1,3}))?$/);
+    if (m) {
+      const ms = m[4] ? Number(`0.${m[4]}`) : 0;
+      v = Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + ms;
+    } else {
+      // "DD:SS[.mmm]" biçimi de kabul edilir (saatsiz).
+      const m2 = norm.match(/^([0-5]?\d):([0-5]\d)(?:\.(\d{1,3}))?$/);
+      if (m2) {
+        const ms = m2[3] ? Number(`0.${m2[3]}`) : 0;
+        v = Number(m2[1]) * 60 + Number(m2[2]) + ms;
+      }
+    }
   }
-  // "DD:SS[.mmm]" biçimi de kabul edilir (saatsiz).
-  const m2 = norm.match(/^([0-5]?\d):([0-5]\d)(?:\.(\d{1,3}))?$/);
-  if (m2) {
-    const ms = m2[3] ? Number(`0.${m2[3]}`) : 0;
-    return Number(m2[1]) * 60 + Number(m2[2]) + ms;
-  }
-  return null;
+  if (__strictCache.size >= TC_CACHE_LIMIT) __strictCache.clear();
+  __strictCache.set(key, v);
+  return v;
 }
 // Girdi alanından gelen değeri doğrular ve KANONİK biçime çevirir (v2.97).
 // Dönüş: kanonik "HH:MM:SS.mmm" ya da null (reddedildi).
@@ -10172,9 +10216,13 @@ function refreshAudioState(m) {
 // Vurgu katmanı textarea'nın görünür alanına ve scrollTop'una eşlenir; uzun
 // metinde de kelime hizası bozulmaz. Eski sürümden kalan satır içi yükseklik
 // temizlenir (alan yine esnek kabuğu doldurur).
-function syncTextEditor(ta) {
+function syncTextEditor(ta, measure = true) {
   if (!ta) return;
   if (ta.style.height) ta.style.height = '';
+  // Ölçüm (clientWidth/clientHeight) yerleşimi zorlar. Yazarken vurgu katmanı
+  // zaten temizlendiği için ölçmek gerekmez; 500 bölümlü dosyada tuş başına
+  // tam yerleşim maliyeti bundandı (v2.515 ölçümü).
+  if (!measure) return;
   const wrap = ta.closest('.sd-ta-wrap');
   if (wrap) syncHighlightLayer(wrap);
 }
@@ -10548,10 +10596,20 @@ function approveActiveSegment(m) {
 // Yazma sırasında ağır yenilemeyi geciktirir (v2.86). Son tuştan 250 ms
 // sonra bir kez çalışır; yazma akıcı kalır, sayaçlar yine doğru görünür.
 let lightRefreshTimer = null;
-function scheduleLightRefresh(m) {
+let lightRefreshIndex = -1;
+function scheduleLightRefresh(m, index = -1) {
+  // İndeks verilmezse önceki tuş turundan kalan indeks taşınmaz; çağıran
+  // satırı zaten kendisi tazelemiştir.
+  lightRefreshIndex = Number.isInteger(index) ? index : -1;
   clearTimeout(lightRefreshTimer);
   lightRefreshTimer = setTimeout(() => {
+    const idx = lightRefreshIndex;
+    lightRefreshIndex = -1;
     try {
+      // Liste satırı da burada tazelenir: yazarken her tuşta 500 satırlık
+      // listenin yeniden yerleşmesi (ölçüldü: ~25 ms/tuş) yerine son tuştan
+      // sonra bir kez yapılır. Metin alanı anında tepki verir.
+      if (idx >= 0) updateSegListItem(m, idx);
       refreshSegChips(m);
       renderOverview();
     } catch (e) {}
@@ -26186,12 +26244,19 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     },
     true
   );
+  // Kaydırma olayı kare başına BİR kez işlenir. Önceden her olayda menü
+  // taraması yapılıyordu; uzun listede kaydırma bunun için yavaşlıyordu.
+  let scrollMenuFrame = 0;
   document.addEventListener(
     'scroll',
     (e) => {
       const t = e.target;
       if (t && t.closest && t.closest('.sd-quick-menu, .sd-obs-menu')) return;
-      closeFloatingMenus(null);
+      if (scrollMenuFrame) return;
+      scrollMenuFrame = requestAnimationFrame(() => {
+        scrollMenuFrame = 0;
+        closeFloatingMenus(null);
+      });
     },
     true
   );
@@ -26320,7 +26385,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!s) return;
     if (el.dataset.key === 'text') {
       const wasProposal = applyTextEdit(s, el.value);
-      syncTextEditor(el);
+      syncTextEditor(el, false);
       // Metin değişince eski vurgu konumu geçersizdir; temizle.
       clearHighlightLayer(el.closest('.sd-ta-wrap'));
       // İkinci göz yazdıysa ana metin DEĞİŞMEDİ; kullanıcı bunu görmeli.
@@ -26354,12 +26419,11 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       return;
     } else s[el.dataset.key] = el.value;
     persist();
-    updateSegListItem(m, Number(el.dataset.seg));
-    // YAZARKEN ağır iş yapılmaz (v2.86). Her tuşta segCounts tüm bölümleri
-    // geziyor (500 bölümde ~8,5 ms) ve renderOverview tüm özeti yeniden
-    // çiziyor. Yazma akıcılığı için bunlar 250 ms geciktirilir; son tuştan
-    // sonra bir kez çalışır. Ölçüm: 500 bölümde tuş başına 8,5 ms → 0 ms.
-    scheduleLightRefresh(m);
+    // YAZARKEN ağır iş yapılmaz (v2.86). Liste satırı, sayaçlar ve özet son
+    // tuştan 250 ms sonra BİR kez tazelenir. Her tuşta satırı değiştirmek
+    // 500 bölümlü listede tüm listeyi yeniden yerleştiriyordu (v2.515
+    // ölçümü: ~25 ms/tuş); metin alanı anında tepki vermeye devam eder.
+    scheduleLightRefresh(m, Number(el.dataset.seg));
     if ($('#view-report').classList.contains('active')) renderReport();
   });
   $('#view-audio').addEventListener('input', (e) => {
@@ -28707,6 +28771,16 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.516': {
+    title: 'UI regresyon kapısı',
+    body:
+      'Bu sürümde görünür değişiklik yoktur; web arayüzünün tamamı tek kapıdan geçirildi. 24 görünüm×genişlik hücresinde taşma, kırpma ve kesik metin yok; 16 diyalog ve 5 çekmece klavye ile kullanılabiliyor; en küçük yazı 12 px, dokunma hedefi 24 px. Üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor; 599 ölü CSS bildirimi kanıtla temizlendi. Rapor metinleri ve veri modeli değişmedi. Kapının kapanması için kullanıcı onayı bekleniyor.'
+  },
+  '2.515': {
+    title: 'Yazarken takılma bitti',
+    body:
+      'Deşifre yazarken ve dosya bilgilerini girerken ekran artık takılmıyor: 500 bölümlü bir dosyada tuş başına iş deşifrede 25,6 ms’den 0,0 ms’ye, dosya formunda 30,4 ms’den 0,1 ms’ye indi; bölüm listesini kaydırmak 52,7 ms’den 0,7 ms’ye düzeldi. Rapor ilk açılışta iki kez çizilmiyor: 2004 ms’den 692 ms’ye indi. Yazdığınız satır ve özet son tuştan 200–250 ms sonra bir kez tazelenir; yazarken bekletilmez. Görünür tasarım değişmedi (24 ekran görüntüsü bayt bayt aynı); rapor metinleri ve üç çıktı değişmez.'
+  },
   '2.514': {
     title: 'Daha okunur yazı, daha büyük dokunma hedefi',
     body:

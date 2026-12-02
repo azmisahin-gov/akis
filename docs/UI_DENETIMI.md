@@ -1,9 +1,11 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.514 erişilebilirlik düzeltmeleri uygulandı.** Ölçüm v2.507'de
+> **Durum:** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor). Ölçüm v2.507'de
 > yapıldı; tüm bulgular aşamalı kapandı (F1–F14 + katman + geri bildirim).
 > **24 görünüm×genişlik hücresinde 0 bulgu** (E:0, U:0, İ:0). Yeni bulgu
-> regresyondur; taban boştur.
+> regresyondur; taban boştur. v2.515'te görünür tasarım değişmedi; 24 ekran
+> görüntüsü temizlik öncesiyle **bayt bayt aynı**. Performans: `docs/PERFORMANS.md`.
+> Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -135,7 +137,27 @@ Araç gerçek tarayıcıda dört yolu sınar:
 - Paket yükleme hatası `role=alert` toast üretir; dosya girişi `value=''`.
 - **Geri bildirim sorunu: 0.**
 
-## 6. Ölçüm matrisi (dolu dosya, v2.514 sonrası)
+## 5d. Performans denetimi (v2.515)
+
+`tools/performans-testi.mjs` 500 bölümlü dosyada gerçek Chromium'da ölçer.
+Ayrıntı ve yöntem: `docs/PERFORMANS.md`.
+
+| Ölçüm | v2.514 | v2.515 |
+|---|---:|---:|
+| Deşifre tuş başına medyan | 25,6 ms | **0,0 ms** |
+| Dosya formu tuş başına medyan | 30,4 ms | **0,1 ms** |
+| Kaydırma 200 olay toplam | 52,7 ms | **0,7 ms** |
+| Rapor ilk çizim | 2004 ms | **692 ms** |
+| Rapor ikinci çizim | 1877 ms | **559 ms** |
+
+- Deşifre satırı ve dosya özeti artık **tuş yolunda değil**: son tuştan
+  250/200 ms sonra bir kez tazelenir. Ölçüm aracı, tazelenmenin gerçekten
+  olduğunu (satır önizlemesi + rozet, `#overviewCase` metni) doğrular.
+- CSS borcu: 599 ölü bildirim kanıtla silindi; `!important` 26+55 → **18+41**,
+  `.main-area` 15 → **7**. Görünür değişiklik yok (24/24 ekran aynı).
+- **Performans regresyonu: 0** (DOM düğümü ve 24 hücre değişmedi).
+
+## 6. Ölçüm matrisi (dolu dosya, v2.516 kapısı)
 
 | Ölçüt | 1440 | 1024 | 720 | 360 |
 |---|---|---|---|---|

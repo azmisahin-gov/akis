@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.514 uygulandı** (erişilebilirlik ve tasarım tokenları). Ana odak
+> **Durum:** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor). Ana odak
 > **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
 > kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
 > **şimdilik ertelendi**; bu turun kapsamında değildir. **UI denetimi 0 bulgu.**
-> Sıradaki adım **v2.515 performans ve CSS borcu**.
+> Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -445,8 +445,8 @@ sonrakine geçilmez.
 | **v2.512** | Diyalog, çekmece ve katmanlar (TAMAMLANDI) | Rol, odak, tuzak, Esc, geri odak, kaydırma kilidi | Orta |
 | **v2.513** | Geri bildirim ve dayanıklılık (TAMAMLANDI) | Yeniden dene, hata görünürlüğü, boş durumlar | Orta |
 | **v2.514** | Erişilebilirlik ve tasarım tokenları (TAMAMLANDI) | En küçük yazı 12 px, hedef 24 px; 0 bulgu | Orta |
-| **v2.515** | Performans ve CSS borcu | Büyük liste, yeniden çizim, ölü CSS | Orta |
-| **v2.516** | UI regresyon kapısı | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
+| **v2.515** | Performans ve CSS borcu (TAMAMLANDI) | Büyük liste, yeniden çizim, ölü CSS | Orta |
+| **v2.516** | UI regresyon kapısı (KAPI HAZIR) | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
 | — | Tauri (ERTELENDİ) | Masaüstü kabuk; ana yayına girmez | Deneysel |
 
 ### v2.500 — Görünüm ve komut kaydı (ilk adım)
@@ -620,13 +620,26 @@ hedef **0**. `ui-denetim` tabanı boş; yeni bulgu regresyon sayılır.
 - **Kabul:** Kontrast ve klavye ölçümü geçer; reduced motion’da animasyon
   durur; temalar okunur.
 
-### v2.515 — Performans ve CSS borcu
+### v2.515 — Performans ve CSS borcu (TAMAMLANDI)
+
+**Sonuç:** 500 bölümlü dosyada ölçüldü (`tools/performans-testi.mjs`).
+Deşifre tuş başına 25,6 → **0,0 ms**, dosya formu 30,4 → **0,1 ms**, kaydırma
+200 olay 52,7 → **0,7 ms**, rapor ilk çizim 2004 → **692 ms**. 599 ölü CSS
+bildirimi kanıtla silindi (`tools/css-borcu.mjs`; çözümleme haritası 171.519
+anahtar aynı, 24/24 ekran görüntüsü bayt bayt aynı). `!important` 26+55 →
+**18+41**, `.main-area` 15 → **7**; eşikler düşürüldü. Ayrıntı:
+`docs/PERFORMANS.md`, `docs/CSS_BORCU.md`.
 
 - Büyük listeler, yeniden çizim, debounce, gereksiz DOM, ölü CSS,
   `!important` bütçesi.
 - **Kabul:** Önce/sonra ölçüm; bütçe artmaz; kullanıcı akışı hızlanır.
 
-### v2.516 — UI regresyon kapısı
+### v2.516 — UI regresyon kapısı (KAPI HAZIR)
+
+**Sonuç:** 24 görünüm×genişlik hücresinde **0 bulgu** (E:0, U:0, İ:0);
+16 diyalog + 5 çekmece **0 sorun**; klavye 40 Tab / 25 durak / 0 göstergesiz;
+üç çıktı eşitliği değişmedi; 24/24 ekran görüntüsü üretildi. Ölçütler ve
+kullanıcı onayı listesi `docs/REGRESYON_KAPISI.md`. **Onay bekleniyor.**
 
 - Tam matris: görünümler × genişlikler × klavye × tema × durumlar.
 - Ekran görüntüleri, `bash tools/test.sh`, üç çıktı eşitliği, kullanıcı onayı.

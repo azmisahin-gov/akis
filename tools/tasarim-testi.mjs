@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseCss, deadDeclarations, LOAD_ORDER } from './css-borcu.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -1439,12 +1440,45 @@ console.log('\n[8] CSS borcu (nöbetçi)');
   // v2.140 masaüstü kabuğu 7 zorunlu `!important` ekledi (v2.129'un
   // `!important` taşıyan taşma kurallarını ezmek için). !important sayacı
   // YORUMLARI saymaz (v2.139'da yanlış pozitif üretti).
-  check('app.css !important sayısı artmadı (<=26)', impApp <= 26, String(impApp));
-  check('reading-layer !important sayısı (ekran) artmadı (<=55)', impLayer <= 55, String(impLayer));
+  // v2.515 — kanıtlı temizlikten SONRAKİ ölçüm. Eşikler borç ARTARSA kalır;
+  // borç azalırsa burada DÜŞÜRÜLÜR (nöbetçi gerçek durumu yansıtır).
+  check('app.css !important sayısı artmadı (<=18)', impApp <= 18, String(impApp));
+  check('reading-layer !important sayısı (ekran) artmadı (<=41)', impLayer <= 41, String(impLayer));
   check('yazdırma !important sınırlı (<=6)', impPrint <= 6, String(impPrint));
-  check('reading-layer içi ölü bildirim artmadı (<=60)', deadCount(layerRules) <= 60, String(deadCount(layerRules)));
-  check('app.css→reading-layer ölü bildirim artmadı (<=500)', cross <= 500, String(cross));
-  check('.main-area tanımı artmadı (<=15)', mainArea <= 15, String(mainArea));
+  check('reading-layer içi ölü bildirim artmadı (<=35)', deadCount(layerRules) <= 35, String(deadCount(layerRules)));
+  check('app.css→reading-layer ölü bildirim artmadı (<=12)', cross <= 12, String(cross));
+  check('.main-area tanımı artmadı (<=7)', mainArea <= 7, String(mainArea));
+
+  // `tools/css-borcu.mjs` tanımı daha katıdır: bir bildirim ancak TÜM
+  // seçiciler için ölüyse silinir. Temizlik sonrası bu sayı 0 olmalıdır;
+  // yeni ölü bildirim eklenirse test burada kalır.
+  const seq = LOAD_ORDER.map((f) => parseCss(read(f), f).rules);
+  const appDead = deadDeclarations(seq.flat(), { onlyFile: 'assets/app.css' }).length;
+  const layerDead = deadDeclarations(parseCss(read('assets/reading-layer.css'), 'assets/reading-layer.css').rules).length;
+  check('css-borcu: app.css ölü bildirim yok', appDead === 0, String(appDead));
+  check('css-borcu: reading-layer ölü bildirim yok', layerDead === 0, String(layerDead));
+}
+
+console.log('\n[2e0] Performans: gereksiz yeniden çizim (v2.515)');
+{
+  const js = read('assets/app.js');
+  // 1) Dosya formu: her tuşta özet çizilmez; 200 ms sonra bir kez.
+  const rcStart = js.indexOf('function readCaseForm()');
+  const rcEnd = js.indexOf('\nlet overviewRefreshTimer', rcStart);
+  const rcBody = js.slice(rcStart, rcEnd > rcStart ? rcEnd : rcStart + 2500);
+  check('dosya formu özeti geciktirir', /function scheduleOverviewRefresh\(\)/.test(js) && /scheduleOverviewRefresh\(\);\s*\n\}/.test(js));
+  check('dosya formu doğrudan renderOverview çağırmaz', rcStart > 0 && !/renderOverview\(\)/.test(rcBody));
+  check('görünüm değişiminde bekleyen özet çizilir', /flushOverviewRefresh\(\);\s*\n\}/.test(js));
+  check('özet tazelemesi raporu ikinci kez çizmez', !/function (scheduleOverviewRefresh|flushOverviewRefresh)\(\)[\s\S]{0,320}?renderReport\(\)/.test(js));
+  // 2) Deşifre: satır tazelemesi de 250 ms'lik tek zamanlayıcıya katılır.
+  check('satır tazelemesi geciktirilir', /function scheduleLightRefresh\(m, index = -1\)/.test(js) && /if \(idx >= 0\) updateSegListItem\(m, idx\)/.test(js));
+  check('deşifre girişi satırı her tuşta çizmez', /scheduleLightRefresh\(m, Number\(el\.dataset\.seg\)\)/.test(js) && !/persist\(\);\s*\n\s*updateSegListItem\(m, Number\(el\.dataset\.seg\)\);/.test(js));
+  check('deşifre yazarken yerleşim ölçülmez', /function syncTextEditor\(ta, measure = true\)/.test(js) && /syncTextEditor\(el, false\)/.test(js));
+  // 3) Kaydırma: kare başına bir kez; açık menü yoksa hiç yazma yok.
+  check('kaydırma olayı kare başına işlenir', /let scrollMenuFrame = 0;/.test(js) && /if \(scrollMenuFrame\) return;/.test(js) && /requestAnimationFrame\(\(\) => \{\s*scrollMenuFrame = 0;\s*closeFloatingMenus\(null\);/.test(js));
+  check('açık menü yoksa kapatma iş yapmaz', /function closeFloatingMenus\(except\) \{[\s\S]{0,400}?if \(!except && !document\.querySelector\(/.test(js));
+  // 4) Rapor görünümü TEK kez çizilir (`setReportDoc` zaten çağırır).
+  check('rapor görünümü iki kez çizilmez', !/if \(name === 'report'\) \{\s*renderReport\(\);/.test(js) && /if \(name === 'report'\) \{[\s\S]{0,500}?setReportDoc\(reportDocMode\);/.test(js));
 }
 
 console.log('\n[2aw] Birleştirme adayı rozeti ve filtresi (v2.198)');
