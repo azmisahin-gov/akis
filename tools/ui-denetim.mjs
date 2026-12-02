@@ -856,7 +856,7 @@ async function runBrowser(report) {
 
   const drawerSpecs = [
     { id: 'settingsDrawer', steps: ['#settingsBtn'] },
-    { id: 'notebookDrawer', steps: ['#notebookBtn'] },
+    { id: 'notebookDrawer', steps: ['[data-view="case"]', '#notebookBtn'] },
     { id: 'reportSide', steps: ['[data-view="report"]', '#reportSettingsBtn'] },
     { id: 'letterSide', steps: ['[data-view="report"]', '[data-report-doc="letter"]', '#letterSettingsBtn'] },
     { id: 'reportSectionEditor', steps: ['[data-view="report"]', '[data-report-doc="report"]', '[data-report-edit]'] }

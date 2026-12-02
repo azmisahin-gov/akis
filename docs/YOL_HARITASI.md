@@ -2,17 +2,18 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.517.**
+yazılır. **Güncel sürüm: v2.518.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.517):** **v2.517 durum modeli ve ilk açılış tamamlandı** (2026-12-02).
-> Dosya yokken boş dosya açılmaz; S0 karşılama ekranı, durum kapıları ve çıktı
-> kapısı yürürlükte. `akis-denetimi --kati` **0 bulgu**; UI denetimi 0 bulgu.
-> **UI regresyon kapısı kapandı** (`docs/REGRESYON_KAPISI.md`).
-> Sıradaki adım **v2.518 bilgi mimarisi ve tek ev** (kullanıcı onayına tabi).
+> **DURUM (mevcut v2.518):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi ve tek ev** tamamlandı (2026-12-02).
+> Dosya yokken boş dosya açılmaz; her iş tek evde: künye Dosya, kaynak Deliller,
+> deşifre İnceleme, rapor Rapor, model/depolama Ayarlar, notlar Dosya, işlem
+> geçmişi durum çubuğu, örnekler Yardım. `akis-denetimi --kati` **0 bulgu**;
+> UI denetimi 24 hücre **0 bulgu**. **UI regresyon kapısı kapandı**.
+> Sıradaki adım **v2.519 görev akışı ve yönlendirme** (kullanıcı onayına tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -20,6 +21,17 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.518 — Bilgi mimarisi ve tek ev (TAMAMLANDI)
+- **Ayarlar:** yalnız Görünüm · Model · Depolama; rapor metinleri bağlantısı kaldırıldı, toplu çözümleme İnceleme’ye taşındı.
+- **Notlar:** Dosya sayfası başlığında “Dosya notları”; Alt+N korunur.
+- **İşlem geçmişi:** durum çubuğunda son 20 yıkıcı işlem paneli; boşken pasif ve nedeni yazılı.
+- **Üst şerit / durum çubuğu:** notlar ve geri al üst şeritten çıktı; model göstergesi Ayarlar’a.
+- **Dosya menüsü:** S0’da yalnız yeni/paketten yükle; diğerleri veri oluşunca.
+- **Örnek dosyalar:** Yardım → Örnekler.
+- **Ray:** S0’da yalnız Özet + Süreç; iş görünümleri ilerledikçe açılır.
+- **Tek ev testi:** `duzen-testi` matrisi; `akis-denetimi --kati` 0; `ui-denetim` 0.
+- **Nöbetçi:** `birim` (3501), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 
 ## v2.517 — Durum modeli ve ilk açılış (TAMAMLANDI)
 - **S0:** dosya yokken boş dosya açılmaz; karşılama + “Yeni dosya oluştur” / “Paketten yükle” / son dosyalar.

@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.517';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.517';
-import { HELP_HTML } from './help-content.js?v=2.517';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.517';
-import { COMMANDS, commandById } from './commands.js?v=2.517';
-import { createStorage } from './storage/index.js?v=2.517';
-import { createPlatform } from './platform/index.js?v=2.517';
+} from './schema.js?v=2.518';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.518';
+import { HELP_HTML } from './help-content.js?v=2.518';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.518';
+import { COMMANDS, commandById } from './commands.js?v=2.518';
+import { createStorage } from './storage/index.js?v=2.518';
+import { createPlatform } from './platform/index.js?v=2.518';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.517';
+const APP_VERSION = '2.518';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1527,6 +1527,41 @@ async function undoLast() {
   if (currentCase()) renderReport();
   showToast(`Geri alındı: ${snap.label}`);
 }
+function undoTimeText(at) {
+  const d = new Date(Number(at) || 0);
+  if (Number.isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+// v2.518 — İŞLEM GEÇMİŞİ: üst şeritten çıktı, durum çubuğunda küçük bir
+// açılır panel oldu. Liste son 20 yıkıcı işlemi gösterir; boşken düğme
+// pasiftir ve nedeni title'da yazar.
+function renderUndoHistory() {
+  const panel = $('#undoPanel');
+  if (!panel) return;
+  if (!undoStack.length) {
+    panel.innerHTML =
+      '<div class="undo-empty">Geri alınacak işlem yok. Bölme, silme, birleştirme gibi yıkıcı işlemler burada listelenir.</div>';
+    return;
+  }
+  const items = undoStack
+    .slice()
+    .reverse()
+    .map((x) => `<li><span>${esc(x.label)}</span><time>${esc(undoTimeText(x.at))}</time></li>`)
+    .join('');
+  panel.innerHTML =
+    `<div class="undo-head"><b>İşlem geçmişi</b><small>Son ${undoStack.length} yıkıcı işlem</small></div>` +
+    `<ol class="undo-list">${items}</ol>` +
+    '<button type="button" class="button button-primary button-small" id="undoLastBtn">Son işlemi geri al</button>';
+}
+function toggleUndoPanel(force) {
+  const panel = $('#undoPanel');
+  const btn = $('#undoBtn');
+  if (!panel || !btn || btn.disabled) return;
+  const open = force == null ? panel.hidden : !!force;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+}
 function renderUndoState() {
   // Düğmenin kimliği index.html'de #undoBtn'dir. v2.75–v2.81 arasında burada
   // #undoState aranıyordu; eleman bulunamadığı için sayaç hiç yazılmıyor ve
@@ -1535,11 +1570,12 @@ function renderUndoState() {
   const el = $('#undoBtn') || $('#undoState');
   if (!el) return;
   const n = undoStack.length;
-  el.textContent = n ? `↶ ${n}` : '↶ 0';
+  el.textContent = `İşlem geçmişi (${n})`;
   el.disabled = !n;
   el.title = n
     ? `İşlem geçmişi — geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}`
     : 'İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok';
+  renderUndoHistory();
 }
 
 // ---- Çoklu sekme yazma koruması (v2.84) -------------------------------
@@ -2580,6 +2616,9 @@ function renderRailGates(c) {
     const need = CASE_GATE_LEVEL[v.id];
     const allowed = need == null || rank >= need;
     btn.disabled = !allowed;
+    // v2.518 — S0'da yalnız Başlangıç + Süreç görünür; iş görünümleri
+    // ilerledikçe açılır. Kapalı görünüm rayı kalabalıklaştırmaz.
+    setHidden(btn, !allowed);
     btn.title = allowed ? v.title : caseGateReason(v.id, state);
   }
 }
@@ -2610,6 +2649,7 @@ function renderShellGates(c) {
   const exp = $('#exportProjectBtn');
   if (exp) {
     exp.disabled = noData;
+    setHidden(exp, noData);
     exp.title = noData
       ? 'Paket oluşturmak için önce dosya verisi girin.'
       : 'Paket (.akis) oluştur — yalnız bu dosya veya tüm dosyalar; ses kayıtları dâhil';
@@ -2617,12 +2657,20 @@ function renderShellGates(c) {
   const merge = $('#mergeProjectBtn');
   if (merge) {
     merge.disabled = noData;
+    setHidden(merge, noData);
     merge.title = noData
       ? 'Birleştirmek için önce dosya verisi girin.'
       : 'Başka bir bilirkişinin gönderdiği .akis paketini BU dosyayla BİRLEŞTİR — kopya açmaz, çakışmaları gösterir';
   }
+  // S0'da Dosya menüsü yalnız "Yeni dosya" + "Paketten yükle" gösterir.
+  const archivedCount = (appState.cases || []).filter(isArchivedCase).length;
+  const arch = $('#archiveBtn');
+  if (arch) setHidden(arch, !c || archivedCount === 0);
+  const sep = $('#fileMenuSep');
+  if (sep) setHidden(sep, !c || (noData && archivedCount === 0));
   setHidden($('#notebookBtn'), !c);
-  setHidden($('#undoBtn'), !c);
+  setHidden($('#sbUndoWrap'), !c);
+  if (!c) toggleUndoPanel(false);
   // Çıktı kapısı yalnız rapor yüzeyinde/veri yokken hesaplanır: hazırlık
   // denetimi 500 bölümde pahalıdır ve özet tazelemesinde her tuşta gerekmez.
   const activeView = (document.body && document.body.dataset && document.body.dataset.view) || '';
@@ -4744,6 +4792,8 @@ function renderOverview() {
   const activeView = (document.body && document.body.dataset && document.body.dataset.view) || 'overview';
   applyStateTitle(activeView);
   if (!c) {
+    const view = (document.body && document.body.dataset && document.body.dataset.view) || '';
+    if (view && view !== 'overview' && view !== 'process') switchView('overview');
     renderLanding();
     if (document.body && document.body.dataset && document.body.dataset.view === 'process') renderProcess(processCase());
     return;
@@ -4801,16 +4851,6 @@ function renderStatusBar() {
     set('#sbCase', 'Dosya seçilmedi');
     for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap']) show(sel, false);
     set('#sbPending', '');
-    const modelEl = $('#sbModel');
-    if (modelEl) {
-      if (loadedModelId) {
-        modelEl.textContent = `${modelShortName(loadedModelId)} · ${asrPipeline && asrPipeline.__device === 'webgpu' ? 'GPU' : 'CPU'}`;
-        modelEl.classList.remove('none');
-      } else {
-        modelEl.textContent = 'model yüklenmedi';
-        modelEl.classList.add('none');
-      }
-    }
     return;
   }
   for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap']) show(sel, true);
@@ -4848,16 +4888,6 @@ function renderStatusBar() {
       ? 'Bu bölümler "kontrol edildi" sayılmaz. Tıklayın: yalnız eksikleri listeleyin.'
       : '';
     pend.dataset.pendingCount = String(b.total);
-  }
-  const modelEl = $('#sbModel');
-  if (modelEl) {
-    if (loadedModelId) {
-      modelEl.textContent = `${modelShortName(loadedModelId)} · ${asrPipeline && asrPipeline.__device === 'webgpu' ? 'GPU' : 'CPU'}`;
-      modelEl.classList.remove('none');
-    } else {
-      modelEl.textContent = 'model yüklenmedi';
-      modelEl.classList.add('none');
-    }
   }
 }
 function clipText(text, n = 80) {
@@ -25062,8 +25092,6 @@ function applySettingsTab(tab) {
   });
   const body = $('#settingsDrawer .drawer-body');
   if (body) body.scrollTop = 0;
-  const cnt = $('#settingsTextCount');
-  if (cnt) cnt.textContent = String(TEXT_DEFAULT_ITEMS.length);
 }
 // RAPOR METİNLERİ PENCERESİ (v2.361): 16 varsayılan metin Ayarlar'dan çıktı.
 // Gerekçe: rapora ait içerik, uygulama ayarı değil; Ayarlar kısa kalmalı.
@@ -27142,10 +27170,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     renderAudioList();
     showToast('Hatalı kayıtlar kuyruğa alındı.');
   });
-  $('#loadSamplesBtn').addEventListener('click', () => {
+  $('#loadSamplesBtn').addEventListener('click', async () => {
     const btn = $('#loadSamplesBtn');
-    if (btn.dataset.mode === 'remove') removeSamples();
-    else loadSamples();
+    if (btn.dataset.mode === 'remove') await removeSamples();
+    else await loadSamples();
+    const dlg = $('#helpDialog');
+    if (dlg && dlg.open) dlg.close();
   });
   // v2.517 — Çıktı kapısı: hazırlık engeli varken UDF/DOCX indirilmez; neden
   // görünür. Düğme pasif olsa da klavye/komut yolunda kapı tekrar okunur.
@@ -27399,7 +27429,25 @@ async function confirmLetterOnlyDownload() {
     onGlobalSegKey(e);
   });
   const undoBtn = $('#undoBtn');
-  if (undoBtn) undoBtn.addEventListener('click', () => undoLast());
+  if (undoBtn) {
+    undoBtn.setAttribute('aria-expanded', 'false');
+    undoBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleUndoPanel();
+    });
+  }
+  const undoPanel = $('#undoPanel');
+  if (undoPanel) {
+    undoPanel.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('#undoLastBtn')) undoLast();
+    });
+  }
+  document.addEventListener('click', (e) => {
+    const panel = $('#undoPanel');
+    if (!panel || panel.hidden) return;
+    if (e.target.closest && (e.target.closest('#undoPanel') || e.target.closest('#undoBtn'))) return;
+    toggleUndoPanel(false);
+  });
   $('#settingsBtn').addEventListener('click', () => setSettingsDrawer(true));
 $('#closeSettings').addEventListener('click', () => setSettingsDrawer(false));
 // RAPOR HAZIRLIĞI (v2.150): satıra tıklayınca ilgili yere gider. Filtre
@@ -28185,19 +28233,24 @@ $('#notebookList').addEventListener('input', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && String(e.key).toLowerCase() === 'n') {
     e.preventDefault();
+    if (!currentCase()) {
+      showToast('Önce dosya oluşturun veya paketten yükleyin.', true);
+      return;
+    }
     const d = $('#notebookDrawer');
     setNotebookDrawer(!(d && d.classList.contains('open')));
     return;
   }
   if (e.key === 'Escape') {
+    const up = $('#undoPanel');
+    if (up && !up.hidden) toggleUndoPanel(false);
     const d = $('#notebookDrawer');
     if (d && d.classList.contains('open')) setNotebookDrawer(false);
   }
 });
 $('#closeCase')?.addEventListener('click', () => setCaseDrawer(false));
-// Rapor metinleri penceresi (v2.361): iki giriş — Ayarlar bağlantısı ve Rapor araç çubuğu.
+// Rapor metinleri penceresi (v2.361/v2.518): tek giriş — Rapor araç çubuğu.
 $('#openTextsBtn').addEventListener('click', openTextsDialog);
-$('#reportTextsBtn').addEventListener('click', openTextsDialog);
 // TESLİM / BELGELER (v2.405)
 // PDF metadata (v2.406): yazdırmadan önce nötr başlık, sonra rapor görünümünde
 // kalırsa nötr kalır; başka görünümde uygulama başlığına dönülür.
@@ -29277,6 +29330,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.518': {
+    title: 'Her iş tek yerde',
+    body:
+      'Ayarlar sadeleşti: yalnız Görünüm, Model ve Depolama. Rapor metinleri artık yalnız Rapor araç çubuğunda; toplu çözümleme İnceleme sayfasına taşındı. Dosya notları Dosya sayfasında (Alt+N korunur). Geri al yerine durum çubuğunda “İşlem geçmişi”: son 20 yıkıcı işlem küçük bir panelde listelenir; boşken pasif ve nedeni yazılı. Örnek dosyalar Yardım → Örnekler’de. Üst şerit ve durum çubuğu sadeleşti; model bilgisi Ayarlar’da. Dosya menüsü dosya yokken yalnız “Yeni dosya” ve “Paketten yükle” gösterir. Ray ilerledikçe açılır. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.517': {
     title: 'Dosya yoksa boş dosya açılmıyor',
     body:

@@ -328,3 +328,68 @@
 @media (max-width: 900px) {
   .file-menu-extra { display: none; }
 }
+
+
+/* v2.518 — İŞLEM GEÇMİŞİ (durum çubuğu) + TOPLU ÇÖZÜMLEME (İnceleme)
+   Geri al üst şeritten çıktı; son 20 yıkıcı işlem küçük bir açılır panelde.
+   Toplu çözümleme Ayarlar'dan çıktı; İnceleme kayıt panelinde katlanır. */
+.sb-undo-wrap { position: relative; display: inline-flex; }
+.sb-undo {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-2);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font: 600 12px 'Segoe UI';
+  cursor: pointer;
+}
+.sb-undo:hover { background: var(--surface-2); }
+.sb-undo:disabled { opacity: .55; cursor: default; }
+.undo-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  z-index: 70;
+  width: min(320px, 80vw);
+  max-height: 50vh;
+  overflow: auto;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  padding: 10px;
+}
+.undo-panel[hidden] { display: none; }
+.undo-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.undo-head small { color: var(--ink-3); font-size: 12px; }
+.undo-list { margin: 0 0 8px; padding-left: 18px; display: grid; gap: 4px; font-size: 12px; color: var(--ink-2); }
+.undo-list li { display: flex; justify-content: space-between; gap: 8px; }
+.undo-list time { color: var(--ink-3); font-size: 12px; }
+.undo-empty { font-size: 12px; color: var(--ink-3); }
+.queue-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12px;
+  color: var(--ink-2);
+  padding: 2px 0;
+}
+.queue-summary b { color: var(--ink); }
+.queue-summary .subtle-pill { margin-left: auto; }
+.queue-panel[open] .queue-summary { margin-bottom: 8px; }
+
+
+/* v2.518 — Toplu çözümleme İnceleme'nin dar kayıt sütununda da sığar:
+   dosya adı ve durum KESİLMEZ, sarar. */
+.queue-item { flex-wrap: wrap; }
+.queue-name {
+  flex: 1 1 8em;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.queue-state, .queue-pct { white-space: normal; }

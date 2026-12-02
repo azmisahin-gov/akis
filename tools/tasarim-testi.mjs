@@ -2967,7 +2967,9 @@ console.log('\n[2ds] Çalışma notları çekmecesi (v2.356)');
   const html = read('index.html');
   const css = read('assets/reading-layer.css');
   const app = read('assets/app.js');
-  check('üst barda not defteri düğmesi var', /id="notebookBtn"/.test(html));
+  const caseSection = html.slice(html.indexOf('id="view-case"'), html.indexOf('id="view-evidence"'));
+  check('Dosya sayfasında not defteri düğmesi var', /id="notebookBtn"/.test(caseSection));
+  check('not defteri üst şeritten çıktı', !/class="top-actions"[\s\S]{0,1800}id="notebookBtn"/.test(html));
   check('çekmece var', /id="notebookDrawer"/.test(html));
   check('giriş alanı + ekle düğmesi var', /id="notebookInput"/.test(html) && /id="notebookAdd"/.test(html));
   check('listede arama var', /id="notebookSearch"/.test(html));
@@ -3011,19 +3013,19 @@ console.log('\n[2dv] Ayarlar sekmeleri + metin penceresi (v2.360/v2.361)');
   check('üç sekme var (Metinler ayrı pencere)', (html.match(/data-settings-tab="/g) || []).length === 3);
   check('bölümler etiketli (appearance/model/storage)', ['appearance', 'model', 'storage'].every((t) => new RegExp(`data-settings-section="${t}"`).test(html)));
   check('metinler sekmesi kalktı', !/data-settings-section="texts"/.test(html) && !/data-settings-tab="texts"/.test(html));
-  check('Ayarlar bağlantı satırı var', /id="settingsTextsRow"/.test(html) && /id="openTextsBtn"/.test(html));
+  const settingsSection = (html.match(/<aside class="drawer" id="settingsDrawer"[\s\S]*?<\/aside>/) || [''])[0];
+  const rStart = html.indexOf('id="view-report"');
+  const rNext = html.indexOf('<section class="view', rStart + 1);
+  const reportSection = html.slice(rStart, rNext > -1 ? rNext : html.length);
+  check('Ayarlar’da metin bağlantısı yok', !/id="settingsTextsRow"/.test(settingsSection) && !/id="openTextsBtn"/.test(settingsSection));
   check('metinler penceresi var', /id="textsDialog"/.test(html));
   check('varsayılan metinler pencerede', /id="textsDialog"[\s\S]{0,700}id="defaultsHost"/.test(html));
-  check('rapor araç çubuğunda Metinler düğmesi', /id="reportTextsBtn"/.test(html));
+  check('rapor araç çubuğunda Metinler düğmesi', /id="openTextsBtn"/.test(reportSection));
   check('metin araması var (JS üretir)', /id="defaultsSearch"/.test(app));
   check('metinler katlanır madde', /\.dflt-item/.test(css) && /<details class="dflt-item"/.test(app));
   check('arama yalnız görünürlük süzer', /function filterDefaultsPanel[\s\S]{0,600}el\.hidden = !hit/.test(app));
   check('sekme tercihi saklanır', /akis\.settingsTab/.test(app));
-  check(
-    'iki giriş de pencereyi açar',
-    /#openTextsBtn'\)\.addEventListener\('click', openTextsDialog\)/.test(app) &&
-      /#reportTextsBtn'\)\.addEventListener\('click', openTextsDialog\)/.test(app)
-  );
+  check('rapor metinleri penceresini açar', /#openTextsBtn'\)\.addEventListener\('click', openTextsDialog\)/.test(app));
   check('sekme stili token kullanır', /\.settings-tab\.is-active\s*\{[^}]*var\(--/.test(css));
 }
 
@@ -3152,7 +3154,7 @@ console.log('\n[2eb] Araç çubuğu sadeleşmesi + F kısayolu (v2.367)');
   const app = read('assets/app.js');
   check('⋯ Diğer menüsü var', /id="reportMore"/.test(html));
   const menu = (html.match(/id="reportMore"[\s\S]*?<\/details>/) || [''])[0];
-  check('ikincil düğmeler menüde', /id="reportTextsBtn"/.test(menu) && /id="reportFullBtn"/.test(menu) && /id="downloadDocxBtn"/.test(menu));
+  check('ikincil düğmeler menüde', /id="openTextsBtn"/.test(menu) && /id="reportFullBtn"/.test(menu) && /id="downloadDocxBtn"/.test(menu));
   check('birincil UDF menü dışında', /id="downloadUdfBtn"/.test(html) && !/id="downloadUdfBtn"/.test(menu));
   check('menü geniş ekranda satır içi', /\.report-more \{ display: contents; \}/.test(css) && /\.report-more-body \{ display: contents; \}/.test(css));
   check('menü dar ekranda katlanır', /\.report-more\[open\] > \.report-more-body \{ display: flex; \}/.test(css));

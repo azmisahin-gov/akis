@@ -147,7 +147,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
-  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage',
+  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
@@ -221,6 +221,7 @@ globalThis.__t.compareCasesForTest = (a, b) => globalThis.__schema.compareCases(
 globalThis.__t.resetDb = () => { storage._reset(); };
 globalThis.__t.getAppState = () => appState;
 globalThis.__t.setUsageInfo = (u) => { usageInfo = { ...usageInfo, ...u }; };
+globalThis.__t.setUndoStack = (arr) => { undoStack = arr; };
 globalThis.__t.storage = storage;
 `;
 
@@ -9746,6 +9747,30 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('görünen sayı gerçek dosya verisi', /^Dosya: 3 KB/.test(el.textContent), true);
   eq('ipucu tarayıcı tahminini ayrı yazar', /Tarayıcı depolama tahmini: 29 KB/.test(el.title), true);
   eq('ipucu elle silinecek kayıt olmadığını söyler', /elle silinecek kayıt yoktur/.test(el.title), true);
+}
+// [223] v2.518 — İşlem geçmişi: durum çubuğunda son 20 yıkıcı işlem.
+{
+  console.log('\n[223] İşlem geçmişi (v2.518)');
+  T.setUndoStack([]);
+  T.renderUndoState();
+  const btn = T.el('#undoBtn');
+  const panel = T.el('#undoPanel');
+  eq('boşken sayaç 0', btn.textContent, 'İşlem geçmişi (0)');
+  eq('boşken düğme pasif', btn.disabled, true);
+  eq('boşken neden yazılı', /geri alınacak işlem yok/i.test(btn.title), true);
+  eq('boş panel nedeni yazar', /Geri alınacak işlem yok/.test(panel.innerHTML), true);
+  T.setUndoStack([{ label: 'bölüm silindi', at: Date.now() }]);
+  T.renderUndoState();
+  eq('dolu sayaç 1', btn.textContent, 'İşlem geçmişi (1)');
+  eq('dolu düğme etkin', btn.disabled, false);
+  eq('panel işlemi listeler', /bölüm silindi/.test(panel.innerHTML), true);
+  eq('panel geri al düğmesi', /id="undoLastBtn"/.test(panel.innerHTML), true);
+  T.toggleUndoPanel(true);
+  eq('panel açılır', panel.hidden, false);
+  T.toggleUndoPanel(false);
+  eq('panel kapanır', panel.hidden, true);
+  T.setUndoStack([]);
+  T.renderUndoState();
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

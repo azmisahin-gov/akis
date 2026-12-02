@@ -427,11 +427,9 @@ const REQUIRED_IDS = [
   ['paket not anahtarı', 'scopeExcludeNotes'],
   // v2.360 — Ayarlar sekmeleri + metin araması.
   ['ayarlar sekmeleri', 'settingsTabs'],
-  ['metin sayacı', 'settingsTextCount'],
   // v2.361 — rapor metinleri ayrı pencere.
   ['metinler penceresi', 'textsDialog'],
-  ['metinler bağlantısı', 'openTextsBtn'],
-  ['rapor metinleri düğmesi', 'reportTextsBtn'],
+  ['rapor metinleri düğmesi', 'openTextsBtn'],
   // v2.401 — belge kimliği: rapor no alanı (JS #reportNo arıyor).
   ['rapor no alanı', 'reportNo'],
   // v2.405 — Belgeler / Teslim penceresi.

@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.517'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.518'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.517">
-  <link rel="stylesheet" href="assets/app.css?v=2.517">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.518">
+  <link rel="stylesheet" href="assets/app.css?v=2.518">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.517">
+  <link rel="stylesheet" href="assets/shell.css?v=2.518">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.517">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.518">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.517"></script>
+  <script type="module" src="assets/app.js?v=2.518"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -146,7 +146,7 @@
         </div>
       </nav>
       <div class="rail-bottom">
-        <button class="rail-btn" id="settingsBtn" title="Ayarlar — görünüm, model, toplu çözümleme, depolama" aria-label="Ayarlar" type="button">⚙</button>
+        <button class="rail-btn" id="settingsBtn" title="Ayarlar — görünüm, model, depolama" aria-label="Ayarlar" type="button">⚙</button>
         <button class="rail-btn" id="helpBtn" title="Kullanım ve sınırlar" aria-label="Kullanım ve sınırlar" type="button">?</button>
         <button class="rail-btn" id="focusModeBtn" title="Odak modu" aria-label="Odak modu" type="button">⤢</button>
         <button class="version" id="appVersion" type="button" title="Sürüm geçmişini görüntüle" aria-label="Sürüm geçmişi">Sürüm</button>
@@ -168,7 +168,7 @@
                 <button id="importProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Paketi (.akis) bu bilgisayara EKLE — yeni kopya açar, mevcut dosyalarla birleştirmez">Paketten yükle</button>
                 <button id="exportProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Paket (.akis) oluştur — yalnız bu dosya veya tüm dosyalar; ses kayıtları dâhil">Paket oluştur</button>
                 <button id="mergeProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Başka bir bilirkişinin gönderdiği .akis paketini BU dosyayla BİRLEŞTİR — kopya açmaz, çakışmaları gösterir">⇄ Birleştir</button>
-                <div class="file-menu-sep" role="separator" aria-hidden="true"></div>
+                <div class="file-menu-sep" id="fileMenuSep" role="separator" aria-hidden="true"></div>
                 <button id="archiveBtn" class="file-menu-item" type="button" role="menuitem" title="Arşivdeki dosyalar" aria-label="Arşiv">Arşiv (0)</button>
               </div>
             </div>
@@ -178,7 +178,7 @@
             <h1 id="pageTitle">Genel görünüm</h1>
           </div>
         </div>
-        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="icon-button" id="notebookBtn" title="Dosya notları (Alt+N) — rapora girmez" aria-label="Dosya notları" type="button"><span aria-hidden="true">📝</span><span class="nb-count" id="notebookCount" hidden></span></button><button class="button button-light button-small" id="undoBtn" disabled title="İşlem geçmişi (Ctrl+Z)" type="button">↶ 0</button><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
+        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
       </header>
 
       <section class="view active" id="view-overview">
@@ -208,7 +208,6 @@
           <div class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">HIZLI ERİŞİM</div><h3>Başlangıç</h3></div></div>
             <button class="quick-action" data-goto="evidence" type="button"><span class="quick-icon">＋</span><span><b>Delil / kayıt ekle</b><small>Fizikî paket, UYAP veya elle</small></span><span>›</span></button>
             <button class="quick-action" id="quickCaseBtn" type="button"><span class="quick-icon">✎</span><span><b>Dosya bilgilerini düzenle</b><small>Mahkeme ve bilirkişi</small></span><span>›</span></button>
-            <button class="quick-action" id="loadSamplesBtn" type="button"><span class="quick-icon">▣</span><span><b>Hazır test dosyalarını yükle</b><small>4 kurgusal dosya, 10 kayıt</small></span><span>›</span></button>
             <div class="notice-box"><b>Önemli</b><p>Otomatik çözüm bir taslaktır; uzman kaydı dinleyerek doğrulamalıdır.</p></div>
           </div>
         </div>
@@ -246,7 +245,7 @@
       </section>
 
       <section class="view" id="view-case">
-        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2 id="casePageTitle">Dosya bilgileri ve görevlendirme</h2><p id="casePageLead">Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="panel-head-actions"><span class="subtle-pill" id="casePageStatus">—</span><button type="button" class="button button-primary button-small" id="caseSaveNextBtn" hidden>Kaydet ve devam et</button></span></div>
+        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2 id="casePageTitle">Dosya bilgileri ve görevlendirme</h2><p id="casePageLead">Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="panel-head-actions"><button type="button" class="button button-light button-small" id="notebookBtn" title="Dosya notları (Alt+N) — rapora girmez" aria-label="Dosya notları">📝 Dosya notları<span class="nb-count" id="notebookCount" hidden></span></button><span class="subtle-pill" id="casePageStatus">—</span><button type="button" class="button button-primary button-small" id="caseSaveNextBtn" hidden>Kaydet ve devam et</button></span></div>
         <div id="casePageBody"></div>
       </section>
       <section class="view" id="view-evidence">
@@ -312,7 +311,7 @@
           <button type="button" class="review-tab is-on" data-review-tab="transcript" role="tab" aria-selected="true">Deşifre</button>
           <button type="button" class="review-tab" data-review-tab="questions" role="tab" aria-selected="false">Sorular <span class="review-tab-n" id="reviewQuestionCount">0</span></button>
         </div>
-        <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span></div></div></div>
+        <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span></div></div><details class="queue-panel" id="queuePanel"><summary class="queue-summary"><span class="eyebrow">TOPLU ÇÖZÜMLEME</span><b>İşlem kuyruğu</b><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></summary><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></details></div>
         <div class="panel detail-panel" id="reviewDetailPanel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
         <div class="review-questions" data-review-pane="questions" role="tabpanel" aria-label="Sorular" hidden>
 <div class="split-workspace">
@@ -367,7 +366,7 @@
             </div>
             <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
               <span class="report-group-label">Çıktı</span>
-              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı" type="button">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="reportTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)" type="button">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)" type="button">Word (.docx)</button></div></details></div>
+              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı" type="button">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="openTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)" type="button">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)" type="button">Word (.docx)</button></div></details></div>
             </div>
           </div>
           <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterUdfBtn2" title="Üst yazıyı UDF olarak indir (ayrı dosya)">Üst yazı UDF (.udf)</button><button type="button" class="button button-light" id="letterDocxBtn2" title="Üst yazının isteğe bağlı Word kopyası">Word (.docx)</button><button type="button" class="button button-light" id="letterZipBtn2" title="Üst yazı + rapor + tüm belge ekleri TEK ZIP'te, her belge İKİ biçimde: UDF (UYAP) ve DOCX (Word kopyası). İçinde belgeler.json manifesti ve SHA256SUMS.txt var.">⤓ Tüm belgeler</button><button type="button" class="button button-light" id="letterPrintBtn2" title="Tarayıcı yazdırma penceresinde Hedef: PDF. Üst yazı kendi sayfa ayarını kullanır; rapor başlığı ve alt bilgisi basılmaz.">🖨 PDF</button></div>
@@ -470,14 +469,14 @@
         <span class="sb-item" id="sbSegmentsWrap"><b id="sbSegments">0</b> bölüm</span>
         <span class="sb-item" id="sbCheckWrap">denetim <b id="sbChecked">%0</b><button type="button" class="sb-pending" id="sbPending" hidden></button></span>
         <span class="sb-spacer"></span>
-        <span class="sb-item sb-model" id="sbModel">model yüklenmedi</span>
+        <span class="sb-item sb-undo-wrap" id="sbUndoWrap"><button type="button" class="sb-undo" id="undoBtn" disabled title="İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok">İşlem geçmişi (0)</button><div class="undo-panel" id="undoPanel" hidden></div></span>
         <span class="sb-item sb-note">Teknik bulgular bilirkişi kontrolüyle kesinleşir</span>
       </footer>
     </main>
   </div>
 
 
-  <!-- Sağ çekmece: model ayarları, toplu çözümleme ve depolama.
+  <!-- Sağ çekmece: model ayarları ve depolama. Toplu çözümleme İnceleme’dedir.
        Çalışma alanını kapatmadan açılır; ses sayfası sadeleşir. -->
   <aside class="drawer" id="settingsDrawer" aria-hidden="true" aria-label="Ayarlar: görünüm, çözümleme ve depolama" role="dialog" aria-modal="true">
     <div class="drawer-head">
@@ -489,18 +488,12 @@
       <button type="button" class="settings-tab" data-settings-tab="model" role="tab" aria-selected="false">Model</button>
       <button type="button" class="settings-tab" data-settings-tab="storage" role="tab" aria-selected="false">Depolama</button>
     </div>
-    <!-- RAPOR METİNLERİ AYRI PENCEREDE (v2.361): rapora ait, uygulama ayarı değil. -->
-    <div class="settings-link-row" id="settingsTextsRow">
-      <span>Rapor metinleri <b id="settingsTextCount">16</b></span>
-      <button type="button" class="mini-button" id="openTextsBtn" title="Kendi varsayılan rapor metinleriniz — ayrı pencerede açılır">Pencereyi aç →</button>
-    </div>
     <div class="drawer-body">
       <!-- Görünüm paneli JS ile çizilir (assets/app.js → renderAppearancePanel). -->
       <div id="appearanceHost" data-settings-section="appearance"></div>
       <div id="behaviorHost" data-settings-section="appearance"></div>
       <div class="model-panel panel" data-settings-section="model"><div class="model-copy"><div class="eyebrow">TÜRKÇE KONUŞMA ÇÖZÜMLEME</div><h3>Yerel konuşma modeli<span class="info-i" tabindex="0" data-tip="Kaynak dil Türkçe, görev transkripsiyon olarak sabitlenir; çeviri yapılmaz. Çözümleme tarayıcıda çalışır, ses uzak sunucuya gönderilmez.">i</span></h3><p>Kaynak dil Türkçe, görev konuşmayı yazıya dökme olarak sabitlenir. Çeviri görevi kullanılmaz. Çözümleme tarayıcıda çalışır; ses uzak bir sunucuya gönderilmez.</p><div class="model-details"><span id="deviceBadge">● Donanım algılanıyor…</span><span>● Türkçe dil kilidi</span><span>● Transkripsiyon modu</span><span>● Tarayıcı önbelleği</span></div></div><div class="model-controls"><label class="field"><span>Çözümleme modeli</span><select id="modelSelect"><option value="onnx-community/whisper-tiny">Tiny – en hızlı, en düşük doğruluk (GPU ~73 MB / CPU ~144 MB)</option><option value="onnx-community/whisper-base">Temel – hızlı, en düşük doğruluk (GPU ~139 MB / CPU ~278 MB)</option><option value="onnx-community/whisper-small" selected>Küçük – orta doğruluk (GPU ~463 MB / CPU ~923 MB)</option><option value="onnx-community/whisper-medium-ONNX">Orta – ölçülen en yüksek doğruluk (GPU ~1,46 GB / CPU ~2,9 GB)</option><option value="onnx-community/whisper-large-v3-turbo">Large-v3-turbo – ölçülmedi (GPU ~1,54 GB / CPU ~657 MB)</option></select></label><button id="loadModelBtn" class="button button-primary" type="button">Modeli yükle</button><label class="field"><span>Çözümleme profili<span class="info-i" tabindex="0" data-tip="Profil, aynı modelin dil ipucu ve bağlam istemini değiştirir. Şive tanıma, kaynak ayrıştırma veya ayrı bir uzmanlık modeli DEĞİLDİR; böyle bir yetenek iddia edilmez. Seçim yalnız bu tarayıcıda saklanır, rapora yazılmaz.">i</span></span><select id="asrProfileSelect"></select></label><label class="field model-device-field"><span>Çalışma birimi</span><select id="modelDeviceSelect"><option value="auto">Otomatik (WebGPU varsa GPU)</option><option value="webgpu">WebGPU (GPU — hızlı)</option><option value="wasm">WASM (CPU — yavaş, bellek dostu)</option></select></label><div id="modelLoadBar" class="progress-wrap" hidden><div class="progress-bar"><span style="width:0%"></span></div></div><div id="loadedModelBadge" class="loaded-model-badge">Yüklü model: yok — çözümleme için model yükleyin</div><div id="modelRecommendation" class="model-recommendation"></div><div id="modelStatus" class="model-status">Model henüz yüklenmedi. İlk yükleme internet bağlantısı gerektirir.</div></div></div>
-      <div class="panel queue-panel" data-settings-section="model"><div class="panel-heading"><div><div class="eyebrow">TOPLU ÇÖZÜMLEME</div><h3>İşlem kuyruğu<span class="info-i" tabindex="0" data-tip="Kayıtlar tek tek işlenir; ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı kaydı yeniden deneyebilirsiniz.">i</span></h3></div><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></div><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></div>
-      <div class="panel auto-prep-panel" data-settings-section="model">
+            <div class="panel auto-prep-panel" data-settings-section="model">
         <div class="panel-heading"><div><div class="eyebrow">ÇÖZÜMLEME SONRASI HAZIRLIK</div><h3>Otomatik ölçüm<span class="info-i" tabindex="0" data-tip="Çözümleme bitince seviye/kırpılma, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Spektrogram incelemesi, onay ve uzman metinleri otomatikleştirilmez.">i</span></h3></div></div>
         <p class="queue-copy">Çözümleme tamamlanınca rapor için gerekli <b>ölçümler</b> kendiliğinden hazırlanır. Ses bir kez çözülür; sonuçlar işlem günlüğüne yazılır. Hata olursa sessiz kalmaz.</p>
         <label class="report-toggle" title="Seviye/kırpılma, gürültü tabanı, SNR, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Varsayılan açık."><input type="checkbox" id="autoMeasureToggle"> <span>Seviye ve sessizlik ölçümlerini otomatik yap</span></label>

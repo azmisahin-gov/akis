@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.517 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.518 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.518 için sıradaki oturum:** `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §4 (onaya tabi).
+> **v2.519 için sıradaki oturum:** `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §5 (onaya tabi).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -10,10 +10,10 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli ve ilk açılış** tamamlandı.
-> **Sıradaki odak: v2.518 bilgi mimarisi ve tek ev** — teşhis
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi ve tek ev** tamamlandı.
+> **Sıradaki odak: v2.519 görev akışı ve yönlendirme** — teşhis
 > `docs/KULLANICI_AKISI_DENETIMI.md`; uygulama sözleşmesi
-> `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §4; kullanıcı onayına tabi.
+> `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §5; kullanıcı onayına tabi.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -22,10 +22,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.517** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3491 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
+| Sürüm | **v2.518** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3501 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.517** (Pages `built`, 2026-12-02) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.518** (Pages `built`, 2026-12-02) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -134,6 +134,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.515 | Performans + CSS borcu | 500 bölümde tuş başına 0,0 ms, kaydırma −98%, rapor −65%; 599 ölü CSS kanıtla silindi; 24/24 ekran aynı |
 | v2.516 | UI regresyon kapısı | 24 hücre 0 bulgu; 16 diyalog + 5 çekmece 0 sorun; üç çıktı aynı; **kullanıcı onayı alındı (2026-12-02)** |
 | v2.517 | Durum modeli ve ilk açılış | S0 karşılama; boş dosya açılmaz; `caseState`/`caseGate`/`nextStep`; durum ve çıktı kapıları; etiket birliği; `akis-denetimi --kati` 0 |
+| v2.518 | Bilgi mimarisi ve tek ev | Ayarlar sadeleşti; toplu çözümleme İnceleme’de; metinler Rapor’da; notlar Dosya’da; işlem geçmişi durum çubuğunda; örnekler Yardım’da; ray duruma göre; `akis-denetimi` 0 |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -222,8 +223,8 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 v2.509 formlar, v2.510 İnceleme dar ekran, v2.511 tablo başlıkları, v2.512
 katmanlar, v2.513 geri bildirim, v2.514 erişilebilirlik, v2.515 performans ve
 CSS borcu tamamlandı; **UI denetimi 0 bulgu**. **v2.516 kapısı kapandı**
-(kullanıcı onayı 2026-12-02). **v2.517 durum modeli ve ilk açılış tamamlandı**;
-`akis-denetimi --kati` 0. Sıradaki adım **v2.518 bilgi mimarisi ve tek ev**.
+(kullanıcı onayı 2026-12-02). **v2.517 durum modeli** ve **v2.518 bilgi mimarisi** tamamlandı;
+`akis-denetimi --kati` 0. Sıradaki adım **v2.519 görev akışı ve yönlendirme**.
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
 Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
 `CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.

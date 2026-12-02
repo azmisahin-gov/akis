@@ -1,10 +1,21 @@
-# Özellikler (v2.517 — mevcut durum)
+# Özellikler (v2.518 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bilgi mimarisi ve tek ev (v2.518)
+- **Ayarlar:** yalnız **Görünüm · Model · Depolama**. “Rapor metinleri” bağlantısı kaldırıldı; metinler **Rapor** araç çubuğunda (`#openTextsBtn`).
+- **Toplu çözümleme:** Ayarlar’dan çıktı; **İnceleme** kayıt panelinde katlanır panel (`#startQueueBtn` korunur).
+- **Notlar:** **Dosya** sayfası başlığında “Dosya notları” (`#notebookBtn`); Alt+N korunur.
+- **İşlem geçmişi:** durum çubuğunda `#undoBtn` + `#undoPanel`; son 20 yıkıcı işlem listesi; boşken pasif ve nedeni yazılı.
+- **Üst şerit:** notlar ve geri al çıktı; durum çubuğundan model göstergesi kaldırıldı (model Ayarlar’da).
+- **Dosya menüsü:** S0’da yalnız “Yeni dosya” + “Paketten yükle”; paket/birleştir/arşiv veri oluşunca.
+- **Örnek dosyalar:** **Yardım → Örnekler**.
+- **Ray:** S0’da yalnız Özet + Süreç; iş görünümleri duruma göre açılır.
+- **Test:** `duzen-testi` tek ev matrisi; `birim [223]`; `akis-denetimi --kati` 0; `ui-denetim` 0.
 
 ## Durum modeli ve ilk açılış (v2.517)
 - **Dosya yok durumu:** İlk açılışta boş dosya açılmaz. Karşılama ekranı **Yeni dosya oluştur**, **Paketten yükle** ve varsa **son dosyalar** sunar; dosya seçici **“Dosya seçilmedi”** der.

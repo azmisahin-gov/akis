@@ -239,8 +239,8 @@ async function run() {
       tabs: settingsTabs,
       text: appearanceText,
       modelText,
-      queueVisible: await ev("!!document.querySelector('#startQueueBtn') && !document.querySelector('[data-settings-section=\"model\"]').hidden"),
-      textsLink: await ev("!!document.querySelector('#openTextsBtn')")
+      queueVisible: await ev("!!document.querySelector('#view-audio #startQueueBtn')"),
+      textsLink: await ev("!!document.querySelector('#view-report #openTextsBtn')")
     };
     await shot('02-ayarlar');
     await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });

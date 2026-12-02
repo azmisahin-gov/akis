@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.517.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.518.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.518 — Bilgi mimarisi ve tek ev
+
+**KULLANICI NE GÖRECEK:** **Ayarlar sadeleşti:** yalnız **Görünüm · Model · Depolama**. “Rapor metinleri” bağlantısı Ayarlar’dan kalktı; metinler yalnız **Rapor araç çubuğunda**. **Toplu çözümleme** Ayarlar’dan **İnceleme**’ye taşındı (kayıt panelinde katlanır). **Dosya notları** üst şeritten **Dosya** sayfasına taşındı (Alt+N korunur). **Geri al** yerine durum çubuğunda **İşlem geçmişi (N)**: son **20 yıkıcı işlem** küçük panelde listelenir; boşken pasif ve nedeni yazılı. **Örnek dosyalar** Özet’ten çıkıp **Yardım → Örnekler**’e geldi. Üst şerit sadeleşti; durum çubuğundan **model göstergesi** kalktı (model Ayarlar’da). Dosya menüsü S0’da yalnız **Yeni dosya** + **Paketten yükle** gösterir. Ray ilerledikçe açılır: S0’da Başlangıç + Süreç; künye → Dosya; kayıt → Deliller; deşifre → İnceleme; onay → Rapor.
+
+- **Tek ev matrisi:** Dosya künyesi → Dosya; delil kaynakları → Deliller; deşifre/ölçüm/sorular → İnceleme; rapor metinleri/çıktı → Rapor; model/depolama → Ayarlar; notlar → Dosya; işlem geçmişi → durum çubuğu; örnekler → Yardım.
+- **Ayarlar:** `#settingsTextsRow` ve `#openTextsBtn` kaldırıldı; metinler Rapor’da (`#openTextsBtn`). Toplu çözümleme paneli `#view-audio` içine taşındı; `#startQueueBtn` kimliği korundu.
+- **Notlar:** `#notebookBtn` Dosya sayfası başlığında; etiket “Dosya notları”; Alt+N dosya yokken gerekçe söyler.
+- **İşlem geçmişi:** üst şeritten çıktı; durum çubuğunda `#undoBtn` + `#undoPanel`. Son 20 işlem listelenir; boşken düğme pasif ve nedeni yazılı; “Son işlemi geri al” düğmesi.
+- **Üst şerit / durum çubuğu:** notlar ve geri al üst şeritten çıktı; durum çubuğundan model göstergesi kaldırıldı. Dosya kapsamlı bilgiler durum çubuğunda kaldı.
+- **Dosya menüsü:** S0’da yalnız yeni/paketten yükle; paket/birleştir/arşiv dosya verisi oluşunca görünür.
+- **Örnek dosyalar:** Özet hızlı erişiminden çıktı; Yardım → Örnekler.
+- **Ray:** iş görünümleri duruma göre görünür (S0’da yalnız Özet + Süreç).
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js` veri modeli.
+- **Testler:** **3501 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.517 — Durum modeli ve ilk açılış
 

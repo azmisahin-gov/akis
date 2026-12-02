@@ -242,6 +242,31 @@ check('kayıt hatası şeridi role=alert', /saveFailureBanner[\s\S]{0,900}setAtt
 check('paket yükleme hatası görünür', /Paketten yükleme başarısız/.test(app));
 check('delil paketi hatası görünür', /Delil paketi yüklenemedi/.test(app));
 
+// 4l) TEK EV MATRİSİ (v2.518): her iş tek yerde; dosya kapsamlı eylemler
+// üst şeritten çıkar, kendi görünümüne taşınır.
+const sectionOf = (id) => {
+  const start = html.indexOf(`id="${id}"`);
+  if (start < 0) return '';
+  const next = html.indexOf('<section class="view', start + 1);
+  return html.slice(start, next > -1 ? next : html.length);
+};
+const topbarHtml = (html.match(/<header class="topbar">[\s\S]*?<\/header>/) || [''])[0];
+const statusbarHtml = (html.match(/<footer class="statusbar"[\s\S]*?<\/footer>/) || [''])[0];
+const settingsHtml = (html.match(/<aside class="drawer" id="settingsDrawer"[\s\S]*?<\/aside>/) || [''])[0];
+const reportHtml = sectionOf('view-report');
+const caseHtml = sectionOf('view-case');
+const reviewHtml = sectionOf('view-audio');
+const overviewHtml = sectionOf('view-overview');
+const helpContent = read('assets/help-content.js');
+check('toplu çözümleme İnceleme’de', /id="startQueueBtn"/.test(reviewHtml) && !/id="startQueueBtn"/.test(settingsHtml));
+check('rapor metinleri Rapor’da', /id="openTextsBtn"/.test(reportHtml) && !/id="openTextsBtn"/.test(settingsHtml));
+check('Ayarlar metin bağlantısı taşımaz', !/id="settingsTextsRow"/.test(html) && !/id="settingsTextCount"/.test(html));
+check('not defteri Dosya’da', /id="notebookBtn"/.test(caseHtml) && !/id="notebookBtn"/.test(topbarHtml));
+check('işlem geçmişi üst şeritte değil', !/id="undoBtn"/.test(topbarHtml) && /id="undoBtn"/.test(statusbarHtml));
+check('örnek dosyalar Yardım’da', !/id="loadSamplesBtn"/.test(overviewHtml) && /id="loadSamplesBtn"/.test(helpContent));
+check('durum çubuğu model göstergesi taşımaz', !/id="sbModel"/.test(html));
+check('Ayarlar üç sekme', (html.match(/data-settings-tab="/g) || []).length === 3);
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));
