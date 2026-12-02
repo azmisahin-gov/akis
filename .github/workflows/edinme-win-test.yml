@@ -1,0 +1,79 @@
+name: edinme-win-test
+
+on:
+  push:
+    branches: ['test/edinme-win']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: PowerShell surumu
+        shell: powershell
+        run: |
+          $PSVersionTable.PSVersion.ToString()
+          (Get-Command powershell).Source
+
+      - name: Gecerli dosyayi 5.1 ile ayristir
+        shell: powershell
+        run: |
+          $t = $null; $e = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$PWD\tools\edinme\edinme.ps1", [ref]$t, [ref]$e) | Out-Null
+          if ($e.Count) { $e | ForEach-Object { Write-Host "PARSE ERROR line $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          Write-Host 'PARSE OK'
+
+      - name: 1.4 dosyasini 5.1 ile ayristir
+        shell: powershell
+        run: |
+          git show be2699b:tools/edinme/edinme.ps1 > $env:TEMP\old14.ps1
+          $t = $null; $e = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("$env:TEMP\old14.ps1", [ref]$t, [ref]$e) | Out-Null
+          if ($e.Count) { $e | ForEach-Object { Write-Host "PARSE ERROR line $($_.Extent.StartLineNumber): $($_.Message)" }; exit 1 }
+          Write-Host 'PARSE OK (1.4)'
+
+      - name: Get-Command ve Get-Disk.Path davranisi
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          try { $x = [bool](Get-Command Get-PnpDevice -ErrorAction SilentlyContinue); Write-Host "Get-Command OK: $x" }
+          catch { Write-Host "Get-Command THREW: $($_.Exception.Message)" }
+          try { $p = (Get-Disk -Number 0).Path; Write-Host "Disk.Path OK: $p" }
+          catch { Write-Host "Disk.Path THREW: $($_.Exception.Message)" }
+
+      - name: Gecerli Get-UsbVidPid (disk 0)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $src = Get-Content -Raw tools\edinme\edinme.ps1
+          $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref]$null, [ref]$null)
+          $fn = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-UsbVidPid' }, $true) | Select-Object -First 1
+          Invoke-Expression $fn.Extent.Text
+          try { $r = Get-UsbVidPid -DiskNumber 0; Write-Host "CURRENT OK vid='$($r.vid)' pid='$($r.pid)'" }
+          catch { Write-Host "CURRENT THREW: $($_.Exception.Message)" }
+
+      - name: Eski 1.4 Get-UsbVidPid (disk 0)
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          git show be2699b:tools/edinme/edinme.ps1 > $env:TEMP\old14.ps1
+          $src = Get-Content -Raw $env:TEMP\old14.ps1
+          $ast = [System.Management.Automation.Language.Parser]::ParseInput($src, [ref]$null, [ref]$null)
+          $fn = $ast.FindAll({ param($n) $n -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $n.Name -eq 'Get-UsbVidPid' }, $true) | Select-Object -First 1
+          Invoke-Expression $fn.Extent.Text
+          $d = Get-Disk -Number 0
+          try { $r = Get-UsbVidPid -DiskPath ([string]$d.Path) -DiskNumber 0 -Serial ([string]$d.SerialNumber); Write-Host "OLD OK vid='$($r.vid)' pid='$($r.pid)'" }
+          catch { Write-Host "OLD THREW: $($_.Exception.Message)" }
+
+      - name: Simulasyon calistirmasi
+        shell: powershell
+        run: |
+          New-Item -ItemType Directory -Force C:\veri\DCIM\Voice | Out-Null
+          Set-Content -Path C:\veri\DCIM\Voice\a.txt -Value 'abc'
+          & .\tools\edinme\edinme.ps1 -SourcePath C:\veri -OutDir C:\cikti -Operator 'Test' -Simulate -NonInteractive
+          Write-Host "EXIT=$LASTEXITCODE"
+          Get-ChildItem C:\cikti -Recurse | Select-Object -ExpandProperty FullName
