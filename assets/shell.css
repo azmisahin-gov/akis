@@ -32,3 +32,66 @@
     margin: 0 5px;
   }
 }
+
+/* v2.501 — Tek Dosya menüsü.
+   Üst şeritte dağınık paket düğmeleri yerine tek açılır menü. Düğme
+   kimlikleri korunur; menü öğeleri mevcut olay bağlarını kullanır. */
+.file-menu-wrap {
+  position: relative;
+  flex: none;
+}
+
+.file-menu-toggle {
+  white-space: nowrap;
+}
+
+.file-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 60;
+  min-width: 220px;
+  padding: 6px;
+  display: grid;
+  gap: 2px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+}
+
+.file-menu[hidden] {
+  display: none;
+}
+
+.file-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--navy);
+  font: 600 12px 'Segoe UI', Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.file-menu-item:hover,
+.file-menu-item:focus-visible {
+  background: var(--surface-3);
+  outline: none;
+}
+
+.file-menu-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.file-menu-sep {
+  height: 1px;
+  margin: 5px 4px;
+  background: var(--line);
+}

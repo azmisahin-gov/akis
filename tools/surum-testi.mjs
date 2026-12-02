@@ -282,7 +282,9 @@ const REQUIRED_TOPICS = [
   // v2.494 — ön envanter / tespit tutanağı.
   ['ön envanter/tespit', /Ön envanter|tespit tutanağı/i],
   // v2.500 — görünüm ve komut kaydı.
-  ['görünüm/komut kaydı', /Görünüm ve komut kaydı|assets\/views\.js|assets\/commands\.js/i]
+  ['görünüm/komut kaydı', /Görünüm ve komut kaydı|assets\/views\.js|assets\/commands\.js/i],
+  // v2.501 — tek Dosya menüsü.
+  ['tek Dosya menüsü', /Tek Dosya menüsü|fileMenu|Dosya ▾/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));

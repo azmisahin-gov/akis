@@ -162,18 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.500';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.500';
-import { HELP_HTML } from './help-content.js?v=2.500';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.500';
-import { COMMANDS, commandById } from './commands.js?v=2.500';
+} from './schema.js?v=2.501';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.501';
+import { HELP_HTML } from './help-content.js?v=2.501';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.501';
+import { COMMANDS, commandById } from './commands.js?v=2.501';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.500';
+const APP_VERSION = '2.501';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2349,6 +2349,30 @@ function runCommand(id) {
   if (!fn) return false;
   fn();
   return true;
+}
+// v2.501 — Tek Dosya menüsü. Açılır menü bir eylem değil, eylemlerin kabıdır;
+// bu yüzden komut kaydına yazılmaz. Klavye: Enter/Space açar, ok tuşları gezer,
+// Esc kapatır ve odağı düğmeye döndürür.
+function fileMenuItems() {
+  return $$('#fileMenu [role="menuitem"]').filter((el) => !el.disabled);
+}
+function setFileMenu(open) {
+  const menu = $('#fileMenu');
+  const btn = $('#fileMenuBtn');
+  if (!menu || !btn) return;
+  const next = !!open;
+  menu.hidden = !next;
+  btn.setAttribute('aria-expanded', next ? 'true' : 'false');
+}
+function toggleFileMenu(force) {
+  const menu = $('#fileMenu');
+  if (!menu) return;
+  const open = force == null ? menu.hidden : !!force;
+  setFileMenu(open);
+  if (open) {
+    const first = fileMenuItems()[0];
+    if (first) first.focus();
+  }
 }
 function switchView(name) {
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
@@ -24544,6 +24568,45 @@ function setupEvents() {
     if (!el) return;
     if (runCommand(el.dataset.command)) e.preventDefault();
   });
+  // v2.501 — Dosya menüsü: aç/kapat, dışarı tıklama, Esc, ok tuşları.
+  const fileMenu = $('#fileMenu');
+  const fileMenuBtn = $('#fileMenuBtn');
+  if (fileMenu && fileMenuBtn) {
+    fileMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFileMenu();
+    });
+    fileMenu.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('[role="menuitem"]')) setFileMenu(false);
+    });
+    fileMenu.addEventListener('keydown', (e) => {
+      const items = fileMenuItems();
+      if (!items.length) return;
+      const i = items.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        items[(i + 1) % items.length].focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        items[(i - 1 + items.length) % items.length].focus();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        items[0].focus();
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        items[items.length - 1].focus();
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest || !e.target.closest('.file-menu-wrap')) setFileMenu(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !fileMenu.hidden) {
+        setFileMenu(false);
+        fileMenuBtn.focus();
+      }
+    });
+  }
   $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   // v2.424 — dosya akışı adımları ilgili ekrana götürür.
@@ -28468,6 +28531,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.501': {
+    title: 'Tek Dosya menüsü',
+    body:
+      'Üst şeritteki dağınık “Paketten yükle / Paket oluştur / Birleştir / Arşiv” düğmeleri tek “Dosya” menüsünde toplandı. Dosya seçici ve künye düğmesi yerinde kaldı. Menü klavyeyle açılır (Enter/Space), ok tuşlarıyla gezer, Esc ile kapanır; dışarı tıklama menüyü kapatır. Düğme kimlikleri ve işlevler aynıdır; veri ve rapor çıktısı değişmez.'
+  },
   '2.500': {
     title: 'Görünüm ve komut kaydı',
     body:

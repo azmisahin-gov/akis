@@ -1,10 +1,18 @@
-# Özellikler (v2.500 — mevcut durum)
+# Özellikler (v2.501 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Tek Dosya menüsü (v2.501)
+
+- **Tek kap:** Üst şeritteki “Paketten yükle / Paket oluştur / Birleştir / Arşiv” düğmeleri tek **Dosya ▾** menüsünde; yeni dosya da burada.
+- **Yerinde kalan:** Dosya seçici ve künye (✎) düğmesi üst şeritte kalır; görünüm değişmez.
+- **Klavye:** Enter/Space açar; ArrowUp/Down/Home/End gezer; Esc kapatıp odağı düğmeye döndürür; dışarı tıklama kapatır.
+- **Kimlik:** Düğme kimlikleri ve olay bağları korunur; veri ve rapor çıktısı değişmez.
+- **Nöbetçi:** `tools/duzen-testi.mjs` menü kabını, eylemlerin menüde olduğunu ve üst şeritte dağınık düğme kalmadığını denetler.
 
 ## Görünüm ve komut kaydı (v2.500)
 

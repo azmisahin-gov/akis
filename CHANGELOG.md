@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.500.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.501.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.501 — Tek Dosya menüsü
+
+**KULLANICI NE GÖRECEK:** Üst şeritteki “Paketten yükle / Paket oluştur / Birleştir / Arşiv” düğmeleri tek **Dosya ▾** menüsünde toplandı. Dosya seçici ve künye (✎) düğmesi yerinde. Menü klavyeyle açılır, ok tuşlarıyla gezer, Esc ile kapanır; dışarı tıklama kapatır. İşlevler ve veri aynı; rapor çıktısı değişmez.
+
+- **Menü:** `#fileMenuBtn` + `#fileMenu`; `aria-haspopup="menu"`, `aria-expanded`, `role="menu"/"menuitem"`.
+- **Tek ev:** Yeni dosya, paketten yükle, paket oluştur, birleştir ve arşiv aynı kapta; üst şeritte dağınık paket düğmesi kalmadı.
+- **Kimlik korunur:** `newCaseBtn`, `importProjectBtn`, `exportProjectBtn`, `mergeProjectBtn`, `archiveBtn` aynı kimlik ve olay bağlarıyla menüye taşındı; testler ve davranış değişmedi.
+- **Klavye:** Enter/Space ile açılır; ArrowUp/Down/Home/End gezer; Esc kapatıp odağı düğmeye döndürür.
+- **Stil:** `assets/shell.css` içinde `.file-menu*`; `hidden` durumunda çizilmez.
+- **Nöbetçi:** `duzen-testi` menü kabını, eylemlerin menüde olduğunu, üst şeritte dağınık düğme kalmadığını ve klavye kodunu denetler.
 
 ## v2.500 — Görünüm ve komut kaydı
 

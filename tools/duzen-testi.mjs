@@ -82,6 +82,21 @@ const viewCommands = COMMANDS.filter((c) => c.view);
 check('her görünüm için görünüm komutu var', viewCommands.length === VIEWS.length, `${viewCommands.length}/${VIEWS.length}`);
 for (const v of VIEWS) check(`komut var: view.${v.id}`, cids.includes(`view.${v.id}`));
 
+// 4b) Tek Dosya menüsü (v2.501): eylemler tek kapta, üst şeritte dağınık değil.
+const fileMenuStart = html.indexOf('id="fileMenu"');
+check('Dosya menüsü kabı var', fileMenuStart > -1);
+check('Dosya menüsü düğmesi var', html.includes('id="fileMenuBtn"'));
+check('menü düğmesi açılır menüyü bildirir', /id="fileMenuBtn"[^>]*aria-haspopup="menu"/.test(html) && /id="fileMenuBtn"[^>]*aria-controls="fileMenu"/.test(html));
+for (const id of ['newCaseBtn', 'importProjectBtn', 'exportProjectBtn', 'mergeProjectBtn', 'archiveBtn']) {
+  const pos = html.indexOf(`id="${id}"`);
+  check(`dosya eylemi menüde: ${id}`, pos > fileMenuStart && pos < html.indexOf('</header>'));
+}
+const topActions = html.slice(html.indexOf('class="top-actions"'), html.indexOf('</div>', html.indexOf('class="top-actions"')));
+check('üst şeritte dağınık paket düğmesi yok', !/id="(importProjectBtn|exportProjectBtn|mergeProjectBtn|newCaseBtn|archiveBtn)"/.test(topActions));
+check('menü klavye/aç-kapat kodu var', /function setFileMenu\(/.test(app) && /function toggleFileMenu\(/.test(app) && /ArrowDown/.test(app));
+check('menü dışarı tıklama ve Esc ile kapanır', /file-menu-wrap[\s\S]{0,120}setFileMenu\(false\)/.test(app) && /Escape[\s\S]{0,120}setFileMenu\(false\)/.test(app));
+check('menü stili var', /\.file-menu\s*\{/.test(read('assets/shell.css')) && /\.file-menu\[hidden\]\s*\{\s*display:\s*none/.test(read('assets/shell.css')));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

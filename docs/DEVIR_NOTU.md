@@ -1,13 +1,13 @@
-# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.500 sonrası)
+# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.501 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
 > **Kullanıcının talimatı (birebir):** “esnek olsun daha sonra masaustu surumune
 > rahat aktarımı yapabilrlim. onayladım. başla.”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.501** (üst şerit
-> sadeleştirme + tek Dosya menüsü). Sonra v2.502 Dosya sayfası, v2.503 Deliller,
-> v2.504 İnceleme, v2.505 Rapor/Süreç, v2.506 platform/storage adaptörü.
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.502** (Dosya sayfası;
+> çekmece kalkar). Sonra v2.503 Deliller, v2.504 İnceleme, v2.505 Rapor/Süreç,
+> v2.506 platform/storage adaptörü.
 
 ---
 
@@ -15,10 +15,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.500** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.501** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.500** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.501** |
 | Kapsam | Sayfa düzeni + kabuk; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -110,6 +110,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.498 | Edinim 0.2 | Native `edinim.exe` Release indirmesi; 1.6 yedek |
 | v2.499 | Edinim 0.2.2 | USB VID/PID (SetupAPI); okunamazsa boş |
 | v2.500 | Görünüm/komut kaydı | Ray `assets/views.js`; komutlar `assets/commands.js`; Beş çalışma alanı + Rehber; `01 / AKIS` numaraları kalktı; `shell.css` |
+| v2.501 | Tek Dosya menüsü | Yeni/paket/birleştir/arşiv `#fileMenu` altında; üst şerit sadeleşti; klavye + Esc + dışarı tıklama |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -194,7 +195,7 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-Sayfa düzeni turu sürüyor: **v2.501 Dosya menüsü** sırada. Ayrıntı ve kabul
+Sayfa düzeni turu sürüyor: **v2.502 Dosya sayfası** sırada. Ayrıntı ve kabul
 ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.
 

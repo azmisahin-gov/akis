@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.500 uygulandı** (görünüm + komut kaydı, ray grupları).
-> Sıradaki adım **v2.501** (üst şerit sadeleştirme + tek Dosya menüsü).
+> **Durum:** **v2.501 uygulandı** (tek Dosya menüsü; üst şerit sadeleşti).
+> Sıradaki adım **v2.502** (Dosya sayfası; çekmece kalkar).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
