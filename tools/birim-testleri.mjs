@@ -7066,6 +7066,31 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('dosya formu CSS', /\.case-form\s*\{/.test(fs.readFileSync(path.join(ROOT, 'assets/shell.css'), 'utf8')), true);
 }
 
+// [156b] v2.503 — Deliller = kaynak/envanter sayfası (diyalog sayfaya gömüldü).
+{
+  console.log('\n[156b] Deliller kaynak paneli (v2.503)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const rl = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html), true);
+  eq('kaynak diyaloğu kodu kalmadı', !/sourcesDialogClose/.test(js) && !/openSourcesBtn/.test(js), true);
+  eq('kaynak paneli Deliller görünümünde', /id="view-audio"[\s\S]*id="sourcesPanel"/.test(html), true);
+  eq('panel kayıtlardan önce gelir', html.indexOf('id="sourcesPanel"') < html.indexOf('id="audioList"'), true);
+  for (const id of ['sourceSummary', 'sourcesPanelSummary', 'delilInventory', 'audioInput', 'uyapImportBtn', 'importDelilBtn', 'importDelilInput', 'downloadToolBtn', 'downloadLegacyToolBtn', 'sourcesGoPhysical']) {
+    eq(`kaynak kancası korunur: #${id}`, new RegExp(`id="${id}"`).test(html), true);
+  }
+  eq('kaynak özeti panel başlığını besler', /function renderSourceSummary\(\)[\s\S]{0,420}sourcesPanelSummary/.test(js), true);
+  eq('kaynak özeti tek kaynaktan', /sourceSummaryHtml\(c\)/.test(js), true);
+  eq('elle dosya ekleme diyaloğa bağlı değil', /#audioInput'\)\.addEventListener\('change'[\s\S]{0,400}e\.target\.value = ''/.test(js) && !/addAudioFiles\(files\);[\s\S]{0,60}sourcesDialogClose/.test(js), true);
+  eq('dosya yokken kayıt ekleme sessiz kalmaz', /if \(!currentCase\(\)\) \{[\s\S]{0,120}showToast\('Önce bir çalışma dosyası açın/.test(js), true);
+  eq('dosya yokken delil paketi sessiz kalmaz', /if \(!f\) return;\s*if \(!currentCase\(\)\) \{[\s\S]{0,120}showToast\('Önce bir çalışma dosyası açın/.test(js), true);
+  eq('sürükle-bırak dosya yokken sessiz kalmaz', /dz\.addEventListener\('drop'[\s\S]{0,220}if \(!currentCase\(\)\) \{[\s\S]{0,120}showToast\('Önce bir çalışma dosyası açın/.test(js), true);
+  eq('fizikî dosyaya git Dosya sayfasına odaklanır', /#sourcesGoPhysical'\)\?\.addEventListener\('click'[\s\S]{0,220}switchView\('case'\)[\s\S]{0,120}focusCaseField\('#physicalFileForm \[data-pf\]'\)/.test(js), true);
+  eq('envanter satırı kaydı açar', /data-inv-material[\s\S]{0,160}setActiveMaterial\(btn\.dataset\.invMaterial\)/.test(js), true);
+  eq('kaynak paneli tam genişlik 1. satır', /#view-audio > \.panel\.sources-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl), true);
+  eq('kaynak paneli kırpmaz (kendi içinde kayar)', /#view-audio > \.panel\.sources-panel\s*\{[^}]*max-height:\s*[0-9]+vh[^}]*overflow:\s*auto/.test(rl), true);
+}
+
 
 // [157] v2.318 — Envanter: metin etiketleri + gözlem işaretleri menü = rapor anahtarı.
 {

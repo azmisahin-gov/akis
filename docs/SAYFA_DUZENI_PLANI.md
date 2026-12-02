@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.502 uygulandı** (Dosya formu sayfada; çekmece kaldırıldı).
-> Sıradaki adım **v2.503** (Deliller = kaynak/envanter).
+> **Durum:** **v2.503 uygulandı** (Deliller = kaynak/envanter; diyalog sayfaya gömüldü).
+> Sıradaki adım **v2.504** (İnceleme = deşifre çalışma alanı).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
@@ -406,7 +406,7 @@ sonrakine geçilmez.
 - **Kabul:** Tüm alanlar kaydedilir/yüklenir; eski dosya kaybı yok; mobilde
   tek sütun; rapor çıktısı değişmez; çekmeceye giden tüm kapılar sayfaya gider.
 
-### v2.503 — Deliller
+### v2.503 — Deliller (TAMAMLANDI)
 
 - `sourcesDialog` içeriği sayfaya gömülür: fizikî kalem, UYAP, elle, edinim aracı.
 - Kayıt envanteri + edinim/bütünlük/zincir aynı sayfada.

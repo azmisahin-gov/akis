@@ -2,19 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.502.**
+yazılır. **Güncel sürüm: v2.503.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.502):** **v2.502 uygulandı** (Dosya formu sayfada;
-> kapsam Dosya’da). Sıradaki adım **v2.503** (Deliller = kaynak/envanter).
-> v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
+> **DURUM (mevcut v2.503):** **v2.503 uygulandı** (Deliller = kaynak/envanter;
+> diyalog sayfaya gömüldü). Sıradaki adım **v2.504** (İnceleme = deşifre
+> çalışma alanı). v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400
+> başlıkları **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.503 — Deliller: kaynak/envanter sayfası (TAMAMLANDI)
+- **Tek ev:** “Kaynakları yönet” diyaloğu kaldırıldı; kaynak kartları, kaynak özeti ve delil envanteri `#sourcesPanel` içinde Deliller sayfasında.
+- **Yerleşim:** Masaüstünde kaynak paneli tam genişlik 1. satır; kayıt listesi + detay 2. satır. Kaynak paneli kendi içinde kayar; kırpma yok. Dar ekranda tek sütun.
+- **Davranış:** Dosya seçme, sürükle-bırak, UYAP, delil paketi ve araç indirme aynı; paket kaleme otomatik bağlanır, aynı cihaz iki kez yazılmaz.
+- **Kaldırılan:** `#sourcesDialog`, `#closeSources`, `#openSourcesBtn` ve `sourcesDialogClose`.
+- **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi`, `birim` (3447), `sema` (583), `rapor`, `surum`.
 
 ## v2.502 — Dosya sayfası (TAMAMLANDI)
 - **Form:** `#caseFormTemplate` → Dosya sayfasına bir kez klonlanır; çekmece kaldırıldı.

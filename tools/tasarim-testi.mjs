@@ -1623,8 +1623,8 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   check('paket kaleme otomatik bağlanır', /linkPhysicalItemToDisk\(c, opts\.physicalItemId/.test(appJs));
   check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
   check('kaynak özeti kabı', /id="sourceSummary"/.test(html));
-  check('kaynak araç çubuğu', /id="openSourcesBtn"/.test(html) && !/id="sourceToolbarSummary"/.test(html));
-  check('kaynak diyaloğu', /id="sourcesDialog"/.test(html) && /id="closeSources"/.test(html));
+  check('kaynak paneli Deliller sayfasında', /id="view-audio"[\s\S]*id="sourcesPanel"/.test(html));
+  check('eski kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html));
   check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
   check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(html));
 }
@@ -1806,36 +1806,39 @@ console.log('\n[2bl] Gömülü metadata (cihaz beyanı) (v2.217)');
   check('yardım gömülü metadata anar', /Gömülü metadata/.test(html));
 }
 
-console.log('\n[2bm] Masaüstü ızgarası: delil envanteri kendi satırında (v2.218)');
+console.log('\n[2bm] Masaüstü ızgarası: kaynaklar üstte, kayıt/detay altta (v2.503)');
 {
-  // ÖLÇÜM (v2.217, 1440×900): `#delilInventory` masaüstü ızgarasına
-  // yerleştirilmemişti; örtük 3. satıra düşüp 220px sütunda 418px yer
-  // kaplıyor, kayıt listesini 194px'e sıkıştırıyor ve detay panelini yarım
-  // bırakıyordu (sağda ~448px boş bant). Ayrıca genişletilince detay paneli
-  // kısalıyor, `.sd-right` `min-height:0` yüzünden metin alanı analiz
-  // kutusunun ÜSTÜNE biniyordu (textarea alt 823 > dalga üst 742).
-  // KURAL: envanter TAM GENİŞLİK kendi satırında; detay 2–3. satırı kaplar;
-  // sağ sütun içeriğinden aşağı inmez (ezme değil, panel kaydırır).
+  // v2.503 — "Kaynakları yönet" diyaloğu Deliller sayfasına gömüldü. Kaynak
+  // paneli TAM GENİŞLİK 1. satırda; kayıt listesi (sol) ve detay (sağ) 2.
+  // satırda kalır. Kaynak paneli kendi içinde kayar; hiçbir içerik kırpılmaz.
   const rl = read('assets/reading-layer.css').replace(/\/\*[\s\S]*?\*\//g, '');
   check(
-    'tek satırlı ızgara (kayıt/detay)',
-    /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*minmax\(0,\s*1fr\)/.test(rl)
+    'iki satırlı ızgara (kaynak + kayıt/detay)',
+    /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\)/.test(rl)
   );
   check(
-    'kaynaklar diyalogda',
-    /id="sourcesDialog"[\s\S]*id="delilInventory"/.test(html)
+    'kaynaklar Deliller sayfasında',
+    /id="view-audio"[\s\S]*id="sourcesPanel"[\s\S]*id="delilInventory"/.test(html)
   );
   check(
-    'kaynaklar düğmesi kayıt başlığında',
-    /id="openSourcesBtn"/.test(html) && !/id="sourceToolbarSummary"/.test(html)
+    'kaynak diyaloğu kaldırıldı',
+    !/id="sourcesDialog"/.test(html) && !/id="openSourcesBtn"/.test(html)
   );
   check(
-    'kayıt listesi 1. satırda',
-    /#view-audio > \.panel:not\(\.detail-panel\)\s*\{[^}]*grid-row:\s*1/.test(rl)
+    'kaynak paneli 1. satırda tam genişlik',
+    /#view-audio > \.panel\.sources-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
   );
   check(
-    'detay paneli 1. satırda (tam yükseklik)',
-    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*1/.test(rl)
+    'kayıt listesi 2. satırda',
+    /#view-audio > \.panel:not\(\.detail-panel\):not\(\.sources-panel\)\s*\{[^}]*grid-row:\s*2/.test(rl)
+  );
+  check(
+    'detay paneli 2. satırda (tam yükseklik)',
+    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*2/.test(rl)
+  );
+  check(
+    'kaynak paneli kendi içinde kayar (kırpma yok)',
+    /#view-audio > \.panel\.sources-panel\s*\{[^}]*max-height:\s*[0-9]+vh[^}]*overflow:\s*auto/.test(rl)
   );
   check(
     'detay sağ sütunu içeriğinden aşağı inmez (örtüşme yok)',

@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.502'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.503'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.502">
-  <link rel="stylesheet" href="assets/app.css?v=2.502">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.503">
+  <link rel="stylesheet" href="assets/app.css?v=2.503">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.502">
+  <link rel="stylesheet" href="assets/shell.css?v=2.503">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.502">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.503">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.502"></script>
+  <script type="module" src="assets/app.js?v=2.503"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -247,7 +247,38 @@
         <div id="casePageBody"></div>
       </section>
       <section class="view" id="view-audio">
-<div class="panel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span><button id="openSourcesBtn" class="mini-button" title="Fizikî materyal, dijital ortam, UYAP ve diğer kaynakları yönet">Kaynaklar</button></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP'tan veya elle ses/video kaydı ekleyin.</span></div></div></div>
+        <section class="panel sources-panel" id="sourcesPanel" aria-labelledby="sourcesPanelTitle">
+          <div class="panel-heading">
+            <div><div class="eyebrow">KAYNAKLAR</div><h3 id="sourcesPanelTitle">Delil kaynakları ve envanter<span class="info-i" tabindex="0" data-tip="Fizikî materyalden delil paketi yükleyin; fizikî kalem yoksa UYAP/elle dosya ekleyin. Paket yüklenince kalem otomatik bağlanır; aynı cihaz iki kez yazılmaz.">i</span></h3></div>
+            <span class="panel-head-actions"><span class="subtle-pill" id="sourcesPanelSummary">—</span></span>
+          </div>
+          <p class="drawer-note">Fizikî materyalden delil paketi yükleyin; fizikî kalem yoksa UYAP/elle dosya ekleyin. Paket yüklenince kalem otomatik bağlanır; aynı cihaz iki kez yazılmaz.</p>
+          <div class="source-strip">
+            <div class="source-card">
+              <div class="eyebrow">01 / FİZİKÎ MATERYAL</div>
+              <h3>Fizikî kalemden delil paketi</h3>
+              <p class="drawer-note">USB/SD/zarf kartında <b>“Delil paketini yükle ve bağla”</b>. Paket, kaleme otomatik bağlanır; aynı cihaz iki kez yazılmaz.</p>
+              <button class="button button-primary button-small" id="sourcesGoPhysical">Fizikî dosyaya git</button>
+            </div>
+            <div class="source-card upload-zone compact" id="dropZone">
+              <div class="eyebrow">02 / DİĞER KAYNAK</div>
+              <h3>Elle dosya, UYAP veya e-posta</h3>
+              <p class="drawer-note">Fizikî kalem yoksa veya kayıt UYAP/e-posta/buluttan geldiyse. Kaynak türü ekleme sırasında sorulur.</p>
+              <div class="source-actions">
+                <label class="button button-primary button-small upload-label">Dosya seç<input type="file" id="audioInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.ogv" multiple hidden></label>
+                <button id="uyapImportBtn" class="button button-light button-small" title="UYAP'tan indirilen kayıtları ekler; kaynak türü UYAP / elektronik erişim seçili gelir.">UYAP'tan kayıt ekle</button>
+                <button id="importDelilBtn" class="button button-light button-small" title="Delil paketi (.zip): delil.json + ses dosyaları. Fizikî kalem yoksa bu yolu kullanın; varsa materyal kartından yükleyin.">Delil paketi yükle (fizikî kalem yok)</button>
+                <button id="downloadToolBtn" class="button button-light button-small" title="Edinim 0.2.2 (Windows): edinim.exe + BASLAT.bat + OKUBENI.md. Yönetici iznini araç kendisi ister. Tier 1 (mantıksal kopya).">Edinim 0.2.2'yi indir</button>
+                <button id="downloadLegacyToolBtn" class="button button-light button-small" title="Eski PowerShell aracı (Edinim 1.6). Yeni araç sorun çıkarırsa kullanın.">Eski araç (1.6)</button>
+              </div>
+              <input type="file" id="importDelilInput" accept=".zip,application/zip" hidden>
+              <small>WAV · MP3 · M4A · OGG · FLAC · AAC · MP4/MOV/WEBM (yalnız ses) · delil paketi (.zip)</small>
+            </div>
+            <div class="source-summary" id="sourceSummary"></div>
+          </div>
+          <details id="delilInventory" class="delil-inventory" hidden><summary><span class="di-title">Delil envanteri</span><span class="di-sub" id="delilInventorySummary"></span></summary><div class="di-body" id="delilInventoryBody"></div></details>
+        </section>
+        <div class="panel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP'tan veya elle ses/video kaydı ekleyin.</span></div></div></div>
         <div class="panel detail-panel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
       </section>
 
@@ -691,36 +722,5 @@
   </dialog>
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 <div id="sdPopBackdrop" hidden></div>
-
-  <dialog id="sourcesDialog" class="help-dialog sources-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">DELİL KAYNAKLARI</div><h2>Kaynakları yönet</h2></div><button id="closeSources" class="icon-button" aria-label="Kapat">×</button></div>
-    <div class="dialog-body">
-      <p class="drawer-note">Fizikî materyalden delil paketi yükleyin; fizikî kalem yoksa UYAP/elle dosya ekleyin. Paket yüklenince kalem otomatik bağlanır; aynı cihaz iki kez yazılmaz.</p>
-<div class="source-strip">
-          <div class="source-card">
-            <div class="eyebrow">01 / FİZİKÎ MATERYAL</div>
-            <h3>Fizikî kalemden delil paketi</h3>
-            <p class="drawer-note">USB/SD/zarf kartında <b>“Delil paketini yükle ve bağla”</b>. Paket, kaleme otomatik bağlanır; aynı cihaz iki kez yazılmaz.</p>
-            <button class="button button-primary button-small" id="sourcesGoPhysical">Fizikî dosyaya git</button>
-          </div>
-          <div class="source-card upload-zone compact" id="dropZone">
-            <div class="eyebrow">02 / DİĞER KAYNAK</div>
-            <h3>Elle dosya, UYAP veya e-posta</h3>
-            <p class="drawer-note">Fizikî kalem yoksa veya kayıt UYAP/e-posta/buluttan geldiyse. Kaynak türü ekleme sırasında sorulur.</p>
-            <div class="source-actions">
-              <label class="button button-primary button-small upload-label">Dosya seç<input type="file" id="audioInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.ogv" multiple hidden></label>
-              <button id="uyapImportBtn" class="button button-light button-small" title="UYAP'tan indirilen kayıtları ekler; kaynak türü UYAP / elektronik erişim seçili gelir.">UYAP'tan kayıt ekle</button>
-              <button id="importDelilBtn" class="button button-light button-small" title="Delil paketi (.zip): delil.json + ses dosyaları. Fizikî kalem yoksa bu yolu kullanın; varsa materyal kartından yükleyin.">Delil paketi yükle (fizikî kalem yok)</button>
-              <button id="downloadToolBtn" class="button button-light button-small" title="Edinim 0.2.2 (Windows): edinim.exe + BASLAT.bat + OKUBENI.md. Yönetici iznini araç kendisi ister. Tier 1 (mantıksal kopya).">Edinim 0.2.2'yi indir</button>
-              <button id="downloadLegacyToolBtn" class="button button-light button-small" title="Eski PowerShell aracı (Edinim 1.6). Yeni araç sorun çıkarırsa kullanın.">Eski araç (1.6)</button>
-            </div>
-            <input type="file" id="importDelilInput" accept=".zip,application/zip" hidden>
-            <small>WAV · MP3 · M4A · OGG · FLAC · AAC · MP4/MOV/WEBM (yalnız ses) · delil paketi (.zip)</small>
-          </div>
-          <div class="source-summary" id="sourceSummary"></div>
-        </div>
-<details id="delilInventory" class="delil-inventory" hidden><summary><span class="di-title">Delil envanteri</span><span class="di-sub" id="delilInventorySummary"></span></summary><div class="di-body" id="delilInventoryBody"></div></details>
-    </div>
-  </dialog>
 </body>
 </html>

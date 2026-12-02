@@ -1,10 +1,19 @@
-# Özellikler (v2.502 — mevcut durum)
+# Özellikler (v2.503 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deliller: kaynaklar ve envanter tek sayfada (v2.503)
+
+- **Tek ev:** “Kaynakları yönet” diyaloğu kaldırıldı. Fizikî materyal, dijital ortam, UYAP ve elle dosya ekleme, edinim aracı indirmesi, kaynak özeti ve delil envanteri Deliller sayfasının üstündeki `#sourcesPanel` içinde.
+- **Kayıtlar:** Kayıt listesi (sol) ve seçili kaydın deşifre/ölçüm alanı (sağ) kaynak panelinin altında kalır; `#openSourcesBtn` kaldırıldı.
+- **Yerleşim:** Masaüstünde kaynak paneli tam genişlik 1. satır; kayıt/detay 2. satır. Kaynak paneli kendi içinde kayar (`max-height`); hiçbir düğme kırpılmaz. Dar ekranda tek sütun.
+- **Davranış:** Dosya seçme, sürükle-bırak, UYAP, delil paketi ve araç indirme aynı; paket fizikî kaleme otomatik bağlanır, aynı cihaz iki kez yazılmaz. Sessiz hata yok.
+- **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi` ve `birim` kaynak panelinin sayfada olduğunu, diyaloğun kaldırıldığını ve ızgara satırlarını denetler.
 
 ## Dosya sayfası: form sayfada (v2.502)
 
@@ -116,14 +125,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 ## Deliller: kaynak odaklı giriş (v2.468)
 
-- **Sekme adı:** “Ses” → **Deliller**; sayfa açılışında **kayıt listesi + deşifre alanı** tam yükseklikte.
-- **Kaynaklar:** **Kayıtlar** paneli başlığındaki **“Kaynaklar”** düğmesiyle açılan diyalogda; fizikî materyal, dijital ortam, UYAP/elle, envanter ve kaynak özeti.
-- **Fizikî materyal:** diyalogdan **Fizikî dosyaya git** → materyal kartında **“Delil paketini yükle ve bağla”**; paket kaleme otomatik bağlanır (`linkPhysicalItemToDisk`), boş etiket/seri/kapasite doldurulur; kullanıcı değeri ezilmez.
+- **Sekme adı:** “Ses” → **Deliller**; sayfa açılışında üstte **kaynak paneli**, altında **kayıt listesi + deşifre alanı** gelir.
+- **Kaynaklar:** Deliller sayfasının üstündeki **Kaynaklar** panelinde (v2.503); fizikî materyal, dijital ortam, UYAP/elle, envanter ve kaynak özeti aynı panelde. Ayrı diyalog yoktur.
+- **Fizikî materyal:** panelden **Fizikî dosyaya git** → materyal kartında **“Delil paketini yükle ve bağla”**; paket kaleme otomatik bağlanır (`linkPhysicalItemToDisk`), boş etiket/seri/kapasite doldurulur; kullanıcı değeri ezilmez.
 - **Diğer kaynak:** elle dosya, **UYAP / elektronik erişim**, e-posta, bulut; kaynak türü ekleme sırasında sorulur. **UYAP’tan kayıt ekle** türü ön seçer.
 - **Yedek yol:** fizikî kalem yoksa “Delil paketi yükle” **Diğer kaynak** altında kalır.
 - **Kaynak özeti (v2.469):** fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıt kaynak dağılımı; seçili kaydın başlığında **“Kaynak: …”** yazar.
 - **UYAP akışı (v2.470):** İş akışı 2. adım **“Fizikî teslim / UYAP”**; UYAP kaydı varsa “N UYAP kaydı”; fizikî materyal yoksa 3. adım **“Gerekmiyor (UYAP)”**, 4. adım **“UYAP erişimi”**.
-- **Deşifre üstte (v2.471–v2.472):** sayfa açılışında transkripsiyon alanı en üstte; ayrı kaynak şeridi yok; kaynak yönetimi “Kaynaklar” düğmesiyle diyalogda.
+- **Yerleşim (v2.503):** kaynak paneli masaüstünde tam genişlik 1. satırda, kayıt listesi + deşifre alanı 2. satırda. Panel kendi içinde kayar; düğme kırpılmaz. Dar ekranda tek sütun.
 - **Rapor hazırlığı (v2.473):** görevlendirme kapsamı/sınırları, teknik inceleme konusu, cevapsız soru, boş teknik sınırlılık, kapalı KÜNYE ve kapalı kritik bölüm de denetlenir. Hazırlık satırındaki **git ›** boş sayfa açmaz: fizikî kalem/ortam Dosya çekmecesine, teknik ortam Rapor Alanları’na, UYAP alındısı Teslim penceresine, inceleme sorusu Sorular sekmesine gider. “Hazır” çipi ile rapor öncesi kontrol bandı aynı gerçeği söyler.
 - **Rapor dili (v2.474):** çözümleme uyarısı türlere ayrılır (`decode`, `model`, `filler`, `no-speech`, `no-text`, `windows`). 0 bayt/okunamayan dosyada ham teknik hata ve “henüz” yazmaz; “Değerlendirme notu:” ile resmî cümle basılır, biçim “Belirlenemedi” olur.
 - **Kapsam boşluğu (v2.475):** deşifrede her boşluk satırında **Git** (konumla), **Dinle** (4 sn önizleme) ve **Bölüm ekle** (boş bölüm, metni uzman yazar) vardır. Boşluk otomatik bölünmez; “konuşma yok” sayılmaz. Ses yüklenmemişse Git/Dinle sessiz kalmaz, nedenini söyler.

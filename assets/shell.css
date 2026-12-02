@@ -151,3 +151,22 @@
     flex: none;
   }
 }
+
+/* ============================================================================
+   v2.503 — DELİLLER KAYNAK PANELİ
+   ----------------------------------------------------------------------------
+   Kaynak şeridi artık diyalogda değil, Deliller sayfasında tam genişlikte.
+   Diyalogda iki sütun sığıyordu; sayfada `auto-fit` + tam genişlik özet
+   (grid-column: 1 / -1) boş izlerin çökmesini engelliyor, kartlar 280 px'te
+   sıkışıp düğmeler alt alta sarıyordu. Sabit iki eşit sütun kartları genişletir;
+   dar ekranda tek sütuna düşer.
+   ============================================================================ */
+.source-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (max-width: 720px) {
+  .source-strip {
+    grid-template-columns: 1fr;
+  }
+}

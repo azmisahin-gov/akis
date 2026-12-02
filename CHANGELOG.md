@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.502.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.503.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.503 — Deliller: kaynaklar ve envanter tek sayfada
+
+**KULLANICI NE GÖRECEK:** Deliller sayfasındaki **“Kaynakları yönet” diyaloğu kaldırıldı.** Fizikî materyal, dijital ortam, UYAP ve elle dosya ekleme, edinim aracı indirmesi, kaynak özeti ve **delil envanteri** artık sayfanın üstündeki **Kaynaklar** panelinde. Kayıt listesi ve seçili kaydın deşifre/ölçüm alanı panelin altında kalır. Kaynak paneli kendi içinde kayar; hiçbir düğme kırpılmaz. Veri, deşifre ve rapor çıktısı değişmez.
+
+- **Tek ev:** `#sourcesDialog` ve `#openSourcesBtn` kaldırıldı; aynı kimlikler (`#sourceSummary`, `#delilInventory`, `#audioInput`, `#uyapImportBtn`, `#importDelilBtn`, `#downloadToolBtn`, `#importDelilInput`) `#sourcesPanel` içinde korunur. `sourcesDialogClose` çağrıları temizlendi.
+- **Yerleşim:** Masaüstünde `grid-template-rows: auto minmax(0, 1fr)`; kaynak paneli tam genişlik 1. satır, kayıt listesi + detay 2. satır. Kaynak paneli `max-height: 42vh` + `overflow:auto` ile kendi içinde kayar.
+- **Kaynak şeridi:** Diyalogda iki sütun sığıyordu; sayfada `auto-fit` + tam genişlik özet boş izleri çökertmiyordu. `assets/shell.css` içinde sabit iki eşit sütun; ≤720 px tek sütun.
+- **Davranış:** Dosya seçme, sürükle-bırak, UYAP, delil paketi ve araç indirme aynı; paket fizikî kaleme otomatik bağlanır, aynı cihaz iki kez yazılmaz. Sessiz hata yok.
+- **Nöbetçi:** `duzen-testi` diyaloğun kaldırıldığını ve panelin sayfada olduğunu; `tasarim-testi` ızgara satırlarını ve kırpmasız kaydırmayı; `birim` kaynak kancalarını ve kaynak özetini denetler.
 
 ## v2.502 — Dosya sayfası: form çekmeceden sayfaya
 

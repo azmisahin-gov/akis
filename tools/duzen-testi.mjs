@@ -106,6 +106,24 @@ check('İnceleme kapsam sekmesi taşımaz', !/data-qtab="scope"/.test(html) && !
 check('kapsam düzenleme Dosya alanına gider', /\[data-scope-edit\][\s\S]{0,220}focusCaseField\('#assignmentScope'\)/.test(app));
 check('Dosya bölüm navı var', /class="case-section-nav"/.test(app) && /data-case-section/.test(app));
 
+// 4d) Deliller kaynakları tek evde (v2.503): diyalog yok, kaynaklar sayfada.
+check('eski kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html));
+check(
+  'kaynak paneli Deliller sayfasında',
+  /id="view-audio"[\s\S]*id="sourcesPanel"[\s\S]*id="sourceSummary"/.test(html)
+);
+check(
+  'kaynak kartları sayfada',
+  /id="sourcesPanel"[\s\S]*DİĞER KAYNAK/.test(html) &&
+    /id="sourcesPanel"[\s\S]*id="uyapImportBtn"/.test(html) &&
+    /id="sourcesPanel"[\s\S]*id="importDelilBtn"/.test(html)
+);
+check('envanter kaynak panelinde', /id="sourcesPanel"[\s\S]*id="delilInventory"/.test(html));
+check('kaynak özeti panel başlığında', html.includes('id="sourcesPanelSummary"'));
+check('kaynak diyaloğu açan düğme kalmadı', !/id="openSourcesBtn"/.test(html) && !/openSourcesBtn/.test(app));
+check('kaynaklar sayfası diyalog açmaz', !/sourcesDialogClose/.test(app) && !/sourcesDialog/.test(app));
+check('kaynak özeti paneli besler', /function renderSourceSummary\(\)[\s\S]{0,400}sourcesPanelSummary/.test(app));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

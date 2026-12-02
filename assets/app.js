@@ -162,18 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.502';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.502';
-import { HELP_HTML } from './help-content.js?v=2.502';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.502';
-import { COMMANDS, commandById } from './commands.js?v=2.502';
+} from './schema.js?v=2.503';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.503';
+import { HELP_HTML } from './help-content.js?v=2.503';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.503';
+import { COMMANDS, commandById } from './commands.js?v=2.503';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.502';
+const APP_VERSION = '2.503';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -4756,12 +4756,8 @@ function renderSourceSummary() {
   const c = currentCase();
   const detail = $('#sourceSummary');
   if (detail) detail.innerHTML = c ? sourceSummaryHtml(c) : '';
-  const btn = $('#openSourcesBtn');
-  if (btn) btn.title = c ? `${sourceCountsText(c)} — kaynakları yönet` : 'Kaynakları yönet';
-}
-function sourcesDialogClose() {
-  const d = $('#sourcesDialog');
-  if (d && d.open) d.close();
+  const head = $('#sourcesPanelSummary');
+  if (head) head.textContent = c ? sourceCountsText(c) : '—';
 }
 function materialRowHtml(m, i) {
   // Yatay şerit için kompakt "çip": numara, dosya adı, süre, durum, yüzde.
@@ -14196,7 +14192,6 @@ async function importDelilPackRun(file, opts = {}) {
   await renderAudioList();
   if (opts && opts.physicalItemId) renderPhysicalForm();
   else switchView('audio');
-  sourcesDialogClose();
   delilProgressClose();
   renderDelilResult(summary, pack, results, file.name);
   const parts = [];
@@ -25046,21 +25041,18 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   });
   $('#audioInput').addEventListener('change', async (e) => {
     const files = [...e.target.files];
-    if (files.length) await addAudioFiles(files);
-    sourcesDialogClose();
+    if (files.length) {
+      if (!currentCase()) {
+        showToast('Önce bir çalışma dosyası açın: Dosya ▾ → Yeni dosya.', true);
+      } else {
+        await addAudioFiles(files);
+      }
+    }
     e.target.value = '';
   });
-  // v2.471 — Kaynakları yönet diyaloğu: kaynak kartları ve envanter burada.
-  $('#openSourcesBtn')?.addEventListener('click', () => {
-    const d = $('#sourcesDialog');
-    if (!d) return;
-    renderSourceSummary();
-    renderDelilInventory();
-    d.showModal();
-  });
-  $('#closeSources')?.addEventListener('click', sourcesDialogClose);
+  // v2.503 — Kaynaklar artık Deliller sayfasında; diyalog yok. Fizikî dosya
+  // düzenlemesi Dosya sayfasında yapılır.
   $('#sourcesGoPhysical')?.addEventListener('click', () => {
-    sourcesDialogClose();
     switchView('case');
     focusCaseField('#physicalFileForm [data-pf]');
   });
@@ -25124,6 +25116,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     const f = e.target.files && e.target.files[0];
     e.target.value = '';
     if (!f) return;
+    if (!currentCase()) {
+      showToast('Önce bir çalışma dosyası açın: Dosya ▾ → Yeni dosya.', true);
+      return;
+    }
     try {
       await importDelilPack(f);
     } catch (err) {
@@ -25154,6 +25150,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   );
   dz.addEventListener('drop', async (e) => {
     const files = [...e.dataTransfer.files];
+    if (!currentCase()) {
+      showToast('Önce bir çalışma dosyası açın: Dosya ▾ → Yeni dosya.', true);
+      return;
+    }
     const zip = files.find((f) => /\.zip$/i.test(f.name));
     if (zip) {
       try {
@@ -28561,6 +28561,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.503': {
+    title: 'Deliller: kaynaklar ve envanter tek sayfada',
+    body:
+      'Deliller sayfasındaki “Kaynakları yönet” diyaloğu kaldırıldı. Fizikî materyal, dijital ortam, UYAP ve elle dosya ekleme, edinim aracı indirmesi, kaynak özeti ve delil envanteri artık sayfanın üstündeki “Kaynaklar” panelinde. Kayıt listesi ve seçili kaydın deşifre/ölçüm alanı panelin altında kalır. Kaynak paneli kendi içinde kayar; hiçbir düğme kırpılmaz. Veri, deşifre ve rapor çıktısı değişmez.'
+  },
   '2.502': {
     title: 'Dosya sayfası: form çekmeceden sayfaya',
     body:
