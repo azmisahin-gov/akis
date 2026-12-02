@@ -12,7 +12,8 @@
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu tamamlandı**;
 > **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02).
 > **Yeni odak: kullanıcı akışı ve bilgi mimarisi** — teşhis
-> `docs/KULLANICI_AKISI_DENETIMI.md`; uygulama v2.517+ için onay bekleniyor.
+> `docs/KULLANICI_AKISI_DENETIMI.md`; uygulama sözleşmesi
+> `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md`; v2.517+ için onay bekleniyor.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---

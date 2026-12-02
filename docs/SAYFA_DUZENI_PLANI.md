@@ -648,7 +648,8 @@ kullanıcı onayı listesi `docs/REGRESYON_KAPISI.md`. **Onay alındı (2026-12-
 
 ## 12. Kullanıcı akışı ve bilgi mimarisi turu (v2.517+)
 
-**Teşhis:** `docs/KULLANICI_AKISI_DENETIMI.md`. Sıfır veriyle ilk açılış
+**Teşhis:** `docs/KULLANICI_AKISI_DENETIMI.md`. **Uygulama sözleşmesi:**
+`docs/KULLANICI_AKISI_UYGULAMA_PLANI.md`. Sıfır veriyle ilk açılış
 incelendi; kök neden **“dosya yok” durumunun olmaması** ve **genel/dosya
 kapsamının ayrılmaması**. Öneri sırası: v2.517 durum modeli ve ilk açılış;
 v2.518 bilgi mimarisi ve tek ev; v2.519 görev akışı ve yönlendirme; v2.520

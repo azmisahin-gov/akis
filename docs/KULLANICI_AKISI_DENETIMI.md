@@ -346,7 +346,16 @@ aynı karmaşayı farklı yerlerde tekrar üretir.
 
 ---
 
-## 11. Sonuç
+## 11. Araç ve uygulama planı
+
+- **Ölçüm aracı:** `tools/akis-denetimi.mjs` temiz profilde gerçek Chromium
+  açar; dosya yokken görünmemesi gereken öğeleri ölçer. Bugünkü taban
+  **17 bulgu** (E:6, U:11); v2.517 hedefi **0**.
+- **Uygulama sözleşmesi:** `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` —
+  v2.517–v2.521 için dosya/fonksiyon, test ve kabul ölçütleri.
+- **Kapı:** `node tools/akis-denetimi.mjs --kati` v2.517 sonunda 0 dönmeli.
+
+## 12. Sonuç
 
 Gözlenen karmaşa tek bir ekranın düzeni değil; **uygulamanın durum modeli ve
 bilgi mimarisi** sorunudur. Doğru sıra:
