@@ -141,6 +141,35 @@ check('kaynak diyaloğu açan düğme kalmadı', !/id="openSourcesBtn"/.test(htm
 check('kaynaklar sayfası diyalog açmaz', !/sourcesDialogClose/.test(app) && !/sourcesDialog/.test(app));
 check('kaynak özeti paneli besler', /function renderSourceSummary\(\)[\s\S]{0,400}sourcesPanelSummary/.test(app));
 
+// 4e) Rapor araç çubuğu grupları (v2.505): Belge / Kontrol / Çıktı.
+const reportToolbarBlock = html.slice(html.indexOf('class="report-toolbar"'), html.indexOf('id="letterToolbarActions"'));
+check(
+  'rapor araç çubuğu üç grup taşır',
+  ['Belge', 'Kontrol', 'Çıktı'].every((label) => reportToolbarBlock.includes(`>${label}</span>`)) &&
+    (reportToolbarBlock.match(/class="report-group"/g) || []).length === 3
+);
+for (const id of [
+  'reportDocs',
+  'reportOutlineBtn',
+  'reportSettingsBtn',
+  'reportModes',
+  'reportStatus',
+  'reportDueChip',
+  'reportCheckChip',
+  'downloadUdfBtn',
+  'reportMore'
+]) {
+  check(`rapor düğmesi grupta: ${id}`, reportToolbarBlock.includes(`id="${id}"`));
+}
+check('belge eylemleri ayrı kapta', html.includes('id="reportDocActions"'));
+check('çıktı grubu ayrı kapta', html.includes('id="reportOutputGroup"'));
+check(
+  'üst yazıda belge/çıktı grupları gizlenir',
+  /toggle\('#reportDocActions', !isLetter\)/.test(app) && /toggle\('#reportOutputGroup', !isLetter\)/.test(app)
+);
+check('Rehber ray başlığı var', /rail-caption[^>]*>Rehber</.test(html) && /rail-caption/.test(app));
+check('Süreç rehber grubunda', /rail-caption[\s\S]{0,200}data-view="process"/.test(html));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

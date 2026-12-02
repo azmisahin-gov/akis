@@ -1,10 +1,21 @@
-# Özellikler (v2.504 — mevcut durum)
+# Özellikler (v2.505 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor araç çubuğu grupları + Rehber rayı (v2.505)
+
+- **Üç grup:** Rapor ekranının araç çubuğu **Belge · Kontrol · Çıktı** olarak görünür gruplara ayrıldı. Grup başlıkları küçük büyük harfli etiketlerdir; aralarında ince ayırıcı vardır.
+- **Belge:** Rapor/Üst yazı seçimi, **Bölümler**, **Rapor ayarları**.
+- **Kontrol:** **Düzenle/Kontrol** modu, önizleme durumu, teslim çipi ve kontrol çipi.
+- **Çıktı:** **UDF indir**, **Belgeler / Teslim**, **Metinler**, **Tam ekran**, **Word (.docx)**.
+- **Üst yazı modu:** belge eylemleri (`#reportDocActions`) ve çıktı grubu (`#reportOutputGroup`) birlikte gizlenir; üst yazının kendi düğmeleri görünür.
+- **Ray:** Sol rayda **Rehber** başlığı görünür; **Süreç** bu grubun altında kalır. ≤640 px’te başlık gizlenir, düğmeler yatay kalır.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı eşitliği, tüm düğme kimlikleri ve olay bağları.
+- **Nöbetçi:** `duzen-testi` üç grubu ve düğme kimliklerini; `tasarim-testi` grup başlığı, ayırıcı, dar ekran ve Rehber başlığı stillerini denetler.
 
 ## İnceleme: deşifre çalışma alanı (v2.504)
 

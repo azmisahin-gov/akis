@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.504'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.505'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.504">
-  <link rel="stylesheet" href="assets/app.css?v=2.504">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.505">
+  <link rel="stylesheet" href="assets/app.css?v=2.505">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.504">
+  <link rel="stylesheet" href="assets/shell.css?v=2.505">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.504">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.505">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.504"></script>
+  <script type="module" src="assets/app.js?v=2.505"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -140,6 +140,7 @@
           <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
         </div>
         <div class="rail-sep" role="separator" aria-hidden="true"></div>
+        <div class="rail-caption" aria-hidden="true">Rehber</div>
         <div class="rail-group" role="group" aria-label="Rehber">
           <button class="nav-item" data-view="process" data-command="view.process" title="Bilirkişi süreç haritası — görevden teslime" aria-label="Bilirkişi süreç haritası"><span class="nav-icon">◈</span><span class="rail-label">Süreç</span></button>
         </div>
@@ -342,7 +343,31 @@
 
       <section class="view" id="view-report">
         <div class="section-intro"><div><div class="eyebrow">RAPORLAMA</div><h2>Rapor önizleme ve çıktı</h2><p>Rapor başlıklarını, ses çözümleme tablolarını ve sonuç bölümünü son kez kontrol edin.</p></div><span class="subtle-pill">UDF ÖNCELİKLİ · DOCX İSTEĞE BAĞLI</span></div>
-        <div class="report-toolbar"><div class="report-docs" id="reportDocs" role="group" aria-label="Belge seçimi"><button type="button" class="report-doc-btn" data-report-doc="report" aria-pressed="true" title="Bilirkişi raporu — üst yazının EK-1'i">Rapor</button><button type="button" class="report-doc-btn" data-report-doc="letter" aria-pressed="false" title="Mahkemeye sunulan bir sayfalık üst yazı (ayrı belge)">Üst yazı</button></div><div class="report-modes" id="reportModes" role="group" aria-label="Rapor çalışma modu"><button type="button" class="report-mode-btn" data-report-mode="edit" aria-pressed="true" title="Düzenle: bölüm iskeleti ve belge. Kontrol paneli kapalıdır.">Düzenle</button><button type="button" class="report-mode-btn" data-report-mode="check" aria-pressed="false" title="Kontrol: engelleyen eksikler, uzman kontrolü ve iyileştirme önerileri.">Kontrol</button></div><div class="report-status" id="reportStatus"><span class="status-dot"></span> Önizleme güncel</div><span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span><button type="button" class="report-check-chip" id="reportCheckChip" data-report-mode="check" hidden title="Kontrol modunu aç"></button><div class="toolbar-actions" id="reportToolbarActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="reportTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)">Word (.docx)</button></div></details></div><div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterUdfBtn2" title="Üst yazıyı UDF olarak indir (ayrı dosya)">Üst yazı UDF (.udf)</button><button type="button" class="button button-light" id="letterDocxBtn2" title="Üst yazının isteğe bağlı Word kopyası">Word (.docx)</button><button type="button" class="button button-light" id="letterZipBtn2" title="Üst yazı + rapor + tüm belge ekleri TEK ZIP'te, her belge İKİ biçimde: UDF (UYAP) ve DOCX (Word kopyası). İçinde belgeler.json manifesti ve SHA256SUMS.txt var.">⤓ Tüm belgeler</button><button type="button" class="button button-light" id="letterPrintBtn2" title="Tarayıcı yazdırma penceresinde Hedef: PDF. Üst yazı kendi sayfa ayarını kullanır; rapor başlığı ve alt bilgisi basılmaz.">🖨 PDF</button></div></div>
+        <div class="report-toolbar">
+          <div class="report-toolbar-groups">
+            <div class="report-group" role="group" aria-label="Belge">
+              <span class="report-group-label">Belge</span>
+              <div class="report-group-items">
+                <div class="report-docs" id="reportDocs" role="group" aria-label="Belge seçimi"><button type="button" class="report-doc-btn" data-report-doc="report" aria-pressed="true" title="Bilirkişi raporu — üst yazının EK-1'i">Rapor</button><button type="button" class="report-doc-btn" data-report-doc="letter" aria-pressed="false" title="Mahkemeye sunulan bir sayfalık üst yazı (ayrı belge)">Üst yazı</button></div>
+                <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button></span>
+              </div>
+            </div>
+            <div class="report-group" role="group" aria-label="Kontrol">
+              <span class="report-group-label">Kontrol</span>
+              <div class="report-group-items">
+                <div class="report-modes" id="reportModes" role="group" aria-label="Rapor çalışma modu"><button type="button" class="report-mode-btn" data-report-mode="edit" aria-pressed="true" title="Düzenle: bölüm iskeleti ve belge. Kontrol paneli kapalıdır.">Düzenle</button><button type="button" class="report-mode-btn" data-report-mode="check" aria-pressed="false" title="Kontrol: engelleyen eksikler, uzman kontrolü ve iyileştirme önerileri.">Kontrol</button></div>
+                <div class="report-status" id="reportStatus"><span class="status-dot"></span> Önizleme güncel</div>
+                <span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span>
+                <button type="button" class="report-check-chip" id="reportCheckChip" data-report-mode="check" hidden title="Kontrol modunu aç"></button>
+              </div>
+            </div>
+            <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
+              <span class="report-group-label">Çıktı</span>
+              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="reportTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)">Word (.docx)</button></div></details></div>
+            </div>
+          </div>
+          <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterUdfBtn2" title="Üst yazıyı UDF olarak indir (ayrı dosya)">Üst yazı UDF (.udf)</button><button type="button" class="button button-light" id="letterDocxBtn2" title="Üst yazının isteğe bağlı Word kopyası">Word (.docx)</button><button type="button" class="button button-light" id="letterZipBtn2" title="Üst yazı + rapor + tüm belge ekleri TEK ZIP'te, her belge İKİ biçimde: UDF (UYAP) ve DOCX (Word kopyası). İçinde belgeler.json manifesti ve SHA256SUMS.txt var.">⤓ Tüm belgeler</button><button type="button" class="button button-light" id="letterPrintBtn2" title="Tarayıcı yazdırma penceresinde Hedef: PDF. Üst yazı kendi sayfa ayarını kullanır; rapor başlığı ve alt bilgisi basılmaz.">🖨 PDF</button></div>
+        </div>
         <div class="report-fullbar" id="reportFullbar" hidden>
           <button class="button button-light button-small" id="reportBackBtn">← Çalışmaya dön</button>
           <span class="report-fullbar-title">Rapor önizleme</span>

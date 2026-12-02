@@ -3407,5 +3407,20 @@ console.log('\n[2dm] Çözümleme sonrası otomatik hazırlık (v2.417)');
   check('yardım konusu var', /<h3>Çözümleme sonrası otomatik hazırlık<\/h3>/.test(help));
 }
 
+console.log('\n[2dn] Rapor araç çubuğu grupları (v2.505)');
+{
+  const shell = read('assets/shell.css');
+  const html = read('index.html');
+  check('grup kabı var', /class="report-toolbar-groups"/.test(html));
+  check('grup başlığı görünür', /\.report-group-label\s*\{[^}]*text-transform:\s*uppercase/.test(shell));
+  check('gruplar arasında ayırıcı', /\.report-group\s*\{[^}]*border-left:\s*1px solid var\(--line\)/.test(shell));
+  check(
+    'dar ekranda gruplar alt alta',
+    /@media \(max-width: 900px\)[\s\S]{0,400}\.report-toolbar-groups\s*\{[^}]*flex-direction:\s*column/.test(shell)
+  );
+  check('belge eylemleri gizlenebilir', /\.report-doc-actions\[hidden\]\s*\{[^}]*display:\s*none/.test(shell));
+  check('Rehber ray başlığı CSS', /\.rail-nav \.rail-caption\s*\{/.test(shell));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

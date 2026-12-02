@@ -162,18 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.504';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.504';
-import { HELP_HTML } from './help-content.js?v=2.504';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.504';
-import { COMMANDS, commandById } from './commands.js?v=2.504';
+} from './schema.js?v=2.505';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.505';
+import { HELP_HTML } from './help-content.js?v=2.505';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.505';
+import { COMMANDS, commandById } from './commands.js?v=2.505';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.504';
+const APP_VERSION = '2.505';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2337,7 +2337,9 @@ function renderRail() {
       .join('');
     const label = (VIEW_GROUPS[group] && VIEW_GROUPS[group].label) || group;
     const sep = i ? '<div class="rail-sep" role="separator" aria-hidden="true"></div>' : '';
-    return `${sep}<div class="rail-group" role="group" aria-label="${esc(label)}">${items}</div>`;
+    // v2.505 — "Çalışma alanları" ile "Rehber" ayrımı görünür olsun.
+    const cap = group === 'guide' ? `<div class="rail-caption" aria-hidden="true">${esc(label)}</div>` : '';
+    return `${sep}${cap}<div class="rail-group" role="group" aria-label="${esc(label)}">${items}</div>`;
   }).join('');
 }
 const COMMAND_HANDLERS = Object.fromEntries(
@@ -20922,8 +20924,10 @@ function setReportDoc(mode) {
   toggle('#letterWindow', isLetter);
   toggle('#reportPageWindow', !isLetter);
   // Rapor çıktı düğmeleri rapora, üst yazı düğmeleri üst yazıya aittir.
-  // İkisi aynı anda görünmez (karışıklık olmasın).
-  toggle('#reportToolbarActions', !isLetter);
+  // İkisi aynı anda görünmez (karışıklık olmasın). v2.505 — belge eylemleri
+  // ve çıktı grubu ayrı gruplarda; ikisi de üst yazıda gizlenir.
+  toggle('#reportDocActions', !isLetter);
+  toggle('#reportOutputGroup', !isLetter);
   toggle('#letterToolbarActions', isLetter);
   // Her belge KENDİ sayfa ayarını yazar (üst yazı: 15 mm, başlık/alt bilgi yok).
   if (isLetter) {
@@ -28622,6 +28626,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.505': {
+    title: 'Rapor araç çubuğu gruplandı',
+    body:
+      'Rapor ekranının araç çubuğu Belge, Kontrol ve Çıktı olarak üç görünür gruba ayrıldı. Belge grubunda Rapor/Üst yazı, Bölümler ve Rapor ayarları; Kontrol grubunda Düzenle/Kontrol, durum ve kontrol çipleri; Çıktı grubunda UDF indir, Belgeler/Teslim, Metinler, Tam ekran ve Word var. Üst yazı modunda belge ve çıktı grupları gizlenir, üst yazının kendi düğmeleri görünür. Sol rayda Rehber başlığı görünür; Süreç bu grubun altında. Düğme kimlikleri, olay bağları ve rapor çıktıları değişmez.'
+  },
   '2.504': {
     title: 'İnceleme: deşifre çalışma alanı',
     body:

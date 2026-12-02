@@ -2,19 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.504.**
+yazılır. **Güncel sürüm: v2.505.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.504):** **v2.504 uygulandı** (İnceleme = deşifre çalışma
-> alanı; Deliller = kaynak/envanter). Sıradaki adım **v2.505** (Rapor araç
-> çubuğu + Süreç konumu). v2.401–2.503 tamamlandı. Aşağıdaki eski v2.394–v2.400
-> başlıkları **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
+> **DURUM (mevcut v2.505):** **v2.505 uygulandı** (Rapor araç çubuğu grupları
+> + Rehber rayı). Sıradaki adım **v2.506** (platform/storage adaptörü).
+> v2.401–2.504 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.505 — Rapor araç çubuğu grupları + Rehber rayı (TAMAMLANDI)
+- **Gruplar:** Rapor araç çubuğu Belge · Kontrol · Çıktı olarak üç görünür gruba ayrıldı; düğme kimlikleri ve olay bağları korunur.
+- **Belge/çıktı:** `#reportDocActions` ve `#reportOutputGroup` üst yazı modunda birlikte gizlenir; `#reportToolbarActions` çıktı grubunun içinde kalır.
+- **Ray:** Rehber grubuna görünür `rail-caption` eklendi; Süreç bu grubun altında.
+- **Dar ekran:** ≤900 px’te gruplar alt alta; ≤640 px’te Rehber başlığı gizlenir.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı eşitliği.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi`, `birim` (3447), `sema` (583), `rapor`, `surum`.
 
 ## v2.504 — İnceleme: deşifre çalışma alanı (TAMAMLANDI)
 - **Taşıma:** kayıt listesi (`#audioList`) ve deşifre editörü (`#audioDetail`) Deliller’den İnceleme’ye (`#view-audio`) taşındı; sorular aynı sayfada sekme oldu.

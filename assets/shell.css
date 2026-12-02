@@ -19,6 +19,17 @@
   flex: none;
 }
 
+.rail-nav .rail-caption {
+  width: 100%;
+  padding: 2px 0 4px;
+  text-align: center;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+  color: #8fa6bf;
+  text-transform: uppercase;
+}
+
 @media (max-width: 640px) {
   .rail-nav .rail-group {
     flex-direction: row;
@@ -30,6 +41,10 @@
     width: 1px;
     height: 24px;
     margin: 0 5px;
+  }
+
+  .rail-nav .rail-caption {
+    display: none;
   }
 }
 
@@ -230,4 +245,79 @@
 #view-audio[data-review-tab="questions"] > #reviewRecordsPanel,
 #view-audio[data-review-tab="questions"] > #reviewDetailPanel {
   display: none !important;
+}
+
+/* ============================================================================
+   v2.505 — RAPOR ARAÇ ÇUBUĞU GRUPLARI (BELGE / KONTROL / ÇIKTI)
+   ----------------------------------------------------------------------------
+   Düğmeler tek satırda dağınık duruyordu. Aynı işi yapan eylemler görünür
+   grup başlığı altında toplanır; kimlikler ve olay bağları değişmez.
+   ============================================================================ */
+.report-toolbar-groups {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+
+.report-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid var(--line);
+}
+
+.report-group:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.report-group-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+  color: var(--ink-3);
+  text-transform: uppercase;
+}
+
+.report-group-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.report-doc-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.report-doc-actions[hidden] {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .report-toolbar-groups {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+
+  .report-group {
+    padding: 6px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .report-group:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
 }

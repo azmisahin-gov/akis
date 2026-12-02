@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.504.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.505.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.505 — Rapor araç çubuğu grupları + Rehber rayı
+
+**KULLANICI NE GÖRECEK:** Rapor ekranının üst araç çubuğu artık üç görünür gruba ayrıldı: **Belge** (Rapor/Üst yazı, Bölümler, Rapor ayarları), **Kontrol** (Düzenle/Kontrol, durum, teslim ve kontrol çipleri) ve **Çıktı** (UDF indir, Belgeler/Teslim, Metinler, Tam ekran, Word). Sol rayda **Rehber** başlığı görünür; Süreç maddesi bu grubun altında kalır. Düğme kimlikleri, olay bağları ve üç rapor çıktısı değişmez.
+
+- **Gruplar:** `report-toolbar-groups` + üç `report-group` (Belge · Kontrol · Çıktı). Grup başlıkları `report-group-label` ile görünür; dar ekranda gruplar alt alta düşer.
+- **Belge eylemleri:** `#reportDocActions` (Bölümler, Rapor ayarları) ayrı kapta. Üst yazı modunda `#reportDocActions` ve `#reportOutputGroup` birlikte gizlenir; `#reportToolbarActions` çıktı grubunun içinde kalır.
+- **Ray:** `renderRail` rehber grubuna görünür `rail-caption` ekler; statik yedek ray da aynı başlığı taşır. ≤640 px’te başlık gizlenir, düğmeler yatay kalır.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, HTML/DOCX/UDF eşitliği, tüm düğme kimlikleri ve olay bağları.
+- **Nöbetçi:** `duzen-testi` üç grubu, düğme kimliklerini ve üst yazı gizlemesini; `tasarim-testi` grup başlığı/ayırıcı/dar ekran ve Rehber başlığı stillerini denetler.
 
 ## v2.504 — İnceleme: deşifre çalışma alanı
 

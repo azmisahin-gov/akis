@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.504 uygulandı** (İnceleme = deşifre çalışma alanı; Deliller =
-> kaynak/envanter). Sıradaki adım **v2.505** (Rapor araç çubuğu + Süreç konumu).
+> **Durum:** **v2.505 uygulandı** (Rapor araç çubuğu grupları; Süreç/Rehber
+> rayı). Sıradaki adım **v2.506** (platform/storage adaptörü).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
@@ -367,7 +367,7 @@ sonrakine geçilmez.
 | **v2.502** | Dosya sayfası gerçek kayıt sayfası | Çekmece kalkar; form sayfada, bölüm nav’lı | Orta-yüksek |
 | **v2.503** | Deliller = kaynak/envanter sayfası | “Kaynaklar” diyaloğu sayfaya gömülür | Orta |
 | **v2.504** | İnceleme = deşifre çalışma alanı (TAMAMLANDI) | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşındı | Yüksek |
-| **v2.505** | Rapor araç çubuğu + Süreç konumu | Rapor grupları; Süreç alt “Rehber”e | Düşük |
+| **v2.505** | Rapor araç çubuğu + Süreç konumu (TAMAMLANDI) | Rapor grupları; Süreç alt “Rehber”e | Düşük |
 | **v2.506** | Platform + depolama adaptörü | Görünür değişiklik yok | Orta |
 | **v2.507** | Tauri kabuk denemesi (ayrı dal) | Masaüstü pencere | Deneysel |
 
@@ -422,7 +422,7 @@ sonrakine geçilmez.
   soru dayanağı aynı; `scrollIntoView` yeni kullanım yok; 1440/1024/720
   genişlikte kırpma yok; tuval gerçek genişlikte çizilir.
 
-### v2.505 — Rapor ve Süreç
+### v2.505 — Rapor ve Süreç (TAMAMLANDI)
 
 - Rapor araç çubuğu gruplanır (Belge / Kontrol / Çıktı).
 - Süreç ana raydan alt “Rehber”e taşınır (veya karar verilen yerde kalır).
