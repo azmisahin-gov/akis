@@ -1,6 +1,7 @@
 # Devir Notu — Web UI Sağlamlaştırma (v2.516 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
+> **v2.517 için sıfırdan başlayacak oturum:** `docs/YENI_OTURUM_TALIMATI.md`.
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
