@@ -1,10 +1,19 @@
-# Özellikler (v2.501 — mevcut durum)
+# Özellikler (v2.502 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dosya sayfası: form sayfada (v2.502)
+
+- **Form:** Dosya bilgileri artık sağ çekmecede değil, Dosya sayfasında tam genişlikte düzenlenir. Form `#caseFormTemplate` içinden sayfaya bir kez klonlanır; her tuş vuruşunda yeniden çizilmez.
+- **Bölüm navı:** Künye · Görev · Taraflar · Bilirkişi · Ekip · Kişiler · Kapsam · Fizikî dosya · Arşiv; yapışkan nav bölüm başlığını görünür alana getirir.
+- **Kapsam:** `assignmentScope` Dosya formunda; İnceleme’deki kapsam sekmesi kaldırıldı. Kapsam yazıları, sınır tablosu ve risk notları sayfanın altındaki kartta.
+- **Eski kapılar:** künye (✎), fizikî dosya, hazırlık “git” ve süreç adımları Dosya sayfasına ve ilgili alana odaklanır; ayrı çekmece yoktur.
+- **Değişmeyen:** veri modeli, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi` ve `tasarim-testi` çekmecesizliği, şablonu, tek kapsam alanını ve bölüm navını denetler.
 
 ## Tek Dosya menüsü (v2.501)
 

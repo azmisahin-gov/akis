@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.501.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.502.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.502 — Dosya sayfası: form çekmeceden sayfaya
+
+**KULLANICI NE GÖRECEK:** Dosya bilgileri artık sağdaki **dar çekmecede değil**, kendi sayfasında **tam genişlikte** düzenlenir. Sayfa üstündeki bölüm düğmeleriyle **Künye · Görev · Taraflar · Bilirkişi · Ekip · Kişiler · Kapsam · Fizikî dosya · Arşiv** bölümlerine gidilir. **Görevlendirme kapsamı İnceleme’den Dosya’ya** taşındı; İnceleme’de yalnız sorular ve yöntem yönlendirmesi kaldı. Dosya’daki teslim/eksik özetleri kaldırıldı; bunlar Özet ve Rapor kontrolünde. Veri, deşifre ve rapor çıktısı değişmez.
+
+- **Form tek evde:** Eski `#caseDrawer` kaldırıldı; form `#caseFormTemplate` içinde tutulur ve Dosya sayfasına **bir kez** klonlanır. Böylece her tuş vuruşunda form yeniden çizilmez; odak korunur.
+- **Bölüm navı:** `caseSectionNavHtml` + `scrollToCaseSection`; yapışkan nav, bölüm başlığını görünür alana getirir.
+- **Kapsam:** `assignmentScope` artık `CASE_FIELDS` içinde; Dosya formunda düzenlenir. Kapsam kartı salt okunur özet + kapsam yazıları/risk notları olarak sayfanın altında kalır.
+- **Tek kaynak:** Dosya formu için `populateCaseForm`/`readCaseForm` aynı alan kimliklerini kullanır; `#casePageBody` delegasyonu form olaylarını karşılar.
+- **Eski kapılar:** `setCaseDrawer(true)` artık Dosya sayfasına yönlenir; künye, fizikî dosya, hazırlık “git” ve süreç adımları aynı sayfaya odaklanır.
+- **İnceleme:** Kapsam sekmesi kaldırıldı; Cevaplanacak sorular (01) ve Yöntem (02) kaldı.
+- **Nöbetçi:** `duzen-testi` ve `tasarim-testi`; çekmecesizlik, form şablonu, tek `assignmentScope`, bölüm navı ve kapsam odağını denetler.
 
 ## v2.501 — Tek Dosya menüsü
 

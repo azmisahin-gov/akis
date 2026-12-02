@@ -162,18 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.501';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.501';
-import { HELP_HTML } from './help-content.js?v=2.501';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.501';
-import { COMMANDS, commandById } from './commands.js?v=2.501';
+} from './schema.js?v=2.502';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.502';
+import { HELP_HTML } from './help-content.js?v=2.502';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.502';
+import { COMMANDS, commandById } from './commands.js?v=2.502';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.501';
+const APP_VERSION = '2.502';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2397,7 +2397,12 @@ function switchView(name) {
   $('#topEyebrow').textContent = view ? view.eyebrow : 'ÇALIŞMA ALANI';
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
   if (name === 'process') renderProcess(processCase(), true);
-  if (name === 'case') renderCasePage(currentCase());
+  if (name === 'case') {
+    renderCasePage(currentCase());
+    // Form yeni yerleştirildiyse alanları dosyadan doldur; her görünüm
+    // değişiminde tazelenir, yazarken renderOverview bunu çağırmaz.
+    populateCaseForm();
+  }
   if (name === 'report') {
     renderReport();
     // Belge sekmesi durumu (rapor/üst yazı) görünüm değişiminde de uygulanır;
@@ -2469,7 +2474,8 @@ const CASE_FIELDS = [
   'registryNo',
   'expertField',
   'reportDate',
-  'reportNo'
+  'reportNo',
+  'assignmentScope'
 ];
 function applyAutoDueDate(c, opts = {}) {
   if (!c) return '';
@@ -2798,15 +2804,12 @@ function readCaseForm() {
 function populateQuestionsForm() {
   const c = currentCase();
   if (!c) return;
-  $('#assignmentScope').value = c.assignmentScope || '';
-  // v2.345: yöntem/sınırlılık/sonuç burada DÜZENLENMEZ; tek yer Rapor görünümü.
+  // v2.502 — Görevlendirme kapsamı artık Dosya sayfasında düzenlenir; burada
+  // yalnız sorular çizilir. Eski #assignmentScope kopyası kaldırıldı.
   renderQuestions();
 }
 function readQuestionsForm() {
-  const c = currentCase();
-  if (!c) return;
-  c.assignmentScope = $('#assignmentScope').value;
-  // v2.345: yöntem/sınırlılık/sonuç yalnız Rapor → Bölüm düzenle'de yazılır.
+  // v2.502 — Kapsam metni Dosya formunun alanıdır; burada okunacak alan yok.
   persist();
 }
 // ---- İŞ YÜKÜ ÖZETİ (v2.243) ---------------------------------------------
@@ -3246,7 +3249,7 @@ function physicalPanelHtml(c) {
     `<div class="dl-item"${hint ? ` title="${esc(hint)}"` : ''}><small>${esc(label)}</small><b>${esc(value)}</b></div>`;
   const actions =
     `<div class="pf-actions">` +
-    `<button type="button" class="mini-button" data-pf-edit="1" title="Fizikî dosya kaydını sağdaki çekmecede düzenle">✎ Düzenle</button>` +
+    `<button type="button" class="mini-button" data-pf-edit="1" title="Fizikî dosya kaydını Dosya sayfasında düzenle">✎ Düzenle</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="opening:udf" title="Zarf açma / materyal sayım tutanağını UDF olarak indir">Zarf açma tutanağı (UDF)</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="opening:docx" title="Zarf açma / materyal sayım tutanağını DOCX olarak indir">DOCX</button>` +
     `<button type="button" class="mini-button" data-pf-tutanak="handover:udf" title="Teslim alma tutanağını UDF olarak indir">Teslim tutanağı (UDF)</button>` +
@@ -3677,7 +3680,7 @@ function scopePanelHtml(c) {
     `</ul></details></div>`;
   const quote = scope
     ? `<blockquote class="scope-quote">${esc(scope)}</blockquote>`
-    : `<p class="scope-empty">Görevlendirme metni girilmedi. Kapsamı “İnceleme → Görevlendirme kapsamı” alanına aynen yazın.</p>`;
+    : `<p class="scope-empty">Görevlendirme metni girilmedi. Kapsamı “Dosya → Kapsam ve sınırlar” alanına aynen yazın.</p>`;
   const table =
     `<table class="scope-table"><thead><tr><th>İş</th><th>56.12</th><th>56.11</th><th>18.06</th></tr></thead><tbody>` +
     SCOPE_LIMIT_ROWS.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') +
@@ -4003,6 +4006,61 @@ async function generateScopeLetter(kind, format) {
     showToast('Yazı oluşturulamadı: ' + (e && e.message ? e.message : e), true);
   }
 }
+const CASE_SECTIONS = [
+  ['case-sec-1', 'Künye'],
+  ['case-sec-2', 'Görev'],
+  ['case-sec-3', 'Taraflar'],
+  ['case-sec-4', 'Bilirkişi'],
+  ['case-sec-5', 'Ekip'],
+  ['case-sec-6', 'Kişiler'],
+  ['case-sec-7', 'Kapsam'],
+  ['case-sec-8', 'Fizikî dosya'],
+  ['case-sec-9', 'Arşiv']
+];
+function caseSectionNavHtml() {
+  return (
+    `<nav class="case-section-nav" aria-label="Dosya bölümleri">` +
+    CASE_SECTIONS.map(([id, label]) => `<button type="button" class="case-section-btn" data-case-section="${id}">${esc(label)}</button>`).join('') +
+    `</nav>`
+  );
+}
+function scrollToCaseSection(id) {
+  const el = document.getElementById(id);
+  const view = document.getElementById('view-case');
+  if (!el || !view) return;
+  const nav = document.querySelector('.case-section-nav');
+  const navH = nav ? nav.getBoundingClientRect().height : 0;
+  const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - navH - 8;
+  view.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+  try {
+    el.focus({ preventScroll: true });
+  } catch (e) {}
+}
+// Alanın bağlı olduğu bölüm başlığını bulur (başlık, alanın kabının önceki kardeşidir).
+function caseSectionFor(el) {
+  let node = el;
+  while (node && node !== document.body) {
+    if (node.id && node.id.startsWith('case-sec-')) return node;
+    const prev = node.previousElementSibling;
+    if (prev && prev.id && prev.id.startsWith('case-sec-')) return prev;
+    node = node.parentElement;
+  }
+  return null;
+}
+function focusCaseField(sel) {
+  requestAnimationFrame(() => {
+    const el = $(sel);
+    if (!el) return;
+    const sec = caseSectionFor(el);
+    if (sec) scrollToCaseSection(sec.id);
+    try {
+      el.focus({ preventScroll: true });
+    } catch (e) {
+      el.focus();
+    }
+  });
+}
 function renderCasePage(c) {
   const host = $('#casePageBody');
   if (!host) return;
@@ -4013,39 +4071,20 @@ function renderCasePage(c) {
     return;
   }
   if (status) status.textContent = caseDisplayName(c);
-  const rows = caseIdentityRows(c);
-  const miss = caseMissingItems(c);
-  const sum = readinessSummary(reportReadiness(c));
-  const identity =
-    `<div class="panel-heading"><div><div class="eyebrow">KÜNYE</div><h3>Dosya bilgileri</h3></div>` +
-    `<button type="button" class="mini-button" data-case-edit="1" title="Bilgileri sağdaki çekmecede düzenle">✎ Düzenle</button></div>` +
-    `<div class="case-page-list">${rows
-      .map(([label, value]) => `<div class="case-page-row"><small>${esc(label)}</small><b>${esc(value)}</b></div>`)
-      .join('')}</div>`;
-  const missing =
-    `<div class="panel-heading"><div><div class="eyebrow">EKSİKLER</div><h3>Tamamlanacaklar</h3></div>` +
-    `<span class="subtle-pill">${miss.length ? `${miss.length} eksik` : 'Eksik görünmüyor'}</span></div>` +
-    (miss.length
-      ? `<ul class="case-page-missing">${miss
-          .map(
-            (x) =>
-              `<li><span>${esc(x.label)}</span><button type="button" class="mini-button" data-case-goto="${esc(x.target)}" title="İlgili yere git">Git ›</button></li>`
-          )
-          .join('')}</ul>`
-      : `<p class="dl-note-ok">Zorunlu künye alanları dolu. Rapor hazırlığı için “Rapor kontrolü”nü açın.</p>`) +
-    `<div class="dl-check"><span class="dl-check-title">Rapor kontrolü</span>` +
-    `<span class="dl-check-chip${sum.blocking ? ' is-blocking' : ''}">Engelleyen ${sum.blocking}</span>` +
-    `<span class="dl-check-chip">Uzman ${sum.expert}</span>` +
-    `<span class="dl-check-chip">Öneri ${sum.advisory}</span>` +
-    `<button type="button" class="mini-button" data-delivery-check="1">Rapor kontrolü →</button></div>`;
-  host.innerHTML =
-    `<div class="panel delivery-panel" aria-label="Teslim durumu">${deliveryPanelHtml(c)}</div>` +
-    physicalPanelHtml(c) +
-    `<div class="panel scope-panel" aria-label="Kapsam ve sınırlar">${scopePanelHtml(c)}</div>` +
-    `<div class="content-grid case-page-grid">` +
-    `<div class="panel" aria-label="Dosya künyesi">${identity}</div>` +
-    `<div class="panel" aria-label="Tamamlanacaklar">${missing}</div>` +
-    `</div>`;
+  // Form BİR KEZ yerleştirilir; her tuş vuruşunda yeniden çizilmez (odak korunur).
+  if (!host.querySelector('#caseForm')) {
+    const tpl = $('#caseFormTemplate');
+    host.innerHTML = caseSectionNavHtml();
+    if (tpl && tpl.content) host.appendChild(tpl.content.cloneNode(true));
+  }
+  // Kapsam kartı salt okunurdur; düzenleme formdaki #assignmentScope alanındadır.
+  let scope = $('#caseScopePanel');
+  if (!scope) {
+    scope = document.createElement('div');
+    scope.id = 'caseScopePanel';
+    host.appendChild(scope);
+  }
+  scope.innerHTML = `<div class="panel scope-panel" aria-label="Kapsam ve sınırlar">${scopePanelHtml(c)}</div>`;
 }
 
 // v2.486 — Bilirkişi süreç haritası. Aşama numaraları `flowSteps` ile aynıdır;
@@ -16233,10 +16272,10 @@ function reportReadiness(c) {
     'assignmentScope',
     'Görevlendirme kapsamı ve sınırları boş',
     txt(c && c.assignmentScope) ? 0 : 1,
-    'questions',
+    'case',
     'Raporda “Kapsam ve sınırlar” satırı görünmez; bölüm başlığı sınırları vaat eder.',
     '',
-    'scope'
+    'assignmentScope'
   );
   add(
     'reportDate',
@@ -16605,12 +16644,12 @@ function reportReadiness(c) {
 function readinessRoute(target, action) {
   const t = String(target || '');
   const a = String(action || '');
-  if (t === 'physical') return { view: 'case', caseDrawer: true, focus: '#physicalFileForm [data-pf]' };
+  if (t === 'physical') return { view: 'case', focus: '#physicalFileForm [data-pf]' };
   if (t === 'case') {
     const focus = a === 'physical' ? '#physicalFileForm [data-pf]' : a ? `#${a}` : '';
-    return { view: 'case', caseDrawer: true, focus };
+    return { view: 'case', focus };
   }
-  if (t === 'questions') return { view: 'questions', qtab: a === 'scope' ? 'scope' : 'questions' };
+  if (t === 'questions') return { view: 'questions', qtab: 'questions' };
   if (t === 'report') {
     if (a === 'techEnv')
       return {
@@ -16621,7 +16660,7 @@ function readinessRoute(target, action) {
         focus: '#reportTechFields input'
       };
     if (a === 'uyapReceipt') return { view: 'report', deliveryDialog: true };
-    if (a === 'identity') return { view: 'case', caseDrawer: true, focus: '#court' };
+    if (a === 'identity') return { view: 'case', focus: '#court' };
     if (a === 'method' || a === 'conclusion' || a === 'limits') return { view: 'report', editSection: a };
     if (a === 'sections') return { view: 'report' };
     return { view: 'report', reportSettings: true, sideTab: 'check' };
@@ -16638,10 +16677,6 @@ function applyReadinessRoute(route, filter) {
     }
   }
   switchView(route.view);
-  if (route.caseDrawer) {
-    populateCaseForm();
-    setCaseDrawer(true);
-  }
   if (route.qtab) {
     const btn = document.querySelector(`.split-item[data-qtab="${route.qtab}"]`);
     if (btn) btn.click();
@@ -16657,11 +16692,14 @@ function applyReadinessRoute(route, filter) {
   if (route.editSection) setReportEditSection(route.editSection);
   if (route.deliveryDialog) openDeliveryDialog();
   if (route.focus) {
-    const el = document.querySelector(route.focus);
-    if (el && typeof el.focus === 'function') {
-      try {
-        el.focus();
-      } catch (e) {}
+    if (route.view === 'case') focusCaseField(route.focus);
+    else {
+      const el = document.querySelector(route.focus);
+      if (el && typeof el.focus === 'function') {
+        try {
+          el.focus();
+        } catch (e) {}
+      }
     }
   }
 }
@@ -19963,7 +20001,7 @@ function letterPaperHtml(c) {
   if (!m.ready) {
     return `<div class="letter-blocked"><b>Üst yazı hazır değil</b><ul>${letterMissingRows(m)
       .map((r) => `<li>${esc(r.text)}</li>`)
-      .join('')}</ul><p>Bu alanları <b>Dosya bilgileri</b> çekmecesinden tamamlayın; eksik bilgiyle üst yazı üretilmez.</p></div>`;
+      .join('')}</ul><p>Bu alanları <b>Dosya</b> sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez.</p></div>`;
   }
   // Etiket + değer AYNI metin düğümünde (üç çıktı metni birebir aynı olsun).
   const meta =
@@ -23347,7 +23385,8 @@ async function exportProject(scope) {
   }
   // Kimliği belirsiz paylaşım sonradan çözülemez; doğru anda sorulur.
   if (!(await ensureEditorIdentity())) {
-    setCaseDrawer(true);
+    switchView('case');
+    focusCaseField('#whoEditingSelect');
     showToast('Önce "Şu an bu bilgisayarda çalışan" alanını doldurun, sonra tekrar paket oluşturun.');
     return;
   }
@@ -24069,7 +24108,7 @@ function setReportFull(on) {
   renderPageGuides();
   syncReportToolbarHeight();
 }
-// Dosya bilgileri çekmecesi. Form artık ayrı sayfa değil; çalışma alanının
+// Dosya formu (v2.502): ayrı sayfada; çalışma alanının
 // üzerine sağdan açılır. Aynı anda yalnızca bir çekmece açık olur.
 // ---- ÇALIŞMA NOTLARI (v2.356) --------------------------------------------
 // KURAL: not bir BULGU DEĞİLDİR. Rapora, rapor eklerine ve belge paketine
@@ -24338,28 +24377,10 @@ function setNotebookDrawer(open) {
   }
 }
 
+// v2.502 — Dosya formu artık ayrı bir sayfada. Eski "çekmeceyi aç" çağrıları
+// davranış kaybı olmadan Dosya sayfasına yönlenir; kapatma çağrısı yok sayılır.
 function setCaseDrawer(open) {
-  const d = $('#caseDrawer');
-  const b = $('#drawerBackdrop');
-  if (!d) return;
-  if (open) setSettingsDrawer(false);
-  d.classList.toggle('open', open);
-  d.setAttribute('aria-hidden', open ? 'false' : 'true');
-  if (b) b.hidden = !open;
-  // Ray'daki "Dosya" düğmesi çekmece açıkken aktif görünür (v2.312). Aynı anda
-  // iki nav öğesi aktif görünmesin: çekmece açıkken diğerleri soluklaşır, kapanınca
-  // o anki görünüm yeniden aktif olur.
-  const navCase = $('#navCase');
-  if (open) {
-    $$('.nav-item[data-view]').forEach((x) => x.classList.remove('active'));
-    if (navCase) navCase.classList.add('active');
-  } else {
-    const cur = (document.body && document.body.dataset && document.body.dataset.view) || 'overview';
-    $$('.nav-item[data-view]').forEach((x) => x.classList.toggle('active', x.dataset.view === cur));
-    // Dosya SAYFASI açıksa ray düğmesi aktif kalır (v2.315); çekmece kapanınca
-    // alttaki görünüm (case) korunur.
-    if (navCase) navCase.classList.toggle('active', cur === 'case');
-  }
+  if (open) switchView('case');
 }
 
 // ---- AYARLAR SEKMELERİ (v2.360) -------------------------------------------
@@ -24545,11 +24566,20 @@ function setFocusMode(on) {
 }
 // v2.486 — Akış hedefi tek yerde: Özet paneli ve süreç haritası aynı davranır.
 function goFlowTarget(t) {
-  if (t === 'case' || t === 'physical' || t === 'opening' || t === 'archive') {
+  if (t === 'case') {
     switchView('case');
-    setCaseDrawer(true);
-    if (t === 'archive')
-      showToast('Dosyayı arşivlemek için çekmecedeki “Bu dosyayı arşivle” düğmesini kullanın.');
+    focusCaseField('#court');
+    return;
+  }
+  if (t === 'physical' || t === 'opening') {
+    switchView('case');
+    focusCaseField('#physicalFileForm [data-pf]');
+    return;
+  }
+  if (t === 'archive') {
+    switchView('case');
+    focusCaseField('#archiveCaseBtn');
+    showToast('Dosyayı arşivlemek için Dosya sayfasındaki “Bu dosyayı arşivle” düğmesini kullanın.');
     return;
   }
   if (t === 'audio') return switchView('audio');
@@ -24629,7 +24659,10 @@ function setupEvents() {
   });
   // Künye HER görünümden açılır (v2.167): Ses görünümünde deşifre yazarken
   // mahkeme/esas no düzeltmek için görünüm değiştirmek gerekmez.
-  $('#caseInfoBtn')?.addEventListener('click', () => setCaseDrawer(true));
+  $('#caseInfoBtn')?.addEventListener('click', () => {
+    switchView('case');
+    focusCaseField('#court');
+  });
   $('#newCaseBtn').addEventListener('click', () => {
     const c = freshCase();
     // Zaten boş bir çalışma alanı varsa yenisini eklemek "hayalet dosya"
@@ -24649,10 +24682,11 @@ function setupEvents() {
     populateQuestionsForm();
     renderOverview();
     renderAudioList();
-    setCaseDrawer(true);
+    switchView('case');
+    focusCaseField('#court');
   });
-  $('#caseDrawer').addEventListener('input', readCaseForm);
-  $('#caseDrawer').addEventListener('change', readCaseForm);
+  $('#casePageBody').addEventListener('input', readCaseForm);
+  $('#casePageBody').addEventListener('change', readCaseForm);
   // SON TESLİM (v2.312): süreye göre hesapla — elle yazılmış işareti kaldırır.
   $('#dueDateAutoBtn')?.addEventListener('click', () => {
     const c = currentCase();
@@ -24678,16 +24712,20 @@ function setupEvents() {
   $('#view-case')?.addEventListener('click', (e) => {
     const t = e.target;
     if (!t || !t.closest) return;
-    if (t.closest('[data-case-edit]')) {
-      populateCaseForm();
-      setCaseDrawer(true);
+    const secBtn = t.closest('[data-case-section]');
+    if (secBtn) {
+      scrollToCaseSection(secBtn.dataset.caseSection);
       return;
     }
-    // v2.490 — Kapsam kartı: görevlendirme metnini İnceleme görünümünde düzenle.
+    if (t.closest('[data-case-edit]')) {
+      switchView('case');
+      focusCaseField('#court');
+      return;
+    }
+    // v2.502 — Kapsam kartı: düzenleme Dosya formundaki alana gider.
     if (t.closest('[data-scope-edit]')) {
-      switchView('questions');
-      const scopeTab = document.querySelector('.split-item[data-qtab="scope"]');
-      if (scopeTab) scopeTab.click();
+      switchView('case');
+      focusCaseField('#assignmentScope');
       return;
     }
     // v2.491 — Kapsam yazıları (mahkemeye; rapora girmez).
@@ -24717,8 +24755,8 @@ function setupEvents() {
     if (go) {
       const target = go.dataset.caseGoto;
       if (target === 'case') {
-        populateCaseForm();
-        setCaseDrawer(true);
+        switchView('case');
+        focusCaseField('#court');
       } else switchView(target);
       return;
     }
@@ -24726,26 +24764,16 @@ function setupEvents() {
       setReportMode('check');
       switchView('report');
     }
-    // FİZİKÎ DOSYA (v2.330): düzenle (çekmece), tutanak indir, belge indir.
+    // FİZİKÎ DOSYA (v2.330): düzenleme artık sayfadaki formda.
     if (t.closest('[data-pf-edit]')) {
-      populateCaseForm();
-      setCaseDrawer(true);
+      switchView('case');
+      focusCaseField('#physicalFileForm [data-pf]');
       return;
-    }
-    const pfTut = t.closest('[data-pf-tutanak]');
-    if (pfTut) {
-      const [kind, fmt] = String(pfTut.dataset.pfTutanak).split(':');
-      exportPhysicalTutanak(kind, fmt);
-      return;
-    }
-    const pfDoc = t.closest('[data-pf-doc-open]');
-    if (pfDoc) {
-      openPhysicalDoc(currentCase(), pfDoc.dataset.pfDocOpen);
     }
   });
   // Ekip alanları: yazma/kaldırma. Delegasyon kullanılır çünkü panel yeniden
   // çizildiğinde düğümler tazelenir.
-  $('#caseDrawer').addEventListener('input', (e) => {
+  $('#casePageBody').addEventListener('input', (e) => {
     const el = e.target;
     if (el.id === 'whoEditingSelect') return; // change olayında işlenir
     if (el.dataset && el.dataset.pf !== undefined) {
@@ -24763,7 +24791,7 @@ function setupEvents() {
       updateCasePerson(el.dataset.person, el.dataset.personKey, el.value);
     }
   });
-  $('#caseDrawer').addEventListener('change', (e) => {
+  $('#casePageBody').addEventListener('change', (e) => {
     const el = e.target;
     // FİZİKÎ DOSYA (v2.330): seçim/onay kutusu ve belge yükleme.
     if (el.dataset && el.dataset.pf !== undefined) {
@@ -24824,7 +24852,7 @@ function setupEvents() {
       renderAudioList();
     }
   });
-  $('#caseDrawer').addEventListener('click', (e) => {
+  $('#casePageBody').addEventListener('click', (e) => {
     // FİZİKÎ DOSYA (v2.330): materyal ekle/kaldır, belge aç/kaldır, tutanak.
     if (e.target.closest('[data-pf-item-add]')) {
       addPhysicalItem();
@@ -25034,7 +25062,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#sourcesGoPhysical')?.addEventListener('click', () => {
     sourcesDialogClose();
     switchView('case');
-    setCaseDrawer(true);
+    focusCaseField('#physicalFileForm [data-pf]');
   });
   // DELİL PAKETİ (v2.208): ZIP içinde delil.json + ses dosyaları.
   const delilInput = $('#importDelilInput');
@@ -26465,7 +26493,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-report')?.addEventListener('change', letterFieldUpdate);
   $('#view-report')?.addEventListener('click', (e) => {
     const go = e.target && e.target.closest ? e.target.closest('[data-letter-goto]') : null;
-    if (go) setCaseDrawer(true);
+    if (go) {
+      switchView('case');
+      focusCaseField('#court');
+    }
   });
 function letterExtraAnnexCount(c) {
   return normalizeLetterAnnexes(c && c.letterAnnexes).filter((a) => a.kind !== 'report').length;
@@ -27470,7 +27501,7 @@ document.addEventListener('keydown', (e) => {
     if (d && d.classList.contains('open')) setNotebookDrawer(false);
   }
 });
-$('#closeCase').addEventListener('click', () => setCaseDrawer(false));
+$('#closeCase')?.addEventListener('click', () => setCaseDrawer(false));
 // Rapor metinleri penceresi (v2.361): iki giriş — Ayarlar bağlantısı ve Rapor araç çubuğu.
 $('#openTextsBtn').addEventListener('click', openTextsDialog);
 $('#reportTextsBtn').addEventListener('click', openTextsDialog);
@@ -27554,8 +27585,8 @@ $('#settingsTabs').addEventListener('click', (e) => {
   const el = $(sel);
   if (el)
     el.addEventListener('click', () => {
-      populateCaseForm();
-      setCaseDrawer(true);
+      switchView('case');
+      focusCaseField('#court');
     });
 });
 $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
@@ -27570,13 +27601,12 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
       return;
     }
     // Önce açık çekmeceyi kapat, sonra odak modunu.
-    const anyOpen = ['#settingsDrawer', '#caseDrawer'].some((sel) => {
+    const anyOpen = ['#settingsDrawer'].some((sel) => {
       const el = $(sel);
       return el && el.classList.contains('open');
     });
     if (anyOpen) {
       setSettingsDrawer(false);
-      setCaseDrawer(false);
       return;
     }
     if (document.body.classList.contains('focus-mode')) setFocusMode(false);
@@ -27894,7 +27924,7 @@ function renderArchiveList() {
   const archived = (appState.cases || []).filter(isArchivedCase);
   if (!archived.length) {
     host.innerHTML =
-      '<p class="drawer-note">Arşivde dosya yok. Bir dosyayı arşivlemek için Dosya bilgileri çekmecesindeki <b>Bu dosyayı arşivle</b> düğmesini kullanın.</p>';
+      '<p class="drawer-note">Arşivde dosya yok. Bir dosyayı arşivlemek için Dosya sayfasındaki <b>Bu dosyayı arşivle</b> düğmesini kullanın.</p>';
     return;
   }
   host.innerHTML =
@@ -28531,6 +28561,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.502': {
+    title: 'Dosya sayfası: form çekmeceden sayfaya',
+    body:
+      'Dosya bilgileri artık sağdaki dar çekmecede değil, kendi sayfasında tam genişlikte düzenlenir. Sayfa üstündeki bölüm düğmeleriyle Künye, Görev, Taraflar, Bilirkişi, Ekip, Kişiler, Kapsam, Fizikî dosya ve Arşiv bölümlerine gidilir. Görevlendirme kapsamı İnceleme’den Dosya’ya taşındı; İnceleme’de yalnız sorular ve yöntem yönlendirmesi kaldı. Dosya sayfasındaki teslim/eksik özetleri kaldırıldı; bunlar Özet ve Rapor kontrolünde. Veri, deşifre ve rapor çıktısı değişmez.'
+  },
   '2.501': {
     title: 'Tek Dosya menüsü',
     body:

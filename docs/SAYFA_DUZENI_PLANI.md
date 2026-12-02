@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.501 uygulandı** (tek Dosya menüsü; üst şerit sadeleşti).
-> Sıradaki adım **v2.502** (Dosya sayfası; çekmece kalkar).
+> **Durum:** **v2.502 uygulandı** (Dosya formu sayfada; çekmece kaldırıldı).
+> Sıradaki adım **v2.503** (Deliller = kaynak/envanter).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,

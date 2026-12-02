@@ -913,12 +913,12 @@ console.log('\n[Yerleşim] Taşma ve seçici sızıntısı');
 
 console.log('\n[2ab] Künye: zorunlu alanlar ilk ekranda (v2.164)');
 {
-  // Ölçüm (v2.163): çekmecede 17 alan, ilk ekranda 8; zorunlu #expertName
+  // Ölçüm (v2.163): formda 17 alan, ilk ekranda 8; zorunlu #expertName
   // 454 px, #subject 166 px aşağıdaydı. Zorunlu alanlar İSTEĞE BAĞLI
   // alanlardan önce gelmeli; aksi hâlde yeni dosya açan kullanıcı künyeyi
-  // tamamlamak için çekmeceyi kaydırmak zorunda kalır.
-  const start = html.indexOf('id="caseDrawer"');
-  const drawer = html.slice(start, html.indexOf('</aside>', start));
+  // tamamlamak için formu kaydırmak zorunda kalır.
+  const start = html.indexOf('id="caseForm"');
+  const drawer = html.slice(start, html.indexOf('</template>', start));
   const pos = (id) => drawer.indexOf('id="' + id + '"');
   const required = ['reportType', 'court', 'fileNo', 'expertName', 'subject'];
   const optional = [
@@ -927,7 +927,7 @@ console.log('\n[2ab] Künye: zorunlu alanlar ilk ekranda (v2.164)');
     'caseDate', 'inspectionDate', 'registryNo', 'expertField', 'reportDate',
     'addTeamBtn', 'archiveCaseBtn'
   ];
-  check('çekmecede beş zorunlu alan var', required.every((id) => pos(id) >= 0));
+  check('dosya formunda beş zorunlu alan var', required.every((id) => pos(id) >= 0));
   const lastRequired = Math.max(...required.map(pos));
   const firstOptional = Math.min(...optional.map(pos).filter((p) => p >= 0));
   check(
@@ -999,8 +999,8 @@ console.log('\n[2ad] Künye her görünümden erişilir (v2.167)');
   const switcher = html.slice(csStart, html.indexOf('</div>', csStart));
   check('üst barda künye düğmesi var', /id="caseInfoBtn"/.test(switcher));
   check('künye düğmesi erişilebilir ad taşır', /id="caseInfoBtn"[^>]*aria-label="[^"]+"/.test(html));
-  check('düğme çekmeceyi açar (görünüm değişmez)',
-    /#caseInfoBtn[\s\S]{0,200}setCaseDrawer\(true\)/.test(js));
+  check('düğme Dosya sayfasını açar',
+    /#caseInfoBtn[\s\S]{0,200}switchView\('case'\)/.test(js));
 }
 
 console.log('\n[2ae] Dar ekranda düzenleme alanı görünür alana gelir (v2.168)');
@@ -2398,25 +2398,30 @@ console.log('\n[2cv] Yeni gözlem işaretleri (v2.314)');
   check('gözlem paneli kaydırılır', /\.sd-obs-menu > \.sd-obs \{[^}]*overflow-y: auto/.test(layer));
   check('tam etiket app.js e kopyalanmaz', !/duyulmuyor \(ses yok\/kısık\)/.test(app));
 }
-console.log('\n[2cw] Dosya görünümü (v2.315)');
+console.log('\n[2cw] Dosya sayfası (v2.315 / v2.502)');
 {
   const html = read('index.html');
   const app = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
+  const shell = read('assets/shell.css');
   const sec = (html.match(/<section class="view" id="view-case">[\s\S]*?<\/section>/) || [''])[0];
   check('view-case bölümü var', !!sec);
   check('casePageBody var', /id="casePageBody"/.test(html));
   check('casePageStatus var', /id="casePageStatus"/.test(html));
   check('renderCasePage tanımlı', /function renderCasePage\(c\)/.test(app));
-  check('switchView case sayfayı açar', /if \(name === 'case'\) renderCasePage\(currentCase\(\)\)/.test(app));
+  check('switchView case sayfayı açar', /if \(name === 'case'\) \{[\s\S]{0,160}renderCasePage\(currentCase\(\)\)/.test(app));
   check('eski erken çekmece dalı yok', !/if \(name === 'case'\) \{\s*populateCaseForm\(\);\s*setCaseDrawer\(true\);\s*return;/.test(app));
-  check('düzenle düğmesi çekmeceyi açar', /data-case-edit/.test(app) && /\[data-case-edit\]/.test(app));
+  check('form şablonu var', /id="caseFormTemplate"/.test(html) && /id="caseForm"/.test(html));
+  check('form şablonu sayfaya klonlanır', /caseFormTemplate[\s\S]{0,500}cloneNode\(true\)/.test(app));
+  check('düzenle düğmesi Dosya sayfasına gider', /\[data-case-edit\][\s\S]{0,220}switchView\('case'\)/.test(app));
+  check('kapsam düzenleme Dosya alanına gider', /\[data-scope-edit\][\s\S]{0,220}focusCaseField\('#assignmentScope'\)/.test(app));
   check('eksik satırı hedefli git', /data-case-goto/.test(app) && /\[data-case-goto\]/.test(app));
   check('teslim paneli tek kaynak', /function deliveryPanelHtml\(c\)/.test(app) && /deliveryPanelHtml\(c\)/.test(app));
   check('form kimliği çoğaltılmadı (court)', (html.match(/id="court"/g) || []).length === 1);
-  check('sayfa form kimliği taşımaz', !!sec && !/id="(court|fileNo|expertName|subject|assignmentDate|dueDate)"/.test(sec));
-  check('künye ızgarası CSS', /#view-case \.case-page-grid/.test(layer) && /#view-case \.case-page-list/.test(layer));
-  check('eksik listesi CSS', /#view-case \.case-page-missing/.test(layer));
+  check('kapsam alanı tek (assignmentScope)', (html.match(/id="assignmentScope"/g) || []).length === 1);
+  check('statik view-case form kimliği taşımaz (şablon ayrı)', !!sec && !/id="(court|fileNo|expertName|subject|assignmentDate|dueDate)"/.test(sec));
+  check('dosya formu CSS', /\.case-form\s*\{/.test(shell) && /\.case-section-nav\s*\{/.test(shell));
+  check('kapsam kartı CSS', /#caseScopePanel\s*\{/.test(shell));
   check('dosya sayfası ham hex taşımaz', !/#view-case \.case-page-[^{]*\{[^}]*#[0-9a-f]{3,8}/i.test(layer));
   check('dosya sayfası ham font-size taşımaz', !/#view-case \.case-page-[^{]*\{[^}]*font-size:\s*[0-9.]+px/i.test(layer));
 }
@@ -2912,11 +2917,11 @@ console.log('\n[2dr] Konu alanları: dava konusu ve inceleme konusu (v2.354)');
 {
   const html = read('index.html');
   const app = read('assets/app.js');
-  check('çekmecede inceleme konusu alanı var', /id="examinationSubject"/.test(html));
+  check('formda inceleme konusu alanı var', /id="examinationSubject"/.test(html));
   check('etiket ne olduğunu söyler', /İnceleme konusu \(rapor gövdesi\)/.test(html));
   check('dava konusu alanı korunur', /id="subject"/.test(html));
   check('eski belirsiz terim kalktı', !/Görevlendirme \/ inceleme talebi/.test(html));
-  check('görevlendirme kapsamı tek terim', /Görevlendirme kapsamı ve sınırları/.test(html));
+  check('görevlendirme kapsamı tek terim', /Görevlendirme metni \/ kapsam ve sınırlar/.test(html));
   check('alan forma bağlı (CASE_FIELDS)', /'examinationSubject'/.test(app));
 }
 

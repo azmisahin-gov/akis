@@ -284,7 +284,9 @@ const REQUIRED_TOPICS = [
   // v2.500 — görünüm ve komut kaydı.
   ['görünüm/komut kaydı', /Görünüm ve komut kaydı|assets\/views\.js|assets\/commands\.js/i],
   // v2.501 — tek Dosya menüsü.
-  ['tek Dosya menüsü', /Tek Dosya menüsü|fileMenu|Dosya ▾/i]
+  ['tek Dosya menüsü', /Tek Dosya menüsü|fileMenu|Dosya ▾/i],
+  // v2.502 — Dosya formu sayfada.
+  ['Dosya formu sayfada', /Dosya formu|caseFormTemplate|caseForm|Dosya sayfası/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));
@@ -311,7 +313,7 @@ const HELP_TOPICS = [
   ['ses gömme ölçümü', /Ses gömme ölçümü/],
   ['hızlı etiket sözlüğü', /Hızlı etiketler \(metne ekleme\)/],
   ['duyulmuyor/anlaşılmaz ayrımı', /\[duyulmuyor\]/],
-  ['dosya görünümü', /Dosya görünümü/],
+  ['dosya sayfası', /Dosya sayfası/],
   ['rapor no ve belge kimliği', /Rapor no ve belge kimliği/],
   // v2.330 — fizikî dosya teslim ve iade.
   ['fizikî dosya teslim/iade', /Fizikî dosya teslim ve iade/],
@@ -362,7 +364,7 @@ const REQUIRED_IDS = [
   ['model seçici', 'modelSelect'],
   ['çözümleme profili seçici', 'asrProfileSelect'],
   ['ayarlar çekmecesi', 'settingsDrawer'],
-  ['dosya bilgileri çekmecesi', 'caseDrawer'],
+  ['dosya formu', 'caseForm'],
   ['yardım penceresi', 'helpDialog'],
   ['delil paketi penceresi', 'delilResultDialog'],
   ['delil paketi düğmesi', 'importDelilBtn'],

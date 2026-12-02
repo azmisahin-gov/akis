@@ -2,19 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.501.**
+yazılır. **Güncel sürüm: v2.502.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.501):** **v2.501 uygulandı** (tek Dosya menüsü; üst şerit
-> sadeleşti). Sıradaki adım **v2.502** (Dosya sayfası; çekmece kalkar).
+> **DURUM (mevcut v2.502):** **v2.502 uygulandı** (Dosya formu sayfada;
+> kapsam Dosya’da). Sıradaki adım **v2.503** (Deliller = kaynak/envanter).
 > v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.502 — Dosya sayfası (TAMAMLANDI)
+- **Form:** `#caseFormTemplate` → Dosya sayfasına bir kez klonlanır; çekmece kaldırıldı.
+- **Bölüm navı:** Künye · Görev · Taraflar · Bilirkişi · Ekip · Kişiler · Kapsam · Fizikî dosya · Arşiv.
+- **Kapsam:** `assignmentScope` Dosya formunda; İnceleme’deki kopya kaldırıldı.
+- **Eski kapılar:** künye/fizikî/hazırlık/süreç yönlendirmeleri Dosya sayfasına odaklanır.
+- **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi`, `birim` (3423), `sema` (583), `rapor`, `surum`.
 
 ## v2.501 — Tek Dosya menüsü (TAMAMLANDI)
 - **Menü:** yeni, paketten yükle, paket oluştur, birleştir, arşiv tek “Dosya ▾” altında.

@@ -97,6 +97,15 @@ check('menü klavye/aç-kapat kodu var', /function setFileMenu\(/.test(app) && /
 check('menü dışarı tıklama ve Esc ile kapanır', /file-menu-wrap[\s\S]{0,120}setFileMenu\(false\)/.test(app) && /Escape[\s\S]{0,120}setFileMenu\(false\)/.test(app));
 check('menü stili var', /\.file-menu\s*\{/.test(read('assets/shell.css')) && /\.file-menu\[hidden\]\s*\{\s*display:\s*none/.test(read('assets/shell.css')));
 
+// 4c) Dosya formu tek evde (v2.502): çekmece yok, kapsam Dosya'da.
+check('eski dosya çekmecesi kaldırıldı', !/id="caseDrawer"/.test(html));
+check('dosya formu şablonu var', html.includes('id="caseFormTemplate"') && html.includes('id="caseForm"'));
+check('form şablonu sayfaya klonlanır', /caseFormTemplate[\s\S]{0,500}cloneNode\(true\)/.test(app));
+check('kapsam alanı yalnız Dosya formunda', (html.match(/id="assignmentScope"/g) || []).length === 1 && html.indexOf('id="assignmentScope"') > html.indexOf('id="caseForm"'));
+check('İnceleme kapsam sekmesi taşımaz', !/data-qtab="scope"/.test(html) && !/data-qpane="scope"/.test(html));
+check('kapsam düzenleme Dosya alanına gider', /\[data-scope-edit\][\s\S]{0,220}focusCaseField\('#assignmentScope'\)/.test(app));
+check('Dosya bölüm navı var', /class="case-section-nav"/.test(app) && /data-case-section/.test(app));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

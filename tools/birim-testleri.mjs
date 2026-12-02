@@ -7054,14 +7054,16 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
-  eq('switchView case sayfayı açar (çekmece değil)', /if \(name === 'case'\) renderCasePage\(currentCase\(\)\)/.test(js), true);
+  eq('switchView case sayfayı açar (çekmece değil)', /if \(name === 'case'\) \{[\s\S]{0,160}renderCasePage\(currentCase\(\)\)/.test(js), true);
   eq('eski erken çekmece dalı kaldırıldı', !/if \(name === 'case'\) \{\s*populateCaseForm\(\);\s*setCaseDrawer\(true\);\s*return;/.test(js), true);
   eq('case sayfası renderCasePage kullanır', /function renderCasePage\(c\)/.test(js), true);
-  eq('düzenle düğmesi çekmeceyi açar', /data-case-edit/.test(js) && /\[data-case-edit\]/.test(js), true);
+  eq('form şablonu sayfaya klonlanır', /caseFormTemplate[\s\S]{0,500}cloneNode\(true\)/.test(js), true);
+  eq('düzenle düğmesi Dosya sayfasına gider', /\[data-case-edit\][\s\S]{0,220}switchView\('case'\)/.test(js), true);
   eq('sayfa teslim panelini tek kaynaktan alır', /deliveryPanelHtml\(c\)/.test(js) && /renderDeliveryPanel\(c\)/.test(js), true);
   eq('view-case HTML var', /id="view-case"/.test(html) && /id="casePageBody"/.test(html), true);
   eq('form kimliği çoğaltılmadı (court)', (html.match(/id="court"/g) || []).length, 1);
-  eq('dosya sayfası CSS ızgara', /#view-case \.case-page-grid/.test(css) && /#view-case \.case-page-list/.test(css), true);
+  eq('kapsam alanı tek (assignmentScope)', (html.match(/id="assignmentScope"/g) || []).length, 1);
+  eq('dosya formu CSS', /\.case-form\s*\{/.test(fs.readFileSync(path.join(ROOT, 'assets/shell.css'), 'utf8')), true);
 }
 
 
@@ -9025,8 +9027,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const noScope = item(T.reportReadiness(base({ assignmentScope: '  ' })), 'assignmentScope');
   eq('görevlendirme kapsamı boş yakalanır', !!noScope, true);
   eq('kapsam uzman kontrolü', noScope && noScope.severity, 'expert');
-  eq('kapsam hedefi inceleme', noScope && noScope.target, 'questions');
-  eq('kapsam eylemi kapsam sekmesi', noScope && noScope.action, 'scope');
+  eq('kapsam hedefi Dosya', noScope && noScope.target, 'case');
+  eq('kapsam eylemi Dosya alanı', noScope && noScope.action, 'assignmentScope');
 
   const noExam = item(T.reportReadiness(base({ examinationSubject: '' })), 'examinationSubject');
   eq('teknik inceleme konusu boş yakalanır', !!noExam, true);
@@ -9075,7 +9077,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   if (typeof T.readinessRoute === 'function') {
     const phys = T.readinessRoute('physical', 'physical');
     eq('physical → dosya görünümü', phys && phys.view, 'case');
-    eq('physical → dosya çekmecesi', phys && phys.caseDrawer, true);
+    eq('physical → fizikî form odağı', phys && phys.focus, '#physicalFileForm [data-pf]');
     const tech = T.readinessRoute('report', 'techEnv');
     eq('teknik ortam → alanlar sekmesi', tech && tech.sideTab, 'fields');
     eq('teknik ortam → teknik kutusu', tech && tech.details, 'reportTechBox');
@@ -9086,8 +9088,10 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     const q = T.readinessRoute('questions', 'questions');
     eq('soru maddesi → soru sekmesi', q && q.qtab, 'questions');
     const f = T.readinessRoute('case', 'fileNo');
-    eq('dosya no → dosya çekmecesi', f && f.caseDrawer, true);
+    eq('dosya no → dosya sayfası', f && f.view, 'case');
     eq('dosya no → alan odağı', f && f.focus, '#fileNo');
+    const sc = T.readinessRoute('case', 'assignmentScope');
+    eq('kapsam → Dosya formu', sc && sc.focus, '#assignmentScope');
   }
 }
 // [203] v2.474 — ÇÖZÜMLEME UYARISI TÜRLERE AYRILIR; rapor dili resmîleşir.

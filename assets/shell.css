@@ -95,3 +95,59 @@
   margin: 5px 4px;
   background: var(--line);
 }
+
+/* v2.502 — Dosya sayfası: form çekmeceden sayfaya taşındı.
+   Form bir kez yerleştirilir; bölüm nav'ı yapışkan kalır. */
+.case-form {
+  padding: 4px 2px 8px;
+}
+
+.case-section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 8px 2px 10px;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.case-section-btn {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 6px 11px;
+  font: 600 11px 'Segoe UI', Arial, sans-serif;
+  cursor: pointer;
+}
+
+.case-section-btn:hover,
+.case-section-btn:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+  outline: none;
+}
+
+.case-form .form-section-title {
+  scroll-margin-top: 64px;
+}
+
+#caseScopePanel {
+  margin: 16px 0 0;
+}
+
+@media (max-width: 720px) {
+  .case-section-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 8px;
+  }
+
+  .case-section-btn {
+    flex: none;
+  }
+}
