@@ -162,18 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.503';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.503';
-import { HELP_HTML } from './help-content.js?v=2.503';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.503';
-import { COMMANDS, commandById } from './commands.js?v=2.503';
+} from './schema.js?v=2.504';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.504';
+import { HELP_HTML } from './help-content.js?v=2.504';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.504';
+import { COMMANDS, commandById } from './commands.js?v=2.504';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.503';
+const APP_VERSION = '2.504';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2374,15 +2374,65 @@ function toggleFileMenu(force) {
     if (first) first.focus();
   }
 }
+// v2.504 — İnceleme sayfasının iki sekmesi: deşifre çalışma alanı ve sorular.
+// Sekme durumu oturumluktur; kayda yazılmaz.
+let reviewTab = 'transcript';
+function setReviewTab(tab) {
+  reviewTab = tab === 'questions' ? 'questions' : 'transcript';
+  const view = $('#view-audio');
+  if (view) view.dataset.reviewTab = reviewTab;
+  $$('#view-audio > .review-tabs [data-review-tab]').forEach((b) => {
+    const on = b.dataset.reviewTab === reviewTab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const qPane = $('#view-audio > .review-questions');
+  if (qPane) qPane.hidden = reviewTab !== 'questions';
+  const hidden = reviewTab === 'questions' ? 'true' : 'false';
+  const records = $('#reviewRecordsPanel');
+  const detail = $('#reviewDetailPanel');
+  if (records) records.setAttribute('aria-hidden', hidden);
+  if (detail) detail.setAttribute('aria-hidden', hidden);
+}
+function renderEvidencePage() {
+  renderSourceSummary();
+  renderDelilInventory();
+}
+function renderReviewPage(tab) {
+  setReviewTab(tab || reviewTab);
+  populateQuestionsForm();
+  // Gizli görünümde çizilen tuvalin genişliği 0'dır; görünür olduktan sonra
+  // gerçek genişlikle bir kez daha çizilir (v2.154).
+  return renderAudioList()
+    .then(() =>
+      requestAnimationFrame(() => {
+        const m = activeMaterial();
+        if (m) renderSegDetail(m);
+      })
+    )
+    .catch(() => {});
+}
 function switchView(name) {
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
-  // "Dosya" artık gerçek bir SAYFA (v2.315): künye okunur, düzenleme sağdaki
-  // çekmecede yapılır. Form kimlikleri çoğaltılmaz; tek düzenleyici çekmece.
-  // Ses kayıtları açılırken: kayıt varsa doğrudan çalışma moduna gir. Uzman
-  // zaten tek kaydı dinleyip yazıyor; materyal şeridi sürekli gerekmiyor.
-  // Kullanıcı "← Kayıt listesine dön" ile şeride geçebilir.
-  $$('.view').forEach((v) => v.classList.toggle('active', v.id === `view-${name}`));
+  // v2.504 — eski adlar korunur: `audio` deşifre çalışma alanı, `questions`
+  // o alanın sorular sekmesidir. Böylece kayıtlı bağlantılar ve hazırlık
+  // satırları kırılmaz.
+  let wantTab = '';
+  if (name === 'audio') {
+    // Eski `audio` çağrıları deşifre çalışma alanını açar (rapor hazırlığı,
+    // çözümleme sonrası, not bağlantısı); sekme son durumdan bağımsız Deşifre.
+    name = 'review';
+    wantTab = 'transcript';
+  } else if (name === 'questions') {
+    name = 'review';
+    wantTab = 'questions';
+  }
+  const view = viewById(name);
+  // Görünüm DOM kabuğu `domId` ile ayrılabilir: İnceleme, deşifre yerleşiminin
+  // tek kaynağı olan `#view-audio` kimliğini korur.
+  const domId = view && view.domId ? view.domId : `view-${name}`;
+  $$('.view').forEach((v) => v.classList.toggle('active', v.id === domId));
   $$('.nav-item[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === name));
   // "Dosya" ray düğmesi (v2.312/v2.315): yalnız Dosya sayfasında aktif.
   const navCase = $('#navCase');
@@ -2392,7 +2442,6 @@ function switchView(name) {
   document.body.dataset.view = name;
   // Başlık ve üst etiket TEK KAYNAKTAN: assets/views.js. Sabit numara yok;
   // numara yalnız süreç aşamalarında (1–8) kullanılır.
-  const view = viewById(name);
   $('#pageTitle').textContent = view ? view.title : 'AKİS';
   $('#topEyebrow').textContent = view ? view.eyebrow : 'ÇALIŞMA ALANI';
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
@@ -2409,20 +2458,8 @@ function switchView(name) {
     // aksi hâlde paneller yanlış açık kalır (v2.323).
     setReportDoc(reportDocMode);
   }
-  if (name === 'questions') populateQuestionsForm();
-  if (name === 'audio') {
-    // GÖRÜNÜR OLDUKTAN SONRA BİR KEZ DAHA ÇİZ (v2.154). Gizli görünümde
-    // çizilen tuvalin genişliği 0'dır; dalga boş kalır (ölçüldü: painted=0,
-    // bölüm değiştirince 3020). Yeniden çizim, gerçek genişlikle bağlanır.
-    renderAudioList()
-      .then(() =>
-        requestAnimationFrame(() => {
-          const m = activeMaterial();
-          if (m) renderSegDetail(m);
-        })
-      )
-      .catch(() => {});
-  }
+  if (name === 'evidence') renderEvidencePage();
+  if (name === 'review') renderReviewPage(wantTab);
 }
 
 function renderCaseSelect() {
@@ -3637,7 +3674,7 @@ function caseMissingItems(c) {
   if (!txt(c && c.fileNo)) items.push({ key: 'fileNo', label: 'Dosya numarası girilmedi', target: 'case' });
   if (!txt((c && c.expert && c.expert.name) || (c && c.expertName))) items.push({ key: 'expert', label: 'Bilirkişi adı girilmedi', target: 'case' });
   if (!txt(c && c.subject)) items.push({ key: 'subject', label: 'İnceleme konusu girilmedi', target: 'case' });
-  if (!(c && c.materials && c.materials.length)) items.push({ key: 'materials', label: 'Ses kaydı yok', target: 'audio' });
+  if (!(c && c.materials && c.materials.length)) items.push({ key: 'materials', label: 'Ses kaydı yok', target: 'evidence' });
   if (!(c && c.questions && c.questions.length)) items.push({ key: 'questions', label: 'İnceleme sorusu yok', target: 'questions' });
   return items;
 }
@@ -4125,7 +4162,7 @@ const PROCESS_STAGE_META = [
     does: ['Model, seri no ve ortam bilgisi', 'Salt-okunur veya donanım write-blocker', 'Kopya ve SHA-256 doğrulaması'],
     output: 'Edinim kaydı · hash · envanter',
     gate: 'Hash tutmuyorsa paket geçersizdir; orijinal dosya değiştirilmez.',
-    target: 'audio'
+    target: 'evidence'
   },
   {
     n: 5,
@@ -4134,7 +4171,7 @@ const PROCESS_STAGE_META = [
     does: ['İki aşamalı dinleme', 'Bölümleme ve konuşmacı ataması', 'Onay durumu ve okuma metni'],
     output: 'Deşifre · konuşmacı listesi',
     gate: 'Kontrol edilmeyen deşifre onaylı sayılmaz; duyulmayan içerik tahminle tamamlanmaz.',
-    target: 'audio'
+    target: 'review'
   },
   {
     n: 6,
@@ -4321,9 +4358,9 @@ function flowSteps(c) {
   const archived = isArchivedCase(c);
   return [
     { n: 1, status: identityMissing ? `Eksik: ${identityMissing}` : 'Tamamlandı', done: !identityMissing, target: 'case' },
-    { n: 2, status: physicalOk ? 'Teslim alındı' : uyapCount ? `${uyapCount} UYAP kaydı` : 'Bekliyor', done: sourceOk, target: physicalOk ? 'physical' : 'audio' },
+    { n: 2, status: physicalOk ? 'Teslim alındı' : uyapCount ? `${uyapCount} UYAP kaydı` : 'Bekliyor', done: sourceOk, target: physicalOk ? 'physical' : 'evidence' },
     { n: 3, status: openingOk ? `${pf.items.length} materyal` : (!physicalOk && uyapCount ? 'Gerekmiyor (UYAP)' : 'Bekliyor'), done: openingDone, target: 'opening' },
-    { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : (uyapCount ? 'UYAP erişimi' : 'Bekliyor'), done: acqDone, target: 'audio' },
+    { n: 4, status: acqOk ? `${acqCount} ortam${unlinkedCount ? ` · ${unlinkedCount} bağsız` : ''}` : (uyapCount ? 'UYAP erişimi' : 'Bekliyor'), done: acqDone, target: 'evidence' },
     {
       n: 5,
       status: f.segmentCount
@@ -4591,6 +4628,8 @@ function renderQuestions() {
   if (!c) return;
   const qc = $('#qCount');
   if (qc) qc.textContent = String(c.questions.length);
+  const rqc = $('#reviewQuestionCount');
+  if (rqc) rqc.textContent = String(c.questions.length);
   // Son kullanılan inceleme bölümünü geri yükle.
   try {
     const saved = localStorage.getItem('akis.qTab');
@@ -4786,12 +4825,17 @@ function renderMaterialList() {
   const prev = root.scrollTop;
   const mats = c.materials || [];
   $('#audioListLabel').textContent = `${mats.length} kayıt`;
+  const reviewStatus = $('#reviewStatus');
+  if (reviewStatus) {
+    const segTotal = mats.reduce((n, m) => n + ((m && m.segments) || []).length, 0);
+    reviewStatus.textContent = `${mats.length} kayıt · ${segTotal} bölüm`;
+  }
   renderQueue();
   renderDelilInventory();
   root.classList.toggle('empty-list', !mats.length);
   if (!mats.length) {
     root.innerHTML =
-      '<div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Fizikî paketten, UYAP’tan veya elle ses/video kaydı ekleyin.</span></div>';
+      '<div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span></div>';
     return;
   }
   activeMaterial();
@@ -5102,8 +5146,10 @@ async function renderMaterialDetail() {
   const panel = wrap.closest('.detail-panel');
   const m = activeMaterial();
   if (!m) {
-    wrap.innerHTML = '';
-    if (panel) panel.hidden = true;
+    wrap.innerHTML =
+      '<div class="empty-state" style="padding:40px"><div class="empty-symbol">♫</div>' +
+      '<b>Kayıt seçilmedi</b><span>Soldan bir kayıt seçin veya Deliller sayfasından yeni kayıt ekleyin.</span></div>';
+    if (panel) panel.hidden = false;
     return;
   }
   if (panel) panel.hidden = false;
@@ -13790,6 +13836,8 @@ async function addAudioFiles(files, opts = {}) {
   persist();
   renderOverview();
   renderAudioList();
+  // v2.504 — Yeni kayıtlar İnceleme'de dinlenir; kullanıcıyı deşifre alanına götür.
+  if (valid.length) switchView('audio');
   const vNote = videoCount ? ` (${videoCount} video: yalnız ses çözülecek, görüntü incelenmez)` : '';
   if (storeFailed.length) {
     const head = intake
@@ -16122,7 +16170,7 @@ function reportTypeSpec(t) {
 // Kullanıcı: "eksikle rapor üretmeyi engelle." KURAL: uydurma "hazırlık
 // yüzdesi" YOK; yalnız madde + sayı. Her madde nereye gidileceğini söyler.
 // Bu bir DENETİM LİSTESİDİR, onay değildir; raporu yine de okuyun.
-const READINESS_TARGETS = ['case', 'audio', 'questions', 'report'];
+const READINESS_TARGETS = ['case', 'evidence', 'audio', 'questions', 'report'];
 // ÖNEM DERECESİ (v2.228): kontrol maddeleri tek düz liste olmaz.
 // blocking = raporu eksik/yanıltıcı bırakır; expert = uzman kararı gerekir;
 // advisory = iyileştirme önerisi (raporu engellemez). TEK KAYNAK: bu harita.
@@ -16290,7 +16338,7 @@ function reportReadiness(c) {
     '',
     'registryNo'
   );
-  add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'audio', 'Envanter ve deşifre bölümleri boş görünür.');
+  add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'evidence', 'Envanter ve deşifre bölümleri boş görünür.');
   add(
     'noSegments',
     'Bölümlenmemiş kayıt',
@@ -16644,7 +16692,7 @@ function readinessRoute(target, action) {
     const focus = a === 'physical' ? '#physicalFileForm [data-pf]' : a ? `#${a}` : '';
     return { view: 'case', focus };
   }
-  if (t === 'questions') return { view: 'questions', qtab: 'questions' };
+  if (t === 'questions') return { view: 'audio', qtab: 'questions' };
   if (t === 'report') {
     if (a === 'techEnv')
       return {
@@ -16673,6 +16721,7 @@ function applyReadinessRoute(route, filter) {
   }
   switchView(route.view);
   if (route.qtab) {
+    setReviewTab('questions');
     const btn = document.querySelector(`.split-item[data-qtab="${route.qtab}"]`);
     if (btn) btn.click();
   }
@@ -24577,7 +24626,8 @@ function goFlowTarget(t) {
     showToast('Dosyayı arşivlemek için Dosya sayfasındaki “Bu dosyayı arşivle” düğmesini kullanın.');
     return;
   }
-  if (t === 'audio') return switchView('audio');
+  if (t === 'evidence') return switchView('evidence');
+  if (t === 'review' || t === 'audio') return switchView('review');
   if (t === 'report') return switchView('report');
   if (t === 'letter') {
     switchView('report');
@@ -24907,7 +24957,7 @@ function setupEvents() {
       else if (b.dataset.fontscale) setFontscale(b.dataset.fontscale);
     });
   }
-  $('#view-questions').addEventListener('input', (e) => {
+  $('#view-audio .review-questions')?.addEventListener('input', (e) => {
     const t = e.target;
     if (t.dataset.q !== undefined) {
       const c = currentCase(),
@@ -24923,9 +24973,18 @@ function setupEvents() {
       persist();
     } else readQuestionsForm();
   });
-  $('#view-questions').addEventListener('change', (e) => {
+  $('#view-audio .review-questions')?.addEventListener('change', (e) => {
     if (e.target.dataset.q === undefined) readQuestionsForm();
   });
+  // v2.504 — İnceleme sekmeleri: Deşifre çalışma alanı / Sorular.
+  $('#view-audio')?.addEventListener('click', (e) => {
+    const tab = e.target && e.target.closest ? e.target.closest('[data-review-tab]') : null;
+    if (!tab) return;
+    setReviewTab(tab.dataset.reviewTab);
+    if (reviewTab === 'questions') populateQuestionsForm();
+  });
+  $('#reviewGoEvidence')?.addEventListener('click', () => switchView('evidence'));
+  $('#evidenceGoReview')?.addEventListener('click', () => switchView('review'));
   // TEK DÜZENLEME YERİ (v2.345): İnceleme'deki yönlendirme düğmeleri Rapor
 // görünümünü açar ve ilgili bölümün düzenleyicisini seçer. İkinci kopya yok.
 document.addEventListener('click', (e) => {
@@ -25062,11 +25121,13 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#downloadToolBtn')?.addEventListener('click', downloadAcquisitionTool);
   $('#downloadLegacyToolBtn')?.addEventListener('click', downloadLegacyAcquisitionTool);
   // Delil envanteri (v2.216): ses satırı kaydı açar; filtre/paket seçimi.
-  $('#view-audio')?.addEventListener('click', (e) => {
+  $('#view-evidence')?.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest ? e.target.closest('[data-inv-material]') : null;
     if (!btn) return;
     e.preventDefault();
     setActiveMaterial(btn.dataset.invMaterial);
+    // v2.504 — Deşifre çalışma alanı İnceleme'dedir; envanter satırı oraya götürür.
+    switchView('review');
   });
   // Gömülü metadata (dosya etiketi) — dosyadan yeniden oku (v2.217).
   $('#view-audio')?.addEventListener('click', async (e) => {
@@ -25097,13 +25158,13 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       btn.disabled = false;
     }
   });
-  $('#view-audio')?.addEventListener('change', (e) => {
+  $('#view-evidence')?.addEventListener('change', (e) => {
     if (!e.target || e.target.id !== 'invPackSelect') return;
     invState.packIndex = Number(e.target.value) || 0;
     invState.builtFor = '';
     renderDelilInventory();
   });
-  $('#view-audio')?.addEventListener('input', (e) => {
+  $('#view-evidence')?.addEventListener('input', (e) => {
     if (!e.target || e.target.id !== 'invFilter') return;
     invState.filter = e.target.value;
     renderInvTree();
@@ -28561,6 +28622,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.504': {
+    title: 'İnceleme: deşifre çalışma alanı',
+    body:
+      'Kayıt listesi ve deşifre editörü artık İnceleme sayfasında. İnceleme’nin iki sekmesi var: Deşifre ve Sorular. Deliller sayfası yalnız kaynak ve envanter sayfası olarak kaldı: fizikî materyal, dijital ortam, UYAP/elle dosya ekleme, edinim aracı, kaynak özeti ve delil envanteri. Kayıt eklemek için Deliller’e, dinlemek ve deşifreyi kontrol etmek için İnceleme’ye gidin. Veri, deşifre ve rapor çıktısı değişmez.'
+  },
   '2.503': {
     title: 'Deliller: kaynaklar ve envanter tek sayfada',
     body:

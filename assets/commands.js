@@ -31,19 +31,19 @@ export const COMMANDS = Object.freeze([
     shortcut: 'Alt+2'
   }),
   Object.freeze({
-    id: 'view.audio',
+    id: 'view.evidence',
     label: 'Deliller',
     group: 'view',
-    view: 'audio',
-    selector: '[data-view="audio"]',
+    view: 'evidence',
+    selector: '[data-view="evidence"]',
     shortcut: 'Alt+3'
   }),
   Object.freeze({
-    id: 'view.questions',
+    id: 'view.review',
     label: 'İnceleme',
     group: 'view',
-    view: 'questions',
-    selector: '[data-view="questions"]',
+    view: 'review',
+    selector: '[data-view="review"]',
     shortcut: 'Alt+4'
   }),
   Object.freeze({

@@ -170,3 +170,64 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================================
+   v2.504 — İNCELEME SEKMELERİ (DEŞİFRE / SORULAR)
+   ----------------------------------------------------------------------------
+   Deşifre çalışma alanı Deliller'den İnceleme'ye taşındı. Sayfa iki sekmeye
+   ayrıldı; kayıt listesi + deşifre editörü "Deşifre", görevlendirme soruları
+   "Sorular" sekmesinde. Sekme yalnız görünürlüğü değiştirir; veri taşımaz.
+   ============================================================================ */
+.review-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-tab {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 7px 14px;
+  font: 600 12px 'Segoe UI';
+  cursor: pointer;
+}
+
+.review-tab:hover {
+  border-color: var(--line-2);
+  background: var(--surface-2);
+}
+
+.review-tab.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.review-tab-n {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+#view-audio > .review-questions {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#view-audio > .review-questions[hidden] {
+  display: none !important;
+}
+
+#view-audio[data-review-tab="questions"] > #reviewRecordsPanel,
+#view-audio[data-review-tab="questions"] > #reviewDetailPanel {
+  display: none !important;
+}

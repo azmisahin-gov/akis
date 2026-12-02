@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.503.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.504.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.504 — İnceleme: deşifre çalışma alanı
+
+**KULLANICI NE GÖRECEK:** Kayıt listesi ve deşifre editörü artık **İnceleme** sayfasında. İnceleme’nin iki sekmesi var: **Deşifre** (kayıt listesi, oynatıcı, dalga, bölüm listesi, konuşmacı/ölçüm sekmeleri) ve **Sorular** (görevlendirme sorularının cevapları). **Deliller** sayfası yalnız **kaynak ve envanter** sayfası olarak kaldı: fizikî materyal, dijital ortam, UYAP/elle dosya ekleme, edinim aracı, kaynak özeti ve delil envanteri. Kayıt eklemek için Deliller’e, dinlemek ve deşifreyi kontrol etmek için İnceleme’ye gidilir. Veri, deşifre ve üç rapor çıktısı değişmez.
+
+- **Tek ev:** `#audioList` (kayıt listesi), `#audioDetail` (deşifre editörü), `#questionsList` ve soru kancaları `#view-audio` (İnceleme) kabuğuna taşındı; `#sourcesPanel` ve envanter `#view-evidence` (Deliller) kabuğunda kaldı. Hiçbir kimlik çoğaltılmadı.
+- **Görünüm kaydı:** `views.js` → `evidence` (Deliller) ve `review` (İnceleme). İnceleme, deşifre yerleşiminin tek kaynağı olan `#view-audio` DOM kimliğini `domId` ile korur; `switchView` görünüm kaydını kullanır.
+- **Geriye uyum:** `switchView('audio')` İnceleme’ye, `switchView('questions')` İnceleme + Sorular sekmesine düşer. Eski hazırlık satırları ve rapor “İlgili yeri aç” düğmeleri kırılmaz.
+- **Gezinme:** “Ses kaydı yok” ve akışın 2./4. adımı Deliller’e; çözümleme, bölüm, konuşmacı, ölçüm ve soru maddeleri İnceleme’ye gider. Özet’teki “Delil / kayıt ekle” Deliller’i açar.
+- **Yerleşim:** Masaüstünde İnceleme üç satırlı ızgara: başlık + sekmeler, kayıt listesi (sol) + deşifre çalışma alanı (sağ). Sorular sekmesi tam genişlik. Deliller’de kaynak paneli kalan yüksekliği alır ve kendi içinde kayar. Dar ekranda tek sütun.
+- **Nöbetçi:** `duzen-testi` İnceleme’de kayıt/deşifre/sorular olduğunu ve Deliller’de olmadığını; `tasarim-testi` yeni ızgara satırlarını ve sekme stillerini; `birim` hazırlık hedeflerini denetler. `bash tools/test.sh` yeşil.
 
 ## v2.503 — Deliller: kaynaklar ve envanter tek sayfada
 

@@ -37,25 +37,30 @@ export const VIEWS = Object.freeze([
     render: 'renderCasePage'
   }),
   Object.freeze({
-    id: 'audio',
+    // v2.504 — Deliller yalnız kaynak/envanter sayfasıdır.
+    id: 'evidence',
     label: 'Deliller',
-    title: 'Deliller',
+    title: 'Delil kaynakları ve envanter',
     eyebrow: 'DELİLLER / AKİS',
     icon: '◖',
     group: 'work',
     order: 30,
     badge: 'audioCount',
-    render: 'renderAudioList'
+    render: 'renderEvidencePage'
   }),
   Object.freeze({
-    id: 'questions',
+    // v2.504 — İnceleme = deşifre çalışma alanı (kayıt listesi + deşifre +
+    // sorular). DOM kabuğu `view-audio` kimliğini korur: deşifre yerleşiminin
+    // tek kaynağı `#view-audio` CSS kapsamıdır.
+    id: 'review',
     label: 'İnceleme',
-    title: 'İnceleme ve sorular',
+    title: 'İnceleme ve deşifre',
     eyebrow: 'İNCELEME / AKİS',
     icon: '☷',
     group: 'work',
     order: 40,
-    render: 'populateQuestionsForm'
+    domId: 'view-audio',
+    render: 'renderReviewPage'
   }),
   Object.freeze({
     id: 'report',

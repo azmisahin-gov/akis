@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.503 uygulandı** (Deliller = kaynak/envanter; diyalog sayfaya gömüldü).
-> Sıradaki adım **v2.504** (İnceleme = deşifre çalışma alanı).
+> **Durum:** **v2.504 uygulandı** (İnceleme = deşifre çalışma alanı; Deliller =
+> kaynak/envanter). Sıradaki adım **v2.505** (Rapor araç çubuğu + Süreç konumu).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
@@ -366,7 +366,7 @@ sonrakine geçilmez.
 | **v2.501** | Üst şerit sadeleştirme + tek Dosya menüsü | Paket düğmeleri menüye; üst şerit ferahlar | Düşük-orta |
 | **v2.502** | Dosya sayfası gerçek kayıt sayfası | Çekmece kalkar; form sayfada, bölüm nav’lı | Orta-yüksek |
 | **v2.503** | Deliller = kaynak/envanter sayfası | “Kaynaklar” diyaloğu sayfaya gömülür | Orta |
-| **v2.504** | İnceleme = deşifre çalışma alanı | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşınır | Yüksek |
+| **v2.504** | İnceleme = deşifre çalışma alanı (TAMAMLANDI) | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşındı | Yüksek |
 | **v2.505** | Rapor araç çubuğu + Süreç konumu | Rapor grupları; Süreç alt “Rehber”e | Düşük |
 | **v2.506** | Platform + depolama adaptörü | Görünür değişiklik yok | Orta |
 | **v2.507** | Tauri kabuk denemesi (ayrı dal) | Masaüstü pencere | Deneysel |
@@ -413,7 +413,7 @@ sonrakine geçilmez.
 - **Kabul:** Dosya seçme, sürükle-bırak, UYAP, delil paketi, araç indirme
   çalışır; sessiz hata yok; aynı cihaz iki kez yazılmaz.
 
-### v2.504 — İnceleme
+### v2.504 — İnceleme (TAMAMLANDI)
 
 - `view-audio` çalışma alanı İnceleme’ye taşınır; 3 panelli düzen.
 - Sekmeler: Deşifre, Konuşmacılar, Ölçümler, Sorular.

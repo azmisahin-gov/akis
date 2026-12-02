@@ -358,7 +358,7 @@ console.log('\n[2o] Masaüstü kabuğu: sabit çerçeve, paneller kendi kaydır�
   check('ana alan taşmıyor (kabuk sabit)', /\.main-area\s*\{[^}]*overflow:\s*hidden\s*!important/.test(block));
   check(
     'ses görünümü üç bölmeli ızgara',
-    /#view-audio\.active\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*240px\s+minmax\(0,\s*1fr\)/.test(block)
+    /#view-audio\.active(?:\[[^\]]*\])?\s*\{[^}]*display:\s*grid[^}]*grid-template-columns:\s*240px\s+minmax\(0,\s*1fr\)/.test(block)
   );
   check('bölüm listesi kendi içinde kayar', /#view-audio \.seg-list\s*\{[^}]*overflow-y:\s*auto\s*!important/.test(block));
   check(
@@ -538,7 +538,7 @@ console.log('\n[2x] Kozmetik düzen: boş alan yok, hiyerarşi var (v2.160)');
   check('istatistik kartında ikon yuvası var', /#view-overview \.stat-card::before\s*\{/.test(rl));
   check('sayı hiyerarşisi (30 px token)', /#view-overview \.stat-card > strong\s*\{[^}]*font-size:\s*var\(--fs-3xl\)/.test(rl));
   check('adım açıklamaları geniş ekranda görünür', /@media \(min-width: 901px\)[\s\S]{0,200}workflow-step small\s*\{\s*display:\s*block/.test(rl));
-  check('sorular metni ölçülü ve ortalı', /#view-questions \.split-body textarea\s*\{[^}]*margin-inline:\s*auto/.test(rl));
+  check('sorular metni ölçülü ve ortalı', /#view-audio \.split-body textarea\s*\{[^}]*margin-inline:\s*auto/.test(rl));
   check('yeni bölümde ham hex yok', !/v2\.160[\s\S]*?#[0-9a-fA-F]{3,6}/.test(rl));
 }
 
@@ -1616,14 +1616,14 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   const appJs = read('assets/app.js');
   const html = read('index.html');
   check('Deliller sekmesi', /rail-label">Deliller/.test(html));
-  check('Deliller sayfa başlığı', /id: 'audio'[\s\S]{0,120}label: 'Deliller'/.test(read('assets/views.js')));
+  check('Deliller sayfa başlığı', /id: 'evidence'[\s\S]{0,120}label: 'Deliller'/.test(read('assets/views.js')));
   check('UYAP kaynak düğmesi', /id="uyapImportBtn"/.test(html));
   check('diğer kaynak kartı', /DİĞER KAYNAK/.test(html));
   check('fizikî kalem paket düğmesi', /data-pf-item-delil=/.test(appJs));
   check('paket kaleme otomatik bağlanır', /linkPhysicalItemToDisk\(c, opts\.physicalItemId/.test(appJs));
   check('UYAP ortam türü', /key: 'uyap'/.test(read('assets/schema.js')));
   check('kaynak özeti kabı', /id="sourceSummary"/.test(html));
-  check('kaynak paneli Deliller sayfasında', /id="view-audio"[\s\S]*id="sourcesPanel"/.test(html));
+  check('kaynak paneli Deliller sayfasında', /id="view-evidence"[\s\S]*id="sourcesPanel"/.test(html));
   check('eski kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html));
   check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
   check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(html));
@@ -1813,32 +1813,32 @@ console.log('\n[2bm] Masaüstü ızgarası: kaynaklar üstte, kayıt/detay altta
   // satırda kalır. Kaynak paneli kendi içinde kayar; hiçbir içerik kırpılmaz.
   const rl = read('assets/reading-layer.css').replace(/\/\*[\s\S]*?\*\//g, '');
   check(
-    'iki satırlı ızgara (kaynak + kayıt/detay)',
-    /#view-audio\.active\s*\{[^}]*grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\)/.test(rl)
+    'üç satırlı ızgara (başlık + sekmeler + kayıt/detay)',
+    /#view-audio\.active(?:\[[^\]]*\])?\s*\{[^}]*grid-template-rows:\s*auto\s+auto\s+minmax\(0,\s*1fr\)/.test(rl)
   );
   check(
     'kaynaklar Deliller sayfasında',
-    /id="view-audio"[\s\S]*id="sourcesPanel"[\s\S]*id="delilInventory"/.test(html)
+    /id="view-evidence"[\s\S]*id="sourcesPanel"[\s\S]*id="delilInventory"/.test(html)
   );
   check(
     'kaynak diyaloğu kaldırıldı',
     !/id="sourcesDialog"/.test(html) && !/id="openSourcesBtn"/.test(html)
   );
   check(
-    'kaynak paneli 1. satırda tam genişlik',
-    /#view-audio > \.panel\.sources-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl)
+    'kaynak paneli kalan yüksekliği alır',
+    /#view-evidence\.active\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(rl)
   );
   check(
-    'kayıt listesi 2. satırda',
-    /#view-audio > \.panel:not\(\.detail-panel\):not\(\.sources-panel\)\s*\{[^}]*grid-row:\s*2/.test(rl)
+    'kayıt listesi 3. satırda',
+    /#view-audio > \.panel:not\(\.detail-panel\)\s*\{[^}]*grid-row:\s*3/.test(rl)
   );
   check(
-    'detay paneli 2. satırda (tam yükseklik)',
-    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*2/.test(rl)
+    'detay paneli 3. satırda (tam yükseklik)',
+    /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*3/.test(rl)
   );
   check(
     'kaynak paneli kendi içinde kayar (kırpma yok)',
-    /#view-audio > \.panel\.sources-panel\s*\{[^}]*max-height:\s*[0-9]+vh[^}]*overflow:\s*auto/.test(rl)
+    /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow:\s*auto/.test(rl)
   );
   check(
     'detay sağ sütunu içeriğinden aşağı inmez (örtüşme yok)',
@@ -2297,9 +2297,9 @@ console.log('\n[2cs] Kalan düşük kontrast metinler (v2.278)');
     ['referans kutusu başlığı', /#view-audio \.reference-box summary[\s\S]{0,200}color:\s*var\(--ink-2\)/],
     ['referans kutusu kalın metni', /#view-audio \.reference-box b[\s\S]{0,80}color:\s*var\(--ink-2\)/],
     ['yükleme ipucu', /#view-audio \.upload-text[\s\S]{0,120}color:\s*var\(--ink-3\)/],
-    ['soru sekmesi etiketi', /#view-questions \.split-item:not\(\.on\) b[\s\S]{0,80}color:\s*var\(--ink-2\)/],
-    ['soru sekmesi açıklaması', /#view-questions \.split-item small[\s\S]{0,80}color:\s*var\(--ink-2\)/],
-    ['soru sekmesi sayacı', /#view-questions \.split-n[\s\S]{0,80}color:\s*var\(--ink-2\)/],
+    ['soru sekmesi etiketi', /#view-audio \.split-item:not\(\.on\) b[\s\S]{0,80}color:\s*var\(--ink-2\)/],
+    ['soru sekmesi açıklaması', /#view-audio \.split-item small[\s\S]{0,80}color:\s*var\(--ink-2\)/],
+    ['soru sekmesi sayacı', /#view-audio \.split-n[\s\S]{0,80}color:\s*var\(--ink-2\)/],
     ['boş durum başlığı', /\.empty-state b[\s\S]{0,80}color:\s*var\(--ink-2\)/],
     ['dışa aktarma notu', /#view-report \.export-note b[\s\S]{0,80}color:\s*var\(--ink\)/]
   ];

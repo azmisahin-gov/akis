@@ -1,4 +1,4 @@
-# Özellikler (v2.503 — mevcut durum)
+# Özellikler (v2.504 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,14 +6,24 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## İnceleme: deşifre çalışma alanı (v2.504)
+
+- **Tek ev:** Kayıt listesi (`#audioList`) ve deşifre editörü (`#audioDetail`) Deliller’den İnceleme’ye (`#view-audio`) taşındı. Oynatma, dalga, bölüm ekleme/silme, onay, konuşmacı ve ölçüm aynı.
+- **İki sekme:** **Deşifre** (kayıt listesi + oynatıcı + bölüm listesi + konuşmacı/ölçüm sekmeleri) ve **Sorular** (görevlendirme soruları ve cevapları). Sekme yalnız görünürlüğü değiştirir.
+- **Deliller:** yalnız kaynak/envanter (`#view-evidence`): fizikî materyal, dijital ortam, UYAP/elle, edinim aracı, kaynak özeti ve delil envanteri. Kayıt ekleme buradadır; dinleme ve deşifre İnceleme’dedir.
+- **Geriye uyum:** `switchView('audio')` İnceleme’ye, `switchView('questions')` İnceleme + Sorular sekmesine düşer; hazırlık satırları ve rapor “İlgili yeri aç” düğmeleri kırılmaz.
+- **Yerleşim:** masaüstünde İnceleme üç satırlı ızgara (başlık + sekmeler, kayıt listesi solda, deşifre sağda). Deliller’de kaynak paneli kalan yüksekliği alır, kendi içinde kayar. Dar ekranda tek sütun.
+- **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi` İnceleme’de kayıt/deşifre/sorular olduğunu ve Deliller’de olmadığını; `tasarim-testi` yeni ızgarayı ve sekme stillerini; `birim` hazırlık hedeflerini denetler.
+
 ## Deliller: kaynaklar ve envanter tek sayfada (v2.503)
 
-- **Tek ev:** “Kaynakları yönet” diyaloğu kaldırıldı. Fizikî materyal, dijital ortam, UYAP ve elle dosya ekleme, edinim aracı indirmesi, kaynak özeti ve delil envanteri Deliller sayfasının üstündeki `#sourcesPanel` içinde.
-- **Kayıtlar:** Kayıt listesi (sol) ve seçili kaydın deşifre/ölçüm alanı (sağ) kaynak panelinin altında kalır; `#openSourcesBtn` kaldırıldı.
-- **Yerleşim:** Masaüstünde kaynak paneli tam genişlik 1. satır; kayıt/detay 2. satır. Kaynak paneli kendi içinde kayar (`max-height`); hiçbir düğme kırpılmaz. Dar ekranda tek sütun.
+- **Tek ev:** “Kaynakları yönet” diyaloğu kaldırıldı. Fizikî materyal, dijital ortam, UYAP ve elle dosya ekleme, edinim aracı indirmesi, kaynak özeti ve delil envanteri Deliller sayfasındaki `#sourcesPanel` içinde.
+- **Kayıtlar:** v2.504 ile kayıt listesi ve deşifre alanı İnceleme’ye taşındı; Deliller yalnız kaynak/envanter sayfasıdır. `#openSourcesBtn` kaldırıldı.
+- **Yerleşim:** Masaüstünde kaynak paneli kalan yüksekliği alır ve kendi içinde kayar; hiçbir düğme kırpılmaz. Dar ekranda tek sütun.
 - **Davranış:** Dosya seçme, sürükle-bırak, UYAP, delil paketi ve araç indirme aynı; paket fizikî kaleme otomatik bağlanır, aynı cihaz iki kez yazılmaz. Sessiz hata yok.
 - **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
-- **Nöbetçi:** `duzen-testi`, `tasarim-testi` ve `birim` kaynak panelinin sayfada olduğunu, diyaloğun kaldırıldığını ve ızgara satırlarını denetler.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi` ve `birim` kaynak panelinin Deliller’de olduğunu, kayıt/deşifrenin İnceleme’de olduğunu denetler.
 
 ## Dosya sayfası: form sayfada (v2.502)
 
@@ -132,7 +142,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Yedek yol:** fizikî kalem yoksa “Delil paketi yükle” **Diğer kaynak** altında kalır.
 - **Kaynak özeti (v2.469):** fizikî kalem sayısı (bağlı/bağsız), dijital ortam sayısı ve kayıt kaynak dağılımı; seçili kaydın başlığında **“Kaynak: …”** yazar.
 - **UYAP akışı (v2.470):** İş akışı 2. adım **“Fizikî teslim / UYAP”**; UYAP kaydı varsa “N UYAP kaydı”; fizikî materyal yoksa 3. adım **“Gerekmiyor (UYAP)”**, 4. adım **“UYAP erişimi”**.
-- **Yerleşim (v2.503):** kaynak paneli masaüstünde tam genişlik 1. satırda, kayıt listesi + deşifre alanı 2. satırda. Panel kendi içinde kayar; düğme kırpılmaz. Dar ekranda tek sütun.
+- **Yerleşim (v2.504):** kaynak paneli Deliller’de kalan yüksekliği alır; kayıt listesi + deşifre alanı İnceleme’dedir. Dar ekranda tek sütun.
 - **Rapor hazırlığı (v2.473):** görevlendirme kapsamı/sınırları, teknik inceleme konusu, cevapsız soru, boş teknik sınırlılık, kapalı KÜNYE ve kapalı kritik bölüm de denetlenir. Hazırlık satırındaki **git ›** boş sayfa açmaz: fizikî kalem/ortam Dosya çekmecesine, teknik ortam Rapor Alanları’na, UYAP alındısı Teslim penceresine, inceleme sorusu Sorular sekmesine gider. “Hazır” çipi ile rapor öncesi kontrol bandı aynı gerçeği söyler.
 - **Rapor dili (v2.474):** çözümleme uyarısı türlere ayrılır (`decode`, `model`, `filler`, `no-speech`, `no-text`, `windows`). 0 bayt/okunamayan dosyada ham teknik hata ve “henüz” yazmaz; “Değerlendirme notu:” ile resmî cümle basılır, biçim “Belirlenemedi” olur.
 - **Kapsam boşluğu (v2.475):** deşifrede her boşluk satırında **Git** (konumla), **Dinle** (4 sn önizleme) ve **Bölüm ekle** (boş bölüm, metni uzman yazar) vardır. Boşluk otomatik bölünmez; “konuşma yok” sayılmaz. Ses yüklenmemişse Git/Dinle sessiz kalmaz, nedenini söyler.

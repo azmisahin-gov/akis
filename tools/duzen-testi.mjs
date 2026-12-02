@@ -47,8 +47,9 @@ check('viewById bilinmeyen görünümde null döner', viewById('yok') === null);
 // 2) Her görünümün DOM kabı var; her DOM kabının kaydı var.
 const viewIds = [...html.matchAll(/<section class="view[^"]*" id="view-([^"]+)"/g)].map((m) => m[1]);
 check('DOM görünüm sayısı = kayıt sayısı', viewIds.length === VIEWS.length, `${viewIds.length}/${VIEWS.length}`);
-for (const id of viewIds) check(`DOM görünümü kayıtlı: ${id}`, !!viewById(id));
-for (const id of ids) check(`kayıt için DOM kabı var: ${id}`, html.includes(`id="view-${id}"`));
+const domIdOf = (v) => v.domId || `view-${v.id}`;
+for (const id of viewIds) check(`DOM görünümü kayıtlı: ${id}`, VIEWS.some((v) => domIdOf(v) === `view-${id}`));
+for (const v of VIEWS) check(`kayıt için DOM kabı var: ${v.id}`, html.includes(`id="${domIdOf(v)}"`));
 
 // 3) Ray düğmeleri kayıtla aynı.
 const navButtons = [...html.matchAll(/<button class="nav-item[^"]*"[^>]*data-view="([^"]+)"[^>]*>/g)];
@@ -110,7 +111,23 @@ check('Dosya bölüm navı var', /class="case-section-nav"/.test(app) && /data-c
 check('eski kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html));
 check(
   'kaynak paneli Deliller sayfasında',
-  /id="view-audio"[\s\S]*id="sourcesPanel"[\s\S]*id="sourceSummary"/.test(html)
+  /id="view-evidence"[\s\S]*id="sourcesPanel"[\s\S]*id="sourceSummary"/.test(html)
+);
+// v2.504 — İnceleme deşifre çalışma alanıdır; Deliller yalnız kaynak/envanter.
+const evidenceBlock = html.slice(html.indexOf('id="view-evidence"'), html.indexOf('id="view-audio"'));
+const reviewBlock = html.slice(html.indexOf('id="view-audio"'), html.indexOf('id="view-report"'));
+check(
+  'Deliller kayıt listesi ve deşifre taşımaz',
+  evidenceBlock.length > 0 && !/id="audioList"|id="audioDetail"|id="questionsList"/.test(evidenceBlock)
+);
+check(
+  'İnceleme kayıt listesi + deşifre taşır',
+  reviewBlock.length > 0 && /id="audioList"/.test(reviewBlock) && /id="audioDetail"/.test(reviewBlock)
+);
+check('İnceleme soruları taşır', /id="questionsList"/.test(reviewBlock));
+check(
+  'İnceleme deşifre/sorular sekmeleri var',
+  /data-review-tab="transcript"/.test(reviewBlock) && /data-review-tab="questions"/.test(reviewBlock)
 );
 check(
   'kaynak kartları sayfada',

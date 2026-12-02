@@ -461,7 +461,7 @@ html,body{height:100%;overflow:hidden}
    Liste ve detay kendi içinde kayar; sayfa bir bütün olarak kaymaz. Böylece
    kayıt seçerken ve metin düzenlerken bağlam kaybolmaz. */
 #view-audio.active{display:flex;flex-direction:column;gap:10px}
-#view-audio .upload-zone.compact{flex:0 0 auto;margin-bottom:0}
+#view-evidence .upload-zone.compact{flex:0 0 auto;margin-bottom:0}
 #view-audio>.panel:not(.detail-panel){flex:0 0 auto}
 #view-audio>.panel:not(.detail-panel) .audio-list{max-height:150px;overflow:auto}
 #view-audio>.detail-panel{
@@ -507,11 +507,10 @@ html,body{height:100%;overflow:hidden}
 #view-overview{overflow-y:auto}
 
 /* --- İnceleme/sorular: bölümleri ekrana sığdır --- */
-#view-questions .section-intro{margin-bottom:12px}
-#view-questions .section-intro p{display:none}
-#view-questions .form-panel{padding:16px 18px}
-#view-questions .form-divider{margin:14px 0}
-#view-questions .field textarea{min-height:64px}
+#view-audio .section-intro{margin-bottom:12px}
+#view-audio .form-panel{padding:16px 18px}
+#view-audio .form-divider{margin:14px 0}
+#view-audio .field textarea{min-height:64px}
 
 /* --- Rapor: araç çubuğu sabit, önizleme kendi içinde kayar --- */
 #view-report.active{display:flex;flex-direction:column;gap:10px}
@@ -611,8 +610,7 @@ html,body{height:100%;overflow:hidden}
    Çözüm: solda sabit bölüm menüsü, sağda yalnız aktif bölüm. Sağ taraf kendi
    içinde kayar; bölüm menüsü hep görünür.
    ============================================================================ */
-#view-questions.active{display:flex;flex-direction:column;min-height:0;overflow:hidden}
-#view-questions .section-intro{flex:0 0 auto;margin-bottom:10px}
+#view-audio .section-intro{flex:0 0 auto;margin-bottom:10px}
 .split-workspace{flex:1 1 auto;min-height:0;display:grid;
   grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:12px;align-items:stretch}
 .split-nav{display:flex;flex-direction:column;gap:3px;border:1px solid var(--line);
@@ -641,7 +639,6 @@ html,body{height:100%;overflow:hidden}
   margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid #eef2f6}
 .split-pane-head span{font-size:11px;color:var(--ink-3)}
 @media(max-width:900px){
-  #view-questions.active{overflow:visible}
   .split-workspace{grid-template-columns:1fr;gap:10px}
   .split-nav{flex-direction:row;overflow-x:auto;padding:5px}
   .split-item{width:auto;flex:none}
@@ -657,9 +654,9 @@ html,body{height:100%;overflow:hidden}
    panel başlıkları tek satıra indi. Deşifre alanı ekranın üst yarısında.
    ============================================================================ */
 /* Üst bölge: yükleme + kayıt şeridi tek kompakt blok */
-#view-audio>.upload-zone.compact{padding:7px 12px;margin-bottom:0;border-radius:8px}
-#view-audio>.upload-zone.compact .upload-icon{width:24px;height:24px;font-size:13px;border-radius:7px}
-#view-audio>.upload-zone.compact .upload-text{font-size:11px}
+#view-evidence>.upload-zone.compact{padding:7px 12px;margin-bottom:0;border-radius:8px}
+#view-evidence>.upload-zone.compact .upload-icon{width:24px;height:24px;font-size:13px;border-radius:7px}
+#view-evidence>.upload-zone.compact .upload-text{font-size:11px}
 #view-audio>.panel:not(.detail-panel){padding:8px 10px;border-radius:8px}
 #view-audio>.panel:not(.detail-panel) .panel-heading{margin-bottom:6px}
 #view-audio>.panel:not(.detail-panel) .panel-heading h3{font-size:11px;margin:2px 0 0}
@@ -713,7 +710,7 @@ body.ws-mode .workspace-bar{display:flex;align-items:center;gap:10px;
 body.ws-mode .workspace-bar .mini-button:disabled{opacity:.4;cursor:default}
 
 /* Yükleme alanı ve kayıt şeridi gizlenir; detay tüm alanı kaplar. */
-body.ws-mode #view-audio>.upload-zone.compact,
+body.ws-mode #view-evidence>.upload-zone.compact,
 body.ws-mode #view-audio>.panel:not(.detail-panel){display:none!important}
 body.ws-mode #view-audio>.detail-panel{flex:1 1 auto;min-height:0;
   display:flex;flex-direction:column;padding:0;border:0;box-shadow:none;background:transparent}

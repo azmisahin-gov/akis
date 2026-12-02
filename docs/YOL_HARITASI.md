@@ -2,19 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.503.**
+yazılır. **Güncel sürüm: v2.504.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.503):** **v2.503 uygulandı** (Deliller = kaynak/envanter;
-> diyalog sayfaya gömüldü). Sıradaki adım **v2.504** (İnceleme = deşifre
-> çalışma alanı). v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400
+> **DURUM (mevcut v2.504):** **v2.504 uygulandı** (İnceleme = deşifre çalışma
+> alanı; Deliller = kaynak/envanter). Sıradaki adım **v2.505** (Rapor araç
+> çubuğu + Süreç konumu). v2.401–2.503 tamamlandı. Aşağıdaki eski v2.394–v2.400
 > başlıkları **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.504 — İnceleme: deşifre çalışma alanı (TAMAMLANDI)
+- **Taşıma:** kayıt listesi (`#audioList`) ve deşifre editörü (`#audioDetail`) Deliller’den İnceleme’ye (`#view-audio`) taşındı; sorular aynı sayfada sekme oldu.
+- **Deliller:** yalnız kaynak/envanter (`#view-evidence`); fizikî materyal, UYAP/elle, edinim aracı, kaynak özeti ve envanter burada.
+- **Görünüm kaydı:** `evidence` + `review`; İnceleme `domId: view-audio` ile deşifre CSS kapsamını korur. `audio`/`questions` adları geriye uyum için İnceleme’ye çözülür.
+- **Gezinme:** kayıt yok / akış 2–4 → Deliller; bölüm, konuşmacı, ölçüm, soru → İnceleme.
+- **Yerleşim:** masaüstünde üç satırlı ızgara; dar ekranda tek sütun; kırpma yok.
+- **Değişmeyen:** veri, deşifre, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi`, `birim` (3447), `sema` (583), `rapor`, `surum`.
 
 ## v2.503 — Deliller: kaynak/envanter sayfası (TAMAMLANDI)
 - **Tek ev:** “Kaynakları yönet” diyaloğu kaldırıldı; kaynak kartları, kaynak özeti ve delil envanteri `#sourcesPanel` içinde Deliller sayfasında.

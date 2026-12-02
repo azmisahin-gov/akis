@@ -2895,7 +2895,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
 
     const noMat = T.reportReadiness(base({ materials: [] }));
     eq('kayıt yok yakalanır', keys(noMat).includes('materials'), true);
-    eq('kayıt yok hedefi ses görünümü', noMat.items.find((x) => x.key === 'materials').target, 'audio');
+    eq('kayıt yok hedefi kaynak sayfası', noMat.items.find((x) => x.key === 'materials').target, 'evidence');
 
     const noSegs = T.reportReadiness(base({ materials: [mat({ segments: [] })] }));
     eq('bölümsüz kayıt yakalanır', keys(noSegs).includes('noSegments'), true);
@@ -2945,7 +2945,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     eq('özet engelleyen sayısı', sumNoFile.blocking, noFile.items.filter((x) => x.severity === 'blocking').length);
     eq('özet toplam = madde sayısı', sumNoFile.total, noFile.items.length);
 
-    const targets = new Set(['case', 'audio', 'questions', 'report']);
+    const targets = new Set(['case', 'evidence', 'audio', 'questions', 'report']);
     const all = T.reportReadiness(base({ fileNo: '', court: '', expertName: '', materials: [] }));
     eq('her maddenin geçerli hedefi var', all.items.every((x) => targets.has(x.target)), true);
     eq('her maddenin metni var', all.items.every((x) => typeof x.label === 'string' && x.label.length > 0), true);
@@ -7047,7 +7047,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const empty = T.emptyCaseForTest({ id: 'cEmpty' });
   const missEmpty = T.caseMissingItems(empty);
   eq('boş dosyada 6 eksik', missEmpty.length, 6);
-  eq('eksikler hedefli', missEmpty.every((x) => x.target === 'case' || x.target === 'audio' || x.target === 'questions'), true);
+  eq('eksikler hedefli', missEmpty.every((x) => x.target === 'case' || x.target === 'evidence' || x.target === 'audio' || x.target === 'questions'), true);
   const dp = T.deliveryPanelHtml(c);
   eq('teslim paneli tek kaynak (TESLİM)', /TESLİM/.test(dp) && /Son teslim/.test(dp), true);
   // Kaynak kancaları: Dosya artık sayfa; form kimliği çoğaltılmaz.
@@ -7074,7 +7074,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const rl = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
   eq('kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html), true);
   eq('kaynak diyaloğu kodu kalmadı', !/sourcesDialogClose/.test(js) && !/openSourcesBtn/.test(js), true);
-  eq('kaynak paneli Deliller görünümünde', /id="view-audio"[\s\S]*id="sourcesPanel"/.test(html), true);
+  eq('kaynak paneli Deliller görünümünde', /id="view-evidence"[\s\S]*id="sourcesPanel"/.test(html), true);
   eq('panel kayıtlardan önce gelir', html.indexOf('id="sourcesPanel"') < html.indexOf('id="audioList"'), true);
   for (const id of ['sourceSummary', 'sourcesPanelSummary', 'delilInventory', 'audioInput', 'uyapImportBtn', 'importDelilBtn', 'importDelilInput', 'downloadToolBtn', 'downloadLegacyToolBtn', 'sourcesGoPhysical']) {
     eq(`kaynak kancası korunur: #${id}`, new RegExp(`id="${id}"`).test(html), true);
@@ -7087,8 +7087,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('sürükle-bırak dosya yokken sessiz kalmaz', /dz\.addEventListener\('drop'[\s\S]{0,220}if \(!currentCase\(\)\) \{[\s\S]{0,120}showToast\('Önce bir çalışma dosyası açın/.test(js), true);
   eq('fizikî dosyaya git Dosya sayfasına odaklanır', /#sourcesGoPhysical'\)\?\.addEventListener\('click'[\s\S]{0,220}switchView\('case'\)[\s\S]{0,120}focusCaseField\('#physicalFileForm \[data-pf\]'\)/.test(js), true);
   eq('envanter satırı kaydı açar', /data-inv-material[\s\S]{0,160}setActiveMaterial\(btn\.dataset\.invMaterial\)/.test(js), true);
-  eq('kaynak paneli tam genişlik 1. satır', /#view-audio > \.panel\.sources-panel\s*\{[^}]*grid-column:\s*1\s*\/\s*-1[^}]*grid-row:\s*1/.test(rl), true);
-  eq('kaynak paneli kırpmaz (kendi içinde kayar)', /#view-audio > \.panel\.sources-panel\s*\{[^}]*max-height:\s*[0-9]+vh[^}]*overflow:\s*auto/.test(rl), true);
+  eq('kaynak paneli kalan yüksekliği alır', /#view-evidence\.active\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(rl), true);
+  eq('kaynak paneli kırpmaz (kendi içinde kayar)', /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow:\s*auto/.test(rl), true);
 }
 
 
@@ -9401,7 +9401,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('her aşamada yapılacaklar (>=2)', stages.every((s) => Array.isArray(s.does) && s.does.length >= 2), true);
   eq('her aşamada çıktı', stages.every((s) => !!s.output), true);
   eq('her aşamada karar kapısı', stages.every((s) => !!s.gate), true);
-  eq('hedef geçerli', stages.every((s) => ['case', 'physical', 'opening', 'audio', 'report', 'letter', 'archive'].includes(s.target)), true);
+  eq('hedef geçerli', stages.every((s) => ['case', 'physical', 'opening', 'evidence', 'review', 'audio', 'report', 'letter', 'archive'].includes(s.target)), true);
   eq('durum akıştan gelir', stages[0].status, T.flowSteps(c)[0].status);
   eq('ilk aşama güncel', stages[0].current, true);
   eq('yalnız bir güncel', stages.filter((s) => s.current).length, 1);
