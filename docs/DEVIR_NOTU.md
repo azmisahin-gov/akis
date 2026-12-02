@@ -10,8 +10,8 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu tamamlandı**;
-> **v2.516 UI regresyon kapısı hazır** — ölçümler yeşil, **kullanıcı onayı
-> bekleniyor** (`docs/REGRESYON_KAPISI.md` §6). Tauri/masaüstü çalışması
+> **v2.516 UI regresyon kapısı kapandı** — ölçümler yeşil, kullanıcı onayı
+> alındı (2026-12-02); `docs/REGRESYON_KAPISI.md`. Tauri/masaüstü çalışması
 > **şimdilik ertelendi**.
 
 ---
@@ -130,7 +130,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.513 | Geri bildirim | Depolama/kayıt hatasında "Yeniden dene"; geçersiz paket uyarısı; boş durumlar; bulgular 18 İ |
 | v2.514 | Erişilebilirlik | En küçük yazı 12 px, dokunma hedefi 24 px; 24 hücrede 0 bulgu |
 | v2.515 | Performans + CSS borcu | 500 bölümde tuş başına 0,0 ms, kaydırma −98%, rapor −65%; 599 ölü CSS kanıtla silindi; 24/24 ekran aynı |
-| v2.516 | UI regresyon kapısı | 24 hücre 0 bulgu; 16 diyalog + 5 çekmece 0 sorun; üç çıktı aynı; **kullanıcı onayı bekleniyor** |
+| v2.516 | UI regresyon kapısı | 24 hücre 0 bulgu; 16 diyalog + 5 çekmece 0 sorun; üç çıktı aynı; **kullanıcı onayı alındı (2026-12-02)** |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -218,8 +218,8 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 **Web UI sağlamlaştırma turu sürüyor.** v2.507 envanteri, v2.508 kabuk/gezinme,
 v2.509 formlar, v2.510 İnceleme dar ekran, v2.511 tablo başlıkları, v2.512
 katmanlar, v2.513 geri bildirim, v2.514 erişilebilirlik, v2.515 performans ve
-CSS borcu tamamlandı; **UI denetimi 0 bulgu**. **v2.516 kapısı hazır**;
-kapının kapanması için kullanıcı onayı beklenir.
+CSS borcu tamamlandı; **UI denetimi 0 bulgu**. **v2.516 kapısı kapandı**
+(kullanıcı onayı 2026-12-02).
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
 Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
 `CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.

@@ -8,10 +8,10 @@ Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki il
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.516):** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor).
+> **DURUM (mevcut v2.516):** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02).
 > Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin düzeni,
 > kullanılabilirliği ve sağlamlığı. **UI denetimi 0 bulgu.** Sıradaki adım
-> **kullanıcı onayı** (`docs/REGRESYON_KAPISI.md` §6).
+> **kapı kapandı** (`docs/REGRESYON_KAPISI.md`).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.515 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -38,14 +38,14 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **v2.513:** Geri bildirim ve dayanıklılık (yükleme/boş/hata/ilerleme; sessiz hata yok).
 - **v2.514:** Erişilebilirlik ve tasarım tokenları (kontrast, odak, klavye, reduced motion, temalar).
 - **v2.515:** Performans ve CSS borcu (büyük liste, yeniden çizim, ölü CSS).
-- **v2.516 (KAPI HAZIR):** UI regresyon kapısı; 24 hücre 0 bulgu, 16 diyalog + 5 çekmece 0 sorun, üç çıktı aynı; kullanıcı onayı bekleniyor.
+- **v2.516 (TAMAMLANDI):** UI regresyon kapısı; 24 hücre 0 bulgu, 16 diyalog + 5 çekmece 0 sorun, üç çıktı aynı; kullanıcı onayı alındı (2026-12-02).
 - **Tauri:** ERTELENDİ; bu turda masaüstü çalışması yapılmaz.
 
-## v2.516 — UI regresyon kapısı (KAPI HAZIR)
+## v2.516 — UI regresyon kapısı (TAMAMLANDI)
 - **Tam matris:** 6 görünüm × 4 genişlik; 0 bulgu (E:0, U:0, İ:0).
 - **Klavye/katman/geri bildirim/erişilebilirlik:** 0 sorun; 16 diyalog + 5 çekmece klavye ile kullanılabilir.
 - **Üç çıktı:** değişmeden geçti. **CSS/performans:** v2.515 sonuçları korunur.
-- **Onay:** kullanıcı kontrol listesi `docs/REGRESYON_KAPISI.md` §6; onaylanmadan kapı kapanmış sayılmaz.
+- **Onay:** kullanıcı kontrol listesi `docs/REGRESYON_KAPISI.md` §6; onay alındı (2026-12-02), kapı kapandı.
 
 ## v2.515 — Performans ve CSS borcu (TAMAMLANDI)
 - **Ölçüm:** 500 bölümlü dosyada gerçek Chromium (`tools/performans-testi.mjs`). Deşifre tuş başına 25,6 → **0,0 ms**; dosya formu 30,4 → **0,1 ms**; kaydırma 200 olay 52,7 → **0,7 ms**; rapor ilk çizim 2004 → **692 ms**.

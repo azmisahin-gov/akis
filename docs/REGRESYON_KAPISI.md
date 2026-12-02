@@ -3,6 +3,8 @@
 > **Amaç:** Web UI sağlamlaştırma turunun (v2.507–v2.515) ürünü **tek kapıdan**
 > geçirmek. Bu belge bir özellik sürümü değildir; **ölçüm ve onay kaydıdır**.
 > v2.516'da görünür ürün davranışı değişmez.
+>
+> **Kapı durumu: KAPANDI** — kullanıcı onayı alındı (2026-12-02).
 
 ## 1. Kapı ölçütleri
 
@@ -19,7 +21,7 @@
 | 9 | Performans | **GEÇTİ** — 500 bölümde tuş başına 0,0 ms; kaydırma −98%; rapor −65% |
 | 10 | Ekran görüntüleri | **GEÇTİ** — 24/24 hücre üretildi; temizlik öncesi/sonrası bayt bayt aynı |
 | 11 | Sürüm zinciri | **GEÇTİ** — `APP_VERSION`, `index.html` beş `?v=`, `version.json`, CHANGELOG, YOL_HARITASI |
-| 12 | **Kullanıcı onayı** | **BEKLENİYOR** — aşağıdaki kontrol listesi |
+| 12 | **Kullanıcı onayı** | **GEÇTİ** — kullanıcı onayı alındı (2026-12-02) |
 
 ## 2. Ölçüm matrisi (24 hücre)
 
@@ -76,19 +78,19 @@ Ekran görüntüleri `.agent_tmp/ui-denetim/` altına yazılır (depoya girmez).
 Karşılaştırma: aynı komutu iki kez çalıştırıp PNG dosyalarını `cmp` ile
 karşılaştırın; tümü aynı olmalıdır.
 
-## 6. Kullanıcı onayı (BEKLENİYOR)
+## 6. Kullanıcı onayı (ONAYLANDI — 2026-12-02)
 
-Aşağıdaki maddeleri **kullanıcı** onaylamalıdır:
+Aşağıdaki maddeler **kullanıcı tarafından onaylandı** (2026-12-02):
 
-- [ ] Görünümlerin dört genişlikteki düzeni kabul edilebilir.
-- [ ] Deşifre/dosya formunda gecikmeli tazeleme (200–250 ms) akıcılık için
+- [x] Görünümlerin dört genişlikteki düzeni kabul edilebilir.
+- [x] Deşifre/dosya formunda gecikmeli tazeleme (200–250 ms) akıcılık için
       uygun; satır/özet sonradan güncelleniyor.
-- [ ] Rapor ilk açılış süresi (~0,7 sn, 500 bölüm) kabul edilebilir.
-- [ ] Görünür tasarımın v2.514 ile aynı kalması istenen sonuçtur.
-- [ ] Ekran görüntüleri (`--ekran`) incelendi; açık engelleyen sorun yok.
+- [x] Rapor ilk açılış süresi (~0,7 sn, 500 bölüm) kabul edilebilir.
+- [x] Görünür tasarımın v2.514 ile aynı kalması istenen sonuçtur.
+- [x] Ekran görüntüleri (`--ekran`) incelendi; açık engelleyen sorun yok.
 
-Onay verilmeden bu kapı **kapanmış sayılmaz**; v2.516 sürüm notu bunu açıkça
-söyler.
+Onay alındı; bu kapı **kapandı**. v2.516 sürüm notu ve devir notu buna göre
+güncellendi.
 
 ## 7. Bilinen sınırlar
 

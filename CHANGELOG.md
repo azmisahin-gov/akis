@@ -25,7 +25,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 ## v2.516 — UI regresyon kapısı
 
-**KULLANICI NE GÖRECEK:** **Görünür değişiklik yok.** Bu sürüm, web arayüzünün tamamını tek kapıdan geçirir: **24 görünüm×genişlik hücresinde** taşma, kırpma ve kesik metin yok; **16 diyalog + 5 çekmece** klavye ile kullanılabiliyor; en küçük yazı **12 px**, dokunma hedefi **24 px**; üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor. Performans: 500 bölümlü dosyada tuş başına iş **0,0 ms**, kaydırma **−98%**, rapor ilk çizim **2004 → 692 ms**. 599 ölü CSS bildirimi kanıtla temizlendi. **Kapının kapanması için kullanıcı onayı bekleniyor** (`docs/REGRESYON_KAPISI.md` §6).
+**KULLANICI NE GÖRECEK:** **Görünür değişiklik yok.** Bu sürüm, web arayüzünün tamamını tek kapıdan geçirir: **24 görünüm×genişlik hücresinde** taşma, kırpma ve kesik metin yok; **16 diyalog + 5 çekmece** klavye ile kullanılabiliyor; en küçük yazı **12 px**, dokunma hedefi **24 px**; üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor. Performans: 500 bölümlü dosyada tuş başına iş **0,0 ms**, kaydırma **−98%**, rapor ilk çizim **2004 → 692 ms**. 599 ölü CSS bildirimi kanıtla temizlendi. **Kullanıcı onayı alındı (2026-12-02); kapı kapandı** (`docs/REGRESYON_KAPISI.md`).
 
 - **Tam matris:** 6 görünüm × 4 genişlik (1440×900, 1024×768, 720×900, 360×800); 0 bulgu (E:0, U:0, İ:0).
 - **Klavye:** 40 `Tab`, 25 benzersiz durak, 0 odak göstergesiz, 0 ekran dışı odak.

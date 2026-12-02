@@ -28774,7 +28774,7 @@ const VERSION_NOTICES = {
   '2.516': {
     title: 'UI regresyon kapısı',
     body:
-      'Bu sürümde görünür değişiklik yoktur; web arayüzünün tamamı tek kapıdan geçirildi. 24 görünüm×genişlik hücresinde taşma, kırpma ve kesik metin yok; 16 diyalog ve 5 çekmece klavye ile kullanılabiliyor; en küçük yazı 12 px, dokunma hedefi 24 px. Üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor; 599 ölü CSS bildirimi kanıtla temizlendi. Rapor metinleri ve veri modeli değişmedi. Kapının kapanması için kullanıcı onayı bekleniyor.'
+      'Bu sürümde görünür değişiklik yoktur; web arayüzünün tamamı tek kapıdan geçirildi. 24 görünüm×genişlik hücresinde taşma, kırpma ve kesik metin yok; 16 diyalog ve 5 çekmece klavye ile kullanılabiliyor; en küçük yazı 12 px, dokunma hedefi 24 px. Üç çıktı (HTML/DOCX/UDF) aynı metni üretiyor; 599 ölü CSS bildirimi kanıtla temizlendi. Rapor metinleri ve veri modeli değişmedi. Kapı kullanıcı onayıyla kapandı (2026-12-02).'
   },
   '2.515': {
     title: 'Yazarken takılma bitti',

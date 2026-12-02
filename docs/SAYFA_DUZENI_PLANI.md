@@ -1,6 +1,6 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor). Ana odak
+> **Durum:** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02). Ana odak
 > **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
 > kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
 > **şimdilik ertelendi**; bu turun kapsamında değildir. **UI denetimi 0 bulgu.**
@@ -446,7 +446,7 @@ sonrakine geçilmez.
 | **v2.513** | Geri bildirim ve dayanıklılık (TAMAMLANDI) | Yeniden dene, hata görünürlüğü, boş durumlar | Orta |
 | **v2.514** | Erişilebilirlik ve tasarım tokenları (TAMAMLANDI) | En küçük yazı 12 px, hedef 24 px; 0 bulgu | Orta |
 | **v2.515** | Performans ve CSS borcu (TAMAMLANDI) | Büyük liste, yeniden çizim, ölü CSS | Orta |
-| **v2.516** | UI regresyon kapısı (KAPI HAZIR) | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
+| **v2.516** | UI regresyon kapısı (TAMAMLANDI) | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
 | — | Tauri (ERTELENDİ) | Masaüstü kabuk; ana yayına girmez | Deneysel |
 
 ### v2.500 — Görünüm ve komut kaydı (ilk adım)
@@ -634,12 +634,12 @@ anahtar aynı, 24/24 ekran görüntüsü bayt bayt aynı). `!important` 26+55 �
   `!important` bütçesi.
 - **Kabul:** Önce/sonra ölçüm; bütçe artmaz; kullanıcı akışı hızlanır.
 
-### v2.516 — UI regresyon kapısı (KAPI HAZIR)
+### v2.516 — UI regresyon kapısı (TAMAMLANDI)
 
 **Sonuç:** 24 görünüm×genişlik hücresinde **0 bulgu** (E:0, U:0, İ:0);
 16 diyalog + 5 çekmece **0 sorun**; klavye 40 Tab / 25 durak / 0 göstergesiz;
 üç çıktı eşitliği değişmedi; 24/24 ekran görüntüsü üretildi. Ölçütler ve
-kullanıcı onayı listesi `docs/REGRESYON_KAPISI.md`. **Onay bekleniyor.**
+kullanıcı onayı listesi `docs/REGRESYON_KAPISI.md`. **Onay alındı (2026-12-02).**
 
 - Tam matris: görünümler × genişlikler × klavye × tema × durumlar.
 - Ekran görüntüleri, `bash tools/test.sh`, üç çıktı eşitliği, kullanıcı onayı.

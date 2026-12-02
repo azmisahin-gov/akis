@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.516 UI regresyon kapısı hazır** (kullanıcı onayı bekleniyor). Ölçüm v2.507'de
+> **Durum:** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02). Ölçüm v2.507'de
 > yapıldı; tüm bulgular aşamalı kapandı (F1–F14 + katman + geri bildirim).
 > **24 görünüm×genişlik hücresinde 0 bulgu** (E:0, U:0, İ:0). Yeni bulgu
 > regresyondur; taban boştur. v2.515'te görünür tasarım değişmedi; 24 ekran
