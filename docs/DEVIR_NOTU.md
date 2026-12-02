@@ -10,9 +10,10 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu tamamlandı**;
-> **v2.516 UI regresyon kapısı kapandı** — ölçümler yeşil, kullanıcı onayı
-> alındı (2026-12-02); `docs/REGRESYON_KAPISI.md`. Tauri/masaüstü çalışması
-> **şimdilik ertelendi**.
+> **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02).
+> **Yeni odak: kullanıcı akışı ve bilgi mimarisi** — teşhis
+> `docs/KULLANICI_AKISI_DENETIMI.md`; uygulama v2.517+ için onay bekleniyor.
+> Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
 

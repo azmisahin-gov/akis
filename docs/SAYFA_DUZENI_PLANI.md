@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02). Ana odak
-> **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
-> kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
-> **şimdilik ertelendi**; bu turun kapsamında değildir. **UI denetimi 0 bulgu.**
-> Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
+> **Durum:** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02).
+> **Yeni odak: kullanıcı akışı ve bilgi mimarisi** (v2.517+). Teşhis ve hedef
+> akış: `docs/KULLANICI_AKISI_DENETIMI.md`. Uygulama sırası ve kapsam kullanıcı
+> onayına tabidir. Tauri/masaüstü çalışması **şimdilik ertelendi**. **UI
+> denetimi 0 bulgu.** Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -645,6 +645,15 @@ kullanıcı onayı listesi `docs/REGRESYON_KAPISI.md`. **Onay alındı (2026-12-
 - Ekran görüntüleri, `bash tools/test.sh`, üç çıktı eşitliği, kullanıcı onayı.
 - **Kabul:** Tüm testler yeşil; açık engelleyen UI sorunu yok; sürüm notu ve
   devir notu güncel.
+
+## 12. Kullanıcı akışı ve bilgi mimarisi turu (v2.517+)
+
+**Teşhis:** `docs/KULLANICI_AKISI_DENETIMI.md`. Sıfır veriyle ilk açılış
+incelendi; kök neden **“dosya yok” durumunun olmaması** ve **genel/dosya
+kapsamının ayrılmaması**. Öneri sırası: v2.517 durum modeli ve ilk açılış;
+v2.518 bilgi mimarisi ve tek ev; v2.519 görev akışı ve yönlendirme; v2.520
+görsel sadeleştirme; v2.521 regresyon kapısı. Uygulama, hedef akış ve karar
+bekleyen sorular onaylanmadan başlamaz.
 
 ### Tauri — ERTELENDİ
 
