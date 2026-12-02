@@ -1,4 +1,4 @@
-# UI Regresyon Kapıları — v2.516 / v2.522
+# UI Regresyon Kapıları — v2.516 / v2.522 / v2.523
 
 > **Amaç:** Web UI sağlamlaştırma turunun (v2.507–v2.515) ürünü **tek kapıdan**
 > geçirmek. Bu belge bir özellik sürümü değildir; **ölçüm ve onay kaydıdır**.
@@ -7,7 +7,8 @@
 > **Kapı durumu: KAPANDI** — kullanıcı onayı alındı (2026-12-02).
 >
 > **v2.522 eki:** Ölçüm açık+koyu temaya ve S0/taslak durumlarına genişletildi;
-> ayrıntı §0. v2.516 kaydı aşağıda tarihsel olarak korunur.
+> ayrıntı §0. **v2.523 eki:** Üst şerit ≤70 px ve durum çubuğu ≤40 px kapısı eklendi;
+> dört genişlikte tek satır doğrulandı. v2.516 kaydı aşağıda tarihsel olarak korunur.
 
 ## 0. v2.522 — Genişletilmiş kapı (KAPANDI)
 
@@ -27,6 +28,8 @@
 | 12 | Sürüm zinciri + canlı | **GEÇTİ** — v2.522; Pages `built`, canlı `version.json` doğrulandı |
 
 **Toplam: 64 hücre, E:0 · U:0 · İ:0.** Görünür ürün davranışı değişmedi.
+
+**v2.523 ek ölçüm:** üst şerit 60 px (1440/1024/720/360), durum çubuğu 25/28/34/34 px; Dosya ilk sekme 803/668/770/942 px (kap 803/668/770/643). Kapı geçti.
 
 ### Yeniden üretim
 

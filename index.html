@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.522'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.523'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.522">
-  <link rel="stylesheet" href="assets/app.css?v=2.522">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.523">
+  <link rel="stylesheet" href="assets/app.css?v=2.523">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.522">
+  <link rel="stylesheet" href="assets/shell.css?v=2.523">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.522">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.523">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.522"></script>
+  <script type="module" src="assets/app.js?v=2.523"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -311,7 +311,7 @@
           <button type="button" class="review-tab is-on" data-review-tab="transcript" role="tab" aria-selected="true">Deşifre</button>
           <button type="button" class="review-tab" data-review-tab="questions" role="tab" aria-selected="false">Sorular <span class="review-tab-n" id="reviewQuestionCount">0</span></button>
         </div>
-        <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span></div></div><details class="queue-panel" id="queuePanel"><summary class="queue-summary"><span class="eyebrow">TOPLU ÇÖZÜMLEME</span><b>İşlem kuyruğu</b><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></summary><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></details></div>
+        <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span><div class="landing-actions"><button type="button" class="button button-primary button-small" data-next-view="evidence">Delillere git</button></div></div></div><details class="queue-panel" id="queuePanel"><summary class="queue-summary"><span class="eyebrow">TOPLU ÇÖZÜMLEME</span><b>İşlem kuyruğu</b><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></summary><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></details></div>
         <div class="panel detail-panel" id="reviewDetailPanel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
         <div class="review-questions" data-review-pane="questions" role="tabpanel" aria-label="Sorular" hidden>
 <div class="split-workspace">
@@ -542,7 +542,7 @@
           <div class="form-grid two">
             <label class="field"><span id="labelFileNo">Esas / soruşturma / takip no *</span><input id="fileNo" placeholder="2026/… E."></label>
             <label class="field"><span>Bilirkişinin adı soyadı *</span><input id="expertName" placeholder="Ad Soyad"></label>
-            <label class="field span-2"><span id="labelSubject">Dava / inceleme konusu *</span><textarea id="subject" rows="2" placeholder="Konuyu kısa ve tarafsız şekilde yazın."></textarea></label>
+            <label class="field span-2"><span id="labelSubject">Dava / inceleme konusu *</span><input id="subject" placeholder="Konuyu kısa ve tarafsız şekilde yazın."></label>
             <label class="field span-2"><span>İnceleme konusu (rapor gövdesi)</span><textarea id="examinationSubject" rows="2" placeholder="Bilirkişiye verilen teknik görevi yazın (ör. ses kayıtlarının çözümlenmesi ve beyanların tespiti). Boş bırakılırsa raporun 1. bölümünde bu satır yazılmaz."></textarea><small class="field-hint">Künyedeki konu ile aynı şey değildir: künye hukuki uyuşmazlığı, bu alan yapılacak teknik incelemeyi anlatır.</small></label>
           </div>
           <div class="form-divider"></div>

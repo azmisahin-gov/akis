@@ -9744,7 +9744,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   T.setUsageInfo({ usage: 30000, quota: 1000000, modelBytes: 0, dataBytes: 3000 });
   T.renderUsage();
   const el = T.el('#usageState');
-  eq('görünen sayı gerçek dosya verisi', /^Dosya: 3 KB/.test(el.textContent), true);
+  eq('görünen sayı gerçek dosya verisi', /^Depolama %3/.test(el.textContent), true);
   eq('ipucu tarayıcı tahminini ayrı yazar', /Tarayıcı depolama tahmini: 29 KB/.test(el.title), true);
   eq('ipucu elle silinecek kayıt olmadığını söyler', /elle silinecek kayıt yoktur/.test(el.title), true);
 }
@@ -9776,6 +9776,14 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('panel kapanır', panel.hidden, true);
   T.setUndoStack([]);
   T.renderUndoState();
+}
+console.log('\n[224] Kaynak özeti boş durumu (v2.523)');
+{
+  const c = T.freshCase();
+  const sum = T.sourceSummaryHtml(c);
+  eq('boş kaynak özeti yönlendirir', /Henüz kaynak yok/.test(sum), true);
+  c.materials = [{ id: 'm1', name: 'a.wav', segments: [] }];
+  eq('kaynak varken yönlendirme kalkar', /Henüz kaynak yok/.test(T.sourceSummaryHtml(c)), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

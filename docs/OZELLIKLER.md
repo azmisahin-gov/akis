@@ -1,10 +1,17 @@
-# Özellikler (v2.522 — mevcut durum)
+# Özellikler (v2.523 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Görsel sadeleştirme (v2.523)
+- **Kabuk:** üst şerit 60 px, durum çubuğu 25–34 px; dört genişlikte tek satır. Dar ekranda ikincil göstergeler öncelik sırasına göre gizlenir.
+- **Depolama:** görünen etiket “Depolama %n”; ayrıntı ipucunda ve Ayarlar → Depolama’da.
+- **Dosya:** “Dava / inceleme konusu” tek satırlık alan; iki sütunlu alanlar 720’de iki sütun; ilk sekme 1440/1024/720’de tek ekran.
+- **Boş durum:** kaynak özeti nereden başlanacağını söyler; İnceleme boş listesinde “Delillere git”.
+- **Test:** `ui-denetim` 64 hücre 0 (üst şerit ≤70 px, durum çubuğu ≤40 px kapısı dâhil); `birim` 3506; akış 28/28.
 
 ## Genişletilmiş regresyon kapısı (v2.522)
 - **Ölçüm:** dolu dosyada 6 görünüm × 4 genişlik × 2 tema = 48 hücre; S0’da 8, taslakta 8 hücre → **64 hücre**.

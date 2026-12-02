@@ -1,10 +1,11 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.522 genişletilmiş regresyon kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.523 görsel sadeleştirme kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
-> Yeni bulgu regresyondur; taban boştur. Görünür ürün davranışı v2.521’den beri değişmedi.
-> Performans: `docs/PERFORMANS.md`. Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
+> Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
+> Yeni bulgu regresyondur; taban boştur. Performans: `docs/PERFORMANS.md`.
+> Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -228,3 +229,15 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - **Toplam 64 hücre; 0 taşma, 0 kırpma, 0 kesik metin, 0 küçük hedef, 0 adsız kontrol.**
 - Kapalı görünümler durum taramasında ölçülmez; yanlış etiket üretilmez.
 - Koyu tema tablosu ve durum hücresi sayısı araç çıktısında yazılır.
+
+## 11. v2.523 — tek satır kabuk ve tek ekran Dosya
+
+| Ölçüm | 1440 | 1024 | 720 | 360 |
+|---|---|---|---|---|
+| Üst şerit yüksekliği | 60 px | 60 px | 60 px | 60 px |
+| Durum çubuğu yüksekliği | 25 px | 28 px | 34 px | 34 px |
+| Dosya ilk sekme (içerik/kap) | 803/803 | 668/668 | 770/770 | 942/643 |
+
+- Üst şerit ≤70 px, durum çubuğu ≤40 px artık **kapı ölçütü**; 64 hücrede 0 bulgu.
+- Dosya’nın ilk sekmesi 1440/1024/720’de tek ekrana sığar; 360’ta kaydırma normaldir.
+- Dar ekranda gizlenenler: yedek durumu, depolama ayrıntısı, işlem geçmişi, kayıt/bölüm/denetim sayaçları, sürüm düğmesi. Depolama ve sürüm Ayarlar/ipucunda okunur.

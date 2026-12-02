@@ -5547,3 +5547,35 @@ input[type="radio"] {
 }
 
 
+
+
+/* ============================================================================
+   v2.523 — GÖRSEL SADELEŞTİRME: DAR EKRANDA İKİNCİL GÖSTERGELER
+   Amaç: üst şerit ve durum çubuğu tek satırda kalsın. Sığmayan öğe yine
+   SARAR (güvenlik ağı korunur); burada yalnız önceliği düşük göstergeler
+   gizlenir. Depolama ayrıntısı Ayarlar → Depolama'da, yedek durumu Dosya
+   menüsünde ve Ayarlar'da okunur.
+   ============================================================================ */
+@media (max-width: 1200px) {
+  #saveState,
+  [id="backupState"],
+  #sbUndoWrap { display: none; }
+}
+@media (max-width: 720px) {
+  #caseInfoBtn,
+  #usageState,
+  #reloadVersionBtn { display: none; }
+  #sbAudioWrap,
+  #sbSegmentsWrap { display: none; }
+  .top-title .eyebrow { display: none; }
+}
+@media (max-width: 720px) {
+  /* Üç sütun 720'de sığmaz; iki sütunlu alanlar 480'e kadar iki sütun kalır.
+     Böylece künyenin ilk sekmesi 720'de tek ekrana sığar (v2.523). */
+  .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 480px) {
+  #sbCheckWrap { display: none; }
+  .top-title { display: none; }
+  .form-grid.two { grid-template-columns: 1fr; }
+}

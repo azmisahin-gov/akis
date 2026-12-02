@@ -3533,6 +3533,21 @@ console.log('\n[2dq] İnceleme dar ekran ve çip durumu (v2.510)');
   );
 }
 
+console.log('\n[2ds] Görsel sadeleştirme (v2.523)');
+{
+  const html = read('index.html');
+  const layer = read('assets/reading-layer.css');
+  check('dava konusu tek satır giriş alanı', /<input[^>]*id="subject"/.test(html));
+  check(
+    'İnceleme boş durumu Deliller’e bağlantı verir',
+    /id="audioList"[\s\S]{0,700}data-next-view="evidence"/.test(html)
+  );
+  check(
+    'dar ekranda yedek durumu gizlenir',
+    /@media \(max-width: 1200px\)[\s\S]{0,400}(?:#backupState|\[id="backupState"\])[^{]*\{[^}]*display:\s*none/.test(layer)
+  );
+}
+
 console.log('\n[2dr] Katman kaydırma kilidi (v2.512)');
 {
   const layer = read('assets/reading-layer.css');

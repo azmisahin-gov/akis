@@ -427,7 +427,11 @@ const MEASURE_JS = `(() => {
     clipped: [], truncated: [], offscreen: [], smallTargets: [],
     tinyText: 0, controls: 0, thNoScope: 0, compactTargets: 0,
     viewScroll: active ? { sh: active.scrollHeight, ch: active.clientHeight, oy: getComputedStyle(active).overflowY } : null,
-    mainScroll: (() => { const ma = document.querySelector('.main-area'); return ma ? { sh: ma.scrollHeight, ch: ma.clientHeight, oy: getComputedStyle(ma).overflowY } : null; })()
+    mainScroll: (() => { const ma = document.querySelector('.main-area'); return ma ? { sh: ma.scrollHeight, ch: ma.clientHeight, oy: getComputedStyle(ma).overflowY } : null; })(),
+    shell: (() => {
+      const box = (e) => e ? { h: Math.round(e.getBoundingClientRect().height), w: Math.round(e.getBoundingClientRect().width), sh: e.scrollWidth, ch: e.clientWidth } : null;
+      return { top: box(document.querySelector('.topbar')), status: box(document.querySelector('.statusbar')) };
+    })()
   };
   const seen = new Set();
   for (const el of [scope, ...scope.querySelectorAll('*')]) {
@@ -715,6 +719,11 @@ async function runBrowser(report) {
     }
 
     if (m.docOverflowX > 1) add(`olcum:${cell}:yatay-tasma`, 'E', 'Yerleşim', 'Sayfada yatay taşma var', `${m.docOverflowX}px (${w}px)`);
+    // v2.523 — Kabuk tek satır hedefi: üst şerit ≤70 px, durum çubuğu ≤40 px.
+    if (m.shell && m.shell.top && m.shell.top.h > 70)
+      add(`olcum:${cell}:ust-serif-satir`, 'U', 'Yerleşim', 'Üst şerit tek satıra sığmıyor', `${m.shell.top.h}px (${w}px)`);
+    if (m.shell && m.shell.status && m.shell.status.h > 40)
+      add(`olcum:${cell}:durum-cubugu-satir`, 'U', 'Yerleşim', 'Durum çubuğu tek satıra sığmıyor', `${m.shell.status.h}px (${w}px)`);
     if (m.offscreen.length) {
       const sample = m.offscreen.slice(0, 3).map((o) => o.p).join(' · ');
       add(`olcum:${cell}:ekran-disi`, 'E', 'Yerleşim', 'Öğe görünür alanın dışına taşıyor', `${m.offscreen.length} öğe: ${sample}`, `ekran-disi:${m.offscreen[0].p}`);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.522.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.523.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.523 — Görsel sadeleştirme
+
+**KULLANICI NE GÖRECEK:** **Üst şerit ve durum çubuğu dört genişlikte de tek satırda.** Dar ekranda yedek durumu, depolama ayrıntısı, işlem geçmişi ve sayaçlar öncelik sırasına göre gizlenir; depolama göstergesi **“Depolama %n”** olur, ayrıntı ipucunda ve **Ayarlar → Depolama**’da durur. **Dosya sayfasının ilk sekmesi** 1440/1024/720’de **tek ekrana sığar**; “Dava / inceleme konusu” tek satırlık alan oldu, iki sütunlu alanlar 720’de iki sütun kalır. **Boş kaynak özeti** ve **boş İnceleme listesi** nereden başlanacağını söyler (Delillere git düğmesi). Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **Kabuk:** `@media` kurallarıyla 1200/720/480 kademelerinde ikincil göstergeler gizlenir; üst şerit 60 px, durum çubuğu 25–34 px (tek satır). Sarma güvenlik ağı korunur.
+- **Form:** `#subject` textarea → input; iki sütunlu form alanları 481–720 px arasında iki sütun.
+- **Boş durumlar:** `sourceSummaryHtml` boşken yönlendirme cümlesi; İnceleme boş listesinde `data-next-view="evidence"` ile “Delillere git”.
+- **Ölçüm:** `ui-denetim` üst şerit ≤70 px ve durum çubuğu ≤40 px kapısını ekler; 64 hücre 0 bulgu.
+- **Testler:** **3506 birim + 583 şema** yeşil; akış testi **28/28**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**.
 
 ## v2.522 — Genişletilmiş regresyon kapısı
 

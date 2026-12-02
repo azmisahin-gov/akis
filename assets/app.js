@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.522';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.522';
-import { HELP_HTML } from './help-content.js?v=2.522';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.522';
-import { COMMANDS, commandById } from './commands.js?v=2.522';
-import { createStorage } from './storage/index.js?v=2.522';
-import { createPlatform } from './platform/index.js?v=2.522';
+} from './schema.js?v=2.523';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.523';
+import { HELP_HTML } from './help-content.js?v=2.523';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.523';
+import { COMMANDS, commandById } from './commands.js?v=2.523';
+import { createStorage } from './storage/index.js?v=2.523';
+import { createPlatform } from './platform/index.js?v=2.523';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.522';
+const APP_VERSION = '2.523';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4888,10 +4888,12 @@ function renderStatusBar() {
   const segs = mats.flatMap((m) => m.segments || []);
   const checked = segs.filter((s) => isReviewed(s)).length;
   const pct = segs.length ? Math.round((checked / segs.length) * 100) : 0;
+  // Durum çubuğu yalnız dosya numarasını taşır; mahkeme adı Özet ve raporda
+  // görünür. Uzun "dosya no · mahkeme" metni dar ekranda çubuğu ikinci satıra
+  // itiyordu (v2.523).
   set(
     '#sbCase',
-    [c.fileNo, c.court].filter(Boolean).join(' · ') ||
-      (isEmptyCase(c) ? 'Taslak dosya — künyeyi tamamlayın' : 'Dosya bilgisi girilmedi')
+    c.fileNo || (isEmptyCase(c) ? 'Taslak dosya — künyeyi tamamlayın' : 'Dosya bilgisi girilmedi')
   );
   set('#sbAudio', String(mats.length));
   set('#sbSegments', String(segs.length));
@@ -5194,6 +5196,12 @@ function materialSourceInfo(c, m) {
 function sourceSummaryHtml(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const disks = (c && c.disks) || [];
+  const mats = (c && c.materials) || [];
+  // v2.523 — Boş kaynak özeti yalnız "0 · 0 · 0" demesin; nereden
+  // başlanacağını söylesin. Kaynak kartları yukarıdadır.
+  if (!pf.items.length && !disks.length && !mats.length) {
+    return '<div class="source-summary-line">Henüz kaynak yok. Yukarıdan dosya seçin, UYAP’tan kayıt ekleyin veya Dosya → Fizikî dosya bölümünden kalem ekleyin.</div>';
+  }
   const linked = pf.items.filter((it) => it && it.diskId).length;
   const line =
     `Fizikî kalem: <b>${pf.items.length}</b> (bağlı ${linked} · bağsız ${pf.items.length - linked})` +
@@ -28955,7 +28963,7 @@ function renderUsage() {
       el.title = 'Tarayıcı depolama kotası okunamadı. Veriler yine kaydedilir.';
       return;
     }
-    el.textContent = `Dosya: ${fmtBytesShort(actual)} · Model: ${fmtBytesShort(modelBytes)} · kota bilinmiyor`;
+    el.textContent = `Depolama ${fmtBytesShort(actual)} · kota bilinmiyor`;
     el.className = 'usage-state';
     el.title =
       'Tarayıcı bu ortamda kota bilgisi vermiyor (gizli mod olabilir).\n' +
@@ -28967,7 +28975,7 @@ function renderUsage() {
     return;
   }
   const pct = Math.min(100, Math.round((usage / quota) * 100));
-  el.textContent = `Dosya: ${fmtBytesShort(actual)} · Model: ${fmtBytesShort(modelBytes)} · %${pct} dolu`;
+  el.textContent = `Depolama %${pct}`;
   el.className = 'usage-state' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
   el.title =
     `Dosya verisi (ölçülen; metin + ses + belge): ${fmtBytes(actual)}\n` +
@@ -29373,6 +29381,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.523': {
+    title: 'Daha sade ekran',
+    body:
+      'Üst şerit ve durum çubuğu dört genişlikte de tek satırda kalır: dar ekranda yedek durumu, depolama ayrıntısı, işlem geçmişi ve sayaçlar öncelik sırasına göre gizlenir; depolama “Depolama %n” olarak kısalır, ayrıntı ipucunda ve Ayarlar → Depolama’da durur. Dosya sayfasının ilk sekmesi 1440/1024/720’de tek ekrana sığar; “Dava / inceleme konusu” tek satırlık alan oldu. Boş kaynak özeti ve boş İnceleme listesi nereden başlanacağını söyler. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.522': {
     title: 'Genişletilmiş regresyon kapısı',
     body:
