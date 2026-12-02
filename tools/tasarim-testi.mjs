@@ -1726,13 +1726,19 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
     /USB kimliği İSTEĞE BAĞLIDIR/.test(ps1) && !/Get-Command Get-PnpDevice/.test(ps1)
   );
   check(
-    'araç sürümü tek kaynak (app ↔ ps1)',
+    'eski araç sürümü tek kaynak (app ↔ ps1)',
     (() => {
-      const v = (appJs.match(/const ACQ_TOOL_VERSION = '([^']+)'/) || [])[1] || '';
+      const v = (appJs.match(/const ACQ_TOOL_LEGACY_VERSION = '([^']+)'/) || [])[1] || '';
       return !!v && new RegExp("ToolVersion = '" + v.replace(/\./g, '\\.') + "'").test(ps1);
     })()
   );
-  check('araç zip adı sürümlü', /akis-edinme-araci-\$\{ACQ_TOOL_VERSION\}\.zip/.test(appJs));
+  check('eski araç zip adı sürümlü', /akis-edinme-araci-\$\{ACQ_TOOL_LEGACY_VERSION\}\.zip/.test(appJs));
+  check(
+    'yeni native araç sürümü ve release bağlantısı',
+    /const ACQ_TOOL_VERSION = '0\.2\.1'/.test(appJs) &&
+      /releases\/latest\/download\/akis-edinim-win\.zip/.test(appJs)
+  );
+  check('eski araç yedek düğmesi var', /id="downloadLegacyToolBtn"/.test(html));
   check(
     'araç kendini yönetici olarak başlatır (yol boşlukları korunur)',
     /Start-Process powershell -Verb RunAs/.test(ps1) && /\[char\]34/.test(ps1) && /-File "%AKIS_PS1%"/.test(read('tools/edinme/BASLAT.bat'))

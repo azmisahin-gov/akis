@@ -1,4 +1,4 @@
-# Özellikler (v2.497 — mevcut durum)
+# Özellikler (v2.498 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -1153,14 +1153,15 @@ uzmanlık alanını gösterir.
 - DOCX çıktısında üst bilgi, alt bilgi ve sayfa numarası.
 - UDF çıktısı `templates/BOS.udf` sayfa ayarları ve stillerini korur.
 
-## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 1.6)
+## Delil paketi (v2.208; teslim zinciri v2.212; tablolar v2.213; araç 0.2 native + 1.6 yedek)
 
 Ayrı edinme aracı + tarayıcıda doğrulama. Tarayıcı USB'yi **görmez**; edinme
 `tools/edinme/edinme.ps1` ile yapılır, AKİS yalnız **doğrular ve belgeler**.
 Araç **Deliller → Diğer kaynak → Edinme aracını indir** ile tek zip olarak iner
 (`edinme.ps1`, `BASLAT.bat`, `OKUBENI.md`).
 
-- **Paket:** ZIP içinde `delil.json` + `ses/` dosyaları.
+- **Araç (v2.498):** birincil araç **Edinim 0.2** native `edinim.exe` (GitHub Release); eski PowerShell 1.6 yedek.
+- **Paket:** ZIP içinde `delil.json` + `delil.v2.json` + `disk.json` + `icerik/` dosyaları.
 - **Yükleme (v2.468):** fizikî materyal kartı → **Delil paketini yükle ve bağla**.
   Fizikî kalem yoksa **Deliller → Diğer kaynak → Delil paketi yükle**.
 - **Doğrulama:** her dosyanın SHA-256 özeti yeniden hesaplanır; üç durum:

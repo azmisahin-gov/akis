@@ -2,19 +2,26 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.497.**
+yazılır. **Güncel sürüm: v2.498.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.497):** **v2.497 uygulandı** (edinme aracı 1.6; kendini yükseltir, hata penceresi).
-> v2.401–2.497 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.498):** **v2.498 uygulandı** (Edinim 0.2.1 native indirme; 1.6 yedek).
+> v2.401–2.498 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.498 — Edinim 0.2.1 native (TAMAMLANDI)
+- **Yeni araç:** `edinim.exe` + `BASLAT.bat`; GitHub Release'ten indirilir.
+- **Yedek:** PowerShell 1.6 indirmesi “Eski araç (1.6)” düğmesinde.
+- **Uyum:** yeni araç `delil.json` v1 üretir; AKİS değişmeden yükler.
+- **Sınır:** Tier 1; Tier 2 ve Linux/macOS sonraki faz.
+- **Nöbetçi:** `birim` (3420), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 
 ## v2.497 — Edinme aracı 1.6 (TAMAMLANDI)
 - **Yükseltme:** araç kendini yönetici olarak başlatır; boşluklu yol korunur.

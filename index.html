@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.497'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.498'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,13 +109,13 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.497">
-  <link rel="stylesheet" href="assets/app.css?v=2.497">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.498">
+  <link rel="stylesheet" href="assets/app.css?v=2.498">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.497">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.498">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.497"></script>
+  <script type="module" src="assets/app.js?v=2.498"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -693,7 +693,8 @@
               <label class="button button-primary button-small upload-label">Dosya seç<input type="file" id="audioInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.ogv" multiple hidden></label>
               <button id="uyapImportBtn" class="button button-light button-small" title="UYAP'tan indirilen kayıtları ekler; kaynak türü UYAP / elektronik erişim seçili gelir.">UYAP'tan kayıt ekle</button>
               <button id="importDelilBtn" class="button button-light button-small" title="Delil paketi (.zip): delil.json + ses dosyaları. Fizikî kalem yoksa bu yolu kullanın; varsa materyal kartından yükleyin.">Delil paketi yükle (fizikî kalem yok)</button>
-              <button id="downloadToolBtn" class="button button-light button-small" title="Edinme aracını tek zip olarak indir (edinme.ps1 + BASLAT.bat + OKUBENI.md). Windows'ta BASLAT.bat'a sağ tıklayıp Yönetici olarak çalıştırın.">Edinme aracını indir</button>
+              <button id="downloadToolBtn" class="button button-light button-small" title="Edinim 0.2.1 (Windows): edinim.exe + BASLAT.bat + OKUBENI.md. Yönetici iznini araç kendisi ister. Tier 1 (mantıksal kopya).">Edinim 0.2.1'i indir</button>
+              <button id="downloadLegacyToolBtn" class="button button-light button-small" title="Eski PowerShell aracı (Edinim 1.6). Yeni araç sorun çıkarırsa kullanın.">Eski araç (1.6)</button>
             </div>
             <input type="file" id="importDelilInput" accept=".zip,application/zip" hidden>
             <small>WAV · MP3 · M4A · OGG · FLAC · AAC · MP4/MOV/WEBM (yalnız ses) · delil paketi (.zip)</small>

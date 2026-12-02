@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.497.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.498.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.498 — Edinim 0.2 (native) indirme
+
+**KULLANICI NE GÖRECEK:** “Edinim 0.2'yi indir” düğmesi yeni **native** Windows aracını (`edinim.exe` + `BASLAT.bat`) GitHub Release'ten indirir. Eski PowerShell aracı **“Eski araç (1.6)”** düğmesinde yedek olarak durur. Yeni araç Tier 1 (mantıksal kopya) yapar; `delil.json` v1 uyumludur.
+
+- **Yeni araç:** `azmisahin-gov/edinim` v0.2.1; sürücü seçimi, salt-okunur doğrulama, dosya kopyası, SHA-256, `delil.v2.json` + `delil.json` + `disk.json` + ZIP.
+- **İndirme:** `releases/latest/download/akis-edinim-win.zip`; sürüm sabittir, araç yönetici iznini kendisi ister.
+- **Yedek:** eski PowerShell 1.6 indirmesi korunur; yeni araç sorun çıkarırsa kullanılabilir.
+- **Sınır:** yeni araç henüz Tier 2 (tam imaj) yapmaz; gerçek USB saha testi kullanıcıda.
 
 ## v2.497 — Edinme aracı 1.6 (kendini yükseltir, hata penceresi)
 

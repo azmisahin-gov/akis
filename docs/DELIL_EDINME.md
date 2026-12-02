@@ -1,5 +1,10 @@
 # Delil Edinme Standardı — Tier 1 uygulandı
 
+> **Araç sürümü (v2.498):** Birincil araç **Edinim 0.2** native Windows
+> uygulamasıdır (`edinim.exe` + `BASLAT.bat`; GitHub Release). PowerShell 1.6
+> **yedek** olarak korunur. Aşağıdaki PowerShell komutları yalnız yedek araç
+> içindir; yeni araç aynı `delil.json` v1 paketini üretir.
+
 > **Durum:** **Tier 1 uygulandı (v2.208).** Tier 2 (tam DD imajı) hâlâ
 > öneridir ve uygulanmamıştır. Tier 1 çıktısı "adli imaj" değil,
 > "belgelenmiş dosya kopyası"dır.

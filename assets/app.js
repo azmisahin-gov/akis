@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.497';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.497';
-import { HELP_HTML } from './help-content.js?v=2.497';
+} from './schema.js?v=2.498';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.498';
+import { HELP_HTML } from './help-content.js?v=2.498';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.497';
+const APP_VERSION = '2.498';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -14126,8 +14126,12 @@ async function importDelilPackRun(file, opts = {}) {
 // Edinme aracını TEK zip olarak indirir (v2.212). Tarayıcı USB'yi görmez;
 // araç ayrı çalışır. Zip: edinme.ps1 + BASLAT.bat + OKUBENI.md.
 const ACQ_TOOL_FILES = ['edinme.ps1', 'BASLAT.bat', 'OKUBENI.md'];
-// Araç sürümü zip adında görünür: eski zip ile yenisi karışmasın (v2.497).
-const ACQ_TOOL_VERSION = '1.6';
+// Yeni native araç (Edinim 0.2) sürümlü GitHub Release olarak indirilir.
+// Eski PowerShell aracı (1.6) yedek olarak korunur.
+const ACQ_TOOL_VERSION = '0.2.1';
+const ACQ_TOOL_LEGACY_VERSION = '1.6';
+const ACQ_TOOL_RELEASE_URL =
+  'https://github.com/azmisahin-gov/edinim/releases/latest/download/akis-edinim-win.zip';
 // BOM'u ZIP'e yazarken GERİ KOY (v2.214): fetch().text() UTF-8 çözücüsü
 // baştaki BOM'u SİLER; BOM'suz .ps1'i Windows PowerShell 5.1 ANSI okur,
 // Türkçe ve "-" karakterleri bozulur, betik sözdizimi hatası verir.
@@ -14136,6 +14140,23 @@ function acquisitionToolFileContent(name, text) {
   return /\.ps1$/i.test(String(name || '')) ? '\uFEFF' + body : body;
 }
 async function downloadAcquisitionTool() {
+  try {
+    const a = document.createElement('a');
+    a.href = ACQ_TOOL_RELEASE_URL;
+    a.download = `akis-edinim-win-${ACQ_TOOL_VERSION}.zip`;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast(
+      `Edinim ${ACQ_TOOL_VERSION} indiriliyor. Zip'i yeni bir klasöre açın; BASLAT.bat yönetici iznini kendisi ister.`
+    );
+  } catch (e) {
+    showToast('Edinme aracı indirilemedi: ' + (e && e.message ? e.message : e), true);
+  }
+}
+// Yedek: eski PowerShell aracı (1.6). Yeni araç sorun çıkarırsa kullanılır.
+async function downloadLegacyAcquisitionTool() {
   try {
     if (!window.JSZip) throw new Error('paketleme bileşeni yüklenemedi; sayfayı yenileyin');
     const zip = new window.JSZip();
@@ -14148,14 +14169,14 @@ async function downloadAcquisitionTool() {
     const a = document.createElement('a');
     const url = URL.createObjectURL(blob);
     a.href = url;
-    a.download = `akis-edinme-araci-${ACQ_TOOL_VERSION}.zip`;
+    a.download = `akis-edinme-araci-${ACQ_TOOL_LEGACY_VERSION}.zip`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
     showToast(
-      `Edinim ${ACQ_TOOL_VERSION} aracı indirildi. Zip'i yeni bir klasöre açın; BASLAT.bat yönetici iznini kendisi ister.`
+      `Eski Edinim ${ACQ_TOOL_LEGACY_VERSION} indirildi. Yeni araç için “Edinme aracını indir” kullanın.`
     );
   } catch (e) {
-    showToast('Edinme aracı indirilemedi: ' + (e && e.message ? e.message : e), true);
+    showToast('Eski edinme aracı indirilemedi: ' + (e && e.message ? e.message : e), true);
   }
 }
 function renderDelilResult(summary, pack, results, fileName) {
@@ -24925,6 +24946,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   const delilInput = $('#importDelilInput');
   $('#importDelilBtn')?.addEventListener('click', () => delilInput?.click());
   $('#downloadToolBtn')?.addEventListener('click', downloadAcquisitionTool);
+  $('#downloadLegacyToolBtn')?.addEventListener('click', downloadLegacyAcquisitionTool);
   // Delil envanteri (v2.216): ses satırı kaydı açar; filtre/paket seçimi.
   $('#view-audio')?.addEventListener('click', (e) => {
     const btn = e.target && e.target.closest ? e.target.closest('[data-inv-material]') : null;
@@ -28415,6 +28437,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.498': {
+    title: 'Edinim 0.2 (native)',
+    body:
+      '“Edinim 0.2.1’i indir” düğmesi yeni native Windows aracını (edinim.exe + BASLAT.bat) GitHub Release’ten indirir. Araç sürücüyü seçer, salt-okunur doğrular, Tier 1 kopya alır ve AKİS’in okuduğu delil.json’u üretir. Eski PowerShell aracı “Eski araç (1.6)” düğmesinde yedek olarak durur. Yeni araç henüz tam disk imajı (Tier 2) yapmaz.'
+  },
   '2.497': {
     title: 'Edinme aracı 1.6',
     body:
