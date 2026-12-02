@@ -100,10 +100,11 @@ try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
 $OutputEncoding = [System.Text.Encoding]::UTF8
 # Alet adı ÜRÜN MARKASI DEĞİL, aletin kendisidir. Raporda "Edinim v1.4".
 $ToolName = 'Edinim'
-$ToolVersion = '1.4'
+$ToolVersion = '1.5'
 $ToolEngine = 'PowerShell'
 $Schema = 'akis.delil.v1'
 $script:LogPath = $null
+$script:Failed = $false
 
 function Write-Log {
   param([string]$Message)
@@ -148,30 +149,27 @@ function ConvertTo-SafeName {
 }
 
 # USB VID/PID: cihazın USB üst öğesinden okunur. Okunamazsa BOŞ kalır
-# (uydurulmaz). Ucuz denetleyiciler "VendorCo ProductCode" gibi yer tutucu
-# model bildirir; VID/PID kimliği güçlendirir (v2.495).
+# (uydurulmaz). Bu adım edinmeyi ASLA durdurmaz: hata yutulur, kimlik boş kalır.
 function Get-UsbVidPid {
-  param([string]$DiskPath, [int]$DiskNumber)
+  param([int]$DiskNumber)
   $out = [ordered]@{ vid = ''; pid = '' }
-  $canPnp = [bool](Get-Command Get-PnpDevice -ErrorAction SilentlyContinue)
   try {
     $inst = ''
-    # Get-Disk.Path: \\?\usbstor#disk&ven_...#... → USBSTOR\DISK&VEN_...#...
-    if ($DiskPath) { $inst = ($DiskPath -replace '^\\\\\?\\', '' -replace '#', '\') }
-    if (-not $inst) {
-      $dd = Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction SilentlyContinue |
+    # Disk numarası -> USBSTOR\DISK&VEN_...\... (1.3'te de kullanılan CIM yolu).
+    try {
+      $dd = Get-CimInstance -ClassName Win32_DiskDrive -ErrorAction Stop |
         Where-Object { $_.Index -eq $DiskNumber } | Select-Object -First 1
       if ($dd) { $inst = [string]$dd.PNPDeviceID }
     }
+    catch {}
     $cur = $inst
-    # USBSTOR → USB\VID_xxxx&PID_yyyy üst zinciri (en çok 4 adım).
+    # USBSTOR -> USB\VID_xxxx&PID_yyyy üst zinciri (en çok 4 adım).
     for ($i = 0; $i -lt 4 -and $cur; $i++) {
       if ($cur -match '^USB\\VID_([0-9A-Fa-f]{4})&PID_([0-9A-Fa-f]{4})') {
         $out.vid = $Matches[1].ToUpperInvariant()
         $out.pid = $Matches[2].ToUpperInvariant()
         break
       }
-      if (-not $canPnp) { break }
       $parent = ''
       try {
         $parent = [string](Get-PnpDeviceProperty -InstanceId $cur -KeyName 'DEVPKEY_Device_Parent' -ErrorAction Stop).Data
@@ -344,9 +342,18 @@ try {
     $device.busType = [string]$disk.BusType
     $device.model = [string]$disk.FriendlyName
     $device.serial = [string]$disk.SerialNumber
-    $usbId = Get-UsbVidPid -DiskPath ([string]$disk.Path) -DiskNumber $diskNumber
-    $device.vid = $usbId.vid
-    $device.pid = $usbId.pid
+    # USB kimliği İSTEĞE BAĞLIDIR: okunamazsa edinme DURMAZ, alan boş kalır.
+    $usbId = $null
+    try {
+      $usbId = Get-UsbVidPid -DiskNumber $diskNumber
+    }
+    catch {
+      Write-Log ('USB kimliği okunamadı (edinme sürüyor): ' + $_.Exception.Message)
+    }
+    if ($usbId) {
+      $device.vid = [string]$usbId.vid
+      $device.pid = [string]$usbId.pid
+    }
     $device.label = if ($vol) { [string]$vol.FileSystemLabel } else { '' }
     $device.sizeBytes = [int64]$disk.Size
     $device.volumes = @("$driveLetter`:")
@@ -636,12 +643,34 @@ attributes disk
   Write-Host '==========================================================' -ForegroundColor Green
 }
 catch {
+  $script:Failed = $true
+  $errText = [string]$_.Exception.Message
+  $errWhere = ''
+  try { $errWhere = [string]$_.InvocationInfo.PositionMessage } catch {}
   Write-Host ''
   Write-Host 'İŞLEM DURDURULDU.' -ForegroundColor Red
-  Write-Host ('  ' + $_.Exception.Message) -ForegroundColor Red
-  Write-Host '  Ayrıntı: delil.log' -ForegroundColor Yellow
-  if ($script:LogPath) { Write-Log ('DURDURULDU: ' + $_.Exception.Message) }
-  exit 1
+  Write-Host ('  ' + $errText) -ForegroundColor Red
+  if ($script:LogPath) {
+    try { Write-Log ('DURDURULDU: ' + $errText) } catch {}
+  }
+  # Pencere kapanıp hata kaybolmasın: hata dosyası yaz ve beklet.
+  try {
+    $crashDir = [Environment]::GetFolderPath('Desktop')
+    if (-not $crashDir) { $crashDir = [System.IO.Path]::GetTempPath() }
+    if (-not $crashDir) { $crashDir = (Get-Location).Path }
+    $crash = Join-Path $crashDir ('AKIS-Edinim-Hata-' + (Get-Date -Format 'yyyyMMdd_HHmmss') + '.txt')
+    $lines = @(
+      'AKIS Edinim hatasi',
+      ('Zaman : ' + (Get-Date).ToString('s')),
+      ('Arac  : Edinim ' + $ToolVersion),
+      ('Hata  : ' + $errText),
+      ('Yer   : ' + $errWhere),
+      ('Delil gunlugu: ' + $(if ($script:LogPath) { $script:LogPath } else { '(yok)' }))
+    )
+    Set-Content -LiteralPath $crash -Value $lines -Encoding UTF8
+    Write-Host ('  Hata dosyası: ' + $crash) -ForegroundColor Yellow
+  }
+  catch {}
 }
 finally {
   if ($readOnlySet -and $diskNumber -ne $null) {
@@ -656,5 +685,9 @@ attributes disk clear readonly
     catch {
       Write-Log ('UYARI: salt-okunur kaldırılamadı. Diski elle kontrol edin: ' + $_)
     }
+  }
+  if ($script:Failed -and -not $NonInteractive) {
+    Write-Host ''
+    Read-Host '  Kapatmak için Enter tuşuna basın' | Out-Null
   }
 }

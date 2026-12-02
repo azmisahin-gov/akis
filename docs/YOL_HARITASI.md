@@ -2,19 +2,25 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.495.**
+yazılır. **Güncel sürüm: v2.496.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.495):** **v2.495 uygulandı** (USB VID/PID; VendorCo/etiket boşluğu).
-> v2.401–2.495 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.496):** **v2.496 uygulandı** (edinme aracı 1.5; sağlam başlatma).
+> v2.401–2.496 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.496 — Edinme aracı 1.5 (TAMAMLANDI)
+- **Neden:** 1.4'te USB kimliği adımı hata verince edinme duruyor, pencere kapanıyordu.
+- **Araç:** kimlik okuma isteğe bağlı; hata yutulur, edinme sürer; hata dosyası + Enter beklemesi.
+- **Yol:** yalnız `Win32_DiskDrive` + USB üst öğe zinciri; `Get-Disk.Path`/`Get-Command` yok.
+- **Nöbetçi:** `birim` (3420), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
 
 ## v2.495 — USB VID/PID (TAMAMLANDI)
 - **Neden:** bazı USB'ler model olarak “VendorCo ProductCode” bildirir; etiket boş kalabilir. VID/PID kimliği güçlendirir.

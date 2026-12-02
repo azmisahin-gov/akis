@@ -1719,8 +1719,12 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));
   check('edinme yöntemi cihaz alanına yazılmaz', !/deviceInfo: \[delilCopyTypeLabel/.test(appJs));
   check('alet adı Edinim', /ToolName = 'Edinim'/.test(ps1));
-  check('alet sürümü 1.4', /ToolVersion = '1\.4'/.test(ps1));
+  check('alet sürümü 1.5', /ToolVersion = '1\.5'/.test(ps1));
   check('USB VID/PID okunur', /function Get-UsbVidPid/.test(ps1) && /DEVPKEY_Device_Parent/.test(ps1));
+  check(
+    'USB kimliği edinmeyi durdurmaz',
+    /USB kimliği İSTEĞE BAĞLIDIR/.test(ps1) && !/Get-Command Get-PnpDevice/.test(ps1)
+  );
   check('VID/PID doğrulanır, yoksa yazılmaz', /function delilUsbIdText/.test(appJs) && /\^\[0-9A-F\]\{4\}\$/.test(appJs));
   check('sürücü yolu normalize edilir', /function Normalize-DrivePath/.test(ps1));
   check('tek harf sürücü kabul edilir', /\^\[A-Za-z\]\$/.test(ps1));

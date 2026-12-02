@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.495';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.495';
-import { HELP_HTML } from './help-content.js?v=2.495';
+} from './schema.js?v=2.496';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.496';
+import { HELP_HTML } from './help-content.js?v=2.496';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.495';
+const APP_VERSION = '2.496';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -28411,6 +28411,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.496': {
+    title: 'Edinme aracı 1.5',
+    body:
+      'Edinme aracı 1.4’te “Başlasın mı?” onayından sonra pencere kapanabiliyordu. 1.5’te USB kimliği okunamasa bile edinme devam eder; kimlik boş kalır. Bir hata olursa pencere kapanmaz: masaüstüne AKIS-Edinim-Hata-*.txt yazılır ve kapatmak için Enter beklenir. Aracı yeniden indirin.'
+  },
   '2.495': {
     title: 'USB kimliği (VID/PID)',
     body:
