@@ -1,10 +1,18 @@
-# Özellikler (v2.505 — mevcut durum)
+# Özellikler (v2.506 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Depolama ve platform adaptörü (v2.506)
+- **Depolama tek kapı:** `assets/storage/index.js` → `createStorage()`. `readState` (eski localStorage göçü dâhil), `writeState` (null = kaydı sil), `putAsset`/`getAsset`/`deleteAsset`, `estimate`.
+- **Platform tek kapı:** `assets/platform/index.js` → `createPlatform()`. `downloadBlob`, `downloadUrl`, `clipboardWrite`, `notify`, `openExternal`, `pickFiles`, `readFile`.
+- **Bağlanan yollar:** `readStoredState`, `persistNow`, `storeBlob`, `readBlob`, `deleteBlob`, `refreshUsage`; `downloadBlob`, edinim aracı indirmeleri, iki pano kopyalama yolu.
+- **Göç:** eski `mihenk.pro.cases.v1` localStorage kaydı ilk okumada IndexedDB’ye taşınır ve büyük kopya silinir. Boş taslak yazılmaz.
+- **Test:** `tools/adaptor-testi.mjs` bellek içi backend ile göç/yazma/silme/hatayı; sahte platform ortamıyla indirme/pano/bildirim yollarını sınar. `bash tools/test.sh` bu testi de koşar.
+- **Değişmeyen:** görünür ekran, veri modeli, rapor metinleri, üç çıktı eşitliği.
 
 ## Rapor araç çubuğu grupları + Rehber rayı (v2.505)
 

@@ -54,10 +54,14 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
-    const file = (spec.match(/([^/]+\.js)/) || [])[1];
+    const file = spec.includes('storage/index.js')
+      ? 'storage/index.js'
+      : spec.includes('platform/index.js')
+        ? 'platform/index.js'
+        : (spec.match(/([^/]+\.js)/) || [])[1];
     const target = __importTargets[file];
     if (!target) return _m;
     const list = names.split(',').map(function (n) { return n.trim(); }).filter(Boolean);
@@ -213,7 +217,7 @@ globalThis.__t.mergeCasesForTest = (a, b) => globalThis.__schema.mergeCases(a, b
 globalThis.__t.notebookMergePlanForTest = (a, b) => globalThis.__schema.notebookMergePlan(a, b);
 globalThis.__t.compareCasesForTest2 = (a, b) => globalThis.__schema.compareCases(a, b);
 globalThis.__t.compareCasesForTest = (a, b) => globalThis.__schema.compareCases(a, b);
-globalThis.__t.resetDb = () => { dbPromise = undefined; };
+globalThis.__t.resetDb = () => { storage._reset(); };
 `;
 
 // Gerçek şema modülünü sandbox'a ver: app.js içindeki import bloğu buradan
@@ -223,6 +227,8 @@ import * as __reportModelMod from '../assets/report-model.js';
 import * as __helpContentMod from '../assets/help-content.js';
 import * as __viewsMod from '../assets/views.js';
 import * as __commandsMod from '../assets/commands.js';
+import * as __storageMod from '../assets/storage/index.js';
+import * as __platformMod from '../assets/platform/index.js';
 const revoked = [];
 const sandbox = {
   __schema: __schemaMod,
@@ -230,6 +236,8 @@ const sandbox = {
   __helpContent: __helpContentMod,
   __views: __viewsMod,
   __commands: __commandsMod,
+  __storage: __storageMod,
+  __platform: __platformMod,
   console, document: documentStub, localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },
@@ -2614,7 +2622,7 @@ console.log('\n== [52] Boş çalışma alanı kayda yazılmaz');
   }
 
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('persistNow boşken kaydı SİLER', /persistPayloadFor\(appState\)[\s\S]{0,700}delete\(STORE_KEY\)/.test(src), true);
+  eq('persistNow boşken kaydı SİLER (adaptör null → delete)', /persistPayloadFor\(appState\)[\s\S]{0,300}storage\.writeState\(/.test(src), true);
   eq(
     'flushPersist boşken anlık kopyayı siler',
     /casesForStorage\(appState\.cases\)[\s\S]{0,400}removeItem\('akis\.lastSnapshot'\)/.test(src),

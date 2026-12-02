@@ -2,19 +2,27 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.505.**
+yazılır. **Güncel sürüm: v2.506.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.505):** **v2.505 uygulandı** (Rapor araç çubuğu grupları
-> + Rehber rayı). Sıradaki adım **v2.506** (platform/storage adaptörü).
-> v2.401–2.504 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
+> **DURUM (mevcut v2.506):** **v2.506 uygulandı** (depolama ve platform
+> adaptörü). Sıradaki adım **v2.507** (Tauri kabuk denemesi, ayrı dal).
+> v2.401–2.505 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
 > **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.506 — Depolama ve platform adaptörü (TAMAMLANDI)
+- **Depolama:** `assets/storage/index.js`; dava durumu + blob'lar + kota. Eski localStorage göçü korunur.
+- **Platform:** `assets/platform/index.js`; indirme, pano, bildirim, dış bağlantı, dosya seçme/okuma.
+- **Tek kapı:** `app.js` doğrudan `indexedDB.open`, `<a download>` veya `navigator.clipboard` çağırmaz.
+- **Test:** `tools/adaptor-testi.mjs` bellek içi backend ve sahte platform ortamıyla göç/yazma/silme/indirme/pano yollarını sınar.
+- **Değişmeyen:** görünür ekran, veri modeli, üç rapor çıktısı.
+- **Nöbetçi:** `duzen-testi`, `tasarim-testi`, `adaptor-testi`, `birim` (3447), `sema` (583), `rapor`, `surum`.
 
 ## v2.505 — Rapor araç çubuğu grupları + Rehber rayı (TAMAMLANDI)
 - **Gruplar:** Rapor araç çubuğu Belge · Kontrol · Çıktı olarak üç görünür gruba ayrıldı; düğme kimlikleri ve olay bağları korunur.

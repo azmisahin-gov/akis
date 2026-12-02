@@ -96,7 +96,7 @@ if (helpMatch) {
   }
 }
 // 2b-4) v2.500 — görünüm ve komut kaydı modülleri de sürümlenir.
-for (const mod of ['views.js', 'commands.js']) {
+for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/index.js']) {
   const re = new RegExp(`from\\s+'\\./${mod.replace('.', '\\.')}([^']*)'`);
   const m = appSrc.match(re);
   check(`app.js ${mod} import satırı bulundu`, !!m, m ? m[0] : 'bulunamadı');

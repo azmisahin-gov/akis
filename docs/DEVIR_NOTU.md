@@ -1,12 +1,12 @@
-# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.505 sonrası)
+# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.506 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
 > **Kullanıcının talimatı (birebir):** “esnek olsun daha sonra masaustu surumune
 > rahat aktarımı yapabilrlim. onayladım. başla.”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.506**
-> (platform/storage adaptörü). Sonra v2.507 Tauri denemesi (ayrı dal).
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.507** (Tauri
+> kabuk denemesi, ayrı dal; ana yayına girmez).
 
 ---
 
@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.505** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.506** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.505** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.506** |
 | Kapsam | Sayfa düzeni + kabuk; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -114,6 +114,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.503 | Deliller kaynak/envanter | `sourcesDialog` kaldırıldı; kaynak kartları + özet + envanter `#sourcesPanel` içinde; kayıt/detay altta |
 | v2.504 | İnceleme = deşifre | Kayıt listesi + deşifre `#view-audio` (İnceleme); Deliller `#view-evidence` yalnız kaynak/envanter; Sorular sekmesi |
 | v2.505 | Rapor araç çubuğu | Belge · Kontrol · Çıktı grupları; `#reportDocActions` / `#reportOutputGroup`; Rehber ray başlığı |
+| v2.506 | Depolama/platform | `assets/storage` + `assets/platform`; `app.js` doğrudan IndexedDB/indirme/pano çağırmaz; göç korunur |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -198,8 +199,8 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-Sayfa düzeni turu sürüyor: **v2.506 platform/storage** sırada. Ayrıntı ve
-kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi `CHANGELOG.md` ve
+Sayfa düzeni turu tamamlandı; sıradaki **v2.507 Tauri** denemesi (ayrı dal).
+Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.
 
 ---|---|---|---|

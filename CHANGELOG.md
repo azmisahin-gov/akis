@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.505.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.506.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.506 — Depolama ve platform adaptörü
+
+**KULLANICI NE GÖRECEK:** Görünür ekran değişmez. Dava verisi, ses dosyaları, dosya indirme, pano ve kota okuma artık tek adaptör katmanından geçer. Tarayıcıda tüm işlemler aynıdır: IndexedDB + localStorage göçü korunur, indirilen dosyalar aynı adla iner, pano ve bildirimler aynı çalışır.
+
+- **Depolama:** `assets/storage/index.js` → `createStorage()`; `readState` (eski localStorage göçü dâhil), `writeState` (null = kaydı sil), `putAsset`/`getAsset`/`deleteAsset`, `estimate`. `app.js` artık doğrudan `indexedDB.open` çağırmaz; `readStoredState`, `persistNow`, `storeBlob`, `readBlob`, `deleteBlob`, `refreshUsage` adaptöre devreder.
+- **Platform:** `assets/platform/index.js` → `createPlatform()`; `downloadBlob`, `downloadUrl`, `clipboardWrite`, `notify`, `openExternal`, `pickFiles`, `readFile`. `downloadBlob`, edinim aracı indirmeleri ve iki pano kopyalama yolu adaptöre bağlandı.
+- **Göç:** localStorage’daki eski `mihenk.pro.cases.v1` kaydı ilk okumada IndexedDB’ye taşınır ve büyük kopya silinir. Boş taslak yazılmaz; `null` yazımı eski kaydı siler.
+- **Test:** `tools/adaptor-testi.mjs` bellek içi backend ile göç/yazma/silme/hatayı ve platformun indirme/pano/bildirim yollarını sınar. `bash tools/test.sh` bu testi de koşar.
+- **Değişmeyen:** veri modeli (`schema.js`), rapor metinleri, bölüm sırası, üç çıktı eşitliği.
 
 ## v2.505 — Rapor araç çubuğu grupları + Rehber rayı
 

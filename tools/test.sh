@@ -10,6 +10,10 @@ echo "### Hesaplama birim testleri ###"
 node tools/birim-testleri.mjs || fail=1
 
 echo
+echo "### Depolama/platform adaptör testi ###"
+node tools/adaptor-testi.mjs || fail=1
+
+echo
 echo "### Rapor tutarlılık testi ###"
 node tools/rapor-tutarlilik-testi.mjs || fail=1
 

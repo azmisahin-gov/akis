@@ -1,7 +1,7 @@
 # Sayfa Düzeni ve Masaüstü Hazırlık Planı
 
-> **Durum:** **v2.505 uygulandı** (Rapor araç çubuğu grupları; Süreç/Rehber
-> rayı). Sıradaki adım **v2.506** (platform/storage adaptörü).
+> **Durum:** **v2.506 uygulandı** (depolama ve platform adaptörü). Sıradaki
+> adım **v2.507** (Tauri kabuk denemesi, ayrı dal).
 > Uygulama onayı verildi (2026-12-02).
 >
 > **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
@@ -368,7 +368,7 @@ sonrakine geçilmez.
 | **v2.503** | Deliller = kaynak/envanter sayfası | “Kaynaklar” diyaloğu sayfaya gömülür | Orta |
 | **v2.504** | İnceleme = deşifre çalışma alanı (TAMAMLANDI) | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşındı | Yüksek |
 | **v2.505** | Rapor araç çubuğu + Süreç konumu (TAMAMLANDI) | Rapor grupları; Süreç alt “Rehber”e | Düşük |
-| **v2.506** | Platform + depolama adaptörü | Görünür değişiklik yok | Orta |
+| **v2.506** | Platform + depolama adaptörü (TAMAMLANDI) | Görünür değişiklik yok | Orta |
 | **v2.507** | Tauri kabuk denemesi (ayrı dal) | Masaüstü pencere | Deneysel |
 
 ### v2.500 — Görünüm ve komut kaydı (ilk adım)
@@ -429,7 +429,7 @@ sonrakine geçilmez.
 - **Kabul:** Üç çıktı aynı; tüm rapor işlemleri tek menüden; süreç haritası
   erişilebilir.
 
-### v2.506 — Platform/storage adaptörü
+### v2.506 — Platform/storage adaptörü (TAMAMLANDI)
 
 - `platform/*`, `storage/*` ayrılır; mevcut davranış birebir korunur.
 - **Kabul:** Tarayıcıda tüm dosya/paket işlemleri aynı; sahte adaptörle

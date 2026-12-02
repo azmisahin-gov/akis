@@ -28,6 +28,8 @@ assets/
   app.js                Uygulama mantığı (durum, çözümleme, rapor üretimi)
   views.js              Görünüm kaydı (ray/sayfa başlığı; DOM yok)
   commands.js           Komut kaydı (eylem kimliği/hedefi; DOM yok)
+  storage/index.js      Depolama adaptörü (IndexedDB + localStorage göçü)
+  platform/index.js     Platform adaptörü (indirme/pano/bildirim/dosya)
   report-model.js       Saf rapor modeli (sıra/numara/revizyon karşılaştırma)
   help-content.js       Yardım penceresi metni (yalnız güncel davranış)
   tokens.css            Tasarım tokenları (renk/tipografi/boşluk, 3 tema)
@@ -130,10 +132,11 @@ kademeli plan: [`ALAN_SISTEMI.md`](ALAN_SISTEMI.md).
 1. **Sabitler ve durum.** `REPORT_TEXT` (rapor metinleri), `REPORT_TYPES`
    (merci türüne göre rapor etiketleri), `ASR_MODELS` (çözümleme modelleri),
    `appState`, IndexedDB yardımcıları. Veri yapısı `schema.js`'ten gelir.
-2. **Kalıcılık.** Dosya bilgileri `localStorage` (`mihenk.pro.cases.v1`
-   anahtarı — eski MİHENK kayıtlarıyla uyumluluk için korunur), ses kayıtları
-   IndexedDB (`mihenk-pro-assets`) içinde tutulur. Yükleme sırasında her dosya
-   `normalizeCase()` ile şemaya göre normalleştirilir.
+2. **Kalıcılık.** v2.506’dan beri dava durumu ve blob’lar `storage/index.js`
+   adaptöründen geçer: IndexedDB (`state` + `audio` store’ları) ve eski
+   `mihenk.pro.cases.v1` localStorage kaydından göç. Platform işlemleri
+   (indirme, pano, bildirim, dosya seçme/okuma) `platform/index.js` içindedir.
+   Yükleme sırasında her dosya `normalizeCase()` ile şemaya göre normalleştirilir.
 3. **Ses çözümleme.** Transformers.js ile Whisper modelleri; WebGPU varsa
    WebGPU, yoksa WASM. Kayıtlar 30 saniyelik pencerelere bölünür.
 4. **Deşifre editörü.** Bölüm bazında metin, konuşmacı, zaman aralığı, dört

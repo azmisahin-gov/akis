@@ -170,6 +170,19 @@ check(
 check('Rehber ray başlığı var', /rail-caption[^>]*>Rehber</.test(html) && /rail-caption/.test(app));
 check('Süreç rehber grubunda', /rail-caption[\s\S]{0,200}data-view="process"/.test(html));
 
+// 4f) Depolama/platform adaptörü (v2.506): tek kapı, doğrudan erişim yok.
+check('depolama adaptörü sürümlü import', /from '\.\/storage\/index\.js\?v=/.test(app));
+check('platform adaptörü sürümlü import', /from '\.\/platform\/index\.js\?v=/.test(app));
+check('app.js doğrudan indexedDB açmaz', !/indexedDB\.open/.test(app));
+check('durum yazımı storage.writeState kullanır', /persistPayloadFor\(appState\)[\s\S]{0,300}storage\.writeState\(/.test(app));
+check('blob yazımı storage.putAsset kullanır', /async function storeBlob[\s\S]{0,160}storage\.putAsset/.test(app));
+check('indirme platform.downloadBlob kullanır', /function downloadBlob[\s\S]{0,160}platform\.downloadBlob/.test(app));
+check('pano platform.clipboardWrite kullanır', /platform\.clipboardWrite/.test(app));
+check('kota storage.estimate kullanır', /storage\.estimate\(\)/.test(app));
+check('adaptör testi var', fs.existsSync(path.join(ROOT, 'tools/adaptor-testi.mjs')));
+check('adaptör testi koşuya bağlı', /adaptor-testi\.mjs/.test(read('tools/test.sh')));
+
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

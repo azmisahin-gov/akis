@@ -162,23 +162,35 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.505';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.505';
-import { HELP_HTML } from './help-content.js?v=2.505';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.505';
-import { COMMANDS, commandById } from './commands.js?v=2.505';
+} from './schema.js?v=2.506';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.506';
+import { HELP_HTML } from './help-content.js?v=2.506';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.506';
+import { COMMANDS, commandById } from './commands.js?v=2.506';
+import { createStorage } from './storage/index.js?v=2.506';
+import { createPlatform } from './platform/index.js?v=2.506';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.505';
-// Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
-const STORE_KEY = 'mihenk.pro.cases.v1';
-const DB_NAME = 'mihenk-pro-assets';
-const DB_STORE = 'audio';
-const STATE_STORE = 'state'; // dava verisi (v2.73)
+const APP_VERSION = '2.506';
+// v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
+// Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
+const storage = createStorage({
+  env: {
+    indexedDB: typeof indexedDB !== 'undefined' ? indexedDB : null,
+    localStorage: typeof localStorage !== 'undefined' ? localStorage : null,
+    navigator: typeof navigator !== 'undefined' ? navigator : null
+  }
+});
+const platform = createPlatform({
+  document: typeof document !== 'undefined' ? document : null,
+  navigator: typeof navigator !== 'undefined' ? navigator : null,
+  window: typeof window !== 'undefined' ? window : null,
+  URL: typeof URL !== 'undefined' ? URL : null
+});
 // Browser speech recognition runs on WASM. Measured on the bundled test recordings:
 // int8 throws (no ConvInteger kernel), q8 silently degrades into repeated filler
 // text beyond ~15 seconds, fp16 stays accurate but needs a large download.
@@ -976,7 +988,6 @@ let asrPipeline = null;
 let modelLoading = false;
 let modelLoadPromise = null;
 const objectUrls = new Map();
-let dbPromise;
 
 function uid() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
@@ -1269,26 +1280,10 @@ async function persistNow() {
     // BOŞ TASLAK KAYDA YAZILMAZ (v2.109): yalnız veri taşıyan dosyalar yazılır.
     // Böylece yeni tarayıcıda "zaten dosya var" yanılgısı oluşmaz.
     const payload = persistPayloadFor(appState);
-    const db = await dbOpen();
-    if (!payload) {
-      // Yazacak kullanıcı verisi yok: boş kayıt YAZILMAZ (v2.109/v2.134),
-      // varsa eski kayıt SİLİNİR. Aksi hâlde ilk açılışta hayalet kayıt
-      // oluşur ya da silinen dosyalar yeniden yüklenir.
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STATE_STORE, 'readwrite');
-        tx.objectStore(STATE_STORE).delete(STORE_KEY);
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-    } else {
-      const clean = sanitizeForStorage(payload);
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STATE_STORE, 'readwrite');
-        tx.objectStore(STATE_STORE).put({ key: STORE_KEY, value: clean });
-        tx.oncomplete = resolve;
-        tx.onerror = () => reject(tx.error);
-      });
-    }
+    // null = yazacak kullanıcı verisi yok: boş kayıt YAZILMAZ (v2.109/v2.134),
+    // varsa eski kayıt SİLİNİR. Aksi hâlde ilk açılışta hayalet kayıt
+    // oluşur ya da silinen dosyalar yeniden yüklenir.
+    await storage.writeState(payload ? sanitizeForStorage(payload) : null);
     // Kısa metin (v2.105): uzun hâli üst barda başlığı sıkıştırıyordu.
     // KRİTİK durum metinleri (KAYDEDİLMİYOR, DEPOLAMA DOLU, KAYIT OKUNAMADI)
     // KISALTILMAZ: onlar kullanıcının görmesi gereken uyarılardır.
@@ -1878,32 +1873,8 @@ function compactAllHistories(state) {
 // (v2.72 ve öncesi) okur ve IndexedDB'ye TAŞIR; böylece mevcut kullanıcı
 // verisi kaybolmaz.
 async function readStoredState() {
-  try {
-    const db = await dbOpen();
-    const rec = await new Promise((resolve, reject) => {
-      const r = db.transaction(STATE_STORE, 'readonly').objectStore(STATE_STORE).get(STORE_KEY);
-      r.onsuccess = () => resolve(r.result || null);
-      r.onerror = () => reject(r.error);
-    });
-    if (rec && rec.value && Array.isArray(rec.value.cases)) return { state: rec.value, migrated: false };
-  } catch (e) {
-    console.warn('IndexedDB okunamadı, localStorage denenecek', e);
-  }
-  // Göç: eski localStorage kaydı
-  try {
-    const raw = localStorage.getItem(STORE_KEY);
-    if (raw) {
-      const st = JSON.parse(raw);
-      if (Array.isArray(st.cases)) {
-        // Taşındıktan sonra localStorage'daki büyük kopya SİLİNİR (yer açar).
-        localStorage.removeItem(STORE_KEY);
-        return { state: st, migrated: true };
-      }
-    }
-  } catch (e) {
-    console.warn('localStorage kaydı okunamadı', e);
-  }
-  return { state: null, migrated: false };
+  // v2.506 — Okuma ve eski localStorage göçü depolama adaptöründedir.
+  return storage.readState();
 }
 // Kurtarma kopyasındaki dosyaları AYRI normalleştirir. Ana yükleme yoluyla
 // aynı sözleşme (v2.132): bozuk dosya SESSİZCE atlanmaz, `failed` listesine
@@ -2144,68 +2115,20 @@ function showImportFailureBanner(text) {
   el.setAttribute('aria-live', 'assertive');
   el.hidden = false;
 }
-function dbOpen() {
-  if (dbPromise) return dbPromise;
-  dbPromise = new Promise((resolve, reject) => {
-    // v2.73: dava verisi de IndexedDB'ye taşındı. localStorage 5 MB ile
-    // sınırlıydı; tarayıcı kotası ise 10 GB mertebesinde. Aynı veritabanında
-    // ikinci bir store açılıyor (STATE_STORE).
-    const r = indexedDB.open(DB_NAME, 2);
-    r.onupgradeneeded = () => {
-      const db = r.result;
-      if (!db.objectStoreNames.contains(DB_STORE)) db.createObjectStore(DB_STORE, { keyPath: 'key' });
-      if (!db.objectStoreNames.contains(STATE_STORE)) db.createObjectStore(STATE_STORE, { keyPath: 'key' });
-    };
-    r.onsuccess = () => resolve(r.result);
-    r.onerror = () => reject(r.error);
-  });
-  return dbPromise;
-}
 // Ses/belge blob'unu kalıcı depoya yazar. Dönüş: true = yazıldı, false = YAZILAMADI.
 // v2.332: hata yutulmaz. Önceki sürümde catch yalnız console.warn yazıyordu;
 // ekleme "kayıt eklendi" diyor, ses ise hiç yazılmıyordu (kota/izin). Kural:
 // yazma sonucu kontrol edilmeden başarı bildirilmez.
+// v2.506 — Blob yazma/okuma/silme depolama adaptöründedir. Sözleşme aynı:
+// yazma/silme true/false döner, okuma blob veya null.
 async function storeBlob(key, blob) {
-  try {
-    const db = await dbOpen();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).put({ key, blob });
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-    return true;
-  } catch (e) {
-    console.warn('Ses dosyası kalıcı depoya yazılamadı', e);
-    return false;
-  }
+  return storage.putAsset(key, blob);
 }
 async function readBlob(key) {
-  try {
-    const db = await dbOpen();
-    return await new Promise((resolve, reject) => {
-      const r = db.transaction(DB_STORE, 'readonly').objectStore(DB_STORE).get(key);
-      r.onsuccess = () => resolve(r.result?.blob || null);
-      r.onerror = () => reject(r.error);
-    });
-  } catch (e) {
-    return null;
-  }
+  return storage.getAsset(key);
 }
 async function deleteBlob(key) {
-  try {
-    const db = await dbOpen();
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction(DB_STORE, 'readwrite');
-      tx.objectStore(DB_STORE).delete(key);
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-    });
-    return true;
-  } catch (e) {
-    console.warn('Ses dosyası depodan silinemedi', e);
-    return false;
-  }
+  return storage.deleteAsset(key);
 }
 function blobKey(c, m) {
   return `${c.id}::${m.id}`;
@@ -2315,6 +2238,14 @@ function showToast(msg, urgent) {
   el.classList.add('show');
   clearTimeout(showToast.t);
   showToast.t = setTimeout(() => el.classList.remove('show'), 3400);
+}
+// v2.506 — Platform adaptörünün bildirimi uygulamanın toast'ına bağlanır.
+// Böylece masaüstü native bildirimi de aynı kullanıcı dilini kullanır.
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('akis:notify', (e) => {
+    const d = (e && e.detail) || {};
+    showToast(d.message || '', !!d.urgent);
+  });
 }
 function railButtonHtml(v) {
   const navId = v.navId ? ` id="${v.navId}"` : '';
@@ -14275,13 +14206,7 @@ function acquisitionToolFileContent(name, text) {
 }
 async function downloadAcquisitionTool() {
   try {
-    const a = document.createElement('a');
-    a.href = ACQ_TOOL_RELEASE_URL;
-    a.download = `akis-edinim-win-${ACQ_TOOL_VERSION}.zip`;
-    a.rel = 'noopener';
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    platform.downloadUrl(ACQ_TOOL_RELEASE_URL, `akis-edinim-win-${ACQ_TOOL_VERSION}.zip`);
     showToast(
       `Edinim ${ACQ_TOOL_VERSION} indiriliyor. Zip'i yeni bir klasöre açın; BASLAT.bat yönetici iznini kendisi ister.`
     );
@@ -14300,12 +14225,7 @@ async function downloadLegacyAcquisitionTool() {
       zip.file(name, acquisitionToolFileContent(name, await res.text()));
     }
     const blob = await zip.generateAsync({ type: 'blob' });
-    const a = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    a.href = url;
-    a.download = `akis-edinme-araci-${ACQ_TOOL_LEGACY_VERSION}.zip`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    platform.downloadBlob(blob, `akis-edinme-araci-${ACQ_TOOL_LEGACY_VERSION}.zip`);
     showToast(
       `Eski Edinim ${ACQ_TOOL_LEGACY_VERSION} indirildi. Yeni araç için “Edinme aracını indir” kullanın.`
     );
@@ -22329,14 +22249,8 @@ function safeName(s) {
   );
 }
 function downloadBlob(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 3000);
+  // v2.506 — İndirme platform adaptöründedir (tarayıcı bugün, masaüstü yarın).
+  platform.downloadBlob(blob, name);
 }
 function udfAttr(v = '') {
   return String(v)
@@ -24400,7 +24314,7 @@ async function copyNotebookText(id) {
   const e = notebookEntryById(c, id);
   if (!e) return;
   try {
-    await navigator.clipboard.writeText(e.text);
+    await platform.clipboardWrite(e.text);
     showToast('Not metni panoya kopyalandı.');
   } catch (err) {
     showToast('Kopyalama başarısız: metni seçip elle kopyalayın.');
@@ -27690,8 +27604,7 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
   $('#paragraphCopy')?.addEventListener('click', async () => {
     const text = paragraphDlg?.dataset?.copyText || '';
     try {
-      if (!navigator.clipboard?.writeText) throw new Error('pano yok');
-      await navigator.clipboard.writeText(text);
+      await platform.clipboardWrite(text);
       showToast('Paragraf metni panoya kopyalandı.');
     } catch (e) {
       showToast('Panoya kopyalanamadı; metni seçip elle kopyalayın.');
@@ -28192,8 +28105,8 @@ function renderStorage(scan) {
 let usageInfo = { usage: 0, quota: 0, modelBytes: 0 };
 async function refreshUsage() {
   try {
-    if (!navigator.storage || !navigator.storage.estimate) return;
-    const e = await navigator.storage.estimate();
+    const e = await storage.estimate();
+    if (!e) return;
     usageInfo = { usage: e.usage || 0, quota: e.quota || 0, modelBytes: usageInfo.modelBytes || 0 };
     renderUsage();
   } catch (e) {}
@@ -28626,6 +28539,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.506': {
+    title: 'Depolama ve platform adaptörü',
+    body:
+      'Dava verisi, ses dosyaları, dosya indirme, pano ve kota okuma tek bir adaptör katmanından geçer. Tarayıcıda davranış aynıdır: IndexedDB ve localStorage göçü korunur, indirilen dosyalar aynı adla iner, pano ve bildirimler aynı çalışır. Görünür ekran değişmez; bu adım masaüstü sürümünün aynı çekirdeği kullanmasını hazırlar.'
+  },
   '2.505': {
     title: 'Rapor araç çubuğu gruplandı',
     body:

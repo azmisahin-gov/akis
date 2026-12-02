@@ -37,17 +37,25 @@ const reportModel = await import(path.join(ROOT, 'assets/report-model.js'));
 const helpContent = await import(path.join(ROOT, 'assets/help-content.js'));
 const views = await import(path.join(ROOT, 'assets/views.js'));
 const commands = await import(path.join(ROOT, 'assets/commands.js'));
+const storageMod = await import(path.join(ROOT, 'assets/storage/index.js'));
+const platformMod = await import(path.join(ROOT, 'assets/platform/index.js'));
 
 const source = fs.readFileSync(APP, 'utf8');
 const inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, (_m, names, spec) => {
-    const file = (spec.match(/([^/]+\.js)/) || [])[1];
+    const file = spec.includes('storage/index.js')
+      ? 'storage/index.js'
+      : spec.includes('platform/index.js')
+        ? 'platform/index.js'
+        : (spec.match(/([^/]+\.js)/) || [])[1];
     const target = {
       'schema.js': '__schema',
       'report-model.js': '__reportModel',
       'help-content.js': '__helpContent',
       'views.js': '__views',
-      'commands.js': '__commands'
+      'commands.js': '__commands',
+      'storage/index.js': '__storage',
+      'platform/index.js': '__platform'
     }[file];
     if (!target) return _m;
     const list = names.split(',').map((n) => n.trim()).filter(Boolean);
@@ -59,7 +67,7 @@ let code = inlineImports(source)
 code += '\n;globalThis.__dump={ REPORT_TEXT, LETTER_TEXT, DEFAULT_METHOD, APP_VERSION, TEXT_DEFAULT_ITEMS };';
 const sandbox = {
   __schema: schema, __reportModel: reportModel, __helpContent: helpContent,
-  __views: views, __commands: commands, console, document: documentStub,
+  __views: views, __commands: commands, __storage: storageMod, __platform: platformMod, console, document: documentStub,
   localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },
