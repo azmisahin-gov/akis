@@ -22,6 +22,7 @@
 | 10 | Ekran görüntüleri | **GEÇTİ** — 24/24 hücre üretildi; temizlik öncesi/sonrası bayt bayt aynı |
 | 11 | Sürüm zinciri | **GEÇTİ** — `APP_VERSION`, `index.html` beş `?v=`, `version.json`, CHANGELOG, YOL_HARITASI |
 | 12 | **Kullanıcı onayı** | **GEÇTİ** — kullanıcı onayı alındı (2026-12-02) |
+| 13 | Canlı yayın doğrulaması | **GEÇTİ** — Pages `built`; canlı `version.json` = **2.516**; `index.html` beş `?v=2.516` |
 
 ## 2. Ölçüm matrisi (24 hücre)
 
