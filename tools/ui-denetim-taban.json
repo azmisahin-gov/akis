@@ -1,23 +1,13 @@
 {
-  "version": "2.508",
-  "note": "v2.508 UI denetimi tabanı — bu listede olmayan yeni bulgu regresyon sayılır.",
+  "version": "2.509",
+  "note": "v2.509 UI denetimi tabanı — bu listede olmayan yeni bulgu regresyon sayılır.",
   "ids": [
-    "olcum:case@1024:adsiz-kontrol",
-    "olcum:case@1024:erisilemez",
-    "olcum:case@1024:kirpma",
     "olcum:case@1024:th-scope",
-    "olcum:case@1440:adsiz-kontrol",
-    "olcum:case@1440:erisilemez",
-    "olcum:case@1440:kirpma",
     "olcum:case@1440:kucuk-yazi",
     "olcum:case@1440:th-scope",
-    "olcum:case@360:adsiz-kontrol",
-    "olcum:case@360:ekran-disi",
-    "olcum:case@360:kirpma",
     "olcum:case@360:kucuk-hedef",
     "olcum:case@360:kucuk-yazi",
     "olcum:case@360:th-scope",
-    "olcum:case@720:adsiz-kontrol",
     "olcum:case@720:th-scope",
     "olcum:evidence@1024:th-scope",
     "olcum:evidence@1440:kucuk-yazi",
@@ -36,9 +26,7 @@
     "olcum:process@360:kucuk-yazi",
     "olcum:process@360:th-scope",
     "olcum:process@720:th-scope",
-    "olcum:report@1024:adsiz-kontrol",
     "olcum:report@1024:th-scope",
-    "olcum:report@1440:adsiz-kontrol",
     "olcum:report@1440:kucuk-yazi",
     "olcum:report@1440:th-scope",
     "olcum:report@360:kucuk-hedef",
@@ -60,7 +48,6 @@
     "olcum:review@360:th-scope",
     "olcum:review@720:kesik-metin",
     "olcum:review@720:kirpma",
-    "olcum:review@720:th-scope",
-    "statik:button-type"
+    "olcum:review@720:th-scope"
   ]
 }

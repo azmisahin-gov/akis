@@ -1,8 +1,8 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.508 kabuk/gezinme düzeltmeleri uygulandı.** Ölçüm v2.507'de
-> yapıldı; F2, F8 ve F9 v2.508'de kapandı. Kalan bulgular v2.509+ aşamalarında
-> düzeltilir.
+> **Durum:** **v2.509 form düzeltmeleri uygulandı.** Ölçüm v2.507'de yapıldı;
+> F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da kapandı. Kalan bulgular
+> v2.510+ aşamalarında düzeltilir.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -32,17 +32,17 @@ v2.508 sonrası 360 px'te **kabuk temizdir**; kalan 360 ✗'leri Dosya (F3) ve
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Kabuk: ray + üst şerit + durum çubuğu | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F2/F8/F9 v2.508 |
 | 2 | Özet | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
-| 3 | Dosya: künye/taraflar/görev | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | **açık** | F1, F3, F7 |
-| 4 | Dosya: bilirkişi/ekip/kişiler | ✗ | ✗ | ✓ | ✗ | ✓ | ✗ | **açık** | F1, F3, F7 |
-| 5 | Dosya: kapsam + fizikî dosya + arşiv | ✗ | ✗ | ✓ | ✗ | ✓ | ✓ | **açık** | F1: alt bölümler erişilemez |
+| 3 | Dosya: künye/taraflar/görev | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F1/F3/F7 v2.509 |
+| 4 | Dosya: bilirkişi/ekip/kişiler | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F1/F3/F7 v2.509 |
+| 5 | Dosya: kapsam + fizikî dosya + arşiv | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F1/F5 v2.509: alt bölümler erişilebilir |
 | 6 | Deliller: kaynak kartları | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 7 | Deliller: envanter + edinim/bütünlük | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 8 | İnceleme: kayıt listesi + oynatıcı | ✗ | ✗ | ✗ | ✗ | ✓ | ✓ | **açık** | F10; 360: F4 |
 | 9 | İnceleme: deşifre editörü + bölüm listesi | ✓ | ✓ | ✓ | ✗ | ✓ | ✓ | açık | 360: araç çubuğu taşması (F4) |
 | 10 | İnceleme: konuşmacılar + ölçümler | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 11 | İnceleme: sorular | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
-| 12 | Rapor: araç çubuğu + iskelet | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F6, F14 |
-| 13 | Rapor: A4 önizleme + bölüm düzenleyici | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F6, F14 |
+| 12 | Rapor: araç çubuğu + iskelet | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F14 (`th scope`) |
+| 13 | Rapor: A4 önizleme + bölüm düzenleyici | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F14 (`th scope`) |
 | 14 | Rapor: ayarlar + revizyon | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı ölçüldü; açık hâli v2.512 |
 | 15 | Üst yazı + teslim | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı; açık hâli v2.512 |
 | 16 | Süreç haritası | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
@@ -80,14 +80,8 @@ okuyucu oturumu v2.514'te yapılacaktır.
 
 | # | Bulgu | Önem | Kanıt (dosya/ölçüm) | Öneri | Hedef | Durum |
 |---|---|---|---|---|---|---|
-| F1 | **Dosya sayfası 1440/1024'te kaydırılamıyor.** 6,4 bin px formun yalnız ilk ~800 px'i erişilebilir; Kapsam, Fizikî dosya ve Arşiv bölümleri açılamıyor. | **E** | `#view-case`: `overflow:hidden`, içerik 6419 px / kap 804 px (1440), 6509/618 (1024); tekerlek `deltaY=600` → `scrollTop` 0. `.main-area > .view.active { overflow:hidden }` (min-width 901). | v2.129 "tek kaydırma" kuralını bozmadan aktif görünüme kaydırma ver (`overflow-y:auto`) **veya** Dosya sayfasını bölüm bölüm göster (seçili bölüm + bölüm navı). | v2.509 | açık |
-| F3 | **360 px'te Dosya "Ekip/Kişiler" alanları kesik.** 15 öğe 400 px genişlikte; sağ 40 px görünmüyor. | **E** | `#teamList .team-who label.seg-field` `right=400`; `select#whoEditingSelect` `right=400`. | Dar ekranda tek sütun; `min-width:0`; ızgara sütunlarını `1fr` yap. | v2.509 | açık |
 | F4 | **360 px'te İnceleme araçları ekran dışında.** Kayıt başlığı eylemleri (Yeniden çözümle/Bölüm/Kaldır) ve deşifre araç çubuğu sağa taşıyor. | **E** | 5 öğe; `button.mini-button.primary` `right=433`, ikinci düğme `right=504`; `card-tab` `right=459`. | Araç çubuklarını sarmalı/taşma menüsü; 360'ta ikincil araçları "…" altına al. | v2.510 | açık |
-| F5 | Dosya sayfası içeriği sessizce kırpılıyor (F1'in kabı). | U | `#view-case` `overflow:hidden`, 6419/804. | F1 ile birlikte çözülür. | v2.509 | açık |
-| F6 | **Rapor bölüm iskeletindeki 27 onay kutusu etiketsiz.** Ekran okuyucu "onay kutusu" der, bölüm adını okumaz. | U | `#reportSections .rsec-row span.rsec-item > input`; `aria-label`/`label` yok. | Onay kutusuna `aria-label` (bölüm başlığı) veya `<label>` sarmalı. | v2.509 | açık |
-| F7 | **Dosya "Kişiler" kartındaki 4 metin alanı etiketsiz.** | U | `#casePersonsPanel .person-card .seg-field > input` (4). | Görünür etiket veya `aria-label`; `aria-describedby` ile ipucu. | v2.509 | açık |
 | F10 | **İnceleme kayıt çipinde durum metni kesiliyor.** "İnceleme bekliyor" → "İnceleme bekli…" (üç nokta). | U | `span.mc-state`: `scrollWidth 98 > clientWidth 89`; dört genişlikte. | Çipi genişlet veya durumu ikon+başlıkla ver; kesme yerine sar. | v2.510 | açık |
-| F11 | **72 `<button>` `type` taşımıyor.** Form içinde varsayılan `submit` olur; ileride form sarmalı eklenirse sayfa yenilenir. | İ | `index.html` 141 düğme; 72'sinde `type` yok. | `type="button"` ekle (form gönderenler hariç). | v2.509 | açık |
 | F12 | **12 px altı yazı yoğun.** En çok Rapor'da. | İ | 1440: Rapor 106, İnceleme 67, Dosya 42, Süreç 14, Deliller 11, Özet 8 öğe. | Tasarım tokenında en küçük yazıyı 12 px'e çek; yoğun listede 13 px. | v2.514 | açık |
 | F13 | **24 px altı dokunma hedefi.** | İ | 1440: Dosya 51, İnceleme 44, Rapor 126; 360: Dosya 50, İnceleme 43. | Simge düğmelerinde en az 24×24 (tercihen 32); `mini-button` pedini büyüt. | v2.514 | açık |
 | F14 | **`<th scope>` eksik.** | İ | Rapor 101, İnceleme 8, Dosya 4, Deliller 4 başlık. | Tablo üreticilerinde `scope="col"`/`scope="row"`. | v2.511 | açık |
@@ -102,6 +96,11 @@ okuyucu oturumu v2.514'te yapılacaktır.
 | F2 | **360 px'te kabuk yatay taşıyordu.** Üst şerit 442 px; `#helpBtn`, `#focusModeBtn`, `#topEyebrow` ekran dışında; `main-area` `scrollWidth 442 / clientWidth 360`. | v2.508 | `reading-layer.css` dar ekran bloğu: `.top-left` sarar, `.top-title h1` `white-space: normal`, `.top-actions` tam satır, `.rail .nav-item` 40 px / `.rail-btn` 30 px (≤380: 34/28), `.rail-nav` kaydırma güvenliği. Ölçüm: ray 262 + 88 = 360'a sığar; `rail-nav` `262/262`; `main-area` `360/360`; 360'ta taşan öğe **0**. |
 | F8 | **Aktif görünüm `aria-current` taşımıyordu.** | v2.508 | `railButtonHtml` `aria-current="page"` üretir; `switchView` aktif düğmeye ekler, diğerlerinden kaldırır; `index.html` yedek rayında da var. Ölçüm: `.nav-item.active[aria-current="page"]`. |
 | F9 | **Sürüm düğmesinde görünür odak halkası yoktu** (`outline:none`, yalnız renk). | v2.508 | `.rail .version:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }`. Ölçüm: `noRing` 1 → **0**. |
+| F1/F5 | **Dosya sayfası 1440/1024'te kaydırılamıyordu**; 6,4 bin px formun yalnız ilk ~800 px'i erişilebilirdi. | v2.509 | `@media (min-width: 901px) { #view-case { overflow-y: auto; overscroll-behavior: contain; } }`. Ölçüm: içerik 6419 px / kap 804 px; `scrollReachable: true`; 1440/1024/720'de kırpma **0**. |
+| F3 | **360 px'te Dosya ekip/kişi alanları kesiliyordu** (400 px, 15 öğe). | v2.509 | `#teamList { grid-template-columns: minmax(0, 1fr) }`; `.team-who`/`.team-card`/`.seg-row2`/`.seg-field` `min-width: 0`; `select`/`input` `max-width: 100%`; ≤640 px'te `.seg-row2` tek sütun. Ölçüm: alanlar 278 px, 360'a sığar; taşan öğe **0**. |
+| F6 | **Rapor bölüm iskeletindeki 27 onay kutusu etiketsizdi.** | v2.509 | Onay kutusuna `aria-label` (bölüm başlığı). Ölçüm: etiketsiz kontrol 27 → **0**. |
+| F7 | **Dosya "Kişiler" kartındaki 4 metin alanı etiketsizdi.** | v2.509 | İki kişi kartı üreticisinde kod/etiket/rol/cinsiyet/yaş/not alanlarına `aria-label`. Ölçüm: etiketsiz kontrol 4 → **0**. |
+| F11 | **72 `<button>` `type` taşımıyordu.** | v2.509 | `index.html` düğmelerine `type="button"`. Ölçüm: `type`'sız düğme 72 → **0**. |
 
 ## 6. Ölçüm matrisi (dolu dosya, v2.508 sonrası)
 
@@ -112,30 +111,30 @@ Değerler: yatay taşma px · taşan öğe · kırpılan kap · kesik metin ·
 |---|---|---|---|---|---|---|---|---|---|
 | Özet | 1440 | 0 | 0 | 0 | 0 | 3 | 8 | 0 | 0 |
 | Özet | 360 | 0 | 0 | 0 | 0 | 2 | 7 | 0 | 0 |
-| Dosya | 1440 | 0 | 0 | 1 | 0 | 51 | 42 | 4 | 4 |
-| Dosya | 1024 | 0 | 0 | 1 | 0 | 51 | 42 | 4 | 4 |
-| Dosya | 720 | 0 | 0 | 0 | 0 | 51 | 42 | 4 | 4 |
-| Dosya | 360 | 0¹ | 15 | 1¹ | 0 | 50 | 41 | 4 | 4 |
+| Dosya | 1440 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
+| Dosya | 1024 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
+| Dosya | 720 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
+| Dosya | 360 | 0 | 0 | 0 | 0 | 50 | 41 | 0 | 4 |
 | Deliller | 1440 | 0 | 0 | 0 | 0 | 2 | 11 | 0 | 4 |
 | Deliller | 360 | 0 | 0 | 0 | 0 | 1 | 10 | 0 | 4 |
 | İnceleme | 1440 | 0 | 0 | 1 | 1 | 44 | 67 | 0 | 8 |
 | İnceleme | 1024 | 0 | 0 | 1 | 1 | 37 | 67 | 0 | 8 |
 | İnceleme | 720 | 0 | 0 | 1 | 1 | 44 | 67 | 0 | 8 |
 | İnceleme | 360 | 0¹ | 5 | 2¹ | 1 | 43 | 66 | 0 | 8 |
-| Rapor | 1440 | 0 | 0 | 0 | 0 | 126 | 106 | 27 | 101 |
-| Rapor | 1024 | 0 | 0 | 0 | 0 | 120 | 106 | 27 | 101 |
+| Rapor | 1440 | 0 | 0 | 0 | 0 | 126 | 106 | 0 | 101 |
+| Rapor | 1024 | 0 | 0 | 0 | 0 | 120 | 106 | 0 | 101 |
 | Rapor | 720 | 0 | 0 | 0 | 0 | 4 | 11 | 0 | 101 |
 | Rapor | 360 | 0 | 0 | 0 | 0 | 3 | 10 | 0 | 101 |
 | Süreç | 1440 | 0 | 0 | 0 | 0 | 2 | 14 | 0 | 101² |
 | Süreç | 360 | 0 | 0 | 0 | 0 | 1 | 13 | 0 | 101² |
 
-¹ 360 px'te kabuk değil, **Dosya/İnceleme içeriği** `main-area`yı genişletiyor
-(F3/F4). Kabuk 360'a sığar (`main-area` 360/360, Özet/Deliller/Rapor/Süreç'te
-kırpma 0).
+¹ 360 px'te yalnız **İnceleme** içeriği `main-area`yı genişletiyor (F4).
+Dosya, Özet, Deliller, Rapor ve Süreç 360'ta tamamen temizdir.
 ² Süreç görünümünde tablo yok; sayım gizli Rapor DOM'undan gelir (bkz. §7).
 
 **Temiz ölçümler:** 1440/1024/720'de **hiçbir görünümde yatay sayfa taşması
-yok** (0 px). 360 px'te Özet, Deliller, Rapor ve Süreç **tamamen temizdir**.
+yok** (0 px). 360 px'te **Dosya**, Özet, Deliller, Rapor ve Süreç **tamamen
+temizdir**; yalnız İnceleme'de araç taşması (F4) ve çip kesmesi (F10) kaldı.
 
 ## 7. Klavye, katman ve bütçeler
 
@@ -148,8 +147,9 @@ yok** (0 px). 360 px'te Özet, Deliller, Rapor ve Süreç **tamamen temizdir**.
 | `#helpDialog` adı | "Çalışma ve raporlama sınırları" |
 | Odak tuzağı | 25 Tab'da kaçak yok (tarayıcı sarmalama sentinel'i kabul edildi) |
 | Esc + geri odak | Diyalog kapandı, odak `#helpBtn`'e döndü |
-| CSS bütçesi | `overflow:hidden` 81 · sabit `height` 103 · `!important` 113 · kural 2549 |
-| Statik DOM | 141 düğme · 63 form alanı · 16 diyalog · 72 `type`'sız düğme |
+| CSS bütçesi | `overflow:hidden` 82 · sabit `height` 103 · `!important` 113 · kural 2561 |
+| Statik DOM | 141 düğme · 63 form alanı · 16 diyalog · **0** `type`'sız düğme |
+| Dosya kaydırma | **çalışıyor** (`#view-case` `overflow-y:auto`; 6419/804, `scrollReachable: true`) |
 
 > Süreç görünümünde `th` sayısının 101 çıkması ölçüm hatası değildir: Rapor
 > görünümü `display:none` olsa da DOM'da durur ve `th`'ler `scope` taşımaz.
@@ -157,18 +157,16 @@ yok** (0 px). 360 px'te Özet, Deliller, Rapor ve Süreç **tamamen temizdir**.
 
 ## 8. v2.509+ öncelik sırası
 
-1. **v2.509 — Formlar:** F1/F5 (Dosya kaydırma), F3 (ekip alanları),
-   F6/F7 (etiketsiz alanlar), F11 (`button type`). Kabul: tüm alanlar
-   kaydedilir; etiketsiz alan yok; veri kaybı yok.
-2. **v2.510 — Deliller/İnceleme:** F4 (araç çubuğu taşması), F10 (çip kesmesi).
-3. **v2.511 — Rapor:** F14 (`th scope`), rapor tablosu `scope` üretimi.
-4. **v2.512 — Katmanlar:** kalan 15 diyalog + 6 çekmece; odak tuzağı, Esc,
+1. **v2.510 — Deliller/İnceleme:** F4 (360 araç çubuğu taşması), F10 (çip
+   kesmesi). Kabul: 360'ta İnceleme temiz; oynatıcı ve deşifre klavye erişilebilir.
+2. **v2.511 — Rapor:** F14 (`th scope`), rapor tablosu `scope` üretimi.
+3. **v2.512 — Katmanlar:** kalan 15 diyalog + 6 çekmece; odak tuzağı, Esc,
    geri odak, arka plan kaydırma kilidi.
-5. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
-6. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
+4. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
+5. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
    kontrast, `prefers-reduced-motion`, üç tema.
-7. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
-8. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
+6. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
+7. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
 
 ## 9. Doğrulama komutları
 
@@ -177,10 +175,10 @@ bash tools/test.sh
 node tools/ui-denetim.mjs --statik          # tarayıcısız hızlı denetim
 node tools/ui-denetim.mjs                   # statik + gerçek Chromium
 node tools/ui-denetim.mjs --ekran           # ekran görüntüleri (.agent_tmp/ui-denetim)
-node tools/ui-denetim.mjs --kati            # v2.508 tabanına göre regresyon kapısı
+node tools/ui-denetim.mjs --kati            # v2.509 tabanına göre regresyon kapısı
 ```
 
-`tools/ui-denetim-taban.json` v2.508'de ölçülen 60 bulgu kimliğini taşır.
+`tools/ui-denetim-taban.json` v2.509'da ölçülen 47 bulgu kimliğini taşır.
 Düzeltmeler ilerledikçe bu liste **kısalır**; yeni kimlik çıkarsa regresyon var
 demektir.
 

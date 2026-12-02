@@ -5432,3 +5432,35 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   .rail .nav-item { width: 34px; height: 40px; }
   .rail-btn { width: 28px; height: 28px; }
 }
+
+
+/* ============================================================================
+   v2.509 — Form yerleşimi: Dosya sayfası kaydırılır, ekip alanları taşmaz
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.507, tools/ui-denetim.mjs):
+     Dosya 1440: #view-case overflow:hidden, içerik 6419 px / kap 804 px;
+       tekerlek deltaY=600 → scrollTop 0 (alt bölümler erişilemez).
+     Dosya 360: #teamList kolonu 372 px (kap 304 px); .team-who/team-card
+       sağ kenarı 400 px → 40 px kesik.
+   NEDEN: #view-case için kaydırma kuralı yok; #teamList grid kolonu
+   min-content (select seçenek metni) ile şişiyor.
+   KURAL: Dosya formu masaüstünde kendi içinde kayar (diğer görünümler gibi);
+   dar ekranda ekip alanları tek sütun ve min-width:0 ile sığar.
+   ============================================================================ */
+@media (min-width: 901px) {
+  #view-case { overflow-y: auto; overscroll-behavior: contain; }
+}
+#teamList { grid-template-columns: minmax(0, 1fr); }
+#teamList .team-who,
+#teamList .team-card { min-width: 0; }
+#teamList .team-card .seg-row2 { min-width: 0; }
+#teamList .seg-field { min-width: 0; }
+#teamList select,
+#teamList input { min-width: 0; max-width: 100%; }
+@media (max-width: 640px) {
+  #teamList .team-card .seg-row2 { grid-template-columns: 1fr; }
+  #view-case .seg-row2 { grid-template-columns: 1fr; }
+  #view-case .seg-field { min-width: 0; }
+  #view-case select,
+  #view-case input { min-width: 0; max-width: 100%; }
+}

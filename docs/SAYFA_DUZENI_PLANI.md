@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.508 uygulandı** (kabuk ve gezinme). Ana odak **mevcut web
-> sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği ve
-> sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
+> **Durum:** **v2.509 uygulandı** (formlar ve veri girişi). Ana odak **mevcut
+> web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği
+> ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
 > bu turun kapsamında değildir. Bulgular `docs/UI_DENETIMI.md`; sıradaki adım
-> **v2.509 formlar ve veri girişi**.
+> **v2.510 Deliller ve İnceleme çalışma alanları**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -439,7 +439,7 @@ sonrakine geçilmez.
 | **v2.506** | Platform + depolama adaptörü (TAMAMLANDI) | Görünür değişiklik yok | Orta |
 | **v2.507** | UI envanteri ve ölçümü (TAMAMLANDI) | Görünür değişiklik yok; denetim raporu | Düşük |
 | **v2.508** | Kabuk ve gezinme (TAMAMLANDI) | 360 px taşması, `aria-current`, odak halkası | Düşük-orta |
-| **v2.509** | Formlar ve veri girişi | Dosya/kapsam/soru/rapor alanları; etiket, hata, autosave | Orta |
+| **v2.509** | Formlar ve veri girişi (TAMAMLANDI) | Dosya kaydırma, ekip alanları, etiketler, `button type` | Orta |
 | **v2.510** | Deliller ve İnceleme çalışma alanları | Kaynak/envanter, kayıt listesi, oynatıcı, deşifre, konuşmacı, ölçüm | Orta-yüksek |
 | **v2.511** | Rapor ve çıktı yüzeyi | Araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı | Orta |
 | **v2.512** | Diyalog, çekmece ve katmanlar | Odak tuzağı, Esc, geri odak, mobil tam ekran | Orta |
@@ -546,7 +546,12 @@ halkası) kapandı. `duzen-testi` 3, `tasarim-testi` 5 yeni kontrol kazandı.
 - **Kabul:** Her görünüm erişilebilir; Tab sırası mantıklı; mobilde yatay
   taşma yok; ray/başlık/aria aynı kaynaktan.
 
-### v2.509 — Formlar ve veri girişi
+### v2.509 — Formlar ve veri girişi (TAMAMLANDI)
+
+**Sonuç:** F1/F5 (Dosya kaydırma), F3 (360 px ekip alanları), F6/F7 (etiketsiz
+kontroller), F11 (`button type`) kapandı. `duzen-testi` 5, `tasarim-testi` 4
+yeni kontrol kazandı. Ölçüm: Dosya dört genişlikte temiz; etiketsiz kontrol
+31 → 0. Bulgular 60 → 47.
 
 - Dosya formu, kapsam, sorular, rapor ayarları, teslim alanları.
 - Her alan: görünür etiket, ipucu, hata metni, `aria-describedby`; Enter/Esc

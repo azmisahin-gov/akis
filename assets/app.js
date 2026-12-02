@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.508';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.508';
-import { HELP_HTML } from './help-content.js?v=2.508';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.508';
-import { COMMANDS, commandById } from './commands.js?v=2.508';
-import { createStorage } from './storage/index.js?v=2.508';
-import { createPlatform } from './platform/index.js?v=2.508';
+} from './schema.js?v=2.509';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.509';
+import { HELP_HTML } from './help-content.js?v=2.509';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.509';
+import { COMMANDS, commandById } from './commands.js?v=2.509';
+import { createStorage } from './storage/index.js?v=2.509';
+import { createPlatform } from './platform/index.js?v=2.509';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.508';
+const APP_VERSION = '2.509';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7695,9 +7695,9 @@ function casePersonsPanelHtml(c) {
       const links = linksOf(p.id);
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(p.code || '')}${p.code ? ' · ' : ''}${esc(p.label || 'Etiketsiz')}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Kişi kaydını siler; bağlı konuşmacı etiketleri ve bölümler KORUNUR.">Sil</button></div>
-      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı"></div></div>
-      <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender">${genderOpts(p.gender)}</select></div></div>
-      <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi"></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1" aria-label="Kişi kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender" aria-label="Cinsiyet">${genderOpts(p.gender)}</select></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40" aria-label="Yaş aralığı"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi" aria-label="Not"></div></div>
       <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>elle eşleştirme</b></small></div>`;
     })
     .join('');
@@ -7860,16 +7860,16 @@ function speakersPanelHtml(m) {
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(personName(p))}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Bu dosya geneli kişiyi siler; ona bağlı konuşmacı etiketleri ve bölümler KORUNUR, yalnız eşleştirme kaldırılır.">Sil</button></div>
       <div class="seg-row2">
-        <div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır."></div>
-        <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı"></div>
+        <div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır." aria-label="Kişi kodu"></div>
+        <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div>
       </div>
       <div class="seg-row2">
-        <div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role">${roleOptions(p.role)}</select></div>
-        <div class="seg-field"><label>Cinsiyet (uzman beyanı)</label><select data-person="${esc(p.id)}" data-person-key="gender">${genderOptions(p.gender)}</select></div>
+        <div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOptions(p.role)}</select></div>
+        <div class="seg-field"><label>Cinsiyet (uzman beyanı)</label><select data-person="${esc(p.id)}" data-person-key="gender" aria-label="Cinsiyet (uzman beyanı)">${genderOptions(p.gender)}</select></div>
       </div>
       <div class="seg-row2">
-        <div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="Örn. 30-40"></div>
-        <div class="seg-field"><label>Not / gözlem</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="Örn. aksanlı, kısık ses"></div>
+        <div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="Örn. 30-40" aria-label="Yaş aralığı"></div>
+        <div class="seg-field"><label>Not / gözlem</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="Örn. aksanlı, kısık ses" aria-label="Not / gözlem"></div>
       </div>
       <small>${links.length} kayıt: ${esc(linkText)} · <b>elle eşleştirme</b></small>
     </div>`;
@@ -17740,7 +17740,7 @@ function renderReportSections(c) {
     const inner = editing
       ? label
       : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git${esc(groupTip)}">${label}</button>`;
-    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
+    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
   };
   syncReportOutlineControls();
   // v2.377 — TEK DÜZ LİSTE: her bölüm tek listede (gövde + eke taşınanlar). Eke
@@ -28549,6 +28549,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.509': {
+    title: 'Formlar ve veri girişi',
+    body:
+      'Dosya sayfası masaüstünde artık kaydırılıyor; formun altındaki Kapsam, Fizikî dosya ve Arşiv bölümlerine ulaşılabiliyor. 360 px genişlikte Dosya formu tek sütuna iniyor; ekip, kişi ve fizikî dosya alanları taşmıyor. Rapor bölüm onay kutuları ve Dosya kişi alanları ekran okuyucuda adlarıyla okunuyor. Tüm düğmelerde type="button" var; form içinde yanlışlıkla sayfa yenilenmez. Masaüstü görünümü, rapor metinleri ve üç çıktı değişmez.'
+  },
   '2.508': {
     title: 'Kabuk ve gezinme sağlamlaştırma',
     body:

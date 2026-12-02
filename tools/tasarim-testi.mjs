@@ -3445,5 +3445,26 @@ console.log('\n[2do] Dar ekran kabuğu ve odak halkası (v2.508)');
   check('ray navigasyonu yatay kaydırma güvenliği taşır', /\.rail-nav\s*\{[^}]*overflow-x:\s*auto/.test(mobile));
 }
 
+console.log('\n[2dp] Form yerleşimi ve dar ekran (v2.509)');
+{
+  const layer = read('assets/reading-layer.css');
+  const marker = layer.indexOf('v2.509 — Form yerleşimi');
+  const block = marker > -1 ? layer.slice(marker, marker + 1600) : '';
+  check('form yerleşim bloğu var', marker > -1);
+  check(
+    'dar ekranda ekip alanları tek sütun',
+    /@media \(max-width: 640px\)[\s\S]{0,500}#teamList \.team-card \.seg-row2\s*\{[^}]*grid-template-columns:\s*1fr/.test(block)
+  );
+  check(
+    'ekip alanları taşmaz',
+    /#teamList \.seg-field\s*\{[^}]*min-width:\s*0/.test(block) && /#teamList select,[\s\S]{0,80}max-width:\s*100%/.test(block)
+  );
+  check(
+    'Dosya formu dar ekranda tek sütun',
+    /#view-case \.seg-row2\s*\{[^}]*grid-template-columns:\s*1fr/.test(block) &&
+      /#view-case select,[\s\S]{0,80}max-width:\s*100%/.test(block)
+  );
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

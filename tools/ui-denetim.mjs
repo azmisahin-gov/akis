@@ -425,7 +425,9 @@ const MEASURE_JS = `(() => {
     docOverflowX: Math.max(0, document.documentElement.scrollWidth - vw),
     bodyOverflowX: Math.max(0, document.body.scrollWidth - vw),
     clipped: [], truncated: [], offscreen: [], smallTargets: [],
-    tinyText: 0, controls: 0, thNoScope: 0, compactTargets: 0
+    tinyText: 0, controls: 0, thNoScope: 0, compactTargets: 0,
+    viewScroll: active ? { sh: active.scrollHeight, ch: active.clientHeight, oy: getComputedStyle(active).overflowY } : null,
+    mainScroll: (() => { const ma = document.querySelector('.main-area'); return ma ? { sh: ma.scrollHeight, ch: ma.clientHeight, oy: getComputedStyle(ma).overflowY } : null; })()
   };
   const seen = new Set();
   for (const el of [scope, ...scope.querySelectorAll('*')]) {
@@ -688,14 +690,28 @@ async function runBrowser(report) {
       // içerik taşması yetmez; tekerlek/kaydırma ile içeriğe ulaşılabiliyorsa
       // kırpma değildir. Bu ayrım v2.507'nin ana bulgusudur.
       const tallView = m.clipped.find((c) => /^section#view-/.test(c.p) && c.y);
-      if (tallView) {
+      const vs = m.viewScroll;
+      const ms = m.mainScroll;
+      // İçerik kabından uzunsa kaydırma YOLU olmalı: ya kabın kendisi
+      // (`overflow:auto`) ya da ana alan kaydırır. Stil kaydırmayı zaten
+      // söylüyorsa tekerlek denemesi gerekmez (imleç iç kaydırıcıya denk
+      // gelebilir); yalnız `hidden/clip` şüphesinde tekerlek denenir.
+      const styleScroll = (vs && /(auto|scroll)/.test(vs.oy)) || (ms && /(auto|scroll)/.test(ms.oy));
+      const needsScroll = !!vs && vs.sh > vs.ch + 8;
+      if (styleScroll && needsScroll) m.scrollReachable = true;
+      if (!styleScroll && (tallView || needsScroll)) {
         const before = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
         await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(w / 2), y: Math.round(h / 2), deltaX: 0, deltaY: 600 });
         await sleep(250);
         const after = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
         const moved = after.v > before.v || after.ma > before.ma || after.doc > before.doc;
         m.scrollReachable = moved;
-        if (!moved) add(`olcum:${cell}:erisilemez`, 'E', 'Yerleşim', 'Uzun sayfa içeriği kaydırılamıyor; alt bölümler erişilemez', `${tallView.p}: içerik ${tallView.sh}px, kap ${tallView.ch}px, tekerlek kaydırmıyor`);
+        if (!moved) {
+          const detail = tallView
+            ? `${tallView.p}: içerik ${tallView.sh}px, kap ${tallView.ch}px, tekerlek kaydırmıyor`
+            : `#${m.view}: içerik ${vs.sh}px, kap ${vs.ch}px, overflow-y ${vs.oy}, tekerlek kaydırmıyor`;
+          add(`olcum:${cell}:erisilemez`, 'E', 'Yerleşim', 'Uzun sayfa içeriği kaydırılamıyor; alt bölümler erişilemez', detail);
+        }
       }
 
       if (m.docOverflowX > 1) add(`olcum:${cell}:yatay-tasma`, 'E', 'Yerleşim', 'Sayfada yatay taşma var', `${m.docOverflowX}px (${w}px)`);

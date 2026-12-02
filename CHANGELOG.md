@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.508.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.509.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.509 — Formlar ve veri girişi
+
+**KULLANICI NE GÖRECEK:** **Dosya sayfası masaüstünde artık kaydırılıyor.** Formun altındaki **Kapsam**, **Fizikî dosya** ve **Arşiv** bölümlerine ulaşılabiliyor (önceden yalnız ilk ~800 px görünüyordu). **360 px'te Dosya formu tek sütuna** iniyor; ekip, kişi ve fizikî dosya alanları sağdan kesilmiyor. **Rapor bölüm onay kutuları** ve **Dosya kişi alanları** ekran okuyucuda adlarıyla okunuyor. Tüm düğmelerde `type="button"` var; form içinde yanlışlıkla sayfa yenilenmez. Masaüstü görünümü, rapor metinleri ve üç çıktı değişmez.
+
+- **F1/F5 — Dosya kaydırma (E):** `#view-case` için masaüstünde (`min-width: 901px`) `overflow-y: auto; overscroll-behavior: contain`. Ölçüm: içerik 6419 px / kap 804 px, tekerlek kaydırıyor (`scrollReachable: true`); 1440/1024/720'de kırpma 0.
+- **F3 — 360 px ekip alanları (E):** `#teamList` `grid-template-columns: minmax(0, 1fr)`; `.team-who`/`.team-card`/`.seg-row2`/`.seg-field` `min-width: 0`; `select`/`input` `max-width: 100%`; ≤640 px'te ekip ve **Dosya formu** `.seg-row2` tek sütun. Ölçüm: `#teamList` 304 px, alanlar 278 px — 360'a sığar; taşan öğe 0.
+- **F6 — Rapor bölüm onay kutuları (U):** her onay kutusuna `aria-label` (bölüm başlığı). Ölçüm: etiketsiz kontrol 27 → 0.
+- **F7 — Dosya kişi alanları (U):** iki kişi kartı üreticisinde kod/etiket/rol/cinsiyet/yaş/not alanlarına `aria-label`. Ölçüm: etiketsiz kontrol 4 → 0.
+- **F11 — `button type` (İ):** `index.html` içindeki 72 düğmeye `type="button"` eklendi. Ölçüm: `type`'sız düğme 0.
+- **Araç:** `tools/ui-denetim.mjs` artık `overflow:auto` ile kaydırılan uzun görünümleri de denetler (`viewScroll`/`mainScroll`); stil kaydırma diyorsa tekerlek denemesi gerekmez.
+- **Nöbetçi:** `duzen-testi` 5, `tasarim-testi` 4 yeni kontrol. Bulgular 60 → 47.
+- **Kalan:** İnceleme 360 araç taşması ve kayıt çipi kesmesi (F4/F10) → v2.510; `th scope` (F14) → v2.511; yazı/dokunma (F12/F13) → v2.514.
 
 ## v2.508 — Kabuk ve gezinme sağlamlaştırma
 

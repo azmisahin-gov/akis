@@ -194,6 +194,27 @@ check(
   /data-view="overview"[^>]*aria-current="page"/.test(html)
 );
 
+// 4h) Formlar ve veri girişi (v2.509).
+const noType = [...html.matchAll(/<button\b[^>]*>/g)].filter((m) => !/\btype=/.test(m[0]));
+check('tüm düğmelerde type var', noType.length === 0, `${noType.length} düğme: ${noType.slice(0, 3).map((m) => m[0].slice(0, 40)).join(' · ')}`);
+check(
+  'rapor bölüm onay kutusu etiketli',
+  /data-report-section="\$\{esc\(key\)\}"[^>]*aria-label/.test(app)
+);
+check(
+  'kişi alanları etiketli',
+  /aria-label="Kişi kodu"/.test(app) && /aria-label="Etiket"/.test(app) && /aria-label="Yaş aralığı"/.test(app)
+);
+const layerCss = read('assets/reading-layer.css');
+check(
+  'Dosya sayfası masaüstünde kaydırılır',
+  /@media \(min-width: 901px\)[\s\S]{0,400}#view-case\s*\{[^}]*overflow-y:\s*auto/.test(layerCss)
+);
+check(
+  'ekip ızgarası daralabilir',
+  /#teamList\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(layerCss)
+);
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

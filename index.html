@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.508'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.509'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -48,7 +48,7 @@
             el.className = 'storage-banner update-banner';
             el.innerHTML =
               '<div class="sb-body"><b>Yeni sürüm hazır</b><small></small></div>' +
-              '<button class="button button-primary button-small" id="updateNow">Şimdi yenile</button>';
+              '<button class="button button-primary button-small" id="updateNow" type="button">Şimdi yenile</button>';
             document.body.appendChild(el);
             document.getElementById('updateNow').addEventListener('click', function () {
               reloadToLatest();
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.508">
-  <link rel="stylesheet" href="assets/app.css?v=2.508">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.509">
+  <link rel="stylesheet" href="assets/app.css?v=2.509">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.508">
+  <link rel="stylesheet" href="assets/shell.css?v=2.509">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.508">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.509">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.508"></script>
+  <script type="module" src="assets/app.js?v=2.509"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -133,22 +133,22 @@
            `renderRail()` rayı assets/views.js kaydından yeniden çizer. -->
       <nav class="rail-nav" id="railNav" aria-label="Ana gezinme">
         <div class="rail-group" role="group" aria-label="Çalışma alanları">
-          <button class="nav-item active" data-view="overview" data-command="view.overview" title="Genel görünüm" aria-label="Genel görünüm" aria-current="page"><span class="nav-icon">▦</span><span class="rail-label">Özet</span></button>
-          <button class="nav-item" id="navCase" data-view="case" data-command="view.case" title="Dosya bilgileri ve görevlendirme" aria-label="Dosya bilgileri"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
-          <button class="nav-item" data-view="evidence" data-command="view.evidence" title="Delil kaynakları ve envanter" aria-label="Delil kaynakları ve envanter"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
-          <button class="nav-item" data-view="review" data-command="view.review" title="İnceleme ve deşifre" aria-label="İnceleme ve deşifre"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>
-          <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
+          <button class="nav-item active" data-view="overview" data-command="view.overview" title="Genel görünüm" aria-label="Genel görünüm" aria-current="page" type="button"><span class="nav-icon">▦</span><span class="rail-label">Özet</span></button>
+          <button class="nav-item" id="navCase" data-view="case" data-command="view.case" title="Dosya bilgileri ve görevlendirme" aria-label="Dosya bilgileri" type="button"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
+          <button class="nav-item" data-view="evidence" data-command="view.evidence" title="Delil kaynakları ve envanter" aria-label="Delil kaynakları ve envanter" type="button"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
+          <button class="nav-item" data-view="review" data-command="view.review" title="İnceleme ve deşifre" aria-label="İnceleme ve deşifre" type="button"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>
+          <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur" type="button"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
         </div>
         <div class="rail-sep" role="separator" aria-hidden="true"></div>
         <div class="rail-caption" aria-hidden="true">Rehber</div>
         <div class="rail-group" role="group" aria-label="Rehber">
-          <button class="nav-item" data-view="process" data-command="view.process" title="Bilirkişi süreç haritası — görevden teslime" aria-label="Bilirkişi süreç haritası"><span class="nav-icon">◈</span><span class="rail-label">Süreç</span></button>
+          <button class="nav-item" data-view="process" data-command="view.process" title="Bilirkişi süreç haritası — görevden teslime" aria-label="Bilirkişi süreç haritası" type="button"><span class="nav-icon">◈</span><span class="rail-label">Süreç</span></button>
         </div>
       </nav>
       <div class="rail-bottom">
-        <button class="rail-btn" id="settingsBtn" title="Ayarlar — görünüm, model, toplu çözümleme, depolama" aria-label="Ayarlar">⚙</button>
-        <button class="rail-btn" id="helpBtn" title="Kullanım ve sınırlar" aria-label="Kullanım ve sınırlar">?</button>
-        <button class="rail-btn" id="focusModeBtn" title="Odak modu" aria-label="Odak modu">⤢</button>
+        <button class="rail-btn" id="settingsBtn" title="Ayarlar — görünüm, model, toplu çözümleme, depolama" aria-label="Ayarlar" type="button">⚙</button>
+        <button class="rail-btn" id="helpBtn" title="Kullanım ve sınırlar" aria-label="Kullanım ve sınırlar" type="button">?</button>
+        <button class="rail-btn" id="focusModeBtn" title="Odak modu" aria-label="Odak modu" type="button">⤢</button>
         <button class="version" id="appVersion" type="button" title="Sürüm geçmişini görüntüle" aria-label="Sürüm geçmişi">Sürüm</button>
       </div>
     </aside>
@@ -178,11 +178,11 @@
             <h1 id="pageTitle">Genel görünüm</h1>
           </div>
         </div>
-        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="icon-button" id="notebookBtn" title="Çalışma notları (Alt+N) — rapora girmez" aria-label="Çalışma notları"><span aria-hidden="true">📝</span><span class="nb-count" id="notebookCount" hidden></span></button><button class="button button-light button-small" id="undoBtn" disabled title="Geri al (Ctrl+Z)">↶ 0</button><button class="button button-light" id="focusExitBtn" hidden>⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
+        <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="icon-button" id="notebookBtn" title="Çalışma notları (Alt+N) — rapora girmez" aria-label="Çalışma notları" type="button"><span aria-hidden="true">📝</span><span class="nb-count" id="notebookCount" hidden></span></button><button class="button button-light button-small" id="undoBtn" disabled title="Geri al (Ctrl+Z)" type="button">↶ 0</button><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
       </header>
 
       <section class="view active" id="view-overview">
-        <div class="welcome-row"><div><h2 id="welcomeTitle">Çalışmaya başlayın</h2><p id="welcomeSub">Dosya bilgilerini girin, ses kayıtlarını ekleyin ve inceleme raporunuzu hazırlayın.</p></div><button class="button button-light button-small" id="openCaseDrawer">✎ Dosya bilgilerini düzenle</button></div>
+        <div class="welcome-row"><div><h2 id="welcomeTitle">Çalışmaya başlayın</h2><p id="welcomeSub">Dosya bilgilerini girin, ses kayıtlarını ekleyin ve inceleme raporunuzu hazırlayın.</p></div><button class="button button-light button-small" id="openCaseDrawer" type="button">✎ Dosya bilgilerini düzenle</button></div>
         <div class="panel delivery-panel" id="deliveryPanel" aria-label="Teslim durumu ve rapor hazırlığı"></div>
         <div class="stat-grid">
           <div class="stat-card"><span>SES KAYDI</span><strong id="statAudio">0</strong><small>Eklenen kayıt</small></div>
@@ -193,24 +193,24 @@
         <div class="content-grid">
           <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">SÜREÇ</div><h3>Dosya akışı</h3></div><span class="panel-head-actions"><span class="subtle-pill" id="flowProgress">0/8 tamam</span><button type="button" class="mini-button" data-goto="process" title="Bilirkişi süreç haritasını aç — aşamalar, karar kapıları ve çıktı belgeleri">Harita →</button></span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
             <div class="workflow-list">
-              <button class="workflow-step" data-flow-target="case"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="physical"><span class="step-number">02</span><span><b>Fizikî teslim / UYAP</b><small>Fizikî dosya veya elektronik erişim</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="opening"><span class="step-number">03</span><span><b>Açma ve materyal sayımı</b><small>Zarf/ambalaj, mühür, USB/CD/DVD</small></span><span class="step-state" id="flowStep3">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="evidence"><span class="step-number">04</span><span><b>Delil edinme</b><small>Edinim paketi ve dijital ortam</small></span><span class="step-state" id="flowStep4">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="review"><span class="step-number">05</span><span><b>Çözümleme ve kontrol</b><small>Deşifre, onay, ölçüm</small></span><span class="step-state" id="flowStep5">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="report"><span class="step-number">06</span><span><b>Rapor</b><small>Bölümler, UDF/DOCX</small></span><span class="step-state" id="flowStep6">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="letter"><span class="step-number">07</span><span><b>Üst yazı ve teslim</b><small>Üst yazı, UYAP alındısı</small></span><span class="step-state" id="flowStep7">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="archive"><span class="step-number">08</span><span><b>Arşiv</b><small>Dosyayı kapat, arşive al</small></span><span class="step-state" id="flowStep8">Açık</span></button>
+              <button class="workflow-step" data-flow-target="case" type="button"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="physical" type="button"><span class="step-number">02</span><span><b>Fizikî teslim / UYAP</b><small>Fizikî dosya veya elektronik erişim</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="opening" type="button"><span class="step-number">03</span><span><b>Açma ve materyal sayımı</b><small>Zarf/ambalaj, mühür, USB/CD/DVD</small></span><span class="step-state" id="flowStep3">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="evidence" type="button"><span class="step-number">04</span><span><b>Delil edinme</b><small>Edinim paketi ve dijital ortam</small></span><span class="step-state" id="flowStep4">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="review" type="button"><span class="step-number">05</span><span><b>Çözümleme ve kontrol</b><small>Deşifre, onay, ölçüm</small></span><span class="step-state" id="flowStep5">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="report" type="button"><span class="step-number">06</span><span><b>Rapor</b><small>Bölümler, UDF/DOCX</small></span><span class="step-state" id="flowStep6">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="letter" type="button"><span class="step-number">07</span><span><b>Üst yazı ve teslim</b><small>Üst yazı, UYAP alındısı</small></span><span class="step-state" id="flowStep7">Bekliyor</span></button>
+              <button class="workflow-step" data-flow-target="archive" type="button"><span class="step-number">08</span><span><b>Arşiv</b><small>Dosyayı kapat, arşive al</small></span><span class="step-state" id="flowStep8">Açık</span></button>
             </div>
           </div>
           <div class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">HIZLI ERİŞİM</div><h3>Başlangıç</h3></div></div>
-            <button class="quick-action" data-goto="evidence"><span class="quick-icon">＋</span><span><b>Delil / kayıt ekle</b><small>Fizikî paket, UYAP veya elle</small></span><span>›</span></button>
-            <button class="quick-action" id="quickCaseBtn"><span class="quick-icon">✎</span><span><b>Dosya bilgilerini düzenle</b><small>Mahkeme ve bilirkişi</small></span><span>›</span></button>
-            <button class="quick-action" id="loadSamplesBtn"><span class="quick-icon">▣</span><span><b>Hazır test dosyalarını yükle</b><small>4 kurgusal dosya, 10 kayıt</small></span><span>›</span></button>
+            <button class="quick-action" data-goto="evidence" type="button"><span class="quick-icon">＋</span><span><b>Delil / kayıt ekle</b><small>Fizikî paket, UYAP veya elle</small></span><span>›</span></button>
+            <button class="quick-action" id="quickCaseBtn" type="button"><span class="quick-icon">✎</span><span><b>Dosya bilgilerini düzenle</b><small>Mahkeme ve bilirkişi</small></span><span>›</span></button>
+            <button class="quick-action" id="loadSamplesBtn" type="button"><span class="quick-icon">▣</span><span><b>Hazır test dosyalarını yükle</b><small>4 kurgusal dosya, 10 kayıt</small></span><span>›</span></button>
             <div class="notice-box"><b>Önemli</b><p>Otomatik çözüm bir taslaktır; uzman kaydı dinleyerek doğrulamalıdır.</p></div>
           </div>
         </div>
-        <div class="panel recent-panel"><div class="panel-heading"><div><div class="eyebrow">DOSYA DURUMU</div><h3>Mevcut inceleme</h3></div><button class="text-button" id="overviewEditBtn">Bilgileri düzenle →</button></div><div id="overviewCase" class="overview-case"></div></div>
+        <div class="panel recent-panel"><div class="panel-heading"><div><div class="eyebrow">DOSYA DURUMU</div><h3>Mevcut inceleme</h3></div><button class="text-button" id="overviewEditBtn" type="button">Bilgileri düzenle →</button></div><div id="overviewCase" class="overview-case"></div></div>
         <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü göstergeleri (ölçülen)"></div>
       </section>
 
@@ -270,7 +270,7 @@
               <div class="eyebrow">01 / FİZİKÎ MATERYAL</div>
               <h3>Fizikî kalemden delil paketi</h3>
               <p class="drawer-note">USB/SD/zarf kartında <b>“Delil paketini yükle ve bağla”</b>. Paket, kaleme otomatik bağlanır; aynı cihaz iki kez yazılmaz.</p>
-              <button class="button button-primary button-small" id="sourcesGoPhysical">Fizikî dosyaya git</button>
+              <button class="button button-primary button-small" id="sourcesGoPhysical" type="button">Fizikî dosyaya git</button>
             </div>
             <div class="source-card upload-zone compact" id="dropZone">
               <div class="eyebrow">02 / DİĞER KAYNAK</div>
@@ -278,10 +278,10 @@
               <p class="drawer-note">Fizikî kalem yoksa veya kayıt UYAP/e-posta/buluttan geldiyse. Kaynak türü ekleme sırasında sorulur.</p>
               <div class="source-actions">
                 <label class="button button-primary button-small upload-label">Dosya seç<input type="file" id="audioInput" accept="audio/*,video/*,.wav,.mp3,.m4a,.ogg,.flac,.aac,.mp4,.m4v,.mov,.webm,.ogv" multiple hidden></label>
-                <button id="uyapImportBtn" class="button button-light button-small" title="UYAP'tan indirilen kayıtları ekler; kaynak türü UYAP / elektronik erişim seçili gelir.">UYAP'tan kayıt ekle</button>
-                <button id="importDelilBtn" class="button button-light button-small" title="Delil paketi (.zip): delil.json + ses dosyaları. Fizikî kalem yoksa bu yolu kullanın; varsa materyal kartından yükleyin.">Delil paketi yükle (fizikî kalem yok)</button>
-                <button id="downloadToolBtn" class="button button-light button-small" title="Edinim 0.2.2 (Windows): edinim.exe + BASLAT.bat + OKUBENI.md. Yönetici iznini araç kendisi ister. Tier 1 (mantıksal kopya).">Edinim 0.2.2'yi indir</button>
-                <button id="downloadLegacyToolBtn" class="button button-light button-small" title="Eski PowerShell aracı (Edinim 1.6). Yeni araç sorun çıkarırsa kullanın.">Eski araç (1.6)</button>
+                <button id="uyapImportBtn" class="button button-light button-small" title="UYAP'tan indirilen kayıtları ekler; kaynak türü UYAP / elektronik erişim seçili gelir." type="button">UYAP'tan kayıt ekle</button>
+                <button id="importDelilBtn" class="button button-light button-small" title="Delil paketi (.zip): delil.json + ses dosyaları. Fizikî kalem yoksa bu yolu kullanın; varsa materyal kartından yükleyin." type="button">Delil paketi yükle (fizikî kalem yok)</button>
+                <button id="downloadToolBtn" class="button button-light button-small" title="Edinim 0.2.2 (Windows): edinim.exe + BASLAT.bat + OKUBENI.md. Yönetici iznini araç kendisi ister. Tier 1 (mantıksal kopya)." type="button">Edinim 0.2.2'yi indir</button>
+                <button id="downloadLegacyToolBtn" class="button button-light button-small" title="Eski PowerShell aracı (Edinim 1.6). Yeni araç sorun çıkarırsa kullanın." type="button">Eski araç (1.6)</button>
               </div>
               <input type="file" id="importDelilInput" accept=".zip,application/zip" hidden>
               <small>WAV · MP3 · M4A · OGG · FLAC · AAC · MP4/MOV/WEBM (yalnız ses) · delil paketi (.zip)</small>
@@ -313,12 +313,12 @@
         <div class="review-questions" data-review-pane="questions" role="tabpanel" aria-label="Sorular" hidden>
 <div class="split-workspace">
           <nav class="split-nav" role="tablist" aria-label="İnceleme bölümleri">
-            <button class="split-item on" data-qtab="questions" role="tab" aria-selected="true"><span class="split-no">01</span><span><b>Cevaplanacak sorular</b><small>Teknik cevaplar</small></span><span class="split-n" id="qCount">0</span></button>
-            <button class="split-item" data-qtab="method" role="tab" aria-selected="false"><span class="split-no">02</span><span><b>Yöntem ve değerlendirme</b><small>Rapor görünümünde düzenlenir</small></span></button>
+            <button class="split-item on" data-qtab="questions" role="tab" aria-selected="true" type="button"><span class="split-no">01</span><span><b>Cevaplanacak sorular</b><small>Teknik cevaplar</small></span><span class="split-n" id="qCount">0</span></button>
+            <button class="split-item" data-qtab="method" role="tab" aria-selected="false" type="button"><span class="split-no">02</span><span><b>Yöntem ve değerlendirme</b><small>Rapor görünümünde düzenlenir</small></span></button>
           </nav>
           <div class="split-body">
             <div class="split-pane on" data-qpane="questions" role="tabpanel">
-              <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small">＋ Soru ekle</button></div>
+              <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small" type="button">＋ Soru ekle</button></div>
               <div id="questionsList" class="questions-list"></div>
             </div>
             <div class="split-pane" data-qpane="method" role="tabpanel">
@@ -363,16 +363,16 @@
             </div>
             <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
               <span class="report-group-label">Çıktı</span>
-              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="reportTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)">Word (.docx)</button></div></details></div>
+              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı" type="button">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="reportTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)" type="button">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)" type="button">Word (.docx)</button></div></details></div>
             </div>
           </div>
           <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterUdfBtn2" title="Üst yazıyı UDF olarak indir (ayrı dosya)">Üst yazı UDF (.udf)</button><button type="button" class="button button-light" id="letterDocxBtn2" title="Üst yazının isteğe bağlı Word kopyası">Word (.docx)</button><button type="button" class="button button-light" id="letterZipBtn2" title="Üst yazı + rapor + tüm belge ekleri TEK ZIP'te, her belge İKİ biçimde: UDF (UYAP) ve DOCX (Word kopyası). İçinde belgeler.json manifesti ve SHA256SUMS.txt var.">⤓ Tüm belgeler</button><button type="button" class="button button-light" id="letterPrintBtn2" title="Tarayıcı yazdırma penceresinde Hedef: PDF. Üst yazı kendi sayfa ayarını kullanır; rapor başlığı ve alt bilgisi basılmaz.">🖨 PDF</button></div>
         </div>
         <div class="report-fullbar" id="reportFullbar" hidden>
-          <button class="button button-light button-small" id="reportBackBtn">← Çalışmaya dön</button>
+          <button class="button button-light button-small" id="reportBackBtn" type="button">← Çalışmaya dön</button>
           <span class="report-fullbar-title">Rapor önizleme</span>
-          <button class="button button-light button-small" id="reportPrintBtn" title="Tarayıcı yazdırma penceresinde Hedef: PDF olarak kaydet. Üst bilgi ve alt bilgi (site adı/URL) KAPALI olsun.">🖨 PDF / Yazdır</button>
-          <button class="button button-primary button-small" id="reportUdfBtn2">UDF indir</button>
+          <button class="button button-light button-small" id="reportPrintBtn" title="Tarayıcı yazdırma penceresinde Hedef: PDF olarak kaydet. Üst bilgi ve alt bilgi (site adı/URL) KAPALI olsun." type="button">🖨 PDF / Yazdır</button>
+          <button class="button button-primary button-small" id="reportUdfBtn2" type="button">UDF indir</button>
         </div>
         <div class="report-workspace" id="reportWorkspace">
           <aside class="report-skeleton" id="reportSectionsBox" aria-label="Rapor iskeleti">
@@ -389,7 +389,7 @@
           </div>
           <aside class="report-editor drawer" id="reportSectionEditor" aria-hidden="true" aria-label="Bölüm düzenle"><div class="drawer-body" id="reportSectionEditorFields"></div></aside>
           <aside class="report-side drawer" id="reportSide" aria-hidden="true" aria-label="Rapor ayarları">
-            <div class="drawer-head"><div><div class="eyebrow">RAPOR</div><h2>Rapor ayarları</h2></div><button class="icon-button drawer-close" id="closeReportSettings" aria-label="Kapat">×</button></div>
+            <div class="drawer-head"><div><div class="eyebrow">RAPOR</div><h2>Rapor ayarları</h2></div><button class="icon-button drawer-close" id="closeReportSettings" aria-label="Kapat" type="button">×</button></div>
             <div class="drawer-body">
               <div class="rside-tabs" id="reportSideTabs" role="tablist" aria-label="Rapor ayarları sekmeleri">
                 <button type="button" class="rside-tab is-active" data-rside-tab="check" role="tab" aria-selected="true">Kontrol</button>
@@ -478,7 +478,7 @@
   <aside class="drawer" id="settingsDrawer" aria-hidden="true" aria-label="Ayarlar: görünüm, çözümleme ve depolama">
     <div class="drawer-head">
       <div><div class="eyebrow">AYARLAR</div><h2>Görünüm, çözümleme ve depolama</h2></div>
-      <button class="icon-button drawer-close" id="closeSettings" aria-label="Kapat">×</button>
+      <button class="icon-button drawer-close" id="closeSettings" aria-label="Kapat" type="button">×</button>
     </div>
     <div class="settings-tabs" id="settingsTabs" role="tablist" aria-label="Ayarlar bölümleri">
       <button type="button" class="settings-tab" data-settings-tab="appearance" role="tab" aria-selected="true">Görünüm</button>
@@ -494,8 +494,8 @@
       <!-- Görünüm paneli JS ile çizilir (assets/app.js → renderAppearancePanel). -->
       <div id="appearanceHost" data-settings-section="appearance"></div>
       <div id="behaviorHost" data-settings-section="appearance"></div>
-      <div class="model-panel panel" data-settings-section="model"><div class="model-copy"><div class="eyebrow">TÜRKÇE KONUŞMA ÇÖZÜMLEME</div><h3>Yerel konuşma modeli<span class="info-i" tabindex="0" data-tip="Kaynak dil Türkçe, görev transkripsiyon olarak sabitlenir; çeviri yapılmaz. Çözümleme tarayıcıda çalışır, ses uzak sunucuya gönderilmez.">i</span></h3><p>Kaynak dil Türkçe, görev konuşmayı yazıya dökme olarak sabitlenir. Çeviri görevi kullanılmaz. Çözümleme tarayıcıda çalışır; ses uzak bir sunucuya gönderilmez.</p><div class="model-details"><span id="deviceBadge">● Donanım algılanıyor…</span><span>● Türkçe dil kilidi</span><span>● Transkripsiyon modu</span><span>● Tarayıcı önbelleği</span></div></div><div class="model-controls"><label class="field"><span>Çözümleme modeli</span><select id="modelSelect"><option value="onnx-community/whisper-tiny">Tiny – en hızlı, en düşük doğruluk (GPU ~73 MB / CPU ~144 MB)</option><option value="onnx-community/whisper-base">Temel – hızlı, en düşük doğruluk (GPU ~139 MB / CPU ~278 MB)</option><option value="onnx-community/whisper-small" selected>Küçük – orta doğruluk (GPU ~463 MB / CPU ~923 MB)</option><option value="onnx-community/whisper-medium-ONNX">Orta – ölçülen en yüksek doğruluk (GPU ~1,46 GB / CPU ~2,9 GB)</option><option value="onnx-community/whisper-large-v3-turbo">Large-v3-turbo – ölçülmedi (GPU ~1,54 GB / CPU ~657 MB)</option></select></label><button id="loadModelBtn" class="button button-primary">Modeli yükle</button><label class="field"><span>Çözümleme profili<span class="info-i" tabindex="0" data-tip="Profil, aynı modelin dil ipucu ve bağlam istemini değiştirir. Şive tanıma, kaynak ayrıştırma veya ayrı bir uzmanlık modeli DEĞİLDİR; böyle bir yetenek iddia edilmez. Seçim yalnız bu tarayıcıda saklanır, rapora yazılmaz.">i</span></span><select id="asrProfileSelect"></select></label><label class="field model-device-field"><span>Çalışma birimi</span><select id="modelDeviceSelect"><option value="auto">Otomatik (WebGPU varsa GPU)</option><option value="webgpu">WebGPU (GPU — hızlı)</option><option value="wasm">WASM (CPU — yavaş, bellek dostu)</option></select></label><div id="modelLoadBar" class="progress-wrap" hidden><div class="progress-bar"><span style="width:0%"></span></div></div><div id="loadedModelBadge" class="loaded-model-badge">Yüklü model: yok — çözümleme için model yükleyin</div><div id="modelRecommendation" class="model-recommendation"></div><div id="modelStatus" class="model-status">Model henüz yüklenmedi. İlk yükleme internet bağlantısı gerektirir.</div></div></div>
-      <div class="panel queue-panel" data-settings-section="model"><div class="panel-heading"><div><div class="eyebrow">TOPLU ÇÖZÜMLEME</div><h3>İşlem kuyruğu<span class="info-i" tabindex="0" data-tip="Kayıtlar tek tek işlenir; ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı kaydı yeniden deneyebilirsiniz.">i</span></h3></div><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></div><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled>Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden>Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></div>
+      <div class="model-panel panel" data-settings-section="model"><div class="model-copy"><div class="eyebrow">TÜRKÇE KONUŞMA ÇÖZÜMLEME</div><h3>Yerel konuşma modeli<span class="info-i" tabindex="0" data-tip="Kaynak dil Türkçe, görev transkripsiyon olarak sabitlenir; çeviri yapılmaz. Çözümleme tarayıcıda çalışır, ses uzak sunucuya gönderilmez.">i</span></h3><p>Kaynak dil Türkçe, görev konuşmayı yazıya dökme olarak sabitlenir. Çeviri görevi kullanılmaz. Çözümleme tarayıcıda çalışır; ses uzak bir sunucuya gönderilmez.</p><div class="model-details"><span id="deviceBadge">● Donanım algılanıyor…</span><span>● Türkçe dil kilidi</span><span>● Transkripsiyon modu</span><span>● Tarayıcı önbelleği</span></div></div><div class="model-controls"><label class="field"><span>Çözümleme modeli</span><select id="modelSelect"><option value="onnx-community/whisper-tiny">Tiny – en hızlı, en düşük doğruluk (GPU ~73 MB / CPU ~144 MB)</option><option value="onnx-community/whisper-base">Temel – hızlı, en düşük doğruluk (GPU ~139 MB / CPU ~278 MB)</option><option value="onnx-community/whisper-small" selected>Küçük – orta doğruluk (GPU ~463 MB / CPU ~923 MB)</option><option value="onnx-community/whisper-medium-ONNX">Orta – ölçülen en yüksek doğruluk (GPU ~1,46 GB / CPU ~2,9 GB)</option><option value="onnx-community/whisper-large-v3-turbo">Large-v3-turbo – ölçülmedi (GPU ~1,54 GB / CPU ~657 MB)</option></select></label><button id="loadModelBtn" class="button button-primary" type="button">Modeli yükle</button><label class="field"><span>Çözümleme profili<span class="info-i" tabindex="0" data-tip="Profil, aynı modelin dil ipucu ve bağlam istemini değiştirir. Şive tanıma, kaynak ayrıştırma veya ayrı bir uzmanlık modeli DEĞİLDİR; böyle bir yetenek iddia edilmez. Seçim yalnız bu tarayıcıda saklanır, rapora yazılmaz.">i</span></span><select id="asrProfileSelect"></select></label><label class="field model-device-field"><span>Çalışma birimi</span><select id="modelDeviceSelect"><option value="auto">Otomatik (WebGPU varsa GPU)</option><option value="webgpu">WebGPU (GPU — hızlı)</option><option value="wasm">WASM (CPU — yavaş, bellek dostu)</option></select></label><div id="modelLoadBar" class="progress-wrap" hidden><div class="progress-bar"><span style="width:0%"></span></div></div><div id="loadedModelBadge" class="loaded-model-badge">Yüklü model: yok — çözümleme için model yükleyin</div><div id="modelRecommendation" class="model-recommendation"></div><div id="modelStatus" class="model-status">Model henüz yüklenmedi. İlk yükleme internet bağlantısı gerektirir.</div></div></div>
+      <div class="panel queue-panel" data-settings-section="model"><div class="panel-heading"><div><div class="eyebrow">TOPLU ÇÖZÜMLEME</div><h3>İşlem kuyruğu<span class="info-i" tabindex="0" data-tip="Kayıtlar tek tek işlenir; ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı kaydı yeniden deneyebilirsiniz.">i</span></h3></div><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></div><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></div>
       <div class="panel auto-prep-panel" data-settings-section="model">
         <div class="panel-heading"><div><div class="eyebrow">ÇÖZÜMLEME SONRASI HAZIRLIK</div><h3>Otomatik ölçüm<span class="info-i" tabindex="0" data-tip="Çözümleme bitince seviye/kırpılma, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Spektrogram incelemesi, onay ve uzman metinleri otomatikleştirilmez.">i</span></h3></div></div>
         <p class="queue-copy">Çözümleme tamamlanınca rapor için gerekli <b>ölçümler</b> kendiliğinden hazırlanır. Ses bir kez çözülür; sonuçlar işlem günlüğüne yazılır. Hata olursa sessiz kalmaz.</p>
@@ -504,7 +504,7 @@
         <label class="report-toggle" title="Anonim konuşmacı ön-ataması (S1, S2…) yapar. Kimlik tespiti değildir; ilk seferde yaklaşık 97 MB model indirir. Varsayılan kapalı."><input type="checkbox" id="autoSpeakerToggle"> <span>Çözümleme sonrası anonim konuşmacı ön-ataması</span></label>
         <p class="ms-note">Ön-atama yalnız boş bölümlere uygulanır; mevcut atamalar korunur. Uzman dinleyip düzeltir. Spektrogram “incelendi” beyanı ve bölüm onayı otomatik yapılmaz.</p>
       </div>
-      <div class="panel storage-panel" data-settings-section="storage"><div class="panel-heading"><div><div class="eyebrow">MODEL YÖNETİCİSİ</div><h3>İndirilen modeller ve depolama<span class="info-i" tabindex="0" data-tip="Modeller tarayıcının Cache Storage alanında saklanır. Tamamlanan her dosya hemen yazıldığı için kesilen indirme baştan başlamaz.">i</span></h3></div><button id="refreshStorageBtn" class="button button-light button-small">Yenile</button></div><div id="storageSummary" class="storage-summary">Önbellek okunuyor…</div><div id="storageList" class="storage-list"></div><div class="storage-actions"><button id="clearAllModelsBtn" class="button button-light button-small">Tüm model önbelleğini temizle</button></div><p class="storage-note">Modeller tarayıcının Cache Storage alanında saklanır. Tarayıcı, indirmeyi teknik olarak duraklatıp kaldığı yerden sürdürmeye izin vermez; ancak tamamlanan her dosya hemen önbelleğe yazıldığı için kesilen bir indirme yeniden başlatıldığında tamamlanmış dosyaları yeniden indirmez.</p></div>
+      <div class="panel storage-panel" data-settings-section="storage"><div class="panel-heading"><div><div class="eyebrow">MODEL YÖNETİCİSİ</div><h3>İndirilen modeller ve depolama<span class="info-i" tabindex="0" data-tip="Modeller tarayıcının Cache Storage alanında saklanır. Tamamlanan her dosya hemen yazıldığı için kesilen indirme baştan başlamaz.">i</span></h3></div><button id="refreshStorageBtn" class="button button-light button-small" type="button">Yenile</button></div><div id="storageSummary" class="storage-summary">Önbellek okunuyor…</div><div id="storageList" class="storage-list"></div><div class="storage-actions"><button id="clearAllModelsBtn" class="button button-light button-small" type="button">Tüm model önbelleğini temizle</button></div><p class="storage-note">Modeller tarayıcının Cache Storage alanında saklanır. Tarayıcı, indirmeyi teknik olarak duraklatıp kaldığı yerden sürdürmeye izin vermez; ancak tamamlanan her dosya hemen önbelleğe yazıldığı için kesilen bir indirme yeniden başlatıldığında tamamlanmış dosyaları yeniden indirmez.</p></div>
     </div>
   </aside>
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
@@ -513,7 +513,7 @@
   <aside class="drawer notebook-drawer" id="notebookDrawer" aria-hidden="true" aria-label="Çalışma notları">
     <div class="drawer-head">
       <div><div class="eyebrow">KİŞİSEL DEFTER</div><h2>Çalışma notları</h2></div>
-      <button class="icon-button drawer-close" id="closeNotebook" aria-label="Kapat">×</button>
+      <button class="icon-button drawer-close" id="closeNotebook" aria-label="Kapat" type="button">×</button>
     </div>
     <p class="nb-hint"><b>Kişisel çalışma notu — rapora ve eklerine girmez.</b> Dosyayı incelerken tarih, kişi, iddia ve aklınıza gelenleri buraya yazın. İsterseniz bir notu tek tıkla cevaplanacak sorulara aktarabilirsiniz.</p>
     <div class="nb-add">
@@ -601,14 +601,14 @@
     </div>
   </template>
   <dialog id="textsDialog" class="help-dialog texts-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">RAPOR METİNLERİ</div><h2>Kendi varsayılan metinlerim</h2></div><button id="closeTexts" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">RAPOR METİNLERİ</div><h2>Kendi varsayılan metinlerim</h2></div><button id="closeTexts" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body" id="textsDialogBody">
       <!-- Varsayılan metinler (v2.342): yalnız bu tarayıcıda; dosyaya yazılmaz. -->
       <div id="defaultsHost"></div>
     </div>
   </dialog>
   <dialog id="deliveryDialog" class="help-dialog delivery-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">TESLİM</div><h2>Belgeler ve UYAP alındısı</h2></div><button id="closeDelivery" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">TESLİM</div><h2>Belgeler ve UYAP alındısı</h2></div><button id="closeDelivery" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body" id="deliveryBody">
       <h3>1) Belge seti</h3>
       <p class="drawer-note">Paketlenecek belgeleri seçin. Her belge <b>UDF ve DOCX</b> olarak, <code>belgeler.json</code> + <code>SHA256SUMS.txt</code> ile tek ZIP'te indirilir.</p>
@@ -635,14 +635,14 @@
     </div>
   </dialog>
   <dialog id="helpDialog" class="help-dialog"></dialog>
-  <dialog id="versionDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SÜRÜM</div><h2>Sürüm geçmişi</h2></div><button id="closeVersion" class="icon-button">×</button></div><div class="dialog-body" id="versionHistoryList"></div></dialog>
+  <dialog id="versionDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SÜRÜM</div><h2>Sürüm geçmişi</h2></div><button id="closeVersion" class="icon-button" type="button">×</button></div><div class="dialog-body" id="versionHistoryList"></div></dialog>
   <dialog id="archiveDialog" class="help-dialog"><div class="dialog-head">
     <div><div class="eyebrow">ARŞİV</div><h2>Arşivdeki dosyalar</h2></div>
-    <button id="closeArchive" class="icon-button" aria-label="Kapat">×</button></div>
+    <button id="closeArchive" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body" id="archiveList"></div></dialog>
-  <dialog id="profileDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">RAPOR PROFİLİ</div><h2>Bu düzeni profil olarak kaydet</h2></div><button id="closeProfile" class="icon-button" aria-label="Kapat">×</button></div><div class="dialog-body"><p>Profil yalnız <b>düzeni</b> saklar: bölüm görünürlüğü, sıra, başlıklar, numara biçimi ve tablo alanları. <b>Ses ve deşifre kanıtı profile girmez.</b></p><label class="field"><span>Profil adı</span><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="Örn. 56.12 kısa düzen"></label><div class="dialog-actions"><button id="profileCancel" class="button button-light">Vazgeç</button><button id="profileOk" class="button button-primary">Kaydet</button></div></div></dialog>
+  <dialog id="profileDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">RAPOR PROFİLİ</div><h2>Bu düzeni profil olarak kaydet</h2></div><button id="closeProfile" class="icon-button" aria-label="Kapat" type="button">×</button></div><div class="dialog-body"><p>Profil yalnız <b>düzeni</b> saklar: bölüm görünürlüğü, sıra, başlıklar, numara biçimi ve tablo alanları. <b>Ses ve deşifre kanıtı profile girmez.</b></p><label class="field"><span>Profil adı</span><input id="profileName" type="text" maxlength="80" autocomplete="off" placeholder="Örn. 56.12 kısa düzen"></label><div class="dialog-actions"><button id="profileCancel" class="button button-light" type="button">Vazgeç</button><button id="profileOk" class="button button-primary" type="button">Kaydet</button></div></div></dialog>
   <dialog id="annexGroupDialog" class="help-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">BELGE EKİ</div><h2>Yeni bölüm eki</h2></div><button id="closeAnnexGroup" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">BELGE EKİ</div><h2>Yeni bölüm eki</h2></div><button id="closeAnnexGroup" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <p>Seçtiğiniz bölümler <b>rapordan çıkar</b> ve bu ekte yayımlanır. Bir bölüm aynı anda yalnız bir yerde bulunur.</p>
       <label class="field"><span>Grup adı (isteğe bağlı)</span><input id="annexGroupName" type="text" maxlength="120" list="annexGroupNames" autocomplete="off" placeholder="Ör. Teknik Ayrıntı"></label>
@@ -662,23 +662,23 @@
     </div>
   </dialog>
 
-  <dialog id="confirmDialog" class="help-dialog"><div class="dialog-head"><h2 id="confirmTitle">Onay</h2><button id="closeConfirm" class="icon-button">×</button></div><div class="dialog-body"><p id="confirmText"></p><div class="dialog-actions"><button id="confirmCancel" class="button button-light">Vazgeç</button><button id="confirmOk" class="button button-primary">Devam et</button></div></div></dialog>
+  <dialog id="confirmDialog" class="help-dialog"><div class="dialog-head"><h2 id="confirmTitle">Onay</h2><button id="closeConfirm" class="icon-button" type="button">×</button></div><div class="dialog-body"><p id="confirmText"></p><div class="dialog-actions"><button id="confirmCancel" class="button button-light" type="button">Vazgeç</button><button id="confirmOk" class="button button-primary" type="button">Devam et</button></div></div></dialog>
 
   <dialog id="paragraphDialog" class="help-dialog paragraph-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Paragraf görünümü</h2></div><button id="closeParagraph" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Paragraf görünümü</h2></div><button id="closeParagraph" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <p class="paragraph-note" id="paragraphNote"></p>
       <div id="paragraphBody"></div>
-      <div class="dialog-actions"><button id="paragraphCopy" class="button button-light">Panoya kopyala</button><button id="paragraphClose" class="button button-primary">Kapat</button></div>
+      <div class="dialog-actions"><button id="paragraphCopy" class="button button-light" type="button">Panoya kopyala</button><button id="paragraphClose" class="button button-primary" type="button">Kapat</button></div>
     </div>
   </dialog>
   <!-- DELİL PAKETİ DOĞRULAMA (v2.208) — cihaz bilgisi edinme aracının
        beyanıdır; uygulama cihazı görmez, yalnız dosya hash'lerini doğrular. -->
   <dialog id="delilResultDialog" class="help-dialog delil-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">DELİL PAKETİ</div><h2>Edinme doğrulaması</h2></div><button id="closeDelilResult" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">DELİL PAKETİ</div><h2>Edinme doğrulaması</h2></div><button id="closeDelilResult" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <div id="delilResultBody"></div>
-      <div class="dialog-actions"><button id="delilResultReport" class="button button-light">Raporu aç</button><button id="delilResultClose" class="button button-primary">Kapat</button></div>
+      <div class="dialog-actions"><button id="delilResultReport" class="button button-light" type="button">Raporu aç</button><button id="delilResultClose" class="button button-primary" type="button">Kapat</button></div>
     </div>
   </dialog>
 
@@ -696,17 +696,17 @@
 
   <!-- KAPSAM YAZISI ÖNİZLEMESİ (v2.493) — indirmeden önce metni gösterir. -->
   <dialog id="scopeLetterPreviewDialog" class="help-dialog scope-letter-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">KAPSAM YAZISI</div><h2>Önizleme</h2></div><button id="closeScopeLetterPreview" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">KAPSAM YAZISI</div><h2>Önizleme</h2></div><button id="closeScopeLetterPreview" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body"><div id="scopeLetterPreviewBody" class="scope-letter-preview"></div></div>
   </dialog>
 
-  <dialog id="typeConfirmDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SON ONAY</div><h2 id="typeConfirmTitle">Kalıcı silme</h2></div><button id="closeTypeConfirm" class="icon-button" aria-label="Kapat">×</button></div>
+  <dialog id="typeConfirmDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SON ONAY</div><h2 id="typeConfirmTitle">Kalıcı silme</h2></div><button id="closeTypeConfirm" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body"><p id="typeConfirmText"></p>
       <label class="field"><span>Onaylamak için yukarıdaki ifadeyi aynen yazın</span><input id="typeConfirmInput" autocomplete="off" spellcheck="false"></label>
       <p id="typeConfirmError" class="warn-box" hidden>Yazdığınız ifade eşleşmiyor. Silme yapılmadı.</p>
-      <div class="dialog-actions"><button id="typeConfirmCancel" class="button button-light">Vazgeç</button><button id="typeConfirmOk" class="button button-primary" disabled>Kalıcı sil</button></div></div></dialog>
+      <div class="dialog-actions"><button id="typeConfirmCancel" class="button button-light" type="button">Vazgeç</button><button id="typeConfirmOk" class="button button-primary" disabled type="button">Kalıcı sil</button></div></div></dialog>
   <dialog id="exportScopeDialog" class="help-dialog scope-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">PAKET</div><h2>Hangi dosyalar pakete girsin?</h2></div><button id="closeExportScope" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">PAKET</div><h2>Hangi dosyalar pakete girsin?</h2></div><button id="closeExportScope" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <p class="scope-intro"><b>Paket</b> (<code>.akis</code>) şunları taşır: dosya bilgileri + deşifre + rapor + ses kayıtları. Paketi geri yüklemek için <b>Paketten yükle</b>, başka bir bilirkişinin paketiyle birleştirmek için <b>⇄ Birleştir</b> kullanılır.</p>
       <div class="scope-choices" role="radiogroup" aria-label="Paket kapsamı">
@@ -735,13 +735,13 @@
         </span>
       </label>
       <div class="dialog-actions">
-        <button id="exportScopeCancel" class="button button-light">Vazgeç</button>
-        <button id="exportScopeOk" class="button button-primary">Paketi oluştur</button>
+        <button id="exportScopeCancel" class="button button-light" type="button">Vazgeç</button>
+        <button id="exportScopeOk" class="button button-primary" type="button">Paketi oluştur</button>
       </div>
     </div>
   </dialog>
   <dialog id="intakeDialog" class="help-dialog intake-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">DELİL TESLİM ALMA</div><h2>Bu kayıtlar nereden geldi?</h2></div><button id="closeIntake" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">DELİL TESLİM ALMA</div><h2>Bu kayıtlar nereden geldi?</h2></div><button id="closeIntake" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <p class="merge-intro">Eklenen <b id="intakeCount">0</b> dosya için teslim bilgisi. Bu bilgi raporda "Kayıt kökeni ve teslim zinciri" tablosuna yazılır. Uygulama ortamı kendiliğinden tespit etmez; bu bir uzman beyanıdır.</p>
       <div class="form-grid two">
@@ -755,20 +755,20 @@
       </div>
       <p class="drawer-note">Aynı ortamdan gelen dosyalar aynı teslim bilgisini paylaşır. Yeni bir USB/CD gelirse yeni teslim alma açın.</p>
       <div class="dialog-actions">
-        <button id="intakeSkip" class="button button-light">Sonra dolduracağım</button>
-        <button id="intakeOk" class="button button-primary">Kaydet ve ekle</button>
+        <button id="intakeSkip" class="button button-light" type="button">Sonra dolduracağım</button>
+        <button id="intakeOk" class="button button-primary" type="button">Kaydet ve ekle</button>
       </div>
     </div>
   </dialog>
   <dialog id="mergeDialog" class="help-dialog merge-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">EKİP ÇALIŞMASI</div><h2>Çalışma dosyalarını birleştir</h2></div><button id="closeMerge" class="icon-button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">EKİP ÇALIŞMASI</div><h2>Çalışma dosyalarını birleştir</h2></div><button id="closeMerge" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
       <p class="merge-intro">Gönderilen dosya ile bu dosya <b>kimlik (id) ile</b> karşılaştırılır. Hiçbir metin sessizce ezilmez; çakışan bölümler aşağıda gösterilir ve kararı siz verirsiniz.</p>
       <div id="mergeSummary" class="merge-summary"></div>
       <div id="mergeConflicts" class="merge-conflicts"></div>
       <div class="dialog-actions">
-        <button id="mergeCancel" class="button button-light">Vazgeç</button>
-        <button id="mergeApply" class="button button-primary">Birleştirmeyi uygula</button>
+        <button id="mergeCancel" class="button button-light" type="button">Vazgeç</button>
+        <button id="mergeApply" class="button button-primary" type="button">Birleştirmeyi uygula</button>
       </div>
     </div>
   </dialog>
