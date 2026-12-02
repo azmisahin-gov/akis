@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.511';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.511';
-import { HELP_HTML } from './help-content.js?v=2.511';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.511';
-import { COMMANDS, commandById } from './commands.js?v=2.511';
-import { createStorage } from './storage/index.js?v=2.511';
-import { createPlatform } from './platform/index.js?v=2.511';
+} from './schema.js?v=2.512';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.512';
+import { HELP_HTML } from './help-content.js?v=2.512';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.512';
+import { COMMANDS, commandById } from './commands.js?v=2.512';
+import { createStorage } from './storage/index.js?v=2.512';
+import { createPlatform } from './platform/index.js?v=2.512';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.511';
+const APP_VERSION = '2.512';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16860,15 +16860,156 @@ function applyReportSideTab(tab) {
     localStorage.setItem('akis.reportSideTab', t);
   } catch (e) {}
 }
+// v2.512 — Çekmece katmanı: odak içeri alınır, Tab içeride döner, Esc kapatır,
+// kapanınca odak açan düğmeye döner ve arka plan kaymaz. Tek kayıt: kapatıcılar.
+let activeDrawer = null;
+let drawerReturnFocus = null;
+const DRAWER_BACKDROP = {
+  settingsDrawer: 'drawerBackdrop',
+  notebookDrawer: 'drawerBackdrop',
+  reportSide: 'reportDrawerBackdrop',
+  reportSectionEditor: 'reportDrawerBackdrop',
+  letterSide: 'letterDrawerBackdrop'
+};
+const DRAWER_CLOSERS = {
+  settingsDrawer: () => setSettingsDrawer(false),
+  notebookDrawer: () => setNotebookDrawer(false),
+  reportSide: () => setReportSettings(false),
+  letterSide: () => setLetterSettings(false),
+  reportSectionEditor: () => setReportEditor(false)
+};
+function drawerFocusables(d) {
+  if (!d) return [];
+  return [...d.querySelectorAll(
+    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((el) => !el.hidden && (el.offsetWidth > 0 || el.offsetHeight > 0));
+}
+function layerBodyLock() {
+  const hasDrawer = !!document.querySelector('.drawer.open');
+  const hasDialog = !!document.querySelector('dialog[open]');
+  const on = hasDrawer || hasDialog;
+  document.body.classList.toggle('layer-open', on);
+  // Kaydırma kilidi satır içi `!important` ile: `.main-area` kuralı ekran
+  // katmanında `!important` taşıyor; stil bütçesini büyütmeden onu ezer.
+  const targets = [document.querySelector('.main-area'), document.querySelector('.main-area > .view.active')].filter(Boolean);
+  if (on) {
+    targets.forEach((el) => {
+      if (el.dataset.layerOverflow == null) {
+        el.dataset.layerOverflow = el.style.overflow || '';
+        el.style.setProperty('overflow', 'hidden', 'important');
+      }
+    });
+  } else {
+    document.querySelectorAll('[data-layer-overflow]').forEach((el) => {
+      el.style.overflow = el.dataset.layerOverflow;
+      delete el.dataset.layerOverflow;
+    });
+  }
+}
+function focusIdentity(el) {
+  if (!el || el === document.body) return null;
+  if (el.id) return '#' + CSS.escape(el.id);
+  if (el.dataset && el.dataset.reportEdit != null) return `[data-report-edit="${CSS.escape(el.dataset.reportEdit)}"]`;
+  if (el.dataset && el.dataset.reportGoto != null) return `[data-report-goto="${CSS.escape(el.dataset.reportGoto)}"]`;
+  return null;
+}
+function openDrawerLayer(d, opener) {
+  if (!d) return;
+  document.querySelectorAll('.drawer.open').forEach((other) => {
+    if (other === d) return;
+    other.classList.remove('open');
+    other.setAttribute('aria-hidden', 'true');
+  });
+  Object.entries(DRAWER_BACKDROP).forEach(([id, backdropId]) => {
+    const b = document.getElementById(backdropId);
+    if (b) b.hidden = backdropId !== DRAWER_BACKDROP[d.id];
+  });
+  activeDrawer = d;
+  // Yeniden çizim düğümü değiştirebilir (rapor iskeleti): kimliği sakla.
+  drawerReturnFocus = opener && opener !== document.body && !d.contains(opener) ? { el: opener, sel: focusIdentity(opener) } : null;
+  layerBodyLock();
+  const target = d.querySelector('.drawer-close') || drawerFocusables(d)[0] || d;
+  requestAnimationFrame(() => {
+    try {
+      target.focus({ preventScroll: true });
+    } catch (e) {
+      target.focus();
+    }
+  });
+}
+function closeDrawerLayer(d) {
+  if (activeDrawer === d) activeDrawer = null;
+  layerBodyLock();
+  const back = drawerReturnFocus;
+  drawerReturnFocus = null;
+  const target = back ? (back.el && back.el.isConnected ? back.el : back.sel ? document.querySelector(back.sel) : null) : null;
+  if (target) {
+    requestAnimationFrame(() => {
+      try {
+        target.focus({ preventScroll: true });
+      } catch (e) {
+        target.focus();
+      }
+    });
+  }
+}
+// Esc + Tab tuzağı: yalnız açık çekmece varken. Yakalama fazında çalışır ki
+// diğer Esc kısayolları aynı anda ikinci kez kapatmasın.
+document.addEventListener(
+  'keydown',
+  (e) => {
+    if (!activeDrawer) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      const fn = DRAWER_CLOSERS[activeDrawer.id];
+      if (fn) fn();
+      else {
+        activeDrawer.classList.remove('open');
+        activeDrawer.setAttribute('aria-hidden', 'true');
+        closeDrawerLayer(activeDrawer);
+      }
+      return;
+    }
+    if (e.key === 'Tab') {
+      const f = drawerFocusables(activeDrawer);
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      const cur = document.activeElement;
+      if (!activeDrawer.contains(cur)) {
+        e.preventDefault();
+        first.focus();
+      } else if (e.shiftKey && cur === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && cur === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  },
+  true
+);
+// Diyaloglar native `showModal` ile tuzak kurar; arka plan kilidi için açık/kapalı
+// durumunu izle.
+if (typeof MutationObserver === 'function') {
+  const layerObserver = new MutationObserver(() => layerBodyLock());
+  document.querySelectorAll('dialog').forEach((d) => layerObserver.observe(d, { attributes: true, attributeFilter: ['open'] }));
+}
+
 // v2.368 — SAĞ PANEL ve BÖLÜM DÜZENLEYİCİ artık ÇEKMEDİR.
 // Çekmece açıkken kâğıt genişliği DEĞİŞMEZ (grid 2 sütun; çekmece overlay).
-function setReportEditor(open) {
+function setReportEditor(open, openerArg) {
   const ed = $('#reportSectionEditor');
   const b = $('#reportDrawerBackdrop');
   if (!ed) return;
+  const opener = openerArg || document.activeElement;
   ed.classList.toggle('open', !!open);
   ed.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (b) b.hidden = !open;
+  if (open) openDrawerLayer(ed, opener);
+  else closeDrawerLayer(ed);
   if (open) {
     const s = $('#reportSide');
     if (s) {
@@ -16881,6 +17022,7 @@ function setReportSettings(open) {
   const d = $('#reportSide');
   const b = $('#reportDrawerBackdrop');
   if (!d) return;
+  const opener = document.activeElement;
   if (open) {
     try {
       setSettingsDrawer(false);
@@ -16899,10 +17041,12 @@ function setReportSettings(open) {
     d.setAttribute('aria-hidden', 'false');
     if (b) b.hidden = false;
     applyReportSideTab(reportSideTabPref());
+    openDrawerLayer(d, opener);
   } else {
     d.classList.remove('open');
     d.setAttribute('aria-hidden', 'true');
     if (b) b.hidden = true;
+    closeDrawerLayer(d);
   }
 }
 function setReportMode(mode) {
@@ -17220,6 +17364,7 @@ function renderReportSectionEditor(c) {
     (target ? `<button type="button" class="mini-button" data-rse-goto="${target}">İlgili yeri aç ›</button>` : '');
 }
 function setReportEditSection(key) {
+  const opener = document.activeElement;
   reportEditKey = key || null;
   reportEditorOpen = !!reportEditKey; // v2.375 — çekmece YALNIZ açık çağrıda
   const ws = $('#reportWorkspace');
@@ -17230,7 +17375,7 @@ function setReportEditSection(key) {
     } catch (e) {}
   }
   renderReport();
-  setReportEditor(!!reportEditKey);
+  setReportEditor(!!reportEditKey, opener);
 }
 // v2.375 — iskelet satırına tıklama: bölümü SEÇ (belgede vurgula + kaydır),
 // çekmeceyi AÇMA. Çekmece yalnız "Düzenle" düğmesiyle (setReportEditSection) açılır.
@@ -20888,6 +21033,7 @@ function setLetterSettings(open, tab) {
   const d = $('#letterSide');
   const b = $('#letterDrawerBackdrop');
   if (!d) return;
+  const opener = document.activeElement;
   if (open) {
     try {
       setReportSettings(false);
@@ -20900,10 +21046,12 @@ function setLetterSettings(open, tab) {
     if (b) b.hidden = false;
     applyLetterSideTab(letterSideTab);
     renderLetter();
+    openDrawerLayer(d, opener);
   } else {
     d.classList.remove('open');
     d.setAttribute('aria-hidden', 'true');
     if (b) b.hidden = true;
+    closeDrawerLayer(d);
   }
 }
 
@@ -24334,6 +24482,7 @@ function setNotebookDrawer(open) {
   const d = $('#notebookDrawer');
   const b = $('#drawerBackdrop');
   if (!d) return;
+  const opener = document.activeElement;
   if (open) {
     setCaseDrawer(false);
     setSettingsDrawer(false);
@@ -24341,6 +24490,8 @@ function setNotebookDrawer(open) {
   d.classList.toggle('open', open);
   d.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (b) b.hidden = !open;
+  if (open) openDrawerLayer(d, opener);
+  else closeDrawerLayer(d);
   if (open) {
     renderNotebook();
     syncNotebookAnchorRow();
@@ -24509,10 +24660,13 @@ function setSettingsDrawer(open) {
   const d = $('#settingsDrawer');
   const b = $('#drawerBackdrop');
   if (!d) return;
+  const opener = document.activeElement;
   if (open) setCaseDrawer(false);
   d.classList.toggle('open', open);
   d.setAttribute('aria-hidden', open ? 'false' : 'true');
   if (b) b.hidden = !open;
+  if (open) openDrawerLayer(d, opener);
+  else closeDrawerLayer(d);
   if (open) {
     // Açılınca güncel model/depolama durumunu tazele.
     try {
@@ -25118,7 +25272,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#closeDelilResult')?.addEventListener('click', () => $('#delilResultDialog')?.close());
   $('#delilResultClose')?.addEventListener('click', () => $('#delilResultDialog')?.close());
   // İlerleme penceresi işlem sürerken Esc ile kapanmaz; iş bitince kendisi kapanır.
-  $('#delilProgressDialog')?.addEventListener('cancel', (e) => e.preventDefault());
+  // v2.512 — Esc pencereyi kapatabilir; içe aktarma arka planda sürer.
   $('#closeScopeLetterPreview')?.addEventListener('click', () => $('#scopeLetterPreviewDialog')?.close());
   $('#delilResultReport')?.addEventListener('click', () => {
     $('#delilResultDialog')?.close();
@@ -28549,6 +28703,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.512': {
+    title: 'Çekmeceler ve diyaloglar klavye ile',
+    body:
+      'Ayarlar, Çalışma notları, Rapor ayarları, Üst yazı ve Bölüm düzenle çekmeceleri artık gerçek birer iletişim kutusu gibi davranıyor: açılınca odak içeri girer, Tab içeride döner, Esc kapatır ve odak açan düğmeye döner; arka plan kaymaz. 16 diyalog da aynı ölçütlerden geçti. Paket yükleme ilerleme penceresi Esc ile kapatılabilir (işlem arka planda sürer). Görünür tasarım ve rapor çıktıları değişmez.'
+  },
   '2.511': {
     title: 'Tablo başlıkları ve rapor yüzeyi',
     body:

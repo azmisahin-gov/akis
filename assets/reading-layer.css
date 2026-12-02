@@ -5487,3 +5487,13 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   #view-audio .tb-filters { flex: 1 1 100%; }
   #view-audio .tb-more { flex: 1 1 100%; }
 }
+
+
+/* ============================================================================
+   v2.512 — Katman kaydırma kilidi: diyalog/çekmece açıkken arka plan kaymaz
+   ----------------------------------------------------------------------------
+   ÖLÇÜM: çekmecelerde odak tuzağı, role=dialog ve geri odak yoktu; Esc
+   yalnız bazı çekmeceleri kapatıyordu. Diyaloglar native `showModal` ile
+   tuzağı sağlıyor; arka plan kaydırma kilidi yine de açıkça verilir.
+   ============================================================================ */
+body.layer-open { overflow: hidden; }

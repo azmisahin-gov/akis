@@ -3156,7 +3156,7 @@ console.log('\n[2ec] Sağ çekmece + stage bar kaldırıldı (v2.368)');
     'çekmece sabit konum',
     /#reportSide\.drawer,[\s\S]{0,80}#reportSectionEditor\.drawer \{[\s\S]{0,260}position:\s*fixed/.test(css)
   );
-  check('çekmece aç/kapa', /function setReportSettings\(open\)/.test(app) && /function setReportEditor\(open\)/.test(app));
+  check('çekmece aç/kapa', /function setReportSettings\(open\)/.test(app) && /function setReportEditor\(open(?:, openerArg)?\)/.test(app));
   check('Esc çekmeceyi kapatır', /setReportSettings\(false\);\n        return;/.test(app));
   check('karartma kapatır', /#reportDrawerBackdrop'\)\?\.addEventListener\('click'/.test(app));
   check('yazdırmada çekmece gizli', /#reportSide\.drawer,[\s\S]{0,120}#reportDrawerBackdrop \{ display: none !important; \}/.test(css));
@@ -3495,6 +3495,12 @@ console.log('\n[2dq] İnceleme dar ekran ve çip durumu (v2.510)');
     /white-space:\s*normal/.test(mcState) && !/text-overflow:\s*ellipsis/.test(mcState),
     mcState
   );
+}
+
+console.log('\n[2dr] Katman kaydırma kilidi (v2.512)');
+{
+  const layer = read('assets/reading-layer.css');
+  check('gövde katman kilidi', /body\.layer-open\s*\{[^}]*overflow:\s*hidden/.test(layer));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);

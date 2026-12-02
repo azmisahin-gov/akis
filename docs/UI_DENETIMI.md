@@ -1,9 +1,10 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.511 tablo/rapor düzeltmeleri uygulandı.** Ölçüm v2.507'de
-> yapıldı; F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
-> F14 v2.511'de kapandı. **Yalnız F12 (yazı boyutu) ve F13 (dokunma hedefi)**
-> iyileştirmeleri kaldı; bunlar v2.514'te ele alınır.
+> **Durum:** **v2.512 katman düzeltmeleri uygulandı.** Ölçüm v2.507'de yapıldı;
+> F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
+> F14 v2.511'de, katman bulguları (16 diyalog + 5 çekmece) v2.512'de kapandı.
+> **Yalnız F12 (yazı boyutu) ve F13 (dokunma hedefi)** iyileştirmeleri kaldı;
+> bunlar v2.514'te ele alınır.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -44,11 +45,11 @@ v2.508 sonrası 360 px'te **kabuk temizdir**; kalan 360 ✗'leri Dosya (F3) ve
 | 11 | İnceleme: sorular | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 12 | Rapor: araç çubuğu + iskelet | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F14 v2.511 |
 | 13 | Rapor: A4 önizleme + bölüm düzenleyici | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F14 v2.511 |
-| 14 | Rapor: ayarlar + revizyon | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı ölçüldü; açık hâli v2.512 |
-| 15 | Üst yazı + teslim | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı; açık hâli v2.512 |
+| 14 | Rapor: ayarlar + revizyon | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | v2.512: rol/odak/tuzak/Esc/geri odak |
+| 15 | Üst yazı + teslim | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | v2.512: rol/odak/tuzak/Esc/geri odak |
 | 16 | Süreç haritası | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
-| 17 | Diyaloglar (16) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | — | `#helpDialog`: ad ✓, tuzak ✓, Esc ✓, geri odak ✓; diğer 15 diyalog v2.512 |
-| 18 | Çekmeceler + menüler | — | — | — | — | — | — | — | v2.512 |
+| 17 | Diyaloglar (16) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | 16/16: ad, odak, tuzak, Esc, geri odak, arka plan kilidi |
+| 18 | Çekmeceler + menüler | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | 5/5 çekmece: rol, odak, tuzak, Esc, geri odak |
 | 19 | Toast / uyarı / ilerleme | — | — | — | — | — | — | — | v2.513 |
 | 20 | Boş / yükleniyor / hata durumları | — | — | — | — | — | — | — | v2.513 (bu ölçüm **dolu** hâl) |
 
@@ -103,7 +104,25 @@ okuyucu oturumu v2.514'te yapılacaktır.
 | F10 | **Kayıt çipinde durum metni kesiliyordu** ("İnceleme bekli…"). | v2.510 | `.mc-state` `white-space:normal`, `overflow:visible`, `text-overflow:clip`; `.mc-bottom` sarar. Ölçüm: kesik metin 4 → **0**; "İnceleme bekliyor" tam görünür. |
 | F14 | **`<th scope>` eksikti** (Rapor 101, İnceleme 8, Dosya 4, Deliller 4). | v2.511 | `assets/app.js` içindeki 22 `<th>` üretim noktasına `scope="col"`. Ölçüm: `scope`'suz başlık 117 → **0**. Üç çıktı testi değişmedi. |
 
-## 6. Ölçüm matrisi (dolu dosya, v2.508 sonrası)
+## 5b. Katman denetimi (v2.512)
+
+Araç artık **16 diyalog + 5 çekmeceyi** tek tek açar; ad, ilk odak, 12 Tab
+tuzağı, Esc, geri odak ve arka plan kaydırmasını ölçer.
+
+| Katman | Ad | İlk odak | Tab tuzağı | Esc | Geri odak | Arka plan |
+|---|---|---|---|---|---|---|
+| 16 diyalog | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (kilitli) |
+| 5 çekmece (Ayarlar, Notlar, Rapor ayarları, Üst yazı, Bölüm düzenle) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ (kilitli) |
+
+- Çekmecelere `role="dialog"` + `aria-modal="true"`; `openDrawerLayer` /
+  `closeDrawerLayer` odak ve geri odağı yönetir.
+- Tab tuzağı yakalama fazında; Esc açık çekmeceyi kapatır.
+- Kaydırma kilidi: `body.layer-open` + `.main-area`/aktif görünüm satır içi
+  `overflow:hidden !important` (CSS `!important` bütçesi artmadı).
+- İlerleme penceresi Esc ile kapanır (içe aktarma arka planda sürer).
+- **Katman sorunu: 0.**
+
+## 6. Ölçüm matrisi (dolu dosya, v2.512 sonrası)
 
 Değerler: yatay taşma px · taşan öğe · kırpılan kap · kesik metin ·
 24 px altı hedef · 12 px altı yazı · etiketsiz kontrol · `scope`'suz `th`.
@@ -146,6 +165,7 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 | Odak göstergesi | **eksik yok** (v2.508: `#appVersion` düzeltildi) |
 | Ekran dışı odak | 0 |
 | `aria-current` | **var** (`.nav-item.active` → `aria-current="page"`) |
+| Katmanlar | 16 diyalog + 5 çekmece: ad/odak/tuzak/Esc/geri odak/kaydırma kilidi **tamam** |
 | `#helpDialog` adı | "Çalışma ve raporlama sınırları" |
 | Odak tuzağı | 25 Tab'da kaçak yok (tarayıcı sarmalama sentinel'i kabul edildi) |
 | Esc + geri odak | Diyalog kapandı, odak `#helpBtn`'e döndü |
@@ -159,13 +179,11 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 
 ## 8. v2.509+ öncelik sırası
 
-1. **v2.512 — Katmanlar:** kalan 15 diyalog + 6 çekmece; odak tuzağı, Esc,
-   geri odak, arka plan kaydırma kilidi.
-2. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
-3. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
+1. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
+2. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
    kontrast, `prefers-reduced-motion`, üç tema.
-4. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
-5. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
+3. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
+4. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
 
 ## 9. Doğrulama komutları
 
@@ -174,10 +192,10 @@ bash tools/test.sh
 node tools/ui-denetim.mjs --statik          # tarayıcısız hızlı denetim
 node tools/ui-denetim.mjs                   # statik + gerçek Chromium
 node tools/ui-denetim.mjs --ekran           # ekran görüntüleri (.agent_tmp/ui-denetim)
-node tools/ui-denetim.mjs --kati            # v2.511 tabanına göre regresyon kapısı
+node tools/ui-denetim.mjs --kati            # v2.512 tabanına göre regresyon kapısı
 ```
 
-`tools/ui-denetim-taban.json` v2.511'de ölçülen 18 bulgu kimliğini taşır.
+`tools/ui-denetim-taban.json` v2.512'de ölçülen 18 bulgu kimliğini taşır.
 Düzeltmeler ilerledikçe bu liste **kısalır**; yeni kimlik çıkarsa regresyon var
 demektir.
 

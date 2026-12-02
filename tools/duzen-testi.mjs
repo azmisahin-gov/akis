@@ -219,6 +219,21 @@ check(
 const thsNoScope = [...app.matchAll(/<th\b[^>]*>/g)].filter((m) => !/\bscope=/.test(m[0]));
 check('tablo başlıklarında scope var', thsNoScope.length === 0, `${thsNoScope.length} başlık`);
 
+// 4j) Katmanlar: çekmece rolü, odak tuzağı, Esc, kaydırma kilidi (v2.512).
+const drawerIds = ['settingsDrawer', 'notebookDrawer', 'reportSide', 'letterSide', 'reportSectionEditor'];
+for (const id of drawerIds) {
+  const tag = (html.match(new RegExp(`<aside[^>]*id="${id}"[^>]*>`)) || [''])[0];
+  check(`çekmece role=dialog: ${id}`, /role="dialog"/.test(tag));
+  check(`çekmece aria-modal: ${id}`, /aria-modal="true"/.test(tag));
+  check(`çekmece adı: ${id}`, /aria-label="[^"]+"/.test(tag));
+}
+check('çekmece katman denetleyicisi var', /function openDrawerLayer\(/.test(app) && /function closeDrawerLayer\(/.test(app));
+check('çekmece kapatıcıları tek kayıtta', /const DRAWER_CLOSERS = \{/.test(app));
+check('Esc ve Tab çekmecede yakalanır', /activeDrawer[\s\S]{0,400}e\.key === 'Tab'/.test(app));
+check('katman kaydırma kilidi sınıfı', /layer-open/.test(app) && /body\.layer-open/.test(read('assets/reading-layer.css')));
+check('ana alan kaydırma kilidi satır içi', /layerBodyLock[\s\S]{0,900}setProperty\('overflow'/.test(app));
+check('ilerleme penceresi Esc ile kapanabilir', !/delilProgressDialog'\)\?\.addEventListener\('cancel', \(e\) => e\.preventDefault\(\)\)/.test(app));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

@@ -801,6 +801,112 @@ async function runBrowser(report) {
     report.dialog = { id: dlg.id, name: dlg.name, escaped, after };
   }
 
+  // --- v2.512 — Katman denetimi: tüm diyaloglar + çekmeceler ---------------
+  const pressTab = async () => {
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, key: 'Tab', code: 'Tab' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, key: 'Tab', code: 'Tab' });
+    await sleep(18);
+  };
+  const pressEsc = async () => {
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await sleep(90);
+  };
+  const focusAndClick = async (sel) => {
+    const found = await evaluate(`(() => { const b = document.querySelector(${JSON.stringify(sel)}); if (!b) return null; b.focus(); const id = b.id || b.dataset.reportEdit || b.tagName; b.click(); return id; })()`);
+    await sleep(260);
+    return found;
+  };
+  const layerReport = { dialogs: [], drawers: [] };
+  const dialogIds = JSON.parse(await evaluate(`JSON.stringify([...document.querySelectorAll('dialog[id]')].map((d) => d.id))`));
+  for (const id of dialogIds) {
+    await evaluate(`document.querySelector('#helpBtn').focus()`);
+    const opened = await evaluate(`(() => { const d = document.getElementById(${JSON.stringify(id)}); if (!d) return false; try { if (!d.open) d.showModal(); } catch (e) { return false; } return !!d.open; })()`);
+    if (!opened) {
+      layerReport.dialogs.push({ id, skipped: true });
+      continue;
+    }
+    await sleep(80);
+    const info = JSON.parse(await evaluate(`(() => { const d = document.getElementById(${JSON.stringify(id)}); const lb = d.getAttribute('aria-labelledby'); const h = d.querySelector('h1,h2,h3'); return JSON.stringify({ name: (d.getAttribute('aria-label') || '').trim() || (lb && document.getElementById(lb) ? document.getElementById(lb).textContent.trim() : '') || (h ? h.textContent.trim() : ''), activeInside: !!(document.activeElement && document.activeElement.closest('dialog[open]')) }); })()`));
+    if (!info.name) add(`katman:dialog:${id}:adsiz`, 'U', 'Katmanlar', 'Diyaloğun erişilebilir adı yok', '#' + id);
+    if (!info.activeInside) add(`katman:dialog:${id}:odak`, 'U', 'Katmanlar', 'Diyalog açılınca odak içine girmiyor', '#' + id);
+    let escapes = 0;
+    for (let i = 0; i < 12; i++) {
+      await pressTab();
+      const inside = await evaluate(`(() => { const a = document.activeElement; const d = document.querySelector('dialog[open]'); return !!(a && (a.closest('dialog[open]') || a === d || a === document.body)); })()`);
+      if (!inside) escapes++;
+    }
+    if (escapes) add(`katman:dialog:${id}:kacak`, 'E', 'Katmanlar', 'Diyalogda odak tuzağı yok', `#${id}: ${escapes}/12`);
+    const scrollBefore = JSON.parse(await evaluate(`JSON.stringify({ m: (document.querySelector('.main-area') || {}).scrollTop || 0, d: document.scrollingElement ? document.scrollingElement.scrollTop : 0 })`));
+    await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 360, y: 450, deltaX: 0, deltaY: 400 });
+    await sleep(160);
+    const scrollAfter = JSON.parse(await evaluate(`JSON.stringify({ m: (document.querySelector('.main-area') || {}).scrollTop || 0, d: document.scrollingElement ? document.scrollingElement.scrollTop : 0 })`));
+    const bgMoved = scrollAfter.m > scrollBefore.m || scrollAfter.d > scrollBefore.d;
+    if (bgMoved) add(`katman:dialog:${id}:arka-plan`, 'U', 'Katmanlar', 'Diyalog açıkken arka plan kayıyor', '#' + id);
+    await pressEsc();
+    const closed = await evaluate(`!document.getElementById(${JSON.stringify(id)}).open`);
+    if (!closed) {
+      add(`katman:dialog:${id}:esc`, 'E', 'Katmanlar', 'Esc diyaloğu kapatmıyor', '#' + id);
+      await evaluate(`document.getElementById(${JSON.stringify(id)}).close()`);
+    }
+    const focusAfter = await evaluate(`document.activeElement ? (document.activeElement.id || document.activeElement.tagName) : null`);
+    if (focusAfter !== 'helpBtn') add(`katman:dialog:${id}:geri-odak`, 'U', 'Katmanlar', 'Diyalog kapanınca odak açan düğmeye dönmüyor', `#${id}: ${focusAfter}`);
+    layerReport.dialogs.push({ id, ...info, escapes, bgMoved, closed, focusAfter });
+  }
+
+  const drawerSpecs = [
+    { id: 'settingsDrawer', steps: ['#settingsBtn'] },
+    { id: 'notebookDrawer', steps: ['#notebookBtn'] },
+    { id: 'reportSide', steps: ['[data-view="report"]', '#reportSettingsBtn'] },
+    { id: 'letterSide', steps: ['[data-view="report"]', '[data-report-doc="letter"]', '#letterSettingsBtn'] },
+    { id: 'reportSectionEditor', steps: ['[data-view="report"]', '[data-report-doc="report"]', '[data-report-edit]'] }
+  ];
+  for (const spec of drawerSpecs) {
+    // Önce açık katmanları kapat (Esc desteklenmese bile sınıfı temizle).
+    await evaluate(`(() => { document.querySelectorAll('.drawer.open').forEach((d) => { d.classList.remove('open'); d.setAttribute('aria-hidden','true'); }); document.querySelectorAll('.drawer-backdrop').forEach((b) => { b.hidden = true; }); })()`);
+    let opener = '';
+    let ok = true;
+    for (const sel of spec.steps) {
+      opener = await focusAndClick(sel);
+      if (!opener) { ok = false; break; }
+    }
+    if (!ok) {
+      layerReport.drawers.push({ id: spec.id, skipped: true });
+      continue;
+    }
+    const info = JSON.parse(await evaluate(`(() => { const d = document.getElementById(${JSON.stringify(spec.id)}); return JSON.stringify({ open: !!d && d.classList.contains('open'), hidden: d ? d.getAttribute('aria-hidden') : null, name: d ? (d.getAttribute('aria-label') || '').trim() : '', role: d ? (d.getAttribute('role') || '') : '', modal: d ? (d.getAttribute('aria-modal') || '') : '', activeInside: !!(d && d.contains(document.activeElement)) }); })()`));
+    if (!info.open) {
+      layerReport.drawers.push({ id: spec.id, skipped: true, reason: 'açılmadı' });
+      continue;
+    }
+    if (!info.name) add(`katman:cekmece:${spec.id}:adsiz`, 'U', 'Katmanlar', 'Çekmecenin erişilebilir adı yok', '#' + spec.id);
+    if (info.role !== 'dialog') add(`katman:cekmece:${spec.id}:rol`, 'U', 'Katmanlar', 'Çekmecede role="dialog" yok', '#' + spec.id);
+    if (!info.activeInside) add(`katman:cekmece:${spec.id}:odak`, 'U', 'Katmanlar', 'Çekmece açılınca odak içine girmiyor', '#' + spec.id);
+    let escapes = 0;
+    for (let i = 0; i < 12; i++) {
+      await pressTab();
+      const inside = await evaluate(`(() => { const d = document.getElementById(${JSON.stringify(spec.id)}); return !!(d && d.contains(document.activeElement)); })()`);
+      if (!inside) escapes++;
+    }
+    if (escapes) add(`katman:cekmece:${spec.id}:kacak`, 'E', 'Katmanlar', 'Çekmecede odak tuzağı yok', `#${spec.id}: ${escapes}/12`);
+    const scrollBefore = JSON.parse(await evaluate(`JSON.stringify({ m: (document.querySelector('.main-area') || {}).scrollTop || 0, d: document.scrollingElement ? document.scrollingElement.scrollTop : 0 })`));
+    await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 360, y: 450, deltaX: 0, deltaY: 400 });
+    await sleep(160);
+    const scrollAfter = JSON.parse(await evaluate(`JSON.stringify({ m: (document.querySelector('.main-area') || {}).scrollTop || 0, d: document.scrollingElement ? document.scrollingElement.scrollTop : 0 })`));
+    const bgMoved = scrollAfter.m > scrollBefore.m || scrollAfter.d > scrollBefore.d;
+    if (bgMoved) add(`katman:cekmece:${spec.id}:arka-plan`, 'U', 'Katmanlar', 'Çekmece açıkken arka plan kayıyor', '#' + spec.id);
+    await pressEsc();
+    const closed = await evaluate(`!document.getElementById(${JSON.stringify(spec.id)}).classList.contains('open')`);
+    if (!closed) {
+      add(`katman:cekmece:${spec.id}:esc`, 'E', 'Katmanlar', 'Esc çekmeceyi kapatmıyor', '#' + spec.id);
+      await evaluate(`(() => { const d = document.getElementById(${JSON.stringify(spec.id)}); if (d) { d.classList.remove('open'); d.setAttribute('aria-hidden','true'); } })()`);
+    }
+    const focusAfter = await evaluate(`(() => { const a = document.activeElement; return a ? (a.id || a.dataset.reportEdit || a.dataset.reportGoto || a.tagName) : null; })()`);
+    if (focusAfter !== opener) add(`katman:cekmece:${spec.id}:geri-odak`, 'U', 'Katmanlar', 'Çekmece kapanınca odak açan düğmeye dönmüyor', `#${spec.id}: ${focusAfter} ≠ ${opener}`);
+    layerReport.drawers.push({ id: spec.id, ...info, opener, escapes, bgMoved, closed, focusAfter });
+  }
+  report.layers = layerReport;
+
   // Yinelenen kimlikler (çalışma zamanı, çizilmiş DOM dâhil).
   const dupIds = JSON.parse(await evaluate(`(() => { const m = new Map(); for (const el of document.querySelectorAll('[id]')) m.set(el.id, (m.get(el.id) || 0) + 1); return JSON.stringify([...m].filter(([, n]) => n > 1)); })()`));
   for (const [id, n] of dupIds) add(`calisma:yinelenen-id:${id}`, 'E', 'Kabuk', 'Çalışma zamanında yinelenen id', `#${id} ${n} kez`);
@@ -888,6 +994,13 @@ function printReport(report) {
     if (report.dialog) {
       console.log('\n== Katman (diyalog) ==');
       console.log(`#${report.dialog.id} · ad: ${report.dialog.name || '(yok)'} · odak kaçağı: ${report.dialog.escaped}/25 · Esc sonrası: ${JSON.stringify(report.dialog.after)}`);
+    }
+    if (report.layers) {
+      console.log('\n== Katmanlar (v2.512) ==');
+      const bad = (r) => r.skipped || r.escapes || r.bgMoved || !r.closed || (r.focusAfter && r.focusAfter !== 'helpBtn' && r.focusAfter !== r.opener);
+      const dlgBad = report.layers.dialogs.filter((r) => !r.skipped && (r.escapes || r.bgMoved || !r.closed || r.focusAfter !== 'helpBtn'));
+      const drwBad = report.layers.drawers.filter((r) => !r.skipped && (r.escapes || r.bgMoved || !r.closed || r.focusAfter !== r.opener));
+      console.log(`Diyalog: ${report.layers.dialogs.length} (sorunlu ${dlgBad.length}) · Çekmece: ${report.layers.drawers.length} (sorunlu ${drwBad.length})`);
     }
   }
 

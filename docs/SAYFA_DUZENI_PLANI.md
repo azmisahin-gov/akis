@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.511 uygulandı** (tablo başlıkları ve rapor yüzeyi). Ana odak
+> **Durum:** **v2.512 uygulandı** (çekmece ve diyalog katmanları). Ana odak
 > **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
 > kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
 > **şimdilik ertelendi**; bu turun kapsamında değildir. Bulgular
-> `docs/UI_DENETIMI.md`; sıradaki adım **v2.512 diyalog, çekmece ve katmanlar**.
+> `docs/UI_DENETIMI.md`; sıradaki adım **v2.513 geri bildirim ve dayanıklılık**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -442,7 +442,7 @@ sonrakine geçilmez.
 | **v2.509** | Formlar ve veri girişi (TAMAMLANDI) | Dosya kaydırma, ekip alanları, etiketler, `button type` | Orta |
 | **v2.510** | Deliller ve İnceleme (TAMAMLANDI) | 360 px taşma, çip kesmesi; 24 hücre ✓ | Orta-yüksek |
 | **v2.511** | Rapor ve çıktı yüzeyi (TAMAMLANDI) | `th scope`, rapor yüzeyi ölçümü; üç çıktı değişmedi | Orta |
-| **v2.512** | Diyalog, çekmece ve katmanlar | Odak tuzağı, Esc, geri odak, mobil tam ekran | Orta |
+| **v2.512** | Diyalog, çekmece ve katmanlar (TAMAMLANDI) | Rol, odak, tuzak, Esc, geri odak, kaydırma kilidi | Orta |
 | **v2.513** | Geri bildirim ve dayanıklılık | Yükleme/boş/hata/ilerleme; sessiz hata yok | Orta |
 | **v2.514** | Erişilebilirlik ve tasarım tokenları | Kontrast, odak, klavye, reduced motion, temalar | Orta |
 | **v2.515** | Performans ve CSS borcu | Büyük liste, yeniden çizim, ölü CSS | Orta |
@@ -585,7 +585,12 @@ genişlikte temiz. Üç çıktı testi değişmeden geçti. Bulgular 38 → 18 (
 - **Kabul:** Tüm rapor işlemleri erişilebilir; yazdırma/PDF düzeni bozulmaz;
   üç çıktı aynı; kırpma yok.
 
-### v2.512 — Diyalog, çekmece ve katmanlar
+### v2.512 — Diyalog, çekmece ve katmanlar (TAMAMLANDI)
+
+**Sonuç:** 5 çekmeceye `role="dialog"` + `aria-modal`; odak içeri, Tab tuzağı,
+Esc, geri odak ve arka plan kaydırma kilidi eklendi. 16 diyalog ölçüldü;
+ilerleme penceresi Esc ile kapanır. `ui-denetim` artık tüm katmanları açar.
+Katman sorunu 0; bulgular 18 İ (E:0, U:0).
 
 - 17 diyalog + çekmeceler: ad, `role=dialog`, odak tuzağı, Esc, geri odak,
   arka plan kaydırma kilidi, mobil tam ekran, kapatma yolları.

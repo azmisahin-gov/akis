@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.511'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.512'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.511">
-  <link rel="stylesheet" href="assets/app.css?v=2.511">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.512">
+  <link rel="stylesheet" href="assets/app.css?v=2.512">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.511">
+  <link rel="stylesheet" href="assets/shell.css?v=2.512">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.511">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.512">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.511"></script>
+  <script type="module" src="assets/app.js?v=2.512"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -387,8 +387,8 @@
             <div class="report-page-window" id="reportPageWindow"><table class="print-chrome" id="reportPrintChrome" aria-hidden="true"><thead><tr><td><div class="print-chrome-hdr" id="printChromeHdr"></div></td></tr></thead><tfoot><tr><td><div class="print-chrome-ftr" id="printChromeFtr"></div></td></tr></tfoot><tbody><tr><td><div id="reportPreview" class="report-paper"></div></td></tr></tbody></table></div>
             <div class="letter-window" id="letterWindow" hidden><div id="letterPreview" class="report-paper letter-paper"></div></div>
           </div>
-          <aside class="report-editor drawer" id="reportSectionEditor" aria-hidden="true" aria-label="Bölüm düzenle"><div class="drawer-body" id="reportSectionEditorFields"></div></aside>
-          <aside class="report-side drawer" id="reportSide" aria-hidden="true" aria-label="Rapor ayarları">
+          <aside class="report-editor drawer" id="reportSectionEditor" aria-hidden="true" aria-label="Bölüm düzenle" role="dialog" aria-modal="true"><div class="drawer-body" id="reportSectionEditorFields"></div></aside>
+          <aside class="report-side drawer" id="reportSide" aria-hidden="true" aria-label="Rapor ayarları" role="dialog" aria-modal="true">
             <div class="drawer-head"><div><div class="eyebrow">RAPOR</div><h2>Rapor ayarları</h2></div><button class="icon-button drawer-close" id="closeReportSettings" aria-label="Kapat" type="button">×</button></div>
             <div class="drawer-body">
               <div class="rside-tabs" id="reportSideTabs" role="tablist" aria-label="Rapor ayarları sekmeleri">
@@ -428,7 +428,7 @@
               </div>
             </div>
           </aside>
-          <aside class="report-side drawer letter-side" id="letterSide" aria-hidden="true" aria-label="Üst yazı ayarları">
+          <aside class="report-side drawer letter-side" id="letterSide" aria-hidden="true" aria-label="Üst yazı ayarları" role="dialog" aria-modal="true">
             <div class="drawer-head"><div><div class="eyebrow">ÜST YAZI</div><h2>Üst yazı</h2></div><small id="letterStatus" class="drawer-note"></small><button type="button" class="icon-button drawer-close" id="closeLetterSettings" aria-label="Kapat">×</button></div>
             <div class="drawer-body">
               <div class="rside-tabs" id="letterSideTabs" role="tablist" aria-label="Üst yazı sekmeleri">
@@ -475,7 +475,7 @@
 
   <!-- Sağ çekmece: model ayarları, toplu çözümleme ve depolama.
        Çalışma alanını kapatmadan açılır; ses sayfası sadeleşir. -->
-  <aside class="drawer" id="settingsDrawer" aria-hidden="true" aria-label="Ayarlar: görünüm, çözümleme ve depolama">
+  <aside class="drawer" id="settingsDrawer" aria-hidden="true" aria-label="Ayarlar: görünüm, çözümleme ve depolama" role="dialog" aria-modal="true">
     <div class="drawer-head">
       <div><div class="eyebrow">AYARLAR</div><h2>Görünüm, çözümleme ve depolama</h2></div>
       <button class="icon-button drawer-close" id="closeSettings" aria-label="Kapat" type="button">×</button>
@@ -510,7 +510,7 @@
   <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
 
   <!-- Dosya bilgileri çekmecesi: form çalışma alanını işgal etmez. -->
-  <aside class="drawer notebook-drawer" id="notebookDrawer" aria-hidden="true" aria-label="Çalışma notları">
+  <aside class="drawer notebook-drawer" id="notebookDrawer" aria-hidden="true" aria-label="Çalışma notları" role="dialog" aria-modal="true">
     <div class="drawer-head">
       <div><div class="eyebrow">KİŞİSEL DEFTER</div><h2>Çalışma notları</h2></div>
       <button class="icon-button drawer-close" id="closeNotebook" aria-label="Kapat" type="button">×</button>
@@ -690,7 +690,7 @@
       <p class="delil-prog-phase"><span class="delil-prog-spin" aria-hidden="true"></span><span id="delilProgPhase" aria-live="polite">Paket açılıyor…</span></p>
       <div class="progress-wrap delil-prog-wrap"><div class="progress-bar" id="delilProgBarWrap" role="progressbar" aria-label="Paket yükleme ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="delilProgBar"></span></div></div>
       <div class="delil-prog-meta"><span id="delilProgCount">—</span><span id="delilProgFile" class="delil-prog-file"></span></div>
-      <p class="delil-prog-note">Bu pencere işlem bitince kapanır. Paket büyükse SHA-256 doğrulaması zaman alabilir.</p>
+      <p class="delil-prog-note">Bu pencere işlem bitince kapanır; Esc ile kapatabilirsiniz (işlem arka planda sürer). Paket büyükse SHA-256 doğrulaması zaman alabilir.</p>
     </div>
   </dialog>
 

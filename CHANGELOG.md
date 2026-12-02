@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.511.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.512.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.512 — Çekmeceler ve diyaloglar klavye ile
+
+**KULLANICI NE GÖRECEK:** **Beş çekmece** (Ayarlar, Çalışma notları, Rapor ayarları, Üst yazı, Bölüm düzenle) artık gerçek birer iletişim kutusu gibi davranıyor: açılınca **odak içeri girer**, **Tab içeride döner**, **Esc kapatır** ve odak **açan düğmeye döner**; çekmece açıkken **arka plan kaymaz**. **16 diyalog** da ad, odak tuzağı, Esc, geri odak ve arka plan kilidi açısından ölçüldü; sorun kalmadı. **Paket yükleme ilerleme penceresi Esc ile kapatılabilir** (işlem arka planda sürer). Görünür tasarım, rapor metinleri ve üç çıktı değişmez.
+
+- **Çekmece katmanı:** `openDrawerLayer` / `closeDrawerLayer`; odak içeri alınır (kapat düğmesi veya ilk alan), kapanınca açan düğmeye döner. Yeniden çizim düğümü değiştirse bile `data-report-edit` kimliğiyle geri odak.
+- **Odak tuzağı + Esc:** yakalama fazında tek `keydown`: Tab baş/son arasında döner; Esc açık çekmeceyi kapatır, diğer Esc kısayolları iki kez çalışmaz.
+- **Rol ve ad:** beş çekmeceye `role="dialog"` + `aria-modal="true"`; adları vardı.
+- **Kaydırma kilidi:** `body.layer-open`; `.main-area` ve aktif görünüm satır içi `overflow:hidden !important` ile kilitlenir (CSS `!important` bütçesi artmaz), kapanınca eski değer geri gelir. Diyaloglar için `open` özniteliği izlenir.
+- **İlerleme penceresi:** `cancel` engeli kaldırıldı; Esc pencereyi kapatır, içe aktarma sürer; not metni bunu söyler.
+- **Araç:** `tools/ui-denetim.mjs` artık **16 diyalog + 5 çekmeceyi** tek tek açar; ad, odak, 12 Tab tuzağı, Esc, geri odak ve arka plan kaydırmasını ölçer.
+- **Nöbetçi:** `duzen-testi` 15, `tasarim-testi` 1 yeni kontrol.
+- **Bulgular:** 18 İ korunur; **katman sorunu 0** (E:0, U:0).
 
 ## v2.511 — Tablo başlıkları ve rapor yüzeyi
 
