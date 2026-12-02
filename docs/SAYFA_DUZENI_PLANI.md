@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.509 uygulandı** (formlar ve veri girişi). Ana odak **mevcut
+> **Durum:** **v2.510 uygulandı** (İnceleme dar ekran ve çip). Ana odak **mevcut
 > web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği
 > ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
 > bu turun kapsamında değildir. Bulgular `docs/UI_DENETIMI.md`; sıradaki adım
-> **v2.510 Deliller ve İnceleme çalışma alanları**.
+> **v2.511 Rapor ve çıktı yüzeyi**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -440,7 +440,7 @@ sonrakine geçilmez.
 | **v2.507** | UI envanteri ve ölçümü (TAMAMLANDI) | Görünür değişiklik yok; denetim raporu | Düşük |
 | **v2.508** | Kabuk ve gezinme (TAMAMLANDI) | 360 px taşması, `aria-current`, odak halkası | Düşük-orta |
 | **v2.509** | Formlar ve veri girişi (TAMAMLANDI) | Dosya kaydırma, ekip alanları, etiketler, `button type` | Orta |
-| **v2.510** | Deliller ve İnceleme çalışma alanları | Kaynak/envanter, kayıt listesi, oynatıcı, deşifre, konuşmacı, ölçüm | Orta-yüksek |
+| **v2.510** | Deliller ve İnceleme (TAMAMLANDI) | 360 px taşma, çip kesmesi; 24 hücre ✓ | Orta-yüksek |
 | **v2.511** | Rapor ve çıktı yüzeyi | Araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı | Orta |
 | **v2.512** | Diyalog, çekmece ve katmanlar | Odak tuzağı, Esc, geri odak, mobil tam ekran | Orta |
 | **v2.513** | Geri bildirim ve dayanıklılık | Yükleme/boş/hata/ilerleme; sessiz hata yok | Orta |
@@ -559,7 +559,11 @@ yeni kontrol kazandı. Ölçüm: Dosya dört genişlikte temiz; etiketsiz kontro
 - **Kabul:** Etiketsiz alan yok; hata `role=alert`; mobil tek sütun; sessiz
   hata yok; veri kaybı yok.
 
-### v2.510 — Deliller ve İnceleme çalışma alanları
+### v2.510 — Deliller ve İnceleme (TAMAMLANDI)
+
+**Sonuç:** F4 (360 px İnceleme taşması) ve F10 (çip kesmesi) kapandı.
+1440/1024/720/360 × 6 görünüm = **24 hücrenin tamamı ✓** (0 taşma, 0 kırpma,
+0 taşan öğe, 0 kesik metin). Bulgular 47 → 38; **E: 0, U: 0**.
 
 - Deliller: kaynak kartları, UYAP/elle, envanter, edinim/bütünlük.
 - İnceleme: kayıt listesi, oynatıcı/dalga, bölüm listesi, deşifre editörü,

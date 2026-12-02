@@ -5464,3 +5464,26 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   #view-case select,
   #view-case input { min-width: 0; max-width: 100%; }
 }
+
+
+/* ============================================================================
+   v2.510 — İnceleme dar ekran: kayıt başlığı, sekmeler ve araç çubuğu sarar
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.507, tools/ui-denetim.mjs, 360 px):
+     #status-zone-m1 .audio-actions düğmeleri sağ 433/504 px;
+     #audioDetail .card-tabs sağ 459 px; .compact-bar içindeki speed/bulk
+     düğmeleri sağ 377/416 px → ekran dışında.
+   NEDEN: #view-audio .audio-card-top{flex-wrap:nowrap} ve
+   #view-audio .compact-bar{flex-wrap:nowrap;overflow:hidden}; .card-tabs
+   sarmıyor. 360 px'te içerik sığmıyor, sessizce kırpılıyor.
+   KURAL: dar ekranda bu üç satır SARAR; yatay taşma olmaz.
+   ============================================================================ */
+@media (max-width: 640px) {
+  #view-audio .audio-card-top { flex-wrap: wrap; row-gap: 6px; }
+  #view-audio .audio-actions { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }
+  #view-audio .card-tabs { flex-wrap: wrap; }
+  #view-audio .compact-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }
+  #view-audio .compact-bar .group { flex: 1 1 100%; min-width: 0; max-width: 100%; flex-wrap: wrap; }
+  #view-audio .tb-filters { flex: 1 1 100%; }
+  #view-audio .tb-more { flex: 1 1 100%; }
+}

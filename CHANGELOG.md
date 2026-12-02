@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.509.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.510.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.510 — İnceleme dar ekran ve çip durumu
+
+**KULLANICI NE GÖRECEK:** **360 px'te İnceleme sayfası artık taşmıyor.** Kayıt başlığındaki eylemler (Yeniden çözümle / ＋ Bölüm / Kaldır), kayıt sekmeleri (Deşifre · Konuşmacılar · Ölçümler · Kayıt bilgileri) ve deşifre araç çubuğu alt satıra sarıyor; hiçbir düğme ekran dışında kalmıyor. **Kayıt çipindeki durum metni kesilmiyor**: "İnceleme bekliyor" tam görünür (önceden "İnceleme bekli…" oluyordu). Dört genişlikte (1440/1024/720/360) **tüm görünümlerde yatay taşma ve kırpma yok**. Masaüstü düzeni, rapor metinleri ve üç çıktı değişmez.
+
+- **F4 — 360 px İnceleme taşması (E):** `#view-audio .audio-card-top` `flex-wrap: wrap`, `.audio-actions` tam satır; `.card-tabs` sarar; `.compact-bar` `flex-wrap: wrap; overflow: visible`; araç çubuğu grupları tam satır ve kendi içinde sarar. Ölçüm: 360'ta taşan öğe 5 → **0**; `main-area` 360/360.
+- **F10 — çip durumu kesmesi (U):** `.mc-state` `white-space: normal`, `overflow: visible`, `text-overflow: clip`, `overflow-wrap: anywhere`; `.mc-bottom` sarar. Ölçüm: kesik metin 4 → **0**; "İnceleme bekliyor" tam görünür.
+- **Ölçüm sonucu:** 24 görünüm×genişlik hücresinin tamamı **✓** (0 px yatay taşma, 0 kırpma, 0 taşan öğe, 0 kesik metin). Kalan bulgular yalnız iyileştirme: 12 px altı yazı (F12), 24 px altı dokunma hedefi (F13), `th scope` (F14).
+- **Nöbetçi:** `tasarim-testi` 6 yeni kontrol (kayıt başlığı sarma, araç çubuğu sarma, grup tam satır, sekme sarma, çip kesmemesi).
+- **Bulgular:** 47 → **38** (E: 0, U: 0).
 
 ## v2.509 — Formlar ve veri girişi
 

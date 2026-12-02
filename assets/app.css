@@ -678,9 +678,9 @@ html,body{height:100%;overflow:hidden}
 .material-chip.is-active .mc-index{background:#315f91;color:#fff}
 .mc-name{font:600 11px 'Segoe UI';color:#2c4055;white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis;min-width:0}
-.mc-bottom{display:flex;align-items:center;gap:6px}
+.mc-bottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .mc-dur{font:600 11px 'Consolas',monospace;color:var(--ink-3)}
-.mc-state{font-size:11px;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-state{font-size:11px;color:var(--ink-3);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 .mc-state.good{color:var(--green)}
 .mc-state.bad{color:#b95252}
 .mc-pct{margin-left:auto;font:700 11px 'Segoe UI';color:var(--accent)}

@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.509';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.509';
-import { HELP_HTML } from './help-content.js?v=2.509';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.509';
-import { COMMANDS, commandById } from './commands.js?v=2.509';
-import { createStorage } from './storage/index.js?v=2.509';
-import { createPlatform } from './platform/index.js?v=2.509';
+} from './schema.js?v=2.510';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.510';
+import { HELP_HTML } from './help-content.js?v=2.510';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.510';
+import { COMMANDS, commandById } from './commands.js?v=2.510';
+import { createStorage } from './storage/index.js?v=2.510';
+import { createPlatform } from './platform/index.js?v=2.510';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.509';
+const APP_VERSION = '2.510';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28549,6 +28549,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.510': {
+    title: 'İnceleme dar ekran ve çip durumu',
+    body:
+      '360 px genişlikte İnceleme sayfası taşmıyor: kayıt başlığındaki eylemler (Yeniden çözümle, Bölüm, Kaldır), kayıt sekmeleri ve deşifre araç çubuğu alt satıra sarıyor. Kayıt çipindeki durum metni kesilmiyor; "İnceleme bekliyor" tam görünür. Dört genişlikte tüm görünümlerde yatay taşma ve kırpma yok. Masaüstü düzeni, rapor metinleri ve üç çıktı değişmez.'
+  },
   '2.509': {
     title: 'Formlar ve veri girişi',
     body:

@@ -3466,5 +3466,36 @@ console.log('\n[2dp] Form yerleşimi ve dar ekran (v2.509)');
   );
 }
 
+console.log('\n[2dq] İnceleme dar ekran ve çip durumu (v2.510)');
+{
+  const layer = read('assets/reading-layer.css');
+  const appcss = read('assets/app.css');
+  const marker = layer.indexOf('v2.510 — İnceleme dar ekran');
+  const block = marker > -1 ? layer.slice(marker, marker + 1800) : '';
+  check('İnceleme dar ekran bloğu var', marker > -1);
+  check(
+    'kayıt başlığı eylemleri sarar',
+    /#view-audio \.audio-card-top\s*\{[^}]*flex-wrap:\s*wrap/.test(block) &&
+      /#view-audio \.audio-actions\s*\{[^}]*flex:\s*1 1 100%/.test(block)
+  );
+  check(
+    'deşifre araç çubuğu sarar',
+    /#view-audio \.compact-bar\s*\{[^}]*flex-wrap:\s*wrap/.test(block) &&
+      /#view-audio \.compact-bar\s*\{[^}]*overflow:\s*visible/.test(block)
+  );
+  check(
+    'araç çubuğu grupları tam satır',
+    /#view-audio \.compact-bar \.group\s*\{[^}]*flex:\s*1 1 100%/.test(block) &&
+      /#view-audio \.tb-more\s*\{[^}]*flex:\s*1 1 100%/.test(block)
+  );
+  check('kayıt sekmeleri sarar', /#view-audio \.card-tabs\s*\{[^}]*flex-wrap:\s*wrap/.test(block));
+  const mcState = (appcss.match(/\.mc-state\s*\{[^}]*\}/) || [''])[0];
+  check(
+    'çip durumu kesilmez',
+    /white-space:\s*normal/.test(mcState) && !/text-overflow:\s*ellipsis/.test(mcState),
+    mcState
+  );
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);
