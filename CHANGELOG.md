@@ -33,8 +33,9 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - **Kapılar:** Dosya yokken Dosya/Deliller/İnceleme/Rapor ray düğmeleri pasif ve nedeni yazılı; Deliller ve İnceleme gerekçeli boş durum gösterir. Rapor çıktısı `reportReadiness` engeli > 0 iken kapalı; gerekçe görünür.
 - **Süreç dili:** S0’da “Eksik/Engel” sayısı yok, “Başlangıç” rehberi var; S1+’da “Gerekli/Hazırlık” dili.
 - **Etiketler:** “Dava” → “Depolama”, “Çalışma notları” → “Dosya notları”, “Geri al” → “İşlem geçmişi”, “Dosya ▾” → “Dosya işlemleri ▾” (dar ekranda kısalır), “Yeni inceleme dosyası #id” → “Taslak dosya”.
+- **Yenileme:** Sayfa yenilendiğinde değişmeyen kayıt artık yeniden yazılmaz; IndexedDB’de eski sürümler birikmez ve **“Depolama” göstergesi şişmez**. (Ölçüm: 6 yenilemede 6 KB sabit.)
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js` veri modeli.
-- **Testler:** **3482 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
+- **Testler:** **3484 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.516 — UI regresyon kapısı
 

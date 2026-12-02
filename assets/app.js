@@ -2032,8 +2032,8 @@ async function loadState() {
     }
     // Gerçekten boş kurulum: DOSYA OLUŞTURULMAZ (v2.517). İlk açılış
     // karşılama ekranıdır; dosya yalnız açık "Yeni dosya" eyleminde açılır.
+    // Yazacak kayıt yok: boş depoya her yenilemede yazmak depoyu şişirir.
     appState = emptyAppState();
-    persist({ touch: false });
     return;
   }
   if (!Array.isArray(stored.cases)) {
@@ -2069,12 +2069,17 @@ async function loadState() {
   // kurtarma alanına konur. Otomatik silme YOK.
   if (failed.length) reportLoadFailures(failed, stored);
 
+  // v2.517 — HER YENİLEMEDE YAZMA YOK. Okuma sırasında yalnız gerçekten
+  // değişen bir şey varsa (göç, temizlik, günlük zinciri) diske yazılır.
+  // Aksi hâlde aynı kayıt her açılışta yeniden yazılıyor ve IndexedDB'de
+  // eski sürümler birikerek "Depolama" göstergesi şişiyordu.
+  let dirty = !!migrated;
   try {
-    stripDerivedFields(appState);
+    if (stripDerivedFields(appState)) dirty = true;
     // Eski sürümler günlüğü hash'siz yazıyordu. Bu kayıtlar "kurcalanmış"
     // sayılmamalı ama "doğrulandı" da denmemeli; zincire bağlanır.
-    upgradeAllLogChains(appState);
-    if (compactAllHistories(appState)) persist({ touch: false });
+    if (upgradeAllLogChains(appState) > 0) dirty = true;
+    if (compactAllHistories(appState)) dirty = true;
   } catch (e) {
     // Bakım hatası veriyi silmemeli: yalnız atlanır ve bildirilir.
     console.error('Yükleme sonrası bakım hatası:', e);
@@ -2084,14 +2089,19 @@ async function loadState() {
   // kaybedilecek veri yoktur ve seçicide sahte "dosya" görünmez.
   if (appState.cases.length) {
     const cleaned = dropEmptyCases(appState.cases);
-    if (cleaned.dropped) appState.cases = cleaned.cases;
+    if (cleaned.dropped) {
+      appState.cases = cleaned.cases;
+      dirty = true;
+    }
   }
   // Yalnız arşivli dosya kaldıysa boş çalışma alanı açılır; arşivli dosya
   // aktif gösterilmez (v2.488).
+  const prevActive = appState.activeCaseId;
   syncActiveCase();
+  if (appState.activeCaseId !== prevActive) dirty = true;
   clearLastSnapshot();
   // Dosya AÇMAK düzenleme değildir; `updatedAt` tazelenmez (v2.95).
-  persist({ touch: false });
+  if (dirty) persist({ touch: false });
 }
 // Son durum kurtarma kopyasını okur (flushPersist yazar). Bozuksa null.
 function readLastSnapshot() {
@@ -29217,7 +29227,7 @@ const VERSION_NOTICES = {
   '2.517': {
     title: 'Dosya yoksa boş dosya açılmıyor',
     body:
-      'İlk açılış artık bir karşılama ekranı: dosya yokken boş bir dosya açılmıyor. “Yeni dosya oluştur” veya “Paketten yükle” ile başlarsınız. Dosya seçicide “Dosya seçilmedi”, üst şeritte “Depolama: …” yazar. Boş dosyada rapor tarihi, rapor no, teslim ve hazırlık sayaçları görünmez; UDF/DOCX kapalıdır. Dosya açılınca künye formu “Yeni dosya” başlığı ve “Kaydet ve devam et” düğmesiyle gelir; künye tamamlanmadan Deliller, İnceleme ve Rapor gerekçeli olarak kilitlidir. Rapor metinleri ve üç çıktı değişmedi.'
+      'İlk açılış artık bir karşılama ekranı: dosya yokken boş bir dosya açılmıyor. “Yeni dosya oluştur” veya “Paketten yükle” ile başlarsınız. Dosya seçicide “Dosya seçilmedi”, üst şeritte “Depolama: …” yazar. Boş dosyada rapor tarihi, rapor no, teslim ve hazırlık sayaçları görünmez; UDF/DOCX kapalıdır. Dosya açılınca künye formu “Yeni dosya” başlığı ve “Kaydet ve devam et” düğmesiyle gelir; künye tamamlanmadan Deliller, İnceleme ve Rapor gerekçeli olarak kilitlidir. Rapor metinleri ve üç çıktı değişmedi. Sayfa yenilendiğinde değişmeyen kayıt yeniden yazılmaz; depolama göstergesi şişmez.'
   },
   '2.516': {
     title: 'UI regresyon kapısı',

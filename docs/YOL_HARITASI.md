@@ -29,7 +29,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **Kapılar:** Deliller/İnceleme/Rapor duruma göre kilitli ve gerekçeli; UDF/DOCX hazırlık engeli varken kapalı.
 - **Süreç:** S0’da “Başlangıç” rehberi; S1+’da “Gerekli/Hazırlık” dili.
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
-- **Nöbetçi:** `birim` (3482), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi --kati` (0), `ui-denetim` (0).
+- **Nöbetçi:** `birim` (3484), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi --kati` (0), `ui-denetim` (0).
 
 ## v2.507–v2.516 — Web UI sağlamlaştırma
 - **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.

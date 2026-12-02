@@ -9671,12 +9671,46 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('çıktı kapalı: hazırlık engeli', T.exportGateInfo(c).allowed, false);
 
   // loadState boş depoda DOSYA OLUŞTURMAZ.
-  const orig = T.storage.readState;
+  const origRead = T.storage.readState;
+  const origWrite = T.storage.writeState;
   T.storage.readState = async () => ({ state: null, migrated: false });
   await T.loadState();
   eq('boş depoda dosya yok', T.getAppState().cases.length, 0);
   eq('boş depoda aktif dosya yok', T.getAppState().activeCaseId, null);
-  T.storage.readState = orig;
+
+  // v2.517 — DEĞİŞMEYEN KAYIT HER YENİLEMEDE YENİDEN YAZILMAZ.
+  // NEDEN: aynı kaydı her açılışta yazmak IndexedDB'de eski sürümleri
+  // biriktiriyor ve "Depolama" göstergesi sayfa yenilendikçe büyüyordu.
+  const storedCase = T.freshCase();
+  storedCase.court = 'Mahkeme';
+  storedCase.fileNo = '2026/1';
+  storedCase.subject = 'Konu';
+  storedCase.expert.name = 'Uzman';
+  // Önceki testlerden kalan 400 ms'lik yazma zamanlayıcısı varsa bitsin;
+  // aksi hâlde sayımı o yazma kirletir.
+  await new Promise((r) => setTimeout(r, 500));
+  let writes = 0;
+  T.storage.writeState = async () => {
+    writes += 1;
+    return true;
+  };
+  T.storage.readState = async () => ({
+    state: { cases: [storedCase], activeCaseId: storedCase.id },
+    migrated: false
+  });
+  await T.loadState();
+  await new Promise((r) => setTimeout(r, 450));
+  eq('değişmeyen kayıt yeniden yazılmaz', writes, 0);
+  // Göç (eski localStorage → IndexedDB) varsa BİR kez yazılır.
+  T.storage.readState = async () => ({
+    state: { cases: [storedCase], activeCaseId: storedCase.id },
+    migrated: true
+  });
+  await T.loadState();
+  await new Promise((r) => setTimeout(r, 450));
+  eq('göçte bir kez yazılır', writes, 1);
+  T.storage.readState = origRead;
+  T.storage.writeState = origWrite;
 
   // createCase yalnız AÇIK eylemde dosya açar; boş taslağı yeniden kullanır.
   T.setAppState({ cases: [], activeCaseId: null });

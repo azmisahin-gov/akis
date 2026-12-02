@@ -13,7 +13,8 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Çıktı kapısı:** `reportReadiness` engeli > 0 iken UDF/DOCX kapalıdır; gerekçe görünür. Rapor no yalnız künye tamamlanınca türetilir.
 - **Etiket birliği:** “Depolama” (Dava değil), “Dosya notları”, “İşlem geçmişi”, “Dosya işlemleri ▾”. Süreçte S0 “Başlangıç”, S1+ “Gerekli/Hazırlık” dili.
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
-- **Test:** `birim [221]`, `akis-denetimi --kati` (0), `ui-denetim` (0), `rapor-tutarlilik` değişmeden.
+- **Yenileme:** Değişmeyen kayıt her açılışta yeniden yazılmaz; depolama göstergesi şişmez (v2.517).
+- **Test:** `birim [221]` (3484 birim), `akis-denetimi --kati` (0), `ui-denetim` (0), `rapor-tutarlilik` değişmeden.
 
 ## Depolama ve platform adaptörü (v2.506)
 - **Depolama tek kapı:** `assets/storage/index.js` → `createStorage()`. `readState` (eski localStorage göçü dâhil), `writeState` (null = kaydı sil), `putAsset`/`getAsset`/`deleteAsset`, `estimate`.
