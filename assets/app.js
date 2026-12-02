@@ -1323,6 +1323,11 @@ window.__akisIdle = function () {
     return false; // bilinmiyorsa temkinli davran
   }
 };
+// Depolama göstergesi durumu (v2.73): tarayıcı tahmini + GERÇEK dosya verisi.
+// `dataBytes` uygulamanın ölçtüğü veridir (durum JSON'u + ses/belge baytları);
+// `usage` tarayıcının tahminidir ve IndexedDB'nin geri kazanmadığı eski
+// yazma kopyalarını da içerir. İkisi ayrı gösterilir (v2.517).
+let usageInfo = { usage: 0, quota: 0, modelBytes: 0, dataBytes: 0 };
 let persistPending = false;
 let persistChain = Promise.resolve();
 // Dava verisini değiştiren HER yazma `updatedAt`'i tazeler (v2.95).
@@ -1362,7 +1367,9 @@ async function persistNow() {
     // null = yazacak kullanıcı verisi yok: boş kayıt YAZILMAZ (v2.109/v2.134),
     // varsa eski kayıt SİLİNİR. Aksi hâlde ilk açılışta hayalet kayıt
     // oluşur ya da silinen dosyalar yeniden yüklenir.
-    await storage.writeState(payload ? sanitizeForStorage(payload) : null);
+    const clean = payload ? sanitizeForStorage(payload) : null;
+    usageInfo.dataBytes = clean ? measurePayloadBytes(clean) : 0;
+    await storage.writeState(clean);
     // Kısa metin (v2.105): uzun hâli üst barda başlığı sıkıştırıyordu.
     // KRİTİK durum metinleri (KAYDEDİLMİYOR, DEPOLAMA DOLU, KAYIT OKUNAMADI)
     // KISALTILMAZ: onlar kullanıcının görmesi gereken uyarılardır.
@@ -23704,6 +23711,28 @@ function persistPayloadFor(state) {
   if (!cases.length) return null;
   return { ...state, cases };
 }
+// GERÇEK dosya verisi (v2.517): kayda giden durum JSON'u + ses ve fizikî
+// belge baytları. Tarayıcının `storage.estimate()` sayısı DEĞİLDİR; o sayı
+// IndexedDB'nin geri kazanmadığı eski yazma kopyalarını da içerir.
+function measurePayloadBytes(clean) {
+  let bytes = 0;
+  try {
+    bytes += new TextEncoder().encode(JSON.stringify(clean)).length;
+  } catch (e) {
+    // Ölçüm başarısızsa uydurma değer yazmayız.
+  }
+  for (const c of (clean && clean.cases) || []) {
+    for (const m of c.materials || []) bytes += Number(m.size) || 0;
+    for (const d of (c.physicalFile && c.physicalFile.documents) || []) {
+      bytes += Number(d.size || d.sizeBytes) || 0;
+    }
+  }
+  return bytes;
+}
+function measureDataBytes(state) {
+  const payload = persistPayloadFor(state);
+  return payload ? measurePayloadBytes(sanitizeForStorage(payload)) : 0;
+}
 // ---- Dışa aktarma kapsamı (v2.110) --------------------------------------
 // KULLANICI KAFASI KARIŞMASIN: "Dışa aktar" artık NE aktarılacağını SORAR.
 // v2.109 ve öncesinde düğme sessizce "hepsi"ne dönüşüyordu: 3 dosya varken
@@ -28787,12 +28816,12 @@ function renderStorage(scan) {
 // ---- Depolama kullanımı (v2.73) -----------------------------------------
 // Kullanıcı "ne kadar yer kaldı" sorusunu ekranda görmeli. Veri artık
 // IndexedDB'de (GB mertebesi kota); yine de kullanım izlenir.
-let usageInfo = { usage: 0, quota: 0, modelBytes: 0 };
 async function refreshUsage() {
   try {
     const e = await storage.estimate();
     if (!e) return;
-    usageInfo = { usage: e.usage || 0, quota: e.quota || 0, modelBytes: usageInfo.modelBytes || 0 };
+    // dataBytes KORUNUR: tarayıcı tahmini güncellenirken gerçek veri ölçümü sıfırlanmaz.
+    usageInfo = { ...usageInfo, usage: e.usage || 0, quota: e.quota || 0, modelBytes: usageInfo.modelBytes || 0 };
     renderUsage();
   } catch (e) {}
 }
@@ -28811,53 +28840,77 @@ function fmtBytesShort(n) {
 function renderUsage() {
   const el = $('#usageState');
   if (!el) return;
-  const { usage, quota, modelBytes } = usageInfo;
-  const dataBytes = Math.max(0, usage - (modelBytes || 0));
+  const { usage, quota, modelBytes, dataBytes } = usageInfo;
+  // GÖRÜNEN sayı GERÇEK dosya verisidir (durum + ses + belge baytları).
+  // Tarayıcının tahmini (eski yazma kopyaları dâhil) yalnız ipucunda yazar;
+  // aksi hâlde 3 KB'lik dosya 29 KB görünüp "veri şişti" yanılgısı doğuyordu.
+  const actual = Math.max(0, dataBytes || 0);
+  const browserData = Math.max(0, usage - (modelBytes || 0));
+  const staleNote =
+    'Tarayıcı tahmini, IndexedDB’nin geri kazanmadığı eski yazma kopyalarını da sayar; ' +
+    'bu alan uygulama verisi değildir ve elle silinecek kayıt yoktur.';
   // Kota okunamazsa (gizli mod, kısıtlı tarayıcı) gösterge BOŞ BIRAKILMAZ:
   // bilinen büyüklükler yazılır, kota "bilinmiyor" olur. Sessiz boşluk,
   // "veri yok" izlenimi verirdi.
   if (!quota) {
-    if (!usage && !modelBytes) {
+    if (!usage && !modelBytes && !actual) {
       el.textContent = '';
       el.className = 'usage-state';
       el.title = 'Tarayıcı depolama kotası okunamadı. Veriler yine kaydedilir.';
       return;
     }
-    // KISA görünen metin (v2.105): uzun etiket üst barda başlığı eziyordu.
-    // Tam ayrıntı `title` ipucunda; görünen metin tek satırda kalmalı.
-    el.textContent = `Depolama: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · kota bilinmiyor`;
+    el.textContent = `Dosya: ${fmtBytesShort(actual)} · Model: ${fmtBytesShort(modelBytes)} · kota bilinmiyor`;
     el.className = 'usage-state';
     el.title =
       'Tarayıcı bu ortamda kota bilgisi vermiyor (gizli mod olabilir).\n' +
-      `Dosya verisi: ${fmtBytesShort(dataBytes)}\nİndirilen modeller: ${fmtBytesShort(modelBytes)}\n` +
-      'Veriler yine kaydedilir; paket oluşturmayı ihmal etmeyin.';
+      `Dosya verisi (ölçülen): ${fmtBytes(actual)}\n` +
+      `Tarayıcı depolama tahmini: ${fmtBytes(browserData)}\n` +
+      `İndirilen modeller: ${fmtBytes(modelBytes)}\n\n` +
+      staleNote +
+      '\nVeriler yine kaydedilir; paket oluşturmayı ihmal etmeyin.';
     return;
   }
   const pct = Math.min(100, Math.round((usage / quota) * 100));
-  // KISA görünen metin (v2.105): "Dava verisi: … · Model: … · Kota: … (%n)"
-  // 302px yer kaplıyordu ve üst barda başlığı sıkıştırıyordu. Yüzde, dolu olma
-  // oranını tek başına anlatır; tam sayılar title ipucunda.
-  el.textContent = `Depolama: ${fmtBytesShort(dataBytes)} · Model: ${fmtBytesShort(modelBytes)} · %${pct} dolu`;
+  el.textContent = `Dosya: ${fmtBytesShort(actual)} · Model: ${fmtBytesShort(modelBytes)} · %${pct} dolu`;
   el.className = 'usage-state' + (pct >= 90 ? ' danger' : pct >= 70 ? ' warn' : '');
   el.title =
-    `Dosya verisi (ses + deşifre + rapor): ${fmtBytesShort(dataBytes)}\n` +
-    `İndirilen modeller (önbellek): ${fmtBytesShort(modelBytes)}\n` +
-    `Toplam kullanılan: ${fmtBytesShort(usage)}\n` +
-    `Tarayıcı kotası: ${fmtBytesShort(quota)}\n` +
-    `Kalan: ${fmtBytesShort(quota - usage)}\n\n` +
-    'Model önbelleği dosya verisinden ayrıdır; "Tüm model önbelleğini temizle" ile silinip yeniden indirilebilir. ' +
+    `Dosya verisi (ölçülen; metin + ses + belge): ${fmtBytes(actual)}\n` +
+    `Tarayıcı depolama tahmini: ${fmtBytes(browserData)}\n` +
+    `İndirilen modeller (önbellek): ${fmtBytes(modelBytes)}\n` +
+    `Toplam kullanılan: ${fmtBytes(usage)}\n` +
+    `Tarayıcı kotası: ${fmtBytes(quota)}\n` +
+    `Kalan: ${fmtBytes(quota - usage)}\n\n` +
+    staleNote +
+    '\n\nModel önbelleği dosya verisinden ayrıdır; "Tüm model önbelleğini temizle" ile silinip yeniden indirilebilir. ' +
     'Dosya verisi silinirse geri gelmez; düzenli paket oluşturun.';
 }
+
+// Ayarlar → Depolama: gerçek dosya verisi ile tarayıcı tahminini YAN YANA
+// gösterir. Kullanıcı "29 KB nedir?" sorusunun cevabını burada görür.
+function renderStorageDataSummary() {
+  const el = $('#storageDataSummary');
+  if (!el) return;
+  const cases = casesForStorage(appState.cases);
+  const mats = cases.reduce((n, c) => n + (c.materials || []).length, 0);
+  const actual = usageInfo.dataBytes || measureDataBytes(appState);
+  const browser = Math.max(0, (usageInfo.usage || 0) - (usageInfo.modelBytes || 0));
+  el.innerHTML =
+    `Dosya verisi (ölçülen): <b>${fmtBytes(actual)}</b> · ${cases.length} dosya · ${mats} ses` +
+    `<br><small>Tarayıcı depolama tahmini: ${fmtBytes(browser)}. Fark, IndexedDB’nin geri kazanmadığı eski yazma kopyalarıdır; <b>elle silinecek kayıt yoktur</b>.</small>`;
+}
 async function refreshStorage() {
+  renderStorageDataSummary();
   try {
     const scan = await scanModelCache();
     renderStorage(scan);
     // Model önbelleği boyutu depolama göstergesine aktarılır; böylece üst bar
     // "dava verisi" ile "model" ayrımını gösterebilir (v2.83).
     usageInfo.modelBytes = scan.total || 0;
+    renderStorageDataSummary();
     renderUsage();
   } catch (e) {
     $('#storageSummary').textContent = 'Önbellek okunamadı: ' + e.message;
+    renderStorageDataSummary();
   }
 }
 // Integrity check. The library publishes no checksums, so the honest check is
@@ -29227,7 +29280,7 @@ const VERSION_NOTICES = {
   '2.517': {
     title: 'Dosya yoksa boş dosya açılmıyor',
     body:
-      'İlk açılış artık bir karşılama ekranı: dosya yokken boş bir dosya açılmıyor. “Yeni dosya oluştur” veya “Paketten yükle” ile başlarsınız. Dosya seçicide “Dosya seçilmedi”, üst şeritte “Depolama: …” yazar. Boş dosyada rapor tarihi, rapor no, teslim ve hazırlık sayaçları görünmez; UDF/DOCX kapalıdır. Dosya açılınca künye formu “Yeni dosya” başlığı ve “Kaydet ve devam et” düğmesiyle gelir; künye tamamlanmadan Deliller, İnceleme ve Rapor gerekçeli olarak kilitlidir. Rapor metinleri ve üç çıktı değişmedi. Sayfa yenilendiğinde değişmeyen kayıt yeniden yazılmaz; depolama göstergesi şişmez.'
+      'İlk açılış artık bir karşılama ekranı: dosya yokken boş bir dosya açılmıyor. “Yeni dosya oluştur” veya “Paketten yükle” ile başlarsınız. Dosya seçicide “Dosya seçilmedi”, üst şeritte “Depolama: …” yazar. Boş dosyada rapor tarihi, rapor no, teslim ve hazırlık sayaçları görünmez; UDF/DOCX kapalıdır. Dosya açılınca künye formu “Yeni dosya” başlığı ve “Kaydet ve devam et” düğmesiyle gelir; künye tamamlanmadan Deliller, İnceleme ve Rapor gerekçeli olarak kilitlidir. Rapor metinleri ve üç çıktı değişmedi. Sayfa yenilendiğinde değişmeyen kayıt yeniden yazılmaz; depolama göstergesi şişmez. Üst şeritte görünen sayı gerçek dosya verisidir; tarayıcının tahmini (eski yazma kopyaları dâhil) yalnız ipucunda ve Ayarlar → Depolama panelinde yazar.'
   },
   '2.516': {
     title: 'UI regresyon kapısı',
@@ -29950,6 +30003,7 @@ async function init() {
   // v2.73: durum IndexedDB'den okunur (async). Bitmeden çizmek boş ekran
   // gösterirdi; bu yüzden beklenir.
   await loadState();
+  usageInfo.dataBytes = measureDataBytes(appState);
   renderCaseSelect();
   populateCaseForm();
   populateQuestionsForm();

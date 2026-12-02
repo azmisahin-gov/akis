@@ -25,11 +25,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 - **S0:** dosya yokken boş dosya açılmaz; karşılama + “Yeni dosya oluştur” / “Paketten yükle” / son dosyalar.
 - **Durum modeli:** `caseState` · `caseGate` · `nextStep` · `identityComplete` · `hasReviewedSegment` saf fonksiyonlar; görünümler kapıyı tek yerden okur.
 - **Taslak:** `freshCase` rapor tarihi/no yazmaz; künye formu “Yeni dosya” + “Kaydet ve devam et”; taslakta ham kimlik gizli.
-- **Kabuk:** “Dosya seçilmedi”; “Depolama: …”; “Dosya notları”; “İşlem geçmişi”; “Dosya işlemleri ▾” (dar ekranda kısalır).
+- **Kabuk:** “Dosya seçilmedi”; “Dosya: …” (gerçek veri; tarayıcı tahmini ipucunda); “Dosya notları”; “İşlem geçmişi”; “Dosya işlemleri ▾” (dar ekranda kısalır).
 - **Kapılar:** Deliller/İnceleme/Rapor duruma göre kilitli ve gerekçeli; UDF/DOCX hazırlık engeli varken kapalı.
 - **Süreç:** S0’da “Başlangıç” rehberi; S1+’da “Gerekli/Hazırlık” dili.
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
-- **Nöbetçi:** `birim` (3484), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi --kati` (0), `ui-denetim` (0).
+- **Nöbetçi:** `birim` (3491), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi --kati` (0), `ui-denetim` (0).
 
 ## v2.507–v2.516 — Web UI sağlamlaştırma
 - **v2.507 (TAMAMLANDI):** UI envanteri ve ölçümü; `docs/UI_DENETIMI.md` (F1–F14), `tools/ui-denetim.mjs`, `tools/ui-denetim-taban.json`.

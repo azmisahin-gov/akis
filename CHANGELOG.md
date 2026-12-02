@@ -25,17 +25,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 ## v2.517 — Durum modeli ve ilk açılış
 
-**KULLANICI NE GÖRECEK:** Uygulama artık **dosya yokken boş bir dosya açmıyor**. İlk açılış bir **karşılama ekranıdır**: “Yeni dosya oluştur”, “Paketten yükle” ve varsa son dosyalar. Dosya seçicide “— Yeni dosya —” yerine **“Dosya seçilmedi”** yazar; üst şeritte **“Dava: … KB”** yerine **“Depolama: …”** görünür. Boş dosyada **rapor tarihi, rapor no, teslim, hazırlık ve sayaçlar görünmez**; UDF/DOCX indirme kapalıdır. Dosya açıldığında künye formu **“Yeni dosya”** başlığı ve **“Kaydet ve devam et”** ile açık adım olur; künye tamamlanmadan Deliller, İnceleme ve Rapor **gerekçeli olarak kilitlidir**. Etiketler tek anlama çekildi: **Dosya işlemleri**, **Dosya notları**, **İşlem geçmişi**.
+**KULLANICI NE GÖRECEK:** Uygulama artık **dosya yokken boş bir dosya açmıyor**. İlk açılış bir **karşılama ekranıdır**: “Yeni dosya oluştur”, “Paketten yükle” ve varsa son dosyalar. Dosya seçicide “— Yeni dosya —” yerine **“Dosya seçilmedi”** yazar; üst şeritte **“Dava: … KB”** yerine **“Dosya: …” (gerçek veri)** görünür; tarayıcı tahmini ipucunda **“Depolama”** olarak yazar. Boş dosyada **rapor tarihi, rapor no, teslim, hazırlık ve sayaçlar görünmez**; UDF/DOCX indirme kapalıdır. Dosya açıldığında künye formu **“Yeni dosya”** başlığı ve **“Kaydet ve devam et”** ile açık adım olur; künye tamamlanmadan Deliller, İnceleme ve Rapor **gerekçeli olarak kilitlidir**. Etiketler tek anlama çekildi: **Dosya işlemleri**, **Dosya notları**, **İşlem geçmişi**.
 
 - **Durum modeli (tek kaynak):** `caseState` (`none` → `draft` → `identity` → `evidence` → `review` → `report` → `delivered`), `caseGate`, `nextStep`, `identityComplete`, `hasReviewedSegment` saf fonksiyonları; görünümler kapıyı buradan okur.
 - **İlk açılış:** `loadState` boş depoda dosya oluşturmaz (`cases: []`, `activeCaseId: null`); `createCase` yalnız açık “Yeni dosya” eyleminde çalışır ve boş taslağı yeniden kullanır.
 - **Taslak dosya:** `freshCase` rapor tarihi/no yazmaz; `status:'draft'`. Rapor no yalnız künye tamamlanınca türetilir; taslakta ham kısa kimlik gizlenir (“Taslak dosya”).
 - **Kapılar:** Dosya yokken Dosya/Deliller/İnceleme/Rapor ray düğmeleri pasif ve nedeni yazılı; Deliller ve İnceleme gerekçeli boş durum gösterir. Rapor çıktısı `reportReadiness` engeli > 0 iken kapalı; gerekçe görünür.
 - **Süreç dili:** S0’da “Eksik/Engel” sayısı yok, “Başlangıç” rehberi var; S1+’da “Gerekli/Hazırlık” dili.
-- **Etiketler:** “Dava” → “Depolama”, “Çalışma notları” → “Dosya notları”, “Geri al” → “İşlem geçmişi”, “Dosya ▾” → “Dosya işlemleri ▾” (dar ekranda kısalır), “Yeni inceleme dosyası #id” → “Taslak dosya”.
+- **Etiketler:** “Dava” → “Dosya” (gerçek veri; “Depolama” yalnız tarayıcı tahmini), “Çalışma notları” → “Dosya notları”, “Geri al” → “İşlem geçmişi”, “Dosya ▾” → “Dosya işlemleri ▾” (dar ekranda kısalır), “Yeni inceleme dosyası #id” → “Taslak dosya”.
 - **Yenileme:** Sayfa yenilendiğinde değişmeyen kayıt artık yeniden yazılmaz; IndexedDB’de eski sürümler birikmez ve **“Depolama” göstergesi şişmez**. (Ölçüm: 6 yenilemede 6 KB sabit.)
+- **Gösterim:** Üst şeritte görünen sayı artık **gerçek dosya verisidir** (durum + ses + belge). Tarayıcının tahmini (eski yazma kopyaları dâhil) yalnız ipucunda ve **Ayarlar → Depolama** panelinde yazar; “3 KB dosya 29 KB göründü” yanılgısı bitti.
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js` veri modeli.
-- **Testler:** **3484 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
+- **Testler:** **3491 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.516 — UI regresyon kapısı
 

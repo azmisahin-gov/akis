@@ -174,7 +174,7 @@ check('Süreç rehber grubunda', /rail-caption[\s\S]{0,200}data-view="process"/.
 check('depolama adaptörü sürümlü import', /from '\.\/storage\/index\.js\?v=/.test(app));
 check('platform adaptörü sürümlü import', /from '\.\/platform\/index\.js\?v=/.test(app));
 check('app.js doğrudan indexedDB açmaz', !/indexedDB\.open/.test(app));
-check('durum yazımı storage.writeState kullanır', /persistPayloadFor\(appState\)[\s\S]{0,300}storage\.writeState\(/.test(app));
+check('durum yazımı storage.writeState kullanır', /persistPayloadFor\(appState\)[\s\S]{0,700}storage\.writeState\(/.test(app));
 check('blob yazımı storage.putAsset kullanır', /async function storeBlob[\s\S]{0,160}storage\.putAsset/.test(app));
 check('indirme platform.downloadBlob kullanır', /function downloadBlob[\s\S]{0,160}platform\.downloadBlob/.test(app));
 check('pano platform.clipboardWrite kullanır', /platform\.clipboardWrite/.test(app));

@@ -147,7 +147,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
-  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState',
+  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
@@ -220,6 +220,7 @@ globalThis.__t.compareCasesForTest2 = (a, b) => globalThis.__schema.compareCases
 globalThis.__t.compareCasesForTest = (a, b) => globalThis.__schema.compareCases(a, b);
 globalThis.__t.resetDb = () => { storage._reset(); };
 globalThis.__t.getAppState = () => appState;
+globalThis.__t.setUsageInfo = (u) => { usageInfo = { ...usageInfo, ...u }; };
 globalThis.__t.storage = storage;
 `;
 
@@ -2627,7 +2628,7 @@ console.log('\n== [52] Boş çalışma alanı kayda yazılmaz');
   }
 
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('persistNow boşken kaydı SİLER (adaptör null → delete)', /persistPayloadFor\(appState\)[\s\S]{0,300}storage\.writeState\(/.test(src), true);
+  eq('persistNow boşken kaydı SİLER (adaptör null → delete)', /persistPayloadFor\(appState\)[\s\S]{0,700}storage\.writeState\(/.test(src), true);
   eq(
     'flushPersist boşken anlık kopyayı siler',
     /casesForStorage\(appState\.cases\)[\s\S]{0,400}removeItem\('akis\.lastSnapshot'\)/.test(src),
@@ -9720,6 +9721,31 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const c2 = T.createCase();
   eq('boş taslak yeniden kullanılır', c2.id, c1.id);
   eq('ikinci boş dosya yok', T.getAppState().cases.length, 1);
+}
+// [222] v2.517 — Depolama göstergesi: gerçek veri ile tarayıcı tahmini ayrı.
+// NEDEN: Tarayıcının `storage.estimate()` sayısı IndexedDB'nin geri kazanmadığı
+// eski yazma kopyalarını da içerir; "29 KB" gerçek dosya verisi sanılıyordu.
+{
+  console.log('\n[222] Depolama göstergesi (v2.517)');
+  eq('boş durum 0 bayt', T.measureDataBytes(null), 0);
+  const empty = T.freshCase();
+  eq('boş taslak 0 bayt', T.measureDataBytes({ cases: [empty], activeCaseId: empty.id }), 0);
+  const c = T.freshCase();
+  c.court = 'M';
+  c.fileNo = '1';
+  c.subject = 'K';
+  c.expert.name = 'U';
+  c.materials = [{ id: 'm1', name: 'a.wav', size: 12345, segments: [] }];
+  const bytes = T.measureDataBytes({ cases: [c], activeCaseId: c.id });
+  eq('ses baytı ölçüme girer', bytes >= 12345, true);
+  eq('durum JSON baytı ölçüme girer', bytes > 12345, true);
+  // Görünen sayı GERÇEK veri; tarayıcı tahmini yalnız ipucunda.
+  T.setUsageInfo({ usage: 30000, quota: 1000000, modelBytes: 0, dataBytes: 3000 });
+  T.renderUsage();
+  const el = T.el('#usageState');
+  eq('görünen sayı gerçek dosya verisi', /^Dosya: 3 KB/.test(el.textContent), true);
+  eq('ipucu tarayıcı tahminini ayrı yazar', /Tarayıcı depolama tahmini: 29 KB/.test(el.title), true);
+  eq('ipucu elle silinecek kayıt olmadığını söyler', /elle silinecek kayıt yoktur/.test(el.title), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

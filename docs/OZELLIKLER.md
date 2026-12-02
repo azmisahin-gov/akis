@@ -11,10 +11,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Durum modeli (tek kaynak):** `caseState` (`none → draft → identity → evidence → review → report → delivered`), `caseGate`, `nextStep`, `identityComplete`, `hasReviewedSegment`. Ray ve görünüm kapıları buradan okunur; dosya yokken Dosya/Deliller/İnceleme/Rapor pasiftir ve gerekçe yazılır.
 - **Taslak dosya:** `freshCase` rapor tarihi/no yazmaz. Künye formu **“Yeni dosya”** başlığı ve **“Kaydet ve devam et”** ile açılır; taslakta ham kısa kimlik gizlenir.
 - **Çıktı kapısı:** `reportReadiness` engeli > 0 iken UDF/DOCX kapalıdır; gerekçe görünür. Rapor no yalnız künye tamamlanınca türetilir.
-- **Etiket birliği:** “Depolama” (Dava değil), “Dosya notları”, “İşlem geçmişi”, “Dosya işlemleri ▾”. Süreçte S0 “Başlangıç”, S1+ “Gerekli/Hazırlık” dili.
+- **Etiket birliği:** “Dosya” (Dava değil; gerçek veri), “Depolama” yalnız tarayıcı tahmini, “Dosya notları”, “İşlem geçmişi”, “Dosya işlemleri ▾”. Süreçte S0 “Başlangıç”, S1+ “Gerekli/Hazırlık” dili.
 - **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
 - **Yenileme:** Değişmeyen kayıt her açılışta yeniden yazılmaz; depolama göstergesi şişmez (v2.517).
-- **Test:** `birim [221]` (3484 birim), `akis-denetimi --kati` (0), `ui-denetim` (0), `rapor-tutarlilik` değişmeden.
+- **Gösterim:** Üst şeritte **gerçek dosya verisi** yazar; tarayıcı tahmini (eski yazma kopyaları dâhil) yalnız ipucunda ve Ayarlar → Depolama panelinde görünür (v2.517).
+- **Test:** `birim [221]/[222]` (3491 birim), `akis-denetimi --kati` (0), `ui-denetim` (0), `rapor-tutarlilik` değişmeden.
 
 ## Depolama ve platform adaptörü (v2.506)
 - **Depolama tek kapı:** `assets/storage/index.js` → `createStorage()`. `readState` (eski localStorage göçü dâhil), `writeState` (null = kaydı sil), `putAsset`/`getAsset`/`deleteAsset`, `estimate`.
@@ -435,7 +436,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   localStorage (5 MB) kullanılıyordu; bir dava bile doldurabiliyordu.
 - **Eski veri otomatik göç eder:** localStorage kaydı bulunursa okunur,
   IndexedDB'ye taşınır, büyük kopya silinir.
-- **Üst barda kullanım göstergesi:** `Depolama: 5 KB / 10.00 GB (%0)`.
+- **Üst barda kullanım göstergesi:** `Dosya: 5 KB · Model: … · %0 dolu`; tarayıcı tahmini ipucunda ve Ayarlar → Depolama panelinde.
   %70 altın, %90 kalın uyarı. Üzerine gelince kullanılan/kota/kalan.
 - **Yedek durumu:** `Hiç yedek alınmadı` / `Son yedek 19.11.2026` /
   `Son yedek … (4 gün önce)` (3+ gün altın uyarı).
