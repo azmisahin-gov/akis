@@ -1,11 +1,10 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.516 UI regresyon kapısı kapandı** (kullanıcı onayı 2026-12-02). Ölçüm v2.507'de
-> yapıldı; tüm bulgular aşamalı kapandı (F1–F14 + katman + geri bildirim).
-> **24 görünüm×genişlik hücresinde 0 bulgu** (E:0, U:0, İ:0). Yeni bulgu
-> regresyondur; taban boştur. v2.515'te görünür tasarım değişmedi; 24 ekran
-> görüntüsü temizlik öncesiyle **bayt bayt aynı**. Performans: `docs/PERFORMANS.md`.
-> Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
+> **Durum:** **v2.522 genişletilmiş regresyon kapısı kapandı.** Ölçüm açık ve koyu
+> temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
+> S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
+> Yeni bulgu regresyondur; taban boştur. Görünür ürün davranışı v2.521’den beri değişmedi.
+> Performans: `docs/PERFORMANS.md`. Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -215,3 +214,17 @@ kimliği çıkarsa regresyon var demektir.
 
 Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 1440×900, 1024×768, 720×900 ve 360×800 genişlikleri denenir.
+
+
+## 10. v2.522 genişletilmiş ölçüm
+
+| Durum / tema | Kapsam | Sonuç |
+|---|---|---|
+| Dolu dosya, açık tema | 6 görünüm × 4 genişlik | **24/24 temiz** |
+| Dolu dosya, koyu tema | 6 görünüm × 4 genişlik | **24/24 temiz** |
+| S0 (dosya yok), açık tema | Özet + Süreç × 4 genişlik | **8/8 temiz** |
+| Taslak (künye eksik), açık tema | Özet + Dosya × 4 genişlik | **8/8 temiz** |
+
+- **Toplam 64 hücre; 0 taşma, 0 kırpma, 0 kesik metin, 0 küçük hedef, 0 adsız kontrol.**
+- Kapalı görünümler durum taramasında ölçülmez; yanlış etiket üretilmez.
+- Koyu tema tablosu ve durum hücresi sayısı araç çıktısında yazılır.

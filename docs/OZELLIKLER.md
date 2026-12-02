@@ -1,10 +1,16 @@
-# Özellikler (v2.521 — mevcut durum)
+# Özellikler (v2.522 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Genişletilmiş regresyon kapısı (v2.522)
+- **Ölçüm:** dolu dosyada 6 görünüm × 4 genişlik × 2 tema = 48 hücre; S0’da 8, taslakta 8 hücre → **64 hücre**.
+- **Araç:** `measureCell`, `seedCase`, tema/durum döngüleri; koyu tema tablosu ve durum sayısı raporda.
+- **Sonuç:** 0 taşma, 0 kırpma, 0 kesik metin, 0 küçük hedef, 0 adsız kontrol; görünür ürün davranışı değişmedi.
+- **Test:** `akis-akis-testi` 28/28; `akis-denetimi --kati` 0.
 
 ## Sayfa başlığı kartı kaldırıldı (v2.521)
 - **Kaldırıldı:** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarındaki “SIRADAKİ ADIM” kartı, yuvaları ve CSS’i. İnceleme ızgarası ve Rapor araç çubuğu eski düzeninde.

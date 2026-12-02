@@ -1,10 +1,43 @@
-# UI Regresyon Kapısı — v2.516
+# UI Regresyon Kapıları — v2.516 / v2.522
 
 > **Amaç:** Web UI sağlamlaştırma turunun (v2.507–v2.515) ürünü **tek kapıdan**
 > geçirmek. Bu belge bir özellik sürümü değildir; **ölçüm ve onay kaydıdır**.
 > v2.516'da görünür ürün davranışı değişmez.
 >
 > **Kapı durumu: KAPANDI** — kullanıcı onayı alındı (2026-12-02).
+>
+> **v2.522 eki:** Ölçüm açık+koyu temaya ve S0/taslak durumlarına genişletildi;
+> ayrıntı §0. v2.516 kaydı aşağıda tarihsel olarak korunur.
+
+## 0. v2.522 — Genişletilmiş kapı (KAPANDI)
+
+| # | Ölçüt | Sonuç |
+|---|---|---|
+| 1 | `bash tools/test.sh` | **GEÇTİ** — 3504 birim + 583 şema + rapor/sürüm/düzen/tasarım |
+| 2 | Akış testi | **GEÇTİ** — `akis-akis-testi` 28/28 |
+| 3 | Açık tema, dolu dosya | **GEÇTİ** — 24 hücre (6 görünüm × 4 genişlik) 0 bulgu |
+| 4 | Koyu tema, dolu dosya | **GEÇTİ** — 24 hücre 0 bulgu |
+| 5 | S0 (dosya yok) | **GEÇTİ** — Özet + Süreç × 4 genişlik = 8 hücre 0 bulgu |
+| 6 | Taslak (künye eksik) | **GEÇTİ** — Özet + Dosya × 4 genişlik = 8 hücre 0 bulgu |
+| 7 | Klavye | **GEÇTİ** — 40 Tab, 25 benzersiz durak, 0 odak göstergesiz |
+| 8 | Katmanlar | **GEÇTİ** — 16 diyalog + 5 çekmece, 0 sorun |
+| 9 | Geri bildirim | **GEÇTİ** — depolama hatası, yeniden dene, geçersiz paket, boş durumlar |
+| 10 | Erişilebilirlik | **GEÇTİ** — 12 px altı yazı 0, 24 px altı hedef 0, adsız kontrol 0 |
+| 11 | Üç çıktı / `schema.js` | **DEĞİŞMEDİ** — `rapor-tutarlilik-testi` yeşil |
+| 12 | Sürüm zinciri + canlı | **GEÇTİ** — v2.522; Pages `built`, canlı `version.json` doğrulandı |
+
+**Toplam: 64 hücre, E:0 · U:0 · İ:0.** Görünür ürün davranışı değişmedi.
+
+### Yeniden üretim
+
+```bash
+bash tools/test.sh
+node tools/akis-akis-testi.mjs
+node tools/ui-denetim.mjs --ekran --json .agent_tmp/ui.json
+node tools/akis-denetimi.mjs --kati
+```
+
+Ekran görüntüleri: ışık `v-w.png`, koyu `v-w-koyu.png`, durum `s0-…` / `taslak-…`.
 
 ## 1. Kapı ölçütleri
 

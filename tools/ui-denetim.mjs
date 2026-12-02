@@ -637,14 +637,11 @@ async function runBrowser(report) {
   const base = `http://127.0.0.1:${port}/index.html`;
   await setSize(1440, 900);
 
-  // Demo dosyasını UYGULAMA AÇILMADAN tohumla. Uygulama ilk açılışta boş
-  // taslak yazıp tohumu eziyordu (yarış); bu yüzden önce aynı kaynakta boş
-  // bir sayfa açılır, depo yazılır, sonra uygulama yüklenir.
-  const demo = loadDemoCase();
-  if (demo) {
+  // Durum tohumlama: uygulama AÇILMADAN depoya yaz (ilk açılış tohumu ezmesin).
+  const seedCase = async (value) => {
     await goto(`http://127.0.0.1:${port}/version.json`, false);
-    const seeded = await evaluate(`(async () => {
-      const value = { cases: [${JSON.stringify(demo)}], activeCaseId: ${JSON.stringify(demo.id)} };
+    return await evaluate(`(async () => {
+      const value = ${JSON.stringify(value)};
       return await new Promise((resolve, reject) => {
         const req = indexedDB.open('mihenk-pro-assets', 2);
         req.onupgradeneeded = () => {
@@ -662,6 +659,14 @@ async function runBrowser(report) {
         };
       });
     })()`);
+  };
+
+  // Demo dosyasını UYGULAMA AÇILMADAN tohumla. Uygulama ilk açılışta boş
+  // taslak yazıp tohumu eziyordu (yarış); bu yüzden önce aynı kaynakta boş
+  // bir sayfa açılır, depo yazılır, sonra uygulama yüklenir.
+  const demo = loadDemoCase();
+  if (demo) {
+    const seeded = await seedCase({ cases: [demo], activeCaseId: demo.id });
     if (!seeded) console.warn('UYARI: demo dosyası depoya yazılamadı.');
   }
   await goto(base);
@@ -673,75 +678,84 @@ async function runBrowser(report) {
   const viewIds = JSON.parse(await evaluate(`JSON.stringify([...document.querySelectorAll('#railNav .nav-item')].map(b => b.dataset.view))`));
   const names = JSON.parse(await evaluate(`JSON.stringify(Object.fromEntries([...document.querySelectorAll('#railNav .nav-item')].map(b => [b.dataset.view, b.getAttribute('aria-label') || b.textContent.trim()])))`));
 
-  report.views = [];
+  // Tek hücre ölçümü: ışık ve koyu temada aynı ölçütler.
+  const measureCell = async (v, w, h, cell, theme, shotName = '') => {
+    await setSize(w, h);
+    await sleep(120);
+    await evaluate(`document.querySelector('[data-view="${v}"]').click()`);
+    await sleep(350);
+    const m = JSON.parse(await evaluate(MEASURE_JS));
 
-  for (const v of viewIds) {
-    const row = { view: v, name: names[v] || v, widths: {} };
-    for (const { w, h } of WIDTHS) {
-      await setSize(w, h);
-      await sleep(120);
-      await evaluate(`document.querySelector('[data-view="${v}"]').click()`);
-      await sleep(350);
-      const m = JSON.parse(await evaluate(MEASURE_JS));
-      row.widths[w] = m;
-      const cell = `${v}@${w}`;
-
-      // Kırpılan kap GERÇEKTEN erişilemiyor mu? Yalnız `overflow:hidden` +
-      // içerik taşması yetmez; tekerlek/kaydırma ile içeriğe ulaşılabiliyorsa
-      // kırpma değildir. Bu ayrım v2.507'nin ana bulgusudur.
-      const tallView = m.clipped.find((c) => /^section#view-/.test(c.p) && c.y);
-      const vs = m.viewScroll;
-      const ms = m.mainScroll;
-      // İçerik kabından uzunsa kaydırma YOLU olmalı: ya kabın kendisi
-      // (`overflow:auto`) ya da ana alan kaydırır. Stil kaydırmayı zaten
-      // söylüyorsa tekerlek denemesi gerekmez (imleç iç kaydırıcıya denk
-      // gelebilir); yalnız `hidden/clip` şüphesinde tekerlek denenir.
-      const styleScroll = (vs && /(auto|scroll)/.test(vs.oy)) || (ms && /(auto|scroll)/.test(ms.oy));
-      const needsScroll = !!vs && vs.sh > vs.ch + 8;
-      if (styleScroll && needsScroll) m.scrollReachable = true;
-      if (!styleScroll && (tallView || needsScroll)) {
-        const before = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
-        await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(w / 2), y: Math.round(h / 2), deltaX: 0, deltaY: 600 });
-        await sleep(250);
-        const after = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
-        const moved = after.v > before.v || after.ma > before.ma || after.doc > before.doc;
-        m.scrollReachable = moved;
-        if (!moved) {
-          const detail = tallView
-            ? `${tallView.p}: içerik ${tallView.sh}px, kap ${tallView.ch}px, tekerlek kaydırmıyor`
-            : `#${m.view}: içerik ${vs.sh}px, kap ${vs.ch}px, overflow-y ${vs.oy}, tekerlek kaydırmıyor`;
-          add(`olcum:${cell}:erisilemez`, 'E', 'Yerleşim', 'Uzun sayfa içeriği kaydırılamıyor; alt bölümler erişilemez', detail);
-        }
+    // Kırpılan kap GERÇEKTEN erişilemiyor mu? Yalnız `overflow:hidden` +
+    // içerik taşması yetmez; tekerlek/kaydırma ile içeriğe ulaşılabiliyorsa
+    // kırpma değildir. Bu ayrım v2.507'nin ana bulgusudur.
+    const tallView = m.clipped.find((c) => /^section#view-/.test(c.p) && c.y);
+    const vs = m.viewScroll;
+    const ms = m.mainScroll;
+    // İçerik kabından uzunsa kaydırma YOLU olmalı: ya kabın kendisi
+    // (`overflow:auto`) ya da ana alan kaydırır. Stil kaydırmayı zaten
+    // söylüyorsa tekerlek denemesi gerekmez (imleç iç kaydırıcıya denk
+    // gelebilir); yalnız `hidden/clip` şüphesinde tekerlek denenir.
+    const styleScroll = (vs && /(auto|scroll)/.test(vs.oy)) || (ms && /(auto|scroll)/.test(ms.oy));
+    const needsScroll = !!vs && vs.sh > vs.ch + 8;
+    if (styleScroll && needsScroll) m.scrollReachable = true;
+    if (!styleScroll && (tallView || needsScroll)) {
+      const before = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
+      await send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: Math.round(w / 2), y: Math.round(h / 2), deltaX: 0, deltaY: 600 });
+      await sleep(250);
+      const after = JSON.parse(await evaluate(`(() => { const v = document.querySelector('.view.active'); const ma = document.querySelector('.main-area'); return JSON.stringify({ v: v ? v.scrollTop : 0, ma: ma ? ma.scrollTop : 0, doc: document.scrollingElement ? document.scrollingElement.scrollTop : 0 }); })()`));
+      const moved = after.v > before.v || after.ma > before.ma || after.doc > before.doc;
+      m.scrollReachable = moved;
+      if (!moved) {
+        const detail = tallView
+          ? `${tallView.p}: içerik ${tallView.sh}px, kap ${tallView.ch}px, tekerlek kaydırmıyor`
+          : `#${m.view}: içerik ${vs.sh}px, kap ${vs.ch}px, overflow-y ${vs.oy}, tekerlek kaydırmıyor`;
+        add(`olcum:${cell}:erisilemez`, 'E', 'Yerleşim', 'Uzun sayfa içeriği kaydırılamıyor; alt bölümler erişilemez', detail);
       }
-
-      if (m.docOverflowX > 1) add(`olcum:${cell}:yatay-tasma`, 'E', 'Yerleşim', 'Sayfada yatay taşma var', `${m.docOverflowX}px (${w}px)`);
-      if (m.offscreen.length) {
-        const sample = m.offscreen.slice(0, 3).map((o) => o.p).join(' · ');
-        add(`olcum:${cell}:ekran-disi`, 'E', 'Yerleşim', 'Öğe görünür alanın dışına taşıyor', `${m.offscreen.length} öğe: ${sample}`, `ekran-disi:${m.offscreen[0].p}`);
-      }
-      if (m.clipped.length) {
-        const sample = m.clipped.slice(0, 3).map((o) => o.p).join(' · ');
-        add(`olcum:${cell}:kirpma`, 'U', 'Yerleşim', 'Kap içeriği sessizce kırpılıyor', `${m.clipped.length} öğe: ${sample}`, `kirpma:${m.clipped[0].p}`);
-      }
-      if (m.truncated.length) {
-        add(`olcum:${cell}:kesik-metin`, 'U', 'Yerleşim', 'Metin üç nokta ile kesiliyor', `${m.truncated.length} öğe: ${m.truncated[0].text}`, `kesik:${m.truncated[0].p}`);
-      }
-      if (w === 360 && m.smallTargets.length) {
-        add(`olcum:${cell}:kucuk-hedef`, 'İ', 'Dokunma', 'Dokunma hedefi 24px altında', `${m.smallTargets.length} öğe: ${m.smallTargets.slice(0, 3).map((o) => o.p).join(' · ')}`);
-      }
-      if ((w === 360 || w === 1440) && m.tinyText > 0) {
-        add(`olcum:${cell}:kucuk-yazi`, 'İ', 'Tipografi', 'Yazı 12px altında', `${m.tinyText} öğe`);
-      }
-      if (m.thNoScope) {
-        add(`olcum:${cell}:th-scope`, 'İ', 'Tablolar', 'Tablo başlığında `scope` yok', `${m.thNoScope} başlık (${w}px)`);
-      }
-      if (m.unnamed.length) {
-        add(`olcum:${cell}:adsiz-kontrol`, 'U', 'Erişilebilirlik', 'Görünür kontrolün erişilebilir adı yok', `${m.unnamed.length} öğe: ${m.unnamed.slice(0, 4).join(' · ')}`, `adsiz:${m.unnamed[0]}`);
-      }
-      if (withShots) await shot(`${v}-${w}`);
     }
-    report.views.push(row);
+
+    if (m.docOverflowX > 1) add(`olcum:${cell}:yatay-tasma`, 'E', 'Yerleşim', 'Sayfada yatay taşma var', `${m.docOverflowX}px (${w}px)`);
+    if (m.offscreen.length) {
+      const sample = m.offscreen.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:ekran-disi`, 'E', 'Yerleşim', 'Öğe görünür alanın dışına taşıyor', `${m.offscreen.length} öğe: ${sample}`, `ekran-disi:${m.offscreen[0].p}`);
+    }
+    if (m.clipped.length) {
+      const sample = m.clipped.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:kirpma`, 'U', 'Yerleşim', 'Kap içeriği sessizce kırpılıyor', `${m.clipped.length} öğe: ${sample}`, `kirpma:${m.clipped[0].p}`);
+    }
+    if (m.truncated.length) {
+      add(`olcum:${cell}:kesik-metin`, 'U', 'Yerleşim', 'Metin üç nokta ile kesiliyor', `${m.truncated.length} öğe: ${m.truncated[0].text}`, `kesik:${m.truncated[0].p}`);
+    }
+    if (w === 360 && m.smallTargets.length) {
+      add(`olcum:${cell}:kucuk-hedef`, 'İ', 'Dokunma', 'Dokunma hedefi 24px altında', `${m.smallTargets.length} öğe: ${m.smallTargets.slice(0, 3).map((o) => o.p).join(' · ')}`);
+    }
+    if ((w === 360 || w === 1440) && m.tinyText > 0) {
+      add(`olcum:${cell}:kucuk-yazi`, 'İ', 'Tipografi', 'Yazı 12px altında', `${m.tinyText} öğe`);
+    }
+    if (m.thNoScope) {
+      add(`olcum:${cell}:th-scope`, 'İ', 'Tablolar', 'Tablo başlığında `scope` yok', `${m.thNoScope} başlık (${w}px)`);
+    }
+    if (m.unnamed.length) {
+      add(`olcum:${cell}:adsiz-kontrol`, 'U', 'Erişilebilirlik', 'Görünür kontrolün erişilebilir adı yok', `${m.unnamed.length} öğe: ${m.unnamed.slice(0, 4).join(' · ')}`, `adsiz:${m.unnamed[0]}`);
+    }
+    if (withShots) await shot(shotName || (theme === 'dark' ? `${v}-${w}-koyu` : `${v}-${w}`));
+    return m;
+  };
+
+  report.views = [];
+  report.darkViews = [];
+  for (const theme of ['light', 'dark']) {
+    await evaluate(`document.documentElement.dataset.theme = '${theme}'`);
+    for (const v of viewIds) {
+      const row = { view: v, name: names[v] || v, theme, widths: {} };
+      for (const { w, h } of WIDTHS) {
+        const cell = theme === 'dark' ? `koyu-${v}@${w}` : `${v}@${w}`;
+        row.widths[w] = await measureCell(v, w, h, cell, theme);
+      }
+      (theme === 'dark' ? report.darkViews : report.views).push(row);
+    }
   }
+  await evaluate(`document.documentElement.dataset.theme = 'light'`);
 
   // Aktif görünüm yalnız sınıfla değil `aria-current` ile de bildirilmeli.
   await setSize(1440, 900);
@@ -980,12 +994,43 @@ async function runBrowser(report) {
   }
   report.feedback = feedback;
 
+  // v2.522 — DURUM TARAMASI: dosya yok (S0), dört genişlik.
+  report.states = { s0: [], draft: [] };
+  await evaluate(`document.documentElement.dataset.theme = 'light'`);
+  for (const { w, h } of WIDTHS) {
+    for (const v of ['overview', 'process']) {
+      const m = await measureCell(v, w, h, `s0-${v}@${w}`, 'light', `s0-${v}-${w}`);
+      report.states.s0.push({ view: v, w, m });
+    }
+  }
+
   // Tema: koyu temada da yatay taşma olmamalı (1440).
   await evaluate(`document.documentElement.dataset.theme = 'dark'`);
   await sleep(300);
   const dark = JSON.parse(await evaluate(MEASURE_JS));
   if (dark.docOverflowX > 1) add('tema:koyu-yatay-tasma', 'U', 'Tema', 'Koyu temada yatay taşma', `${dark.docOverflowX}px`);
   await evaluate(`document.documentElement.dataset.theme = 'light'`);
+
+  // v2.522 — DURUM TARAMASI: taslak (künye eksik), dört genişlik.
+  if (demo) {
+    const draft = JSON.parse(JSON.stringify(demo));
+    draft.court = '';
+    draft.fileNo = '';
+    draft.subject = '';
+    if (draft.expert) draft.expert.name = '';
+    draft.status = 'draft';
+    const seededDraft = await seedCase({ cases: [draft], activeCaseId: draft.id });
+    if (!seededDraft) add('durum:taslak:tohum', 'U', 'Durum', 'Taslak durum tohumlanamadı', 'IndexedDB yazımı başarısız');
+    await goto(base);
+    await sleep(1200);
+    await evaluate(`document.documentElement.dataset.theme = 'light'`);
+    for (const { w, h } of WIDTHS) {
+      for (const v of ['overview', 'case']) {
+        const m = await measureCell(v, w, h, `taslak-${v}@${w}`, 'light', `taslak-${v}-${w}`);
+        report.states.draft.push({ view: v, w, m });
+      }
+    }
+  }
 
   } finally {
     cleanup();
@@ -1023,6 +1068,25 @@ function printReport(report) {
       console.log(row.name.padEnd(22) + ' ' + cells.join(' '));
     }
     console.log('\n(✓ temiz · ✗ sorun · değerler: yatay taşma px / kırpılan kap sayısı)');
+  }
+  if (report.darkViews) {
+    console.log('\n== Tarayıcı ölçümü — koyu tema (dolu dosya) ==\n');
+    const header = ['Görünüm'.padEnd(22), ...WIDTHS.map((x) => String(x.w).padStart(12))].join(' ');
+    console.log(header);
+    for (const row of report.darkViews) {
+      const cells = WIDTHS.map(({ w }) => {
+        const m = row.widths[w];
+        const bad = m.docOverflowX > 1 || m.offscreen.length || m.clipped.length || m.truncated.length;
+        return `${bad ? '✗' : '✓'} ${m.docOverflowX}px/${m.clipped.length}k`.padStart(12);
+      });
+      console.log(row.name.padEnd(22) + ' ' + cells.join(' '));
+    }
+    console.log('\n(✓ temiz · ✗ sorun · değerler: yatay taşma px / kırpılan kap sayısı)');
+  }
+  if (report.states) {
+    console.log(`\nDurum taraması: S0 ${report.states.s0.length} hücre · taslak ${report.states.draft.length} hücre`);
+  }
+  {
 
     // Aynı konu her genişlikte tekrar ölçülür; raporda TEK satır + etkilenen
     // hücreler yazılır. Ayrıntı JSON'dadır.

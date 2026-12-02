@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.521';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.521';
-import { HELP_HTML } from './help-content.js?v=2.521';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.521';
-import { COMMANDS, commandById } from './commands.js?v=2.521';
-import { createStorage } from './storage/index.js?v=2.521';
-import { createPlatform } from './platform/index.js?v=2.521';
+} from './schema.js?v=2.522';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.522';
+import { HELP_HTML } from './help-content.js?v=2.522';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.522';
+import { COMMANDS, commandById } from './commands.js?v=2.522';
+import { createStorage } from './storage/index.js?v=2.522';
+import { createPlatform } from './platform/index.js?v=2.522';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.521';
+const APP_VERSION = '2.522';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29373,6 +29373,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.522': {
+    title: 'Genişletilmiş regresyon kapısı',
+    body:
+      'Görünür ürün davranışı değişmedi. Arayüz artık açık ve koyu temada, dolu dosyada 24’er hücre (6 görünüm × 4 genişlik), ayrıca dosya yok (S0) ve taslak durumunda 8’er hücre olmak üzere toplam 64 hücrede ölçülüyor. Taşma, kırpma, kesik metin, küçük hedef, adsız kontrol ve odak sorunu: 0 bulgu. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.521': {
     title: 'Sayfa başlığı kartı kaldırıldı',
     body:

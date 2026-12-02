@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.521.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.522.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.522 — Genişletilmiş regresyon kapısı
+
+**KULLANICI NE GÖRECEK:** **Görünür ürün davranışı değişmedi.** Arayüz artık **açık ve koyu temada** ayrı ayrı ölçülüyor: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**, ayrıca **dosya yok (S0)** ve **taslak** durumunda 8’er hücre → toplam **64 hücre**. Taşma, kırpma, kesik metin, küçük dokunma hedefi, adsız kontrol ve odak sorunu: **0 bulgu**. Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **Araç:** `tools/ui-denetim.mjs` içinde tek hücre ölçümü `measureCell`e alındı; ışık/koyu tema döngüsü, `seedCase` yardımcısı ve S0/taslak durum taraması eklendi. Koyu tema tablosu ve durum hücresi sayısı rapora yazılır.
+- **Durum taraması:** S0’da Özet + Süreç; taslakta Özet + Dosya, dört genişlikte ölçülür. Kapalı görünümler ölçülmez (yanlış etiket olmasın).
+- **Ekran görüntüleri:** `--ekran` ile ışık hücreleri `v-w.png`, koyu hücreleri `v-w-koyu.png`, durum hücreleri `s0-…` / `taslak-…` adıyla `.agent_tmp/ui-denetim/` altına yazılır.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js`.
+- **Testler:** **3504 birim + 583 şema** yeşil; akış testi **28/28**; `akis-denetimi --kati` **0 bulgu**; genişletilmiş UI denetimi **64 hücre 0 bulgu**.
 
 ## v2.521 — Sayfa başlığı kartı kaldırıldı
 
