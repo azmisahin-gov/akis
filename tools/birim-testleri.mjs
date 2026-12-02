@@ -9756,9 +9756,14 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const btn = T.el('#undoBtn');
   const panel = T.el('#undoPanel');
   eq('boşken sayaç 0', btn.textContent, 'İşlem geçmişi (0)');
-  eq('boşken düğme pasif', btn.disabled, true);
+  eq('boşken düğme pasif görünür', btn.getAttribute('aria-disabled'), 'true');
+  eq('boşken tıklanabilir', btn.disabled, false);
   eq('boşken neden yazılı', /geri alınacak işlem yok/i.test(btn.title), true);
   eq('boş panel nedeni yazar', /Geri alınacak işlem yok/.test(panel.innerHTML), true);
+  eq('boş panel hangi işlemlerin tutulduğunu söyler', /yeniden çözümleme/.test(panel.innerHTML), true);
+  T.toggleUndoPanel(true);
+  eq('boş panel açılabilir', panel.hidden, false);
+  T.toggleUndoPanel(false);
   T.setUndoStack([{ label: 'bölüm silindi', at: Date.now() }]);
   T.renderUndoState();
   eq('dolu sayaç 1', btn.textContent, 'İşlem geçmişi (1)');

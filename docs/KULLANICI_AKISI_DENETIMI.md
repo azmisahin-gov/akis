@@ -4,7 +4,7 @@
 > Rapor, Süreç, Ayarlar, Dosya menüsü, Notlar/Geri al.
 > **Yöntem:** Temiz Chromium profili (IndexedDB + localStorage boş), gerçek
 > ekran görüntüsü ve DOM metni; ardından kod yolu ve durum modeli incelemesi.
-> **Durum (2026-12-02):** Teşhisin **v2.517 ve v2.518** kapsamı uygulandı; `akis-denetimi --kati` 0. Bu belge teşhis kaydı olarak kalır; sıradaki iş v2.519 (bkz. `docs/DEVIR_NOTU.md`).
+> **Durum (2026-12-02):** Teşhisin **v2.517–v2.519** kapsamı uygulandı; `akis-denetimi --kati` 0. Bu belge teşhis kaydı olarak kalır; sıradaki iş v2.520 (bkz. `docs/DEVIR_NOTU.md`).
 >
 > **Özgün durum:** Bu belge **teşhis**tir. Ürün kodu bu turda değiştirilmedi;
 > hedef akış ve öncelik kullanıcı onayına sunulur.

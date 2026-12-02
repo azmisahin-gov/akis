@@ -4,7 +4,7 @@
 > doğrudan uygulanabilecek adımlara çevirmek. Bu belge **uygulama sözleşmesi**dir:
 > hangi fonksiyon, hangi dosya, hangi test, hangi kabul ölçütü.
 >
-> **DURUM (2026-12-02):** **v2.517 ve v2.518 uygulandı**; `akis-denetimi --kati` 0, `ui-denetim` 0, testler yeşil. Sıradaki iş **v2.519** (kullanıcı onayına tabi).
+> **DURUM (2026-12-02):** **v2.517–v2.519 uygulandı** (v2.519: Dosya sekmeleri ve arayüz düzeltmeleri); `akis-denetimi --kati` 0, `ui-denetim` 0, testler yeşil. Sıradaki iş **v2.520 görev akışı** (kullanıcı onayına tabi).
 >
 > **Kural:** Tek sürüm = tek konu. v2.517 bitmeden v2.518’e geçilmez.
 > Rapor metinleri ve üç çıktı (HTML/DOCX/UDF) eşitliği değişmez.

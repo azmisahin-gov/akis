@@ -267,6 +267,11 @@ check('örnek dosyalar Yardım’da', !/id="loadSamplesBtn"/.test(overviewHtml) 
 check('durum çubuğu model göstergesi taşımaz', !/id="sbModel"/.test(html));
 check('Ayarlar üç sekme', (html.match(/data-settings-tab="/g) || []).length === 3);
 
+// 4m) v2.518/v2.519 — Ayarlar bölümleri kesin ayrılır; Dosya sayfası sekmeli.
+check('Ayarlar sekmeleri display sızmasını kapatır', /function applySettingsTab[\s\S]{0,500}setHidden\(/.test(app));
+check('Dosya bölümleri sekmeli', /function initCaseSectionTabs/.test(app) && /\.case-section-btn\.is-on/.test(read('assets/shell.css')));
+check('Yardım örnek düğmesi kart olarak biçimlenir', /#helpDialog \.help-sample-btn/.test(read('assets/shell.css')));
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

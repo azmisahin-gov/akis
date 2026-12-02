@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.518';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.518';
-import { HELP_HTML } from './help-content.js?v=2.518';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.518';
-import { COMMANDS, commandById } from './commands.js?v=2.518';
-import { createStorage } from './storage/index.js?v=2.518';
-import { createPlatform } from './platform/index.js?v=2.518';
+} from './schema.js?v=2.519';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.519';
+import { HELP_HTML } from './help-content.js?v=2.519';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.519';
+import { COMMANDS, commandById } from './commands.js?v=2.519';
+import { createStorage } from './storage/index.js?v=2.519';
+import { createPlatform } from './platform/index.js?v=2.519';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.518';
+const APP_VERSION = '2.519';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1541,7 +1541,7 @@ function renderUndoHistory() {
   if (!panel) return;
   if (!undoStack.length) {
     panel.innerHTML =
-      '<div class="undo-empty">Geri alınacak işlem yok. Bölme, silme, birleştirme gibi yıkıcı işlemler burada listelenir.</div>';
+      '<div class="undo-empty">Geri alınacak işlem yok. Bölme, silme, birleştirme, yeniden çözümleme, paketten yükleme, arşivleme gibi yıkıcı işlemler burada listelenir.</div>';
     return;
   }
   const items = undoStack
@@ -1557,7 +1557,7 @@ function renderUndoHistory() {
 function toggleUndoPanel(force) {
   const panel = $('#undoPanel');
   const btn = $('#undoBtn');
-  if (!panel || !btn || btn.disabled) return;
+  if (!panel || !btn) return;
   const open = force == null ? panel.hidden : !!force;
   panel.hidden = !open;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1571,10 +1571,14 @@ function renderUndoState() {
   if (!el) return;
   const n = undoStack.length;
   el.textContent = `İşlem geçmişi (${n})`;
-  el.disabled = !n;
+  // Boşken de tıklanabilir: panel açılır ve NEDEN boş olduğunu söyler.
+  // `disabled` düğmesi tıklamayı yutar; kullanıcı "hiçbir şey olmuyor" der.
+  el.disabled = false;
+  el.classList.toggle('is-disabled', !n);
+  el.setAttribute('aria-disabled', n ? 'false' : 'true');
   el.title = n
     ? `İşlem geçmişi — geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}`
-    : 'İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok';
+    : 'İşlem geçmişi — geri alınacak işlem yok. Bölme, silme, birleştirme, yeniden çözümleme, paketten yükleme gibi yıkıcı işlemler burada listelenir.';
   renderUndoHistory();
 }
 
@@ -4308,23 +4312,51 @@ function caseSectionNavHtml() {
     `</nav>`
   );
 }
-function scrollToCaseSection(id) {
-  const el = document.getElementById(id);
+// v2.519 — DOSYA SAYFASI SEKMELİ: dokuz bölüm alt alta çok uzuyordu.
+// Bölüm başlıkları ve ardından gelen alanlar tek bir gruba sarılır; nav
+// yalnız seçili grubu gösterir. Böylece sayfa kısalır, gezinme tutarlı olur.
+let caseActiveSection = 'case-sec-1';
+function initCaseSectionTabs() {
+  const form = document.getElementById('caseForm');
+  if (!form) return;
+  if (!form.querySelector('.case-sec-group')) {
+    const titles = [...form.querySelectorAll('[id^="case-sec-"]')];
+    for (const title of titles) {
+      const group = document.createElement('section');
+      group.className = 'case-sec-group';
+      group.dataset.caseSec = title.id;
+      title.parentNode.insertBefore(group, title);
+      let node = title;
+      while (node) {
+        const next = node.nextElementSibling;
+        group.appendChild(node);
+        if (!next || (next.id && next.id.startsWith('case-sec-'))) break;
+        node = next;
+      }
+    }
+  }
+  showCaseSection(caseActiveSection);
+}
+function showCaseSection(id) {
+  const form = document.getElementById('caseForm');
+  if (!form) return;
+  const target = form.querySelector(`[data-case-sec="${id}"]`);
+  if (!target) return;
+  caseActiveSection = id;
+  form.querySelectorAll('.case-sec-group').forEach((g) => setHidden(g, g !== target));
+  document.querySelectorAll('.case-section-btn').forEach((b) => {
+    const on = b.dataset.caseSection === id;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   const view = document.getElementById('view-case');
-  if (!el || !view) return;
-  const nav = document.querySelector('.case-section-nav');
-  const navH = nav ? nav.getBoundingClientRect().height : 0;
-  const top = el.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - navH - 8;
-  view.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
-  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-  try {
-    el.focus({ preventScroll: true });
-  } catch (e) {}
+  if (view && view.scrollTo) view.scrollTo({ top: 0, behavior: 'smooth' });
 }
 // Alanın bağlı olduğu bölüm başlığını bulur (başlık, alanın kabının önceki kardeşidir).
 function caseSectionFor(el) {
   let node = el;
   while (node && node !== document.body) {
+    if (node.dataset && node.dataset.caseSec) return node;
     if (node.id && node.id.startsWith('case-sec-')) return node;
     const prev = node.previousElementSibling;
     if (prev && prev.id && prev.id.startsWith('case-sec-')) return prev;
@@ -4337,7 +4369,7 @@ function focusCaseField(sel) {
     const el = $(sel);
     if (!el) return;
     const sec = caseSectionFor(el);
-    if (sec) scrollToCaseSection(sec.id);
+    if (sec) showCaseSection(sec.dataset.caseSec || sec.id);
     try {
       el.focus({ preventScroll: true });
     } catch (e) {
@@ -4375,13 +4407,17 @@ function renderCasePage(c) {
     host.innerHTML = caseSectionNavHtml();
     if (tpl && tpl.content) host.appendChild(tpl.content.cloneNode(true));
   }
+  initCaseSectionTabs();
   // Kapsam kartı salt okunurdur; düzenleme formdaki #assignmentScope alanındadır.
+  // Kart, Kapsam sekmesinin grubuna taşınır; ayrı bir uzun blok olarak kalmaz.
   let scope = $('#caseScopePanel');
   if (!scope) {
     scope = document.createElement('div');
     scope.id = 'caseScopePanel';
     host.appendChild(scope);
   }
+  const scopeGroup = host.querySelector('[data-case-sec="case-sec-7"]');
+  if (scopeGroup && scope.parentElement !== scopeGroup) scopeGroup.appendChild(scope);
   scope.innerHTML = `<div class="panel scope-panel" aria-label="Kapsam ve sınırlar">${scopePanelHtml(c)}</div>`;
 }
 
@@ -25083,7 +25119,10 @@ function setSettingsTab(tab) {
 function applySettingsTab(tab) {
   const t = SETTINGS_TABS.includes(tab) ? tab : 'appearance';
   $$('[data-settings-section]').forEach((el) => {
-    el.hidden = el.dataset.settingsSection !== t;
+    // `hidden` bazı panellerde display kuralıyla eziliyordu (ör. .model-panel
+    // display:grid); Görünüm sekmesinde model, Depolama'da model görünüyordu.
+    // setHidden satır içi display de yazar; bölümler kesin ayrılır.
+    setHidden(el, el.dataset.settingsSection !== t);
   });
   $$('#settingsTabs [data-settings-tab]').forEach((b) => {
     const on = b.dataset.settingsTab === t;
@@ -25402,7 +25441,7 @@ function setupEvents() {
     if (!t || !t.closest) return;
     const secBtn = t.closest('[data-case-section]');
     if (secBtn) {
-      scrollToCaseSection(secBtn.dataset.caseSection);
+      showCaseSection(secBtn.dataset.caseSection);
       return;
     }
     if (t.closest('[data-case-edit]')) {
@@ -29330,6 +29369,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.519': {
+    title: 'Dosya sekmeleri ve arayüz düzeltmeleri',
+    body:
+      'Ayarlar sekmeleri artık birbirine karışmıyor: Görünüm’de yalnız görünüm, Model’de yalnız model, Depolama’da yalnız depolama var. Dosya sayfası dokuz bölümü alt alta uzatmak yerine sekmeli gösterir (Künye, Görev, Taraflar, Bilirkişi, Ekip, Kişiler, Kapsam, Fizikî dosya, Arşiv). İşlem geçmişi boşken de tıklanabilir; “geri alınacak işlem yok” der ve hangi işlemlerin tutulduğunu açıklar. Yardım → Örnekler en üstte ve kart görünümünde. Dosya notları çekmecesi ferahlatıldı. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.518': {
     title: 'Her iş tek yerde',
     body:

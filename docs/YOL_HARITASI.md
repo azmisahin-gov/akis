@@ -2,18 +2,18 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.518.**
+yazılır. **Güncel sürüm: v2.519.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.518):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi ve tek ev** tamamlandı (2026-12-02).
-> Dosya yokken boş dosya açılmaz; her iş tek evde: künye Dosya, kaynak Deliller,
-> deşifre İnceleme, rapor Rapor, model/depolama Ayarlar, notlar Dosya, işlem
-> geçmişi durum çubuğu, örnekler Yardım. `akis-denetimi --kati` **0 bulgu**;
-> UI denetimi 24 hücre **0 bulgu**. **UI regresyon kapısı kapandı**.
-> Sıradaki adım **v2.519 görev akışı ve yönlendirme** (kullanıcı onayına tabi).
+> **DURUM (mevcut v2.519):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi**,
+> **v2.519 Dosya sekmeleri ve arayüz düzeltmeleri** tamamlandı (2026-12-02).
+> Ayarlar sekmeleri kesin ayrıldı; Dosya sayfası dokuz bölümü sekmeli gösterir;
+> işlem geçmişi boşken de nedenini söyler; Yardım → Örnekler en üstte.
+> `akis-denetimi --kati` **0 bulgu**; UI denetimi 24 hücre **0 bulgu**.
+> Sıradaki adım **v2.520 görev akışı ve yönlendirme** (kullanıcı onayına tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -21,6 +21,14 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.519 — Dosya sekmeleri ve arayüz düzeltmeleri (TAMAMLANDI)
+- **Ayarlar:** `applySettingsTab` `setHidden` kullanır; model paneli Görünüm/Depolama’ya sızmaz.
+- **Dosya:** dokuz bölüm sekmeli (`initCaseSectionTabs`, `showCaseSection`); kapsam kartı Kapsam grubunda; sayfa ~735 px.
+- **İşlem geçmişi:** boşken `aria-disabled` + tıklanabilir panel; neden ve işlem türleri yazılı.
+- **Yardım:** Örnekler en üstte, `help-sample-btn` kartı.
+- **Dosya notları:** çekmece kenar boşluğu ve kart/textarea düzeni.
+- **Nöbetçi:** `birim` (3504), `sema` (583), `rapor`, `tasarim`, `surum`, `akis-denetimi` (0), `ui-denetim` (0).
 
 ## v2.518 — Bilgi mimarisi ve tek ev (TAMAMLANDI)
 - **Ayarlar:** yalnız Görünüm · Model · Depolama; rapor metinleri bağlantısı kaldırıldı, toplu çözümleme İnceleme’ye taşındı.

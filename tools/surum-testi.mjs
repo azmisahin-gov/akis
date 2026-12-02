@@ -463,7 +463,7 @@ for (const [label, id] of REQUIRED_IDS) {
   check(`index.html '${label}' (#${id}) içeriyor`, new RegExp(`id="${id}"`).test(indexHtml));
 }
 // renderUndoState yanlış kimliğe dönmesin: #undoBtn aranmalı.
-const undoFn = appJs.match(/function renderUndoState\(\)[\s\S]{0,700}?\n}/);
+const undoFn = appJs.match(/function renderUndoState\(\)[\s\S]{0,1200}?\n}/);
 check(
   'renderUndoState doğru düğmeyi hedefliyor',
   !!undoFn && /#undoBtn/.test(undoFn[0]),

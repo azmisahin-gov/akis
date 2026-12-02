@@ -147,6 +147,14 @@
   outline: none;
 }
 
+.case-section-btn.is-on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.case-sec-group[hidden] { display: none !important; }
+
 .case-form .form-section-title {
   scroll-margin-top: 64px;
 }
@@ -344,7 +352,7 @@
   cursor: pointer;
 }
 .sb-undo:hover { background: var(--surface-2); }
-.sb-undo:disabled { opacity: .55; cursor: default; }
+.sb-undo:disabled, .sb-undo.is-disabled { opacity: .55; cursor: help; }
 .undo-panel {
   position: absolute;
   right: 0;
@@ -393,3 +401,29 @@
   overflow-wrap: anywhere;
 }
 .queue-state, .queue-pct { white-space: normal; }
+
+
+/* v2.518 — Yardım → Örnekler: dialog içinde düz satır değil, tıklanabilir kart. */
+#helpDialog .help-sample-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface-2);
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+#helpDialog .help-sample-btn:hover,
+#helpDialog .help-sample-btn:focus-visible {
+  border-color: var(--accent);
+  background: var(--surface-3);
+}
+#helpDialog .help-sample-btn .quick-icon { flex: none; }
+#helpDialog .help-sample-btn > span:nth-child(2) { flex: 1; min-width: 0; }
+#helpDialog .help-sample-btn b { display: block; font-size: var(--fs-sm); }
+#helpDialog .help-sample-btn small { display: block; color: var(--ink-3); margin-top: 2px; }

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.518.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.519.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.519 — Dosya sekmeleri ve arayüz düzeltmeleri
+
+**KULLANICI NE GÖRECEK:** **Ayarlar sekmeleri artık birbirine karışmıyor:** Görünüm’de yalnız görünüm, Model’de yalnız model, Depolama’da yalnız depolama görünür. **Dosya sayfası** dokuz bölümü alt alta uzatmak yerine **sekmeli**: Künye · Görev · Taraflar · Bilirkişi · Ekip · Kişiler · Kapsam · Fizikî dosya · Arşiv; her sekme yalnız kendi alanlarını gösterir. **İşlem geçmişi** boşken de tıklanabilir; “geri alınacak işlem yok” der ve hangi işlemlerin tutulduğunu açıklar. **Yardım → Örnekler** artık en üstte ve kart görünümünde. **Dosya notları** çekmecesi ferahlatıldı (kenar boşluğu, kart, metin alanı).
+
+- **Ayarlar:** `applySettingsTab` artık `setHidden` kullanır; `display:grid` kuralı `hidden`ı ezdiği için model paneli Görünüm/Depolama sekmelerine sızıyordu. Sızıntı bitti.
+- **Dosya:** `initCaseSectionTabs` + `showCaseSection`; her bölüm tek grupta, nav sekme gibi çalışır. Kapsam kartı Kapsam grubuna taşındı. Sayfa yüksekliği ~735 px’e indi; dokuz bölüm alt alta değil.
+- **İşlem geçmişi:** boşken `aria-disabled` ile pasif görünür ama tıklanabilir; panel nedeni ve tutulan işlem türlerini yazar. Dolu listede son 20 yıkıcı işlem ve “Son işlemi geri al” düğmesi vardır.
+- **Yardım:** Örnek dosyalar bölümü en üste alındı; düz satır yerine `help-sample-btn` kartı.
+- **Dosya notları:** çekmeceye 18 px kenar boşluğu; ekleme alanı ve notlar kart görünümünde; metin alanı çerçeveli.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js`.
+- **Testler:** **3504 birim + 583 şema** yeşil; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.518 — Bilgi mimarisi ve tek ev
 

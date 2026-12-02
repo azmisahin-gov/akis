@@ -1,10 +1,19 @@
-# Özellikler (v2.518 — mevcut durum)
+# Özellikler (v2.519 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dosya sekmeleri ve arayüz düzeltmeleri (v2.519)
+- **Ayarlar:** sekmeler `setHidden` ile kesin ayrılır; Görünüm’de model, Depolama’da model görünmez.
+- **Dosya:** dokuz bölüm sekmeli (`initCaseSectionTabs`/`showCaseSection`); Kapsam kartı Kapsam sekmesinde; sayfa kısalır.
+- **İşlem geçmişi:** boşken `aria-disabled` + tıklanabilir panel; neden ve tutulan işlem türleri yazılı.
+- **Yardım:** Örnek dosyalar en üstte, `help-sample-btn` kartı.
+- **Dosya notları:** çekmece kenar boşluğu, ekleme kartı, çerçeveli metin alanı.
+- **Değişmeyen:** rapor metinleri, üç çıktı, `assets/schema.js`.
+- **Test:** `birim` (3504), `duzen` (Ayarlar/Dosya sekmeleri), `akis-denetimi` 0, `ui-denetim` 0.
 
 ## Bilgi mimarisi ve tek ev (v2.518)
 - **Ayarlar:** yalnız **Görünüm · Model · Depolama**. “Rapor metinleri” bağlantısı kaldırıldı; metinler **Rapor** araç çubuğunda (`#openTextsBtn`).
