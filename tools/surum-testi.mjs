@@ -286,7 +286,8 @@ const REQUIRED_TOPICS = [
   // v2.501 — tek Dosya menüsü.
   ['tek Dosya menüsü', /Tek Dosya menüsü|fileMenu|Dosya ▾/i],
   // v2.502 — Dosya formu sayfada.
-  ['Dosya formu sayfada', /Dosya formu|caseFormTemplate|caseForm|Dosya sayfası/i]
+  ['Dosya formu sayfada', /Dosya formu|caseFormTemplate|caseForm|Dosya sayfası/i],
+  ['sıradaki adım kartı', /SIRADAKİ ADIM|sıradaki adım/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));

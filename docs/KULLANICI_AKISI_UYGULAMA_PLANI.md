@@ -4,7 +4,9 @@
 > doğrudan uygulanabilecek adımlara çevirmek. Bu belge **uygulama sözleşmesi**dir:
 > hangi fonksiyon, hangi dosya, hangi test, hangi kabul ölçütü.
 >
-> **DURUM (2026-12-02):** **v2.517–v2.519 uygulandı** (v2.519: Dosya sekmeleri ve arayüz düzeltmeleri); `akis-denetimi --kati` 0, `ui-denetim` 0, testler yeşil. Sıradaki iş **v2.520 görev akışı** (kullanıcı onayına tabi).
+> **DURUM (2026-12-02):** **v2.517–v2.520 uygulandı.** v2.519: Dosya sekmeleri ve arayüz düzeltmeleri. **v2.520: görev akışı ve yönlendirme** (bu belgenin §5’i). `akis-denetimi --kati` 0, `ui-denetim` 0, akış testi 35/35, testler yeşil. Sıradaki iş **v2.521 regresyon kapısı** (bu belgenin §7’si; kullanıcı onayına tabi).
+>
+> **Sürüm eşlemesi:** Bu belgedeki §5 başlığı yazıldığında “v2.519” deniyordu; uygulanan sürüm **v2.520** oldu. Plan §6 (görsel sadeleştirme) aday olarak bekler; sıradaki sürüm §7’deki regresyon kapısıdır.
 >
 > **Kural:** Tek sürüm = tek konu. v2.517 bitmeden v2.518’e geçilmez.
 > Rapor metinleri ve üç çıktı (HTML/DOCX/UDF) eşitliği değişmez.
@@ -212,7 +214,7 @@ sayaç/rapor no/çıktı görünmez; `bash tools/test.sh` yeşil.
 
 ---
 
-## 5. v2.519 — Görev akışı ve yönlendirme
+## 5. v2.520 — Görev akışı ve yönlendirme (TAMAMLANDI)
 
 **Hedef:** Her ekranda “sıradaki adım” görünür; bilirkişi sırayı bilir.
 

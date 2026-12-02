@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.519.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.520.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.520 — Görev akışı ve yönlendirme
+
+**KULLANICI NE GÖRECEK:** **Her ekranın başında “SIRADAKİ ADIM” kartı var.** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarında ne yapılacağını ve **neden** yapılacağını tek satırda söyler; **Git →** yalnız ilgili ekrana götürür, form açmaz. Bulunduğunuz ekran zaten sıradaki adamsa düğme yerine **“Bu ekranda”** yazar. **Süreç haritasındaki “ŞİMDİ” kartı** artık aynı kaynaktan beslenir; iki kart çelişmez. **“Kaydet ve devam et”** künyeyi kaydedip doğrudan **Deliller**’e geçirir; eksik varsa hangi bilginin gerektiğini söyler. **Rapor kapısı** artık gerekçeyle birlikte **tek birincil eylem** gösterir. Dosya yokken karşılama ekranındaki tek birincil eylem korunur; ayrı kart çizilmez. Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **`nextStep` tek kaynak:** `nextStepCardHtml(c, activeView)` metni, hedefi ve nedeni doğrudan `nextStep(c)`ten alır; kart kendi cümlesini yazmaz. Kart `data-next-view` ile yalnız görünüm değiştirir (delege dinleyici); form açmaz, veri yazmaz.
+- **Kartın evi:** Özet, Dosya, Deliller ve İnceleme kartları `.section-intro` içine; Rapor kartı gizli başlık yerine görünümün ilk öğesine eklenir. Dar ekranda sarar; 360 px’te taşma yok. Yazdırmada görünmez.
+- **Süreç haritası:** “ŞİMDİ” kartı `processHeroHtml` içinde `nextStep`ten beslenir; ayrı aşama hesabı kaldırıldı. Rapor hazır olsa da teslim/arşiv kapanmadığı için erken “TAMAM” gösterilmez.
+- **Rapor kapısı:** `renderReportGate` gerekçe + tek birincil eylem (`nextStep`) basar; boş durumda düğmesiz kalmaz.
+- **Akış testi:** `tools/akis-akis-testi.mjs` temiz profilde S0 → künye → delil → inceleme → rapor → teslim yolunu gerçek Chromium’da yürütür; kart etiketlerini, tek birincil eylemi ve tıklama bütçesini (dosya ≤3, delil ≤2, inceleme ≤3) ölçer. **35 kontrol yeşil.**
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js`.
+- **Testler:** **3510 birim + 583 şema** yeşil; akış testi **35/35**; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**; `rapor-tutarlilik-testi` değişmeden geçti.
 
 ## v2.519 — Dosya sekmeleri ve arayüz düzeltmeleri
 
