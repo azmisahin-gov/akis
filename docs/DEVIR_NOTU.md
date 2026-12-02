@@ -1,12 +1,16 @@
-# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.506 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.506 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **Kullanıcının talimatı (birebir):** “esnek olsun daha sonra masaustu surumune
-> rahat aktarımı yapabilrlim. onayladım. başla.”
+> **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
+> yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
+> sağlamlaştırılması konularını tamamlanacak. yani mevcut web surumundeki tum ui
+> bileşenlerinin gerçekteen kullanıcı deneyi kullanabiirlik ve düzenin
+> sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
+> planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.507** (Tauri
-> kabuk denemesi, ayrı dal; ana yayına girmez).
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.507 UI envanteri
+> ve ölçümü**. Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
 
@@ -18,7 +22,7 @@
 | Testler | `bash tools/test.sh` → **3447 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.506** |
-| Kapsam | Sayfa düzeni + kabuk; rapor çıktısı değişmiyor |
+| Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
 Hızlı doğrulama:
@@ -199,9 +203,13 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-Sayfa düzeni turu tamamlandı; sıradaki **v2.507 Tauri** denemesi (ayrı dal).
-Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi `CHANGELOG.md` ve
-`docs/YOL_HARITASI.md` dosyalarındadır.
+**Web UI sağlamlaştırma turu başlıyor.** Sıradaki adım **v2.507 UI envanteri
+ve ölçümü**; sonra sırasıyla v2.508 kabuk/gezinme, v2.509 formlar, v2.510
+Deliller/İnceleme, v2.511 Rapor, v2.512 katmanlar, v2.513 geri bildirim,
+v2.514 erişilebilirlik, v2.515 performans, v2.516 regresyon kapısı.
+**Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
+Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
+`CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.
 
 ---|---|---|---|
 

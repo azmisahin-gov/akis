@@ -1,14 +1,18 @@
-# Sayfa Düzeni ve Masaüstü Hazırlık Planı
+# Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.506 uygulandı** (depolama ve platform adaptörü). Sıradaki
-> adım **v2.507** (Tauri kabuk denemesi, ayrı dal).
-> Uygulama onayı verildi (2026-12-02).
+> **Durum:** **v2.506 uygulandı.** Ana odak artık **mevcut web sürümünün tüm UI
+> bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği ve
+> sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
+> v2.507+ kapsamında değildir. Sıradaki adım **v2.507 UI envanteri ve ölçümü**.
 >
-> **Kapsam:** Uygulamanın sayfa/görünüm düzeni, eylemlerin tek eve taşınması,
-> gezinme ve komut mimarisi, masaüstü (Tauri) hazırlığı.
+> **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
+> oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
+> erişilebilirlik. Rapor metinleri ve üç çıktı (HTML/DOCX/UDF) eşitliği
+> değişmez.
 >
-> **Kapsam dışı:** Rapor metinleri, üç çıktı (HTML/DOCX/UDF) eşitliği, veri
-> şeması (`schema.js`), delil edinme aracı, model/ASR davranışı.
+> **Kapsam dışı (şimdilik):** Tauri/masaüstü kabuğu, ayrı kod tabanı, framework
+> veya build adımı, veri şeması (`schema.js`), delil edinme aracı, ASR/model
+> davranışı.
 >
 > **Değişmez:** Rapor bilirkişi adına yazılır; ölçülmeyen değer yazılmaz;
 > üç çıktı aynı metni üretir; uygulama tarayıcıda, kurulumsuz çalışmaya devam eder.
@@ -22,8 +26,11 @@ Kullanıcının gözlemi: sayfalar bir bütüne oturmamış; aynı iş birden ç
 işlemleri üst şeritte ve 460 px’lik çekmecede sıkışmış.
 
 Bu plan, **her verinin ve her eylemin tek bir evi** olacak şekilde sayfaları
-yeniden tanımlar. Amaç yalnız bugünkü karmaşayı azaltmak değil; aynı düzeni
-masaüstü kabuğuna (Tauri) taşınabilecek biçimde ayırmaktır.
+yeniden tanımlar. v2.506’ya kadar sayfa/görünüm ayrıştırması tamamlandı.
+Şimdiki amaç, **mevcut web sürümünde** her UI bileşeninin gerçek kullanıcı
+deneyimini, kullanılabilirliğini ve düzen sağlamlığını ölçüp iyileştirmektir.
+Masaüstü (Tauri) taşıması şimdilik ertelendi; aynı çekirdek ve adaptörler
+ileride ayrı dalda değerlendirilecektir.
 
 ---
 
@@ -281,12 +288,72 @@ Yeni `assets/shell.css` yalnız bu ilkelleri ve kabuğu tanımlar; eski
 
 ---
 
-## 6. Masaüstü (Tauri) hazırlığı
+## 6. Web UI sağlamlaştırma ilkeleri
+
+Bu turda **görünür ürün davranışı** değil, **kullanıcının gördüğü ve
+kullandığı her yüzey** ele alınır. Her ekran ve bileşen şu ölçütlerle denetlenir:
+
+1. **Tek ev, tek kaynak:** Aynı iş iki yerde; aynı etiket iki biçimde olmaz.
+   Başlık, sütun, düğme ve metin tek kaynaktan gelir.
+2. **Dört durum:** Her görünüm/panel için **boş · yükleniyor · hata · dolu**
+   hâli tasarlanır. Boş ekran sessiz kalmaz; neden ve sonraki adım yazar.
+3. **Kırpma yok:** `overflow:hidden` ile sessiz kesme yok; sığmayan öğe sarar.
+   Ölçüm: `scrollHeight > clientHeight`, yatay taşma, kesilen düğme.
+4. **Klavye-first:** Tab/Shift+Tab sırası, Enter/Esc, ok tuşları, kısayollar;
+   odak her zaman görünür; odak tuzağı yalnız diyalog/çekmecede ve doğru.
+5. **Ekran okuyucu:** `nav`/`main`/`dialog` adları, `aria-label`,
+   `aria-current`, `aria-live`, `role=alert`; ikon-only düğmede etiket.
+6. **Dört genişlik:** 1440×900, 1024×768, 720×900, 360×800. Dar ekranda tek
+   sütun; dokunma hedefi yeterli; yatay kaydırma yalnız bilinçli yerlerde.
+7. **Tema ve kontrast:** Açık/koyu/sepya; AA kontrast; `prefers-reduced-motion`;
+   font ölçeği; renk körlüğünde metin+kenarlık.
+8. **Sessiz hata yok:** Her async işlemde yükleme/başarı/hata; hata nedeni ve
+   ne yapılacağı görünür; tekrar deneme yolu var.
+9. **Ölç, tahmin etme:** Her düzeltme öncesi/sonrası gerçek Chromium’da ölçüm;
+   ekran görüntüsü ve not.
+10. **Tek konu, tek sürüm:** Bir sürümde bir UI katmanı; yeşil olmadan
+    sonrakine geçilmez.
+
+### 6.1 Denetim kapsamı
+
+| Katman | Neler |
+|---|---|
+| Kabuk | Ray, üst şerit, durum çubuğu, sayfa başlığı, sekmeler, mobil ray |
+| Dosya | Künye, taraflar, görevlendirme, bilirkişi/ekip, kapsam, fizikî dosya, arşiv |
+| Deliller | Kaynak kartları, UYAP/elle ekleme, envanter, edinim/bütünlük/zincir |
+| İnceleme | Kayıt listesi, oynatıcı/dalga, bölüm listesi, deşifre editörü, konuşmacı, ölçüm, sorular |
+| Rapor | Araç çubuğu, iskelet, A4 önizleme, bölüm düzenleyici, ayarlar, üst yazı, teslim |
+| Katmanlar | 17 diyalog, çekmeceler, menüler, açılır paneller |
+| Geri bildirim | Toast, uyarı bandı, ilerleme, boş durum, hata kurtarma |
+| Erişilebilirlik | Kontrast, odak, klavye, ekran okuyucu, hareket azaltma |
+| Performans | Büyük listeler, yeniden çizim, debounce, CSS borcu |
+
+### 6.2 UI denetim aracı
+
+Yeni `tools/ui-denetim.mjs` (statik) şunları arar:
+
+- yinelenen `id`, etiketsiz form alanı, `aria-*` eksikliği;
+- `button` üzerinde `type` yokluğu, ikon-only düğmede `aria-label` yokluğu;
+- `dialog`/çekmecede ad, `Esc`, geri odak ve odak tuzağı kancası;
+- `overflow:hidden`, sabit `height`, `scrollIntoView` kullanımı;
+- tablo başlığı/`scope`, `role` tutarlılığı, `tabindex` suiistimali;
+- `!important` ve ölü CSS bütçesi (mevcut eşikler korunur).
+
+Gerçek Chromium ölçümü ayrı yapılır; statik araç onun yerine geçmez.
+
+---
+
+## 6A. ERTELENDİ — Masaüstü (Tauri) notları
+
+> **Bu bölüm şimdilik uygulanmayacak.** Tauri çalışması ana odak değildir;
+> v2.507+ kapsamında değildir. Aşağıdaki notlar ileride ayrı dalda
+> değerlendirilmek üzere saklanır. Mevcut `platform`/`storage` adaptörleri bu
+> hazırlığın geriye dönük kazanımıdır; web sürümü bunlarla çalışmaya devam eder.
 
 Masaüstü, uygulamanın yeniden yazılması değildir. Aynı statik dosyalar Tauri
 webview’inde açılır; yalnız **dış kabuk** değişir.
 
-### 6.1 Platform adaptörü
+### 6A.1 Platform adaptörü
 
 ```js
 // assets/platform/index.js
@@ -307,7 +374,7 @@ export const platform = {
 - Çağıran kod `platform.*` kullanır; `document.createElement('a')` veya
   `<input type=file>` doğrudan sayfalara gömülmez.
 
-### 6.2 Depolama adaptörü
+### 6A.2 Depolama adaptörü
 
 ```js
 // assets/storage/index.js
@@ -322,14 +389,14 @@ export const storage = {
 - Yarın: masaüstünde dosya/SQLite; şema (`schema.js`) değişmez.
 - Test: bellek içi sahte adaptörle yuvarlak yol; göç; bozuk kayıt davranışı.
 
-### 6.3 Rota ve pencere durumu
+### 6A.3 Rota ve pencere durumu
 
 - `#/ozet`, `#/dosya/kunye`, `#/deliller/kaynaklar`, `#/inceleme/desifre`,
   `#/rapor/duzenle`, `#/surec`.
 - Masaüstü menüsü ve kısayollar bu rotalara bağlanır.
 - Panel genişlikleri yalnız oturumluk tutulur (şemaya yazılmaz).
 
-### 6.4 Modül ayrımı
+### 6A.4 Modül ayrımı
 
 ```
 assets/
@@ -369,7 +436,17 @@ sonrakine geçilmez.
 | **v2.504** | İnceleme = deşifre çalışma alanı (TAMAMLANDI) | Kayıt listesi + deşifre Deliller’den İnceleme’ye taşındı | Yüksek |
 | **v2.505** | Rapor araç çubuğu + Süreç konumu (TAMAMLANDI) | Rapor grupları; Süreç alt “Rehber”e | Düşük |
 | **v2.506** | Platform + depolama adaptörü (TAMAMLANDI) | Görünür değişiklik yok | Orta |
-| **v2.507** | Tauri kabuk denemesi (ayrı dal) | Masaüstü pencere | Deneysel |
+| **v2.507** | UI envanteri ve ölçümü | Görünür değişiklik yok; denetim raporu | Düşük |
+| **v2.508** | Kabuk ve gezinme sağlamlaştırma | Ray/üst şerit/durum çubuğu tutarlılığı | Düşük-orta |
+| **v2.509** | Formlar ve veri girişi | Dosya/kapsam/soru/rapor alanları; etiket, hata, autosave | Orta |
+| **v2.510** | Deliller ve İnceleme çalışma alanları | Kaynak/envanter, kayıt listesi, oynatıcı, deşifre, konuşmacı, ölçüm | Orta-yüksek |
+| **v2.511** | Rapor ve çıktı yüzeyi | Araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı | Orta |
+| **v2.512** | Diyalog, çekmece ve katmanlar | Odak tuzağı, Esc, geri odak, mobil tam ekran | Orta |
+| **v2.513** | Geri bildirim ve dayanıklılık | Yükleme/boş/hata/ilerleme; sessiz hata yok | Orta |
+| **v2.514** | Erişilebilirlik ve tasarım tokenları | Kontrast, odak, klavye, reduced motion, temalar | Orta |
+| **v2.515** | Performans ve CSS borcu | Büyük liste, yeniden çizim, ölü CSS | Orta |
+| **v2.516** | UI regresyon kapısı | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
+| — | Tauri (ERTELENDİ) | Masaüstü kabuk; ana yayına girmez | Deneysel |
 
 ### v2.500 — Görünüm ve komut kaydı (ilk adım)
 
@@ -435,9 +512,92 @@ sonrakine geçilmez.
 - **Kabul:** Tarayıcıda tüm dosya/paket işlemleri aynı; sahte adaptörle
   birim testleri; IndexedDB/localStorage göçü bozulmaz.
 
-### v2.507 — Tauri denemesi (opsiyonel, ayrı dal)
+### v2.507 — UI envanteri ve ölçümü
 
-- Aynı statik dosyalar Tauri webview’inde; `platform-desktop.js`.
+**Amaç:** Düzeltmeden önce neyin bozuk olduğunu ölçmek; görünür tasarımı
+değiştirmemek.
+
+- `docs/UI_DENETIMI.md`: görünüm/panel/diyalog/çekmece envanteri; her satırda
+  sorun, önem (engelleyen/uzman/iyileştirme), kanıt ve öneri.
+- `tools/ui-denetim.mjs`: statik denetim (yinelenen `id`, etiketsiz alan,
+  `aria-*`, `button type`, `dialog` adı/Esc/geri odak, `overflow:hidden`,
+  sabit yükseklik, `scrollIntoView`, tablo `scope`, `tabindex`).
+- Gerçek Chromium: 1440/1024/720/360; klavye-only; kırpma ve yatay taşma
+  ölçümü; ekran görüntüleri.
+- **Kabul:** Envanter tam; ölçüm raporu yazıldı; düzeltme listesi önceliklidir;
+  `bash tools/test.sh` yeşil; rapor çıktıları değişmedi.
+
+### v2.508 — Kabuk ve gezinme
+
+- Ray, üst şerit, durum çubuğu, sayfa başlığı, sekmeler, mobil ray.
+- Aktif görünüm, `aria-current`, odak görünürlüğü, kısayollar, başlık tutarlılığı.
+- Aynı eylemin iki yerde görünmesini kaldır; etiketleri tek kaynağa bağla.
+- **Kabul:** Her görünüm erişilebilir; Tab sırası mantıklı; mobilde yatay
+  taşma yok; ray/başlık/aria aynı kaynaktan.
+
+### v2.509 — Formlar ve veri girişi
+
+- Dosya formu, kapsam, sorular, rapor ayarları, teslim alanları.
+- Her alan: görünür etiket, ipucu, hata metni, `aria-describedby`; Enter/Esc
+  davranışı; kaydedilmemiş değişiklik uyarısı; autosave geri bildirimi.
+- **Kabul:** Etiketsiz alan yok; hata `role=alert`; mobil tek sütun; sessiz
+  hata yok; veri kaybı yok.
+
+### v2.510 — Deliller ve İnceleme çalışma alanları
+
+- Deliller: kaynak kartları, UYAP/elle, envanter, edinim/bütünlük.
+- İnceleme: kayıt listesi, oynatıcı/dalga, bölüm listesi, deşifre editörü,
+  konuşmacı, ölçüm, sorular.
+- Klavye-first düzenleme; odak yönetimi; uzun metin sarma; boş/yükleniyor/hata.
+- **Kabul:** Dört genişlikte kırpma yok; oynatıcı klavye erişilebilir; bölüm
+  düzenleme klavye ile tamamlanabilir; `scrollIntoView` yeni kullanım yok.
+
+### v2.511 — Rapor ve çıktı yüzeyi
+
+- Araç çubuğu grupları, iskelet, A4 önizleme, bölüm düzenleyici, ayarlar,
+  üst yazı, teslim.
+- Yazdırma/tam ekran; responsive; üç çıktı eşitliği.
+- **Kabul:** Tüm rapor işlemleri erişilebilir; yazdırma/PDF düzeni bozulmaz;
+  üç çıktı aynı; kırpma yok.
+
+### v2.512 — Diyalog, çekmece ve katmanlar
+
+- 17 diyalog + çekmeceler: ad, `role=dialog`, odak tuzağı, Esc, geri odak,
+  arka plan kaydırma kilidi, mobil tam ekran, kapatma yolları.
+- **Kabul:** Klavye-only kullanılabilir; ekran okuyucu adları var; arka plan
+  kaymıyor; odak kaybolmuyor.
+
+### v2.513 — Geri bildirim ve dayanıklılık
+
+- Toast/uyarı bandı, yükleme, ilerleme, boş durum, hata kurtarma.
+- Depolama dolu, model yükleme, içe aktarma hatası, silme/yazma hatası.
+- **Kabul:** Her async işlemde yükleme/başarı/hata; tekrar deneme yolu;
+  sessiz hata yok.
+
+### v2.514 — Erişilebilirlik ve tasarım tokenları
+
+- Kontrast (AA), odak halkası, `prefers-reduced-motion`, font ölçeği,
+  üç tema, dokunma hedefi, landmark’lar, renk körlüğü.
+- **Kabul:** Kontrast ve klavye ölçümü geçer; reduced motion’da animasyon
+  durur; temalar okunur.
+
+### v2.515 — Performans ve CSS borcu
+
+- Büyük listeler, yeniden çizim, debounce, gereksiz DOM, ölü CSS,
+  `!important` bütçesi.
+- **Kabul:** Önce/sonra ölçüm; bütçe artmaz; kullanıcı akışı hızlanır.
+
+### v2.516 — UI regresyon kapısı
+
+- Tam matris: görünümler × genişlikler × klavye × tema × durumlar.
+- Ekran görüntüleri, `bash tools/test.sh`, üç çıktı eşitliği, kullanıcı onayı.
+- **Kabul:** Tüm testler yeşil; açık engelleyen UI sorunu yok; sürüm notu ve
+  devir notu güncel.
+
+### Tauri — ERTELENDİ
+
+- Masaüstü kabuk çalışması bu turda **yapılmayacak**.
+- `platform`/`storage` adaptörleri korunur; ileride ayrı dalda değerlendirilir.
 - Ana yayına girmez; ölçüm ve kullanıcı onayı olmadan ürünleşmez.
 
 ---
@@ -446,46 +606,52 @@ sonrakine geçilmez.
 
 Her aşamada:
 
-1. `bash tools/test.sh` → 3420 birim + 583 şema + rapor/sürüm/tasarım yeşil.
-2. Yeni `tools/duzen-testi.mjs` (statik):
-   - görünüm kaydı ↔ DOM `.view` eşitliği;
-   - komut kimliği benzersizliği ve erişilebilirliği;
-   - aynı form `id`’sinin iki görünümde bulunmaması;
-   - ray/başlık/`aria-label` tutarlılığı;
-   - yasak `scrollIntoView` kullanımı.
+1. `bash tools/test.sh` → **3447 birim + 583 şema + adaptör** + rapor/sürüm/duzen/tasarım yeşil.
+2. `tools/ui-denetim.mjs` (statik):
+   - yinelenen `id`, etiketsiz alan, eksik `aria-*`;
+   - `button type`, ikon-only düğmede `aria-label`;
+   - `dialog` adı/Esc/geri odak/odak tuzağı;
+   - `overflow:hidden`, sabit yükseklik, yeni `scrollIntoView`;
+   - tablo `scope`, `role`, `tabindex` tutarlılığı;
+   - CSS `!important` ve ölü bildirim bütçesi.
 3. Gerçek Chromium’da her aşama için:
-   - 1440×900, 1024×768, 720×900;
-   - klavye-only (Tab/Shift+Tab/Esc/Enter), odak görünür;
+   - **1440×900 · 1024×768 · 720×900 · 360×800**;
+   - klavye-only (Tab/Shift+Tab/Enter/Esc/ok tuşları), odak görünür;
    - ekran okuyucu landmark’ları (nav, main, dialog adları);
-   - kırpma ölçümü: `scrollHeight > clientHeight` olan kaplar raporlanır.
-4. Rapor üç çıktı eşitliği: `tools/rapor-tutarlilik-testi.mjs` değişmeden geçer.
-5. Sürüm zinciri: `APP_VERSION`, `index.html` dört `?v=`, `version.json`,
+   - kırpma: `scrollHeight > clientHeight`, yatay taşma, kesilen düğme;
+   - boş/yükleniyor/hata/dolu durumları.
+4. Görsel regresyon: her görünüm için önce/sonra ekran görüntüsü.
+5. Rapor üç çıktı eşitliği: `tools/rapor-tutarlilik-testi.mjs` değişmeden geçer.
+6. Sürüm zinciri: `APP_VERSION`, `index.html` beş `?v=`, `version.json`,
    `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `AGENTS.md`, `VERSION_NOTICES`,
    metin envanteri.
+7. `docs/UI_DENETIMI.md` her sürümde güncellenir; kapanan ve açılan maddeler
+   işaretlenir.
 
 ---
 
 ## 9. Yapılmayacaklar
 
 - Rapor metinlerini, bölüm sırasını veya üç çıktı üretimini bu plan için değiştirmek.
-- `schema.js` veri modelini değiştirmek (yalnız UI yeri değişir).
+- `schema.js` veri modelini değiştirmek (yalnız UI yeri/görünümü değişir).
 - Eski `app.css`/`reading-layer.css` dosyalarını topluca yeniden yazmak.
 - Framework (React/Vue) veya build adımı eklemek; GitHub Pages kurulumsuz kalır.
-- Aynı anda iki sayfayı taşımak; her sürüm tek konu.
-- Masaüstü için ayrı bir kod tabanı çatallamak; aynı çekirdek + adaptör.
-- Kullanıcı onayı olmadan Tauri’yi ana yayına almak.
+- Aynı anda iki ekran katmanını değiştirmek; her sürüm tek konu.
+- **Tauri/masaüstü çalışması yapmak** (şimdilik ertelendi).
+- Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapmak.
+- Ölçmeden “düzeldi” demek; her düzeltme önce/sonra kanıtıyla yazılır.
 
 ---
 
 ## 10. Karar bekleyen sorular
 
-1. **Ana gezinme:** 5 çalışma alanı + alt “Rehber” mi, 6 eşit öğe mi?
-2. **Dosya formu:** Tek sayfada bölüm nav’ı mı, sekmeli sayfa mı?
-3. **İnceleme:** 3 panelli çalışma alanı mı, sekmeli tam genişlik mi?
-4. **Komut paleti:** `Ctrl+K` istiyor muyuz, yoksa yalnız menü/kısayol mu?
-5. **Rota:** Hash rota (`#/dosya/kunye`) şimdi mi, masaüstü aşamasında mı?
-6. **Süreç:** Ana rayda mı kalsın, “Yardım/Rehber” altına mı insin?
-7. **Mobil:** 720 px altı düzen aynı öncelikte mi korunsun?
+1. **Mobil öncelik:** 360 px ve 720 px aynı öncelikte mi korunsun?
+2. **Yoğunluk:** Sıkı (compact) mi, rahat (comfortable) mı varsayılan olsun?
+3. **Klavye:** Kısayol seti genişletilsin mi (komut paleti dâhil)?
+4. **Rapor önizleme:** Ekran önizlemesi mi, gerçek A4 mü, ikisi birlikte mi?
+5. **Tema:** Üç tema (açık/koyu/sepya) yeterli mi?
+6. **Öncelik:** Engelleyen > uzman > iyileştirme sırası onaylanıyor mu?
+7. **Doğrulama:** Klavye/ekran okuyucu testini kim yapacak; hangi tarayıcılar?
 
-Bu sorular yanıtlanmadan v2.500 (görünüm/komut kaydı) güvenle başlatılabilir;
-v2.502 ve sonrası için yanıt gerekir.
+Bu sorular v2.507 (envanter) sırasında yanıtlanır; v2.508+ uygulaması buna
+göre önceliklendirilir.

@@ -9,12 +9,27 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
 > **DURUM (mevcut v2.506):** **v2.506 uygulandı** (depolama ve platform
-> adaptörü). Sıradaki adım **v2.507** (Tauri kabuk denemesi, ayrı dal).
-> v2.401–2.505 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları
-> **tarihseldir**. Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
+> adaptörü). Yeni odak: **web UI sağlamlaştırma** — tüm UI bileşenlerinin
+> düzeni, kullanılabilirliği ve sağlamlığı. Sıradaki adım **v2.507 UI envanteri
+> ve ölçümü**. **Tauri/masaüstü çalışması ertelendi.** v2.401–2.506
+> tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> Sıra ve kararlar: `docs/SAYFA_DUZENI_PLANI.md`.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.507–v2.516 — Web UI sağlamlaştırma (PLANLANDI)
+- **v2.507:** UI envanteri ve ölçümü (`docs/UI_DENETIMI.md`, `tools/ui-denetim.mjs`, 4 genişlik + klavye + kırpma).
+- **v2.508:** Kabuk ve gezinme (ray, üst şerit, durum çubuğu, sekmeler, mobil ray).
+- **v2.509:** Formlar ve veri girişi (etiket, hata, autosave, Enter/Esc).
+- **v2.510:** Deliller ve İnceleme çalışma alanları (kaynak/envanter, oynatıcı, deşifre, konuşmacı, ölçüm).
+- **v2.511:** Rapor ve çıktı yüzeyi (araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı).
+- **v2.512:** Diyalog, çekmece ve katmanlar (odak tuzağı, Esc, geri odak, mobil tam ekran).
+- **v2.513:** Geri bildirim ve dayanıklılık (yükleme/boş/hata/ilerleme; sessiz hata yok).
+- **v2.514:** Erişilebilirlik ve tasarım tokenları (kontrast, odak, klavye, reduced motion, temalar).
+- **v2.515:** Performans ve CSS borcu (büyük liste, yeniden çizim, ölü CSS).
+- **v2.516:** UI regresyon kapısı (tam matris, ekran görüntüleri, kullanıcı onayı).
+- **Tauri:** ERTELENDİ; bu turda masaüstü çalışması yapılmaz.
 
 ## v2.506 — Depolama ve platform adaptörü (TAMAMLANDI)
 - **Depolama:** `assets/storage/index.js`; dava durumu + blob'lar + kota. Eski localStorage göçü korunur.
