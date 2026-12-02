@@ -1,10 +1,9 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.513 geri bildirim düzeltmeleri uygulandı.** Ölçüm v2.507'de
-> yapıldı; F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
-> F14 v2.511'de, katmanlar v2.512'de, geri bildirim v2.513'te kapandı.
-> **Yalnız F12 (yazı boyutu) ve F13 (dokunma hedefi)** iyileştirmeleri kaldı;
-> bunlar v2.514'te ele alınır.
+> **Durum:** **v2.514 erişilebilirlik düzeltmeleri uygulandı.** Ölçüm v2.507'de
+> yapıldı; tüm bulgular aşamalı kapandı (F1–F14 + katman + geri bildirim).
+> **24 görünüm×genişlik hücresinde 0 bulgu** (E:0, U:0, İ:0). Yeni bulgu
+> regresyondur; taban boştur.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -80,13 +79,9 @@ okuyucu oturumu v2.514'te yapılacaktır.
 
 ## 4. Açık bulgular
 
-| # | Bulgu | Önem | Kanıt (dosya/ölçüm) | Öneri | Hedef | Durum |
-|---|---|---|---|---|---|---|
-| F12 | **12 px altı yazı yoğun.** En çok Rapor'da. | İ | 1440: Rapor 106, İnceleme 67, Dosya 42, Süreç 14, Deliller 11, Özet 8 öğe. | Tasarım tokenında en küçük yazıyı 12 px'e çek; yoğun listede 13 px. | v2.514 | açık |
-| F13 | **24 px altı dokunma hedefi.** | İ | 1440: Dosya 51, İnceleme 44, Rapor 126; 360: Dosya 50, İnceleme 43. | Simge düğmelerinde en az 24×24 (tercihen 32); `mini-button` pedini büyüt. | v2.514 | açık |
-
-> **Not:** F6/F7 statik ayrıştırıcıda değil, **çalışma zamanında** yakalandı;
-> alanlar `<label>` içinde değil, yanındaki metinle görsel olarak eşleşiyor.
+**Açık bulgu yok.** v2.507'de ölçülen 14 bulgu (F1–F14), 16 diyalog + 5 çekmece
+katman sorunu ve geri bildirim açıkları v2.508–v2.514 arasında kapatıldı.
+Yeni bulgu çıkarsa `node tools/ui-denetim.mjs --kati` çıkış 1 verir.
 
 ## 5. Kapanan bulgular
 
@@ -103,6 +98,8 @@ okuyucu oturumu v2.514'te yapılacaktır.
 | F4 | **360 px'te İnceleme araçları ekran dışındaydı** (kayıt eylemleri, sekmeler, deşifre araç çubuğu; 5 öğe). | v2.510 | ≤640 px: `.audio-card-top` sarar, `.audio-actions` tam satır, `.card-tabs` sarar, `.compact-bar` `flex-wrap:wrap; overflow:visible`, araç grupları tam satır. Ölçüm: taşan öğe 5 → **0**; `main-area` 360/360. |
 | F10 | **Kayıt çipinde durum metni kesiliyordu** ("İnceleme bekli…"). | v2.510 | `.mc-state` `white-space:normal`, `overflow:visible`, `text-overflow:clip`; `.mc-bottom` sarar. Ölçüm: kesik metin 4 → **0**; "İnceleme bekliyor" tam görünür. |
 | F14 | **`<th scope>` eksikti** (Rapor 101, İnceleme 8, Dosya 4, Deliller 4). | v2.511 | `assets/app.js` içindeki 22 `<th>` üretim noktasına `scope="col"`. Ölçüm: `scope`'suz başlık 117 → **0**. Üç çıktı testi değişmedi. |
+| F12 | **12 px altı yazı** (Rapor 106, İnceleme 67, Dosya 42…). | v2.514 | `--fs-2xs` 12, `--fs-xs` 13; ham 11 px bildirimleri 12 px. Ölçüm: 12 px altı yazı **0**. |
+| F13 | **24 px altı dokunma hedefi** (Dosya 51, İnceleme 44, Rapor 126). | v2.514 | `button`/`select`/`summary`/alanlar `min-height:24px`; onay kutusu/radyo 24×24. Ölçüm: 24 px altı hedef **0**. |
 
 ## 5b. Katman denetimi (v2.512)
 
@@ -138,40 +135,21 @@ Araç gerçek tarayıcıda dört yolu sınar:
 - Paket yükleme hatası `role=alert` toast üretir; dosya girişi `value=''`.
 - **Geri bildirim sorunu: 0.**
 
-## 6. Ölçüm matrisi (dolu dosya, v2.513 sonrası)
+## 6. Ölçüm matrisi (dolu dosya, v2.514 sonrası)
 
-Değerler: yatay taşma px · taşan öğe · kırpılan kap · kesik metin ·
-24 px altı hedef · 12 px altı yazı · etiketsiz kontrol · `scope`'suz `th`.
+| Ölçüt | 1440 | 1024 | 720 | 360 |
+|---|---|---|---|---|
+| Yatay sayfa taşması | 0 | 0 | 0 | 0 |
+| Taşan öğe | 0 | 0 | 0 | 0 |
+| Kırpılan kap | 0 | 0 | 0 | 0 |
+| Kesik metin | 0 | 0 | 0 | 0 |
+| 24 px altı dokunma hedefi | 0 | 0 | 0 | 0 |
+| 12 px altı yazı | 0 | 0 | 0 | 0 |
+| Etiketsiz kontrol | 0 | 0 | 0 | 0 |
+| `scope`'suz `th` | 0 | 0 | 0 | 0 |
 
-| Görünüm | Genişlik | Yatay | Taşan | Kırpılan | Kesik | <24 px | <12 px | Etiketsiz | `th` |
-|---|---|---|---|---|---|---|---|---|---|
-| Özet | 1440 | 0 | 0 | 0 | 0 | 3 | 8 | 0 | 0 |
-| Özet | 360 | 0 | 0 | 0 | 0 | 2 | 7 | 0 | 0 |
-| Dosya | 1440 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
-| Dosya | 1024 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
-| Dosya | 720 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
-| Dosya | 360 | 0 | 0 | 0 | 0 | 50 | 41 | 0 | 0 |
-| Deliller | 1440 | 0 | 0 | 0 | 0 | 2 | 11 | 0 | 0 |
-| Deliller | 360 | 0 | 0 | 0 | 0 | 1 | 10 | 0 | 0 |
-| İnceleme | 1440 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 0 |
-| İnceleme | 1024 | 0 | 0 | 0 | 0 | 37 | 67 | 0 | 0 |
-| İnceleme | 720 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 0 |
-| İnceleme | 360 | 0 | 0 | 0 | 0 | 43 | 66 | 0 | 0 |
-| Rapor | 1440 | 0 | 0 | 0 | 0 | 126 | 106 | 0 | 0 |
-| Rapor | 1024 | 0 | 0 | 0 | 0 | 120 | 106 | 0 | 0 |
-| Rapor | 720 | 0 | 0 | 0 | 0 | 4 | 11 | 0 | 0 |
-| Rapor | 360 | 0 | 0 | 0 | 0 | 3 | 10 | 0 | 0 |
-| Süreç | 1440 | 0 | 0 | 0 | 0 | 2 | 14 | 0 | 0 |
-| Süreç | 360 | 0 | 0 | 0 | 0 | 1 | 13 | 0 | 0 |
-
-¹ **Tüm hücreler temiz:** 24 görünüm×genişlik kombinasyonunda yatay taşma,
-kırpma, taşan öğe, kesik metin ve `scope`'suz başlık **0**. Kalan sayımlar
-yalnız iyileştirme ölçütleridir (yazı boyutu, dokunma hedefi).
-² Süreç görünümünde tablo yok; sayım gizli Rapor DOM'undan gelir (bkz. §7).
-
-**Temiz ölçümler:** 1440/1024/720/360 genişliklerinde **altı görünümün
-tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
-0 kesik metin.
+Altı görünümün tamamı dört genişlikte temizdir (24 hücre). Boş durum, hata,
+katman ve geri bildirim yolları ayrıca ölçüldü (§5b, §5c).
 
 ## 7. Klavye, katman ve bütçeler
 
@@ -186,8 +164,9 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 | `#helpDialog` adı | "Çalışma ve raporlama sınırları" |
 | Odak tuzağı | 25 Tab'da kaçak yok (tarayıcı sarmalama sentinel'i kabul edildi) |
 | Esc + geri odak | Diyalog kapandı, odak `#helpBtn`'e döndü |
-| CSS bütçesi | `overflow:hidden` 83 · sabit `height` 103 · `!important` 113 · kural 2571 |
+| CSS bütçesi | `overflow:hidden` 84 · sabit `height` 103 · `!important` 113 · kural 2578 |
 | Statik DOM | 141 düğme · 63 form alanı · 16 diyalog · **0** `type`'sız düğme · **0** `scope`'suz `th` |
+| Tipografi/dokunma | 12 px altı yazı **0** · 24 px altı hedef **0** (dört genişlik) |
 | Dosya kaydırma | **çalışıyor** (`#view-case` `overflow-y:auto`; 6419/804, `scrollReachable: true`) |
 | İnceleme 360 | **temiz** (taşan öğe 0; kayıt eylemleri/sekmeler/araç çubuğu sarar) |
 
@@ -196,10 +175,8 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 
 ## 8. v2.509+ öncelik sırası
 
-1. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
-   kontrast, `prefers-reduced-motion`, üç tema.
-2. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
-3. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
+1. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
+2. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
 
 ## 9. Doğrulama komutları
 
@@ -208,12 +185,11 @@ bash tools/test.sh
 node tools/ui-denetim.mjs --statik          # tarayıcısız hızlı denetim
 node tools/ui-denetim.mjs                   # statik + gerçek Chromium
 node tools/ui-denetim.mjs --ekran           # ekran görüntüleri (.agent_tmp/ui-denetim)
-node tools/ui-denetim.mjs --kati            # v2.513 tabanına göre regresyon kapısı
+node tools/ui-denetim.mjs --kati            # boş tabana göre regresyon kapısı
 ```
 
-`tools/ui-denetim-taban.json` v2.513'te ölçülen 18 bulgu kimliğini taşır.
-Düzeltmeler ilerledikçe bu liste **kısalır**; yeni kimlik çıkarsa regresyon var
-demektir.
+`tools/ui-denetim-taban.json` **boştur** (v2.514'te 0 bulgu). Yeni bir bulgu
+kimliği çıkarsa regresyon var demektir.
 
 Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 1440×900, 1024×768, 720×900 ve 360×800 genişlikleri denenir.

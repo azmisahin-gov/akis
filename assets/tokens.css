@@ -19,9 +19,9 @@
 /* --- 1. Ölçekler (tema bağımsız) ------------------------------------------ */
 :root {
   /* Punto ölçeği. Taban 13px: 9-10px metin saatlerce okunamıyordu.
-     En küçük kademe 11px; yalnız ikincil etiketlerde kullanılır. */
-  --fs-2xs: 11px;   /* en küçük: ikincil etiket, rozet */
-  --fs-xs: 12px;    /* yardımcı metin */
+     v2.514 — En küçük kademe 12px: 11px etiketler uzun oturumda okunamıyordu. */
+  --fs-2xs: 12px;   /* en küçük: ikincil etiket, rozet */
+  --fs-xs: 13px;    /* yardımcı metin */
   --fs-sm: 14px;    /* gövde taban + deşifre metni (belgelenen 14 px) */
   --fs-md: 15px;    /* vurgulu gövde, girdi */
   --fs-lg: 17px;    /* bölüm başlığı */

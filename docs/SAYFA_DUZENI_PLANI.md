@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.513 uygulandı** (geri bildirim ve dayanıklılık). Ana odak
+> **Durum:** **v2.514 uygulandı** (erişilebilirlik ve tasarım tokenları). Ana odak
 > **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
 > kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
-> **şimdilik ertelendi**; bu turun kapsamında değildir. Bulgular
-> `docs/UI_DENETIMI.md`; sıradaki adım **v2.514 erişilebilirlik ve tasarım tokenları**.
+> **şimdilik ertelendi**; bu turun kapsamında değildir. **UI denetimi 0 bulgu.**
+> Sıradaki adım **v2.515 performans ve CSS borcu**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -444,7 +444,7 @@ sonrakine geçilmez.
 | **v2.511** | Rapor ve çıktı yüzeyi (TAMAMLANDI) | `th scope`, rapor yüzeyi ölçümü; üç çıktı değişmedi | Orta |
 | **v2.512** | Diyalog, çekmece ve katmanlar (TAMAMLANDI) | Rol, odak, tuzak, Esc, geri odak, kaydırma kilidi | Orta |
 | **v2.513** | Geri bildirim ve dayanıklılık (TAMAMLANDI) | Yeniden dene, hata görünürlüğü, boş durumlar | Orta |
-| **v2.514** | Erişilebilirlik ve tasarım tokenları | Kontrast, odak, klavye, reduced motion, temalar | Orta |
+| **v2.514** | Erişilebilirlik ve tasarım tokenları (TAMAMLANDI) | En küçük yazı 12 px, hedef 24 px; 0 bulgu | Orta |
 | **v2.515** | Performans ve CSS borcu | Büyük liste, yeniden çizim, ölü CSS | Orta |
 | **v2.516** | UI regresyon kapısı | Tam matris, ekran görüntüleri, kullanıcı onayı | Düşük |
 | — | Tauri (ERTELENDİ) | Masaüstü kabuk; ana yayına girmez | Deneysel |
@@ -609,7 +609,11 @@ girişini temizliyor. Altı görünümün boş durumu metin + eylem taşıyor.
 - **Kabul:** Her async işlemde yükleme/başarı/hata; tekrar deneme yolu;
   sessiz hata yok.
 
-### v2.514 — Erişilebilirlik ve tasarım tokenları
+### v2.514 — Erişilebilirlik ve tasarım tokenları (TAMAMLANDI)
+
+**Sonuç:** F12 (en küçük yazı 12 px) ve F13 (24×24 dokunma hedefi) kapandı.
+24 görünüm×genişlik hücresinde taşma, kırpma, kesik metin, küçük yazı ve küçük
+hedef **0**. `ui-denetim` tabanı boş; yeni bulgu regresyon sayılır.
 
 - Kontrast (AA), odak halkası, `prefers-reduced-motion`, font ölçeği,
   üç tema, dokunma hedefi, landmark’lar, renk körlüğü.

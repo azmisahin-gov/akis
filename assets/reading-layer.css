@@ -1287,12 +1287,17 @@ input::placeholder, textarea::placeholder {
      rozetler zamanın yanında SOLA hizalanır. */
   row-gap: 2px;
 }
+/* v2.514 — 1440'ta tek satır kalsın: uzun teknik not dar ekranda gizlenir.
+   Not Ayarlar ve yardım ekranında aynen durur; durum çubuğu kesmez. */
+@media (max-width: 1600px) {
+  .statusbar .sb-note { display: none; }
+}
 @media (max-width: 1200px) {
   #view-audio .seg-badges { grid-column: 3; justify-content: flex-end; }
 
   /* v2.133 — DURUM ÇUBUĞU KESMEZ: sığmayan öğe alt satıra iner.
-     ÖLÇÜM (v2.132): 1100 px'te 6/6 öğe kırpılıyordu (sbCase 241/273,
-     sbCheckWrap 248/280). Çubuk içerikle büyür; ellipsis kaldırılır. */
+     ÖLÇÜM (v2.132): 1100 px'te 6/6 öğe kırpılıyordu. v2.514'te 12 px punto
+     ile 1440'ta da sığmadı; not gizlendi, çubuk yalnız ≤1200'de sarar. */
   .statusbar {
     height: auto;
     min-height: var(--status-h);
@@ -1306,6 +1311,8 @@ input::placeholder, textarea::placeholder {
     overflow: visible;
     text-overflow: clip;
   }
+  /* 12 px punto ile çubuk sığsın: bekleyen iş ayrıntısı Rapor → Kontrol'de. */
+  #sbPending { display: none; }
 }
 
 /* ============================================================================
@@ -1400,7 +1407,7 @@ input::placeholder, textarea::placeholder {
     padding: 0 14px 0;
   }
   .topbar { flex: 0 0 auto; margin-bottom: 8px; }
-  .statusbar { flex: 0 0 auto; height: 24px; margin-top: 4px; }
+  .statusbar { flex: 0 0 auto; height: auto; min-height: 24px; margin-top: 4px; }
   .main-area > .view.active { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 
   /* v2.504 — İnceleme: başlık + sekmeler (1–2. satır), kayıt listesi (sol)
@@ -5497,3 +5504,32 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
    tuzağı sağlıyor; arka plan kaydırma kilidi yine de açıkça verilir.
    ============================================================================ */
 body.layer-open { overflow: hidden; }
+
+
+/* ============================================================================
+   v2.514 — En az 24×24 CSS px dokunma hedefi (WCAG 2.5.8)
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.507): 1440'ta Dosya 51, İnceleme 44, Rapor 126 öğe 24 px altında;
+   360'ta Dosya 50, İnceleme 43. Çoğu 21–23 px yüksekliğindeki mini düğme,
+   select ve onay kutusu. KURAL: etkileşimli hedef küçültülmez; görünüm
+   büyümeyi kabul eder (satırlar/araç çubukları sarar).
+   ============================================================================ */
+button,
+select,
+summary,
+input:not([type="hidden"]):not([type="file"]) {
+  min-height: 24px;
+}
+button,
+input[type="checkbox"],
+input[type="radio"] {
+  min-width: 24px;
+}
+/* Onay kutuları yerleşik (replaced) öğedir: min-width tek başına yetmez. */
+input[type="checkbox"],
+input[type="radio"] {
+  width: 24px;
+  height: 24px;
+}
+
+

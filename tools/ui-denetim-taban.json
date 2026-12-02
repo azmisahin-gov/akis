@@ -1,24 +1,5 @@
 {
-  "version": "2.513",
-  "note": "v2.513 UI denetimi tabanı — bu listede olmayan yeni bulgu regresyon sayılır.",
-  "ids": [
-    "olcum:case@1440:kucuk-yazi",
-    "olcum:case@360:kucuk-hedef",
-    "olcum:case@360:kucuk-yazi",
-    "olcum:evidence@1440:kucuk-yazi",
-    "olcum:evidence@360:kucuk-hedef",
-    "olcum:evidence@360:kucuk-yazi",
-    "olcum:overview@1440:kucuk-yazi",
-    "olcum:overview@360:kucuk-hedef",
-    "olcum:overview@360:kucuk-yazi",
-    "olcum:process@1440:kucuk-yazi",
-    "olcum:process@360:kucuk-hedef",
-    "olcum:process@360:kucuk-yazi",
-    "olcum:report@1440:kucuk-yazi",
-    "olcum:report@360:kucuk-hedef",
-    "olcum:report@360:kucuk-yazi",
-    "olcum:review@1440:kucuk-yazi",
-    "olcum:review@360:kucuk-hedef",
-    "olcum:review@360:kucuk-yazi"
-  ]
+  "version": "2.514",
+  "note": "v2.514 UI denetimi tabanı — 0 bulgu. Bu listede olmayan her bulgu regresyondur.",
+  "ids": []
 }

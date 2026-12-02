@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.513';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.513';
-import { HELP_HTML } from './help-content.js?v=2.513';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.513';
-import { COMMANDS, commandById } from './commands.js?v=2.513';
-import { createStorage } from './storage/index.js?v=2.513';
-import { createPlatform } from './platform/index.js?v=2.513';
+} from './schema.js?v=2.514';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.514';
+import { HELP_HTML } from './help-content.js?v=2.514';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.514';
+import { COMMANDS, commandById } from './commands.js?v=2.514';
+import { createStorage } from './storage/index.js?v=2.514';
+import { createPlatform } from './platform/index.js?v=2.514';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.513';
+const APP_VERSION = '2.514';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28707,6 +28707,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.514': {
+    title: 'Daha okunur yazı, daha büyük dokunma hedefi',
+    body:
+      'En küçük yazı 12 px oldu (11 px kalktı); tüm düğmeler, alanlar ve onay kutuları en az 24×24 px. Durum çubuğu 1440 px genişlikte tek satır kalır (uzun teknik not dar ekranda gizlenir, Ayarlar ve yardımda aynen durur); 1200 px altında sarar ve bekleyen iş ayrıntısı Rapor → Kontrol ekranındadır. Dört genişlikte altı görünümde taşma, kırpma, kesik metin, küçük yazı ve küçük dokunma hedefi kalmadı. Rapor çıktıları değişmez.'
+  },
   '2.513': {
     title: 'Hata görünür, yeniden deneme var',
     body:

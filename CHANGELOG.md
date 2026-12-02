@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.513.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.514.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.514 — Erişilebilirlik ve tasarım tokenları
+
+**KULLANICI NE GÖRECEK:** **En küçük yazı 12 px** oldu (11 px kalktı); etiketler, rozetler ve yardımcı metinler daha okunur. **Tüm düğmeler, form alanları ve onay kutuları en az 24×24 px**; küçük simge düğmelerine ve onay kutularına dokunmak kolaylaştı. **Durum çubuğu 1440 px'te tek satır** kalır (uzun teknik not dar ekranda gizlenir; Ayarlar ve yardım ekranında aynen durur), 1200 px altında sarar. **Dört genişlikte altı görünümde** taşma, kırpma, kesik metin, 12 px altı yazı ve 24 px altı dokunma hedefi **kalmadı**. Rapor metinleri ve üç çıktı değişmez.
+
+- **F12 — yazı boyutu (İ):** `--fs-2xs` 11→**12 px**, `--fs-xs` 12→**13 px**; `app.css`/`shell.css` içindeki 180'e yakın ham 11 px bildirimi 12 px'e çekildi. `tasarim-testi` en küçük punto beklentisi 12'ye güncellendi.
+- **F13 — dokunma hedefi (İ):** `button`, `select`, `summary`, metin alanları `min-height: 24px`; `button`, onay kutusu ve radyo `min-width: 24px`; yerleşik onay kutusu/radyo `width/height: 24px` (min-width tek başına yetmiyordu). Ölçüm: 24 px altı hedef **0**.
+- **Durum çubuğu:** ≤1600 px'te uzun teknik not gizlenir (Ayarlar/yardımda durur); ≤1200 px'te çubuk sarar, bekleyen iş ayrıntısı Rapor → Kontrol'de kalır. Masaüstü kabuk kuralı (`.main-area` sabit, paneller kendi kaydırır) korundu.
+- **Ölçüm:** 24 görünüm×genişlik hücresinde **0 bulgu** (E:0, U:0, İ:0). Bulgular 18 → **0**.
+- **Nöbetçi:** `tasarim-testi` en küçük punto 12 px; `ui-denetim` 0 bulgu; taban boş (yeni bulgu = regresyon).
+- **Değişmeyen:** rapor metinleri, üç çıktı, veri modeli, görünür bilgi mimarisi.
 
 ## v2.513 — Geri bildirim ve dayanıklılık
 

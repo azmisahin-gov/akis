@@ -568,7 +568,7 @@ console.log('\n[2y] Punto ölçeği ve tema özgüllüğü (v2.161/v2.162)');
   const vals = order.map(fs);
   check('punto ölçeği eksiksiz', vals.every((v) => v != null), vals.join('/'));
   check('punto ölçeği artan', vals.every((v, i) => i === 0 || v > vals[i - 1]), vals.join('/'));
-  check('en küçük punto 11 px', vals[0] === 11, String(vals[0]));
+  check('en küçük punto 12 px', vals[0] === 12, String(vals[0]));
   // Okuma katmanında ham punto kalmadı (tek kaynak).
   check('okuma katmanında ham font-size yok', !/font-size:\s*\d+px/.test(rl));
   // Büyütme kademeleri tabanın altına inmez.

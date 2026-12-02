@@ -136,7 +136,7 @@
   background: var(--surface);
   color: var(--ink-2);
   padding: 6px 11px;
-  font: 600 11px 'Segoe UI', Arial, sans-serif;
+  font: 600 12px 'Segoe UI', Arial, sans-serif;
   cursor: pointer;
 }
 
