@@ -2,21 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.498.**
+yazılır. **Güncel sürüm: v2.499.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.498):** **v2.498 uygulandı** (Edinim 0.2.1 native indirme; 1.6 yedek).
-> v2.401–2.498 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
+> **DURUM (mevcut v2.499):** **v2.499 uygulandı** (Edinim 0.2.2; USB VID/PID).
+> v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
 > **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
 
-## v2.498 — Edinim 0.2.1 native (TAMAMLANDI)
+## v2.499 — Edinim 0.2.2 USB VID/PID (TAMAMLANDI)
+- **Araç:** SetupAPI ile seri eşleşmesinden VID/PID; bulunamazsa boş.
+- **Rapor:** VID/PID cihaz hücresinde; okunamayan değer uydurulmaz.
+- **Yedek:** PowerShell 1.6 düğmesi korunur.
+- **Sınır:** Tier 2 ve Linux/macOS sonraki faz.
+- **Nöbetçi:** `birim` (3420), `sema` (583), `rapor`, `tasarim`, `surum` yeşil.
+
+## v2.498 — Edinim 0.2 native (TAMAMLANDI)
 - **Yeni araç:** `edinim.exe` + `BASLAT.bat`; GitHub Release'ten indirilir.
 - **Yedek:** PowerShell 1.6 indirmesi “Eski araç (1.6)” düğmesinde.
 - **Uyum:** yeni araç `delil.json` v1 üretir; AKİS değişmeden yükler.

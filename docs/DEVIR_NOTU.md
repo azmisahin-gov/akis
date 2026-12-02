@@ -14,10 +14,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.498** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.499** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.498** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.499** |
 | Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
 
 Hızlı doğrulama:
@@ -106,6 +106,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.496 | Edinme 1.5 | Kimlik okuma isteğe bağlı; hata edinmeyi durdurmaz; hata dosyası + Enter |
 | v2.497 | Edinme 1.6 | Kendini yükseltir; sürümlü zip; hata penceresi (MessageBox) |
 | v2.498 | Edinim 0.2 | Native `edinim.exe` Release indirmesi; 1.6 yedek |
+| v2.499 | Edinim 0.2.2 | USB VID/PID (SetupAPI); okunamazsa boş |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

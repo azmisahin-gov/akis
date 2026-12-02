@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.498.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.499.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.499 — Edinim 0.2.2 (USB VID/PID)
+
+**KULLANICI NE GÖRECEK:** Native edinme aracı USB VID/PID bilgisini de okur (seri numarası eşleşmesiyle); okuyamazsa **boş bırakır**, uydurmaz. İndirme bağlantısı `latest` olduğu için “Edinim 0.2.2'yi indir” güncel paketi getirir; eski PowerShell 1.6 yedek düğmede durur.
+
+- **Araç:** `azmisahin-gov/edinim` v0.2.2; SetupAPI ile USB VID/PID.
+- **Rapor:** VID/PID varsa cihaz hücresinde `model · VID 0781 · PID 5567` görünür.
+- **Sınır:** seri numarası bildirmeyen aygıtta VID/PID boş kalır; Tier 2 hâlâ yok.
 
 ## v2.498 — Edinim 0.2 (native) indirme
 

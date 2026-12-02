@@ -1735,7 +1735,7 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('eski araç zip adı sürümlü', /akis-edinme-araci-\$\{ACQ_TOOL_LEGACY_VERSION\}\.zip/.test(appJs));
   check(
     'yeni native araç sürümü ve release bağlantısı',
-    /const ACQ_TOOL_VERSION = '0\.2\.1'/.test(appJs) &&
+    /const ACQ_TOOL_VERSION = '0\.2\.2'/.test(appJs) &&
       /releases\/latest\/download\/akis-edinim-win\.zip/.test(appJs)
   );
   check('eski araç yedek düğmesi var', /id="downloadLegacyToolBtn"/.test(html));

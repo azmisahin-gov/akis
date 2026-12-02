@@ -162,16 +162,16 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.498';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.498';
-import { HELP_HTML } from './help-content.js?v=2.498';
+} from './schema.js?v=2.499';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.499';
+import { HELP_HTML } from './help-content.js?v=2.499';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.498';
+const APP_VERSION = '2.499';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -14128,7 +14128,7 @@ async function importDelilPackRun(file, opts = {}) {
 const ACQ_TOOL_FILES = ['edinme.ps1', 'BASLAT.bat', 'OKUBENI.md'];
 // Yeni native araç (Edinim 0.2) sürümlü GitHub Release olarak indirilir.
 // Eski PowerShell aracı (1.6) yedek olarak korunur.
-const ACQ_TOOL_VERSION = '0.2.1';
+const ACQ_TOOL_VERSION = '0.2.2';
 const ACQ_TOOL_LEGACY_VERSION = '1.6';
 const ACQ_TOOL_RELEASE_URL =
   'https://github.com/azmisahin-gov/edinim/releases/latest/download/akis-edinim-win.zip';
@@ -28437,6 +28437,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.499': {
+    title: 'Edinim 0.2.2 — USB VID/PID',
+    body:
+      'Native edinme aracı USB VID/PID bilgisini de okur (seri numarası eşleşmesiyle). Okuyamazsa boş bırakır; uydurmaz. İndirme bağlantısı “latest” olduğu için “Edinim 0.2.2’yi indir” güncel paketi getirir. Eski PowerShell aracı yedek düğmede durur. Tier 2 (tam imaj) hâlâ yok.'
+  },
   '2.498': {
     title: 'Edinim 0.2 (native)',
     body:
