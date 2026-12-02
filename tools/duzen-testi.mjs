@@ -1,0 +1,107 @@
+/**
+ * Sayfa düzeni testi (v2.500).
+ *
+ * NEDEN: Gezinme etiketleri, sırası ve üst başlık üç ayrı yerde tutuluyordu
+ * (index.html, switchView sabit tablosu, CSS sınıfları). Bir görünüm eklenince
+ * diğer ikisi sessizce eskiyordu. Bu test, ray ile görünüm kaydını ve komut
+ * kimliklerini birbirine bağlar.
+ *
+ * Çalıştırma: node tools/duzen-testi.mjs
+ * Çıkış kodu 0 = tutarlı, 1 = sapma var.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { VIEWS, VIEW_GROUP_ORDER, viewById } from '../assets/views.js';
+import { COMMANDS, commandById } from '../assets/commands.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+let failures = 0;
+function check(label, ok, detail = '') {
+  if (!ok) failures++;
+  console.log(`${ok ? 'GEÇTİ' : 'KALDI'}  ${label}${detail ? '  → ' + detail : ''}`);
+}
+
+const html = read('index.html');
+const app = read('assets/app.js');
+
+console.log('== Sayfa düzeni / görünüm kaydı ==\n');
+
+// 1) Görünüm kaydı tutarlı.
+const ids = VIEWS.map((v) => v.id);
+check('görünüm kimlikleri benzersiz', new Set(ids).size === ids.length, ids.join(', '));
+check('her görünümün etiketi var', VIEWS.every((v) => v.label && v.label.trim()), '');
+check('her görünümün başlığı var', VIEWS.every((v) => v.title && v.title.trim()), '');
+check('her görünümün çizim fonksiyonu var', VIEWS.every((v) => v.render && v.render.trim()), '');
+check(
+  'görünüm grupları tanımlı',
+  VIEWS.every((v) => VIEW_GROUP_ORDER.includes(v.group)),
+  VIEWS.map((v) => `${v.id}:${v.group}`).join(', ')
+);
+const orders = VIEWS.map((v) => v.order);
+check('görünüm sıraları benzersiz', new Set(orders).size === orders.length, orders.join(', '));
+check('viewById bilinmeyen görünümde null döner', viewById('yok') === null);
+
+// 2) Her görünümün DOM kabı var; her DOM kabının kaydı var.
+const viewIds = [...html.matchAll(/<section class="view[^"]*" id="view-([^"]+)"/g)].map((m) => m[1]);
+check('DOM görünüm sayısı = kayıt sayısı', viewIds.length === VIEWS.length, `${viewIds.length}/${VIEWS.length}`);
+for (const id of viewIds) check(`DOM görünümü kayıtlı: ${id}`, !!viewById(id));
+for (const id of ids) check(`kayıt için DOM kabı var: ${id}`, html.includes(`id="view-${id}"`));
+
+// 3) Ray düğmeleri kayıtla aynı.
+const navButtons = [...html.matchAll(/<button class="nav-item[^"]*"[^>]*data-view="([^"]+)"[^>]*>/g)];
+const navIds = navButtons.map((m) => m[1]);
+check('ray düğmesi sayısı = kayıt sayısı', navIds.length === VIEWS.length, `${navIds.length}/${VIEWS.length}`);
+check('ray kimlikleri benzersiz', new Set(navIds).size === navIds.length, navIds.join(', '));
+for (const id of ids) check(`rayda görünüm var: ${id}`, navIds.includes(id));
+for (const id of navIds) check(`ray görünümü kayıtlı: ${id}`, !!viewById(id));
+for (const [tag, id] of navButtons.map((m) => [m[0], m[1]])) {
+  check(`ray düğmesi komuta bağlı: ${id}`, tag.includes(`data-command="view.${id}"`));
+}
+check('eski Dosya kancası korunur', html.includes('id="navCase"'));
+check('Deliller sayacı korunur', html.includes('id="audioCount"'));
+
+// 4) Komut kaydı tutarlı.
+const cids = COMMANDS.map((c) => c.id);
+check('komut kimlikleri benzersiz', new Set(cids).size === cids.length, cids.join(', '));
+check('her komutun etiketi var', COMMANDS.every((c) => c.label && c.label.trim()));
+check('her komutun grubu var', COMMANDS.every((c) => c.group && c.group.trim()));
+check('commandById bilinmeyen komutta null döner', commandById('yok') === null);
+for (const c of COMMANDS) {
+  const sel = c.selector || '';
+  const ok = sel.startsWith('#')
+    ? html.includes(`id="${sel.slice(1)}"`)
+    : sel.startsWith('[data-view="')
+      ? html.includes(sel.replace('[', '').replace(']', ''))
+      : false;
+  check(`komut hedefi DOM'da var: ${c.id}`, ok, sel);
+}
+const viewCommands = COMMANDS.filter((c) => c.view);
+check('her görünüm için görünüm komutu var', viewCommands.length === VIEWS.length, `${viewCommands.length}/${VIEWS.length}`);
+for (const v of VIEWS) check(`komut var: view.${v.id}`, cids.includes(`view.${v.id}`));
+
+// 5) switchView sabit etiket/numara tablosu kullanmaz.
+check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
+check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));
+check('üst şeritte sabit 0N / AKİS numarası yok', !/`0\$\{\['overview'/.test(app));
+check('bölüm tanıtımlarında sabit 0N / numarası yok', !/class="eyebrow">0\d \/ (DOSYA|İNCELEME|RAPORLAMA)/.test(html));
+check('ray VIEWS kaydından çizilir', /function renderRail\(\)[\s\S]{0,400}VIEWS\.filter/.test(app));
+check('ray düğmeleri data-command taşır', /data-command="view\.\$\{v\.id\}"/.test(app));
+
+// 6) Kabuk katmanı ve yükleme sırası.
+check('shell.css var', fs.existsSync(path.join(ROOT, 'assets/shell.css')));
+const iTokens = html.indexOf('tokens.css');
+const iApp = html.indexOf('app.css');
+const iShell = html.indexOf('shell.css');
+const iLayer = html.indexOf('reading-layer.css');
+check('tokens → app → shell → reading-layer sırası', iTokens > -1 && iTokens < iApp && iApp < iShell && iShell < iLayer);
+
+// 7) Yinelenen DOM kimliği yok (form alanı sessizce iki yere bağlanmasın).
+const domIds = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+const dup = domIds.filter((id, i) => domIds.indexOf(id) !== i);
+check('index.html yinelenen kimlik taşımaz', dup.length === 0, [...new Set(dup)].join(', '));
+
+console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : `${failures} kaldı`} ==`);
+process.exit(failures ? 1 : 0);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.499.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.500.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.500 — Görünüm ve komut kaydı
+
+**KULLANICI NE GÖRECEK:** Ana gezinme artık tek kaynaktan geliyor. “Süreç” çalışma alanlarının altındaki **Rehber** grubuna taşındı; ray beş çalışma alanı + bir rehber olarak ayrıldı. Üst şeritteki `01 / AKIS`, `02 / AKIS` gibi sabit numaralar kalktı; sayfa adları sadeleşti. Görünür rapor çıktısı, veri ve üç çıktı eşitliği değişmedi.
+
+- **Görünüm kaydı:** `assets/views.js`; ray etiketi, ikon, sıra, grup, sayfa başlığı ve üst etiket tek yerde. `renderRail()` rayı bu kayıttan çizer; `index.html` düğmeleri JS yüklenmezse yedektir.
+- **Komut kaydı:** `assets/commands.js`; görünüm ve dosya eylemleri kimlik + etiket + kısayol + kararlı DOM hedefiyle tanımlı. Görünüm komutları tek tıklama yoluna bağlandı.
+- **Numara düzeltmesi:** `switchView` sabit etiket/numara tablosu kaldırıldı; numara yalnız süreç aşamalarında (1–8) kaldı.
+- **Kabuk katmanı:** `assets/shell.css`; ray grupları ve ayırıcı. Yükleme sırası tokens → app → shell → reading-layer.
+- **Nöbetçi:** yeni `tools/duzen-testi.mjs` ray/görünüm/komut eşitliğini, yinelenen DOM kimliğini ve yükleme sırasını denetler. `surum-testi` yeni modül importlarını ve beş `?v=` parametresini de doğrular.
+- **Sınır:** Sayfa içeriklerinin taşınması (Dosya formu, Deliller/İnceleme ayrımı) sonraki sürümlerdedir; bu sürüm yalnız kabuğu ve tek kaynağı kurar.
 
 ## v2.499 — Edinim 0.2.2 (USB VID/PID)
 

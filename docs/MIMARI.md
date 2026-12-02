@@ -22,14 +22,17 @@ gönderilmez.
 ## Dosya düzeni
 
 ```
-index.html              Tek sayfalık uygulama iskeleti (beş görünüm, diyaloglar)
+index.html              Tek sayfalık uygulama iskeleti (görünüm kapları, diyaloglar)
 assets/
   schema.js             v3 veri şeması — TEK GEÇERLİ YAPI (saf fonksiyonlar)
   app.js                Uygulama mantığı (durum, çözümleme, rapor üretimi)
+  views.js              Görünüm kaydı (ray/sayfa başlığı; DOM yok)
+  commands.js           Komut kaydı (eylem kimliği/hedefi; DOM yok)
   report-model.js       Saf rapor modeli (sıra/numara/revizyon karşılaştırma)
   help-content.js       Yardım penceresi metni (yalnız güncel davranış)
   tokens.css            Tasarım tokenları (renk/tipografi/boşluk, 3 tema)
   app.css               Eski stil katmanı (v2.27–v2.49)
+  shell.css             Kabuk katmanı (ray grupları; v2.500)
   reading-layer.css     Okuma katmanı (en sonda; yamaları ezer)
   vendor/
     jszip.min.js        ZIP/DOCX/UDF paketleme kitaplığı (pakete gömülü)

@@ -95,6 +95,19 @@ if (helpMatch) {
     check('help-content.js import sürümü APP_VERSION ile aynı', q === `?v=${version}`, `import "${q}" · APP_VERSION=${version}`);
   }
 }
+// 2b-4) v2.500 — görünüm ve komut kaydı modülleri de sürümlenir.
+for (const mod of ['views.js', 'commands.js']) {
+  const re = new RegExp(`from\\s+'\\./${mod.replace('.', '\\.')}([^']*)'`);
+  const m = appSrc.match(re);
+  check(`app.js ${mod} import satırı bulundu`, !!m, m ? m[0] : 'bulunamadı');
+  if (m) {
+    const q = m[1];
+    check(`${mod} import SÜRÜMLÜ (?v=)`, /^\?v=[0-9.]+$/.test(q), q ? `import "${q}"` : 'sürüm parametresi YOK');
+    if (/^\?v=/.test(q)) {
+      check(`${mod} import sürümü APP_VERSION ile aynı`, q === `?v=${version}`, `import "${q}" · APP_VERSION=${version}`);
+    }
+  }
+}
 
 // 2c) KENDİ KENDİNE GÜNCELLEME (v2.118): version.json + bootstrap.
 // NEDEN: GitHub Pages HER dosyaya `cache-control: max-age=600` verir —
@@ -133,8 +146,8 @@ check(
 );
 
 // 3) Önbellek parametreleri güncel sürümü göstermeli.
-const cacheParams = [...indexHtml.matchAll(/assets\/(app\.js|app\.css|tokens\.css|reading-layer\.css)\?v=([0-9.]+)/g)];
-check('index.html içinde dört ?v= parametresi var', cacheParams.length === 4, `${cacheParams.length} bulundu`);
+const cacheParams = [...indexHtml.matchAll(/assets\/(app\.js|app\.css|tokens\.css|reading-layer\.css|shell\.css)\?v=([0-9.]+)/g)];
+check('index.html içinde beş ?v= parametresi var', cacheParams.length === 5, `${cacheParams.length} bulundu`);
 for (const [, file, v] of cacheParams) {
   check(`${file} ?v= güncel sürümle aynı`, v === version, `?v=${v} · APP_VERSION=${version}`);
 }
@@ -267,7 +280,9 @@ const REQUIRED_TOPICS = [
   // v2.493 — kapsam yazısı önizleme ve kayıt.
   ['kapsam yazısı önizleme/kayıt', /Kapsam yazısı (önizleme|kaydı)|Önizle/i],
   // v2.494 — ön envanter / tespit tutanağı.
-  ['ön envanter/tespit', /Ön envanter|tespit tutanağı/i]
+  ['ön envanter/tespit', /Ön envanter|tespit tutanağı/i],
+  // v2.500 — görünüm ve komut kaydı.
+  ['görünüm/komut kaydı', /Görünüm ve komut kaydı|assets\/views\.js|assets\/commands\.js/i]
 ];
 for (const [label, rx] of REQUIRED_TOPICS) {
   check(`OZELLIKLER.md '${label}' konusunu anıyor`, rx.test(ozellikler));

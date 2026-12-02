@@ -162,16 +162,18 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.499';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.499';
-import { HELP_HTML } from './help-content.js?v=2.499';
+} from './schema.js?v=2.500';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.500';
+import { HELP_HTML } from './help-content.js?v=2.500';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.500';
+import { COMMANDS, commandById } from './commands.js?v=2.500';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.499';
+const APP_VERSION = '2.500';
 // Legacy storage key is intentionally retained so existing MİHENK work remains available after the AKİS update.
 const STORE_KEY = 'mihenk.pro.cases.v1';
 const DB_NAME = 'mihenk-pro-assets';
@@ -2314,6 +2316,40 @@ function showToast(msg, urgent) {
   clearTimeout(showToast.t);
   showToast.t = setTimeout(() => el.classList.remove('show'), 3400);
 }
+function railButtonHtml(v) {
+  const navId = v.navId ? ` id="${v.navId}"` : '';
+  const badge = v.badge ? `<span class="nav-count" id="${v.badge}">0</span>` : '';
+  return (
+    `<button class="nav-item"${navId} data-view="${v.id}" data-command="view.${v.id}"` +
+    ` title="${esc(v.title)}" aria-label="${esc(v.label)}">` +
+    `<span class="nav-icon">${v.icon}</span><span class="rail-label">${esc(v.label)}</span>${badge}</button>`
+  );
+}
+// Ray TEK KAYNAKTAN çizilir: etiket, ikon, sıra ve grup `assets/views.js`.
+// `index.html` içindeki düğmeler JS yüklenmezse yedektir; burada yenilenir.
+function renderRail() {
+  const nav = $('#railNav');
+  if (!nav) return;
+  nav.innerHTML = VIEW_GROUP_ORDER.map((group, i) => {
+    const items = VIEWS.filter((v) => v.group === group)
+      .sort((a, b) => a.order - b.order)
+      .map(railButtonHtml)
+      .join('');
+    const label = (VIEW_GROUPS[group] && VIEW_GROUPS[group].label) || group;
+    const sep = i ? '<div class="rail-sep" role="separator" aria-hidden="true"></div>' : '';
+    return `${sep}<div class="rail-group" role="group" aria-label="${esc(label)}">${items}</div>`;
+  }).join('');
+}
+const COMMAND_HANDLERS = Object.fromEntries(
+  COMMANDS.filter((c) => c.view).map((c) => [c.id, () => switchView(c.view)])
+);
+function runCommand(id) {
+  if (!commandById(id)) return false;
+  const fn = COMMAND_HANDLERS[id];
+  if (!fn) return false;
+  fn();
+  return true;
+}
 function switchView(name) {
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
@@ -2330,21 +2366,11 @@ function switchView(name) {
   // Görünüm adı body'ye yazılır (v2.230): durum çubuğundaki tekrarları
   // görünüme göre gizlemek için tek kaynak.
   document.body.dataset.view = name;
-  const labels = {
-    overview: 'Genel görünüm',
-    process: 'Bilirkişi süreç haritası',
-    case: 'Dosya bilgileri',
-    audio: 'Deliller',
-    questions: 'İnceleme ve sorular',
-    report: 'Rapor oluştur'
-  };
-  $('#pageTitle').textContent = labels[name] || 'AKİS';
-  $('#topEyebrow').textContent =
-    name === 'overview'
-      ? 'ÇALIŞMA ALANI'
-      : name === 'process'
-        ? 'SÜREÇ HARİTASI / AKİS'
-        : `0${['overview', 'case', 'audio', 'questions', 'report'].indexOf(name)} / AKİS`;
+  // Başlık ve üst etiket TEK KAYNAKTAN: assets/views.js. Sabit numara yok;
+  // numara yalnız süreç aşamalarında (1–8) kullanılır.
+  const view = viewById(name);
+  $('#pageTitle').textContent = view ? view.title : 'AKİS';
+  $('#topEyebrow').textContent = view ? view.eyebrow : 'ÇALIŞMA ALANI';
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
   if (name === 'process') renderProcess(processCase(), true);
   if (name === 'case') renderCasePage(currentCase());
@@ -24511,9 +24537,14 @@ function goFlowTarget(t) {
 }
 
 function setupEvents() {
-  $$('.nav-item[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+  // v2.500 — görünüm/eylem düğmeleri komut kimliğiyle bağlanır. Ray hem
+  // JS ile çizilen hem de yedek statik düğmelerde aynı yolu kullanır.
+  document.addEventListener('click', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-command]') : null;
+    if (!el) return;
+    if (runCommand(el.dataset.command)) e.preventDefault();
+  });
   $$('[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
-  $$('[data-view]');
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   // v2.424 — dosya akışı adımları ilgili ekrana götürür.
   const flowClick = (e) => {
@@ -28437,6 +28468,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.500': {
+    title: 'Görünüm ve komut kaydı',
+    body:
+      'Gezinme artık tek kaynaktan üretilir: ray etiketleri, sırası, ikonları ve üst başlık `assets/views.js` içindeki görünüm kaydından gelir. “Süreç” çalışma alanlarının altındaki “Rehber” grubuna taşındı. Üst şeritteki `01 / AKIS` gibi sabit numaralar kalktı; numara yalnız süreç aşamalarında kaldı. Eylemler için `assets/commands.js` komut kaydı kuruldu. Görünür rapor çıktısı ve veri değişmez.'
+  },
   '2.499': {
     title: 'Edinim 0.2.2 — USB VID/PID',
     body:
@@ -29068,6 +29104,8 @@ async function init() {
   // Görünüm tercihini uygula (index.html'deki satır içi betik ilk boyamayı
   // zaten yaptı; burada yalnız paneli çizip durumu tazeliyoruz).
   applyTheme();
+  // v2.500 — ray TEK KAYNAKTAN çizilir (assets/views.js); statik düğmeler yedek.
+  renderRail();
   // v2.73: durum IndexedDB'den okunur (async). Bitmeden çizmek boş ekran
   // gösterirdi; bu yüzden beklenir.
   await loadState();

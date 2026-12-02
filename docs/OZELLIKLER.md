@@ -1,10 +1,20 @@
-# Özellikler (v2.499 — mevcut durum)
+# Özellikler (v2.500 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Görünüm ve komut kaydı (v2.500)
+
+- **Görünüm kaydı:** `assets/views.js` içindeki `VIEWS`; ray etiketi, ikon, sıra, grup, sayfa başlığı ve üst etiketi tek yerden verir. `renderRail()` rayı bu kayıttan çizer; `index.html` düğmeleri JS yüklenmezse yedektir.
+- **Grup:** beş çalışma alanı (Özet, Dosya, Deliller, İnceleme, Rapor) ve altında **Rehber** grubunda Süreç.
+- **Komut kaydı:** `assets/commands.js`; görünüm ve dosya eylemleri kimlik + etiket + kısayol + kararlı DOM hedefiyle tanımlıdır. Görünüm komutları tek tıklama yoluna bağlanır.
+- **Numara:** üst şeritteki `01 / AKIS` gibi sabit numaralar kaldırıldı; numara yalnız süreç aşamalarında (1–8) kullanılır.
+- **Kabuk:** `assets/shell.css`; yükleme sırası tokens → app → shell → reading-layer.
+- **Sınır:** Sayfa içeriklerinin taşınması (Dosya formu, Deliller/İnceleme ayrımı) sonraki sürümlerdedir; bu sürüm yalnız kabuğu ve tek kaynağı kurar.
+- **Nöbetçi:** `tools/duzen-testi.mjs` ray/görünüm/komut eşitliğini, yinelenen DOM kimliğini ve yükleme sırasını denetler.
 
 ## Ön envanter / tespit tutanağı (v2.494)
 - **Belge:** ön envanter / tespit tutanağı; **bilirkişi raporu değildir**.

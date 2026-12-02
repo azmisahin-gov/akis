@@ -1616,7 +1616,7 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   const appJs = read('assets/app.js');
   const html = read('index.html');
   check('Deliller sekmesi', /rail-label">Deliller/.test(html));
-  check('Deliller sayfa başlığı', /audio: 'Deliller'/.test(appJs));
+  check('Deliller sayfa başlığı', /id: 'audio'[\s\S]{0,120}label: 'Deliller'/.test(read('assets/views.js')));
   check('UYAP kaynak düğmesi', /id="uyapImportBtn"/.test(html));
   check('diğer kaynak kartı', /DİĞER KAYNAK/.test(html));
   check('fizikî kalem paket düğmesi', /data-pf-item-delil=/.test(appJs));

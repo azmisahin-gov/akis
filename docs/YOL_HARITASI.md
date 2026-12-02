@@ -2,19 +2,28 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.499.**
+yazılır. **Güncel sürüm: v2.500.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.499):** **v2.499 uygulandı** (Edinim 0.2.2; USB VID/PID).
+> **DURUM (mevcut v2.500):** **v2.500 uygulandı** (görünüm + komut kaydı;
+> ray grupları). Sayfa içeriklerinin taşınması sıradaki adımlardadır:
+> `docs/SAYFA_DUZENI_PLANI.md` (v2.501 Dosya menüsü, v2.502 Dosya sayfası…).
 > v2.401–2.499 tamamlandı. Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
-> **Sıradaki iş:** yok (tur tamamlandı).
 > Sıra ve kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.500 — Görünüm ve komut kaydı (TAMAMLANDI)
+- **Görünüm kaydı:** `assets/views.js`; ray etiketi/ikon/sıra/grup/sayfa başlığı tek kaynak.
+- **Komut kaydı:** `assets/commands.js`; eylem kimliği + etiket + kısayol + DOM hedefi.
+- **Ray:** beş çalışma alanı (Özet, Dosya, Deliller, İnceleme, Rapor) + Rehber (Süreç).
+- **Numara:** üst şeritteki `01 / AKIS` sabit numaraları kalktı; numara süreç aşamalarında.
+- **Kabuk:** `assets/shell.css`; tokens → app → shell → reading-layer.
+- **Nöbetçi:** `duzen-testi` (ray/kayıt/komut eşitliği), `surum-testi` (modül importları, beş `?v=`), `birim` 3420, `sema` 583, `rapor`, `tasarim` yeşil.
 
 ## v2.499 — Edinim 0.2.2 USB VID/PID (TAMAMLANDI)
 - **Araç:** SetupAPI ile seri eşleşmesinden VID/PID; bulunamazsa boş.

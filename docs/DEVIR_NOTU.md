@@ -1,12 +1,13 @@
-# Devir Notu — Bölüm Bölüm Rapor Kontrolü (v2.485 sonrası)
+# Devir Notu — Sayfa Düzeni ve Masaüstü Hazırlık (v2.500 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **Kullanıcının talimatı (birebir):** “4 `assignment` başlayıp tüm bölümleri **açık ya da
-> kapalı olmasına bakmaksızın** 27 `signature`a kadar götürecek. Her bölümün gerçekte
-> kontrol edildiğinden, içeriklerin düzgün yazıldığından, başlıkların doğru bilgileri
-> gösterdiğinden … tek tek, her zerresine kadar tamamlamadan bir sonrakine **kesinlikle
-> geçmeyecek**.”
+> **Kullanıcının talimatı (birebir):** “esnek olsun daha sonra masaustu surumune
+> rahat aktarımı yapabilrlim. onayladım. başla.”
+>
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. Sıradaki adım **v2.501** (üst şerit
+> sadeleştirme + tek Dosya menüsü). Sonra v2.502 Dosya sayfası, v2.503 Deliller,
+> v2.504 İnceleme, v2.505 Rapor/Süreç, v2.506 platform/storage adaptörü.
 
 ---
 
@@ -14,11 +15,11 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.499** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/tasarım **yeşil** |
+| Sürüm | **v2.500** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3420 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.499** |
-| Kapsam | Rapor çıktısı (HTML/PDF · DOCX · UDF); UI süslemesi kapsam dışı |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.500** |
+| Kapsam | Sayfa düzeni + kabuk; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
 Hızlı doğrulama:
@@ -108,6 +109,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.497 | Edinme 1.6 | Kendini yükseltir; sürümlü zip; hata penceresi (MessageBox) |
 | v2.498 | Edinim 0.2 | Native `edinim.exe` Release indirmesi; 1.6 yedek |
 | v2.499 | Edinim 0.2.2 | USB VID/PID (SetupAPI); okunamazsa boş |
+| v2.500 | Görünüm/komut kaydı | Ray `assets/views.js`; komutlar `assets/commands.js`; Beş çalışma alanı + Rehber; `01 / AKIS` numaraları kalktı; `shell.css` |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -192,7 +194,8 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-Tur tamamlandı; planlanan kalan sürüm yok. Sürüm geçmişi `CHANGELOG.md` ve
+Sayfa düzeni turu sürüyor: **v2.501 Dosya menüsü** sırada. Ayrıntı ve kabul
+ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.
 
 ---|---|---|---|

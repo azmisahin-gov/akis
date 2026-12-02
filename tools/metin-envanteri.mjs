@@ -35,12 +35,20 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 const schema = await import(path.join(ROOT, 'assets/schema.js'));
 const reportModel = await import(path.join(ROOT, 'assets/report-model.js'));
 const helpContent = await import(path.join(ROOT, 'assets/help-content.js'));
+const views = await import(path.join(ROOT, 'assets/views.js'));
+const commands = await import(path.join(ROOT, 'assets/commands.js'));
 
 const source = fs.readFileSync(APP, 'utf8');
 const inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, (_m, names, spec) => {
     const file = (spec.match(/([^/]+\.js)/) || [])[1];
-    const target = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent' }[file];
+    const target = {
+      'schema.js': '__schema',
+      'report-model.js': '__reportModel',
+      'help-content.js': '__helpContent',
+      'views.js': '__views',
+      'commands.js': '__commands'
+    }[file];
     if (!target) return _m;
     const list = names.split(',').map((n) => n.trim()).filter(Boolean);
     return `const { ${list.join(', ')} } = globalThis.${target};`;
@@ -50,7 +58,8 @@ let code = inlineImports(source)
   .replace(/^init\(\);\s*$/m, '');
 code += '\n;globalThis.__dump={ REPORT_TEXT, LETTER_TEXT, DEFAULT_METHOD, APP_VERSION, TEXT_DEFAULT_ITEMS };';
 const sandbox = {
-  __schema: schema, __reportModel: reportModel, __helpContent: helpContent, console, document: documentStub,
+  __schema: schema, __reportModel: reportModel, __helpContent: helpContent,
+  __views: views, __commands: commands, console, document: documentStub,
   localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },

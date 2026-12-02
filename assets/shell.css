@@ -1,0 +1,34 @@
+/* v2.500 — Kabuk katmanı.
+   Yalnız ray grupları ve masaüstüne taşınacak yerleşim ilkelleri.
+   Eski app.css/reading-layer.css topluca yeniden yazılmaz; bu dosya
+   app.css'ten SONRA, reading-layer.css'ten ÖNCE yüklenir. */
+
+.rail-nav .rail-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+}
+
+.rail-nav .rail-sep {
+  width: 30px;
+  height: 1px;
+  margin: 7px 0;
+  background: #ffffff1f;
+  flex: none;
+}
+
+@media (max-width: 640px) {
+  .rail-nav .rail-group {
+    flex-direction: row;
+    gap: 0;
+    width: auto;
+  }
+
+  .rail-nav .rail-sep {
+    width: 1px;
+    height: 24px;
+    margin: 0 5px;
+  }
+}

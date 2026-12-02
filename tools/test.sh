@@ -18,6 +18,10 @@ echo "### Sürüm tutarlılık testi ###"
 node tools/surum-testi.mjs || fail=1
 
 echo
+echo "### Sayfa düzeni testi ###"
+node tools/duzen-testi.mjs || fail=1
+
+echo
 echo "### Tasarım tutarlılık testi ###"
 node tools/tasarim-testi.mjs || fail=1
 
