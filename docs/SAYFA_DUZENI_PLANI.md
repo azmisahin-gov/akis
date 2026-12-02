@@ -1,10 +1,10 @@
 # Sayfa Düzeni ve Web UI Sağlamlaştırma Planı
 
-> **Durum:** **v2.510 uygulandı** (İnceleme dar ekran ve çip). Ana odak **mevcut
-> web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması, kullanılabilirliği
-> ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması **şimdilik ertelendi**;
-> bu turun kapsamında değildir. Bulgular `docs/UI_DENETIMI.md`; sıradaki adım
-> **v2.511 Rapor ve çıktı yüzeyi**.
+> **Durum:** **v2.511 uygulandı** (tablo başlıkları ve rapor yüzeyi). Ana odak
+> **mevcut web sürümünün tüm UI bileşenlerinin düzeni, ayrıştırılması,
+> kullanılabilirliği ve sağlamlaştırılmasıdır.** Tauri/masaüstü çalışması
+> **şimdilik ertelendi**; bu turun kapsamında değildir. Bulgular
+> `docs/UI_DENETIMI.md`; sıradaki adım **v2.512 diyalog, çekmece ve katmanlar**.
 >
 > **Kapsam:** Görünümler, paneller, diyaloglar, çekmeceler, formlar, tablolar,
 > oynatıcı/deşifre çalışma alanı, rapor araç çubuğu, geri bildirim ve
@@ -441,7 +441,7 @@ sonrakine geçilmez.
 | **v2.508** | Kabuk ve gezinme (TAMAMLANDI) | 360 px taşması, `aria-current`, odak halkası | Düşük-orta |
 | **v2.509** | Formlar ve veri girişi (TAMAMLANDI) | Dosya kaydırma, ekip alanları, etiketler, `button type` | Orta |
 | **v2.510** | Deliller ve İnceleme (TAMAMLANDI) | 360 px taşma, çip kesmesi; 24 hücre ✓ | Orta-yüksek |
-| **v2.511** | Rapor ve çıktı yüzeyi | Araç çubuğu, iskelet, önizleme, düzenleyici, üst yazı | Orta |
+| **v2.511** | Rapor ve çıktı yüzeyi (TAMAMLANDI) | `th scope`, rapor yüzeyi ölçümü; üç çıktı değişmedi | Orta |
 | **v2.512** | Diyalog, çekmece ve katmanlar | Odak tuzağı, Esc, geri odak, mobil tam ekran | Orta |
 | **v2.513** | Geri bildirim ve dayanıklılık | Yükleme/boş/hata/ilerleme; sessiz hata yok | Orta |
 | **v2.514** | Erişilebilirlik ve tasarım tokenları | Kontrast, odak, klavye, reduced motion, temalar | Orta |
@@ -572,7 +572,12 @@ yeni kontrol kazandı. Ölçüm: Dosya dört genişlikte temiz; etiketsiz kontro
 - **Kabul:** Dört genişlikte kırpma yok; oynatıcı klavye erişilebilir; bölüm
   düzenleme klavye ile tamamlanabilir; `scrollIntoView` yeni kullanım yok.
 
-### v2.511 — Rapor ve çıktı yüzeyi
+### v2.511 — Rapor ve çıktı yüzeyi (TAMAMLANDI)
+
+**Sonuç:** F14 (`th scope`) kapandı; 22 `<th>` üretim noktasına `scope="col"`,
+çalışma zamanında 117 `scope`'suz başlık → 0. Rapor araç çubuğu, iskelet, A4
+önizleme, bölüm düzenleyici, ayarlar, üst yazı ve teslim yüzeyleri dört
+genişlikte temiz. Üç çıktı testi değişmeden geçti. Bulgular 38 → 18 (E:0, U:0).
 
 - Araç çubuğu grupları, iskelet, A4 önizleme, bölüm düzenleyici, ayarlar,
   üst yazı, teslim.

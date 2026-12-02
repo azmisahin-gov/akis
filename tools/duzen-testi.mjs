@@ -215,6 +215,10 @@ check(
   /#teamList\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(layerCss)
 );
 
+// 4i) Tablo erişilebilirliği (v2.511).
+const thsNoScope = [...app.matchAll(/<th\b[^>]*>/g)].filter((m) => !/\bscope=/.test(m[0]));
+check('tablo başlıklarında scope var', thsNoScope.length === 0, `${thsNoScope.length} başlık`);
+
 // 5) switchView sabit etiket/numara tablosu kullanmaz.
 check('switchView görünüm kaydını kullanır', /const view = viewById\(name\)/.test(app));
 check('switchView sabit etiket tablosu taşımaz', !/const labels = \{\s*overview:/.test(app));

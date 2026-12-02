@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.510.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.511.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.511 — Tablo başlıkları ve rapor yüzeyi
+
+**KULLANICI NE GÖRECEK:** Rapor ve çalışma ekranlarındaki **tablolar ekran okuyucuda doğru okunuyor**: her sütun başlığı hangi sütuna ait olduğunu bildiriyor (`scope="col"`). Bu; rapor önizlemesi, deşifre bölüm tablosu, konuşmacı tablosu, delil doğrulama tablosu ve teslim kontrol tablosu için geçerli. **Görünür tasarım değişmez**; rapor metinleri ve üç çıktı (HTML/DOCX/UDF) aynı kalır. Rapor araç çubuğu, iskelet, A4 önizleme, bölüm düzenleyici, ayarlar, üst yazı ve teslim yüzeyleri dört genişlikte yeniden ölçüldü: taşma ve kırpma yok.
+
+- **F14 — `th scope` (İ):** `assets/app.js` içindeki 22 `<th>` üretim noktasının tamamına `scope="col"` eklendi. Çalışma zamanında Rapor 101, İnceleme 8, Dosya 4, Deliller 4 `scope`'suz başlık → **0**.
+- **Rapor yüzeyi:** Araç çubuğu grupları (Belge/Kontrol/Çıktı), iskelet, A4 önizleme, bölüm düzenleyici, ayarlar, üst yazı ve teslim ekranları 1440/1024/720/360'ta ölçüldü; yatay taşma/kırpma **0**.
+- **Üç çıktı:** `rapor-tutarlilik-testi` değişmeden geçti (HTML/DOCX/UDF aynı metin); yazdırma/PDF kuralları değişmedi.
+- **Nöbetçi:** `duzen-testi` "tablo başlıklarında scope var" kontrolü kazandı.
+- **Bulgular:** 38 → **18** (E: 0, U: 0; kalan yalnız F12 yazı boyutu ve F13 dokunma hedefi).
 
 ## v2.510 — İnceleme dar ekran ve çip durumu
 

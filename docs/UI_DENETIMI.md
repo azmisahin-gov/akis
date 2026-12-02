@@ -1,9 +1,9 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.510 İnceleme düzeltmeleri uygulandı.** Ölçüm v2.507'de yapıldı;
-> F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da kapandı.
-> **Engelleyen (E) ve uzman (U) bulgu kalmadı**; yalnız iyileştirmeler (F12–F14)
-> v2.511+ aşamalarında ele alınır.
+> **Durum:** **v2.511 tablo/rapor düzeltmeleri uygulandı.** Ölçüm v2.507'de
+> yapıldı; F2/F8/F9 v2.508'de, F1/F3/F5/F6/F7/F11 v2.509'da, F4/F10 v2.510'da,
+> F14 v2.511'de kapandı. **Yalnız F12 (yazı boyutu) ve F13 (dokunma hedefi)**
+> iyileştirmeleri kaldı; bunlar v2.514'te ele alınır.
 >
 > **Kapsam:** Mevcut web sürümünün tüm UI bileşenleri. Rapor metinleri, üç
 > çıktı eşitliği ve veri şeması değişmez.
@@ -42,8 +42,8 @@ v2.508 sonrası 360 px'te **kabuk temizdir**; kalan 360 ✗'leri Dosya (F3) ve
 | 9 | İnceleme: deşifre editörü + bölüm listesi | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F4 v2.510 |
 | 10 | İnceleme: konuşmacılar + ölçümler | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
 | 11 | İnceleme: sorular | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
-| 12 | Rapor: araç çubuğu + iskelet | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F14 (`th scope`) |
-| 13 | Rapor: A4 önizleme + bölüm düzenleyici | ✓ | ✓ | ✓ | ✓ | ✓ | ✗ | açık | F14 (`th scope`) |
+| 12 | Rapor: araç çubuğu + iskelet | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F14 v2.511 |
+| 13 | Rapor: A4 önizleme + bölüm düzenleyici | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | **kapandı** | F14 v2.511 |
 | 14 | Rapor: ayarlar + revizyon | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı ölçüldü; açık hâli v2.512 |
 | 15 | Üst yazı + teslim | ✓ | ✓ | ✓ | ✓ | — | — | — | çekmece kapalı; açık hâli v2.512 |
 | 16 | Süreç haritası | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | temiz | — |
@@ -83,7 +83,6 @@ okuyucu oturumu v2.514'te yapılacaktır.
 |---|---|---|---|---|---|---|
 | F12 | **12 px altı yazı yoğun.** En çok Rapor'da. | İ | 1440: Rapor 106, İnceleme 67, Dosya 42, Süreç 14, Deliller 11, Özet 8 öğe. | Tasarım tokenında en küçük yazıyı 12 px'e çek; yoğun listede 13 px. | v2.514 | açık |
 | F13 | **24 px altı dokunma hedefi.** | İ | 1440: Dosya 51, İnceleme 44, Rapor 126; 360: Dosya 50, İnceleme 43. | Simge düğmelerinde en az 24×24 (tercihen 32); `mini-button` pedini büyüt. | v2.514 | açık |
-| F14 | **`<th scope>` eksik.** | İ | Rapor 101, İnceleme 8, Dosya 4, Deliller 4 başlık. | Tablo üreticilerinde `scope="col"`/`scope="row"`. | v2.511 | açık |
 
 > **Not:** F6/F7 statik ayrıştırıcıda değil, **çalışma zamanında** yakalandı;
 > alanlar `<label>` içinde değil, yanındaki metinle görsel olarak eşleşiyor.
@@ -102,6 +101,7 @@ okuyucu oturumu v2.514'te yapılacaktır.
 | F11 | **72 `<button>` `type` taşımıyordu.** | v2.509 | `index.html` düğmelerine `type="button"`. Ölçüm: `type`'sız düğme 72 → **0**. |
 | F4 | **360 px'te İnceleme araçları ekran dışındaydı** (kayıt eylemleri, sekmeler, deşifre araç çubuğu; 5 öğe). | v2.510 | ≤640 px: `.audio-card-top` sarar, `.audio-actions` tam satır, `.card-tabs` sarar, `.compact-bar` `flex-wrap:wrap; overflow:visible`, araç grupları tam satır. Ölçüm: taşan öğe 5 → **0**; `main-area` 360/360. |
 | F10 | **Kayıt çipinde durum metni kesiliyordu** ("İnceleme bekli…"). | v2.510 | `.mc-state` `white-space:normal`, `overflow:visible`, `text-overflow:clip`; `.mc-bottom` sarar. Ölçüm: kesik metin 4 → **0**; "İnceleme bekliyor" tam görünür. |
+| F14 | **`<th scope>` eksikti** (Rapor 101, İnceleme 8, Dosya 4, Deliller 4). | v2.511 | `assets/app.js` içindeki 22 `<th>` üretim noktasına `scope="col"`. Ölçüm: `scope`'suz başlık 117 → **0**. Üç çıktı testi değişmedi. |
 
 ## 6. Ölçüm matrisi (dolu dosya, v2.508 sonrası)
 
@@ -112,26 +112,26 @@ Değerler: yatay taşma px · taşan öğe · kırpılan kap · kesik metin ·
 |---|---|---|---|---|---|---|---|---|---|
 | Özet | 1440 | 0 | 0 | 0 | 0 | 3 | 8 | 0 | 0 |
 | Özet | 360 | 0 | 0 | 0 | 0 | 2 | 7 | 0 | 0 |
-| Dosya | 1440 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
-| Dosya | 1024 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
-| Dosya | 720 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 4 |
-| Dosya | 360 | 0 | 0 | 0 | 0 | 50 | 41 | 0 | 4 |
-| Deliller | 1440 | 0 | 0 | 0 | 0 | 2 | 11 | 0 | 4 |
-| Deliller | 360 | 0 | 0 | 0 | 0 | 1 | 10 | 0 | 4 |
-| İnceleme | 1440 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 8 |
-| İnceleme | 1024 | 0 | 0 | 0 | 0 | 37 | 67 | 0 | 8 |
-| İnceleme | 720 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 8 |
-| İnceleme | 360 | 0 | 0 | 0 | 0 | 43 | 66 | 0 | 8 |
-| Rapor | 1440 | 0 | 0 | 0 | 0 | 126 | 106 | 0 | 101 |
-| Rapor | 1024 | 0 | 0 | 0 | 0 | 120 | 106 | 0 | 101 |
-| Rapor | 720 | 0 | 0 | 0 | 0 | 4 | 11 | 0 | 101 |
-| Rapor | 360 | 0 | 0 | 0 | 0 | 3 | 10 | 0 | 101 |
-| Süreç | 1440 | 0 | 0 | 0 | 0 | 2 | 14 | 0 | 101² |
-| Süreç | 360 | 0 | 0 | 0 | 0 | 1 | 13 | 0 | 101² |
+| Dosya | 1440 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
+| Dosya | 1024 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
+| Dosya | 720 | 0 | 0 | 0 | 0 | 51 | 42 | 0 | 0 |
+| Dosya | 360 | 0 | 0 | 0 | 0 | 50 | 41 | 0 | 0 |
+| Deliller | 1440 | 0 | 0 | 0 | 0 | 2 | 11 | 0 | 0 |
+| Deliller | 360 | 0 | 0 | 0 | 0 | 1 | 10 | 0 | 0 |
+| İnceleme | 1440 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 0 |
+| İnceleme | 1024 | 0 | 0 | 0 | 0 | 37 | 67 | 0 | 0 |
+| İnceleme | 720 | 0 | 0 | 0 | 0 | 44 | 67 | 0 | 0 |
+| İnceleme | 360 | 0 | 0 | 0 | 0 | 43 | 66 | 0 | 0 |
+| Rapor | 1440 | 0 | 0 | 0 | 0 | 126 | 106 | 0 | 0 |
+| Rapor | 1024 | 0 | 0 | 0 | 0 | 120 | 106 | 0 | 0 |
+| Rapor | 720 | 0 | 0 | 0 | 0 | 4 | 11 | 0 | 0 |
+| Rapor | 360 | 0 | 0 | 0 | 0 | 3 | 10 | 0 | 0 |
+| Süreç | 1440 | 0 | 0 | 0 | 0 | 2 | 14 | 0 | 0 |
+| Süreç | 360 | 0 | 0 | 0 | 0 | 1 | 13 | 0 | 0 |
 
 ¹ **Tüm hücreler temiz:** 24 görünüm×genişlik kombinasyonunda yatay taşma,
-kırpma, taşan öğe ve kesik metin **0**. Kalan sayımlar yalnız iyileştirme
-ölçütleridir (yazı boyutu, dokunma hedefi, `th scope`).
+kırpma, taşan öğe, kesik metin ve `scope`'suz başlık **0**. Kalan sayımlar
+yalnız iyileştirme ölçütleridir (yazı boyutu, dokunma hedefi).
 ² Süreç görünümünde tablo yok; sayım gizli Rapor DOM'undan gelir (bkz. §7).
 
 **Temiz ölçümler:** 1440/1024/720/360 genişliklerinde **altı görünümün
@@ -150,24 +150,22 @@ tamamı temizdir** — 24 hücrede 0 px yatay taşma, 0 kırpma, 0 taşan öğe,
 | Odak tuzağı | 25 Tab'da kaçak yok (tarayıcı sarmalama sentinel'i kabul edildi) |
 | Esc + geri odak | Diyalog kapandı, odak `#helpBtn`'e döndü |
 | CSS bütçesi | `overflow:hidden` 83 · sabit `height` 103 · `!important` 113 · kural 2571 |
-| Statik DOM | 141 düğme · 63 form alanı · 16 diyalog · **0** `type`'sız düğme |
+| Statik DOM | 141 düğme · 63 form alanı · 16 diyalog · **0** `type`'sız düğme · **0** `scope`'suz `th` |
 | Dosya kaydırma | **çalışıyor** (`#view-case` `overflow-y:auto`; 6419/804, `scrollReachable: true`) |
 | İnceleme 360 | **temiz** (taşan öğe 0; kayıt eylemleri/sekmeler/araç çubuğu sarar) |
 
-> Süreç görünümünde `th` sayısının 101 çıkması ölçüm hatası değildir: Rapor
-> görünümü `display:none` olsa da DOM'da durur ve `th`'ler `scope` taşımaz.
-> v2.511'de rapor tablosu üreticisi düzeltilince bu sayı tüm görünümlerde düşer.
+> v2.511'de tüm `<th>` üreticileri `scope="col"` taşır; gizli Rapor DOM'u da
+> dâhil hiçbir görünümde `scope`'suz başlık kalmadı.
 
 ## 8. v2.509+ öncelik sırası
 
-1. **v2.511 — Rapor:** F14 (`th scope`), rapor tablosu `scope` üretimi.
-2. **v2.512 — Katmanlar:** kalan 15 diyalog + 6 çekmece; odak tuzağı, Esc,
+1. **v2.512 — Katmanlar:** kalan 15 diyalog + 6 çekmece; odak tuzağı, Esc,
    geri odak, arka plan kaydırma kilidi.
-3. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
-4. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
+2. **v2.513 — Geri bildirim:** boş/yükleniyor/hata/ilerleme; sessiz hata yok.
+3. **v2.514 — Erişilebilirlik:** F12 (yazı boyutu), F13 (dokunma hedefi),
    kontrast, `prefers-reduced-motion`, üç tema.
-5. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
-6. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
+4. **v2.515 — Performans/CSS borcu:** ölü CSS, yeniden çizim, `!important`.
+5. **v2.516 — Regresyon kapısı:** `node tools/ui-denetim.mjs --kati`.
 
 ## 9. Doğrulama komutları
 
@@ -176,10 +174,10 @@ bash tools/test.sh
 node tools/ui-denetim.mjs --statik          # tarayıcısız hızlı denetim
 node tools/ui-denetim.mjs                   # statik + gerçek Chromium
 node tools/ui-denetim.mjs --ekran           # ekran görüntüleri (.agent_tmp/ui-denetim)
-node tools/ui-denetim.mjs --kati            # v2.510 tabanına göre regresyon kapısı
+node tools/ui-denetim.mjs --kati            # v2.511 tabanına göre regresyon kapısı
 ```
 
-`tools/ui-denetim-taban.json` v2.510'da ölçülen 38 bulgu kimliğini taşır.
+`tools/ui-denetim-taban.json` v2.511'de ölçülen 18 bulgu kimliğini taşır.
 Düzeltmeler ilerledikçe bu liste **kısalır**; yeni kimlik çıkarsa regresyon var
 demektir.
 

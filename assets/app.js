@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.510';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.510';
-import { HELP_HTML } from './help-content.js?v=2.510';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.510';
-import { COMMANDS, commandById } from './commands.js?v=2.510';
-import { createStorage } from './storage/index.js?v=2.510';
-import { createPlatform } from './platform/index.js?v=2.510';
+} from './schema.js?v=2.511';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.511';
+import { HELP_HTML } from './help-content.js?v=2.511';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.511';
+import { COMMANDS, commandById } from './commands.js?v=2.511';
+import { createStorage } from './storage/index.js?v=2.511';
+import { createPlatform } from './platform/index.js?v=2.511';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.510';
+const APP_VERSION = '2.511';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3252,7 +3252,7 @@ function physicalPanelHtml(c) {
   }
   const items = pf.items;
   const itemTable = items.length
-    ? `<table class="paper-table pf-table"><thead><tr><th>#</th><th>Tür</th><th>Marka / etiket</th><th>Seri no</th><th>Mühür</th><th>Durum</th><th>İlgili</th><th>İade</th></tr></thead><tbody>${items
+    ? `<table class="paper-table pf-table"><thead><tr><th scope="col">#</th><th scope="col">Tür</th><th scope="col">Marka / etiket</th><th scope="col">Seri no</th><th scope="col">Mühür</th><th scope="col">Durum</th><th scope="col">İlgili</th><th scope="col">İade</th></tr></thead><tbody>${items
         .map((it, i) => {
           const st = physicalItemReturnState(it);
           const cls = st === 'returned' ? 'pf-ok' : st === 'changed' ? 'pf-warn' : 'pf-bad';
@@ -3662,7 +3662,7 @@ function scopePanelHtml(c) {
     ? `<blockquote class="scope-quote">${esc(scope)}</blockquote>`
     : `<p class="scope-empty">Görevlendirme metni girilmedi. Kapsamı “Dosya → Kapsam ve sınırlar” alanına aynen yazın.</p>`;
   const table =
-    `<table class="scope-table"><thead><tr><th>İş</th><th>56.12</th><th>56.11</th><th>18.06</th></tr></thead><tbody>` +
+    `<table class="scope-table"><thead><tr><th scope="col">İş</th><th scope="col">56.12</th><th scope="col">56.11</th><th scope="col">18.06</th></tr></thead><tbody>` +
     SCOPE_LIMIT_ROWS.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') +
     `</tbody></table>`;
   const lb = (kind, fmt, label) =>
@@ -3829,7 +3829,7 @@ function preInventoryHtml(c) {
   const tbl = (headers, rows, widths) =>
     `<table class="scope-table pre-inventory-table">` +
     (widths ? `<colgroup>${widths.map((w) => `<col style="width:${w}%">`).join('')}</colgroup>` : '') +
-    `<thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    `<thead><tr>${headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
     rows.map((r) => `<tr>${r.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`).join('') +
     `</tbody></table>`;
   return (
@@ -7809,7 +7809,7 @@ function renderSpeakerSegmentTable(m) {
     if (note) note.textContent = '';
     return;
   }
-  host.innerHTML = `<table class="spk-seg-table"><thead><tr><th>ZAMAN</th><th>METİN</th><th>KONUŞMACI</th><th></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  host.innerHTML = `<table class="spk-seg-table"><thead><tr><th scope="col">ZAMAN</th><th scope="col">METİN</th><th scope="col">KONUŞMACI</th><th scope="col"></th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
   if (note) note.textContent = total > shown ? `${shown}/${total} bölüm gösteriliyor` : `${total} bölüm`;
 }
 
@@ -14284,7 +14284,7 @@ function renderDelilResult(summary, pack, results, fileName) {
     (summary.skipped ? ` · <b>${summary.skipped}</b> ses dışı (atlandı)` : '') +
     `</div>` +
     `<p class="delil-note">Cihaz bilgisi <b>edinme tutanağındaki beyandır</b>; cihaz bu ortamda okunmaz. "Doğrulandı" yalnız SHA-256 özeti tutuyorsa yazılır. <b>Zaten var (atlandı):</b> aynı ses (aynı SHA-256) dosyada vardı; mevcut kayıt ve düzenlemeler korundu, edinme bilgisi varsa ona işlendi.</p>` +
-    `<table class="delil-table"><thead><tr><th>DOSYA</th><th>BEKLENEN SHA-256</th><th>DURUM</th></tr></thead><tbody>${rows}</tbody></table>`;
+    `<table class="delil-table"><thead><tr><th scope="col">DOSYA</th><th scope="col">BEKLENEN SHA-256</th><th scope="col">DURUM</th></tr></thead><tbody>${rows}</tbody></table>`;
   if (typeof dlg.showModal === 'function') dlg.showModal();
   else dlg.setAttribute('open', '');
 }
@@ -16764,7 +16764,7 @@ function paperTable(t, opts = {}) {
           )
           .join('')
       : `<tr><td colspan="${t.headers.length}">${esc(t.empty || '—')}</td></tr>`;
-  return `<table class="${opts.cls || 'paper-table'}">${colgroup}<thead><tr>${t.headers.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<table class="${opts.cls || 'paper-table'}">${colgroup}<thead><tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function setReportColumn(table, key, on) {
   const c = currentCase();
@@ -24431,7 +24431,7 @@ function refreshDeliveryChecklist() {
   const rows = deliveryChecklistRows(c);
   host.innerHTML =
     `<p class="drawer-note">${esc(defaultTextFor('deliveryCheckNote'))}</p>` +
-    `<table class="paper-table delivery-table"><thead><tr>${REPORT_TEXT.deliveryCheckHeaders.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
+    `<table class="paper-table delivery-table"><thead><tr>${REPORT_TEXT.deliveryCheckHeaders.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
     rows
       .map(
         (r) =>
@@ -28549,6 +28549,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.511': {
+    title: 'Tablo başlıkları ve rapor yüzeyi',
+    body:
+      'Rapor önizlemesi, deşifre, kayıt, delil ve teslim tablolarındaki tüm başlıklar artık sütun ilişkisini ekran okuyucuya bildirir (scope="col"). Görünür tasarım değişmez; rapor metinleri ve üç çıktı (HTML/DOCX/UDF) aynı kalır. Rapor araç çubuğu, iskelet, A4 önizleme, bölüm düzenleyici, ayarlar, üst yazı ve teslim yüzeyleri dört genişlikte ölçüldü: taşma ve kırpma yok.'
+  },
   '2.510': {
     title: 'İnceleme dar ekran ve çip durumu',
     body:
