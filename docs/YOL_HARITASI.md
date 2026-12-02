@@ -2,18 +2,19 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.520.**
+yazılır. **Güncel sürüm: v2.521.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.520):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi**,
-> **v2.519 Dosya sekmeleri**, **v2.520 görev akışı ve yönlendirme** tamamlandı
-> (2026-12-02). Her ekranın başında “SIRADAKİ ADIM” kartı var; süreç haritasındaki
-> “ŞİMDİ” kartı aynı kaynaktan beslenir. Akış testi 35/35 yeşil.
+> **DURUM (mevcut v2.521):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi**,
+> **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**
+> tamamlandı (2026-12-02). Sayfa başlıklarındaki “SIRADAKİ ADIM” kartı kaldırıldı;
+> İnceleme ve Rapor düzeni eski hâlinde. Süreç haritasındaki “ŞİMDİ” kartı aynı
+> kaynaktan beslenmeye devam eder. Akış testi 28/28 yeşil.
 > `akis-denetimi --kati` **0 bulgu**; UI denetimi 24 hücre **0 bulgu**.
-> Sıradaki adım **v2.521 regresyon kapısı** (kullanıcı onayına tabi).
+> Sıradaki adım **v2.522 regresyon kapısı** (kullanıcı onayına tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -21,6 +22,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.521 — Sayfa başlığı kartı kaldırıldı (TAMAMLANDI)
+- **Kaldırıldı:** `nextStepCardHtml`, kart yuvaları, çağrılar ve CSS; `.section-intro` eski düzeninde.
+- **Korundu:** `nextStep` durum modeli, süreç “ŞİMDİ” kartı, rapor kapısı tek birincil eylem.
+- **Akış testi:** `tools/akis-akis-testi.mjs` 28/28; kartın çizilmediğini doğrular.
+- **Testler:** 3504 birim + 583 şema; `akis-denetimi --kati` 0; `ui-denetim` 24 hücre 0.
 
 ## v2.520 — Görev akışı ve yönlendirme (TAMAMLANDI)
 - **Sıradaki adım kartı:** `nextStepCardHtml`; Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarında. Metin/hedef/neden `nextStep`ten; `data-next-view` yalnız ekrana bağlantı verir.

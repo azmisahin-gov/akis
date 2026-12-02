@@ -1,4 +1,4 @@
-# Özellikler (v2.520 — mevcut durum)
+# Özellikler (v2.521 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,14 +6,16 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Sayfa başlığı kartı kaldırıldı (v2.521)
+- **Kaldırıldı:** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarındaki “SIRADAKİ ADIM” kartı, yuvaları ve CSS’i. İnceleme ızgarası ve Rapor araç çubuğu eski düzeninde.
+- **Korundu:** `nextStep` durum modeli, süreç haritası “ŞİMDİ” kartı, rapor kapısında gerekçe + tek birincil eylem.
+- **Test:** `akis-akis-testi` 28/28; kartın hiçbir görünümde çizilmediğini doğrular.
+
 ## Görev akışı ve yönlendirme (v2.520)
-- **Sıradaki adım kartı:** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarında “SIRADAKİ ADIM”; metin, hedef ve neden `nextStep(c)`ten gelir (`nextStepCardHtml`).
-- **Yalnız bağlantı:** kart `data-next-view` ile ilgili görünümü açar; form açmaz, veri yazmaz. Hedef ekranda düğme yerine “Bu ekranda” yazar.
 - **Süreç haritası:** “ŞİMDİ” kartı `processHeroHtml` içinde `nextStep`ten beslenir; erken “TAMAM” kaldırıldı.
 - **Rapor kapısı:** gerekçe + tek birincil eylem; düğmesiz boş durum kalmadı.
 - **Dosya oluşturma:** tek form + “Kaydet ve devam et”; künye tamamsa Deliller’e geçer, eksikse alanı söyler.
-- **S0:** karşılama ekranı tek birincil eylemi taşıdığı için ayrı kart çizilmez.
-- **Test:** `akis-akis-testi` 35/35 (S0 → künye → delil → inceleme → rapor → teslim); `birim` 3510.
+- **Not:** Sayfa başlığındaki “SIRADAKİ ADIM” kartı v2.521’de kaldırıldı (düzeni bozuyordu).
 
 ## Dosya sekmeleri ve arayüz düzeltmeleri (v2.519)
 - **Ayarlar:** sekmeler `setHidden` ile kesin ayrılır; Görünüm’de model, Depolama’da model görünmez.

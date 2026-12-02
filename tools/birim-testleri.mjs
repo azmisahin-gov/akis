@@ -147,7 +147,7 @@ const EXPOSE = [
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
-  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'nextStepCardHtml', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
+  'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
@@ -9668,15 +9668,6 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonraki adım: dosya yok', T.nextStep(null).view, 'overview');
   eq('sonraki adım: taslak', T.nextStep(f).view, 'case');
   eq('sonraki adım: künye', T.nextStep(idc).view, 'evidence');
-
-  // v2.520 — "sıradaki adım" kartı TEK kaynaktan (`nextStep`) beslenir.
-  eq('kart: dosya yok → çizilmez', T.nextStepCardHtml(null), '');
-  const cardDraft = T.nextStepCardHtml(f, 'overview');
-  eq('kart: etiket nextStep’ten', cardDraft.includes(T.nextStep(f).label), true);
-  eq('kart: taslak hedefi Dosya', /data-next-view="case"/.test(cardDraft), true);
-  eq('kart: hedef ekranda düğme yok', /data-next-view/.test(T.nextStepCardHtml(f, 'case')), false);
-  eq('kart: hedef ekranda işaret', /ns-here/.test(T.nextStepCardHtml(f, 'case')), true);
-  eq('kart: künye etiketi', T.nextStepCardHtml(idc, 'overview').includes('Delil ekle'), true);
 
   eq('çıktı kapalı: dosya yok', T.exportGateInfo(null).allowed, false);
   eq('çıktı kapalı: hazırlık engeli', T.exportGateInfo(c).allowed, false);

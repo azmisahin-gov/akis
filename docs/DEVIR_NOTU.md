@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.520 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.521 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.521 için sıradaki oturum:** `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §7 (onaya tabi).
+> **v2.522 için sıradaki oturum:** `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §7 (onaya tabi).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -10,8 +10,8 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı ve yönlendirme** tamamlandı.
-> **Sıradaki odak: v2.521 regresyon kapısı** — 24 hücre × klavye × tema ×
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 sayfa başlığı kartının kaldırılması** tamamlandı.
+> **Sıradaki odak: v2.522 regresyon kapısı** — 24 hücre × klavye × tema ×
 > durumlar; kullanıcı onayına tabi.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
@@ -21,10 +21,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.520** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3510 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **35/35** |
+| Sürüm | **v2.521** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3504 birim + 583 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **28/28** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.520** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.521** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -137,6 +137,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.518 | Bilgi mimarisi ve tek ev | Ayarlar sadeleşti; toplu çözümleme İnceleme’de; metinler Rapor’da; notlar Dosya’da; işlem geçmişi durum çubuğunda; örnekler Yardım’da; ray duruma göre; `akis-denetimi` 0 |
 | v2.519 | Dosya sekmeleri ve arayüz düzeltmeleri | Ayarlar sekme sızıntısı bitti; Dosya dokuz bölüm sekmeli; işlem geçmişi boşken nedenini söyler; Yardım örnekleri en üstte; not çekmecesi ferahladı |
 | v2.520 | Görev akışı ve yönlendirme | “SIRADAKİ ADIM” kartı beş başlıkta; süreç “ŞİMDİ” kartı aynı kaynaktan; rapor kapısında tek birincil eylem; `akis-akis-testi` 35/35 |
+| v2.521 | Sayfa başlığı kartı kaldırıldı | İnceleme/Rapor düzeni eski hâlinde; süreç “ŞİMDİ” ve rapor kapısı korundu; `akis-akis-testi` 28/28 |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -253,8 +254,8 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.520 tamamlandı:** “SIRADAKİ ADIM” kartı (beş başlık), süreç “ŞİMDİ” kartı tek kaynak, rapor kapısı tek birincil eylem, `tools/akis-akis-testi.mjs` 35/35.
-2. **Sıradaki iş v2.521 — Regresyon kapısı.** 24 hücre × klavye × tema × durumlar; `akis-denetimi` 0, `ui-denetim` 0, akış testi 35/35, `rapor-tutarlilik` değişmeden; kullanıcı onayı.
+1. **v2.520–v2.521 tamamlandı:** süreç “ŞİMDİ” kartı tek kaynak, rapor kapısı tek birincil eylem; sayfa başlığı kartı kullanıcı geri bildirimiyle kaldırıldı (İnceleme/Rapor düzeni korunur).
+2. **Sıradaki iş v2.522 — Regresyon kapısı.** 24 hücre × klavye × tema × durumlar; `akis-denetimi` 0, `ui-denetim` 0, akış testi 28/28, `rapor-tutarlilik` değişmeden; kullanıcı onayı.
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
 4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
 5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.

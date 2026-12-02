@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.520';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.520';
-import { HELP_HTML } from './help-content.js?v=2.520';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.520';
-import { COMMANDS, commandById } from './commands.js?v=2.520';
-import { createStorage } from './storage/index.js?v=2.520';
-import { createPlatform } from './platform/index.js?v=2.520';
+} from './schema.js?v=2.521';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.521';
+import { HELP_HTML } from './help-content.js?v=2.521';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.521';
+import { COMMANDS, commandById } from './commands.js?v=2.521';
+import { createStorage } from './storage/index.js?v=2.521';
+import { createPlatform } from './platform/index.js?v=2.521';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.520';
+const APP_VERSION = '2.521';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1267,55 +1267,6 @@ function nextStep(c) {
   if (state === 'review') return { view: 'review', label: 'Dinle ve kontrol et', reason: 'Bölümler uzman kontrolü bekliyor.' };
   if (state === 'report') return { view: 'report', label: 'Rapor hazırlığını tamamla', reason: 'Engelleyen eksikler kapatılmalı.' };
   return { view: 'report', label: 'Teslim et veya arşivle', reason: 'Rapor hazır.' };
-}
-// v2.520 — "SIRADAKİ ADIM" kartı. Metin, hedef ve neden TEK kaynaktan
-// (`nextStep`) gelir; kart kendi cümlesini yazmaz. Kart yalnız ekrana
-// BAĞLANTI verir; form açmaz, veri yazmaz.
-function nextStepCardHtml(c, activeView) {
-  if (!c) return '';
-  const step = nextStep(c);
-  const here = step.view === (activeView || '');
-  return (
-    `<div class="next-step" role="note" aria-label="Sıradaki adım">` +
-    `<span class="ns-mark" aria-hidden="true">→</span>` +
-    `<div class="ns-body"><span class="ns-eyebrow">SIRADAKİ ADIM</span>` +
-    `<b>${esc(step.label)}</b><p>${esc(step.reason)}</p></div>` +
-    (here
-      ? `<span class="ns-here">Bu ekranda</span>`
-      : `<button type="button" class="button button-light button-small" data-next-view="${esc(step.view)}">Git →</button>`) +
-    `</div>`
-  );
-}
-const NEXT_STEP_VIEWS = ['overview', 'case', 'evidence', 'review', 'report'];
-// İnceleme görünümünün DOM kabuğu `#view-audio`dur (v2.504); kart kimliği de
-// aynı son eki kullanır.
-const nextStepHostId = (name) => `nextStep-${name === 'review' ? 'audio' : name}`;
-// Kartın evi her görünümün başlığıdır. İnceleme ızgarasını bozmamak için
-// kart `.section-intro` içine eklenir; Rapor başlığı gizli olduğundan
-// (v2.507 tasarımı) kart doğrudan görünümün ilk öğesidir.
-function ensureNextStepHosts() {
-  for (const name of NEXT_STEP_VIEWS) {
-    if ($(`#${nextStepHostId(name)}`)) continue;
-    const viewEl = $(`#view-${name === 'review' ? 'audio' : name}`);
-    if (!viewEl) continue;
-    const host = document.createElement('div');
-    host.id = nextStepHostId(name);
-    host.className = 'next-step-host';
-    const intro = viewEl.querySelector('.section-intro');
-    if (name === 'report' || !intro) viewEl.prepend(host);
-    else intro.appendChild(host);
-  }
-}
-function renderNextStepCards(c) {
-  ensureNextStepHosts();
-  const active = (document.body && document.body.dataset && document.body.dataset.view) || '';
-  for (const name of NEXT_STEP_VIEWS) {
-    const host = $(`#${nextStepHostId(name)}`);
-    if (!host) continue;
-    const html = nextStepCardHtml(c, active);
-    host.innerHTML = html;
-    setHidden(host, !html);
-  }
 }
 // Görünür dosya yoksa boş bir çalışma alanı AÇMAZ (v2.517). Yalnız aktif
 // kimliği görünür dosyaya hizalar; dosya yoksa null kalır.
@@ -2651,8 +2602,6 @@ function switchView(name) {
   }
   if (name === 'evidence') renderEvidencePage();
   if (name === 'review') renderReviewPage(wantTab);
-  // Kart, hedef ekranda düğme yerine "Bu ekranda" gösterir (v2.520).
-  renderNextStepCards(currentCase());
   // Bekleyen özet tazelemesi görünüm değişiminde beklemeden çalışır.
   flushOverviewRefresh();
 }
@@ -4870,7 +4819,6 @@ function renderOverview() {
   renderStatusBar();
   refreshNotebookBadge();
   renderShellGates(c);
-  renderNextStepCards(c);
   const activeView = (document.body && document.body.dataset && document.body.dataset.view) || 'overview';
   applyStateTitle(activeView);
   if (!c) {
@@ -29425,6 +29373,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.521': {
+    title: 'Sayfa başlığı kartı kaldırıldı',
+    body:
+      'Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarındaki “SIRADAKİ ADIM” kartı kaldırıldı; İnceleme ve Rapor sayfalarının düzeni yeniden eski hâlinde. Süreç haritasındaki “ŞİMDİ” kartı sıradaki adımı göstermeye devam eder. “Kaydet ve devam et”, rapor kapısı ve durum kapıları korunur. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.520': {
     title: 'Sıradaki adım her ekranda',
     body:

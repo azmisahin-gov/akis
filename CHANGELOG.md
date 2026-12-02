@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.520.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.521.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.521 — Sayfa başlığı kartı kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Özet, Dosya, Deliller, İnceleme ve Rapor başlıklarındaki **“SIRADAKİ ADIM” kartı kaldırıldı.** Kart özellikle **İnceleme** ve **Rapor** sayfalarının düzenini bozuyordu; sayfalar yeniden eski hâlinde. **Süreç haritasındaki “ŞİMDİ” kartı** sıradaki adımı göstermeye devam eder. **“Kaydet ve devam et”**, rapor kapısı ve durum kapıları korunur. Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **Kaldırılan:** `nextStepCardHtml`, kart yuvaları, `renderNextStepCards` çağrıları ve karta ait CSS. `.section-intro` eski flex düzenine döndü; İnceleme ızgarası ve Rapor araç çubuğu etkilenmez.
+- **Korunan:** `nextStep` durum modeli, süreç haritası “ŞİMDİ” kartının aynı kaynaktan beslenmesi, rapor kapısında gerekçe + tek birincil eylem, `data-next-view` ile yalnız ekrana bağlantı.
+- **Test:** `tools/akis-akis-testi.mjs` kart beklemeden akışı yürütür (S0 → künye → delil → inceleme → rapor → teslim) ve kartın hiçbir görünümde çizilmediğini doğrular. **28 kontrol yeşil.**
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js`.
+- **Testler:** **3504 birim + 583 şema** yeşil; akış testi **28/28**; `akis-denetimi --kati` **0 bulgu**; `ui-denetim` 24 hücre **0 bulgu**.
 
 ## v2.520 — Görev akışı ve yönlendirme
 

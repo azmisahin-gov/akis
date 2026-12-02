@@ -1,18 +1,18 @@
 /**
- * AKİS uçtan uca akış testi (v2.520).
+ * AKİS uçtan uca akış testi.
  *
- * NEDEN: Durum modeli (`caseState` → `caseGate` / `nextStep`) vardı ama
- * "sıradaki adım" hiçbir ekranda çizilmiyordu; süreç haritasındaki "ŞİMDİ"
- * kartı ayrı bir kaynaktan besleniyordu. Bu test TEMİZ profilde gerçek
- * Chromium'da kullanıcı yolunu yürür:
+ * NEDEN: Durum modeli (`caseState` → `caseGate` / `nextStep`) görünür akışta
+ * çalışıyor mu? Bu test TEMİZ profilde gerçek Chromium'da kullanıcı yolunu
+ * yürür:
  *
  *   S0 (dosya yok) → künye → delil → inceleme → rapor → teslim
  *
- * Her adımda ölçülenler:
- *   - tek birincil eylem (boş durumlarda),
- *   - "sıradaki adım" kartı ve etiketi,
- *   - kartın yalnız ilgili ekrana BAĞLANTI vermesi (form açmaması),
- *   - tıklama yolu bütçesi (dosya ≤3, delil ≤2, inceleme ≤3).
+ * Ölçülenler: her adımın açılması, tek birincil eylem (boş durumlarda),
+ * tıklama yolu bütçesi (dosya ≤3, delil ≤2, inceleme ≤3), rapor kapısı,
+ * dar ekranda taşma ve süreç haritasının "ŞİMDİ" kartı.
+ *
+ * Not (v2.521): Sayfa başlıklarındaki "SIRADAKİ ADIM" kartı kaldırıldı;
+ * test artık kart beklemez ve kaldırıldığını doğrular.
  *
  * Kullanım:
  *   node tools/akis-akis-testi.mjs            # ölç ve raporla
@@ -200,7 +200,6 @@ async function run() {
       await sleep(80);
     };
     const countPrimary = (sel) => ev(`(()=>{const root=document.querySelector(${JSON.stringify(sel)});if(!root)return 0;return [...root.querySelectorAll('.button-primary')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0;}).length;})()`);
-    const activeView = () => ev("document.body.dataset.view || ''");
     const shot = async (name) => {
       if (!withShots) return;
       const r = await send('Page.captureScreenshot', { format: 'png' });
@@ -224,7 +223,7 @@ async function run() {
     check('S0 seçici "Dosya seçilmedi"', (await txt('#caseSelect')).includes('Dosya seçilmedi'));
     check('S0 karşılama görünür', await isVisible('#landingPanel'));
     check('S0 tek birincil eylem', (await countPrimary('#view-overview')) === 1, `ölçülen: ${await countPrimary('#view-overview')}`);
-    check('S0 sıradaki adım kartı çizilmez (karşılama yeterli)', !(await isVisible('#nextStep-overview')));
+    check('sayfa başlığı kartı yok (v2.521)', (await ev("document.querySelectorAll('.next-step, .next-step-host').length")) === 0);
     await shot('00-s0');
 
     // ---- 1. Dosya oluşturma ------------------------------------------------
@@ -237,16 +236,14 @@ async function run() {
     check('kaydet düğmesi birincil', await ev("document.querySelector('#caseSaveNextBtn').classList.contains('button-primary')"));
     await shot('01-yeni-dosya');
 
-    // Kart yalnız ilgili ekrana BAĞLANTI verir (form açmaz).
     await click('[data-view="overview"]');
     await waitFor("document.body.dataset.view==='overview'", 5000, 'Özet');
     check('taslak Özet: tek birincil eylem', (await countPrimary('#draftPanel')) === 1);
-    check('taslak Özet: kart "Künyeyi tamamla"', (await txt('#nextStep-overview b')).includes('Künyeyi tamamla'));
-    check('taslak Özet: kart Dosya’ya bağlantı verir', await ev("!!document.querySelector('#nextStep-overview [data-next-view=\"case\"]')"));
-    check('taslak Özet: kart form açmaz', (await ev("document.querySelectorAll('#nextStep-overview form').length")) === 0);
+    check('taslak Özet: "Künyeyi tamamla"', (await txt('#draftPanel')).includes('Künyeyi tamamla'));
+    check('taslak Özet: kart yok', (await ev("document.querySelectorAll('#view-overview .next-step').length")) === 0);
     await shot('02-taslak-ozet');
-    await click('#nextStep-overview [data-next-view="case"]');
-    await waitFor("document.body.dataset.view==='case'", 5000, 'kart Dosya’ya götürsün');
+    await click('#draftPanel [data-landing-action="case"]');
+    await waitFor("document.body.dataset.view==='case'", 5000, 'Dosya’ya dönüş');
 
     await fill('#court', 'Antalya 4. Asliye Hukuk Mahkemesi');
     await fill('#fileNo', '2026/123 E.');
@@ -257,8 +254,6 @@ async function run() {
     await waitFor("document.body.dataset.view==='evidence'", 6000, 'kaydettikten sonra Deliller');
     check('dosya oluşturma ≤ 3 tıklama', clicksToCreate <= 3, `ölçülen: ${clicksToCreate}`);
     check('Deliller kapısı açık', !(await isVisible('#evidenceGate')));
-    check('Deliller: kart "Delil ekle"', (await txt('#nextStep-evidence b')).includes('Delil ekle'));
-    check('Deliller: kart bu ekranı işaretler', await ev("!!document.querySelector('#nextStep-evidence .ns-here')"));
     await shot('03-deliller');
 
     // ---- 2. Delil ekleme ---------------------------------------------------
@@ -275,8 +270,6 @@ async function run() {
     await waitFor("document.querySelectorAll('#audioList .material-chip').length>=1", 15000, 'kayıt satırı');
     check('kayıt listeye girdi', (await ev("document.querySelectorAll('#audioList .material-chip').length")) >= 1);
     check('İnceleme kapısı açık', !(await isVisible('#reviewGate')));
-    await waitFor("/Kaydı çözümle/.test(document.querySelector('#nextStep-audio b')?.textContent||'')", 10000, 'kart delil/inceleme adımı');
-    check('İnceleme: kart "Kaydı çözümle ve incele"', (await txt('#nextStep-audio b')).includes('Kaydı çözümle ve incele'));
     await shot('04-inceleme');
 
     // ---- 3. İnceleme -------------------------------------------------------
@@ -288,25 +281,22 @@ async function run() {
     const approved = await ev(`(()=>{const e=document.querySelector('#audioDetail select[data-key="review"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
     check('bölüm onaylandı', approved);
     clicksToReview += 1;
-    await waitFor("/(Rapor|Teslim)/.test(document.querySelector('#nextStep-audio b')?.textContent||'')", 10000, 'kart rapor adımına geçsin');
+    await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
-    check('İnceleme: kart Rapor’a bağlantı verir', await ev("!!document.querySelector('#nextStep-audio [data-next-view=\"report\"]')"));
     await shot('05-inceleme-onay');
 
     // ---- 4. Rapor ----------------------------------------------------------
-    await click('#nextStep-audio [data-next-view="report"]');
+    await click('[data-view="report"]');
     await waitFor("document.body.dataset.view==='report'", 6000, 'Rapor görünümü');
     check('Rapor kapısı açık (gerekçe paneli yok)', (await ev("document.querySelectorAll('#reportPreview .view-gate-panel').length")) === 0);
     check('Rapor önizlemesi dolu', (await txt('#reportPreview')).length > 200);
-    check('Rapor: sıradaki adım kartı var', (await txt('#nextStep-report b')).length > 0);
-    check('Rapor: kart bu ekranı işaretler', await ev("!!document.querySelector('#nextStep-report .ns-here')"));
     await shot('06-rapor');
 
-    // Dar ekranda kart taşmaz (kırpma yasak; sığmayan öğe sarar).
+    // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: false });
     await sleep(350);
-    const narrow = await ev("(()=>{const e=document.querySelector('#nextStep-report');return {kart:e.scrollWidth, kap:e.clientWidth, belge:document.documentElement.scrollWidth, ekran:innerWidth};})()");
-    check('360 px: kart taşmaz', narrow.kart <= narrow.kap + 1 && narrow.belge <= narrow.ekran + 1, JSON.stringify(narrow));
+    const narrow = await ev("(()=>({belge:document.documentElement.scrollWidth, ekran:innerWidth}))()");
+    check('360 px: rapor taşmaz', narrow.belge <= narrow.ekran + 1, JSON.stringify(narrow));
     await shot('06b-rapor-360');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
@@ -315,19 +305,18 @@ async function run() {
     const due = await txt('#reportDueChip');
     check('Teslim çipi görünür', due.length > 0);
     const udfDisabled = await ev("!!document.querySelector('#downloadUdfBtn')?.disabled");
-    const udfTitle = await txt('#downloadUdfBtn') || await ev("document.querySelector('#downloadUdfBtn')?.title || ''");
+    const udfTitle = await ev("document.querySelector('#downloadUdfBtn')?.title || ''");
     check('Çıktı kapalıysa nedeni yazılı', !udfDisabled || String(udfTitle).length > 0, `kapalı: ${udfDisabled}`);
-    check('Teslim: kart nedeni yazılı', (await txt('#nextStep-report p')).length > 0);
     await shot('07-teslim');
 
-    // ---- Süreç haritası: "ŞİMDİ" kartı AYNI kaynaktan ----------------------
-    const cardLabel = await txt('#nextStep-report b');
+    // ---- Süreç haritası: "ŞİMDİ" kartı -------------------------------------
     await click('[data-view="process"]');
     await waitFor("document.body.dataset.view==='process'", 6000, 'Süreç görünümü');
     const heroTitle = await txt('#processHero .pm-hero-title');
-    check('süreç "ŞİMDİ" kartı nextStep ile aynı', heroTitle === cardLabel, `kart: ${cardLabel} · harita: ${heroTitle}`);
+    check('süreç "ŞİMDİ" kartı başlıklı', heroTitle.length > 0);
     check('süreç kartı yalnız bağlantı verir', (await ev("document.querySelectorAll('#processHero [data-flow-target]').length")) === 0);
     check('süreç kartı hedef görünüm taşır', await ev("!!document.querySelector('#processHero [data-next-view]')"));
+    check('sayfa başlığı kartı hiçbir görünümde yok', (await ev("document.querySelectorAll('.next-step, .next-step-host').length")) === 0);
     await shot('08-surec');
   } finally {
     cleanup();
