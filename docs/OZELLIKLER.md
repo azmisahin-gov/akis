@@ -1,10 +1,17 @@
-# Özellikler (v2.540 — mevcut durum)
+# Özellikler (v2.541 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uzun kayıtta bellek ve paket sınırı (v2.541)
+- **WAV:** `wavFormatFromHeader` + `pcmPeaksInto`; 4 MB blok, tam çözme yok.
+- **Sıkıştırılmış:** 15 dk / 120 MB üstünde dalga formu atlanır; oynatıcı çalışır.
+- **Paket:** mobil 400 MB / masaüstü 1,5 GB üstünde açık uyarı; JSZip hatası bildirilir.
+- **Sınır:** veri/rapor/üç çıktı değişmez.
+- **Test:** birim 3569; akış 63/63; `ui-denetim --kati` 96 hücre 0.
 
 ## Çevrimdışı, kalıcı depolama ve dinleme oturumu (v2.540)
 - **PWA:** `manifest.json` + 192/512 ikon + `service-worker.js`; çevrimdışı açılış.

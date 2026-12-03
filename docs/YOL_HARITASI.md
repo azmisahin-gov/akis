@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.540.**
+yazılır. **Güncel sürüm: v2.541.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.540):** **v2.517–v2.539** tamamlandı; **v2.540 çevrimdışı/kalıcılık/dinleme** (2026-12-03):
-> PWA + service worker, `storage.persist()`, Wake Lock/Media Session; çevrimdışı açılış.
+> **DURUM (mevcut v2.541):** **v2.517–v2.540** tamamlandı; **v2.541 uzun kayıt/paket sınırı** (2026-12-03):
+> WAV blok blok okunur; sıkıştırılmış uzun kayıtta dalga atlanır; paket boyutu uyarısı.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **63/63**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.541 bellek/akış** (parçalı dalga formu, akışlı paket açma).
+> Sıradaki aday **v2.542 gerçek cihaz doğrulaması ve kalan uyum denetimi**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.541 — Uzun kayıtta bellek ve paket sınırı (TAMAMLANDI)
+- **WAV:** blok blok tepe hesabı; tam dosya çözülmez.
+- **Sıkıştırılmış:** 15 dk / 120 MB üstünde dalga atlanır, oynatıcı çalışır.
+- **Paket:** mobil 400 MB / masaüstü 1,5 GB üstü açık uyarı.
+- **Test:** birim 3569; akış 63/63; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.540 — Çevrimdışı, kalıcı depolama ve dinleme oturumu (TAMAMLANDI)
 - **PWA:** manifest + ikonlar + service worker; çevrimdışı kabuk.

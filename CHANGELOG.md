@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.540.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.541.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.541 — Uzun kayıtta bellek ve paket sınırı
+
+**KULLANICI NE GÖRECEK:** **Uzun kayıtlarda dalga formu artık belleği şişirmiyor.** WAV dosyaları blok blok okunur; tam dosya çözülmez. MP3/M4A gibi sıkıştırılmış kayıtlarda **15 dakikadan uzun veya 120 MB’tan büyük** dosyalarda dalga formu atlanır; oynatıcı ve bölüm sınırları çalışmaya devam eder. **Çok büyük delil paketleri** (mobilde 400 MB, masaüstünde 1,5 GB üstü) belleğe alınmadan önce açık uyarıyla durdurulur. Veri, rapor metni ve üç çıktı değişmez.
+
+- **WAV:** `wavFormatFromHeader` + `pcmPeaksInto` + `computeWavPeaks`; 4 MB blok, tek blok bellekte.
+- **Sıkıştırılmış:** 15 dk / 120 MB sınırı; aşılırsa dalga formu notu, oynatıcı çalışır.
+- **Paket:** `packSizeLimit` / `packSizeGuard`; JSZip hatası açık mesajla bildirilir.
+- **Test:** birim **3569**; akış **63/63**; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı (HTML/DOCX/UDF).
 
 ## v2.540 — Çevrimdışı, kalıcı depolama ve dinleme oturumu
 

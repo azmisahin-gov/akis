@@ -95,6 +95,7 @@ const EXPOSE = [
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'fmtBytesShort',
+  'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
   'sanitizeForStorage', 'showSaveFailureBanner', 'hideSaveFailureBanner',
   'VERSION_NOTICES', 'maybeShowVersionNotice', 'APP_VERSION',
@@ -9953,6 +9954,42 @@ console.log('\n[224] Kaynak özeti boş durumu (v2.523)');
   eq('boş kaynak özeti yönlendirir', /Henüz kaynak yok/.test(sum), true);
   c.materials = [{ id: 'm1', name: 'a.wav', segments: [] }];
   eq('kaynak varken yönlendirme kalkar', /Henüz kaynak yok/.test(T.sourceSummaryHtml(c)), false);
+}
+console.log('\n[226] WAV dalga formu ve paket sınırı (v2.541)');
+{
+  const buf = new ArrayBuffer(44 + 8);
+  const v = new DataView(buf);
+  const put = (o, str) => {
+    for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i));
+  };
+  put(0, 'RIFF');
+  v.setUint32(4, 36 + 8, true);
+  put(8, 'WAVE');
+  put(12, 'fmt ');
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true);
+  v.setUint32(28, 16000, true);
+  v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true);
+  put(36, 'data');
+  v.setUint32(40, 8, true);
+  v.setInt16(44, 1000, true);
+  v.setInt16(46, -2000, true);
+  v.setInt16(48, 3000, true);
+  v.setInt16(50, -4000, true);
+  const fmt = T.wavFormatFromHeader(new Uint8Array(buf));
+  eq('WAV başlığı okunur', !!fmt && fmt.channels === 1 && fmt.bitsPerSample === 16 && fmt.dataSize === 8, true);
+  eq('WAV olmayan başlık null', T.wavFormatFromHeader(new Uint8Array(44)), null);
+  const peaks = new Float32Array(2);
+  T.pcmPeaksInto(new DataView(buf, 44), fmt, 0, 4, 4, 2, peaks);
+  eq('WAV tepe 1 (1000/-2000)', peaks[0] > 0.06 && peaks[0] < 0.07, true);
+  eq('WAV tepe 2 (3000/-4000)', peaks[1] > 0.12 && peaks[1] < 0.13, true);
+  const streamed = await T.computeWavPeaks(new Blob([buf]), 2);
+  eq('WAV blok blok okunur', !!streamed && streamed.length === 2, true);
+  eq('paket sınırı mobil', T.packSizeLimit(true), 400 * 1024 * 1024);
+  eq('paket sınırı masaüstü', T.packSizeLimit(false), 1.5 * 1024 * 1024 * 1024);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

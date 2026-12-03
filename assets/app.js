@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.540';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.540';
-import { HELP_HTML } from './help-content.js?v=2.540';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.540';
-import { COMMANDS, commandById } from './commands.js?v=2.540';
-import { createStorage } from './storage/index.js?v=2.540';
-import { createPlatform } from './platform/index.js?v=2.540';
-import { iconSvg } from './icons.js?v=2.540';
+} from './schema.js?v=2.541';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.541';
+import { HELP_HTML } from './help-content.js?v=2.541';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.541';
+import { COMMANDS, commandById } from './commands.js?v=2.541';
+import { createStorage } from './storage/index.js?v=2.541';
+import { createPlatform } from './platform/index.js?v=2.541';
+import { iconSvg } from './icons.js?v=2.541';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.540';
+const APP_VERSION = '2.541';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6466,6 +6466,118 @@ function renderDelilInventory() {
     `<ul class="di-tree" id="invTree"></ul>`;
   renderInvTree();
 }
+// v2.541 — UZUN KAYITTA DALGA FORMU: WAV blok blok okunur; tam dosya
+// çözülmez. Sıkıştırılmış biçimlerde (MP3/M4A) tam çözme yalnız kısa
+// kayıtlarda yapılır; uzun kayıtta dalga formu atlanır ve kullanıcıya yazılır.
+const MAX_DECODE_SECONDS = 15 * 60;
+const MAX_DECODE_BYTES = 120 * 1024 * 1024;
+const WAV_HEADER_BYTES = 1024 * 1024;
+const PEAK_CHUNK_BYTES = 4 * 1024 * 1024;
+
+function wavFormatFromHeader(bytes) {
+  if (!bytes || bytes.length < 44) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const tag = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  if (tag(0) !== 'RIFF' || tag(8) !== 'WAVE') return null;
+  let off = 12;
+  let fmt = null;
+  while (off + 8 <= bytes.length) {
+    const id = tag(off);
+    const size = view.getUint32(off + 4, true);
+    if (id === 'fmt ' && size >= 16) {
+      fmt = {
+        audioFormat: view.getUint16(off + 8, true),
+        channels: view.getUint16(off + 10, true),
+        sampleRate: view.getUint32(off + 12, true),
+        blockAlign: view.getUint16(off + 20, true),
+        bitsPerSample: view.getUint16(off + 22, true)
+      };
+      if (fmt.audioFormat === 0xfffe && size >= 40) fmt.audioFormat = view.getUint16(off + 32, true);
+    }
+    if (id === 'data') {
+      if (!fmt) return null;
+      return { ...fmt, dataOffset: off + 8, dataSize: size };
+    }
+    off += 8 + size + (size % 2);
+  }
+  return null;
+}
+
+function pcmPeaksInto(view, fmt, frameStart, frameCount, totalFrames, buckets, peaks) {
+  const block = fmt.blockAlign;
+  const bps = fmt.bitsPerSample;
+  const ch = fmt.channels;
+  const bytesPerSample = bps / 8;
+  if (!block || !ch || !bytesPerSample || !(totalFrames > 0)) return;
+  for (let f = 0; f < frameCount; f++) {
+    let max = 0;
+    const base = f * block;
+    for (let c = 0; c < ch; c++) {
+      const off = base + c * bytesPerSample;
+      let v = 0;
+      if (fmt.audioFormat === 3) {
+        v = bps === 64 ? view.getFloat64(off, true) : view.getFloat32(off, true);
+      } else if (bps === 8) {
+        v = (view.getUint8(off) - 128) / 128;
+      } else if (bps === 16) {
+        v = view.getInt16(off, true) / 32768;
+      } else if (bps === 24) {
+        const b0 = view.getUint8(off);
+        const b1 = view.getUint8(off + 1);
+        const b2 = view.getInt8(off + 2);
+        v = ((b2 << 16) | (b1 << 8) | b0) / 8388608;
+      } else if (bps === 32) {
+        v = view.getInt32(off, true) / 2147483648;
+      } else {
+        continue;
+      }
+      const a = Math.abs(v);
+      if (a > max) max = a;
+    }
+    const b = Math.min(buckets - 1, Math.floor(((frameStart + f) / totalFrames) * buckets));
+    if (max > peaks[b]) peaks[b] = max;
+  }
+}
+
+async function computeWavPeaks(blob, buckets) {
+  if (!blob || !blob.size) return null;
+  let head;
+  try {
+    head = new Uint8Array(await blob.slice(0, WAV_HEADER_BYTES).arrayBuffer());
+  } catch (e) {
+    return null;
+  }
+  const fmt = wavFormatFromHeader(head);
+  if (!fmt || !fmt.blockAlign || !fmt.channels) return null;
+  if (fmt.dataOffset >= blob.size) return null;
+  let dataSize = fmt.dataSize;
+  if (!dataSize || fmt.dataOffset + dataSize > blob.size) dataSize = blob.size - fmt.dataOffset;
+  const totalFrames = Math.floor(dataSize / fmt.blockAlign);
+  if (!(totalFrames > 0)) return null;
+  const peaks = new Float32Array(buckets);
+  const framesPerChunk = Math.max(1, Math.floor(PEAK_CHUNK_BYTES / fmt.blockAlign));
+  for (let frame = 0; frame < totalFrames; frame += framesPerChunk) {
+    const count = Math.min(framesPerChunk, totalFrames - frame);
+    const start = fmt.dataOffset + frame * fmt.blockAlign;
+    const buf = await blob.slice(start, start + count * fmt.blockAlign).arrayBuffer();
+    pcmPeaksInto(new DataView(buf), fmt, frame, count, totalFrames, buckets, peaks);
+  }
+  return peaks;
+}
+
+async function computePeaksSafe(blob, buckets, m) {
+  const wav = await computeWavPeaks(blob, buckets);
+  if (wav) return wav;
+  const dur = Number(m && m.duration) || 0;
+  if (dur > MAX_DECODE_SECONDS || blob.size > MAX_DECODE_BYTES) {
+    if (m && m.id) peaksSkipped.add(m.id);
+    return null;
+  }
+  const pk = await computePeaks(blob, buckets);
+  if (!pk && m && m.id) peaksSkipped.add(m.id);
+  return pk;
+}
+
 // Waveform rendering. Peaks are computed once per material and cached on the
 // material object, so re-rendering the list does not re-decode the audio.
 // Segment boundaries are drawn on top so the expert can see which part of the
@@ -6520,6 +6632,18 @@ function drawWave(canvas, peaks, m) {
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   if (!peaks || !peaks.length) {
+    if (m && peaksSkipped.has(m.id)) {
+      ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
+      ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = themeVar('--ink-3', '#93a0ad');
+      ctx.font = '12px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText('Dalga formu hesaplanmadı — uzun/desteklenmeyen kayıt.', w / 2, h / 2 - 4);
+      ctx.fillText('Oynatıcı ve bölüm sınırları çalışır.', w / 2, h / 2 + 14);
+      ctx.textAlign = 'start';
+      canvas.setAttribute('aria-label', 'Ses dalga formu — bu kayıt için hesaplanmadı');
+      return;
+    }
     ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
     ctx.fillRect(0, h / 2 - 1, w, 2);
     return;
@@ -6771,6 +6895,8 @@ async function toggleSpectrogram(m) {
 }
 
 const peakCache = new Map();
+// v2.541 — Dalga formu hesaplanamayan (uzun/desteklenmeyen) kayıtlar.
+const peaksSkipped = new Set();
 // ---- Sessizlik/boşluk ölçümü (NLP öncesi sinyal katmanı) ----
 // Bir zaman aralığında konuşma olup olmadığını ölçer. Uydurma yoktur: RMS
 // tabanlı bir ölçüm yapılır ve uzmana yalnızca "bu bölümün büyük kısmı sessiz"
@@ -6995,7 +7121,7 @@ function attachWave(card, m, url) {
   } else if (url) {
     getAudioBlob(currentCase(), m).then((blob) => {
       if (!blob) return;
-      return computePeaks(blob, 1200).then((pk) => {
+      return computePeaksSafe(blob, 1200, m).then((pk) => {
         if (pk) peakCache.set(m.id, pk);
         paint();
       });
@@ -12420,7 +12546,11 @@ function drawZoomWave(canvas, peaks, m, index) {
   if (!s || !peaks || !dur) {
     ctx.fillStyle = themeVar('--ink-3', '#93a0ad');
     ctx.font = '11px Segoe UI';
-    ctx.fillText('Yakınlaştırma için bölüm ve dalga verisi gerekir.', 8, 34);
+    const msg = m && peaksSkipped.has(m.id)
+      ? 'Dalga formu bu kayıt için hesaplanmadı.'
+      : 'Yakınlaştırma için bölüm ve dalga verisi gerekir.';
+    ctx.fillText(msg, 8, 34);
+    canvas.setAttribute('aria-label', msg);
     return;
   }
   const v = zoomView(m, index);
@@ -15259,13 +15389,30 @@ async function importDelilPack(file, opts = {}) {
 }
 // Delil paketi (v2.208): delil.json + ses dosyaları. Tarayıcı cihazı görmez;
 // yalnız hash doğrular. Uyuşmazlıkta sessizce "doğrulandı" denmez.
+// v2.541 — Paket boyutu: belleğe tamamı alınmadan önce cihaz sınırı.
+function packSizeLimit(mobile) {
+  return mobile ? 400 * 1024 * 1024 : 1.5 * 1024 * 1024 * 1024;
+}
+function packSizeGuard(file) {
+  const mobile = typeof matchMedia === 'function' && matchMedia('(max-width: 640px)').matches;
+  const limit = packSizeLimit(mobile);
+  if (!file || !(Number(file.size) > limit)) return '';
+  return `Paket çok büyük (${fmtBytes(file.size)}). Bu cihazda belleğe sığmaz; masaüstünde açın veya ses dosyalarını ayrı yükleyin.`;
+}
 async function importDelilPackRun(file, opts = {}) {
   if (!window.JSZip) throw new Error('Delil paketi açma bileşeni yüklenemedi. Sayfayı yenileyin.');
   const c = currentCase();
   if (!c) return;
+  const sizeGuard = packSizeGuard(file);
+  if (sizeGuard) throw new Error(sizeGuard);
   delilProgressSet('Paket açılıyor…', 0, 0, file && file.name);
   await delilPaint();
-  const zip = await JSZip.loadAsync(file);
+  let zip;
+  try {
+    zip = await JSZip.loadAsync(file);
+  } catch (e) {
+    throw new Error('Paket açılamadı. Dosya bozuk veya bu cihaz için çok büyük. ' + (e && e.message ? e.message : ''));
+  }
   const names = Object.keys(zip.files).filter((n) => !zip.files[n].dir);
   delilProgressSet('Paket içeriği okunuyor…', 0, 0, `${names.length} dosya`);
   await delilPaint();
@@ -30362,6 +30509,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.541': {
+    title: 'Uzun kayıtta bellek ve paket sınırı',
+    body:
+      'Uzun kayıtlarda dalga formu artık belleği şişirmiyor: WAV dosyaları blok blok okunur, tam dosya çözülmez. MP3/M4A gibi sıkıştırılmış kayıtlarda 15 dakikadan uzun veya 120 MB’tan büyük dosyalarda dalga formu atlanır; oynatıcı ve bölüm sınırları çalışmaya devam eder. Çok büyük delil paketleri (mobilde 400 MB, masaüstünde 1,5 GB üstü) belleğe alınmadan önce açık uyarıyla durdurulur. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.540': {
     title: 'Çevrimdışı, kalıcı depolama ve dinleme oturumu',
     body:
