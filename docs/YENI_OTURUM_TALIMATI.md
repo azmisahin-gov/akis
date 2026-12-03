@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.536
+# Yeni Oturum Talimatı — v2.537
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-02):** v2.517–v2.535 tamamlandı. Sıradaki **aday**: **v2.536 — kullanıcı geri bildirimi / son uyum denetimi**.
-> Kullanıcı v2.536 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-03):** v2.517–v2.536 tamamlandı. Sıradaki **aday**: **v2.537 — gezinme kabuğu**.
+> Kullanıcı v2.537 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -19,19 +19,19 @@ bash tools/test.sh
 node tools/akis-akis-testi.mjs
 node tools/akis-denetimi.mjs --kati
 node tools/ui-denetim.mjs --statik
-node tools/ui-denetim.mjs --kati    # 64 hücre + dikey metin
+node tools/ui-denetim.mjs --kati    # 96 hücre (6 genişlik)
 git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.535**.
+Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.536**.
 
-## 3. v2.536 kapsamı (onaya tabi)
+## 3. v2.537 kapsamı (onaya tabi)
 
-- **Kullanıcı geri bildirimi:** yeni ekran/akış/belge sorunu varsa önce kıran test.
-- **Son uyum denetimi:** uyum matrisindeki kalan 2 kısmi (sicil doğrulaması, delil değerlendirme sınırı) ve 6 uygulama dışı maddeyi gözden geçir.
-- **UDF/DOCX görsel kontrol:** UDF aralık ve punto hizası gerçek UYAP editöründe doğrulanmalı; sayfa kırılımı birebir beklenmez.
-- **Kapı:** `ui-denetim --kati` 64 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
+- **Gezinme kabuğu:** `#/dosya`, `#/inceleme/sorular` gibi hash rota; `pushState`/`popstate`; geri/ileri; yenilemede son görünüm.
+- **Mobil alt menü:** aktif öğe etiketi veya “Daha” sayfası; 44 px hedef korunur.
+- **Kabul:** altı görünüm hash ile açılır; geri/ileri doğru; yenileme yeri korur; bilinmeyen rota Özet’e düşer ve sessiz kalmaz.
+- **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
 
@@ -42,7 +42,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.535’te kapanan işler
+## 5. v2.520–v2.536’da kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -57,6 +57,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --
 - **Uyum matrisi (v2.530):** 32 ilke; 24 karşılanıyor, 2 kısmi, 6 uygulama dışı.
 - **Yazılar merkezi (v2.534):** 10 satır tek listede; Dosya başlığından açılır.
 - **UDF tipografi (v2.535):** SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
+- **Mobil yerleşim (v2.536):** iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; 96 hücre.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 39 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

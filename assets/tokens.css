@@ -28,6 +28,7 @@
   --fs-xl: 20px;    /* sayfa başlığı */
   --fs-2xl: 25px;   /* kapak başlığı */
   --fs-3xl: 30px;   /* büyük sayı (KPI) */
+  --fs-input: 16px; /* mobil giriş tabanı: iOS odakta yakınlaştırmaz */
   --fs-mono: 14px;  /* zaman kodu */
   /* İkon glifleri metin değildir; ölçekten ayrı tutulur. */
   --icon-sm: 16px;

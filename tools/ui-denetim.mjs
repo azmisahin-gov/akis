@@ -8,7 +8,7 @@
  *   1. STATİK  — index.html / app.js / CSS üzerinde erişilebilirlik ve
  *                düzen kuralları (yinelenen id, etiketsiz alan, çift komut,
  *                kırpma üreten `overflow:hidden`, `scrollIntoView`, bütçeler).
- *   2. TARAYICI — gerçek Chromium'da 1440/1024/720/360 genişliklerinde her
+ *   2. TARAYICI — gerçek Chromium'da 1440/1024/720/414/390/360 genişliklerinde her
  *                görünüm: yatay taşma, sessiz kırpma, ekran dışına taşan
  *                düğme, küçük dokunma hedefi; klavye sırası ve odak; diyalog
  *                odak tuzağı; erişilebilir adlar.
@@ -40,6 +40,8 @@ const WIDTHS = [
   { w: 1440, h: 900 },
   { w: 1024, h: 768 },
   { w: 720, h: 900 },
+  { w: 414, h: 896 },
+  { w: 390, h: 844 },
   { w: 360, h: 800 }
 ];
 const SEVERITY = { E: 'Engelleyen', U: 'Uzman', İ: 'İyileştirme' };
@@ -56,7 +58,7 @@ if (args.includes('--yardim') || args.includes('-h')) {
   --kati          tools/ui-denetim-taban.json dışında yeni bulgu varsa çıkış 1
   --yardim        Bu metin
 
-Genişlikler: 1440x900, 1024x768, 720x900, 360x800.
+Genişlikler: 1440x900, 1024x768, 720x900, 414x896, 390x844, 360x800.
 Ortam: CHROMIUM_PATH ile tarayıcı yolu verilebilir.`);
   process.exit(0);
 }
@@ -408,6 +410,7 @@ const MEASURE_JS = `(() => {
     for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
       if (p.getAttribute('aria-hidden') === 'true') return false;
       if (p.tagName === 'DIALOG' && !p.hasAttribute('open')) return false;
+      if (p.tagName === 'DETAILS' && !p.hasAttribute('open') && !el.matches('summary')) return false;
       if (p.hasAttribute('hidden')) return false;
     }
     const cs = getComputedStyle(el);
@@ -425,6 +428,7 @@ const MEASURE_JS = `(() => {
     docOverflowX: Math.max(0, document.documentElement.scrollWidth - vw),
     bodyOverflowX: Math.max(0, document.body.scrollWidth - vw),
     clipped: [], truncated: [], offscreen: [], smallTargets: [], narrowText: [],
+    innerOffscreen: [], smallTouch44: [], smallFonts: [], navBlank: [],
     tinyText: 0, controls: 0, thNoScope: 0, compactTargets: 0,
     viewScroll: active ? { sh: active.scrollHeight, ch: active.clientHeight, oy: getComputedStyle(active).overflowY } : null,
     mainScroll: (() => { const ma = document.querySelector('.main-area'); return ma ? { sh: ma.scrollHeight, ch: ma.clientHeight, oy: getComputedStyle(ma).overflowY } : null; })(),
@@ -441,6 +445,12 @@ const MEASURE_JS = `(() => {
     let inScroller = false;
     for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
       if (/(auto|scroll)/.test(getComputedStyle(p).overflowX)) { inScroller = true; break; }
+    }
+    // İç yatay kaydırıcı: dış taşma görünmese de içerik kesik olabilir.
+    // Yalnız tasarlanmış şeritler (Dosya sekmeleri, dar ekran rayı) muaftır.
+    let scrollAncestor = null;
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      if (/(auto|scroll)/.test(getComputedStyle(p).overflowX)) { scrollAncestor = p; break; }
     }
     const skip = ['SELECT', 'INPUT', 'TEXTAREA', 'OPTION'].includes(el.tagName);
     // Kabuk kaplari (.main-area > .view) kendi icinde kaydirilan bir alt kap
@@ -481,6 +491,21 @@ const MEASURE_JS = `(() => {
         out.offscreen.push({ p: key, left: Math.round(r.left), right: Math.round(r.right) });
       }
     }
+    // İç yatay kaydırıcı içinde kalan taşma: dış kap temiz görünür, içerik
+    // yine de kesiktir. Bilinçli şeritler muaf; gerisi bulgudur.
+    if (scrollAncestor && !scrollAncestor.matches('.case-section-nav, .rail-nav, .di-tree') && (r.right > vw + 1 || r.left < -1)) {
+      const interactive = el.matches('button,a,input,select,textarea,label,h1,h2,h3,h4,th,td,summary');
+      const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if ((interactive || hasText) && !seen.has('i:' + key)) {
+        seen.add('i:' + key);
+        out.innerOffscreen.push({
+          p: key,
+          left: Math.round(r.left),
+          right: Math.round(r.right),
+          scroller: (typeof scrollAncestor.className === 'string' && scrollAncestor.className.trim()) || scrollAncestor.tagName
+        });
+      }
+    }
     if (el.matches('button,a[href],input:not([type=hidden]),select,textarea,summary')) {
       out.controls++;
       // WCAG 2.5.8 asgari 24×24; 24–32 arası "sıkışık" sayılır, ihlal değil.
@@ -516,7 +541,92 @@ const MEASURE_JS = `(() => {
     if (!visible(el)) continue;
     if (!nameOf(el)) out.unnamed.push(pathOf(el));
   }
+  // v2.536 — Telefon ölçütleri: birincil denetimler 44 px, giriş yazısı 16 px.
+  // Yoğun satır içi araçlar (bölüm listesi) 24 px tabanında kalır; onlar
+  // WCAG 2.5.8'i karşılar ve 44 px satır yüksekliğini ikiye katlardı.
+  out.mobile = vw <= 640;
+  if (out.mobile) {
+    const touchSel = [
+      '.rail .nav-item', '.rail-btn', '.button', '.icon-button', '.card-tab',
+      '.review-tab', '.case-section-btn', '.rside-tab', '.report-mode-btn',
+      '.report-outline-btn', '.report-doc-btn', '.narrow-btn', '.sd-mini',
+      '.dialog-actions button', '.field input', '.field select', '.field textarea',
+      '.case-switcher select'
+    ].join(',');
+    for (const el of scope.querySelectorAll(touchSel)) {
+      if (!visible(el)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.height < 44) out.smallTouch44.push({ p: pathOf(el), w: Math.round(r.width), h: Math.round(r.height) });
+    }
+    for (const el of scope.querySelectorAll('input:not([type=hidden]), select, textarea')) {
+      if (!visible(el)) continue;
+      const fs = parseFloat(getComputedStyle(el).fontSize);
+      if (fs && fs < 16) out.smallFonts.push({ p: pathOf(el), fs });
+    }
+  }
+  // Alt menüde görünür ikon veya etiket yoksa düğme boş görünür.
+  // 900 px altında etiketler gizli; 720 px altında ikonlar da gizlenmişti.
+  if (vw <= 900) {
+    const shown = (e) => {
+      if (!e) return false;
+      const s = getComputedStyle(e);
+      const r = e.getBoundingClientRect();
+      return s.display !== 'none' && s.visibility !== 'hidden' && Number(s.opacity) > 0 && r.width > 0 && r.height > 0;
+    };
+    for (const b of scope.querySelectorAll('.rail .nav-item')) {
+      if (!visible(b)) continue;
+      if (!shown(b.querySelector('.nav-icon')) && !shown(b.querySelector('.rail-label'))) {
+        out.navBlank.push({ p: pathOf(b), v: b.dataset.view || '' });
+      }
+    }
+  }
   return JSON.stringify(out);
+})()`;
+
+const BOTTOM_JS = `(async () => {
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const pathOf = (el) => {
+    const parts = [];
+    for (let n = el; n && n.nodeType === 1 && parts.length < 4; n = n.parentElement) {
+      let s = n.tagName.toLowerCase();
+      if (n.id) { parts.unshift(s + '#' + n.id); break; }
+      const cls = typeof n.className === 'string' ? n.className.trim().split(/\\s+/).slice(0, 2).join('.') : '';
+      if (cls) s += '.' + cls;
+      parts.unshift(s);
+    }
+    return parts.join('>');
+  };
+  const main = document.querySelector('.main-area');
+  const view = document.querySelector('.view.active');
+  const prevMain = main ? main.scrollTop : 0;
+  const prevView = view ? view.scrollTop : 0;
+  const prevWin = window.scrollY;
+  if (main) main.scrollTop = main.scrollHeight;
+  if (view && view.scrollHeight > view.clientHeight + 2) view.scrollTop = view.scrollHeight;
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  await sleep(180);
+  const rail = document.querySelector('.rail');
+  const rr = rail ? rail.getBoundingClientRect() : null;
+  const fixed = !!(rail && getComputedStyle(rail).position === 'fixed' && rr.width >= innerWidth - 2);
+  const items = [];
+  if (fixed) {
+    const sel = '.view.active button, .view.active a[href], .view.active input:not([type=hidden]), .view.active select, .view.active textarea, .view.active summary';
+    for (const el of document.querySelectorAll(sel)) {
+      const cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) === 0) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (el.closest('.rail')) continue;
+      if (r.bottom > rr.top + 1 && r.top < rr.bottom - 1 && r.right > 0 && r.left < innerWidth) {
+        items.push({ p: pathOf(el), top: Math.round(r.top), bottom: Math.round(r.bottom) });
+      }
+    }
+  }
+  if (main) main.scrollTop = prevMain;
+  if (view) view.scrollTop = prevView;
+  window.scrollTo(0, prevWin);
+  await sleep(120);
+  return JSON.stringify({ fixed, railTop: rr ? Math.round(rr.top) : 0, items });
 })()`;
 
 const FOCUS_JS = `(() => {
@@ -709,6 +819,23 @@ async function runBrowser(report) {
     await sleep(350);
     const m = JSON.parse(await evaluate(MEASURE_JS));
 
+    // v2.536 — Alt menü örtüşmesi: sayfa sonuna kaydırıldıktan sonra sabit
+    // rayın dikdörtgeniyle kesişen etkileşimli öğe kalmamalı.
+    if (w <= 640) {
+      try {
+        const bottom = JSON.parse(await evaluate(BOTTOM_JS));
+        m.bottomOverlap = bottom.items || [];
+        m.railFixed = !!bottom.fixed;
+        m.railTop = bottom.railTop;
+      } catch (e) {
+        m.bottomOverlap = [];
+        m.railFixed = false;
+      }
+    } else {
+      m.bottomOverlap = [];
+      m.railFixed = false;
+    }
+
     // Kırpılan kap GERÇEKTEN erişilemiyor mu? Yalnız `overflow:hidden` +
     // içerik taşması yetmez; tekerlek/kaydırma ile içeriğe ulaşılabiliyorsa
     // kırpma değildir. Bu ayrım v2.507'nin ana bulgusudur.
@@ -747,6 +874,26 @@ async function runBrowser(report) {
       const sample = m.offscreen.slice(0, 3).map((o) => o.p).join(' · ');
       add(`olcum:${cell}:ekran-disi`, 'E', 'Yerleşim', 'Öğe görünür alanın dışına taşıyor', `${m.offscreen.length} öğe: ${sample}`, `ekran-disi:${m.offscreen[0].p}`);
     }
+    if (m.innerOffscreen.length) {
+      const sample = m.innerOffscreen.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:ic-tasma`, 'E', 'Yerleşim', 'İç kaydırıcıda içerik görünür alanın dışına taşıyor', `${m.innerOffscreen.length} öğe: ${sample}`, `ic-tasma:${m.innerOffscreen[0].p}`);
+    }
+    if (m.bottomOverlap && m.bottomOverlap.length) {
+      const sample = m.bottomOverlap.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:alt-menu-ortusme`, 'E', 'Yerleşim', 'Sabit alt menü eylemi örtüyor', `${m.bottomOverlap.length} öğe: ${sample}`, `alt-menu:${m.bottomOverlap[0].p}`);
+    }
+    if (m.smallTouch44 && m.smallTouch44.length) {
+      const sample = m.smallTouch44.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:kucuk-hedef-44`, 'U', 'Dokunma', 'Birincil denetim 44px altında', `${m.smallTouch44.length} öğe: ${sample}`, `hedef44:${m.smallTouch44[0].p}`);
+    }
+    if (m.smallFonts && m.smallFonts.length) {
+      const sample = m.smallFonts.slice(0, 3).map((o) => o.p).join(' · ');
+      add(`olcum:${cell}:giris-yazisi`, 'U', 'Tipografi', 'Giriş yazısı 16px altında (iOS yakınlaştırır)', `${m.smallFonts.length} öğe: ${sample}`, `giris:${m.smallFonts[0].p}`);
+    }
+    if (m.navBlank && m.navBlank.length) {
+      const sample = m.navBlank.slice(0, 3).map((o) => o.v || o.p).join(' · ');
+      add(`olcum:${cell}:bos-menu`, 'U', 'Gezinme', 'Alt menüde görünür ikon veya etiket yok', `${m.navBlank.length} öğe: ${sample}`, `bos-menu:${m.navBlank[0].v || m.navBlank[0].p}`);
+    }
     if (m.clipped.length) {
       const sample = m.clipped.slice(0, 3).map((o) => o.p).join(' · ');
       add(`olcum:${cell}:kirpma`, 'U', 'Yerleşim', 'Kap içeriği sessizce kırpılıyor', `${m.clipped.length} öğe: ${sample}`, `kirpma:${m.clipped[0].p}`);
@@ -764,7 +911,7 @@ async function runBrowser(report) {
       add(`olcum:${cell}:th-scope`, 'İ', 'Tablolar', 'Tablo başlığında `scope` yok', `${m.thNoScope} başlık (${w}px)`);
     }
     // v2.525 — Dikey kırılan metin (ray bilinçli olarak dar; hariç).
-    const vertical = (m.narrowText || []).filter((x) => !/aside\.rail/.test(x.p));
+    const vertical = (m.narrowText || []).filter((x) => !/aside\.rail|railNav|\.rail-group/.test(x.p));
     if (vertical.length) {
       add(`olcum:${cell}:dikey-metin`, 'U', 'Yerleşim', 'Metin çok dar kutuya sıkışıp dikey kırılıyor', `${vertical.length} öğe: ${vertical.slice(0, 2).map((x) => `${x.p} (${x.w}px)`).join(' · ')}`, `dikey:${vertical[0].p}`);
     }
@@ -1097,7 +1244,7 @@ function printReport(report) {
     for (const row of report.views) {
       const cells = WIDTHS.map(({ w }) => {
         const m = row.widths[w];
-        const bad = m.docOverflowX > 1 || m.offscreen.length || m.clipped.length || m.truncated.length;
+        const bad = m.docOverflowX > 1 || m.offscreen.length || m.innerOffscreen.length || m.bottomOverlap.length || m.smallTouch44.length || m.smallFonts.length || m.navBlank.length || m.clipped.length || m.truncated.length;
         return `${bad ? '✗' : '✓'} ${m.docOverflowX}px/${m.clipped.length}k`.padStart(12);
       });
       console.log(row.name.padEnd(22) + ' ' + cells.join(' '));
@@ -1111,7 +1258,7 @@ function printReport(report) {
     for (const row of report.darkViews) {
       const cells = WIDTHS.map(({ w }) => {
         const m = row.widths[w];
-        const bad = m.docOverflowX > 1 || m.offscreen.length || m.clipped.length || m.truncated.length;
+        const bad = m.docOverflowX > 1 || m.offscreen.length || m.innerOffscreen.length || m.bottomOverlap.length || m.smallTouch44.length || m.smallFonts.length || m.navBlank.length || m.clipped.length || m.truncated.length;
         return `${bad ? '✗' : '✓'} ${m.docOverflowX}px/${m.clipped.length}k`.padStart(12);
       });
       console.log(row.name.padEnd(22) + ' ' + cells.join(' '));

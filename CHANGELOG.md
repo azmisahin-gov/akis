@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.535.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.536.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.536 — Mobil yerleşim bütünlüğü
+
+**KULLANICI NE GÖRECEK:** **Telefonda sağdan kesilen kartlar ve alt menünün altında kalan düğmeler düzeldi.** Özet’teki “Dosya akışı” ve Süreç’teki aşama kartları artık **sağdan taşmıyor**; durum rozetleri ve “Harita →” görünür. İnceleme’de **Dinle / Kontrol / Onayla** çubuğu sabit alt menünün **üstünde** duruyor; “Onayla”, “Yeniden çözümle” ve “+ Bölüm” erişilebilir. **Alt menüde ikonlar geri geldi:** dar ekranda etiketler gizlenince ikonlar da gizlenmişti; menü boş görünüyordu. Birincil düğmeler ve form alanları **44 px** dikey hedefe, giriş yazıları **16 px**’e çıkarıldı; iOS’ta alana dokununca sayfa büyümez. Masaüstü düzeni, rapor metinleri ve üç çıktı değişmedi.
+
+- **Özet/Süreç:** `1fr` → `minmax(0, 1fr)`, panellerde `min-width: 0`, durum rozetlerinde sarma. 360 px’te 91/89 px taşma **0**.
+- **İnceleme:** alt eylem çubuğu `position: fixed`, `bottom: calc(51px + safe-area + 8px)`; içerik `--narrow-bar-h` kadar alt boşlukla kayar.
+- **Alt menü:** `.rail .nav-item .nav-icon` görünür; 641–900 px yan rayında da boş düğme kalmaz. 720 px’te 56 px rayda ikonlar görünür.
+- **Dokunma/yazı:** birincil denetimler 44 px dikey hedef; `.field` alanları 44 px; girişler 16 px (iOS yakınlaştırması kapanır).
+- **Denetim:** `ui-denetim` artık **1440/1024/720/414/390/360** (72 dolu + 24 durum = 96 hücre) ölçer; **iç kırpma**, **sabit alt menü örtüşmesi**, **44 px hedef**, **16 px giriş** ve **boş alt menü** denetimleri eklendi. `--kati` 0 bulgu.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF), `assets/schema.js`, delil formatı.
+- **Testler:** `bash tools/test.sh` yeşil (3562 birim + 590 şema); akış 39/39; `ui-denetim --kati` 96 hücre 0.
 
 ## v2.535 — UDF aralık ve punto hizası
 

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.535.**
+yazılır. **Güncel sürüm: v2.536.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.535):** **v2.517–v2.534** tamamlandı; **v2.535 UDF aralık/punto hizası** düzeltildi (2026-12-02):
-> resmî UDF şablonu SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
-> UI denetimi 64 hücre 0; akış **39/39**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.536 kullanıcı geri bildirimi / son uyum denetimi** (onaya tabi).
+> **DURUM (mevcut v2.536):** **v2.517–v2.535** tamamlandı; **v2.536 mobil yerleşim bütünlüğü** (2026-12-03):
+> iç kırpma, sabit alt menü örtüşmesi, boş alt menü, 44 px hedef ve 16 px giriş kapatıldı.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **39/39**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.537 gezinme kabuğu** (geri/ileri, derin bağlantı, son görünüm).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.536 — Mobil yerleşim bütünlüğü (TAMAMLANDI)
+- **Taşma:** Özet/Süreç `minmax(0,1fr)` + `min-width:0` + rozet sarma; 360’ta 91/89 px → 0.
+- **Alt menü:** İnceleme eylem çubuğu rayın üstünde; alt menü ikonları 360–900’de görünür.
+- **Dokunma/yazı:** birincil denetimler 44 px; girişler 16 px; iOS yakınlaştırması kapandı.
+- **Denetim:** 72 hücre; iç kırpma/örtüşme/44 px/16 px/boş menü ölçümleri eklendi.
+- **Testler:** 3562 birim + 590 şema; akış 39/39; `ui-denetim --kati` 96 hücre 0.
 
 ## v2.535 — UDF aralık ve punto hizası (TAMAMLANDI)
 - **Aralık:** SpaceAbove/SpaceBelow + LineSpacing=0.08; tablo 0/0 + 0.08.

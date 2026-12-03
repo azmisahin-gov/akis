@@ -1,9 +1,10 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.534 Yazılar merkezi kapısı kapandı.** Ölçüm açık ve koyu
-> temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
-> S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
-> Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
+> **Durum:** **v2.536 mobil yerleşim kapısı kapandı.** Ölçüm açık ve koyu
+> temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 6 genişlik × 2 tema = **72 hücre**,
+> S0’da **12**, taslakta **12** hücre → toplam **96 hücrede 0 bulgu** (E:0, U:0, İ:0).
+> Genişlikler: **1440, 1024, 720, 414, 390, 360**. Üst şerit dört genişlikte
+> **60 px**, durum çubuğu **25–34 px** (tek satır).
 > Yeni bulgu regresyondur; taban boştur. Performans: `docs/PERFORMANS.md`.
 > Kapı belgesi: `docs/REGRESYON_KAPISI.md`.
 >
@@ -15,6 +16,30 @@
 > **Ölçüm aracı:** `node tools/ui-denetim.mjs` (statik + gerçek Chromium).
 > Ölçümler **dolu** bir dosyayla yapıldı: `sample_data/demo/AKIS_Demo_Kurgusal.akis`
 > (2026/214 E., 2 kayıt, 12 bölüm) doğrudan depoya tohumlandı.
+
+## 0. v2.536 — Mobil yerleşim bütünlüğü (kapandı)
+
+**ÖLÇÜM (v2.535, 360×800):** Üç yerde içerik sessizce kesiliyordu. Araç dış kap
+taşmasını ölçtüğü için bunları görmüyordu; öğe `overflow:auto` bir kabın içinde
+yatay kayıyorsa "kaydırılabilir" sayılıyordu.
+
+| # | Yer | Belirti | Ölçüm | Durum |
+|---|---|---|---|---|
+| M1 | İnceleme · alt eylem çubuğu | "Yeniden çözümle" / "+ Bölüm" rayın altında; "Onayla"nın altı kapalı | Çubuk 655–813; ray 745–800 | **kapandı** (sabit çubuk rayın üstünde) |
+| M2 | Süreç · aşama kartları | Sağdaki rozet ve "›" kesik | 397 / 308 → 89 px | **kapandı** (`minmax(0,1fr)` + sarma) |
+| M3 | Özet · "Dosya akışı" | "Harita →" ve durum etiketleri kesik | 397 / 308 → 91 px | **kapandı** (`minmax(0,1fr)` + sarma) |
+| M4 | Alt menü | ≤900 px'te etiketler, ≤720 px'te ikonlar gizli; menü boş | 6 düğme, görünür içerik 0 | **kapandı** (ikonlar 360–900 görünür) |
+| M5 | Girişler | 13 px; iOS odakta sayfayı büyütüyor | 8 alan | **kapandı** (16 px) |
+| M6 | Birincil denetimler | 24–40 px dikey hedef | ray/araç/dialog | **kapandı** (44 px dikey) |
+| M7 | Rapor A4 | Kırpma yok; 308 px'e sıkışıyor | tablo sütunu %27 | **açık** (v2.539 adayı) |
+
+**Yeni ölçütler (v2.536):** iç yatay kaydırıcıda taşma, sayfa sonunda sabit alt
+menü örtüşmesi, `pointer: coarse`/≤640 px'te 44 px dikey hedef, 16 px giriş
+yazısı, alt menüde görünür ikon/etiket. Kasıtlı şeritler (`.case-section-nav`,
+`.rail-nav`, `.di-tree`) beyaz listededir.
+
+**Sonuç:** 96 hücrede 0 bulgu. 360/390/414 px'te yatay taşma, kırpma, alt menü
+örtüşmesi, 44 px altı birincil hedef ve 16 px altı giriş yok.
 
 ## 1. Önem tanımı
 
@@ -62,7 +87,7 @@ v2.508 sonrası 360 px'te **kabuk temizdir**; kalan 360 ✗'leri Dosya (F3) ve
    `scrollIntoView` istisnası denetlenir. CSS bütçeleri sayılır.
 2. **Tarayıcı:** Chromium `--headless=new`, CDP; yerel HTTP sunucusu; demo
    dosyası **uygulama açılmadan** IndexedDB'ye yazılır (boş ekran ölçüm
-   değildir). Her görünüm 1440×900, 1024×768, 720×900, 360×800'de açılır.
+   değildir). Her görünüm 1440×900, 1024×768, 720×900, 414×896, 390×844, 360×800'de açılır.
 3. **Kırpma:** `scrollHeight > clientHeight` (dikeyde 8 px tolerans: kabuk
    dolgusu), `scrollWidth > clientWidth` (tolerans yok), üç nokta ile kesilen
    metin, görünür alan dışına taşan etkileşimli öğe.

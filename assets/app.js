@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.535';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.535';
-import { HELP_HTML } from './help-content.js?v=2.535';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.535';
-import { COMMANDS, commandById } from './commands.js?v=2.535';
-import { createStorage } from './storage/index.js?v=2.535';
-import { createPlatform } from './platform/index.js?v=2.535';
+} from './schema.js?v=2.536';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.536';
+import { HELP_HTML } from './help-content.js?v=2.536';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.536';
+import { COMMANDS, commandById } from './commands.js?v=2.536';
+import { createStorage } from './storage/index.js?v=2.536';
+import { createPlatform } from './platform/index.js?v=2.536';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.535';
+const APP_VERSION = '2.536';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -30083,6 +30083,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.536': {
+    title: 'Mobil yerleşim bütünlüğü',
+    body:
+      'Telefonda (360–414 px) üç sessiz kırpma kapatıldı: Özet “Dosya akışı” ve Süreç kartları artık sağdan kesilmiyor; İnceleme’nin “Dinle / Kontrol / Onayla” çubuğu sabit alt menünün üstünde duruyor. Alt menüde ikonlar yeniden görünür (etiketler dar ekranda gizliydi, ikonlar da gizlenmişti). Birincil düğmeler ve form alanları 44 px dikey hedefe, giriş yazıları 16 px’e çıkarıldı; iOS’ta alana dokununca sayfa büyümez. Masaüstü düzeni, rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.535': {
     title: 'UDF aralık ve punto hizası',
     body:

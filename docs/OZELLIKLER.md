@@ -1,10 +1,18 @@
-# Özellikler (v2.535 — mevcut durum)
+# Özellikler (v2.536 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Mobil yerleşim bütünlüğü (v2.536)
+- **Taşma:** Özet “Dosya akışı” ve Süreç aşama kartları 360 px'te sağdan kesilmez; `minmax(0,1fr)` + `min-width:0` + rozet sarma.
+- **İnceleme:** “Dinle / Kontrol / Onayla” çubuğu sabit alt menünün üstünde; “Onayla”, “Yeniden çözümle”, “+ Bölüm” erişilebilir.
+- **Alt menü:** 360–900 px'te ikonlar görünür; 720 px yan rayında boş düğme yok.
+- **Dokunma/yazı:** birincil denetimler 44 px dikey hedef; girişler 16 px (iOS yakınlaştırması kapalı).
+- **Denetim:** `ui-denetim` 6 genişlik (96 hücre); iç kırpma, alt menü örtüşmesi, 44 px, 16 px ve boş menü ölçülür.
+- **Testler:** 3562 birim + 590 şema; akış 39/39; `ui-denetim --kati` 96 hücre 0.
 
 ## UDF aralık ve punto hizası (v2.535)
 - **Aralık:** `SpaceAbove/SpaceBelow` + `LineSpacing="0.08"`; tablo hücresi 0/0 + 0.08.
