@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.534.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.535.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.535 — UDF aralık ve punto hizası
+
+**KULLANICI NE GÖRECEK:** **UDF çıktılarında paragraf aralıkları artık fazla değil.** UDF, resmî Bakanlık UDF şablonuyla aynı öznitelikleri kullanır: **SpaceAbove/SpaceBelow** ve **LineSpacing=0.08**. Önceki `SpaceBefore/SpaceAfter` + `1.15` UYAP editöründe satır/paragraf aralığını şişiriyordu. **Bölüm puntoları DOCX ile aynı:** ana başlık **12 pt**, alt başlık **10 pt**, tablo hücresi **9 pt**, kapak başlığı **22 pt**, içindekiler **10.5 pt**. Üst yazı ve Bakanlık yazıları da aynı düzeltmeden yararlanır. Metin ve üç çıktı içeriği değişmedi.
+
+- **UDF:** `paragraph`/`paragraphRuns` → `SpaceAbove`, `SpaceBelow`, `LineSpacing="0.08"`; tablo hücresi 0/0 + 0.08.
+- **Punto:** UDF ana başlık 14→12, alt başlık 12→10, tablo 9.5→9, kapak 20→22, içindekiler 11→10.5.
+- **Test:** rapor tutarlılık testine “Senaryo 1e — UDF tipografi hizası” eklendi; UDF/DOCX başlık puntosu ve aralık öznitelikleri doğrulanıyor.
+- **Değişmeyen:** metin, bölüm sırası, üç çıktı içeriği, `assets/schema.js`.
+- **Testler:** **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.534 — Yazılar tek merkezde
 

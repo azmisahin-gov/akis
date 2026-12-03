@@ -81,6 +81,11 @@ Bir `file` türü geliştirilirse orijinal dosya baytları değiştirilmeden kor
 | Gövde hizası | İki yana yaslı | [MEVZUAT REFERANSI] biçim referansı |
 | Üst yazı hedef uzunluğu | 1 sayfa | [AKİS STANDARDI], mutlak hukuki zorunluluk değil |
 
+> **UDF notu (v2.535):** Üst yazı UDF’si resmî Bakanlık şablonuyla aynı
+> `SpaceAbove/SpaceBelow` ve `LineSpacing="0.08"` özniteliklerini kullanır.
+> Gövde 12 pt, başlıklar ve tablolar DOCX ile aynı puntodadır. UYAP editöründe
+> son görünüm kontrol edilir; DOCX ile birebir sayfa kırılımı beklenmez.
+
 **Önemli uygulama ayrımı:** Mevcut rapor biçimi `case.report.format` varsayılan olarak 11 pt Times New Roman kullanıyor. Üst yazı standardı 12 pt olacaksa yalnızca rapor biçimi sabitini değiştirerek çözülmemelidir. `case.letter.format` gibi üst yazıya ait ayrı, sabit bir biçim kaynağı oluşturulmalı; raporun kullanıcı tarafından değiştirilebilen biçimi üst yazıyı etkilememelidir.
 
 ## 2.2 Kurumsal antet ve başlık

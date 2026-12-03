@@ -277,6 +277,20 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('değerlendirme notu etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
 }
 
+// Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
+{
+  const c = withMaterial();
+  const U = await udfRaw(c);
+  const D = await docxRaw(c);
+  console.log('\n[Senaryo 1e] UDF tipografi hizası');
+  check('UDF resmî satır aralığı 0.08', /LineSpacing="0\.08"/.test(U) && !/LineSpacing="1\.(15|05)"/.test(U));
+  check('UDF resmî aralık özniteliği', /SpaceAbove=/.test(U) && /SpaceBelow=/.test(U) && !/SpaceBefore=/.test(U) && !/SpaceAfter=/.test(U));
+  const h = U.match(/<paragraph[^>]*LineSpacing="0\.08"[^>]*><content[^>]*size="([^"]+)"/);
+  check('UDF bölüm başlığı 12 pt', h && Number(h[1]) === 12, h ? h[1] : 'bulunamadı');
+  check('DOCX bölüm başlığı 12 pt', /w:sz w:val="24"/.test(D));
+  check('UDF tablo hücresi 9 pt', /size="9"/.test(U));
+}
+
 // Senaryo 1d: aynı SHA-256 taşıyan iki dosya — mükerrer tablosu üç çıktıda.
 {
   const c = withMaterial();

@@ -73,3 +73,25 @@ Tercih yalnız **görsel**dir; içerik, denetim durumları ve hesaplar değişme
   Desteklemeyen tarayıcıda numara görünmez; uygulama **uydurma numara yazmaz**.
 - DOCX/HTML/UDF sayfa kırılımları aynı olmak zorunda değildir; bilgi hiyerarşisi
   ve görünüm dili ortaktır.
+
+
+## 8. UDF aralık ve punto (v2.535)
+
+Resmî Bakanlık UDF şablonu paragraflarda `SpaceAbove` / `SpaceBelow` ve
+`LineSpacing="0.08"` kullanır. AKİS UDF üretimi bu öznitelikleri kullanır;
+`SpaceBefore/SpaceAfter` + `LineSpacing=1.15` UYAP editöründe fazla aralık
+üretiyordu.
+
+| Öğe | UDF | DOCX |
+|---|---|---|
+| Gövde | 11 pt | 11 pt |
+| Ana bölüm başlığı | 12 pt | 12 pt (Heading1) |
+| Alt başlık | 10 pt | 10 pt (Heading2) |
+| Tablo hücresi | 9 pt | 9 pt |
+| Kapak başlığı | 22 pt | 22 pt |
+| İçindekiler | 10.5 pt | 10.5 pt |
+| Satır aralığı | 0.08 (UDF ölçeği) | 1.25 satır |
+
+Üst yazı ve Bakanlık yazıları aynı UDF paragraf üreticisini kullanır. UYAP
+editöründe son görünüm yine kontrol edilmelidir; UDF sayfa kırılımı DOCX ile
+birebir aynı olmak zorunda değildir.

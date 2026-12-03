@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.534';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.534';
-import { HELP_HTML } from './help-content.js?v=2.534';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.534';
-import { COMMANDS, commandById } from './commands.js?v=2.534';
-import { createStorage } from './storage/index.js?v=2.534';
-import { createPlatform } from './platform/index.js?v=2.534';
+} from './schema.js?v=2.535';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.535';
+import { HELP_HTML } from './help-content.js?v=2.535';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.535';
+import { COMMANDS, commandById } from './commands.js?v=2.535';
+import { createStorage } from './storage/index.js?v=2.535';
+import { createPlatform } from './platform/index.js?v=2.535';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.534';
+const APP_VERSION = '2.535';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23725,9 +23725,11 @@ async function udfDocument(opts = {}) {
   }
   function paragraph(
     text,
-    { size = 11, bold = false, italic = false, color = 'body', align = 0, before = 0, after = 5, justify = false, font = null } = {}
+    { size = 11, bold = false, italic = false, color = 'body', align = 0, before = 0, after = 4, justify = false, font = null } = {}
   ) {
-    return `<paragraph Alignment="${align}" SpaceBefore="${before}" SpaceAfter="${after}" LineSpacing="1.15">${runRef(text, {
+    // v2.535 — Resmî UDF şablonu `SpaceAbove/SpaceBelow` ve `LineSpacing="0.08"`
+    // kullanır. `SpaceBefore/SpaceAfter` + 1.15 UYAP'ta fazla aralık üretiyordu.
+    return `<paragraph Alignment="${align}" SpaceAbove="${before}" SpaceBelow="${after}" LineSpacing="0.08">${runRef(text, {
       size,
       bold,
       italic,
@@ -23736,7 +23738,7 @@ async function udfDocument(opts = {}) {
     })}</paragraph>`;
   }
   function paragraphRuns(parts, { align = 0, before = 0, after = 4 } = {}) {
-    return `<paragraph Alignment="${align}" SpaceBefore="${before}" SpaceAfter="${after}" LineSpacing="1.15">${(parts || [])
+    return `<paragraph Alignment="${align}" SpaceAbove="${before}" SpaceBelow="${after}" LineSpacing="0.08">${(parts || [])
       .map((p) => runRef(p.text, p))
       .join('')}</paragraph>`;
   }
@@ -23802,8 +23804,8 @@ async function udfDocument(opts = {}) {
             const formatted = ref
               .replace('bold="false"', `bold="${bold ? 'true' : 'false'}"`)
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
-              .replace('size="11"', `size="${Math.round(9.5 * udfScale * 10) / 10}"`);
-            return `<cell colspan="1" align="top" fillColor="${fill}" border="borderCell" borderSpec="3" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="0" SpaceBefore="1" SpaceAfter="1" LineSpacing="1.05">${formatted}</paragraph></cell>`;
+              .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
+            return `<cell colspan="1" align="top" fillColor="${fill}" border="borderCell" borderSpec="3" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="0" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
@@ -23813,7 +23815,7 @@ async function udfDocument(opts = {}) {
   }
   const el = [];
   const on = (k) => reportSectionOn(c, k);
-  const h = (t) => paragraph(t, { size: 14, bold: true, color: 'navy', before: 9, after: 5 });
+  const h = (t) => paragraph(t, { size: 12, bold: true, color: 'navy', before: 9, after: 5 });
   const map = reportNumberMap(c);
   const sub = reportSubHeadings(c);
   const H = (k) => reportHeadingText(c, k, map);
@@ -23821,13 +23823,13 @@ async function udfDocument(opts = {}) {
   const blocks = {
     contents: () => {
       el.push(h(H('contents')));
-      for (const t of reportTocLines(c)) el.push(paragraph(t, { size: 11, after: 4 }));
+      for (const t of reportTocLines(c)) el.push(paragraph(t, { size: 10.5, after: 4 }));
       el.push(pageBreak());
     },
     cover: () => {
       const m = reportCoverModel(c);
       if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
-      el.push(paragraph(m.heading, { size: 20, bold: true, align: 1, color: 'navy', after: 14 }));
+      el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
       for (const r of m.rows) el.push(paragraph(`${r[0]}: ${r[1]}`, { size: 11, align: 1, after: 4 }));
       if (m.expert.length) {
         el.push(paragraph('', { size: 11, after: 14 }));
@@ -23986,7 +23988,7 @@ async function udfDocument(opts = {}) {
     findings: () => {
       const s5sub = reportSubHeadings(c);
       el.push(h(H('findings')));
-      el.push(paragraph(s5sub.s51, { size: 12, bold: true, color: 'mid', before: 5, after: 4 }));
+      el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
       el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
       if (c.materials?.length) {
@@ -30081,6 +30083,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.535': {
+    title: 'UDF aralık ve punto hizası',
+    body:
+      'UDF çıktıları artık resmî Bakanlık UDF şablonuyla aynı paragraf özniteliklerini kullanır: SpaceAbove/SpaceBelow ve LineSpacing=0.08. Önceki SpaceBefore/SpaceAfter + 1.15 UYAP editöründe fazla paragraf aralığı üretiyordu. Bölüm başlıkları DOCX ile aynı: ana başlık 12 pt, alt başlık 10 pt, tablo hücresi 9 pt, kapak başlığı 22 pt, içindekiler 10.5 pt. Üst yazı ve Bakanlık yazıları da aynı düzeltmeden yararlanır. Metin ve üç çıktı içeriği değişmedi.'
+  },
   '2.534': {
     title: 'Yazılar tek merkezde',
     body:

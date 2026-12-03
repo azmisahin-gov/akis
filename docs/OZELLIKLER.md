@@ -1,10 +1,17 @@
-# Özellikler (v2.534 — mevcut durum)
+# Özellikler (v2.535 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## UDF aralık ve punto hizası (v2.535)
+- **Aralık:** `SpaceAbove/SpaceBelow` + `LineSpacing="0.08"`; tablo hücresi 0/0 + 0.08.
+- **Punto:** ana başlık 12, alt başlık 10, tablo 9, kapak 22, içindekiler 10.5; DOCX ile aynı.
+- **Kapsam:** rapor + üst yazı + Bakanlık yazıları.
+- **Test:** rapor tutarlılık “Senaryo 1e”; UDF/DOCX başlık ve aralık doğrulaması.
+- **Testler:** 3562 birim + 590 şema; akış 39/39.
 
 ## Yazılar merkezi (v2.534)
 - **Tek merkez:** Dosya başlığındaki “📄 Yazılar” — 2 kapsam yazısı + 1 ön envanter + 7 Bakanlık yazısı.

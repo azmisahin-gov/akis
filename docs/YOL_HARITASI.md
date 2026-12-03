@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.534.**
+yazılır. **Güncel sürüm: v2.535.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.534):** **v2.517–v2.533** tamamlandı; **v2.534 Yazılar merkezi** eklendi (2026-12-02):
-> kapsam yazıları + ön envanter + 7 Bakanlık yazısı tek listede; Dosya başlığından açılır.
+> **DURUM (mevcut v2.535):** **v2.517–v2.534** tamamlandı; **v2.535 UDF aralık/punto hizası** düzeltildi (2026-12-02):
+> resmî UDF şablonu SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
 > UI denetimi 64 hücre 0; akış **39/39**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.535 kullanıcı geri bildirimi / son uyum denetimi** (onaya tabi).
+> Sıradaki aday **v2.536 kullanıcı geri bildirimi / son uyum denetimi** (onaya tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.535 — UDF aralık ve punto hizası (TAMAMLANDI)
+- **Aralık:** SpaceAbove/SpaceBelow + LineSpacing=0.08; tablo 0/0 + 0.08.
+- **Punto:** ana 12, alt 10, tablo 9, kapak 22, içindekiler 10.5; DOCX ile aynı.
+- **Test:** rapor tutarlılık “Senaryo 1e”; UDF/DOCX başlık ve aralık doğrulaması.
+- **Testler:** 3562 birim + 590 şema; akış 39/39; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.534 — Yazılar tek merkezde (TAMAMLANDI)
 - **Merkez:** 10 satır (2 kapsam + 1 ön envanter + 7 Bakanlık); durum + Önizle/UDF/DOCX.
