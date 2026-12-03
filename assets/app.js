@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.544';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.544';
-import { HELP_HTML } from './help-content.js?v=2.544';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.544';
-import { COMMANDS, commandById } from './commands.js?v=2.544';
-import { createStorage } from './storage/index.js?v=2.544';
-import { createPlatform } from './platform/index.js?v=2.544';
-import { iconSvg } from './icons.js?v=2.544';
+} from './schema.js?v=2.545';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.545';
+import { HELP_HTML } from './help-content.js?v=2.545';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.545';
+import { COMMANDS, commandById } from './commands.js?v=2.545';
+import { createStorage } from './storage/index.js?v=2.545';
+import { createPlatform } from './platform/index.js?v=2.545';
+import { iconSvg } from './icons.js?v=2.545';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.544';
+const APP_VERSION = '2.545';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4221,6 +4221,7 @@ const SCOPE_LIMIT_ROWS = [
 function scopePanelHtml(c) {
   const counts = scopeCounts(c);
   const hits = scopeWarningHits(c);
+  const legalHits = legalEvaluationHits(c);
   const scope = String((c && c.assignmentScope) || '').trim();
   const chip = (label, n, warn) =>
     `<span class="scope-chip${n ? '' : ' is-zero'}${warn && n ? ' is-warn' : ''}"><span>${esc(label)}</span><b>${n}</b></span>`;
@@ -4232,6 +4233,9 @@ function scopePanelHtml(c) {
   ].join('');
   const warning = hits.length
     ? `<div class="scope-warn" role="status"><b>Kapsam uyarısı</b><p>${esc(REPORT_TEXT.scopeWarning)}</p><p class="scope-warn-hits">Bulunan ifadeler: ${esc(hits.join(', '))}</p></div>`
+    : '';
+  const legalWarning = legalHits.length
+    ? `<div class="scope-warn" role="status"><b>Hukuki değerlendirme riski</b><p>Yöntem, sınırlılık veya sonuç metninizde hukuki değerlendirme olarak okunabilecek ifadeler var. Teknik sınırı koruyun; hukuki nitelendirme ve takdir hâkime aittir.</p><p class="scope-warn-hits">Bulunan ifadeler: ${esc(legalHits.join(', '))}</p></div>`
     : '';
   // v2.492 — Uzmanın görmesi gereken risk/mevzuat notları. Bu kutu RAPORA
   // GİRMEZ; rapor yalnız kapsam yorumunu taşır.
@@ -4260,6 +4264,7 @@ function scopePanelHtml(c) {
     `<div class="scope-chips">${chips}</div>` +
     quote +
     warning +
+    legalWarning +
     risk +
     `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
     `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
@@ -14221,6 +14226,33 @@ const SCOPE_KEYWORDS = [
   { re: /nesne tespiti|plaka/i, label: 'nesne/plaka tespiti' },
   { re: /montaj|manipülasyon|sahtecilik/i, label: 'montaj/manipülasyon' }
 ];
+// v2.545 — HUKUKİ DEĞERLENDİRME DİLİ. Bakanlık ilke 17: bilirkişi yalnız
+// teknik inceleme yapar; delillerin hukuki değerlendirmesi hâkime aittir.
+// Uzmanın KENDİ yazdığı yöntem/sınırlılık/sonuç metinlerinde hukuki sonuç
+// doğuran ifadeler taranır. Uyarıdır; raporu engellemez (alıntı olabilir).
+// Yasal çerçeve metni (annexLegalText) TARANMAZ: kanun adları orada bilinçli.
+const LEGAL_EVAL_KEYWORDS = [
+  { re: /(^|[^\p{L}])suç([^\p{L}]|$)/iu, label: 'suç' },
+  { re: /(^|[^\p{L}])sorumlu([^\p{L}]|$)/iu, label: 'sorumlu' },
+  { re: /(^|[^\p{L}])kusur\p{L}*/iu, label: 'kusur' },
+  { re: /(^|[^\p{L}])ihmal\p{L}*/iu, label: 'ihmal' },
+  { re: /(^|[^\p{L}])kabahat\p{L}*/iu, label: 'kabahat' },
+  { re: /hukuka aykırı/iu, label: 'hukuka aykırı' },
+  { re: /(^|[^\p{L}])cezalandır\p{L}*/iu, label: 'cezalandırma' },
+  { re: /(^|[^\p{L}])tazminat\p{L}*/iu, label: 'tazminat' },
+  { re: /(^|[^\p{L}])fail([^\p{L}]|$)/iu, label: 'fail' },
+  { re: /(^|[^\p{L}])mağdur\p{L}*/iu, label: 'mağdur' },
+  { re: /(^|[^\p{L}])sanık\p{L}*/iu, label: 'sanık' },
+  { re: /(^|[^\p{L}])isnat\p{L}*/iu, label: 'isnat' }
+];
+function legalEvaluationHits(c) {
+  const text = [c && c.methodText, c && c.limitationsText, c && c.conclusionText]
+    .map((x) => String(x || '').trim())
+    .filter(Boolean)
+    .join('\n');
+  if (!text) return [];
+  return LEGAL_EVAL_KEYWORDS.filter((k) => k.re.test(text)).map((k) => k.label);
+}
 // Görevlendirme metninde 56.12 dışına işaret eden ifadeler (uyarı içindir;
 // raporu engellemez, hukuki nitelendirme yapmaz).
 function scopeWarningHits(c) {
@@ -17755,7 +17787,9 @@ const READINESS_SEVERITY = {
   blankText: 'expert',
   repetition: 'expert',
   reportDate: 'advisory',
-  registryNo: 'advisory'
+  registryNo: 'blocking',
+  expertField: 'expert',
+  legalEval: 'expert'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -17868,9 +17902,18 @@ function reportReadiness(c) {
     'Bilirkişilik sicil no girilmedi',
     txt(c && c.registryNo) ? 0 : 1,
     'case',
-    'İmza bloğunda sicil numarası “—” olarak görünür.',
+    'İmza bloğunda sicil numarası “—” olarak görünür. Sicil ve uzmanlık alanınızı bölge kurulu kaydından doğrulayıp girin.',
     '',
     'registryNo'
+  );
+  add(
+    'expertField',
+    'Uzmanlık alanı boş',
+    txt(c && c.expertField) ? 0 : 1,
+    'case',
+    'Rapor başlığında uzmanlık alanı boş kalır; bölge kurulu kaydından doğrulayın.',
+    '',
+    'expertField'
   );
   add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'evidence', 'Envanter ve deşifre bölümleri boş görünür.');
   add(
@@ -18091,6 +18134,16 @@ function reportReadiness(c) {
     methodPlaceholder ? 1 : 0,
     'report',
     'Yöntem metnini kendi incelemenize göre doğrulayın veya düzenleyin; varsayılan metin beyan içerir.',
+    '',
+    'method'
+  );
+  const legalHits = legalEvaluationHits(c);
+  add(
+    'legalEval',
+    'Hukuki değerlendirme ifadesi',
+    legalHits.length,
+    'report',
+    `Yöntem/sınırlılık/sonuç metninde: ${legalHits.join(', ')}. Teknik sınırı koruyun; hukuki nitelendirme ve takdir hâkime aittir.`,
     '',
     'method'
   );
@@ -18943,6 +18996,9 @@ function renderReportSectionEditor(c) {
             `<p class="rtech-hint">Kayıtlı metinler yalnız bu tarayıcıda tutulur; dosyaya ve pakete girmez. Ekleme metni alana yazar; sonrası normal düzenlemedir.</p></div></details>`;
           return (
             `<label class="rse-field"><span>${esc(f.label)}${badge}</span><textarea rows="${f.rows}" data-rse-field="${f.field}">${esc(val)}</textarea></label>` +
+            (f.field === 'methodText'
+              ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz.</p>'
+              : '') +
             draftBtn +
             reset +
             libBox
@@ -30545,6 +30601,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.545': {
+    title: 'Bakanlık uyum sertleştirmesi',
+    body:
+      'Bakanlık Rehber İlkeleri için üç somut adım: (1) Bilirkişilik sicil no boşsa rapor hazırlığı engellenir; uzmanlık alanı boşsa uzman kontrolü istenir ve sicil alanı “bölge kurulu kaydından doğrulayın” der. (2) Yöntem, sınırlılık ve sonuç metinlerinde hukuki değerlendirme olarak okunabilecek ifadeler (suç, sorumlu, kusur, tazminat…) uyarı olarak gösterilir; rapor engellenmez, nihai sınır uzmandadır. (3) Yöntem düzenleyicisi kullandığınız dış araçları (ad + sürüm) yazmanızı söyler; uygulama adı/sürümü rapora yazılmaz. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.544': {
     title: 'Uzun etiketler karttan taşmaz',
     body:

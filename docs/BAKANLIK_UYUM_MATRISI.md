@@ -3,7 +3,7 @@
 > **Kaynak:** Adalet Bakanlığı Bilirkişilik Daire Başkanlığı,
 > “Bilirkişilerin Uyacağı Rehber İlkeler ve Bilirkişi Raporlarında Bulunması
 > Gereken Standartlar” (yayımlanan 32 ilke).
-> **Durum (2026-12-02):** v2.530 itibarıyla değerlendirildi.
+> **Durum (2026-12-03):** v2.545 itibarıyla değerlendirildi.
 >
 > **Durum kodları:**
 > - **Karşılanıyor:** Uygulama ilkeyi doğrudan destekliyor; kanıt yeri yazılı.
@@ -16,7 +16,7 @@
 
 | # | İlke (kısa) | Durum | Kanıt / yer | Not |
 |---|---|---|---|---|
-| 1 | Uzmanlık alanında bilgi/beceri; doğru alan seçimi | Kısmi | 56.12 alan kilidi; kapsam kartı | Sicil/alan doğrulaması kullanıcıdadır |
+| 1 | Uzmanlık alanında bilgi/beceri; doğru alan seçimi | Kısmi | 56.12 alan kilidi; kapsam kartı; sicil no ve alan hazırlık denetimi | Sicil no boşsa rapor hazırlığı **engellenir**; dış kayıt doğrulaması kullanıcıdadır |
 | 2 | Alan dışıysa en geç bir hafta içinde bildirim | Karşılanıyor | Kapsam dışı bildirimi; “bir hafta” metni | Yazı UDF/DOCX |
 | 3 | Tereddütte kapsamı merciden yazılı isteme | Karşılanıyor | Kapsam netleştirme talebi | 6754 m. 3/6, Yön. m. 51 |
 | 4 | Görevlendirme/kapsam/soruların usulüne uygun istenmesi | Karşılanıyor | Bakanlık yazıları → Görevlendirme/kapsam/soru talebi (v2.533) | 6754 m. 3/6, Yön. m. 51 |
@@ -32,7 +32,7 @@
 | 14 | Ölçümü bizzat yapma; taraf ölçümünü esas almama | Karşılanıyor | Ölçüm panelleri; otomatik ölçüm | Uzman doğrular |
 | 15 | Takdiri değerlendirme yapmama | Karşılanıyor | Rapor dili ve uyarılar | Hâkime bırakılır |
 | 16 | Hukuki nitelendirme yapmama | Karşılanıyor | Kapsam ve sonuç metinleri | Açık sınır |
-| 17 | Yalnız delilleri değerlendirerek görüş vermeme | Kısmi | Teknik inceleme + delil envanteri | Hukuki değerlendirme yok; sınır metinle |
+| 17 | Yalnız delilleri değerlendirerek görüş vermeme | Karşılanıyor | Teknik inceleme; hukuki değerlendirme dili uyarısı; rapor sınır metni | Uyarı yöntem/sınırlılık/sonuç metninde; nihai sınır uzmanda |
 | 18 | Biçim, üslup, dil; Türkçe karşılıklar | Karşılanıyor | Okuma katmanı, Türkçe etiketler | 12 px alt sınır |
 | 19 | Uzman görüşlerini özel/teknik yönden değerlendirme | Karşılanıyor | Bakanlık yazıları → Uzman görüşü değerlendirmesi (v2.528) | İstenirse |
 | 20 | İncelenen tüm belgeleri denetime elverişli yansıtma | Karşılanıyor | Envanter, dosya teknik envanteri, bulgular | SHA-256 |
@@ -61,22 +61,42 @@
 | Ölçümler ve bulgular | Var | Ölçüm/bulgular |
 | Gerekçeli sonuç | Var | Sonuç |
 | Tarih, imza, ekler | Var | İmza + üst yazı ekleri |
-| Kullanılan yöntem/araç | Kısmi | SHA-256 ve yöntem yazılır; **uygulama adı/sürümü bilinçli olarak yazılmaz** |
+| Kullanılan yöntem/araç | Kısmi | SHA-256 ve yöntem yazılır; dış araç beyanı için yöntem düzenleyicisinde ipucu var; **uygulama adı/sürümü bilinçli olarak yazılmaz** |
 
 ## 3. Bilinen boşluklar ve karar
 
-1. **Sicil/uzmanlık doğrulaması (1):** Uygulama kullanıcının sicilini
-   doğrulamaz; bu, bölge kurulu kaydıyla kullanıcı sorumluluğundadır.
+1. **Sicil/uzmanlık doğrulaması (1):** Uygulama dış kaydı sorgulamaz; bu,
+   bölge kurulu kaydıyla kullanıcı sorumluluğundadır. v2.545’te sicil no
+   boşsa rapor hazırlığı **engellenir**, uzmanlık alanı boşsa **uzman
+   kontrolü** istenir. Sicil alanının ipucu “bölge kurulu kaydından doğrulayın”
+   der.
 2. **Delil değerlendirme sınırı (17):** Uygulama teknik inceleme yapar;
-   delillerin hukuki değerlendirmesi hâkime aittir. Sınır rapor dilinde yazılır.
+   delillerin hukuki değerlendirmesi hâkime aittir. v2.545’te yöntem,
+   sınırlılık ve sonuç metinleri hukuki değerlendirme dili için taranır;
+   uyarı kapsam kartında ve rapor hazırlığında görünür. Nihai sınır uzmandadır.
 3. **Keşif, taraf görüşmesi, kurul (5, 11, 12, 25, 26, 32):** Uygulamanın
    ürettiği belgeyle karşılanmaz; bilirkişinin kişisel usulüdür.
 4. **v2.533 ile kapananlar:** ayrı görevlendirme/kapsam/soru talebi (4),
    UYAP erişim talebi (6), eksik belge talebi (21).
 
+## 3b. v2.545 — Uyum sertleştirmesi
+
+- **Sicil/uzmanlık:** `registryNo` boşsa **engelleyen**; `expertField` boşsa
+  **uzman kontrolü**. Sicil alanı “bölge kurulu kaydından doğrulayın” der.
+- **Hukuki değerlendirme dili:** `legalEvaluationHits` yöntem, sınırlılık ve
+  sonuç metinlerinde 12 ifadeyi tarar (suç, sorumlu, kusur, ihmal, kabahat,
+  hukuka aykırı, cezalandırma, tazminat, fail, mağdur, sanık, isnat). Kapsam
+  kartında ve rapor hazırlığında **uzman uyarısı**; raporu engellemez.
+- **Kullanılan araç:** Yöntem düzenleyicisinde “dış araçları (ad + sürüm)
+  yazın; uygulama adı/sürümü rapora yazılmaz” ipucu.
+- **Test:** birim **3578**; akış **75/75**; `ui-denetim --kati` 96 hücre 0.
+
 ## 4. Sonuç
 
-- 32 ilkenin **24’ü doğrudan karşılanıyor**, **2’si kısmi**, **6’sı uygulama dışı**.
-- Kısmi olanların hiçbiri raporun teknik doğruluğunu bozmuyor; üçü ayrı yazı
-  şablonu, biri kullanıcı sicil doğrulaması, biri delil değerlendirme sınırıdır.
+- 32 ilkenin **25’i doğrudan karşılanıyor**, **1’i kısmi**, **6’sı uygulama dışı**.
+- Kalan kısmi madde **sicil/uzmanlık doğrulamasıdır**; dış kayıt doğrulaması
+  kullanıcıdadır. Uygulama sicil no ve alan verisini zorunlu kılar, dış kaydı
+  sorgulamaz.
+- Delil değerlendirme sınırı (17) artık **karşılanıyor**: teknik metinlerde
+  hukuki değerlendirme dili uyarısı vardır; nihai sınır uzmandadır.
 - **Rapor metni hukuki değerlendirme üretmez; uygulama adı/sürümü raporda yer almaz.**

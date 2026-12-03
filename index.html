@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.544'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.545'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.544">
-  <link rel="stylesheet" href="assets/app.css?v=2.544">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.545">
+  <link rel="stylesheet" href="assets/app.css?v=2.545">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.544">
+  <link rel="stylesheet" href="assets/shell.css?v=2.545">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.544">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.545">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.544"></script>
+  <script type="module" src="assets/app.js?v=2.545"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -575,7 +575,7 @@
           <div class="form-section-title" id="case-sec-4"><span>04</span><div><h3>Bilirkişi künyesi</h3><p>İsteğe bağlı: unvan, sicil numarası, uzmanlık alanı ve rapor tarihi.</p></div></div>
           <div class="form-grid three">
             <label class="field"><span>Unvan</span><input id="expertTitle" placeholder="Bilirkişi"></label>
-            <label class="field"><span>Sicil numarası</span><input id="registryNo" placeholder="Bilirkişi sicil no"></label>
+            <label class="field"><span>Sicil numarası *</span><input id="registryNo" placeholder="Bilirkişi sicil no" title="Sicil numaranızı ve uzmanlık alanınızı bölge kurulunuzun güncel listesinden doğrulayın. Uygulama dış kaydı sorgulamaz."></label>
             <label class="field"><span>Rapor tarihi</span><input id="reportDate" type="date"></label>
             <label class="field"><span>Rapor no</span><input id="reportNo" placeholder="R-2026-XXXXXX"><small class="field-hint">Dosya numarasından ayrıdır; boş bırakılırsa otomatik önerilir.</small></label>
             <label class="field span-2"><span>Uzmanlık alanı</span><input id="expertField" value="56.12 – Ses kayıtlarının metin hâline dönüştürülmesi"></label>

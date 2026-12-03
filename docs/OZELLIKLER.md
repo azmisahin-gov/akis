@@ -1,10 +1,17 @@
-# Özellikler (v2.544 — mevcut durum)
+# Özellikler (v2.545 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bakanlık uyum sertleştirmesi (v2.545)
+- **Sicil/uzmanlık:** sicil no boşsa engelleyen; uzmanlık alanı boşsa uzman kontrolü; bölge kurulu doğrulama ipucu.
+- **Hukuki dil:** yöntem/sınırlılık/sonuçta 12 ifade taraması; kapsam kartı + hazırlık uyarısı.
+- **Yöntem/araç:** dış araç beyanı ipucu; uygulama adı/sürümü rapora yazılmaz.
+- **Matris:** 25 karşılanıyor, 1 kısmi, 6 uygulama dışı.
+- **Test:** birim 3578; akış 75/75; `ui-denetim --kati` 96 hücre 0.
 
 ## Uzun etiket taşması (v2.544)
 - **Rozet/çip:** max-width 100%, sarma, `overflow-wrap:anywhere`; kırpma yok.

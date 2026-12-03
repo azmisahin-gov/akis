@@ -154,7 +154,7 @@ const EXPOSE = [
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
-  'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'scopeParagraphs', 'unexaminedTableModel',
+  'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'legalEvaluationHits', 'scopeParagraphs', 'unexaminedTableModel',
   'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
   'assignmentSectionParts', 'scopePanelHtml', 'addScopeLetterRecord', 'scopeLetterRecordText',
   'preInventoryModel', 'preInventoryHtml', 'preInventoryDocxXml',
@@ -2883,7 +2883,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const base = (o) => Object.assign({
       id: 'c1', fileNo: '2026/1', court: 'Ankara 1. Asliye Hukuk Mahkemesi', expertName: 'A. Bilirkişi', subject: 'İnceleme konusu.',
       examinationSubject: 'Teknik inceleme konusu.', assignmentScope: 'Kapsam ve sınırlar.', limitationsText: 'Teknik sınırlılık.',
-      reportDate: '2026-01-02', registryNo: '12345',
+      reportDate: '2026-01-02', registryNo: '12345', expertField: '56.12',
       questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
       conclusionText: 'Kanaat metni.',
       methodText: 'Yöntem metni.',
@@ -2910,6 +2910,12 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
 
     const noExpert = T.reportReadiness(base({ expertName: '' }));
     eq('bilirkişi adı boş yakalanır', keys(noExpert).includes('expert'), true);
+    const noReg = T.reportReadiness(base({ registryNo: '' }));
+    eq('sicil no boş yakalanır', keys(noReg).includes('registryNo'), true);
+    eq('sicil no engelleyen', T.readinessSeverity('registryNo'), 'blocking');
+    const noField = T.reportReadiness(base({ expertField: '' }));
+    eq('uzmanlık alanı boş yakalanır', keys(noField).includes('expertField'), true);
+    eq('uzmanlık alanı uzman kontrolü', T.readinessSeverity('expertField'), 'expert');
 
     const noMat = T.reportReadiness(base({ materials: [] }));
     eq('kayıt yok yakalanır', keys(noMat).includes('materials'), true);
@@ -4423,7 +4429,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const sha = 'a'.repeat(64);
   const seg = (o) => Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
   const mat = (o) => Object.assign({ id: 'm1', name: 'a.wav', duration: 10, sha256: sha, origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' }, speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }], segments: [seg()], log: [] }, o);
-  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', examinationSubject: 'Teknik konu.', assignmentScope: 'Kapsam.', limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '1', conclusionText: 'Kanaat.', methodText: 'Yöntem metni.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
+  const base = (o) => Object.assign({ id: 'c1', fileNo: '2026/1', court: 'A', expertName: 'B', subject: 'Konu.', examinationSubject: 'Teknik konu.', assignmentScope: 'Kapsam.', limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '1', expertField: '56.12', conclusionText: 'Kanaat.', methodText: 'Yöntem metni.', questions: [{ id: 'q1', question: 'x', answer: 'y' }], report: { tech: { workstation: 'PC' } }, uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' }, materials: [mat()] }, o);
   eq('tam dosya ready', T.reportRecordStatus(base({})).code, 'ready');
   const blocked = T.reportRecordStatus(base({ fileNo: '' }));
   eq('dosya no boş blocked', blocked.code, 'blocked');
@@ -9058,7 +9064,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     examinationSubject: 'Teknik inceleme konusu.',
     assignmentScope: 'Kapsam ve sınırlar.',
     limitationsText: 'Teknik sınırlılık.',
-    reportDate: '2026-01-02', registryNo: '12345',
+    reportDate: '2026-01-02', registryNo: '12345', expertField: '56.12',
     questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
     conclusionText: 'Kanaat metni.',
     methodText: 'Yöntem metni.',
@@ -9990,6 +9996,24 @@ console.log('\n[226] WAV dalga formu ve paket sınırı (v2.541)');
   eq('WAV blok blok okunur', !!streamed && streamed.length === 2, true);
   eq('paket sınırı mobil', T.packSizeLimit(true), 400 * 1024 * 1024);
   eq('paket sınırı masaüstü', T.packSizeLimit(false), 1.5 * 1024 * 1024 * 1024);
+}
+console.log('\n[227] Bakanlık uyum sertleştirmesi (v2.545)');
+{
+  const dirty = T.legalEvaluationHits({
+    methodText: 'Sanık suç işledi; kusur ve tazminat değerlendirmesi yapıldı.',
+    limitationsText: '',
+    conclusionText: ''
+  });
+  eq('hukuki dil: suç yakalanır', dirty.includes('suç'), true);
+  eq('hukuki dil: kusur yakalanır', dirty.includes('kusur'), true);
+  eq('hukuki dil: tazminat yakalanır', dirty.includes('tazminat'), true);
+  const clean = T.legalEvaluationHits({
+    methodText: 'Teknik inceleme yapıldı; hukuki nitelendirme yapılmadı.',
+    limitationsText: 'Kayıt niteliği sınırlıdır.',
+    conclusionText: 'Bulgular ölçümle sınırlıdır.'
+  });
+  eq('teknik metin temiz', clean.length, 0);
+  eq('hukuki dil uzman kontrolü', T.readinessSeverity('legalEval'), 'expert');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

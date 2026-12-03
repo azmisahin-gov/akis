@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.544.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.545.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.545 — Bakanlık uyum sertleştirmesi
+
+**KULLANICI NE GÖRECEK:** Bakanlık Rehber İlkeleri için üç somut adım. **(1)** Bilirkişilik **sicil no boşsa rapor hazırlığı engellenir**; uzmanlık alanı boşsa **uzman kontrolü** istenir; sicil alanı “bölge kurulu kaydından doğrulayın” der. **(2)** Yöntem, sınırlılık ve sonuç metinlerinde hukuki değerlendirme olarak okunabilecek ifadeler (suç, sorumlu, kusur, tazminat…) **uyarı** olarak gösterilir; rapor engellenmez, nihai sınır uzmandadır. **(3)** Yöntem düzenleyicisi kullandığınız dış araçları (ad + sürüm) yazmanızı söyler; uygulama adı/sürümü rapora yazılmaz. Veri, rapor metni ve üç çıktı değişmez.
+
+- **Sicil/uzmanlık:** `registryNo` → engelleyen; `expertField` → uzman kontrolü; sicil alanı ipucu.
+- **Hukuki dil:** `legalEvaluationHits` 12 ifade; kapsam kartı + rapor hazırlığı (`legalEval`, uzman).
+- **Yöntem/araç:** yöntem düzenleyicisinde dış araç beyanı ipucu; uygulama kimliği yazılmaz.
+- **Matris:** 25 karşılanıyor, 1 kısmi (sicil/alan dış doğrulaması), 6 uygulama dışı.
+- **Test:** birim **3578**; akış **75/75**; `ui-denetim --kati` 96 hücre 0.
 
 ## v2.544 — Uzun etiketler karttan taşmaz
 
