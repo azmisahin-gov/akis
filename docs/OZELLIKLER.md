@@ -1,10 +1,16 @@
-# Özellikler (v2.528 — mevcut durum)
+# Özellikler (v2.529 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bakanlık yazısı alan denetimi (v2.529)
+- **Ayrı eksik listesi:** künye (mahkeme/merci, dosya no, bilirkişi) ve yazı alanları (ör. gerekçe) ayrı `where` etiketiyle.
+- **Görünürlük:** diyalogda `role=alert` liste; alanlarda `aria-invalid` ve kırmızı çerçeve; ilk eksik yazı alanına odak.
+- **Dolu künye:** yanlışlıkla eksik sayılmaz.
+- **Test:** 3542 birim + 590 şema; akış 35/35.
 
 ## Bakanlık yazıları (v2.528)
 - **Dört belge:** süre uzatım talebi, ek rapor, önceki rapor çelişkisi, uzman görüşü değerlendirmesi.

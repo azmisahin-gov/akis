@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.528 Bakanlık yazıları kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.529 Bakanlık yazısı alan denetimi kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -270,3 +270,4 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - **Diyalog:** dört sekme (süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü), alanlar, Önizle/UDF/DOCX, son oluşturma kaydı.
 - **Yerleşim:** `width: min(760px, calc(100vw - 24px))`; sekmeler sarar; 360 px’te taşma yok.
 - **Sınır:** yazılar ana rapora girmez; hukuki nitelendirme içermez.
+- **v2.529 alan denetimi:** künye ve yazı alanları ayrı eksik listesi; `aria-invalid` + kırmızı çerçeve; ilk eksik yazı alanına odak.

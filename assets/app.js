@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.528';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.528';
-import { HELP_HTML } from './help-content.js?v=2.528';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.528';
-import { COMMANDS, commandById } from './commands.js?v=2.528';
-import { createStorage } from './storage/index.js?v=2.528';
-import { createPlatform } from './platform/index.js?v=2.528';
+} from './schema.js?v=2.529';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.529';
+import { HELP_HTML } from './help-content.js?v=2.529';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.529';
+import { COMMANDS, commandById } from './commands.js?v=2.529';
+import { createStorage } from './storage/index.js?v=2.529';
+import { createPlatform } from './platform/index.js?v=2.529';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.528';
+const APP_VERSION = '2.529';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4104,10 +4104,24 @@ const COMPLIANCE_META = {
 function complianceData(c, kind) {
   return normalizeCompliance(c && c.compliance)[kind] || {};
 }
-function complianceReady(c, kind) {
+function complianceMissing(c, kind) {
   const lm = letterModel(c);
+  const out = (lm.missing || []).map((k) => ({
+    key: k,
+    label: (lm.missingLabels && lm.missingLabels[k] && lm.missingLabels[k].label) || k,
+    where: 'header'
+  }));
   const f = complianceData(c, kind);
-  return lm.ready && (COMPLIANCE_META[kind].required || []).every((k) => String(f[k] || '').trim());
+  const meta = COMPLIANCE_META[kind];
+  for (const key of meta.required || []) {
+    if (String(f[key] || '').trim()) continue;
+    const field = (meta.fields || []).find((x) => x[0] === key);
+    out.push({ key, label: field ? field[1] : key, where: 'letter' });
+  }
+  return out;
+}
+function complianceReady(c, kind) {
+  return complianceMissing(c, kind).length === 0;
 }
 function complianceModel(c, kind) {
   const f = complianceData(c, kind);
@@ -4206,6 +4220,30 @@ function complianceFormHtml(kind) {
     })
     .join('');
 }
+function renderComplianceMissing() {
+  const box = $('#complianceMissing');
+  if (!box) return;
+  const c = currentCase();
+  const miss = c ? complianceMissing(c, complianceTab) : [];
+  if (!miss.length) {
+    box.hidden = true;
+    box.innerHTML = '';
+  } else {
+    box.hidden = false;
+    box.innerHTML =
+      '<b>Eksik alanlar</b><ul>' +
+      miss
+        .map((x) => `<li>${esc(x.label)}${x.where === 'header' ? ' — Dosya künyesi' : ' — bu yazı'}</li>`)
+        .join('') +
+      '</ul>';
+  }
+  $$('#complianceForm [data-compliance-field]').forEach((el) => {
+    const bad = miss.some((x) => x.where === 'letter' && x.key === el.dataset.complianceField);
+    el.classList.toggle('is-missing', bad);
+    if (bad) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  });
+}
 function renderComplianceForm() {
   const host = $('#complianceForm');
   if (host) host.innerHTML = complianceFormHtml(complianceTab);
@@ -4216,6 +4254,7 @@ function renderComplianceForm() {
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  renderComplianceMissing();
 }
 function ensureComplianceDialog() {
   let dlg = $('#complianceDialog');
@@ -4232,6 +4271,7 @@ function ensureComplianceDialog() {
       .join('') +
     `</div>` +
     `<div id="complianceForm"></div>` +
+    `<div id="complianceMissing" class="notice-box" role="alert" hidden></div>` +
     `<p class="drawer-note">Bu yazılar ana rapora girmez; mahkemeye ayrı belge olarak sunulur. Hukuki nitelendirme içermez.</p>` +
     `<div class="evidence-actions"><button type="button" class="button button-light button-small" id="compliancePreviewBtn">Önizle</button>` +
     `<button type="button" class="button button-primary button-small" id="complianceUdfBtn">UDF indir</button>` +
@@ -4248,6 +4288,7 @@ function ensureComplianceDialog() {
     c.compliance = normalizeCompliance(c.compliance);
     c.compliance[complianceTab][el.dataset.complianceField] = el.value;
     persist();
+    renderComplianceMissing();
   });
   dlg.addEventListener('click', (e) => {
     const tab = e.target && e.target.closest ? e.target.closest('[data-compliance-tab]') : null;
@@ -4275,8 +4316,12 @@ function openComplianceDialog(kind) {
 function openCompliancePreview(kind) {
   const c = currentCase();
   if (!c) return;
-  if (!complianceReady(c, kind)) {
-    showToast('Yazı için mahkeme/merci, dosya no, bilirkişi adı ve gerekli alanlar doldurulmalı.', true);
+  const miss = complianceMissing(c, kind);
+  if (miss.length) {
+    renderComplianceForm();
+    showToast(`Eksik alan: ${miss.map((x) => x.label).join(', ')}`, true);
+    const first = miss.find((x) => x.where === 'letter');
+    if (first) $(`#complianceForm [data-compliance-field="${CSS.escape(first.key)}"]`)?.focus();
     return;
   }
   const temp = complianceCase(c, kind);
@@ -4292,8 +4337,12 @@ function openCompliancePreview(kind) {
 async function generateComplianceLetter(kind, format) {
   const c = currentCase();
   if (!c) return;
-  if (!complianceReady(c, kind)) {
-    showToast('Yazı için mahkeme/merci, dosya no, bilirkişi adı ve gerekli alanlar doldurulmalı.', true);
+  const miss = complianceMissing(c, kind);
+  if (miss.length) {
+    renderComplianceForm();
+    showToast(`Eksik alan: ${miss.map((x) => x.label).join(', ')}`, true);
+    const first = miss.find((x) => x.where === 'letter');
+    if (first) $(`#complianceForm [data-compliance-field="${CSS.escape(first.key)}"]`)?.focus();
     return;
   }
   const temp = complianceCase(c, kind);
@@ -29794,6 +29843,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.529': {
+    title: 'Bakanlık yazısı alan denetimi',
+    body:
+      'Önizle/indir düğmesi artık eksikleri tek tek söyler: mahkeme/dosya no/bilirkişi (Dosya künyesi) ile yazının kendi zorunlu alanları (ör. gerekçe) ayrı listelenir; eksik alan kırmızı çerçeveyle işaretlenir. Dolu künye “eksik” sayılmaz. Yazılar ana rapora girmez; hukuki nitelendirme içermez.'
+  },
   '2.528': {
     title: 'Bakanlık yazıları',
     body:

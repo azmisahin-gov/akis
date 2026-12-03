@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9390,6 +9390,20 @@ console.log('\n[227] Bakanlık yazıları (v2.528)');
   const op = T.complianceModel(c, 'expertOpinion');
   eq('uzman görüşü konusu', /Uzman görüşü/.test(op.subject), true);
   eq('uzman görüşü hukuki değil', op.paragraphs.some((p) => /hukuki nitelendirme/.test(p)), true);
+
+  // v2.528 — eksik alan ayrımı: künye ve yazı alanı ayrı bildirilir.
+  const savedReason = c.compliance.extension.reason;
+  c.compliance.extension.reason = '';
+  const missLetter = T.complianceMissing(c, 'extension');
+  eq('yazı alanı eksiği ayrı', missLetter.some((x) => x.key === 'reason' && x.where === 'letter'), true);
+  const savedCourt = c.court;
+  c.court = '';
+  const missBoth = T.complianceMissing(c, 'extension');
+  eq('künye eksiği ayrı', missBoth.some((x) => x.key === 'court' && x.where === 'header'), true);
+  eq('iki eksik birlikte', missBoth.length, 2);
+  c.court = savedCourt;
+  c.compliance.extension.reason = savedReason;
+  eq('tam yazıda eksik yok', T.complianceMissing(c, 'extension').length, 0);
 
   const temp = T.complianceCase(c, 'extension');
   eq('yazı konusu taşınır', temp.letter.subject, ext.subject);

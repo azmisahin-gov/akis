@@ -5667,3 +5667,6 @@ input[type="radio"] {
 .compliance-dialog { width: min(760px, calc(100vw - 24px)); }
 .compliance-dialog .dialog-body { display: grid; gap: 12px; }
 .compliance-dialog .review-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+
+/* v2.528 — Bakanlık yazısı eksik alan işareti. */
+.compliance-dialog [data-compliance-field].is-missing { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }

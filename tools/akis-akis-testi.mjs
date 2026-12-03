@@ -341,6 +341,11 @@ async function run() {
     await waitFor("!!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları');
     check('bakanlık yazıları dört sekme', (await ev("document.querySelectorAll('#complianceDialog [data-compliance-tab]').length")) === 4);
     check('bakanlık yazısı alanı var', await ev("!!document.querySelector('#complianceDialog [data-compliance-field]')"));
+    await click('#compliancePreviewBtn');
+    await waitFor("!document.querySelector('#complianceMissing').hidden", 5000, 'eksik alan kutusu');
+    const missText = await txt('#complianceMissing');
+    check('eksik yazı alanı ayrı bildirilir', /Gerekçe/.test(missText), missText);
+    check('dolu künye eksik sayılmaz', !/Mahkeme|Dosya numarası|Bilirkişi adı/.test(missText), missText);
     await click('#closeCompliance');
     await waitFor("!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları kapansın');
   } finally {

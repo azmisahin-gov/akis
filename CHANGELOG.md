@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.528.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.529.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.529 — Bakanlık yazısı alan denetimi
+
+**KULLANICI NE GÖRECEK:** Bakanlık yazısında **Önizle** veya **UDF/DOCX** düğmesine basınca eksikler artık tek tek söylenir. **Dosya künyesi** (mahkeme/merci, dosya no, bilirkişi) ile **yazının kendi zorunlu alanları** (ör. gerekçe) ayrı listelenir; eksik alan **kırmızı çerçeve** alır ve ilk eksik alana odaklanılır. Dolu künye yanlışlıkla “eksik” sayılmaz. Yazılar ana rapora girmez; hukuki nitelendirme içermez.
+
+- **Ayrım:** `complianceMissing` künye (`where:header`) ve yazı (`where:letter`) eksiklerini ayrı döndürür; `complianceReady` bunu kullanır.
+- **Görünürlük:** diyalogda `role=alert` eksik listesi; alanlarda `aria-invalid` + `.is-missing`.
+- **Odak:** ilk eksik yazı alanına odaklanır; künye eksiği “Dosya künyesi” olarak yazılır.
+- **Testler:** **3542 birim + 590 şema** yeşil; akış **35/35** (eksik alan kutusu ve dolu künye kontrolü dâhil); `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.528 — Bakanlık yazıları
 
