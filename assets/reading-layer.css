@@ -5650,3 +5650,15 @@ input[type="radio"] {
 .coverage-panel .term-head { display: flex; align-items: flex-start; gap: 8px; }
 .coverage-panel .term-head > small { flex: 1; min-width: 0; }
 .coverage-panel .term-head > button { flex: none; }
+
+/* v2.527 — Mükerrer kayıt rozeti (aynı SHA-256). */
+.mc-dup {
+  flex: none;
+  font-size: var(--fs-2xs);
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  background: var(--gold-soft);
+  border-radius: var(--r-pill);
+  padding: 1px 6px;
+  white-space: nowrap;
+}

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.526.**
+yazılır. **Güncel sürüm: v2.527.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.526):** **v2.517–v2.525** tamamlandı; **v2.526 inceleme doğruluğu** düzeltildi (2026-12-02):
-> kapsama paneli listeyi itmez, %100’de “Kontrol tamam”, çözümlenemeyen kayıt rapor tablosunda.
+> **DURUM (mevcut v2.527):** **v2.517–v2.526** tamamlandı; **v2.527 mükerrer kayıt raporu** eklendi (2026-12-02):
+> aynı SHA-256 tablosu, atlanan kopyanın adı, “Mükerrer” rozeti, hazırlıkta muafiyet.
 > UI denetimi 64 hücre 0; akış **31/31**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.527 mükerrer kayıt + Bakanlık şablonları** (onaya tabi).
+> Sıradaki aday **v2.528 Bakanlık şablonları** (süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.527 — Mükerrer kayıt raporu (TAMAMLANDI)
+- **Şema:** `duplicateOf`, `duplicateNote`, `duplicates[]`; normalize + göç.
+- **Rapor:** aynı SHA-256 tablosu; HTML/DOCX/UDF aynı modelden.
+- **Hazırlık:** mükerrer kayıt bölümlenmemiş sayılmaz; farklı hash için benzerlik iddiası yok.
+- **Testler:** 3523 birim + 586 şema; akış 31/31; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.526 — İnceleme doğruluğu düzeltmeleri (TAMAMLANDI)
 - **Kapsam paneli:** açılır katman; listeyi itmez; Kapat + işlem sonrası otomatik kapanma.

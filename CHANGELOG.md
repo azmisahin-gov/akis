@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.526.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.527.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.527 — Mükerrer kayıt raporu
+
+**KULLANICI NE GÖRECEK:** Aynı **SHA-256** taşıyan dosyalar raporda **“Mükerrer / aynı SHA-256 kayıtları”** tablosunda ilişkilendirilir: her iki dosya adı, eşleşen kayıt ve dayanak yazar. **Delil paketinde atlanan kopyanın adı kaybolmaz**; mevcut kayda mükerrer olarak işlenir. **Elle eklenen aynı içerikli dosya silinmez**; ayrı kayıt olarak tutulur, **“Mükerrer”** rozeti alır ve inceleme tamlığında ayrıca bölüm istemez. Farklı SHA-256 değerleri için **otomatik benzerlik iddiası yapılmaz**; böyle bir değerlendirme ancak uzman dinlemesiyle ve yöntemi yazılarak yapılabilir.
+
+- **Şema:** `material.duplicateOf`, `duplicateNote`, `duplicates[]` normalize edilir; eski dosyalar bozulmaz.
+- **Delil paketi:** aynı hash’li dosya yeni kayıt açmaz; adı/yolu mevcut kaydın `duplicates` listesine ve işlem günlüğüne yazılır.
+- **Elle ekleme:** `linkDuplicateMaterial` aynı SHA-256’yı bulur, yeni kaydı birincisine bağlar; kayıt silinmez.
+- **Rapor:** `duplicateReportModel` + “Dosya teknik envanteri” içinde blok tablo; HTML/DOCX/UDF aynı modelden üretilir.
+- **Hazırlık:** mükerrer kayıt “Bölümlenmemiş kayıt” sayılmaz.
+- **Testler:** **3523 birim + 586 şema** yeşil; akış **31/31**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.526 — İnceleme doğruluğu düzeltmeleri
 

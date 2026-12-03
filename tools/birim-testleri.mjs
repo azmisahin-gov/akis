@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9362,6 +9362,45 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const rows2 = T.unanalyzedRows(c);
   eq('çözümleme hatası incelenemeyen satırı', rows2.length, 2);
   eq('çözümleme hatası nedeni yazılı', rows2[1] ? /çözümlenemedi|okunamadı/i.test(rows2[1][1]) : false, true);
+}
+
+console.log('\n[226] Mükerrer kayıt raporu (v2.527)');
+{
+  const c = T.emptyCaseForTest({ id: 'cdup' });
+  const h = 'a'.repeat(64);
+  const m1 = T.emptyMaterialForTest({ id: 'm1', fileName: 'ornek1.mp4' });
+  m1.sha256 = h;
+  m1.size = 1000;
+  m1.segments = [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'x', review: 'approved' }];
+  const m2 = T.emptyMaterialForTest({ id: 'm2', fileName: 'ornek2.mp4' });
+  m2.sha256 = h;
+  m2.size = 1000;
+  m2.duplicateOf = 'm1';
+  c.materials = [m1, m2];
+  const d = T.duplicateReportModel(c);
+  eq('mükerrer satırı üretilir', d.rows.length, 1);
+  eq('mükerrer dosya adı', d.rows[0][0], 'KAYIT-02');
+  eq('eşleşen kayıt', d.rows[0][1], 'KAYIT-01');
+  eq('mükerrer dayanağı SHA-256', /SHA-256/.test(d.rows[0][3]), true);
+  eq('mükerrer notu benzerlik iddiası reddeder', /benzerlik/i.test(d.note) && /değildir/i.test(d.note), true);
+  // Paket içinde atlanan dosya adı da raporda kalır.
+  m1.duplicates = [{ name: 'kopya.mp4', sha256: h, source: 'delil-paketi' }];
+  eq('paket mükerreri satırı', T.duplicateReportModel(c).rows.length, 2);
+  // Mükerrer kayıt, "bölümlenmemiş kayıt" hazırlık engeline sayılmaz.
+  const r = T.reportReadiness(c);
+  const ns = r.items.find((x) => x.key === 'noSegments');
+  eq('mükerrer bölümlenmemiş sayılmaz', ns ? ns.count : 0, 0);
+  const m3 = T.emptyMaterialForTest({ id: 'm3', fileName: 'ornek3.mp4' });
+  m3.sha256 = h;
+  const dup3 = T.linkDuplicateMaterial(c, m3);
+  eq('elle eklenen mükerrer bağlanır', m3.duplicateOf, 'm1');
+  eq('mükerrer bağ hedefi döner', dup3 && dup3.id, 'm1');
+  const inv = T.recordSectionDefs(c).fileInventory;
+  eq(
+    'envanter bölümü mükerrer tablosunu taşır',
+    inv.kind === 'blocks' && inv.blocks.some((b) => b.kind === 'table' && b.rows.some((row) => /SHA-256/.test(row[3]))),
+    true
+  );
 }
 
 console.log('\n[225] Kayıt kontrol rozeti (v2.526)');

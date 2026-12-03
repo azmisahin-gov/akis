@@ -358,6 +358,12 @@ console.log('\n[3b] Konuşmacı kodlama standardı');
   eq('çakışma atlanır', list[1].code, 'S3');
 
   // Malzeme normalleştirmesinde kodlar atanmış olmalı.
+  // v2.527 — mükerrer dosya kaydı dizi olarak normalize edilir.
+  const mdup = normalizeMaterial({ id: 'md', fileName: 'a.wav', duplicates: [{ name: 'b.wav', sha256: 'a'.repeat(64) }] });
+  eq('mükerrer dosya dizisi korunur', Array.isArray(mdup.duplicates) && mdup.duplicates.length, 1);
+  eq('mükerrer dosya adı', mdup.duplicates[0].name, 'b.wav');
+  const mdup2 = normalizeMaterial({ id: 'md2', fileName: 'a.wav', duplicates: 'bozuk' });
+  eq('bozuk mükerrer alanı diziye çevrilir', Array.isArray(mdup2.duplicates) && mdup2.duplicates.length, 0);
   const mm = normalizeMaterial({ id: 'm1', fileName: 'a.wav', speakers: [{ name: 'X' }, { name: 'Y' }] });
   eq('malzemede kod atandı (1)', mm.speakers[0].code, 'S1');
   eq('malzemede kod atandı (2)', mm.speakers[1].code, 'S2');

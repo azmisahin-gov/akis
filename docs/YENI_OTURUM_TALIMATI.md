@@ -1,15 +1,15 @@
-# Yeni Oturum Talimatı — v2.527
+# Yeni Oturum Talimatı — v2.528
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-02):** v2.517–v2.526 tamamlandı. Sıradaki **aday**: **v2.527 — mükerrer kayıt + Bakanlık şablonları**.
-> Kullanıcı v2.527 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-02):** v2.517–v2.527 tamamlandı. Sıradaki **aday**: **v2.528 — Bakanlık şablonları**.
+> Kullanıcı v2.528 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
 1. `AGENTS.md` — depo kuralları, sürüm, çalışma disiplini (otomatik yüklenir).
 2. `docs/DEVIR_NOTU.md` — devir durumu, son sürümler, açık noktalar.
-3. `docs/UI_DENETIMI.md` **§11–§14** ve `docs/REGRESYON_KAPISI.md` §0.
-4. `docs/BILIRKISILIK_CERCEVESI.md` ve Bakanlık “Rehber İlkeler” (32 madde).
+3. `docs/BILIRKISILIK_CERCEVESI.md` ve Bakanlık “Rehber İlkeler” (32 madde).
+4. `docs/UI_DENETIMI.md` §14–§15 ve `docs/REGRESYON_KAPISI.md` §0.
 5. `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §6.
 
 ## 2. İlk doğrulama (kod değiştirmeden)
@@ -24,25 +24,26 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3513 birim + 583 şema** yeşil; akış testi **31/31**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.526**.
+Beklenen: **3523 birim + 586 şema** yeşil; akış **31/31**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.527**.
 
-## 3. v2.527 kapsamı (onaya tabi)
+## 3. v2.528 kapsamı (onaya tabi)
 
-- **Mükerrer kayıt:** aynı SHA-256 grubunu raporda göster; ikinci dosyayı “mükerrer” işaretle ve inceleme tamlığından düş; dosya adlarını kaybetme.
-- **Benzer içerik:** otomatik “aynı” iddiası yok; yalnız uzman dinleme notu ve yöntem.
-- **Bakanlık şablonları:** süre uzatım talebi, ek rapor, önceki rapor çelişkisi, uzman görüşü değerlendirmesi (en az iki tanesi).
+- **Süre uzatım talebi:** görevlendirme tarihi/süre/son teslim + gerekçe; UDF/DOCX; rapora girmez, üst yazı eki.
+- **Ek rapor:** ek rapor gerekçesi ve önceki rapora atıf; yeni rapor gövdesi değil, kısa ek.
+- **Önceki rapor çelişkisi:** önceki rapor tarih/no, katıldığı/ayrıldığı noktalar, gerekçe.
+- **Uzman görüşü değerlendirmesi:** dosyaya sunulan uzman görüşünün teknik değerlendirmesi (hukuki değil).
 - **Kapı:** `ui-denetim --kati` 64 hücre 0; `akis-denetimi --kati` 0; akış 31/31; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
 
 - Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez** (yeni alan gerekiyorsa şema + normalize + üç çıktı birlikte).
-- **Tek sürüm = tek konu**; v2.527 bitmeden v2.528’e geçilmez.
+- **Tek sürüm = tek konu**; v2.528 bitmeden v2.529’a geçilmez.
 - **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
 - **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.526’da kapanan işler
+## 5. v2.520–v2.527’de kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -50,7 +51,8 @@ Beklenen: **3513 birim + 583 şema** yeşil; akış testi **31/31**; `akis-denet
 - **Görsel sadeleştirme (v2.523):** tek satır kabuk; Dosya ilk sekme tek ekran.
 - **Dar ekran (v2.524):** başlık eylemleri alt satırda; sürüm bildirimi kaydırılır.
 - **Dikey metin (v2.525):** dosya adı harf harf kırılmıyor.
-- **İnceleme doğruluğu (v2.526):** kapsam paneli itmez; %100’de “Kontrol tamam”; bozuk kayıt tablosu; rapor dili.
+- **İnceleme doğruluğu (v2.526):** kapsam paneli itmez; %100’de “Kontrol tamam”; bozuk kayıt tablosu.
+- **Mükerrer kayıt (v2.527):** aynı SHA-256 tablosu; atlanan kopya adı; “Mükerrer” rozeti; hazırlıkta muafiyet.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 31 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

@@ -2898,6 +2898,18 @@ export function normalizeMaterial(src = {}) {
     warningKind: str(m.warningKind),
     transcribedWithModel: str(m.transcribedWithModel),
     transcribedAt: str(m.transcribedAt),
+    // v2.527 — Mükerrer kayıt: aynı SHA-256 ile gelen dosyalar.
+    duplicateOf: str(m.duplicateOf),
+    duplicateNote: str(m.duplicateNote),
+    duplicates: (Array.isArray(m.duplicates) ? m.duplicates : [])
+      .filter(isObj)
+      .map((d) => ({
+        name: str(d.name),
+        path: str(d.path),
+        sha256: str(d.sha256),
+        source: str(d.source),
+        addedAt: str(d.addedAt)
+      })),
     segments,
     speakers,
     referenceSegments: Array.isArray(m.referenceSegments) ? m.referenceSegments.filter(isObj) : [],

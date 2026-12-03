@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.526';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.526';
-import { HELP_HTML } from './help-content.js?v=2.526';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.526';
-import { COMMANDS, commandById } from './commands.js?v=2.526';
-import { createStorage } from './storage/index.js?v=2.526';
-import { createPlatform } from './platform/index.js?v=2.526';
+} from './schema.js?v=2.527';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.527';
+import { HELP_HTML } from './help-content.js?v=2.527';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.527';
+import { COMMANDS, commandById } from './commands.js?v=2.527';
+import { createStorage } from './storage/index.js?v=2.527';
+import { createPlatform } from './platform/index.js?v=2.527';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.526';
+const APP_VERSION = '2.527';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -397,6 +397,10 @@ const REPORT_TEXT = {
   // v2.235: tablo sütunları kapatılırsa boş tablo yerine bu satır yazılır.
   noColumns: 'Bu tablo için alan seçilmedi.',
   inventoryHeaders: ['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'],
+  duplicatesHeading: 'MÜKERRER / AYNI SHA-256 KAYITLARI',
+  duplicatesHeaders: ['DOSYA', 'EŞLEŞEN KAYIT', 'SHA-256', 'DAYANAK'],
+  duplicatesNote:
+    'Aynı SHA-256 değeri dosyaların bayt düzeyinde birebir aynı olduğunu gösterir; konuşma içeriği benzerliği iddiası değildir. Farklı SHA-256 değerleri için otomatik benzerlik tespiti yapılmaz; böyle bir değerlendirme ancak uzman dinlemesiyle ve yöntemi yazılarak yapılabilir.',
   speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
@@ -5151,10 +5155,11 @@ function audioStatusZoneHtml(m) {
   // "Kayıt bilgileri" sekmesinde; burada ölü alan bırakılmaz.
   const segs = m.segments || [];
   const checked = segs.filter((s) => isReviewed(s)).length;
+  const dup = m.duplicateOf ? ((currentCase() && currentCase().materials) || []).find((x) => x.id === m.duplicateOf) : null;
   const status = materialStatusLabel(m);
   // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -5261,7 +5266,7 @@ function materialRowHtml(m, i) {
   const short = status.length > 20 ? status.slice(0, 18) + '…' : status;
   return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(m.name)} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
     <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(m.name)}</span></span>
-    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(short)}</span>${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
+    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(short)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
   </div>`;
 }
 // Yalnızca kayıt listesini çizer. Kaydırma konumu korunur.
@@ -13458,6 +13463,17 @@ function delilDuplicateOf(materials, hash) {
   if (!isSha256Hex(hash)) return null;
   return (materials || []).find((m) => m && m.sha256 === hash) || null;
 }
+// v2.527 — Aynı SHA-256 taşıyan yeni kaydı mevcut kayda BAĞLAR. Kayıt
+// silinmez; raporda iki dosya adı da görünür, inceleme tamlığında mükerrer
+// kayıt ayrıca bölüm istemez.
+function linkDuplicateMaterial(c, m) {
+  if (!c || !m) return null;
+  const dup = delilDuplicateOf(c.materials, m.sha256);
+  if (!dup) return null;
+  m.duplicateOf = dup.id;
+  m.duplicateNote = 'Aynı SHA-256';
+  return dup;
+}
 // Delil paketinden materyalin `origin` alanını üretir. Cihaz bilgisi
 // edinme aracının BEYANIDIR; uygulama cihazı görmez.
 function delilOriginFromPack(pack) {
@@ -14165,6 +14181,43 @@ function matFormat(m) {
   return audioFormatLabel(m && (m.name || m.fileName), m && m.tech && m.tech.codec);
 }
 // Envanter tablosu TEK KAYNAK: HTML, DOCX ve UDF aynı hücreleri kullanır.
+// v2.527 — Mükerrer kayıt raporu. Aynı SHA-256 = birebir aynı dosya.
+// Farklı hash'ler için benzerlik İDDİA EDİLMEZ; yalnız uzman notu.
+function duplicateReportModel(c) {
+  const mats = (c && c.materials) || [];
+  const rows = [];
+  const groups = new Map();
+  for (const m of mats) {
+    const h = String((m && m.sha256) || '').trim();
+    if (!/^[0-9a-f]{64}$/i.test(h)) continue;
+    if (!groups.has(h)) groups.set(h, []);
+    groups.get(h).push(m);
+  }
+  for (const [h, list] of groups) {
+    if (list.length < 2) continue;
+    const primary = list[0];
+    for (let i = 1; i < list.length; i++) {
+      rows.push([reportRecordName(c, list[i]), reportRecordName(c, primary), h, 'Birebir aynı dosya (SHA-256)']);
+    }
+  }
+  for (const m of mats) {
+    for (const d of (m && m.duplicates) || []) {
+      rows.push([
+        String(d.name || '—'),
+        reportRecordName(c, m),
+        String(d.sha256 || m.sha256 || '—'),
+        'Delil paketinde aynı SHA-256; yeni kayıt açılmadı'
+      ]);
+    }
+  }
+  return {
+    heading: REPORT_TEXT.duplicatesHeading,
+    headers: REPORT_TEXT.duplicatesHeaders,
+    rows,
+    widths: [24, 24, 40, 12],
+    note: REPORT_TEXT.duplicatesNote
+  };
+}
 function inventoryRows(c) {
   const out = [];
   for (const m of (c && c.materials) || []) {
@@ -14299,6 +14352,10 @@ async function addAudioFiles(files, opts = {}) {
       c.report.includeEmbedded = true;
       c.report.embeddedExplicit = true;
     }
+    // v2.527 — Aynı SHA-256 ile ikinci kez eklenen dosya SİLİNMEZ; ayrı
+    // kayıt olarak tutulur ve birincisine bağlanır. Raporda ikisi de görünür.
+    const dup = linkDuplicateMaterial(c, m);
+    if (dup) logEvent(m, 'Mükerrer kayıt', `${dup.name} ile aynı SHA-256; ayrı kayıt olarak tutuldu`);
     c.materials.push(m);
     logEvent(
       m,
@@ -14571,6 +14628,20 @@ async function importDelilPackRun(file, opts = {}) {
     if (r.state === 'duplicate' && r.existing) {
       const ex = r.existing;
       r.material = ex;
+      // v2.527 — Atlanan dosyanın ADI kaybolmaz: mevcut kayda mükerrer
+      // olarak yazılır ve raporda "aynı SHA-256" tablosunda görünür.
+      ex.duplicates = Array.isArray(ex.duplicates) ? ex.duplicates : [];
+      const dupName = String((r.file && (r.file.path || r.file.name)) || '');
+      if (dupName && !ex.duplicates.some((d) => d && d.name === dupName && d.sha256 === r.nowHash)) {
+        ex.duplicates.push({
+          name: dupName,
+          path: String((r.file && r.file.path) || ''),
+          sha256: r.nowHash,
+          source: 'delil-paketi',
+          addedAt: new Date().toISOString()
+        });
+        logEvent(ex, 'Mükerrer dosya', `${dupName} · aynı SHA-256; yeni kayıt açılmadı`);
+      }
       ex.origin = ex.origin || {};
       if (r.packageState === 'verified') {
         const filled = [];
@@ -16836,7 +16907,7 @@ function reportReadiness(c) {
   add(
     'noSegments',
     'Bölümlenmemiş kayıt',
-    materials.filter((m) => !((m && m.segments) || []).length).length,
+    materials.filter((m) => !(m && m.duplicateOf) && !((m && m.segments) || []).length).length,
     'audio',
     'Bu kayıtların deşifre tablosu boş görünür.'
   );
@@ -19619,6 +19690,7 @@ function recordSectionDefs(c) {
   }
   // Envanter ANA envanter tablosuyla AYNI sütun seçimini kullanır.
   const invT = reportTableColumns(c, 'inventory', REPORT_TEXT.inventoryHeaders, inventoryRows(c));
+  const dup = duplicateReportModel(c);
   const defs = {
     // EK-1 (v2.330): FİZİKÎ dosya teslim ve iade tutanağı. Kaynak artık ses
     // kaydı kökeni DEĞİL, `case.physicalFile` kaydıdır (iki kavram karışmaz).
@@ -19628,11 +19700,23 @@ function recordSectionDefs(c) {
       c && c.__tutanakKind
         ? { kind: 'blocks', blocks: physicalTutanakBlocks(c, c.__tutanakKind) }
         : physicalAnnexBlock(c),
-    fileInventory: invT.empty
-      ? { kind: 'para', text: REPORT_TEXT.noColumns }
-      : invT.rows.length
-        ? { kind: 'table', header: true, headers: invT.headers, rows: invT.rows, widths: invT.widths }
-        : { kind: 'para', text: REPORT_TEXT.annexNoInventory },
+    fileInventory: (() => {
+      const base = invT.empty
+        ? { kind: 'para', text: REPORT_TEXT.noColumns }
+        : invT.rows.length
+          ? { kind: 'table', header: true, headers: invT.headers, rows: invT.rows, widths: invT.widths }
+          : { kind: 'para', text: REPORT_TEXT.annexNoInventory };
+      if (!dup.rows.length) return base;
+      return {
+        kind: 'blocks',
+        blocks: [
+          base,
+          { kind: 'para', text: dup.heading },
+          { kind: 'table', header: true, headers: dup.headers, rows: dup.rows, widths: dup.widths },
+          { kind: 'para', text: dup.note }
+        ]
+      };
+    })(),
     custodyLog: logRows.length
       ? { kind: 'table', header: true, columns: 'custodyLog', headers: ['KAYIT', 'ZAMAN', 'OLAY', 'AYRINTI'], rows: logRows }
       : { kind: 'para', text: REPORT_TEXT.annexNoLog },
@@ -29438,6 +29522,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.527': {
+    title: 'Mükerrer kayıt raporu',
+    body:
+      'Aynı SHA-256 taşıyan dosyalar artık raporda “Mükerrer / aynı SHA-256 kayıtları” tablosunda ilişkilendirilir: her iki dosya adı, eşleşen kayıt ve dayanak yazar. Delil paketinde atlanan kopyanın adı kaybolmaz; mevcut kayda mükerrer olarak işlenir. Elle eklenen aynı içerikli dosya silinmez; ayrı kayıt olarak tutulur, “Mükerrer” rozeti alır ve inceleme tamlığında ayrıca bölüm istemez. Farklı SHA-256 değerleri için otomatik benzerlik iddiası yapılmaz; yöntem uzman dinlemesidir. Rapor metinleri üç çıktıda aynı kaynaktan üretilir.'
+  },
   '2.526': {
     title: 'İnceleme doğruluğu düzeltmeleri',
     body:
