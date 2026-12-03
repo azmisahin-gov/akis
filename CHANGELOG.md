@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.538.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.539.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.539 — Mobil rapor sunumu
+
+**KULLANICI NE GÖRECEK:** **Telefonda A4 rapor artık 308 px’e sıkışmıyor.** Kâğıt yatay kaydırılabilir genişlikte kalır; tablo sütunları ve başlıklar okunur. Rapor ekranında **“A4 önizleme · yatay kaydırın · tam belge için UDF indir veya PDF”** ipucu görünür. Tam belge UDF/DOCX/PDF olarak iner; rapor metni ve üç çıktı değişmez.
+
+- **Kâğıt:** `#reportPrintChrome` / `#reportPreview` mobilde `min-width: 680px`; pencere yatay kayar.
+- **Üst yazı:** `#letterPreview` aynı kurala dâhil.
+- **İpucu:** yalnız ≤640 px’te görünür; A4’ün küçültülmediğini ve tam belge yolunu söyler.
+- **Test:** akışa 2 mobil rapor kontrolü eklendi (**57/57**); `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.538 — Anlamlı ikonlar ve dokunma ipucu
 

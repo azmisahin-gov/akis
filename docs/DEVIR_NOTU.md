@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.538 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.539 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.538 tamamlandı (2026-12-03). Sıradaki oturum: v2.539 mobil rapor sunumu.**
+> **v2.539 tamamlandı (2026-12-03). Sıradaki oturum: v2.540 çevrimdışı/kalıcılık (ayrı karar).**
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -11,11 +11,12 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi**, **v2.530 uyum matrisi**, **v2.531 mükerrer kayıt otomatik**, **v2.532 bölümlü mükerrerler**, **v2.533 kalan usul yazıları**, **v2.534 Yazılar merkezi**, **v2.535 UDF tipografi hizası** tamamlandı.
-> **Sıradaki aday: v2.539** — mobil rapor sunumu (A4 sıkışması; PDF/tek sütun).
+> **Sıradaki aday: v2.540** — çevrimdışı/PWA, kalıcı depolama, dinleme oturumu (ayrı karar).
 > **v2.535:** UDF SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
 > **v2.536:** mobil iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; `ui-denetim` 96 hücre.
 > **v2.537:** hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; akış 49/49.
 > **v2.538:** SVG ikon seti; `.info-i` dokunmada açılır, Esc kapatır; akış 55/55.
+> **v2.539:** mobilde A4 yatay kaydırılır; sıkışmaz; akış 57/57.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -24,10 +25,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.538** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3562 birim + 590 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **55/55** |
+| Sürüm | **v2.539** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3562 birim + 590 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **57/57** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.538** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.539** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -158,6 +159,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.536 | Mobil yerleşim | İç kırpma/alt menü örtüşmesi/boş alt menü/44 px/16 px kapandı; denetim 96 hücre |
 | v2.537 | Gezinme kabuğu | Hash rotası, geri/ileri, derin bağlantı, yenilemede yer; akış 49/49 |
 | v2.538 | İkon + ipucu | `assets/icons.js` SVG; `.info-i` dokunmada açılır; akış 55/55 |
+| v2.539 | Mobil rapor | A4 yatay kaydırılır; sıkışmaz; akış 57/57 |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -274,8 +276,8 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.520–v2.538 tamamlandı:** görev akışı, kartın kaldırılması, 96 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi, otomatik/bölümlü mükerrer, kalan usul yazıları, Yazılar merkezi, UDF tipografi hizası, mobil yerleşim bütünlüğü, gezinme kabuğu, anlamlı ikonlar ve dokunma ipucu.
-2. **Sıradaki aday v2.539 — Mobil rapor sunumu.** A4’ü 308 px’e sıkıştırmadan PDF/tek sütun; ardından çevrimdışı/kalıcılık kararı.
+1. **v2.520–v2.539 tamamlandı:** görev akışı, kartın kaldırılması, 96 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi, otomatik/bölümlü mükerrer, kalan usul yazıları, Yazılar merkezi, UDF tipografi hizası, mobil yerleşim bütünlüğü, gezinme kabuğu, anlamlı ikonlar ve dokunma ipucu, mobil rapor sunumu.
+2. **Sıradaki aday v2.540 — Çevrimdışı/kalıcılık/dinleme oturumu.** PWA/service worker, `storage.persist()`, Wake Lock/Media Session; ayrı karar.
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
 4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
 5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.

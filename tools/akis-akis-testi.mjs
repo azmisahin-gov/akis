@@ -427,6 +427,14 @@ async function run() {
     await sleep(900);
     rs = await routeState();
     check('rota: yenileme yeri korur', rs.view === 'case' && rs.caseSec === 'case-sec-7' && rs.hash === '#/dosya/kapsam', JSON.stringify(rs));
+
+    // ---- v2.539 — Mobil rapor: A4 sıkışmaz, yatay kaydırılır --------------
+    await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
+    await ev("location.hash = '#/rapor/rapor'");
+    await waitFor("document.body.dataset.view==='report'", 6000, 'mobil rapor');
+    await sleep(700);
+    check('mobil rapor: A4 yatay kaydırılır', await ev("(() => { const w=document.querySelector('#reportPageWindow'); const t=document.querySelector('#reportPrintChrome'); return !!w && !!t && t.getBoundingClientRect().width >= 600 && w.scrollWidth > w.clientWidth; })()"));
+    check('mobil rapor: yatay kaydırma ipucu görünür', await ev("(() => { const e=document.querySelector('.report-mobile-note'); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()"));
   } finally {
     cleanup();
   }

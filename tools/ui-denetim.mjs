@@ -493,7 +493,7 @@ const MEASURE_JS = `(() => {
     }
     // İç yatay kaydırıcı içinde kalan taşma: dış kap temiz görünür, içerik
     // yine de kesiktir. Bilinçli şeritler muaf; gerisi bulgudur.
-    if (scrollAncestor && !scrollAncestor.matches('.case-section-nav, .rail-nav, .di-tree') && (r.right > vw + 1 || r.left < -1)) {
+    if (scrollAncestor && !scrollAncestor.matches('.case-section-nav, .rail-nav, .di-tree, .report-page-window, .letter-window') && (r.right > vw + 1 || r.left < -1)) {
       const interactive = el.matches('button,a,input,select,textarea,label,h1,h2,h3,h4,th,td,summary');
       const hasText = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
       if ((interactive || hasText) && !seen.has('i:' + key)) {

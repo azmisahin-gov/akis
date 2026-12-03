@@ -1,10 +1,16 @@
-# Özellikler (v2.538 — mevcut durum)
+# Özellikler (v2.539 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Mobil rapor sunumu (v2.539)
+- **A4:** telefonda 680 px taban; kâğıt yatay kaydırılır, sıkışmaz.
+- **İpucu:** “A4 önizleme · yatay kaydırın · tam belge için UDF/PDF”.
+- **Kapsam:** rapor ve üst yazı önizlemesi; üç çıktı metni değişmez.
+- **Test:** akış 57/57; `ui-denetim --kati` 96 hücre 0.
 
 ## Anlamlı ikonlar ve dokunma ipucu (v2.538)
 - **İkon seti:** `assets/icons.js` inline SVG; ray 6 görünüm + 3 araç.

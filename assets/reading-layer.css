@@ -5865,3 +5865,30 @@ input[type="radio"] {
   border: 1px solid var(--line-2);
 }
 [data-theme='dark'] .info-i.is-open::before { background: var(--surface-3); }
+
+/* ============================================================================
+   v2.539 — MOBİL RAPOR SUNUMU
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.538, 360×800): A4 kâğıdı 308 px'e sıkışıyor; tablo sütunu %27,
+   uzun başlıklar tek karaktere yakın kırılıyor. Kâğıdı küçültmek yerine
+   **yatay kaydırılabilir A4** sunulur; tam belge UDF/DOCX/PDF olarak iner.
+   ============================================================================ */
+.report-mobile-note { display: none; }
+@media (max-width: 640px) {
+  .report-mobile-note {
+    display: block;
+    margin: 0 0 8px;
+    font-size: var(--fs-2xs);
+    line-height: var(--lh-body);
+    color: var(--ink-3);
+  }
+  #reportPageWindow,
+  .letter-window {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  #reportPrintChrome,
+  #reportPreview,
+  #letterPreview { min-width: 680px; }
+}

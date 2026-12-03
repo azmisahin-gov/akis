@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.538';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.538';
-import { HELP_HTML } from './help-content.js?v=2.538';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.538';
-import { COMMANDS, commandById } from './commands.js?v=2.538';
-import { createStorage } from './storage/index.js?v=2.538';
-import { createPlatform } from './platform/index.js?v=2.538';
-import { iconSvg } from './icons.js?v=2.538';
+} from './schema.js?v=2.539';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.539';
+import { HELP_HTML } from './help-content.js?v=2.539';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.539';
+import { COMMANDS, commandById } from './commands.js?v=2.539';
+import { createStorage } from './storage/index.js?v=2.539';
+import { createPlatform } from './platform/index.js?v=2.539';
+import { iconSvg } from './icons.js?v=2.539';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.538';
+const APP_VERSION = '2.539';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -30251,6 +30251,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.539': {
+    title: 'Mobil rapor sunumu',
+    body:
+      'Telefonda A4 rapor artık 308 px’e sıkıştırılmıyor. Kâğıt yatay kaydırılabilir genişlikte kalır; tablo sütunları ve başlıklar okunur. Rapor ekranında “A4 önizleme · yatay kaydırın · tam belge için UDF indir veya PDF” ipucu görünür. Tam belge UDF/DOCX/PDF olarak iner; rapor metni ve üç çıktı değişmez.'
+  },
   '2.538': {
     title: 'Anlamlı ikonlar ve dokunma ipucu',
     body:
