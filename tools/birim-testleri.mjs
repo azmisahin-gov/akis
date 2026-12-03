@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9448,6 +9448,27 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527)');
   const dup3 = T.linkDuplicateMaterial(c, m3);
   eq('elle eklenen mükerrer bağlanır', m3.duplicateOf, 'm1');
   eq('mükerrer bağ hedefi döner', dup3 && dup3.id, 'm1');
+  // v2.531 — boş mükerrer kayıt otomatik birleşir; bölümlü kopya korunur.
+  const cm = T.emptyCaseForTest({ id: 'cmerge' });
+  const p1 = T.emptyMaterialForTest({ id: 'p1', fileName: 'a.wav' });
+  p1.sha256 = h;
+  const d1 = T.emptyMaterialForTest({ id: 'd1', fileName: 'b.wav' });
+  d1.sha256 = h;
+  d1.duplicateOf = 'p1';
+  cm.materials = [p1, d1];
+  const mr = T.mergeDuplicateMaterials(cm);
+  eq('boş mükerrer birleşti', mr.merged, 1);
+  eq('tek kayıt kaldı', cm.materials.length, 1);
+  eq('mükerrer adı korunur', p1.duplicates[0].name, 'b.wav');
+  const d2 = T.emptyMaterialForTest({ id: 'd2', fileName: 'c.wav' });
+  d2.sha256 = h;
+  d2.duplicateOf = 'p1';
+  d2.segments = [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'x', review: 'approved' }];
+  cm.materials = [p1, d2];
+  const mr2 = T.mergeDuplicateMaterials(cm);
+  eq('bölümlü mükerrer korunur', mr2.kept, 1);
+  eq('bölümlü kopya silinmez', cm.materials.length, 2);
+
   const inv = T.recordSectionDefs(c).fileInventory;
   eq(
     'envanter bölümü mükerrer tablosunu taşır',

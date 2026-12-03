@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.530';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.530';
-import { HELP_HTML } from './help-content.js?v=2.530';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.530';
-import { COMMANDS, commandById } from './commands.js?v=2.530';
-import { createStorage } from './storage/index.js?v=2.530';
-import { createPlatform } from './platform/index.js?v=2.530';
+} from './schema.js?v=2.531';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.531';
+import { HELP_HTML } from './help-content.js?v=2.531';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.531';
+import { COMMANDS, commandById } from './commands.js?v=2.531';
+import { createStorage } from './storage/index.js?v=2.531';
+import { createPlatform } from './platform/index.js?v=2.531';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.530';
+const APP_VERSION = '2.531';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -5471,7 +5471,7 @@ function audioStatusZoneHtml(m) {
   const status = materialStatusLabel(m);
   // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${(m.duplicates || []).length ? `<div class="warn-box">Aynı SHA-256 taşıyan dosya(lar): <b>${(m.duplicates || []).map((d) => esc(d.name)).join(', ')}</b>. Birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir.</div>` : ''}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -5588,8 +5588,13 @@ function renderMaterialList() {
   const root = $('#audioList');
   if (!root) return;
   const prev = root.scrollTop;
-  const mats = c.materials || [];
-  $('#audioListLabel').textContent = `${mats.length} kayıt`;
+  // v2.531 — Eski mükerrer kayıtları sessizce birleştir (yalnız boş kopyalar).
+  const merged = mergeDuplicateMaterials(c);
+  if (merged.merged) persist();
+  const allMats = c.materials || [];
+  const mats = allMats.filter((m) => !(m && m.duplicateOf));
+  const dupNames = allMats.flatMap((m) => (m && m.duplicates) || []).filter((d) => d && d.name);
+  $('#audioListLabel').textContent = `${mats.length} kayıt${dupNames.length ? ` · ${dupNames.length} mükerrer` : ''}`;
   const reviewStatus = $('#reviewStatus');
   if (reviewStatus) {
     const segTotal = mats.reduce((n, m) => n + ((m && m.segments) || []).length, 0);
@@ -5597,14 +5602,17 @@ function renderMaterialList() {
   }
   renderQueue();
   renderDelilInventory();
-  root.classList.toggle('empty-list', !mats.length);
-  if (!mats.length) {
+  root.classList.toggle('empty-list', !allMats.length);
+  if (!allMats.length) {
     root.innerHTML =
       '<div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span></div>';
     return;
   }
   activeMaterial();
-  root.innerHTML = mats.map((m, i) => materialRowHtml(m, i)).join('');
+  const notice = dupNames.length
+    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>${dupNames.length} dosya aynı SHA-256 taşıyor: ${dupNames.map((d) => esc(d.name)).join(', ')}. Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir.</p></div>`
+    : '';
+  root.innerHTML = notice + mats.map((m) => materialRowHtml(m, allMats.indexOf(m))).join('');
   root.scrollTop = prev;
 }
 // Tek bir kayıt satırını yerinde tazeler (durum/ilerleme değişince).
@@ -13778,6 +13786,45 @@ function delilDuplicateOf(materials, hash) {
 // v2.527 — Aynı SHA-256 taşıyan yeni kaydı mevcut kayda BAĞLAR. Kayıt
 // silinmez; raporda iki dosya adı da görünür, inceleme tamlığında mükerrer
 // kayıt ayrıca bölüm istemez.
+// v2.531 — Eski sürümde ayrı kayıt olarak kalmış mükerrerleri birleştirir.
+// Yalnız kullanıcı verisi olmayan (bölüm/konuşmacı yok) kopyalar taşınır;
+// bölümlü kopya korunur (veri kaybı yok).
+function mergeDuplicateMaterials(c) {
+  if (!c) return { merged: 0, kept: 0 };
+  const mats = Array.isArray(c.materials) ? c.materials : [];
+  const byId = new Map(mats.map((m) => [m.id, m]));
+  const keep = [];
+  let merged = 0;
+  let kept = 0;
+  for (const m of mats) {
+    if (!m || !m.duplicateOf) {
+      keep.push(m);
+      continue;
+    }
+    const primary = byId.get(m.duplicateOf);
+    const safe = primary && !((m.segments || []).length) && !((m.speakers || []).length);
+    if (!safe) {
+      keep.push(m);
+      kept += 1;
+      continue;
+    }
+    const dupName = String(m.name || m.fileName || '').trim();
+    primary.duplicates = Array.isArray(primary.duplicates) ? primary.duplicates : [];
+    if (dupName && !primary.duplicates.some((d) => d && d.name === dupName && d.sha256 === m.sha256)) {
+      primary.duplicates.push({
+        name: dupName,
+        path: '',
+        sha256: m.sha256 || '',
+        source: 'elle',
+        addedAt: m.addedAt || new Date().toISOString()
+      });
+      logEvent(primary, 'Mükerrer dosya', `${dupName} · aynı SHA-256; mükerrer kayıt birleştirildi`);
+    }
+    merged += 1;
+  }
+  if (merged) c.materials = keep;
+  return { merged, kept };
+}
 function linkDuplicateMaterial(c, m) {
   if (!c || !m) return null;
   const dup = delilDuplicateOf(c.materials, m.sha256);
@@ -14638,6 +14685,8 @@ async function addAudioFiles(files, opts = {}) {
   // `storeBlob` false döner; kayıt bellekte çalışır ama sayfa kapanınca ses
   // kaybolur. Kullanıcı bunu EKLEME ANINDA görmelidir.
   const storeFailed = [];
+  let addedCount = 0;
+  let duplicateCount = 0;
   for (const file of valid) {
     const id = uid();
     const tech = await audioTech(file, file.name);
@@ -14664,11 +14713,21 @@ async function addAudioFiles(files, opts = {}) {
       c.report.includeEmbedded = true;
       c.report.embeddedExplicit = true;
     }
-    // v2.527 — Aynı SHA-256 ile ikinci kez eklenen dosya SİLİNMEZ; ayrı
-    // kayıt olarak tutulur ve birincisine bağlanır. Raporda ikisi de görünür.
-    const dup = linkDuplicateMaterial(c, m);
-    if (dup) logEvent(m, 'Mükerrer kayıt', `${dup.name} ile aynı SHA-256; ayrı kayıt olarak tutuldu`);
+    // v2.531 — Aynı SHA-256 ile ikinci kez eklenen dosya İKİNCİ KAYIT AÇMAZ.
+    // Adı birincinin `duplicates` listesine yazılır; raporda görünür, inceleme
+    // listesinde ayrı satır olarak yorucu bir iş çıkarmaz.
+    const dup = delilDuplicateOf(c.materials, m.sha256);
+    if (dup) {
+      dup.duplicates = Array.isArray(dup.duplicates) ? dup.duplicates : [];
+      if (!dup.duplicates.some((d) => d && d.name === m.name && d.sha256 === m.sha256)) {
+        dup.duplicates.push({ name: m.name, path: '', sha256: m.sha256, source: 'elle', addedAt: new Date().toISOString() });
+        logEvent(dup, 'Mükerrer dosya', `${m.name} · aynı SHA-256; ikinci kayıt açılmadı`);
+      }
+      duplicateCount += 1;
+      continue;
+    }
     c.materials.push(m);
+    addedCount += 1;
     logEvent(
       m,
       'Kayıt eklendi',
@@ -14708,8 +14767,8 @@ async function addAudioFiles(files, opts = {}) {
   const vNote = videoCount ? ` (${videoCount} video: yalnız ses çözülecek, görüntü incelenmez)` : '';
   if (storeFailed.length) {
     const head = intake
-      ? `${valid.length} kayıt teslim bilgisiyle eklendi`
-      : `${valid.length} kayıt eklendi`;
+      ? `${addedCount} kayıt teslim bilgisiyle eklendi`
+      : `${addedCount} kayıt eklendi`;
     showToast(
       `${head} ANCAK ${storeFailed.length} kaydın sesi tarayıcıya YAZILAMADI ` +
         `(${storeFailed.slice(0, 3).join(', ')}${storeFailed.length > 3 ? '…' : ''}). ` +
@@ -14718,10 +14777,13 @@ async function addAudioFiles(files, opts = {}) {
       true
     );
   } else {
+    const dupNote = duplicateCount
+      ? ` ${duplicateCount} dosya aynı SHA-256 taşıdığı için ikinci kayıt açılmadı; adı raporda görünecek.`
+      : '';
     showToast(
       intake
-        ? `${valid.length} kayıt teslim bilgisiyle eklendi.${vNote}`
-        : `${valid.length} kayıt eklendi. Teslim bilgisi sonra doldurulabilir.${vNote}`
+        ? `${addedCount} kayıt teslim bilgisiyle eklendi.${vNote}${dupNote}`
+        : `${addedCount} kayıt eklendi. Teslim bilgisi sonra doldurulabilir.${vNote}${dupNote}`
     );
   }
 }
@@ -29843,6 +29905,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.531': {
+    title: 'Mükerrer kayıt otomatik',
+    body:
+      'Aynı dosya (aynı SHA-256) ikinci kez yüklenirse artık ikinci kayıt açılmaz; dosya adı birincinin yanında raporda görünür. Eski sürümden kalan boş mükerrer kayıtlar İnceleme listesi açılınca kendiliğinden birleştirilir; bölümü/konuşmacısı olan kopya korunur. Liste başında “Aynı SHA-256 taşıyan dosya” bilgi kutusu çıkar. Tekrar delil imajı almanız veya dosyayı yeniden yüklemeniz gerekmez; SHA-256 birebir aynılığı gösterir. Farklı SHA-256 için otomatik benzerlik iddiası yoktur.'
+  },
   '2.530': {
     title: 'Bakanlık uyum matrisi',
     body:

@@ -1,10 +1,18 @@
-# Özellikler (v2.530 — mevcut durum)
+# Özellikler (v2.531 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Mükerrer kayıt otomatik (v2.531)
+- **Yükleme:** aynı SHA-256 ikinci kayıt açmaz; ad `duplicates` listesine ve günlüğe yazılır.
+- **Birleştirme:** eski boş mükerrerler liste açılınca otomatik birleşir; bölümlü kopya korunur.
+- **Liste:** mükerrer satırı gizlenir; “Aynı SHA-256 taşıyan dosya” bilgi kutusu.
+- **Rapor:** aynı SHA-256 tablosu iki dosya adını taşır; üç çıktıda aynı.
+- **Sınır:** farklı SHA-256 için otomatik benzerlik iddiası yok.
+- **Test:** 3547 birim + 590 şema; akış 37/37; `ui-denetim --kati` 64 hücre 0.
 
 ## Bakanlık uyum matrisi (v2.530)
 - **32 ilke:** 21 karşılanıyor, 5 kısmi, 6 uygulama dışı; kanıt yerleri `docs/BAKANLIK_UYUM_MATRISI.md`.

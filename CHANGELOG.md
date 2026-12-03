@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.530.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.531.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.531 — Mükerrer kayıt otomatik
+
+**KULLANICI NE GÖRECEK:** Aynı dosya (aynı **SHA-256**) ikinci kez yüklenirse **ikinci kayıt açılmaz**; dosya adı birincinin yanında **raporda** görünür. Eski sürümden kalan **boş mükerrer kayıtlar** İnceleme listesi açılınca **kendiliğinden birleştirilir**; bölümü/konuşmacısı olan kopya **korunur**. Liste başında **“Aynı SHA-256 taşıyan dosya”** bilgi kutusu çıkar. **Tekrar delil imajı almanız veya dosyayı yeniden yüklemeniz gerekmez**; SHA-256 birebir aynılığı gösterir. Farklı SHA-256 için otomatik benzerlik iddiası yoktur.
+
+- **Yükleme:** `addAudioFiles` aynı hash’i görünce yeni kayıt açmaz; adı mevcut kaydın `duplicates` listesine ve işlem günlüğüne yazar; “N dosya aynı SHA-256…” bildirir.
+- **Birleştirme:** `mergeDuplicateMaterials` yalnız bölümsüz/konuşmacısız kopyaları birleştirir; bölümlü kopyayı silmez.
+- **Liste:** mükerrer kayıtlar ayrı satır olarak gösterilmez; bilgi kutusu ve “N mükerrer” etiketi kalır.
+- **Rapor:** aynı SHA-256 tablosu iki dosya adını taşır; üç çıktıda aynı.
+- **Testler:** **3547 birim + 590 şema** yeşil; akış **37/37** (ikinci yükleme + mükerrer bilgisi dâhil); `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.530 — Bakanlık uyum matrisi
 

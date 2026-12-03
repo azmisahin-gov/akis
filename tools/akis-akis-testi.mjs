@@ -270,7 +270,18 @@ async function run() {
     await waitFor("document.querySelectorAll('#audioList .material-chip').length>=1", 15000, 'kayıt satırı');
     check('kayıt listeye girdi', (await ev("document.querySelectorAll('#audioList .material-chip').length")) >= 1);
     check('İnceleme kapısı açık', !(await isVisible('#reviewGate')));
-    await shot('04-inceleme');
+
+    // v2.531 — aynı dosya ikinci kez yüklenince İKİNCİ KAYIT AÇILMAZ.
+    const docDup = await send('DOM.getDocument', { depth: 0 });
+    const qDup = await send('DOM.querySelector', { nodeId: docDup.root.nodeId, selector: '#audioInput' });
+    await send('DOM.setFileInputFiles', { nodeId: qDup.nodeId, files: [AUDIO] });
+    await waitFor("!!document.querySelector('#intakeDialog[open]')", 10000, 'ikinci teslim bilgisi penceresi');
+    await click('#intakeSkip');
+    await waitFor("document.body.dataset.view==='review'", 30000, 'ikinci yükleme İnceleme');
+    await waitFor("/Aynı SHA-256/.test(document.querySelector('#audioList')?.innerText||'')", 10000, 'mükerrer bilgi kutusu');
+    check('aynı dosya ikinci kayıt açmaz', (await ev("document.querySelectorAll('#audioList .material-chip').length")) === 1);
+    check('mükerrer bilgisi görünür', /Aynı SHA-256/.test(await txt('#audioList')));
+    await shot('04b-mukerrer');
 
     // ---- 3. İnceleme -------------------------------------------------------
     let clicksToReview = 0;
