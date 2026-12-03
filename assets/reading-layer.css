@@ -5911,3 +5911,39 @@ input[type="radio"] {
   #view-audio .sd-head [data-play-active],
   #view-audio .sd-head [data-stop-active] { display: none; }
 }
+
+/* ============================================================================
+   v2.543 — DEŞİFRE ODAK MODU (telefon)
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.542, 360×800): deşifre metni, kayıt başlığı + sekmeler + dinleme
+   şeridi + bölüm listesi + araç çubuğundan sonra ~600 px aşağıda başlıyordu.
+   KURAL: odak modu yalnız metin + bölüm gezinmesini bırakır; çıkış düğmesi
+   görünür kalır. Masaüstünde düğme gizli, düzen değişmez.
+   ============================================================================ */
+.review-focus-btn { display: none; }
+@media (max-width: 640px) {
+  .review-focus-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 10px;
+  }
+  .review-focus-btn .icon { width: 16px; height: 16px; }
+  body.review-focus #view-audio > .section-intro,
+  body.review-focus #reviewRecordsPanel,
+  body.review-focus #reviewDetailPanel > .panel-heading,
+  body.review-focus #view-audio .audio-card-top,
+  body.review-focus #view-audio .card-tabs,
+  body.review-focus #view-audio .listen-strip,
+  body.review-focus #view-audio .transcript-toolbar,
+  body.review-focus #view-audio .seg-list { display: none; }
+}
+
+/* v2.543 — Odak modunda yinelenen bölüm gezinmesi/kontrol seçicisi gizlenir;
+   aynı işler sabit alt çubukta. Konuşmacı seçici kalır (çubukta yok). */
+@media (max-width: 640px) {
+  body.review-focus #view-audio .sd-head .sd-nav,
+  body.review-focus #view-audio .sd-head .sd-field-review { display: none; }
+}

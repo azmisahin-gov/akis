@@ -458,6 +458,16 @@ async function run() {
     const barH = await ev("Math.round(document.querySelector('.narrow-bar')?.getBoundingClientRect().height || 0)");
     check('mobil inceleme: eylem çubuğu tek satır', barH > 0 && barH <= 64, String(barH));
     check('mobil inceleme: ayrıntı oynat gizli', await ev("(() => { const b=document.querySelector('#view-audio .sd-head [data-play-active]'); return !b || b.getBoundingClientRect().height === 0; })()"));
+    check('mobil inceleme: odak düğmesi görünür', await ev("(() => { const b=document.querySelector('#reviewFocusBtn'); return !!b && b.getBoundingClientRect().width > 0; })()"));
+    await click('#reviewFocusBtn');
+    await sleep(450);
+    check('odak: kayıt listesi gizli', await ev("document.querySelector('#reviewRecordsPanel')?.getBoundingClientRect().height === 0"));
+    check('odak: deşifre alanı görünür', await ev("(() => { const e=document.querySelector('#view-audio .seg-detail'); return !!e && e.getBoundingClientRect().height > 0; })()"));
+    check('odak: çıkış etiketi', (await txt('#reviewFocusBtn')).includes('Çık'));
+    await shot('09-odak');
+    await click('#reviewFocusBtn');
+    await sleep(350);
+    check('odak kapanır: liste görünür', await ev("document.querySelector('#reviewRecordsPanel')?.getBoundingClientRect().height > 0"));
 
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));

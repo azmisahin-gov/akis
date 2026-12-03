@@ -1,10 +1,16 @@
-# Özellikler (v2.542 — mevcut durum)
+# Özellikler (v2.543 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre odak modu (v2.543)
+- **Düğme:** “Odak/Çık”; yalnız ≤640 px’te görünür.
+- **Odakta:** kayıt başlığı, sekmeler, dinleme şeridi, bölüm listesi, araç çubuğu gizli; metin + konuşmacı + tek satır çubuk kalır.
+- **Sınır:** masaüstü düzeni değişmez; veri/rapor/üç çıktı değişmez.
+- **Test:** akış 75/75; `ui-denetim --kati` 96 hücre 0.
 
 ## Deşifre oynatma durumu ve dar ekran çubuğu (v2.542)
 - **Tek kaynak:** ana duraklatma `segPlayback.playing=false`; tüm oynat düğmeleri tazelenir.

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.542.**
+yazılır. **Güncel sürüm: v2.543.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.542):** **v2.517–v2.541** tamamlandı; **v2.542 oynatma durumu/dar çubuk** (2026-12-03):
-> ana oynat duraklatması tüm düğmeleri tazeler; dar ekran çubuğu tek satır.
-> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **70/70**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.543 gerçek cihaz doğrulaması ve kalan uyum denetimi**.
+> **DURUM (mevcut v2.543):** **v2.517–v2.542** tamamlandı; **v2.543 deşifre odak modu** (2026-12-03):
+> telefonda kayıt başlığı/liste/araç çubuğu katlanır; metin + tek satır çubuk kalır.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **75/75**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.544 gerçek cihaz doğrulaması ve kalan uyum denetimi**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.543 — Deşifre odak modu (TAMAMLANDI)
+- **Düğme:** “Odak/Çık”; `body.review-focus`; oturumluk.
+- **Odakta:** başlık/sekmeler/dinleme/liste/araçlar gizli; metin + konuşmacı + çubuk kalır.
+- **Test:** akış 75/75; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.542 — Deşifre oynatma durumu ve dar ekran çubuğu (TAMAMLANDI)
 - **Tek kaynak:** ana duraklatma `segPlayback.playing=false`; tüm düğmeler tazelenir.
