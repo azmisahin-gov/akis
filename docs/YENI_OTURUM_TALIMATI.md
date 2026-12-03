@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.532
+# Yeni Oturum Talimatı — v2.533
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-02):** v2.517–v2.531 tamamlandı. Sıradaki **aday**: **v2.532 — kalan usul yazıları**.
-> Kullanıcı v2.532 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-02):** v2.517–v2.532 tamamlandı. Sıradaki **aday**: **v2.533 — kalan usul yazıları**.
+> Kullanıcı v2.533 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -24,9 +24,9 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3547 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.531**.
+Beklenen: **3551 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.532**.
 
-## 3. v2.532 kapsamı (onaya tabi)
+## 3. v2.533 kapsamı (onaya tabi)
 
 - **Ayrı görevlendirme/kapsam/soru talep yazısı:** mercie yazılı talep; mevcut kapsam netleştirme yazısıyla çakışmayacak şekilde.
 - **UYAP erişim talep yazısı:** fizikî teslim olmadan dosya inceleme yetkisi talebi.
@@ -36,13 +36,13 @@ Beklenen: **3547 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --
 ## 4. Değişmezler
 
 - Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez** (yeni alan gerekiyorsa şema + normalize + üç çıktı birlikte).
-- **Tek sürüm = tek konu**; v2.532 bitmeden v2.533’e geçilmez.
+- **Tek sürüm = tek konu**; v2.533 bitmeden v2.534’e geçilmez.
 - **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
 - **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.531’de kapanan işler
+## 5. v2.520–v2.532’de kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -55,7 +55,8 @@ Beklenen: **3547 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --
 - **Bakanlık yazıları (v2.528):** dört ayrı belge; UDF/DOCX; rapora girmez.
 - **Alan denetimi (v2.529):** künye ve yazı alanları ayrı eksik listesi.
 - **Uyum matrisi (v2.530):** 32 ilke; 21/5/6; mükerrer tablo üç çıktıda test.
-- **Otomatik mükerrer (v2.531):** ikinci yükleme kayıt açmaz; boş mükerrerler birleşir; rapor iki adı taşır.
+- **Otomatik mükerrer (v2.531):** ikinci yükleme kayıt açmaz; boş mükerrerler birleşir.
+- **Bölümlü mükerrer (v2.532):** aynı SHA-256 bölümlü olsa da tek kayıt; bölümler birincile; raporda tekrarlanmaz.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 37 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

@@ -9466,8 +9466,18 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527)');
   d2.segments = [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'x', review: 'approved' }];
   cm.materials = [p1, d2];
   const mr2 = T.mergeDuplicateMaterials(cm);
-  eq('bölümlü mükerrer korunur', mr2.kept, 1);
-  eq('bölümlü kopya silinmez', cm.materials.length, 2);
+  eq('bölümlü kopya birincile taşınır', mr2.merged, 1);
+  eq('bölümlü kopya silinir', cm.materials.length, 1);
+  eq('bölüm birincile geçer', p1.segments.length, 1);
+  // Birincil doluysa ikinci bölümlü kopya korunur (veri kaybı yok).
+  const d3 = T.emptyMaterialForTest({ id: 'd3', fileName: 'd.wav' });
+  d3.sha256 = h;
+  d3.segments = [{ id: 's2', start: '00:00:01', end: '00:00:02', text: 'y', review: 'approved' }];
+  cm.materials = [p1, d3];
+  const mr3 = T.mergeDuplicateMaterials(cm);
+  eq('dolu birincilde kopya korunur', mr3.kept, 1);
+  eq('dolu birincilde kopya silinmez', cm.materials.length, 2);
+  eq('korunan kopya bağlanır', d3.duplicateOf, 'p1');
 
   const inv = T.recordSectionDefs(c).fileInventory;
   eq(

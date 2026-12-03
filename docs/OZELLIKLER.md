@@ -1,10 +1,17 @@
-# Özellikler (v2.531 — mevcut durum)
+# Özellikler (v2.532 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bölümlü mükerrerler (v2.532)
+- **Birincil:** kopya adı taşımayan dosya; eşitlikte listedeki ilk.
+- **Taşıma:** boş birincile kopyanın bölümleri geçer; dolu birincilde kopya korunur.
+- **Liste:** tüm mükerrerler gizli; bilgi kutusu iki adı ve “bölümlü kopya tekrarlanmaz” notunu taşır.
+- **Rapor:** bulgular mükerrer kaydı atlar; tablo iki adı taşır; üç çıktı aynı.
+- **Test:** 3551 birim + 590 şema; akış 37/37; `ui-denetim --kati` 64 hücre 0.
 
 ## Mükerrer kayıt otomatik (v2.531)
 - **Yükleme:** aynı SHA-256 ikinci kayıt açmaz; ad `duplicates` listesine ve günlüğe yazılır.

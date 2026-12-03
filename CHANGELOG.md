@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.531.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.532.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.532 — Bölümlü mükerrerler de gizlenir
+
+**KULLANICI NE GÖRECEK:** Aynı SHA-256 taşıyan iki kayıt **bölümlü olsa bile İnceleme listesinde tek kayıt** görünür. Birincil, **“Kopya/copy” adı taşımayan** dosyadır. Birincil boşsa kopyanın bölümleri birincile **taşınır**; birincil doluysa kopya **gizli** tutulur ve raporda **bulgu olarak tekrarlanmaz**. Mükerrer tablosu iki dosya adını taşımaya devam eder. Böylece aynı sesi iki kez incelemeniz gerekmez.
+
+- **Birincil seçimi:** `pickDuplicatePrimary` — kopya adı puanı, sonra eklenme zamanı; eşitlikte listedeki ilk kayıt.
+- **Birleştirme:** bölümlü kopyanın bölümleri boş birincile taşınır; dolu birincilde kopya korunur (`duplicateOf`).
+- **Liste:** tüm `duplicateOf` kayıtları gizlenir; bilgi kutusu iki adı ve “bölümlü kopya tekrarlanmaz” notunu taşır.
+- **Rapor:** bulgular `duplicateOf` kayıtlarını atlar; mükerrer tablosu iki adı taşır; üç çıktı aynı.
+- **Testler:** **3551 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.531 — Mükerrer kayıt otomatik
 

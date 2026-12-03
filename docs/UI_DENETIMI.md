@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.531 otomatik mükerrer kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.532 bölümlü mükerrer kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -276,5 +276,5 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 
 - **Yükleme:** aynı SHA-256 ikinci kez yüklenince yeni kayıt açılmaz; adı birincinin `duplicates` listesine yazılır.
 - **Liste:** mükerrer satırı gizlenir; “Aynı SHA-256 taşıyan dosya” bilgi kutusu ve “N mükerrer” etiketi.
-- **Eski kayıt:** boş mükerrerler liste açılınca otomatik birleşir; bölümlü/konuşmacılı kopya korunur.
+- **Eski kayıt:** boş mükerrerler otomatik birleşir; bölümlü kopyanın bölümleri boş birincile taşınır; dolu birincilde kopya gizli korunur ve raporda tekrarlanmaz.
 - **Rapor:** aynı SHA-256 tablosu iki dosya adını taşır; HTML/DOCX/UDF aynı.
