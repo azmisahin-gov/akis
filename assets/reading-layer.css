@@ -5662,3 +5662,8 @@ input[type="radio"] {
   padding: 1px 6px;
   white-space: nowrap;
 }
+
+/* v2.528 — Bakanlık yazıları diyaloğu. */
+.compliance-dialog { width: min(760px, calc(100vw - 24px)); }
+.compliance-dialog .dialog-body { display: grid; gap: 12px; }
+.compliance-dialog .review-tabs { display: flex; flex-wrap: wrap; gap: 4px; }

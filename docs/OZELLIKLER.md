@@ -1,10 +1,17 @@
-# Özellikler (v2.527 — mevcut durum)
+# Özellikler (v2.528 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bakanlık yazıları (v2.528)
+- **Dört belge:** süre uzatım talebi, ek rapor, önceki rapor çelişkisi, uzman görüşü değerlendirmesi.
+- **Akış:** Dosya → Kapsam ve sınırlar → Bakanlık yazıları; alanlar → önizleme → UDF/DOCX.
+- **Kayıt:** son oluşturma `auditLog`ta; yazılar ana rapora girmez.
+- **Sınır:** hukuki nitelendirme/takdir yok; süre uzatım süre bitiminden önce ve gerekçeli.
+- **Test:** 3538 birim + 590 şema; akış 33/33; `ui-denetim --kati` 64 hücre 0.
 
 ## Mükerrer kayıt raporu (v2.527)
 - **Aynı SHA-256:** raporda “Mükerrer / aynı SHA-256 kayıtları” tablosu; her iki dosya adı, eşleşen kayıt, dayanak.

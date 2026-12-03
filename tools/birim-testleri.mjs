@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9362,6 +9362,45 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const rows2 = T.unanalyzedRows(c);
   eq('çözümleme hatası incelenemeyen satırı', rows2.length, 2);
   eq('çözümleme hatası nedeni yazılı', rows2[1] ? /çözümlenemedi|okunamadı/i.test(rows2[1][1]) : false, true);
+}
+
+console.log('\n[227] Bakanlık yazıları (v2.528)');
+{
+  const c = T.emptyCaseForTest({ id: 'ccomp' });
+  c.court = 'Mahkeme';
+  c.fileNo = '2026/9';
+  c.expert.name = 'Uzman';
+  c.assignment = { date: '2026-01-01', dueDate: '2026-02-01' };
+  c.compliance = __schemaMod.emptyCompliance();
+  c.compliance.extension = { days: '15', reason: 'Kayıtların süresi uzun.', requestedAt: '' };
+  const ext = T.complianceModel(c, 'extension');
+  eq('süre uzatım konusu', /Süre uzatım/.test(ext.subject), true);
+  eq('süre uzatım gün', ext.paragraphs.some((p) => /15 gün/.test(p)), true);
+  eq('süre uzatım süre bitiminden önce', ext.paragraphs.some((p) => /süre bitiminden önce/.test(p)), true);
+  eq('süre uzatım hazır', T.complianceReady(c, 'extension'), true);
+
+  c.compliance.supplementary = { priorNo: '2026/1', priorDate: '2026-01-01', reason: 'Ek ölçüm.' };
+  eq('ek rapor konusu', /Ek rapor/.test(T.complianceModel(c, 'supplementary').subject), true);
+  c.compliance.conflict = { priorReports: '2025/3 raporu', agreed: 'A noktası', disagreed: 'B noktası', reason: 'Gerekçe' };
+  const con = T.complianceModel(c, 'conflict');
+  eq('çelişki konusu', /çelişki/i.test(con.subject), true);
+  eq('çelişki katıldığı nokta', con.paragraphs.some((p) => /A noktası/.test(p)), true);
+  eq('çelişki ayrıldığı nokta', con.paragraphs.some((p) => /B noktası/.test(p)), true);
+  c.compliance.expertOpinion = { expertName: 'Uzman X', opinionDate: '2026-01-02', subject: 'Ses', evaluation: 'Teknik değerlendirme.' };
+  const op = T.complianceModel(c, 'expertOpinion');
+  eq('uzman görüşü konusu', /Uzman görüşü/.test(op.subject), true);
+  eq('uzman görüşü hukuki değil', op.paragraphs.some((p) => /hukuki nitelendirme/.test(p)), true);
+
+  const temp = T.complianceCase(c, 'extension');
+  eq('yazı konusu taşınır', temp.letter.subject, ext.subject);
+  eq('yazı gövdesi taşınır', /Kayıtların süresi uzun/.test(temp.letter.bodyText), true);
+  eq('yazı ek taşımaz', temp.letterSkipAnnexes, true);
+  eq('boş gerekçe hazır değil', T.complianceReady(c, 'extension') && !String(c.compliance.extension.reason).trim(), false);
+
+  const empty = T.freshCase();
+  empty.compliance = __schemaMod.emptyCompliance();
+  empty.compliance.extension.reason = 'Gerekçe';
+  eq('bakanlık yazısı dosyayı doldurur', T.isEmptyCase(empty), false);
 }
 
 console.log('\n[226] Mükerrer kayıt raporu (v2.527)');

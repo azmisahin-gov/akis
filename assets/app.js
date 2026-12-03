@@ -161,21 +161,24 @@ import {
   emptyNotebookEntry,
   caseWithoutNotebook,
   notebooksForSegment,
-  NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.527';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.527';
-import { HELP_HTML } from './help-content.js?v=2.527';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.527';
-import { COMMANDS, commandById } from './commands.js?v=2.527';
-import { createStorage } from './storage/index.js?v=2.527';
-import { createPlatform } from './platform/index.js?v=2.527';
+  NOTEBOOK_TEXT_MAX,
+  emptyCompliance,
+  normalizeCompliance,
+  complianceHasData
+} from './schema.js?v=2.528';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.528';
+import { HELP_HTML } from './help-content.js?v=2.528';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.528';
+import { COMMANDS, commandById } from './commands.js?v=2.528';
+import { createStorage } from './storage/index.js?v=2.528';
+import { createPlatform } from './platform/index.js?v=2.528';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.527';
+const APP_VERSION = '2.528';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3994,6 +3997,10 @@ function scopePanelHtml(c) {
     `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lprev('outOfScope')}${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span>${lrec('outOfScope')}</div>` +
     `<div class="scope-letter-row"><b>Ön envanter / tespit tutanağı</b><span><button type="button" class="mini-button" data-scope-doc-preview="preInventory" title="Belgeyi indirmeden önce ekranda gör">Önizle</button>${db('udf')}${db('docx')}</span>${lrec('preInventory')}</div>` +
     `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir. <b>Ön envanter / tespit tutanağı bilirkişi raporu değildir;</b> yalnız dosya envanteri ve yönlendirme önerisidir.</p></details>`;
+  const compliance =
+    `<details class="scope-letters"><summary>Bakanlık yazıları (mahkemeye)</summary>` +
+    `<p class="drawer-note">Süre uzatım talebi, ek rapor, önceki rapor çelişkisi ve uzman görüşü değerlendirmesi. Ayrı belge; rapora girmez, hukuki nitelendirme içermez.</p>` +
+    `<button type="button" class="mini-button" data-compliance-open="1">Yazıları aç…</button></details>`;
   return (
     `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
     `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
@@ -4005,6 +4012,7 @@ function scopePanelHtml(c) {
     `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
     `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
     letters +
+    compliance +
     `<p class="scope-panel-note">Kapsam paragrafı rapora otomatik girer; görüntü/resim analizi yapılmış gibi yazılmaz.</p>`
   );
 }
@@ -4048,6 +4056,261 @@ function scopeLetterModel(c, kind) {
     ]
   };
 }
+// v2.528 — BAKANLIK YAZILARI: süre uzatım, ek rapor, önceki rapor çelişkisi
+// ve uzman görüşü değerlendirmesi. Ayrı belgedir; ana rapora girmez.
+const COMPLIANCE_META = {
+  extension: {
+    label: 'Süre uzatım talebi',
+    file: 'Sure_Uzatim_Talebi',
+    fields: [
+      ['days', 'Talep edilen ek süre (gün)', 'number'],
+      ['reason', 'Gerekçe', 'textarea']
+    ],
+    required: ['reason']
+  },
+  supplementary: {
+    label: 'Ek rapor',
+    file: 'Ek_Rapor',
+    fields: [
+      ['priorNo', 'Önceki rapor no', 'text'],
+      ['priorDate', 'Önceki rapor tarihi', 'date'],
+      ['reason', 'Ek rapor gerekçesi', 'textarea']
+    ],
+    required: ['reason']
+  },
+  conflict: {
+    label: 'Önceki rapor çelişkisi',
+    file: 'Onceki_Rapor_Celiskisi',
+    fields: [
+      ['priorReports', 'Önceki rapor(lar): tarih, no, bilirkişi', 'textarea'],
+      ['agreed', 'Katıldığım noktalar', 'textarea'],
+      ['disagreed', 'Ayrıldığım noktalar', 'textarea'],
+      ['reason', 'Gerekçe', 'textarea']
+    ],
+    required: ['priorReports']
+  },
+  expertOpinion: {
+    label: 'Uzman görüşü değerlendirmesi',
+    file: 'Uzman_Gorusu_Degerlendirmesi',
+    fields: [
+      ['expertName', 'Görüş sahibi', 'text'],
+      ['opinionDate', 'Görüş tarihi', 'date'],
+      ['subject', 'Görüşün konusu', 'text'],
+      ['evaluation', 'Teknik değerlendirme', 'textarea']
+    ],
+    required: ['evaluation']
+  }
+};
+function complianceData(c, kind) {
+  return normalizeCompliance(c && c.compliance)[kind] || {};
+}
+function complianceReady(c, kind) {
+  const lm = letterModel(c);
+  const f = complianceData(c, kind);
+  return lm.ready && (COMPLIANCE_META[kind].required || []).every((k) => String(f[k] || '').trim());
+}
+function complianceModel(c, kind) {
+  const f = complianceData(c, kind);
+  const assigned = String((c && c.assignment && c.assignment.date) || (c && c.assignmentDate) || '');
+  const due = String((c && c.assignment && c.assignment.dueDate) || (c && c.dueDate) || '');
+  const priorDate = String(f.priorDate || '');
+  const opinionDate = String(f.opinionDate || '');
+  if (kind === 'extension') {
+    const p = [];
+    if (assigned || due) p.push(`Görevlendirme tarihi ${assigned ? niceDate(assigned) : '—'}, son teslim tarihi ${due ? niceDate(due) : '—'} olarak kayıtlıdır.`);
+    p.push(String(f.reason || '').trim() || 'İncelemenin belirtilen süre içinde tamamlanamayacağı anlaşılmıştır.');
+    p.push(`Bu nedenle${String(f.days || '').trim() ? ` ${String(f.days).trim()} gün` : ''} ek süre verilmesini, süre bitiminden önce görevlendiren mercie talep ederim.`);
+    return { subject: 'Süre uzatım talebi hakkında', paragraphs: p };
+  }
+  if (kind === 'supplementary') {
+    const p = [];
+    p.push(`Dosyada ${priorDate ? niceDate(priorDate) + ' tarihli ' : ''}${String(f.priorNo || '').trim() ? String(f.priorNo).trim() + ' sayılı ' : ''}bilirkişi raporuma ek rapor düzenlenmesi talep edilmektedir.`);
+    p.push(String(f.reason || '').trim() || 'Ek rapor gerekçesi görevlendirme yazısında belirtilmiştir.');
+    p.push('Ek raporda yalnız ek raporun konusuna giren hususlar değerlendirilmiş; önceki rapordaki tespitler değiştirilmemiştir.');
+    return { subject: 'Ek rapor hakkında', paragraphs: p };
+  }
+  if (kind === 'conflict') {
+    const p = [];
+    p.push(`Dosyada ${String(f.priorReports || '').trim() || 'daha önce alınmış bilirkişi raporları'} bulunmaktadır.`);
+    if (String(f.agreed || '').trim()) p.push(`Aşağıdaki noktalarda önceki raporla aynı görüşteyim: ${String(f.agreed).trim()}`);
+    if (String(f.disagreed || '').trim()) p.push(`Aşağıdaki noktalarda farklı değerlendirme yapmaktayım: ${String(f.disagreed).trim()}`);
+    p.push(String(f.reason || '').trim() || 'Farklı değerlendirmenin gerekçesi bu raporda ayrıntılı olarak açıklanmıştır.');
+    p.push('Bu beyan teknik değerlendirme niteliğindedir; hukuki nitelendirme veya takdir içermez.');
+    return { subject: 'Önceki bilirkişi raporları arasındaki çelişki hakkında', paragraphs: p };
+  }
+  const p = [];
+  p.push(`Dosyaya ${opinionDate ? niceDate(opinionDate) + ' tarihli ' : ''}${String(f.expertName || '').trim() || 'bir uzman'} tarafından sunulan uzman görüşü teknik yönden değerlendirilmiştir.`);
+  if (String(f.subject || '').trim()) p.push(`Görüşün konusu: ${String(f.subject).trim()}`);
+  p.push(String(f.evaluation || '').trim() || 'Uzman görüşü, bu rapordaki ölçüm ve bulgularla karşılaştırılmıştır.');
+  p.push('Bu değerlendirme teknik niteliktedir; hukuki nitelendirme veya takdir içermez.');
+  return { subject: 'Uzman görüşünün teknik değerlendirilmesi hakkında', paragraphs: p };
+}
+function complianceFileName(c, kind) {
+  const base = (COMPLIANCE_META[kind] && COMPLIANCE_META[kind].file) || 'Bakanlik_Yazisi';
+  return `${base}_${safeName((c && c.fileNo) || 'Bilirkisi')}_${dateToday()}`;
+}
+function complianceCase(c, kind) {
+  const m = complianceModel(c, kind);
+  const L = (c && c.letter) || {};
+  return {
+    ...c,
+    letter: {
+      ...L,
+      subject: m.subject,
+      bodyText: m.paragraphs.join('\n\n'),
+      addressee: '',
+      place: String(L.place || '').trim(),
+      date: String(L.date || (c && c.report && c.report.date) || (c && c.reportDate) || dateToday()).trim(),
+      signerTitle: String(L.signerTitle || (c && c.expert && c.expert.title) || '').trim(),
+      showReference: true,
+      referenceText: '',
+      signatureMode: 'none'
+    },
+    letterAnnexes: [],
+    letterSkipAnnexes: true
+  };
+}
+function complianceRecordText(c, kind) {
+  const rec = (Array.isArray(c && c.auditLog) ? c.auditLog : [])
+    .filter((r) => r && r.event === 'Bakanlık yazısı oluşturuldu' && r.kind === kind)
+    .slice(-1)[0];
+  return rec ? `Son oluşturma: ${niceDateTime(rec.at)} · ${String(rec.format || '').toUpperCase()}` : 'Henüz oluşturulmadı.';
+}
+function recordComplianceLetter(c, kind, format, fileName) {
+  if (!c) return null;
+  const rec = {
+    at: new Date().toISOString(),
+    event: 'Bakanlık yazısı oluşturuldu',
+    kind,
+    format: String(format || '').toLowerCase(),
+    fileName: String(fileName || ''),
+    by: String((c.expert && c.expert.name) || '')
+  };
+  c.auditLog = Array.isArray(c.auditLog) ? c.auditLog : [];
+  c.auditLog.push(rec);
+  persist();
+  return rec;
+}
+let complianceTab = 'extension';
+function complianceFormHtml(kind) {
+  const f = complianceData(currentCase(), kind);
+  const meta = COMPLIANCE_META[kind];
+  return meta.fields
+    .map(([key, label, type]) => {
+      const value = String(f[key] || '');
+      const input =
+        type === 'textarea'
+          ? `<textarea rows="4" data-compliance-field="${key}">${esc(value)}</textarea>`
+          : `<input ${type === 'number' ? 'type="number" min="1" step="1"' : type === 'date' ? 'type="date"' : ''} data-compliance-field="${key}" value="${esc(value)}">`;
+      return `<label class="field"><span>${esc(label)}</span>${input}</label>`;
+    })
+    .join('');
+}
+function renderComplianceForm() {
+  const host = $('#complianceForm');
+  if (host) host.innerHTML = complianceFormHtml(complianceTab);
+  const rec = $('#complianceRecord');
+  if (rec) rec.textContent = complianceRecordText(currentCase(), complianceTab);
+  $$('#complianceDialog [data-compliance-tab]').forEach((b) => {
+    const on = b.dataset.complianceTab === complianceTab;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+function ensureComplianceDialog() {
+  let dlg = $('#complianceDialog');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'complianceDialog';
+  dlg.className = 'help-dialog compliance-dialog';
+  dlg.innerHTML =
+    `<div class="dialog-head"><div><div class="eyebrow">BAKANLIK YAZILARI</div><h2>Süre, ek rapor ve beyan yazıları</h2></div><button id="closeCompliance" class="icon-button" aria-label="Kapat" type="button">×</button></div>` +
+    `<div class="dialog-body">` +
+    `<div class="review-tabs" role="tablist" aria-label="Bakanlık yazıları">` +
+    Object.entries(COMPLIANCE_META)
+      .map(([k, m]) => `<button type="button" class="review-tab" data-compliance-tab="${k}" role="tab" aria-selected="false">${esc(m.label)}</button>`)
+      .join('') +
+    `</div>` +
+    `<div id="complianceForm"></div>` +
+    `<p class="drawer-note">Bu yazılar ana rapora girmez; mahkemeye ayrı belge olarak sunulur. Hukuki nitelendirme içermez.</p>` +
+    `<div class="evidence-actions"><button type="button" class="button button-light button-small" id="compliancePreviewBtn">Önizle</button>` +
+    `<button type="button" class="button button-primary button-small" id="complianceUdfBtn">UDF indir</button>` +
+    `<button type="button" class="button button-light button-small" id="complianceDocxBtn">DOCX indir</button>` +
+    `<span class="subtle-pill" id="complianceRecord">—</span></div>` +
+    `</div>`;
+  document.body.appendChild(dlg);
+  $('#closeCompliance')?.addEventListener('click', () => dlg.close());
+  dlg.addEventListener('input', (e) => {
+    const el = e.target && e.target.closest ? e.target.closest('[data-compliance-field]') : null;
+    if (!el) return;
+    const c = currentCase();
+    if (!c) return;
+    c.compliance = normalizeCompliance(c.compliance);
+    c.compliance[complianceTab][el.dataset.complianceField] = el.value;
+    persist();
+  });
+  dlg.addEventListener('click', (e) => {
+    const tab = e.target && e.target.closest ? e.target.closest('[data-compliance-tab]') : null;
+    if (tab) {
+      complianceTab = tab.dataset.complianceTab;
+      renderComplianceForm();
+      return;
+    }
+    if (e.target.closest && e.target.closest('#compliancePreviewBtn')) openCompliancePreview(complianceTab);
+    else if (e.target.closest && e.target.closest('#complianceUdfBtn')) generateComplianceLetter(complianceTab, 'udf');
+    else if (e.target.closest && e.target.closest('#complianceDocxBtn')) generateComplianceLetter(complianceTab, 'docx');
+  });
+  return dlg;
+}
+function openComplianceDialog(kind) {
+  const dlg = ensureComplianceDialog();
+  if (kind && COMPLIANCE_META[kind]) complianceTab = kind;
+  renderComplianceForm();
+  if (typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
+  }
+}
+function openCompliancePreview(kind) {
+  const c = currentCase();
+  if (!c) return;
+  if (!complianceReady(c, kind)) {
+    showToast('Yazı için mahkeme/merci, dosya no, bilirkişi adı ve gerekli alanlar doldurulmalı.', true);
+    return;
+  }
+  const temp = complianceCase(c, kind);
+  const body = $('#scopeLetterPreviewBody');
+  if (body) body.innerHTML = `<div class="report-paper letter-paper">${letterPaperHtml(temp)}</div>`;
+  const dlg = $('#scopeLetterPreviewDialog');
+  if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
+  }
+}
+async function generateComplianceLetter(kind, format) {
+  const c = currentCase();
+  if (!c) return;
+  if (!complianceReady(c, kind)) {
+    showToast('Yazı için mahkeme/merci, dosya no, bilirkişi adı ve gerekli alanlar doldurulmalı.', true);
+    return;
+  }
+  const temp = complianceCase(c, kind);
+  const fileName = complianceFileName(c, kind);
+  try {
+    const out = format === 'docx'
+      ? await docxDocument({ case: temp, letter: true, fileName })
+      : await udfDocument({ case: temp, letter: true, fileName });
+    downloadBlob(out.blob, out.name);
+    recordComplianceLetter(c, kind, format, out.name);
+    renderComplianceForm();
+    showToast(format === 'docx' ? 'Bakanlık yazısı Word kopyası oluşturuldu.' : 'Bakanlık yazısı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.');
+  } catch (e) {
+    showToast('Yazı oluşturulamadı: ' + (e && e.message ? e.message : e), true);
+  }
+}
+
 // v2.494 — ÖN ENVANTER / TESPİT TUTANAĞI. Bu bir bilirkişi raporu DEĞİLDİR;
 // dosya içeriğinin adli değerlendirmesi yapılmamıştır. Yalnız dosya türü,
 // sayı, boyut, SHA-256 ve hangi uzmanlık alanlarının gerekebileceğine dair
@@ -23853,6 +24116,8 @@ function isEmptyCase(c) {
   // yazılmış dosya "boş" sayılırsa kayda yazılmaz ve notlar SESSİZCE kaybolur
   // (v2.356'da ölçüldü). Boş metinli not dosyayı doldurmaz.
   if ((c.notebook || []).some((n) => String((n && n.text) || '').trim())) return false;
+  // v2.528 — Bakanlık yazıları da kullanıcı verisidir.
+  if (complianceHasData(c.compliance)) return false;
   if ((c.questions || []).some((q) => String(q?.question || '').trim() || String(q?.answer || '').trim() || String(q?.noAnswerReason || '').trim()))
     return false;
   const filled = [
@@ -25510,6 +25775,13 @@ function setupEvents() {
     if (!b) return;
     e.preventDefault();
     switchView(b.dataset.nextView);
+  });
+  // v2.528 — Bakanlık yazıları diyaloğu (Dosya → Kapsam kartından açılır).
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-compliance-open]') : null;
+    if (!b) return;
+    e.preventDefault();
+    openComplianceDialog(b.dataset.complianceOpen);
   });
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   // v2.424 — dosya akışı adımları ilgili ekrana götürür.
@@ -29522,6 +29794,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.528': {
+    title: 'Bakanlık yazıları',
+    body:
+      'Dosya → Kapsam ve sınırlar → “Bakanlık yazıları” altında dört ayrı belge var: süre uzatım talebi, ek rapor, önceki rapor çelişkisi ve uzman görüşü değerlendirmesi. Her biri kendi alanlarıyla doldurulur, önizlenir ve UDF/DOCX indirilir. Yazılar ana rapora girmez; mahkemeye ayrı belge olarak sunulur ve hukuki nitelendirme içermez. Süre uzatım talebi süre bitiminden önce ve gerekçesiyle verilir. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.527': {
     title: 'Mükerrer kayıt raporu',
     body:

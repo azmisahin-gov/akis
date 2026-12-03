@@ -333,6 +333,16 @@ async function run() {
     check('süreç kartı hedef görünüm taşır', await ev("!!document.querySelector('#processHero [data-next-view]')"));
     check('sayfa başlığı kartı hiçbir görünümde yok', (await ev("document.querySelectorAll('.next-step, .next-step-host').length")) === 0);
     await shot('08-surec');
+
+    // v2.528 — Bakanlık yazıları diyaloğu açılır ve dört sekmeyi taşır.
+    await click('[data-view="case"]');
+    await waitFor("document.body.dataset.view==='case'", 5000, 'Dosya');
+    await click('[data-compliance-open]');
+    await waitFor("!!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları');
+    check('bakanlık yazıları dört sekme', (await ev("document.querySelectorAll('#complianceDialog [data-compliance-tab]').length")) === 4);
+    check('bakanlık yazısı alanı var', await ev("!!document.querySelector('#complianceDialog [data-compliance-field]')"));
+    await click('#closeCompliance');
+    await waitFor("!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları kapansın');
   } finally {
     cleanup();
   }

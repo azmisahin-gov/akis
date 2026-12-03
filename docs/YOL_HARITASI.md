@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.527.**
+yazılır. **Güncel sürüm: v2.528.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.527):** **v2.517–v2.526** tamamlandı; **v2.527 mükerrer kayıt raporu** eklendi (2026-12-02):
-> aynı SHA-256 tablosu, atlanan kopyanın adı, “Mükerrer” rozeti, hazırlıkta muafiyet.
-> UI denetimi 64 hücre 0; akış **31/31**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.528 Bakanlık şablonları** (süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü).
+> **DURUM (mevcut v2.528):** **v2.517–v2.527** tamamlandı; **v2.528 Bakanlık yazıları** eklendi (2026-12-02):
+> süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü değerlendirmesi; ayrı UDF/DOCX.
+> UI denetimi 64 hücre 0; akış **33/33**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.529 Bakanlık uyum denetimi ve mükerrer derinleştirme** (onaya tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.528 — Bakanlık yazıları (TAMAMLANDI)
+- **Dört yazı:** süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü değerlendirmesi.
+- **Akış:** alanlar → önizleme → UDF/DOCX; kayıt `auditLog`ta; rapora girmez.
+- **Şema:** `compliance` + normalize + `isEmptyCase`.
+- **Testler:** 3538 birim + 590 şema; akış 33/33; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.527 — Mükerrer kayıt raporu (TAMAMLANDI)
 - **Şema:** `duplicateOf`, `duplicateNote`, `duplicates[]`; normalize + göç.

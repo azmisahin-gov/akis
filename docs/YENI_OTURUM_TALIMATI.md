@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.528
+# Yeni Oturum Talimatı — v2.529
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-02):** v2.517–v2.527 tamamlandı. Sıradaki **aday**: **v2.528 — Bakanlık şablonları**.
-> Kullanıcı v2.528 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-02):** v2.517–v2.528 tamamlandı. Sıradaki **aday**: **v2.529 — Bakanlık uyum denetimi ve mükerrer derinleştirme**.
+> Kullanıcı v2.529 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -24,26 +24,24 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3523 birim + 586 şema** yeşil; akış **31/31**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.527**.
+Beklenen: **3538 birim + 590 şema** yeşil; akış **33/33**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.528**.
 
-## 3. v2.528 kapsamı (onaya tabi)
+## 3. v2.529 kapsamı (onaya tabi)
 
-- **Süre uzatım talebi:** görevlendirme tarihi/süre/son teslim + gerekçe; UDF/DOCX; rapora girmez, üst yazı eki.
-- **Ek rapor:** ek rapor gerekçesi ve önceki rapora atıf; yeni rapor gövdesi değil, kısa ek.
-- **Önceki rapor çelişkisi:** önceki rapor tarih/no, katıldığı/ayrıldığı noktalar, gerekçe.
-- **Uzman görüşü değerlendirmesi:** dosyaya sunulan uzman görüşünün teknik değerlendirmesi (hukuki değil).
-- **Kapı:** `ui-denetim --kati` 64 hücre 0; `akis-denetimi --kati` 0; akış 31/31; `rapor-tutarlilik` değişmeden.
+- **Bakanlık uyum matrisi:** 32 ilkeyi tek tek “karşılanıyor / kısmi / yok” olarak işaretle; eksik kalanları belgeye yaz.
+- **Mükerrer derinleştirme:** kullanıcı “hepsi tamamlanınca tekrar bakacağız” dedi. Önce aynı SHA-256 raporunun üç çıktıda göründüğünü doğrula; sonra farklı hash/benzer içerik için **iddia üretmeyen** uzman notu alanı değerlendir.
+- **Kapı:** `ui-denetim --kati` 64 hücre 0; `akis-denetimi --kati` 0; akış 33/33; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
 
 - Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez** (yeni alan gerekiyorsa şema + normalize + üç çıktı birlikte).
-- **Tek sürüm = tek konu**; v2.528 bitmeden v2.529’a geçilmez.
+- **Tek sürüm = tek konu**; v2.529 bitmeden v2.530’a geçilmez.
 - **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
 - **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.527’de kapanan işler
+## 5. v2.520–v2.528’de kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -53,13 +51,14 @@ Beklenen: **3523 birim + 586 şema** yeşil; akış **31/31**; `akis-denetimi --
 - **Dikey metin (v2.525):** dosya adı harf harf kırılmıyor.
 - **İnceleme doğruluğu (v2.526):** kapsam paneli itmez; %100’de “Kontrol tamam”; bozuk kayıt tablosu.
 - **Mükerrer kayıt (v2.527):** aynı SHA-256 tablosu; atlanan kopya adı; “Mükerrer” rozeti; hazırlıkta muafiyet.
-- **Akış testi:** `tools/akis-akis-testi.mjs`; 31 kontrol.
+- **Bakanlık yazıları (v2.528):** süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü; ayrı UDF/DOCX.
+- **Akış testi:** `tools/akis-akis-testi.mjs`; 33 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü
 
 ```bash
 bash tools/test.sh                       # yeşil
-node tools/akis-akis-testi.mjs           # 31/31
+node tools/akis-akis-testi.mjs           # 33/33
 node tools/akis-denetimi.mjs --kati      # 0 bulgu
 node tools/ui-denetim.mjs --kati         # 64 hücre 0
 node tools/ui-denetim.mjs --ekran        # ekran görüntüleri

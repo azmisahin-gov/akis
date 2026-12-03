@@ -65,6 +65,9 @@ import {
   emptyTeamMember,
   normalizeCase,
   normalizeMaterial,
+  emptyCompliance,
+  normalizeCompliance,
+  complianceHasData,
   normalizeSegment,
   normalizeMediumType,
   normalizeSpeaker,
@@ -358,6 +361,12 @@ console.log('\n[3b] Konuşmacı kodlama standardı');
   eq('çakışma atlanır', list[1].code, 'S3');
 
   // Malzeme normalleştirmesinde kodlar atanmış olmalı.
+  // v2.528 — Bakanlık yazıları normalize edilir; boş alan varsayılana döner.
+  const comp = normalizeCompliance({ extension: { reason: 'Gerekçe' } });
+  eq('bakanlık yazısı gerekçesi korunur', comp.extension.reason, 'Gerekçe');
+  eq('bakanlık yazısı eksik alanı tamamlar', comp.supplementary.reason, '');
+  eq('bakanlık yazısı verisi var', complianceHasData({ conflict: { priorReports: 'R1' } }), true);
+  eq('boş bakanlık yazısı verisi yok', complianceHasData({}), false);
   // v2.527 — mükerrer dosya kaydı dizi olarak normalize edilir.
   const mdup = normalizeMaterial({ id: 'md', fileName: 'a.wav', duplicates: [{ name: 'b.wav', sha256: 'a'.repeat(64) }] });
   eq('mükerrer dosya dizisi korunur', Array.isArray(mdup.duplicates) && mdup.duplicates.length, 1);

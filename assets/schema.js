@@ -1757,6 +1757,9 @@ export function emptyCase(over = {}) {
     speakers: [], // emptyCaseSpeaker() listesi
     // ÇALIŞMA NOTLARI (v2.356): kişisel defter; rapora GİRMEZ, eklerine girmez.
     notebook: [],
+    // BAKANLIK YAZILARI (v2.528): süre uzatım, ek rapor, önceki rapor
+    // çelişkisi ve uzman görüşü değerlendirmesi. Ayrı belge; rapora girmez.
+    compliance: emptyCompliance(),
     // DİSK ENVANTERİ (v2.215): delil paketindeki disk.json kayıtları.
     // Disk/bölüm/birim metadata'sı + dizin ağacı; raw sektör YOKTUR.
     // Kayıtlar burada tutulur; materyal `origin.acquisition.diskId` ile bağlanır.
@@ -3113,6 +3116,37 @@ export function caseWithoutNotebook(c) {
   return { ...c, notebook: [] };
 }
 
+// v2.528 — Bakanlık yazıları: dört beyanın alanları. Bilinmeyen alan korunur.
+export function emptyCompliance() {
+  return {
+    extension: { days: '', reason: '', requestedAt: '' },
+    supplementary: { priorNo: '', priorDate: '', reason: '' },
+    conflict: { priorReports: '', agreed: '', disagreed: '', reason: '' },
+    expertOpinion: { expertName: '', opinionDate: '', subject: '', evaluation: '' }
+  };
+}
+const COMPLIANCE_FIELDS = {
+  extension: ['days', 'reason', 'requestedAt'],
+  supplementary: ['priorNo', 'priorDate', 'reason'],
+  conflict: ['priorReports', 'agreed', 'disagreed', 'reason'],
+  expertOpinion: ['expertName', 'opinionDate', 'subject', 'evaluation']
+};
+export function normalizeCompliance(src) {
+  const base = emptyCompliance();
+  const c = isObj(src) ? src : {};
+  for (const kind of Object.keys(base)) {
+    const item = isObj(c[kind]) ? c[kind] : {};
+    for (const key of COMPLIANCE_FIELDS[kind]) base[kind][key] = str(item[key]);
+  }
+  return base;
+}
+export function complianceHasData(src) {
+  const c = normalizeCompliance(src);
+  return Object.keys(COMPLIANCE_FIELDS).some((kind) =>
+    COMPLIANCE_FIELDS[kind].some((key) => String(c[kind][key] || '').trim())
+  );
+}
+
 export function normalizeCase(src = {}) {
   const c = isObj(src) ? src : {};
   const parties = isObj(c.parties) ? c.parties : {};
@@ -3210,6 +3244,7 @@ export function normalizeCase(src = {}) {
     team,
     speakers,
     notebook: normalizeNotebook(c.notebook),
+    compliance: normalizeCompliance(c.compliance),
     // Disk envanteri: bilinmeyen alanlar korunur; kimlik yoksa verilir.
     disks: (Array.isArray(c.disks) ? c.disks : []).filter(isObj).map((d) => ({ ...d, id: d.id || newId('dk') })),
     report: {

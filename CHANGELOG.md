@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.527.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.528.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.528 — Bakanlık yazıları
+
+**KULLANICI NE GÖRECEK:** **Dosya → Kapsam ve sınırlar → “Bakanlık yazıları”** altında dört ayrı belge: **süre uzatım talebi**, **ek rapor**, **önceki rapor çelişkisi**, **uzman görüşü değerlendirmesi**. Her biri kendi alanlarıyla doldurulur, **önizlenir**, **UDF/DOCX** indirilir. Yazılar **ana rapora girmez**; mahkemeye ayrı belge olarak sunulur ve **hukuki nitelendirme içermez**. Süre uzatım talebi süre bitiminden önce ve gerekçesiyle verilir; önceki rapor çelişkisinde katıldığı/ayrıldığı noktalar ayrı yazılır.
+
+- **Şema:** `compliance` dört bölüm; normalize + `isEmptyCase` birlikte güncellendi. Bilinmeyen alan korunur.
+- **Model:** `complianceModel` dört yazı için konu/gövde üretir; `complianceCase` mevcut üst yazı hattını kullanır (`letter`, UDF/DOCX).
+- **UI:** dinamik diyalog; dört sekme, alanlar, Önizle/UDF/DOCX, son oluşturma kaydı; kayıt `auditLog`a yazılır.
+- **Sınır:** yazılar rapora girmez; hukuki görüş/takdir üretmez. Mevzuat künyesi uydurulmaz.
+- **Testler:** **3538 birim + 590 şema** yeşil; akış **33/33**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.527 — Mükerrer kayıt raporu
 
