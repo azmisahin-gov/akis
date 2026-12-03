@@ -68,6 +68,9 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData,
+  emptyMinistryChecklist,
+  normalizeMinistryChecklist,
+  ministryChecklistHasData,
   normalizeSegment,
   normalizeMediumType,
   normalizeSpeaker,
@@ -367,6 +370,16 @@ console.log('\n[3b] Konuşmacı kodlama standardı');
   eq('bakanlık yazısı eksik alanı tamamlar', comp.supplementary.reason, '');
   eq('bakanlık yazısı verisi var', complianceHasData({ conflict: { priorReports: 'R1' } }), true);
   eq('boş bakanlık yazısı verisi yok', complianceHasData({}), false);
+  const mc = emptyMinistryChecklist();
+  eq('usul kontrolü 7 madde', Object.keys(mc).filter((k) => k !== 'updatedAt').length, 7);
+  eq('usul kontrolü varsayılanı boş', Object.values(mc).filter((v) => v === true).length, 0);
+  const nmc = normalizeMinistryChecklist({ sicilVerified: true, junk: true });
+  eq('usul kontrolü işareti korunur', nmc.sicilVerified, true);
+  eq('usul kontrolü bilinmeyen alan taşımaz', 'junk' in nmc, false);
+  eq('usul kontrolü verisi var', ministryChecklistHasData({ sicilVerified: true }), true);
+  eq('boş usul kontrolü verisi yok', ministryChecklistHasData({}), false);
+  const ncc = normalizeCase({ id: 'c1', ministryChecklist: { sicilVerified: true } });
+  eq('normalizeCase usul kontrolünü taşır', ncc.ministryChecklist.sicilVerified, true);
   // v2.527 — mükerrer dosya kaydı dizi olarak normalize edilir.
   const mdup = normalizeMaterial({ id: 'md', fileName: 'a.wav', duplicates: [{ name: 'b.wav', sha256: 'a'.repeat(64) }] });
   eq('mükerrer dosya dizisi korunur', Array.isArray(mdup.duplicates) && mdup.duplicates.length, 1);

@@ -164,22 +164,24 @@ import {
   NOTEBOOK_TEXT_MAX,
   emptyCompliance,
   normalizeCompliance,
-  complianceHasData
-} from './schema.js?v=2.545';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.545';
-import { HELP_HTML } from './help-content.js?v=2.545';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.545';
-import { COMMANDS, commandById } from './commands.js?v=2.545';
-import { createStorage } from './storage/index.js?v=2.545';
-import { createPlatform } from './platform/index.js?v=2.545';
-import { iconSvg } from './icons.js?v=2.545';
+  complianceHasData,
+  normalizeMinistryChecklist,
+  ministryChecklistHasData
+} from './schema.js?v=2.546';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.546';
+import { HELP_HTML } from './help-content.js?v=2.546';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.546';
+import { COMMANDS, commandById } from './commands.js?v=2.546';
+import { createStorage } from './storage/index.js?v=2.546';
+import { createPlatform } from './platform/index.js?v=2.546';
+import { iconSvg } from './icons.js?v=2.546';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.545';
+const APP_VERSION = '2.546';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -21398,8 +21400,42 @@ function renderPageGuides() {
     pc.title = 'Ekrandaki kâğıt genişliğine göre yaklaşık sayfa sayısı; kesin sayfa sayısı yazdırmada/PDF’te oluşur.';
   }
 }
+// v2.546 — BAKANLIK USUL KONTROLÜ. Bakanlık ilkelerinin yazılımla
+// karşılanamayan kişisel usul adımları. Uygulama bu adımları YAPMAZ; uzman
+// işaretler. Liste RAPORA GİRMEZ; dosya/paketle taşınır.
+const MINISTRY_CHECK_ITEMS = Object.freeze([
+  ['sicilVerified', 'Bilirkişilik sicil ve uzmanlık alanımı bölge kurulu kaydından doğruladım.', '1'],
+  ['scopeAuthority', 'Görevi yetki çevremdeki işlerle sınırladım; yetki dışı talebi mercie bildirdim.', '5'],
+  ['authorityApproval', 'Taraf/vekil taleplerini mercie ilettim; doğrudan işlem yapmadım.', '11'],
+  ['noPartyContact', 'Taraf, vekil veya üçüncü kişiyle dosya hakkında iletişim kurmadım.', '12'],
+  ['inspectionPrep', 'Keşif/inceleme öncesi hazırlık ve zaman planını yaptım.', '25'],
+  ['inspectionLogistics', 'Keşif yeri, lojistik ve araç-gereç hazırlığını kontrol ettim.', '26'],
+  ['boardDissent', 'Kurul hâlinde çalışıldıysa muhalefet/ayrı rapor gereğini değerlendirdim.', '32']
+]);
+function ministryChecklistState(c) {
+  return normalizeMinistryChecklist(c && c.ministryChecklist);
+}
+function ministryChecklistHtml(c) {
+  const state = ministryChecklistState(c);
+  const done = MINISTRY_CHECK_ITEMS.filter(([key]) => state[key]).length;
+  return (
+    `<div class="mc-head"><b>Bakanlık usul kontrolü</b><span class="subtle-pill">${done}/${MINISTRY_CHECK_ITEMS.length}</span></div>` +
+    `<p class="mc-note">Bu liste bilirkişinin <b>kişisel usul kontrolüdür</b>; rapora girmez, dosya/paketle taşınır. Uygulama bu adımları yapmaz; yalnız hatırlatır.</p>` +
+    `<div class="mc-list">` +
+    MINISTRY_CHECK_ITEMS.map(
+      ([key, label, topic]) =>
+        `<label class="mc-item"><input type="checkbox" data-ministry-check="${key}"${state[key] ? ' checked' : ''}> <span><b>İlke ${topic}</b> ${esc(label)}</span></label>`
+    ).join('') +
+    `</div>`
+  );
+}
+function renderMinistryChecklist(c) {
+  const host = $('#ministryChecklist');
+  if (host) host.innerHTML = ministryChecklistHtml(c);
+}
 function renderReportReadiness(c) {
   renderVerificationSummary(c);
+  renderMinistryChecklist(c);
   const el = $('#reportReadiness');
   if (!el) return;
   const r = reportReadiness(c);
@@ -24885,6 +24921,8 @@ function isEmptyCase(c) {
   if ((c.notebook || []).some((n) => String((n && n.text) || '').trim())) return false;
   // v2.528 — Bakanlık yazıları da kullanıcı verisidir.
   if (complianceHasData(c.compliance)) return false;
+  // v2.546 — Bakanlık usul kontrolü işaretleri de kullanıcı verisidir.
+  if (ministryChecklistHasData(c.ministryChecklist)) return false;
   if ((c.questions || []).some((q) => String(q?.question || '').trim() || String(q?.answer || '').trim() || String(q?.noAnswerReason || '').trim()))
     return false;
   const filled = [
@@ -28715,6 +28753,22 @@ async function confirmLetterOnlyDownload() {
 $('#closeSettings').addEventListener('click', () => setSettingsDrawer(false));
 // RAPOR HAZIRLIĞI (v2.150): satıra tıklayınca ilgili yere gider. Filtre
 // verilmişse (bekleyen/zaman) ses görünümü o filtreyle açılır.
+const ministryBox = $('#ministryChecklist');
+if (ministryBox)
+  ministryBox.addEventListener('change', (e) => {
+    const cb = e.target && e.target.closest ? e.target.closest('[data-ministry-check]') : null;
+    if (!cb) return;
+    const c = currentCase();
+    if (!c) return;
+    const key = cb.dataset.ministryCheck;
+    c.ministryChecklist = {
+      ...normalizeMinistryChecklist(c.ministryChecklist),
+      [key]: cb.checked,
+      updatedAt: new Date().toISOString()
+    };
+    persist();
+    renderReportReadiness(c);
+  });
 const readyBox = $('#reportReadiness');
 if (readyBox)
   readyBox.addEventListener('click', (e) => {
@@ -30601,6 +30655,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.546': {
+    title: 'Bakanlık usul kontrolü',
+    body:
+      'Rapor → Kontrol panelinde “Bakanlık usul kontrolü” listesi eklendi: sicil/uzmanlık doğrulaması (1), yetki çevresi (5), mercie başvuru (11), taraf/vekil ile iletişim kurmama (12), keşif hazırlığı (25), keşif lojistiği (26) ve kurul/muhalefet (32). Yedi maddeyi bilirkişi işaretler; liste rapora girmez, dosya/paketle taşınır. Uygulama bu adımları yapmaz; yalnız hatırlatır. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.545': {
     title: 'Bakanlık uyum sertleştirmesi',
     body:

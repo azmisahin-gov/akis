@@ -1760,6 +1760,7 @@ export function emptyCase(over = {}) {
     // BAKANLIK YAZILARI (v2.528): süre uzatım, ek rapor, önceki rapor
     // çelişkisi ve uzman görüşü değerlendirmesi. Ayrı belge; rapora girmez.
     compliance: emptyCompliance(),
+    ministryChecklist: emptyMinistryChecklist(),
     // DİSK ENVANTERİ (v2.215): delil paketindeki disk.json kayıtları.
     // Disk/bölüm/birim metadata'sı + dizin ağacı; raw sektör YOKTUR.
     // Kayıtlar burada tutulur; materyal `origin.acquisition.diskId` ile bağlanır.
@@ -3153,6 +3154,35 @@ export function complianceHasData(src) {
   );
 }
 
+// v2.546 — Bakanlık usul kontrolü: bilirkişinin kişisel usul beyanı.
+// RAPORA GİRMEZ; paketle taşınır. Uygulama bu adımları yapmaz, yalnız
+// hatırlatır. Anahtarlar sabittir; bilinmeyen alan taşınmaz.
+export function emptyMinistryChecklist() {
+  return {
+    sicilVerified: false,
+    scopeAuthority: false,
+    authorityApproval: false,
+    noPartyContact: false,
+    inspectionPrep: false,
+    inspectionLogistics: false,
+    boardDissent: false,
+    updatedAt: ''
+  };
+}
+export function normalizeMinistryChecklist(src) {
+  const base = emptyMinistryChecklist();
+  const s = isObj(src) ? src : {};
+  for (const key of Object.keys(base)) {
+    if (key === 'updatedAt') base[key] = str(s[key]);
+    else base[key] = s[key] === true;
+  }
+  return base;
+}
+export function ministryChecklistHasData(src) {
+  const c = normalizeMinistryChecklist(src);
+  return Object.keys(c).some((key) => key !== 'updatedAt' && c[key] === true);
+}
+
 export function normalizeCase(src = {}) {
   const c = isObj(src) ? src : {};
   const parties = isObj(c.parties) ? c.parties : {};
@@ -3251,6 +3281,7 @@ export function normalizeCase(src = {}) {
     speakers,
     notebook: normalizeNotebook(c.notebook),
     compliance: normalizeCompliance(c.compliance),
+    ministryChecklist: normalizeMinistryChecklist(c.ministryChecklist),
     // Disk envanteri: bilinmeyen alanlar korunur; kimlik yoksa verilir.
     disks: (Array.isArray(c.disks) ? c.disks : []).filter(isObj).map((d) => ({ ...d, id: d.id || newId('dk') })),
     report: {

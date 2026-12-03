@@ -1,10 +1,17 @@
-# Özellikler (v2.545 — mevcut durum)
+# Özellikler (v2.546 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bakanlık usul kontrolü (v2.546)
+- **Yer:** Rapor → Kontrol → “Bakanlık usul kontrolü”.
+- **Yedi madde:** 1, 5, 11, 12, 25, 26, 32; bilirkişi işaretler.
+- **Sınır:** Uygulama adımları yapmaz; liste rapora girmez, dosya/paketle taşınır.
+- **Veri:** `ministryChecklist` normalize/persist; boş dosya sayılmaz.
+- **Test:** 3581 birim + 597 şema; akış 78/78; ui-denetim 96 hücre 0.
 
 ## Bakanlık uyum sertleştirmesi (v2.545)
 - **Sicil/uzmanlık:** sicil no boşsa engelleyen; uzmanlık alanı boşsa uzman kontrolü; bölge kurulu doğrulama ipucu.

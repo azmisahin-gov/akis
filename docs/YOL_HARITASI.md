@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.545.**
+yazılır. **Güncel sürüm: v2.546.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.545):** **v2.517–v2.544** tamamlandı; **v2.545 Bakanlık uyum sertleştirmesi** (2026-12-03):
-> sicil no zorunlu, uzmanlık alanı kontrolü, hukuki değerlendirme dili uyarısı, yöntemde dış araç beyanı.
-> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **75/75**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.546 gerçek cihaz doğrulaması**.
+> **DURUM (mevcut v2.546):** **v2.517–v2.545** tamamlandı; **v2.546 Bakanlık usul kontrolü** (2026-12-03):
+> Rapor → Kontrol’de 7 maddelik kişisel usul listesi; rapora girmez, paketle taşınır.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.547 gerçek cihaz doğrulaması**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.546 — Bakanlık usul kontrolü (TAMAMLANDI)
+- **Liste:** Rapor → Kontrol’de 7 madde; bilirkişi işaretler.
+- **Kapsam:** 1, 5, 11, 12, 25, 26, 32; uygulama yapmaz, hatırlatır.
+- **Veri:** `ministryChecklist` şema/normalize/persist; rapora girmez.
+- **Test:** 3581 birim + 597 şema; akış 78/78; ui-denetim 96 hücre 0.
 
 ## v2.545 — Bakanlık uyum sertleştirmesi (TAMAMLANDI)
 - **Sicil/uzmanlık:** sicil no engelleyen; uzmanlık alanı uzman kontrolü; alan ipucu.

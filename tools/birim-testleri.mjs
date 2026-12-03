@@ -94,7 +94,7 @@ const EXPOSE = [
   'dtypeCandidates', 'dtypeLabel', 'modelShortName', 'looksLikeGarbage',
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
-  'fmtBytesShort',
+  'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
   'sanitizeForStorage', 'showSaveFailureBanner', 'hideSaveFailureBanner',
@@ -10014,6 +10014,13 @@ console.log('\n[227] Bakanlık uyum sertleştirmesi (v2.545)');
   });
   eq('teknik metin temiz', clean.length, 0);
   eq('hukuki dil uzman kontrolü', T.readinessSeverity('legalEval'), 'expert');
+}
+console.log('\n[228] Bakanlık usul kontrolü (v2.546)');
+{
+  const html = T.ministryChecklistHtml({ ministryChecklist: { sicilVerified: true } });
+  eq('usul kontrolü 7 onay kutusu', (html.match(/data-ministry-check=/g) || []).length, 7);
+  eq('usul kontrolü rapora girmez der', /rapora girmez/.test(html), true);
+  eq('usul kontrolü işaretli gelir', /data-ministry-check="sicilVerified" checked/.test(html), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

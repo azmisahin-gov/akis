@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.545.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.546.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.546 — Bakanlık usul kontrolü
+
+**KULLANICI NE GÖRECEK:** **Rapor → Kontrol** panelinde **“Bakanlık usul kontrolü”** listesi var. Yedi maddeyi bilirkişi işaretler; uygulama bu adımları **yapmaz**, yalnız hatırlatır. Liste **rapora girmez**; dosya/paketle taşınır.
+
+- **Maddeler:** sicil/uzmanlık doğrulaması (1), yetki çevresi (5), mercie başvuru (11), taraf/vekil ile iletişim kurmama (12), keşif hazırlığı (25), keşif lojistiği (26), kurul/muhalefet (32).
+- **Veri:** `ministryChecklist` şema/normalize/persist; işaretlenen liste boş dosya sayılmaz, paketle taşınır.
+- **Sınır:** Checklist yazılım uyumu değildir; 32 ilke sayımı **25/1/6** kalır. #1’in kapanması bölge kurulu doğrulamasıyla olur.
+- **Test:** birim **3581** + şema **597**; akış **78/78**; `ui-denetim --kati` 96 hücre 0.
 
 ## v2.545 — Bakanlık uyum sertleştirmesi
 

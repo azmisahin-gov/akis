@@ -3,7 +3,7 @@
 > **Kaynak:** Adalet Bakanlığı Bilirkişilik Daire Başkanlığı,
 > “Bilirkişilerin Uyacağı Rehber İlkeler ve Bilirkişi Raporlarında Bulunması
 > Gereken Standartlar” (yayımlanan 32 ilke).
-> **Durum (2026-12-03):** v2.545 itibarıyla değerlendirildi.
+> **Durum (2026-12-03):** v2.546 itibarıyla değerlendirildi.
 >
 > **Durum kodları:**
 > - **Karşılanıyor:** Uygulama ilkeyi doğrudan destekliyor; kanıt yeri yazılı.
@@ -75,7 +75,9 @@
    sınırlılık ve sonuç metinleri hukuki değerlendirme dili için taranır;
    uyarı kapsam kartında ve rapor hazırlığında görünür. Nihai sınır uzmandadır.
 3. **Keşif, taraf görüşmesi, kurul (5, 11, 12, 25, 26, 32):** Uygulamanın
-   ürettiği belgeyle karşılanmaz; bilirkişinin kişisel usulüdür.
+   ürettiği belgeyle karşılanmaz; bilirkişinin kişisel usulüdür. v2.546’da
+   Rapor → Kontrol panelinde **7 maddelik hatırlatma listesi** vardır; liste
+   rapora girmez, bilirkişi işaretler.
 4. **v2.533 ile kapananlar:** ayrı görevlendirme/kapsam/soru talebi (4),
    UYAP erişim talebi (6), eksik belge talebi (21).
 
@@ -91,6 +93,27 @@
   yazın; uygulama adı/sürümü rapora yazılmaz” ipucu.
 - **Test:** birim **3578**; akış **75/75**; `ui-denetim --kati` 96 hücre 0.
 
+## 3c. v2.546 — Kişisel usul kontrolü
+
+Rapor → Kontrol panelinde **“Bakanlık usul kontrolü”** listesi vardır. Yedi madde
+bilirkişi tarafından işaretlenir; uygulama bu adımları **yapmaz**, yalnız
+hatırlatır. Liste **rapora girmez**; dosya/paketle taşınır.
+
+| # | Madde | İlke |
+|---|---|---|
+| 1 | Sicil ve uzmanlık alanı bölge kurulu kaydından doğrulandı | 1 |
+| 2 | Görev yetki çevresindeki işlerle sınırlandı; yetki dışı talep mercie bildirildi | 5 |
+| 3 | Taraf/vekil talepleri mercie iletildi; doğrudan işlem yapılmadı | 11 |
+| 4 | Taraf, vekil veya üçüncü kişiyle dosya hakkında iletişim kurulmadı | 12 |
+| 5 | Keşif/inceleme öncesi hazırlık ve zaman planı yapıldı | 25 |
+| 6 | Keşif yeri, lojistik ve araç-gereç hazırlığı kontrol edildi | 26 |
+| 7 | Kurul hâlinde çalışıldıysa muhalefet/ayrı rapor gereği değerlendirildi | 32 |
+
+**Sonuç:** Bu liste kişisel usul kanıtıdır, yazılım uyumu değildir. 32 ilke
+sayımı değişmez: **25 karşılanıyor, 1 kısmi (sicil dış doğrulaması), 6 uygulama
+dışı**. #1’in kapanması için bölge kurulu kaydının kullanıcı tarafından
+doğrulanması gerekir.
+
 ## 4. Sonuç
 
 - 32 ilkenin **25’i doğrudan karşılanıyor**, **1’i kısmi**, **6’sı uygulama dışı**.
@@ -100,3 +123,5 @@
 - Delil değerlendirme sınırı (17) artık **karşılanıyor**: teknik metinlerde
   hukuki değerlendirme dili uyarısı vardır; nihai sınır uzmandadır.
 - **Rapor metni hukuki değerlendirme üretmez; uygulama adı/sürümü raporda yer almaz.**
+- **v2.546:** Kişisel usul kontrolü 7 madde olarak Rapor → Kontrol panelinde;
+  rapora girmez, dosya/paketle taşınır.

@@ -5972,3 +5972,35 @@ input[type="radio"] {
 }
 .material-chip { min-width: 0; }
 .material-chip .mc-name { min-width: 0; overflow-wrap: anywhere; }
+
+/* v2.546 — Bakanlık usul kontrolü (rapora girmez). */
+.ministry-check {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.mc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.mc-head b { font-size: var(--fs-sm); color: var(--ink); }
+.mc-note {
+  margin: 4px 0 8px;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+  color: var(--ink-3);
+}
+.mc-list { display: grid; gap: 6px; }
+.mc-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.mc-item input { width: 24px; height: 24px; flex: none; margin: 0; }
+.mc-item b { color: var(--ink); font-weight: 700; }

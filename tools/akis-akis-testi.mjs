@@ -383,6 +383,16 @@ async function run() {
     await sleep(200);
     check('bilgi ipucu Esc ile kapanır', await ev(`!document.querySelector('#view-case .info-i.is-open')`));
 
+    // ---- v2.546 — Bakanlık usul kontrolü --------------------------------
+    await click('[data-view="report"]');
+    await waitFor("document.body.dataset.view==='report'", 5000, 'Bakanlık kontrolü');
+    await sleep(600);
+    check('Bakanlık kontrolü 7 madde', await ev("document.querySelectorAll('#ministryChecklist [data-ministry-check]').length === 7"));
+    check('Bakanlık kontrolü rapora girmez der', await ev("/rapora girmez/.test(document.querySelector('#ministryChecklist')?.textContent || '')"));
+    await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.click()");
+    await sleep(350);
+    check('Bakanlık kontrolü işaretlenir', await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.checked === true"));
+
     // ---- v2.542 — Oynatma durumu tek kaynak ------------------------------
     await click('[data-view="review"]');
     await waitFor("document.body.dataset.view==='review'", 5000, 'oynatma: İnceleme');
