@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.529.**
+yazılır. **Güncel sürüm: v2.530.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.529):** **v2.517–v2.528** tamamlandı; **v2.529 Bakanlık yazısı alan denetimi** eklendi (2026-12-02):
-> künye ve yazı alanları ayrı eksik listesi; kırmızı çerçeve; ilk eksik alana odak.
+> **DURUM (mevcut v2.530):** **v2.517–v2.529** tamamlandı; **v2.530 Bakanlık uyum matrisi** eklendi (2026-12-02):
+> 32 ilke → 21 karşılanıyor, 5 kısmi, 6 uygulama dışı; mükerrer tablo üç çıktıda test edildi.
 > UI denetimi 64 hücre 0; akış **35/35**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.530 Bakanlık uyum matrisi ve mükerrer derinleştirme** (onaya tabi).
+> Sıradaki aday **v2.531 mükerrer uzman notu + kalan usul yazıları** (onaya tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.530 — Bakanlık uyum matrisi (TAMAMLANDI)
+- **Matris:** 32 ilke; 21 karşılanıyor, 5 kısmi, 6 uygulama dışı; kanıt yerleri `docs/BAKANLIK_UYUM_MATRISI.md`.
+- **Test:** mükerrer tablo üç çıktıda (HTML/DOCX/UDF) doğrulanıyor.
+- **Görünür değişiklik:** yok. Testler 3542 birim + 590 şema; akış 35/35.
 
 ## v2.529 — Bakanlık yazısı alan denetimi (TAMAMLANDI)
 - **Ayrım:** künye (mahkeme/dosya no/bilirkişi) ve yazı alanları ayrı eksik listesi.

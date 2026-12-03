@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.529 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.530 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.530 için sıradaki oturum:** Bakanlık uyum matrisi ve mükerrer derinleştirme (onaya tabi).
+> **v2.531 için sıradaki oturum:** mükerrer uzman notu + kalan usul yazıları (onaya tabi).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -10,9 +10,9 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi** tamamlandı.
-> **Sıradaki aday: v2.530** — Bakanlık uyum matrisi ve mükerrer derinleştirme; onaya tabi.
-> **v2.529:** künye ve yazı alanları ayrı eksik listesi; kırmızı çerçeve; akış 35/35.
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi**, **v2.530 uyum matrisi** tamamlandı.
+> **Sıradaki aday: v2.531** — mükerrer uzman notu + kalan usul yazıları; onaya tabi.
+> **v2.530:** 32 ilke uyum matrisi; mükerrer tablo üç çıktıda doğrulandı.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -21,10 +21,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.529** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.530** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3542 birim + 590 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **35/35** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.529** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.530** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -146,6 +146,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.527 | Mükerrer kayıt raporu | Aynı SHA-256 tablosu; atlanan kopya adı korunur; “Mükerrer” rozeti; hazırlıkta muafiyet |
 | v2.528 | Bakanlık yazıları | Süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü; ayrı UDF/DOCX; rapora girmez |
 | v2.529 | Bakanlık yazısı alan denetimi | Künye ve yazı alanları ayrı eksik listesi; kırmızı çerçeve; ilk eksik alana odak |
+| v2.530 | Bakanlık uyum matrisi | 32 ilke: 21 karşılanıyor, 5 kısmi, 6 uygulama dışı; mükerrer tablo üç çıktıda test |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -262,8 +263,8 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.520–v2.529 tamamlandı:** görev akışı, kartın kaldırılması, 64 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi.
-2. **Sıradaki aday v2.530 — Bakanlık uyum matrisi ve mükerrer derinleştirme.** Kullanıcı “hepsi tamamlanınca mükerrer konusuna tekrar bakacağız” dedi; önce 32 ilkeye göre uyum matrisi, sonra benzer içerik/akış konuları.
+1. **v2.520–v2.530 tamamlandı:** görev akışı, kartın kaldırılması, 64 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi.
+2. **Sıradaki aday v2.531 — Mükerrer uzman notu + kalan usul yazıları.** Farklı hash/benzer içerik için iddia üretmeyen uzman notu; ayrı görevlendirme/UYAP/eksik belge yazıları.
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
 4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
 5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.

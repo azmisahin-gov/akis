@@ -1,10 +1,16 @@
-# Özellikler (v2.529 — mevcut durum)
+# Özellikler (v2.530 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bakanlık uyum matrisi (v2.530)
+- **32 ilke:** 21 karşılanıyor, 5 kısmi, 6 uygulama dışı; kanıt yerleri `docs/BAKANLIK_UYUM_MATRISI.md`.
+- **Rapor standardı:** kimlik, görev, kapsam, sorular, yöntem, bulgular, sonuç, imza/ekler tablosu.
+- **Mükerrer test:** aynı SHA-256 tablosu HTML/DOCX/UDF üç çıktıda doğrulanıyor.
+- **Görünür değişiklik:** yok. Testler 3542 birim + 590 şema; akış 35/35.
 
 ## Bakanlık yazısı alan denetimi (v2.529)
 - **Ayrı eksik listesi:** künye (mahkeme/merci, dosya no, bilirkişi) ve yazı alanları (ör. gerekçe) ayrı `where` etiketiyle.

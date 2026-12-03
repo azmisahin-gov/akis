@@ -277,6 +277,26 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('değerlendirme notu etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
 }
 
+// Senaryo 1d: aynı SHA-256 taşıyan iki dosya — mükerrer tablosu üç çıktıda.
+{
+  const c = withMaterial();
+  c.materials[0].sha256 = 'a'.repeat(64);
+  const dup = {
+    ...c.materials[0],
+    id: 'm2',
+    name: 'b.wav',
+    duplicateOf: 'm1',
+    duplicateNote: 'Aynı SHA-256'
+  };
+  c.materials.push(dup);
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1d] mükerrer kayıt');
+  checkShared('mükerrer başlığı', REPORT_TEXT.duplicatesHeading, H, U, D);
+  checkShared('mükerrer dayanağı', 'Birebir aynı dosya (SHA-256)', H, U, D);
+  checkShared('mükerrer eşleşen kayıt', 'KAYIT-01', H, U, D);
+  checkShared('mükerrer notu', REPORT_TEXT.duplicatesNote, H, U, D);
+}
+
 // Senaryo 1c: 0 bayt dosya — tek resmî cümle; decode uyarısı tekrarlanmaz.
 {
   const c = withMaterial({

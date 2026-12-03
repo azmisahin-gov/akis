@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.529';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.529';
-import { HELP_HTML } from './help-content.js?v=2.529';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.529';
-import { COMMANDS, commandById } from './commands.js?v=2.529';
-import { createStorage } from './storage/index.js?v=2.529';
-import { createPlatform } from './platform/index.js?v=2.529';
+} from './schema.js?v=2.530';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.530';
+import { HELP_HTML } from './help-content.js?v=2.530';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.530';
+import { COMMANDS, commandById } from './commands.js?v=2.530';
+import { createStorage } from './storage/index.js?v=2.530';
+import { createPlatform } from './platform/index.js?v=2.530';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.529';
+const APP_VERSION = '2.530';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29843,6 +29843,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.530': {
+    title: 'Bakanlık uyum matrisi',
+    body:
+      'Bakanlık “Rehber İlkeler”in 32 maddesi tek tek değerlendirildi: 21’i doğrudan karşılanıyor, 5’i kısmi, 6’sı uygulama dışı. Ayrıntı ve kanıt yerleri docs/BAKANLIK_UYUM_MATRISI.md dosyasında. Aynı SHA-256 mükerrer tablosunun HTML/DOCX/UDF üç çıktıda aynı göründüğü de rapor tutarlılık testine eklendi. Görünür ürün davranışı değişmedi.'
+  },
   '2.529': {
     title: 'Bakanlık yazısı alan denetimi',
     body:

@@ -15,6 +15,9 @@ hukuki değerlendirme üretmemek.
 > kayıt, bölge kurulunun güncel sicilidir.
 > Kaynak: <https://bilirkisilik.adalet.gov.tr/Resimler/SayfaDokuman/20251229165728294Bilirki%C5%9Filik%20Temel%20ve%20Alt%20Uzmanl%C4%B1k%20Alanlar%C4%B1%20ile%20Bilirki%C5%9Filerde%20Aranan%20Nitelikler.pdf>
 
+> **Uyum matrisi:** 32 ilkenin AKİS’te karşılanma durumu
+> [`BAKANLIK_UYUM_MATRISI.md`](BAKANLIK_UYUM_MATRISI.md) dosyasındadır.
+
 ## Dayanak mevzuat (adlar)
 
 | Mevzuat | İlgili olduğu konu |

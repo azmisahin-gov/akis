@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.529.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.530.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.530 — Bakanlık uyum matrisi
+
+**KULLANICI NE GÖRECEK:** **Görünür ürün davranışı değişmedi.** Bakanlık “Rehber İlkeler”in **32 maddesi** tek tek değerlendirildi: **21’i doğrulanmış biçimde karşılanıyor**, **5’i kısmi**, **6’sı uygulama dışı**. Kanıt yerleri ve kalan boşluklar `docs/BAKANLIK_UYUM_MATRISI.md` dosyasında. Aynı SHA-256 **mükerrer tablosunun HTML/DOCX/UDF üç çıktıda aynı** göründüğü rapor tutarlılık testine eklendi.
+
+- **Matris:** 32 ilke, durum kodu, kanıt/yer, not; ayrıca rapor standardı unsurları tablosu.
+- **Kısmi:** alan/sicil doğrulaması, ayrı görevlendirme-kapsam-soru talep yazısı, UYAP erişim yazısı, eksik belge akışı, delil değerlendirme sınırı.
+- **Uygulama dışı:** keşif, taraf görüşmesi, kurul muhalefeti gibi kişisel usul adımları.
+- **Test:** rapor tutarlılık testine “Senaryo 1d — mükerrer kayıt” eklendi; başlık, dayanak, eşleşen kayıt ve not üç çıktıda doğrulanıyor.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
+- **Testler:** **3542 birim + 590 şema** yeşil; akış **35/35**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.529 — Bakanlık yazısı alan denetimi
 
