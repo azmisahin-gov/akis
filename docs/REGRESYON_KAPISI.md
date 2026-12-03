@@ -1,4 +1,4 @@
-# UI Regresyon Kapıları — v2.516 / v2.522 / v2.523 / v2.524
+# UI Regresyon Kapıları — v2.516 / v2.522 / v2.523 / v2.524 / v2.525
 
 > **Amaç:** Web UI sağlamlaştırma turunun (v2.507–v2.515) ürünü **tek kapıdan**
 > geçirmek. Bu belge bir özellik sürümü değildir; **ölçüm ve onay kaydıdır**.

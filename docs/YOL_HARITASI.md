@@ -2,19 +2,17 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.524.**
+yazılır. **Güncel sürüm: v2.525.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.524):** **v2.517 durum modeli**, **v2.518 bilgi mimarisi**,
-> **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**,
-> **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları** tamamlandı (2026-12-02).
+> **DURUM (mevcut v2.525):** **v2.517–v2.524** tamamlandı; **v2.525 dosya adı dikey kırılması** giderildi (2026-12-02).
 > Üst şerit/durum çubuğu dört genişlikte tek satır; Dosya ilk sekme 1440/1024/720’de tek ekran;
-> 360’ta başlık eylemleri alt satırda ve sürüm bildirimi kaydırılır.
-> UI denetimi 64 hücre 0 bulgu; akış 28/28; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.525 kullanıcı geri bildirimi** (onaya tabi).
+> 360’ta başlık eylemleri alt satırda, sürüm bildirimi kaydırılır.
+> UI denetimi 64 hücre 0 bulgu (**dikey metin kapısı dâhil**); akış 28/28; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.526 kullanıcı geri bildirimi** (onaya tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -22,6 +20,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.525 — Dosya adı dikey kırılmıyor (TAMAMLANDI)
+- **CSS:** dar ekranda `.audio-file-main` %70 genişlik; durum rozetleri kendi satırında.
+- **Araç:** `narrowText` ölçümü + `olcum:*:dikey-metin` kapısı (ray hariç).
+- **Testler:** 3506 birim + 583 şema; akış 28/28; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.524 — Dar ekranda başlık eylemleri (TAMAMLANDI)
 - **Başlıklar:** 360’ta `.section-intro`/`.welcome-row` eylemleri alt satıra iner; kaynak paneli başlığı sarar.

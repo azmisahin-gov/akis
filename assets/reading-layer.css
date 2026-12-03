@@ -5501,6 +5501,12 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
    ============================================================================ */
 @media (max-width: 640px) {
   #view-audio .audio-card-top { flex-wrap: wrap; row-gap: 6px; }
+  /* v2.525 — Dosya adı 57 px'e sıkışıp harf harf dikey kırılıyordu; ad ve
+     rozetler kendi satırlarına dağılır. */
+  #view-audio .audio-file-main { flex: 1 1 70%; }
+  #view-audio .head-state,
+  #view-audio .head-check,
+  #view-audio .head-model { flex: 0 0 auto; }
   #view-audio .audio-actions { flex: 1 1 100%; margin-left: 0; justify-content: flex-start; }
   #view-audio .card-tabs { flex-wrap: wrap; }
   #view-audio .compact-bar { flex-wrap: wrap; overflow: visible; row-gap: 6px; }

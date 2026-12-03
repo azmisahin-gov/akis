@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.524.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.525.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.525 — Dosya adı dikey kırılmıyor
+
+**KULLANICI NE GÖRECEK:** **360 px’te İnceleme’de seçili kaydın dosya adı artık harf harf dikey kırılmıyor.** Ad ve durum rozetleri kendi satırlarına dağılır; ad okunur kalır. Ölçüm aracı **“dikey kırılan metin”** kapısı kazandı: 64 hücrede böyle bir kutu kalmadı. Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **CSS:** `@media (max-width: 640px)` altında `.audio-file-main` `flex: 1 1 70%`; durum rozetleri `flex: 0 0 auto`.
+- **Araç:** `MEASURE_JS` dar (≤60 px) ve uzun (>80 px) metin kutularını `narrowText` olarak ölçer; ray bilinçli olarak hariç tutulur. Bulgu kimliği `olcum:*:dikey-metin`.
+- **Testler:** **3506 birim + 583 şema** yeşil; akış testi **28/28**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**.
 
 ## v2.524 — Dar ekranda başlık eylemleri
 

@@ -1,10 +1,16 @@
-# Özellikler (v2.524 — mevcut durum)
+# Özellikler (v2.525 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dikey metin kapısı (v2.525)
+- **İnceleme 360:** seçili kaydın dosya adı 57 px kutuya sıkışıp harf harf kırılıyordu; ad `flex: 1 1 70%`, durum rozetleri kendi satırında.
+- **Araç:** `MEASURE_JS` ≤60 px genişlik ve >80 px yükseklikteki uzun metinleri `narrowText` olarak ölçer; ray hariçtir.
+- **Kapı:** `olcum:*:dikey-metin`; 64 hücrede 0 bulgu.
+- **Test:** `ui-denetim --kati` 64 hücre 0; akış 28/28.
 
 ## Dar ekranda başlık eylemleri (v2.524)
 - **Başlıklar:** 360 px’te `.section-intro` ve `.welcome-row` eylemleri alt satıra iner; “Dosya notları”, “Deliller ve kaynaklar”, “İnceleme ve deşifre” dikey sıkışmaz.

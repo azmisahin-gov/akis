@@ -424,7 +424,7 @@ const MEASURE_JS = `(() => {
     vw, vh,
     docOverflowX: Math.max(0, document.documentElement.scrollWidth - vw),
     bodyOverflowX: Math.max(0, document.body.scrollWidth - vw),
-    clipped: [], truncated: [], offscreen: [], smallTargets: [],
+    clipped: [], truncated: [], offscreen: [], smallTargets: [], narrowText: [],
     tinyText: 0, controls: 0, thNoScope: 0, compactTargets: 0,
     viewScroll: active ? { sh: active.scrollHeight, ch: active.clientHeight, oy: getComputedStyle(active).overflowY } : null,
     mainScroll: (() => { const ma = document.querySelector('.main-area'); return ma ? { sh: ma.scrollHeight, ch: ma.clientHeight, oy: getComputedStyle(ma).overflowY } : null; })(),
@@ -467,6 +467,11 @@ const MEASURE_JS = `(() => {
     if (ell && !seen.has('t:' + key)) {
       seen.add('t:' + key);
       out.truncated.push({ p: key, text: (el.textContent || '').trim().slice(0, 50) });
+    }
+    // v2.525 — Dikey kırılan metin: çok dar ve uzun kutuya sıkışmış yazı.
+    if (!skip && r.width > 0 && r.width < 60 && r.height > 80 && (el.innerText || '').trim().length > 8 && !seen.has('n:' + key)) {
+      seen.add('n:' + key);
+      out.narrowText.push({ p: key, w: Math.round(r.width), h: Math.round(r.height), text: (el.innerText || '').trim().replace(/\s+/g, ' ').slice(0, 40) });
     }
     if (!inScroller && (r.right > vw + 1 || r.left < -1)) {
       const interactive = el.matches('button,a,input,select,textarea,label,h1,h2,h3,h4,th,td,summary');
@@ -757,6 +762,11 @@ async function runBrowser(report) {
     }
     if (m.thNoScope) {
       add(`olcum:${cell}:th-scope`, 'İ', 'Tablolar', 'Tablo başlığında `scope` yok', `${m.thNoScope} başlık (${w}px)`);
+    }
+    // v2.525 — Dikey kırılan metin (ray bilinçli olarak dar; hariç).
+    const vertical = (m.narrowText || []).filter((x) => !/aside\.rail/.test(x.p));
+    if (vertical.length) {
+      add(`olcum:${cell}:dikey-metin`, 'U', 'Yerleşim', 'Metin çok dar kutuya sıkışıp dikey kırılıyor', `${vertical.length} öğe: ${vertical.slice(0, 2).map((x) => `${x.p} (${x.w}px)`).join(' · ')}`, `dikey:${vertical[0].p}`);
     }
     if (m.unnamed.length) {
       add(`olcum:${cell}:adsiz-kontrol`, 'U', 'Erişilebilirlik', 'Görünür kontrolün erişilebilir adı yok', `${m.unnamed.length} öğe: ${m.unnamed.slice(0, 4).join(' · ')}`, `adsiz:${m.unnamed[0]}`);

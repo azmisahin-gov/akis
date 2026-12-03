@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.524 dar ekran başlıkları kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.525 dikey metin kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -249,3 +249,10 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - **Sürüm bildirimi:** dar ekranda gövde tam satır, eylemler alt satır; `max-height:55vh` + kaydırma.
 - **Ölçüm:** 64 hücre 0 bulgu; üst şerit 60 px, durum çubuğu 25–34 px.
 - **Araç:** açılış sürüm bildirimi ölçüm/ekran görüntüsü öncesi kapatılır.
+
+## 13. v2.525 — dikey kırılan metin kapısı
+
+- **Bulgu (360 px):** `#status-zone-m1 .audio-file-main` 57 px genişlikte, dosya adı harf harf dikey kırılıyordu.
+- **Düzeltme:** dar ekranda `.audio-file-main { flex: 1 1 70% }`; durum rozetleri `flex: 0 0 auto`.
+- **Kapı:** `MEASURE_JS` ≤60 px genişlik + >80 px yükseklik + >8 karakter metinleri `narrowText` olarak ölçer; ray hariçtir. Bulgu kimliği `olcum:*:dikey-metin`.
+- **Sonuç:** 64 hücrede dikey metin 0; üst şerit 60 px, durum çubuğu 25–34 px.
