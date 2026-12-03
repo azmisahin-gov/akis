@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.523.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.524.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.524 — Dar ekranda başlık eylemleri
+
+**KULLANICI NE GÖRECEK:** **360 px’te başlık düğmeleri artık dikey sıkışmıyor.** Deliller, İnceleme ve Dosya başlıklarındaki “İnceleme ve deşifre →”, “Deliller ve kaynaklar →”, “Dosya notları” düğmeleri başlığın altında kendi satırında durur. Özet’teki “Dosya bilgilerini düzenle” de alt satıra iner. Kaynak paneli özet çipi başlığa binmez. **Açılış sürüm bildirimi** dar ekranda düğmeyi sıkıştırmaz; gövde tam satır, eylemler alt satırda ve bildirim kaydırılır. Rapor metinleri, bölüm sırası ve üç çıktı değişmedi.
+
+- **CSS:** `@media (max-width: 640px)` altında `.section-intro` ve `.welcome-row` sarar; eylemler tam satır; kaynak paneli başlığı sarar.
+- **Sürüm bildirimi:** `@media (max-width: 720px)` altında `.version-notice` sarar, `max-height: 55vh` + `overflow-y: auto`.
+- **Ölçüm aracı:** açılış sürüm bildirimi ölçüm/ekran görüntüsü öncesi kapatılır; 64 hücre temiz kalır.
+- **Testler:** **3506 birim + 583 şema** yeşil; akış testi **28/28**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**.
 
 ## v2.523 — Görsel sadeleştirme
 

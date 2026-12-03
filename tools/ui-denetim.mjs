@@ -641,6 +641,19 @@ async function runBrowser(report) {
   const base = `http://127.0.0.1:${port}/index.html`;
   await setSize(1440, 900);
 
+  // Açılış sürüm penceresi ölçümü ve ekran görüntüsünü kapatmasın (v2.524).
+  const closeStartupDialog = async () => {
+    // Sürüm bildirimi bir dialog değil, üstte sabit şerittir.
+    if (await evaluate("!!document.querySelector('#versionNoticeClose') && !document.querySelector('#versionNotice').hidden")) {
+      await evaluate("document.querySelector('#versionNoticeClose').click()");
+      await sleep(200);
+    }
+    if (!(await evaluate("!!document.querySelector('dialog[open]')"))) return;
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await sleep(250);
+  };
+
   // Durum tohumlama: uygulama AÇILMADAN depoya yaz (ilk açılış tohumu ezmesin).
   const seedCase = async (value) => {
     await goto(`http://127.0.0.1:${port}/version.json`, false);
@@ -675,6 +688,7 @@ async function runBrowser(report) {
   }
   await goto(base);
   await sleep(1200);
+  await closeStartupDialog();
   const loaded = await evaluate(`(() => ({ count: (document.getElementById('audioCount') || {}).textContent || '', name: (document.getElementById('caseSelect') && document.getElementById('caseSelect').selectedOptions[0] ? document.getElementById('caseSelect').selectedOptions[0].textContent : '') }))()`);
   report.seed = { demo: !!demo, audioCount: loaded.count, caseName: loaded.name };
   if (demo && !Number(loaded.count)) console.warn('UYARI: demo dosyası yüklenmedi; ölçüm BOŞ durumda yapılıyor. Sebep: ' + loaded.name);
@@ -993,6 +1007,7 @@ async function runBrowser(report) {
   await evaluate(`(async () => { await new Promise((resolve) => { const q = indexedDB.open('mihenk-pro-assets', 2); q.onsuccess = () => { const db = q.result; const tx = db.transaction('state', 'readwrite'); tx.objectStore('state').delete('mihenk.pro.cases.v1'); tx.oncomplete = () => resolve(true); tx.onerror = () => resolve(false); }; q.onerror = () => resolve(false); }); })()`);
   await goto(base);
   await sleep(1200);
+  await closeStartupDialog();
   for (const v of viewIds) {
     await evaluate(`document.querySelector('[data-view="${v}"]').click()`);
     await sleep(320);
@@ -1032,6 +1047,7 @@ async function runBrowser(report) {
     if (!seededDraft) add('durum:taslak:tohum', 'U', 'Durum', 'Taslak durum tohumlanamadı', 'IndexedDB yazımı başarısız');
     await goto(base);
     await sleep(1200);
+    await closeStartupDialog();
     await evaluate(`document.documentElement.dataset.theme = 'light'`);
     for (const { w, h } of WIDTHS) {
       for (const v of ['overview', 'case']) {

@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.523 görsel sadeleştirme kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.524 dar ekran başlıkları kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -241,3 +241,11 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - Üst şerit ≤70 px, durum çubuğu ≤40 px artık **kapı ölçütü**; 64 hücrede 0 bulgu.
 - Dosya’nın ilk sekmesi 1440/1024/720’de tek ekrana sığar; 360’ta kaydırma normaldir.
 - Dar ekranda gizlenenler: yedek durumu, depolama ayrıntısı, işlem geçmişi, kayıt/bölüm/denetim sayaçları, sürüm düğmesi. Depolama ve sürüm Ayarlar/ipucunda okunur.
+
+## 12. v2.524 — dar ekran başlık eylemleri
+
+- **360 px:** `.section-intro` ve `.welcome-row` eylemleri alt satıra iner; “Dosya notları”, “Deliller ve kaynaklar”, “İnceleme ve deşifre” dikey sıkışmaz.
+- **Kaynak paneli:** özet çipi başlığın altına iner; başlıkla çakışmaz.
+- **Sürüm bildirimi:** dar ekranda gövde tam satır, eylemler alt satır; `max-height:55vh` + kaydırma.
+- **Ölçüm:** 64 hücre 0 bulgu; üst şerit 60 px, durum çubuğu 25–34 px.
+- **Araç:** açılış sürüm bildirimi ölçüm/ekran görüntüsü öncesi kapatılır.

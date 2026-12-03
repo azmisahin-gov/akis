@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.523';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.523';
-import { HELP_HTML } from './help-content.js?v=2.523';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.523';
-import { COMMANDS, commandById } from './commands.js?v=2.523';
-import { createStorage } from './storage/index.js?v=2.523';
-import { createPlatform } from './platform/index.js?v=2.523';
+} from './schema.js?v=2.524';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.524';
+import { HELP_HTML } from './help-content.js?v=2.524';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.524';
+import { COMMANDS, commandById } from './commands.js?v=2.524';
+import { createStorage } from './storage/index.js?v=2.524';
+import { createPlatform } from './platform/index.js?v=2.524';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.523';
+const APP_VERSION = '2.524';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29381,6 +29381,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.524': {
+    title: 'Dar ekranda başlık eylemleri',
+    body:
+      '360 px’te bölüm başlıklarındaki “İnceleme ve deşifre”, “Deliller ve kaynaklar” ve “Dosya notları” düğmeleri tek sütuna sıkışıp metni dikey kırıyordu; artık başlığın altında kendi satırında durur. Özet’teki “Dosya bilgilerini düzenle” de aynı şekilde alt satıra iner. Kaynak paneli özet çipi başlığa binmez. Açılış sürüm bildirimi dar ekranda düğmeyi sıkıştırmaz; gövde tam satır, eylemler alt satırda ve bildirim kaydırılır. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.523': {
     title: 'Daha sade ekran',
     body:

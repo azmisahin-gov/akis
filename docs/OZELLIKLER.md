@@ -1,10 +1,16 @@
-# Özellikler (v2.523 — mevcut durum)
+# Özellikler (v2.524 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dar ekranda başlık eylemleri (v2.524)
+- **Başlıklar:** 360 px’te `.section-intro` ve `.welcome-row` eylemleri alt satıra iner; “Dosya notları”, “Deliller ve kaynaklar”, “İnceleme ve deşifre” dikey sıkışmaz.
+- **Kaynak paneli:** özet çipi başlığın altına iner; başlıkla çakışmaz.
+- **Sürüm bildirimi:** dar ekranda gövde tam satır, eylemler alt satır; `max-height:55vh` ile kaydırılır.
+- **Test:** `ui-denetim` 64 hücre 0; `tasarim` yeni dar ekran kurallarını doğrular.
 
 ## Görsel sadeleştirme (v2.523)
 - **Kabuk:** üst şerit 60 px, durum çubuğu 25–34 px; dört genişlikte tek satır. Dar ekranda ikincil göstergeler öncelik sırasına göre gizlenir.

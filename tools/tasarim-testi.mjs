@@ -3546,6 +3546,22 @@ console.log('\n[2ds] Görsel sadeleştirme (v2.523)');
     'dar ekranda yedek durumu gizlenir',
     /@media \(max-width: 1200px\)[\s\S]{0,400}(?:#backupState|\[id="backupState"\])[^{]*\{[^}]*display:\s*none/.test(layer)
   );
+  check(
+    'sürüm bildirimi dar ekranda sarar',
+    /@media \(max-width: 720px\)[\s\S]{0,500}\.version-notice[^{]*\{[^}]*flex-wrap:\s*wrap/.test(layer)
+  );
+  check(
+    'bölüm başlığı eylemleri dar ekranda alt satıra iner',
+    /@media \(max-width: 640px\)[\s\S]{0,500}\.section-intro[^{]*\{[^}]*flex-wrap:\s*wrap/.test(layer)
+  );
+  check(
+    'karşılama eylemleri dar ekranda sarar',
+    /@media \(max-width: 640px\)[\s\S]{0,500}\.welcome-row[^{]*\{[^}]*flex-wrap:\s*wrap/.test(layer)
+  );
+  check(
+    'kaynak paneli başlığı dar ekranda sarar',
+    /@media \(max-width: 640px\)[\s\S]{0,800}#view-evidence[^{]*\.panel-heading[^{]*\{[^}]*flex-wrap:\s*wrap/.test(layer)
+  );
 }
 
 console.log('\n[2dr] Katman kaydırma kilidi (v2.512)');

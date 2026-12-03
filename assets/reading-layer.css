@@ -5573,9 +5573,50 @@ input[type="radio"] {
   /* Üç sütun 720'de sığmaz; iki sütunlu alanlar 480'e kadar iki sütun kalır.
      Böylece künyenin ilk sekmesi 720'de tek ekrana sığar (v2.523). */
   .form-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* v2.524 — Sürüm bildirimi dar ekranda düğmeyi sıkıştırıp metni dikey
+     kırpıyordu. Gövde tam satır, eylemler alt satırda; bildirim kaydırılır. */
+  .version-notice {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    max-height: 55vh;
+    overflow-y: auto;
+  }
+  .version-notice .sb-body { flex: 1 1 100%; }
+  .version-notice .button { flex: 1 1 auto; }
+  .version-notice .icon-button { flex: 0 0 auto; }
 }
 @media (max-width: 480px) {
   #sbCheckWrap { display: none; }
   .top-title { display: none; }
   .form-grid.two { grid-template-columns: 1fr; }
+}
+
+/* ============================================================================
+   v2.524 — DAR EKRANDA BAŞLIK EYLEMLERİ
+   Ölçüm (360 px): .section-intro içindeki "İnceleme ve deşifre →", "Dosya
+   notları" ve "Deliller ve kaynaklar →" düğmeleri tek sütuna sıkışıp metni
+   dikey kırıyordu; kaynak paneli özet çipi başlığa biniyordu. Kural: başlık
+   ve eylem alt alta iner; eylem kendi satırında doğal genişliğinde kalır.
+   ============================================================================ */
+@media (max-width: 640px) {
+  .section-intro,
+  .welcome-row {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+  .section-intro > .panel-head-actions,
+  .welcome-row > .button {
+    flex: 1 1 100%;
+  }
+  .section-intro > .panel-head-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+  #view-evidence > .panel.sources-panel .panel-heading {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+  #view-evidence > .panel.sources-panel .panel-heading .panel-head-actions {
+    flex: 1 1 100%;
+  }
 }
