@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.536.**
+yazılır. **Güncel sürüm: v2.537.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.536):** **v2.517–v2.535** tamamlandı; **v2.536 mobil yerleşim bütünlüğü** (2026-12-03):
-> iç kırpma, sabit alt menü örtüşmesi, boş alt menü, 44 px hedef ve 16 px giriş kapatıldı.
-> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **39/39**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.537 gezinme kabuğu** (geri/ileri, derin bağlantı, son görünüm).
+> **DURUM (mevcut v2.537):** **v2.517–v2.536** tamamlandı; **v2.537 gezinme kabuğu** (2026-12-03):
+> hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; bilinmeyen rota Özet’e düşer.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **49/49**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.538 ikon ve bilgi ipucu dili**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.537 — Gezinme kabuğu (TAMAMLANDI)
+- **Rota:** `#/ozet`, `#/dosya/gorev`, `#/deliller`, `#/inceleme/sorular`, `#/rapor/ustyazi`, `#/surec`.
+- **Geri/ileri:** `pushState` + `popstate`/`hashchange`; yenilemede hash/son rota korunur.
+- **Bilinmeyen rota:** Özet’e düşer + toast; sessiz kalmaz.
+- **Test:** akış testine 10 rota kontrolü; **49/49**. `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.536 — Mobil yerleşim bütünlüğü (TAMAMLANDI)
 - **Taşma:** Özet/Süreç `minmax(0,1fr)` + `min-width:0` + rozet sarma; 360’ta 91/89 px → 0.

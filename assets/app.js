@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.536';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.536';
-import { HELP_HTML } from './help-content.js?v=2.536';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.536';
-import { COMMANDS, commandById } from './commands.js?v=2.536';
-import { createStorage } from './storage/index.js?v=2.536';
-import { createPlatform } from './platform/index.js?v=2.536';
+} from './schema.js?v=2.537';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.537';
+import { HELP_HTML } from './help-content.js?v=2.537';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.537';
+import { COMMANDS, commandById } from './commands.js?v=2.537';
+import { createStorage } from './storage/index.js?v=2.537';
+import { createPlatform } from './platform/index.js?v=2.537';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.536';
+const APP_VERSION = '2.537';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2471,6 +2471,9 @@ function toggleFileMenu(force) {
 // v2.504 — İnceleme sayfasının iki sekmesi: deşifre çalışma alanı ve sorular.
 // Sekme durumu oturumluktur; kayda yazılmaz.
 let reviewTab = 'transcript';
+// v2.537 — Sekme adresleri: hash rotasında okunur/yazılır.
+const REVIEW_TAB_SLUGS = Object.freeze({ transcript: 'desifre', questions: 'sorular' });
+const REVIEW_TAB_BY_SLUG = Object.freeze({ desifre: 'transcript', transcript: 'transcript', sorular: 'questions', questions: 'questions' });
 function setReviewTab(tab) {
   reviewTab = tab === 'questions' ? 'questions' : 'transcript';
   const view = $('#view-audio');
@@ -2550,13 +2553,15 @@ function renderReviewPage(tab) {
     )
     .catch(() => {});
 }
-function switchView(name) {
+function switchView(name, opts = {}) {
+  // v2.537 — Rota kaynaklı çağrı hash'i yeniden yazmaz (geri/ileri döngüsü).
+  const fromRoute = !!opts.fromRoute;
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
   // v2.504 — eski adlar korunur: `audio` deşifre çalışma alanı, `questions`
   // o alanın sorular sekmesidir. Böylece kayıtlı bağlantılar ve hazırlık
   // satırları kırılmaz.
-  let wantTab = '';
+  let wantTab = opts.tab ? String(opts.tab) : '';
   if (name === 'audio') {
     // Eski `audio` çağrıları deşifre çalışma alanını açar (rapor hazırlığı,
     // çözümleme sonrası, not bağlantısı); sekme son durumdan bağımsız Deşifre.
@@ -2603,18 +2608,121 @@ function switchView(name) {
     // Form yeni yerleştirildiyse alanları dosyadan doldur; her görünüm
     // değişiminde tazelenir, yazarken renderOverview bunu çağırmaz.
     populateCaseForm();
+    const sec = CASE_SECTION_BY_SLUG[wantTab];
+    if (sec) showCaseSection(sec);
   }
   if (name === 'report') {
     // Belge sekmesi durumu (rapor/üst yazı) görünüm değişiminde de uygulanır;
     // aksi hâlde paneller yanlış açık kalır (v2.323). `setReportDoc` rapor
     // modunda `renderReport`ü zaten çağırır: burada ikinci kez çağırmak
     // 500 bölümlü dosyada raporu iki kez çiziyordu (v2.515 ölçümü).
-    setReportDoc(reportDocMode);
+    const doc = REPORT_DOC_BY_SLUG[wantTab];
+    if (doc) setReportDoc(doc);
+    else setReportDoc(reportDocMode);
   }
   if (name === 'evidence') renderEvidencePage();
-  if (name === 'review') renderReviewPage(wantTab);
+  if (name === 'review') renderReviewPage(REVIEW_TAB_BY_SLUG[wantTab] || wantTab);
+  // v2.537 — Kullanıcı gezinmesi adres çubuğuna yazılır; rota kaynaklı
+  // çağrı yazmaz (geri/ileri döngüsü olmaz).
+  if (!fromRoute) syncRoute();
   // Bekleyen özet tazelemesi görünüm değişiminde beklemeden çalışır.
   flushOverviewRefresh();
+}
+
+// v2.537 — GEZİNME KABUĞU: hash rotası, geri/ileri, derin bağlantı.
+// Tek kaynak: görünüm adları `views.js` → `route`; sekmeler yukarıdaki slug
+// tablolarıdır. Rota yalnız görünüm/sekme taşır; veri yazmaz.
+const ROUTE_STORAGE_KEY = 'akis.route';
+const ROUTE_VIEW_SLUG = Object.fromEntries(VIEWS.map((v) => [v.id, v.route || v.id]));
+const ROUTE_VIEW_BY_SLUG = Object.fromEntries(VIEWS.flatMap((v) => [[v.route || v.id, v.id], [v.id, v.id]]));
+let routingReady = false;
+
+function routeTabForView() {
+  if (currentViewId === 'case') return CASE_SECTION_SLUGS[caseActiveSection] || '';
+  if (currentViewId === 'review') return REVIEW_TAB_SLUGS[reviewTab] || '';
+  if (currentViewId === 'report') return REPORT_DOC_SLUGS[reportDocMode] || '';
+  return '';
+}
+function canonicalRoute(view, tab) {
+  if (!tab) return '';
+  if (view === 'case') {
+    const id = CASE_SECTION_BY_SLUG[tab];
+    return id ? CASE_SECTION_SLUGS[id] || '' : '';
+  }
+  if (view === 'review') {
+    const id = REVIEW_TAB_BY_SLUG[tab];
+    return id ? REVIEW_TAB_SLUGS[id] || '' : '';
+  }
+  if (view === 'report') {
+    const id = REPORT_DOC_BY_SLUG[tab];
+    return id ? REPORT_DOC_SLUGS[id] || '' : '';
+  }
+  return '';
+}
+function routeHash(view, tab) {
+  return '#/' + (ROUTE_VIEW_SLUG[view] || 'ozet') + (tab ? '/' + tab : '');
+}
+function syncRoute({ replace = false } = {}) {
+  if (!routingReady) return;
+  const next = routeHash(currentViewId, routeTabForView());
+  try {
+    sessionStorage.setItem(ROUTE_STORAGE_KEY, next);
+  } catch (e) {}
+  if (location.hash === next) return;
+  try {
+    if (replace) history.replaceState(null, '', next);
+    else history.pushState(null, '', next);
+  } catch (e) {
+    location.hash = next;
+  }
+}
+function parseRoute(hash = location.hash) {
+  const raw = String(hash || '').replace(/^#\/?/, '').trim();
+  if (!raw) return null;
+  const parts = raw.split('/').filter(Boolean).map((p) => decodeURIComponent(p).toLowerCase());
+  const head = parts[0];
+  // Eski adlar: #/audio → inceleme/deşifre, #/questions → inceleme/sorular.
+  if (head === 'audio') return { view: 'review', tab: 'desifre', raw };
+  if (head === 'questions') return { view: 'review', tab: 'sorular', raw };
+  const view = ROUTE_VIEW_BY_SLUG[head];
+  if (!view) return { unknown: raw };
+  return { view, tab: canonicalRoute(view, parts[1] || ''), raw };
+}
+function routeMatchesCurrent(route) {
+  if (!route || route.unknown || route.view !== currentViewId) return false;
+  if (!route.tab) return true;
+  if (route.view === 'case') return CASE_SECTION_SLUGS[caseActiveSection] === route.tab;
+  if (route.view === 'review') return REVIEW_TAB_SLUGS[reviewTab] === route.tab;
+  if (route.view === 'report') return REPORT_DOC_SLUGS[reportDocMode] === route.tab;
+  return true;
+}
+function applyRoute({ replace = false } = {}) {
+  let route = parseRoute();
+  if (!route) {
+    let last = '';
+    try {
+      last = sessionStorage.getItem(ROUTE_STORAGE_KEY) || '';
+    } catch (e) {}
+    route = parseRoute(last);
+    if (!route) route = { view: 'overview', tab: '' };
+  }
+  if (route.unknown) {
+    showToast('Bağlantı tanınmadı; Özet açıldı.', true);
+    route = { view: 'overview', tab: '' };
+  }
+  if (routeMatchesCurrent(route)) {
+    syncRoute({ replace: true });
+    return;
+  }
+  switchView(route.view, { tab: route.tab, fromRoute: true });
+  // Kapı görünümü Özet'e düşürebilir; adres gerçek görünümü göstersin.
+  syncRoute({ replace: true });
+}
+function initRouting() {
+  routingReady = true;
+  applyRoute({ replace: true });
+  window.addEventListener('popstate', () => applyRoute());
+  window.addEventListener('hashchange', () => applyRoute());
 }
 
 // v2.517 — GÖRÜNÜM KAPISI: dosya kapsamlı görünümler durum modelinden
@@ -4738,6 +4846,26 @@ const CASE_SECTIONS = [
   ['case-sec-8', 'Fizikî dosya'],
   ['case-sec-9', 'Arşiv']
 ];
+// v2.537 — Dosya bölümlerinin hash adları.
+const CASE_SECTION_SLUGS = Object.freeze({
+  'case-sec-1': 'kunye',
+  'case-sec-2': 'gorev',
+  'case-sec-3': 'taraflar',
+  'case-sec-4': 'bilirkisi',
+  'case-sec-5': 'ekip',
+  'case-sec-6': 'kisiler',
+  'case-sec-7': 'kapsam',
+  'case-sec-8': 'fiziki',
+  'case-sec-9': 'arsiv'
+});
+const CASE_SECTION_BY_SLUG = Object.freeze({
+  kunye: 'case-sec-1', gorev: 'case-sec-2', taraflar: 'case-sec-3',
+  bilirkisi: 'case-sec-4', ekip: 'case-sec-5', kisiler: 'case-sec-6',
+  kapsam: 'case-sec-7', fiziki: 'case-sec-8', arsiv: 'case-sec-9',
+  'case-sec-1': 'case-sec-1', 'case-sec-2': 'case-sec-2', 'case-sec-3': 'case-sec-3',
+  'case-sec-4': 'case-sec-4', 'case-sec-5': 'case-sec-5', 'case-sec-6': 'case-sec-6',
+  'case-sec-7': 'case-sec-7', 'case-sec-8': 'case-sec-8', 'case-sec-9': 'case-sec-9'
+});
 function caseSectionNavHtml() {
   return (
     `<nav class="case-section-nav" aria-label="Dosya bölümleri">` +
@@ -21339,6 +21467,9 @@ function letterPaperHtml(c) {
 // `reportDocMode` OTURUMLUKTUR (kayda yazılmaz): yalnız hangi belgenin
 // görüntülendiğini tutar. Veri `case.letter` / `case.letterAnnexes` içindedir.
 let reportDocMode = 'report';
+// v2.537 — Rapor/üst yazı belge adresleri.
+const REPORT_DOC_SLUGS = Object.freeze({ report: 'rapor', letter: 'ustyazi' });
+const REPORT_DOC_BY_SLUG = Object.freeze({ rapor: 'report', report: 'report', ustyazi: 'letter', letter: 'letter' });
 // Düzenlenen belge eki (OTURUMLUK; kayda yazılmaz).
 let letterAnnexEditId = null;
 
@@ -26146,6 +26277,7 @@ function setupEvents() {
     const secBtn = t.closest('[data-case-section]');
     if (secBtn) {
       showCaseSection(secBtn.dataset.caseSection);
+      syncRoute();
       return;
     }
     if (t.closest('[data-case-edit]')) {
@@ -26368,6 +26500,7 @@ function setupEvents() {
     if (!tab) return;
     setReviewTab(tab.dataset.reviewTab);
     if (reviewTab === 'questions') populateQuestionsForm();
+    syncRoute();
   });
   $('#reviewGoEvidence')?.addEventListener('click', () => switchView('evidence'));
   $('#evidenceGoReview')?.addEventListener('click', () => switchView('review'));
@@ -27942,7 +28075,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
   $$('#reportDocs [data-report-doc]').forEach((b) =>
-    b.addEventListener('click', () => setReportDoc(b.dataset.reportDoc))
+    b.addEventListener('click', () => { setReportDoc(b.dataset.reportDoc); syncRoute(); })
   );
   const letterFieldUpdate = (e) => {
     const el = e.target;
@@ -30083,6 +30216,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.537': {
+    title: 'Gezinme kabuğu',
+    body:
+      'Adres çubuğu artık bulunduğunuz yeri taşır: #/inceleme/sorular, #/dosya/gorev, #/rapor/ustyazi gibi. Tarayıcı geri/ileri tuşları görünüm ve sekme arasında çalışır; sayfayı yenileyince aynı yerde kalırsınız. Bilinmeyen bir bağlantı Özet’e düşer ve nedenini söyler. Bağlantı yalnız görünüm/sekme taşır; dosya verisi, rapor metni ve üç çıktı değişmez.'
+  },
   '2.536': {
     title: 'Mobil yerleşim bütünlüğü',
     body:
@@ -30912,6 +31050,8 @@ async function init() {
   setupEvents();
   renderObsHelp();
   renderQueue();
+  // v2.537 — Adres çubuğu/derin bağlantı, olaylar bağlandıktan SONRA uygulanır.
+  initRouting();
   // GECİKME UYARISI (v2.338, A-3): açılışta bir kez, günde bir kez.
   // Yükleme bitmeden çağrılmaz — aksi hâlde boş dosya için yanlış uyarı çıkar.
   try {

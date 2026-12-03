@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.536.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.537.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.537 — Gezinme kabuğu
+
+**KULLANICI NE GÖRECEK:** **Adres çubuğu artık bulunduğunuz yeri gösterir.** `#/inceleme/sorular`, `#/dosya/gorev`, `#/rapor/ustyazi` gibi bağlantılar doğrudan o görünümü/sekme açar. **Tarayıcı geri/ileri tuşları** görünüm ve sekme arasında çalışır; **sayfayı yenileyince aynı yerde kalırsınız**. Bilinmeyen bağlantı **Özet’e düşer ve nedenini söyler**. Bağlantı yalnız görünüm/sekme taşır; dosya verisi, rapor metni ve üç çıktı değişmez.
+
+- **Rota:** `views.js` → `route` (ozet/dosya/deliller/inceleme/rapor/surec); sekme adları `kunye…arsiv`, `desifre/sorular`, `rapor/ustyazi`.
+- **Geri/ileri:** `history.pushState` + `popstate`/`hashchange`; rota kaynaklı çağrı hash'i yeniden yazmaz.
+- **Yenileme:** hash varsa uygulanır; yoksa `sessionStorage` son rotası; yoksa Özet.
+- **Bilinmeyen rota:** toast + `#/ozet`; sessiz kalmaz.
+- **Test:** akış testine 10 rota kontrolü eklendi (**49/49**); `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı (HTML/DOCX/UDF).
 
 ## v2.536 — Mobil yerleşim bütünlüğü
 

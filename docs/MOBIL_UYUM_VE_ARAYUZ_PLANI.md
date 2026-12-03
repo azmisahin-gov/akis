@@ -1,6 +1,6 @@
 # Mobil Uyum, Gezinme ve Arayüz Dili Planı
 
-> **Durum:** **v2.536 tamamlandı** (2026-12-03). Sıradaki: **v2.537 gezinme kabuğu**.
+> **Durum:** **v2.536–v2.537 tamamlandı** (2026-12-03). Sıradaki: **v2.538 ikon ve bilgi ipucu dili**.
 > **Ölçüm tabanı:** v2.535 · 2026-12-03 · gerçek Chromium, 360×800 / 375×800 /
 > 390×800 / 414×800 ve 1440×900 / 1024×768 / 720×900.
 > **İlgili belgeler:** `docs/UI_DENETIMI.md`, `docs/SAYFA_DUZENI_PLANI.md`,
@@ -110,7 +110,7 @@ bunları çözmez; ayrı karar ve ayrı ölçüm ister.
 | Sıra | Sürüm | Konu | Büyüklük | Neden bu sırada |
 |---|---|---|---|---|
 | 1 | **v2.536** ✅ | Mobil yerleşim bütünlüğü | Küçük | **Tamamlandı** (2026-12-03) |
-| 2 | **v2.537** | Gezinme kabuğu | Orta | Geri/ileri, derin bağlantı, son görünüm |
+| 2 | **v2.537** ✅ | Gezinme kabuğu | Orta | **Tamamlandı** (2026-12-03): hash, geri/ileri, yenileme |
 | 3 | **v2.538** | İkon ve bilgi ipucu dili | Orta | Anlaşılırlık; yerleşim oturduktan sonra |
 | 4 | v2.539 *(isteğe bağlı)* | Mobil rapor sunumu | Orta | A4 sıkışması; ayrı karar |
 | 5 | v2.540 *(isteğe bağlı)* | Çevrimdışı, kalıcılık, dinleme oturumu | Orta-büyük | Platform yeteneği; UI değil |

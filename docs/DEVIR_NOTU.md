@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.536 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.537 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.536 tamamlandı (2026-12-03). Sıradaki oturum: v2.537 gezinme kabuğu.**
+> **v2.537 tamamlandı (2026-12-03). Sıradaki oturum: v2.538 ikon ve bilgi ipucu dili.**
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -11,9 +11,10 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi**, **v2.530 uyum matrisi**, **v2.531 mükerrer kayıt otomatik**, **v2.532 bölümlü mükerrerler**, **v2.533 kalan usul yazıları**, **v2.534 Yazılar merkezi**, **v2.535 UDF tipografi hizası** tamamlandı.
-> **Sıradaki aday: v2.537** — gezinme kabuğu (geri/ileri, derin bağlantı, son görünüm).
+> **Sıradaki aday: v2.538** — ikon ve bilgi ipucu dili (SVG set, dokunmada açılan “i”).
 > **v2.535:** UDF SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
 > **v2.536:** mobil iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; `ui-denetim` 96 hücre.
+> **v2.537:** hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; akış 49/49.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -22,10 +23,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.536** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.537** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3562 birim + 590 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **39/39** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.536** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.537** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -154,6 +155,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.534 | Yazılar merkezi | Kapsam + ön envanter + 7 Bakanlık yazısı tek listede; Dosya başlığından |
 | v2.535 | UDF aralık/punto | SpaceAbove/SpaceBelow + 0.08; başlık 12/10, tablo 9, kapak 22, içindekiler 10.5 |
 | v2.536 | Mobil yerleşim | İç kırpma/alt menü örtüşmesi/boş alt menü/44 px/16 px kapandı; denetim 96 hücre |
+| v2.537 | Gezinme kabuğu | Hash rotası, geri/ileri, derin bağlantı, yenilemede yer; akış 49/49 |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -270,8 +272,8 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.520–v2.536 tamamlandı:** görev akışı, kartın kaldırılması, 96 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi, otomatik/bölümlü mükerrer, kalan usul yazıları, Yazılar merkezi, UDF tipografi hizası, mobil yerleşim bütünlüğü.
-2. **Sıradaki aday v2.537 — Gezinme kabuğu.** Geri/ileri, derin bağlantı, son görünüm; ardından v2.538 ikon ve bilgi ipucu dili.
+1. **v2.520–v2.537 tamamlandı:** görev akışı, kartın kaldırılması, 96 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi, otomatik/bölümlü mükerrer, kalan usul yazıları, Yazılar merkezi, UDF tipografi hizası, mobil yerleşim bütünlüğü, gezinme kabuğu.
+2. **Sıradaki aday v2.538 — İkon ve bilgi ipucu dili.** SVG set, dokunmada açılan “i”; ardından v2.539 mobil rapor.
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
 4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
 5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.

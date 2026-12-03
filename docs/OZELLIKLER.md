@@ -1,10 +1,17 @@
-# Özellikler (v2.536 — mevcut durum)
+# Özellikler (v2.537 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Gezinme kabuğu (v2.537)
+- **Adres:** `#/ozet`, `#/dosya/gorev`, `#/deliller`, `#/inceleme/sorular`, `#/rapor/ustyazi`, `#/surec`.
+- **Geri/ileri:** tarayıcı tuşları görünüm ve sekme arasında çalışır; yenileme yeri korur.
+- **Bilinmeyen rota:** Özet’e düşer ve toast ile nedenini söyler.
+- **Sınır:** rota yalnız görünüm/sekme taşır; veri, rapor metni ve üç çıktı değişmez.
+- **Test:** akış 49/49; `ui-denetim --kati` 96 hücre 0.
 
 ## Mobil yerleşim bütünlüğü (v2.536)
 - **Taşma:** Özet “Dosya akışı” ve Süreç aşama kartları 360 px'te sağdan kesilmez; `minmax(0,1fr)` + `min-width:0` + rozet sarma.

@@ -365,6 +365,51 @@ async function run() {
     await waitFor("!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları kapansın');
     await click('#closeLetters');
     await waitFor("!document.querySelector('#lettersDialog[open]')", 5000, 'Yazılar merkezi kapansın');
+
+    // ---- v2.537 — Gezinme kabuğu: hash, geri/ileri, yenileme -------------
+    const routeState = () => ev(`(() => ({
+      view: document.body.dataset.view,
+      hash: location.hash,
+      reviewTab: document.querySelector('#view-audio')?.dataset.reviewTab || '',
+      reportDoc: document.querySelector('#view-report')?.dataset.doc || '',
+      caseSec: [...document.querySelectorAll('.case-sec-group')].find((g) => !g.hidden)?.dataset.caseSec || ''
+    }))()`);
+    await ev("location.hash = '#/inceleme/sorular'");
+    await waitFor("document.body.dataset.view==='review' && document.querySelector('#view-audio')?.dataset.reviewTab==='questions'", 6000, 'rota: inceleme/sorular');
+    let rs = await routeState();
+    check('rota: #/inceleme/sorular açılır', rs.view === 'review' && rs.reviewTab === 'questions', JSON.stringify(rs));
+    check('rota: inceleme hash korunur', rs.hash === '#/inceleme/sorular', rs.hash);
+
+    await ev("location.hash = '#/dosya/gorev'");
+    await waitFor("document.body.dataset.view==='case'", 6000, 'rota: dosya/gorev');
+    rs = await routeState();
+    check('rota: #/dosya/gorev bölümü açar', rs.view === 'case' && rs.caseSec === 'case-sec-2', JSON.stringify(rs));
+    check('rota: dosya hash korunur', rs.hash === '#/dosya/gorev', rs.hash);
+
+    await ev("location.hash = '#/rapor/ustyazi'");
+    await waitFor("document.body.dataset.view==='report' && document.querySelector('#view-report')?.dataset.doc==='letter'", 6000, 'rota: rapor/ustyazi');
+    rs = await routeState();
+    check('rota: #/rapor/ustyazi üst yazıyı açar', rs.view === 'report' && rs.reportDoc === 'letter', JSON.stringify(rs));
+
+    await ev("location.hash = '#/bilinmeyen'");
+    await waitFor("document.body.dataset.view==='overview'", 6000, 'rota: bilinmeyen yol');
+    rs = await routeState();
+    check('rota: bilinmeyen yol Özet’e düşer', rs.view === 'overview', JSON.stringify(rs));
+    check('rota: bilinmeyen yol hash düzeltilir', rs.hash === '#/ozet', rs.hash);
+    check('rota: bilinmeyen yol sessiz kalmaz', await ev("(document.querySelector('.toast.show')?.innerText||'').trim().length > 0"));
+
+    await ev("history.back()");
+    await waitFor("document.body.dataset.view==='report'", 6000, 'rota: geri');
+    rs = await routeState();
+    check('rota: geri tuşu önceki görünüme döner', rs.view === 'report' && rs.reportDoc === 'letter', JSON.stringify(rs));
+
+    await ev("location.hash = '#/dosya/kapsam'");
+    await waitFor("document.body.dataset.view==='case' && !document.querySelector('[data-case-sec=\"case-sec-7\"]')?.hidden", 6000, 'rota: dosya/kapsam');
+    await send('Page.reload');
+    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 20000, 'rota: yeniden yükleme');
+    await sleep(900);
+    rs = await routeState();
+    check('rota: yenileme yeri korur', rs.view === 'case' && rs.caseSec === 'case-sec-7' && rs.hash === '#/dosya/kapsam', JSON.stringify(rs));
   } finally {
     cleanup();
   }

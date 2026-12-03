@@ -17,6 +17,7 @@ export const VIEW_GROUP_ORDER = Object.freeze(['work', 'guide']);
 export const VIEWS = Object.freeze([
   Object.freeze({
     id: 'overview',
+    route: 'ozet',
     label: 'Özet',
     title: 'Genel görünüm',
     eyebrow: 'ÇALIŞMA ALANI',
@@ -27,6 +28,7 @@ export const VIEWS = Object.freeze([
   }),
   Object.freeze({
     id: 'case',
+    route: 'dosya',
     label: 'Dosya',
     title: 'Dosya bilgileri',
     eyebrow: 'DOSYA / AKİS',
@@ -39,6 +41,7 @@ export const VIEWS = Object.freeze([
   Object.freeze({
     // v2.504 — Deliller yalnız kaynak/envanter sayfasıdır.
     id: 'evidence',
+    route: 'deliller',
     label: 'Deliller',
     title: 'Delil kaynakları ve envanter',
     eyebrow: 'DELİLLER / AKİS',
@@ -53,6 +56,7 @@ export const VIEWS = Object.freeze([
     // sorular). DOM kabuğu `view-audio` kimliğini korur: deşifre yerleşiminin
     // tek kaynağı `#view-audio` CSS kapsamıdır.
     id: 'review',
+    route: 'inceleme',
     label: 'İnceleme',
     title: 'İnceleme ve deşifre',
     eyebrow: 'İNCELEME / AKİS',
@@ -64,6 +68,7 @@ export const VIEWS = Object.freeze([
   }),
   Object.freeze({
     id: 'report',
+    route: 'rapor',
     label: 'Rapor',
     title: 'Rapor oluştur',
     eyebrow: 'RAPORLAMA / AKİS',
@@ -74,6 +79,7 @@ export const VIEWS = Object.freeze([
   }),
   Object.freeze({
     id: 'process',
+    route: 'surec',
     label: 'Süreç',
     title: 'Bilirkişi süreç haritası',
     eyebrow: 'SÜREÇ HARİTASI / AKİS',

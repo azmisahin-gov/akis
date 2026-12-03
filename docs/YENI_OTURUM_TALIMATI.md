@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.537
+# Yeni Oturum Talimatı — v2.538
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-03):** v2.517–v2.536 tamamlandı. Sıradaki **aday**: **v2.537 — gezinme kabuğu**.
-> Kullanıcı v2.537 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-03):** v2.517–v2.537 tamamlandı. Sıradaki **aday**: **v2.538 — ikon ve bilgi ipucu dili**.
+> Kullanıcı v2.538 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -24,13 +24,13 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.536**.
+Beklenen: **3562 birim + 590 şema** yeşil; akış **49/49**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.537**.
 
-## 3. v2.537 kapsamı (onaya tabi)
+## 3. v2.538 kapsamı (onaya tabi)
 
-- **Gezinme kabuğu:** `#/dosya`, `#/inceleme/sorular` gibi hash rota; `pushState`/`popstate`; geri/ileri; yenilemede son görünüm.
-- **Mobil alt menü:** aktif öğe etiketi veya “Daha” sayfası; 44 px hedef korunur.
-- **Kabul:** altı görünüm hash ile açılır; geri/ileri doğru; yenileme yeri korur; bilinmeyen rota Özet’e düşer ve sessiz kalmaz.
+- **İkon seti:** ray ve ana eylemler için tek kaynaklı inline SVG; ASCII glif/emoji arayüz kabuğundan kalkar.
+- **Bilgi ipucu:** masaüstünde hover/focus, mobilde dokununca açılan “i”; `aria-expanded`, Esc, odak dönüşü.
+- **Kabul:** arayüz kabuğunda emoji/ASCII glif yok; her ikonun erişilebilir adı var; ipucu yalnız fareyle erişilebilen bilgi 0.
 - **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
@@ -42,7 +42,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.536’da kapanan işler
+## 5. v2.520–v2.537’de kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -58,6 +58,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **39/39**; `akis-denetimi --
 - **Yazılar merkezi (v2.534):** 10 satır tek listede; Dosya başlığından açılır.
 - **UDF tipografi (v2.535):** SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
 - **Mobil yerleşim (v2.536):** iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; 96 hücre.
+- **Gezinme kabuğu (v2.537):** hash rotası, geri/ileri, derin bağlantı, yenilemede yer; akış 49/49.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 39 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü
