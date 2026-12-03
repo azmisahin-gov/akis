@@ -437,8 +437,9 @@ async function run() {
 
     await ev("location.hash = '#/dosya/kapsam'");
     await waitFor("document.body.dataset.view==='case' && !document.querySelector('[data-case-sec=\"case-sec-7\"]')?.hidden", 6000, 'rota: dosya/kapsam');
+    await ev("window.__testReload = '1'");
     await send('Page.reload');
-    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 20000, 'rota: yeniden yükleme');
+    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item') && window.__testReload !== '1'", 20000, 'rota: yeniden yükleme');
     await sleep(900);
     rs = await routeState();
     check('rota: yenileme yeri korur', rs.view === 'case' && rs.caseSec === 'case-sec-7' && rs.hash === '#/dosya/kapsam', JSON.stringify(rs));
@@ -475,15 +476,18 @@ async function run() {
     check('medya oturumu API var', await ev("'mediaSession' in navigator"));
     await ev('navigator.serviceWorker.ready.then(() => true)');
     if (!(await ev('!!navigator.serviceWorker.controller'))) {
+      await ev("window.__testReload = '1'");
       await send('Page.reload');
-      await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 15000, 'SW denetimi için yeniden yükleme');
+      await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item') && window.__testReload !== '1'", 15000, 'SW denetimi için yeniden yükleme');
       await sleep(600);
     }
     check('service worker sayfayı denetliyor', await ev('!!navigator.serviceWorker.controller'));
+    await waitFor("(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return (await c.keys()).length > 10; })()", 10000, 'SW önbelleği');
     await send('Network.enable');
     await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await ev("window.__testReload = '1'");
     await send('Page.reload');
-    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 15000, 'çevrimdışı açılış');
+    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item') && window.__testReload !== '1'", 15000, 'çevrimdışı açılış');
     check('çevrimdışı: uygulama açılır', await ev("!!document.querySelector('#railNav .nav-item')"));
     check('çevrimdışı: rota korunur', (await ev('location.hash')).startsWith('#/inceleme'), await ev('location.hash'));
     await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });

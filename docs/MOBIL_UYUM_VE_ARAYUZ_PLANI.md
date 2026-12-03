@@ -1,6 +1,6 @@
 # Mobil Uyum, Gezinme ve Arayüz Dili Planı
 
-> **Durum:** **v2.536–v2.543 tamamlandı** (2026-12-03). Sıradaki: **v2.544 gerçek cihaz doğrulaması**.
+> **Durum:** **v2.536–v2.544 tamamlandı** (2026-12-03). Sıradaki: **v2.545 gerçek cihaz doğrulaması**.
 > **Ölçüm tabanı:** v2.535 · 2026-12-03 · gerçek Chromium, 360×800 / 375×800 /
 > 390×800 / 414×800 ve 1440×900 / 1024×768 / 720×900.
 > **İlgili belgeler:** `docs/UI_DENETIMI.md`, `docs/SAYFA_DUZENI_PLANI.md`,

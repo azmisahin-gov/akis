@@ -5947,3 +5947,28 @@ input[type="radio"] {
   body.review-focus #view-audio .sd-head .sd-nav,
   body.review-focus #view-audio .sd-head .sd-field-review { display: none; }
 }
+
+/* ============================================================================
+   v2.544 — UZUN ETİKETLER KARTTAN TAŞMAZ
+   ----------------------------------------------------------------------------
+   BULGU (kullanıcı, deşifre bölüm listesi): uzun konuşmacı/durum etiketi olan
+   satır, ana beyaz kartın sağına taşıyordu. Kök neden: `.badge` temel kuralı
+   `white-space: nowrap` ve genişlik sınırı yok; `.seg-badges` flex-end.
+   KURAL: rozet/çip en fazla kabı kadar genişler, sığmazsa SARAR; metin
+   `overflow-wrap:anywhere` ile kırılır. Kırpma yok, taşma yok.
+   ============================================================================ */
+#view-audio .seg-item { min-width: 0; }
+#view-audio .seg-badges { min-width: 0; }
+#view-audio .seg-badges .badge {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#view-audio .seg-text-preview { min-width: 0; overflow-wrap: anywhere; }
+#view-audio .sd-status .st-chip {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.material-chip { min-width: 0; }
+.material-chip .mc-name { min-width: 0; overflow-wrap: anywhere; }

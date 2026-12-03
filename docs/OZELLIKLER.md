@@ -1,10 +1,16 @@
-# Özellikler (v2.543 — mevcut durum)
+# Özellikler (v2.544 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uzun etiket taşması (v2.544)
+- **Rozet/çip:** max-width 100%, sarma, `overflow-wrap:anywhere`; kırpma yok.
+- **Kapsam:** bölüm listesi, bölüm metni, durum satırı, kayıt çipi.
+- **Denetim:** 360 px uzun etiket stresi; `statik:uzun-etiket-tasma`.
+- **Test:** akış 75/75; `ui-denetim --kati` 96 hücre 0.
 
 ## Deşifre odak modu (v2.543)
 - **Düğme:** “Odak/Çık”; yalnız ≤640 px’te görünür.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.543.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.544.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.544 — Uzun etiketler karttan taşmaz
+
+**KULLANICI NE GÖRECEK:** Deşifre bölüm listesinde **uzun konuşmacı/durum etiketi** artık ana beyaz kartın dışına çıkmıyor. Rozetler ve çipler en fazla kabı kadar genişler, sığmazsa **sarar**; metin gerekirse kırılır. **Kırpma yok.** Bölüm metni, durum satırı ve kayıt çipi de aynı kurala dâhil. Veri, rapor metni ve üç çıktı değişmez.
+
+- **Rozet/çip:** `max-width:100%`, `white-space:normal`, `overflow-wrap:anywhere`.
+- **Kapsayıcılar:** `.seg-item`, `.seg-badges`, `.seg-text-preview`, `.material-chip` için `min-width:0`.
+- **Denetim:** `ui-denetim` 360 px’te uzun rozet/çip enjekte eder; `statik:uzun-etiket-tasma` bulgusu eklendi.
+- **Test:** akış **75/75**; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.543 — Deşifre odak modu
 

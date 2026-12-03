@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.543';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.543';
-import { HELP_HTML } from './help-content.js?v=2.543';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.543';
-import { COMMANDS, commandById } from './commands.js?v=2.543';
-import { createStorage } from './storage/index.js?v=2.543';
-import { createPlatform } from './platform/index.js?v=2.543';
-import { iconSvg } from './icons.js?v=2.543';
+} from './schema.js?v=2.544';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.544';
+import { HELP_HTML } from './help-content.js?v=2.544';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.544';
+import { COMMANDS, commandById } from './commands.js?v=2.544';
+import { createStorage } from './storage/index.js?v=2.544';
+import { createPlatform } from './platform/index.js?v=2.544';
+import { iconSvg } from './icons.js?v=2.544';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.543';
+const APP_VERSION = '2.544';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -30545,6 +30545,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.544': {
+    title: 'Uzun etiketler karttan taşmaz',
+    body:
+      'Deşifre bölüm listesinde uzun konuşmacı veya durum etiketi artık ana beyaz kartın dışına çıkmıyor: rozetler ve çipler en fazla kabı kadar genişler, sığmazsa sarar; metin gerekirse kırılır. Kırpma yok. Bölüm metni, durum satırı ve kayıt çipi de aynı kurala dâhil. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.543': {
     title: 'Deşifre odak modu',
     body:

@@ -41,6 +41,24 @@ yazısı, alt menüde görünür ikon/etiket. Kasıtlı şeritler (`.case-sectio
 **Sonuç:** 96 hücrede 0 bulgu. 360/390/414 px'te yatay taşma, kırpma, alt menü
 örtüşmesi, 44 px altı birincil hedef ve 16 px altı giriş yok.
 
+### v2.544 — Uzun etiket taşması (kapandı)
+
+**KULLANICI BULGUSU:** Deşifre bölüm listesinde uzun konuşmacı/durum etiketi taşıyan
+satır, ana beyaz kartın sağına taşıyordu; ardından gelen ayrıntı satırları da
+kontrol edildi.
+
+**KÖK NEDEN:** `.badge` temel kuralı `white-space: nowrap` ve genişlik sınırı
+yoktu; `.seg-badges` sağa yaslıydı. Tek uzun rozet, `minmax(0,1fr)` sütununu
+aşıp kartın dışına çıkabiliyordu.
+
+**DÜZELTME:** Rozet/çip `max-width:100%`, `white-space:normal`,
+`overflow-wrap:anywhere`; `.seg-item`, `.seg-badges`, `.seg-text-preview`,
+`.sd-status .st-chip`, `.material-chip` için `min-width:0` / sarma.
+
+**ÖLÇÜM:** `ui-denetim` 360 px'te bölüm rozetine ve durum satırına uzun metin
+enjekte eder; rozet/çip kart dışına taşmıyor (rozet 326/334, çip 322/334).
+Yeni bulgu kimliği: `statik:uzun-etiket-tasma`.
+
 ## 1. Önem tanımı
 
 | Kod | Anlam | Örnek |

@@ -937,6 +937,46 @@ async function runBrowser(report) {
   }
   await evaluate(`document.documentElement.dataset.theme = 'light'`);
 
+  // v2.544 — Uzun etiket taşması: bölüm rozeti ve durum çipi kartın dışına
+  // çıkmamalı. Demo metinleri kısa olduğu için etiketler BURADA uzatılır.
+  await setSize(360, 800);
+  await evaluate(`document.querySelector('[data-view="review"]').click()`);
+  await sleep(800);
+  const stress = JSON.parse(await evaluate(`(() => {
+    const item = document.querySelector('#view-audio .seg-item');
+    const card = document.querySelector('#view-audio .detail-panel') || document.querySelector('#view-audio .audio-card');
+    const badges = item && item.querySelector('.seg-badges');
+    const status = document.querySelector('#view-audio .sd-status');
+    if (!item || !card || !badges) return JSON.stringify({ skip: true });
+    const b = document.createElement('span');
+    b.className = 'badge';
+    b.textContent = 'Çok uzun konuşmacı etiketi: S1 · Birinci tanık · ikinci satır';
+    badges.appendChild(b);
+    const chip = document.createElement('span');
+    chip.className = 'st-chip warn';
+    chip.textContent = 'Çok uzun durum çipi: model çıktısı farklı, karşılaştırma gerekli';
+    if (status) status.appendChild(chip);
+    const ir = item.getBoundingClientRect();
+    const cr = card.getBoundingClientRect();
+    const br = b.getBoundingClientRect();
+    const chr = chip.getBoundingClientRect();
+    b.remove();
+    chip.remove();
+    return JSON.stringify({
+      itemRight: Math.round(ir.right),
+      cardRight: Math.round(cr.right),
+      badgeRight: Math.round(br.right),
+      chipRight: Math.round(chr.right)
+    });
+  })()`));
+  if (!stress.skip) {
+    const over = Math.max(stress.badgeRight - stress.itemRight, stress.chipRight - stress.cardRight, stress.itemRight - stress.cardRight);
+    if (over > 1) {
+      add('statik:uzun-etiket-tasma', 'U', 'Yerleşim', 'Uzun etiket karttan taşıyor', `${over}px · rozet ${stress.badgeRight}/${stress.itemRight} · çip ${stress.chipRight}/${stress.cardRight}`, 'uzun-etiket');
+    }
+  }
+  await setSize(1440, 900);
+
   // Aktif görünüm yalnız sınıfla değil `aria-current` ile de bildirilmeli.
   await setSize(1440, 900);
   await evaluate(`document.querySelector('[data-view="case"]').click()`);

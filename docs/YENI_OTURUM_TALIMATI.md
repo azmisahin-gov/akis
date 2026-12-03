@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.544
+# Yeni Oturum Talimatı — v2.545
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-03):** v2.517–v2.543 tamamlandı. Sıradaki **aday**: **v2.544 — gerçek cihaz doğrulaması**.
-> Kullanıcı v2.544 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-03):** v2.517–v2.544 tamamlandı. Sıradaki **aday**: **v2.545 — gerçek cihaz doğrulaması**.
+> Kullanıcı v2.545 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -24,11 +24,11 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3569 birim + 590 şema** yeşil; akış **75/75**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.543**.
+Beklenen: **3569 birim + 590 şema** yeşil; akış **75/75**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.544**.
 
-## 3. v2.544 kapsamı (onaya tabi)
+## 3. v2.545 kapsamı (onaya tabi)
 
-- **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat ve odak modu.
+- **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu ve uzun etiket.
 - **Uyum denetimi:** Bakanlık matrisindeki kalan 2 kısmi ve 6 uygulama dışı maddeyi gözden geçir.
 - **Kabul:** gerçek telefonda PWA açılır, çevrimdışı çalışır, uzun kayıtta dalga/oynatıcı çökmez; bulgular yazılı.
 - **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
@@ -42,7 +42,7 @@ Beklenen: **3569 birim + 590 şema** yeşil; akış **75/75**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.543’te kapanan işler
+## 5. v2.520–v2.544’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -65,6 +65,7 @@ Beklenen: **3569 birim + 590 şema** yeşil; akış **75/75**; `akis-denetimi --
 - **Bellek/paket (v2.541):** WAV blok okuma; 15 dk/120 MB dalga sınırı; paket boyutu uyarısı.
 - **Oynatma durumu (v2.542):** tek kaynak; “Tüm kayıt”/“Bölümü dinle”; dar çubuk tek satır.
 - **Odak modu (v2.543):** telefonda başlık/liste/araçlar katlanır; metin + çubuk kalır.
+- **Uzun etiket (v2.544):** rozet/çip sarar; kart dışına taşmaz; stres denetimde.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 39 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü
