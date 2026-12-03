@@ -3122,14 +3122,20 @@ export function emptyCompliance() {
     extension: { days: '', reason: '', requestedAt: '' },
     supplementary: { priorNo: '', priorDate: '', reason: '' },
     conflict: { priorReports: '', agreed: '', disagreed: '', reason: '' },
-    expertOpinion: { expertName: '', opinionDate: '', subject: '', evaluation: '' }
+    expertOpinion: { expertName: '', opinionDate: '', subject: '', evaluation: '' },
+    assignmentRequest: { request: '' },
+    uyapAccess: { scope: '', reason: '' },
+    missingDocuments: { documents: '', reason: '' }
   };
 }
 const COMPLIANCE_FIELDS = {
   extension: ['days', 'reason', 'requestedAt'],
   supplementary: ['priorNo', 'priorDate', 'reason'],
   conflict: ['priorReports', 'agreed', 'disagreed', 'reason'],
-  expertOpinion: ['expertName', 'opinionDate', 'subject', 'evaluation']
+  expertOpinion: ['expertName', 'opinionDate', 'subject', 'evaluation'],
+  assignmentRequest: ['request'],
+  uyapAccess: ['scope', 'reason'],
+  missingDocuments: ['documents', 'reason']
 };
 export function normalizeCompliance(src) {
   const base = emptyCompliance();

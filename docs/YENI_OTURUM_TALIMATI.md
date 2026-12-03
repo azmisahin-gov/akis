@@ -1,14 +1,14 @@
-# Yeni Oturum Talimatı — v2.533
+# Yeni Oturum Talimatı — v2.534
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-02):** v2.517–v2.532 tamamlandı. Sıradaki **aday**: **v2.533 — kalan usul yazıları**.
-> Kullanıcı v2.533 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-02):** v2.517–v2.533 tamamlandı. Sıradaki **aday**: **v2.534 — kullanıcı geri bildirimi / son uyum denetimi**.
+> Kullanıcı v2.534 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
 1. `AGENTS.md` — depo kuralları, sürüm, çalışma disiplini (otomatik yüklenir).
 2. `docs/DEVIR_NOTU.md` — devir durumu, son sürümler, açık noktalar.
-3. `docs/BAKANLIK_UYUM_MATRISI.md` — kısmi maddeler.
+3. `docs/BAKANLIK_UYUM_MATRISI.md` — 32 ilke; kalan 2 kısmi.
 4. `docs/UI_DENETIMI.md` §15–§16 ve `docs/REGRESYON_KAPISI.md` §0.
 5. `docs/KULLANICI_AKISI_UYGULAMA_PLANI.md` §6.
 
@@ -24,25 +24,24 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3551 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.532**.
+Beklenen: **3560 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **64 hücre 0**; canlı `version.json` **2.533**.
 
-## 3. v2.533 kapsamı (onaya tabi)
+## 3. v2.534 kapsamı (onaya tabi)
 
-- **Ayrı görevlendirme/kapsam/soru talep yazısı:** mercie yazılı talep; mevcut kapsam netleştirme yazısıyla çakışmayacak şekilde.
-- **UYAP erişim talep yazısı:** fizikî teslim olmadan dosya inceleme yetkisi talebi.
-- **Eksik belge talep yazısı:** inceleme için gerekli belge/dosya listesi.
+- **Kullanıcı geri bildirimi:** yeni ekran/akış sorunu varsa önce kıran test.
+- **Son uyum denetimi:** uyum matrisindeki kalan 2 kısmi (sicil doğrulaması, delil değerlendirme sınırı) ve 6 uygulama dışı maddeyi gözden geçir.
 - **Kapı:** `ui-denetim --kati` 64 hücre 0; `akis-denetimi --kati` 0; akış 37/37; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
 
 - Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez** (yeni alan gerekiyorsa şema + normalize + üç çıktı birlikte).
-- **Tek sürüm = tek konu**; v2.533 bitmeden v2.534’e geçilmez.
+- **Tek sürüm = tek konu**; v2.534 bitmeden v2.535’e geçilmez.
 - **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
 - **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.532’de kapanan işler
+## 5. v2.520–v2.533’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -51,12 +50,10 @@ Beklenen: **3551 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --
 - **Dar ekran (v2.524):** başlık eylemleri alt satırda; sürüm bildirimi kaydırılır.
 - **Dikey metin (v2.525):** dosya adı harf harf kırılmıyor.
 - **İnceleme doğruluğu (v2.526):** kapsam paneli itmez; %100’de “Kontrol tamam”; bozuk kayıt tablosu.
-- **Mükerrer kayıt (v2.527):** aynı SHA-256 tablosu; atlanan kopya adı; “Mükerrer” rozeti; hazırlıkta muafiyet.
-- **Bakanlık yazıları (v2.528):** dört ayrı belge; UDF/DOCX; rapora girmez.
+- **Mükerrer kayıt (v2.527–v2.532):** aynı SHA-256 tablosu; ikinci kayıt açılmaz; bölümlü kopya gizlenir/taşınır.
+- **Bakanlık yazıları (v2.528, v2.533):** yedi ayrı belge; UDF/DOCX; rapora girmez.
 - **Alan denetimi (v2.529):** künye ve yazı alanları ayrı eksik listesi.
-- **Uyum matrisi (v2.530):** 32 ilke; 21/5/6; mükerrer tablo üç çıktıda test.
-- **Otomatik mükerrer (v2.531):** ikinci yükleme kayıt açmaz; boş mükerrerler birleşir.
-- **Bölümlü mükerrer (v2.532):** aynı SHA-256 bölümlü olsa da tek kayıt; bölümler birincile; raporda tekrarlanmaz.
+- **Uyum matrisi (v2.530):** 32 ilke; 24 karşılanıyor, 2 kısmi, 6 uygulama dışı.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 37 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

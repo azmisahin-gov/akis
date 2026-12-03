@@ -1,10 +1,18 @@
-# Özellikler (v2.532 — mevcut durum)
+# Özellikler (v2.533 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kalan usul yazıları (v2.533)
+- **Bakanlık yazıları 7:** süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü + görevlendirme/kapsam/soru, UYAP erişim, eksik belge.
+- **Görevlendirme talebi:** kapsam/sınır/soruların yazılı bildirilmesi; 6754 m. 3/6, Yön. m. 51.
+- **UYAP talebi:** fizikî teslim olmadan inceleme yetkisi; “fizikî teslim sayılmaz” sınırı.
+- **Eksik belge:** belge listesi + gerekçe; belgeler gelinceye kadar ilgili kısım inceleme dışı.
+- **Uyum matrisi:** 24 karşılanıyor, 2 kısmi, 6 uygulama dışı.
+- **Test:** 3560 birim + 590 şema; akış 37/37; `ui-denetim --kati` 64 hücre 0.
 
 ## Bölümlü mükerrerler (v2.532)
 - **Birincil:** kopya adı taşımayan dosya; eşitlikte listedeki ilk.

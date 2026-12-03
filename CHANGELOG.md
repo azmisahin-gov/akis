@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.532.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.533.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.533 — Kalan usul yazıları
+
+**KULLANICI NE GÖRECEK:** **Bakanlık yazıları yediye çıktı.** Süre uzatım, ek rapor, önceki rapor çelişkisi ve uzman görüşüne ek olarak **görevlendirme/kapsam/soru talebi**, **UYAP erişim talebi** ve **eksik belge talebi** eklendi. Her biri kendi alanlarıyla doldurulur, önizlenir ve **UDF/DOCX** indirilir. Yazılar ana rapora girmez; hukuki nitelendirme içermez. Uyum matrisinde **4, 6 ve 21. ilkeler** artık karşılanıyor.
+
+- **Yeni yazılar:** `assignmentRequest`, `uyapAccess`, `missingDocuments`; şema + normalize + model + diyalog sekmeleri.
+- **Görevlendirme talebi:** kapsam/sınır/soruların yazılı bildirilmesi; 6754 m. 3/6 ve Yön. m. 51.
+- **UYAP talebi:** fizikî teslim olmadan inceleme yetkisi; “UYAP erişimi fizikî teslim sayılmaz” sınırı.
+- **Eksik belge talebi:** belge listesi + gerekçe; belgeler gelinceye kadar ilgili kısım inceleme dışı.
+- **Uyum matrisi:** 24 karşılanıyor, 2 kısmi, 6 uygulama dışı.
+- **Testler:** **3560 birim + 590 şema** yeşil; akış **37/37**; `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.532 — Bölümlü mükerrerler de gizlenir
 

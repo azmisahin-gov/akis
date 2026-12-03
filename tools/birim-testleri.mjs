@@ -9405,6 +9405,23 @@ console.log('\n[227] Bakanlık yazıları (v2.528)');
   c.compliance.extension.reason = savedReason;
   eq('tam yazıda eksik yok', T.complianceMissing(c, 'extension').length, 0);
 
+  // v2.533 — kalan üç usul yazısı.
+  c.compliance.assignmentRequest = { request: 'Kapsam ve sorular yazılı bildirilsin.' };
+  const ar = T.complianceModel(c, 'assignmentRequest');
+  eq('görevlendirme talebi konusu', /Görevlendirme/.test(ar.subject), true);
+  eq('görevlendirme talebi kapsamı', ar.paragraphs.some((p) => /Kapsam ve sorular/.test(p)), true);
+  eq('görevlendirme talebi hazır', T.complianceReady(c, 'assignmentRequest'), true);
+  c.compliance.uyapAccess = { scope: '2026/9 dosyası', reason: 'Fizikî teslim bekleniyor.' };
+  const ua = T.complianceModel(c, 'uyapAccess');
+  eq('UYAP talebi konusu', /UYAP/.test(ua.subject), true);
+  eq('UYAP talebi fizikî teslim değil', ua.paragraphs.some((p) => /fizikî teslim sayılmaz/.test(p)), true);
+  c.compliance.missingDocuments = { documents: 'Dizi pusulası', reason: 'Materyal sayımı için.' };
+  const md = T.complianceModel(c, 'missingDocuments');
+  eq('eksik belge talebi konusu', /belgelerin gönderilmesi/.test(md.subject), true);
+  eq('eksik belge listesi', md.paragraphs.some((p) => /Dizi pusulası/.test(p)), true);
+  eq('eksik belge gerekçesi', md.paragraphs.some((p) => /Materyal sayımı/.test(p)), true);
+  eq('eksik belge hazır', T.complianceReady(c, 'missingDocuments'), true);
+
   const temp = T.complianceCase(c, 'extension');
   eq('yazı konusu taşınır', temp.letter.subject, ext.subject);
   eq('yazı gövdesi taşınır', /Kayıtların süresi uzun/.test(temp.letter.bodyText), true);

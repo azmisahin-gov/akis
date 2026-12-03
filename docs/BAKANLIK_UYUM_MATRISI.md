@@ -19,9 +19,9 @@
 | 1 | Uzmanlık alanında bilgi/beceri; doğru alan seçimi | Kısmi | 56.12 alan kilidi; kapsam kartı | Sicil/alan doğrulaması kullanıcıdadır |
 | 2 | Alan dışıysa en geç bir hafta içinde bildirim | Karşılanıyor | Kapsam dışı bildirimi; “bir hafta” metni | Yazı UDF/DOCX |
 | 3 | Tereddütte kapsamı merciden yazılı isteme | Karşılanıyor | Kapsam netleştirme talebi | 6754 m. 3/6, Yön. m. 51 |
-| 4 | Görevlendirme/kapsam/soruların usulüne uygun istenmesi | Kısmi | Kapsam netleştirme + Sorular | Ayrı “görevlendirme talebi” yazısı yok |
+| 4 | Görevlendirme/kapsam/soruların usulüne uygun istenmesi | Karşılanıyor | Bakanlık yazıları → Görevlendirme/kapsam/soru talebi (v2.533) | 6754 m. 3/6, Yön. m. 51 |
 | 5 | Yetki çevresindeki görevleri kabul yükümlülüğü | Uygulama dışı | — | Kişisel usul |
-| 6 | UYAP üzerinden dosya inceleme yetkisi isteme | Kısmi | UYAP kaynak türü | Ayrı erişim talep yazısı yok |
+| 6 | UYAP üzerinden dosya inceleme yetkisi isteme | Karşılanıyor | Bakanlık yazıları → UYAP erişim talebi (v2.533) | Fizikî teslim sayılmaz |
 | 7 | Tüm sorulara cevap verecek şekilde rapor | Karşılanıyor | Sorular + cevapsız uyarısı + cevap gerekçesi | Hazırlık denetimi |
 | 8 | Başka uzman gerekiyorsa mercie başvuru | Karşılanıyor | Kapsam dışı bildirim ve uzman talebi | Alan yönlendirmesi |
 | 9 | Alan dışı konuda belirleme/görüş açıklamama | Karşılanıyor | Kapsam uyarıları; rapor dili | Görüntü/resim dışı |
@@ -36,7 +36,7 @@
 | 18 | Biçim, üslup, dil; Türkçe karşılıklar | Karşılanıyor | Okuma katmanı, Türkçe etiketler | 12 px alt sınır |
 | 19 | Uzman görüşlerini özel/teknik yönden değerlendirme | Karşılanıyor | Bakanlık yazıları → Uzman görüşü değerlendirmesi (v2.528) | İstenirse |
 | 20 | İncelenen tüm belgeleri denetime elverişli yansıtma | Karşılanıyor | Envanter, dosya teknik envanteri, bulgular | SHA-256 |
-| 21 | Eksik belgeleri merciden isteme | Kısmi | Kapsam yazıları | Ayrı belge talep akışı yok |
+| 21 | Eksik belgeleri merciden isteme | Karşılanıyor | Bakanlık yazıları → Eksik belge talebi (v2.533) | Belge listesi + gerekçe |
 | 22 | Kısa, öz ve açık rapor | Karşılanıyor | 27 bölüm, tekrar denetimi | — |
 | 23 | Paragraf ve ayrı başlıklara bölme | Karşılanıyor | Bölüm iskeleti | Numara türetilir |
 | 24 | Soruları sorulma sırasına göre eksiksiz cevaplama | Karşılanıyor | Sorular bölümü | Cevapsız uyarısı |
@@ -65,20 +65,18 @@
 
 ## 3. Bilinen boşluklar ve karar
 
-1. **Ayrı görevlendirme/kapsam/soru talep yazısı (4):** Kapsam netleştirme yazısı
-   işlevi büyük ölçüde karşılıyor; ayrı şablon istenirse eklenebilir.
-2. **UYAP erişim talep yazısı (6):** Uygulama UYAP kaynağını kabul ediyor;
-   erişim talebi mercie yazılan ayrı bir usul yazısıdır.
-3. **Eksik belge talep akışı (21):** Kapsam yazıları içinde ele alınabilir;
-   ayrı şablon yok.
-4. **Sicil/uzmanlık doğrulaması (1):** Uygulama kullanıcının sicilini
+1. **Sicil/uzmanlık doğrulaması (1):** Uygulama kullanıcının sicilini
    doğrulamaz; bu, bölge kurulu kaydıyla kullanıcı sorumluluğundadır.
-5. **Keşif, taraf görüşmesi, kurul (5, 11, 12, 25, 26, 32):** Uygulamanın
+2. **Delil değerlendirme sınırı (17):** Uygulama teknik inceleme yapar;
+   delillerin hukuki değerlendirmesi hâkime aittir. Sınır rapor dilinde yazılır.
+3. **Keşif, taraf görüşmesi, kurul (5, 11, 12, 25, 26, 32):** Uygulamanın
    ürettiği belgeyle karşılanmaz; bilirkişinin kişisel usulüdür.
+4. **v2.533 ile kapananlar:** ayrı görevlendirme/kapsam/soru talebi (4),
+   UYAP erişim talebi (6), eksik belge talebi (21).
 
 ## 4. Sonuç
 
-- 32 ilkenin **21’i doğrudan karşılanıyor**, **5’i kısmi**, **6’sı uygulama dışı**.
+- 32 ilkenin **24’ü doğrudan karşılanıyor**, **2’si kısmi**, **6’sı uygulama dışı**.
 - Kısmi olanların hiçbiri raporun teknik doğruluğunu bozmuyor; üçü ayrı yazı
   şablonu, biri kullanıcı sicil doğrulaması, biri delil değerlendirme sınırıdır.
 - **Rapor metni hukuki değerlendirme üretmez; uygulama adı/sürümü raporda yer almaz.**

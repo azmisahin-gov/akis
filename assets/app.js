@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.532';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.532';
-import { HELP_HTML } from './help-content.js?v=2.532';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.532';
-import { COMMANDS, commandById } from './commands.js?v=2.532';
-import { createStorage } from './storage/index.js?v=2.532';
-import { createPlatform } from './platform/index.js?v=2.532';
+} from './schema.js?v=2.533';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.533';
+import { HELP_HTML } from './help-content.js?v=2.533';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.533';
+import { COMMANDS, commandById } from './commands.js?v=2.533';
+import { createStorage } from './storage/index.js?v=2.533';
+import { createPlatform } from './platform/index.js?v=2.533';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.532';
+const APP_VERSION = '2.533';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4099,6 +4099,30 @@ const COMPLIANCE_META = {
       ['evaluation', 'Teknik değerlendirme', 'textarea']
     ],
     required: ['evaluation']
+  },
+  assignmentRequest: {
+    label: 'Görevlendirme/kapsam/soru talebi',
+    file: 'Gorevlendirme_Kapsam_Soru_Talebi',
+    fields: [['request', 'Talep edilen hususlar', 'textarea']],
+    required: ['request']
+  },
+  uyapAccess: {
+    label: 'UYAP erişim talebi',
+    file: 'UYAP_Erisim_Talebi',
+    fields: [
+      ['scope', 'İncelenecek dosya/konu', 'text'],
+      ['reason', 'Erişim gerekçesi', 'textarea']
+    ],
+    required: ['reason']
+  },
+  missingDocuments: {
+    label: 'Eksik belge talebi',
+    file: 'Eksik_Belge_Talebi',
+    fields: [
+      ['documents', 'Gerekli belgeler/dosyalar', 'textarea'],
+      ['reason', 'Neden gerekli', 'textarea']
+    ],
+    required: ['documents']
   }
 };
 function complianceData(c, kind) {
@@ -4151,6 +4175,41 @@ function complianceModel(c, kind) {
     p.push(String(f.reason || '').trim() || 'Farklı değerlendirmenin gerekçesi bu raporda ayrıntılı olarak açıklanmıştır.');
     p.push('Bu beyan teknik değerlendirme niteliğindedir; hukuki nitelendirme veya takdir içermez.');
     return { subject: 'Önceki bilirkişi raporları arasındaki çelişki hakkında', paragraphs: p };
+  }
+  if (kind === 'assignmentRequest') {
+    return {
+      subject: 'Görevlendirme, kapsam ve soruların bildirilmesi talebi',
+      paragraphs: [
+        'Dosyada inceleme konusunun kapsamı ve sınırları ile cevaplanması gereken soruların yazılı olarak bildirilmesi talep edilmektedir.',
+        String(f.request || '').trim() || 'Görevlendirme kapsamı, sınırları ve cevaplanacak soruların açıkça yazılması istenmektedir.',
+        '6754 sayılı Bilirkişilik Kanunu’nun 3/6. maddesi ile Bilirkişilik Yönetmeliği’nin 51. maddesi uyarınca inceleme konusunun kapsamı ve sınırları ile cevaplanması gereken soruların yazılı olarak bildirilmesi gerekmektedir.',
+        'Gereğinin takdirini arz ederim.'
+      ]
+    };
+  }
+  if (kind === 'uyapAccess') {
+    return {
+      subject: 'UYAP üzerinden dosya inceleme yetkisi talebi',
+      paragraphs: [
+        'Fizikî teslim yapılmaksızın UYAP üzerinden dosya inceleme yetkisi verilmesini talep ederim.',
+        String(f.scope || '').trim() ? `İncelenecek dosya/konu: ${String(f.scope).trim()}` : '',
+        String(f.reason || '').trim() || 'Dosyanın ve eklerinin UYAP üzerinden incelenmesi, fizikî teslim beklemeden incelemenin sürdürülmesini sağlayacaktır.',
+        'UYAP erişimi fizikî teslim sayılmaz; bu talep yalnız dosya inceleme yetkisine ilişkindir.',
+        'Gereğinin takdirini arz ederim.'
+      ].filter(Boolean)
+    };
+  }
+  if (kind === 'missingDocuments') {
+    return {
+      subject: 'İnceleme için gerekli belgelerin gönderilmesi talebi',
+      paragraphs: [
+        'İncelemenin tamamlanabilmesi için aşağıdaki belge/dosyaların gönderilmesi gerekmektedir.',
+        String(f.documents || '').trim() || 'Gerekli belgelerin listesi bu yazıya eklenmelidir.',
+        String(f.reason || '').trim() ? `Gerekçe: ${String(f.reason).trim()}` : '',
+        'Belgeler gelinceye kadar ilgili kısım inceleme dışı bırakılacaktır.',
+        'Gereğinin takdirini arz ederim.'
+      ].filter(Boolean)
+    };
   }
   const p = [];
   p.push(`Dosyaya ${opinionDate ? niceDate(opinionDate) + ' tarihli ' : ''}${String(f.expertName || '').trim() || 'bir uzman'} tarafından sunulan uzman görüşü teknik yönden değerlendirilmiştir.`);
@@ -29946,6 +30005,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.533': {
+    title: 'Kalan usul yazıları',
+    body:
+      'Bakanlık yazıları yediye çıktı: süre uzatım, ek rapor, önceki rapor çelişkisi ve uzman görüşüne ek olarak görevlendirme/kapsam/soru talebi, UYAP erişim talebi ve eksik belge talebi. Her biri kendi alanlarıyla doldurulur, önizlenir ve UDF/DOCX indirilir. Yazılar ana rapora girmez; hukuki nitelendirme içermez. Uyum matrisinde 4, 6 ve 21. ilkeler artık karşılanıyor.'
+  },
   '2.532': {
     title: 'Bölümlü mükerrerler de gizlenir',
     body:
