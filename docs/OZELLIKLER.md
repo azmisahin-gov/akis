@@ -1,10 +1,17 @@
-# Özellikler (v2.525 — mevcut durum)
+# Özellikler (v2.526 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## İnceleme doğruluğu (v2.526)
+- **Kapsam paneli:** açılır katman; bölüm listesini/detayı itmez; Kapat + işlem sonrası otomatik kapanma.
+- **Kayıt rozeti:** “Kontrol sürüyor · %n” / “Kontrol tamam”; %100’de “Kontrol bekliyor” yazmaz; onaydan sonra anında tazelenir.
+- **Rapor dili:** anlaşılmadı da dinlenmiş sayılır; tamamı dinlendiyse açıkça yazılır.
+- **Bozuk kayıt:** `error` durumu “İncelenemeyen kayıtlar” tablosuna girer; model/çözümleme hatası ayrı neden taşır.
+- **Test:** 3513 birim + 583 şema; akış 31/31; `ui-denetim --kati` 64 hücre 0.
 
 ## Dikey metin kapısı (v2.525)
 - **İnceleme 360:** seçili kaydın dosya adı 57 px kutuya sıkışıp harf harf kırılıyordu; ad `flex: 1 1 70%`, durum rozetleri kendi satırında.

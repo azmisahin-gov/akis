@@ -278,9 +278,24 @@ async function run() {
     await click('#audioDetail [data-manual]');
     clicksToReview += 1;
     await waitFor("!!document.querySelector('#audioDetail select[data-key=\"review\"]')", 10000, 'kontrol seçicisi');
+
+    // v2.526 — kapsam paneli listeyi/detayı itmemeli (açılır katman).
+    const wsBefore = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
+    await click('#audioDetail [data-coverage]');
+    await waitFor("!!document.querySelector('#audioDetail .coverage-panel:not([hidden])')", 5000, 'kapsam paneli');
+    const wsAfter = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
+    check('kapsam paneli listeyi itmez', Math.abs(wsAfter - wsBefore) <= 1, `${wsBefore} → ${wsAfter}`);
+    check(
+      'kapsam paneli açılır katman',
+      await ev("getComputedStyle(document.querySelector('#audioDetail .coverage-panel:not([hidden])')).position === 'absolute'")
+    );
+    await click('#audioDetail [data-coverage-close]');
+    await waitFor("!document.querySelector('#audioDetail .coverage-panel:not([hidden])')", 5000, 'kapsam paneli kapanır');
     const approved = await ev(`(()=>{const e=document.querySelector('#audioDetail select[data-key="review"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
     check('bölüm onaylandı', approved);
     clicksToReview += 1;
+    await waitFor("/Kontrol tamam/.test(document.querySelector('#audioList .mc-state')?.textContent||'')", 10000, 'kayıt rozeti kontrol tamam');
+    check('kayıt rozeti %100 ile tutarlı', /Kontrol tamam/.test(await txt('#audioList .mc-state')));
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
     await shot('05-inceleme-onay');

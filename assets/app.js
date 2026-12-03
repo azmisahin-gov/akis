@@ -162,20 +162,20 @@ import {
   caseWithoutNotebook,
   notebooksForSegment,
   NOTEBOOK_TEXT_MAX
-} from './schema.js?v=2.525';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.525';
-import { HELP_HTML } from './help-content.js?v=2.525';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.525';
-import { COMMANDS, commandById } from './commands.js?v=2.525';
-import { createStorage } from './storage/index.js?v=2.525';
-import { createPlatform } from './platform/index.js?v=2.525';
+} from './schema.js?v=2.526';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.526';
+import { HELP_HTML } from './help-content.js?v=2.526';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.526';
+import { COMMANDS, commandById } from './commands.js?v=2.526';
+import { createStorage } from './storage/index.js?v=2.526';
+import { createPlatform } from './platform/index.js?v=2.526';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.525';
+const APP_VERSION = '2.526';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -334,6 +334,10 @@ const REPORT_TEXT = {
   // program hatası değil, bilirkişinin teknik tespiti gibi yazılır.
   emptyRecordNote:
     'İncelemeye konu kayıt dosyası boş (0 bayt) olup okunabilir ses verisi içermemektedir; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.',
+  unreadableRecordNote:
+    'Kayıt çözümlenemedi (bozuk veya okunamayan ses verisi); bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır. Dosya envanterde ve bütünlük kaydında korunmuştur.',
+  unreadableModelNote:
+    'Çözümleme modeli yüklenemediği için kayıt incelenemedi; dosya envanterde ve bütünlük kaydında korunmuştur.',
   decodeFailedNote:
     'Kayıt dosyasındaki ses verisi teknik olarak okunamamıştır; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.',
   modelFailedNote:
@@ -5126,7 +5130,20 @@ function materialStatus(m) {
   return STATUS_LABEL[raw] ? raw : MATERIAL_STATUS_LEGACY[raw] || 'pending';
 }
 function materialStatusLabel(m) {
-  return STATUS_LABEL[materialStatus(m)];
+  const st = materialStatus(m);
+  // Çözümleme/aktarım arızaları kendi etiketini korur.
+  if (st === 'error' || st === 'empty' || st === 'partial' || st === 'cancelled' || st === 'transcribing') {
+    return STATUS_LABEL[st];
+  }
+  // v2.526 — 'review' bir İŞ AKIŞI aşamasıdır, onay durumu değildir. Rozet
+  // bölüm onaylarından türetilir; %100'de "Kontrol bekliyor" yanıltıcıydı.
+  // Elle eklenen bölümlerde durum 'pending' kalsa bile aynı kural geçerlidir.
+  const segs = (m && m.segments) || [];
+  if (!segs.length) return STATUS_LABEL[st];
+  const reviewed = segs.filter((s) => isReviewed(s)).length;
+  if (!reviewed) return 'Kontrol bekliyor';
+  if (reviewed < segs.length) return `Kontrol sürüyor · %${Math.round((reviewed / segs.length) * 100)}`;
+  return 'Kontrol tamam';
 }
 function audioStatusZoneHtml(m) {
   // Durum şeridi TEK satır: dosya + durum + kontrol + model + eylemler.
@@ -5135,8 +5152,8 @@ function audioStatusZoneHtml(m) {
   const segs = m.segments || [];
   const checked = segs.filter((s) => isReviewed(s)).length;
   const status = materialStatusLabel(m);
-  const stCode = materialStatus(m);
-  const stCls = stCode === 'error' || stCode === 'empty' || stCode === 'cancelled' || stCode === 'partial' ? 'bad' : stCode === 'review' ? 'good' : '';
+  // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
+  const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
   return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
@@ -5239,8 +5256,8 @@ function materialRowHtml(m, i) {
   const c = currentCase();
   const active = !!(c && c.activeMaterialId === m.id);
   const status = materialStatusLabel(m);
-  const stCode = materialStatus(m);
-  const stCls = stCode === 'error' || stCode === 'empty' || stCode === 'cancelled' || stCode === 'partial' ? 'bad' : stCode === 'review' ? 'good' : '';
+  // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
+  const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
   const short = status.length > 20 ? status.slice(0, 18) + '…' : status;
   return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(m.name)} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
     <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(m.name)}</span></span>
@@ -10989,6 +11006,9 @@ function applyReviewChoice(m, index, code) {
   else updateSegListItem(m, index);
   refreshSegChips(m);
   renderSegDetail(m);
+  // v2.526 — onaydan sonra kayıt rozeti/başlık anında tazelenir; aksi hâlde
+  // %100 iken "Kontrol bekliyor" yazıyordu.
+  refreshAudioStatusZone(m);
   renderOverview();
   if ($('#view-report').classList.contains('active')) renderReport();
   showToast(`Bölüm ${index + 1}: ${REVIEW_LABEL[code] || code}`);
@@ -11021,6 +11041,7 @@ function approveActiveSegment(m) {
   // biliniyorsa aktarılır.
   setSegReview(s, 'approved');
   persist();
+  refreshAudioStatusZone(m);
   renderOverview();
   const root = $(`#segments-${CSS.escape(m.id)}`);
   // Filtre "Bekleyen" ise onaylanan öğe listeden düşer; o durumda listeyi kur.
@@ -11159,7 +11180,7 @@ function coverageButtonHtml(m) {
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const head =
-    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk "konuşma yok" demek değildir; yalnız bölümlenmemiş aralıktır. Otomatik bölünmez: dinleyip isterseniz “Bölüm ekle” ile boş bölüm oluşturun, metni siz yazın.</small></div>';
+    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk "konuşma yok" demek değildir; yalnız bölümlenmemiş aralıktır. Otomatik bölünmez: dinleyip isterseniz “Bölüm ekle” ile boş bölüm oluşturun, metni siz yazın.</small><button type="button" class="mini-button" data-coverage-close="1" title="Kapsama panelini kapat">Kapat</button></div>';
   if (!cov.ok) {
     return `${head}<div class="term-empty">Kayıt süresi bilinmiyor (ses henüz yüklenmemiş olabilir); kapsama hesaplanamadı. Sonuç uydurulmadı.</div>`;
   }
@@ -11197,11 +11218,23 @@ function coveragePanelHtml(m) {
   }
   return head + parts.join('');
 }
+function positionCoveragePanel(m) {
+  const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
+  if (!panel) return;
+  const root = panel.closest('.segments-root');
+  const btn = root && root.querySelector('[data-coverage]');
+  if (!root || !btn) return;
+  const rr = root.getBoundingClientRect();
+  const br = btn.getBoundingClientRect();
+  panel.style.top = `${Math.max(0, Math.round(br.bottom - rr.top + 6))}px`;
+  panel.style.right = '8px';
+}
 function renderCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
   if (!panel) return;
   panel.hidden = false;
   panel.innerHTML = coveragePanelHtml(m);
+  positionCoveragePanel(m);
 }
 function closeCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
@@ -16323,8 +16356,15 @@ function materialEmptyFile(m) {
 // Kayıt envanterde ve sınırlılıklarda görünür; burada tek satır neden yazar.
 function unanalyzedRows(c) {
   return ((c && c.materials) || [])
-    .filter((m) => m && materialEmptyFile(m))
-    .map((m) => [reportRecordName(c, m), REPORT_TEXT.emptyRecordNote]);
+    .filter((m) => m && (materialEmptyFile(m) || materialStatus(m) === 'error'))
+    .map((m) => {
+      const reason = materialEmptyFile(m)
+        ? REPORT_TEXT.emptyRecordNote
+        : m.statusNote === 'model-yuklenemedi'
+          ? REPORT_TEXT.unreadableModelNote
+          : REPORT_TEXT.unreadableRecordNote;
+      return [reportRecordName(c, m), reason];
+    });
 }
 // "A.wav: 120 Hz; B.wav: 118 Hz" → "KAYIT-01: 120 Hz; KAYIT-02: 118 Hz".
 function aliasPitchText(c, text) {
@@ -19899,7 +19939,14 @@ function reviewStatusSentences(f) {
   if (!total) return [];
   const r = (f && f.review) || {};
   const approved = Number(r.approved) || 0;
-  if (approved === total) return ['Bölümlerin tamamı dinlenerek incelenmiştir.'];
+  const inaudible = Number(r.inaudible) || 0;
+  // v2.526 — 'anlaşılmadı' da DİNLENMİŞ sayılır; tamamı dinlendiyse bunu
+  // söyle, ardından anlaşılmadı sayısını ayrıca yaz.
+  if (approved + inaudible === total) {
+    const out = ['Bölümlerin tamamı dinlenerek incelenmiştir.'];
+    if (inaudible) out.push(`${inaudible} bölüm anlaşılmadı olarak işaretlenmiştir.`);
+    return out;
+  }
   const out = [];
   if (approved) out.push(`${approved} bölüm dinlenerek incelenmiştir.`);
   if (r.inaudible) out.push(`${r.inaudible} bölüm anlaşılmadı olarak işaretlenmiştir.`);
@@ -26182,10 +26229,18 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           }
         }
       }
+    } else if (b.dataset.coverageClose !== undefined) {
+      const card = b.closest('.audio-card');
+      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const m = c.materials.find((x) => x.id === id);
+      if (m) closeCoveragePanel(m);
     } else if (b.dataset.covGoto !== undefined) {
       const [id, at] = b.dataset.covGoto.split('|');
       const m = c.materials.find((x) => x.id === id);
-      if (m) seekPlayerTo(m, Number(at), b.closest('.audio-card'));
+      if (m) {
+        seekPlayerTo(m, Number(at), b.closest('.audio-card'));
+        closeCoveragePanel(m);
+      }
     } else if (b.dataset.covPlay !== undefined) {
       const [id, a, bb] = b.dataset.covPlay.split('|');
       const m = c.materials.find((x) => x.id === id);
@@ -26193,6 +26248,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     } else if (b.dataset.covAdd !== undefined) {
       const [id, a, bb] = b.dataset.covAdd.split('|');
       addGapSegment(id, Number(a), Number(bb));
+      const m = c.materials.find((x) => x.id === id);
+      if (m) closeCoveragePanel(m);
     } else if (b.dataset.mainPlay !== undefined) {
       const mm = c.materials.find((x) => x.id === b.dataset.mainPlay);
       if (mm) playWholeRecording(mm);
@@ -28493,7 +28550,7 @@ function renderQueue() {
     ? mats
         .map(
           (m, i) =>
-            `<div class="queue-item"><span class="queue-index">${i + 1}</span><span class="queue-name">${esc(m.name)}</span><span class="queue-state ${materialStatus(m) === 'error' ? 'bad' : materialStatus(m) === 'review' ? 'good' : ''}">${esc(materialStatusLabel(m))}</span>${typeof m.progress === 'number' ? `<span class="queue-pct">%${m.progress}</span>` : ''}</div>`
+            `<div class="queue-item"><span class="queue-index">${i + 1}</span><span class="queue-name">${esc(m.name)}</span><span class="queue-state ${materialStatus(m) === 'error' ? 'bad' : materialStatusLabel(m) === 'Kontrol tamam' ? 'good' : ''}">${esc(materialStatusLabel(m))}</span>${typeof m.progress === 'number' ? `<span class="queue-pct">%${m.progress}</span>` : ''}</div>`
         )
         .join('')
     : '<div class="empty-state" style="padding:14px"><span>Ses kaydı eklenince kuyruk burada görünür.</span></div>';
@@ -29381,6 +29438,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.526': {
+    title: 'İnceleme doğruluğu düzeltmeleri',
+    body:
+      'Kapsama paneli artık bölüm listesini ve detayı aşağı itmiyor; araç çubuğunun altında açılır katman olarak gelir, “Kapat” düğmesi vardır ve “Git / Bölüm ekle” sonrası kapanır. Kayıt rozeti bölüm onaylarından türetilir: “Kontrol sürüyor · %n” ve %100’de “Kontrol tamam”; artık %100 iken “Kontrol bekliyor” yazmaz. Çözümlenemeyen (0 bayt olmayan bozuk) kayıtlar da “İncelenemeyen kayıtlar” tablosuna nedeniyle girer. Rapor metinleri ve üç çıktı aynı kaynaktan üretilmeye devam eder.'
+  },
   '2.525': {
     title: 'Dosya adı dikey kırılmıyor',
     body:

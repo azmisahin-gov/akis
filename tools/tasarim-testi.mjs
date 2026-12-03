@@ -3562,6 +3562,11 @@ console.log('\n[2ds] Görsel sadeleştirme (v2.523)');
     'kaynak paneli başlığı dar ekranda sarar',
     /@media \(max-width: 640px\)[\s\S]{0,800}#view-evidence[^{]*\.panel-heading[^{]*\{[^}]*flex-wrap:\s*wrap/.test(layer)
   );
+  check(
+    'kapsam paneli listeyi itmez (absolute)',
+    /\.coverage-panel\s*\{[^}]*position:\s*absolute/.test(layer) &&
+      /#view-audio \.segments-root\s*\{[^}]*position:\s*relative/.test(layer)
+  );
 }
 
 console.log('\n[2dr] Katman kaydırma kilidi (v2.512)');

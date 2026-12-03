@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -3914,7 +3914,7 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
       { id: 's2', start: '00:00:01', end: '00:00:02', text: 'b', review: 'inaudible' }
     ] }] });
     eq('onay özeti toplam', /İnceleme durumu \(2 bölüm\)/.test(rs), true);
-    eq('onay özeti onaylı', /1 bölüm dinlenerek incelenmiştir/.test(rs), true);
+    eq('onay özeti onaylı', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
     eq('onay özeti anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(rs), true);
 
     // --- v2.213: envanter tablosu 7 ayrı sütun --------------------------
@@ -9217,7 +9217,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const all = T.reviewSummaryText(make(['approved', 'approved', 'approved']));
   eq('tamamı onaylı özet', all, 'İnceleme durumu (3 bölüm): Bölümlerin tamamı dinlenerek incelenmiştir.');
   const mixed = T.reviewSummaryText(make(['approved', 'approved', 'inaudible']));
-  eq('karma özet onaylı sayısı', /2 bölüm dinlenerek incelenmiştir/.test(mixed), true);
+  eq('karma özet tamamı dinlendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(mixed), true);
   eq('karma özet anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(mixed), true);
   eq('karma özette sıfır yok', /\b0\b/.test(mixed), false);
   const machine = T.reviewSummaryText(make(['approved', 'approved', 'machine']));
@@ -9352,6 +9352,30 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('0 bayt kayıt adı', rows[0][0], 'KAYIT-02');
   eq('0 bayt nedeni resmî', /0 bayt/.test(rows[0][1]) && /deşifre ve teknik ölçüm oluşturulamamıştır/.test(rows[0][1]), true);
   eq('0 bayt kayıt hazırlıkta kalır', T.reportReadiness(c).items.some((x) => x.key === 'emptyFiles'), true);
+
+  // v2.526 — 0 bayt olmayan ama çözümlenemeyen kayıt da tabloya girer.
+  const broken = T.emptyMaterialForTest({ id: 'mb', name: 'bozuk-ama-dolu.wav' });
+  broken.size = 4096;
+  broken.status = 'error';
+  broken.warningKind = 'decode';
+  c.materials = [m, zero, broken];
+  const rows2 = T.unanalyzedRows(c);
+  eq('çözümleme hatası incelenemeyen satırı', rows2.length, 2);
+  eq('çözümleme hatası nedeni yazılı', rows2[1] ? /çözümlenemedi|okunamadı/i.test(rows2[1][1]) : false, true);
+}
+
+console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
+{
+  const m = { id: 'mr', status: 'review', segments: [] };
+  eq('bölüm yok → kontrol bekliyor', T.materialStatusLabel(m), 'Kontrol bekliyor');
+  m.segments = [{ id: 's1', review: 'pending' }];
+  eq('onaysız bölüm → kontrol bekliyor', T.materialStatusLabel(m), 'Kontrol bekliyor');
+  m.segments = [{ id: 's1', review: 'approved' }, { id: 's2', review: 'pending' }];
+  eq('yarı onaylı → kontrol sürüyor', T.materialStatusLabel(m), 'Kontrol sürüyor · %50');
+  m.segments = [{ id: 's1', review: 'approved' }, { id: 's2', review: 'inaudible' }];
+  eq('tamamı onaylı → kontrol tamam', T.materialStatusLabel(m), 'Kontrol tamam');
+  m.status = 'error';
+  eq('hata durumu korunur', T.materialStatusLabel(m), 'Çözümleme hatası');
 }
 // [210] v2.483 — OKUMA METNİ: sade başlık, durum yalnız onaylı değilse.
 {

@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.525 dikey metin kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.526 inceleme doğruluğu kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -256,3 +256,10 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - **Düzeltme:** dar ekranda `.audio-file-main { flex: 1 1 70% }`; durum rozetleri `flex: 0 0 auto`.
 - **Kapı:** `MEASURE_JS` ≤60 px genişlik + >80 px yükseklik + >8 karakter metinleri `narrowText` olarak ölçer; ray hariçtir. Bulgu kimliği `olcum:*:dikey-metin`.
 - **Sonuç:** 64 hücrede dikey metin 0; üst şerit 60 px, durum çubuğu 25–34 px.
+
+## 14. v2.526 — kapsam paneli ve kayıt rozeti
+
+- **Kapsam paneli:** `position:absolute`, araç çubuğunun altında; `.seg-workspace` yüksekliği değişmez (akış testi ölçer); `max-height:45vh`, Kapat ve işlem sonrası otomatik kapanma.
+- **Kayıt rozeti:** “Kontrol sürüyor · %n” / “Kontrol tamam”; %100’de “Kontrol bekliyor” yazmaz; onaydan sonra anında tazelenir.
+- **Rapor dili:** anlaşılmadı da dinlenmiş sayılır; tamamı dinlendiyse açıkça yazılır.
+- **Bozuk kayıt:** `error` durumu “İncelenemeyen kayıtlar” tablosuna girer.

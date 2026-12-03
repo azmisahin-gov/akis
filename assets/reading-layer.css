@@ -5626,3 +5626,27 @@ input[type="radio"] {
     flex: 1 1 100%;
   }
 }
+
+
+/* ============================================================================
+   v2.526 — KAPSAMA PANELİ LİSTEYİ İTMESİN
+   Ölçüm/geri bildirim: panel açılınca bölüm listesi ve detay aşağı itiliyor,
+   detay görünmüyordu. Panel artık araç çubuğunun altında AÇILIR KATMANdır;
+   yerleşimi JS hesaplar, liste yüksekliği değişmez. İçerik kendi içinde kayar.
+   ============================================================================ */
+#view-audio .segments-root { position: relative; }
+#view-audio .coverage-panel {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  left: auto;
+  width: min(560px, calc(100% - 16px));
+  max-height: 45vh;
+  overflow-y: auto;
+  margin: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-md);
+}
+.coverage-panel .term-head { display: flex; align-items: flex-start; gap: 8px; }
+.coverage-panel .term-head > small { flex: 1; min-width: 0; }
+.coverage-panel .term-head > button { flex: none; }
