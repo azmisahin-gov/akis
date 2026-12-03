@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.541.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.542.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.542 — Deşifre oynatma durumu ve dar ekran çubuğu
+
+**KULLANICI NE GÖRECEK:** **Deşifre çalışma alanında oynatma durumu artık tek kaynaktan.** Ana **“Tüm kayıt”** düğmesiyle duraklatınca alt menüdeki ve ayrıntıdaki düğmeler de **“Dinle”ye döner**; “Duraklat”ta kalmaz. Düğmeler kapsamı söyler: **“Tüm kayıt”**, **“Bölümü dinle”**; telefonda ikon. **Telefonda eylem çubuğu tek satıra indi**; ayrıntıdaki yinelenen oynat/durdur kaldırıldı. Veri, rapor metni ve üç çıktı değişmez.
+
+- **Tek kaynak:** ana oynat duraklatması `segPlayback.playing=false` yapar; tüm düğmeler tazelenir.
+- **Etiketler:** “Tüm kayıt” (ana), “Bölümü dinle” (ayrıntı), dar ekranda ▶/⏸.
+- **Dar ekran çubuğu:** tek satır — ▶ ⏹ Kontrol ↑ ↓ ✓ 1/7; ayrıntıdaki oynat/durdur gizli.
+- **Test:** akış **70/70** (oynatma durumu + tek satır çubuk dâhil); `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.541 — Uzun kayıtta bellek ve paket sınırı
 

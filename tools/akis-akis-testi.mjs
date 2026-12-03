@@ -145,7 +145,7 @@ async function run() {
   const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'akis-akis-'));
   const chrome = spawn(chromium, [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
-    '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
+    '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
     `--remote-debugging-port=${dbg}`, `--user-data-dir=${profile}`, 'about:blank'
   ], { stdio: ['ignore', 'ignore', 'pipe'] });
   let chromeErr = '';
@@ -383,6 +383,21 @@ async function run() {
     await sleep(200);
     check('bilgi ipucu Esc ile kapanır', await ev(`!document.querySelector('#view-case .info-i.is-open')`));
 
+    // ---- v2.542 — Oynatma durumu tek kaynak ------------------------------
+    await click('[data-view="review"]');
+    await waitFor("document.body.dataset.view==='review'", 5000, 'oynatma: İnceleme');
+    const playId = await ev("document.querySelector('[data-main-play]')?.dataset.mainPlay || ''");
+    check('ana oynat düğmesi var', !!playId, playId);
+    await click(`[data-main-play="${playId}"]`);
+    await waitFor("!document.querySelector('audio')?.paused", 5000, 'ses çalsın');
+    await sleep(350);
+    check('ana oynat: düğme Duraklat', (await txt(`[data-main-play="${playId}"]`)).includes('Duraklat'));
+    check('ana oynat: çubuk ikonu ⏸', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '⏸');
+    await click(`[data-main-play="${playId}"]`);
+    await sleep(450);
+    check('ana duraklat: düğme Tüm kayıt', (await txt(`[data-main-play="${playId}"]`)).includes('Tüm kayıt'));
+    check('ana duraklat: çubuk ikonu ▶', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '▶');
+
     // ---- v2.537 — Gezinme kabuğu: hash, geri/ileri, yenileme -------------
     const routeState = () => ev(`(() => ({
       view: document.body.dataset.view,
@@ -436,6 +451,14 @@ async function run() {
     check('mobil rapor: A4 yatay kaydırılır', await ev("(() => { const w=document.querySelector('#reportPageWindow'); const t=document.querySelector('#reportPrintChrome'); return !!w && !!t && t.getBoundingClientRect().width >= 600 && w.scrollWidth > w.clientWidth; })()"));
     check('mobil rapor: yatay kaydırma ipucu görünür', await ev("(() => { const e=document.querySelector('.report-mobile-note'); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()"));
 
+    // ---- v2.542 — Dar ekran eylem çubuğu tek satır -----------------------
+    await ev("location.hash = '#/inceleme'");
+    await waitFor("document.body.dataset.view==='review'", 6000, 'mobil inceleme');
+    await sleep(700);
+    const barH = await ev("Math.round(document.querySelector('.narrow-bar')?.getBoundingClientRect().height || 0)");
+    check('mobil inceleme: eylem çubuğu tek satır', barH > 0 && barH <= 64, String(barH));
+    check('mobil inceleme: ayrıntı oynat gizli', await ev("(() => { const b=document.querySelector('#view-audio .sd-head [data-play-active]'); return !b || b.getBoundingClientRect().height === 0; })()"));
+
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
     check('kalıcı depolama API var', await ev("!!(navigator.storage && navigator.storage.persist)"));
@@ -452,7 +475,7 @@ async function run() {
     await send('Page.reload');
     await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 15000, 'çevrimdışı açılış');
     check('çevrimdışı: uygulama açılır', await ev("!!document.querySelector('#railNav .nav-item')"));
-    check('çevrimdışı: rota korunur', (await ev('location.hash')) === '#/rapor/rapor');
+    check('çevrimdışı: rota korunur', (await ev('location.hash')).startsWith('#/inceleme'), await ev('location.hash'));
     await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   } finally {
     cleanup();

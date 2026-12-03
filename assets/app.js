@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.541';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.541';
-import { HELP_HTML } from './help-content.js?v=2.541';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.541';
-import { COMMANDS, commandById } from './commands.js?v=2.541';
-import { createStorage } from './storage/index.js?v=2.541';
-import { createPlatform } from './platform/index.js?v=2.541';
-import { iconSvg } from './icons.js?v=2.541';
+} from './schema.js?v=2.542';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.542';
+import { HELP_HTML } from './help-content.js?v=2.542';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.542';
+import { COMMANDS, commandById } from './commands.js?v=2.542';
+import { createStorage } from './storage/index.js?v=2.542';
+import { createPlatform } from './platform/index.js?v=2.542';
+import { iconSvg } from './icons.js?v=2.542';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.541';
+const APP_VERSION = '2.542';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6029,15 +6029,16 @@ function narrowBarHtml(m) {
   // SIRA (v2.199): Dinle → Kontrol → ↑/↓ → Onayla. Kullanıcının dar ekranda
   // kaydırmadan yaptığı tur budur: dinle, karar ver, sonrakine geç. Kontrol
   // seçicisi ayrıntı başlığındakiyle AYNI kaynaktan (reviewSelectOptions) gelir.
+  const canStop = segPlayback.materialId === m.id;
   return `<div class="narrow-bar" data-narrow-bar="${esc(m.id)}" role="toolbar" aria-label="Bölüm işlemleri (dar ekran)">
-    <button class="narrow-btn narrow-play ${playing ? 'on' : ''}" data-play-active="1" title="Aktif bölümü dinle / duraklat">${playing ? '⏸ Duraklat' : '▶ Dinle'}</button>
+    <button class="narrow-btn narrow-play ${playing ? 'on' : ''}" data-play-active="1" title="Aktif bölümü dinle / duraklat" aria-label="${playing ? 'Duraklat' : 'Dinle'}">${playing ? '⏸' : '▶'}</button>
+    <button class="narrow-btn" data-stop-active="1" title="Durdur ve başa dön" aria-label="Durdur" ${canStop ? '' : 'disabled'}>⏹</button>
     <label class="narrow-review" title="Kontrol durumu — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz">
-      <span>Kontrol</span>
       <select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Kontrol durumu" title="Kontrol: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${reviewSelectOptions(rev, true)}</select>
     </label>
     <button class="narrow-btn" data-seg-nav="prev" title="Önceki bölüm (↑)" aria-label="Önceki bölüm">↑</button>
     <button class="narrow-btn" data-seg-nav="next" title="Sonraki bölüm (↓)" aria-label="Sonraki bölüm">↓</button>
-    <button class="narrow-btn narrow-approve" data-approve-seg="${i}" title="Aktif bölümü onayla (Enter)">✓ Onayla</button>
+    <button class="narrow-btn narrow-approve" data-approve-seg="${i}" title="Aktif bölümü onayla (Enter)" aria-label="Aktif bölümü onayla">✓</button>
     <span class="narrow-pos" title="Aktif bölüm / toplam">${i + 1}/${segs.length}</span>
   </div>`;
 }
@@ -6116,7 +6117,7 @@ function materialCardHtml(m) {
       <div class="card-pane ${tab === 'transcript' ? 'on' : ''}" data-pane="transcript" role="tabpanel">
         <div class="listen-strip">
           <div class="listen-row">
-            <button class="main-play" data-main-play="${esc(m.id)}" title="Kaydın tamamını çal / duraklat (Boşluk)">▶ Çal</button>
+            <button class="main-play" data-main-play="${esc(m.id)}" title="Kaydın tamamını çal / duraklat (Boşluk)">▶ Tüm kayıt</button>
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn" data-follow-mode="autoAdvance" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">Otomatik geçiş</button>
             <button class="mini-button follow-btn" data-follow-mode="liveHighlight" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">Canlı vurgu</button>
@@ -10569,7 +10570,7 @@ function segDetailHtml(m) {
     <span class="sd-nav">
       <button class="seg-tool" data-seg-nav="prev" title="Önceki bölüm (↑)">↑</button>
       <button class="seg-tool" data-seg-nav="next" title="Sonraki bölüm (↓)">↓</button>
-      <button class="seg-tool play-main ${isPlaying ? 'on' : ''}" data-play-active="1" title="Bu bölümü dinle / duraklat (Boşluk)">${isPlaying ? '⏸' : '▶'} Dinle</button>
+      <button class="seg-tool play-main ${isPlaying ? 'on' : ''}" data-play-active="1" title="Bu bölümü dinle / duraklat (Boşluk)">${isPlaying ? '⏸ Duraklat' : '▶ Bölümü dinle'}</button>
       <button class="seg-tool" data-stop-active="1" title="Durdur ve başa dön" ${canStop ? '' : 'disabled'}>⏹</button>
     </span>
       <!-- KONTROL, DİNLE'NİN YANINDA (v2.196): kullanıcı dinledikten sonra
@@ -11800,6 +11801,11 @@ function playWholeRecording(m) {
   player.playbackRate = m.playbackRate || 1;
   if (!player.paused) {
     player.pause();
+    // v2.542 — Duraklatma durumu TEK KAYNAKTAN: yalnız sesi durdurmak
+    // yetmiyordu; `segPlayback.playing` true kalınca düğmeler "Duraklat"
+    // göstermeye devam ediyordu (çift oynat/duraklat şikâyeti).
+    segPlayback.playing = false;
+    segPlayback.atEnd = false;
     refreshPlayButtons();
     return;
   }
@@ -12872,7 +12878,7 @@ function refreshPlayButtons() {
   document.querySelectorAll('[data-main-play]').forEach((btn) => {
     const id = btn.dataset.mainPlay;
     const playing = segPlayback.materialId === id && segPlayback.playing;
-    btn.textContent = playing ? '⏸ Duraklat' : '▶ Çal';
+    btn.textContent = playing ? '⏸ Duraklat' : '▶ Tüm kayıt';
     btn.classList.toggle('on', playing);
   });
   document.querySelectorAll('.audio-card').forEach((card) => {
@@ -12883,7 +12889,9 @@ function refreshPlayButtons() {
     // Kartta İKİ oynat düğmesi olabilir: başlıktaki ve dar ekran çubuğundaki
     // (v2.165). İkisi de aynı durumu göstermek zorunda.
     card.querySelectorAll('[data-play-active]').forEach((btn) => {
-      btn.textContent = playing ? '⏸ Duraklat' : '▶ Dinle';
+      // Dar ekran çubuğunda yer kazanmak için yalnız ikon; ayrıntıda açık metin.
+      const narrow = btn.classList.contains('narrow-play');
+      btn.textContent = playing ? (narrow ? '⏸' : '⏸ Duraklat') : (narrow ? '▶' : '▶ Bölümü dinle');
       btn.classList.toggle('on', playing);
     });
     if (stop) stop.disabled = !isThis;
@@ -13312,7 +13320,7 @@ function syncSegDetailInPlace(m, idx) {
   const playBtn = detail.querySelector('[data-play-active]');
   if (playBtn) {
     const playing = segPlayback.materialId === m.id && segPlayback.index === idx && segPlayback.playing;
-    const label = playing ? '⏸ Duraklat' : '▶ Dinle';
+    const label = playing ? '⏸ Duraklat' : '▶ Bölümü dinle';
     if (playBtn.textContent.trim() !== label) playBtn.textContent = label;
     playBtn.classList.toggle('on', playing);
   }
@@ -30509,6 +30517,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.542': {
+    title: 'Deşifre oynatma durumu ve dar ekran çubuğu',
+    body:
+      'Deşifre çalışma alanında oynatma durumu artık tek kaynaktan: ana “Tüm kayıt” düğmesiyle duraklatınca alt menüdeki ve ayrıntıdaki düğmeler de “Dinle”ye döner; “Duraklat”ta kalmaz. Düğmeler kapsamı söyler: “Tüm kayıt” (tüm kayıt), “Bölümü dinle” (tek bölüm); telefonda ikon. Telefonda eylem çubuğu tek satıra indi; ayrıntıdaki yinelenen oynat/durdur kaldırıldı. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.541': {
     title: 'Uzun kayıtta bellek ve paket sınırı',
     body:

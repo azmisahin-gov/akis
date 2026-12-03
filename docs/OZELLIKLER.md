@@ -1,10 +1,16 @@
-# Özellikler (v2.541 — mevcut durum)
+# Özellikler (v2.542 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre oynatma durumu ve dar ekran çubuğu (v2.542)
+- **Tek kaynak:** ana duraklatma `segPlayback.playing=false`; tüm oynat düğmeleri tazelenir.
+- **Etiketler:** “Tüm kayıt”, “Bölümü dinle”; telefonda ▶/⏸.
+- **Dar çubuk:** tek satır (▶ ⏹ Kontrol ↑ ↓ ✓ 1/7); ayrıntıdaki yinelenen oynat/durdur gizli.
+- **Test:** akış 70/70; `ui-denetim --kati` 96 hücre 0.
 
 ## Uzun kayıtta bellek ve paket sınırı (v2.541)
 - **WAV:** `wavFormatFromHeader` + `pcmPeaksInto`; 4 MB blok, tam çözme yok.

@@ -5892,3 +5892,22 @@ input[type="radio"] {
   #reportPreview,
   #letterPreview { min-width: 680px; }
 }
+
+/* ============================================================================
+   v2.542 — DEŞİFRE OYNATMA DURUMU VE DAR EKRAN ÇUBUĞU
+   ----------------------------------------------------------------------------
+   ÖLÇÜM (v2.541, 360×800): dar ekran eylem çubuğu iki satır (110 px) ve
+   ayrıntı başlığındaki oynat/durdur düğmeleri çubuktakiyle AYNI işi yapıyordu.
+   KURAL: çubuk tek satır; oynat/durdur yalnız çubukta; ayrıntıda gizli.
+   Düğme etiketleri: "Tüm kayıt" (ana), "Bölümü dinle" (ayrıntı), ikon (çubuk).
+   ============================================================================ */
+@media (max-width: 640px) {
+  #view-audio .narrow-bar { flex-wrap: nowrap; gap: 3px; padding: 4px 6px; }
+  #view-audio .narrow-btn { flex: 0 0 40px; padding: 0; font-size: var(--fs-sm); }
+  #view-audio .narrow-review { flex: 1 1 auto; min-width: 0; }
+  #view-audio .narrow-review > span { display: none; }
+  #view-audio .narrow-review select { width: 100%; min-width: 0; }
+  #view-audio .narrow-pos { flex: 0 0 auto; }
+  #view-audio .sd-head [data-play-active],
+  #view-audio .sd-head [data-stop-active] { display: none; }
+}
