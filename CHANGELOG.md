@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.537.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.538.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.538 — Anlamlı ikonlar ve dokunma ipucu
+
+**KULLANICI NE GÖRECEK:** Alt menüdeki soyut işaretler yerine **anlamlı çizgi ikonlar** var: Özet ızgara, Dosya klasör, Deliller katman, İnceleme ses dalgası, Rapor belge, Süreç rota. İkonlar işletim sistemine göre değişmez; telefonda da görünür. “i” bilgi noktaları **masaüstünde fareyle, telefonda dokunarak** açılır; **Esc** ve dış tıklama kapatır. Bilgi yalnız ipucunda değildir; ekranda yazılıdır. Veri, rapor metni ve üç çıktı değişmedi.
+
+- **Tek kaynak:** yeni `assets/icons.js` (inline SVG, `currentColor`); `views.js` ikon adları.
+- **Ray:** 6 görünüm + 3 araç ikonu SVG; ASCII glif/emoji yok.
+- **İpucu:** `.info-i` tıklama/Esc ile açılır-kapanır; “Rapor kontrolü” ve “Kapsam ve sınırlar” başlığına eklendi.
+- **Test:** akışa 6 ikon/ipucu kontrolü eklendi (**55/55**); `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı (HTML/DOCX/UDF).
 
 ## v2.537 — Gezinme kabuğu
 

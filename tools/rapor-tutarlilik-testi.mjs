@@ -47,7 +47,7 @@ const JSZip = (await import(path.join(ROOT, 'assets/vendor/jszip.min.js'))).defa
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = spec.includes('storage/index.js')
@@ -80,6 +80,7 @@ import * as __viewsMod from '../assets/views.js';
 import * as __commandsMod from '../assets/commands.js';
 import * as __storageMod from '../assets/storage/index.js';
 import * as __platformMod from '../assets/platform/index.js';
+import * as __iconsMod from '../assets/icons.js';
 const sandbox = {
   __schema: __schemaMod,
   __reportModel: __reportModelMod,
@@ -88,6 +89,7 @@ const sandbox = {
   __commands: __commandsMod,
   __storage: __storageMod,
   __platform: __platformMod,
+  __icons: __iconsMod,
   console, document: documentStub, localStorage: localStorageStub,
   window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),

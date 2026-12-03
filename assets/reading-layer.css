@@ -5814,3 +5814,54 @@ input[type="radio"] {
    yan menü içindi; ray alt menüye/56 px yan raya dönüşünce ikonlar da gizli
    kaldı. Etiketler ≤900'de gizli olduğu için menü **boş** görünüyordu. */
 .rail .nav-item .nav-icon { display: block; }
+
+/* ============================================================================
+   v2.538 — İKON SETİ VE DOKUNMA İPUCU
+   ----------------------------------------------------------------------------
+   Ray ikonları `assets/icons.js` içindeki tek çizgi setinden gelir; emoji/ASCII
+   glif yoktur. `.info-i` balonu masaüstünde hover/focus, dokunmada tıklama ile
+   açılır (`.is-open`). Bilgi yalnız ipucunda değildir; ekranda yazılıdır.
+   ============================================================================ */
+.nav-icon svg { width: 18px; height: 18px; display: block; }
+.rail-btn svg { width: 16px; height: 16px; display: block; }
+.info-i.is-open {
+  background: var(--surface-3);
+  border-color: var(--line-2);
+  color: var(--ink);
+}
+.info-i.is-open::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 7px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 280px;
+  white-space: normal;
+  text-align: left;
+  font-size: var(--fs-2xs);
+  line-height: var(--lh-body);
+  padding: 8px 10px;
+  border-radius: 7px;
+  background: var(--ink);
+  color: var(--surface);
+  box-shadow: 0 8px 22px rgba(17, 41, 68, .24);
+  z-index: 70;
+}
+.info-i.is-open::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 2px);
+  transform: translateX(-50%) rotate(45deg);
+  width: 8px;
+  height: 8px;
+  background: var(--ink);
+  z-index: 71;
+}
+[data-theme='dark'] .info-i.is-open::after {
+  background: var(--surface-3);
+  color: var(--ink);
+  border: 1px solid var(--line-2);
+}
+[data-theme='dark'] .info-i.is-open::before { background: var(--surface-3); }

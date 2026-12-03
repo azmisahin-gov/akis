@@ -366,6 +366,23 @@ async function run() {
     await click('#closeLetters');
     await waitFor("!document.querySelector('#lettersDialog[open]')", 5000, 'Yazılar merkezi kapansın');
 
+    // ---- v2.538 — İkon seti ve dokunma ipucu ----------------------------
+    await click('[data-view="case"]');
+    await waitFor("document.body.dataset.view==='case'", 5000, 'ikon: Dosya');
+    await click('[data-case-section="case-sec-7"]');
+    await waitFor("!document.querySelector('[data-case-sec=\"case-sec-7\"]')?.hidden", 5000, 'ikon: Kapsam');
+    check('ray ikonları SVG', await ev("document.querySelectorAll('#railNav .nav-item .nav-icon svg').length === 6"));
+    check('ray ikonlarında metin glif yok', await ev("[...document.querySelectorAll('#railNav .nav-icon')].every((e) => !e.textContent.trim())"));
+    check('ray araç ikonları SVG', await ev("document.querySelectorAll('.rail-bottom .rail-btn svg').length === 3"));
+    const infoSel = '#view-case .info-i[data-tip]';
+    check('bilgi ipucu görünür', await ev(`(() => { const e = [...document.querySelectorAll('${infoSel}')].find((x) => x.getBoundingClientRect().width > 0); return !!e; })()`));
+    await ev(`[...document.querySelectorAll('${infoSel}')].find((x) => x.getBoundingClientRect().width > 0)?.click()`);
+    check('bilgi ipucu tıklamayla açılır', await ev(`!!document.querySelector('#view-case .info-i.is-open')`));
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+    await sleep(200);
+    check('bilgi ipucu Esc ile kapanır', await ev(`!document.querySelector('#view-case .info-i.is-open')`));
+
     // ---- v2.537 — Gezinme kabuğu: hash, geri/ileri, yenileme -------------
     const routeState = () => ev(`(() => ({
       view: document.body.dataset.view,

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.537.**
+yazılır. **Güncel sürüm: v2.538.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.537):** **v2.517–v2.536** tamamlandı; **v2.537 gezinme kabuğu** (2026-12-03):
-> hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; bilinmeyen rota Özet’e düşer.
-> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **49/49**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.538 ikon ve bilgi ipucu dili**.
+> **DURUM (mevcut v2.538):** **v2.517–v2.537** tamamlandı; **v2.538 anlamlı ikonlar ve dokunma ipucu** (2026-12-03):
+> ray/araç ikonları SVG; `.info-i` dokunmada açılır, Esc kapatır.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **55/55**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.539 mobil rapor sunumu**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.538 — Anlamlı ikonlar ve dokunma ipucu (TAMAMLANDI)
+- **İkon seti:** `assets/icons.js`; ray 6 + araç 3 SVG; ASCII glif/emoji yok.
+- **İpucu:** `.info-i` tıklama/Esc; Rapor kontrolü ve Kapsam başlığına eklendi.
+- **Test:** akış 55/55; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.537 — Gezinme kabuğu (TAMAMLANDI)
 - **Rota:** `#/ozet`, `#/dosya/gorev`, `#/deliller`, `#/inceleme/sorular`, `#/rapor/ustyazi`, `#/surec`.

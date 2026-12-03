@@ -165,20 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.537';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.537';
-import { HELP_HTML } from './help-content.js?v=2.537';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.537';
-import { COMMANDS, commandById } from './commands.js?v=2.537';
-import { createStorage } from './storage/index.js?v=2.537';
-import { createPlatform } from './platform/index.js?v=2.537';
+} from './schema.js?v=2.538';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.538';
+import { HELP_HTML } from './help-content.js?v=2.538';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.538';
+import { COMMANDS, commandById } from './commands.js?v=2.538';
+import { createStorage } from './storage/index.js?v=2.538';
+import { createPlatform } from './platform/index.js?v=2.538';
+import { iconSvg } from './icons.js?v=2.538';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.537';
+const APP_VERSION = '2.538';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1603,6 +1604,32 @@ const TAB_ID = 'tab_' + Math.random().toString(36).slice(2) + Date.now().toStrin
 let tabOwner = null;      // null = henüz belirlenmedi
 let tabIsWriter = true;   // bu sekme yazabilir mi
 let tabChannel = null;
+// v2.538 — Bilgi ipucu: masaüstünde hover/focus, dokunmada tıklama.
+// Aynı balon; bilgi yalnız ipucunda değildir. Esc ve dış tıklama kapatır.
+function initInfoTips() {
+  const close = (except) => {
+    document.querySelectorAll('.info-i.is-open').forEach((el) => {
+      if (el === except) return;
+      el.classList.remove('is-open');
+      el.setAttribute('aria-expanded', 'false');
+    });
+  };
+  document.addEventListener('click', (e) => {
+    const tip = e.target && e.target.closest ? e.target.closest('.info-i[data-tip]') : null;
+    if (!tip) {
+      close();
+      return;
+    }
+    const open = !tip.classList.contains('is-open');
+    close();
+    tip.classList.toggle('is-open', open);
+    tip.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') close();
+  });
+}
+
 function initTabGuard() {
   try {
     if (typeof BroadcastChannel === 'undefined') return;
@@ -2414,7 +2441,7 @@ function railButtonHtml(v) {
   return (
     `<button class="nav-item"${navId} data-view="${v.id}" data-command="view.${v.id}"${current}` +
     ` title="${esc(v.title)}" aria-label="${esc(v.label)}">` +
-    `<span class="nav-icon">${v.icon}</span><span class="rail-label">${esc(v.label)}</span>${badge}</button>`
+    `<span class="nav-icon" aria-hidden="true">${iconSvg(v.icon)}</span><span class="rail-label">${esc(v.label)}</span>${badge}</button>`
   );
 }
 // Ray TEK KAYNAKTAN çizilir: etiket, ikon, sıra ve grup `assets/views.js`.
@@ -2433,6 +2460,14 @@ function renderRail() {
     const cap = group === 'guide' ? `<div class="rail-caption" aria-hidden="true">${esc(label)}</div>` : '';
     return `${sep}${cap}<div class="rail-group" role="group" aria-label="${esc(label)}">${items}</div>`;
   }).join('');
+}
+// v2.538 — Alt ray araç düğmeleri de aynı ikon setinden çizilir.
+const RAIL_UTILITY_ICONS = Object.freeze({ settingsBtn: 'settings', helpBtn: 'help', focusModeBtn: 'focus' });
+function renderRailUtilities() {
+  for (const [id, name] of Object.entries(RAIL_UTILITY_ICONS)) {
+    const b = document.getElementById(id);
+    if (b) b.innerHTML = iconSvg(name);
+  }
 }
 const COMMAND_HANDLERS = Object.fromEntries(
   COMMANDS.filter((c) => c.view).map((c) => [c.id, () => switchView(c.view)])
@@ -3616,7 +3651,7 @@ function deliveryPanelHtml(c) {
     kpi('Rapor tarihi', info.reportDate ? niceDate(info.reportDate) : '—', 'Raporun tarihi (varsayılan bugün)') +
     kpi('Dosya açılışı', created, 'Dosyanın bu uygulamada açıldığı tarih') +
     `</div>` +
-    `<div class="dl-check"><span class="dl-check-title">Rapor kontrolü</span>` +
+    `<div class="dl-check"><span class="dl-check-title">Rapor kontrolü<span class="info-i" tabindex="0" role="button" aria-expanded="false" aria-label="Kontrol önem dereceleri" data-tip="Engelleyen: çıktıyı durdurur; giderilmeden UDF/DOCX üretilmez. Uzman: bilirkişinin karar vermesi gerekir. Öneri: düzeltme önerisidir; çıktıyı durdurmaz.">i</span></span>` +
     `<span class="dl-check-chip${sum.blocking ? ' is-blocking' : ''}">Engelleyen ${sum.blocking}</span>` +
     `<span class="dl-check-chip">Uzman ${sum.expert}</span>` +
     `<span class="dl-check-chip">Öneri ${sum.advisory}</span>` +
@@ -4096,7 +4131,7 @@ function scopePanelHtml(c) {
     `<div class="scope-letters-link"><button type="button" class="mini-button" data-letters-open="1" title="Kapsam yazıları, ön envanter ve Bakanlık yazıları">📄 Yazılar (kapsam + Bakanlık)…</button>` +
     `<small class="scope-letter-rec">Kapsam yazıları, ön envanter ve 7 Bakanlık yazısı tek yerde.</small></div>`;
   return (
-    `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
+    `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar<span class="info-i" tabindex="0" role="button" aria-expanded="false" aria-label="Kapsam açıklaması" data-tip="Kapsam paragrafı görevlendirme metninden gelir ve rapora otomatik girer. Görüntü/resim analizi yapılmış gibi yazılmaz; 56.12 ses deşifresi kapsamıdır.">i</span></h3></div>` +
     `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
     `<p class="scope-lead">Bu dosya <b>56.12</b> kapsamında ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü/resim içerik incelemesi yapılmaz.</p>` +
     `<div class="scope-chips">${chips}</div>` +
@@ -30216,6 +30251,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.538': {
+    title: 'Anlamlı ikonlar ve dokunma ipucu',
+    body:
+      'Ray ve alt menü artık anlamlı çizgi ikonlar kullanır: Özet ızgara, Dosya klasör, Deliller katman, İnceleme ses dalgası, Rapor belge, Süreç rota. Eski ASCII glifler (▦ ▤ ◖ ☷ ▧ ◈) ve emoji kalktı; ikonlar işletim sistemine göre değişmez. “i” bilgi noktaları masaüstünde fareyle, telefonda dokunarak açılır; Esc ve dış tıklama kapatır. Bilgi yalnız ipucunda değildir; ekranda yazılıdır. Dosya verisi, rapor metni ve üç çıktı değişmez.'
+  },
   '2.537': {
     title: 'Gezinme kabuğu',
     body:
@@ -31039,6 +31079,7 @@ async function init() {
   applyTheme();
   // v2.500 — ray TEK KAYNAKTAN çizilir (assets/views.js); statik düğmeler yedek.
   renderRail();
+  renderRailUtilities();
   // v2.73: durum IndexedDB'den okunur (async). Bitmeden çizmek boş ekran
   // gösterirdi; bu yüzden beklenir.
   await loadState();
@@ -31048,6 +31089,7 @@ async function init() {
   populateQuestionsForm();
   renderOverview();
   setupEvents();
+  initInfoTips();
   renderObsHelp();
   renderQueue();
   // v2.537 — Adres çubuğu/derin bağlantı, olaylar bağlandıktan SONRA uygulanır.
