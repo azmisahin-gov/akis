@@ -1,10 +1,17 @@
-# Özellikler (v2.539 — mevcut durum)
+# Özellikler (v2.540 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Çevrimdışı, kalıcı depolama ve dinleme oturumu (v2.540)
+- **PWA:** `manifest.json` + 192/512 ikon + `service-worker.js`; çevrimdışı açılış.
+- **Kalıcılık:** `navigator.storage.persist()`; depolama panelinde açık/kapalı.
+- **Dinleme:** Wake Lock + Media Session; play/pause/seek/stop.
+- **Sınır:** veri/rapor/üç çıktı değişmez; SW sürümü APP_VERSION ile artar.
+- **Test:** akış 63/63; `ui-denetim --kati` 96 hücre 0.
 
 ## Mobil rapor sunumu (v2.539)
 - **A4:** telefonda 680 px taban; kâğıt yatay kaydırılır, sıkışmaz.

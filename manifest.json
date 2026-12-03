@@ -1,0 +1,32 @@
+{
+  "name": "AKİS — Adli Konuşma İnceleme Sistemi",
+  "short_name": "AKİS",
+  "description": "Ses kayıtlarını metne dönüştürme, uzman kontrolü ve bilirkişi raporu. Veri tarayıcıda kalır.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6f9",
+  "theme_color": "#14283f",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.540
+# Yeni Oturum Talimatı — v2.541
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-03):** v2.517–v2.539 tamamlandı. Sıradaki **aday**: **v2.540 — çevrimdışı/kalıcılık**.
-> Kullanıcı v2.540 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-03):** v2.517–v2.540 tamamlandı. Sıradaki **aday**: **v2.541 — bellek/akış**.
+> Kullanıcı v2.541 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -24,13 +24,13 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3562 birim + 590 şema** yeşil; akış **57/57**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.539**.
+Beklenen: **3562 birim + 590 şema** yeşil; akış **63/63**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.540**.
 
-## 3. v2.540 kapsamı (onaya tabi)
+## 3. v2.541 kapsamı (onaya tabi)
 
-- **Çevrimdışı/PWA:** service worker + manifest; kurulabilir, ağsız açılır.
-- **Kalıcılık:** `navigator.storage.persist()`; dışa aktarma uyarısı; iOS site verisi riski.
-- **Dinleme:** Wake Lock / Media Session; ekran kilidinde oturum sürer. Kabul: ağsız açılış, kalıcı depolama, kilit sonrası devam.
+- **Dalga formu:** tüm dosyayı çözmek yerine parçalı/akışlı tepe hesaplama.
+- **Paket:** `JSZip.loadAsync` yerine akışlı/parça parça okuma veya boyut uyarısı.
+- **Kabul:** 1 saatlik 44,1 kHz stereo kayıt telefonda sekme çökertmeden açılır; çok GB’lık paket belleğe tamamı alınmadan açılır.
 - **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
 
 ## 4. Değişmezler
@@ -42,7 +42,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **57/57**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.539’da kapanan işler
+## 5. v2.520–v2.540’da kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -61,6 +61,7 @@ Beklenen: **3562 birim + 590 şema** yeşil; akış **57/57**; `akis-denetimi --
 - **Gezinme kabuğu (v2.537):** hash rotası, geri/ileri, derin bağlantı, yenilemede yer; akış 49/49.
 - **İkon + ipucu (v2.538):** `assets/icons.js` SVG set; `.info-i` dokunmada açılır; akış 55/55.
 - **Mobil rapor (v2.539):** A4 yatay kaydırılır; sıkışmaz; akış 57/57.
+- **Çevrimdışı (v2.540):** PWA + SW, persist, Wake Lock/Media Session; akış 63/63.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 39 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

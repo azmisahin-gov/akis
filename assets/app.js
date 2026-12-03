@@ -165,21 +165,21 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.539';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.539';
-import { HELP_HTML } from './help-content.js?v=2.539';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.539';
-import { COMMANDS, commandById } from './commands.js?v=2.539';
-import { createStorage } from './storage/index.js?v=2.539';
-import { createPlatform } from './platform/index.js?v=2.539';
-import { iconSvg } from './icons.js?v=2.539';
+} from './schema.js?v=2.540';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.540';
+import { HELP_HTML } from './help-content.js?v=2.540';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.540';
+import { COMMANDS, commandById } from './commands.js?v=2.540';
+import { createStorage } from './storage/index.js?v=2.540';
+import { createPlatform } from './platform/index.js?v=2.540';
+import { iconSvg } from './icons.js?v=2.540';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.539';
+const APP_VERSION = '2.540';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1340,6 +1340,8 @@ window.__akisIdle = function () {
 // `usage` tarayıcının tahminidir ve IndexedDB'nin geri kazanmadığı eski
 // yazma kopyalarını da içerir. İkisi ayrı gösterilir (v2.517).
 let usageInfo = { usage: 0, quota: 0, modelBytes: 0, dataBytes: 0 };
+// v2.540 — Kalıcı depolama durumu (Ayarlar → Depolama'da gösterilir).
+let persistInfo = { supported: false, granted: false, checked: false };
 let persistPending = false;
 let persistChain = Promise.resolve();
 // Dava verisini değiştiren HER yazma `updatedAt`'i tazeler (v2.95).
@@ -1627,6 +1629,107 @@ function initInfoTips() {
   });
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') close();
+  });
+}
+
+// v2.540 — Çevrimdışı kabuk, kalıcı depolama, dinleme oturumu.
+function initServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  if (!/^https?:$/.test(location.protocol)) return;
+  navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+}
+async function initPersistentStorage() {
+  persistInfo.supported = !!(navigator.storage && navigator.storage.persist);
+  if (!persistInfo.supported) {
+    persistInfo.checked = true;
+    return;
+  }
+  try {
+    persistInfo.granted = await navigator.storage.persist();
+  } catch (e) {
+    persistInfo.granted = false;
+  }
+  persistInfo.checked = true;
+  try {
+    renderStorageDataSummary();
+  } catch (e) {}
+}
+let wakeLock = null;
+let wakeWanted = false;
+function anyAudioPlaying() {
+  return [...document.querySelectorAll('audio')].some((a) => !a.paused && !a.ended && a.currentTime > 0);
+}
+async function requestWakeLock() {
+  if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return;
+  try {
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeWanted = true;
+    wakeLock.addEventListener('release', () => {
+      wakeLock = null;
+    });
+  } catch (e) {}
+}
+async function releaseWakeLock() {
+  wakeWanted = false;
+  try {
+    if (wakeLock) await wakeLock.release();
+  } catch (e) {}
+  wakeLock = null;
+}
+function materialFromAudio(el) {
+  const m = /^player-(.+)$/.exec(el.id || '');
+  if (!m) return null;
+  const c = currentCase();
+  return (c && (c.materials || []).find((x) => x.id === m[1])) || null;
+}
+function updateMediaSession(el, playing) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    if (playing && 'MediaMetadata' in window) {
+      const mat = materialFromAudio(el);
+      const c = currentCase();
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: mat ? mat.name : 'Ses kaydı',
+        artist: c ? c.court || c.fileNo || 'AKİS' : 'AKİS',
+        album: c && c.fileNo ? `Dosya ${c.fileNo}` : ''
+      });
+      const seek = (delta) => {
+        if (!el.duration) return;
+        el.currentTime = Math.min(Math.max(0, el.currentTime + delta), el.duration);
+      };
+      navigator.mediaSession.setActionHandler('play', () => el.play().catch(() => {}));
+      navigator.mediaSession.setActionHandler('pause', () => el.pause());
+      navigator.mediaSession.setActionHandler('seekbackward', (d) => seek(-(d.seekOffset || 10)));
+      navigator.mediaSession.setActionHandler('seekforward', (d) => seek(d.seekOffset || 10));
+      navigator.mediaSession.setActionHandler('stop', () => {
+        el.pause();
+        el.currentTime = 0;
+      });
+    }
+    navigator.mediaSession.playbackState = playing ? 'playing' : 'paused';
+  } catch (e) {}
+}
+function initMediaSession() {
+  document.addEventListener(
+    'play',
+    (e) => {
+      if (!e.target || e.target.tagName !== 'AUDIO') return;
+      updateMediaSession(e.target, true);
+      requestWakeLock();
+    },
+    true
+  );
+  const stop = (e) => {
+    if (!e.target || e.target.tagName !== 'AUDIO') return;
+    updateMediaSession(e.target, anyAudioPlaying());
+    setTimeout(() => {
+      if (!anyAudioPlaying()) releaseWakeLock();
+    }, 400);
+  };
+  document.addEventListener('pause', stop, true);
+  document.addEventListener('ended', stop, true);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && wakeWanted && anyAudioPlaying()) requestWakeLock();
   });
 }
 
@@ -29868,9 +29971,17 @@ function renderStorageDataSummary() {
   const mats = cases.reduce((n, c) => n + (c.materials || []).length, 0);
   const actual = usageInfo.dataBytes || measureDataBytes(appState);
   const browser = Math.max(0, (usageInfo.usage || 0) - (usageInfo.modelBytes || 0));
+  const persistLine = !persistInfo.checked
+    ? 'Kalıcı depolama: denetleniyor…'
+    : !persistInfo.supported
+      ? 'Kalıcı depolama: bu tarayıcıda yok.'
+      : persistInfo.granted
+        ? 'Kalıcı depolama: <b>açık</b>.'
+        : 'Kalıcı depolama: <b>kapalı</b> — tarayıcı yer açmak için silebilir; düzenli paket oluşturun.';
   el.innerHTML =
     `Dosya verisi (ölçülen): <b>${fmtBytes(actual)}</b> · ${cases.length} dosya · ${mats} ses` +
-    `<br><small>Tarayıcı depolama tahmini: ${fmtBytes(browser)}. Fark, IndexedDB’nin geri kazanmadığı eski yazma kopyalarıdır; <b>elle silinecek kayıt yoktur</b>.</small>`;
+    `<br><small>Tarayıcı depolama tahmini: ${fmtBytes(browser)}. Fark, IndexedDB’nin geri kazanmadığı eski yazma kopyalarıdır; <b>elle silinecek kayıt yoktur</b>.</small>` +
+    `<br><small>${persistLine}</small>`;
 }
 async function refreshStorage() {
   renderStorageDataSummary();
@@ -30251,6 +30362,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.540': {
+    title: 'Çevrimdışı, kalıcı depolama ve dinleme oturumu',
+    body:
+      'Uygulama artık çevrimdışı açılabilir ve telefona kurulabilir: service worker uygulama kabuğunu önbelleğe alır; ağ yokken de dosya açılır (tarayıcı verisi yerinde kalır). Kalıcı depolama izni istenir; Ayarlar → Depolama’da “açık/kapalı” görünür. Ses çalarken ekran kilidi isteği (Wake Lock) ve kilit ekranı medya kontrolleri (Media Session) devreye girer. Veri, rapor metni ve üç çıktı değişmez.'
+  },
   '2.539': {
     title: 'Mobil rapor sunumu',
     body:
@@ -31095,6 +31211,9 @@ async function init() {
   renderOverview();
   setupEvents();
   initInfoTips();
+  initServiceWorker();
+  initPersistentStorage();
+  initMediaSession();
   renderObsHelp();
   renderQueue();
   // v2.537 — Adres çubuğu/derin bağlantı, olaylar bağlandıktan SONRA uygulanır.

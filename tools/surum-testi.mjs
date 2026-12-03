@@ -96,7 +96,7 @@ if (helpMatch) {
   }
 }
 // 2b-4) v2.500 — görünüm ve komut kaydı modülleri de sürümlenir.
-for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/index.js']) {
+for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/index.js', 'icons.js']) {
   const re = new RegExp(`from\\s+'\\./${mod.replace('.', '\\.')}([^']*)'`);
   const m = appSrc.match(re);
   check(`app.js ${mod} import satırı bulundu`, !!m, m ? m[0] : 'bulunamadı');
@@ -108,6 +108,23 @@ for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/inde
     }
   }
 }
+
+// 2b-5) v2.540 — service worker ve manifest sürümle birlikte artar.
+const swSrc = read('service-worker.js');
+const swVersion = (swSrc.match(/const VERSION = '([^']+)'/) || [])[1];
+check('service-worker.js VERSION bulundu', !!swVersion, swVersion || 'yok');
+check('service-worker VERSION = APP_VERSION', swVersion === version, `SW=${swVersion} · APP=${version}`);
+check('service-worker önbelleği sürümden türetilir', /const CACHE = `akis-\$\{VERSION\}`/.test(swSrc));
+try {
+  const manifest = JSON.parse(read('manifest.json'));
+  check('manifest adı var', !!manifest.name && !!manifest.short_name, manifest.short_name || '');
+  check('manifest start_url göreli', manifest.start_url === './index.html', manifest.start_url || '');
+  const sizes = (manifest.icons || []).map((i) => i.sizes);
+  check('manifest 192/512 ikon taşır', sizes.includes('192x192') && sizes.includes('512x512'), sizes.join(','));
+} catch (e) {
+  check('manifest.json okunur', false, e.message);
+}
+check('index.html manifest bağlar', /rel="manifest"/.test(indexHtml));
 
 // 2c) KENDİ KENDİNE GÜNCELLEME (v2.118): version.json + bootstrap.
 // NEDEN: GitHub Pages HER dosyaya `cache-control: max-age=600` verir —

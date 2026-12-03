@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.539.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.540.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.540 — Çevrimdışı, kalıcı depolama ve dinleme oturumu
+
+**KULLANICI NE GÖRECEK:** Uygulama artık **çevrimdışı açılır** ve telefona **kurulabilir**. Service worker uygulama kabuğunu önbelleğe alır; ağ yokken de dosya açılır (tarayıcı verisi yerinde kalır). **Kalıcı depolama izni** istenir; Ayarlar → Depolama’da “açık/kapalı” görünür. Ses çalarken **ekran kilidi isteği (Wake Lock)** ve **kilit ekranı medya kontrolleri (Media Session)** devreye girer. Veri, rapor metni ve üç çıktı değişmez.
+
+- **PWA:** `manifest.json`, `assets/icon-192.png`, `assets/icon-512.png`, `service-worker.js`; gezinme/`version.json` ağ öncelikli, statik varlıklar önbellek öncelikli.
+- **Kalıcılık:** `navigator.storage.persist()`; depolama panelinde durum satırı.
+- **Dinleme:** `wakeLock` + `mediaSession`; play/pause/seek/stop; ekran kilidinde oturum sürer.
+- **Test:** akış **63/63** (PWA, SW, çevrimdışı açılış ve rota dâhil); `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `assets/schema.js`, rapor metinleri, üç çıktı (HTML/DOCX/UDF).
 
 ## v2.539 — Mobil rapor sunumu
 

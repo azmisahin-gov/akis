@@ -435,6 +435,25 @@ async function run() {
     await sleep(700);
     check('mobil rapor: A4 yatay kaydırılır', await ev("(() => { const w=document.querySelector('#reportPageWindow'); const t=document.querySelector('#reportPrintChrome'); return !!w && !!t && t.getBoundingClientRect().width >= 600 && w.scrollWidth > w.clientWidth; })()"));
     check('mobil rapor: yatay kaydırma ipucu görünür', await ev("(() => { const e=document.querySelector('.report-mobile-note'); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()"));
+
+    // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
+    check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
+    check('kalıcı depolama API var', await ev("!!(navigator.storage && navigator.storage.persist)"));
+    check('medya oturumu API var', await ev("'mediaSession' in navigator"));
+    await ev('navigator.serviceWorker.ready.then(() => true)');
+    if (!(await ev('!!navigator.serviceWorker.controller'))) {
+      await send('Page.reload');
+      await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 15000, 'SW denetimi için yeniden yükleme');
+      await sleep(600);
+    }
+    check('service worker sayfayı denetliyor', await ev('!!navigator.serviceWorker.controller'));
+    await send('Network.enable');
+    await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await send('Page.reload');
+    await waitFor("document.readyState==='complete' && !!document.querySelector('#railNav .nav-item')", 15000, 'çevrimdışı açılış');
+    check('çevrimdışı: uygulama açılır', await ev("!!document.querySelector('#railNav .nav-item')"));
+    check('çevrimdışı: rota korunur', (await ev('location.hash')) === '#/rapor/rapor');
+    await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   } finally {
     cleanup();
   }

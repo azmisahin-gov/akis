@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.539.**
+yazılır. **Güncel sürüm: v2.540.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.539):** **v2.517–v2.538** tamamlandı; **v2.539 mobil rapor sunumu** (2026-12-03):
-> A4 kâğıdı telefonda yatay kaydırılır; sıkıştırma yok; UDF/DOCX/PDF yolu yazılı.
-> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **57/57**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.540 çevrimdışı/kalıcılık/dinleme oturumu** (ayrı karar).
+> **DURUM (mevcut v2.540):** **v2.517–v2.539** tamamlandı; **v2.540 çevrimdışı/kalıcılık/dinleme** (2026-12-03):
+> PWA + service worker, `storage.persist()`, Wake Lock/Media Session; çevrimdışı açılış.
+> UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **63/63**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.541 bellek/akış** (parçalı dalga formu, akışlı paket açma).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.540 — Çevrimdışı, kalıcı depolama ve dinleme oturumu (TAMAMLANDI)
+- **PWA:** manifest + ikonlar + service worker; çevrimdışı kabuk.
+- **Kalıcılık:** `storage.persist()`; depolama panelinde durum.
+- **Dinleme:** Wake Lock + Media Session; kilit ekranı kontrolleri.
+- **Test:** akış 63/63; `ui-denetim --kati` 96 hücre 0.
+- **Değişmeyen:** `schema.js`, rapor metinleri, üç çıktı.
 
 ## v2.539 — Mobil rapor sunumu (TAMAMLANDI)
 - **Kâğıt:** mobilde 680 px taban; `#reportPageWindow` yatay kayar.
