@@ -193,7 +193,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9753,8 +9753,11 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('auditLog kaydı', c.auditLog.some((r) => r.event === 'Kapsam yazısı oluşturuldu' && r.kind === 'clarify'), true);
   c.assignmentScope = 'Flash bellek içindeki ses ve görüntü kayıtlarının çözümü.';
   const html = T.scopePanelHtml(c);
-  eq('kartta önizle düğmesi', /data-scope-letter-preview="clarify"/.test(html), true);
-  eq('kartta kayıt metni', /Son oluşturma:/.test(html), true);
+  eq('kartta yazılar merkezi bağlantısı', /data-letters-open/.test(html), true);
+  const hub = T.lettersHubHtml(c);
+  eq('merkezde kapsam önizlemesi', /data-hub-scope-preview="clarify"/.test(hub), true);
+  eq('merkezde kayıt metni', /Son oluşturma:/.test(hub), true);
+  eq('merkezde yedi Bakanlık yazısı', (hub.match(/data-compliance-open=/g) || []).length, 7);
 }
 // [220] v2.494 — Ön envanter / tespit tutanağı.
 {

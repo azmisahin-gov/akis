@@ -36,7 +36,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.533'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.534'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -109,16 +109,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.533">
-  <link rel="stylesheet" href="assets/app.css?v=2.533">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.534">
+  <link rel="stylesheet" href="assets/app.css?v=2.534">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.533">
+  <link rel="stylesheet" href="assets/shell.css?v=2.534">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.533">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.534">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.533"></script>
+  <script type="module" src="assets/app.js?v=2.534"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -245,7 +245,7 @@
       </section>
 
       <section class="view" id="view-case">
-        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2 id="casePageTitle">Dosya bilgileri ve görevlendirme</h2><p id="casePageLead">Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="panel-head-actions"><button type="button" class="button button-light button-small" id="notebookBtn" title="Dosya notları (Alt+N) — rapora girmez" aria-label="Dosya notları">📝 Dosya notları<span class="nb-count" id="notebookCount" hidden></span></button><span class="subtle-pill" id="casePageStatus">—</span><button type="button" class="button button-primary button-small" id="caseSaveNextBtn" hidden>Kaydet ve devam et</button></span></div>
+        <div class="section-intro"><div><div class="eyebrow">DOSYA</div><h2 id="casePageTitle">Dosya bilgileri ve görevlendirme</h2><p id="casePageLead">Künye, taraflar, görevlendirme, kapsam ve fizikî dosya bu sayfada düzenlenir; değişiklikler otomatik kaydedilir.</p></div><span class="panel-head-actions"><button type="button" class="button button-light button-small" id="lettersBtn" title="Kapsam yazıları, ön envanter ve Bakanlık yazıları — tek yerde" aria-label="Yazılar">📄 Yazılar</button><button type="button" class="button button-light button-small" id="notebookBtn" title="Dosya notları (Alt+N) — rapora girmez" aria-label="Dosya notları">📝 Dosya notları<span class="nb-count" id="notebookCount" hidden></span></button><span class="subtle-pill" id="casePageStatus">—</span><button type="button" class="button button-primary button-small" id="caseSaveNextBtn" hidden>Kaydet ve devam et</button></span></div>
         <div id="casePageBody"></div>
       </section>
       <section class="view" id="view-evidence">

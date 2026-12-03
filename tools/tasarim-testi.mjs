@@ -1736,7 +1736,7 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kapsam görüntü analizi iddiası yok', !/görüntü incelendi|video incelendi/i.test(appJs));
   check('kapsam tablosu kendi içinde sarar', /\.scope-table/.test(layer) && /\.scope-quote/.test(layer));
   // v2.491 — Kapsam yazıları (UDF/DOCX).
-  check('kapsam yazıları düğmeleri', /data-scope-letter="\$\{kind\}"/.test(appJs) && /lb\('clarify', 'udf'/.test(appJs) && /lb\('outOfScope', 'udf'/.test(appJs));
+  check('kapsam yazıları merkezde', /data-hub-scope="\$\{kind\}"/.test(appJs) && /data-hub-scope-preview="\$\{kind\}"/.test(appJs));
   check('kapsam yazıları UDF/DOCX üretir', /docxDocument\(\{ case: temp, letter: true/.test(appJs) && /udfDocument\(\{ case: temp, letter: true/.test(appJs));
   check('kapsam yazısında ek başlığı yok', /m\.annexes\.length === 0/.test(appJs));
   // v2.492 — Risk/mevzuat notları.
@@ -1744,10 +1744,10 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('kapsam risk notları yardımda', /Risk ve mevzuat/.test(appJs) && /bir hafta/.test(appJs));
   // v2.493 — Kapsam yazısı önizleme ve kayıt.
   check('kapsam yazısı önizleme penceresi', /id="scopeLetterPreviewDialog"/.test(html) && /id="scopeLetterPreviewBody"/.test(html) && /function openScopeLetterPreview/.test(appJs));
-  check('kapsam yazısı önizle düğmesi', /data-scope-letter-preview=/.test(appJs) && /\.scope-letter-preview/.test(layer));
+  check('kapsam yazısı önizle düğmesi', /data-hub-scope-preview=/.test(appJs) && /\.scope-letter-preview/.test(layer));
   check('kapsam yazısı kaydı', /addScopeLetterRecord/.test(appJs) && /scopeLetterRecordText/.test(appJs) && /\.scope-letter-rec/.test(layer));
   // v2.494 — Ön envanter / tespit tutanağı.
-  check('ön envanter düğmesi ve modeli', /data-scope-doc="preInventory"/.test(appJs) && /function preInventoryModel/.test(appJs) && /function generatePreInventory/.test(appJs));
+  check('ön envanter düğmesi ve modeli', /data-hub-pre-format/.test(appJs) && /function preInventoryModel/.test(appJs) && /function generatePreInventory/.test(appJs));
   check('ön envanter UDF/DOCX üretir', /preInventoryDocxXml/.test(appJs) && /preInventory: true/.test(appJs));
   check('ön envanter rapor değildir', /bilirkişi raporu değildir/i.test(appJs));
   check('kayıt cihazı/tarihi ayrı alan', /data-origin-key="recordingDevice"/.test(appJs) && /data-origin-key="recordingAt"/.test(appJs));

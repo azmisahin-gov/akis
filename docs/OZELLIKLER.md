@@ -1,10 +1,16 @@
-# Özellikler (v2.533 — mevcut durum)
+# Özellikler (v2.534 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yazılar merkezi (v2.534)
+- **Tek merkez:** Dosya başlığındaki “📄 Yazılar” — 2 kapsam yazısı + 1 ön envanter + 7 Bakanlık yazısı.
+- **Satır:** ad, açıklama, son oluşturma; Önizle/UDF/DOCX; Bakanlık yazıları için Doldur.
+- **Kapsam kartı:** kapalı ayrıntılar kaldırıldı; tek “Yazılar…” bağlantısı.
+- **Test:** 3562 birim + 590 şema; akış 39/39; `ui-denetim --kati` 64 hücre 0.
 
 ## Kalan usul yazıları (v2.533)
 - **Bakanlık yazıları 7:** süre uzatım, ek rapor, önceki rapor çelişkisi, uzman görüşü + görevlendirme/kapsam/soru, UYAP erişim, eksik belge.

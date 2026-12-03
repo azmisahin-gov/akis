@@ -1,6 +1,6 @@
 # UI Denetimi — Web Sürümü
 
-> **Durum:** **v2.533 yedi Bakanlık yazısı kapısı kapandı.** Ölçüm açık ve koyu
+> **Durum:** **v2.534 Yazılar merkezi kapısı kapandı.** Ölçüm açık ve koyu
 > temada ayrı ayrı yapılır: dolu dosyada 6 görünüm × 4 genişlik × 2 tema = **48 hücre**,
 > S0’da **8**, taslakta **8** hücre → toplam **64 hücrede 0 bulgu** (E:0, U:0, İ:0).
 > Üst şerit dört genişlikte **60 px**, durum çubuğu **25–34 px** (tek satır).
@@ -278,3 +278,10 @@ Gerçek Chromium ölçümü statik aracın yerine geçmez; her sürümde en az
 - **Liste:** mükerrer satırı gizlenir; “Aynı SHA-256 taşıyan dosya” bilgi kutusu ve “N mükerrer” etiketi.
 - **Eski kayıt:** boş mükerrerler otomatik birleşir; bölümlü kopyanın bölümleri boş birincile taşınır; dolu birincilde kopya gizli korunur ve raporda tekrarlanmaz.
 - **Rapor:** aynı SHA-256 tablosu iki dosya adını taşır; HTML/DOCX/UDF aynı.
+
+## 17. v2.534 — Yazılar merkezi
+
+- **Giriş:** Dosya başlığındaki “📄 Yazılar” ve Kapsam kartındaki “Yazılar…” bağlantısı.
+- **İçerik:** 2 kapsam yazısı + 1 ön envanter + 7 Bakanlık yazısı = 10 satır; durum + Önizle/UDF/DOCX.
+- **Bakanlık yazıları:** “Doldur” alanları açar; eksik alan denetimi korunur.
+- **Kapsam kartı:** kapalı yazı ayrıntıları kaldırıldı; kart kısaldı.

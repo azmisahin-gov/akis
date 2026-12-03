@@ -165,20 +165,20 @@ import {
   emptyCompliance,
   normalizeCompliance,
   complianceHasData
-} from './schema.js?v=2.533';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.533';
-import { HELP_HTML } from './help-content.js?v=2.533';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.533';
-import { COMMANDS, commandById } from './commands.js?v=2.533';
-import { createStorage } from './storage/index.js?v=2.533';
-import { createPlatform } from './platform/index.js?v=2.533';
+} from './schema.js?v=2.534';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.534';
+import { HELP_HTML } from './help-content.js?v=2.534';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.534';
+import { COMMANDS, commandById } from './commands.js?v=2.534';
+import { createStorage } from './storage/index.js?v=2.534';
+import { createPlatform } from './platform/index.js?v=2.534';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.533';
+const APP_VERSION = '2.534';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3984,23 +3984,9 @@ function scopePanelHtml(c) {
     `<table class="scope-table"><thead><tr><th scope="col">İş</th><th scope="col">56.12</th><th scope="col">56.11</th><th scope="col">18.06</th></tr></thead><tbody>` +
     SCOPE_LIMIT_ROWS.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join('') +
     `</tbody></table>`;
-  const lb = (kind, fmt, label) =>
-    `<button type="button" class="mini-button" data-scope-letter="${kind}" data-scope-letter-format="${fmt}" title="Mahkemeye sunulacak kapsam yazısını ${label} olarak indir">${label}</button>`;
-  const lprev = (kind) =>
-    `<button type="button" class="mini-button" data-scope-letter-preview="${kind}" title="Yazıyı indirmeden önce ekranda gör">Önizle</button>`;
-  const lrec = (kind) => `<small class="scope-letter-rec">${esc(scopeLetterRecordText(c, kind))}</small>`;
-  const db = (fmt) =>
-    `<button type="button" class="mini-button" data-scope-doc="preInventory" data-scope-doc-format="${fmt}" title="Ön envanter / tespit tutanağını ${fmt.toUpperCase()} olarak indir">${fmt.toUpperCase()}</button>`;
-  const letters =
-    `<details class="scope-letters"><summary>Kapsam yazıları (mahkemeye)</summary>` +
-    `<div class="scope-letter-row"><b>Kapsam netleştirme talebi</b><span>${lprev('clarify')}${lb('clarify', 'udf', 'UDF')}${lb('clarify', 'docx', 'DOCX')}</span>${lrec('clarify')}</div>` +
-    `<div class="scope-letter-row"><b>Kapsam dışı bildirim ve uzman talebi</b><span>${lprev('outOfScope')}${lb('outOfScope', 'udf', 'UDF')}${lb('outOfScope', 'docx', 'DOCX')}</span>${lrec('outOfScope')}</div>` +
-    `<div class="scope-letter-row"><b>Ön envanter / tespit tutanağı</b><span><button type="button" class="mini-button" data-scope-doc-preview="preInventory" title="Belgeyi indirmeden önce ekranda gör">Önizle</button>${db('udf')}${db('docx')}</span>${lrec('preInventory')}</div>` +
-    `<p class="scope-panel-note">Bu yazılar rapora girmez; mahkemeye ayrı belge olarak sunulur. Görevlendirme metni yazıya aynen girer; yazı hukuki görüş değildir. <b>Ön envanter / tespit tutanağı bilirkişi raporu değildir;</b> yalnız dosya envanteri ve yönlendirme önerisidir.</p></details>`;
-  const compliance =
-    `<details class="scope-letters"><summary>Bakanlık yazıları (mahkemeye)</summary>` +
-    `<p class="drawer-note">Süre uzatım talebi, ek rapor, önceki rapor çelişkisi ve uzman görüşü değerlendirmesi. Ayrı belge; rapora girmez, hukuki nitelendirme içermez.</p>` +
-    `<button type="button" class="mini-button" data-compliance-open="1">Yazıları aç…</button></details>`;
+  const lettersLink =
+    `<div class="scope-letters-link"><button type="button" class="mini-button" data-letters-open="1" title="Kapsam yazıları, ön envanter ve Bakanlık yazıları">📄 Yazılar (kapsam + Bakanlık)…</button>` +
+    `<small class="scope-letter-rec">Kapsam yazıları, ön envanter ve 7 Bakanlık yazısı tek yerde.</small></div>`;
   return (
     `<div class="panel-heading"><div><div class="eyebrow">KAPSAM</div><h3>Kapsam ve sınırlar</h3></div>` +
     `<button type="button" class="mini-button" data-scope-edit="1" title="Görevlendirme kapsamını düzenle">✎ Düzenle</button></div>` +
@@ -4011,8 +3997,7 @@ function scopePanelHtml(c) {
     risk +
     `<details class="scope-limits"><summary>Sınırlar: 56.12 · 56.11 · 18.06</summary>${table}` +
     `<p class="scope-panel-note">Bu tablo çalışma rehberidir; rapora girmez. Rapora yalnız kapsam paragrafı ve “İncelenmeyen dosyalar” tablosu girer.</p></details>` +
-    letters +
-    compliance +
+    lettersLink +
     `<p class="scope-panel-note">Kapsam paragrafı rapora otomatik girer; görüntü/resim analizi yapılmış gibi yazılmaz.</p>`
   );
 }
@@ -4416,6 +4401,75 @@ async function generateComplianceLetter(kind, format) {
     showToast(format === 'docx' ? 'Bakanlık yazısı Word kopyası oluşturuldu.' : 'Bakanlık yazısı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.');
   } catch (e) {
     showToast('Yazı oluşturulamadı: ' + (e && e.message ? e.message : e), true);
+  }
+}
+
+// v2.534 — YAZILAR MERKEZİ: kapsam yazıları, ön envanter ve Bakanlık
+// yazıları tek listede. Amaç, bilirkişinin aradığı yazıyı Dosya → Kapsam
+// içindeki kapalı bölümlerde aramaması; durum ve indirme tek yerde.
+function lettersHubHtml(c) {
+  const scopeRows = [
+    ['clarify', 'Kapsam netleştirme talebi', 'Görevlendirme kapsamı, sınırları ve soruların yazılı bildirilmesi'],
+    ['outOfScope', 'Kapsam dışı bildirim ve uzman talebi', '56.12 dışındaki işler için mercie bildirim']
+  ]
+    .map(
+      ([kind, title, desc]) =>
+        `<div class="letter-row"><div class="letter-row-main"><b>${esc(title)}</b><small>${esc(desc)}</small><small class="scope-letter-rec">${esc(scopeLetterRecordText(c, kind))}</small></div>` +
+        `<span class="letter-actions"><button type="button" class="mini-button" data-hub-scope-preview="${kind}">Önizle</button>` +
+        `<button type="button" class="mini-button" data-hub-scope="${kind}" data-hub-scope-format="udf">UDF</button>` +
+        `<button type="button" class="mini-button" data-hub-scope="${kind}" data-hub-scope-format="docx">DOCX</button></span></div>`
+    )
+    .join('');
+  const preRow =
+    `<div class="letter-row"><div class="letter-row-main"><b>Ön envanter / tespit tutanağı</b><small>Dosya türü, sayı, boyut, SHA-256 ve uzmanlık yönlendirmesi; rapor değildir.</small><small class="scope-letter-rec">${esc(scopeLetterRecordText(c, 'preInventory'))}</small></div>` +
+    `<span class="letter-actions"><button type="button" class="mini-button" data-hub-pre-preview="1">Önizle</button>` +
+    `<button type="button" class="mini-button" data-hub-pre-format="udf">UDF</button>` +
+    `<button type="button" class="mini-button" data-hub-pre-format="docx">DOCX</button></span></div>`;
+  const compRows = Object.entries(COMPLIANCE_META)
+    .map(
+      ([kind, meta]) =>
+        `<div class="letter-row"><div class="letter-row-main"><b>${esc(meta.label)}</b><small class="scope-letter-rec">${esc(complianceRecordText(c, kind))}</small></div>` +
+        `<span class="letter-actions"><button type="button" class="mini-button" data-compliance-open="${kind}">Doldur</button>` +
+        `<button type="button" class="mini-button" data-hub-compliance-preview="${kind}">Önizle</button>` +
+        `<button type="button" class="mini-button" data-hub-compliance="${kind}" data-hub-compliance-format="udf">UDF</button>` +
+        `<button type="button" class="mini-button" data-hub-compliance="${kind}" data-hub-compliance-format="docx">DOCX</button></span></div>`
+    )
+    .join('');
+  return (
+    `<div class="letters-hub">` +
+    `<p class="drawer-note">Mahkemeye ayrı belge olarak sunulur; ana rapora girmez. Önizleme ve UDF/DOCX indirme tek yerden yapılır.</p>` +
+    `<section class="letters-section"><h3>Kapsam yazıları</h3>${scopeRows}</section>` +
+    `<section class="letters-section"><h3>Ön envanter</h3>${preRow}</section>` +
+    `<section class="letters-section"><h3>Bakanlık yazıları</h3>${compRows}</section>` +
+    `</div>`
+  );
+}
+function ensureLettersDialog() {
+  let dlg = $('#lettersDialog');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'lettersDialog';
+  dlg.className = 'help-dialog letters-dialog';
+  dlg.innerHTML =
+    `<div class="dialog-head"><div><div class="eyebrow">YAZILAR</div><h2>Kapsam, ön envanter ve Bakanlık yazıları</h2></div><button id="closeLetters" class="icon-button" aria-label="Kapat" type="button">×</button></div>` +
+    `<div class="dialog-body" id="lettersHubBody"></div>`;
+  document.body.appendChild(dlg);
+  $('#closeLetters')?.addEventListener('click', () => dlg.close());
+  return dlg;
+}
+function openLettersDialog() {
+  const c = currentCase();
+  if (!c) {
+    showToast('Yazılar için önce bir dosya açın.', true);
+    return;
+  }
+  const dlg = ensureLettersDialog();
+  const body = $('#lettersHubBody');
+  if (body) body.innerHTML = lettersHubHtml(c);
+  if (typeof dlg.showModal === 'function' && !dlg.open) {
+    try {
+      dlg.showModal();
+    } catch (e) {}
   }
 }
 
@@ -25994,6 +26048,28 @@ function setupEvents() {
     e.preventDefault();
     openComplianceDialog(b.dataset.complianceOpen);
   });
+  // v2.534 — Yazılar merkezi (Dosya başlığı + Kapsam kartı).
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest('#lettersBtn') || t.closest('[data-letters-open]')) {
+      e.preventDefault();
+      openLettersDialog();
+      return;
+    }
+    const sp = t.closest('[data-hub-scope-preview]');
+    if (sp) { e.preventDefault(); openScopeLetterPreview(sp.dataset.hubScopePreview); return; }
+    const sf = t.closest('[data-hub-scope]');
+    if (sf) { e.preventDefault(); generateScopeLetter(sf.dataset.hubScope, sf.dataset.hubScopeFormat); return; }
+    const pp = t.closest('[data-hub-pre-preview]');
+    if (pp) { e.preventDefault(); openPreInventoryPreview(); return; }
+    const pf = t.closest('[data-hub-pre-format]');
+    if (pf) { e.preventDefault(); generatePreInventory(pf.dataset.hubPreFormat); return; }
+    const cp = t.closest('[data-hub-compliance-preview]');
+    if (cp) { e.preventDefault(); openCompliancePreview(cp.dataset.hubCompliancePreview); return; }
+    const cf = t.closest('[data-hub-compliance]');
+    if (cf) { e.preventDefault(); generateComplianceLetter(cf.dataset.hubCompliance, cf.dataset.hubComplianceFormat); return; }
+  });
   $$('.quick-action[data-goto]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.goto)));
   // v2.424 — dosya akışı adımları ilgili ekrana götürür.
   const flowClick = (e) => {
@@ -30005,6 +30081,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.534': {
+    title: 'Yazılar tek merkezde',
+    body:
+      'Dosya başlığındaki “📄 Yazılar” düğmesi kapsam yazılarını, ön envanteri ve yedi Bakanlık yazısını tek listede açar. Her satırda son oluşturma durumu ve Önizle/UDF/DOCX düğmeleri vardır; Bakanlık yazıları için “Doldur” alanları açar. Kapsam kartındaki kapalı ayrıntılar kaldırıldı; tek bağlantı kaldı. Böylece bilirkişi yazıyı sekme içinde aramaz. Rapor metinleri ve üç çıktı değişmedi.'
+  },
   '2.533': {
     title: 'Kalan usul yazıları',
     body:

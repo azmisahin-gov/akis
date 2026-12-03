@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.533.**
+yazılır. **Güncel sürüm: v2.534.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.533):** **v2.517–v2.532** tamamlandı; **v2.533 kalan usul yazıları** eklendi (2026-12-02):
-> Bakanlık yazıları yedi; uyum matrisi 24/2/6.
-> UI denetimi 64 hücre 0; akış **37/37**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.534 kullanıcı geri bildirimi / son uyum denetimi** (onaya tabi).
+> **DURUM (mevcut v2.534):** **v2.517–v2.533** tamamlandı; **v2.534 Yazılar merkezi** eklendi (2026-12-02):
+> kapsam yazıları + ön envanter + 7 Bakanlık yazısı tek listede; Dosya başlığından açılır.
+> UI denetimi 64 hücre 0; akış **39/39**; `akis-denetimi --kati` 0.
+> Sıradaki aday **v2.535 kullanıcı geri bildirimi / son uyum denetimi** (onaya tabi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.534 — Yazılar tek merkezde (TAMAMLANDI)
+- **Merkez:** 10 satır (2 kapsam + 1 ön envanter + 7 Bakanlık); durum + Önizle/UDF/DOCX.
+- **Erişim:** Dosya başlığı “📄 Yazılar” ve Kapsam kartı bağlantısı.
+- **Kapsam kartı:** kapalı yazı ayrıntıları kaldırıldı; kart kısaldı.
+- **Testler:** 3562 birim + 590 şema; akış 39/39; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.533 — Kalan usul yazıları (TAMAMLANDI)
 - **Üç yeni yazı:** görevlendirme/kapsam/soru talebi, UYAP erişim talebi, eksik belge talebi.

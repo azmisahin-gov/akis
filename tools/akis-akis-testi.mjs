@@ -348,7 +348,11 @@ async function run() {
     // v2.528 — Bakanlık yazıları diyaloğu açılır ve dört sekmeyi taşır.
     await click('[data-view="case"]');
     await waitFor("document.body.dataset.view==='case'", 5000, 'Dosya');
-    await click('[data-compliance-open]');
+    await click('#lettersBtn');
+    await waitFor("!!document.querySelector('#lettersDialog[open]')", 5000, 'Yazılar merkezi');
+    check('yazılar merkezi 10 satır', (await ev("document.querySelectorAll('#lettersDialog .letter-row').length")) === 10);
+    check('yazılar merkezi Bakanlık yazıları', (await ev("document.querySelectorAll('#lettersDialog [data-compliance-open]').length")) === 7);
+    await click('#lettersDialog [data-compliance-open="extension"]');
     await waitFor("!!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları');
     check('bakanlık yazıları yedi sekme', (await ev("document.querySelectorAll('#complianceDialog [data-compliance-tab]').length")) === 7);
     check('bakanlık yazısı alanı var', await ev("!!document.querySelector('#complianceDialog [data-compliance-field]')"));
@@ -359,6 +363,8 @@ async function run() {
     check('dolu künye eksik sayılmaz', !/Mahkeme|Dosya numarası|Bilirkişi adı/.test(missText), missText);
     await click('#closeCompliance');
     await waitFor("!document.querySelector('#complianceDialog[open]')", 5000, 'Bakanlık yazıları kapansın');
+    await click('#closeLetters');
+    await waitFor("!document.querySelector('#lettersDialog[open]')", 5000, 'Yazılar merkezi kapansın');
   } finally {
     cleanup();
   }

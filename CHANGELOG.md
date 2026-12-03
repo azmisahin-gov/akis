@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.533.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.534.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.534 — Yazılar tek merkezde
+
+**KULLANICI NE GÖRECEK:** **Dosya başlığındaki “📄 Yazılar” düğmesi** kapsam yazılarını, ön envanteri ve **yedi Bakanlık yazısını tek listede** açar. Her satırda **son oluşturma durumu** ve **Önizle / UDF / DOCX** düğmeleri vardır; Bakanlık yazıları için **Doldur** alanları açar. Kapsam kartındaki kapalı ayrıntılar kaldırıldı; yerine tek bağlantı geldi. Böylece bilirkişi yazıyı sekme içinde aramaz.
+
+- **Merkez:** `lettersHubHtml` — 2 kapsam yazısı + 1 ön envanter + 7 Bakanlık yazısı = **10 satır**.
+- **Erişim:** Dosya başlığı `#lettersBtn` ve Kapsam kartındaki “Yazılar…” bağlantısı.
+- **Eylem:** kapsam/ön envanter doğrudan Önizle/UDF/DOCX; Bakanlık yazıları Doldur → alanlar → Önizle/UDF/DOCX.
+- **Kapsam kartı:** yazı ayrıntıları kaldırıldı; kart kısaldı.
+- **Değişmeyen:** rapor metinleri, bölüm sırası, üç çıktı, `assets/schema.js`.
+- **Testler:** **3562 birim + 590 şema** yeşil; akış **39/39** (10 satır + 7 sekme dâhil); `akis-denetimi --kati` 0; `ui-denetim --kati` 64 hücre 0.
 
 ## v2.533 — Kalan usul yazıları
 

@@ -5670,3 +5670,25 @@ input[type="radio"] {
 
 /* v2.528 — Bakanlık yazısı eksik alan işareti. */
 .compliance-dialog [data-compliance-field].is-missing { border-color: var(--red); box-shadow: 0 0 0 1px var(--red); }
+
+/* v2.534 — Yazılar merkezi. */
+.letters-dialog { width: min(860px, calc(100vw - 24px)); }
+.letters-hub { display: grid; gap: 12px; }
+.letters-section h3 { margin: 4px 0 6px; font-size: var(--fs-sm); color: var(--navy); }
+.letter-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 8px 10px;
+  margin-bottom: 6px;
+  background: var(--surface);
+}
+.letter-row-main { flex: 1 1 280px; min-width: 0; }
+.letter-row-main b { display: block; font-size: var(--fs-xs); color: var(--ink); }
+.letter-row-main small { display: block; margin-top: 2px; color: var(--ink-3); font-size: var(--fs-2xs); }
+.letter-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.scope-letters-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
