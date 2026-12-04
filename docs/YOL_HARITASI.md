@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.559.**
+yazılır. **Güncel sürüm: v2.560.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.559):** **v2.517–v2.558** tamamlandı; **v2.559 Envanter parçaları** (2026-12-04):
-> Envanter 6 parçaya ayrıldı; eski sütun paneli kapalı (yalnız başlık düzenleme).
+> **DURUM (mevcut v2.560):** **v2.517–v2.559** tamamlandı; **v2.560 Parça sütunları, sıra ve numara** (2026-12-04):
+> Her parça kendi sütunları/sırası/numarası; eski sütun paneli kaldırıldı.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.560 diğer tablo bölümleri parçaları**.
+> Sıradaki aday **v2.561 diğer tablo bölümleri parçaları**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.560 — Parça sütunları, sıra ve numara (TAMAMLANDI)
+- **Parça:** kendi sütun çipleri, ↑/↓ sıra, alt numara.
+- **Envanter:** diskSummary/unexamined sütunları; sıralı ve alt başlıklı çizim.
+- **Temizlik:** `#reportColumnsBox` kaldırıldı.
+- **Test:** birim **3731** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.559 — Envanter parçaları (TAMAMLANDI)
 - **Parçalar:** giriş · dijital ortam · ağaç · incelenmeyen · dosya tablosu · notlar.

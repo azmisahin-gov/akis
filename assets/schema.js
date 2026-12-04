@@ -917,7 +917,10 @@ export const REPORT_COLUMN_TABLES = {
   notationKey: ['symbol', 'meaning'],
   embedded: ['name', 'recordingAt', 'encodingAt', 'releaseAt', 'software', 'source'],
   fileTimes: ['name', 'createdAt', 'modifiedAt', 'accessedAt'],
-  integrity: ['name', 'sha256', 'verify', 'log']
+  integrity: ['name', 'sha256', 'verify', 'log'],
+  // v2.560 — Envanterin alt tabloları: her parça kendi sütunlarını yönetir.
+  diskSummary: ['medium', 'file', 'audio', 'size', 'record'],
+  unexamined: ['file', 'type', 'status', 'reason']
 };
 // v2.557 — Bölüm → tablo eşlemesi: sağ liste ağacında o bölümün sütun çipleri
 // gösterilir. Yalnız gösterim; veri ve rapor metni değişmez.
@@ -1044,7 +1047,9 @@ export const REPORT_COLUMN_LABELS = {
     source: 'KAYNAK'
   },
   fileTimes: { name: 'KAYIT', createdAt: 'OLUŞTURULMA', modifiedAt: 'DEĞİŞTİRİLME', accessedAt: 'ERİŞİM' },
-  integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' }
+  integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
+  diskSummary: { medium: 'ORTAM', file: 'DOSYA', audio: 'SES', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
+  unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
 export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'] };
@@ -1064,7 +1069,9 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   notationKey: 'Gösterim anahtarı',
   embedded: 'Gömülü bilgi tablosu',
   fileTimes: 'Dosya zamanları tablosu',
-  integrity: 'Bütünlük tablosu'
+  integrity: 'Bütünlük tablosu',
+  diskSummary: 'Dijital ortam özeti',
+  unexamined: 'İncelenmeyen dosyalar tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
 // bunları kendi birimine eşler (HTML yüzde, DOCX twip, UDF columnSpans).
@@ -1305,7 +1312,8 @@ export function normalizeReportProfiles(src) {
       // v2.556 — Alt bölüm ayarları da profil düzenine girer (dava verisi değil).
       parts: normalizeReportParts(p.parts),
       partMode: normalizeReportPartMode(p.partMode),
-      partTitles: normalizeReportPartTitles(p.partTitles)
+      partTitles: normalizeReportPartTitles(p.partTitles),
+      partOrder: normalizeReportPartOrder(p.partOrder)
     });
   }
   return out.slice(-20);
@@ -1327,7 +1335,8 @@ export function exportReportProfilePayload(profile) {
     columns: p.columns,
     parts: p.parts,
     partMode: p.partMode,
-    partTitles: p.partTitles
+    partTitles: p.partTitles,
+    partOrder: p.partOrder
   };
 }
 /** JSON metnini profile çevirir; yalnız bilinen düzen alanları alınır. */
@@ -1349,7 +1358,8 @@ export function parseReportProfilePayload(text) {
     columns: obj.columns,
     parts: obj.parts,
     partMode: obj.partMode,
-    partTitles: obj.partTitles
+    partTitles: obj.partTitles,
+    partOrder: obj.partOrder
   };
   const p = normalizeReportProfiles([cand])[0];
   if (!p) return null;
@@ -1362,7 +1372,8 @@ export function parseReportProfilePayload(text) {
     columns: p.columns,
     parts: p.parts,
     partMode: p.partMode,
-    partTitles: p.partTitles
+    partTitles: p.partTitles,
+    partOrder: p.partOrder
   };
 }
 
@@ -1672,10 +1683,10 @@ export const REPORT_SECTION_PARTS = {
   // v2.559 — Tablo bölümü örneği: envanterin iç parçaları ayrı açılıp kapanır.
   fileInventory: [
     { key: 'intro', label: 'Giriş' },
-    { key: 'disk', label: 'Dijital ortam özeti' },
+    { key: 'disk', label: 'Dijital ortam özeti', table: 'diskSummary' },
     { key: 'tree', label: 'Dizin ve dosya ağacı' },
-    { key: 'unexamined', label: 'İncelenmeyen dosyalar' },
-    { key: 'records', label: 'Dosya tablosu' },
+    { key: 'unexamined', label: 'İncelenmeyen dosyalar', table: 'unexamined' },
+    { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
     { key: 'notes', label: 'Notlar' }
   ]
 };
@@ -1724,6 +1735,24 @@ export function normalizeReportPartTitles(src) {
     if (Object.keys(o).length) out[parent] = o;
   }
   return out;
+}
+// v2.560 — Parça SIRASI: kullanıcı alt parçaları yukarı/aşağı taşıyabilir.
+export function emptyReportPartOrder() {
+  const out = {};
+  for (const parent of Object.keys(REPORT_SECTION_PARTS)) out[parent] = REPORT_SECTION_PARTS[parent].map((p) => p.key);
+  return out;
+}
+export function normalizeReportPartOrder(src) {
+  const base = emptyReportPartOrder();
+  if (!src || typeof src !== 'object') return base;
+  for (const parent of Object.keys(base)) {
+    const arr = Array.isArray(src[parent]) ? src[parent] : [];
+    const valid = [];
+    for (const k of arr) if (base[parent].includes(k) && !valid.includes(k)) valid.push(k);
+    for (const k of base[parent]) if (!valid.includes(k)) valid.push(k);
+    base[parent] = valid;
+  }
+  return base;
 }
 
 // ---- ÜST YAZI (v2.323) ----------------------------------------------------
@@ -3519,6 +3548,7 @@ export function normalizeCase(src = {}) {
       parts: normalizeReportParts(report.parts),
       partMode: normalizeReportPartMode(report.partMode),
       partTitles: normalizeReportPartTitles(report.partTitles),
+      partOrder: normalizeReportPartOrder(report.partOrder),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

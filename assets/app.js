@@ -102,6 +102,7 @@ import {
   normalizeReportParts,
   normalizeReportPartMode,
   normalizeReportPartTitles,
+  normalizeReportPartOrder,
   REPORT_COLUMN_LOCKED,
   emptyReportColumns,
   normalizeReportColumns,
@@ -181,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.559';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.559';
-import { HELP_HTML } from './help-content.js?v=2.559';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.559';
-import { COMMANDS, commandById } from './commands.js?v=2.559';
-import { createStorage } from './storage/index.js?v=2.559';
-import { createPlatform } from './platform/index.js?v=2.559';
-import { iconSvg } from './icons.js?v=2.559';
+} from './schema.js?v=2.560';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.560';
+import { HELP_HTML } from './help-content.js?v=2.560';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.560';
+import { COMMANDS, commandById } from './commands.js?v=2.560';
+import { createStorage } from './storage/index.js?v=2.560';
+import { createPlatform } from './platform/index.js?v=2.560';
+import { iconSvg } from './icons.js?v=2.560';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.559';
+const APP_VERSION = '2.560';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3251,7 +3252,8 @@ function assignmentSectionParts(c) {
   } else if (counts.video || counts.image) {
     push('scopeNote', REPORT_TEXT.assignmentScopeInterpretationMedia);
   }
-  return parts;
+  const order = reportPartOrderOf(c, 'assignment');
+  return parts.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
 // v2.556 — Parça aç/kapat, gösterim ve başlık çözücüleri.
 function reportPartOn(c, parent, key) {
@@ -3269,17 +3271,37 @@ function reportPartLabel(c, parent, partKey, headed) {
   if (!def) return '';
   return headed ? def.headLabel || def.label || '' : def.label || '';
 }
+// v2.560 — Parça sırası (kullanıcı taşıyabilir) ve sıralı tanım listesi.
+function reportPartOrderOf(c, parent) {
+  const defs = REPORT_SECTION_PARTS[parent] || [];
+  const base = defs.map((d) => d.key);
+  const raw = c && c.report && c.report.partOrder && c.report.partOrder[parent];
+  const arr = Array.isArray(raw) ? raw.filter((k) => base.includes(k)) : [];
+  for (const k of base) if (!arr.includes(k)) arr.push(k);
+  return arr;
+}
+function reportPartDefs(c, parent) {
+  const defs = REPORT_SECTION_PARTS[parent] || [];
+  return reportPartOrderOf(c, parent)
+    .map((k) => defs.find((d) => d.key === k))
+    .filter(Boolean);
+}
+// Parçanın alt başlık numarası: ana numara + sıra (A,B,C / 1,2,3 / yok).
+function reportPartSubNo(c, parent, key) {
+  if (reportPartMode(c, parent) !== 'headed') return '';
+  const label = reportNumberLabelMap(c)[parent] || '';
+  if (!label) return '';
+  const order = reportPartOrderOf(c, parent).filter((k) => reportPartOn(c, parent, k));
+  const i = order.indexOf(key);
+  return i < 0 ? '' : `${label}.${i + 1}`;
+}
 // Rapor üreticileri bu listeyi kullanır: her parça + alt başlık numarası.
 function assignmentRenderParts(c) {
   const headed = reportPartMode(c, 'assignment') === 'headed';
-  // v2.558 — Alt numara ANA numaralandırma kipine uyar: auto → 2.1,
-  // letters → B.1, none → alt numara YOK. `reportNumberMap` her zaman sayı
-  // döndürdüğü için ekran etiketi (`reportNumberLabelMap`) kullanılır.
-  const num = reportNumberLabelMap(c).assignment || '';
-  return assignmentSectionParts(c).map((p, i) => ({
+  return assignmentSectionParts(c).map((p) => ({
     ...p,
     headed,
-    subNo: headed && num ? `${num}.${i + 1}` : ''
+    subNo: reportPartSubNo(c, 'assignment', p.key)
   }));
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
@@ -19024,46 +19046,55 @@ function reportSectionActionsHtml(c, key) {
 function reportSectionTableKeys(key) {
   return REPORT_SECTION_TABLES[mapReportKey(key)] || [];
 }
+function reportColumnChips(c, table) {
+  const keys = REPORT_COLUMN_TABLES[table] || [];
+  if (!keys.length) return '';
+  const labels = REPORT_COLUMN_LABELS[table] || {};
+  const locked = REPORT_COLUMN_LOCKED[table] || [];
+  return keys
+    .map((k) => {
+      const on = reportColumnOn(c, table, k);
+      const isLocked = locked.includes(k);
+      return (
+        `<label class="rsec-chip${on ? ' is-on' : ''}${isLocked ? ' is-locked' : ''}" title="${isLocked ? 'Bu sütun zorunlu; kapatılamaz.' : 'Sütunu raporda göster/gizle'}">` +
+        `<input type="checkbox" data-col-table="${esc(table)}" data-col-key="${esc(k)}"${on ? ' checked' : ''}${isLocked ? ' disabled' : ''}> ${esc(labels[k] || k)}</label>`
+      );
+    })
+    .join('');
+}
 function reportSectionColumnsPanel(c, key) {
   const tables = reportSectionTableKeys(key);
   if (!tables.length) return '';
   let out = '';
   for (const table of tables) {
-    const keys = REPORT_COLUMN_TABLES[table] || [];
-    if (!keys.length) continue;
-    const labels = REPORT_COLUMN_LABELS[table] || {};
-    const locked = REPORT_COLUMN_LOCKED[table] || [];
-    const chips = keys
-      .map((k) => {
-        const on = reportColumnOn(c, table, k);
-        const isLocked = locked.includes(k);
-        return (
-          `<label class="rsec-chip${on ? ' is-on' : ''}${isLocked ? ' is-locked' : ''}" title="${isLocked ? 'Bu sütun zorunlu; kapatılamaz.' : 'Sütunu raporda göster/gizle'}">` +
-          `<input type="checkbox" data-col-table="${esc(table)}" data-col-key="${esc(k)}"${on ? ' checked' : ''}${isLocked ? ' disabled' : ''}> ${esc(labels[k] || k)}</label>`
-        );
-      })
-      .join('');
+    const chips = reportColumnChips(c, table);
+    if (!chips) continue;
     out += `<div class="rsec-sub-group"><span class="rsec-sub-title">Sütunlar${tables.length > 1 ? ' · ' + esc(table) : ''}</span><div class="rsec-chips">${chips}</div></div>`;
   }
   return out;
 }
-// v2.556/2.557 — Parça kontrolleri (çekmece ve ağaç ortak kullanır).
+// v2.556/2.557/2.560 — Parça kontrolleri: aç/kapat, başlık, sıra, alt numara,
+// ve parçaya ait tablo sütun çipleri.
 function reportPartsInlineHtml(c, key) {
   const parent = mapReportKey(key);
-  const defs = REPORT_SECTION_PARTS[parent];
-  if (!defs || !defs.length) return '';
+  const defs = reportPartDefs(c, parent);
+  if (!defs.length) return '';
   const mode = reportPartMode(c, parent);
   const rows = defs
-    .map((d) => {
+    .map((d, idx) => {
       const on = reportPartOn(c, parent, d.key);
       const custom =
         (c.report && c.report.partTitles && c.report.partTitles[parent] && c.report.partTitles[parent][d.key]) || '';
       const shown = reportPartLabel(c, parent, d.key, mode === 'headed');
+      const sub = reportPartSubNo(c, parent, d.key);
+      const cols = d.table ? reportColumnChips(c, d.table) : '';
       return (
         `<div class="rse-part-row">` +
-        `<label class="rse-part-toggle"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <b>${esc(shown || d.key)}</b></label>` +
+        `<span class="rse-part-move"><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="-1"${idx === 0 ? ' disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="1"${idx === defs.length - 1 ? ' disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>` +
+        `<label class="rse-part-toggle"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <b>${esc(shown || d.key)}</b>${sub ? ` <span class="rse-part-no">${esc(sub)}</span>` : ''}</label>` +
         `<input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı">` +
-        `</div>`
+        `</div>` +
+        (cols ? `<div class="rse-part-cols"><span class="rsec-sub-title">Sütunlar</span><div class="rsec-chips">${cols}</div></div>` : '')
       );
     })
     .join('');
@@ -19074,7 +19105,7 @@ function reportPartsInlineHtml(c, key) {
     `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>` + rows
   );
 }
-// v2.556/2.557 — Bölüm ayarları (sağ çekmece): parçalar + tablo sütun çipleri.
+// v2.556/2.557/2.560 — Bölüm ayarları (sağ çekmece): parçalar + (parçasızsa) sütunlar.
 function reportPartsEditorHtml(c, key) {
   const parent = mapReportKey(key);
   const defs = REPORT_SECTION_PARTS[parent] || [];
@@ -19083,10 +19114,9 @@ function reportPartsEditorHtml(c, key) {
   return (
     `<details class="rse-parts" open><summary>Bölüm ayarları</summary>` +
     (defs.length
-      ? `<p class="rtech-hint">Parçaları açıp kapatın; isterseniz “Alt başlıklı” ile ana numaraya bağlı alt numara (2.1 / B.1) gösterilir. Veri silinmez.</p>` +
+      ? `<p class="rtech-hint">Parçaları açıp kapatın, başlıklarını değiştirin, sırasını taşıyın; “Alt başlıklı” ana numaraya bağlı alt numara (2.1 / B.1) verir. Veri silinmez.</p>` +
         reportPartsInlineHtml(c, key)
-      : '') +
-    cols +
+      : cols) +
     `</details>`
   );
 }
@@ -19802,6 +19832,20 @@ function setReportPartTitle(parent, key, title) {
   if (t) cur[key] = t;
   else delete cur[key];
   c.report.partTitles = normalizeReportPartTitles({ ...(c.report.partTitles || {}), [parent]: cur });
+  persist();
+  renderReport();
+}
+// v2.560 — Parçayı yukarı/aşağı taşı (sıra kayda yazılır, rapora yansır).
+function setReportPartOrder(parent, key, dir) {
+  const c = currentCase();
+  if (!c) return;
+  const order = reportPartOrderOf(c, parent);
+  const i = order.indexOf(key);
+  const j = i + (Number(dir) || 0);
+  if (i < 0 || j < 0 || j >= order.length) return;
+  [order[i], order[j]] = [order[j], order[i]];
+  c.report = c.report || {};
+  c.report.partOrder = normalizeReportPartOrder({ ...(c.report.partOrder || {}), [parent]: order });
   persist();
   renderReport();
 }
@@ -21195,6 +21239,166 @@ function recordSectionDefs(c) {
 function recordTableCols(c, b) {
   if (!b || !b.columns) return { headers: b.headers, rows: b.rows, widths: b.widths, empty: false };
   return reportTableColumns(c, b.columns, b.headers, b.rows, b.widths);
+}
+// v2.560 — ENVANTER PARÇALARI: sıra + alt başlık + parça bazlı sütunlar.
+function fileInventoryPartHtml(c, key) {
+  if (key === 'intro') return `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>`;
+  if (key === 'disk') {
+    const rows = digitalMediumRows(c);
+    if (!rows.length) return '';
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    return (
+      `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
+      (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t)) +
+      `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
+    );
+  }
+  if (key === 'tree') {
+    const lines = caseInventoryTreeLines(c);
+    return lines.length
+      ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(lines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
+      : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
+  }
+  if (key === 'unexamined') {
+    const un = unexaminedTableModel(c);
+    if (!un.rows.length) return '';
+    const t = reportTableColumns(c, 'unexamined', un.headers, un.rows, un.widths);
+    return (
+      `<p class="paper-muted"><b>${esc(un.heading)}</b></p>` +
+      (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t)) +
+      `<p class="paper-muted">${esc(un.note)}</p>`
+    );
+  }
+  if (key === 'records') return recordBlockHtml(c, 'fileInventory');
+  if (key === 'notes') return `<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p>`;
+  return '';
+}
+function fileInventoryHtml(c, heading) {
+  const headed = reportPartMode(c, 'fileInventory') === 'headed';
+  const out = [];
+  for (const d of reportPartDefs(c, 'fileInventory')) {
+    if (!reportPartOn(c, 'fileInventory', d.key)) continue;
+    const block = fileInventoryPartHtml(c, d.key);
+    if (!block) continue;
+    if (headed) {
+      const sub = reportPartSubNo(c, 'fileInventory', d.key);
+      const title = reportPartLabel(c, 'fileInventory', d.key, true) || d.label || d.key;
+      out.push(`<h4>${esc(sub ? sub + '. ' : '')}${esc(title)}</h4>${block}`);
+    } else out.push(block);
+  }
+  return `<div class="paper-section"><h3>${esc(heading)}</h3>${out.join('')}</div>`;
+}
+function fileInventoryPartXml(c, key) {
+  if (key === 'intro') return wP(REPORT_TEXT.fileInventoryIntro, { keep: true });
+  if (key === 'disk') {
+    const rows = digitalMediumRows(c);
+    if (!rows.length) return '';
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    return (
+      wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      (t.empty
+        ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+        : wTable([t.headers, ...t.rows], { header: true, widths: t.widths })) +
+      wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+    );
+  }
+  if (key === 'tree') {
+    const lines = caseInventoryTreeLines(c);
+    return lines.length
+      ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+          lines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
+          wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+      : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
+  }
+  if (key === 'unexamined') {
+    const un = unexaminedTableModel(c);
+    if (!un.rows.length) return '';
+    const t = reportTableColumns(c, 'unexamined', un.headers, un.rows, un.widths);
+    return (
+      wP(un.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      (t.empty
+        ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+        : wTable([t.headers, ...t.rows], { header: true, widths: t.widths })) +
+      wP(un.note, { color: '74869A', size: 17, italic: true, keepLines: true })
+    );
+  }
+  if (key === 'records') return recordBlockXml(c, 'fileInventory', { noteAfter: true });
+  if (key === 'notes')
+    return wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true });
+  return '';
+}
+function fileInventoryXml(c, heading) {
+  const headed = reportPartMode(c, 'fileInventory') === 'headed';
+  let out = headingXml(heading);
+  for (const d of reportPartDefs(c, 'fileInventory')) {
+    if (!reportPartOn(c, 'fileInventory', d.key)) continue;
+    const block = fileInventoryPartXml(c, d.key);
+    if (!block) continue;
+    if (headed) {
+      const sub = reportPartSubNo(c, 'fileInventory', d.key);
+      const title = reportPartLabel(c, 'fileInventory', d.key, true) || d.label || d.key;
+      out +=
+        wP(`${sub ? sub + '. ' : ''}${title}`, { bold: true, size: 20, color: '385873', before: 80, after: 40, keep: true }) +
+        block;
+    } else out += block;
+  }
+  return out;
+}
+function fileInventoryPartUdf(c, key, el, H) {
+  const { paragraph, table } = H;
+  if (key === 'intro') {
+    el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+    return;
+  }
+  if (key === 'disk') {
+    const rows = digitalMediumRows(c);
+    if (!rows.length) return;
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    el.push(paragraph(REPORT_TEXT.diskSummaryHeading, { size: 9, bold: true, after: 3 }));
+    if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+    else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    el.push(paragraph(REPORT_TEXT.diskSummaryNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+    return;
+  }
+  if (key === 'tree') {
+    const lines = caseInventoryTreeLines(c);
+    if (lines.length) {
+      el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
+      for (const line of lines) el.push(paragraph(line, { size: 8, after: 1, font: 'Courier New' }));
+      el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+    } else {
+      el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
+    }
+    return;
+  }
+  if (key === 'unexamined') {
+    const un = unexaminedTableModel(c);
+    if (!un.rows.length) return;
+    const t = reportTableColumns(c, 'unexamined', un.headers, un.rows, un.widths);
+    el.push(paragraph(un.heading, { size: 9, bold: true, after: 3 }));
+    if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+    else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    el.push(paragraph(un.note, { size: 9, italic: true, color: 'muted', after: 7 }));
+    return;
+  }
+  if (key === 'records') recordBlockUdf(c, 'fileInventory', el, H);
+  if (key === 'notes')
+    el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
+}
+function fileInventoryUdf(c, heading, el, H) {
+  const headed = reportPartMode(c, 'fileInventory') === 'headed';
+  el.push(H.h(heading));
+  for (const d of reportPartDefs(c, 'fileInventory')) {
+    if (!reportPartOn(c, 'fileInventory', d.key)) continue;
+    if (headed) {
+      const sub = reportPartSubNo(c, 'fileInventory', d.key);
+      const title = reportPartLabel(c, 'fileInventory', d.key, true) || d.label || d.key;
+      el.push(
+        H.paragraph(`${sub ? sub + '. ' : ''}${title}`, { size: 10, bold: true, color: 'mid', before: 4, after: 3 })
+      );
+    }
+    fileInventoryPartUdf(c, d.key, el, H);
+  }
 }
 // v2.380 — Eski ek İÇERİKLERİ artık normal bölüm üreticisidir. Blok → çıktı
 // dönüşümü üç motorda da aynı kuralları izler (para/table/tables/blocks).
@@ -23672,41 +23876,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('levels'))}</h3><p>${esc(defaultTextFor('levelIntro'))}</p>${body}</div>`;
     },
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
-    fileInventory: () => {
-      const P = (k) => reportPartOn(c, 'fileInventory', k);
-      const treeLines = caseInventoryTreeLines(c);
-      const tree = !P('tree')
-        ? ''
-        : treeLines.length
-          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(treeLines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
-          : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
-      const diskRows = digitalMediumRows(c);
-      const diskTable = !P('disk')
-        ? ''
-        : diskRows.length
-          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
-            paperTable({ headers: REPORT_TEXT.diskSummaryHeaders, rows: diskRows, widths: [18, 7, 6, 10, 22] }) +
-            `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
-          : '';
-      const un = unexaminedTableModel(c);
-      const unHtml = !P('unexamined')
-        ? ''
-        : un.rows.length
-          ? `<p class="paper-muted"><b>${esc(un.heading)}</b></p>` +
-            paperTable({ headers: un.headers, rows: un.rows, widths: un.widths }) +
-            `<p class="paper-muted">${esc(un.note)}</p>`
-          : '';
-      return (
-        `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3>` +
-        (P('intro') ? `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>` : '') +
-        diskTable +
-        tree +
-        unHtml +
-        (P('records') ? recordBlockHtml(c, 'fileInventory') : '') +
-        (P('notes') ? `<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p>` : '') +
-        `</div>`
-      );
-    },
+    fileInventory: () => fileInventoryHtml(c, H('fileInventory')),
     custodyLog: () => {
       const chRows = caseChronologyRows(c);
       const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
@@ -24410,44 +24580,7 @@ function docxXml(c) {
       );
     },
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
-    fileInventory: () => {
-      const P = (k) => reportPartOn(c, 'fileInventory', k);
-      const treeLines = caseInventoryTreeLines(c);
-      const tree = !P('tree')
-        ? ''
-        : treeLines.length
-          ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-            treeLines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
-            wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
-          : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
-      const diskRows = digitalMediumRows(c);
-      const diskTable = !P('disk')
-        ? ''
-        : diskRows.length
-          ? wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-            wTable([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], { header: true, widths: [18, 7, 6, 10, 22] }) +
-            wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
-          : '';
-      const un = unexaminedTableModel(c);
-      const unXml = !P('unexamined')
-        ? ''
-        : un.rows.length
-          ? wP(un.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-            wTable([[...un.headers], ...un.rows], { header: true, widths: un.widths }) +
-            wP(un.note, { color: '74869A', size: 17, italic: true, keepLines: true })
-          : '';
-      return (
-        headingXml(H('fileInventory')) +
-        (P('intro') ? wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) : '') +
-        diskTable +
-        tree +
-        unXml +
-        (P('records') ? recordBlockXml(c, 'fileInventory', { noteAfter: true }) : '') +
-        (P('notes')
-          ? wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
-          : '')
-      );
-    },
+    fileInventory: () => fileInventoryXml(c, H('fileInventory')),
     custodyLog: () => {
       const chRows = caseChronologyRows(c);
       const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
@@ -25192,34 +25325,7 @@ async function udfDocument(opts = {}) {
       el.push(h(H('handoverRecord')));
       recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
     },
-    fileInventory: () => {
-      const P = (k) => reportPartOn(c, 'fileInventory', k);
-      el.push(h(H('fileInventory')));
-      if (P('intro')) el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
-      const diskRows = digitalMediumRows(c);
-      if (P('disk') && diskRows.length) {
-        el.push(paragraph(REPORT_TEXT.diskSummaryHeading, { size: 9, bold: true, after: 3 }));
-        el.push(table([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], [18, 7, 6, 10, 22], { header: true }));
-        el.push(paragraph(REPORT_TEXT.diskSummaryNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-      }
-      const treeLines = caseInventoryTreeLines(c);
-      if (P('tree') && treeLines.length) {
-        el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
-        for (const line of treeLines) el.push(paragraph(line, { size: 8, after: 1, font: 'Courier New' }));
-        el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-      } else if (P('tree')) {
-        el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
-      }
-      const un = unexaminedTableModel(c);
-      if (P('unexamined') && un.rows.length) {
-        el.push(paragraph(un.heading, { size: 9, bold: true, after: 3 }));
-        el.push(table([[...un.headers], ...un.rows], un.widths, { header: true }));
-        el.push(paragraph(un.note, { size: 9, italic: true, color: 'muted', after: 7 }));
-      }
-      if (P('records')) recordBlockUdf(c, 'fileInventory', el, { paragraph, paragraphLines, table });
-      if (P('notes'))
-        el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
-    },
+    fileInventory: () => fileInventoryUdf(c, H('fileInventory'), el, { paragraph, paragraphLines, table, h }),
     custodyLog: () => {
       el.push(h(H('custodyLog')));
       el.push(paragraph(REPORT_TEXT.custodyLogIntro, { size: 10 }));
@@ -29527,6 +29633,12 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
+  // v2.560 — parça sırası (↑/↓).
+  const pmv = e.target.closest('[data-part-move]');
+  if (pmv) {
+    setReportPartOrder(pmv.dataset.partParent, pmv.dataset.partMove, Number(pmv.dataset.partDir));
+    return;
+  }
   // v2.389 — BÖLÜM ARŞİVİ: düğme (change değil, click). Onay sorulur.
   const ar = e.target.closest('[data-rse-archive]');
   if (ar) {
@@ -31242,6 +31354,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.560': {
+    title: 'Parça sütunları, sıra ve numara',
+    body:
+      'Bölüm ayarlarındaki her alt parça artık kendi tablo sütunlarını, sırasını ve numarasını yönetir. Dosya Teknik Envanteri’nde “Dijital ortam özeti”, “İncelenmeyen dosyalar” ve “Dosya tablosu” parçalarının sütun çipleri kendi altında görünür; ↑/↓ ile parçaların sırası değişir ve rapora yansır. “Alt başlıklı” gösterimde alt numara ana numaralandırmaya uyar (1,2,3 → 7.1; A,B,C → G.1; Numarasız → yok). Rapor ayarlarındaki eski sütun paneli kaldırıldı; her şey bölüm çekmecesinde.'
+  },
   '2.559': {
     title: 'Envanter parçaları',
     body:

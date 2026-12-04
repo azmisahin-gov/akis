@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.559.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.560.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.560 — Parça sütunları, sıra ve numara
+
+**KULLANICI NE GÖRECEK:** Bölüm ayarlarındaki **her alt parça** artık **kendi tablo sütunlarını, sırasını ve numarasını** yönetir. Dosya Teknik Envanteri’nde **“Dijital ortam özeti”**, **“İncelenmeyen dosyalar”** ve **“Dosya tablosu”** parçalarının **sütun çipleri kendi altında** görünür; **↑/↓** ile parçaların **sırası** değişir ve rapora yansır. **“Alt başlıklı”** gösterimde alt numara ana numaralandırmaya uyar (`1,2,3` → **7.1**; `A,B,C` → **G.1**; `Numarasız` → **yok**). **Rapor ayarlarındaki eski sütun paneli kaldırıldı**; her şey bölüm çekmecesinde.
+
+- **Şema:** `REPORT_SECTION_PARTS[*].table`; `report.partOrder`; `diskSummary` ve `unexamined` sütun tabloları.
+- **Çıktı:** Envanter üreticileri sıralı parçaları gezer; alt başlıklı kipte `N.x` üretir; HTML/DOCX/UDF aynı.
+- **Temizlik:** `#reportColumnsBox` paneli kaldırıldı; sütun aç/kapat bölüm çekmecesinde.
+- **Test:** birim **3731** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.559 — Envanter parçaları
 

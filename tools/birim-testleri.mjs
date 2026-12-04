@@ -196,7 +196,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
@@ -10368,6 +10368,30 @@ console.log('\n[240] Envanter parçaları (v2.559)');
   const panel = T.reportPartsEditorHtml(c, 'fileInventory');
   eq('envanter paneli parça içerir', /data-part-on="tree"/.test(panel), true);
   eq('envanter paneli sütun içerir', /data-col-key="sha256"/.test(panel), true);
+}
+// [241] v2.560 — PARÇA SIRASI + PARÇA BAZLI SÜTUN + NUMARA.
+console.log('\n[241] Parça sırası, sütun ve numara (v2.560)');
+{
+  const S = __schemaMod;
+  const c = T.emptyCaseForTest({ id: 'ord560' });
+  const m = T.emptyMaterialForTest({ id: 'm1', name: 'a.wav' });
+  m.size = 1000;
+  m.duration = 5;
+  c.materials = [m];
+  eq('varsayılan sıra intro', T.reportPartDefs(c, 'fileInventory')[0].key, 'intro');
+  c.report = {
+    ...(c.report || {}),
+    partOrder: S.normalizeReportPartOrder({ fileInventory: ['notes', 'intro', 'disk', 'tree', 'unexamined', 'records'] })
+  };
+  eq('özel sıra notes', T.reportPartDefs(c, 'fileInventory')[0].key, 'notes');
+  const panel = T.reportPartsEditorHtml(c, 'fileInventory');
+  eq('disk sütunları', /data-col-table="diskSummary"/.test(panel), true);
+  eq('incelenmeyen sütunları', /data-col-table="unexamined"/.test(panel), true);
+  eq('dosya tablosu sütunları', /data-col-table="inventory"/.test(panel), true);
+  c.report = { ...(c.report || {}), partMode: { fileInventory: 'headed' }, numbering: 'letters' };
+  eq('alt numara harf tabanlı', /^[A-Z]\.\d+$/.test(T.reportPartSubNo(c, 'fileInventory', 'intro')), true);
+  c.report = { ...(c.report || {}), numbering: 'none' };
+  eq('numarasız alt numara yok', T.reportPartSubNo(c, 'fileInventory', 'intro'), '');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
