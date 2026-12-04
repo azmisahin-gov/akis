@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.549.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.550.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.550 — Takma ad sabit, deşifre tutarlı
+
+**KULLANICI NE GÖRECEK:** **KAYIT-01, KAYIT-02… takma adları artık kayda sabittir**: dosya eklense, silinse veya sıra değişse kalan kayıtların takma adı **kaymaz**. **Deşifre** ekranındaki kayıt listesi ve kayıt başlığı da **rapordaki ad kuralını** kullanır: rapor KAYIT-01 gösteriyorsa deşifre de aynı adı gösterir. Rapor → ⚙ → Biçim → **“Kayıt adları (rapor + deşifre)”** ile özgün ada tek yerden dönülür. Dosyanın gerçek adı, hash ve delil geçmişi **değişmez**.
+
+- **Şema:** `material.aliasSeq` (kalıcı sıra); `assignAliasSeq()` mevcut sırayı korur, eksiklere boş numara verir; `normalizeCase` atar.
+- **Rapor:** `reportRecordMap` aliasSeq varsa ondan üretir; yoksa sıra numarası (geri uyum).
+- **Ekran:** deşifre kayıt çipi, kayıt başlığı ve kilit ekranı medya başlığı `reportRecordName` kullanır.
+- **Test:** birim **3649** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.549 — Tek tık taslaklar
 

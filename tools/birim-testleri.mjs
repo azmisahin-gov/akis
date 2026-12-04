@@ -10129,5 +10129,40 @@ console.log('\n[231] Toplu taslak planı (v2.549)');
   c3.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
   eq('ölçüm varsa sınırlılık plana girer', T.narrativeDraftPlan(c3).some((x) => x.field === 'limitationsText'), true);
 }
+// [232] v2.550 — TAKMA AD KARARLILIĞI: KAYIT-01 sıra/silme ile kaymaz.
+console.log('\n[232] Takma ad kalıcı sırası (v2.550)');
+{
+  const S = __schemaMod;
+  // assignAliasSeq: mevcut korunur, eksik sıradaki boş numarayı alır.
+  const arr = [{ id: 'x' }, { id: 'y', aliasSeq: 5 }, { id: 'z' }];
+  S.assignAliasSeq(arr);
+  eq('mevcut aliasSeq korunur', arr[1].aliasSeq, 5);
+  eq('eksik aliasSeq 1 alır', arr[0].aliasSeq, 1);
+  eq('eksik aliasSeq 2 alır', arr[2].aliasSeq, 2);
+  // normalizeCase aliasSeq atar.
+  const nc = S.normalizeCase({ id: 'nc550', materials: [{ id: 'm1', name: 'a.wav' }] });
+  eq('normalizeCase aliasSeq atar', nc.materials[0].aliasSeq, 1);
+
+  const mat = (id, name, seq) => {
+    const m = T.emptyMaterialForTest({ id, name });
+    m.aliasSeq = seq;
+    return m;
+  };
+  const c = T.emptyCaseForTest({ id: 'alias550' });
+  c.materials = [mat('a', 'a.wav', 1), mat('b', 'b.wav', 2), mat('c', 'c.wav', 3)];
+  eq('alias a=KAYIT-01', T.reportRecordName(c, c.materials[0]), 'KAYIT-01');
+  eq('alias c=KAYIT-03', T.reportRecordName(c, c.materials[2]), 'KAYIT-03');
+  // Dizi sırası değişse de alias kaymaz.
+  c.materials = [c.materials[2], c.materials[0], c.materials[1]];
+  eq('sıra değişince a sabit', T.reportRecordName(c, c.materials[1]), 'KAYIT-01');
+  eq('sıra değişince c sabit', T.reportRecordName(c, c.materials[0]), 'KAYIT-03');
+  // Orta kayıt silinse de kalanlar kaymaz (boşluk kalır).
+  c.materials = [c.materials[1], c.materials[0]];
+  eq('silme sonrası a sabit', T.reportRecordName(c, c.materials[0]), 'KAYIT-01');
+  eq('silme sonrası c sabit', T.reportRecordName(c, c.materials[1]), 'KAYIT-03');
+  // Özgün ad seçilince orijinal ad döner (tek ayar).
+  const cOff = { ...c, report: { ...(c.report || {}), anonRecords: false } };
+  eq('özgün ad seçilince orijinal', T.reportRecordName(cOff, cOff.materials[0]), 'a.wav');
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

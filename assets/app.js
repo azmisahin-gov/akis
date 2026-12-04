@@ -88,6 +88,7 @@ import {
   reportColumnWidths,
   normalizeReportArchived,
   reportSectionArchived,
+  assignAliasSeq,
   DEFAULT_ARCHIVED_SECTIONS,
   defaultArchivedMap,
   SADE_REPORT_SECTION_KEYS,
@@ -170,21 +171,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.549';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.549';
-import { HELP_HTML } from './help-content.js?v=2.549';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.549';
-import { COMMANDS, commandById } from './commands.js?v=2.549';
-import { createStorage } from './storage/index.js?v=2.549';
-import { createPlatform } from './platform/index.js?v=2.549';
-import { iconSvg } from './icons.js?v=2.549';
+} from './schema.js?v=2.550';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.550';
+import { HELP_HTML } from './help-content.js?v=2.550';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.550';
+import { COMMANDS, commandById } from './commands.js?v=2.550';
+import { createStorage } from './storage/index.js?v=2.550';
+import { createPlatform } from './platform/index.js?v=2.550';
+import { iconSvg } from './icons.js?v=2.550';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.549';
+const APP_VERSION = '2.550';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1694,7 +1695,7 @@ function updateMediaSession(el, playing) {
       const mat = materialFromAudio(el);
       const c = currentCase();
       navigator.mediaSession.metadata = new MediaMetadata({
-        title: mat ? mat.name : 'Ses kaydı',
+        title: mat ? reportRecordName(c, mat) : 'Ses kaydı',
         artist: c ? c.court || c.fileNo || 'AKİS' : 'AKİS',
         album: c && c.fileNo ? `Dosya ${c.fileNo}` : ''
       });
@@ -5881,7 +5882,7 @@ function audioStatusZoneHtml(m) {
   const status = materialStatusLabel(m);
   // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(m.name)}">${esc(m.name)}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${((m.duplicates || []).length || hiddenDups.length) ? `<div class="warn-box">Aynı SHA-256 taşıyan dosya(lar): <b>${[...(m.duplicates || []).map((d) => d.name), ...hiddenDups.map((x) => x.name || x.fileName)].filter(Boolean).map((n) => esc(n)).join(', ')}</b>. Birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir. Bölümlü kopya varsa içeriği raporda tekrarlanmaz.</div>` : ''}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${((m.duplicates || []).length || hiddenDups.length) ? `<div class="warn-box">Aynı SHA-256 taşıyan dosya(lar): <b>${[...(m.duplicates || []).map((d) => d.name), ...hiddenDups.map((x) => x.name || x.fileName)].filter(Boolean).map((n) => esc(n)).join(', ')}</b>. Birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir. Bölümlü kopya varsa içeriği raporda tekrarlanmaz.</div>` : ''}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -5986,8 +5987,8 @@ function materialRowHtml(m, i) {
   // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
   const short = status.length > 20 ? status.slice(0, 18) + '…' : status;
-  return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(m.name)} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
-    <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(m.name)}</span></span>
+  return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(reportRecordName(c, m))} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
+    <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(reportRecordName(c, m))}</span></span>
     <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(short)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
   </div>`;
 }
@@ -15342,6 +15343,7 @@ async function addAudioFiles(files, opts = {}) {
       continue;
     }
     c.materials.push(m);
+    assignAliasSeq(c.materials);
     addedCount += 1;
     logEvent(
       m,
@@ -15745,6 +15747,7 @@ async function importDelilPackRun(file, opts = {}) {
       }
     };
     c.materials.push(m);
+    assignAliasSeq(c.materials);
     r.material = m;
     logEvent(
       m,
@@ -17373,8 +17376,13 @@ function reportRecordAliases(c) {
 }
 function reportRecordMap(c) {
   const map = new Map();
-  ((c && c.materials) || []).forEach((m, i) => {
-    const alias = `KAYIT-${String(i + 1).padStart(2, '0')}`;
+  const mats = ((c && c.materials) || []).slice();
+  // v2.550 — aliasSeq varsa takma ad ondan gelir (kalıcı); yoksa sıra numarası.
+  const useSeq = mats.length > 0 && mats.every((m) => Number(m && m.aliasSeq) > 0);
+  if (useSeq) mats.sort((a, b) => Number(a.aliasSeq) - Number(b.aliasSeq));
+  mats.forEach((m, i) => {
+    const seq = useSeq ? Math.trunc(Number(m.aliasSeq)) : i + 1;
+    const alias = `KAYIT-${String(seq).padStart(2, '0')}`;
     if (m && m.id) map.set(m.id, alias);
     const nm = String((m && (m.name || m.fileName)) || '').trim();
     if (nm && !map.has(nm)) map.set(nm, alias);
@@ -17392,6 +17400,12 @@ function reportRecordNameByText(c, name) {
   const original = String(name == null ? '' : name).trim();
   if (!reportRecordAliases(c)) return original || '—';
   return reportRecordMap(c).get(original) || original || '—';
+}
+// v2.550 — EKRAN (deşifre/kayıt listesi) rapordaki takma ad kuralını kullanır:
+// rapor KAYIT-01 gösteriyorsa deşifre de aynı adı gösterir. "Özgün dosya adı"
+// seçilince ikisi de özgün ada döner (tek ayar, tek kaynak).
+function uiRecordName(m) {
+  return reportRecordName(currentCase(), m);
 }
 // v2.427 — s5 kayıt başlık satırı TEK KAYNAK. Üç çıktı aynı ayırıcıyı kullanır
 // (eskiden HTML "·", DOCX/UDF dikey çizgi yazıyordu).
@@ -21666,7 +21680,7 @@ function renderReportFormat(c) {
     `<div class="report-tech">` +
     `<label class="field rtech-field"><span>Tablo çizgisi</span><select data-fmt-table-style>${tsOpts}</select></label>` +
     `<label class="field rtech-field"><span>Yoğunluk</span><select data-fmt-density>${denOpts}</select></label>` +
-    `<label class="field rtech-field"><span>Raporda kayıt adları</span><select data-fmt-anon><option value="alias"${reportRecordAliases(c) ? ' selected' : ''}>KAYIT-01 (özgün ad gizli)</option><option value="original"${!reportRecordAliases(c) ? ' selected' : ''}>Özgün dosya adı</option></select></label>` +
+    `<label class="field rtech-field"><span>Kayıt adları (rapor + deşifre)</span><select data-fmt-anon><option value="alias"${reportRecordAliases(c) ? ' selected' : ''}>KAYIT-01 (özgün ad gizli)</option><option value="original"${!reportRecordAliases(c) ? ' selected' : ''}>Özgün dosya adı</option></select></label>` +
     `</div>` +
     `<div class="report-tech">` +
     mx('top', 'Üst') +
@@ -26052,6 +26066,7 @@ async function loadSamples() {
           log: []
         };
         c.materials.push(m);
+    assignAliasSeq(c.materials);
         logEvent(m, 'Kayıt eklendi', `${sm.name} · ${blob.size} bayt · SHA-256 hesaplandı (test paketi)`);
         if (!(await storeBlob(blobKey(c, m), blob))) {
           sampleWriteFailed++;
@@ -30766,6 +30781,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.550': {
+    title: 'Takma ad sabit, deşifre tutarlı',
+    body:
+      'KAYIT-01, KAYIT-02… takma adları artık kayda sabitlenir: dosya eklense, silinse veya sıra değişse kalan kayıtların takma adı kaymaz. Deşifre ekranındaki kayıt listesi ve kayıt başlığı da rapordaki ad kuralını kullanır: rapor KAYIT-01 gösteriyorsa deşifre de aynı adı gösterir. Rapor → ⚙ → Biçim → “Kayıt adları (rapor + deşifre)” ile özgün dosya adına tek yerden dönülür. Dosyanın gerçek adı, hash ve delil geçmişi değişmez.'
+  },
   '2.549': {
     title: 'Tek tık taslaklar',
     body:

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.549.**
+yazılır. **Güncel sürüm: v2.550.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.549):** **v2.517–v2.548** tamamlandı; **v2.549 Tek tık taslaklar** (2026-12-04):
-> Yöntem/sınırlılık/sonuç taslakları tek düğmeyle; boş dolar, dolu onay ister.
+> **DURUM (mevcut v2.550):** **v2.517–v2.549** tamamlandı; **v2.550 Takma ad sabit, deşifre tutarlı** (2026-12-04):
+> KAYIT-01… kayda sabit; deşifre ekranı rapordaki ad kuralını kullanır.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.550 takma ad sabitleme + deşifre gizlilik görünümü**.
+> Sıradaki aday **v2.551 sade dil standardı**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.550 — Takma ad sabit, deşifre tutarlı (TAMAMLANDI)
+- **Şema:** `material.aliasSeq`, `assignAliasSeq()`; normalizeCase atar.
+- **Rapor:** takma ad aliasSeq’ten; sıra/silme kaydırmaz.
+- **Ekran:** deşifre kayıt çipi/başlığı rapordaki ad kuralını kullanır.
+- **Test:** birim **3649** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.549 — Tek tık taslaklar (TAMAMLANDI)
 - **Düğme:** Rapor → Bölümler → “Taslakları hazırla”.

@@ -2902,6 +2902,28 @@ export function reconcileSpeakerRefs(speakers, segments) {
   return segs;
 }
 
+// v2.550 — Takma ad sırası: mevcut `aliasSeq` korunur; eksik olanlara sıradaki
+// boş numara verilir. Böylece KAYIT-01… kalıcı olur, silme/ekleme kaydırmaz.
+export function assignAliasSeq(materials) {
+  const list = Array.isArray(materials) ? materials : [];
+  const used = new Set();
+  for (const m of list) {
+    const n = Number(m && m.aliasSeq);
+    if (Number.isFinite(n) && n > 0) used.add(Math.trunc(n));
+  }
+  let next = 1;
+  for (const m of list) {
+    if (!m) continue;
+    const n = Number(m.aliasSeq);
+    if (Number.isFinite(n) && n > 0) continue;
+    while (used.has(next)) next++;
+    m.aliasSeq = next;
+    used.add(next);
+    next++;
+  }
+  return list;
+}
+
 export function normalizeMaterial(src = {}) {
   const m = isObj(src) ? src : {};
   const tech = isObj(m.tech) ? m.tech : {};
@@ -2926,6 +2948,9 @@ export function normalizeMaterial(src = {}) {
       bitDepth: num(tech.bitDepth)
     },
     addedAt: str(m.addedAt),
+    // v2.550 — Takma ad (KAYIT-01…) SIRASI kalıcıdır; dosya eklenip silinince
+    // kalan kayıtların takma adı kaymaz. Değer yoksa normalize sırasında atanır.
+    aliasSeq: num(m.aliasSeq),
     synthetic: !!m.synthetic,
     // Geçici durumlar kayda/dışa aktarıma GİRMEZ. 'transcribing' bir işlem
     // durumudur; dosyaya yazılırsa başka bilgisayarda açılınca sonsuza kadar
@@ -3382,7 +3407,7 @@ export function normalizeCase(src = {}) {
     signedUdf: normalizeSignedUdf(c.signedUdf),
     deliveryRecord: normalizeDeliveryRecord(c.deliveryRecord),
     questions: (Array.isArray(c.questions) ? c.questions : []).map(normalizeQuestion),
-    materials: (Array.isArray(c.materials) ? c.materials : []).map(normalizeMaterial),
+    materials: assignAliasSeq((Array.isArray(c.materials) ? c.materials : []).map(normalizeMaterial)),
     shared: !!c.shared,
     lastEditedBy: str(c.lastEditedBy),
     mergeLog: Array.isArray(c.mergeLog) ? c.mergeLog.filter(isObj) : []
