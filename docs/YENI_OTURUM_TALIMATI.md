@@ -6,11 +6,13 @@
 
 ## 1. Okuma sırası
 
-1. `AGENTS.md` — depo kuralları, sürüm, çalışma disiplini (otomatik yüklenir).
-2. `docs/DEVIR_NOTU.md` — devir durumu, son sürümler, açık noktalar.
-3. `docs/BAKANLIK_UYUM_MATRISI.md` — 32 ilke; kalan 2 kısmi.
-4. `docs/BELGE_TASARIM_STANDARDI.md` §8 — UDF aralık/punto.
-5. `docs/UI_DENETIMI.md` §17 ve `docs/REGRESYON_KAPISI.md` §0.
+1. `AGENTS.md` — depo kuralları, sürüm ve değişmez çalışma disiplini (otomatik yüklenir).
+2. `docs/AGENT_2_DEVIR.md` — Agent 2'nin kapsamı, önceki incelemesi, çalışma yetenekleri ve açık sınırları.
+3. `docs/DEVIR_NOTU.md` — son ürün durumu, tamamlanan işler ve devir bağlamı.
+4. `docs/BAKANLIK_UYUM_MATRISI.md` — 32 ilke; kalan 2 kısmi ve 6 uygulama dışı madde.
+5. `docs/BELGE_TASARIM_STANDARDI.md` §8 — UDF aralık/punto.
+6. `docs/UI_DENETIMI.md` §17 ve `docs/REGRESYON_KAPISI.md` §0.
+7. Görev UI ile ilgiliyse `.agents/skills/akis-ui-quality/SKILL.md`; sürüm/yayınla ilgiliyse `.agents/skills/akis-release/SKILL.md`; kod denetimi için `.agents/skills/akis-code-review/SKILL.md`.
 
 ## 2. İlk doğrulama (kod değiştirmeden)
 
