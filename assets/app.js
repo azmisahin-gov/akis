@@ -90,6 +90,9 @@ import {
   reportSectionArchived,
   DEFAULT_ARCHIVED_SECTIONS,
   defaultArchivedMap,
+  SADE_REPORT_SECTION_KEYS,
+  SADE_REPORT_ORDER,
+  sadeReportSections,
   REPORT_COLUMN_LOCKED,
   emptyReportColumns,
   normalizeReportColumns,
@@ -167,21 +170,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.547';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.547';
-import { HELP_HTML } from './help-content.js?v=2.547';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.547';
-import { COMMANDS, commandById } from './commands.js?v=2.547';
-import { createStorage } from './storage/index.js?v=2.547';
-import { createPlatform } from './platform/index.js?v=2.547';
-import { iconSvg } from './icons.js?v=2.547';
+} from './schema.js?v=2.548';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.548';
+import { HELP_HTML } from './help-content.js?v=2.548';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.548';
+import { COMMANDS, commandById } from './commands.js?v=2.548';
+import { createStorage } from './storage/index.js?v=2.548';
+import { createPlatform } from './platform/index.js?v=2.548';
+import { iconSvg } from './icons.js?v=2.548';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.547';
+const APP_VERSION = '2.548';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19609,8 +19612,15 @@ function renderReportSections(c) {
     `<button type="button" class="mini-button" data-report-profile-apply="1"${profiles.length ? '' : ' disabled'}>Uygula</button>` +
     `<button type="button" class="mini-button" data-report-profile-del="1"${profiles.length ? '' : ' disabled'}>Sil</button>` +
     `<button type="button" class="mini-button" data-report-profile-save="1" title="Bu rapor düzenini (bölümler, sıra, başlıklar, numara biçimi, tablo alanları) profil olarak kaydet. Ses/deşifre kanıtı girmez.">＋ Bu düzeni kaydet</button></div>`;
+  // v2.548 — HAZIR DÜZEN: bilirkişi geri bildirimi (ana rapor yalın; teknik
+  // bölümler kapalı; soru cevapları korunur). Tek tık, geri alınabilir.
+  const sadeBar =
+    `<div class="rsec-profiles"><span class="rsec-note">Hazır düzen:</span>` +
+    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre 9 ana bölüm + soru cevapları açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (9 bölüm)</button>` +
+    `<span class="rsec-note">Teknik bölümler kapanır; veri silinmez. Profil olarak kaydedip başka dosyada kullanabilirsiniz.</span></div>`;
   host.innerHTML =
     (groups || `<div class="rsec-empty">Eşleşen bölüm yok. Arama veya kategori filtresini temizleyin.</div>`) +
+    sadeBar +
     archivePanel +
     profileBar +
     `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
@@ -19711,6 +19721,32 @@ async function applyDefaultArchive() {
   showToast(
     `${DEFAULT_ARCHIVED_SECTIONS.length} bölüm arşive alındı; ${core.length} çekirdek bölüm açıldı. ` +
       'Arşivdekileri panelden geri alabilirsiniz.'
+  );
+}
+
+// v2.548 — SADE RAPOR: bilirkişi düzenine göre 9 ana bölüm + soru cevapları.
+// Teknik/ölçüm/tutanak bölümleri ana raporda KAPATILIR; veri SİLİNMEZ.
+async function applySadeReport() {
+  const c = currentCase();
+  if (!c) return;
+  const hidden = REPORT_SECTION_DEFS.length - SADE_REPORT_SECTION_KEYS.length;
+  const ok = await askConfirm(
+    'Sade raporu uygula',
+    `Bilirkişi düzenine göre ${SADE_REPORT_SECTION_KEYS.length} bölüm açılacak, ${hidden} teknik/ölçüm/tutanak bölümü kapatılacak. ` +
+      'Soru cevapları korunur. Veri SİLİNMEZ; Ctrl+Z ile geri alınabilir.'
+  );
+  if (!ok) return;
+  snapshotForUndo('Sade rapor düzeni');
+  c.report = c.report || {};
+  c.report.sections = normalizeReportSections(sadeReportSections());
+  const layout = normalizeReportLayout({ ...(c.report.layout || {}), order: [...SADE_REPORT_ORDER] });
+  layout.order = ensureFreeBlockOrder(layout.order, c.report.blocks || []);
+  c.report.layout = layout;
+  persist();
+  renderReport();
+  showToast(
+    `Sade rapor düzeni uygulandı: ${SADE_REPORT_SECTION_KEYS.length} bölüm açık, ${hidden} teknik bölüm kapalı. ` +
+      'Veri silinmedi; Ctrl+Z ile geri alınabilir.'
   );
 }
 
@@ -29204,6 +29240,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
     applyDefaultArchive();
     return;
   }
+  if (e.target.closest('[data-report-sade]')) {
+    applySadeReport();
+    return;
+  }
   if (e.target.closest('[data-report-profile-save]')) {
     saveReportProfile();
     return;
@@ -30681,6 +30721,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.548': {
+    title: 'Sade rapor düzeni',
+    body:
+      'Rapor → Bölümler panelinde “Hazır düzen: Sade rapor (9 bölüm)” düğmesi eklendi. Tek tıkla bilirkişi düzenine göre künye, görevlendirme, sorular, maddi unsurlar, dosya envanteri, yöntem, bulgular, sınırlılıklar, soru cevapları ve gerekçeli sonuç açılır; teknik/ölçüm/tutanak bölümleri ana raporda kapatılır. Veri SİLİNMEZ; Ctrl+Z ile geri alınır. Soru cevapları korunur. Düzeni profil olarak kaydedip başka dosyada kullanabilirsiniz.'
+  },
   '2.547': {
     title: 'Taslak metinleri dürüst',
     body:

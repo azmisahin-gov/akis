@@ -1540,6 +1540,44 @@ export function defaultArchivedMap() {
   return out;
 }
 
+// ---- SADE RAPOR (v2.548) --------------------------------------------------
+// Bilirkişi geri bildirimi: mahkemeye sunulan ana rapor yalın olsun. Teknik
+// kayıt SİLİNMEZ; yalnız ana raporda gizlenir. Soru cevapları KAYBOLMAZ;
+// ayrı başlık olarak sonuçtan hemen önce kalır (imza yapısal kapanış).
+export const SADE_REPORT_SECTION_KEYS = [
+  'identity',
+  'assignment',
+  'questions',
+  'examinedItems',
+  'fileInventory',
+  'method',
+  'findings',
+  'limits',
+  'answers',
+  'conclusion',
+  'signature'
+];
+export const SADE_REPORT_ORDER = [
+  'identity',
+  'assignment',
+  'questions',
+  'examinedItems',
+  'fileInventory',
+  'method',
+  'findings',
+  'limits',
+  'answers',
+  'conclusion',
+  'signature'
+];
+/** Sade düzenin bölüm görünürlük haritası: yalnız listedekiler açık. */
+export function sadeReportSections() {
+  const on = new Set(SADE_REPORT_SECTION_KEYS);
+  const out = {};
+  for (const d of REPORT_SECTION_DEFS) out[d.key] = on.has(d.key);
+  return out;
+}
+
 
 // ---- ÜST YAZI (v2.323) ----------------------------------------------------
 // Üst yazı (sunuş yazısı) AYRI bir belgedir; rapor onun EK-1'idir. "Teslim"

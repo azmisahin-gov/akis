@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.547.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.548.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.548 — Sade rapor düzeni
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler** panelinde **“Hazır düzen: Sade rapor (9 bölüm)”** düğmesi var. Tek tıkla bilirkişi düzenine göre **künye, görevlendirme, sorular, maddi unsurlar, dosya envanteri, yöntem, bulgular, sınırlılıklar, soru cevapları ve gerekçeli sonuç** açılır; **teknik/ölçüm/tutanak bölümleri ana raporda kapatılır**. Veri **SİLİNMEZ**; Ctrl+Z ile geri alınır. Soru cevapları **korunur**. Düzeni profil olarak kaydedip başka dosyada kullanabilirsiniz.
+
+- **Şema:** `SADE_REPORT_SECTION_KEYS` (11 bölüm) ve `SADE_REPORT_ORDER`; `sadeReportSections()` saf görünürlük haritası.
+- **Davranış:** `applySadeReport()` bölüm görünürlüğü + sıra uygular; başlık, numara biçimi ve tablo alanları değişmez. Arşiv kilidi korunur.
+- **Neden 11:** Bilirkişinin 9 başlığına **soru cevapları** (kaybolmasın) ve **imza** (Yönetmelik m.55) eklenir.
+- **Test:** birim **3630** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.547 — Taslak metinleri dürüst
 

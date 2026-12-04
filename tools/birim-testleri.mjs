@@ -10072,5 +10072,28 @@ console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547
   const conAll = T.conclusionDraftText(build(['approved', 'approved']));
   eq('sonuç tamamı dinlenmiş → değerlendirilmiştir', /2 bölüm değerlendirilmiştir/.test(conAll), true);
 }
+// [230] v2.548 — SADE RAPOR DÜZENİ: 9 ana bölüm + cevaplar; teknik bölümler kapalı.
+console.log('\n[230] Sade rapor düzeni (v2.548)');
+{
+  const S = __schemaMod;
+  const map = S.sadeReportSections();
+  eq('sade: açık bölüm sayısı', Object.values(map).filter(Boolean).length, S.SADE_REPORT_SECTION_KEYS.length);
+  for (const k of S.SADE_REPORT_SECTION_KEYS) eq(`sade açık: ${k}`, map[k], true);
+  for (const k of [
+    'cover', 'contents', 'origin', 'packagingRecord', 'embeddedInfo', 'acquisition', 'integrity',
+    'readingText', 'speakers', 'speakerDurations', 'levels', 'tech', 'handoverRecord', 'custodyLog',
+    'notationKey', 'legalBasis'
+  ]) {
+    eq(`sade kapalı: ${k}`, map[k], false);
+  }
+  eq('sade cevaplar korunur', map.answers, true);
+  eq('sade imza korunur', map.signature, true);
+  eq('sade sıra son eleman imza', S.SADE_REPORT_ORDER[S.SADE_REPORT_ORDER.length - 1], 'signature');
+  eq('sade cevaplar sonuçtan önce', S.SADE_REPORT_ORDER.indexOf('answers') < S.SADE_REPORT_ORDER.indexOf('conclusion'), true);
+  eq('sade sıra yalnız açık bölümleri taşır', S.SADE_REPORT_ORDER.every((k) => S.SADE_REPORT_SECTION_KEYS.includes(k)), true);
+  const norm = S.normalizeReportSections(map);
+  eq('sade normalize: findings açık', norm.findings, true);
+  eq('sade normalize: levels kapalı', norm.levels, false);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
