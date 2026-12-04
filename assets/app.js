@@ -82,6 +82,7 @@ import {
   REPORT_PRESET_DEFS,
   reportPresetLayout,
   REPORT_COLUMN_TABLES,
+  REPORT_SECTION_TABLES,
   SADE_INVENTORY_HIDDEN,
   REPORT_COLUMN_LABELS,
   REPORT_COLUMN_TABLE_LABELS,
@@ -180,21 +181,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.556';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.556';
-import { HELP_HTML } from './help-content.js?v=2.556';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.556';
-import { COMMANDS, commandById } from './commands.js?v=2.556';
-import { createStorage } from './storage/index.js?v=2.556';
-import { createPlatform } from './platform/index.js?v=2.556';
-import { iconSvg } from './icons.js?v=2.556';
+} from './schema.js?v=2.557';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.557';
+import { HELP_HTML } from './help-content.js?v=2.557';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.557';
+import { COMMANDS, commandById } from './commands.js?v=2.557';
+import { createStorage } from './storage/index.js?v=2.557';
+import { createPlatform } from './platform/index.js?v=2.557';
+import { iconSvg } from './icons.js?v=2.557';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.556';
+const APP_VERSION = '2.557';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18947,6 +18948,8 @@ let reportEditorOpen = false;
 let reportTitleEditKey = null;
 // Seçili rapor profili (oturumluk; kayda yazılmaz).
 let reportProfileSel = '';
+// v2.557 — Sağ liste ağacında hangi bölümlerin alt paneli AÇIK (oturumluk).
+const reportPartsOpen = new Set();
 const REPORT_NARRATIVE_FIELDS = {
   method: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
@@ -19016,8 +19019,35 @@ function reportSectionActionsHtml(c, key) {
     `</div>`
   );
 }
-// v2.556 — Bölüm parçaları düzenleyicisi: aç/kapat, gösterim, parça başlığı.
-function reportPartsEditorHtml(c, key) {
+// v2.557 — Bölüm → tablo eşlemesi (şemadan) ve sütun çipleri.
+function reportSectionTableKeys(key) {
+  return REPORT_SECTION_TABLES[mapReportKey(key)] || [];
+}
+function reportSectionColumnsPanel(c, key) {
+  const tables = reportSectionTableKeys(key);
+  if (!tables.length) return '';
+  let out = '';
+  for (const table of tables) {
+    const keys = REPORT_COLUMN_TABLES[table] || [];
+    if (!keys.length) continue;
+    const labels = REPORT_COLUMN_LABELS[table] || {};
+    const locked = REPORT_COLUMN_LOCKED[table] || [];
+    const chips = keys
+      .map((k) => {
+        const on = reportColumnOn(c, table, k);
+        const isLocked = locked.includes(k);
+        return (
+          `<label class="rsec-chip${on ? ' is-on' : ''}${isLocked ? ' is-locked' : ''}" title="${isLocked ? 'Bu sütun zorunlu; kapatılamaz.' : 'Sütunu raporda göster/gizle'}">` +
+          `<input type="checkbox" data-col-table="${esc(table)}" data-col-key="${esc(k)}"${on ? ' checked' : ''}${isLocked ? ' disabled' : ''}> ${esc(labels[k] || k)}</label>`
+        );
+      })
+      .join('');
+    out += `<div class="rsec-sub-group"><span class="rsec-sub-title">Sütunlar${tables.length > 1 ? ' · ' + esc(table) : ''}</span><div class="rsec-chips">${chips}</div></div>`;
+  }
+  return out;
+}
+// v2.556/2.557 — Parça kontrolleri (çekmece ve ağaç ortak kullanır).
+function reportPartsInlineHtml(c, key) {
   const parent = mapReportKey(key);
   const defs = REPORT_SECTION_PARTS[parent];
   if (!defs || !defs.length) return '';
@@ -19040,10 +19070,24 @@ function reportPartsEditorHtml(c, key) {
     (m) => `<option value="${esc(m)}"${m === mode ? ' selected' : ''}>${esc(REPORT_PART_MODE_LABEL[m] || m)}</option>`
   ).join('');
   return (
-    `<details class="rse-parts"><summary>Alt bölümler (${defs.length})</summary>` +
+    `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>` + rows
+  );
+}
+// v2.557 — Ağaç alt paneli: parçalar + sütun çipleri.
+function reportSectionSubpanel(c, key) {
+  const parts = reportPartsInlineHtml(c, key);
+  const cols = reportSectionColumnsPanel(c, key);
+  if (!parts && !cols) return '';
+  return `<div class="rsec-subpanel" data-rsec-panel="${esc(key)}">${parts}${cols}</div>`;
+}
+function reportPartsEditorHtml(c, key) {
+  const parent = mapReportKey(key);
+  const defs = REPORT_SECTION_PARTS[parent];
+  if (!defs || !defs.length) return '';
+  return (
+    `<details class="rse-parts" open><summary>Alt bölümler (${defs.length})</summary>` +
     `<p class="rtech-hint">Parçaları açıp kapatın; isterseniz “Alt başlıklı” ile 2.1 / 2.2… olarak gösterin. Veri silinmez.</p>` +
-    `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>` +
-    rows +
+    reportPartsInlineHtml(c, key) +
     `</details>`
   );
 }
@@ -19651,7 +19695,14 @@ function renderReportSections(c) {
     const inner = editing
       ? label
       : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git${esc(groupTip)}">${label}</button>`;
-    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
+    // v2.557 — Ağaç: bölümün parçaları ve sütun çipleri açılır panelde.
+    const hasSub = !editing && !!(REPORT_SECTION_PARTS[mapReportKey(key)] || reportSectionTableKeys(key).length);
+    const open = hasSub && reportPartsOpen.has(key);
+    const disclosure = hasSub
+      ? `<button type="button" class="rsec-disclose${open ? ' is-open' : ''}" data-rsec-disclose="${esc(key)}" aria-expanded="${open}" aria-label="Alt ayarlar (parçalar, sütunlar)" title="Alt ayarlar (parçalar, sütunlar)">${open ? '▾' : '▸'}</button>`
+      : '';
+    const rowHtml = `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item">${disclosure}<input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
+    return rowHtml + (open ? reportSectionSubpanel(c, key) : '');
   };
   syncReportOutlineControls();
   // v2.377 — TEK DÜZ LİSTE: her bölüm tek listede (gövde + eke taşınanlar). Eke
@@ -29612,10 +29663,43 @@ $('#reportSections')?.addEventListener('change', (e) => {
     return;
   }
   const cb = e.target.closest('[data-report-section]');
-  if (!cb) return;
-  setReportSection(cb.dataset.reportSection, cb.checked);
+  if (cb) {
+    setReportSection(cb.dataset.reportSection, cb.checked);
+    return;
+  }
+  // v2.557 — Ağaç alt panelindeki parça ve sütun kontrolleri.
+  const pc = e.target.closest('[data-part-on]');
+  if (pc) {
+    setReportPartOn(pc.dataset.partParent, pc.dataset.partOn, pc.checked);
+    return;
+  }
+  const pm = e.target.closest('[data-part-mode]');
+  if (pm) {
+    setReportPartMode(pm.dataset.partMode, pm.value);
+    return;
+  }
+  const pt = e.target.closest('[data-part-title]');
+  if (pt) {
+    setReportPartTitle(pt.dataset.partParent, pt.dataset.partTitle, pt.value);
+    return;
+  }
+  const col = e.target.closest('[data-col-table]');
+  if (col) {
+    setReportColumn(col.dataset.colTable, col.dataset.colKey, col.checked);
+    return;
+  }
 });
 $('#reportSections')?.addEventListener('click', (e) => {
+  // v2.557 — Ağaç: bölümün alt panelini aç/kapat (yalnız liste tazelenir).
+  const dis = e.target.closest('[data-rsec-disclose]');
+  if (dis) {
+    const k = dis.dataset.rsecDisclose;
+    if (reportPartsOpen.has(k)) reportPartsOpen.delete(k);
+    else reportPartsOpen.add(k);
+    const cc = currentCase();
+    if (cc) renderReportSections(cc);
+    return;
+  }
   // v2.375 — satırdaki "Düzenle": sağ çekmeceyi AÇAR (tıklama kendiliğinden açmaz).
   const edit = e.target.closest('[data-report-edit]');
   if (edit) {
@@ -31144,6 +31228,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.557': {
+    title: 'Bölüm ağacı ve sütun çipleri',
+    body:
+      'Rapor → Bölümler listesinde her bölüm satırının başında aç/kapa oku var. Açınca o bölümün alt ayarları görünür: varsa alt bölüm parçaları (aç/kapat, başlık, Birleşik/Alt başlıklı) ve varsa tablo sütunları çip olarak. Sütun çipini kapatınca o sütun üç çıktıda da gizlenir; veri silinmez. Böylece tablo sütunları için ayrı “Rapor alanları”na gitmek gerekmez. Dar ekranda “Düzenle” ikona iner; başlık sıkışmaz. Varsayılan görünüm ve rapor içeriği değişmez.'
+  },
   '2.556': {
     title: 'Alt bölümler (Görevlendirme)',
     body:

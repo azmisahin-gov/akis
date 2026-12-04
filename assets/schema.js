@@ -919,6 +919,24 @@ export const REPORT_COLUMN_TABLES = {
   fileTimes: ['name', 'createdAt', 'modifiedAt', 'accessedAt'],
   integrity: ['name', 'sha256', 'verify', 'log']
 };
+// v2.557 — Bölüm → tablo eşlemesi: sağ liste ağacında o bölümün sütun çipleri
+// gösterilir. Yalnız gösterim; veri ve rapor metni değişmez.
+export const REPORT_SECTION_TABLES = {
+  fileInventory: ['inventory'],
+  origin: ['origin'],
+  acquisition: ['acquisition', 'fileTimes'],
+  levels: ['levels'],
+  findings: ['segments'],
+  speakers: ['speakers'],
+  speakerDurations: ['speakerDurations'],
+  custodyLog: ['custodyLog', 'chronology'],
+  notationKey: ['notationKey'],
+  embeddedInfo: ['embedded'],
+  integrity: ['integrity'],
+  packagingRecord: ['packagingItems'],
+  handoverRecord: ['physicalItems'],
+  examinedItems: ['physicalItems']
+};
 export const REPORT_COLUMN_LABELS = {
   inventory: {
     name: 'DOSYA ADI',

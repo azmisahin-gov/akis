@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.556.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.557.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.557 — Bölüm ağacı ve sütun çipleri
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler** listesinde her bölüm satırının başında **aç/kapa oku** var. Açınca o bölümün alt ayarları görünür: varsa **alt bölüm parçaları** (aç/kapat, başlık, Birleşik/Alt başlıklı) ve varsa **tablo sütunları çip olarak**. Sütun çipini kapatınca o sütun **üç çıktıda da** gizlenir; veri silinmez. Böylece tablo sütunları için ayrı “Rapor alanları”na gitmek gerekmez. Dar ekranda “Düzenle” ikona iner; başlık sıkışmaz. Varsayılan görünüm ve rapor içeriği değişmez.
+
+- **Şema:** `REPORT_SECTION_TABLES` (bölüm → tablo) eşlemesi.
+- **Arayüz:** satır oku → alt panel; parçalar + sütun çipleri; değişiklik anında rapora yansır.
+- **Sütun:** mevcut `report.columns` modeli; kilitli sütunlar kapalı gösterilir.
+- **Test:** birim **3715** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.556 — Alt bölümler (Görevlendirme)
 
