@@ -893,6 +893,9 @@ export function normalizeReportLayout(src) {
 // ---- 5b-3. Rapor tabloları: sütun görünürlüğü (v2.235) --------------------
 // TEK KAYNAK: tablo → sütun anahtarları ve Türkçe etiketler. Kapatılan alan
 // üç çıktıda da (HTML/DOCX/UDF) basılmaz. VERİ SİLİNMEZ; yalnız gösterim.
+// v2.552 — SADE ENVANTER: ana raporda yalnız ad/biçim/boyut/süre; SHA-256,
+// kanal ve örnekleme hızı gizlenir (veri pakette ve Rapor alanları’nda kalır).
+export const SADE_INVENTORY_HIDDEN = ['channels', 'sampleRate', 'sha256'];
 export const REPORT_COLUMN_TABLES = {
   inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'sha256'],
   origin: ['name', 'mediumType', 'mediumLabel', 'deliveredBy', 'deliveredAt', 'deliveryPlace', 'recordingDevice', 'recordingAt'],

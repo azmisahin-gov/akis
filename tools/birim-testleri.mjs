@@ -10195,5 +10195,24 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
   eq('sınırlılık yoksa taslak boş', T.limitationsDraftText(c3), '');
   eq('plainLanguageNote ölçümsüz boş', T.plainLanguageNote(c3), '');
 }
+// [234] v2.552 — SADE ENVANTER: ana raporda 4 sütun; teknik veri korunur.
+console.log('\n[234] Sade envanter sütunları (v2.552)');
+{
+  const S = __schemaMod;
+  eq('sade envanter gizlenen sütunlar', S.SADE_INVENTORY_HIDDEN.join(','), 'channels,sampleRate,sha256');
+  const hidden = Object.fromEntries(S.SADE_INVENTORY_HIDDEN.map((k) => [k, false]));
+  const c = T.emptyCaseForTest({ id: 'inv552' });
+  c.report = { ...(c.report || {}), columns: S.normalizeReportColumns({ inventory: hidden }) };
+  eq('sha kapalı', T.reportColumnOn(c, 'inventory', 'sha256'), false);
+  eq('kanal kapalı', T.reportColumnOn(c, 'inventory', 'channels'), false);
+  eq('örnekleme kapalı', T.reportColumnOn(c, 'inventory', 'sampleRate'), false);
+  eq('ad açık', T.reportColumnOn(c, 'inventory', 'name'), true);
+  eq('biçim açık', T.reportColumnOn(c, 'inventory', 'format'), true);
+  const keys = S.REPORT_COLUMN_TABLES.inventory;
+  const tc = T.reportTableColumns(c, 'inventory', keys.slice(), [keys.slice()]);
+  eq('sade envanter 4 sütun', tc.keys.length, 4);
+  eq('sade envanterde sha yok', tc.keys.includes('sha256'), false);
+  eq('sade envanter ad içerir', tc.keys.includes('name'), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

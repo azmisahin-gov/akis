@@ -82,6 +82,7 @@ import {
   REPORT_PRESET_DEFS,
   reportPresetLayout,
   REPORT_COLUMN_TABLES,
+  SADE_INVENTORY_HIDDEN,
   REPORT_COLUMN_LABELS,
   REPORT_COLUMN_TABLE_LABELS,
   REPORT_COLUMN_WEIGHTS,
@@ -171,21 +172,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.551';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.551';
-import { HELP_HTML } from './help-content.js?v=2.551';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.551';
-import { COMMANDS, commandById } from './commands.js?v=2.551';
-import { createStorage } from './storage/index.js?v=2.551';
-import { createPlatform } from './platform/index.js?v=2.551';
-import { iconSvg } from './icons.js?v=2.551';
+} from './schema.js?v=2.552';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.552';
+import { HELP_HTML } from './help-content.js?v=2.552';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.552';
+import { COMMANDS, commandById } from './commands.js?v=2.552';
+import { createStorage } from './storage/index.js?v=2.552';
+import { createPlatform } from './platform/index.js?v=2.552';
+import { iconSvg } from './icons.js?v=2.552';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.551';
+const APP_VERSION = '2.552';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19648,7 +19649,7 @@ function renderReportSections(c) {
     sadeBar +
     archivePanel +
     profileBar +
-    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
+    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
 }
 function setReportSection(key, on) {
   const c = currentCase();
@@ -19802,6 +19803,32 @@ async function prepareAllDrafts() {
   showToast(
     `Taslaklar hazırlandı: ${plan.length} alan (${empties.length} boş dolduruldu, ${filled.length} onayla değiştirildi). ` +
       'Metinleri düzenleyip doğrulayın.'
+  );
+}
+
+// v2.552 — SADE ENVANTER: ana raporda yalnız ad/biçim/boyut/süre. SHA-256,
+// kanal ve örnekleme hızı gizlenir; VERİ SİLİNMEZ (pakette ve Rapor alanları).
+async function applySadeInventory() {
+  const c = currentCase();
+  if (!c) return;
+  const ok = await askConfirm(
+    'Sade envanter',
+    'Dosya envanterinde yalnız kayıt adı, biçim, boyut ve süre gösterilecek. ' +
+      'SHA-256, ses kanalı ve örnekleme hızı ana rapordan kaldırılır. Veri SİLİNMEZ; ' +
+      'pakette kalır ve “Rapor alanları” panelinden geri açılabilir.'
+  );
+  if (!ok) return;
+  snapshotForUndo('Sade envanter');
+  c.report = c.report || {};
+  const cols = normalizeReportColumns(c.report.columns || {});
+  const inv = { ...(cols.inventory || {}) };
+  for (const k of SADE_INVENTORY_HIDDEN) inv[k] = false;
+  c.report.columns = normalizeReportColumns({ ...cols, inventory: inv });
+  persist();
+  renderReport();
+  showToast(
+    'Sade envanter uygulandı: SHA-256, kanal ve örnekleme hızı ana rapordan kaldırıldı. ' +
+      'Veri silinmedi; “Rapor alanları”ndan geri açılabilir.'
   );
 }
 
@@ -29320,6 +29347,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
     prepareAllDrafts();
     return;
   }
+  if (e.target.closest('[data-report-sade-inv]')) {
+    applySadeInventory();
+    return;
+  }
   if (e.target.closest('[data-report-profile-save]')) {
     saveReportProfile();
     return;
@@ -30797,6 +30828,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.552': {
+    title: 'Sade dosya envanteri',
+    body:
+      'Rapor → Bölümler panelinde “Sade envanter” düğmesi eklendi. Dosya teknik envanteri ana raporda yalnız kayıt adı, biçim, boyut ve süre gösterir; SHA-256, ses kanalı ve örnekleme hızı ana rapordan kaldırılır. Veri SİLİNMEZ: pakette kalır ve “Rapor alanları” panelinden sütunlar geri açılabilir. Üç çıktı (HTML/DOCX/UDF) aynı sütunları kullanır.'
+  },
   '2.551': {
     title: 'Sade dil açıklaması',
     body:

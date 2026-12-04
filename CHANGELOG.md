@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.551.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.552.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.552 — Sade dosya envanteri
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler** panelinde **“Sade envanter”** düğmesi var. Dosya teknik envanteri ana raporda yalnız **kayıt adı, biçim, boyut ve süre** gösterir; **SHA-256, ses kanalı ve örnekleme hızı** ana rapordan kaldırılır. Veri **SİLİNMEZ**: pakette kalır ve **“Rapor alanları”** panelinden sütunlar geri açılabilir. Üç çıktı (HTML/DOCX/UDF) aynı sütunları kullanır.
+
+- **Şema:** `SADE_INVENTORY_HIDDEN = ['channels','sampleRate','sha256']`.
+- **Davranış:** `applySadeInventory()` sütun görünürlüğünü kapatır; veri ve hesaplar değişmez; Ctrl+Z ile geri alınır.
+- **Neden iki katman:** Mahkemeye sade tablo; tam teknik döküm istenirse sütunlar açılır, ayrıntı pakette/manifestte korunur.
+- **Test:** birim **3665** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.551 — Sade dil
 
