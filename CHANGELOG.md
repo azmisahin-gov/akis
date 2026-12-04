@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.552.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.553.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.553 — Bağımsız inceleme nüshası
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler** panelinde **“Bağımsız inceleme nüshası”** düğmesi var. Resmî rapordan **ayrı**, **yapı ve dil incelemesi** için yeni sekmede yazdırılabilir bir nüsha açar. **Mahkeme, dosya no, taraflar, bilirkişi kimliği, kayıt adları, konuşmacı adları ve cihaz bilgisi çıkarılır.** Bu nüsha **TAM ANONİMLEŞTİRME DEĞİLDİR**; yöntem/sınırlılık/sonuç metinlerinde kişi adı geçebilir. Teknik doğrulama için **kaynak kayıt gerekir**; nüsha tek başına deşifreyi sesle doğrulamaz. Resmî rapor ve `.akis` paketi değişmez.
+
+- **Fonksiyon:** `independentReviewModel(c)` (saf, kimliksiz yapı) + `independentReviewHtml(c)` (yazdırılabilir sayfa).
+- **Çıkarılan:** kimlik, taraflar, kayıt adları (takma ad bile yazılmaz), konuşmacı adları, cihaz bilgisi, deşifre metni.
+- **Korunan:** bölüm yapısı, ölçü sayıları, yöntem/sınırlılık/sonuç metinleri (dil incelemesi için).
+- **Sınır:** Tam anonimleştirme iddia edilmez; uyarı sayfada görünür. Teknik doğrulama ayrı ve kontrollü kanaldır.
+- **Test:** birim **3681** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.552 — Sade dosya envanteri
 

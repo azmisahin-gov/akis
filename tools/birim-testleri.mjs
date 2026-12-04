@@ -197,7 +197,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10213,6 +10213,36 @@ console.log('\n[234] Sade envanter sütunları (v2.552)');
   eq('sade envanter 4 sütun', tc.keys.length, 4);
   eq('sade envanterde sha yok', tc.keys.includes('sha256'), false);
   eq('sade envanter ad içerir', tc.keys.includes('name'), true);
+}
+// [235] v2.553 — BAĞIMSIZ İNCELEME NÜSHASI: yapısal kimlik sızmaz.
+console.log('\n[235] Bağımsız inceleme nüshası (v2.553)');
+{
+  const c = T.emptyCaseForTest({ id: 'rev553' });
+  c.court = 'GIZLI_MAHKEME';
+  c.fileNo = 'GIZLI_DOSYA';
+  c.parties = { plaintiff: 'GIZLI_TARAF', defendant: 'GIZLI_DAVALI' };
+  c.expert = { name: 'GIZLI_UZMAN', registryNo: 'GIZLI_SICIL' };
+  c.methodText = 'Yöntem metni GORUNUR_YONTEM.';
+  c.conclusionText = 'Sonuç metni GORUNUR_SONUC.';
+  const m = T.emptyMaterialForTest({ id: 'm1', name: 'gizli_dosya_adi.wav' });
+  m.size = 1000;
+  m.duration = 5;
+  m.origin = { ...(m.origin || {}), recordingDevice: 'GIZLI_CIHAZ' };
+  m.speakers = [{ id: 'sp1', code: 'S1', label: 'GIZLI_KONUSMACI' }];
+  m.segments = [T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:05.000', text: 'GIZLI_DESIFRE', speaker: 'S1', speakerId: 'sp1', review: 'approved' })];
+  c.materials = [m];
+
+  const html = T.independentReviewHtml(c);
+  for (const marker of ['GIZLI_MAHKEME', 'GIZLI_DOSYA', 'GIZLI_TARAF', 'GIZLI_DAVALI', 'GIZLI_UZMAN', 'GIZLI_SICIL', 'gizli_dosya_adi.wav', 'GIZLI_KONUSMACI', 'GIZLI_DESIFRE', 'GIZLI_CIHAZ']) {
+    eq(`nüshada yok: ${marker}`, html.includes(marker), false);
+  }
+  eq('yöntem metni nüshada var', html.includes('GORUNUR_YONTEM'), true);
+  eq('sonuç metni nüshada var', html.includes('GORUNUR_SONUC'), true);
+  eq('tam anonimleştirme uyarısı', html.includes('TAM ANONİMLEŞTİRME DEĞİLDİR'), true);
+  eq('teknik doğrulama sınırı yazılır', /kaynak kayıt gerekir/i.test(html), true);
+  const model = T.independentReviewModel(c);
+  eq('modelde bölüm yapısı var', model.sections.length > 0, true);
+  eq('modelde kayıt sayısı', model.counts.materials, 1);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

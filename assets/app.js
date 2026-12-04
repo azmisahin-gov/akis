@@ -172,21 +172,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.552';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.552';
-import { HELP_HTML } from './help-content.js?v=2.552';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.552';
-import { COMMANDS, commandById } from './commands.js?v=2.552';
-import { createStorage } from './storage/index.js?v=2.552';
-import { createPlatform } from './platform/index.js?v=2.552';
-import { iconSvg } from './icons.js?v=2.552';
+} from './schema.js?v=2.553';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.553';
+import { HELP_HTML } from './help-content.js?v=2.553';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.553';
+import { COMMANDS, commandById } from './commands.js?v=2.553';
+import { createStorage } from './storage/index.js?v=2.553';
+import { createPlatform } from './platform/index.js?v=2.553';
+import { iconSvg } from './icons.js?v=2.553';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.552';
+const APP_VERSION = '2.553';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19649,7 +19649,7 @@ function renderReportSections(c) {
     sadeBar +
     archivePanel +
     profileBar +
-    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
+    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
 }
 function setReportSection(key, on) {
   const c = currentCase();
@@ -19830,6 +19830,71 @@ async function applySadeInventory() {
     'Sade envanter uygulandı: SHA-256, kanal ve örnekleme hızı ana rapordan kaldırıldı. ' +
       'Veri silinmedi; “Rapor alanları”ndan geri açılabilir.'
   );
+}
+
+// v2.553 — BAĞIMSIZ İNCELEME NÜSHASI: resmî rapordan AYRI, yapı ve dil
+// incelemesi için dışa verilebilir nüsha. Mahkeme/dosya/taraf/bilirkişi kimliği,
+// kayıt adları, konuşmacı adları ve cihaz bilgisi ÇIKARILIR. TAM ANONİMLEŞTİRME
+// DEĞİLDİR: yöntem/sınırlılık/sonuç metinlerinde kişi adı geçebilir; uyarı görünür.
+function independentReviewModel(c) {
+  const f = narrativeFacts(c);
+  const order = reportLayoutOf(c).order.filter(
+    (k) => REPORT_SECTION_KEYS.includes(k) && reportSectionOn(c, k) && !reportSectionArchived(c, k)
+  );
+  return {
+    title: 'Bağımsız İnceleme Nüshası (yapı ve dil incelemesi)',
+    warning:
+      'Bu nüsha resmî rapor DEĞİLDİR ve TAM ANONİMLEŞTİRME DEĞİLDİR. Mahkeme, dosya no, taraflar, ' +
+      'bilirkişi kimliği, kayıt adları ve konuşmacı adları çıkarılmıştır; ancak yöntem, sınırlılık ve ' +
+      'sonuç metinlerinde kişi adı geçebilir. Paylaşmadan önce metinleri okuyun. Teknik doğrulama için ' +
+      'kaynak kayıt gerekir; bu nüsha tek başına deşifrenin sesle eşleştiğini doğrulamaz.',
+    sections: order.map((k) => ({ key: k, title: reportUiLabel(c, k) })),
+    counts: {
+      materials: Number(f.materialCount) || 0,
+      segments: Number(f.segmentCount) || 0,
+      reviewed: narrativeReviewedCount(f),
+      levels: Number(f.levelsMeasured) || 0
+    },
+    methodText: String((c && c.methodText) || '').trim(),
+    limitationsText: String((c && c.limitationsText) || '').trim(),
+    conclusionText: String((c && c.conclusionText) || '').trim()
+  };
+}
+function independentReviewHtml(c) {
+  const m = independentReviewModel(c);
+  const li = (t) => `<li>${esc(t)}</li>`;
+  const block = (title, text) => (text ? `<h2>${esc(title)}</h2><p>${esc(text).replace(/\n/g, '<br>')}</p>` : '');
+  return (
+    '<!doctype html><html lang="tr"><head><meta charset="utf-8">' +
+    `<title>${esc(m.title)}</title><style>` +
+    'body{font:14px/1.5 Arial,sans-serif;color:#1f2937;max-width:760px;margin:32px auto;padding:0 20px}' +
+    'h1{font-size:20px;border-bottom:2px solid #334155;padding-bottom:8px}h2{font-size:15px;margin-top:22px;color:#334155}' +
+    '.warn{background:#fff7ed;border:1px solid #fdba74;color:#7c2d12;padding:12px 14px;border-radius:8px;margin:14px 0}' +
+    'ul{margin:6px 0 6px 18px}li{margin:2px 0}.muted{color:#64748b}</style></head><body>' +
+    `<h1>${esc(m.title)}</h1>` +
+    `<div class="warn">${esc(m.warning)}</div>` +
+    `<h2>Bölüm yapısı (${m.sections.length})</h2><ol>${m.sections.map((s) => li(s.title)).join('')}</ol>` +
+    '<h2>Ölçülen veriler</h2><ul>' +
+    `<li>Kayıt: ${m.counts.materials}</li><li>Bölüm: ${m.counts.segments}</li>` +
+    `<li>Dinlenerek incelenen bölüm: ${m.counts.reviewed}</li>` +
+    `<li>Seviye ölçülen kayıt: ${m.counts.levels}</li></ul>` +
+    block('İnceleme yöntemi', m.methodText) +
+    block('Teknik sınırlılıklar', m.limitationsText) +
+    block('Gerekçeli sonuç', m.conclusionText) +
+    '<p class="muted">Bu nüsha yapı ve dil incelemesi içindir; resmî raporun yerine geçmez.</p>' +
+    '</body></html>'
+  );
+}
+function openIndependentReview() {
+  const c = currentCase();
+  if (!c) return;
+  const w = window.open('', '_blank');
+  if (!w) {
+    showToast('Yeni pencere engellendi; tarayıcı açılır pencere iznini açın.', true);
+    return;
+  }
+  w.document.write(independentReviewHtml(c));
+  w.document.close();
 }
 
 // Bölümü EKLER altına taşı / gövdeye geri al (v2.291).
@@ -29351,6 +29416,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
     applySadeInventory();
     return;
   }
+  if (e.target.closest('[data-report-review-copy]')) {
+    openIndependentReview();
+    return;
+  }
   if (e.target.closest('[data-report-profile-save]')) {
     saveReportProfile();
     return;
@@ -30828,6 +30897,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.553': {
+    title: 'Bağımsız inceleme nüshası',
+    body:
+      'Rapor → Bölümler panelinde “Bağımsız inceleme nüshası” düğmesi eklendi. Resmî rapordan ayrı, yapı ve dil incelemesi için yeni sekmede yazdırılabilir bir nüsha açar. Mahkeme, dosya no, taraflar, bilirkişi kimliği, kayıt adları, konuşmacı adları ve cihaz bilgisi çıkarılır. Bu nüsha TAM ANONİMLEŞTİRME DEĞİLDİR; yöntem/sınırlılık/sonuç metinlerinde kişi adı geçebilir. Teknik doğrulama için kaynak kayıt gerekir; nüsha tek başına deşifreyi sesle doğrulamaz. Resmî rapor ve .akis paketi değişmez.'
+  },
   '2.552': {
     title: 'Sade dosya envanteri',
     body:

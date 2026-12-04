@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.552.**
+yazılır. **Güncel sürüm: v2.553.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.552):** **v2.517–v2.551** tamamlandı; **v2.552 Sade dosya envanteri** (2026-12-04):
-> Ana raporda 4 sütun; SHA/kanal/örnekleme gizlenir, veri pakette ve Rapor alanları’nda kalır.
+> **DURUM (mevcut v2.553):** **v2.517–v2.552** tamamlandı; **v2.553 Bağımsız inceleme nüshası** (2026-12-04):
+> Yapı+dil incelemesi için kimliksiz nüsha; tam anonimleştirme değil uyarısıyla.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.553 bağımsız inceleme nüshası**.
+> Sıradaki aday **v2.554 profillerin dosyalar arası taşınması**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.553 — Bağımsız inceleme nüshası (TAMAMLANDI)
+- **Düğme:** Rapor → Bölümler → “Bağımsız inceleme nüshası”.
+- **Çıkarılan:** kimlik, taraflar, kayıt/konuşmacı adları, cihaz, deşifre metni.
+- **Korunan:** yapı, ölçü sayıları, yöntem/sınırlılık/sonuç metinleri.
+- **Uyarı:** TAM ANONİMLEŞTİRME DEĞİLDİR; teknik doğrulama kaynak kayıt ister.
+- **Test:** birim **3681** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.552 — Sade dosya envanteri (TAMAMLANDI)
 - **Düğme:** Rapor → Bölümler → “Sade envanter”.
