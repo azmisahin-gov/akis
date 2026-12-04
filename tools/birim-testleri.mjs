@@ -196,7 +196,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentRenderParts', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportSectionSubpanel', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
@@ -10327,9 +10327,15 @@ console.log('\n[238] Alt bölüm motoru — Görevlendirme (v2.556)');
   c.report = { ...(c.report || {}), partTitles: { assignment: { scope: 'Özel Sınır Başlığı' } } };
   const p4 = T.assignmentRenderParts(c);
   eq('özel parça başlığı', p4.find((x) => x.key === 'scope').headLabel, 'Özel Sınır Başlığı');
+
+  // v2.558 — Alt numara ana numaralandırma kipine uyar.
+  c.report = { ...(c.report || {}), partMode: { assignment: 'headed' }, numbering: 'letters' };
+  eq('letters alt numara harf tabanlı', /^[A-Z]\.1$/.test(T.assignmentRenderParts(c)[0].subNo), true);
+  c.report = { ...(c.report || {}), partMode: { assignment: 'headed' }, numbering: 'none' };
+  eq('numarasız alt numara yok', T.assignmentRenderParts(c)[0].subNo, '');
 }
-// [239] v2.557 — SAĞ LİSTE AĞACI: bölüm→tablo sütun çipleri.
-console.log('\n[239] Bölüm ağacı ve sütun çipleri (v2.557)');
+// [239] v2.557 — BÖLÜM AYARLARI (sağ çekmece): parçalar + sütun çipleri.
+console.log('\n[239] Bölüm ayarları ve sütun çipleri (v2.557)');
 {
   const S = __schemaMod;
   eq('bölüm→tablo findings', T.reportSectionTableKeys('findings').join(','), 'segments');
@@ -10340,9 +10346,10 @@ console.log('\n[239] Bölüm ağacı ve sütun çipleri (v2.557)');
   eq('zaman sütunu çipi', /data-col-key="time"/.test(panel), true);
   const inv = T.reportSectionColumnsPanel(c, 'fileInventory');
   eq('envanter sha çipi', /data-col-key="sha256"/.test(inv), true);
-  const sub = T.reportSectionSubpanel(c, 'assignment');
-  eq('assignment alt paneli parça içerir', /data-part-on="subject"/.test(sub), true);
-  eq('assignment alt paneli sütun içermez', /data-col-key=/.test(sub), false);
+  const sub = T.reportPartsEditorHtml(c, 'assignment');
+  eq('assignment ayarları parça içerir', /data-part-on="subject"/.test(sub), true);
+  eq('assignment ayarları sütun içermez', /data-col-key=/.test(sub), false);
+  eq('findings ayarları sütun içerir', /data-col-key="text"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
   // Sütun kapatma verisi rapora yansır (gösterim; veri silinmez).
   const cols = S.normalizeReportColumns({ segments: { text: false } });
   c.report = { ...(c.report || {}), columns: cols };

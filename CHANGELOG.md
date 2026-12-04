@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.557.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.558.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.558 — Ayarlar sağ çekmecede, numara düzeldi
+
+**KULLANICI NE GÖRECEK:** **Sol bölüm listesindeki açılır ağaç kaldırıldı.** Bölüm ayarları artık **yalnız sağdaki “Bölüm düzenle” çekmecesinde**: **“Bölüm ayarları”** panelinde **parçalar** (aç/kapat, başlık, Birleşik/Alt başlıklı) ve **tablo sütun çipleri** birlikte görünür. **Alt bölüm numarası artık ana numaralandırmaya uyar:** `1,2,3` → **2.1**, `A,B,C` → **B.1**, `Numarasız` → **alt numara yok**. Sol liste eski sade hâline döndü; rapor içeriği ve veri değişmez.
+
+- **Arayüz:** sol ağaç ve `reportPartsOpen` kaldırıldı; ayarlar sağ çekmecede.
+- **Numara:** `assignmentRenderParts` ekran etiketini (`reportNumberLabelMap`) kullanır; `none` → alt numara yok.
+- **Test:** birim **3718** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.557 — Bölüm ağacı ve sütun çipleri
 
