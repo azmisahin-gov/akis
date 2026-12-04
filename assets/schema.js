@@ -1688,6 +1688,16 @@ export const REPORT_SECTION_PARTS = {
     { key: 'unexamined', label: 'İncelenmeyen dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
     { key: 'notes', label: 'Notlar' }
+  ],
+  // v2.561 — Bütünlük ve Seviye: giriş / tablo / notlar.
+  integrity: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Bütünlük tablosu', table: 'integrity' },
+    { key: 'notes', label: 'Notlar' }
+  ],
+  levels: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Ses seviyesi tablosu', table: 'levels' }
   ]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];

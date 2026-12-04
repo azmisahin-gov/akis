@@ -10393,5 +10393,21 @@ console.log('\n[241] Parça sırası, sütun ve numara (v2.560)');
   c.report = { ...(c.report || {}), numbering: 'none' };
   eq('numarasız alt numara yok', T.reportPartSubNo(c, 'fileInventory', 'intro'), '');
 }
+// [242] v2.561 — BÜTÜNLÜK + SEVİYE parçaları.
+console.log('\n[242] Bütünlük ve Seviye parçaları (v2.561)');
+{
+  const S = __schemaMod;
+  eq('bütünlük parça sayısı', S.REPORT_SECTION_PARTS.integrity.length, 3);
+  eq('seviye parça sayısı', S.REPORT_SECTION_PARTS.levels.length, 2);
+  const c = T.emptyCaseForTest({ id: 'tbl561' });
+  eq('bütünlük tablo parçası açık', T.reportPartOn(c, 'integrity', 'table'), true);
+  c.report = { ...(c.report || {}), parts: { integrity: { table: false } } };
+  eq('bütünlük tablo parçası kapalı', T.reportPartOn(c, 'integrity', 'table'), false);
+  const panel = T.reportPartsEditorHtml(c, 'integrity');
+  eq('bütünlük paneli parça içerir', /data-part-on="table"/.test(panel), true);
+  eq('bütünlük paneli sütun içerir', /data-col-table="integrity"/.test(panel), true);
+  const lp = T.reportPartsEditorHtml(c, 'levels');
+  eq('seviye paneli sütun içerir', /data-col-table="levels"/.test(lp), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

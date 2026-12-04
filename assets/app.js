@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.560';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.560';
-import { HELP_HTML } from './help-content.js?v=2.560';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.560';
-import { COMMANDS, commandById } from './commands.js?v=2.560';
-import { createStorage } from './storage/index.js?v=2.560';
-import { createPlatform } from './platform/index.js?v=2.560';
-import { iconSvg } from './icons.js?v=2.560';
+} from './schema.js?v=2.561';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.561';
+import { HELP_HTML } from './help-content.js?v=2.561';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.561';
+import { COMMANDS, commandById } from './commands.js?v=2.561';
+import { createStorage } from './storage/index.js?v=2.561';
+import { createPlatform } from './platform/index.js?v=2.561';
+import { iconSvg } from './icons.js?v=2.561';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.560';
+const APP_VERSION = '2.561';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23833,17 +23833,22 @@ function renderReport() {
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK: SHA-256 + doğrulama + zincir.
     integrity: () => {
+      const P = (k) => reportPartOn(c, 'integrity', k);
       const rows = integrityRows(c);
       const t = reportTableColumns(c, 'integrity', REPORT_TEXT.integrityHeaders, rows);
       const hashIdx = t.keys.indexOf('sha256');
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t, { cellClass: (i) => (i === hashIdx ? 'paper-hash' : '') });
+      const body = !P('table')
+        ? ''
+        : t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : paperTable(t, { cellClass: (i) => (i === hashIdx ? 'paper-hash' : '') });
       return (
-        `<div class="paper-section"><h3>${esc(H('integrity'))}</h3><p>${esc(REPORT_TEXT.integrityIntro)}</p>` +
-        `<p class="paper-muted">${esc(REPORT_TEXT.sha256IntegrityNote)}</p>` +
+        `<div class="paper-section"><h3>${esc(H('integrity'))}</h3>` +
+        (P('intro') ? `<p>${esc(REPORT_TEXT.integrityIntro)}</p>` : '') +
+        (P('table') ? `<p class="paper-muted">${esc(REPORT_TEXT.sha256IntegrityNote)}</p>` : '') +
         body +
-        `<p class="paper-muted">${esc(defaultTextFor('integrityNote'))}</p></div>`
+        (P('notes') ? `<p class="paper-muted">${esc(defaultTextFor('integrityNote'))}</p>` : '') +
+        `</div>`
       );
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234): s5 kapalı olsa da tek başına açılabilir.
@@ -23867,13 +23872,16 @@ function renderReport() {
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
     conclusion: () => `<div class="paper-section"><h3>${esc(H('conclusion'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     levels: () => {
+      const P = (k) => reportPartOn(c, 'levels', k);
       const levelRows = levelRowsForCase(c);
       if (!levelRows.length) return '';
       const t = reportTableColumns(c, 'levels', REPORT_TEXT.levelHeaders, levelRows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('levels'))}</h3><p>${esc(defaultTextFor('levelIntro'))}</p>${body}</div>`;
+      const body = !P('table')
+        ? ''
+        : t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : paperTable(t);
+      return `<div class="paper-section"><h3>${esc(H('levels'))}</h3>${P('intro') ? `<p>${esc(defaultTextFor('levelIntro'))}</p>` : ''}${body}</div>`;
     },
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
     fileInventory: () => fileInventoryHtml(c, H('fileInventory')),
@@ -24533,15 +24541,18 @@ function docxXml(c) {
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
+      const P = (k) => reportPartOn(c, 'integrity', k);
       const t = reportTableColumns(c, 'integrity', REPORT_TEXT.integrityHeaders, integrityRows(c));
       return (
         headingXml(H('integrity')) +
-        wP(REPORT_TEXT.integrityIntro, { keep: true }) +
-        wP(REPORT_TEXT.sha256IntegrityNote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })) +
-        wP(defaultTextFor('integrityNote'), { color: '74869A', size: 17, italic: true, keepLines: true })
+        (P('intro') ? wP(REPORT_TEXT.integrityIntro, { keep: true }) : '') +
+        (P('table')
+          ? wP(REPORT_TEXT.sha256IntegrityNote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
+            (t.empty
+              ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+              : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true }))
+          : '') +
+        (P('notes') ? wP(defaultTextFor('integrityNote'), { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234).
@@ -24568,15 +24579,18 @@ function docxXml(c) {
       headingXml(H('conclusion')) +
       narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
     levels: () => {
+      const P = (k) => reportPartOn(c, 'levels', k);
       const dLevel = levelRowsForCase(c);
       if (!dLevel.length) return '';
       const t = reportTableColumns(c, 'levels', REPORT_TEXT.levelHeaders, dLevel);
       return (
         headingXml(H('levels')) +
-        wP(defaultTextFor('levelIntro'), { keep: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
+        (P('intro') ? wP(defaultTextFor('levelIntro'), { keep: true }) : '') +
+        (P('table')
+          ? t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+            : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true })
+          : '')
       );
     },
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
@@ -25276,16 +25290,19 @@ async function udfDocument(opts = {}) {
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
+      const P = (k) => reportPartOn(c, 'integrity', k);
       el.push(h(H('integrity')));
-      el.push(paragraphLines(REPORT_TEXT.integrityIntro, { justify: true }));
-      el.push(paragraph(REPORT_TEXT.sha256IntegrityNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('intro')) el.push(paragraphLines(REPORT_TEXT.integrityIntro, { justify: true }));
       const t = reportTableColumns(c, 'integrity', REPORT_TEXT.integrityHeaders, integrityRows(c));
-      el.push(
-        t.empty
-          ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
-          : table([[...t.headers], ...t.rows], t.widths, { header: true })
-      );
-      el.push(paragraph(defaultTextFor('integrityNote'), { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('table')) {
+        el.push(paragraph(REPORT_TEXT.sha256IntegrityNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+        el.push(
+          t.empty
+            ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
+            : table([[...t.headers], ...t.rows], t.widths, { header: true })
+        );
+      }
+      if (P('notes')) el.push(paragraph(defaultTextFor('integrityNote'), { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
@@ -25313,13 +25330,16 @@ async function udfDocument(opts = {}) {
       el.push(narrativeLines(c.conclusionText || defaultTextFor('conclusionText'), { justify: true }));
     },
     levels: () => {
+      const P = (k) => reportPartOn(c, 'levels', k);
       const uLevel = levelRowsForCase(c);
       if (!uLevel.length) return;
       const t = reportTableColumns(c, 'levels', REPORT_TEXT.levelHeaders, uLevel);
       el.push(h(H('levels')));
-      el.push(paragraph(defaultTextFor('levelIntro'), { size: 10 }));
-      if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
-      else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+      if (P('intro')) el.push(paragraph(defaultTextFor('levelIntro'), { size: 10 }));
+      if (P('table')) {
+        if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+        else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+      }
     },
     handoverRecord: () => {
       el.push(h(H('handoverRecord')));
@@ -31354,6 +31374,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.561': {
+    title: 'Bütünlük ve seviye parçaları',
+    body:
+      'Bütünlük ve Ses Seviyesi bölümleri de parçalara ayrıldı. Bütünlük: Giriş, Bütünlük tablosu (kendi SHA-256/doğrulama/günlük sütun çipleriyle), Notlar. Seviye: Giriş, Ses seviyesi tablosu (kendi sütun çipleriyle). Her parça sağdaki “Bölüm ayarları”nda açılıp kapatılır, sırası taşınır, başlığı değiştirilir; üç çıktı aynı parçaları kullanır, veri silinmez.'
+  },
   '2.560': {
     title: 'Parça sütunları, sıra ve numara',
     body:

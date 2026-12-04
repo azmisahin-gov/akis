@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.560.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.561.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.561 — Bütünlük ve seviye parçaları
+
+**KULLANICI NE GÖRECEK:** **Bütünlük** ve **Ses Seviyesi** bölümleri de parçalara ayrıldı. **Bütünlük:** Giriş, **Bütünlük tablosu** (kendi SHA-256/doğrulama/günlük sütun çipleriyle), Notlar. **Seviye:** Giriş, **Ses seviyesi tablosu** (kendi sütun çipleriyle). Her parça sağdaki **“Bölüm ayarları”**nda açılıp kapatılır, sırası taşınır, başlığı değiştirilir; üç çıktı aynı parçaları kullanır, veri silinmez.
+
+- **Şema:** `REPORT_SECTION_PARTS.integrity` (3) ve `.levels` (2); parça `table` bağları.
+- **Çıktı:** HTML/DOCX/UDF üreticileri `reportPartOn` ile süzer; parça sütunları kendi altında.
+- **Test:** birim **3738** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.560 — Parça sütunları, sıra ve numara
 
