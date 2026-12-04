@@ -167,21 +167,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.546';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.546';
-import { HELP_HTML } from './help-content.js?v=2.546';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.546';
-import { COMMANDS, commandById } from './commands.js?v=2.546';
-import { createStorage } from './storage/index.js?v=2.546';
-import { createPlatform } from './platform/index.js?v=2.546';
-import { iconSvg } from './icons.js?v=2.546';
+} from './schema.js?v=2.547';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.547';
+import { HELP_HTML } from './help-content.js?v=2.547';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.547';
+import { COMMANDS, commandById } from './commands.js?v=2.547';
+import { createStorage } from './storage/index.js?v=2.547';
+import { createPlatform } from './platform/index.js?v=2.547';
+import { iconSvg } from './icons.js?v=2.547';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.546';
+const APP_VERSION = '2.547';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -21121,14 +21121,31 @@ function limitsParagraphs(c) {
     paragraphs.push(REPORT_TEXT.noLimitations);
   return paragraphs;
 }
+// v2.547 — İnsan incelemesi sayılan bölüm: onaylı + anlaşılmadı (dinlenmiş).
+// 'pending/relisten/machine/ambiguous' tamamlanmış dinleme DEĞİLDİR.
+function narrativeReviewedCount(f) {
+  const r = (f && f.review) || {};
+  return (Number(r.approved) || 0) + (Number(r.inaudible) || 0);
+}
 // YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
 function methodDraftText(c) {
   const base = String(defaultTextFor('methodText') || '').trim();
   const f = narrativeFacts(c);
   if (!f.materialCount) return base;
-  const lead = f.segmentCount
-    ? `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${f.segmentCount} bölümü ayrı ayrı dinledim.`
-    : `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydını ayrı ayrı dinledim.`;
+  const total = Number(f.segmentCount) || 0;
+  const reviewed = narrativeReviewedCount(f);
+  let lead;
+  if (!total) {
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`;
+  } else if (reviewed >= total) {
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölümü ayrı ayrı dinledim.`;
+  } else {
+    const remaining = total - reviewed;
+    const done = reviewed
+      ? `Bunlardan ${reviewed} bölüm dinlenerek incelenmiştir; ${remaining} bölüm henüz dinlenmemiştir.`
+      : 'Bunların henüz hiçbiri dinlenerek incelenmemiştir.';
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${done}`;
+  }
   return base.replace(
     /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim\./,
     lead
@@ -21146,7 +21163,16 @@ function conclusionDraftText(c) {
     bits.push('İncelenecek ses kaydı bulunmadığından değerlendirme yapılmamıştır.');
     return bits.join(' ');
   }
-  bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${f.segmentCount} bölüm değerlendirilmiştir.`);
+  // v2.547 — Tamamlanmamış incelemede "M bölüm değerlendirilmiştir" YAZILMAZ.
+  const total = Number(f.segmentCount) || 0;
+  const reviewed = narrativeReviewedCount(f);
+  if (!total) {
+    bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`);
+  } else if (reviewed >= total) {
+    bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm değerlendirilmiştir.`);
+  } else {
+    bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır.`);
+  }
   bits.push(reviewStatusSentences(f).join(' '));
   const ms = [];
   if (f.levelsMeasured)
@@ -30655,6 +30681,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.547': {
+    title: 'Taslak metinleri dürüst',
+    body:
+      'Yöntem ve sonuç taslakları artık tamamlanmamış incelemeyi tamamlanmış gibi yazmıyor. Kontrol bekleyen, yeniden dinlenecek veya yalnız otomatik çözümleme taslağı olan bölüm varsa taslak “ayrı ayrı dinledim” ya da “tüm bölümler değerlendirildi” demez; kaç bölümün dinlendiğini, kaç bölümün beklediğini yazar. Bölümlenmemiş kayıtta da dinleme iddiası kurulmaz. Veri, ölçüm ve üç çıktı değişmez.'
+  },
   '2.546': {
     title: 'Bakanlık usul kontrolü',
     body:

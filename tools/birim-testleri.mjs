@@ -8918,7 +8918,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ölçümsüz sınırlılık boş', T.limitsMeasuredLines(T.emptyCaseForTest({ id: 'e404' })).length, 0);
   // 3) Sonuç TASLAĞI: sayılar; hukuki kanaat yok.
   const con = T.conclusionDraftText(c);
-  eq('sonuç materyal/bölüm', con.includes('1 ses kaydı ve 8 bölüm değerlendirilmiştir.'), true);
+  // v2.547 — 8 bölümün yalnız 3'ü dinlenmiş; "tamamı değerlendirildi" YAZILMAZ.
+  eq('sonuç materyal/bölüm (tamamlanmamış)', con.includes('1 ses kaydı ve 8 bölüm bulunmaktadır.'), true);
+  eq('sonuç tamamlanmamışta "değerlendirilmiştir" yok', /8 bölüm değerlendirilmiştir/.test(con), false);
   eq('sonuç onay dağılımı', /2 bölüm dinlenerek incelenmiştir/.test(con), true);
   eq('sonuç ölçüm özeti', /Ölçümler: .*ses düzeyi ve tepe kırpılma ölçülmüştür/.test(con), true);
   eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
@@ -10021,6 +10023,54 @@ console.log('\n[228] Bakanlık usul kontrolü (v2.546)');
   eq('usul kontrolü 7 onay kutusu', (html.match(/data-ministry-check=/g) || []).length, 7);
   eq('usul kontrolü rapora girmez der', /rapora girmez/.test(html), true);
   eq('usul kontrolü işaretli gelir', /data-ministry-check="sicilVerified" checked/.test(html), true);
+}
+// [229] v2.547 — TASLAK DÜRÜSTLÜĞÜ: yapılmamış inceleme yapılmış gibi yazılmaz.
+console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547)');
+{
+  const build = (reviews) => {
+    const c = T.emptyCaseForTest({ id: 'honest547' });
+    const m = T.emptyMaterialForTest({ id: 'm1', name: 'kayit.wav' });
+    m.segments = reviews.map((r, i) =>
+      T.emptySegmentForTest({ id: 's' + i, start: '00:00:00.000', end: '00:00:05.000', text: 'x', speaker: 'S1', review: r })
+    );
+    c.materials = [m];
+    return c;
+  };
+  // 1) Tamamı dinlenmiş (onaylı + anlaşılmadı) → "ayrı ayrı dinledim" dürüst.
+  const all = T.methodDraftText(build(['approved', 'approved', 'inaudible']));
+  eq('tamamı dinlenmiş → dinledim', /ayrı ayrı dinledim/.test(all), true);
+
+  // 2) Bekleyen bölüm varken "dinledim" yazmaz.
+  const pend = T.methodDraftText(build(['approved', 'pending', 'pending']));
+  eq('bekleyen varken "dinledim" yok', /ayrı ayrı dinledim/.test(pend), false);
+  eq('bekleyen varken durum yazılır', /henüz dinlenmemiştir|inceleme beklemektedir/.test(pend), true);
+  eq('bekleyen varken bölüm sayısı yazılır', /3 bölüm/.test(pend), true);
+
+  // 3) Yeniden dinlenecek bölüm tamamlanmış sayılmaz.
+  const rel = T.methodDraftText(build(['approved', 'relisten']));
+  eq('yeniden dinlenecek varken "dinledim" yok', /ayrı ayrı dinledim/.test(rel), false);
+
+  // 4) Otomatik çözümleme (machine) insan incelemesi değildir.
+  const mach = T.methodDraftText(build(['machine', 'machine']));
+  eq('makine taslağı varken "dinledim" yok', /ayrı ayrı dinledim/.test(mach), false);
+  eq('makine taslağı varken "hiçbiri"', /hiçbiri dinlenerek incelenmemiştir|henüz dinlenmemiştir/.test(mach), true);
+
+  // 5) Bölümlenmemiş kayıt: dinleme iddiası yok.
+  const noSeg = T.emptyCaseForTest({ id: 'honest547b' });
+  noSeg.materials = [T.emptyMaterialForTest({ id: 'm0', name: 'bos.wav' })];
+  const mNoSeg = T.methodDraftText(noSeg);
+  eq('bölümsüz "dinledim" yok', /ayrı ayrı dinledim/.test(mNoSeg), false);
+  eq('bölümsüz kayıt "bölümlere ayrılmamıştır"', /bölümlere ayrılmamıştır/.test(mNoSeg), true);
+
+  // 6) Sonuç taslağı: tamamlanmamış incelemede "M bölüm değerlendirilmiştir" yazmaz.
+  const conPend = T.conclusionDraftText(build(['approved', 'pending']));
+  eq('sonuç bekleyende "2 bölüm değerlendirilmiştir" yok', /2 bölüm değerlendirilmiştir/.test(conPend), false);
+  eq('sonuç bekleyende "bulunmaktadır"', /bulunmaktadır/.test(conPend), true);
+  eq('sonuç bekleyende durum yazılır', /inceleme beklemektedir/.test(conPend), true);
+
+  // 7) Tamamı dinlenmiş sonuç: "değerlendirilmiştir" dürüst.
+  const conAll = T.conclusionDraftText(build(['approved', 'approved']));
+  eq('sonuç tamamı dinlenmiş → değerlendirilmiştir', /2 bölüm değerlendirilmiştir/.test(conAll), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

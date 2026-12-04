@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.546.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.547.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.547 — Taslak metinleri dürüst
+
+**KULLANICI NE GÖRECEK:** **Yöntem** ve **sonuç** taslakları artık tamamlanmamış incelemeyi tamamlanmış gibi yazmıyor. Kontrol bekleyen, yeniden dinlenecek veya yalnız otomatik çözümleme taslağı olan bölüm varsa taslak **“ayrı ayrı dinledim”** ya da **“tüm bölümler değerlendirildi”** demez; kaç bölümün dinlendiğini, kaç bölümün beklediğini yazar. Bölümlenmemiş kayıtta da dinleme iddiası kurulmaz. Veri, ölçüm ve üç çıktı değişmez.
+
+- **Yöntem taslağı:** `methodDraftText` dinleme cümlesini gerçek kontrol durumundan kurar (`narrativeReviewedCount` = onaylı + anlaşılmadı). Tamamı dinlenmişse “ayrı ayrı dinledim”; eksikse “X bölüm dinlenerek incelenmiştir; Y bölüm henüz dinlenmemiştir”; bölüm yoksa “kayıtlar henüz bölümlere ayrılmamıştır”.
+- **Sonuç taslağı:** Tamamlanmamış incelemede “M bölüm değerlendirilmiştir” yazılmaz; “M bölüm bulunmaktadır” + gerçek inceleme durumu yazılır.
+- **Sınır:** Taslak yalnız ölçülen/gerçekleşen durumu yazar; hukuki kanaat üretmez, metni onaysız değiştirmez.
+- **Yayın kapısı:** Ajan araç dizinleri (`.agents`, `.openhands`) kök beyaz listesine eklendi; ürün dosyası sayılmaz.
+- **Test:** birim **3595** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.546 — Bakanlık usul kontrolü
 

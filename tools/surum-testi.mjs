@@ -617,6 +617,9 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
 {
   const ROOT_ALLOW = new Set([
     '.gitignore', '.nojekyll', '.prettierrc.json',
+    // Ajan araç dizinleri (v2.547): AGENTS.md bunlara atıf yapar; ürün dosyası
+    // değildir ama kökte izlenir. Yayın kapısı bunları bilinçli kabul eder.
+    '.agents', '.openhands',
     'AGENTS.md', 'CHANGELOG.md', 'README.md',
     'START.bat', 'favicon.ico', 'index.html', 'run.ps1', 'version.json',
     'manifest.json', 'service-worker.js',

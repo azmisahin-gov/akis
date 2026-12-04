@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.546.**
+yazılır. **Güncel sürüm: v2.547.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.546):** **v2.517–v2.545** tamamlandı; **v2.546 Bakanlık usul kontrolü** (2026-12-03):
-> Rapor → Kontrol’de 7 maddelik kişisel usul listesi; rapora girmez, paketle taşınır.
+> **DURUM (mevcut v2.547):** **v2.517–v2.546** tamamlandı; **v2.547 Taslak metinleri dürüst** (2026-12-04):
+> Yöntem ve sonuç taslakları tamamlanmamış incelemeyi tamamlanmış gibi yazmaz; gerçek kontrol durumunu yazar.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.547 gerçek cihaz doğrulaması**.
+> Sıradaki aday **v2.548 sade rapor ön ayarı** (9 bölüm; bilirkişi geri bildirimi).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.547 — Taslak metinleri dürüst (TAMAMLANDI)
+- **Sorun:** Yöntem taslağı, kontrol bekleyen bölüm varken de “ayrı ayrı dinledim” diyordu; sonuç taslağı tamamlanmamış incelemede “M bölüm değerlendirilmiştir” yazabiliyordu. Depo kuralı: yapılmayan işlem yapılmış gibi yazılmaz.
+- **Düzeltme:** `narrativeReviewedCount` (onaylı + anlaşılmadı) ile dinleme cümlesi gerçek durumdan kurulur. Eksikse “X bölüm dinlenerek incelenmiştir; Y bölüm henüz dinlenmemiştir”; bölüm yoksa “kayıtlar henüz bölümlere ayrılmamıştır”.
+- **Sonuç:** Tamamlanmamışta “M bölüm bulunmaktadır” + `reviewStatusSentences` ile gerçek dağılım; “değerlendirilmiştir” yalnız tamamı dinlenmişse.
+- **Yayın kapısı:** `.agents`, `.openhands` kök beyaz listesine eklendi (ürün dosyası değil).
+- **Test:** birim **3595** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.546 — Bakanlık usul kontrolü (TAMAMLANDI)
 - **Liste:** Rapor → Kontrol’de 7 madde; bilirkişi işaretler.
