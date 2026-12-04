@@ -1,8 +1,8 @@
-# Yeni Oturum Talimatı — v2.556
+# Yeni Oturum Talimatı — v2.557
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-04):** v2.517–v2.555 tamamlandı. Sıradaki **aday**: **v2.556 alt bölüm motoru**.
-> Kullanıcı v2.556 için açık onay vermediyse **önce onay al**.
+> **Durum (2026-12-04):** v2.517–v2.556 tamamlandı. Sıradaki **aday**: **v2.557 cevaplar alt başlık seçeneği**.
+> Kullanıcı v2.557 için açık onay vermediyse **önce onay al**.
 
 ## 1. Okuma sırası
 
@@ -26,7 +26,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3697 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.555**.
+Beklenen: **3707 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.556**.
 
 ## 3. v2.547 kapsamı (onaya tabi)
 

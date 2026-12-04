@@ -3701,6 +3701,13 @@ body.report-full .report-edit-hint { display: none; }
   overflow-y: auto;
 }
 .rse-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; margin-bottom: 6px; }
+/* v2.556 — Alt bölüm (parça) düzenleyicisi */
+.rse-parts { margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.rse-parts > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.rse-part-mode { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-xs); color: var(--ink-2); }
+.rse-part-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
+.rse-part-toggle { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-xs); color: var(--ink); }
+.rse-part-title { flex: 1 1 140px; min-width: 0; font-size: var(--fs-xs); padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
 .rse-head b { font-size: var(--fs-sm); color: var(--ink); }
 .rse-head small { font-size: var(--fs-2xs); color: var(--ink-3); text-align: right; }
 .rse-close { margin-left: auto; border: 0; background: transparent; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1; cursor: pointer; padding: 0 2px; }

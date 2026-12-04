@@ -1283,7 +1283,11 @@ export function normalizeReportProfiles(src) {
       order: layout.order,
       titles: normalizeReportTitles(p.titles),
       numbering: REPORT_NUMBERING.includes(p.numbering) ? p.numbering : 'auto',
-      columns: normalizeReportColumns(p.columns)
+      columns: normalizeReportColumns(p.columns),
+      // v2.556 — Alt bölüm ayarları da profil düzenine girer (dava verisi değil).
+      parts: normalizeReportParts(p.parts),
+      partMode: normalizeReportPartMode(p.partMode),
+      partTitles: normalizeReportPartTitles(p.partTitles)
     });
   }
   return out.slice(-20);
@@ -1302,7 +1306,10 @@ export function exportReportProfilePayload(profile) {
     order: p.order,
     titles: p.titles,
     numbering: p.numbering,
-    columns: p.columns
+    columns: p.columns,
+    parts: p.parts,
+    partMode: p.partMode,
+    partTitles: p.partTitles
   };
 }
 /** JSON metnini profile çevirir; yalnız bilinen düzen alanları alınır. */
@@ -1321,11 +1328,24 @@ export function parseReportProfilePayload(text) {
     order: obj.order,
     titles: obj.titles,
     numbering: obj.numbering,
-    columns: obj.columns
+    columns: obj.columns,
+    parts: obj.parts,
+    partMode: obj.partMode,
+    partTitles: obj.partTitles
   };
   const p = normalizeReportProfiles([cand])[0];
   if (!p) return null;
-  return { name: p.name, sections: p.sections, order: p.order, titles: p.titles, numbering: p.numbering, columns: p.columns };
+  return {
+    name: p.name,
+    sections: p.sections,
+    order: p.order,
+    titles: p.titles,
+    numbering: p.numbering,
+    columns: p.columns,
+    parts: p.parts,
+    partMode: p.partMode,
+    partTitles: p.partTitles
+  };
 }
 
 // ---- 5b-2. Rapor biçimi: sayfa · font · punto (v2.238) -------------------
@@ -1620,6 +1640,64 @@ export function sadeReportSections() {
   return out;
 }
 
+// ---- BÖLÜM PARÇALARI / ALT BÖLÜM (v2.556) ---------------------------------
+// Kompozit bir bölümün içindeki parçalar tek tek açılıp kapanabilir. İki
+// gösterim: 'combined' (bugünkü: tek başlık altında etiketli paragraflar) ve
+// 'headed' (N.1, N.2… alt başlıkları). Varsayılan 'combined' → çıktı değişmez.
+export const REPORT_SECTION_PARTS = {
+  assignment: [
+    { key: 'assignmentInfo', label: '', headLabel: 'Görevlendirme' },
+    { key: 'subject', label: 'Teknik inceleme konusu', headLabel: 'İnceleme konusu' },
+    { key: 'scope', label: 'Kapsam ve sınırlar', headLabel: 'Kapsam ve sınırlar' },
+    { key: 'scopeNote', label: 'Kapsam yorumu', headLabel: 'Kapsam yorumu' }
+  ]
+};
+export const REPORT_PART_MODES = ['combined', 'headed'];
+export const REPORT_PART_MODE_LABEL = { combined: 'Birleşik', headed: 'Alt başlıklı' };
+export function emptyReportParts() {
+  const out = {};
+  for (const parent of Object.keys(REPORT_SECTION_PARTS)) {
+    out[parent] = {};
+    for (const p of REPORT_SECTION_PARTS[parent]) out[parent][p.key] = true;
+  }
+  return out;
+}
+export function normalizeReportParts(src) {
+  const base = emptyReportParts();
+  if (!src || typeof src !== 'object') return base;
+  for (const parent of Object.keys(base)) {
+    const s = src[parent];
+    if (!s || typeof s !== 'object') continue;
+    for (const key of Object.keys(base[parent])) if (typeof s[key] === 'boolean') base[parent][key] = s[key];
+  }
+  return base;
+}
+export function emptyReportPartMode() {
+  const out = {};
+  for (const parent of Object.keys(REPORT_SECTION_PARTS)) out[parent] = 'combined';
+  return out;
+}
+export function normalizeReportPartMode(src) {
+  const base = emptyReportPartMode();
+  if (!src || typeof src !== 'object') return base;
+  for (const parent of Object.keys(base)) if (REPORT_PART_MODES.includes(src[parent])) base[parent] = src[parent];
+  return base;
+}
+export function normalizeReportPartTitles(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  for (const parent of Object.keys(REPORT_SECTION_PARTS)) {
+    const s = src[parent];
+    if (!s || typeof s !== 'object') continue;
+    const o = {};
+    for (const p of REPORT_SECTION_PARTS[parent]) {
+      const t = String(s[p.key] || '').trim();
+      if (t) o[p.key] = t.slice(0, 160);
+    }
+    if (Object.keys(o).length) out[parent] = o;
+  }
+  return out;
+}
 
 // ---- ÜST YAZI (v2.323) ----------------------------------------------------
 // Üst yazı (sunuş yazısı) AYRI bir belgedir; rapor onun EK-1'idir. "Teslim"
@@ -3410,6 +3488,10 @@ export function normalizeCase(src = {}) {
       // v2.290: eski kayıtta EKLER listesi (s7) açıksa asıl EKLER bölümüne
       // (annex) taşınır; boş "EKLER" listesi varsayılan olarak kapanır.
       sections: normalizeReportSections(sectionsSrc),
+      // v2.556 — Bölüm parçaları (alt bölüm): parça aç/kapat, gösterim, başlık.
+      parts: normalizeReportParts(report.parts),
+      partMode: normalizeReportPartMode(report.partMode),
+      partTitles: normalizeReportPartTitles(report.partTitles),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

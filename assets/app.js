@@ -95,6 +95,12 @@ import {
   SADE_REPORT_SECTION_KEYS,
   SADE_REPORT_ORDER,
   sadeReportSections,
+  REPORT_SECTION_PARTS,
+  REPORT_PART_MODES,
+  REPORT_PART_MODE_LABEL,
+  normalizeReportParts,
+  normalizeReportPartMode,
+  normalizeReportPartTitles,
   REPORT_COLUMN_LOCKED,
   emptyReportColumns,
   normalizeReportColumns,
@@ -174,21 +180,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.555';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.555';
-import { HELP_HTML } from './help-content.js?v=2.555';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.555';
-import { COMMANDS, commandById } from './commands.js?v=2.555';
-import { createStorage } from './storage/index.js?v=2.555';
-import { createPlatform } from './platform/index.js?v=2.555';
-import { iconSvg } from './icons.js?v=2.555';
+} from './schema.js?v=2.556';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.556';
+import { HELP_HTML } from './help-content.js?v=2.556';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.556';
+import { COMMANDS, commandById } from './commands.js?v=2.556';
+import { createStorage } from './storage/index.js?v=2.556';
+import { createPlatform } from './platform/index.js?v=2.556';
+import { iconSvg } from './icons.js?v=2.556';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.555';
+const APP_VERSION = '2.556';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3219,25 +3225,58 @@ function assignmentLeadText(c) {
 }
 function assignmentSectionParts(c) {
   // Sıra BAŞLIKLA aynıdır: görevlendirme → incelemenin konusu → sınırlar.
-  // "Teknik" sıfatı, KÜNYE'deki dava/inceleme konusuyla karışmayı önler.
+  // v2.556 — Her parça AYRI açılıp kapanabilir; başlığı düzenlenebilir.
   const parts = [];
-  const lead = assignmentLeadText(c);
-  if (lead) parts.push({ label: '', text: lead });
-  const exam = examinationSubjectText(c);
-  if (exam) parts.push({ label: 'Teknik inceleme konusu', text: exam });
-  const scope = String((c && c.assignmentScope) || '').trim();
-  if (scope) parts.push({ label: 'Kapsam ve sınırlar', text: scope });
+  const push = (key, text) => {
+    if (!text) return;
+    if (!reportPartOn(c, 'assignment', key)) return;
+    parts.push({
+      key,
+      label: reportPartLabel(c, 'assignment', key, false),
+      headLabel: reportPartLabel(c, 'assignment', key, true),
+      text
+    });
+  };
+  push('assignmentInfo', assignmentLeadText(c));
+  push('subject', examinationSubjectText(c));
+  push('scope', String((c && c.assignmentScope) || '').trim());
   // v2.492 — Görev metni görüntü/resim istiyorsa veya dosyada video/resim
   // varsa, raporun görevlendirme bölümünde kapsam yorumu yazılır. Bu, raporu
   // tek başına okunabilir kılar; görüntü/resim incelenmiş gibi gösterilmez.
   const hits = scopeWarningHits(c);
   const counts = scopeCounts(c);
   if (hits.length) {
-    parts.push({ label: 'Kapsam yorumu', text: REPORT_TEXT.assignmentScopeInterpretation });
+    push('scopeNote', REPORT_TEXT.assignmentScopeInterpretation);
   } else if (counts.video || counts.image) {
-    parts.push({ label: 'Kapsam yorumu', text: REPORT_TEXT.assignmentScopeInterpretationMedia });
+    push('scopeNote', REPORT_TEXT.assignmentScopeInterpretationMedia);
   }
   return parts;
+}
+// v2.556 — Parça aç/kapat, gösterim ve başlık çözücüleri.
+function reportPartOn(c, parent, key) {
+  const p = c && c.report && c.report.parts && c.report.parts[parent];
+  return !p || typeof p[key] !== 'boolean' ? true : p[key];
+}
+function reportPartMode(c, parent) {
+  const m = c && c.report && c.report.partMode && c.report.partMode[parent];
+  return m === 'headed' ? 'headed' : 'combined';
+}
+function reportPartLabel(c, parent, partKey, headed) {
+  const t = c && c.report && c.report.partTitles && c.report.partTitles[parent] && c.report.partTitles[parent][partKey];
+  if (t && String(t).trim()) return String(t).trim();
+  const def = (REPORT_SECTION_PARTS[parent] || []).find((x) => x.key === partKey);
+  if (!def) return '';
+  return headed ? def.headLabel || def.label || '' : def.label || '';
+}
+// Rapor üreticileri bu listeyi kullanır: her parça + alt başlık numarası.
+function assignmentRenderParts(c) {
+  const headed = reportPartMode(c, 'assignment') === 'headed';
+  const num = reportNumberMap(c).assignment || 0;
+  return assignmentSectionParts(c).map((p, i) => ({
+    ...p,
+    headed,
+    subNo: headed && num ? `${num}.${i + 1}` : ''
+  }));
 }
 // Rapor gövdesinin başında dosya kimliği: mahkeme, dosya no, taraflar.
 // Rapor mahkemeye tek başına sunulabilir olmalıdır; künye üst yazıya bırakılmaz.
@@ -18977,6 +19016,37 @@ function reportSectionActionsHtml(c, key) {
     `</div>`
   );
 }
+// v2.556 — Bölüm parçaları düzenleyicisi: aç/kapat, gösterim, parça başlığı.
+function reportPartsEditorHtml(c, key) {
+  const parent = mapReportKey(key);
+  const defs = REPORT_SECTION_PARTS[parent];
+  if (!defs || !defs.length) return '';
+  const mode = reportPartMode(c, parent);
+  const rows = defs
+    .map((d) => {
+      const on = reportPartOn(c, parent, d.key);
+      const custom =
+        (c.report && c.report.partTitles && c.report.partTitles[parent] && c.report.partTitles[parent][d.key]) || '';
+      const shown = reportPartLabel(c, parent, d.key, mode === 'headed');
+      return (
+        `<div class="rse-part-row">` +
+        `<label class="rse-part-toggle"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <b>${esc(shown || d.key)}</b></label>` +
+        `<input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı">` +
+        `</div>`
+      );
+    })
+    .join('');
+  const modeOpts = REPORT_PART_MODES.map(
+    (m) => `<option value="${esc(m)}"${m === mode ? ' selected' : ''}>${esc(REPORT_PART_MODE_LABEL[m] || m)}</option>`
+  ).join('');
+  return (
+    `<details class="rse-parts"><summary>Alt bölümler (${defs.length})</summary>` +
+    `<p class="rtech-hint">Parçaları açıp kapatın; isterseniz “Alt başlıklı” ile 2.1 / 2.2… olarak gösterin. Veri silinmez.</p>` +
+    `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>` +
+    rows +
+    `</details>`
+  );
+}
 function renderReportSectionEditor(c) {
   const host = $('#reportSectionEditorFields');
   if (!host) return;
@@ -18989,7 +19059,8 @@ function renderReportSectionEditor(c) {
   }
   const head =
     `<div class="rse-head"><b>Bölüm düzenle</b><small>${esc(reportUiLabel(c, key))}</small><button type="button" class="rse-close" data-rse-close="1" aria-label="Düzenleyiciyi kapat" title="Kapat">×</button></div>` +
-    reportSectionActionsHtml(c, key);
+    reportSectionActionsHtml(c, key) +
+    reportPartsEditorHtml(c, key);
   const fields = reportSectionEditableFields(key);
   if (fields) {
     host.innerHTML =
@@ -19659,6 +19730,38 @@ function renderReportSections(c) {
     profileBar +
     `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
 }
+// v2.556 — Alt bölüm ayarları (parça aç/kapat, gösterim, başlık).
+function setReportPartOn(parent, key, on) {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.parts = normalizeReportParts({
+    ...(c.report.parts || {}),
+    [parent]: { ...((c.report.parts || {})[parent] || {}), [key]: !!on }
+  });
+  persist();
+  renderReport();
+}
+function setReportPartMode(parent, mode) {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.partMode = normalizeReportPartMode({ ...(c.report.partMode || {}), [parent]: mode });
+  persist();
+  renderReport();
+}
+function setReportPartTitle(parent, key, title) {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  const cur = { ...((c.report.partTitles || {})[parent] || {}) };
+  const t = String(title || '').trim();
+  if (t) cur[key] = t;
+  else delete cur[key];
+  c.report.partTitles = normalizeReportPartTitles({ ...(c.report.partTitles || {}), [parent]: cur });
+  persist();
+  renderReport();
+}
 function setReportSection(key, on) {
   const c = currentCase();
   if (!c) return;
@@ -19946,7 +20049,11 @@ function reportProfileCapture(c) {
     order: [...layout.order],
     titles: { ...(c.report.titles || {}) },
     numbering: reportNumbering(c),
-    columns: normalizeReportColumns(c.report.columns)
+    columns: normalizeReportColumns(c.report.columns),
+    // v2.556 — Alt bölüm ayarları da profil düzenine girer.
+    parts: normalizeReportParts(c.report.parts),
+    partMode: normalizeReportPartMode(c.report.partMode),
+    partTitles: normalizeReportPartTitles(c.report.partTitles)
   };
 }
 function askProfileName(defaultName) {
@@ -20036,6 +20143,10 @@ async function applyReportProfile(id) {
   c.report.titles = normalizeReportTitles(p.titles);
   c.report.numbering = REPORT_NUMBERING.includes(p.numbering) ? p.numbering : 'auto';
   c.report.columns = normalizeReportColumns(p.columns);
+  // v2.556 — Profil alt bölüm ayarlarını da uygular (yoksa varsayılan).
+  c.report.parts = normalizeReportParts(p.parts);
+  c.report.partMode = normalizeReportPartMode(p.partMode);
+  c.report.partTitles = normalizeReportPartTitles(p.partTitles);
   persist();
   renderReport();
   showToast(`Profil uygulandı: ${p.name}. Ses/deşifre kanıtı değişmedi.`);
@@ -23240,10 +23351,14 @@ function renderReport() {
   // GÖVDE (sıralanabilir)
   const body = {
     assignment: () => {
-      const parts = assignmentSectionParts(c);
+      const parts = assignmentRenderParts(c);
       const body = parts.length
         ? parts
-            .map((p) => `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`)
+            .map((p) =>
+              p.headed
+                ? `<h4>${esc(p.subNo ? p.subNo + '. ' : '')}${esc(p.headLabel || p.label)}</h4><p>${esc(p.text)}</p>`
+                : `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`
+            )
             .join('')
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('assignment'))}</h3>${body}</div>`;
@@ -23921,11 +24036,24 @@ function docxXml(c) {
       );
     },
     assignment: () => {
-      const parts = assignmentSectionParts(c);
+      const parts = assignmentRenderParts(c);
       return (
         headingXml(H('assignment')) +
         (parts.length
-          ? parts.map((p) => wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })).join('')
+          ? parts
+              .map((p) =>
+                p.headed
+                  ? wP(`${p.subNo ? p.subNo + '. ' : ''}${p.headLabel || p.label}`, {
+                      bold: true,
+                      size: 20,
+                      color: '385873',
+                      before: 80,
+                      after: 40,
+                      keep: true
+                    }) + wP(p.text, { keepLines: true })
+                  : wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })
+              )
+              .join('')
           : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
       );
     },
@@ -24679,9 +24807,24 @@ async function udfDocument(opts = {}) {
     },
     assignment: () => {
       el.push(h(H('assignment')));
-      const parts = assignmentSectionParts(c);
+      const parts = assignmentRenderParts(c);
       if (parts.length) {
-        for (const p of parts) el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
+        for (const p of parts) {
+          if (p.headed) {
+            el.push(
+              paragraph(`${p.subNo ? p.subNo + '. ' : ''}${p.headLabel || p.label}`, {
+                size: 10,
+                bold: true,
+                color: 'mid',
+                before: 4,
+                after: 3
+              })
+            );
+            el.push(paragraph(p.text, { justify: true, after: 7 }));
+          } else {
+            el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
+          }
+        }
       } else el.push(paragraph(REPORT_TEXT.defaultScope, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     questions: () => {
@@ -29290,6 +29433,22 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     setReportSectionTitle(tt.dataset.rseTitle, tt.value);
     return;
   }
+  // v2.556 — alt bölüm ayarları.
+  const pc = e.target.closest('[data-part-on]');
+  if (pc) {
+    setReportPartOn(pc.dataset.partParent, pc.dataset.partOn, pc.checked);
+    return;
+  }
+  const pm = e.target.closest('[data-part-mode]');
+  if (pm) {
+    setReportPartMode(pm.dataset.partMode, pm.value);
+    return;
+  }
+  const pt = e.target.closest('[data-part-title]');
+  if (pt) {
+    setReportPartTitle(pt.dataset.partParent, pt.dataset.partTitle, pt.value);
+    return;
+  }
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
@@ -30985,6 +31144,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.556': {
+    title: 'Alt bölümler (Görevlendirme)',
+    body:
+      'Rapor → Bölümler → Görevlendirme bölümünü düzenlerken “Alt bölümler (4)” paneli çıkar. Görevlendirme, İnceleme konusu, Kapsam ve sınırlar ile Kapsam yorumu parçalarını tek tek açıp kapatabilir, başlıklarını değiştirebilirsiniz. “Gösterim: Birleşik” mevcut görünümü korur; “Alt başlıklı” seçilirse 2.1 / 2.2 / 2.3 olarak numaralanır. Varsayılan Birleşik olduğu için mevcut raporlar değişmez. Veri silinmez; düzen profillere ve dışa aktarıma da girer.'
+  },
   '2.555': {
     title: 'Cevaplar boş davranışı',
     body:

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.555.**
+yazılır. **Güncel sürüm: v2.556.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.555):** **v2.517–v2.554** tamamlandı; **v2.555 Cevaplar boş davranışı** (2026-12-04):
-> Soru yoksa cevaplar varsayılan gizli; açıkça açılınca dürüst not.
+> **DURUM (mevcut v2.556):** **v2.517–v2.555** tamamlandı; **v2.556 Alt bölümler** (2026-12-04):
+> Görevlendirme parçaları aç/kapat; istenirse 2.1/2.2/2.3 alt başlıklı.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.556 alt bölüm motoru** (Görevlendirme 2.1/2.2/2.3).
+> Sıradaki aday **v2.557 cevaplar için opsiyonel “sonuç altında alt başlık”**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,13 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.556 — Alt bölümler (Görevlendirme) (TAMAMLANDI)
+- **Panel:** Bölüm düzenle → “Alt bölümler (4)”.
+- **Parça:** Görevlendirme · İnceleme konusu · Kapsam ve sınırlar · Kapsam yorumu.
+- **Gösterim:** Birleşik (varsayılan) / Alt başlıklı (2.1, 2.2…).
+- **Şema:** `REPORT_SECTION_PARTS`, `report.parts/partMode/partTitles`; profillere girer.
+- **Test:** birim **3707** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.555 — Cevaplar boş davranışı (TAMAMLANDI)
 - **Kural:** soru yoksa cevaplar gizli; açıkça açılırsa dürüst not.

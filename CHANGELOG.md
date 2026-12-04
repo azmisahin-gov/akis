@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.555.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.556.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.556 — Alt bölümler (Görevlendirme)
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler → Görevlendirme** bölümünü düzenlerken **“Alt bölümler (4)”** paneli çıkar. **Görevlendirme**, **İnceleme konusu**, **Kapsam ve sınırlar** ve **Kapsam yorumu** parçalarını **tek tek açıp kapatabilir**, **başlıklarını değiştirebilirsiniz**. **“Gösterim: Birleşik”** mevcut görünümü korur; **“Alt başlıklı”** seçilirse **2.1 / 2.2 / 2.3** olarak numaralanır. Varsayılan **Birleşik** olduğu için mevcut raporlar değişmez. Veri silinmez; düzen profillere ve dışa aktarıma da girer.
+
+- **Şema:** `REPORT_SECTION_PARTS`, `report.parts`, `report.partMode`, `report.partTitles`; normalize + profil taşıma.
+- **Davranış:** `assignmentSectionParts` parçaları filtreler; `assignmentRenderParts` alt başlık numarasını üretir; üç çıktı (HTML/DOCX/UDF) aynı listeyi kullanır.
+- **Varsayılan:** Birleşik → çıktı değişmez. Alt başlıklı isteğe bağlı.
+- **Test:** birim **3707** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.555 — Cevaplar boş davranışı
 

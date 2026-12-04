@@ -196,7 +196,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
@@ -10297,6 +10297,36 @@ console.log('\n[237] Cevaplar boş davranışı (v2.555)');
   cq.questions = [{ id: 'q1', question: 'Soru?' }];
   eq('soru var → çizilir', T.reportBlockRenders(cq, 'answers'), true);
   eq('boş not metni dürüst', /soru bulunmadığından/i.test(T.REPORT_TEXT.answersEmptyNote), true);
+}
+// [238] v2.556 — ALT BÖLÜM: Görevlendirme 2.1/2.2/2.3, parça aç/kapat.
+console.log('\n[238] Alt bölüm motoru — Görevlendirme (v2.556)');
+{
+  const S = __schemaMod;
+  eq('assignment parça sayısı', S.REPORT_SECTION_PARTS.assignment.length, 4);
+  eq('parçalar varsayılan açık', S.emptyReportParts().assignment.subject, true);
+  eq('gösterim varsayılan birleşik', S.emptyReportPartMode().assignment, 'combined');
+
+  const c = T.emptyCaseForTest({ id: 'parts556' });
+  c.assignmentDate = '2026-01-01';
+  c.examinationSubject = 'Teknik konu';
+  c.assignmentScope = 'Kapsam metni';
+  const p1 = T.assignmentSectionParts(c);
+  eq('birleşik parça var', p1.length >= 3, true);
+  eq('birleşik ilk parça etiketsiz', p1[0].label, '');
+
+  c.report = { ...(c.report || {}), parts: { assignment: { subject: false } } };
+  const p2 = T.assignmentSectionParts(c);
+  eq('kapatılan parça yok', p2.some((x) => x.key === 'subject'), false);
+
+  c.report = { ...(c.report || {}), parts: { assignment: { subject: true } }, partMode: { assignment: 'headed' } };
+  const p3 = T.assignmentRenderParts(c);
+  eq('alt başlıklı işaret', p3.every((x) => x.headed === true), true);
+  eq('alt başlık numarası 1', /^\d+\.1$/.test(p3[0].subNo), true);
+  eq('alt başlık etiketi Görevlendirme', p3[0].headLabel, 'Görevlendirme');
+
+  c.report = { ...(c.report || {}), partTitles: { assignment: { scope: 'Özel Sınır Başlığı' } } };
+  const p4 = T.assignmentRenderParts(c);
+  eq('özel parça başlığı', p4.find((x) => x.key === 'scope').headLabel, 'Özel Sınır Başlığı');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
