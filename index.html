@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.558'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.559'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.558">
-  <link rel="stylesheet" href="assets/app.css?v=2.558">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.559">
+  <link rel="stylesheet" href="assets/app.css?v=2.559">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.558">
+  <link rel="stylesheet" href="assets/shell.css?v=2.559">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.558">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.559">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.558"></script>
+  <script type="module" src="assets/app.js?v=2.559"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -421,7 +421,7 @@
                   <label class="report-toggle" title="Otomatik konuşmacı ön-ataması kullanıldıysa dürüst bir yöntem cümlesi ekler (ses benzerliğine dayalı anonim gruplama; kimlik tespiti değildir). Varsayılan kapalı."><input type="checkbox" id="reportSpeakerMethodToggle"> <span>Konuşmacı yöntem notu</span></label>
                   <label class="report-toggle" title="Okuma metninde her konuşmacı bloğunun zaman aralığını gösterir. Varsayılan kapalı; ayrıntılı zaman tablosu Bulgular bölümündedir."><input type="checkbox" id="reportReadingTimeToggle"> <span>Okuma metninde zaman aralıkları</span></label>
                 </details>
-                <details class="report-tech-box" id="reportColumnsBox" open><summary>Rapor alanları · künye ve tablo sütunları</summary><div class="report-tech" id="reportColumnsFields"></div></details>
+                <details class="report-tech-box" id="reportColumnsBox"><summary>Sütun başlıkları (gelişmiş) · aç/kapat bölüm çekmecesinde</summary><div class="report-tech" id="reportColumnsFields"></div></details>
                 <details class="report-tech-box" id="reportTechBox"><summary>Teknik özellikler ve inceleme ortamı</summary><div class="report-tech" id="reportTechFields"></div></details>
                 <details class="report-tech-box" id="reportKunyeBox"><summary>Künye: tarafsızlığı etkileyebilecek hâl beyanı</summary><div class="report-tech" id="reportKunyeFields"></div></details>
               </div>

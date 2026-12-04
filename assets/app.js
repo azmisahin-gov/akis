@@ -181,21 +181,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.558';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.558';
-import { HELP_HTML } from './help-content.js?v=2.558';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.558';
-import { COMMANDS, commandById } from './commands.js?v=2.558';
-import { createStorage } from './storage/index.js?v=2.558';
-import { createPlatform } from './platform/index.js?v=2.558';
-import { iconSvg } from './icons.js?v=2.558';
+} from './schema.js?v=2.559';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.559';
+import { HELP_HTML } from './help-content.js?v=2.559';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.559';
+import { COMMANDS, commandById } from './commands.js?v=2.559';
+import { createStorage } from './storage/index.js?v=2.559';
+import { createPlatform } from './platform/index.js?v=2.559';
+import { iconSvg } from './icons.js?v=2.559';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.558';
+const APP_VERSION = '2.559';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18522,7 +18522,7 @@ function renderReportColumns(c) {
         );
       })
       .join('') +
-    `<p class="rcol-note">Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez. Veri silinmez; yalnız gösterim değişir. En az bir alan açık kalmalı.</p>`;
+    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada yalnız <b>sütun başlıklarını</b> değiştirebilirsiniz. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
 }
 
 // ---- Rapor çalışma modu (v2.228) -----------------------------------------
@@ -23673,23 +23673,39 @@ function renderReport() {
     },
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
     fileInventory: () => {
+      const P = (k) => reportPartOn(c, 'fileInventory', k);
       const treeLines = caseInventoryTreeLines(c);
-      const tree = treeLines.length
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(treeLines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
-        : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
+      const tree = !P('tree')
+        ? ''
+        : treeLines.length
+          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(treeLines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
+          : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
       const diskRows = digitalMediumRows(c);
-      const diskTable = diskRows.length
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
-          paperTable({ headers: REPORT_TEXT.diskSummaryHeaders, rows: diskRows, widths: [18, 7, 6, 10, 22] }) +
-          `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
-        : '';
+      const diskTable = !P('disk')
+        ? ''
+        : diskRows.length
+          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
+            paperTable({ headers: REPORT_TEXT.diskSummaryHeaders, rows: diskRows, widths: [18, 7, 6, 10, 22] }) +
+            `<p class="paper-muted">${esc(REPORT_TEXT.diskSummaryNote)}</p>`
+          : '';
       const un = unexaminedTableModel(c);
-      const unHtml = un.rows.length
-        ? `<p class="paper-muted"><b>${esc(un.heading)}</b></p>` +
-          paperTable({ headers: un.headers, rows: un.rows, widths: un.widths }) +
-          `<p class="paper-muted">${esc(un.note)}</p>`
-        : '';
-      return `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3><p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>${diskTable}${tree}${unHtml}${recordBlockHtml(c, 'fileInventory')}<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p></div>`;
+      const unHtml = !P('unexamined')
+        ? ''
+        : un.rows.length
+          ? `<p class="paper-muted"><b>${esc(un.heading)}</b></p>` +
+            paperTable({ headers: un.headers, rows: un.rows, widths: un.widths }) +
+            `<p class="paper-muted">${esc(un.note)}</p>`
+          : '';
+      return (
+        `<div class="paper-section"><h3>${esc(H('fileInventory'))}</h3>` +
+        (P('intro') ? `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>` : '') +
+        diskTable +
+        tree +
+        unHtml +
+        (P('records') ? recordBlockHtml(c, 'fileInventory') : '') +
+        (P('notes') ? `<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p>` : '') +
+        `</div>`
+      );
     },
     custodyLog: () => {
       const chRows = caseChronologyRows(c);
@@ -24395,32 +24411,41 @@ function docxXml(c) {
     },
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
     fileInventory: () => {
+      const P = (k) => reportPartOn(c, 'fileInventory', k);
       const treeLines = caseInventoryTreeLines(c);
-      const tree = treeLines.length
-        ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-          treeLines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
-          wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
-        : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
+      const tree = !P('tree')
+        ? ''
+        : treeLines.length
+          ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            treeLines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
+            wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+          : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
       const diskRows = digitalMediumRows(c);
-      const diskTable = diskRows.length
-        ? wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-          wTable([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], { header: true, widths: [18, 7, 6, 10, 22] }) +
-          wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
-        : '';
+      const diskTable = !P('disk')
+        ? ''
+        : diskRows.length
+          ? wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            wTable([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], { header: true, widths: [18, 7, 6, 10, 22] }) +
+            wP(REPORT_TEXT.diskSummaryNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+          : '';
       const un = unexaminedTableModel(c);
-      const unXml = un.rows.length
-        ? wP(un.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-          wTable([[...un.headers], ...un.rows], { header: true, widths: un.widths }) +
-          wP(un.note, { color: '74869A', size: 17, italic: true, keepLines: true })
-        : '';
+      const unXml = !P('unexamined')
+        ? ''
+        : un.rows.length
+          ? wP(un.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+            wTable([[...un.headers], ...un.rows], { header: true, widths: un.widths }) +
+            wP(un.note, { color: '74869A', size: 17, italic: true, keepLines: true })
+          : '';
       return (
         headingXml(H('fileInventory')) +
-        wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
+        (P('intro') ? wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) : '') +
         diskTable +
         tree +
         unXml +
-        recordBlockXml(c, 'fileInventory', { noteAfter: true }) +
-        wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
+        (P('records') ? recordBlockXml(c, 'fileInventory', { noteAfter: true }) : '') +
+        (P('notes')
+          ? wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true })
+          : '')
       );
     },
     custodyLog: () => {
@@ -25168,30 +25193,32 @@ async function udfDocument(opts = {}) {
       recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
     },
     fileInventory: () => {
+      const P = (k) => reportPartOn(c, 'fileInventory', k);
       el.push(h(H('fileInventory')));
-      el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
       const diskRows = digitalMediumRows(c);
-      if (diskRows.length) {
+      if (P('disk') && diskRows.length) {
         el.push(paragraph(REPORT_TEXT.diskSummaryHeading, { size: 9, bold: true, after: 3 }));
         el.push(table([[...REPORT_TEXT.diskSummaryHeaders], ...diskRows], [18, 7, 6, 10, 22], { header: true }));
         el.push(paragraph(REPORT_TEXT.diskSummaryNote, { size: 9, italic: true, color: 'muted', after: 7 }));
       }
       const treeLines = caseInventoryTreeLines(c);
-      if (treeLines.length) {
+      if (P('tree') && treeLines.length) {
         el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
         for (const line of treeLines) el.push(paragraph(line, { size: 8, after: 1, font: 'Courier New' }));
         el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
-      } else {
+      } else if (P('tree')) {
         el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
       }
       const un = unexaminedTableModel(c);
-      if (un.rows.length) {
+      if (P('unexamined') && un.rows.length) {
         el.push(paragraph(un.heading, { size: 9, bold: true, after: 3 }));
         el.push(table([[...un.headers], ...un.rows], un.widths, { header: true }));
         el.push(paragraph(un.note, { size: 9, italic: true, color: 'muted', after: 7 }));
       }
-      recordBlockUdf(c, 'fileInventory', el, { paragraph, paragraphLines, table });
-      el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('records')) recordBlockUdf(c, 'fileInventory', el, { paragraph, paragraphLines, table });
+      if (P('notes'))
+        el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     custodyLog: () => {
       el.push(h(H('custodyLog')));
@@ -31215,6 +31242,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.559': {
+    title: 'Envanter parçaları',
+    body:
+      'Dosya Teknik Envanteri artık parçalara ayrıldı: Giriş, Dijital ortam özeti, Dizin ve dosya ağacı, İncelenmeyen dosyalar, Dosya tablosu ve Notlar. Her parçayı sağdaki “Bölüm düzenle → Bölüm ayarları” panelinden tek tek açıp kapatabilirsiniz; üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır, veri silinmez. Ayrıca “Rapor ayarları”ndaki sütun paneli artık varsayılan kapalı ve yalnız sütun başlıklarını düzenler; sütun aç/kapat bölüm çekmecesindedir.'
+  },
   '2.558': {
     title: 'Ayarlar sağ çekmecede, numara düzeldi',
     body:

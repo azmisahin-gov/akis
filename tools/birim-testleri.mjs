@@ -196,7 +196,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentRenderParts', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
@@ -10354,6 +10354,20 @@ console.log('\n[239] Bölüm ayarları ve sütun çipleri (v2.557)');
   const cols = S.normalizeReportColumns({ segments: { text: false } });
   c.report = { ...(c.report || {}), columns: cols };
   eq('metin sütunu kapalı', T.reportColumnOn(c, 'segments', 'text'), false);
+}
+// [240] v2.559 — ENVANTER PARÇALARI: giriş/disk/ağaç/incelenmeyen/tablo/not.
+console.log('\n[240] Envanter parçaları (v2.559)');
+{
+  const S = __schemaMod;
+  eq('envanter parça sayısı', S.REPORT_SECTION_PARTS.fileInventory.length, 6);
+  const c = T.emptyCaseForTest({ id: 'inv559' });
+  eq('envanter parçaları varsayılan açık', T.reportPartOn(c, 'fileInventory', 'tree'), true);
+  c.report = { ...(c.report || {}), parts: { fileInventory: { tree: false } } };
+  eq('ağaç parçası kapalı', T.reportPartOn(c, 'fileInventory', 'tree'), false);
+  eq('giriş parçası açık kalır', T.reportPartOn(c, 'fileInventory', 'intro'), true);
+  const panel = T.reportPartsEditorHtml(c, 'fileInventory');
+  eq('envanter paneli parça içerir', /data-part-on="tree"/.test(panel), true);
+  eq('envanter paneli sütun içerir', /data-col-key="sha256"/.test(panel), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.558.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.559.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.559 — Envanter parçaları
+
+**KULLANICI NE GÖRECEK:** **Dosya Teknik Envanteri** artık parçalara ayrıldı: **Giriş, Dijital ortam özeti, Dizin ve dosya ağacı, İncelenmeyen dosyalar, Dosya tablosu ve Notlar.** Her parçayı sağdaki **“Bölüm düzenle → Bölüm ayarları”** panelinden tek tek açıp kapatabilirsiniz; üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır, **veri silinmez**. Ayrıca **“Rapor ayarları”ndaki sütun paneli artık varsayılan kapalı** ve yalnız **sütun başlıklarını** düzenler; **sütun aç/kapat bölüm çekmecesindedir.**
+
+- **Şema:** `REPORT_SECTION_PARTS.fileInventory` (6 parça).
+- **Çıktı:** HTML/DOCX/UDF envanter üreticileri `reportPartOn` ile parçaları süzer.
+- **Sadeleşme:** eski sütun paneli kapalı başlar; not bölüm çekmecesine yönlendirir.
+- **Test:** birim **3724** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.558 — Ayarlar sağ çekmecede, numara düzeldi
 
