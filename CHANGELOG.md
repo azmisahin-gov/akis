@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.548.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.549.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.549 — Tek tık taslaklar
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler** panelinde **“Taslakları hazırla”** düğmesi var. Yöntem, teknik sınırlılık ve gerekçeli sonuç taslaklarını ölçülen verilerden **tek seferde** hazırlar; her bölüm için ayrı düğmeye basmak gerekmez. **Boş alanlar doldurulur; dolu alan varsa tek onayla değiştirilir** (sessizce ezilmez). Taslaklar tamamlanmamış incelemeyi tamamlanmış gibi yazmaz (v2.547 kuralı). Veri, ölçüm ve üç çıktı değişmez.
+
+- **Şema:** `narrativeDraftPlan(c)` saf plan (alan + metin + kayıtlı metin var mı).
+- **Davranış:** `prepareAllDrafts()` boşları doldurur, dolular için tek onay ister; Ctrl+Z ile geri alınır.
+- **Sınır:** Ölçüm yoksa sınırlılık taslağı üretilmez (ölçülmeyen değer yazılmaz). Nihai kanaat bilirkişiye aittir.
+- **Test:** birim **3638** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.548 — Sade rapor düzeni
 

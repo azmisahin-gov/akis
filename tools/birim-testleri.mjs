@@ -197,7 +197,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10094,6 +10094,40 @@ console.log('\n[230] Sade rapor düzeni (v2.548)');
   const norm = S.normalizeReportSections(map);
   eq('sade normalize: findings açık', norm.findings, true);
   eq('sade normalize: levels kapalı', norm.levels, false);
+}
+// [231] v2.549 — TOPLU TASLAK: boş doldurulur, dolu alan onaya bağlı.
+console.log('\n[231] Toplu taslak planı (v2.549)');
+{
+  const mk = (reviews) => {
+    const c = T.emptyCaseForTest({ id: 'draft549' });
+    const m = T.emptyMaterialForTest({ id: 'm1', name: 'kayit.wav' });
+    m.size = 1000;
+    m.duration = reviews.length * 5;
+    const t = (sec) => `00:00:${String(sec).padStart(2, '0')}.000`;
+    m.segments = reviews.map((r, i) =>
+      T.emptySegmentForTest({ id: 's' + i, start: t(i * 5), end: t(i * 5 + 5), text: 'x', speaker: 'S1', review: r })
+    );
+    c.materials = [m];
+    return c;
+  };
+  const c = mk(['approved', 'approved']);
+  const plan = T.narrativeDraftPlan(c);
+  const fields = plan.map((x) => x.field);
+  eq('plan yöntem içerir', fields.includes('methodText'), true);
+  eq('plan sonuç içerir', fields.includes('conclusionText'), true);
+  eq('plan ölçümsüz sınırlılık içermez', fields.includes('limitationsText'), false);
+  eq('plan boş alanlar hasStored=false', plan.every((x) => x.hasStored === false), true);
+  eq('plan metni boş değil', plan.every((x) => String(x.text).trim().length > 0), true);
+
+  const c2 = mk(['approved', 'approved']);
+  c2.methodText = 'Kendi yöntem metnim.';
+  const p2 = T.narrativeDraftPlan(c2);
+  eq('dolu alan hasStored=true', p2.find((x) => x.field === 'methodText').hasStored, true);
+  eq('dolu alan taslağı yine hesaplanır', String(p2.find((x) => x.field === 'methodText').text).length > 0, true);
+
+  const c3 = mk(['approved', 'approved']);
+  c3.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
+  eq('ölçüm varsa sınırlılık plana girer', T.narrativeDraftPlan(c3).some((x) => x.field === 'limitationsText'), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

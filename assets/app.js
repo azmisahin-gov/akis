@@ -170,21 +170,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.548';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.548';
-import { HELP_HTML } from './help-content.js?v=2.548';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.548';
-import { COMMANDS, commandById } from './commands.js?v=2.548';
-import { createStorage } from './storage/index.js?v=2.548';
-import { createPlatform } from './platform/index.js?v=2.548';
-import { iconSvg } from './icons.js?v=2.548';
+} from './schema.js?v=2.549';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.549';
+import { HELP_HTML } from './help-content.js?v=2.549';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.549';
+import { COMMANDS, commandById } from './commands.js?v=2.549';
+import { createStorage } from './storage/index.js?v=2.549';
+import { createPlatform } from './platform/index.js?v=2.549';
+import { iconSvg } from './icons.js?v=2.549';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.548';
+const APP_VERSION = '2.549';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18901,6 +18901,17 @@ const NARRATIVE_DRAFTS = {
   limitationsText: limitationsDraftText,
   conclusionText: conclusionDraftText
 };
+// v2.549 — TOPLU TASLAK PLANI (saf): her alan için metin + kayıtlı metin var mı.
+// Boş alanlar güvenle doldurulur; dolu alanlar YALNIZ onayla değişir.
+function narrativeDraftPlan(c) {
+  const out = [];
+  for (const field of Object.keys(NARRATIVE_DRAFTS)) {
+    const text = String(NARRATIVE_DRAFTS[field](c) || '').trim();
+    if (!text) continue;
+    out.push({ field, text, hasStored: !!String((c && c[field]) || '').trim() });
+  }
+  return out;
+}
 function reportSectionEditableFields(key) {
   return REPORT_NARRATIVE_FIELDS[mapReportKey(key)] || null;
 }
@@ -19623,7 +19634,7 @@ function renderReportSections(c) {
     sadeBar +
     archivePanel +
     profileBar +
-    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
+    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
 }
 function setReportSection(key, on) {
   const c = currentCase();
@@ -19747,6 +19758,36 @@ async function applySadeReport() {
   showToast(
     `Sade rapor düzeni uygulandı: ${SADE_REPORT_SECTION_KEYS.length} bölüm açık, ${hidden} teknik bölüm kapalı. ` +
       'Veri silinmedi; Ctrl+Z ile geri alınabilir.'
+  );
+}
+
+// v2.549 — TEK TIK TÜM TASLAKLAR: boş alanları doldurur; dolu alan varsa
+// tek onayla değiştirir. Sessizce EZMEZ. Taslaklar v2.547 dürüstlük kuralına uyar.
+async function prepareAllDrafts() {
+  const c = currentCase();
+  if (!c) return;
+  const plan = narrativeDraftPlan(c);
+  if (!plan.length) {
+    showToast('Taslak için yeterli ölçülmüş veri yok.', true);
+    return;
+  }
+  const empties = plan.filter((x) => !x.hasStored);
+  const filled = plan.filter((x) => x.hasStored);
+  if (filled.length) {
+    const ok = await askConfirm(
+      'Taslakları hazırla',
+      `${filled.length} alanda dosyaya kaydedilmiş metin var; bunlar taslakla DEĞİŞTİRİLECEK. ` +
+        `${empties.length} boş alan doldurulacak. Devam edilsin mi?`
+    );
+    if (!ok) return;
+  }
+  snapshotForUndo('Rapor taslakları hazırla');
+  for (const x of plan) c[x.field] = x.text;
+  persist();
+  renderReport();
+  showToast(
+    `Taslaklar hazırlandı: ${plan.length} alan (${empties.length} boş dolduruldu, ${filled.length} onayla değiştirildi). ` +
+      'Metinleri düzenleyip doğrulayın.'
   );
 }
 
@@ -29244,6 +29285,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
     applySadeReport();
     return;
   }
+  if (e.target.closest('[data-report-drafts]')) {
+    prepareAllDrafts();
+    return;
+  }
   if (e.target.closest('[data-report-profile-save]')) {
     saveReportProfile();
     return;
@@ -30721,6 +30766,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.549': {
+    title: 'Tek tık taslaklar',
+    body:
+      'Rapor → Bölümler panelinde “Taslakları hazırla” düğmesi eklendi. Yöntem, teknik sınırlılık ve gerekçeli sonuç taslaklarını ölçülen verilerden tek seferde hazırlar. Boş alanlar doldurulur; dolu alan varsa tek onayla değiştirilir (sessizce ezilmez). Taslaklar tamamlanmamış incelemeyi tamamlanmış gibi yazmaz. Veri, ölçüm ve üç çıktı değişmez.'
+  },
   '2.548': {
     title: 'Sade rapor düzeni',
     body:
