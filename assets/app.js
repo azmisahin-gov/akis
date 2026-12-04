@@ -174,21 +174,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.554';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.554';
-import { HELP_HTML } from './help-content.js?v=2.554';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.554';
-import { COMMANDS, commandById } from './commands.js?v=2.554';
-import { createStorage } from './storage/index.js?v=2.554';
-import { createPlatform } from './platform/index.js?v=2.554';
-import { iconSvg } from './icons.js?v=2.554';
+} from './schema.js?v=2.555';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.555';
+import { HELP_HTML } from './help-content.js?v=2.555';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.555';
+import { COMMANDS, commandById } from './commands.js?v=2.555';
+import { createStorage } from './storage/index.js?v=2.555';
+import { createPlatform } from './platform/index.js?v=2.555';
+import { iconSvg } from './icons.js?v=2.555';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.554';
+const APP_VERSION = '2.555';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -290,6 +290,8 @@ const REPORT_TEXT = {
   // v2.431 — kimlik ayrı bölümdür; kapatılırsa rapor kimliksiz kalır.
   kunyeClosedWarning: 'Künye bölümü kapalı: rapor mahkeme/dosya no taşımaz.',
   noQuestionsText: 'Mahkemece bilirkişiye soru yöneltilmemiştir.',
+  // v2.555 — soru yokken cevaplar bölümü AÇIKÇA açılırsa dürüst not (sessiz gizleme yok).
+  answersEmptyNote: 'Cevaplanacak soru bulunmadığından bu bölüm boştur.',
   defaultQuestion: 'Soru metni girilmemiştir.',
   // v2.428 — cevapsız soru: son raporda "henüz" DENMEZ; gerekçe yazılır.
   defaultAnswer: 'Bu soruya ilişkin cevap girilmemiştir.',
@@ -19303,8 +19305,10 @@ function reportBlockRenders(c, key) {
     case 'acquisition':
       return acquisitionRows(c).length > 0 || originFileTimeRows(c).length > 0;
     case 'answers':
-      // Soru yoksa "Cevaplar" bölümü çizilmez (boş başlık/fallback yerine hiç).
-      return Array.isArray(c.questions) && c.questions.length > 0;
+      // Soru varsa çizilir. Soru YOKSA varsayılan gizli (numara da almaz);
+      // kullanıcı bölümü AÇIKÇA açtıysa (`answersForce`) dürüst notla çizilir.
+      if (Array.isArray(c.questions) && c.questions.length > 0) return true;
+      return !!(c.report && c.report.answersForce === true);
     case 'integrity':
       return integrityRows(c).length > 0;
     case 'levels':
@@ -19673,6 +19677,11 @@ function setReportSection(key, on) {
     showToast(`“${reportUiLabel(c, key)}” raporda açıldı; belge ekinden çıkarıldı.`);
   }
   c.report.sections = { ...(c.report.sections || {}), [key]: !!on };
+  // v2.555 — Cevaplar: soru yokken bölüm AÇIKÇA açılırsa dürüst not gösterilsin.
+  if (mapReportKey(key) === 'answers') {
+    if (on && !(Array.isArray(c.questions) && c.questions.length)) c.report.answersForce = true;
+    else if (!on) delete c.report.answersForce;
+  }
   persist();
   renderReport();
   // Açılan bölüm veri yoksa sessizce kaybolmasın: nedeni söylenir (v2.289).
@@ -23431,6 +23440,9 @@ function renderReport() {
     // (`reportBlockRenders`), boş başlık bırakılmaz.
     answers: () => {
       const na = map.answers || 0;
+      if (!Array.isArray(c.questions) || !c.questions.length) {
+        return `<div class="paper-section"><h3>${esc(H('answers'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.answersEmptyNote)}</p></div>`;
+      }
       let out = `<div class="paper-section"><h3>${esc(H('answers'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.answersIntro)}</p>`;
       for (let i = 0; i < c.questions.length; i++) {
         const q = c.questions[i];
@@ -24124,6 +24136,9 @@ function docxXml(c) {
     answers: () => {
       const na = map.answers || 0;
       let out = headingXml(H('answers')) + wP(REPORT_TEXT.answersIntro, { color: '6F8295', size: 17, keep: true });
+      if (!Array.isArray(c.questions) || !c.questions.length) {
+        return headingXml(H('answers')) + wP(REPORT_TEXT.answersEmptyNote, { color: '74869A', size: 17, italic: true, keep: true });
+      }
       c.questions.forEach((q, i) => {
         out += wP(`${na}.${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
           bold: true,
@@ -24868,6 +24883,10 @@ async function udfDocument(opts = {}) {
     answers: () => {
       const na = map.answers || 0;
       el.push(h(H('answers')));
+      if (!Array.isArray(c.questions) || !c.questions.length) {
+        el.push(paragraph(REPORT_TEXT.answersEmptyNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        return;
+      }
       el.push(paragraph(REPORT_TEXT.answersIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
       c.questions.forEach((q, i) => {
         el.push(
@@ -30966,6 +30985,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.555': {
+    title: 'Cevaplar boş davranışı',
+    body:
+      'Dosyada soru yoksa “Görevlendirme sorularına cevaplar” bölümü varsayılan olarak çizilmez (boş bölüm gürültüsü olmaz). Bilirkişi bu bölümü açıkça açarsa uygulama artık sessizce gizlemez; “Cevaplanacak soru bulunmadığından bu bölüm boştur.” notunu yazar. Sorular bölümünde ise “Mahkemece bilirkişiye soru yöneltilmemiştir.” cümlesi korunur. Veri, ölçüm ve üç çıktı değişmez.'
+  },
   '2.554': {
     title: 'Profil taşıma',
     body:

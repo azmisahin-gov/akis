@@ -3394,6 +3394,8 @@ export function normalizeCase(src = {}) {
       no: str(report.no || c.reportNo),
       noManual: report.noManual === true,
       anonRecords: report.anonRecords !== false,
+      // v2.555 — Cevaplar: soru yokken AÇIKÇA açıldıysa dürüst notla çizilir.
+      answersForce: report.answersForce === true,
       includeEmbedded: report.embeddedExplicit === true ? !!report.includeEmbedded : true,
       embeddedExplicit: report.embeddedExplicit === true,
       speakerMethod: !!report.speakerMethod,

@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.554.**
+yazılır. **Güncel sürüm: v2.555.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.554):** **v2.517–v2.553** tamamlandı; **v2.554 Profil taşıma** (2026-12-04):
-> Rapor düzeni JSON olarak dışa/içe aktarılır; yalnız düzen, dava verisi yok.
+> **DURUM (mevcut v2.555):** **v2.517–v2.554** tamamlandı; **v2.555 Cevaplar boş davranışı** (2026-12-04):
+> Soru yoksa cevaplar varsayılan gizli; açıkça açılınca dürüst not.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Bilirkişi geri bildirimi turu (v2.547–v2.554) tamamlandı; sıradaki aday **gerçek cihaz doğrulaması**.
+> Sıradaki aday **v2.556 alt bölüm motoru** (Görevlendirme 2.1/2.2/2.3).
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.555 — Cevaplar boş davranışı (TAMAMLANDI)
+- **Kural:** soru yoksa cevaplar gizli; açıkça açılırsa dürüst not.
+- **Şema:** `report.answersForce`.
+- **Test:** birim **3697** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.554 — Profil taşıma (TAMAMLANDI)
 - **Düğme:** Rapor → Bölümler → Profiller → “Dışa aktar / İçe aktar”.

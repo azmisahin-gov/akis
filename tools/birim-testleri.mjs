@@ -10286,5 +10286,17 @@ console.log('\n[236] Profil taşıma (v2.554)');
   eq('kirli dava verisi alınmaz', ['court', 'fileNo', 'materials'].some((k) => k in pd), false);
   eq('kirli düzen yine alınır', pd.sections.levels, false);
 }
+// [237] v2.555 — CEVAPLAR BOŞ: varsayılan gizli; açıkça açılınca dürüst not.
+console.log('\n[237] Cevaplar boş davranışı (v2.555)');
+{
+  const c = T.emptyCaseForTest({ id: 'ans555' });
+  eq('soru yok + varsayılan → çizilmez', T.reportBlockRenders(c, 'answers'), false);
+  c.report = { ...(c.report || {}), answersForce: true };
+  eq('soru yok + açıkça açık → çizilir', T.reportBlockRenders(c, 'answers'), true);
+  const cq = T.emptyCaseForTest({ id: 'ans555b' });
+  cq.questions = [{ id: 'q1', question: 'Soru?' }];
+  eq('soru var → çizilir', T.reportBlockRenders(cq, 'answers'), true);
+  eq('boş not metni dürüst', /soru bulunmadığından/i.test(T.REPORT_TEXT.answersEmptyNote), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
