@@ -10244,5 +10244,47 @@ console.log('\n[235] Bağımsız inceleme nüshası (v2.553)');
   eq('modelde bölüm yapısı var', model.sections.length > 0, true);
   eq('modelde kayıt sayısı', model.counts.materials, 1);
 }
+// [236] v2.554 — PROFİL TAŞIMA: yalnız düzen; dava verisi taşınmaz.
+console.log('\n[236] Profil taşıma (v2.554)');
+{
+  const S = __schemaMod;
+  const prof = {
+    id: 'rp1',
+    name: 'Sade profil',
+    sections: S.sadeReportSections(),
+    order: S.SADE_REPORT_ORDER,
+    titles: { findings: 'Bulgular' },
+    numbering: 'auto',
+    columns: { inventory: { sha256: false } }
+  };
+  const payload = S.exportReportProfilePayload(prof);
+  eq('payload tipi', payload.type, 'akis-report-profile');
+  eq('payload sürümü', payload.version, 1);
+  eq('payload dava verisi yok', ['court', 'fileNo', 'materials', 'parties', 'expert', 'subject'].some((k) => k in payload), false);
+  const parsed = S.parseReportProfilePayload(JSON.stringify(payload));
+  eq('parse ad', parsed.name, 'Sade profil');
+  eq('parse levels kapalı', parsed.sections.levels, false);
+  eq('parse başlık', parsed.titles.findings, 'Bulgular');
+  eq('parse sha kapalı', parsed.columns.inventory.sha256, false);
+  eq('bozuk json null', S.parseReportProfilePayload('{bozuk'), null);
+  eq('yanlış tip null', S.parseReportProfilePayload('{"type":"x","version":1}'), null);
+  eq('yanlış sürüm null', S.parseReportProfilePayload('{"type":"akis-report-profile","version":2}'), null);
+  const dirty = JSON.stringify({
+    type: 'akis-report-profile',
+    version: 1,
+    name: 'Kirli',
+    court: 'GIZLI_MAHKEME',
+    fileNo: 'GIZLI_DOSYA',
+    materials: [{ name: 'gizli.wav' }],
+    sections: { levels: false },
+    order: ['findings'],
+    titles: {},
+    numbering: 'auto',
+    columns: {}
+  });
+  const pd = S.parseReportProfilePayload(dirty);
+  eq('kirli dava verisi alınmaz', ['court', 'fileNo', 'materials'].some((k) => k in pd), false);
+  eq('kirli düzen yine alınır', pd.sections.levels, false);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

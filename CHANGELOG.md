@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.553.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.554.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.554 — Profil taşıma
+
+**KULLANICI NE GÖRECEK:** **Rapor → Bölümler → Profiller** bölümünde **“Dışa aktar”** ve **“İçe aktar”** düğmeleri var. Bir bilirkişinin kaydettiği rapor düzenini (bölüm görünürlüğü, sıra, başlıklar, numara biçimi, tablo sütunları) **JSON** olarak dışa aktarıp **başka bir dosyada** içe aktarabilirsiniz. **Yalnız düzen taşınır**: dava bilgisi, ses, deşifre, kişi ve kanıt verisi **taşınmaz**. Geçersiz veya yabancı dosya reddedilir.
+
+- **Şema:** `exportReportProfilePayload(profile)` ve `parseReportProfilePayload(text)`; yalnız bilinen düzen alanları okunur.
+- **Davranış:** dışa aktarım JSON indirir; içe aktarım yeni kimlikle profil ekler; Ctrl+Z ile geri alınır.
+- **Sınır:** Profil dosyası dava/kişi verisi taşımaz; yabancı JSON reddedilir.
+- **Test:** birim **3693** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.553 — Bağımsız inceleme nüshası
 

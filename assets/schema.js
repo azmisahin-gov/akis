@@ -1289,6 +1289,45 @@ export function normalizeReportProfiles(src) {
   return out.slice(-20);
 }
 
+// v2.554 — RAPOR PROFİLİ TAŞIMA: yalnız DÜZEN taşınır (bölüm görünürlüğü, sıra,
+// başlık, numara biçimi, tablo sütunları). Dava, ses, deşifre, kimlik TAŞINMAZ.
+export function exportReportProfilePayload(profile) {
+  const p = normalizeReportProfiles([profile])[0];
+  if (!p) return null;
+  return {
+    type: 'akis-report-profile',
+    version: 1,
+    name: p.name,
+    sections: p.sections,
+    order: p.order,
+    titles: p.titles,
+    numbering: p.numbering,
+    columns: p.columns
+  };
+}
+/** JSON metnini profile çevirir; yalnız bilinen düzen alanları alınır. */
+export function parseReportProfilePayload(text) {
+  let obj;
+  try {
+    obj = JSON.parse(String(text == null ? '' : text));
+  } catch (e) {
+    return null;
+  }
+  if (!obj || typeof obj !== 'object' || obj.type !== 'akis-report-profile' || obj.version !== 1) return null;
+  const cand = {
+    id: 'imp',
+    name: String(obj.name || 'İçe aktarılan profil').slice(0, 80),
+    sections: obj.sections,
+    order: obj.order,
+    titles: obj.titles,
+    numbering: obj.numbering,
+    columns: obj.columns
+  };
+  const p = normalizeReportProfiles([cand])[0];
+  if (!p) return null;
+  return { name: p.name, sections: p.sections, order: p.order, titles: p.titles, numbering: p.numbering, columns: p.columns };
+}
+
 // ---- 5b-2. Rapor biçimi: sayfa · font · punto (v2.238) -------------------
 // TEK KAYNAK. Ekran önizlemesi, yazdırma/PDF (@page), DOCX ve UDF bu değerleri
 // okur. `fontFamily` ÜÇ çıktıya da uygulanır (v2.254): varsayılan **Times New

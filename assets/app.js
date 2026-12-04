@@ -101,6 +101,8 @@ import {
   normalizeReportTitles,
   normalizeReportBlocks,
   normalizeReportProfiles,
+  exportReportProfilePayload,
+  parseReportProfilePayload,
   normalizeReportLabels,
   ensureFreeBlockOrder,
   isFreeBlockKey,
@@ -172,21 +174,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.553';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.553';
-import { HELP_HTML } from './help-content.js?v=2.553';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.553';
-import { COMMANDS, commandById } from './commands.js?v=2.553';
-import { createStorage } from './storage/index.js?v=2.553';
-import { createPlatform } from './platform/index.js?v=2.553';
-import { iconSvg } from './icons.js?v=2.553';
+} from './schema.js?v=2.554';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.554';
+import { HELP_HTML } from './help-content.js?v=2.554';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.554';
+import { COMMANDS, commandById } from './commands.js?v=2.554';
+import { createStorage } from './storage/index.js?v=2.554';
+import { createPlatform } from './platform/index.js?v=2.554';
+import { iconSvg } from './icons.js?v=2.554';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.553';
+const APP_VERSION = '2.554';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19637,7 +19639,9 @@ function renderReportSections(c) {
     `<select data-report-profile-select aria-label="Rapor profili">${profileOptions}</select>` +
     `<button type="button" class="mini-button" data-report-profile-apply="1"${profiles.length ? '' : ' disabled'}>Uygula</button>` +
     `<button type="button" class="mini-button" data-report-profile-del="1"${profiles.length ? '' : ' disabled'}>Sil</button>` +
-    `<button type="button" class="mini-button" data-report-profile-save="1" title="Bu rapor düzenini (bölümler, sıra, başlıklar, numara biçimi, tablo alanları) profil olarak kaydet. Ses/deşifre kanıtı girmez.">＋ Bu düzeni kaydet</button></div>`;
+    `<button type="button" class="mini-button" data-report-profile-save="1" title="Bu rapor düzenini (bölümler, sıra, başlıklar, numara biçimi, tablo alanları) profil olarak kaydet. Ses/deşifre kanıtı girmez.">＋ Bu düzeni kaydet</button>` +
+    `<button type="button" class="mini-button" data-report-profile-export="1" title="Seçili profili JSON olarak indirir. Yalnız düzen taşınır; dava/ses/deşifre/kişi verisi YOK.">Dışa aktar</button>` +
+    `<button type="button" class="mini-button" data-report-profile-import="1" title="Bu uygulamanın dışa aktardığı profil JSON dosyasını içe alır. Yalnız düzen yüklenir.">İçe aktar</button></div>`;
   // v2.548 — HAZIR DÜZEN: bilirkişi geri bildirimi (ana rapor yalın; teknik
   // bölümler kapalı; soru cevapları korunur). Tek tık, geri alınabilir.
   const sadeBar =
@@ -20045,6 +20049,57 @@ async function deleteReportProfile(id) {
   persist();
   renderReport();
   showToast('Profil silindi (Ctrl+Z ile geri alınabilir).');
+}
+// v2.554 — Profili DIŞA AKTAR: yalnız düzen. Dava/ses/deşifre/kişi verisi YOK.
+function exportReportProfile() {
+  const c = currentCase();
+  if (!c) return;
+  const profiles = normalizeReportProfiles(c.report && c.report.userProfiles);
+  const p = profiles.find((x) => x.id === reportProfileSel) || profiles[0];
+  if (!p) {
+    showToast('Dışa aktarılacak kayıtlı profil yok. Önce “Bu düzeni kaydet”.', true);
+    return;
+  }
+  const payload = exportReportProfilePayload(p);
+  if (!payload) {
+    showToast('Profil dışa aktarılamadı.', true);
+    return;
+  }
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'akis-rapor-profili.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  showToast('Profil dışa aktarıldı: yalnız düzen taşınır, dava verisi yok.');
+}
+// v2.554 — Profili İÇE AKTAR: yalnız bu uygulamanın dışa aktardığı düzen kabul edilir.
+async function importReportProfile(file) {
+  const c = currentCase();
+  if (!c || !file) return;
+  let text = '';
+  try {
+    text = await file.text();
+  } catch (e) {
+    showToast('Profil dosyası okunamadı.', true);
+    return;
+  }
+  const parsed = parseReportProfilePayload(text);
+  if (!parsed) {
+    showToast('Geçersiz profil dosyası. Yalnız bu uygulamanın dışa aktardığı profil içe alınır.', true);
+    return;
+  }
+  snapshotForUndo('Rapor profili içe aktar');
+  c.report = c.report || {};
+  const profiles = normalizeReportProfiles(c.report.userProfiles);
+  const id = newId('rp');
+  c.report.userProfiles = normalizeReportProfiles(
+    profiles.concat([{ id, at: new Date().toISOString(), ...parsed }])
+  );
+  reportProfileSel = id;
+  persist();
+  renderReport();
+  showToast(`Profil içe aktarıldı: ${parsed.name}. Dava verisi taşınmadı.`);
 }
 
 // ---- Serbest rapor blokları (v2.287) -------------------------------------
@@ -29434,6 +29489,20 @@ $('#reportSections')?.addEventListener('click', (e) => {
     if (s) deleteReportProfile(s.value);
     return;
   }
+  if (e.target.closest('[data-report-profile-export]')) {
+    exportReportProfile();
+    return;
+  }
+  if (e.target.closest('[data-report-profile-import]')) {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'application/json,.json';
+    inp.onchange = () => {
+      if (inp.files && inp.files[0]) importReportProfile(inp.files[0]);
+    };
+    inp.click();
+    return;
+  }
   if (e.target.closest('[data-report-block-add]')) {
     addReportBlock();
     return;
@@ -30897,6 +30966,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.554': {
+    title: 'Profil taşıma',
+    body:
+      'Rapor → Bölümler → Profiller bölümünde “Dışa aktar” ve “İçe aktar” düğmeleri eklendi. Bir bilirkişinin kaydettiği rapor düzenini (bölüm görünürlüğü, sıra, başlıklar, numara biçimi, tablo sütunları) JSON olarak dışa aktarıp başka bir dosyada içe aktarabilirsiniz. Yalnız düzen taşınır: dava bilgisi, ses, deşifre, kişi ve kanıt verisi taşınmaz. Geçersiz veya yabancı dosya reddedilir.'
+  },
   '2.553': {
     title: 'Bağımsız inceleme nüshası',
     body:
