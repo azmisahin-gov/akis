@@ -197,7 +197,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10163,6 +10163,37 @@ console.log('\n[232] Takma ad kalıcı sırası (v2.550)');
   // Özgün ad seçilince orijinal ad döner (tek ayar).
   const cOff = { ...c, report: { ...(c.report || {}), anonRecords: false } };
   eq('özgün ad seçilince orijinal', T.reportRecordName(cOff, cOff.materials[0]), 'a.wav');
+}
+// [233] v2.551 — SADE DİL: teknik terim yalnız kullanıldığında açıklanır.
+console.log('\n[233] Sade dil açıklaması (v2.551)');
+{
+  const mk = (reviews) => {
+    const c = T.emptyCaseForTest({ id: 'plain551' });
+    const m = T.emptyMaterialForTest({ id: 'm1', name: 'kayit.wav' });
+    m.size = 1000;
+    m.duration = reviews.length * 5;
+    const t = (sec) => `00:00:${String(sec).padStart(2, '0')}.000`;
+    m.segments = reviews.map((r, i) =>
+      T.emptySegmentForTest({ id: 's' + i, start: t(i * 5), end: t(i * 5 + 5), text: 'x', speaker: 'S1', review: r })
+    );
+    c.materials = [m];
+    return c;
+  };
+  const c = mk(['approved', 'approved']);
+  c.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
+  const lim = T.limitationsDraftText(c);
+  eq('sade dil notu var', /Sade dille:/.test(lim), true);
+  eq('tepe kırpılma açıklanır', /tepe kırpılma.*bozulma/.test(lim), true);
+  eq('ölçüm satırı korunur', /ses düzeyi ve tepe kırpılma ölçüldü/.test(lim), true);
+
+  const c2 = mk(['approved', 'inaudible']);
+  const lim2 = T.limitationsDraftText(c2);
+  eq('ölçümsüz sade not yok', /Sade dille:/.test(lim2), false);
+  eq('anlaşılmadı satırı var', /anlaşılmadı/.test(lim2), true);
+
+  const c3 = mk(['approved', 'approved']);
+  eq('sınırlılık yoksa taslak boş', T.limitationsDraftText(c3), '');
+  eq('plainLanguageNote ölçümsüz boş', T.plainLanguageNote(c3), '');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

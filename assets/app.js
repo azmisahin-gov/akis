@@ -171,21 +171,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.550';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.550';
-import { HELP_HTML } from './help-content.js?v=2.550';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.550';
-import { COMMANDS, commandById } from './commands.js?v=2.550';
-import { createStorage } from './storage/index.js?v=2.550';
-import { createPlatform } from './platform/index.js?v=2.550';
-import { iconSvg } from './icons.js?v=2.550';
+} from './schema.js?v=2.551';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.551';
+import { HELP_HTML } from './help-content.js?v=2.551';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.551';
+import { COMMANDS, commandById } from './commands.js?v=2.551';
+import { createStorage } from './storage/index.js?v=2.551';
+import { createPlatform } from './platform/index.js?v=2.551';
+import { iconSvg } from './icons.js?v=2.551';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.550';
+const APP_VERSION = '2.551';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -21243,8 +21243,24 @@ function methodDraftText(c) {
   );
 }
 // SINIRLILIK TASLAĞI: yalnız ölçülen kalemler.
+// v2.551 — SADE DİL: teknik terimi ilk geçtiği yerde tek cümleyle açıklar.
+// Yalnız o ölçüm gerçekten varsa yazılır; uydurma açıklama yok.
+function plainLanguageNote(c) {
+  const f = narrativeFacts(c);
+  const parts = [];
+  if (f.levelsMeasured)
+    parts.push('“ses düzeyi” sesin ne kadar yüksek olduğunu, “tepe kırpılma” sesin en yüksek noktasında bozulma olup olmadığını anlatır');
+  if (f.silenceSegments)
+    parts.push('“sessizlik oranı” bir bölümde konuşma olmayan sürenin payını gösterir');
+  if (f.voiceMeasured)
+    parts.push('“konuşmacı ses tutarlılığı” aynı kişinin sesinin kayıt boyunca benzer kalıp kalmadığını gösterir');
+  if (!parts.length) return '';
+  return `Sade dille: ${parts.join('; ')}.`;
+}
 function limitationsDraftText(c) {
-  return limitsMeasuredLines(c).join(' ');
+  const lines = limitsMeasuredLines(c);
+  if (!lines.length) return '';
+  return [plainLanguageNote(c), lines.join(' ')].filter(Boolean).join(' ');
 }
 // GEREKÇELİ SONUÇ TASLAĞI: ölçülen sayılar; hukuki kanaat YOK.
 function conclusionDraftText(c) {
@@ -30781,6 +30797,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.551': {
+    title: 'Sade dil açıklaması',
+    body:
+      'Teknik sınırlılık taslağı, kullandığı teknik terimi ilk geçtiği yerde tek cümleyle açıklar: “ses düzeyi”, “tepe kırpılma”, “sessizlik oranı”, “konuşmacı ses tutarlılığı”. Açıklama yalnız o ölçüm gerçekten yapıldıysa yazılır; uydurma yok. Ölçüm yoksa açıklama da yoktur. Rapor metni, ölçüm ve üç çıktı değişmez.'
+  },
   '2.550': {
     title: 'Takma ad sabit, deşifre tutarlı',
     body:

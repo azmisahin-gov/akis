@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.550.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.551.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.551 — Sade dil
+
+**KULLANICI NE GÖRECEK:** Teknik sınırlılık taslağı, kullandığı teknik terimi **ilk geçtiği yerde tek cümleyle** açıklar: “ses düzeyi”, “tepe kırpılma”, “sessizlik oranı”, “konuşmacı ses tutarlılığı”. Açıklama **yalnız o ölçüm gerçekten yapıldıysa** yazılır; uydurma açıklama yoktur. Ölçüm yoksa açıklama da yoktur. Rapor metni, ölçüm ve üç çıktı değişmez.
+
+- **Fonksiyon:** `plainLanguageNote(c)` — yalnız ölçülen terimler için kısa açıklama.
+- **Kullanım:** `limitationsDraftText` açıklamayı ölçüm satırlarının başına ekler.
+- **Sınır:** Teknik terim uydurulmaz; ölçülmeyen değer için açıklama yazılmaz.
+- **Test:** birim **3656** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.550 — Takma ad sabit, deşifre tutarlı
 

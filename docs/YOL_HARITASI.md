@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.550.**
+yazılır. **Güncel sürüm: v2.551.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.550):** **v2.517–v2.549** tamamlandı; **v2.550 Takma ad sabit, deşifre tutarlı** (2026-12-04):
-> KAYIT-01… kayda sabit; deşifre ekranı rapordaki ad kuralını kullanır.
+> **DURUM (mevcut v2.551):** **v2.517–v2.550** tamamlandı; **v2.551 Sade dil** (2026-12-04):
+> Teknik sınırlılık taslağı, kullandığı terimi tek cümleyle açıklar (yalnız ölçülen terim).
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.551 sade dil standardı**.
+> Sıradaki aday **v2.552 iki katmanlı envanter**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.551 — Sade dil (TAMAMLANDI)
+- **Fonksiyon:** `plainLanguageNote(c)`; yalnız ölçülen terim için açıklama.
+- **Kullanım:** `limitationsDraftText` açıklamayı başa ekler.
+- **Test:** birim **3656** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.550 — Takma ad sabit, deşifre tutarlı (TAMAMLANDI)
 - **Şema:** `material.aliasSeq`, `assignAliasSeq()`; normalizeCase atar.
