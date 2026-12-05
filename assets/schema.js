@@ -1840,9 +1840,12 @@ export const REPORT_SECTION_PARTS = {
   findings: [
     { key: 'intro', label: 'Giriş' },
     { key: 'records', label: 'Kayıt blokları', table: 'segments' },
-    // v2.597 — Konuşmacı–metin zaman grafiği. VARSAYILAN KAPALI: raporu
-    // şişirmemek için kullanıcı açar (defaultOff).
+    // v2.608 — Kayıt bloğunun iç parçaları ayrı açılıp kapanır.
+    { key: 'recordMeta', label: 'Kayıt bilgisi' },
+    { key: 'recordSpeakers', label: 'Konuşmacı tablosu' },
     { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', defaultOff: true },
+    { key: 'warnings', label: 'Uyarılar' },
+    { key: 'transcript', label: 'Deşifre tablosu' },
     { key: 'unanalyzed', label: 'İncelenmeyen dosyalar' }
   ],
   // v2.565 — Kalan bölümler.

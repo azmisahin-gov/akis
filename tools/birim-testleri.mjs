@@ -10497,7 +10497,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 console.log('\n[245] Bulgular parçaları (v2.564)');
 {
   const S = __schemaMod;
-  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 4);
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 8);
   const c = T.emptyCaseForTest({ id: 'fnd564' });
   eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };

@@ -1,4 +1,4 @@
-# Özellikler (v2.607 — mevcut durum)
+# Özellikler (v2.608 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Bulgular blok alt parçaları (v2.608)
+- 8 parça: Giriş, Kayıt blokları, Kayıt bilgisi, Konuşmacı tablosu, Grafik, Uyarılar, Deşifre, İncelenmeyen.
+- Her parça ayrı aç/kapat; üç çıktıda da geçerli.
+- Bölüm ayarları kompakt: 14 px onay kutusu, 20 px düğmeler, ✎ ile başlık.
 ## Grafikte atanmamış konuşmacılar (v2.607)
 - “Konuşmacı belirtilmedi” satırı; listede olmayan etiket aynen.
 - Tablolarla aynı ilke: veri neyse o.

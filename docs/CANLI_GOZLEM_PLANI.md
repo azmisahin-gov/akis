@@ -73,6 +73,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   Küçük harf ve Türkçe karakterler (ç ğ ı i ö ş ü) bitmap yazı tipine eklendi.
 - **v2.607:** Konuşmacısı belirtilmemiş bölümler “Konuşmacı belirtilmedi”
   satırında; listede olmayan etiket (ör. “Tanık”) aynen kendi satırında gösterilir.
+- **v2.608:** Bulgular 8 blok alt parçasına ayrıldı (giriş, kayıtlar, kayıt bilgisi,
+  konuşmacı tablosu, grafik, uyarılar, deşifre, incelenmeyen). Ayar satırları kompaktlaştı.
 
 ## Kabul ölçütleri
 

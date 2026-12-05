@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.607';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.607';
-import { HELP_HTML } from './help-content.js?v=2.607';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.607';
-import { COMMANDS, commandById } from './commands.js?v=2.607';
-import { createStorage } from './storage/index.js?v=2.607';
-import { createPlatform } from './platform/index.js?v=2.607';
-import { iconSvg } from './icons.js?v=2.607';
+} from './schema.js?v=2.608';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.608';
+import { HELP_HTML } from './help-content.js?v=2.608';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.608';
+import { COMMANDS, commandById } from './commands.js?v=2.608';
+import { createStorage } from './storage/index.js?v=2.608';
+import { createPlatform } from './platform/index.js?v=2.608';
+import { iconSvg } from './icons.js?v=2.608';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.607';
+const APP_VERSION = '2.608';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19953,9 +19953,9 @@ function reportPartsInlineHtml(c, key) {
       const cols = d.table ? reportColumnChips(c, d.table) : '';
       return (
         `<div class="rse-part-row">` +
-        `<span class="rse-part-move"><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="-1"${idx === 0 ? ' disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="1"${idx === defs.length - 1 ? ' disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>` +
-        `<label class="rse-part-toggle"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <b>${esc(shown || d.key)}</b>${sub ? ` <span class="rse-part-no">${esc(sub)}</span>` : ''}</label>` +
-        `<input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı">` +
+        `<label class="rse-part-toggle"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <span class="rse-part-name">${esc(shown || d.key)}</span>${sub ? ` <span class="rse-part-no">${esc(sub)}</span>` : ''}</label>` +
+        `<span class="rse-part-actions"><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="-1"${idx === 0 ? ' disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="1"${idx === defs.length - 1 ? ' disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>` +
+        `<details class="rse-part-edit"><summary title="Parça başlığını düzenle" aria-label="Parça başlığını düzenle">✎</summary><input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı"></details>` +
         `</div>` +
         (cols ? `<div class="rse-part-cols"><span class="rsec-sub-title">Sütunlar</span><div class="rsec-chips">${cols}</div></div>` : '')
       );
@@ -24849,8 +24849,9 @@ function renderReport() {
           for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
           if (m.duplicateOf || materialEmptyFile(m)) continue;
-          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">${esc(recordMetaText(m))}</p>`;
-          {
+          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4>`;
+          if (P('recordMeta')) out += `<p class="paper-muted">${esc(recordMetaText(m))}</p>`;
+          if (P('recordSpeakers')) {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
               const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
@@ -24861,11 +24862,11 @@ function renderReport() {
           }
           if (P('timeline')) out += speakerGraphHtml(m);
           const reportWarn = reportMaterialWarning(m);
-          if (reportWarn)
+          if (P('warnings') && reportWarn)
             out += `<p class="paper-muted">${esc(REPORT_TEXT.evidenceWarningPrefix)} ${esc(reportWarn)}</p>`;
-          if (m.languageWarning)
+          if (P('warnings') && m.languageWarning)
             out += `<p class="paper-muted">${esc(REPORT_TEXT.languageWarningPrefix)} ${esc(m.languageWarning)}</p>`;
-          if (m.segments?.length) {
+          if (P('transcript') && m.segments?.length) {
             const amb = ambiguousSegmentNotes(m);
             const segRows = m.segments.map((s) => {
               const sp = segSpeakerCells(m, s);
@@ -24875,7 +24876,7 @@ function renderReport() {
             out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
             if (amb.length)
               out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
-          } else if (!materialEmptyFile(m) && !reportWarn) {
+          } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
             const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
             out += `<p>${esc(noT)}</p>`;
           }
@@ -25661,8 +25662,8 @@ function docxXml(c) {
         // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
         if (!c.__annexDoc && rendered > 0) out += pageBreakPara;
         out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
-        out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
-        {
+        if (P('recordMeta')) out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
+        if (P('recordSpeakers')) {
           const spkTable = materialSpeakerRows(c, m);
           if (spkTable.rows.length) {
             const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
@@ -25674,11 +25675,11 @@ function docxXml(c) {
         }
         if (P('timeline')) out += speakerGraphDocx(m);
         const reportWarn = reportMaterialWarning(m);
-        if (reportWarn)
+        if (P('warnings') && reportWarn)
           out += wP(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, { color: '9A6B2D', size: 17 });
-        if (m.languageWarning)
+        if (P('warnings') && m.languageWarning)
           out += wP(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, { color: '9A6B2D', size: 17 });
-        if (m.segments?.length) {
+        if (P('transcript') && m.segments?.length) {
           const amb = ambiguousSegmentNotes(m);
           const segRows = m.segments.map((s) => {
             const sp = segSpeakerCells(m, s);
@@ -25689,7 +25690,7 @@ function docxXml(c) {
           out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
           if (amb.length)
             out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
-        } else if (!materialEmptyFile(m) && !reportWarn) {
+        } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
           const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
           out += wP(noT);
         }
@@ -26578,8 +26579,8 @@ async function udfDocument(opts = {}) {
         c.materials.forEach((m, i) => {
           if (m.duplicateOf || materialEmptyFile(m)) return;
           el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
-          el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
-          {
+          if (P('recordMeta')) el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
+          if (P('recordSpeakers')) {
             const spkTable = materialSpeakerRows(c, m);
             if (spkTable.rows.length) {
               const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
@@ -26601,7 +26602,7 @@ async function udfDocument(opts = {}) {
             }
           }
           const reportWarn = reportMaterialWarning(m);
-          if (reportWarn)
+          if (P('warnings') && reportWarn)
             el.push(
               paragraph(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, {
                 size: 9,
@@ -26609,7 +26610,7 @@ async function udfDocument(opts = {}) {
                 color: 'muted'
               })
             );
-          if (m.languageWarning)
+          if (P('warnings') && m.languageWarning)
             el.push(
               paragraph(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, {
                 size: 9,
@@ -26617,7 +26618,7 @@ async function udfDocument(opts = {}) {
                 color: 'muted'
               })
             );
-          if (m.segments?.length) {
+          if (P('transcript') && m.segments?.length) {
             const amb = ambiguousSegmentNotes(m);
             const segRows = m.segments.map((seg) => {
               const sp = segSpeakerCells(m, seg);
@@ -26628,7 +26629,7 @@ async function udfDocument(opts = {}) {
             el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
             if (amb.length)
               el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
-          } else if (!materialEmptyFile(m) && !reportWarn) {
+          } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
             const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
             el.push(paragraph(noT, { italic: true, color: 'muted' }));
           }
@@ -32834,6 +32835,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.608': {
+    title: 'Bulgular blok alt parçaları',
+    body:
+      'Bulgular bölümü artık blok alt parçalarıyla özelleştirilir: Giriş, Kayıt blokları, Kayıt bilgisi, Konuşmacı tablosu, Konuşmacı–metin zaman grafiği, Uyarılar, Deşifre tablosu, İncelenmeyen dosyalar. Her biri ayrı açılıp kapatılır; kapalı parça üç çıktıda da görünmez. Bölüm ayarlarındaki aç/kapa satırları küçültüldü: 14 piksel onay kutusu, 20 piksel taşıma/düzenleme düğmeleri; başlık alanı ✎ ile açılır.'
+  },
   '2.607': {
     title: 'Grafikte atanmamış konuşmacılar',
     body:

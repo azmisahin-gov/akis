@@ -3713,9 +3713,19 @@ body.report-full .report-edit-hint { display: none; }
 .rse-parts { margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .rse-parts > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
 .rse-part-mode { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-xs); color: var(--ink-2); }
-.rse-part-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 4px 0; }
-.rse-part-toggle { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font-size: var(--fs-xs); color: var(--ink); }
-.rse-part-title { flex: 1 1 140px; min-width: 0; font-size: var(--fs-xs); padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; }
+.rse-part-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.rse-part-row:last-of-type { border-bottom: 0; }
+.rse-part-toggle { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--fs-2xs); color: var(--ink); }
+.rse-part-toggle input { width: 14px; height: 14px; margin: 0; flex: 0 0 auto; }
+.rse-part-name { font-weight: 500; overflow-wrap: anywhere; }
+.rse-part-actions { display: inline-flex; gap: 2px; margin-left: auto; }
+.rse-mv { width: 20px; height: 20px; padding: 0; font-size: var(--fs-2xs); line-height: 1; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--ink-2); cursor: pointer; }
+.rse-mv:disabled { opacity: .4; cursor: default; }
+.rse-part-edit { flex: 0 0 auto; }
+.rse-part-edit > summary { list-style: none; width: 20px; height: 20px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 4px; font-size: var(--fs-2xs); color: var(--ink-2); cursor: pointer; }
+.rse-part-edit > summary::-webkit-details-marker { display: none; }
+.rse-part-edit[open] { flex: 1 1 100%; }
+.rse-part-title { width: 100%; min-width: 0; margin-top: 2px; font-size: var(--fs-2xs); padding: 2px 6px; border: 1px solid var(--line); border-radius: 4px; }
 .rse-head b { font-size: var(--fs-sm); color: var(--ink); }
 .rse-head small { font-size: var(--fs-2xs); color: var(--ink-3); text-align: right; }
 .rse-close { margin-left: auto; border: 0; background: transparent; color: var(--ink-3); font-size: var(--fs-sm); line-height: 1; cursor: pointer; padding: 0 2px; }

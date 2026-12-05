@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.607.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.608.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.608 — Bulgular blok alt parçaları ve kompakt ayarlar
+
+**KULLANICI NE GÖRECEK:** Bulgular bölümü artık **blok alt parçalarıyla** özelleştirilir: **Giriş · Kayıt blokları · Kayıt bilgisi · Konuşmacı tablosu · Konuşmacı–metin zaman grafiği · Uyarılar · Deşifre tablosu · İncelenmeyen dosyalar**. Her biri ayrı açılıp kapatılır; kapalı parça üç çıktıda da görünmez. Bölüm ayarlarındaki aç/kapa satırları küçültüldü: **14 px onay kutusu**, **20 px taşıma/düzenleme düğmeleri**; başlık alanı **✎** ile açılır. Böylece liste daha az yer kaplar.
+
+- **Bulgular** blok yapısına uygun: alt parçalar her kayıt bloğunda geçerlidir.
+- **Test:** birim 3876/597; rapor Senaryo 113 (deşifre/konuşmacı/kayıt bilgisi ayrı); akış 78/78; denetimler 0.
 
 ## v2.607 — Grafikte atanmamış konuşmacılar
 

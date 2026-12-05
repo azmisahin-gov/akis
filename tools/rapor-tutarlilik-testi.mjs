@@ -3858,5 +3858,36 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('üst üste DOCX medyası', files.includes('word/media/graph1.png'), '');
 }
 
+
+// Senaryo 113 (v2.608): BULGULAR BLOK ALT PARÇALARI — deşifre/konuşmacı ayrı.
+{
+  console.log('\n[Senaryo 113] bulgular blok alt parçaları (v2.608)');
+  const S = __schemaMod;
+  const base = S.normalizeCase({
+    ...baseCase(),
+    materials: [
+      {
+        id: 'bp1', name: 'blok.wav', type: 'audio/wav', size: 1, duration: 10,
+        speakers: [{ id: 'bpp1', name: 'Ali', code: 'S1' }],
+        segments: [{ id: 'bps1', start: '00:00:00.000', end: '00:00:10.000', speaker: 'Ali', speakerId: 'bpp1', text: 'bir' }],
+        log: []
+      }
+    ]
+  });
+  const offT = S.normalizeCase({ ...base, report: { parts: { findings: { transcript: false } } } });
+  const HT = htmlText(offT), UT = await udfText(offT), DT = await docxText(offT);
+  check('deşifre parçası kapatılınca başlık yok', !(HT + UT + DT).includes(REPORT_TEXT.recordTranscriptHeading), '');
+  check('konuşmacı tablosu kalır', (HT + UT + DT).includes(REPORT_TEXT.recordSpeakersHeading), '');
+
+  const offS = S.normalizeCase({ ...base, report: { parts: { findings: { recordSpeakers: false } } } });
+  const HS = htmlText(offS), US = await udfText(offS), DS = await docxText(offS);
+  check('konuşmacı tablosu kapatılınca başlık yok', !(HS + US + DS).includes(REPORT_TEXT.recordSpeakersHeading), '');
+  check('deşifre tablosu kalır', (HS + US + DS).includes(REPORT_TEXT.recordTranscriptHeading), '');
+
+  const offM = S.normalizeCase({ ...base, report: { parts: { findings: { recordMeta: false } } } });
+  const HM = htmlText(offM), UM = await udfText(offM), DM = await docxText(offM);
+  check('kayıt bilgisi kapatılınca kayıt başlığı kalır', (HM + UM + DM).includes('KAYIT-01'), '');
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
