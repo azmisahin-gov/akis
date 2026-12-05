@@ -1192,3 +1192,17 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 
 /* v2.472 — Kaynaklar düğmesi kayıt paneli başlığında */
 .panel-head-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* v2.596 — Deşifre alanında canlı konuşmacı şeridi ve canlı satır işareti.
+   Renk tek başına anlam taşımaz: kodu (S1, S2) her zaman yazılır.
+   Sınır: yalnız zaman damgaları kullanılır; ses analizi/kaynak ayrıştırma yok. */
+.live-strip{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:4px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);font-size:12px;min-height:30px}
+.live-time{font-variant-numeric:tabular-nums;color:var(--ink-3);flex:0 0 auto}
+.live-body{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:0}
+.live-chip{display:inline-flex;align-items:center;gap:5px;padding:1px 7px;border-radius:999px;background:var(--surface);border:1px solid var(--line);max-width:100%;overflow-wrap:anywhere}
+.live-dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
+.live-overlap{color:#a33127;font-weight:700}
+.live-none{color:var(--ink-3)}
+/* Odak halkasıyla çakışmasın: outline değil iç gölge kullanılır. */
+.seg-item.is-live{box-shadow:inset 0 0 0 2px #4a7bab}
+.seg-item.is-live-overlap{box-shadow:inset 0 0 0 2px #c0392b}

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.595.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.596.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.596 — Deşifre alanında canlı konuşmacı şeridi
+
+**KULLANICI NE GÖRECEK:** Kaydı oynatırken deşifre alanında **o an kimin konuştuğu** görünür: konuşmacı kodu (S1, S2…), adı ve rengi. Aynı anda iki bölüm çalışıyorsa şerit **“üst üste · N konuşmacı”** yazar; iki konuşmacı da listelenir. Çalınan bölüm(ler) listede iç çerçeveyle işaretlenir; zaman damgası çakışan satırlar kırmızı çerçeveyle ayrılır. Konuşmacı zaman çizelgesinin altında **zaman damgası çakışmalarını gösteren kırmızı bant** çıkar. Deşifre filtrelerine **“Ortam sesi”** çipi eklendi: `[müzik/ses]`, `[gürültü]`, `[yankı]`, `[sessizlik]`, `[rüzgar]`, `[trafik/araç]`, `[mikrofon teması]` etiketli bölümler tek tıkla bulunur.
+
+- **Sınır:** Ses analizi, kaynak ayrıştırma ve otomatik konuşmacı kimlik tespiti yapılmaz; canlı şerit yalnız bölüm zaman damgalarını ve uzmanın verdiği konuşmacı etiketini kullanır.
+- **Erişilebilirlik:** Şerit `role=status` ile yalnız konuşmacı değişince okunur; renk tek başına anlam taşımaz (S1/S2 yazılır).
+- **Test:** birim 3850/597; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
+- **Plan:** `docs/CANLI_GOZLEM_PLANI.md` (Aşama 2: raporda konuşmacı–metin zaman grafiği).
 
 ## v2.595 — Rapor zaman çizelgesi tablosu kaldırıldı
 

@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.595
+# Yeni Oturum Talimatı — v2.596
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-05):** v2.517–v2.595 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması** ve **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`).
+> **Durum (2026-12-05):** v2.517–v2.596 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596) eklendi. Sıradaki **aday**: **raporda konuşmacı–metin zaman grafiği** (`docs/CANLI_GOZLEM_PLANI.md` Aşama 2) ve **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3820 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.595**.
+Beklenen: **3850 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.596**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -36,7 +36,7 @@ Beklenen: **3820 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **Uyum denetimi:** Bakanlık matrisindeki kalan 2 kısmi ve 6 uygulama dışı maddeyi gözden geçir.
 - **Kabul:** gerçek telefonda PWA açılır, çevrimdışı çalışır, uzun kayıtta dalga/oynatıcı çökmez; bulgular yazılı.
 - **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 78/78; `rapor-tutarlilik` değişmeden.
-- **Sonraki aday:** Bulgular konuşmacı–metin zaman grafiği (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`); v2.595 itibarıyla ertelendi.
+- **Sonraki aday:** Raporda konuşmacı–metin zaman grafiği (`docs/CANLI_GOZLEM_PLANI.md` Aşama 2); rapor çıktısı değişir, ayrı onay gerekir.
 
 ## 4. Değişmezler
 
@@ -47,7 +47,7 @@ Beklenen: **3820 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.595’te kapanan işler
+## 5. v2.520–v2.596’da kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -77,6 +77,7 @@ Beklenen: **3820 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **Rapor çıktısı (v2.568–v2.579):** kapak hizası, teslim tutanağı üç parça, dengeli düzen, zaman kodu biçimi, kısa bölüm adları, tam rapor/üst yazı tek DOCX ve tek UDF.
 - **İnceleme/dinleme (v2.580–v2.594):** soru alanında odak, UDF sayfalama, uyarı yerleşimi, tek tık konuşmacı atama, kanal bazlı dalga/spektrogram, stereo mid/side, dinleme şeridi, filtre çipleri, konuşmacı renkli zaman çizelgesi, odak modu + zaman imleci.
 - **Rapor sadeleştirme (v2.595):** konuşmacı zaman çizelgesi tablosu kaldırıldı; arayüzdeki renkli çizelge ve imleç kaldı.
+- **Canlı gözlem (v2.596):** deşifre alanında o an konuşan konuşmacı şeridi; üst üste göstergesi; listede canlı satır; zaman çizelgesinde çakışma bandı; “Ortam sesi” filtresi. Plan: `docs/CANLI_GOZLEM_PLANI.md`.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 78 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

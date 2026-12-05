@@ -1,0 +1,56 @@
+# Deşifre Alanında Canlı Gözlem ve Raporda Konuşmacı–Metin Grafiği Planı
+
+> **Durum:** v2.596 ile başlar. Aşama 1 arayüz, Aşama 2 rapor çıktısıdır.
+> Aşama 2 için ayrı sürüm ve ayrı onay gerekir (rapor metni/çıktısı değişir).
+> Grafik kararlarının ayrıntısı: `docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`.
+
+## Amaç (kullanıcı tanımı)
+
+Deşifre alanında:
+
+1. konuşmaları, sesleri, müzikleri ve ortam seslerini daha iyi anlamak,
+2. üst üste konuşmaları daha iyi ayırt etmek,
+3. ayrıştırılan konuşmacıları **anlık** olarak deşifre alanında gözlemlemek,
+4. aynı bilgiyi raporda, konuşmaların arasında **görsel grafik** olarak desteklemek
+   (kullanıcı önerisi: Bulgular'daki konuşmacılar ile deşifre arasında).
+
+## Aşama 1 — v2.596: Deşifre alanında canlı gözlem (arayüz)
+
+| # | İş | Ölçüt |
+|---|---|---|
+| 1 | **Canlı konuşmacı şeridi** (dalga + zaman çizelgesinin altında) | Oynatma sırasında o an konuşan konuşmacı(lar) kodu, adı ve rengiyle görünür; konuşma yoksa “konuşma yok” yazar |
+| 2 | **Üst üste göstergesi** | Aynı anda iki veya daha fazla bölüm varsa şeritte “üst üste · N konuşmacı” yazar; iki konuşmacı da listelenir |
+| 3 | **Listede canlı satır** | O an çalan bölüm(ler) listede işaretlenir; çakışan satırlar ayrı çerçeveyle ayrılır |
+| 4 | **Zaman çizelgesinde çakışma bandı** | Zaman damgalarından hesaplanan çakışma aralıkları kırmızı bantla gösterilir; elle `[üst üste]` gözleminden ayrıdır |
+| 5 | **Ortam sesi filtresi** | `[müzik/ses]`, `[gürültü]`, `[yankı]`, `[sessizlik]`, `[rüzgar]`, `[trafik/araç]`, `[mikrofon teması]` etiketli bölümler tek çiple süzülür |
+
+**Sınır:** Kaynak ayrıştırma (konuşmayı müzikten ayırma) yapılmaz. Çakışma,
+bölümlerin **zaman damgalarından** hesaplanır; ses analizi değildir. Konuşmacı
+etiketleri uzman tarafından verilir; otomatik kimlik tespiti yoktur.
+
+**Varsayılan:** Canlı şerit her zaman görünür (ayrı bir aç/kapat yok); oynatma
+yokken “Oynatınca konuşmacılar burada görünür” yazar.
+
+## Aşama 2 — v2.597: Raporda konuşmacı–metin zaman grafiği
+
+`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md` kararları uygulanır:
+
+- Yer: Bulgular → kayıt bloğu, konuşmacı özetinden sonra, deşifre tablosundan önce.
+- Bölüm parçası olarak aç/kapat; **varsayılan kapalı**.
+- Zaman dilimi 5 sn (sabit başlar; seçenek sonraki sürüm).
+- HTML: SVG şerit; DOCX/UDF: renkli hücre tablosu (aynı dilim verisi).
+- Üst üste: ikinci satır. Renk tek başına anlam taşımaz; S1/S2 etiketi yazılır.
+- Uzun kayıtta dilim üst sınırı; aşılırsa “grafik ölçeklendi” notu.
+
+## Kabul ölçütleri
+
+- `bash tools/test.sh` yeşil; yeni saf fonksiyonlar birim testli.
+- Akış testi ve `akis-denetimi --kati`, `ui-denetim --kati` sonuçları bozulmaz.
+- Kırpma yok; dar ekranda şerit sarar; `aria-live` yalnız konuşmacı değişince yazar.
+- Üç çıktı (Aşama 2): aynı dilim sayısı ve aynı konuşmacı etiketleri.
+
+## Açık sorular (Aşama 2)
+
+- Zaman dilimi kullanıcıya açılsın mı?
+- Uzun kayıtta dilim üst sınırı kaç olsun (öneri: 240)?
+- Grafik her kayıt için mi, tüm dosya için tek mi?

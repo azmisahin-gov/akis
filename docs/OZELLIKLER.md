@@ -1,4 +1,4 @@
-# Özellikler (v2.595 — mevcut durum)
+# Özellikler (v2.596 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,15 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Deşifre alanında canlı konuşmacı şeridi (v2.596)
+
+- Oynatma sırasında o an konuşan konuşmacı(lar) kod, ad ve renkle görünür.
+- Üst üste konuşmada “üst üste · N konuşmacı” yazar; iki konuşmacı da listelenir.
+- Çalınan bölümler listede iç çerçeveyle işaretlenir; zaman damgası çakışan satırlar kırmızı çerçeveyle ayrılır.
+- Konuşmacı zaman çizelgesinin altında zaman damgası çakışmalarını gösteren kırmızı bant çıkar.
+- Deşifre filtrelerinde “Ortam sesi” çipi: müzik/ses, gürültü, yankı, sessizlik, rüzgar, trafik/araç, mikrofon teması.
+- Sınır: ses analizi, kaynak ayrıştırma ve otomatik kimlik tespiti yapılmaz; bilgi zaman damgası + uzman etiketidir.
 
 ## Rapor zaman çizelgesi tablosu kaldırıldı (v2.595)
 - **Kaldırıldı:** Rapordaki `speakers.timeline` tablosu (raporu şişiriyordu).

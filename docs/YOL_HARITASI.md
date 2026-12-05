@@ -2,12 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.595.**
+yazılır. **Güncel sürüm: v2.596.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.596 Deşifre alanında canlı konuşmacı şeridi** (2026-12-05):
+> O an konuşan konuşmacı(lar) kod+ad+renkle; üst üste göstergesi; listede canlı satır;
+> zaman çizelgesinde çakışma bandı; “Ortam sesi” filtresi. Plan: `docs/CANLI_GOZLEM_PLANI.md`.
 > **DURUM (mevcut v2.583):** **v2.517–v2.582** tamamlandı; **v2.583 Tek tıkla konuşmacı atama** (2026-12-05):
 > Bölüm detayında S1/S2… düğmeleri; Alt+1…9.
 > **v2.582 Uyarılar sayfayı itmiyor** (2026-12-05):

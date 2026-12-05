@@ -145,6 +145,7 @@ const EXPOSE = [
   'showToast', 'showSaveFailureBanner', 'showStorageBanner',
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
+  'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
@@ -3388,6 +3389,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
     'ambiguous',
     'distance',
     'distortion',
+    'env',
     'foreignLanguage',
     'inaudibleObs',
     'long',
@@ -10528,5 +10530,61 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
   eq('künye paneli dosya no', /data-part-on="fileNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
   eq('künye paneli rapor no', /data-part-on="reportNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
 }
+
+// [247] v2.596 — Deşifre alanında canlı gözlem.
+console.log('\n[247] Deşifre alanında canlı gözlem (v2.596)');
+{
+  let n = 0;
+  const seg = (a, b, speaker, text) => ({ id: 'sg' + ++n, start: a, end: b, speaker: speaker || '', text: text || '' });
+  const segs = [seg('00:00:00', '00:00:05', 'Ali'), seg('00:00:05', '00:00:10', 'Veli'), seg('00:00:20', '00:00:30', 'Ali')];
+  const ov = [seg('00:00:00', '00:00:10', 'Ali'), seg('00:00:05', '00:00:15', 'Veli')];
+
+  eq('segmentsAtTime tanımlı', typeof T.segmentsAtTime, 'function');
+  if (typeof T.segmentsAtTime === 'function') {
+    eq('t=2 tek bölüm', T.segmentsAtTime(segs, 2), [0]);
+    eq('t=5 sınırda ikinci bölüm', T.segmentsAtTime(segs, 5), [1]);
+    eq('t=12 boşluk', T.segmentsAtTime(segs, 12), []);
+    eq('t=25 üçüncü bölüm', T.segmentsAtTime(segs, 25), [2]);
+    eq('geçersiz t', T.segmentsAtTime(segs, NaN), []);
+    eq('çakışmada iki bölüm', T.segmentsAtTime(ov, 7), [0, 1]);
+  }
+
+  eq('overlapIntervals tanımlı', typeof T.overlapIntervals, 'function');
+  if (typeof T.overlapIntervals === 'function') {
+    eq('tek çakışma aralığı', T.overlapIntervals(ov), [[5, 10]]);
+    eq('çakışma yok', T.overlapIntervals(segs), []);
+    eq('çoklu çakışma', T.overlapIntervals([seg('00:00:00', '00:00:10'), seg('00:00:05', '00:00:15'), seg('00:00:12', '00:00:20')]), [[5, 10], [12, 15]]);
+  }
+
+  const m = { speakers: [{ id: 'p1', name: 'Ali', code: 'S1' }, { id: 'p2', name: 'Veli', code: 'S2' }], segments: ov };
+  eq('liveSpeakerState tanımlı', typeof T.liveSpeakerState, 'function');
+  if (typeof T.liveSpeakerState === 'function') {
+    const a = T.liveSpeakerState(m, 2);
+    eq('tek konuşmacı kodu', a.speakers.map((x) => x.code), ['S1']);
+    eq('tek konuşmacıda çakışma yok', a.overlap, false);
+    const b = T.liveSpeakerState(m, 7);
+    eq('çakışmada iki konuşmacı', b.speakers.map((x) => x.code), ['S1', 'S2']);
+    eq('çakışma bayrağı', b.overlap, true);
+    eq('çakışmada bölüm indeksleri', b.indexes, [0, 1]);
+    const g = T.liveSpeakerState({ speakers: [], segments: segs }, 12);
+    eq('boşlukta konuşmacı yok', g.speakers, []);
+    eq('boşluk bayrağı', g.inGap, true);
+  }
+
+  eq('segmentHasEnvSound tanımlı', typeof T.segmentHasEnvSound, 'function');
+  if (typeof T.segmentHasEnvSound === 'function') {
+    eq('müzik etiketi', T.segmentHasEnvSound({ text: 'müzik çalıyor [müzik/ses]' }), true);
+    eq('gürültü etiketi', T.segmentHasEnvSound({ text: '[gürültü] konuşma zor' }), true);
+    eq('sessizlik etiketi', T.segmentHasEnvSound({ text: '[sessizlik]' }), true);
+    eq('düz metin ortam değil', T.segmentHasEnvSound({ text: 'normal konuşma' }), false);
+  }
+
+  eq('ortam filtresi listede', T.SEG_FILTERS.some((f) => f[0] === 'env'), true);
+  eq('ortam filtresi koşullu', T.CONDITIONAL_FILTERS.has('env'), true);
+  eq('ortam filtresi sayımı', T.segCounts({ segments: [{ text: '[müzik/ses]' }, { text: 'konuşma' }] }).env, 1);
+  eq('ortam filtresi eşleşmesi', T.segMatchesFilter({ text: '[gürültü]' }, 'env'), true);
+  eq('ortam filtresi düz metni almaz', T.segMatchesFilter({ text: 'konuşma' }, 'env'), false);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

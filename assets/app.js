@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.595';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.595';
-import { HELP_HTML } from './help-content.js?v=2.595';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.595';
-import { COMMANDS, commandById } from './commands.js?v=2.595';
-import { createStorage } from './storage/index.js?v=2.595';
-import { createPlatform } from './platform/index.js?v=2.595';
-import { iconSvg } from './icons.js?v=2.595';
+} from './schema.js?v=2.596';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.596';
+import { HELP_HTML } from './help-content.js?v=2.596';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.596';
+import { COMMANDS, commandById } from './commands.js?v=2.596';
+import { createStorage } from './storage/index.js?v=2.596';
+import { createPlatform } from './platform/index.js?v=2.596';
+import { iconSvg } from './icons.js?v=2.596';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.595';
+const APP_VERSION = '2.596';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6290,7 +6290,11 @@ function materialCardHtml(m) {
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
-          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor"></canvas>
+          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; alt kırmızı bant zaman damgalarının çakıştığı aralıkları gösterir" title="Konuşmacı zaman çizelgesi. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
+          <div class="live-strip" id="live-${esc(m.id)}">
+            <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">0:00</span>
+            <span class="live-body" id="livebody-${esc(m.id)}" role="status" aria-live="polite" aria-atomic="true">Oynatınca konuşmacılar burada görünür</span>
+          </div>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
         </div>
         <div class="transcript-editor">
@@ -6948,6 +6952,18 @@ function drawSpeakerTimeline(canvas, m) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  // Zaman damgası çakışmaları: alt kenarda kırmızı bant (ses analizi değil).
+  const bands = overlapIntervals(segs);
+  if (bands.length) {
+    ctx.fillStyle = '#c0392b';
+    ctx.globalAlpha = 0.9;
+    for (const [a, b] of bands) {
+      const x0 = left + Math.floor((a / dur) * plotW);
+      const x1 = left + Math.ceil((b / dur) * plotW);
+      ctx.fillRect(x0, h - 3, Math.max(1, x1 - x0), 3);
+    }
+    ctx.globalAlpha = 1;
+  }
   // Oynatma imleci: zaman akarken konuşmacı şeridinde de görünür.
   if (Number.isFinite(m.__playheadSec) && dur > 0) {
     const px = left + Math.round((Math.max(0, Math.min(dur, m.__playheadSec)) / dur) * plotW);
@@ -7533,6 +7549,7 @@ function attachWave(card, m, url) {
     if (!(dur > 0)) return;
     m.__playheadSec = player.currentTime;
     paint();
+    if (!player.paused || player.currentTime > 0) refreshLiveStrip(m, player.currentTime);
     const x = Math.floor((player.currentTime / dur) * canvas.width);
     const ctx = canvas.getContext('2d');
     ctx.strokeStyle = themeVar('--gold', '#b88645');
@@ -9926,6 +9943,7 @@ const SEG_FILTERS = [
   ['distance', 'Uzaktan (gözlem)', 'Gözlem işareti: uzaktan/zayıf konuşma.'],
   ['distortion', 'Bozuk ses (gözlem)', 'Gözlem işareti: bozulma/artefakt.'],
   ['foreignLanguage', 'Dil değişimi (gözlem)', 'Gözlem işareti: farklı dil/lehçe.'],
+  ['env', 'Ortam sesi', 'Metne yazılan ortam etiketleri: müzik/ses, gürültü, yankı, sessizlik, rüzgar, trafik/araç, mikrofon teması. Ses analizi değildir; uzman gözlemidir.'],
   ['time', 'Zaman sorunları', 'Çakışma/yinelenen/sıfır süre gibi zaman sorunları (kayıt başına).']
 ];
 // Koşullu filtreler: yalnız sayı > 0 iken çip çizilir (v2.146 kuralı). Sıra,
@@ -9942,6 +9960,7 @@ const CONDITIONAL_FILTERS = new Set([
   'distance',
   'distortion',
   'foreignLanguage',
+  'env',
   'time'
 ]);
 // BİRLEŞTİRME ADAYI (v2.198). Kullanıcı bölümleri sık birleştiriyor; hangi
@@ -10267,6 +10286,14 @@ function pendingSummaryText(segments) {
 function segmentHasObs(s, key) {
   return !!(s && s.obs && s.obs[key]);
 }
+// v2.596 — ORTAM SESİ ETİKETLERİ. Metne yazılan gözlem etiketleridir; ses
+// analizi değildir. Tek çip bu bölümleri bulur (kaynak ayrıştırma yapılmaz).
+const ENV_SOUND_TAGS = ['[müzik/ses]', '[gürültü]', '[yankı]', '[sessizlik]', '[rüzgar]', '[trafik/araç]', '[mikrofon teması]'];
+function segmentHasEnvSound(s) {
+  const text = trLowerCase((s && s.text) || '');
+  if (!text) return false;
+  return ENV_SOUND_TAGS.some((tag) => text.includes(trLowerCase(tag)));
+}
 function segmentIsLong(s) {
   const a = parseTimecodeStrict(s && s.start);
   const b = parseTimecodeStrict(s && s.end);
@@ -10287,6 +10314,7 @@ function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet) {
   if (filter === 'distance') return segmentHasObs(s, 'distance');
   if (filter === 'distortion') return segmentHasObs(s, 'distortion');
   if (filter === 'foreignLanguage') return segmentHasObs(s, 'foreignLanguage');
+  if (filter === 'env') return segmentHasEnvSound(s);
   return r === filter; // approved/inaudible/relisten/ambiguous/machine
 }
 function segCounts(m) {
@@ -10308,7 +10336,8 @@ function segCounts(m) {
     notAudible: 0,
     distance: 0,
     distortion: 0,
-    foreignLanguage: 0
+    foreignLanguage: 0,
+    env: 0
   };
   for (let i = 0; i < segs.length; i++) {
     const s = segs[i];
@@ -10325,6 +10354,7 @@ function segCounts(m) {
     if (segmentHasObs(s, 'distance')) c.distance++;
     if (segmentHasObs(s, 'distortion')) c.distortion++;
     if (segmentHasObs(s, 'foreignLanguage')) c.foreignLanguage++;
+    if (segmentHasEnvSound(s)) c.env++;
     if (segmentIsLong(s)) c.long++;
   }
   // Hızlı onay sayısı TEK KAYNAKTAN gelir (filtre ve toplu onayla aynı).
@@ -12034,6 +12064,7 @@ function renderSegments(m, card) {
   if (wrap0) bindHighlightLayer(wrap0);
   syncTextEditor(ta0);
   refreshNarrowBar(m, card || root.closest('.audio-card'));
+  if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
 }
 // Aktif bölümü değiştirir. Liste DOM'u yeniden kurulmaz; yalnızca sınıf taşınır
 // ve sağ panel yenilenir. Kaydırma ve odak korunur.
@@ -13658,6 +13689,110 @@ function segmentIndexAtTime(segments, t, preferIdx = -1) {
     if (r && r[0] > t) return i;
   }
   return -1;
+}
+// v2.596 — CANLI GÖZLEM (SAF). Deşifre alanındaki canlı şerit ve listedeki
+// canlı satır bu üç fonksiyondan beslenir. Hepsi YALNIZ zaman damgalarına
+// bakar; ses analizi, kaynak ayrıştırma veya kimlik tespiti yapmaz.
+function segmentSpanSec(s) {
+  const a = parseTimecodeStrict(s && s.start);
+  const b = parseTimecodeStrict(s && s.end);
+  if (a == null || b == null || !(b > a)) return null;
+  return [a, b];
+}
+// t anında çalan TÜM bölümler (çakışmada birden fazla).
+function segmentsAtTime(segments, t) {
+  const out = [];
+  if (!Number.isFinite(t)) return out;
+  const list = Array.isArray(segments) ? segments : [];
+  for (let i = 0; i < list.length; i++) {
+    const r = segmentSpanSec(list[i]);
+    if (!r) continue;
+    if (t >= r[0] && t < r[1]) out.push(i);
+  }
+  return out;
+}
+// Zaman damgalarından hesaplanan çakışma aralıkları (birleşik). Elle
+// `[üst üste]` gözleminden AYRIDIR: burada yalnız aralık matematiği vardır.
+function overlapIntervals(segments) {
+  const deltas = new Map();
+  for (const s of Array.isArray(segments) ? segments : []) {
+    const r = segmentSpanSec(s);
+    if (!r) continue;
+    deltas.set(r[0], (deltas.get(r[0]) || 0) + 1);
+    deltas.set(r[1], (deltas.get(r[1]) || 0) - 1);
+  }
+  const times = [...deltas.keys()].sort((x, y) => x - y);
+  const out = [];
+  let count = 0;
+  let start = null;
+  for (const t of times) {
+    const prev = count;
+    count += deltas.get(t);
+    if (prev < 2 && count >= 2) start = t;
+    else if (prev >= 2 && count < 2) {
+      if (start != null && t > start) out.push([start, t]);
+      start = null;
+    }
+  }
+  return out;
+}
+// Canlı şerit durumu: o an konuşan konuşmacılar (renk sırası zaman
+// çizelgesiyle aynı), çakışma bayrağı ve boşluk bayrağı.
+function liveSpeakerState(m, t) {
+  const segs = (m && m.segments) || [];
+  const indexes = segmentsAtTime(segs, t);
+  const order = speakerIndexList(m);
+  const seen = new Map();
+  for (const i of indexes) {
+    const s = segs[i] || {};
+    const rec = s.speaker ? speakerByName(m, s.speaker) : null;
+    const name = (rec && rec.name) || s.speaker || '';
+    const key = (rec && rec.id) || name || `seg:${i}`;
+    if (seen.has(key)) continue;
+    let colorIndex = order.findIndex((sp) => (rec && sp.id === rec.id) || (sp.name && sp.name === name));
+    if (colorIndex < 0) colorIndex = seen.size;
+    seen.set(key, { code: (rec && rec.code) || '', name, colorIndex, assigned: !!rec });
+  }
+  return { at: t, indexes, speakers: [...seen.values()], overlap: indexes.length > 1, inGap: indexes.length === 0 };
+}
+function liveStripBodyHtml(st) {
+  if (!st || !st.speakers.length) return '<span class="live-none">Konuşma yok</span>';
+  const chips = st.speakers
+    .map((sp) => {
+      const color = SPEAKER_TIMELINE_COLORS[Math.abs(sp.colorIndex) % SPEAKER_TIMELINE_COLORS.length];
+      const label = sp.code ? `${sp.code} · ${sp.name}` : sp.name || 'Konuşmacı belirtilmedi';
+      return `<span class="live-chip"><i class="live-dot" style="background:${color}" aria-hidden="true"></i>${esc(label)}</span>`;
+    })
+    .join('');
+  const ov = st.overlap
+    ? `<span class="live-overlap" title="Zaman damgaları çakışıyor: aynı anda birden fazla bölüm var. Bu bir ses analizi değildir.">üst üste · ${st.speakers.length} konuşmacı</span>`
+    : '';
+  return chips + ov;
+}
+function refreshLiveStrip(m, t) {
+  if (!m) return;
+  const card = document.querySelector(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  if (!card) return;
+  const body = card.querySelector(`#livebody-${CSS.escape(m.id)}`);
+  const timeEl = card.querySelector(`#livetime-${CSS.escape(m.id)}`);
+  if (timeEl) timeEl.textContent = fmtShort(Number.isFinite(t) ? t : 0);
+  if (!body) return;
+  const st = liveSpeakerState(m, t);
+  const key = `${st.indexes.join(',')}|${st.speakers.map((x) => x.code || x.name).join('|')}`;
+  if (body.__liveKey !== key) {
+    body.__liveKey = key;
+    body.innerHTML = liveStripBodyHtml(st);
+  }
+  const list = card.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  if (list && list.__liveKey !== key) {
+    list.__liveKey = key;
+    const set = new Set(st.indexes);
+    list.querySelectorAll('.seg-item').forEach((el) => {
+      const on = set.has(Number(el.dataset.segItem));
+      el.classList.toggle('is-live', on);
+      el.classList.toggle('is-live-overlap', on && st.overlap);
+    });
+  }
 }
 function followTick() {
   // Yalnız "otomatik bölüm geçişi" modu bu zamanlayıcıyı kullanır (v2.119).
@@ -32312,6 +32447,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.596': {
+    title: 'Deşifre alanında canlı konuşmacı şeridi',
+    body:
+      'Kaydı oynatırken deşifre alanında o an kimin konuştuğu görünür: konuşmacı kodu (S1, S2…), adı ve rengi. Aynı anda iki bölüm çalışıyorsa şerit “üst üste · N konuşmacı” yazar. Çalınan bölümler listede işaretlenir; zaman damgası çakışan satırlar kırmızı çerçeveyle ayrılır ve zaman çizelgesinin altında kırmızı bant çıkar. Deşifre filtrelerine “Ortam sesi” çipi eklendi (müzik/ses, gürültü, yankı, sessizlik, rüzgar, trafik/araç, mikrofon teması). Ses analizi, kaynak ayrıştırma ve otomatik kimlik tespiti yapılmaz; bilgi yalnız zaman damgaları ve uzman etiketidir.'
+  },
   '2.595': {
     title: 'Rapor zaman çizelgesi tablosu kaldırıldı',
     body:
