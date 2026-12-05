@@ -69,6 +69,7 @@ import {
   canApproveRole,
   REPORT_SECTION_DEFS,
   REPORT_SECTION_KEYS,
+  REPORT_SHORT_LABELS,
   emptyReportSections,
   normalizeReportSections,
   REPORT_MAIN_KEYS,
@@ -187,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.574';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.574';
-import { HELP_HTML } from './help-content.js?v=2.574';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.574';
-import { COMMANDS, commandById } from './commands.js?v=2.574';
-import { createStorage } from './storage/index.js?v=2.574';
-import { createPlatform } from './platform/index.js?v=2.574';
-import { iconSvg } from './icons.js?v=2.574';
+} from './schema.js?v=2.575';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.575';
+import { HELP_HTML } from './help-content.js?v=2.575';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.575';
+import { COMMANDS, commandById } from './commands.js?v=2.575';
+import { createStorage } from './storage/index.js?v=2.575';
+import { createPlatform } from './platform/index.js?v=2.575';
+import { iconSvg } from './icons.js?v=2.575';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.574';
+const APP_VERSION = '2.575';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19655,10 +19656,12 @@ function reportUiLabel(c, key) {
   }
   // Kullanıcı başlığı düzenlediyse iskelette O görünür.
   const custom = c && c.report && c.report.titles && c.report.titles[key];
+  const short =
+    key === 'assignment' && c && c.reportType === 'kurum' ? 'Talep' : REPORT_SHORT_LABELS[key];
   const base =
     typeof custom === 'string' && custom.trim()
       ? custom.trim()
-      : trSentenceCase(reportSectionTitle(c, key));
+      : short || trSentenceCase(reportSectionTitle(c, key));
   const label = reportNumberLabelMap(c)[key];
   return label ? `${label} · ${base}` : base;
 }
@@ -31833,6 +31836,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.575': {
+    title: 'Arayüzde kısa bölüm adları',
+    body:
+      'Rapor iskeleti, arama ve dar ekran başlıklarında artık kısa bölüm adları kullanılır: “Bulgular”, “Maddi unsurlar”, “Envanter”, “Kayıt kökeni”, “Cevaplar”, “Sınırlılıklar” gibi. Raporun içindeki resmî uzun başlıklar değişmez. Kurum profilinde görevlendirme satırı “Talep” olur. Kullanıcı bir bölüm başlığını kendisi düzenlediyse her yerde kendi başlığı görünür. Rapor metni, veri ve üç çıktı değişmez.'
+  },
   '2.574': {
     title: 'Zaman kodu biçimi seçilebilir',
     body:

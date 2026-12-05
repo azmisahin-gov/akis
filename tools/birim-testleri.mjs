@@ -5950,7 +5950,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('numarasız başlık', T.reportHeadingText(cn, 'assignment'), 'GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI');
   eq('numarasız alt başlık', T.reportSubHeadings(cn).s51, 'Ses kayıtlarının çözümlenmesi');
   eq('numarasız kayıt öneki', T.reportSubHeadings(cn).recordPrefix(0), '1.');
-  eq('iskelet numarasız', T.reportUiLabel(cn, 'assignment'), 'Görevlendirme, incelemenin konusu ve sınırları');
+  eq('iskelet numarasız', T.reportUiLabel(cn, 'assignment'), 'Görevlendirme');
 
   // s5 kapalıysa alt başlık numara UYDURMAZ (eski kod "5.1" yazıyordu).
   const cc = T.emptyCaseForTest({ id: 'cT3', report: { sections: { findings: false } } });
@@ -5977,8 +5977,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const base = (s) => (String(s || '').includes(' · ') ? String(s).split(' · ').slice(1).join(' · ') : String(s || ''));
   const c = T.emptyCaseForTest({ id: 'cL1' });
   for (const d of T.REPORT_SECTION_DEFS) {
-    const title = T.reportSectionTitle(c, d.key);
-    eq(`liste adı sayfa başlığıyla aynı: ${d.key}`, norm(base(T.reportUiLabel(c, d.key))), norm(title));
+    const title = __schemaMod.REPORT_SHORT_LABELS[d.key] || T.reportSectionTitle(c, d.key);
+    eq(`liste adı kısa etiketle aynı: ${d.key}`, norm(base(T.reportUiLabel(c, d.key))), norm(title));
   }
   const seen = new Map();
   for (const d of T.REPORT_SECTION_DEFS) {
@@ -5987,8 +5987,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     seen.set(b, d.key);
   }
   const kurum = T.emptyCaseForTest({ id: 'cL2', reportType: 'kurum' });
-  eq('kurum: liste adı sayfa başlığıyla aynı', norm(base(T.reportUiLabel(kurum, 'assignment'))), norm(T.reportSectionTitle(kurum, 'assignment')));
-  eq('kurum: liste adı talep', base(T.reportUiLabel(kurum, 'assignment')), 'Talep, incelemenin konusu ve sınırları');
+  eq('kurum: liste adı kısa', norm(base(T.reportUiLabel(kurum, 'assignment'))), 'TALEP');
+  eq('kurum: liste adı talep', base(T.reportUiLabel(kurum, 'assignment')), 'Talep');
   const ozel = T.emptyCaseForTest({ id: 'cL3', report: { titles: { questions: 'Müvekkilin Soruları' } } });
   eq('özel başlık listede aynen korunur', base(T.reportUiLabel(ozel, 'questions')), 'Müvekkilin Soruları');
 }
@@ -8811,7 +8811,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('bölüm başlıklarında TRANSKRİPT yok', /TRANSKRİPT/i.test(titles), false);
   eq('s5 başlığı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'findings').title, 'KAYIT BAZINDA BULGULAR VE DEŞİFRE');
   eq('gösterim anahtarı Deşifre', S.REPORT_SECTION_DEFS.find((d) => d.key === 'notationKey').title, 'DEŞİFRE GÖSTERİM ANAHTARI');
-  eq('UI etiketi Deşifre', T.reportUiLabel(T.emptyCaseForTest({ id: 'cLbl' }), 'notationKey').includes('Deşifre gösterim anahtarı'), true);
+  eq('UI etiketi Gösterim anahtarı', T.reportUiLabel(T.emptyCaseForTest({ id: 'cLbl' }), 'notationKey').includes('Gösterim anahtarı'), true);
   eq('dil uyarısı Deşifre', /deşifresinde/.test(R.warnLanguage), true);
   // 2) Süre dk:sn + İLK DUYULMA – SON DUYULMA.
   const dh = R.speakerDurationHeaders.join('|');

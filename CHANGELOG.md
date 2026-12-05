@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.574.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.575.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.575 — Arayüzde kısa bölüm adları
+
+**KULLANICI NE GÖRECEK:** Rapor iskeleti, arama ve dar ekran başlıklarında artık **kısa bölüm adları** kullanılır: “Bulgular”, “Maddi unsurlar”, “Envanter”, “Kayıt kökeni”, “Cevaplar”, “Sınırlılıklar” gibi. Raporun içindeki **resmî uzun başlıklar değişmez**. Kurum profilinde görevlendirme satırı **“Talep”** olur. Kullanıcı bir bölüm başlığını kendisi düzenlediyse her yerde kendi başlığı görünür. Rapor metni, veri ve üç çıktı değişmez.
+
+- **Şema:** `REPORT_SHORT_LABELS`; yalnız arayüz etiketi, rapor başlığı değil.
+- **UI:** `reportUiLabel` kısa adı kullanır; kurumda `assignment` → “Talep”.
+- **Test:** kısa etiket ve özel başlık korunumu.
 
 ## v2.574 — Zaman kodu biçimi seçilebilir
 

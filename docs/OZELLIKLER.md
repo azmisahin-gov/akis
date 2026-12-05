@@ -1,10 +1,16 @@
-# Özellikler (v2.574 — mevcut durum)
+# Özellikler (v2.575 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Arayüzde kısa bölüm adları (v2.575)
+- **Yer:** Rapor iskeleti, arama, dar ekran başlıkları.
+- **Kısa ad:** Bulgular, Maddi unsurlar, Envanter, Kayıt kökeni, Cevaplar, Sınırlılıklar.
+- **Sınır:** Rapor başlığı resmî uzun kalır; özel başlık korunur.
+- **Test:** kısa etiket.
 
 ## Zaman kodu biçimi seçilebilir (v2.574)
 - **Yer:** Rapor → Ayarlar → Biçim → Zaman kodu.

@@ -706,6 +706,38 @@ export const REPORT_SECTION_DEFS = [
   { key: 'signature', def: true, group: 'close', title: 'İMZA VE ALT BİLGİ' }
 ];
 export const REPORT_SECTION_KEYS = REPORT_SECTION_DEFS.map((d) => d.key);
+// v2.575 — ARAYÜZ KISA ADLARI. Rapor başlığı `title`dan (resmî, uzun) gelir;
+// bu harita yalnız ray/iskelet/arama gibi dar alanlarda kullanılır. Kullanıcı
+// başlığı düzenlediyse her zaman kendi başlığı görünür.
+export const REPORT_SHORT_LABELS = {
+  cover: 'Kapak',
+  contents: 'İçindekiler',
+  identity: 'Künye',
+  assignment: 'Görevlendirme',
+  questions: 'Sorular',
+  examinedItems: 'Maddi unsurlar',
+  method: 'Yöntem',
+  origin: 'Kayıt kökeni',
+  packagingRecord: 'Zarf/ambalaj',
+  embeddedInfo: 'Gömülü bilgiler',
+  acquisition: 'Delil edinme',
+  integrity: 'Bütünlük',
+  findings: 'Bulgular',
+  readingText: 'Okuma metni',
+  speakers: 'Konuşmacılar',
+  speakerDurations: 'Konuşmacı süreleri',
+  levels: 'Ses seviyesi',
+  answers: 'Cevaplar',
+  limits: 'Sınırlılıklar',
+  conclusion: 'Gerekçeli sonuç',
+  tech: 'Teknik ortam',
+  handoverRecord: 'Materyal teslim',
+  fileInventory: 'Envanter',
+  custodyLog: 'Muhafaza günlüğü',
+  notationKey: 'Gösterim anahtarı',
+  legalBasis: 'Hukuki dayanak',
+  signature: 'İmza'
+};
 /** Grup anahtarı yalnız meta veridir; iskelette başlık olarak ÇİZİLMEZ. */
 export const REPORT_SECTION_GROUPS = ['scope', 'evidence', 'findings', 'measure', 'assess', 'detail', 'records', 'close'];
 // v2.380 — eski anahtar adları → yeni nötr adlar. Göç TEK yerde.
