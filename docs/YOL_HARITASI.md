@@ -2,7 +2,7 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.584.**
+yazılır. **Güncel sürüm: v2.585.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
@@ -51,6 +51,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.585 — O tuşu: üst üste konuşma işareti (TAMAMLANDI)
+- **Kısayol:** `O`; `segment.obs.overlap` aç/kapat.
+- **İpucu:** Dinleme şeridinde.
 
 ## v2.584 — Hızlı konuşmacı düğmeleri dar ekranda sarar (TAMAMLANDI)
 - **CSS:** `.sd-spk-pick` ve `.sd-spk-quick` `flex-wrap: wrap`.

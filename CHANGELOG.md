@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.584.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.585.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.585 — O tuşu: üst üste konuşma işareti
+
+**KULLANICI NE GÖRECEK:** Dinlerken **O** tuşuna basınca aktif bölümün **“üst üste konuşma”** gözlemi açılır/kapanır. İşaret anında listede ve raporda görünür; ayrı menü açmak gerekmez. Dinleme şeridinde **“Alt+1…9 konuşmacı · O üst üste”** ipucu görünür. Kimlik tespiti değildir; gözlem uzman tarafından verilir.
+
+- **Kısayol:** `O`; karar tuşlarından ve Alt+1…9’dan ayrı.
+- **Veri:** `segment.obs.overlap`; mevcut gözlem kapısı.
 
 ## v2.584 — Hızlı konuşmacı düğmeleri dar ekranda sarar
 

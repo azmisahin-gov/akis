@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.584';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.584';
-import { HELP_HTML } from './help-content.js?v=2.584';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.584';
-import { COMMANDS, commandById } from './commands.js?v=2.584';
-import { createStorage } from './storage/index.js?v=2.584';
-import { createPlatform } from './platform/index.js?v=2.584';
-import { iconSvg } from './icons.js?v=2.584';
+} from './schema.js?v=2.585';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.585';
+import { HELP_HTML } from './help-content.js?v=2.585';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.585';
+import { COMMANDS, commandById } from './commands.js?v=2.585';
+import { createStorage } from './storage/index.js?v=2.585';
+import { createPlatform } from './platform/index.js?v=2.585';
+import { iconSvg } from './icons.js?v=2.585';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.584';
+const APP_VERSION = '2.585';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6287,7 +6287,7 @@ function materialCardHtml(m) {
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn" data-follow-mode="autoAdvance" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">Otomatik geçiş</button>
             <button class="mini-button follow-btn" data-follow-mode="liveHighlight" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">Canlı vurgu</button>
-            <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span>${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${k === 'both' ? 'Stereo' : k === 'left' ? 'Sol' : 'Sağ'}</button>`).join('')}</div>` : ''}</div>
+            <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span>${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${k === 'both' ? 'Stereo' : k === 'left' ? 'Sol' : 'Sağ'}</button>`).join('')}</div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
         </div>
@@ -12445,6 +12445,28 @@ function assignSpeakerHotkey(m, speakerIndex) {
   showToast(`Bölüm ${idx + 1} → ${res.code} · ${res.name}.`);
   return true;
 }
+// v2.585 — O tuşu: aktif bölümün "üst üste konuşma" gözlemini aç/kapat.
+// Karar tuşlarından (1…4) ve konuşmacı atamasından (Alt+1…9) ayrıdır.
+function toggleOverlapHotkey(m, card) {
+  const idx = activeSegIndex(m);
+  const s = (m && m.segments || [])[idx];
+  if (!s) {
+    showToast('Önce bir bölüm seçin.');
+    return false;
+  }
+  s.obs = s.obs || {};
+  s.obs.overlap = !s.obs.overlap;
+  persist();
+  updateSegListItem(m, idx);
+  renderSegDetail(m);
+  scheduleLightRefresh(m);
+  showToast(
+    s.obs.overlap
+      ? `Bölüm ${idx + 1}: üst üste konuşma işaretlendi.`
+      : `Bölüm ${idx + 1}: üst üste konuşma işareti kaldırıldı.`
+  );
+  return true;
+}
 function handleSegKey(e, card, m) {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
@@ -12464,6 +12486,11 @@ function handleSegKey(e, card, m) {
     return true;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
+  if ((e.key === 'o' || e.key === 'O') && !typing) {
+    toggleOverlapHotkey(m, card);
+    e.preventDefault();
+    return true;
+  }
   if (e.key === 'Escape' && typing) {
     e.preventDefault();
     e.target.blur(); // Metinden çıkınca odağı etkin bölüme taşı; aksi hâlde odak gövdeye düşer
@@ -31999,6 +32026,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.585': {
+    title: 'O tuşu: üst üste konuşma işareti',
+    body:
+      'Dinlerken O tuşuna basınca aktif bölümün “üst üste konuşma” gözlemi açılır/kapanır. İşaret anında listede ve raporda görünür; ayrı menü açmak gerekmez. Dinleme şeridinde “Alt+1…9 konuşmacı · O üst üste” ipucu görünür. Kimlik tespiti değildir; gözlem uzman tarafından verilir.'
+  },
   '2.584': {
     title: 'Hızlı konuşmacı düğmeleri dar ekranda sarar',
     body:

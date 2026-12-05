@@ -1,10 +1,14 @@
-# Özellikler (v2.584 — mevcut durum)
+# Özellikler (v2.585 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## O tuşu: üst üste konuşma işareti (v2.585)
+- **Kısayol:** `O`; aktif bölümün `obs.overlap` değerini açar/kapatır.
+- **İpucu:** Dinleme şeridinde “Alt+1…9 konuşmacı · O üst üste”.
 
 ## Hızlı konuşmacı düğmeleri dar ekranda sarar (v2.584)
 - **CSS:** S1/S2… düğmeleri 360 px’te alt satıra sarar.
