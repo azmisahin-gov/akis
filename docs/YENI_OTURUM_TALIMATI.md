@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.568
+# Yeni Oturum Talimatı — v2.595
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-04):** v2.517–v2.573 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-05):** v2.517–v2.595 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması** ve **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`).
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.

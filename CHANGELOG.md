@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.594.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.595.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.595 — Rapor zaman çizelgesi tablosu kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Rapora eklenen **konuşmacı zaman çizelgesi tablosu kaldırıldı**; raporu gereksiz şişiriyordu. Arayüzdeki renkli zaman çizelgesi ve oynatma imleci korunur. Asıl istek olan **Bulgular içindeki grafiksel konuşmacı–metin zaman çizelgesi** ayrıntılı bir plana devredildi: `docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`. Veri ve diğer çıktılar değişmez.
+
+- **Kaldırılan:** `speakers.timeline` parçası ve `speakerTimeline` tablosu.
+- **Korunan:** Arayüz zaman çizelgesi + imleç.
+- **Devir:** `docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`.
 
 ## v2.594 — Odak modu düzeltmesi ve zaman imleci
 

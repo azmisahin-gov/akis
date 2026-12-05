@@ -1,4 +1,4 @@
-# Özellikler (v2.594 — mevcut durum)
+# Özellikler (v2.595 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,7 +10,12 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
-## Raporda konuşmacı zaman çizelgesi (v2.593)
+## Rapor zaman çizelgesi tablosu kaldırıldı (v2.595)
+- **Kaldırıldı:** Rapordaki `speakers.timeline` tablosu (raporu şişiriyordu).
+- **Korundu:** Arayüzdeki renkli çizelge ve imleç.
+- **Devir:** `docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`.
+
+## Raporda konuşmacı zaman çizelgesi (v2.593 — kaldırıldı)
 - **Parça:** Konuşmacılar → zaman çizelgesi; aç/kapat.
 - **Tablo:** Kayıt/konuşmacı/başlangıç/bitiş/süre/bölüm.
 - **UI:** İmleç + tıklayarak konum.

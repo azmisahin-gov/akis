@@ -1,11 +1,11 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.573 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.595 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.573 tamamlandı (2026-12-04). Parça turu (v2.556–v2.567) TAMAM.**
+> **v2.595 tamamlandı (2026-12-05). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.573):** Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
-> **Test (son):** 3804 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
-> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; ileride **tasarımsal gözden geçirme**. **Güvenli kopya:** `v2/567`.
+> **SON DURUM (v2.595):** Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
+> **Test (son):** 3820 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
+> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`). **Güvenli kopya:** `v2/567` (eski).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
