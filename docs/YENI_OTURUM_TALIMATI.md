@@ -3,6 +3,8 @@
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
 > **Durum (2026-12-04):** v2.517–v2.567 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
+>
+> **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
 
 ## 1. Okuma sırası
 

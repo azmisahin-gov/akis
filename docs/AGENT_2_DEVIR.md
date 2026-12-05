@@ -1,5 +1,7 @@
 # Agent 2 — AKİS Devralma Kaydı
 
+> **Not:** Bu belge Agent 2'nin **v2.546 devralma** kaydıdır (tarihsel). **Güncel ürün durumu v2.567** ve son işler için `docs/DEVIR_NOTU.md` → “SON DURUM” bölümüne bakın.
+
 **Devir tarihi:** 2026-12-04  
 **Devralınan ürün sürümü:** v2.546  
 **Devralınan ana commit:** `ae50f3b2bf64eae972f4a31f5526e7e97dc147a8`  
