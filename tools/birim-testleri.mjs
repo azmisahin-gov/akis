@@ -123,7 +123,7 @@ const EXPOSE = [
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT',
-  'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase',
+  'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
   'reportFormat', 'normalizeReportFormat', 'emptyReportFormat', 'REPORT_FONT_KEYS', 'REPORT_FONT_DOCX', 'REPORT_FONT_CSS', 'REPORT_ORIENTATIONS',
@@ -8498,6 +8498,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const cNo = T.emptyCaseForTest({ id: 'c394b', fileNo: '2026/214 E.', report: { no: 'R-2026-TEST' } });
   eq('EK-01 rapor adı rapor no taşır', /_R[-_]2026[-_]TEST_/.test(T.reportFileNameBase(cNo)), true);
   eq('teslim notu 85/13', T.REPORT_TEXT.deliveryCheckNote.includes('85/13'), true);
+  const full = T.fullReportCase({ ...c, report: { sections: { findings: false }, archived: { levels: true } }, letterAnnexes: [{ kind: 'report' }] });
+  eq('tam rapor: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => full.report.sections[d.key] === true), true);
+  eq('tam rapor: arşiv boş', Object.values(full.report.archived || {}).some(Boolean), false);
+  eq('tam rapor: ek listesi boş', full.letterAnnexes.length, 0);
+  eq('tam rapor adı', T.fullReportFileName(cNo, 'udf').startsWith('Tam_Rapor_2026_214_E_'), true);
   const names = S.letterAnnexNumbering([
     { kind: 'report' },
     { kind: 'sections', sections: ['assignment'], label: 'Kapsam' },

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.576';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.576';
-import { HELP_HTML } from './help-content.js?v=2.576';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.576';
-import { COMMANDS, commandById } from './commands.js?v=2.576';
-import { createStorage } from './storage/index.js?v=2.576';
-import { createPlatform } from './platform/index.js?v=2.576';
-import { iconSvg } from './icons.js?v=2.576';
+} from './schema.js?v=2.577';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.577';
+import { HELP_HTML } from './help-content.js?v=2.577';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.577';
+import { COMMANDS, commandById } from './commands.js?v=2.577';
+import { createStorage } from './storage/index.js?v=2.577';
+import { createPlatform } from './platform/index.js?v=2.577';
+import { iconSvg } from './icons.js?v=2.577';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.576';
+const APP_VERSION = '2.577';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25212,6 +25212,35 @@ function udfSignedColor(hex) {
 // Belge üreticileri BLOB döndürür (`udfDocument` / `docxDocument`); indirme ve
 // bildirim sarmalayıcıda (`makeUdf` / `makeDocx`) yapılır. Böylece ZIP paketi
 // aynı üreticiyi kullanır — kopya biçimlendirme yok (v2.325).
+// v2.577 — TAM RAPOR (TEK DOSYA): bölümler eklerde kalmış olsa bile hepsini
+// tek UDF/DOCX içinde birleştirir. Üst yazıyı içermez; yalnız rapor gövdesi.
+function fullReportCase(c) {
+  const base = JSON.parse(JSON.stringify(c || {}));
+  base.report = base.report || {};
+  const on = {};
+  for (const d of REPORT_SECTION_DEFS) on[d.key] = true;
+  base.report.sections = normalizeReportSections(on);
+  base.report.archived = {};
+  base.report.parts = {};
+  base.report.partMode = {};
+  base.report.layout = normalizeReportLayout({ ...(base.report.layout || {}), order: [...REPORT_BODY_ORDER] });
+  base.letterAnnexes = [];
+  base.__annexDoc = false;
+  return base;
+}
+function fullReportFileName(c, ext) {
+  const fileNo = safeName((c && c.fileNo) || 'Dosya');
+  const reportNo = safeName(reportNoFor(c) || '');
+  return `Tam_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.${ext}`;
+}
+async function makeFullReport(ext) {
+  const c = currentCase();
+  if (!c) return;
+  const temp = fullReportCase(c);
+  const name = fullReportFileName(c, ext);
+  if (ext === 'docx') await makeDocx({ case: temp, fileName: name });
+  else await makeUdf({ case: temp, fileName: name });
+}
 async function makeUdf(opts = {}) {
   const out = await udfDocument(opts);
   downloadBlob(out.blob, out.name);
@@ -29588,6 +29617,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   };
   $('#downloadDocxBtn').addEventListener('click', guardExport(() => makeDocx()));
   $('#downloadUdfBtn').addEventListener('click', guardExport(() => makeUdf()));
+  $('#downloadFullUdfBtn')?.addEventListener('click', guardExport(() => makeFullReport('udf')));
+  $('#downloadFullDocxBtn')?.addEventListener('click', guardExport(() => makeFullReport('docx')));
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
   $$('#reportDocs [data-report-doc]').forEach((b) =>
@@ -31840,6 +31871,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.577': {
+    title: 'Tam rapor tek dosya',
+    body:
+      'Rapor → ⋯ Diğer menüsüne “Tam rapor (tek UDF)” ve “Tam rapor (tek DOCX)” eklendi. Eklerde kalan bölümler dahil bütün bölümleri tek bir UDF veya DOCX içinde indirir. Üst yazıyı içermez; yalnız rapor gövdesidir. Arşivli bölümler ve kapatılmış parçalar bu çıktıda açılır; veri silinmez. Dosya adı Tam_Rapor_<DosyaNo>_<RaporNo>_<Tarih> olur.'
+  },
   '2.576': {
     title: 'Dosya adında rapor no ve 85/13 notu',
     body:
