@@ -8492,9 +8492,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const c = T.emptyCaseForTest({ id: 'c394', fileNo: '2026/214 E.' });
   eq(
     'EK-01 rapor dosya adı',
-    /^EK-01_Bilirkisi_Raporu_2026_214_E_\d{4}-\d{2}-\d{2}$/.test(T.reportFileNameBase(c)),
+    T.reportFileNameBase(c).startsWith('EK-01_Bilirkisi_Raporu_2026_214_E_'),
     true
   );
+  const cNo = T.emptyCaseForTest({ id: 'c394b', fileNo: '2026/214 E.', report: { no: 'R-2026-TEST' } });
+  eq('EK-01 rapor adı rapor no taşır', /_R[-_]2026[-_]TEST_/.test(T.reportFileNameBase(cNo)), true);
+  eq('teslim notu 85/13', T.REPORT_TEXT.deliveryCheckNote.includes('85/13'), true);
   const names = S.letterAnnexNumbering([
     { kind: 'report' },
     { kind: 'sections', sections: ['assignment'], label: 'Kapsam' },

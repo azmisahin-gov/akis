@@ -1,10 +1,15 @@
-# Özellikler (v2.575 — mevcut durum)
+# Özellikler (v2.576 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dosya adında rapor no ve 85/13 notu (v2.576)
+- **Ad:** `EK-01_Bilirkisi_Raporu_<DosyaNo>_<RaporNo>_<Tarih>`.
+- **Not:** Teslim kontrolünde güvenli e-imza/fiziki nüsha bilgisi.
+- **Test:** dosya adı ve not.
 
 ## Arayüzde kısa bölüm adları (v2.575)
 - **Yer:** Rapor iskeleti, arama, dar ekran başlıkları.

@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.575.**
+yazılır. **Güncel sürüm: v2.576.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.575):** **v2.517–v2.574** tamamlandı; **v2.575 Arayüzde kısa bölüm adları** (2026-12-05):
+> **DURUM (mevcut v2.576):** **v2.517–v2.575** tamamlandı; **v2.576 Dosya adında rapor no ve 85/13 notu** (2026-12-05):
+> Dosya adı dosya no + rapor no; teslim kontrolünde e-imza notu.
+> **v2.575 Arayüzde kısa bölüm adları** (2026-12-05):
 > Rapor başlığı uzun kalır; iskelet/arama kısa ad kullanır.
 > **v2.574 Zaman kodu biçimi** (2026-12-05):
 > Tam/kısa zaman kodu seçimi üç çıktıya uygulanır.
@@ -35,6 +37,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.576 — Dosya adında rapor no ve 85/13 notu (TAMAMLANDI)
+- **Ad:** dosya no + rapor no + tarih.
+- **Not:** teslim kontrolünde 85/13 bilgi notu.
+- **Test:** dosya adı ve not.
 
 ## v2.575 — Arayüzde kısa bölüm adları (TAMAMLANDI)
 - **Kısa ad:** `REPORT_SHORT_LABELS`; rapor başlığı değişmez.

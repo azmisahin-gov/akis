@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.575';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.575';
-import { HELP_HTML } from './help-content.js?v=2.575';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.575';
-import { COMMANDS, commandById } from './commands.js?v=2.575';
-import { createStorage } from './storage/index.js?v=2.575';
-import { createPlatform } from './platform/index.js?v=2.575';
-import { iconSvg } from './icons.js?v=2.575';
+} from './schema.js?v=2.576';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.576';
+import { HELP_HTML } from './help-content.js?v=2.576';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.576';
+import { COMMANDS, commandById } from './commands.js?v=2.576';
+import { createStorage } from './storage/index.js?v=2.576';
+import { createPlatform } from './platform/index.js?v=2.576';
+import { iconSvg } from './icons.js?v=2.576';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.575';
+const APP_VERSION = '2.576';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -481,7 +481,7 @@ const REPORT_TEXT = {
   // v2.405 — "otomatik denetim" ifadesi kaldırıldı: bu bir DENETİM LİSTESİdir,
   // onay değildir. Durum sembolle + metinle yazılır (renk tek başına yetmez).
   deliveryCheckNote:
-    'Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır.',
+    'Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır. Güvenli elektronik imza ile imzalanan belgede ayrıca fiziki nüsha aranmayabilir (Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır.',
   deliveryCheckStateOk: 'Tamam',
   deliveryCheckStateMissing: 'Eksik',
   deliveryCheckStateInfo: 'Bilgi',
@@ -22871,7 +22871,11 @@ function annexFileName(c, a) {
 
 /** EK-1 rapor adı: tek indirme ve ZIP aynı adı kullanır (v2.394). */
 function reportFileNameBase(c) {
-  return `EK-01_Bilirkisi_Raporu_${safeName((c && c.fileNo) || 'Dosya')}_${dateToday()}`;
+  // v2.576 — Dosya no mahkemenin, rapor no bilirkişinin kimliğidir; ikisi de
+  // adı taşır. Rapor no yoksa (taslak) yalnız dosya no + tarih yazılır.
+  const fileNo = safeName((c && c.fileNo) || 'Dosya');
+  const reportNo = safeName(reportNoFor(c) || '');
+  return `EK-01_Bilirkisi_Raporu_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}`;
 }
 
 // BELGE PAKETİ (v2.331) — HER BELGE İKİ BİÇİMDE: UDF (UYAP) + DOCX (Word).
@@ -31836,6 +31840,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.576': {
+    title: 'Dosya adında rapor no ve 85/13 notu',
+    body:
+      'Rapor dosyasının adı artık hem mahkemenin dosya numarasını hem bilirkişinin rapor numarasını taşır: EK-01_Bilirkisi_Raporu_<DosyaNo>_<RaporNo>_<Tarih>. Rapor no yoksa yalnız dosya no ve tarih yazılır. “Belgeler / Teslim” kontrol listesine güvenli elektronik imza notu eklendi: güvenli elektronik imza ile imzalanan belgede ayrıca fiziki nüsha aranmayabilir (Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır. Metin, veri ve diğer çıktılar değişmez.'
+  },
   '2.575': {
     title: 'Arayüzde kısa bölüm adları',
     body:
