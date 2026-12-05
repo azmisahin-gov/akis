@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.593.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.594.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.594 — Odak modu düzeltmesi ve zaman imleci
+
+**KULLANICI NE GÖRECEK:** Odak modunda deşifre alanının boş kalmasına yol açan gerileme düzeltildi. Konuşmacı zaman çizelgesinde oynatma imleci artık güvenli biçimde çizilir; zaman akarken konuşmacı şeridinde de görünür. Rapor zaman çizelgesi tablosu korunur; veri değişmez.
+
+- **Düzeltme:** İmleç, zaman çizelgesi çiziminin içine alındı; ayrı canvas çizimi kaldırıldı.
+- **Test:** akış 78/78; odak modu deşifre alanı görünür.
 
 ## v2.593 — Raporda konuşmacı zaman çizelgesi
 

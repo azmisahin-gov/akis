@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.593';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.593';
-import { HELP_HTML } from './help-content.js?v=2.593';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.593';
-import { COMMANDS, commandById } from './commands.js?v=2.593';
-import { createStorage } from './storage/index.js?v=2.593';
-import { createPlatform } from './platform/index.js?v=2.593';
-import { iconSvg } from './icons.js?v=2.593';
+} from './schema.js?v=2.594';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.594';
+import { HELP_HTML } from './help-content.js?v=2.594';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.594';
+import { COMMANDS, commandById } from './commands.js?v=2.594';
+import { createStorage } from './storage/index.js?v=2.594';
+import { createPlatform } from './platform/index.js?v=2.594';
+import { iconSvg } from './icons.js?v=2.594';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.593';
+const APP_VERSION = '2.594';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6951,6 +6951,16 @@ function drawSpeakerTimeline(canvas, m) {
     ctx.stroke();
   }
   ctx.globalAlpha = 1;
+  // Oynatma imleci: zaman akarken konuşmacı şeridinde de görünür.
+  if (Number.isFinite(m.__playheadSec) && dur > 0) {
+    const px = left + Math.round((Math.max(0, Math.min(dur, m.__playheadSec)) / dur) * plotW);
+    ctx.strokeStyle = themeVar('--gold', '#b88645');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(px, 0);
+    ctx.lineTo(px, h);
+    ctx.stroke();
+  }
 }
 // TUVAL RENKLERİ TEMADAN (v2.162). Tuval JS ile boyandığı için CSS token'ı
 // doğrudan uygulanmaz; her çizimde hesaplanan değer okunur. Böylece koyu temada
@@ -7508,17 +7518,6 @@ function attachWave(card, m, url) {
       });
     });
   }
-  if (tlc) {
-    tlc.addEventListener('click', (e) => {
-      const rect = tlc.getBoundingClientRect();
-      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      const dur = Number(m.duration) || player.duration || 0;
-      if (dur > 0) {
-        player.currentTime = ratio * dur;
-        player.play().catch(() => {});
-      }
-    });
-  }
   canvas.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -7535,6 +7534,7 @@ function attachWave(card, m, url) {
     const pt = card.querySelector(`#ptime-${CSS.escape(m.id)}`);
     if (pt) pt.textContent = `${fmtShort(player.currentTime)} / ${fmtShort(dur)}`;
     if (!(dur > 0)) return;
+    m.__playheadSec = player.currentTime;
     paint();
     const x = Math.floor((player.currentTime / dur) * canvas.width);
     const ctx = canvas.getContext('2d');
@@ -7544,17 +7544,6 @@ function attachWave(card, m, url) {
     ctx.moveTo(x, 0);
     ctx.lineTo(x, canvas.height);
     ctx.stroke();
-    // v2.593 — zaman çizelgesinde de oynatma imleci.
-    if (tlc) {
-      const tx = Math.floor((player.currentTime / dur) * tlc.width);
-      const tctx = tlc.getContext('2d');
-      tctx.strokeStyle = themeVar('--gold', '#b88645');
-      tctx.lineWidth = 2;
-      tctx.beginPath();
-      tctx.moveTo(tx, 0);
-      tctx.lineTo(tx, tlc.height);
-      tctx.stroke();
-    }
   };
   player.addEventListener('timeupdate', ph);
   player.addEventListener('seeked', ph);
@@ -32396,6 +32385,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.594': {
+    title: 'Odak modu düzeltmesi ve zaman imleci',
+    body:
+      'Odak modunda deşifre alanının boş kalmasına yol açan gerileme düzeltildi. Konuşmacı zaman çizelgesinde oynatma imleci artık güvenli biçimde çizilir; zaman akarken konuşmacı şeridinde de görünür. Rapor zaman çizelgesi tablosu korunur; veri değişmez.'
+  },
   '2.593': {
     title: 'Raporda konuşmacı zaman çizelgesi',
     body:
