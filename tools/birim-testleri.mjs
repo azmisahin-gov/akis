@@ -172,7 +172,7 @@ const EXPOSE = [
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
-  'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerGroups', 'materialSpeakerRows',
+  'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
   'speakerEmbeddingProfiles',
   'embeddingOutliers', 'embeddingChangeSuspects', 'embeddingSuggestions',
@@ -1223,6 +1223,10 @@ console.log('\n[23] Sessizlik/perde tüm kanalları görür');
   const speech = mkCh((i) => 0.3 * Math.sin((2 * Math.PI * 220 * i) / sr));
 
   eq('pickActiveChannel tanımlı', typeof T.pickActiveChannel, 'function');
+  const tlC = { materials: [{ name: 'a.wav', segments: [{ speaker: 'A', start: '00:00:00.000', end: '00:00:05.000' }, { speaker: 'A', start: '00:00:05.000', end: '00:00:10.000' }, { speaker: 'B', start: '00:00:10.000', end: '00:00:12.000' }] }] };
+  const tlRows = T.speakerTimelineRows(tlC);
+  eq('zaman çizelgesi blok sayısı', tlRows.length, 2);
+  eq('zaman çizelgesi ardışık blok', tlRows[0][5], '2 bölüm');
   eq('kanal modları mid/side', T.CHANNEL_MODES.map((x) => x[0]).join(',').includes('mid,side'), true);
 
   if (typeof T.pickActiveChannel === 'function') {
@@ -10476,7 +10480,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 {
   const S = __schemaMod;
   for (const [k, n] of [
-    ['speakers', 3],
+    ['speakers', 4],
     ['custodyLog', 3],
     ['packagingRecord', 4]
   ]) {
