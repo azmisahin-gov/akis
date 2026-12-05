@@ -5119,7 +5119,8 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 }
 .report-paper .paper-cover-meta {
   display: inline-block;
-  text-align: left;
+  /* v2.568 — DOCX/UDF ile aynı: kapak bilgi satırları ortalı. */
+  text-align: center;
   font-size: calc(var(--fs-sm, 12.5px) * var(--paper-scale));
   line-height: 1.85;
   color: var(--paper-ink);

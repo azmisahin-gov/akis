@@ -1996,6 +1996,14 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   check('grid: sol/sağ kenar single', /<w:left w:val="single"/.test(gRaw) && /<w:right w:val="single"/.test(gRaw));
   check('lines: sol/sağ nil, alt single', /<w:left w:val="nil"/.test(lRaw) && /<w:right w:val="nil"/.test(lRaw) && /<w:bottom w:val="single"/.test(lRaw));
   check('plain: tümü nil', /<w:top w:val="nil"\/>/.test(pRaw) && /<w:insideH w:val="nil"/.test(pRaw));
+  // v2.568 — UDF de aynı stili uygular: grid=15, lines=5, plain=0.
+  const gU = await udfRaw(mk('grid'));
+  const lU = await udfRaw(mk('lines'));
+  const pU = await udfRaw(mk('plain'));
+  check('UDF grid: tam çerçeve (borderSpec 15)', /borderSpec="15"/.test(gU), '');
+  check('UDF lines: yalnız yatay (borderSpec 5)', /borderSpec="5"/.test(lU), '');
+  check('UDF plain: kenarlık yok (borderSpec 0)', /borderSpec="0"/.test(pU) || /border="borderNone"/.test(pU), '');
+  check('UDF hücre kenar rengi taşır', /<cell[^>]*borderColor="-\d+"/.test(gU), '');
   // Metin stil değişince AYNI.
   const gT = await docxText(mk('grid'));
   const pT = await docxText(mk('plain'));
@@ -2721,6 +2729,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const breaksU = (t) => (t.match(/<page-break>/g) || []).length;
   const U0r = await udfRaw(off), Ur = await udfRaw(on);
   check('kapak kendi sayfası (UDF +1 kırı)', breaksU(Ur) === breaksU(U0r) + 1, `${breaksU(U0r)}→${breaksU(Ur)}`);
+  // v2.568 — kapak bilgi satırları ekranda da ortalı (DOCX/UDF ile aynı).
+  const coverCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  const coverMeta = (coverCss.match(/\.report-paper \.paper-cover-meta\s*\{([^}]*)\}/) || [])[1] || '';
+  check('kapak meta satırları ortalı (CSS)', /text-align:\s*center/.test(coverMeta), coverMeta.trim());
 
   // Kurum profilinde "talep yazısı" (küçük harf) yazar.
   const onK = S.normalizeCase({

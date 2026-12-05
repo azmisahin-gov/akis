@@ -1,10 +1,17 @@
-# Özellikler (v2.567 — mevcut durum)
+# Özellikler (v2.568 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapak hizası ve UDF tablo çerçevesi (v2.568)
+- **Kapak:** Bilgi satırları HTML önizlemede de ortalı; DOCX ve UDF ile aynı hizada.
+- **UDF tablo:** Raporun tablo stili UDF'e uygulanır: `grid` dört kenar (`borderSpec=15`), `lines` üst/alt (`5`), `plain` kenarlıksız (`0`).
+- **Hücre kenarı:** `borderColor`, `borderWidth`, `borderStyle` hücre düzeyinde yazılır; künye UYAP'ta DOCX'e yaklaşır.
+- **Sınır:** UYAP editöründe son görünüm ayrıca kontrol edilmelidir.
+- **Test:** `rapor-tutarlilik-testi` UDF stil ve kapak hizası kontrolleri.
 
 ## Bakanlık usul kontrolü (v2.546)
 - **Yer:** Rapor → Kontrol → “Bakanlık usul kontrolü”.

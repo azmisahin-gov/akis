@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.567';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.567';
-import { HELP_HTML } from './help-content.js?v=2.567';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.567';
-import { COMMANDS, commandById } from './commands.js?v=2.567';
-import { createStorage } from './storage/index.js?v=2.567';
-import { createPlatform } from './platform/index.js?v=2.567';
-import { iconSvg } from './icons.js?v=2.567';
+} from './schema.js?v=2.568';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.568';
+import { HELP_HTML } from './help-content.js?v=2.568';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.568';
+import { COMMANDS, commandById } from './commands.js?v=2.568';
+import { createStorage } from './storage/index.js?v=2.568';
+import { createPlatform } from './platform/index.js?v=2.568';
+import { iconSvg } from './icons.js?v=2.568';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.567';
+const APP_VERSION = '2.568';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25102,6 +25102,15 @@ async function udfDocument(opts = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
     const neutralTheme = (fmt.tableTheme || 'neutral') !== 'classic';
     if (!rows?.length) return '';
+    // v2.568 — UDF de raporun tablo stilini uygular. borderSpec bitmask:
+    // 1=üst, 2=sağ, 4=alt, 8=sol. grid=15, lines=5 (üst+alt), plain=0.
+    const tstyle = fmt.tableStyle || 'grid';
+    const borderSpec = tstyle === 'grid' ? 15 : tstyle === 'lines' ? 5 : 0;
+    const cellBorder = borderSpec ? 'borderCell' : 'borderNone';
+    const tableBorder = borderSpec === 15 ? 'borderCell' : 'borderNone';
+    const borderAttrs = borderSpec
+      ? ` borderColor="${colors.line}" borderWidth="0.3" borderStyle="borderStyle-solid"`
+      : '';
     const colCount = rows[0].length;
     // v2.393 — genişlikler TEK modelden (ağırlık) gelir; UDF `columnSpans`
     // birimine (≈510) burada ölçeklenir. Açık dizi de aynı ölçeğe çekilir.
@@ -25145,13 +25154,13 @@ async function udfDocument(opts = {}) {
               .replace('bold="false"', `bold="${bold ? 'true' : 'false'}"`)
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
               .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
-            return `<cell colspan="1" align="top" fillColor="${fill}" border="borderCell" borderSpec="3" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="0" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
+            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="0" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
       })
       .join('');
-    return `<table tableName="Tablo${serial}" columnCount="${colCount}" columnSpans="${safeWidths.join(',')}" border="borderCell" borderColor="${colors.line}" borderWidth="0.3">${rowXml}</table>`;
+    return `<table tableName="Tablo${serial}" columnCount="${colCount}" columnSpans="${safeWidths.join(',')}" border="${tableBorder}" borderColor="${colors.line}" borderWidth="0.3">${rowXml}</table>`;
   }
   const el = [];
   const on = (k) => reportSectionOn(c, k);
@@ -31581,6 +31590,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.568': {
+    title: 'Kapak ve UDF tablo görünümü',
+    body:
+      'Kapaktaki dosya no, rapor no, konu ve tarih satırları artık ekranda da DOCX ve UDF ile aynı hizada, ortalı görünür. UDF çıktısında tablo çerçevesi raporun tablo stiline uyar: “Tam çerçeve” seçilirse dört kenar, “Yalnız yatay çizgi” seçilirse üst/alt çizgi, “Çizgisiz” seçilirse kenarlık olmadan basılır. Künye ve diğer tablolar UYAP editöründe DOCX’teki görünüme yaklaşır. Metin, veri ve hesaplar değişmez.'
+  },
   '2.567': {
     title: 'Künye alanları tek tek',
     body:

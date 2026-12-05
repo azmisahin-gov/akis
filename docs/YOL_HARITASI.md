@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.567.**
+yazılır. **Güncel sürüm: v2.568.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.567):** **v2.517–v2.566** tamamlandı; **v2.567 Künye alanları tek tek** (2026-12-04):
+> **DURUM (mevcut v2.568):** **v2.517–v2.567** tamamlandı; **v2.568 Kapak hizası ve UDF tablo çerçevesi** (2026-12-05):
+> Kapak bilgi satırları HTML'de de ortalı; UDF tablo çerçevesi raporun tablo stiline uyar (`grid=15`, `lines=5`, `plain=0`).
+> **v2.567 Künye alanları tek tek** (2026-12-04):
 > Künyedeki 11 alan ayrı aç/kapat; dosya no rapor no’dan önce.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
 > Parça turu (v2.556–v2.567) tamamlandı; sıradaki aday **gerçek cihaz doğrulaması**.
@@ -19,6 +21,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.568 — Kapak hizası ve UDF tablo çerçevesi (TAMAMLANDI)
+- **Kapak:** `.paper-cover-meta` HTML'de ortalı; DOCX/UDF ile aynı hiza.
+- **UDF tablo:** `borderSpec` bitmask düzeltildi (`grid=15`, `lines=5`, `plain=0`); hücre kenar rengi/kalınlığı eklendi.
+- **Test:** rapor tutarlılık testine UDF stil ve kapak hizası kontrolleri eklendi.
 
 ## v2.567 — Künye alanları tek tek (TAMAMLANDI)
 - **Künye:** 11 alan ayrı aç/kapat + başlık + sıra.

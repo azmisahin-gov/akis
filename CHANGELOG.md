@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.567.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.568.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.568 — Kapak hizası ve UDF tablo çerçevesi
+
+**KULLANICI NE GÖRECEK:** Kapaktaki dosya no, rapor no, konu ve tarih satırları artık ekranda da DOCX ve UDF ile aynı hizada, **ortalı** görünür. UDF çıktısında tablo çerçevesi raporun tablo stiline uyar: **Tam çerçeve** seçilirse dört kenar, **Yalnız yatay çizgi** seçilirse üst/alt çizgi, **Çizgisiz** seçilirse kenarlık olmadan basılır. Künye ve diğer tablolar UYAP editöründe DOCX’teki görünüme yaklaşır. Metin, veri ve hesaplar değişmez.
+
+- **Kapak:** `.paper-cover-meta` `text-align:center`; HTML, DOCX ve UDF aynı hizada.
+- **UDF tablo:** `borderSpec` bitmask düzeltildi (`grid=15`, `lines=5`, `plain=0`); hücreye `borderColor`, `borderWidth`, `borderStyle` eklendi. Önceki `borderSpec="3"` yalnız üst+sağ kenar üretiyordu.
+- **Test:** rapor tutarlılık testine UDF stil ve kapak hizası kontrolleri eklendi.
+- **Sınır:** Gerçek UYAP editöründe son görünüm ayrıca kontrol edilmelidir; UDF sayfa kırılması zaten üretiliyordu, değişmedi.
 
 ## v2.567 — Künye alanları tek tek
 
