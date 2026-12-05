@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.597.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.598.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.598 — UDF'te konuşmacı grafiği görünürlüğü
+
+**KULLANICI NE GÖRECEK:** UDF'de grafik artık **renge bağlı değil**: dolu hücrelerde **S1/S2 kodu** yazar, tablo **tam çerçeveli** çizilir ve tablonun altında **“Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · …”** özeti bulunur. Böylece hücre dolgusunu göstermeyen UDF/DOCX görüntüleyicide de grafik okunur. HTML, DOCX ve UDF aynı metni taşır.
+
+- **Neden:** UDF dosyasında tablo ve renkler vardı; ancak hücreler boştu ve dolgu göstermeyen görüntüleyicide “boş tablo” gibi kalıyordu (ölçüldü: `content.xml` içinde tablo 3 satır/15 hücre, hücre metni yok).
+- **Düzeltme:** hücre metni (kısa grafikte her dolu hücrede kod, 40+ dilimde blok başında), blok özeti satırı ve UDF'te tablo stilinden bağımsız tam çerçeve.
+- **Test:** birim 3873/597; rapor tutarlılık Senaryo 111 (blok özeti + UDF çerçevesi + dolu hücre); akış 78/78; denetimler 0.
 
 ## v2.597 — Raporda konuşmacı–metin zaman grafiği
 

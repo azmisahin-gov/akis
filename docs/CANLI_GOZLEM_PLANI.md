@@ -48,6 +48,9 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - Üst üste: aynı sütunda iki satır dolu. Renk tek başına anlam taşımaz; S1/S2
   satır etiketinde yazılır.
 - Konuşmacısı belirtilmemiş bölümler grafiğe girmez; sayısı not olarak yazılır.
+- **v2.598 düzeltmesi:** UDF’te tablo vardı ama hücreler boştu; renk göstermeyen
+  görüntüleyicide “boş tablo” görünüyordu. Artık dolu hücrelerde S1/S2 kodu,
+  tam çerçeve ve “Konuşmacı blokları” özeti vardır. HTML/DOCX/UDF metni aynıdır.
 
 ## Kabul ölçütleri
 

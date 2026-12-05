@@ -10616,6 +10616,9 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
     eq('S1 ilk dilim dolu', !!g.fills[0][1], true);
     eq('S1 üçüncü dilim boş', !!g.fills[0][3], false);
     eq('S2 üçüncü dilim dolu', !!g.fills[1][3], true);
+    eq('S1 hücre metni (renk yoksa da okunur)', g.rows[0][1], 'S1');
+    eq('S2 hücre metni', g.rows[1][3], 'S2');
+    eq('blok özeti metni', g.runsText, 'Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · S2 · Veli 00:00:10–00:00:20.');
 
     const o = {
       ...m,

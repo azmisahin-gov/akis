@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.597';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.597';
-import { HELP_HTML } from './help-content.js?v=2.597';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.597';
-import { COMMANDS, commandById } from './commands.js?v=2.597';
-import { createStorage } from './storage/index.js?v=2.597';
-import { createPlatform } from './platform/index.js?v=2.597';
-import { iconSvg } from './icons.js?v=2.597';
+} from './schema.js?v=2.598';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.598';
+import { HELP_HTML } from './help-content.js?v=2.598';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.598';
+import { COMMANDS, commandById } from './commands.js?v=2.598';
+import { createStorage } from './storage/index.js?v=2.598';
+import { createPlatform } from './platform/index.js?v=2.598';
+import { iconSvg } from './icons.js?v=2.598';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.597';
+const APP_VERSION = '2.598';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -562,6 +562,7 @@ Object.assign(REPORT_TEXT, {
   speakerGraphHeading: 'Konuşmacı–metin zaman grafiği',
   speakerGraphColumn: 'Konuşmacı',
   speakerGraphAxis: 'Zaman ekseni: {start} – {end} · her sütun {step} sn.',
+  speakerGraphRuns: 'Konuşmacı blokları: {list}.',
   speakerGraphNote:
     'Konuşmacı etiketleri uzman tarafından verilmiştir; kimlik tespiti değildir. Grafik, etiketli bölümlerin zaman içindeki dağılımını gösterir. Aynı sütunda iki satır doluysa o aralıkta üst üste konuşma vardır.',
   speakerGraphScaled: 'Kayıt uzun olduğu için grafik {step} saniyelik dilimlere ölçeklendi.',
@@ -13859,12 +13860,36 @@ function speakerTimelineModel(m, opts = {}) {
     .replace('{step}', String(step));
   const rows = [];
   const fills = [];
+  const runs = [];
+  // HÜCRE METNİ: renk tek başına anlam taşımaz. Kısa grafikte her dolu hücrede
+  // konuşmacı kodu yazılır; uzun grafikte yalnız bloğun başında (tekrar azalır).
+  // Böylece hücre dolgusunu göstermeyen UDF/DOCX görüntüleyicide de okunur.
+  const showEveryCell = count <= 40;
   speakers.forEach((sp, ri) => {
     const color = SPEAKER_TIMELINE_COLORS[ri % SPEAKER_TIMELINE_COLORS.length].replace('#', '').toUpperCase();
-    rows.push([`${sp.code ? sp.code + ' · ' : ''}${sp.name}`, ...slices.map(() => '')]);
-    fills.push([null, ...slices.map((sl) => (sl.speakers.includes(ri) ? color : null))]);
+    const row = [`${sp.code ? sp.code + ' · ' : ''}${sp.name}`];
+    const fill = [null];
+    let runStart = null;
+    for (let i = 0; i < count; i++) {
+      const on = slices[i].speakers.includes(ri);
+      const first = on && (i === 0 || !slices[i - 1].speakers.includes(ri));
+      row.push(on && (showEveryCell || first) ? sp.code || '•' : '');
+      fill.push(on ? color : null);
+      if (on && runStart === null) runStart = i;
+      if (!on && runStart !== null) {
+        runs.push({ code: sp.code || '', name: sp.name, start: slices[runStart].start, end: slices[i - 1].end });
+        runStart = null;
+      }
+    }
+    if (runStart !== null) runs.push({ code: sp.code || '', name: sp.name, start: slices[runStart].start, end: slices[count - 1].end });
+    rows.push(row);
+    fills.push(fill);
   });
-  return { ok: true, step, scaled, duration, count, slices, speakers, headers, rows, fills, unassigned, axis };
+  const runList = runs
+    .map((r) => `${r.code ? r.code + ' · ' : ''}${r.name} ${shortClock(timecode(r.start))}–${shortClock(timecode(r.end))}`)
+    .join(' · ');
+  const runsText = REPORT_TEXT.speakerGraphRuns.replace('{list}', runList);
+  return { ok: true, step, scaled, duration, count, slices, speakers, headers, rows, fills, unassigned, axis, runs, runsText };
 }
 function speakerGraphHtml(m) {
   const g = speakerTimelineModel(m);
@@ -13877,7 +13902,7 @@ function speakerGraphHtml(m) {
         .map((f, ci) => {
           const sl = g.slices[ci];
           const title = f ? `${row[0]} · ${shortClock(timecode(sl.start))}–${shortClock(timecode(sl.end))}` : '';
-          return `<td class="spk-graph-cell"${f ? ` style="background:#${f}"` : ''}${title ? ` title="${esc(title)}"` : ''}></td>`;
+          return `<td class="spk-graph-cell"${f ? ` style="background:#${f}"` : ''}${title ? ` title="${esc(title)}"` : ''}>${esc(g.rows[ri][ci + 1] || '')}</td>`;
         })
         .join('');
       return `<tr><th scope="row">${esc(row[0])}</th>${cells}</tr>`;
@@ -13888,6 +13913,7 @@ function speakerGraphHtml(m) {
     `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>` +
     `<p class="paper-muted">${esc(g.axis)}</p>` +
     `<table class="paper-table spk-graph"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>` +
+    `<p class="paper-muted">${esc(g.runsText)}</p>` +
     (g.scaled ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)))}</p>` : '') +
     (g.unassigned ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)))}</p>` : '')
   );
@@ -13903,6 +13929,7 @@ function speakerGraphDocx(m) {
     wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true }) +
     wP(g.axis, { color: '74869A', size: 16, italic: true, keepLines: true }) +
     wTable(rows, { widths, header: true, fills, keepTogether: true }) +
+    wP(g.runsText, { color: '74869A', size: 16, italic: true, keepLines: true }) +
     (g.scaled ? wP(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)), { color: '74869A', size: 16, italic: true, keepLines: true }) : '') +
     (g.unassigned ? wP(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)), { color: '74869A', size: 16, italic: true, keepLines: true }) : '')
   );
@@ -26022,13 +26049,13 @@ async function udfDocument(opts = {}) {
     // Paragraf sarmalı UYAP editöründe sayfa kırılması üretmiyordu.
     return '<page-break/>';
   }
-  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null } = {}) {
+  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false } = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
     const neutralTheme = (fmt.tableTheme || 'neutral') !== 'classic';
     if (!rows?.length) return '';
     // v2.568 — UDF de raporun tablo stilini uygular. borderSpec bitmask:
     // 1=üst, 2=sağ, 4=alt, 8=sol. grid=15, lines=5 (üst+alt), plain=0.
-    const tstyle = fmt.tableStyle || 'grid';
+    const tstyle = grid ? 'grid' : fmt.tableStyle || 'grid';
     const borderSpec = tstyle === 'grid' ? 15 : tstyle === 'lines' ? 5 : 0;
     const cellBorder = borderSpec ? 'borderCell' : 'borderNone';
     const tableBorder = borderSpec === 15 ? 'borderCell' : 'borderNone';
@@ -26346,7 +26373,8 @@ async function udfDocument(opts = {}) {
               const rows = [[...g.headers], ...g.rows];
               const fills = [[...g.headers.map(() => null)], ...g.fills];
               const widths = [170, ...Array(g.count).fill(Math.max(1, Math.floor(340 / g.count)))];
-              el.push(table(rows, widths, { header: true, fills }));
+              el.push(table(rows, widths, { header: true, fills, grid: true }));
+              el.push(paragraph(g.runsText, { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.scaled)
                 el.push(paragraph(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)), { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.unassigned)
@@ -32587,6 +32615,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.598': {
+    title: 'UDF’te konuşmacı grafiği görünürlüğü',
+    body:
+      'UDF’de grafik artık renge bağlı değil: dolu hücrelerde S1/S2 kodu yazar, tablo tam çerçeveli çizilir ve tablonun altında “Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · …” özeti bulunur. Böylece hücre dolgusunu göstermeyen UDF/DOCX görüntüleyicide de grafik okunur. HTML, DOCX ve UDF aynı metni taşır. Uzun grafikte (40+ dilim) kod yalnız bloğun başında yazılır.'
+  },
   '2.597': {
     title: 'Raporda konuşmacı–metin zaman grafiği',
     body:

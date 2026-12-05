@@ -1,4 +1,4 @@
-# Özellikler (v2.597 — mevcut durum)
+# Özellikler (v2.598 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## UDF'te konuşmacı grafiği görünürlüğü (v2.598)
+- Dolu hücrelerde S1/S2 kodu yazar; tablo tam çerçevelidir; altında “Konuşmacı blokları: …” özeti vardır.
+- Böylece hücre dolgusunu göstermeyen UDF/DOCX görüntüleyicide de okunur; üç çıktı aynı metni taşır.
+- Uzun grafikte (40+ dilim) kod yalnız bloğun başında yazılır.
 ## Raporda konuşmacı–metin zaman grafiği (v2.597)
 - Bulgular → kayıt bloğunda, konuşmacı özeti ile deşifre tablosu arasında renkli zaman grafiği.
 - Konuşmacı başına satır; 5 sn'lik dilimler; aynı sütunda iki satır doluysa üst üste konuşma.

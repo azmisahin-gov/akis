@@ -3817,6 +3817,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('grafik zaman ekseni', 'her sütun 5 sn', H, U, D);
   checkShared('grafik bitiş zamanı', '00:00:20', H, U, D);
   checkShared('grafik sütun başlığı', REPORT_TEXT.speakerGraphColumn, H, U, D);
+  checkShared('grafik blok özeti', 'Konuşmacı blokları', H, U, D);
   const axisH = (H.match(/Zaman ekseni/g) || []).length;
   const axisU = (U.match(/Zaman ekseni/g) || []).length;
   const axisD = (D.match(/Zaman ekseni/g) || []).length;
@@ -3824,6 +3825,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 
   // Renkli hücreler ÜÇ ÇIKTIDA da gerçekten dolu mu? (Metin değil, yapı.)
   const HR = htmlRaw(on), DR = await docxRaw(on), UR = await udfRaw(on);
+  check('UDF grafik tablosu tam çerçeveli', UR.includes('borderSpec="15"'), '');
   const fillHtml = (HR.match(/spk-graph-cell[^>]*background:#[0-9A-F]{6}/gi) || []).length;
   const fillDocx = (DR.match(/w:fill="(?:4A7BAB|3F9C74)"/g) || []).length;
   const fillUdf = (UR.match(/fillColor="(?:-11895893|-12608396)"/g) || []).length;
