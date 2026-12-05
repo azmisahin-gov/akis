@@ -3715,6 +3715,10 @@ body.report-full .report-edit-hint { display: none; }
 .rse-part-mode { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-xs); color: var(--ink-2); }
 .rse-part-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0; padding: 2px 0; border-bottom: 1px solid var(--line); }
 .rse-part-row:last-of-type { border-bottom: 0; }
+.rse-part-group { margin: 4px 0 4px 10px; padding-left: 8px; border-left: 2px solid var(--line); }
+.rse-part-group-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--ink-2); }
+.rse-part-group-head small { font-weight: 400; color: var(--ink-3); }
+.rse-part-row.is-child .rse-part-name { font-weight: 400; }
 .rse-part-toggle { display: inline-flex; align-items: center; gap: 4px; flex: 1 1 auto; min-width: 0; font-size: var(--fs-2xs); color: var(--ink); }
 .rse-part-toggle input { width: 14px; height: 14px; margin: 0; flex: 0 0 auto; }
 .rse-part-name { font-weight: 500; overflow-wrap: anywhere; }

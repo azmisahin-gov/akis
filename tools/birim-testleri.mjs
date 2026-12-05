@@ -10503,6 +10503,12 @@ console.log('\n[245] Bulgular parçaları (v2.564)');
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
   eq('bulgular kayıt parçası kapalı', T.reportPartOn(c, 'findings', 'records'), false);
   eq('bulgular paneli kayıt parçası', /data-part-on="records"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
+  const fp = T.reportPartsEditorHtml(c, 'findings');
+  eq('bulgular grup başlığı', /Kayıt bloğu/.test(fp), true);
+  eq('bulgular alt satır işareti', /rse-part-row is-child/.test(fp), true);
+  eq('konuşmacı tablosu sütun çipleri', /data-col-table="materialSpeakers"/.test(fp), true);
+  eq('deşifre tablosu sütun çipleri', /data-col-table="segments"/.test(fp), true);
+  eq('grup alt parçadan önce', fp.indexOf('Kayıt bloğu') < fp.indexOf('data-part-on="recordMeta"'), true);
   eq('bulgular paneli incelenmeyen parçası', /data-part-on="unanalyzed"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
 }
 // [246] v2.565 — KALAN BÖLÜM PARÇALARI.

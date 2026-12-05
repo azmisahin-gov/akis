@@ -1838,15 +1838,15 @@ export const REPORT_SECTION_PARTS = {
   ],
   // v2.564 — Bulgular: giriş / kayıt blokları / incelenmeyen dosyalar.
   findings: [
-    { key: 'intro', label: 'Giriş' },
-    { key: 'records', label: 'Kayıt blokları', table: 'segments' },
-    // v2.608 — Kayıt bloğunun iç parçaları ayrı açılıp kapanır.
-    { key: 'recordMeta', label: 'Kayıt bilgisi' },
-    { key: 'recordSpeakers', label: 'Konuşmacı tablosu' },
-    { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', defaultOff: true },
-    { key: 'warnings', label: 'Uyarılar' },
-    { key: 'transcript', label: 'Deşifre tablosu' },
-    { key: 'unanalyzed', label: 'İncelenmeyen dosyalar' }
+    { key: 'intro', label: 'Giriş', hint: 'Bölüm girişi ve inceleme özeti.' },
+    { key: 'records', label: 'Kayıt blokları', hint: 'Tüm kayıt bloklarını açar/kapatır.' },
+    // v2.609 — Kayıt bloğunun iç parçaları; her kayıt için tekrar eder.
+    { key: 'recordMeta', label: 'Kayıt bilgisi', group: 'record', hint: 'Süre, biçim ve dosya bilgisi.' },
+    { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu.' },
+    { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni.' },
+    { key: 'warnings', label: 'Uyarılar', group: 'record', hint: 'Delil ve dil uyarıları.' },
+    { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu.' },
+    { key: 'unanalyzed', label: 'İncelenmeyen dosyalar', hint: 'İncelenmeyen dosyaların tablosu.' }
   ],
   // v2.565 — Kalan bölümler.
   cover: [

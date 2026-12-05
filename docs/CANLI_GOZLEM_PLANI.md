@@ -75,6 +75,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   satırında; listede olmayan etiket (ör. “Tanık”) aynen kendi satırında gösterilir.
 - **v2.608:** Bulgular 8 blok alt parçasına ayrıldı (giriş, kayıtlar, kayıt bilgisi,
   konuşmacı tablosu, grafik, uyarılar, deşifre, incelenmeyen). Ayar satırları kompaktlaştı.
+- **v2.609:** Ayarlar hiyerarşik: bölüm düzeyi + “Kayıt bloğu (tekrar eder)”
+  grubu; tablo sütunları ilgili parçanın altında.
 
 ## Kabul ölçütleri
 
