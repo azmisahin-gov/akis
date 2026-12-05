@@ -71,6 +71,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   görselin içinde; Türkçe büyük harf bitmap yazı tipi eklendi.
 - **v2.606:** Etiket büyük harfe çevrilmez; ad etiketteki gibi görünür.
   Küçük harf ve Türkçe karakterler (ç ğ ı i ö ş ü) bitmap yazı tipine eklendi.
+- **v2.607:** Konuşmacısı belirtilmemiş bölümler “Konuşmacı belirtilmedi”
+  satırında; listede olmayan etiket (ör. “Tanık”) aynen kendi satırında gösterilir.
 
 ## Kabul ölçütleri
 

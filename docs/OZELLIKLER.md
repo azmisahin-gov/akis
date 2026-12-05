@@ -1,4 +1,4 @@
-# Özellikler (v2.606 — mevcut durum)
+# Özellikler (v2.607 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,9 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafikte atanmamış konuşmacılar (v2.607)
+- “Konuşmacı belirtilmedi” satırı; listede olmayan etiket aynen.
+- Tablolarla aynı ilke: veri neyse o.
 ## Etiket aynen görünür (v2.606)
 - Grafik satırındaki ad etiketteki gibi; otomatik büyük harf yok.
 - Küçük harf + Türkçe karakterler (ç ğ ı i ö ş ü) destekli.

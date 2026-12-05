@@ -10632,6 +10632,19 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
     const go = T.speakerGraphModel(o);
     eq('üst üste ayrı satır yok', go.lines.length, 2);
     eq('üst üste görselde görünür (bayt değişir)', go.image.base64 !== g.image.base64, true);
+
+    const u = {
+      ...m,
+      segments: [
+        { id: 'sg1', start: '00:00:00', end: '00:00:05', speaker: 'Ali' },
+        { id: 'sg2', start: '00:00:05', end: '00:00:10', speaker: '' },
+        { id: 'sg3', start: '00:00:10', end: '00:00:15', speaker: 'Tanık' }
+      ]
+    };
+    const gu = T.speakerGraphModel(u);
+    eq('atanmamış satır sayısı', gu.rows.length, 4);
+    eq('boş etiket satırı', gu.labels[2], 'Konuşmacı belirtilmedi');
+    eq('listede olmayan etiket aynen', gu.labels[3], 'Tanık');
   }
   eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);

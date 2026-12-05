@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.606';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.606';
-import { HELP_HTML } from './help-content.js?v=2.606';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.606';
-import { COMMANDS, commandById } from './commands.js?v=2.606';
-import { createStorage } from './storage/index.js?v=2.606';
-import { createPlatform } from './platform/index.js?v=2.606';
-import { iconSvg } from './icons.js?v=2.606';
+} from './schema.js?v=2.607';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.607';
+import { HELP_HTML } from './help-content.js?v=2.607';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.607';
+import { COMMANDS, commandById } from './commands.js?v=2.607';
+import { createStorage } from './storage/index.js?v=2.607';
+import { createPlatform } from './platform/index.js?v=2.607';
+import { iconSvg } from './icons.js?v=2.607';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.606';
+const APP_VERSION = '2.607';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13813,8 +13813,6 @@ function refreshLiveStrip(m, t) {
 const SPEAKER_BAR_WIDTH = 60;
 function speakerGraphModel(m, opts = {}) {
   const width = Math.max(20, Math.min(120, Number(opts.width) || SPEAKER_BAR_WIDTH));
-  const speakers = speakerIndexList(m);
-  if (!speakers.length) return { ok: false, reason: 'speaker' };
   const segs = (m && m.segments) || [];
   let duration = Number(m && m.duration) || 0;
   for (const s of segs) {
@@ -13822,26 +13820,43 @@ function speakerGraphModel(m, opts = {}) {
     if (r && r[1] > duration) duration = r[1];
   }
   if (!(duration > 0)) return { ok: false, reason: 'duration' };
-  const speakerAt = (s) => {
+  // SATIRLAR: önce tanımlı konuşmacılar; sonra bölümlerde geçen ama konuşmacı
+  // listesinde olmayan/boş etiketler. Tablolarla aynı ilke: veri neyse o.
+  const rows = speakerIndexList(m).map((sp, i) => ({
+    key: sp.id || sp.name,
+    code: sp.code || `S${i + 1}`,
+    name: sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1)),
+    label: `${sp.code || `S${i + 1}`} ${sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1))}`
+  }));
+  const rowFor = (s) => {
     const rec = s && s.speaker ? speakerByName(m, s.speaker) : null;
-    return speakers.findIndex((sp) => (rec && sp.id === rec.id) || (sp.name && sp.name === ((s && s.speaker) || '')));
+    if (rec) {
+      const i = rows.findIndex((r) => r.key === (rec.id || rec.name));
+      if (i >= 0) return i;
+    }
+    const raw = String((s && s.speaker) || '').trim();
+    const key = `u:${raw || '__none'}`;
+    let i = rows.findIndex((r) => r.key === key);
+    if (i < 0) {
+      const name = raw || REPORT_TEXT.unassignedSpeaker;
+      rows.push({ key, code: '', name, label: name });
+      i = rows.length - 1;
+    }
+    return i;
   };
   const cells = Array.from({ length: width }, () => []);
-  let unassigned = 0;
   for (const s of segs) {
     const r = segmentSpanSec(s);
     if (!r) continue;
-    const ri = speakerAt(s);
-    if (ri < 0) {
-      unassigned++;
-      continue;
-    }
+    const ri = rowFor(s);
     const first = Math.max(0, Math.floor((r[0] / duration) * width));
     const last = Math.min(width - 1, Math.floor(((r[1] - 1e-9) / duration) * width));
     for (let i = first; i <= last; i++) if (!cells[i].includes(ri)) cells[i].push(ri);
   }
-  const lines = speakers.map((sp, ri) => ({
-    label: /^S\d{1,2}$/.test(sp.code || '') ? sp.code : `S${ri + 1}`,
+  if (!rows.length) return { ok: false, reason: 'speaker' };
+  const labels = rows.map((r) => r.label);
+  const lines = rows.map((r, ri) => ({
+    label: r.code || `S${ri + 1}`,
     bar: cells.map((c) => (c.includes(ri) ? '#' : '.')).join('')
   }));
   const axisLabels = [
@@ -13849,12 +13864,8 @@ function speakerGraphModel(m, opts = {}) {
     { text: shortClock(timecode(duration / 2)), at: 0.5 },
     { text: shortClock(timecode(duration)), at: 1 }
   ];
-  const labels = speakers.map((sp, i) => {
-    const name = sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1));
-    return `${sp.code || `S${i + 1}`} ${name}`;
-  });
   const image = speakerGraphPng({ width, lines, axisLabels, labels });
-  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image, labels };
+  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -32823,6 +32834,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.607': {
+    title: 'Grafikte atanmamış konuşmacılar',
+    body:
+      'Grafik artık konuşmacısı belirtilmemiş bölümleri de gösterir: ayrı satır “Konuşmacı belirtilmedi”. Konuşmacı listesinde olmayan bir etiket (ör. “Tanık”) varsa aynen kendi satırında görünür. Tablolarla aynı ilke: veri neyse o. Renk sırası satır sırasına göre devam eder.'
+  },
   '2.606': {
     title: 'Etiket aynen görünür',
     body:

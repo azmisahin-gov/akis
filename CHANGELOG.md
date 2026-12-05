@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.606.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.607.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.607 — Grafikte atanmamış konuşmacılar
+
+**KULLANICI NE GÖRECEK:** Grafik artık **konuşmacısı belirtilmemiş bölümleri de** gösterir: ayrı satır **“Konuşmacı belirtilmedi”**. Konuşmacı listesinde olmayan bir etiket (ör. **“Tanık”**) varsa **aynen** kendi satırında görünür. Tablolarla aynı ilke: veri neyse o. Renk sırası satır sırasına göre devam eder.
+
+- **Satır sırası:** önce tanımlı konuşmacılar, sonra bölümlerde geçen eşleşmeyen/boş etiketler.
+- **Test:** birim 3876/597; rapor Senaryo 111–112; akış 78/78; denetimler 0.
 
 ## v2.606 — Etiket aynen görünür
 
