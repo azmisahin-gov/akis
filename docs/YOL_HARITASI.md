@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.566.**
+yazılır. **Güncel sürüm: v2.567.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.566):** **v2.517–v2.565** tamamlandı; **v2.566 Kapak alanları tek tek** (2026-12-04):
-> Kapaktaki 12 alan ayrı aç/kapat; parça turu TAMAM.
+> **DURUM (mevcut v2.567):** **v2.517–v2.566** tamamlandı; **v2.567 Künye alanları tek tek** (2026-12-04):
+> Künyedeki 11 alan ayrı aç/kapat; dosya no rapor no’dan önce.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Parça turu (v2.556–v2.566) tamamlandı; sıradaki aday **gerçek cihaz doğrulaması**.
+> Parça turu (v2.556–v2.567) tamamlandı; sıradaki aday **gerçek cihaz doğrulaması**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.567 — Künye alanları tek tek (TAMAMLANDI)
+- **Künye:** 11 alan ayrı aç/kapat + başlık + sıra.
+- **Sıra:** merci → dosya no → rapor no → konu → tarih → taraflar → inceleme.
+- **Test:** birim **3778** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.566 — Kapak alanları tek tek (TAMAMLANDI)
 - **Kapak:** 12 alan ayrı aç/kapat + başlık + sıra.

@@ -1765,7 +1765,16 @@ export const REPORT_SECTION_PARTS = {
     { key: 'expertField', label: 'Uzmanlık alanı' }
   ],
   identity: [
-    { key: 'rows', label: 'Künye tablosu' },
+    { key: 'merci', label: 'Mahkeme / merci' },
+    { key: 'fileNo', label: 'Dosya no' },
+    { key: 'reportNo', label: 'Rapor no' },
+    { key: 'subject', label: 'Konu' },
+    { key: 'date', label: 'Tarih' },
+    { key: 'plaintiff', label: 'Taraf' },
+    { key: 'plaintiffCounsel', label: 'Vekil' },
+    { key: 'defendant', label: 'Karşı taraf' },
+    { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
+    { key: 'inspectionDate', label: 'İnceleme tarihi' },
     { key: 'notes', label: 'Uyarı ve notlar' }
   ],
   questions: [{ key: 'list', label: 'Soru listesi' }],

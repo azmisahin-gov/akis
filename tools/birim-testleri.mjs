@@ -10469,7 +10469,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
   const S = __schemaMod;
   for (const [k, n] of [
     ['cover', 12],
-    ['identity', 2],
+    ['identity', 11],
     ['questions', 1],
     ['answers', 2],
     ['limits', 4],
@@ -10486,6 +10486,8 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
   eq('handover paneli physicalItems', /data-col-table="physicalItems"/.test(T.reportPartsEditorHtml(c, 'handoverRecord')), true);
   eq('cover paneli court', /data-part-on="court"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
   eq('cover paneli heading', /data-part-on="heading"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
+  eq('künye paneli dosya no', /data-part-on="fileNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
+  eq('künye paneli rapor no', /data-part-on="reportNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

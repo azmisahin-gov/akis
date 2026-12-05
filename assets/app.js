@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.566';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.566';
-import { HELP_HTML } from './help-content.js?v=2.566';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.566';
-import { COMMANDS, commandById } from './commands.js?v=2.566';
-import { createStorage } from './storage/index.js?v=2.566';
-import { createPlatform } from './platform/index.js?v=2.566';
-import { iconSvg } from './icons.js?v=2.566';
+} from './schema.js?v=2.567';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.567';
+import { HELP_HTML } from './help-content.js?v=2.567';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.567';
+import { COMMANDS, commandById } from './commands.js?v=2.567';
+import { createStorage } from './storage/index.js?v=2.567';
+import { createPlatform } from './platform/index.js?v=2.567';
+import { iconSvg } from './icons.js?v=2.567';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.566';
+const APP_VERSION = '2.567';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3367,32 +3367,37 @@ function reportCoverModel(c) {
 }
 // KÜNYE satırları (v2.431): dosya kimliği tek yerde. Sıra sabittir; boş alan
 // satır üretmez. Üç çıktı (HTML/DOCX/UDF) yalnız bu işlevi çağırır.
-function reportIdentityRows(c) {
+function reportIdentityParts(c) {
   const spec = reportTypeSpec(c && c.reportType);
   const roles = (spec && spec.roles) || {};
   const p = (c && c.parties) || {};
-  const rows = [];
-  const add = (label, value) => {
+  const out = [];
+  const add = (key, label, value) => {
     const v = String(value == null ? '' : value).trim();
-    if (v) rows.push([label, v]);
+    if (v) out.push({ key, label, value: v });
   };
   const court = String((c && c.court) || '').trim();
   const plaintiff = String(p.plaintiff || (c && c.plaintiff) || '').trim();
   const sameParty =
     !!court && !!plaintiff && court.toLocaleLowerCase('tr-TR') === plaintiff.toLocaleLowerCase('tr-TR');
-  add((spec && spec.merci) || 'Mahkeme / merci', court);
-  add((spec && spec.fileNo) || 'Dosya no', c && c.fileNo);
-  add('RAPOR NO', reportNoFor(c));
-  add((spec && spec.subject) || 'Konu', c && c.subject);
-  add((spec && spec.date) || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
+  // SIRA: merci → dosya no (mahkemenin birincil referansı) → rapor no (bilirkişinin
+  // kendi numarası) → konu → tarih → taraflar/vekiller → inceleme tarihi.
+  add('merci', (spec && spec.merci) || 'Mahkeme / merci', court);
+  add('fileNo', (spec && spec.fileNo) || 'Dosya no', c && c.fileNo);
+  add('reportNo', 'RAPOR NO', reportNoFor(c));
+  add('subject', (spec && spec.subject) || 'Konu', c && c.subject);
+  add('date', (spec && spec.date) || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
   // v2.479 — kurum profili: raporun sunulduğu kurum aynı zamanda talebi
   // yapan taraftır. Aynı adı iki satırda yazmak yerine tek satır + açıklama.
-  if (!sameParty) add(roles.plaintiff || 'Taraf', plaintiff);
-  add(roles.plaintiffCounsel || 'Vekil', p.plaintiffCounsel || (c && c.plaintiffCounsel));
-  add(roles.defendant || 'Karşı taraf', p.defendant || (c && c.defendant));
-  add(roles.defendantCounsel || 'Karşı taraf vekili', p.defendantCounsel || (c && c.defendantCounsel));
-  add('İnceleme tarihi', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
-  return rows;
+  if (!sameParty) add('plaintiff', roles.plaintiff || 'Taraf', plaintiff);
+  add('plaintiffCounsel', roles.plaintiffCounsel || 'Vekil', p.plaintiffCounsel || (c && c.plaintiffCounsel));
+  add('defendant', roles.defendant || 'Karşı taraf', p.defendant || (c && c.defendant));
+  add('defendantCounsel', roles.defendantCounsel || 'Karşı taraf vekili', p.defendantCounsel || (c && c.defendantCounsel));
+  add('inspectionDate', 'İnceleme tarihi', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
+  return out;
+}
+function reportIdentityRows(c) {
+  return reportIdentityParts(c).map((p) => [p.label, p.value]);
 }
 function identitySamePartyText(c) {
   if (!c || c.reportType !== 'kurum') return '';
@@ -23663,16 +23668,14 @@ function renderReport() {
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
       const P = (k) => reportPartOn(c, 'identity', k);
-      const rows = reportIdentityRows(c);
+      const parts = reportIdentityParts(c).filter((p) => P(p.key));
       const missing = missingIdentityText(c);
       const sameParty = identitySamePartyText(c);
-      const table = !P('rows')
-        ? ''
-        : rows.length
-          ? `<table class="paper-table cover-fields"><tbody>${rows
-              .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
-              .join('')}</tbody></table>`
-          : '';
+      const table = parts.length
+        ? `<table class="paper-table cover-fields"><tbody>${parts
+            .map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(p.value)}</td></tr>`)
+            .join('')}</tbody></table>`
+        : '';
       const notes = !P('notes')
         ? ''
         : (missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : '') +
@@ -24362,14 +24365,15 @@ function docxXml(c) {
     },
     identity: () => {
       const P = (k) => reportPartOn(c, 'identity', k);
-      const rows = reportIdentityRows(c);
+      const parts = reportIdentityParts(c).filter((p) => P(p.key));
+      const rows = parts.map((p) => [p.label, p.value]);
       const sameParty = identitySamePartyText(c);
       return (
         headingXml(H('identity')) +
         (P('notes') && missingIdentityText(c)
           ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
           : '') +
-        (P('rows') && rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
         (P('notes') && sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
@@ -25181,8 +25185,10 @@ async function udfDocument(opts = {}) {
       el.push(h(H('identity')));
       if (P('notes') && missingIdentityText(c))
         el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
-      const idRows = reportIdentityRows(c);
-      if (P('rows') && idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
+      const idRows = reportIdentityParts(c)
+        .filter((p) => P(p.key))
+        .map((p) => [p.label, p.value]);
+      if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
       const sameParty = identitySamePartyText(c);
       if (P('notes') && sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
@@ -31575,6 +31581,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.567': {
+    title: 'Künye alanları tek tek',
+    body:
+      'Künyedeki her alan artık ayrı açılıp kapatılabilir: mahkeme/merci, dosya no, rapor no, konu, tarih, taraf, vekil, karşı taraf, karşı taraf vekili, inceleme tarihi ve uyarı/notlar. Sıra: merci → dosya no → rapor no → konu → tarih → taraflar/vekiller → inceleme tarihi. Sağdaki “Bölüm ayarları”nda her alanın onay kutusu ve başlığı var; sırası taşınabilir. Üç çıktı aynı alanları kullanır; veri silinmez.'
+  },
   '2.566': {
     title: 'Kapak alanları tek tek',
     body:

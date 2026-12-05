@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.566.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.567.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.567 — Künye alanları tek tek
+
+**KULLANICI NE GÖRECEK:** **Künyedeki her alan artık ayrı açılıp kapatılabilir:** mahkeme/merci, dosya no, rapor no, konu, tarih, taraf, vekil, karşı taraf, karşı taraf vekili, inceleme tarihi ve uyarı/notlar. **Sıra:** merci → **dosya no** → **rapor no** → konu → tarih → taraflar/vekiller → inceleme tarihi. Sağdaki **“Bölüm ayarları”**nda her alanın onay kutusu ve başlığı var; sırası taşınabilir. Üç çıktı aynı alanları kullanır; veri silinmez.
+
+- **Şema:** `REPORT_SECTION_PARTS.identity` (11 alan); `reportIdentityParts` → anahtarlı satırlar.
+- **Neden dosya no önce:** dosya no mahkemenin birincil referansıdır; rapor no bilirkişinin kendi numarasıdır. Bu yüzden dosya no önce gelir.
+- **Test:** birim **3778** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.566 — Kapak alanları tek tek
 
