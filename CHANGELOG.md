@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.598.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.599.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.599 — Grafikte üst üste satırı
+
+**KULLANICI NE GÖRECEK:** Konuşmacı–metin zaman grafiğinde üst üste konuşma artık ayrı bir **“Üst üste”** satırında **S1+S2** olarak yazılır; altında **“Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).”** özeti bulunur. Böylece renk gösteren veya göstermeyen her görüntüleyicide (UDF dâhil) çakışma okunur. Üst üste yoksa satır çizilmez. HTML, DOCX ve UDF aynı metni taşır.
+
+- **Neden resim/SVG değil:** UDF şablonunda görsel/resim öğesi yoktur (yalnız metin, tablo, hücre dolgusu). Bu yüzden çakışma, renkten bağımsız **metinle** gösterilir.
+- **Yer:** Grafik tablosunun son satırı + tablonun altındaki özet.
+- **Test:** birim 3878/597; rapor tutarlılık Senaryo 112 (üç çıktı + üst üste hücresi); akış 78/78; denetimler 0.
 
 ## v2.598 — UDF'te konuşmacı grafiği görünürlüğü
 

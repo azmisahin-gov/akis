@@ -10631,6 +10631,11 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
     const go = T.speakerTimelineModel(o);
     eq('çakışan dilim iki konuşmacı', go.slices[1].speakers, [0, 1]);
     eq('çakışan dilimde iki satır dolu', !!go.fills[0][2] && !!go.fills[1][2], true);
+    eq('üst üste satırı eklendi', go.rows.length, 3);
+    eq('üst üste satır etiketi', go.rows[2][0], 'Üst üste');
+    eq('üst üste hücre metni', go.rows[2][2], 'S1+S2');
+    eq('üst üste özeti', go.overlapText, 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).');
+    eq('çakışma yoksa üst üste satırı yok', g.rows.length, 2);
 
     const gl = T.speakerTimelineModel({ ...m, duration: 3600 });
     eq('uzun kayıt ölçeklendi', gl.scaled, true);

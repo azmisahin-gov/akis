@@ -51,6 +51,9 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - **v2.598 düzeltmesi:** UDF’te tablo vardı ama hücreler boştu; renk göstermeyen
   görüntüleyicide “boş tablo” görünüyordu. Artık dolu hücrelerde S1/S2 kodu,
   tam çerçeve ve “Konuşmacı blokları” özeti vardır. HTML/DOCX/UDF metni aynıdır.
+- **v2.599 eklemesi:** Üst üste konuşma ayrı “Üst üste” satırında S1+S2
+  olarak yazılır; altında “Üst üste aralıkları” özeti bulunur. UDF şablonunda
+  görsel/resim öğesi yoktur; bu yüzden çakışma renkten bağımsız metinle gösterilir.
 
 ## Kabul ölçütleri
 

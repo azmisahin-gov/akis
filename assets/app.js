@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.598';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.598';
-import { HELP_HTML } from './help-content.js?v=2.598';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.598';
-import { COMMANDS, commandById } from './commands.js?v=2.598';
-import { createStorage } from './storage/index.js?v=2.598';
-import { createPlatform } from './platform/index.js?v=2.598';
-import { iconSvg } from './icons.js?v=2.598';
+} from './schema.js?v=2.599';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.599';
+import { HELP_HTML } from './help-content.js?v=2.599';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.599';
+import { COMMANDS, commandById } from './commands.js?v=2.599';
+import { createStorage } from './storage/index.js?v=2.599';
+import { createPlatform } from './platform/index.js?v=2.599';
+import { iconSvg } from './icons.js?v=2.599';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.598';
+const APP_VERSION = '2.599';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -563,6 +563,8 @@ Object.assign(REPORT_TEXT, {
   speakerGraphColumn: 'Konuşmacı',
   speakerGraphAxis: 'Zaman ekseni: {start} – {end} · her sütun {step} sn.',
   speakerGraphRuns: 'Konuşmacı blokları: {list}.',
+  speakerGraphOverlapRow: 'Üst üste',
+  speakerGraphOverlap: 'Üst üste aralıkları: {list}.',
   speakerGraphNote:
     'Konuşmacı etiketleri uzman tarafından verilmiştir; kimlik tespiti değildir. Grafik, etiketli bölümlerin zaman içindeki dağılımını gösterir. Aynı sütunda iki satır doluysa o aralıkta üst üste konuşma vardır.',
   speakerGraphScaled: 'Kayıt uzun olduğu için grafik {step} saniyelik dilimlere ölçeklendi.',
@@ -13889,7 +13891,45 @@ function speakerTimelineModel(m, opts = {}) {
     .map((r) => `${r.code ? r.code + ' · ' : ''}${r.name} ${shortClock(timecode(r.start))}–${shortClock(timecode(r.end))}`)
     .join(' · ');
   const runsText = REPORT_TEXT.speakerGraphRuns.replace('{list}', runList);
-  return { ok: true, step, scaled, duration, count, slices, speakers, headers, rows, fills, unassigned, axis, runs, runsText };
+  // ÜST ÜSTE: aynı dilimde iki veya daha fazla konuşmacı. Renk göstermeyen
+  // görüntüleyicide de okunsun diye ayrı satır ve "S1+S2" metni verilir.
+  const overlapRuns = [];
+  let ovStart = null;
+  for (let i = 0; i <= count; i++) {
+    const on = i < count && slices[i].speakers.length > 1;
+    if (on && ovStart === null) ovStart = i;
+    if (!on && ovStart !== null) {
+      const codes = [];
+      for (let j = ovStart; j < i; j++)
+        for (const ri of slices[j].speakers) {
+          const c = speakers[ri].code || '';
+          if (c && !codes.includes(c)) codes.push(c);
+        }
+      overlapRuns.push({ start: slices[ovStart].start, end: slices[i - 1].end, codes });
+      ovStart = null;
+    }
+  }
+  const overlapText = overlapRuns.length
+    ? REPORT_TEXT.speakerGraphOverlap.replace(
+        '{list}',
+        overlapRuns
+          .map((r) => `${shortClock(timecode(r.start))}–${shortClock(timecode(r.end))} (${r.codes.join('+')})`)
+          .join(' · ')
+      )
+    : '';
+  if (overlapRuns.length) {
+    const row = [REPORT_TEXT.speakerGraphOverlapRow];
+    const fill = [null];
+    for (let i = 0; i < count; i++) {
+      const sp = slices[i].speakers;
+      const on = sp.length > 1;
+      row.push(on ? sp.map((ri) => speakers[ri].code || '').filter(Boolean).join('+') : '');
+      fill.push(on ? 'C0392B' : null);
+    }
+    rows.push(row);
+    fills.push(fill);
+  }
+  return { ok: true, step, scaled, duration, count, slices, speakers, headers, rows, fills, unassigned, axis, runs, runsText, overlapRuns, overlapText };
 }
 function speakerGraphHtml(m) {
   const g = speakerTimelineModel(m);
@@ -13914,6 +13954,7 @@ function speakerGraphHtml(m) {
     `<p class="paper-muted">${esc(g.axis)}</p>` +
     `<table class="paper-table spk-graph"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>` +
     `<p class="paper-muted">${esc(g.runsText)}</p>` +
+    (g.overlapText ? `<p class="paper-muted">${esc(g.overlapText)}</p>` : '') +
     (g.scaled ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)))}</p>` : '') +
     (g.unassigned ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)))}</p>` : '')
   );
@@ -13930,6 +13971,7 @@ function speakerGraphDocx(m) {
     wP(g.axis, { color: '74869A', size: 16, italic: true, keepLines: true }) +
     wTable(rows, { widths, header: true, fills, keepTogether: true }) +
     wP(g.runsText, { color: '74869A', size: 16, italic: true, keepLines: true }) +
+    (g.overlapText ? wP(g.overlapText, { color: '74869A', size: 16, italic: true, keepLines: true }) : '') +
     (g.scaled ? wP(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)), { color: '74869A', size: 16, italic: true, keepLines: true }) : '') +
     (g.unassigned ? wP(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)), { color: '74869A', size: 16, italic: true, keepLines: true }) : '')
   );
@@ -26375,6 +26417,7 @@ async function udfDocument(opts = {}) {
               const widths = [170, ...Array(g.count).fill(Math.max(1, Math.floor(340 / g.count)))];
               el.push(table(rows, widths, { header: true, fills, grid: true }));
               el.push(paragraph(g.runsText, { size: 9, italic: true, color: 'muted', after: 4 }));
+              if (g.overlapText) el.push(paragraph(g.overlapText, { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.scaled)
                 el.push(paragraph(REPORT_TEXT.speakerGraphScaled.replace('{step}', String(g.step)), { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.unassigned)
@@ -32615,6 +32658,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.599': {
+    title: 'Grafikte üst üste satırı',
+    body:
+      'Konuşmacı–metin zaman grafiğinde üst üste konuşma artık ayrı bir “Üst üste” satırında S1+S2 olarak yazılır; altında “Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).” özeti bulunur. Böylece renk gösteren veya göstermeyen her görüntüleyicide (UDF dâhil) çakışma okunur. Üst üste yoksa satır çizilmez. HTML, DOCX ve UDF aynı metni taşır.'
+  },
   '2.598': {
     title: 'UDF’te konuşmacı grafiği görünürlüğü',
     body:

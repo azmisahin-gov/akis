@@ -3837,5 +3837,39 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
 }
 
+
+// Senaryo 112 (v2.599): ÜST ÜSTE — ayrı satır ve metin (renk gerekmez).
+{
+  console.log('\n[Senaryo 112] grafikte üst üste satırı (v2.599)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    materials: [
+      {
+        id: 'om1', name: 'ustuste.wav', type: 'audio/wav', size: 1, duration: 15,
+        speakers: [
+          { id: 'op1', name: 'Ali', code: 'S1' },
+          { id: 'op2', name: 'Veli', code: 'S2' }
+        ],
+        segments: [
+          { id: 'os1', start: '00:00:00.000', end: '00:00:10.000', speaker: 'Ali', speakerId: 'op1', text: 'bir' },
+          { id: 'os2', start: '00:00:05.000', end: '00:00:15.000', speaker: 'Veli', speakerId: 'op2', text: 'iki' }
+        ],
+        log: []
+      }
+    ],
+    report: { parts: { findings: { timeline: true } } }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('üst üste satırı', REPORT_TEXT.speakerGraphOverlapRow, H, U, D);
+  checkShared('üst üste hücre metni', 'S1+S2', H, U, D);
+  checkShared('üst üste özeti', 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).', H, U, D);
+  const HR = htmlRaw(c), DR = await docxRaw(c), UR = await udfRaw(c);
+  const redHtml = (HR.match(/background:#C0392B/gi) || []).length;
+  const redDocx = (DR.match(/w:fill="C0392B"/g) || []).length;
+  const redUdf = (UR.match(/fillColor="-4179669"/g) || []).length;
+  check('üst üste hücresi üç çıktıda aynı', redHtml === 1 && redHtml === redDocx && redDocx === redUdf, `H:${redHtml} D:${redDocx} U:${redUdf}`);
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
