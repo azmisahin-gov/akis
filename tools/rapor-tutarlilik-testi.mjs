@@ -68,7 +68,7 @@ if (/^\s*import\s/m.test(code)) {
   process.exit(1);
 }
 code += `\n;globalThis.__api={ setCase(c){appState.cases=[c];appState.activeCaseId=c.id;},`
-  + ` makeUdf, makeDocx, renderReport, letterPaperHtml, letterModel, annexDocumentCase, REPORT_TEXT, REPORT_TYPES, LEVELS_SCHEMA, physicalTutanakCase, buildDocumentsZip, APP_VERSION };\n`;
+  + ` makeUdf, makeDocx, renderReport, letterPaperHtml, letterModel, annexDocumentCase, REPORT_TEXT, REPORT_TYPES, LEVELS_SCHEMA, physicalTutanakCase, buildDocumentsZip, udfCombinedBlob, APP_VERSION };\n`;
 
 const downloads = [];
 // Gerçek şema modülünü sandbox'a ver: app.js içindeki import bloğu buradan
@@ -115,7 +115,7 @@ vm.runInContext(code, sandbox, { filename: 'app.js' });
 sandbox.downloadBlob = (blob, name) => downloads.push({ blob, name });
 sandbox.showToast = noop;
 
-const { setCase, makeUdf, makeDocx, renderReport, letterPaperHtml, letterModel, annexDocumentCase, REPORT_TEXT, REPORT_TYPES, LEVELS_SCHEMA, physicalTutanakCase: T_physicalTutanakCase, buildDocumentsZip, APP_VERSION } = sandbox.__api;
+const { setCase, makeUdf, makeDocx, renderReport, letterPaperHtml, letterModel, annexDocumentCase, REPORT_TEXT, REPORT_TYPES, LEVELS_SCHEMA, physicalTutanakCase: T_physicalTutanakCase, buildDocumentsZip, udfCombinedBlob, APP_VERSION } = sandbox.__api;
 // Bölüm başlıkları TEK KAYNAK: şema. Testte sabit başlık kopyası tutulmaz.
 const SEC_TITLE = Object.fromEntries(__schemaMod.REPORT_SECTION_DEFS.map((d) => [d.key, d.title]));
 
@@ -3760,6 +3760,20 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const HS = htmlText(noSha), US = await udfText(noSha), DS = await docxText(noSha);
   check('mükerrer SHA sütunu kapatılınca hash yok', !(HS + US + DS).includes(sha), '');
+}
+
+// Senaryo 110 (v2.579): ÜST YAZI + TAM RAPOR tek UDF.
+{
+  console.log('\n[Senaryo 110] birleşik UDF (v2.579)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({ ...baseCase(), materials: [] });
+  const out = await udfCombinedBlob(c);
+  const zip = await JSZip.loadAsync(Buffer.from(await out.blob.arrayBuffer()));
+  const xml = await zip.file('content.xml').async('string');
+  check('birleşik UDF üst yazı', out.text.includes('ANTALYA 4. ASLİYE HUKUK MAHKEMESİ'), true);
+  check('birleşik UDF rapor', out.text.includes('KÜNYE'), true);
+  check('birleşik UDF sayfa kırı', /<page-break>/.test(xml), true);
+  check('birleşik UDF rapor offset', /startOffset="\d+"/.test(xml), true);
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.578';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.578';
-import { HELP_HTML } from './help-content.js?v=2.578';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.578';
-import { COMMANDS, commandById } from './commands.js?v=2.578';
-import { createStorage } from './storage/index.js?v=2.578';
-import { createPlatform } from './platform/index.js?v=2.578';
-import { iconSvg } from './icons.js?v=2.578';
+} from './schema.js?v=2.579';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.579';
+import { HELP_HTML } from './help-content.js?v=2.579';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.579';
+import { COMMANDS, commandById } from './commands.js?v=2.579';
+import { createStorage } from './storage/index.js?v=2.579';
+import { createPlatform } from './platform/index.js?v=2.579';
+import { iconSvg } from './icons.js?v=2.579';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.578';
+const APP_VERSION = '2.579';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25255,6 +25255,54 @@ function fullReportFileName(c, ext) {
   const reportNo = safeName(reportNoFor(c) || '');
   return `Tam_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.${ext}`;
 }
+// v2.579 — ÜST YAZI + TAM RAPOR tek UDF. İki UDF'in content.xml'i birleştirilir;
+// rapor elemanlarının startOffset değerleri üst yazı metni kadar kaydırılır.
+function udfXmlParts(xml) {
+  const s = String(xml || '');
+  const content = s.match(/<content><!\[CDATA\[([\s\S]*?)\]\]><\/content>/);
+  const properties = s.match(/<properties>[\s\S]*?<\/properties>/);
+  const elements = s.match(/<elements[^>]*>([\s\S]*)<\/elements>/);
+  const styles = s.match(/<styles>[\s\S]*?<\/styles>/);
+  const formatId = s.match(/format_id="([^"]+)"/);
+  const resolver = s.match(/resolver="([^"]+)"/);
+  if (!content || !properties || !elements || !styles) throw new Error('UDF XML yapısı okunamadı.');
+  return {
+    text: content[1],
+    properties: properties[0],
+    elements: elements[1],
+    styles: styles[0],
+    formatId: formatId ? formatId[1] : '1.8',
+    resolver: resolver ? resolver[1] : 'hvl-default'
+  };
+}
+async function udfCombinedBlob(c) {
+  const letter = await udfDocument({ case: c, letter: true });
+  const report = await udfDocument({ case: fullReportCase(c) });
+  const lz = await JSZip.loadAsync(await letter.blob.arrayBuffer());
+  const rz = await JSZip.loadAsync(await report.blob.arrayBuffer());
+  const L = udfXmlParts(await lz.file('content.xml').async('string'));
+  const R = udfXmlParts(await rz.file('content.xml').async('string'));
+  const prefix = L.text.endsWith('\n') ? L.text : L.text + '\n';
+  const shift = [...prefix].length;
+  const reportElements = R.elements.replace(/startOffset="(\d+)"/g, (_, n) => `startOffset="${Number(n) + shift}"`);
+  const pb = `<page-break><paragraph><content startOffset="${shift}" length="0" family="Times New Roman" size="11" underline="false" /></paragraph></page-break>`;
+  const xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<template format_id="${R.formatId}">\n<content><![CDATA[${udfCdata(prefix + R.text)}]]></content>${R.properties}\n<elements resolver="${R.resolver}">${L.elements}${pb}${reportElements}</elements>${R.styles}\n</template>`;
+  const parsed = new DOMParser().parseFromString(xml, 'application/xml');
+  if (parsed.querySelector('parsererror')) throw new Error('Birleşik UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı.');
+  const zip = new JSZip();
+  zip.file('content.xml', xml);
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', compressionOptions: { level: 6 } });
+  return { blob, text: prefix + R.text };
+}
+async function makeCombinedUdf() {
+  const c = currentCase();
+  if (!c) return;
+  const out = await udfCombinedBlob(c);
+  const fileNo = safeName((c && c.fileNo) || 'Dosya');
+  const reportNo = safeName(reportNoFor(c) || '');
+  downloadBlob(out.blob, `UstYazi_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.udf`);
+  showToast('Üst yazı + rapor UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin.');
+}
 async function makeCombinedDocx() {
   const c = currentCase();
   if (!c) return;
@@ -29648,6 +29696,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#downloadUdfBtn').addEventListener('click', guardExport(() => makeUdf()));
   $('#downloadFullUdfBtn')?.addEventListener('click', guardExport(() => makeFullReport('udf')));
   $('#downloadFullDocxBtn')?.addEventListener('click', guardExport(() => makeFullReport('docx')));
+  $('#downloadCombinedUdfBtn')?.addEventListener('click', guardExport(() => makeCombinedUdf()));
   $('#downloadCombinedDocxBtn')?.addEventListener('click', guardExport(() => makeCombinedDocx()));
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
@@ -31901,6 +31950,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.579': {
+    title: 'Üst yazı + rapor tek UDF',
+    body:
+      'Rapor → ⋯ Diğer menüsüne “Üst yazı + rapor (tek UDF)” eklendi. Üst yazı ile bütün rapor bölümlerini tek UYAP belgesinde birleştirir; araya sayfa kırılması koyar. Rapor bölümlerinin metin konumları üst yazı metni kadar kaydırılır; UDF yapısı yazılmadan önce doğrulanır. UYAP’a ayrı ek yükleme gerekiyorsa bu dosya yerine ayrı belge setini kullanın.'
+  },
   '2.578': {
     title: 'Üst yazı + rapor tek DOCX',
     body:

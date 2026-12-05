@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.578.**
+yazılır. **Güncel sürüm: v2.579.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.578):** **v2.517–v2.577** tamamlandı; **v2.578 Üst yazı + rapor tek DOCX** (2026-12-05):
+> **DURUM (mevcut v2.579):** **v2.517–v2.578** tamamlandı; **v2.579 Üst yazı + rapor tek UDF** (2026-12-05):
+> İki UDF content.xml birleşir; offset kaydırılır.
+> **v2.578 Üst yazı + rapor tek DOCX** (2026-12-05):
 > Üst yazı + tam rapor tek Word; UDF birleşik yok.
 > **v2.577 Tam rapor tek dosya** (2026-12-05):
 > Tüm bölümler tek UDF/DOCX; üst yazı hariç.
@@ -41,6 +43,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.579 — Üst yazı + rapor tek UDF (TAMAMLANDI)
+- **UDF:** content.xml birleşimi, startOffset kaydırma, page-break.
+- **Buton:** ⋯ Diğer → Üst yazı + rapor (tek UDF).
+- **Test:** rapor senaryo 110.
 
 ## v2.578 — Üst yazı + rapor tek DOCX (TAMAMLANDI)
 - **Çıktı:** Üst yazı + tam rapor tek DOCX; sayfa kırı.
