@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.588.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.589.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.589 — Kanal bazlı dalga formu ve ikon düğmeler
+
+**KULLANICI NE GÖRECEK:** Stereo kayıtta **“Kanallar”** düğmesi dalga formunu sol/sağ iki şerit olarak gösterir; sol üstte, sağ altta çizilir. Bölüm sınırları iki şeritte de görünür. **“Otomatik geçiş”** ve **“Canlı vurgu”** düğmeleri artık ikon; anlamları ipucu ve ekran okuyucu etiketinde. Böylece detayın üst şeridi daha az yer kaplar. Seçim yalnız görünümü değiştirir; veri değişmez.
+
+- **Dalga:** `computeChannelPeaks` + `drawWaveSplit`; L/R ayrı.
+- **İkon:** `icon-only`; `arrowDown` ve `review`.
 
 ## v2.588 — Dar ekranda kanal seçimi açılır liste
 

@@ -2,7 +2,7 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.588.**
+yazılır. **Güncel sürüm: v2.589.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
@@ -51,6 +51,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.589 — Kanal bazlı dalga formu ve ikon düğmeler (TAMAMLANDI)
+- **Dalga:** L/R iki şerit; bölüm sınırları.
+- **İkon:** Otomatik geçiş / canlı vurgu.
 
 ## v2.588 — Dar ekranda kanal seçimi açılır liste (TAMAMLANDI)
 - **UI:** ≤900 px açılır liste; geniş ekran düğmeler.

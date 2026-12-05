@@ -1,10 +1,15 @@
-# Özellikler (v2.588 — mevcut durum)
+# Özellikler (v2.589 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kanal bazlı dalga formu ve ikon düğmeler (v2.589)
+- **Dalga:** Stereo “Kanallar” düğmesi L/R iki şerit.
+- **İkon:** Otomatik geçiş ve canlı vurgu.
+- **Sınır:** Yalnız görünüm; veri değişmez.
 
 ## Dar ekranda kanal seçimi açılır liste (v2.588)
 - **UI:** ≤900 px “Kanal” açılır listesi.
