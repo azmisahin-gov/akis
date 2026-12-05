@@ -9507,10 +9507,13 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527)');
   eq('dolu birincilde kopya silinmez', cm.materials.length, 2);
   eq('korunan kopya bağlanır', d3.duplicateOf, 'p1');
 
+  const dup = T.duplicateReportModel(c);
+  eq('mükerrer modeli satır taşır', dup.rows.some((row) => /SHA-256/.test(row[3])), true);
   const inv = T.recordSectionDefs(c).fileInventory;
+  eq('envanter kayıt bloğu mükerreri tekrar etmez', inv.kind === 'table' || inv.kind === 'para', true);
   eq(
-    'envanter bölümü mükerrer tablosunu taşır',
-    inv.kind === 'blocks' && inv.blocks.some((b) => b.kind === 'table' && b.rows.some((row) => /SHA-256/.test(row[3]))),
+    'mükerrer parçası tanımlı',
+    __schemaMod.REPORT_SECTION_PARTS.fileInventory.some((p) => p.key === 'duplicates' && p.table === 'duplicates'),
     true
   );
 }
@@ -9681,7 +9684,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('kapsam: diğer 1', sc.other, 1);
   eq('kapsam: toplam 4', sc.total, 4);
   const un = T.unexaminedRows(c);
-  eq('incelenmeyen: video satırı', un.some((r) => r[0] === 'b.mp4' && /Yalnız ses/.test(r[2])), true);
+  eq('incelenmeyen: video satırı takma adlı', un.some((r) => r[0] === 'KAYIT-02' && /Yalnız ses/.test(r[2])), true);
   eq('incelenmeyen: resim satırı', un.some((r) => r[0] === 'kare1.jpg' && r[2] === 'İncelenmedi'), true);
   eq('incelenmeyen: diğer satırı', un.some((r) => r[0] === 'not.txt' && /Ses kaydı değil/.test(r[3])), true);
   eq('incelenmeyen: ses satırı yok', un.some((r) => r[0] === 'a.wav'), false);
@@ -10359,7 +10362,7 @@ console.log('\n[239] Bölüm ayarları ve sütun çipleri (v2.557)');
 console.log('\n[240] Envanter parçaları (v2.559)');
 {
   const S = __schemaMod;
-  eq('envanter parça sayısı', S.REPORT_SECTION_PARTS.fileInventory.length, 6);
+  eq('envanter parça sayısı', S.REPORT_SECTION_PARTS.fileInventory.length, 7);
   const c = T.emptyCaseForTest({ id: 'inv559' });
   eq('envanter parçaları varsayılan açık', T.reportPartOn(c, 'fileInventory', 'tree'), true);
   c.report = { ...(c.report || {}), parts: { fileInventory: { tree: false } } };

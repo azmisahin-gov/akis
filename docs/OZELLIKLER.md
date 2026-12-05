@@ -1,10 +1,16 @@
-# Özellikler (v2.569 — mevcut durum)
+# Özellikler (v2.570 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Envanterde takma ad birliği ve mükerrer parçası (v2.570)
+- **Takma ad:** Envanter ağacı, dosya tablosu, incelenmeyen dosyalar ve mükerrer tablosu aynı `KAYIT-xx` kuralını kullanır; ses dışı dosyalar özgün adıyla kalır.
+- **Mükerrer:** Ayrı parça (`duplicates`); sütunlar dosya/eşleşen kayıt/SHA-256/dayanak olarak seçilebilir.
+- **Eşleme:** Özgün adlar raporda yok; eşleme delil paketi manifestinde.
+- **Test:** rapor senaryo 109; birim envanter/mükerrer testleri.
 
 ## Görevlendirme metni ve paragraflar (v2.569)
 - **Alt başlık:** “Görevlendirme” başlığı altında cümle “01.01.2026 tarihli yazı ile yapılmıştır.”; başlık sözcüğü tekrarlanmaz.

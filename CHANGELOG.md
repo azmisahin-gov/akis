@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.569.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.570.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.570 — Envanterde takma ad birliği ve mükerrer parçası
+
+**KULLANICI NE GÖRECEK:** Dosya envanterinde takma ad artık her yerde aynı kurala uyar: **ses ve video kayıtları KAYIT-01, KAYIT-02…** olarak yazılır; **“İncelenmeyen dosyalar”** tablosundaki video satırı ve **“Mükerrer kayıtlar”** tablosundaki kopya da KAYIT-xx gösterir. Ses dışı dosyalar (PDF, DOC, resim) özgün adıyla kalır. **Mükerrer tablosu artık ayrı bir parçadır:** Bölüm ayarlarından kapatılabilir, sütunları (dosya, eşleşen kayıt, SHA-256, dayanak) tek tek seçilebilir. Özgün dosya adları rapora sızmaz; eşleme delil paketi manifestinde tutulur. Veri, hesaplar ve diğer bölümler değişmez.
+
+- **Takma ad:** `inventoryDisplayName` disk dosyası, materyal ve mükerrer satırı için tek kural; `unexaminedRows` ve `duplicateReportModel` aynı işlevi kullanır.
+- **Mükerrer parçası:** `REPORT_SECTION_PARTS.fileInventory` → `duplicates`; `REPORT_COLUMN_TABLES.duplicates` ve ağırlıkları eklendi. Eski `recordSectionDefs` mükerrer tablosunu tekrar basmaz.
+- **Test:** rapor senaryo 109; birim envanter/mükerrer testleri güncellendi.
 
 ## v2.569 — Görevlendirme metni ve paragraflar
 

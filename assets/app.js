@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.569';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.569';
-import { HELP_HTML } from './help-content.js?v=2.569';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.569';
-import { COMMANDS, commandById } from './commands.js?v=2.569';
-import { createStorage } from './storage/index.js?v=2.569';
-import { createPlatform } from './platform/index.js?v=2.569';
-import { iconSvg } from './icons.js?v=2.569';
+} from './schema.js?v=2.570';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.570';
+import { HELP_HTML } from './help-content.js?v=2.570';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.570';
+import { COMMANDS, commandById } from './commands.js?v=2.570';
+import { createStorage } from './storage/index.js?v=2.570';
+import { createPlatform } from './platform/index.js?v=2.570';
+import { iconSvg } from './icons.js?v=2.570';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.569';
+const APP_VERSION = '2.570';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14420,17 +14420,19 @@ function unexaminedRows(c) {
     for (const f of (d && d.files) || []) {
       const name = String((f && f.name) || '');
       if (name) names.add(name);
+      const shown = inventoryDisplayName(c, f);
       if (isVideoFileName(name) || (f && f.role === 'video')) {
-        push(name, 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
+        push(shown, 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
       } else if (!isMediaFileName(name)) {
-        if (isImageFileName(name)) push(name, 'Resim', 'İncelenmedi', '56.12 kapsamı dışı');
-        else push(name, 'Diğer', 'İncelenmedi', 'Ses kaydı değil');
+        if (isImageFileName(name)) push(shown, 'Resim', 'İncelenmedi', '56.12 kapsamı dışı');
+        else push(shown, 'Diğer', 'İncelenmedi', 'Ses kaydı değil');
       }
     }
   }
   for (const m of mats) {
     if (!m || names.has(String(m.name || ''))) continue;
-    if (isVideoMaterial(m)) push(m.name, 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
+    if (isVideoMaterial(m))
+      push(inventoryDisplayName(c, m), 'Video', 'Yalnız ses kanalı incelendi', 'Görüntü incelemesi 56.12 kapsamı dışı');
   }
   return rows;
 }
@@ -15264,6 +15266,16 @@ function duplicateReportModel(c) {
     if (!groups.has(h)) groups.set(h, []);
     groups.get(h).push(m);
   }
+  // v2.570 — Mükerrer satırı da takma ad kuralına uyar. Pakette atlanan
+  // kopyanın materyal kaydı yoksa birincil kaydın adı + "(kopya)" yazılır;
+  // özgün dosya adı rapora sızmaz (eşleme paket manifestindedir).
+  const dupName = (raw, primary) => {
+    const name = String(raw || '').trim();
+    const mapped = reportRecordNameByText(c, name);
+    if (!reportRecordAliases(c) || (mapped && mapped !== name)) return mapped || '—';
+    const p = reportRecordName(c, primary);
+    return p && p !== '—' ? `${p} (kopya)` : 'Kopya';
+  };
   for (const [h, list] of groups) {
     if (list.length < 2) continue;
     const primary = pickDuplicatePrimary(list);
@@ -15275,7 +15287,7 @@ function duplicateReportModel(c) {
   for (const m of mats) {
     for (const d of (m && m.duplicates) || []) {
       rows.push([
-        String(d.name || '—'),
+        dupName(d.name, m),
         reportRecordName(c, m),
         String(d.sha256 || m.sha256 || '—'),
         'Delil paketinde aynı SHA-256; yeni kayıt açılmadı'
@@ -20612,13 +20624,16 @@ function inventoryTreeLines(node, depth, out, nameOf, prefixes) {
 // SES dosyası raporda TAKMA ADLA görünür (v2.406 gizlilik kuralı). Ses dışı
 // dosyalar dizin yapısını korumak için adıyla yazılır.
 function inventoryDisplayName(c, f) {
-  const name = String((f && f.base) || '');
+  const name = String((f && (f.base || f.name || f.fileName)) || '');
   if (!name) return '';
   // Materyal bağı varsa TAKMA AD oradan gelir; video konteynerleri de ses
   // materyali sayıldığı için `role` tek başına yeterli değildir (v2.421).
-  const mat = ((c && c.materials) || []).find((m) => m && m.id === (f && f.materialId));
+  // v2.570 — Disk dosyası, materyal nesnesi ve mükerrer satırı AYNI kuralı
+  // kullanır; aynı raporda bir yerde KAYIT-xx, başka yerde özgün ad olmaz.
+  const mat = ((c && c.materials) || []).find((m) => m && m.id === (f && (f.materialId || f.id)));
   if (mat) return reportRecordName(c, mat);
-  if (f && (f.role === 'audio' || f.role === 'video')) return reportRecordNameByText(c, name);
+  if (f && (f.role === 'audio' || f.role === 'video' || isMediaFileName(name)))
+    return reportRecordNameByText(c, name);
   return name;
 }
 // Dijital ortamın bağlı kayıtları: dosya bağları + edinim kaydı (diskId).
@@ -21189,7 +21204,6 @@ function recordSectionDefs(c) {
   }
   // Envanter ANA envanter tablosuyla AYNI sütun seçimini kullanır.
   const invT = reportTableColumns(c, 'inventory', REPORT_TEXT.inventoryHeaders, inventoryRows(c));
-  const dup = duplicateReportModel(c);
   const defs = {
     // EK-1 (v2.330): FİZİKÎ dosya teslim ve iade tutanağı. Kaynak artık ses
     // kaydı kökeni DEĞİL, `case.physicalFile` kaydıdır (iki kavram karışmaz).
@@ -21205,16 +21219,9 @@ function recordSectionDefs(c) {
         : invT.rows.length
           ? { kind: 'table', header: true, headers: invT.headers, rows: invT.rows, widths: invT.widths }
           : { kind: 'para', text: REPORT_TEXT.annexNoInventory };
-      if (!dup.rows.length) return base;
-      return {
-        kind: 'blocks',
-        blocks: [
-          base,
-          { kind: 'para', text: dup.heading },
-          { kind: 'table', header: true, headers: dup.headers, rows: dup.rows, widths: dup.widths },
-          { kind: 'para', text: dup.note }
-        ]
-      };
+      // v2.570 — Mükerrer tablosu artık ayrı parça (`duplicates`); burada
+      // tekrar eklenmez. Böylece aç/kapat ve sütun seçimi yapılabilir.
+      return base;
     })(),
     custodyLog: logRows.length
       ? { kind: 'table', header: true, columns: 'custodyLog', headers: ['KAYIT', 'ZAMAN', 'OLAY', 'AYRINTI'], rows: logRows }
@@ -21297,6 +21304,16 @@ function fileInventoryPartHtml(c, key) {
     );
   }
   if (key === 'records') return recordBlockHtml(c, 'fileInventory');
+  if (key === 'duplicates') {
+    const dup = duplicateReportModel(c);
+    if (!dup.rows.length) return '';
+    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
+    return (
+      `<p class="paper-muted"><b>${esc(dup.heading)}</b></p>` +
+      (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t)) +
+      `<p class="paper-muted">${esc(dup.note)}</p>`
+    );
+  }
   if (key === 'notes') return `<p class="paper-muted">${esc(REPORT_TEXT.inventoryNote + videoNoteSuffix(c))}</p>`;
   return '';
 }
@@ -21350,6 +21367,18 @@ function fileInventoryPartXml(c, key) {
     );
   }
   if (key === 'records') return recordBlockXml(c, 'fileInventory', { noteAfter: true });
+  if (key === 'duplicates') {
+    const dup = duplicateReportModel(c);
+    if (!dup.rows.length) return '';
+    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
+    return (
+      wP(dup.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      (t.empty
+        ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+        : wTable([t.headers, ...t.rows], { header: true, widths: t.widths })) +
+      wP(dup.note, { color: '74869A', size: 17, italic: true, keepLines: true })
+    );
+  }
   if (key === 'notes')
     return wP(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { color: '74869A', size: 17, italic: true, keepLines: true });
   return '';
@@ -21409,6 +21438,15 @@ function fileInventoryPartUdf(c, key, el, H) {
     return;
   }
   if (key === 'records') recordBlockUdf(c, 'fileInventory', el, H);
+  if (key === 'duplicates') {
+    const dup = duplicateReportModel(c);
+    if (!dup.rows.length) return;
+    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
+    el.push(paragraph(dup.heading, { size: 9, bold: true, color: 'mid', before: 5, after: 3 }));
+    if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+    else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    el.push(paragraph(dup.note, { size: 9, italic: true, color: 'muted', after: 7 }));
+  }
   if (key === 'notes')
     el.push(paragraph(REPORT_TEXT.inventoryNote + videoNoteSuffix(c), { size: 9, italic: true, color: 'muted', after: 7 }));
 }
@@ -31606,6 +31644,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.570': {
+    title: 'Envanterde takma ad birliği',
+    body:
+      'Dosya envanterinde takma ad artık her yerde aynı kurala uyar: ses ve video kayıtları KAYIT-01, KAYIT-02… olarak yazılır; “İncelenmeyen dosyalar” tablosundaki video satırı ve “Mükerrer kayıtlar” tablosundaki kopya da KAYIT-xx gösterir. Ses dışı dosyalar (PDF, DOC, resim) özgün adıyla kalır. Mükerrer tablosu artık ayrı bir parçadır: Bölüm ayarlarından kapatılabilir, sütunları (dosya, eşleşen kayıt, SHA-256, dayanak) tek tek seçilebilir. Özgün dosya adları rapora sızmaz; eşleme delil paketi manifestinde tutulur. Veri, hesaplar ve diğer bölümler değişmez.'
+  },
   '2.569': {
     title: 'Görevlendirme metni ve paragraflar',
     body:

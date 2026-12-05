@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.569.**
+yazılır. **Güncel sürüm: v2.570.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.569):** **v2.517–v2.568** tamamlandı; **v2.569 Görevlendirme metni ve paragraflar** (2026-12-05):
+> **DURUM (mevcut v2.570):** **v2.517–v2.569** tamamlandı; **v2.570 Envanterde takma ad birliği ve mükerrer parçası** (2026-12-05):
+> Ses/video her yerde KAYIT-xx; mükerrer tablosu ayrı parça ve sütunlu.
+> **v2.569 Görevlendirme metni ve paragraflar** (2026-12-05):
 > Alt başlıkta “Görevlendirme” tekrarı kalktı; çok paragraflı metin üç çıktıda korunuyor; “Kapsam yorumu” → “Kapsam değerlendirmesi”.
 > **v2.568 Kapak hizası ve UDF tablo çerçevesi** (2026-12-05):
 > Kapak bilgi satırları HTML'de de ortalı; UDF tablo çerçevesi raporun tablo stiline uyar (`grid=15`, `lines=5`, `plain=0`).
@@ -23,6 +25,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.570 — Envanterde takma ad birliği ve mükerrer parçası (TAMAMLANDI)
+- **Takma ad:** Envanter ağacı, dosya tablosu, incelenmeyen dosyalar ve mükerrer tablosu aynı kuralı kullanır.
+- **Mükerrer:** Ayrı parça; sütunlar (`duplicates`) seçilebilir.
+- **Test:** rapor senaryo 109; birim envanter/mükerrer testleri güncellendi.
 
 ## v2.569 — Görevlendirme metni ve paragraflar (TAMAMLANDI)
 - **Alt başlık:** “Görevlendirme” başlığı + cümle başında tekrar yok.

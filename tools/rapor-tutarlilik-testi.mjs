@@ -3702,5 +3702,51 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('çok paragraf: UDF düzleşmiyor', !Ur.includes('Birinci kapsam paragrafı. İkinci kapsam paragrafı.'), '');
 }
 
+// Senaryo 109 (v2.570): ENVANTER TAKMA AD TUTARLILIĞI + MÜKERRER PARÇASI.
+// Aynı raporda ses/video KAYIT-xx, ses dışı özgün ad; mükerrer ve incelenmeyen
+// tabloları da aynı kuralı kullanır. Mükerrer tablosu ayrı parça ve sütunlu.
+{
+  console.log('\n[Senaryo 109] envanter takma ad + mükerrer parçası (v2.570)');
+  const S = __schemaMod;
+  const sha = 'a'.repeat(64);
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    materials: [
+      { id: 'm1', name: 'gercek-ses.wav', type: 'audio/wav', size: 1000, duration: 12.5, sha256: sha, tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 }, segments: [], log: [] },
+      { id: 'm2', name: 'kopya-ses.wav', type: 'audio/wav', size: 1000, duration: 12.5, sha256: sha, tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 }, segments: [], log: [] },
+      { id: 'm3', name: 'video.mp4', type: 'video/mp4', size: 1000, duration: 10, sha256: 'b'.repeat(64), tech: { codec: 'AAC', channels: 1, sampleRate: 16000 }, segments: [], log: [] }
+    ],
+    disks: [{
+      id: 'd1',
+      device: { model: 'USB Test' },
+      files: [
+        { name: 'video.mp4', relPath: 'video.mp4', role: 'video', sizeBytes: 1000, materialId: 'm3' },
+        { name: 'resim.jpg', relPath: 'resim.jpg', role: 'other', sizeBytes: 200 }
+      ]
+    }]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('mükerrer tablosu başlığı', REPORT_TEXT.duplicatesHeading, H, U, D);
+  checkShared('mükerrer kopya takma adı', 'KAYIT-02', H, U, D);
+  checkShared('incelenmeyen video takma adı', 'KAYIT-03', H, U, D);
+  check('özgün kopya adı raporda yok', !(H + U + D).includes('kopya-ses.wav'), '');
+  check('özgün video adı raporda yok', !(H + U + D).includes('video.mp4'), '');
+  check('ses dışı dosya özgün adıyla', H.includes('resim.jpg') && U.includes('resim.jpg') && D.includes('resim.jpg'), '');
+
+  const off = S.normalizeCase({ ...c, report: { parts: { fileInventory: { duplicates: false } } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  check('mükerrer parçası kapatılınca başlık yok', !(HO + UO + DO).includes(REPORT_TEXT.duplicatesHeading), '');
+
+  const noSha = S.normalizeCase({
+    ...c,
+    report: {
+      parts: { fileInventory: { records: false } },
+      columns: { duplicates: { sha256: false } }
+    }
+  });
+  const HS = htmlText(noSha), US = await udfText(noSha), DS = await docxText(noSha);
+  check('mükerrer SHA sütunu kapatılınca hash yok', !(HS + US + DS).includes(sha), '');
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

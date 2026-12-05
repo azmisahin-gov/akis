@@ -920,7 +920,9 @@ export const REPORT_COLUMN_TABLES = {
   integrity: ['name', 'sha256', 'verify', 'log'],
   // v2.560 — Envanterin alt tabloları: her parça kendi sütunlarını yönetir.
   diskSummary: ['medium', 'file', 'audio', 'size', 'record'],
-  unexamined: ['file', 'type', 'status', 'reason']
+  unexamined: ['file', 'type', 'status', 'reason'],
+  // v2.570 — Mükerrer tablosu ayrı parça; sütunları seçilebilir.
+  duplicates: ['name', 'match', 'sha256', 'basis']
 };
 // v2.557 — Bölüm → tablo eşlemesi: sağ liste ağacında o bölümün sütun çipleri
 // gösterilir. Yalnız gösterim; veri ve rapor metni değişmez.
@@ -1049,7 +1051,8 @@ export const REPORT_COLUMN_LABELS = {
   fileTimes: { name: 'KAYIT', createdAt: 'OLUŞTURULMA', modifiedAt: 'DEĞİŞTİRİLME', accessedAt: 'ERİŞİM' },
   integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
   diskSummary: { medium: 'ORTAM', file: 'DOSYA', audio: 'SES', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
-  unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' }
+  unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' },
+  duplicates: { name: 'DOSYA', match: 'EŞLEŞEN KAYIT', sha256: 'SHA-256', basis: 'DAYANAK' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
 export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'] };
@@ -1071,7 +1074,8 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   fileTimes: 'Dosya zamanları tablosu',
   integrity: 'Bütünlük tablosu',
   diskSummary: 'Dijital ortam özeti',
-  unexamined: 'İncelenmeyen dosyalar tablosu'
+  unexamined: 'İncelenmeyen dosyalar tablosu',
+  duplicates: 'Mükerrer kayıtlar tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
 // bunları kendi birimine eşler (HTML yüzde, DOCX twip, UDF columnSpans).
@@ -1093,7 +1097,8 @@ export const REPORT_COLUMN_WEIGHTS = {
   notationKey: { symbol: 14, meaning: 60 },
   embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
   fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
-  integrity: { name: 14, sha256: 30, verify: 11, log: 13 }
+  integrity: { name: 14, sha256: 30, verify: 11, log: 13 },
+  duplicates: { name: 24, match: 24, sha256: 40, basis: 12 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
 export function reportColumnWeights(table, keys) {
@@ -1687,6 +1692,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'tree', label: 'Dizin ve dosya ağacı' },
     { key: 'unexamined', label: 'İncelenmeyen dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
+    { key: 'duplicates', label: 'Mükerrer kayıtlar', table: 'duplicates' },
     { key: 'notes', label: 'Notlar' }
   ],
   // v2.561 — Bütünlük ve Seviye: giriş / tablo / notlar.
