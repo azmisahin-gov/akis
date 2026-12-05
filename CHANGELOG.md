@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.585.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.586.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.586 — Kanal bazlı spektrogram
+
+**KULLANICI NE GÖRECEK:** Stereo kayıtlarda spektrogram artık **Miks / Sol / Sağ** olarak seçilebilir. Sol ve sağ kanal ayrı çizilir; konuşmacılar ayrı kanallardaysa ayırt etmek kolaylaşır. Seçim yalnız görünümü değiştirir; kayıt ve deşifre verisi değişmez. Mono kayıtta seçim görünmez.
+
+- **Hesap:** `computeSpectrogram` `channel` seçeneği; miks ortalamadır.
+- **UI:** Stereo kayıtta spektrogram başlığında kanal seçici.
 
 ## v2.585 — O tuşu: üst üste konuşma işareti
 

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.585';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.585';
-import { HELP_HTML } from './help-content.js?v=2.585';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.585';
-import { COMMANDS, commandById } from './commands.js?v=2.585';
-import { createStorage } from './storage/index.js?v=2.585';
-import { createPlatform } from './platform/index.js?v=2.585';
-import { iconSvg } from './icons.js?v=2.585';
+} from './schema.js?v=2.586';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.586';
+import { HELP_HTML } from './help-content.js?v=2.586';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.586';
+import { COMMANDS, commandById } from './commands.js?v=2.586';
+import { createStorage } from './storage/index.js?v=2.586';
+import { createPlatform } from './platform/index.js?v=2.586';
+import { iconSvg } from './icons.js?v=2.586';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.585';
+const APP_VERSION = '2.586';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6306,7 +6306,7 @@ function materialCardHtml(m) {
       </div>
       <div class="card-pane ${tab === 'listen' ? 'on' : ''}" data-pane="listen" role="tabpanel">
         <div id="measure-panel-${esc(m.id)}">${measurementPanelHtml(m)}</div>
-        <div class="pane-section"><div class="pane-title">Spektrogram<span class="info-i" tabindex="0" data-tip="Log frekans ekseni 20 Hz – 8 kHz. Sarı çizgiler bölüm sınırlarını gösterir. Talep üzerine hesaplanır.">i</span></div><div class="evidence-actions"><button class="mini-button" data-spec="${esc(m.id)}">Spektrogramı göster ${m.spectrogramReviewed ? '✓' : ''}</button></div><div class="spec-wrap" id="spec-wrap-${esc(m.id)}" hidden><div class="zw-head"><span>20 Hz – 8 kHz · sarı çizgiler bölüm sınırları</span><span>FFT 512</span></div><canvas class="spec-canvas" id="spec-${esc(m.id)}" width="900" height="160" aria-label="Spektrogram"></canvas></div></div>
+        <div class="pane-section"><div class="pane-title">Spektrogram<span class="info-i" tabindex="0" data-tip="Log frekans ekseni 20 Hz – 8 kHz. Sarı çizgiler bölüm sınırlarını gösterir. Talep üzerine hesaplanır.">i</span></div><div class="evidence-actions"><button class="mini-button" data-spec="${esc(m.id)}">Spektrogramı göster ${m.spectrogramReviewed ? '✓' : ''}</button></div><div class="spec-wrap" id="spec-wrap-${esc(m.id)}" hidden><div class="zw-head"><span>20 Hz – 8 kHz · sarı çizgiler bölüm sınırları</span>${m.tech?.channels === 2 ? `<select class="spec-channel" data-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır."><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}<span>FFT 512</span></div><canvas class="spec-canvas" id="spec-${esc(m.id)}" width="900" height="160" aria-label="Spektrogram"></canvas></div></div>
         <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz.">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
       </div>
       <div class="card-pane ${tab === 'record' ? 'on' : ''}" data-pane="record" role="tabpanel">
@@ -6916,9 +6916,17 @@ async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
   const to = Math.max(from + 1, Math.min(buf.length, toRaw));
   const len = to - from;
   const data = new Float32Array(len);
-  for (let c = 0; c < ch; c++) {
-    const d = buf.getChannelData(c);
-    for (let i = 0; i < len; i++) data[i] += d[from + i] / ch;
+  // v2.586 — kanal bazlı spektrogram: sol/sağ ayrı incelenebilir. "mix"
+  // (varsayılan) eski davranıştır: kanalların ortalaması.
+  const want = opts.channel === 'left' ? 0 : opts.channel === 'right' ? 1 : -1;
+  if (want >= 0 && want < ch) {
+    const d = buf.getChannelData(want);
+    for (let i = 0; i < len; i++) data[i] = d[from + i];
+  } else {
+    for (let c = 0; c < ch; c++) {
+      const d = buf.getChannelData(c);
+      for (let i = 0; i < len; i++) data[i] += d[from + i] / ch;
+    }
   }
   await ctx.close();
   const bins = fftSize >> 1;
@@ -6954,7 +6962,8 @@ async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
     fftSize,
     sampleRate: sr0,
     duration: len / sr0,
-    startSec: from / sr0
+    startSec: from / sr0,
+    channel: opts.channel === 'left' || opts.channel === 'right' ? opts.channel : 'mix'
   };
 }
 // dB değerini renge çevirir (koyu lacivert -> mavi -> sarı -> beyaz).
@@ -7031,10 +7040,13 @@ async function toggleSpectrogram(m) {
   if (wrap.hidden) {
     wrap.hidden = false;
   }
-  if (m.__specData) {
+  const channelSel = document.querySelector(`[data-spec-channel="${CSS.escape(m.id)}"]`);
+  const wantedChannel = channelSel ? channelSel.value : 'mix';
+  if (m.__specData && (m.__specData.channel || 'mix') === wantedChannel) {
     drawSpectrogram(canvas, m.__specData, m);
     return;
   }
+  if (m.__specData && (m.__specData.channel || 'mix') !== wantedChannel) m.__specData = null;
   canvas.width = canvas.clientWidth || 900;
   showToast('Spektrogram hesaplanıyor…');
   const c = currentCase();
@@ -7043,7 +7055,9 @@ async function toggleSpectrogram(m) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width));
+  const sel = document.querySelector(`[data-spec-channel="${CSS.escape(m.id)}"]`);
+  const channel = sel ? sel.value : 'mix';
+  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel });
   if (!spec) {
     showToast('Spektrogram hesaplanamadı.');
     return;
@@ -7061,6 +7075,15 @@ async function toggleSpectrogram(m) {
   showToast('Spektrogram hazır.');
 }
 
+// v2.586 — spektrogram kanalı değişince önbelleği at ve yeniden çiz.
+document.addEventListener('change', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('[data-spec-channel]') : null;
+  if (!sel) return;
+  const m = (currentCase() && currentCase().materials || []).find((x) => x.id === sel.dataset.specChannel);
+  if (!m) return;
+  m.__specData = null;
+  toggleSpectrogram(m);
+});
 const peakCache = new Map();
 // v2.541 — Dalga formu hesaplanamayan (uzun/desteklenmeyen) kayıtlar.
 const peaksSkipped = new Set();
@@ -32026,6 +32049,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.586': {
+    title: 'Kanal bazlı spektrogram',
+    body:
+      'Stereo kayıtlarda spektrogram artık Miks / Sol / Sağ olarak seçilebilir. Sol ve sağ kanal ayrı çizilir; konuşmacılar ayrı kanallardaysa ayırt etmek kolaylaşır. Seçim yalnız görünümü değiştirir; kayıt ve deşifre verisi değişmez. Mono kayıtta seçim görünmez.'
+  },
   '2.585': {
     title: 'O tuşu: üst üste konuşma işareti',
     body:

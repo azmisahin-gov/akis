@@ -1,10 +1,15 @@
-# Özellikler (v2.585 — mevcut durum)
+# Özellikler (v2.586 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kanal bazlı spektrogram (v2.586)
+- **Stereo:** Miks / Sol / Sağ.
+- **Hesap:** Kanal ayrı; miks ortalama.
+- **Sınır:** Mono kayıtta seçim yok.
 
 ## O tuşu: üst üste konuşma işareti (v2.585)
 - **Kısayol:** `O`; aktif bölümün `obs.overlap` değerini açar/kapatır.
