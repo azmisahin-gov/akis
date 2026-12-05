@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.612.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.613.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.613 — Kaydırınca her yer anında senkron
+
+**KULLANICI NE GÖRECEK:** Dalga formu, bölüm dalgası/spektrogramı veya konuşmacı zaman çizelgesinde tıklayıp sürüklediğinizde **sol liste, sağ detay, konuşmacı zaman çizelgesi ve süre aynı anda** güncellenir. Aktif bölüm otomatik seçilir ve listeye kaydırılır. **S1/S2 etiketine tıklayınca** o konuşmacının ilk bölümüne gider.
+
+- **Bölüm sınırı sürüklerken** liste satırı ve konuşmacı şeridi canlı tazelenir.
+- **Takip modu açık olmasa da** çalışır; yalnız görünüm değişir, veri değişmez.
+- **Test:** birim 3881/597; akış 84/84; denetimler 0; gerçek Chromium: şerit tıklaması listede aktif bölümü değiştirdi, S2 etiketi ilk bölüme götürdü, aria güncellendi.
 
 ## v2.612 — Konuşmacı zaman çizelgesinde tıkla/sürükle
 

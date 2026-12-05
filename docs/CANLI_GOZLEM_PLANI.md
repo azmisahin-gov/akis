@@ -83,6 +83,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   Sol liste/sekme/üst şerit gizlenir; dalga + konuşmacı şeridi + metin kalır.
 - **v2.612:** Konuşmacı zaman çizelgesinde tıkla/sürükle ile konum; ←/→ 5 sn,
   Home/End; sürüklemede çalma duraklar, bırakınca sürer.
+- **v2.613:** Kaydırma sonrası sol liste, detay, konuşmacı şeridi ve süre
+  senkron; S1/S2 etiketine tıklayınca ilk bölüme gider.
 
 ## Kabul ölçütleri
 

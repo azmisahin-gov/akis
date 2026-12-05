@@ -1,4 +1,4 @@
-# Özellikler (v2.612 — mevcut durum)
+# Özellikler (v2.613 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Konum senkronu (v2.613)
+- Dalga/şerit tıklama-sürüklemede liste, detay, konuşmacı şeridi, süre aynı anda.
+- Aktif bölüm otomatik seçilir ve listeye kaydırılır.
+- S1/S2 etiketine tıkla → o konuşmacının ilk bölümü.
+- Sınır sürüklerken liste satırı ve şerit canlı tazelenir.
 ## Zaman çizelgesinde tıkla/sürükle (v2.612)
 - Tıkla → konum + oynat; sürükle → tara; dokunmatik destekli.
 - ←/→ 5 sn, Home/End; role=slider + aria-valuenow.

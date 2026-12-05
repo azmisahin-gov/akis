@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.612';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.612';
-import { HELP_HTML } from './help-content.js?v=2.612';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.612';
-import { COMMANDS, commandById } from './commands.js?v=2.612';
-import { createStorage } from './storage/index.js?v=2.612';
-import { createPlatform } from './platform/index.js?v=2.612';
-import { iconSvg } from './icons.js?v=2.612';
+} from './schema.js?v=2.613';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.613';
+import { HELP_HTML } from './help-content.js?v=2.613';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.613';
+import { COMMANDS, commandById } from './commands.js?v=2.613';
+import { createStorage } from './storage/index.js?v=2.613';
+import { createPlatform } from './platform/index.js?v=2.613';
+import { iconSvg } from './icons.js?v=2.613';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.612';
+const APP_VERSION = '2.613';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7532,8 +7532,7 @@ function attachWave(card, m, url) {
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
       const t = ratio * dur;
       player.currentTime = t;
-      m.__playheadSec = t;
-      if (m.__paintSpeakers) m.__paintSpeakers();
+      syncPlaybackPosition(m, t);
     };
     let dragging = false;
     let moved = false;
@@ -7600,15 +7599,47 @@ function attachWave(card, m, url) {
       });
     });
   }
-  canvas.addEventListener('click', (e) => {
+  // v2.613 — Dalga formunda tıkla/sürükle: konum + canlı senkron.
+  let wDrag = false;
+  let wMoved = false;
+  let wWasPlaying = false;
+  let wStartX = 0;
+  const seekWave = (clientX) => {
     const rect = canvas.getBoundingClientRect();
-    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if (!rect.width) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const dur = Number(m.duration) || player.duration || 0;
-    if (dur > 0) {
-      player.currentTime = ratio * dur;
-      player.play().catch(() => {});
-    }
+    if (!(dur > 0)) return;
+    const t = ratio * dur;
+    player.currentTime = t;
+    syncPlaybackPosition(m, t);
+  };
+  canvas.addEventListener('pointerdown', (e) => {
+    const dur = Number(m.duration) || player.duration || 0;
+    if (!(dur > 0)) return;
+    wDrag = true;
+    wMoved = false;
+    wStartX = e.clientX;
+    wWasPlaying = !player.paused;
+    if (wWasPlaying) player.pause();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    seekWave(e.clientX);
+    e.preventDefault();
   });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!wDrag) return;
+    if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
+    seekWave(e.clientX);
+    e.preventDefault();
+  });
+  const endWaveDrag = (e) => {
+    if (!wDrag) return;
+    wDrag = false;
+    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (wWasPlaying || !wMoved) player.play().catch(() => {});
+  };
+  canvas.addEventListener('pointerup', endWaveDrag);
+  canvas.addEventListener('pointercancel', endWaveDrag);
   const ph = () => {
     const dur = Number(m.duration) || player.duration || 0;
     // Süre göstergesi: yerleşik <audio> denetimi gizli olduğu için zaman
@@ -8262,7 +8293,7 @@ function speakerLegendHtml(m) {
   return (
     `<b>Bu kaydın konuşmacıları:</b> ` +
     items
-      .map((x) => `<span class="spk-legend-item" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — bu kayda özgü kod">${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></span>`)
+      .map((x) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git">${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
       .join('')
   );
 }
@@ -11540,6 +11571,7 @@ function attachSegmentSpectrogram(m, index) {
       const inp = root?.querySelector(`[data-seg="${index}"][data-key="${field}"]`);
       if (inp) inp.value = s0[field];
       updateSegListItem(m, index);
+      if (m.__paintWave) m.__paintWave();
       showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s0[field]}`);
       m.__sdZoom = null; // sınır değişti: görünür pencere yeniden hesaplanır
       refreshSegmentSpectrogram(m, index, { force: true }).catch(() => {});
@@ -11574,6 +11606,7 @@ function attachSegmentSpectrogram(m, index) {
           p.currentTime = startT;
         } catch (e) {}
       }
+      syncPlaybackPosition(m, startT);
       showToast(`Konum: ${timecode(startT)}`);
       paintSpecOverlay(m, index, null);
       return;
@@ -11782,6 +11815,7 @@ function attachSegWave(m, index) {
     syncFields();
     updateSegListItem(m, index2);
     draw();
+    if (m.__paintWave) m.__paintWave();
   };
 
   let drag = null;
@@ -11829,6 +11863,7 @@ function attachSegWave(m, index) {
       try {
         player.currentTime = t;
       } catch (e) {}
+      syncPlaybackPosition(m, t);
       draw();
       showToast(`Konum: ${timecode(t)} — sınırı taşımak için sınırı sürükleyin veya Alt+tıklayın.`);
     }
@@ -11865,6 +11900,13 @@ function attachSegWave(m, index) {
         s[drag] = timecode(Math.max(0, Math.min(dur || t, t)));
         syncFields();
         draw();
+        if (!m.__boundaryRaf) {
+          m.__boundaryRaf = requestAnimationFrame(() => {
+            m.__boundaryRaf = null;
+            updateSegListItem(m, index2);
+            if (m.__paintWave) m.__paintWave();
+          });
+        }
       }
       return;
     }
@@ -14194,6 +14236,26 @@ function speakerGraphDocx(m) {
     docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
     wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true })
   );
+}
+// v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
+// sürükleme sonrası sol liste, detay paneli, konuşmacı şeridi ve süre aynı
+// anda güncellenir. Takip modu açık olmasa da çalışır (yalnız görünüm).
+function syncPlaybackPosition(m, t) {
+  if (!m) return;
+  const segs = m.segments || [];
+  m.__playheadSec = t;
+  const idx = segmentIndexAtTime(segs, t, Number.isInteger(m.activeSeg) ? m.activeSeg : -1);
+  if (idx >= 0) {
+    if (m.activeSeg !== idx) {
+      m.activeSeg = idx;
+      followHighlight(m, idx);
+    }
+    followKaraoke(m, idx, t);
+  }
+  if (m.__paintWave) m.__paintWave();
+  const pt = document.querySelector(`#ptime-${CSS.escape(m.id)}`);
+  const dur = Number(m.duration) || 0;
+  if (pt && dur > 0) pt.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
 }
 function followTick() {
   // Yalnız "otomatik bölüm geçişi" modu bu zamanlayıcıyı kullanır (v2.119).
@@ -31927,6 +31989,32 @@ $('#settingsTabs').addEventListener('click', (e) => {
 });
 $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
   document.addEventListener('click', (e) => {
+    const spk = e.target.closest ? e.target.closest('[data-spk-legend]') : null;
+    if (spk) {
+      const card = spk.closest('.audio-card');
+      const mid = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const m = currentCase()?.materials?.find((x) => x.id === mid);
+      const name = spk.dataset.spkLegend || '';
+      const sid = spk.dataset.spkLegendId || '';
+      if (m) {
+        const idx = (m.segments || []).findIndex((s) => (sid && s.speakerId === sid) || (name && (s.speaker || '') === name));
+        if (idx < 0) {
+          showToast('Bu konuşmacıya atanmış bölüm yok.');
+        } else {
+          m.activeSeg = idx;
+          followHighlight(m, idx);
+          const t = secondsFromTimecode((m.segments || [])[idx].start);
+          const player = card.querySelector('audio');
+          if (player && Number.isFinite(t)) {
+            player.pause();
+            try { player.currentTime = t; } catch (err) {}
+          }
+          syncPlaybackPosition(m, t);
+          showToast(`${name || 'Konuşmacı'}: ilk bölüm (${idx + 1}).`);
+        }
+      }
+      return;
+    }
     const b = e.target.closest ? e.target.closest('[data-detail-focus]') : null;
     if (b) setDetailFocus(!document.body.classList.contains('detail-focus'));
   });
@@ -32937,6 +33025,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.613': {
+    title: 'Kaydırınca her yer anında senkron',
+    body:
+      'Dalga formu, bölüm dalgası/spektrogramı veya konuşmacı zaman çizelgesinde tıklayıp sürüklediğinizde sol liste, sağ detay, konuşmacı zaman çizelgesi ve süre aynı anda güncellenir. Aktif bölüm otomatik seçilir ve listeye kaydırılır. Konuşmacı etiketine (S1/S2) tıklayınca o konuşmacının ilk bölümüne gider. Bölüm sınırı sürüklerken liste satırı ve konuşmacı şeridi canlı tazelenir. Takip modu açık olmasa da çalışır.'
+  },
   '2.612': {
     title: 'Zaman çizelgesinde tıkla/sürükle',
     body:
