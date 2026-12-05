@@ -1207,7 +1207,6 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .seg-item.is-live{box-shadow:inset 0 0 0 2px #4a7bab}
 .seg-item.is-live-overlap{box-shadow:inset 0 0 0 2px #c0392b}
 
-/* v2.600 — Raporda konuşmacı–metin zaman grafiği: monospace çubuk şerit.
-   Tablo değil; 60 karakter sabit genişlik. UDF resim kabul etmediği için
-   çizim metinle yapılır; üç çıktıda aynı satırlar görünür. */
-.spk-bars{font-family:"Courier New",Consolas,monospace;font-size:11px;line-height:1.35;white-space:pre;margin:4px 0 6px;overflow-x:auto;max-width:100%}
+/* v2.601 — Raporda konuşmacı–metin grafiği: PNG görsel.
+   Görsel üç çıktıda da aynıdır; etiketler/özetler metin olarak yanındadır. */
+.spk-graph-img{display:block;max-width:100%;height:auto;margin:4px 0 6px}

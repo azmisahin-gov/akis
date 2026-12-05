@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.600';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.600';
-import { HELP_HTML } from './help-content.js?v=2.600';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.600';
-import { COMMANDS, commandById } from './commands.js?v=2.600';
-import { createStorage } from './storage/index.js?v=2.600';
-import { createPlatform } from './platform/index.js?v=2.600';
-import { iconSvg } from './icons.js?v=2.600';
+} from './schema.js?v=2.601';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.601';
+import { HELP_HTML } from './help-content.js?v=2.601';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.601';
+import { COMMANDS, commandById } from './commands.js?v=2.601';
+import { createStorage } from './storage/index.js?v=2.601';
+import { createPlatform } from './platform/index.js?v=2.601';
+import { iconSvg } from './icons.js?v=2.601';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.600';
+const APP_VERSION = '2.601';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -563,7 +563,7 @@ Object.assign(REPORT_TEXT, {
   speakerGraphOverlap: 'Üst üste aralıkları: {list}.',
   speakerGraphNote:
     'Konuşmacı etiketleri uzman tarafından verilmiştir; kimlik tespiti değildir. Grafik, etiketli bölümlerin zaman içindeki dağılımını gösterir.',
-  speakerGraphStep: 'Her karakter yaklaşık {sec} saniyedir; “#” konuşmayı, “X” üst üste konuşmayı gösterir.',
+  speakerGraphRows: 'Satırlar (üstten alta): {list}.',
   speakerGraphUnassigned: 'Konuşmacısı belirtilmemiş {n} bölüm grafikte gösterilmez.',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -13924,22 +13924,148 @@ function speakerGraphModel(m, opts = {}) {
           .join(' · ')
       )
     : '';
-  const stepSec = duration / width;
-  const stepText = REPORT_TEXT.speakerGraphStep.replace('{sec}', stepSec >= 1 ? stepSec.toFixed(1).replace('.', ',') : stepSec.toFixed(2).replace('.', ','));
+  const rowList =
+    speakers.map((sp) => `${sp.code ? sp.code + ' · ' : ''}${sp.name}`).join(', ') +
+    (hasOverlap ? ', X (üst üste)' : '');
+  const rowsText = REPORT_TEXT.speakerGraphRows.replace('{list}', rowList);
+  const image = speakerGraphPng({ width, lines });
   return {
-    ok: true, width, duration, speakers, cells, lines, hasOverlap, axis, stepSec, stepText,
+    ok: true, width, duration, speakers, cells, lines, hasOverlap, axis, rowsText, image,
     runs, runsText, overlapRuns, overlapText, unassigned
   };
+}
+// --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
+// UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
+// imageData="base64">). Tarayıcı canvas'ına bağlı kalmamak için indeksli PNG
+// burada SAF JS ile üretilir; Node testleri de aynı baytları görür.
+function pngU32(n) {
+  return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+}
+function pngCrc32(bytes) {
+  let c = 0xffffffff;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return (c ^ 0xffffffff) >>> 0;
+}
+function pngChunk(type, data) {
+  const body = [...type].map((ch) => ch.charCodeAt(0)).concat(data);
+  const crc = pngCrc32(Uint8Array.from(body));
+  return Uint8Array.from([...pngU32(data.length), ...body, ...pngU32(crc)]);
+}
+function pngAdler32(bytes) {
+  let a = 1;
+  let b = 0;
+  for (let i = 0; i < bytes.length; i++) {
+    a = (a + bytes[i]) % 65521;
+    b = (b + a) % 65521;
+  }
+  return ((b << 16) | a) >>> 0;
+}
+function pngZlibStore(raw) {
+  const out = [0x78, 0x01];
+  let pos = 0;
+  while (pos < raw.length) {
+    const len = Math.min(65535, raw.length - pos);
+    const last = pos + len >= raw.length ? 1 : 0;
+    const nlen = ~len & 0xffff;
+    out.push(last, len & 255, (len >>> 8) & 255, nlen & 255, (nlen >>> 8) & 255);
+    for (let i = 0; i < len; i++) out.push(raw[pos + i]);
+    pos += len;
+  }
+  const a = pngAdler32(raw);
+  out.push((a >>> 24) & 255, (a >>> 16) & 255, (a >>> 8) & 255, a & 255);
+  return Uint8Array.from(out);
+}
+function pngEncodeIndexed(width, height, pixels, palette) {
+  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
+  const ihdr = [...pngU32(width), ...pngU32(height), 8, 3, 0, 0, 0];
+  const plte = [];
+  for (const c of palette) plte.push(c[0], c[1], c[2]);
+  const raw = new Uint8Array(height * (width + 1));
+  for (let y = 0; y < height; y++) {
+    raw[y * (width + 1)] = 0;
+    raw.set(pixels.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);
+  }
+  const chunks = [
+    pngChunk('IHDR', ihdr),
+    pngChunk('PLTE', plte),
+    pngChunk('IDAT', Array.from(pngZlibStore(raw))),
+    pngChunk('IEND', [])
+  ];
+  const total = 8 + chunks.reduce((a, c) => a + c.length, 0);
+  const out = new Uint8Array(total);
+  out.set(sig, 0);
+  let off = 8;
+  for (const c of chunks) {
+    out.set(c, off);
+    off += c.length;
+  }
+  return out;
+}
+const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+function bytesToBase64(bytes) {
+  let out = '';
+  for (let i = 0; i < bytes.length; i += 3) {
+    const a = bytes[i];
+    const b = i + 1 < bytes.length ? bytes[i + 1] : 0;
+    const c = i + 2 < bytes.length ? bytes[i + 2] : 0;
+    out += B64_CHARS[a >> 2] + B64_CHARS[((a & 3) << 4) | (b >> 4)] + (i + 1 < bytes.length ? B64_CHARS[((b & 15) << 2) | (c >> 6)] : '=') + (i + 2 < bytes.length ? B64_CHARS[c & 63] : '=');
+  }
+  return out;
+}
+function hexToRgb(hex) {
+  const h = String(hex || '').replace('#', '');
+  return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
+}
+// Grafik görseli: renkli çubuklar. Metin YOK (etiketler rapor metnindedir);
+// böylece aynı PNG üç çıktıda da kullanılır.
+function speakerGraphPng(g) {
+  const width = 660;
+  const pad = 10;
+  const rowH = 24;
+  const gap = 8;
+  const rows = g.lines.length;
+  const height = pad * 2 + rows * rowH + Math.max(0, rows - 1) * gap;
+  const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [192, 57, 43], [220, 228, 238]];
+  const gridIdx = palette.length - 1;
+  const redIdx = palette.length - 2;
+  const px = new Uint8Array(width * height);
+  const plotW = width - pad * 2;
+  // Dikey kılavuz çizgileri (1/4, 2/4, 3/4).
+  for (let k = 1; k < 4; k++) {
+    const x = pad + Math.round((plotW * k) / 4);
+    for (let y = pad; y < height - pad; y++) px[y * width + x] = gridIdx;
+  }
+  for (let r = 0; r < rows; r++) {
+    const y = pad + r * (rowH + gap);
+    const line = g.lines[r];
+    const colorIdx = line.label.trim() === 'X' ? redIdx : 1 + (r % SPEAKER_TIMELINE_COLORS.length);
+    let start = -1;
+    for (let i = 0; i <= g.width; i++) {
+      const on = i < g.width && line.bar[i] !== '.';
+      if (on && start < 0) start = i;
+      if (!on && start >= 0) {
+        const x0 = pad + Math.round((plotW * start) / g.width);
+        const x1 = pad + Math.round((plotW * i) / g.width);
+        for (let yy = y; yy < y + rowH; yy++) for (let xx = x0; xx < Math.max(x0 + 1, x1); xx++) px[yy * width + xx] = colorIdx;
+        start = -1;
+      }
+    }
+    for (let x = pad; x < width - pad; x++) px[(y + rowH) * width + x] = gridIdx;
+  }
+  const bytes = pngEncodeIndexed(width, height, px, palette);
+  return { base64: bytesToBase64(bytes), width, height, bytes: bytes.length };
 }
 function speakerGraphHtml(m) {
   const g = speakerGraphModel(m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
-  const body = g.lines.map((l) => `${l.label}  ${l.bar}`).join('\n') + '\n' + g.axis;
   return (
     `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` +
     `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>` +
-    `<p class="paper-muted">${esc(g.stepText)}</p>` +
-    `<pre class="spk-bars" aria-label="${esc(REPORT_TEXT.speakerGraphHeading)}">${esc(body)}</pre>` +
+    `<p class="paper-muted">${esc(g.rowsText)}</p>` +
+    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.rowsText)}">` +
     `<p class="paper-muted">${esc(g.runsText)}</p>` +
     (g.overlapText ? `<p class="paper-muted">${esc(g.overlapText)}</p>` : '') +
     (g.unassigned ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)))}</p>` : '')
@@ -13951,9 +14077,8 @@ function speakerGraphDocx(m) {
   let out =
     wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
     wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true }) +
-    wP(g.stepText, { color: '74869A', size: 16, italic: true, keepLines: true });
-  for (const l of g.lines) out += wP(`${l.label}  ${l.bar}`, { font: 'Courier New', size: 16, after: 0, keepLines: true });
-  out += wP(g.axis, { font: 'Courier New', size: 16, after: 60, keepLines: true });
+    wP(g.rowsText, { color: '74869A', size: 16, italic: true, keepLines: true });
+  out += docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.rowsText}`);
   out += wP(g.runsText, { color: '74869A', size: 16, italic: true, keepLines: true });
   if (g.overlapText) out += wP(g.overlapText, { color: '74869A', size: 16, italic: true, keepLines: true });
   if (g.unassigned) out += wP(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)), { color: '74869A', size: 16, italic: true, keepLines: true });
@@ -24925,6 +25050,8 @@ function xesc(s = '') {
 // DOCX biçimi (v2.238): font + punto ölçeği + sayfa/yön/marj. docxXml/makeDocx
 // başında `docxFormatInit(c)` ile doldurulur; wRun/wP/cell bu değerleri okur.
 let __docxFmt = { font: 'Arial', scale: 1, margins: { top: 20, right: 20, bottom: 20, left: 20 }, orientation: 'portrait' };
+// v2.601 — DOCX görselleri: üretim sırasında toplanır, pakete sonradan yazılır.
+let __docxMedia = [];
 function docxFormatInit(c, fmtOverride) {
   // `fmtOverride`: üst yazı kendi biçimini geçirir (standart §8.3); verilmezse
   // raporun kullanıcıya açık biçimi kullanılır.
@@ -25093,12 +25220,24 @@ function docxSectionXml() {
   )}" w:left="${mmToTw(dm.left)}" w:header="500" w:footer="500" w:gutter="0"/><w:pgNumType w:start="1"/></w:sectPr>`;
 }
 
+// v2.601 — DOCX görsel çalıştırma (drawing). PNG, `word/media/` altına yazılır;
+// ilişki (relationship) docxDocument içinde eklenir.
+function docxGraphImage(png, alt) {
+  const id = __docxMedia.length + 1;
+  const name = `graph${id}.png`;
+  const rId = `rId${20 + id}`;
+  __docxMedia.push({ name, base64: png.base64, rId });
+  const cx = Math.round(png.width * 9525);
+  const cy = Math.round(png.height * 9525);
+  const descr = xesc(String(alt || 'Grafik'));
+  return `<w:p><w:pPr><w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Grafik ${id}" descr="${descr}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+}
 /**
  * DOCX gövdesini TAM belgeye sarar. `word/document.xml` KÖK `<w:document>`
  * olmadan geçersizdir; Word boş belge gösterir (v2.328'de ölçüldü).
  */
 function docxWrapBody(body) {
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><w:body>${body}${docxSectionXml()}</w:body></w:document>`;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}${docxSectionXml()}</w:body></w:document>`;
 }
 
 function docxLetterXml(c) {
@@ -25721,7 +25860,7 @@ async function docxDocument(opts = {}) {
   const zip = new JSZip();
   zip.file(
     '[Content_Types].xml',
-    `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`
+    `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`
   );
   zip
     .folder('_rels')
@@ -25730,6 +25869,7 @@ async function docxDocument(opts = {}) {
       `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`
     );
   const w = zip.folder('word');
+  __docxMedia = [];
   const docXml = combinedMode
     ? docxCombinedXml(c)
     : preInventoryMode
@@ -25744,9 +25884,14 @@ async function docxDocument(opts = {}) {
     if (parsed.querySelector('parsererror')) throw new Error('DOCX XML yapısı doğrulanamadı; çıktı oluşturulmadı.');
   }
   w.file('document.xml', docXml);
+  // v2.601 — Grafik PNG'leri pakete yazılır ve ilişki olarak bağlanır.
+  for (const media of __docxMedia) w.file(`media/${media.name}`, media.base64, { base64: true });
+  const mediaRels = __docxMedia
+    .map((media) => `<Relationship Id="${media.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${media.name}"/>`)
+    .join('');
   w.file(
     '_rels/document.xml.rels',
-    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/></Relationships>`
+    `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/header" Target="header1.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/><Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>${mediaRels}</Relationships>`
   );
   w.file(
     'styles.xml',
@@ -26013,6 +26158,14 @@ async function udfDocument(opts = {}) {
     pale: udfSignedColor('EAF0F6'),
     line: udfSignedColor('D9E2EB')
   };
+  // v2.601 — UDF görsel düğümü (udf-js yapısı): <image imageData="base64"
+  // startOffset length width height /> + U+FFFC yer tutucusu ve bitirici satır.
+  function addImage(base64, width, height) {
+    const start = codePointOffset;
+    textParts.push('\uFFFC', '\n');
+    codePointOffset += 2;
+    return `<paragraph Alignment="0"><image imageData="${base64}" startOffset="${start}" length="1" width="${width}" height="${height}" /><content startOffset="${start + 1}" length="1" /></paragraph>`;
+  }
   function addText(value, font = null) {
     let text = String(value ?? '')
       .replace(/\r\n?/g, ' ')
@@ -26394,9 +26547,8 @@ async function udfDocument(opts = {}) {
             else {
               el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
               el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 2 }));
-              el.push(paragraph(g.stepText, { size: 9, italic: true, color: 'muted', after: 3 }));
-              for (const l of g.lines) el.push(paragraph(`${l.label}  ${l.bar}`, { font: 'Courier New', size: 8, after: 0 }));
-              el.push(paragraph(g.axis, { font: 'Courier New', size: 8, after: 4 }));
+              el.push(paragraph(g.rowsText, { size: 9, italic: true, color: 'muted', after: 3 }));
+              el.push(addImage(g.image.base64, g.image.width, g.image.height));
               el.push(paragraph(g.runsText, { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.overlapText) el.push(paragraph(g.overlapText, { size: 9, italic: true, color: 'muted', after: 4 }));
               if (g.unassigned)
@@ -32637,6 +32789,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.601': {
+    title: 'Raporda grafik artık PNG görsel',
+    body:
+      '“Konuşmacı–metin zaman grafiği” artık gerçek bir PNG görsel: renkli konuşmacı çubukları, üst üste satırı kırmızı. Görsel HTML önizlemede, DOCX’te ve UDF’de aynıdır; UDF’de <image imageData> olarak gömülür (udf-js ile doğrulanmış yapı). Görsel 660 piksel geniş, 3–5 satır; raporu aşağı kaydırmaz. Yanında “Satırlar (üstten alta)”, “Konuşmacı blokları” ve “Üst üste aralıkları” metinleri vardır.'
+  },
   '2.600': {
     title: 'Grafik artık çubuk şerit',
     body:

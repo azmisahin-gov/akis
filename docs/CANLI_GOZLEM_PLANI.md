@@ -57,6 +57,9 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - **v2.600 değişikliği:** Geniş renkli hücre tablosu kaldırıldı; yerine 60
   karakterlik **monospace çubuk şerit** geldi (`#` konuşma, `X` üst üste).
   Grafik 3–5 satır sürer, raporu aşağı kaydırmaz; üç çıktı aynı satırları gösterir.
+- **v2.601 değişikliği:** Çubuk şerit yerine **PNG görsel** üretilir; HTML,
+  DOCX ve UDF aynı görseli gömer. UDF görsel yapısı `udf-js` projesindeki
+  doğrulanmış `<image imageData>` + U+FFFC yapısıdır.
 
 ## Kabul ölçütleri
 

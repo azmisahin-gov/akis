@@ -181,6 +181,12 @@ async function udfRaw(c) {
   const zip = await JSZip.loadAsync(buf);
   return (await zip.file('content.xml').async('string')) || '';
 }
+async function docxEntries(c) {
+  downloads.length = 0; setCase(c); await makeDocx();
+  const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
+  const zip = await JSZip.loadAsync(buf);
+  return Object.keys(zip.files);
+}
 async function docxText(c) {
   downloads.length = 0; setCase(c); await makeDocx();
   const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
@@ -3777,10 +3783,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 }
 
 
-// Senaryo 111 (v2.600): KONUŞMACI–METİN ZAMAN GRAFIĞİ — çubuk şerit.
-// Varsayılan kapalı; açılınca üç çıktıda aynı çubuk satırları/eksen/özet.
+// Senaryo 111 (v2.601): KONUŞMACI–METİN ZAMAN GRAFIĞİ — PNG görsel.
+// Varsayılan kapalı; açılınca üç çıktıda aynı görsel ve aynı metinler.
 {
-  console.log('\n[Senaryo 111] konuşmacı–metin grafiği çubukları (v2.600)');
+  console.log('\n[Senaryo 111] konuşmacı–metin grafiği PNG (v2.601)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3806,28 +3812,28 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 
   const on = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: true } } } });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
-  const HR = htmlRaw(on);
+  const HR = htmlRaw(on), UR = await udfRaw(on), DR = await docxRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   checkShared('grafik notu', 'kimlik tespiti değildir', H, U, D);
-  checkShared('grafik adım açıklaması', 'Her karakter yaklaşık', H, U, D);
-  checkShared('grafik S1 etiketi', 'S1', H, U, D);
-  checkShared('grafik S2 etiketi', 'S2', H, U, D);
+  checkShared('grafik satır açıklaması', 'Satırlar (üstten alta)', H, U, D);
+  checkShared('grafik S1 etiketi', 'S1 · Ali', H, U, D);
+  checkShared('grafik S2 etiketi', 'S2 · Veli', H, U, D);
   checkShared('grafik blok özeti', 'Konuşmacı blokları', H, U, D);
-  const barH = (H.match(/#/g) || []).length;
-  const barU = (U.match(/#/g) || []).length;
-  const barD = (D.match(/#/g) || []).length;
-  check('çubuk sayısı üç çıktıda aynı', barH > 0 && barH === barU && barU === barD, `H:${barH} U:${barU} D:${barD}`);
-  check('HTML grafik <pre> ile çizilir', /<pre class="spk-bars"/.test(HR), '');
-  check('HTML tablo kullanmıyor', !/spk-graph/.test(HR), '');
+  check('HTML grafik PNG görseli', (HR.match(/<img class="spk-graph-img" src="data:image\/png;base64,/g) || []).length === 1, '');
+  check('UDF grafik görseli', (UR.match(/<image imageData="/g) || []).length === 1, '');
+  check('DOCX grafik çizimi', (DR.match(/<w:drawing>/g) || []).length === 1, '');
+  const files = await docxEntries(on);
+  check('DOCX medya dosyası', files.includes('word/media/graph1.png'), files.filter((f) => f.includes('media')).join(','));
+  check('HTML tablo/çubuk kalmadı', !/paper-table spk-graph|spk-bars/.test(HR), '');
 
   const off = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: false } } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
 }
 
-// Senaryo 112 (v2.600): ÜST ÜSTE — ayrı X satırı ve metin (renk gerekmez).
+// Senaryo 112 (v2.601): ÜST ÜSTE — görsel + satır açıklaması + özet.
 {
-  console.log('\n[Senaryo 112] grafikte üst üste (v2.600)');
+  console.log('\n[Senaryo 112] grafikte üst üste (v2.601)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3848,12 +3854,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { parts: { findings: { timeline: true } } }
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('üst üste X satırı', 'X', H, U, D);
+  checkShared('üst üste satır açıklaması', 'X (üst üste)', H, U, D);
   checkShared('üst üste özeti', 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).', H, U, D);
-  const xH = (H.match(/X/g) || []).length;
-  const xU = (U.match(/X/g) || []).length;
-  const xD = (D.match(/X/g) || []).length;
-  check('X sayısı üç çıktıda aynı', xH > 0 && xH === xU && xU === xD, `H:${xH} U:${xU} D:${xD}`);
+  const HR = htmlRaw(c), UR = await udfRaw(c), DR = await docxRaw(c);
+  check('üst üste görseli üç çıktıda bir', (HR.match(/data:image\/png;base64,/g) || []).length === 1 && (UR.match(/<image imageData="/g) || []).length === 1 && (DR.match(/<w:drawing>/g) || []).length === 1, '');
+  const files = await docxEntries(c);
+  check('üst üste DOCX medyası', files.includes('word/media/graph1.png'), '');
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

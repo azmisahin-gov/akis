@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.600.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.601.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.601 — Raporda grafik artık PNG görsel
+
+**KULLANICI NE GÖRECEK:** “Konuşmacı–metin zaman grafiği” artık **gerçek bir PNG görsel**: renkli konuşmacı çubukları, üst üste satırı kırmızı. Görsel HTML önizlemede, DOCX'te ve UDF'de **aynı**; UDF'de `<image imageData="...">` olarak gömülür. Görsel 660 piksel geniş, 3–5 satır; raporu aşağı kaydırmaz. Yanında “Satırlar (üstten alta): …”, “Konuşmacı blokları” ve “Üst üste aralıkları” metinleri vardır.
+
+- **UDF görsel yapısı:** `udf-js` projesindeki doğrulanmış `<image imageData startOffset length width height>` + U+FFFC yapısı kullanıldı (`https://github.com/azmisahin-gov/udf-js`).
+- **DOCX:** PNG `word/media/graphN.png` olarak pakete yazılır, `document.xml.rels` ile bağlanır, `<w:drawing>` ile yerleştirilir.
+- **HTML:** aynı PNG `data:image/png;base64` olarak gösterilir.
+- **PNG üretimi:** canvas'a bağlı değil; saf JS indeksli PNG üretir. Node testleri bayt imzasını ve boyutu doğrular.
+- **Sınır:** Ses analizi/kaynak ayrıştırma yok; görsel yalnız zaman damgalarından üretilir.
+- **Test:** birim 3879/597; rapor tutarlılık Senaryo 111–112 (görsel + metin + DOCX medyası); akış 78/78; denetimler 0.
+- **Gerçek Chromium:** iki grafik `<img>` yüklendi (naturalWidth 660), tablo yok, yükseklik ≤160 px.
 
 ## v2.600 — Grafik artık çubuk şerit
 
