@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.603';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.603';
-import { HELP_HTML } from './help-content.js?v=2.603';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.603';
-import { COMMANDS, commandById } from './commands.js?v=2.603';
-import { createStorage } from './storage/index.js?v=2.603';
-import { createPlatform } from './platform/index.js?v=2.603';
-import { iconSvg } from './icons.js?v=2.603';
+} from './schema.js?v=2.604';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.604';
+import { HELP_HTML } from './help-content.js?v=2.604';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.604';
+import { COMMANDS, commandById } from './commands.js?v=2.604';
+import { createStorage } from './storage/index.js?v=2.604';
+import { createPlatform } from './platform/index.js?v=2.604';
+import { iconSvg } from './icons.js?v=2.604';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.603';
+const APP_VERSION = '2.604';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13849,11 +13849,12 @@ function speakerGraphModel(m, opts = {}) {
     { text: shortClock(timecode(duration / 2)), at: 0.5 },
     { text: shortClock(timecode(duration)), at: 1 }
   ];
-  const legend = speakers
-    .map((sp, i) => `${sp.code || `S${i + 1}`} – ${sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1))}`)
-    .join(' · ');
+  const speakerRows = speakers.map((sp, i) => [
+    sp.code || `S${i + 1}`,
+    sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1))
+  ]);
   const image = speakerGraphPng({ width, lines, axisLabels });
-  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image, legend };
+  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image, speakerRows };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -13980,9 +13981,9 @@ function pngText(px, width, x, y, text, colorIdx, scale) {
 // Grafik görseli: konuşmacı kodu + renkli çubuklar + zaman ekseni.
 // Metinler GÖRSELİN İÇİNDEDİR; rapor metnine ek satır yazılmaz.
 function speakerGraphPng(g) {
-  const width = 960;
+  const width = 1200;
   const pad = 10;
-  const labelW = 56;
+  const labelW = 64;
   const rowH = 24;
   const gap = 8;
   const rows = g.lines.length;
@@ -14033,7 +14034,7 @@ function speakerGraphHtml(m) {
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   return (
     `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` +
-    `<p class="paper-muted">${esc(g.legend)}</p>` +
+    paperTable({ headers: ['KOD', 'ETİKET'], rows: g.speakerRows, widths: [12, 88] }) +
     `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">` +
     `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>`
   );
@@ -14043,7 +14044,7 @@ function speakerGraphDocx(m) {
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
   return (
     wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
-    wP(g.legend, { color: '74869A', size: 16, keepLines: true }) +
+    wTable([['KOD', 'ETİKET'], ...g.speakerRows], { widths: [1200, 7800], header: true, keepTogether: true }) +
     docxGraphImage(g.image, REPORT_TEXT.speakerGraphHeading) +
     wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true })
   );
@@ -26510,7 +26511,7 @@ async function udfDocument(opts = {}) {
             if (!g.ok) el.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
             else {
               el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
-              el.push(paragraph(g.legend, { size: 9, color: 'muted', after: 2 }));
+              el.push(table([['KOD', 'ETİKET'], ...g.speakerRows], [80, 430], { header: true }));
               el.push(addImage(g.image.base64, g.image.width, g.image.height));
               el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
             }
@@ -32749,6 +32750,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.604': {
+    title: 'Grafikte KOD/ETİKET sütunları',
+    body:
+      'Grafiğin üstünde “KOD | ETİKET” tablosu vardır (S1/Ali, S2/Veli). Görsel içindeki S1/S2 ve zaman yazıları bir kademe daha küçüldü (1200 piksel; yaklaşık 5–6 punto). Adı olmayan konuşmacı “Konuşmacı 1” olarak yazılır. Grafik Bölüm ayarlarından açılıp kapatılır; HTML, DOCX ve UDF aynı tabloyu ve görseli taşır.'
+  },
   '2.603': {
     title: 'Grafik yazıları belge standardında',
     body:

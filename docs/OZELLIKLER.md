@@ -1,4 +1,4 @@
-# Özellikler (v2.603 — mevcut durum)
+# Özellikler (v2.604 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafikte KOD/ETİKET sütunları (v2.604)
+- Grafiğin üstünde KOD | ETİKET tablosu (S1/Ali, S2/Veli).
+- Görsel içi yazılar 1200 px ile daha küçük (~5–6 punto).
+- Adı olmayan konuşmacı “Konuşmacı 1”.
+- Bölüm ayarlarından açılıp kapatılır; üç çıktı aynı.
 ## Grafik yazıları belge standardında (v2.603)
 - Görsel içi S1/S2 ve zaman yazıları küçültüldü (960 px; ~7–8 punto).
 - Üstte “S1 – Ali · S2 – Veli” legendı; altta tek satır kısa not.

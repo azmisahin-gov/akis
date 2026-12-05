@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.603
+# Yeni Oturum Talimatı — v2.604
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-05):** v2.517–v2.603 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) ve yazı standardı (v2.603) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-05):** v2.517–v2.604 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) ve KOD/ETİKET tablosu (v2.604) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.603**.
+Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.604**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -47,7 +47,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.603’te kapanan işler
+## 5. v2.520–v2.604’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -85,6 +85,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **PNG grafik (v2.601):** aynı görsel HTML/DOCX/UDF; UDF’de `<image imageData>`; tablo yok.
 - **Sade grafik (v2.602):** kod ve zamanlar PNG içinde; ek metin yok; üst üste renklerle okunur.
 - **Yazı standardı (v2.603):** görsel içi yazılar küçültüldü; üstte legend, altta tek satır not.
+- **KOD/ETİKET (v2.604):** grafik üstünde KOD | ETİKET tablosu; görsel içi yazılar daha küçük.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 78 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

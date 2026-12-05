@@ -10618,8 +10618,8 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
     eq('bitiş etiketi', g.axisLabels[2].text, '00:00:20');
     eq('görsel üretildi', typeof g.image?.base64, 'string');
     eq('PNG imzası', Buffer.from(g.image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-    eq('görsel genişliği', g.image.width, 960);
-    eq('legend satırı', g.legend, 'S1 – Ali · S2 – Veli');
+    eq('görsel genişliği', g.image.width, 1200);
+    eq('konuşmacı tablosu', g.speakerRows, [['S1', 'Ali'], ['S2', 'Veli']]);
     eq('görsel yüksekliği > 0', g.image.height > 0, true);
 
     const o = {

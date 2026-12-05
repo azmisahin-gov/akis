@@ -65,6 +65,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   görünür. Rapor metninde yalnız bölüm başlığı kalır.
 - **v2.603:** Görsel içi yazılar belge standardına yaklaştırıldı (960 px).
   Üstte “S1 – Ali · S2 – Veli” legendı, altta tek satır kısa not vardır.
+- **v2.604:** Legend yerine **KOD | ETİKET** tablosu (S1/Ali, S2/Veli)
+  grafiğin üstünde; görsel içi yazılar 1200 px ile daha küçük.
 
 ## Kabul ölçütleri
 

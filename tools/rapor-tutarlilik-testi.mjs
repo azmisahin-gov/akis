@@ -3813,7 +3813,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   const HR = htmlRaw(on), UR = await udfRaw(on), DR = await docxRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
-  checkShared('grafik legend', 'S1 – Ali · S2 – Veli', H, U, D);
+  checkShared('grafik kod sütunu', 'KOD', H, U, D);
+  checkShared('grafik etiket sütunu', 'ETİKET', H, U, D);
+  checkShared('grafik konuşmacı satırı', 'Ali', H, U, D);
   checkShared('grafik notu', 'Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir.', H, U, D);
   check('grafik ek metin yazmıyor', !/Satırlar \(üstten alta\)|Konuşmacı blokları|Üst üste aralıkları/.test(H + U + D), '');
   check('HTML grafik PNG görseli', (HR.match(/<img class="spk-graph-img" src="data:image\/png;base64,/g) || []).length === 1, '');
