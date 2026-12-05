@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.601
+# Yeni Oturum Talimatı — v2.602
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-05):** v2.517–v2.601 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600) ve PNG görsel (v2.601) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-05):** v2.517–v2.602 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) ve sade grafik (v2.602) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.601**.
+Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.602**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -47,7 +47,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.601’de kapanan işler
+## 5. v2.520–v2.602’de kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -83,6 +83,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **Üst üste satırı (v2.599):** grafikte ayrı “Üst üste” satırı (S1+S2) ve “Üst üste aralıkları” özeti; renk gerekmez.
 - **Çubuk grafik (v2.600):** geniş tablo yerine 60 karakterlik monospace şerit; `#` konuşma, `X` üst üste; raporu aşağı kaydırmaz.
 - **PNG grafik (v2.601):** aynı görsel HTML/DOCX/UDF; UDF’de `<image imageData>`; tablo yok.
+- **Sade grafik (v2.602):** kod ve zamanlar PNG içinde; ek metin yok; üst üste renklerle okunur.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 78 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

@@ -10588,8 +10588,8 @@ console.log('\n[247] Deşifre alanında canlı gözlem (v2.596)');
 }
 
 
-// [248] v2.600 — Raporda konuşmacı–metin zaman grafiği (çubuk şerit).
-console.log('\n[248] Konuşmacı–metin zaman grafiği çubukları (v2.600)');
+// [248] v2.602 — Raporda konuşmacı–metin zaman grafiği (PNG, yalnız görsel).
+console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
 {
   const S = __schemaMod;
   const m = {
@@ -10608,16 +10608,14 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği çubukları (v2.600)');
     const g = T.speakerGraphModel(m);
     eq('çubuk genişliği 60', g.width, 60);
     eq('konuşmacı satırı sayısı', g.lines.length, 2);
-    eq('S1 etiketi', g.lines[0].label.trim(), 'S1');
+    eq('S1 etiketi', g.lines[0].label, 'S1');
     eq('S1 çubuğu başta dolu', g.lines[0].bar[0], '#');
     eq('S1 çubuğu sonda boş', g.lines[0].bar[59], '.');
     eq('S2 çubuğu başta boş', g.lines[1].bar[0], '.');
     eq('S2 çubuğu sonda dolu', g.lines[1].bar[59], '#');
-    eq('eksen başlangıcı', g.axis.startsWith('00:00:00'), true);
-    eq('eksen bitişi', g.axis.trim().endsWith('00:00:20'), true);
-    eq('satır açıklaması', g.rowsText, 'Satırlar (üstten alta): S1 · Ali, S2 · Veli.');
-    eq('blok özeti', g.runsText, 'Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · S2 · Veli 00:00:10–00:00:20.');
-    eq('üst üste yok', g.hasOverlap, false);
+    eq('zaman etiketi sayısı', g.axisLabels.length, 3);
+    eq('başlangıç etiketi', g.axisLabels[0].text, '00:00:00');
+    eq('bitiş etiketi', g.axisLabels[2].text, '00:00:20');
     eq('görsel üretildi', typeof g.image?.base64, 'string');
     eq('PNG imzası', Buffer.from(g.image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
     eq('görsel genişliği', g.image.width, 660);
@@ -10631,13 +10629,8 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği çubukları (v2.600)');
       ]
     };
     const go = T.speakerGraphModel(o);
-    eq('üst üste bayrağı', go.hasOverlap, true);
-    eq('üst üste satırı eklendi', go.lines.length, 3);
-    eq('üst üste etiketi', go.lines[2].label.trim(), 'X');
-    eq('üst üste çubuğu', go.lines[2].bar.includes('X'), true);
-    eq('üst üste özeti', go.overlapText, 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).');
-    eq('satır açıklaması X', go.rowsText, 'Satırlar (üstten alta): S1 · Ali, S2 · Veli, X (üst üste).');
-    eq('görsel üç satır daha yüksek', go.image.height > g.image.height, true);
+    eq('üst üste ayrı satır yok', go.lines.length, 2);
+    eq('üst üste görselde görünür (bayt değişir)', go.image.base64 !== g.image.base64, true);
   }
   eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.601';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.601';
-import { HELP_HTML } from './help-content.js?v=2.601';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.601';
-import { COMMANDS, commandById } from './commands.js?v=2.601';
-import { createStorage } from './storage/index.js?v=2.601';
-import { createPlatform } from './platform/index.js?v=2.601';
-import { iconSvg } from './icons.js?v=2.601';
+} from './schema.js?v=2.602';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.602';
+import { HELP_HTML } from './help-content.js?v=2.602';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.602';
+import { COMMANDS, commandById } from './commands.js?v=2.602';
+import { createStorage } from './storage/index.js?v=2.602';
+import { createPlatform } from './platform/index.js?v=2.602';
+import { iconSvg } from './icons.js?v=2.602';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.601';
+const APP_VERSION = '2.602';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -559,12 +559,6 @@ Object.assign(REPORT_TEXT, {
   // v2.600 — Konuşmacı–metin zaman grafiği: monospace çubuk şerit (tablo değil).
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
   speakerGraphHeading: 'Konuşmacı–metin zaman grafiği',
-  speakerGraphRuns: 'Konuşmacı blokları: {list}.',
-  speakerGraphOverlap: 'Üst üste aralıkları: {list}.',
-  speakerGraphNote:
-    'Konuşmacı etiketleri uzman tarafından verilmiştir; kimlik tespiti değildir. Grafik, etiketli bölümlerin zaman içindeki dağılımını gösterir.',
-  speakerGraphRows: 'Satırlar (üstten alta): {list}.',
-  speakerGraphUnassigned: 'Konuşmacısı belirtilmemiş {n} bölüm grafikte gösterilmez.',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
   // v2.268 — süre/aralık AYRI tabloda; ana tablo sıkışmaz.
@@ -13844,95 +13838,17 @@ function speakerGraphModel(m, opts = {}) {
     const last = Math.min(width - 1, Math.floor(((r[1] - 1e-9) / duration) * width));
     for (let i = first; i <= last; i++) if (!cells[i].includes(ri)) cells[i].push(ri);
   }
-  const shortLabel = (sp) => (sp.code || sp.name || '?').slice(0, 4).padEnd(3, ' ');
   const lines = speakers.map((sp, ri) => ({
-    label: shortLabel(sp),
+    label: /^S\d{1,2}$/.test(sp.code || '') ? sp.code : `S${ri + 1}`,
     bar: cells.map((c) => (c.includes(ri) ? '#' : '.')).join('')
   }));
-  const hasOverlap = cells.some((c) => c.length > 1);
-  if (hasOverlap) lines.push({ label: 'X  ', bar: cells.map((c) => (c.length > 1 ? 'X' : '.')).join('') });
-  // Zaman ekseni: başlangıç / orta / bitiş (çakışmadan).
-  const axisChars = Array(width).fill(' ');
-  const put = (at, text) => {
-    for (let i = 0; i < text.length && at + i < width; i++) axisChars[at + i] = text[i];
-  };
-  const startLbl = shortClock(timecode(0));
-  const endLbl = shortClock(timecode(duration));
-  put(0, startLbl);
-  put(Math.max(0, width - endLbl.length), endLbl);
-  const midLbl = shortClock(timecode(duration / 2));
-  const midAt = Math.floor((width - midLbl.length) / 2);
-  if (midAt > startLbl.length && midAt + midLbl.length < width - endLbl.length) put(midAt, midLbl);
-  const axis = axisChars.join('').replace(/\s+$/, '');
-  // Konuşmacı blokları (tam zaman): aynı konuşmacının bitişik bölümleri birleşir.
-  const runs = [];
-  speakers.forEach((sp, ri) => {
-    const spans = [];
-    for (const s of segs) {
-      const r = segmentSpanSec(s);
-      if (r && speakerAt(s) === ri) spans.push(r);
-    }
-    spans.sort((a, b) => a[0] - b[0]);
-    let cur = null;
-    for (const [a, b] of spans) {
-      if (cur && a <= cur.end + 0.05) cur.end = Math.max(cur.end, b);
-      else {
-        if (cur) runs.push(cur);
-        cur = { code: sp.code || '', name: sp.name, start: a, end: b };
-      }
-    }
-    if (cur) runs.push(cur);
-  });
-  runs.sort((a, b) => a.start - b.start || String(a.code).localeCompare(String(b.code)));
-  const runList = runs
-    .map((r) => `${r.code ? r.code + ' · ' : ''}${r.name} ${shortClock(timecode(r.start))}–${shortClock(timecode(r.end))}`)
-    .join(' · ');
-  const runsText = REPORT_TEXT.speakerGraphRuns.replace('{list}', runList);
-  // Üst üste aralıkları (kesin): olay taraması; aynı anda 2+ konuşmacı.
-  const events = [];
-  for (const s of segs) {
-    const r = segmentSpanSec(s);
-    if (!r) continue;
-    const ri = speakerAt(s);
-    if (ri < 0) continue;
-    events.push([r[0], 1, ri], [r[1], -1, ri]);
-  }
-  // Aynı anda bitiş (-1) önce işlenir; biten konuşma yeni başlayanla çakışmaz.
-  events.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const active = new Set();
-  const overlapRuns = [];
-  let ov = null;
-  for (const [t, d, ri] of events) {
-    if (d > 0) active.add(ri);
-    else active.delete(ri);
-    if (active.size > 1) {
-      if (!ov) ov = { start: t, codes: [] };
-      for (const k of active) {
-        const c = speakers[k].code || '';
-        if (c && !ov.codes.includes(c)) ov.codes.push(c);
-      }
-    } else if (ov) {
-      overlapRuns.push({ start: ov.start, end: t, codes: ov.codes });
-      ov = null;
-    }
-  }
-  const overlapText = overlapRuns.length
-    ? REPORT_TEXT.speakerGraphOverlap.replace(
-        '{list}',
-        overlapRuns
-          .map((r) => `${shortClock(timecode(r.start))}–${shortClock(timecode(r.end))} (${r.codes.join('+')})`)
-          .join(' · ')
-      )
-    : '';
-  const rowList =
-    speakers.map((sp) => `${sp.code ? sp.code + ' · ' : ''}${sp.name}`).join(', ') +
-    (hasOverlap ? ', X (üst üste)' : '');
-  const rowsText = REPORT_TEXT.speakerGraphRows.replace('{list}', rowList);
-  const image = speakerGraphPng({ width, lines });
-  return {
-    ok: true, width, duration, speakers, cells, lines, hasOverlap, axis, rowsText, image,
-    runs, runsText, overlapRuns, overlapText, unassigned
-  };
+  const axisLabels = [
+    { text: shortClock(timecode(0)), at: 0 },
+    { text: shortClock(timecode(duration / 2)), at: 0.5 },
+    { text: shortClock(timecode(duration)), at: 1 }
+  ];
+  const image = speakerGraphPng({ width, lines, axisLabels });
+  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -14019,41 +13935,90 @@ function hexToRgb(hex) {
   const h = String(hex || '').replace('#', '');
   return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
 }
-// Grafik görseli: renkli çubuklar. Metin YOK (etiketler rapor metnindedir);
-// böylece aynı PNG üç çıktıda da kullanılır.
+// 5x7 bitmap yazı tipi: yalnız S, rakamlar ve iki nokta (etiketler için).
+const PNG_GLYPHS = {
+  '0': [14, 17, 19, 21, 25, 17, 14],
+  '1': [4, 12, 4, 4, 4, 4, 14],
+  '2': [14, 17, 1, 2, 4, 8, 31],
+  '3': [30, 1, 1, 14, 1, 1, 30],
+  '4': [2, 6, 10, 18, 31, 2, 2],
+  '5': [31, 16, 30, 1, 1, 17, 14],
+  '6': [6, 8, 16, 30, 17, 17, 14],
+  '7': [31, 1, 2, 4, 8, 8, 8],
+  '8': [14, 17, 17, 14, 17, 17, 14],
+  '9': [14, 17, 17, 15, 1, 2, 12],
+  S: [15, 16, 16, 14, 1, 1, 30],
+  ':': [0, 4, 4, 0, 4, 4, 0]
+};
+function pngGlyph(px, width, x, y, ch, colorIdx, scale) {
+  const rows = PNG_GLYPHS[ch];
+  if (!rows) return;
+  for (let r = 0; r < 7; r++) {
+    for (let c = 0; c < 5; c++) {
+      if (!(rows[r] & (1 << (4 - c)))) continue;
+      for (let dy = 0; dy < scale; dy++)
+        for (let dx = 0; dx < scale; dx++) {
+          const xx = x + c * scale + dx;
+          const yy = y + r * scale + dy;
+          if (xx >= 0 && xx < width) px[yy * width + xx] = colorIdx;
+        }
+    }
+  }
+}
+function pngText(px, width, x, y, text, colorIdx, scale) {
+  let cx = x;
+  for (const ch of String(text)) {
+    pngGlyph(px, width, cx, y, ch, colorIdx, scale);
+    cx += 6 * scale;
+  }
+}
+// Grafik görseli: konuşmacı kodu + renkli çubuklar + zaman ekseni.
+// Metinler GÖRSELİN İÇİNDEDİR; rapor metnine ek satır yazılmaz.
 function speakerGraphPng(g) {
   const width = 660;
   const pad = 10;
+  const labelW = 42;
   const rowH = 24;
   const gap = 8;
   const rows = g.lines.length;
-  const height = pad * 2 + rows * rowH + Math.max(0, rows - 1) * gap;
-  const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [192, 57, 43], [220, 228, 238]];
-  const gridIdx = palette.length - 1;
-  const redIdx = palette.length - 2;
+  const axisH = 20;
+  const height = pad + rows * rowH + Math.max(0, rows - 1) * gap + 8 + axisH + pad;
+  // 0 beyaz · 1..8 konuşmacı · 9 kılavuz · 10 metin
+  const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [220, 228, 238], [60, 72, 86]];
+  const gridIdx = palette.length - 2;
+  const textIdx = palette.length - 1;
   const px = new Uint8Array(width * height);
-  const plotW = width - pad * 2;
-  // Dikey kılavuz çizgileri (1/4, 2/4, 3/4).
+  const plotX = pad + labelW;
+  const plotW = width - plotX - pad;
   for (let k = 1; k < 4; k++) {
-    const x = pad + Math.round((plotW * k) / 4);
-    for (let y = pad; y < height - pad; y++) px[y * width + x] = gridIdx;
+    const x = plotX + Math.round((plotW * k) / 4);
+    for (let y = pad; y < height - pad - axisH; y++) px[y * width + x] = gridIdx;
   }
   for (let r = 0; r < rows; r++) {
     const y = pad + r * (rowH + gap);
     const line = g.lines[r];
-    const colorIdx = line.label.trim() === 'X' ? redIdx : 1 + (r % SPEAKER_TIMELINE_COLORS.length);
+    pngText(px, width, pad, y + Math.round((rowH - 14) / 2), line.label, textIdx, 2);
+    const colorIdx = 1 + (r % SPEAKER_TIMELINE_COLORS.length);
     let start = -1;
     for (let i = 0; i <= g.width; i++) {
       const on = i < g.width && line.bar[i] !== '.';
       if (on && start < 0) start = i;
       if (!on && start >= 0) {
-        const x0 = pad + Math.round((plotW * start) / g.width);
-        const x1 = pad + Math.round((plotW * i) / g.width);
-        for (let yy = y; yy < y + rowH; yy++) for (let xx = x0; xx < Math.max(x0 + 1, x1); xx++) px[yy * width + xx] = colorIdx;
+        const x0 = plotX + Math.round((plotW * start) / g.width);
+        const x1 = plotX + Math.round((plotW * i) / g.width);
+        for (let yy = y; yy < y + rowH; yy++)
+          for (let xx = x0; xx < Math.max(x0 + 1, x1); xx++) px[yy * width + xx] = colorIdx;
         start = -1;
       }
     }
-    for (let x = pad; x < width - pad; x++) px[(y + rowH) * width + x] = gridIdx;
+    for (let x = plotX; x < width - pad; x++) px[(y + rowH) * width + x] = gridIdx;
+  }
+  // Zaman etiketleri (başlangıç / orta / bitiş).
+  const axisY = height - pad - 14;
+  for (const lbl of g.axisLabels || []) {
+    const tw = String(lbl.text).length * 12;
+    const x = lbl.at === 0 ? plotX : lbl.at === 1 ? width - pad - tw : plotX + Math.round((plotW - tw) / 2);
+    pngText(px, width, x, axisY, lbl.text, textIdx, 2);
   }
   const bytes = pngEncodeIndexed(width, height, px, palette);
   return { base64: bytesToBase64(bytes), width, height, bytes: bytes.length };
@@ -14063,26 +14028,16 @@ function speakerGraphHtml(m) {
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   return (
     `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` +
-    `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>` +
-    `<p class="paper-muted">${esc(g.rowsText)}</p>` +
-    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.rowsText)}">` +
-    `<p class="paper-muted">${esc(g.runsText)}</p>` +
-    (g.overlapText ? `<p class="paper-muted">${esc(g.overlapText)}</p>` : '') +
-    (g.unassigned ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)))}</p>` : '')
+    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">`
   );
 }
 function speakerGraphDocx(m) {
   const g = speakerGraphModel(m);
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
-  let out =
+  return (
     wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
-    wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true }) +
-    wP(g.rowsText, { color: '74869A', size: 16, italic: true, keepLines: true });
-  out += docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.rowsText}`);
-  out += wP(g.runsText, { color: '74869A', size: 16, italic: true, keepLines: true });
-  if (g.overlapText) out += wP(g.overlapText, { color: '74869A', size: 16, italic: true, keepLines: true });
-  if (g.unassigned) out += wP(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)), { color: '74869A', size: 16, italic: true, keepLines: true });
-  return out;
+    docxGraphImage(g.image, REPORT_TEXT.speakerGraphHeading)
+  );
 }
 function followTick() {
   // Yalnız "otomatik bölüm geçişi" modu bu zamanlayıcıyı kullanır (v2.119).
@@ -26545,14 +26500,8 @@ async function udfDocument(opts = {}) {
             const g = speakerGraphModel(m);
             if (!g.ok) el.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
             else {
-              el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
-              el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 2 }));
-              el.push(paragraph(g.rowsText, { size: 9, italic: true, color: 'muted', after: 3 }));
+              el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
               el.push(addImage(g.image.base64, g.image.width, g.image.height));
-              el.push(paragraph(g.runsText, { size: 9, italic: true, color: 'muted', after: 4 }));
-              if (g.overlapText) el.push(paragraph(g.overlapText, { size: 9, italic: true, color: 'muted', after: 4 }));
-              if (g.unassigned)
-                el.push(paragraph(REPORT_TEXT.speakerGraphUnassigned.replace('{n}', String(g.unassigned)), { size: 9, italic: true, color: 'muted', after: 4 }));
             }
           }
           const reportWarn = reportMaterialWarning(m);
@@ -32789,6 +32738,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.602': {
+    title: 'Grafik sadeleşti: yalnız görsel',
+    body:
+      'Raporda konuşmacı–metin zaman grafiği artık yalnız PNG görseldir: konuşmacı kodu ve zaman etiketleri görselin İÇİNDEDİR; altında/yanında “Satırlar”, “Konuşmacı blokları” veya “Üst üste aralıkları” yazmaz. Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle kendiliğinden okunur. Görsel HTML, DOCX ve UDF’de aynıdır.'
+  },
   '2.601': {
     title: 'Raporda grafik artık PNG görsel',
     body:

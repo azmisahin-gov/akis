@@ -60,6 +60,9 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - **v2.601 değişikliği:** Çubuk şerit yerine **PNG görsel** üretilir; HTML,
   DOCX ve UDF aynı görseli gömer. UDF görsel yapısı `udf-js` projesindeki
   doğrulanmış `<image imageData>` + U+FFFC yapısıdır.
+- **v2.602 sadeleştirmesi:** Ek metinler kaldırıldı. Konuşmacı kodu ve zaman
+  etiketleri PNG’nin içine çizilir; üst üste konuşma iki rengin çakışmasıyla
+  görünür. Rapor metninde yalnız bölüm başlığı kalır.
 
 ## Kabul ölçütleri
 

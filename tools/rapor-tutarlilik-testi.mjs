@@ -3783,10 +3783,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 }
 
 
-// Senaryo 111 (v2.601): KONUŞMACI–METİN ZAMAN GRAFIĞİ — PNG görsel.
-// Varsayılan kapalı; açılınca üç çıktıda aynı görsel ve aynı metinler.
+// Senaryo 111 (v2.602): KONUŞMACI–METİN ZAMAN GRAFIĞİ — yalnız PNG görsel.
 {
-  console.log('\n[Senaryo 111] konuşmacı–metin grafiği PNG (v2.601)');
+  console.log('\n[Senaryo 111] konuşmacı–metin grafiği PNG (v2.602)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3814,11 +3813,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   const HR = htmlRaw(on), UR = await udfRaw(on), DR = await docxRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
-  checkShared('grafik notu', 'kimlik tespiti değildir', H, U, D);
-  checkShared('grafik satır açıklaması', 'Satırlar (üstten alta)', H, U, D);
-  checkShared('grafik S1 etiketi', 'S1 · Ali', H, U, D);
-  checkShared('grafik S2 etiketi', 'S2 · Veli', H, U, D);
-  checkShared('grafik blok özeti', 'Konuşmacı blokları', H, U, D);
+  check('grafik ek metin yazmıyor', !/Satırlar \(üstten alta\)|Konuşmacı blokları|Üst üste aralıkları/.test(H + U + D), '');
   check('HTML grafik PNG görseli', (HR.match(/<img class="spk-graph-img" src="data:image\/png;base64,/g) || []).length === 1, '');
   check('UDF grafik görseli', (UR.match(/<image imageData="/g) || []).length === 1, '');
   check('DOCX grafik çizimi', (DR.match(/<w:drawing>/g) || []).length === 1, '');
@@ -3831,9 +3826,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
 }
 
-// Senaryo 112 (v2.601): ÜST ÜSTE — görsel + satır açıklaması + özet.
+// Senaryo 112 (v2.602): ÜST ÜSTE — görselde renklerle görünür, ek yazı yok.
 {
-  console.log('\n[Senaryo 112] grafikte üst üste (v2.601)');
+  console.log('\n[Senaryo 112] grafikte üst üste (v2.602)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3854,8 +3849,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { parts: { findings: { timeline: true } } }
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('üst üste satır açıklaması', 'X (üst üste)', H, U, D);
-  checkShared('üst üste özeti', 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).', H, U, D);
+  checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
+  check('üst üste ek yazı yok', !/Üst üste aralıkları|X \(üst üste\)/.test(H + U + D), '');
   const HR = htmlRaw(c), UR = await udfRaw(c), DR = await docxRaw(c);
   check('üst üste görseli üç çıktıda bir', (HR.match(/data:image\/png;base64,/g) || []).length === 1 && (UR.match(/<image imageData="/g) || []).length === 1 && (DR.match(/<w:drawing>/g) || []).length === 1, '');
   const files = await docxEntries(c);

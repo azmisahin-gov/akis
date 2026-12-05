@@ -1,9 +1,9 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.601 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.602 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.601 tamamlandı (2026-12-05). Parça turu (v2.556–v2.567) TAMAM.**
+> **v2.602 tamamlandı (2026-12-05). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.601):** Deşifre alanında **canlı konuşmacı şeridi** vardır: oynatma sırasında o an konuşan konuşmacı(lar) kod+ad+renkle görünür, üst üste konuşmada “üst üste · N konuşmacı” yazar, çalınan satırlar listede işaretlenir ve zaman çizelgesinde çakışma bandı çıkar. Deşifre filtrelerinde **“Ortam sesi”** çipi vardır. Plan: `docs/CANLI_GOZLEM_PLANI.md`. Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
+> **SON DURUM (v2.602):** Deşifre alanında **canlı konuşmacı şeridi** vardır: oynatma sırasında o an konuşan konuşmacı(lar) kod+ad+renkle görünür, üst üste konuşmada “üst üste · N konuşmacı” yazar, çalınan satırlar listede işaretlenir ve zaman çizelgesinde çakışma bandı çıkar. Deşifre filtrelerinde **“Ortam sesi”** çipi vardır. Plan: `docs/CANLI_GOZLEM_PLANI.md`. Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
 > **Test (son):** 3878 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`). **Güvenli kopya:** `v2/595` (= `main`); daha eski kopyalar `v2/579`, `v2/575`, `v2/574`.
 >
@@ -14,7 +14,7 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.601 web UI turu kapandı**
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.602 web UI turu kapandı**
 > (96 hücrelik UI kapısı, akış testi 78/78, `akis-denetimi --kati` 0). Sürüm bazında
 > iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
 > `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
@@ -27,10 +27,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.601** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.602** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3820 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **0** |
 | Git | `main` = `origin/main` = `80aa026`; güvenli kopya `v2/595` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.601** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.602** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -224,6 +224,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.599 | Üst üste satırı | “Üst üste” satırı S1+S2; aralık özeti |
 | v2.600 | Çubuk grafik | 60 karakter monospace şerit; tablo yok; `#`/`X` |
 | v2.601 | PNG grafik | HTML/DOCX/UDF aynı PNG; UDF’de `<image imageData>` |
+| v2.602 | Sade grafik | Kod+zaman PNG içinde; ek metin yok |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -308,7 +309,7 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-**Web UI sağlamlaştırma turu kapandı (v2.507–v2.601).** Envanter (v2.507),
+**Web UI sağlamlaştırma turu kapandı (v2.507–v2.602).** Envanter (v2.507),
 kabuk/gezinme, formlar, dar ekran, tablo başlıkları, katmanlar, geri bildirim,
 erişilebilirlik, performans/CSS borcu, UI regresyon kapısı (96 hücre, 0 bulgu),
 durum modeli, bilgi mimarisi, görev akışı, mobil yerleşim, gezinme kabuğu, PWA,
@@ -340,7 +341,7 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.507–v2.601 tamamlandı:** web UI envanteri ve 96 hücrelik regresyon kapısı; kabuk/gezinme, formlar, dar ekran, tablolar, katmanlar, geri bildirim, erişilebilirlik, performans/CSS borcu; durum modeli, bilgi mimarisi, görev akışı; mobil yerleşim, hash rotası, PWA/çevrimdışı, oynatma/dinleme; Bakanlık yazıları, uyum matrisi ve usul kontrolü; rapor bölümlerinin parça parça yönetimi ve tek dosya çıktıları; deşifre alanında canlı konuşmacı şeridi, ortam sesi filtresi, raporda konuşmacı–metin zaman grafiği UDF görünürlük düzeltmesi, üst üste satırı, çubuk grafik ve PNG görsel.
+1. **v2.507–v2.602 tamamlandı:** web UI envanteri ve 96 hücrelik regresyon kapısı; kabuk/gezinme, formlar, dar ekran, tablolar, katmanlar, geri bildirim, erişilebilirlik, performans/CSS borcu; durum modeli, bilgi mimarisi, görev akışı; mobil yerleşim, hash rotası, PWA/çevrimdışı, oynatma/dinleme; Bakanlık yazıları, uyum matrisi ve usul kontrolü; rapor bölümlerinin parça parça yönetimi ve tek dosya çıktıları; deşifre alanında canlı konuşmacı şeridi, ortam sesi filtresi, raporda konuşmacı–metin zaman grafiği UDF görünürlük düzeltmesi, üst üste satırı, çubuk grafik, PNG görsel ve sade grafik.
 2. **Sıradaki aday — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi. **Kullanıcı onayına tabidir.**
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
 4. **Dosya sayfası görsel tutarlılığı:** v2.520–v2.523 sadeleştirmeleri uygulandı; yeni oturumda widget/panel dilinin kalan farkları **görsel regresyon** açısından yeniden bakılmalı.

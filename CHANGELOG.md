@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.601.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.602.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.602 — Grafik sadeleşti: yalnız görsel
+
+**KULLANICI NE GÖRECEK:** Grafik artık **yalnız PNG görsel**. Konuşmacı kodu (S1/S2) ve zaman etiketleri (00:00:00 / orta / bitiş) **görselin içinde**. Altında veya yanında “Satırlar”, “Konuşmacı blokları”, “Üst üste aralıkları” gibi ek yazı **yok**. Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle kendiliğinden okunur.
+
+- **Görsel:** 660 px geniş; konuşmacı satırları renkli çubuklar; zaman ekseni altta.
+- **Üç çıktı:** HTML, DOCX ve UDF aynı PNG'yi gömer; UDF'de `<image imageData>`.
+- **Başlık:** “Konuşmacı–metin zaman grafiği” bölüm parçası olarak kalır (kapatılabilir).
+- **Sınır:** Ses analizi/kaynak ayrıştırma yok; yalnız zaman damgaları.
+- **Test:** birim 3872/597; rapor tutarlılık Senaryo 111–112; akış 78/78; denetimler 0.
 
 ## v2.601 — Raporda grafik artık PNG görsel
 

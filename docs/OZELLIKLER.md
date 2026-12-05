@@ -1,4 +1,4 @@
-# Özellikler (v2.601 — mevcut durum)
+# Özellikler (v2.602 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafik yalnız görsel (v2.602)
+- Konuşmacı kodu ve zaman etiketleri PNG'nin içinde; altında/yanında ek metin yok.
+- Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.
+- HTML/DOCX/UDF aynı görseli gömer.
 ## Raporda grafik PNG görsel (v2.601)
 - Konuşmacı–metin zaman grafiği gerçek PNG görsel; HTML/DOCX/UDF aynı görsel.
 - UDF'de `<image imageData>` olarak gömülür (udf-js doğrulanmış yapı).
