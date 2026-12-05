@@ -1,4 +1,4 @@
-# Özellikler (v2.602 — mevcut durum)
+# Özellikler (v2.603 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafik yazıları belge standardında (v2.603)
+- Görsel içi S1/S2 ve zaman yazıları küçültüldü (960 px; ~7–8 punto).
+- Üstte “S1 – Ali · S2 – Veli” legendı; altta tek satır kısa not.
+- Adı olmayan konuşmacı “S1 – Konuşmacı 1” olarak yazılır.
+- Bölüm ayarlarından açılıp kapatılır.
 ## Grafik yalnız görsel (v2.602)
 - Konuşmacı kodu ve zaman etiketleri PNG'nin içinde; altında/yanında ek metin yok.
 - Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.

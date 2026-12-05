@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.602.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.603.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.603 — Grafik yazıları belge standardında
+
+**KULLANICI NE GÖRECEK:** Grafikteki **S1/S2 ve zaman yazıları küçüldü** (960 px genişlik; yaklaşık 7–8 punto). Görselin üstünde tek satır **“S1 – Ali · S2 – Veli”** legendı, altında tek satır **“Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir.”** notu var. Konuşmacı adı yoksa **“S1 – Konuşmacı 1”** yazılır. Grafik Bölüm ayarlarından açılıp kapatılır.
+
+- **Görsel içi:** yalnız konuşmacı kodu ve zaman etiketleri; üst/alt metinler üç çıktıda aynı.
+- **Sade:** “Satırlar/Konuşmacı blokları/Üst üste aralıkları” yok.
+- **Test:** birim 3873/597; rapor Senaryo 111–112; akış 78/78; denetimler 0.
 
 ## v2.602 — Grafik sadeleşti: yalnız görsel
 

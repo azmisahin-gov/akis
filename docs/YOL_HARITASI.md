@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.602.**
+yazılır. **Güncel sürüm: v2.603.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.603 Grafik yazı standardı** (2026-12-05):
+> Görsel içi yazılar küçüldü; üstte “S1 – Ali” legendı, altta tek satır not.
 > **v2.602 Grafik yalnız görsel** (2026-12-05):
 > Kod ve zamanlar PNG içinde; ek metin yok; üst üste renklerle okunur.
 > **v2.601 Grafik PNG görsel** (2026-12-05):

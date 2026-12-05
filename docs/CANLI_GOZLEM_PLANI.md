@@ -63,6 +63,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - **v2.602 sadeleştirmesi:** Ek metinler kaldırıldı. Konuşmacı kodu ve zaman
   etiketleri PNG’nin içine çizilir; üst üste konuşma iki rengin çakışmasıyla
   görünür. Rapor metninde yalnız bölüm başlığı kalır.
+- **v2.603:** Görsel içi yazılar belge standardına yaklaştırıldı (960 px).
+  Üstte “S1 – Ali · S2 – Veli” legendı, altta tek satır kısa not vardır.
 
 ## Kabul ölçütleri
 
