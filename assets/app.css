@@ -236,7 +236,7 @@ body.focus-mode .seg-detail textarea{min-height:180px;font-size:15px}
 .karaoke span{transition:background .12s,color .12s;border-radius:3px;padding:0 1px}
 .karaoke span.on{background:var(--gold-soft);color:var(--gold);font-weight:700}
 /* Kanal seçimi */
-.chan-select{display:flex;gap:2px;background:var(--surface-2);border:1px solid #e2eaf2;border-radius:8px;padding:2px}
+.chan-select{display:flex;gap:2px;flex-wrap:wrap;background:var(--surface-2);border:1px solid #e2eaf2;border-radius:8px;padding:2px}
 /* Dinleme yardımcıları */
 .listen-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:9px}
 .listen-filter-label{display:flex;align-items:center;gap:6px;color:#6e8091}

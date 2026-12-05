@@ -102,7 +102,7 @@ const EXPOSE = [
   'setSegmentText', 'applyTextEdit', 'reviewLabel', 'emptySegmentForTest', 'mergeSegmentWithNext',
   'snapshotSegmentText', 'approvalDroppedByEdit',
   'analyzeChannelLevels', 'LEVELS_SCHEMA', 'levelRowsForCase',
-  'pickActiveChannel', 'analyzeSilenceChannelAware', 'SILENCE_SCHEMA',
+  'pickActiveChannel', 'CHANNEL_MODES', 'analyzeSilenceChannelAware', 'SILENCE_SCHEMA',
   'touchCaseUpdated', 'mergeCasesForTest', 'persist',
   'isSha256Hex', 'verifyHashState', 'sha256',
   'parseTimecodeStrict', 'normalizeTimeInput',
@@ -1223,6 +1223,7 @@ console.log('\n[23] Sessizlik/perde tüm kanalları görür');
   const speech = mkCh((i) => 0.3 * Math.sin((2 * Math.PI * 220 * i) / sr));
 
   eq('pickActiveChannel tanımlı', typeof T.pickActiveChannel, 'function');
+  eq('kanal modları mid/side', T.CHANNEL_MODES.map((x) => x[0]).join(',').includes('mid,side'), true);
 
   if (typeof T.pickActiveChannel === 'function') {
     // 1) Sol sessiz, sağ konuşma → sağ kanal seçilmeli.

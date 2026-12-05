@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.586.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.587.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.587 — Stereo mid/side dinleme
+
+**KULLANICI NE GÖRECEK:** Stereo kayıtlarda kanal seçimine **“Orta (mid)”** ve **“Yan (side)”** eklendi. Orta, sol+sağ toplamıdır; yan, sol−sağ farkıdır. İki kanalda farklı konuşan kişiler veya ortam sesleri varsa yan/orta dinlemek ayırt etmeyi kolaylaştırabilir. Seçim yalnız dinlemeyi değiştirir; kayıt, deşifre ve rapor verisi değişmez. Mono kayıtta seçim görünmez.
+
+- **Graf:** splitter → sol/sağ + mid/side gain → merger.
+- **UI:** `CHANNEL_MODES` iki yeni mod; dar ekranda sarar.
 
 ## v2.586 — Kanal bazlı spektrogram
 

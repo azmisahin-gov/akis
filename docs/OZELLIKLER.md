@@ -1,10 +1,14 @@
-# Özellikler (v2.586 — mevcut durum)
+# Özellikler (v2.587 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Stereo mid/side dinleme (v2.587)
+- **Mod:** Orta (L+R), Yan (L−R).
+- **Sınır:** Yalnız dinleme; mono kayıtta yok.
 
 ## Kanal bazlı spektrogram (v2.586)
 - **Stereo:** Miks / Sol / Sağ.
