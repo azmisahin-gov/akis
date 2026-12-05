@@ -3777,20 +3777,16 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 }
 
 
-// Senaryo 111 (v2.597): KONUŞMACI–METİN ZAMAN GRAFİĞİ — varsayılan kapalı,
-// açılınca üç çıktıda aynı başlık/not/zaman etiketleri ve aynı satır etiketleri.
+// Senaryo 111 (v2.600): KONUŞMACI–METİN ZAMAN GRAFIĞİ — çubuk şerit.
+// Varsayılan kapalı; açılınca üç çıktıda aynı çubuk satırları/eksen/özet.
 {
-  console.log('\n[Senaryo 111] konuşmacı–metin zaman grafiği (v2.597)');
+  console.log('\n[Senaryo 111] konuşmacı–metin grafiği çubukları (v2.600)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
     materials: [
       {
-        id: 'gm1',
-        name: 'grafik.wav',
-        type: 'audio/wav',
-        size: 1000,
-        duration: 20,
+        id: 'gm1', name: 'grafik.wav', type: 'audio/wav', size: 1000, duration: 20,
         speakers: [
           { id: 'gp1', name: 'Ali', code: 'S1' },
           { id: 'gp2', name: 'Veli', code: 'S2' }
@@ -3810,37 +3806,28 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 
   const on = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: true } } } });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  const HR = htmlRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   checkShared('grafik notu', 'kimlik tespiti değildir', H, U, D);
-  checkShared('grafik S1 satırı', 'S1 · Ali', H, U, D);
-  checkShared('grafik S2 satırı', 'S2 · Veli', H, U, D);
-  checkShared('grafik zaman ekseni', 'her sütun 5 sn', H, U, D);
-  checkShared('grafik bitiş zamanı', '00:00:20', H, U, D);
-  checkShared('grafik sütun başlığı', REPORT_TEXT.speakerGraphColumn, H, U, D);
+  checkShared('grafik adım açıklaması', 'Her karakter yaklaşık', H, U, D);
+  checkShared('grafik S1 etiketi', 'S1', H, U, D);
+  checkShared('grafik S2 etiketi', 'S2', H, U, D);
   checkShared('grafik blok özeti', 'Konuşmacı blokları', H, U, D);
-  const axisH = (H.match(/Zaman ekseni/g) || []).length;
-  const axisU = (U.match(/Zaman ekseni/g) || []).length;
-  const axisD = (D.match(/Zaman ekseni/g) || []).length;
-  check('zaman ekseni üç çıktıda bir kez', axisH === 1 && axisU === 1 && axisD === 1, `H:${axisH} U:${axisU} D:${axisD}`);
-
-  // Renkli hücreler ÜÇ ÇIKTIDA da gerçekten dolu mu? (Metin değil, yapı.)
-  const HR = htmlRaw(on), DR = await docxRaw(on), UR = await udfRaw(on);
-  check('UDF grafik tablosu tam çerçeveli', UR.includes('borderSpec="15"'), '');
-  const fillHtml = (HR.match(/spk-graph-cell[^>]*background:#[0-9A-F]{6}/gi) || []).length;
-  const fillDocx = (DR.match(/w:fill="(?:4A7BAB|3F9C74)"/g) || []).length;
-  const fillUdf = (UR.match(/fillColor="(?:-11895893|-12608396)"/g) || []).length;
-  check('dolu hücre sayısı üç çıktıda aynı', fillHtml > 0 && fillHtml === fillDocx && fillDocx === fillUdf, `H:${fillHtml} D:${fillDocx} U:${fillUdf}`);
-  check('dolu hücre sayısı dilimlerle uyumlu', fillHtml === 4, String(fillHtml));
+  const barH = (H.match(/#/g) || []).length;
+  const barU = (U.match(/#/g) || []).length;
+  const barD = (D.match(/#/g) || []).length;
+  check('çubuk sayısı üç çıktıda aynı', barH > 0 && barH === barU && barU === barD, `H:${barH} U:${barU} D:${barD}`);
+  check('HTML grafik <pre> ile çizilir', /<pre class="spk-bars"/.test(HR), '');
+  check('HTML tablo kullanmıyor', !/spk-graph/.test(HR), '');
 
   const off = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: false } } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
 }
 
-
-// Senaryo 112 (v2.599): ÜST ÜSTE — ayrı satır ve metin (renk gerekmez).
+// Senaryo 112 (v2.600): ÜST ÜSTE — ayrı X satırı ve metin (renk gerekmez).
 {
-  console.log('\n[Senaryo 112] grafikte üst üste satırı (v2.599)');
+  console.log('\n[Senaryo 112] grafikte üst üste (v2.600)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3861,14 +3848,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { parts: { findings: { timeline: true } } }
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('üst üste satırı', REPORT_TEXT.speakerGraphOverlapRow, H, U, D);
-  checkShared('üst üste hücre metni', 'S1+S2', H, U, D);
+  checkShared('üst üste X satırı', 'X', H, U, D);
   checkShared('üst üste özeti', 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).', H, U, D);
-  const HR = htmlRaw(c), DR = await docxRaw(c), UR = await udfRaw(c);
-  const redHtml = (HR.match(/background:#C0392B/gi) || []).length;
-  const redDocx = (DR.match(/w:fill="C0392B"/g) || []).length;
-  const redUdf = (UR.match(/fillColor="-4179669"/g) || []).length;
-  check('üst üste hücresi üç çıktıda aynı', redHtml === 1 && redHtml === redDocx && redDocx === redUdf, `H:${redHtml} D:${redDocx} U:${redUdf}`);
+  const xH = (H.match(/X/g) || []).length;
+  const xU = (U.match(/X/g) || []).length;
+  const xD = (D.match(/X/g) || []).length;
+  check('X sayısı üç çıktıda aynı', xH > 0 && xH === xU && xU === xD, `H:${xH} U:${xU} D:${xD}`);
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

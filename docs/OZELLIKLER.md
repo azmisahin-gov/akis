@@ -1,4 +1,4 @@
-# Özellikler (v2.599 — mevcut durum)
+# Özellikler (v2.600 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafik çubuk şerit (v2.600)
+- Geniş renkli tablo yerine 60 karakterlik monospace çubuk şerit: `#` konuşma, `X` üst üste.
+- Grafik 3–5 satır; raporu aşağı kaydırmaz.
+- HTML/DOCX/UDF aynı satırları gösterir (UDF resim kabul etmez).
+- Zaman ekseni + “Her karakter yaklaşık X sn” notu; blok/üst üste özetleri korunur.
 ## Grafikte üst üste satırı (v2.599)
 - Üst üste konuşma ayrı “Üst üste” satırında S1+S2 olarak yazılır; altında aralık özeti vardır.
 - Renk göstermeyen UDF/DOCX görüntüleyicide de okunur; üç çıktı aynı metni taşır.

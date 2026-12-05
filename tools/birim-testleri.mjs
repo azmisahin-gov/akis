@@ -173,7 +173,7 @@ const EXPOSE = [
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
-  'speakerTimelineModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_GRAPH_STEP', 'SPEAKER_GRAPH_MAX_CELLS',
+  'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
   'speakerEmbeddingProfiles',
@@ -10588,13 +10588,12 @@ console.log('\n[247] Deşifre alanında canlı gözlem (v2.596)');
 }
 
 
-// [248] v2.597 — Raporda konuşmacı–metin zaman grafiği (model + varsayılan kapalı).
-console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
+// [248] v2.600 — Raporda konuşmacı–metin zaman grafiği (çubuk şerit).
+console.log('\n[248] Konuşmacı–metin zaman grafiği çubukları (v2.600)');
 {
   const S = __schemaMod;
   const m = {
-    id: 'g1',
-    duration: 20,
+    id: 'g1', duration: 20,
     speakers: [
       { id: 'p1', name: 'Ali', code: 'S1' },
       { id: 'p2', name: 'Veli', code: 'S2' }
@@ -10604,43 +10603,35 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
       { id: 'sg2', start: '00:00:10', end: '00:00:20', speaker: 'Veli' }
     ]
   };
-  eq('speakerTimelineModel tanımlı', typeof T.speakerTimelineModel, 'function');
-  if (typeof T.speakerTimelineModel === 'function') {
-    const g = T.speakerTimelineModel(m);
-    eq('grafik adımı 5 sn', g.step, 5);
-    eq('dilim sayısı', g.slices.length, 4);
-    eq('ilk dilim S1', g.slices[0].speakers, [0]);
-    eq('üçüncü dilim S2', g.slices[2].speakers, [1]);
-    eq('konuşmacı satırı sayısı', g.rows.length, 2);
-    eq('başlık hücresi sayısı', g.headers.length, 5);
-    eq('S1 ilk dilim dolu', !!g.fills[0][1], true);
-    eq('S1 üçüncü dilim boş', !!g.fills[0][3], false);
-    eq('S2 üçüncü dilim dolu', !!g.fills[1][3], true);
-    eq('S1 hücre metni (renk yoksa da okunur)', g.rows[0][1], 'S1');
-    eq('S2 hücre metni', g.rows[1][3], 'S2');
-    eq('blok özeti metni', g.runsText, 'Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · S2 · Veli 00:00:10–00:00:20.');
+  eq('speakerGraphModel tanımlı', typeof T.speakerGraphModel, 'function');
+  if (typeof T.speakerGraphModel === 'function') {
+    const g = T.speakerGraphModel(m);
+    eq('çubuk genişliği 60', g.width, 60);
+    eq('konuşmacı satırı sayısı', g.lines.length, 2);
+    eq('S1 etiketi', g.lines[0].label.trim(), 'S1');
+    eq('S1 çubuğu başta dolu', g.lines[0].bar[0], '#');
+    eq('S1 çubuğu sonda boş', g.lines[0].bar[59], '.');
+    eq('S2 çubuğu başta boş', g.lines[1].bar[0], '.');
+    eq('S2 çubuğu sonda dolu', g.lines[1].bar[59], '#');
+    eq('eksen başlangıcı', g.axis.startsWith('00:00:00'), true);
+    eq('eksen bitişi', g.axis.trim().endsWith('00:00:20'), true);
+    eq('adım metni', g.stepText.includes('Her karakter yaklaşık 0,33 saniyedir'), true);
+    eq('blok özeti', g.runsText, 'Konuşmacı blokları: S1 · Ali 00:00:00–00:00:10 · S2 · Veli 00:00:10–00:00:20.');
+    eq('üst üste yok', g.hasOverlap, false);
 
     const o = {
-      ...m,
-      duration: 15,
+      ...m, duration: 15,
       segments: [
         { id: 'sg1', start: '00:00:00', end: '00:00:10', speaker: 'Ali' },
         { id: 'sg2', start: '00:00:05', end: '00:00:15', speaker: 'Veli' }
       ]
     };
-    const go = T.speakerTimelineModel(o);
-    eq('çakışan dilim iki konuşmacı', go.slices[1].speakers, [0, 1]);
-    eq('çakışan dilimde iki satır dolu', !!go.fills[0][2] && !!go.fills[1][2], true);
-    eq('üst üste satırı eklendi', go.rows.length, 3);
-    eq('üst üste satır etiketi', go.rows[2][0], 'Üst üste');
-    eq('üst üste hücre metni', go.rows[2][2], 'S1+S2');
+    const go = T.speakerGraphModel(o);
+    eq('üst üste bayrağı', go.hasOverlap, true);
+    eq('üst üste satırı eklendi', go.lines.length, 3);
+    eq('üst üste etiketi', go.lines[2].label.trim(), 'X');
+    eq('üst üste çubuğu', go.lines[2].bar.includes('X'), true);
     eq('üst üste özeti', go.overlapText, 'Üst üste aralıkları: 00:00:05–00:00:10 (S1+S2).');
-    eq('çakışma yoksa üst üste satırı yok', g.rows.length, 2);
-
-    const gl = T.speakerTimelineModel({ ...m, duration: 3600 });
-    eq('uzun kayıt ölçeklendi', gl.scaled, true);
-    eq('dilim üst sınırı aşılmaz', gl.slices.length <= 120, true);
-    eq('ölçekli adım 5 sn katı', gl.step % 5, 0);
   }
   eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);
@@ -10649,6 +10640,5 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
   const cOn = T.normalizeCaseForTest({ report: { parts: { findings: { timeline: true } } } });
   eq('açıkça açılınca açık', T.reportPartOn(cOn, 'findings', 'timeline'), true);
 }
-
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

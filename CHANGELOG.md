@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.599.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.600.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.600 — Grafik artık çubuk şerit
+
+**KULLANICI NE GÖRECEK:** Raporda **“Konuşmacı–metin zaman grafiği”** artık geniş renkli tablo değil, **60 karakterlik monospace çubuk şerit**: her satır bir konuşmacı, `#` konuşmayı, `X` üst üste konuşmayı gösterir. Grafik 3–5 satır sürer, raporu aşağı kaydırmaz. HTML, DOCX ve UDF **aynı satırları** gösterir; UDF resim/SVG kabul etmediği için çizim metinle yapılır, böylece görüntüleyici farkı kalmaz.
+
+- **Zaman ekseni:** altta başlangıç/orta/bitiş; “Her karakter yaklaşık X sn” notu.
+- **Özetler:** “Konuşmacı blokları” ve “Üst üste aralıkları” satırları korunur.
+- **Varsayılan kapalı:** Bölüm ayarlarından açılır.
+- **Sınır:** Ses analizi/kaynak ayrıştırma yok; yalnız zaman damgaları. `X` işareti zaman çakışmasıdır, akustik tespit değildir.
+- **Test:** birim 3873/597; rapor tutarlılık Senaryo 111–112; akış 78/78; denetimler 0.
+- **Gerçek Chromium:** grafik `<pre>` çubuk şerit, tablo yok, yükseklik ≤120 px.
 
 ## v2.599 — Grafikte üst üste satırı
 

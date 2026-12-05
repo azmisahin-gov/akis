@@ -54,6 +54,9 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
 - **v2.599 eklemesi:** Üst üste konuşma ayrı “Üst üste” satırında S1+S2
   olarak yazılır; altında “Üst üste aralıkları” özeti bulunur. UDF şablonunda
   görsel/resim öğesi yoktur; bu yüzden çakışma renkten bağımsız metinle gösterilir.
+- **v2.600 değişikliği:** Geniş renkli hücre tablosu kaldırıldı; yerine 60
+  karakterlik **monospace çubuk şerit** geldi (`#` konuşma, `X` üst üste).
+  Grafik 3–5 satır sürer, raporu aşağı kaydırmaz; üç çıktı aynı satırları gösterir.
 
 ## Kabul ölçütleri
 

@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.599
+# Yeni Oturum Talimatı — v2.600
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-05):** v2.517–v2.599 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) ve üst üste satırı (v2.599) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-05):** v2.517–v2.600 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) ve çubuk grafik (v2.600) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.599**.
+Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.600**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -47,7 +47,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.599’da kapanan işler
+## 5. v2.520–v2.600’da kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -81,6 +81,7 @@ Beklenen: **3878 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **Rapor grafiği (v2.597):** Bulgular → kayıt bloğunda konuşmacı–metin zaman grafiği; varsayılan kapalı; üç çıktıda aynı satır/zaman ekseni/dolu hücre sayısı.
 - **UDF görünürlüğü (v2.598):** dolu hücrelerde S1/S2 kodu, tam çerçeve ve “Konuşmacı blokları” özeti; renk göstermeyen görüntüleyicide de okunur.
 - **Üst üste satırı (v2.599):** grafikte ayrı “Üst üste” satırı (S1+S2) ve “Üst üste aralıkları” özeti; renk gerekmez.
+- **Çubuk grafik (v2.600):** geniş tablo yerine 60 karakterlik monospace şerit; `#` konuşma, `X` üst üste; raporu aşağı kaydırmaz.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 78 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü
