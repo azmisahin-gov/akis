@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.579.**
+yazılır. **Güncel sürüm: v2.580.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.579):** **v2.517–v2.578** tamamlandı; **v2.579 Üst yazı + rapor tek UDF** (2026-12-05):
+> **DURUM (mevcut v2.580):** **v2.517–v2.579** tamamlandı; **v2.580 Soru alanında odak korunuyor** (2026-12-05):
+> Soru listesi yeniden çizilse de alan/imleç korunur.
+> **v2.579 Üst yazı + rapor tek UDF** (2026-12-05):
 > İki UDF content.xml birleşir; offset kaydırılır.
 > **v2.578 Üst yazı + rapor tek DOCX** (2026-12-05):
 > Üst yazı + tam rapor tek Word; UDF birleşik yok.
@@ -43,6 +45,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.580 — Soru alanında odak korunuyor (TAMAMLANDI)
+- **Odak:** etkin alan + imleç saklanır, yeniden çizimden sonra geri yüklenir.
+- **Tıklama:** metin alanında düğme dalları çalışmaz.
 
 ## v2.579 — Üst yazı + rapor tek UDF (TAMAMLANDI)
 - **UDF:** content.xml birleşimi, startOffset kaydırma, page-break.

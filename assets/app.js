@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.579';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.579';
-import { HELP_HTML } from './help-content.js?v=2.579';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.579';
-import { COMMANDS, commandById } from './commands.js?v=2.579';
-import { createStorage } from './storage/index.js?v=2.579';
-import { createPlatform } from './platform/index.js?v=2.579';
-import { iconSvg } from './icons.js?v=2.579';
+} from './schema.js?v=2.580';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.580';
+import { HELP_HTML } from './help-content.js?v=2.580';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.580';
+import { COMMANDS, commandById } from './commands.js?v=2.580';
+import { createStorage } from './storage/index.js?v=2.580';
+import { createPlatform } from './platform/index.js?v=2.580';
+import { iconSvg } from './icons.js?v=2.580';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.579';
+const APP_VERSION = '2.580';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -5895,6 +5895,14 @@ function renderQuestions() {
     }
   } catch (e) {}
   const root = $('#questionsList');
+  // v2.580 — ODAK KORUMA: liste yeniden çizilirse (bir düğme/otomasyon
+  // tetiklediyse) yazılan alan ve imleç konumu kaybolmaz. Kullanıcı soruya
+  // tıklayıp yazarken alanın "deaktif" olması bu yüzden engellenir.
+  const active = document.activeElement;
+  const keep =
+    active && root.contains(active) && active.dataset && active.dataset.q !== undefined
+      ? { q: active.dataset.q, k: active.dataset.k, s: active.selectionStart, e: active.selectionEnd }
+      : null;
   root.innerHTML = '';
   if (!c.questions.length) {
     root.innerHTML =
@@ -5916,6 +5924,15 @@ function renderQuestions() {
       `<button class="mini-button remove-question" data-remove-q="${i}">Soruyu kaldır</button>`;
     root.appendChild(div);
   });
+  if (keep) {
+    const el = root.querySelector(`[data-q="${keep.q}"][data-k="${keep.k}"]`);
+    if (el) {
+      el.focus();
+      try {
+        if (keep.s != null) el.setSelectionRange(keep.s, keep.e);
+      } catch (e) {}
+    }
+  }
 }
 function addQuestion() {
   const c = currentCase();
@@ -28153,6 +28170,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     });
   });
   $('#questionsList').addEventListener('click', (e) => {
+    // v2.580 — Yazı alanına tıklama düğme işlemi değildir; hiçbir dal
+    // çalışmasın. Aksi hâlde gelecekteki bir dal odağı bozabilir.
+    if (e.target.closest('textarea,input,select')) return;
     // v2.307 — Soru ↔ bölüm ÖNERİSİ (deterministik kelime örtüşmesi; otomatik bağlama yok).
     const sugBtn = e.target.closest('[data-q-suggest]');
     if (sugBtn) {
@@ -31950,6 +31970,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.580': {
+    title: 'Soru alanında odak korunuyor',
+    body:
+      '“Cevaplanacak sorular” alanına tıklayınca odak artık kaybolmuyor. Soru listesi yeniden çizilse bile yazılan alan ve imleç konumu korunur; alana tıklayıp klavyeden yazabilirsiniz. Yazı alanına tıklama, soru ekleme/öneri gibi düğme işlemlerini tetiklemez. Veri ve diğer ekranlar değişmez.'
+  },
   '2.579': {
     title: 'Üst yazı + rapor tek UDF',
     body:

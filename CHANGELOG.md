@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.579.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.580.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.580 — Soru alanında odak korunuyor
+
+**KULLANICI NE GÖRECEK:** **“Cevaplanacak sorular”** alanına tıklayınca odak artık kaybolmuyor. Soru listesi yeniden çizilse bile yazılan alan ve imleç konumu korunur; alana tıklayıp klavyeden yazabilirsiniz. Yazı alanına tıklama, soru ekleme/öneri gibi düğme işlemlerini tetiklemez. Veri ve diğer ekranlar değişmez.
+
+- **Odak:** `renderQuestions` öncesi etkin alan + imleç saklanır, sonra geri yüklenir.
+- **Tıklama:** `#questionsList` tıklama işleyicisi metin alanlarında hiçbir dala girmez.
 
 ## v2.579 — Üst yazı + rapor tek UDF
 
