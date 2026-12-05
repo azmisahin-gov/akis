@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.589';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.589';
-import { HELP_HTML } from './help-content.js?v=2.589';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.589';
-import { COMMANDS, commandById } from './commands.js?v=2.589';
-import { createStorage } from './storage/index.js?v=2.589';
-import { createPlatform } from './platform/index.js?v=2.589';
-import { iconSvg } from './icons.js?v=2.589';
+} from './schema.js?v=2.590';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.590';
+import { HELP_HTML } from './help-content.js?v=2.590';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.590';
+import { COMMANDS, commandById } from './commands.js?v=2.590';
+import { createStorage } from './storage/index.js?v=2.590';
+import { createPlatform } from './platform/index.js?v=2.590';
+import { iconSvg } from './icons.js?v=2.590';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.589';
+const APP_VERSION = '2.590';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6283,11 +6283,11 @@ function materialCardHtml(m) {
       <div class="card-pane ${tab === 'transcript' ? 'on' : ''}" data-pane="transcript" role="tabpanel">
         <div class="listen-strip">
           <div class="listen-row">
-            <button class="main-play" data-main-play="${esc(m.id)}" title="Kaydın tamamını çal / duraklat (Boşluk)">▶ Tüm kayıt</button>
+            <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk)">${iconSvg('play')}</button>
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
-            ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">Kanallar</button>` : ''}
+            ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
@@ -6843,10 +6843,6 @@ function drawWaveSplit(canvas, chPeaks, m) {
   ctx.moveTo(0, half);
   ctx.lineTo(w, half);
   ctx.stroke();
-  ctx.fillStyle = themeVar('--ink-3', '#718193');
-  ctx.font = '10px Segoe UI';
-  ctx.fillText('L', 3, 11);
-  ctx.fillText('R', 3, half + 11);
   const dur = Number(m.duration) || 0;
   if (dur > 0) {
     for (const sg of m.segments || []) {
@@ -6866,6 +6862,17 @@ function drawWaveSplit(canvas, chPeaks, m) {
       ctx.stroke();
     }
   }
+  // v2.590 — L/R etiketleri bölüm gölgelerinden SONRA çizilir; görünür kalır.
+  ctx.font = 'bold 11px Segoe UI';
+  const tag = (text, y) => {
+    const tw = ctx.measureText(text).width + 10;
+    ctx.fillStyle = 'rgba(11,26,46,0.78)';
+    ctx.fillRect(2, y - 12, tw, 16);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText(text, 7, y);
+  };
+  tag('SOL', 15);
+  tag('SAĞ', half + 15);
 }
 // TUVAL RENKLERİ TEMADAN (v2.162). Tuval JS ile boyandığı için CSS token'ı
 // doğrudan uygulanmaz; her çizimde hesaplanan değer okunur. Böylece koyu temada
@@ -29268,7 +29275,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           });
         });
       } else apply();
-      showToast(mm.waveMode === 'split' ? 'Dalga formu: sol/sağ ayrı.' : 'Dalga formu: birleşik.');
+      showToast(mm.waveMode === 'split' ? 'Dalga formu: sol üstte, sağ altta.' : 'Dalga formu: birleşik.');
     } else if (b.dataset.nudge !== undefined) {
       const card = b.closest('.audio-card');
       const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
@@ -32196,6 +32203,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.590': {
+    title: 'Dinleme şeridi ikonları ve belirgin L/R',
+    body:
+      'Dinleme şeridinde “Tüm kayıt” ve “Kanallar” düğmeleri artık ikon; anlamları ipucu ve ekran okuyucu etiketinde. Kanal dalga formunda SOL ve SAĞ etiketleri koyu zeminli olarak çizilir; bölüm gölgeleri altında kaybolmaz. Sol dalga üstte, sağ dalga altta görünür. Veri değişmez.'
+  },
   '2.589': {
     title: 'Kanal bazlı dalga formu ve ikon düğmeler',
     body:

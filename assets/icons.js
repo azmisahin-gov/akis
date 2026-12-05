@@ -34,7 +34,9 @@ export const ICONS = Object.freeze({
   check: '<path d="m4 12 5 5L20 6"/>',
   chevronRight: '<path d="m9 18 6-6-6-6"/>',
   arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
-  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>'
+  arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  wave: '<path d="M3 12h2l2-6 3 12 3-12 2 6h6"/>'
 });
 
 export function iconSvg(name, className = '') {
