@@ -1,10 +1,14 @@
-# Özellikler (v2.590 — mevcut durum)
+# Özellikler (v2.591 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Filtre çipleri ikon oldu (v2.591)
+- **UI:** Filtre çipleri ikon + sayaç.
+- **Erişim:** title/aria-label.
 
 ## Dinleme şeridi ikonları ve belirgin L/R (v2.590)
 - **İkon:** Tüm kayıt ve Kanallar.

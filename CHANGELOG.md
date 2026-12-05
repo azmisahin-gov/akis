@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.590.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.591.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.591 — Filtre çipleri ikon oldu
+
+**KULLANICI NE GÖRECEK:** Deşifre araç çubuğundaki filtre çipleri artık ikon; sayaç rozeti yanında kalır. Her ikonun tam adı ve açıklaması ipucunda ve ekran okuyucu etiketinde. Böylece çubuk daha az yer kaplar, dar ekranda daha rahat kullanılır. Filtreleme davranışı ve veri değişmez.
+
+- **UI:** `SEG_FILTER_ICONS`; `filter-chip icon-chip`.
+- **Erişim:** `title` + `aria-label` tam etiket.
 
 ## v2.590 — Dinleme şeridi ikonları ve belirgin L/R
 

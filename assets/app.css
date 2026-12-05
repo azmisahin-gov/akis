@@ -242,6 +242,8 @@ body.focus-mode .seg-detail textarea{min-height:180px;font-size:15px}
 .icon-only .icon{width:16px;height:16px}
 .main-play.icon-only{padding:6px 10px}
 .main-play.icon-only .icon{width:18px;height:18px}
+.filter-chip.icon-chip{display:inline-flex;align-items:center;gap:4px;padding:3px 7px}
+.filter-chip.icon-chip .icon{width:14px;height:14px}
 @media(max-width:900px){.chan-buttons{display:none}.chan-compact{display:inline-block}}
 /* Dinleme yardımcıları */
 .listen-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:9px}

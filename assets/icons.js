@@ -36,7 +36,19 @@ export const ICONS = Object.freeze({
   arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   play: '<path d="M8 5v14l11-7z"/>',
-  wave: '<path d="M3 12h2l2-6 3 12 3-12 2 6h6"/>'
+  wave: '<path d="M3 12h2l2-6 3 12 3-12 2 6h6"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  earOff: '<path d="M6 9a6 6 0 0 1 11-3"/><path d="M18 9c0 4-3 4-3 7a3 3 0 0 1-6 0"/><path d="m4 4 16 16"/>',
+  loop: '<path d="M4 12a8 8 0 0 1 13-6"/><path d="M20 12a8 8 0 0 1-13 6"/><path d="m15 3 2 3-3 2M9 21l-2-3 3-2"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  merge: '<path d="M6 3v6a6 6 0 0 0 6 6h6"/><path d="m15 12 3 3-3 3"/><path d="M6 21v-6a6 6 0 0 1 6-6h6"/><path d="m15 6 3 3-3 3"/>',
+  scissors: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M20 20 8.5 8.5"/>',
+  volumeOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',
+  signal: '<path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/>',
+  alert: '<path d="M12 3 2 21h20z"/><path d="M12 9v5M12 17h.01"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>'
 });
 
 export function iconSvg(name, className = '') {

@@ -3383,7 +3383,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
   const chipHtml = T.segFilterChipsHtml(counts(2), 'merge');
   eq('aday çipi var (>0)', chipHtml.includes('data-seg-filter="merge"'), true);
   eq('çip etiketi "Birleştirme adayı"', /Birleştirme adayı/.test(chipHtml), true);
-  eq('aktif çip işaretli', /filter-chip on" data-seg-filter="merge"/.test(chipHtml), true);
+  eq('aktif çip işaretli', /filter-chip[^"]*on[^"]*" data-seg-filter="merge"/.test(chipHtml), true);
   eq('koşullu filtre kümesi', [...T.CONDITIONAL_FILTERS].sort(), [
     'ambiguous',
     'distance',

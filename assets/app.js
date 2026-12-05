@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.590';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.590';
-import { HELP_HTML } from './help-content.js?v=2.590';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.590';
-import { COMMANDS, commandById } from './commands.js?v=2.590';
-import { createStorage } from './storage/index.js?v=2.590';
-import { createPlatform } from './platform/index.js?v=2.590';
-import { iconSvg } from './icons.js?v=2.590';
+} from './schema.js?v=2.591';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.591';
+import { HELP_HTML } from './help-content.js?v=2.591';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.591';
+import { COMMANDS, commandById } from './commands.js?v=2.591';
+import { createStorage } from './storage/index.js?v=2.591';
+import { createPlatform } from './platform/index.js?v=2.591';
+import { iconSvg } from './icons.js?v=2.591';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.590';
+const APP_VERSION = '2.591';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12275,13 +12275,32 @@ function scheduleLightRefresh(m, index = -1) {
 // Filtre çipleri TEK KAYNAK (v2.146). Koşullu çipler ("Zaman sorunları",
 // "Birleştirme adayı") yalnız sayı > 0 iken görünür; sayı sıfıra düşerse çip
 // kaldırılır (v2.198'de birleştirme adayı eklendi).
+const SEG_FILTER_ICONS = {
+  all: 'list',
+  pending: 'clock',
+  approved: 'check',
+  inaudible: 'earOff',
+  relisten: 'loop',
+  quick: 'bolt',
+  machine: 'cpu',
+  ambiguous: 'help',
+  merge: 'merge',
+  long: 'scissors',
+  overlap: 'evidence',
+  inaudibleObs: 'earOff',
+  notAudible: 'volumeOff',
+  distance: 'signal',
+  distortion: 'alert',
+  foreignLanguage: 'globe',
+  time: 'alert'
+};
 function segFilterChipsHtml(counts, filter) {
   return SEG_FILTERS.filter(([k]) => !CONDITIONAL_FILTERS.has(k) || (counts[k] || 0) > 0)
     .map(
       ([k, label, title]) =>
-        `<button class="filter-chip ${filter === k ? 'on' : ''}" data-seg-filter="${k}"${
-          title ? ` title="${esc(title)}"` : ''
-        }>${label} <span class="n">${counts[k] || 0}</span></button>`
+        `<button class="filter-chip icon-chip ${filter === k ? 'on' : ''}" data-seg-filter="${k}" title="${esc(
+          label + (title ? ' — ' + title : '')
+        )}" aria-label="${esc(label)}">${iconSvg(SEG_FILTER_ICONS[k] || 'info')}<span class="n">${counts[k] || 0}</span></button>`
     )
     .join('');
 }
@@ -32203,6 +32222,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.591': {
+    title: 'Filtre çipleri ikon oldu',
+    body:
+      'Deşifre araç çubuğundaki filtre çipleri artık ikon; sayaç rozeti yanında kalır. Her ikonun tam adı ve açıklaması ipucunda ve ekran okuyucu etiketinde. Böylece çubuk daha az yer kaplar, dar ekranda daha rahat kullanılır. Filtreleme davranışı ve veri değişmez.'
+  },
   '2.590': {
     title: 'Dinleme şeridi ikonları ve belirgin L/R',
     body:
