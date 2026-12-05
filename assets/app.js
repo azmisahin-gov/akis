@@ -185,21 +185,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.572';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.572';
-import { HELP_HTML } from './help-content.js?v=2.572';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.572';
-import { COMMANDS, commandById } from './commands.js?v=2.572';
-import { createStorage } from './storage/index.js?v=2.572';
-import { createPlatform } from './platform/index.js?v=2.572';
-import { iconSvg } from './icons.js?v=2.572';
+} from './schema.js?v=2.573';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.573';
+import { HELP_HTML } from './help-content.js?v=2.573';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.573';
+import { COMMANDS, commandById } from './commands.js?v=2.573';
+import { createStorage } from './storage/index.js?v=2.573';
+import { createPlatform } from './platform/index.js?v=2.573';
+import { iconSvg } from './icons.js?v=2.573';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.572';
+const APP_VERSION = '2.573';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -437,7 +437,7 @@ const REPORT_TEXT = {
   obsLabels: OBS_LABEL,
   segmentHeadersObs: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
   levelIntro:
-    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS düzeyleri dBFS (0 dBFS = tam ölçek) cinsindendir; tepe kırpılma oranı, örneklerin tam ölçek sınırına dayandığı sürenin örnek sayısına oranıdır. Gürültü tabanı ve sinyal/gürültü oranı, kısa pencerelerin RMS dağılımından okunur. Bu değerler kaydın içeriğini değil, yalnızca düzey ve kırpılma durumunu gösterir; ölçüm yapılmamış kayıt bu tabloya girmez. Bu ölçümler deşifrenin güvenilirliğini değerlendirmeye yardımcı destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Görevlendirme yalnız deşifre ile sınırlıysa bu bölüm kapatılabilir.',
+    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   originIntro:
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
@@ -518,11 +518,9 @@ REPORT_TEXT.noInventoryRow = [REPORT_TEXT.noMaterials, '', '', '', ''];
 // rapor görünümü değişmez. Metinler tek kaynakta toplanır (HTML/DOCX/UDF aynı).
 Object.assign(REPORT_TEXT, {
   annexLegalText:
-    'Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir. Somut dosyada uygulanacak usul hükümleri, yargı kolu ve görevlendirme kararına göre değişebilir. Bu bölüm hukuki görüş veya hukuki nitelendirme değildir; uygulanacak hükümler görevlendiren merci tarafından belirlenir.\n\n' +
-    'Genel çerçeve: 6754 sayılı Bilirkişilik Kanunu ve yürürlükteki Bilirkişilik Yönetmeliği (bilirkişinin görevi, bağımsızlığı, tarafsızlığı, gizliliği, rapor ve usul); 5271 sayılı Ceza Muhakemesi Kanunu (bilirkişiye başvurma ve raporla ilgili hükümler); 6100 sayılı Hukuk Muhakemeleri Kanunu (hukuk yargılamasında bilirkişilik ve rapor); 6698 sayılı Kişisel Verilerin Korunması Kanunu (kişisel veri ve özel nitelikli veri, veri güvenliği, gizlilik, işleme ve aktarım şartları); 5237 sayılı Türk Ceza Kanunu (özel hayatın gizliliği ve haberleşmeye ilişkin hükümler). Somut dosyada uygulanabilir maddeler görevlendiren merci tarafından değerlendirilir; bu sayım hukuki nitelendirme değildir.\n\n' +
-    'Resmî rehberler: Adalet Bakanlığı Bilirkişilik Daire Başkanlığının “Bilirkişilerin Uyacağı Rehber İlkeler ve Bilirkişi Raporlarında Bulunması Gereken Standartlar” başlıklı resmî rehberi ile “Bilirkişilik Temel ve Alt Uzmanlık Alanları ile Bu Alanlara Göre Aranan Nitelikler” listesi; 56.12 “Ses Kayıtlarının Metin Haline Dönüştürülmesi (Yargı Mercilerince Ses ve Görüntü Bilişim Sisteminin Kullanılması Hariç)” alt uzmanlık tanımı. Kişisel Verileri Koruma Kurumunun “Özel Nitelikli Kişisel Verilerin İşlenmesine İlişkin Rehber”i (Şubat 2025, Yayın No 51) özel nitelikli veri ayrımı bakımından kontrol kaynağıdır.\n\n' +
-    'Zorunluluk / yöntemsel tercih ayrımı: Bilirkişinin uzmanlık sınırları içinde kalması, bağımsız ve tarafsız davranması, gizliliğe uyması, görevlendirme sorularını gerekçeli ve anlaşılır biçimde cevaplaması ve hukuki nitelendirmeden kaçınması temel yükümlülüklerdir. Milisaniyeli zaman damgası, SHA-256, belirli transkript işaretleri, iki aşamalı dinleme, ikinci kişi kontrolü, belirli yazılım veya ekipman kullanımı her durumda kanunda zorunlu tutulmuş tek tip bir form değildir; teknik yöntem tercihi veya dosyaya/merci talimatına bağlı yöntemsel tercihlerdir. Yapılmayan işlem yapılmış gibi yazılmaz.\n\n' +
-    'Uluslararası teknik rehberler veya laboratuvar standartları kullanılmışsa tam başlık, sürüm/tarih ve hangi yönteme dayanak yapıldığı ayrıca belirtilmelidir. Bu kaynaklar Türkiye’de doğrudan mevzuat hükmü olarak ileri sürülmeden, uygulanma koşulları açıklanarak kullanılmalıdır. Ceza muhakemesinde ses/görüntü kaydına ilişkin özel hükümler, her ses dosyası incelemesine otomatik uygulanan evrensel bir işlem şartı olarak yorumlanmamalıdır; somut elde etme ve inceleme koşulları yetkili merci tarafından değerlendirilir.',
+    'Bu rapor, 56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında hazırlanmıştır. Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir. Somut dosyada uygulanacak usul hükümleri, yargı kolu ve görevlendirme kararına göre değişebilir. Bu bölüm hukuki görüş veya hukuki nitelendirme değildir; uygulanacak hükümler görevlendiren merci tarafından belirlenir.\n\n' +
+    'Genel çerçeve: 6754 sayılı Bilirkişilik Kanunu ve yürürlükteki Bilirkişilik Yönetmeliği; 5271 sayılı Ceza Muhakemesi Kanunu; 6100 sayılı Hukuk Muhakemeleri Kanunu; 6698 sayılı Kişisel Verilerin Korunması Kanunu; 5237 sayılı Türk Ceza Kanunu. Somut dosyada uygulanabilir maddeler görevlendiren merci tarafından değerlendirilir; bu sayım hukuki nitelendirme değildir.\n\n' +
+    'Kullanılan uluslararası teknik rehber veya laboratuvar standardı varsa tam adı, sürüm/tarihi ve hangi yönteme dayanak yapıldığı yöntem bölümünde belirtilir. Kullanılmayan standart rapora yazılmaz.',
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
   annexNoInventory: 'Teknik envanter kaydı yok.',
   techIntro:
@@ -31815,6 +31813,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.573': {
+    title: 'Ses seviyesi ve hukuki dayanak metni sadeleşti',
+    body:
+      '“Ses seviyesi ve kırpılma ölçümü” açıklaması kısaldı; rapora giren “Görevlendirme yalnız deşifre ile sınırlıysa bu bölüm kapatılabilir.” talimatı metinden çıkarıldı. “Hukuki ve yöntemsel dayanaklar” bölümü beş paragraftan üç paragrafa indi: 56.12 kapsamı, genel kanun çerçevesi ve yalnız gerçekten kullanılan uluslararası standartlar. Savunmacı zorunluluk/tercih ayrımı ve ceza muhakemesi yorumu rapor metninden çıkarıldı. Ölçüm, veri ve diğer bölümler değişmez.'
+  },
   '2.572': {
     title: 'Dengeli rapor düzeni',
     body:

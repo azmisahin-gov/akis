@@ -1,10 +1,16 @@
-# Özellikler (v2.572 — mevcut durum)
+# Özellikler (v2.573 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Ses seviyesi ve hukuki dayanak sadeleşti (v2.573)
+- **Seviye:** Rapora giren “bu bölüm kapatılabilir” talimatı çıkarıldı; açıklama kısaldı.
+- **Dayanak:** Beş paragraf üçe indi; savunmacı yorum ve ceza muhakemesi yorumu çıktı.
+- **Sınır:** Ölçüm, veri ve üç çıktı eşitliği korunur.
+- **Test:** birim metin testleri.
 
 ## Dengeli rapor düzeni (v2.572)
 - **Yer:** Rapor → Bölümler → “Dengeli rapor (15 bölüm)”.

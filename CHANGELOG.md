@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.572.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.573.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.573 — Ses seviyesi ve hukuki dayanak metni sadeleşti
+
+**KULLANICI NE GÖRECEK:** **“Ses seviyesi ve kırpılma ölçümü”** açıklaması kısaldı; rapora giren **“Görevlendirme yalnız deşifre ile sınırlıysa bu bölüm kapatılabilir.”** talimatı metinden çıkarıldı. **“Hukuki ve yöntemsel dayanaklar”** bölümü beş paragraftan üç paragrafa indi: 56.12 kapsamı, genel kanun çerçevesi ve yalnız gerçekten kullanılan uluslararası standartlar. Savunmacı zorunluluk/tercih ayrımı ve ceza muhakemesi yorumu rapor metninden çıkarıldı. Ölçüm, veri ve diğer bölümler değişmez.
+
+- **Seviye:** `levelIntro` kısaldı; dBFS/SPL sınırı ve “destek verisi” korunur; kullanıcı talimatı yok.
+- **Dayanak:** `annexLegalText` üç paragraf; 56.12 ve genel kanunlar korunur; doğrulanmamış yorum yok.
+- **Test:** birim metin testleri güncellendi; üç çıktı eşitliği korunur.
 
 ## v2.572 — Dengeli rapor düzeni
 
