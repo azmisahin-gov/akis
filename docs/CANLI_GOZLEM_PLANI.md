@@ -77,6 +77,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   konuşmacı tablosu, grafik, uyarılar, deşifre, incelenmeyen). Ayar satırları kompaktlaştı.
 - **v2.609:** Ayarlar hiyerarşik: bölüm düzeyi + “Kayıt bloğu (tekrar eder)”
   grubu; tablo sütunları ilgili parçanın altında.
+- **v2.610:** Bölüm listesi onay kutuları 16 px görünür (hedef 24 px);
+  iskeletin iç kaydırması kaldırıldı, sayfa kaydırma çalışır.
 
 ## Kabul ölçütleri
 

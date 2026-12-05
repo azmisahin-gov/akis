@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.609';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.609';
-import { HELP_HTML } from './help-content.js?v=2.609';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.609';
-import { COMMANDS, commandById } from './commands.js?v=2.609';
-import { createStorage } from './storage/index.js?v=2.609';
-import { createPlatform } from './platform/index.js?v=2.609';
-import { iconSvg } from './icons.js?v=2.609';
+} from './schema.js?v=2.610';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.610';
+import { HELP_HTML } from './help-content.js?v=2.610';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.610';
+import { COMMANDS, commandById } from './commands.js?v=2.610';
+import { createStorage } from './storage/index.js?v=2.610';
+import { createPlatform } from './platform/index.js?v=2.610';
+import { iconSvg } from './icons.js?v=2.610';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.609';
+const APP_VERSION = '2.610';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -32846,6 +32846,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.610': {
+    title: 'Bölümler sayfası: kompakt kutular + sayfa kaydırma',
+    body:
+      'Bölümler sayfasında onay kutuları artık 16 piksel görünür (dokunma hedefi 24 piksel kalır); bölüm, parça ve sütun listeleri daha az yer kaplar. Bölüm listesinin iç kaydırması kaldırıldı; tekerlek veya parmak hareketi tüm sayfayı kaydırır.'
+  },
   '2.609': {
     title: 'Bulgular ayarları hiyerarşik',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.609.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.610.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.610 — Bölümler sayfası: kompakt kutular ve sayfa kaydırma
+
+**KULLANICI NE GÖRECEK:** Bölümler sayfasında onay kutuları artık **16 px görünür** (dokunma hedefi 24 px kalır); bölüm, parça ve sütun listeleri daha az yer kaplar. Bölüm listesinin iç kaydırması kaldırıldı; **tekerlek/parmak hareketi tüm sayfayı kaydırır**.
+
+- **Neden:** Genel `input[type=checkbox]{24px}` kuralı bölüm listesindeki kutuları eziyordu; iskelet paneli kendi içinde kaydığı için sayfa kaydırılamıyordu.
+- **Çözüm:** 24 px hedef + 4 px saydam çerçeve + 16 px görünen kutu; `#view-report .report-skeleton` iç kaydırması kaldırıldı.
+- **Test:** birim 3881/597; akış 78/78; denetimler 0; gerçek Chromium: sayfa kaydırma + 24 px hedef/16 px görünüm.
 
 ## v2.609 — Bulgular ayarları hiyerarşik
 
