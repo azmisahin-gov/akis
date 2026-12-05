@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.587.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.588.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.588 — Dar ekranda kanal seçimi açılır liste
+
+**KULLANICI NE GÖRECEK:** Dar ekranda kanal düğmeleri yerine tek bir **“Kanal”** açılır listesi görünür; Stereo, Sol, Sağ, Orta ve Yan seçenekleri aynıdır. Geniş ekranda düğmeler kalır. Böylece üst şerit sıkışmaz, dinleme alanı rahatlar. Seçim yalnız dinlemeyi değiştirir; veri değişmez.
+
+- **UI:** `data-chan-select`; ≤900 px’te düğmeler gizlenir.
+- **Test:** `ui-denetim --kati` 360 px 0.
 
 ## v2.587 — Stereo mid/side dinleme
 

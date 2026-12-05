@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.587';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.587';
-import { HELP_HTML } from './help-content.js?v=2.587';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.587';
-import { COMMANDS, commandById } from './commands.js?v=2.587';
-import { createStorage } from './storage/index.js?v=2.587';
-import { createPlatform } from './platform/index.js?v=2.587';
-import { iconSvg } from './icons.js?v=2.587';
+} from './schema.js?v=2.588';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.588';
+import { HELP_HTML } from './help-content.js?v=2.588';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.588';
+import { COMMANDS, commandById } from './commands.js?v=2.588';
+import { createStorage } from './storage/index.js?v=2.588';
+import { createPlatform } from './platform/index.js?v=2.588';
+import { iconSvg } from './icons.js?v=2.588';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.587';
+const APP_VERSION = '2.588';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6287,7 +6287,7 @@ function materialCardHtml(m) {
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn" data-follow-mode="autoAdvance" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">Otomatik geçiş</button>
             <button class="mini-button follow-btn" data-follow-mode="liveHighlight" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">Canlı vurgu</button>
-            <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span>${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
+            <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
         </div>
@@ -7075,6 +7075,21 @@ async function toggleSpectrogram(m) {
   showToast('Spektrogram hazır.');
 }
 
+// v2.588 — dar ekranda kanal açılır listesi; geniş ekranda düğmeler.
+document.addEventListener('change', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('[data-chan-select]') : null;
+  if (!sel) return;
+  const m = (currentCase() && currentCase().materials || []).find((x) => x.id === sel.dataset.chanSelect);
+  if (!m) return;
+  m.channelMode = sel.value;
+  persist();
+  ensureAudioGraph(m, document.querySelector(`#player-${CSS.escape(m.id)}`));
+  applyChannelMode(m);
+  resumeAudioGraph(m);
+  const card = document.querySelector(`#status-zone-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  card?.querySelectorAll('[data-chan]').forEach((x) => x.classList.toggle('on', x.dataset.chan.endsWith('|' + sel.value)));
+  showToast(CHANNEL_MODES.find(([k]) => k === sel.value)?.[1] || sel.value);
+});
 // v2.586 — spektrogram kanalı değişince önbelleği at ve yeniden çiz.
 document.addEventListener('change', (e) => {
   const sel = e.target && e.target.closest ? e.target.closest('[data-spec-channel]') : null;
@@ -29148,9 +29163,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           .forEach((x) => x.classList.toggle('on', x.dataset.chan.endsWith('|' + mode)));
         applyChannelMode(m);
         resumeAudioGraph(m);
-        showToast(
-          mode === 'both' ? 'Stereo (her iki kanal)' : mode === 'left' ? 'Yalnız sol kanal' : 'Yalnız sağ kanal'
-        );
+        showToast(CHANNEL_MODES.find(([k]) => k === mode)?.[1] || mode);
       }
     } else if (b.dataset.nudge !== undefined) {
       const card = b.closest('.audio-card');
@@ -32079,6 +32092,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.588': {
+    title: 'Dar ekranda kanal seçimi açılır liste',
+    body:
+      'Dar ekranda kanal düğmeleri yerine tek bir “Kanal” açılır listesi görünür; Stereo, Sol, Sağ, Orta ve Yan seçenekleri aynıdır. Geniş ekranda düğmeler kalır. Böylece üst şerit sıkışmaz, dinleme alanı rahatlar. Seçim yalnız dinlemeyi değiştirir; veri değişmez.'
+  },
   '2.587': {
     title: 'Stereo mid/side dinleme',
     body:
