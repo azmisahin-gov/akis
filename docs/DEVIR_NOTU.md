@@ -1,10 +1,10 @@
 # Devir Notu — Web UI Sağlamlaştırma (v2.573 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.573 tamamlandı (2026-12-04). Parça turu (v2.556–v2.573) TAMAM.**
+> **v2.573 tamamlandı (2026-12-04). Parça turu (v2.556–v2.567) TAMAM.**
 >
 > **SON DURUM (v2.573):** Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
-> **Test (son):** 3778 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
+> **Test (son):** 3804 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; ileride **tasarımsal gözden geçirme**. **Güvenli kopya:** `v2/567`.
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
@@ -48,7 +48,8 @@
 > **v2.564:** Bulgular parçaları; birim 3763/şema 597; akış 78/78.
 > **v2.565:** kalan bölümler de parçalı; birim 3775/şema 597; akış 78/78.
 > **v2.566:** kapak alanları tek tek; birim 3776/şema 597; akış 78/78.
-> **v2.573:** künye alanları tek tek; birim 3778/şema 597; akış 78/78.
+> **v2.573:** seviye ve hukuki dayanak sadeleşti; birim 3804/şema 597; akış 78/78.
+> **v2.572:** dengeli rapor düzeni. **v2.571:** teslim tutanağı üç parça. **v2.570:** envanter takma ad birliği. **v2.569:** görevlendirme metni + paragraflar. **v2.568:** kapak hizası + UDF tablo. **v2.567:** künye alanları tek tek; birim 3778/şema 597; akış 78/78.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -58,7 +59,7 @@
 | | |
 |---|---|
 | Sürüm | **v2.573** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3778 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78** |
+| Testler | `bash tools/test.sh` → **3804 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78** |
 | Git | `main` = `origin/main` (push sonrası) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.573** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
