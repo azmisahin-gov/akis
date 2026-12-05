@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.580.**
+yazılır. **Güncel sürüm: v2.581.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.580):** **v2.517–v2.579** tamamlandı; **v2.580 Soru alanında odak korunuyor** (2026-12-05):
+> **DURUM (mevcut v2.581):** **v2.517–v2.580** tamamlandı; **v2.581 UDF sayfalama + kapak alanı** (2026-12-05):
+> UDF boş page-break; birleşik raporda kapak alanları korunur.
+> **v2.580 Soru alanında odak korunuyor** (2026-12-05):
 > Soru listesi yeniden çizilse de alan/imleç korunur.
 > **v2.579 Üst yazı + rapor tek UDF** (2026-12-05):
 > İki UDF content.xml birleşir; offset kaydırılır.
@@ -45,6 +47,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.581 — UDF sayfalama ve kapak alanı düzeltmesi (TAMAMLANDI)
+- **UDF:** `<page-break/>`; UYAP sayfalama.
+- **Kapak:** birleşik/tam raporda gizli alanlar korunur.
+- **Test:** sayfa kırı ve kapak alanı.
 
 ## v2.580 — Soru alanında odak korunuyor (TAMAMLANDI)
 - **Odak:** etkin alan + imleç saklanır, yeniden çizimden sonra geri yüklenir.

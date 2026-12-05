@@ -1152,7 +1152,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   downloads.length = 0; setCase(c); await makeUdf();
   const uZ = await JSZip.loadAsync(Buffer.from(await downloads[0].blob.arrayBuffer()));
   const ux = await uZ.file('content.xml').async('string');
-  check('UDF sayfa sonu akışa uygun (<=4)', (ux.match(/<page-break>/g) || []).length <= 4, String((ux.match(/<page-break>/g) || []).length));
+  check('UDF sayfa sonu akışa uygun (<=4)', (ux.match(/<page-break\b/g) || []).length <= 4, String((ux.match(/<page-break\b/g) || []).length));
 }
 
 // Senaryo 30: parçalar ayrı — cevaplar · sınırlılıklar · bütünlük (v2.261).
@@ -2726,7 +2726,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const breaksH = (t) => (t.match(/paper-page-break/g) || []).length;
   const H0r = htmlRaw(off), Hr = htmlRaw(on);
   check('kapak kendi sayfası (HTML +1 kırı)', breaksH(Hr) === breaksH(H0r) + 1, `${breaksH(H0r)}→${breaksH(Hr)}`);
-  const breaksU = (t) => (t.match(/<page-break>/g) || []).length;
+  const breaksU = (t) => (t.match(/<page-break\b/g) || []).length;
   const U0r = await udfRaw(off), Ur = await udfRaw(on);
   check('kapak kendi sayfası (UDF +1 kırı)', breaksU(Ur) === breaksU(U0r) + 1, `${breaksU(U0r)}→${breaksU(Ur)}`);
   // v2.568 — kapak bilgi satırları ekranda da ortalı (DOCX/UDF ile aynı).
@@ -2777,7 +2777,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('içindekiler numarayı kaydırmaz', '1. KÜNYE', H, U, D);
   const breaksD = (t) => (t.match(/<w:br w:type="page"\/>/g) || []).length;
   const breaksH = (t) => (t.match(/paper-page-break/g) || []).length;
-  const breaksU = (t) => (t.match(/<page-break>/g) || []).length;
+  const breaksU = (t) => (t.match(/<page-break\b/g) || []).length;
   check('içindekiler kendi sayfası (DOCX +1)', breaksD(await docxRaw(on)) === breaksD(await docxRaw(off)) + 1);
   check('içindekiler kendi sayfası (HTML +1)', breaksH(htmlRaw(on)) === breaksH(htmlRaw(off)) + 1);
   check('içindekiler kendi sayfası (UDF +1)', breaksU(await udfRaw(on)) === breaksU(await udfRaw(off)) + 1);
@@ -3772,7 +3772,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const xml = await zip.file('content.xml').async('string');
   check('birleşik UDF üst yazı', out.text.includes('ANTALYA 4. ASLİYE HUKUK MAHKEMESİ'), true);
   check('birleşik UDF rapor', out.text.includes('KÜNYE'), true);
-  check('birleşik UDF sayfa kırı', /<page-break>/.test(xml), true);
+  check('birleşik UDF sayfa kırı', /<page-break\b/.test(xml), true);
   check('birleşik UDF rapor offset', /startOffset="\d+"/.test(xml), true);
 }
 

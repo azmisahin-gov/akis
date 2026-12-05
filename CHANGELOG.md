@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.580.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.581.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.581 — UDF sayfalama ve kapak alanı düzeltmesi
+
+**KULLANICI NE GÖRECEK:** UDF çıktısındaki sayfa kırılması UYAP’ın beklediği boş `page-break` öğesiyle üretilir; kapak, içindekiler ve bulgular artık UYAP editöründe yeni sayfadan başlar. Birleşik/tam raporda “gösterilmez” yapılan kapak ve künye alanları artık gizli kalır; önceden kapak mercii yeniden çıkıyordu. Metin, veri ve diğer çıktılar değişmez.
+
+- **UDF:** `<page-break/>`; paragraf sarmalı kaldırıldı.
+- **Birleşik/tam rapor:** `fullReportCase` kullanıcı `parts` seçimlerini korur.
+- **Test:** sayfa kırı sayımı ve kapak alanı gizliliği.
 
 ## v2.580 — Soru alanında odak korunuyor
 

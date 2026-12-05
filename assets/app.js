@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.580';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.580';
-import { HELP_HTML } from './help-content.js?v=2.580';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.580';
-import { COMMANDS, commandById } from './commands.js?v=2.580';
-import { createStorage } from './storage/index.js?v=2.580';
-import { createPlatform } from './platform/index.js?v=2.580';
-import { iconSvg } from './icons.js?v=2.580';
+} from './schema.js?v=2.581';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.581';
+import { HELP_HTML } from './help-content.js?v=2.581';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.581';
+import { COMMANDS, commandById } from './commands.js?v=2.581';
+import { createStorage } from './storage/index.js?v=2.581';
+import { createPlatform } from './platform/index.js?v=2.581';
+import { iconSvg } from './icons.js?v=2.581';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.580';
+const APP_VERSION = '2.581';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25260,8 +25260,9 @@ function fullReportCase(c) {
   for (const d of REPORT_SECTION_DEFS) on[d.key] = true;
   base.report.sections = normalizeReportSections(on);
   base.report.archived = {};
-  base.report.parts = {};
-  base.report.partMode = {};
+  // v2.581 — Kullanıcının kapattığı kapak/künye alanları KORUNUR. Önceden
+  // `parts` sıfırlanıyordu; "gösterilmez" yapılan kapak mercii birleşik/tam
+  // raporda yeniden çıkıyordu.
   base.report.layout = normalizeReportLayout({ ...(base.report.layout || {}), order: [...REPORT_BODY_ORDER] });
   base.letterAnnexes = [];
   base.__annexDoc = false;
@@ -25302,7 +25303,7 @@ async function udfCombinedBlob(c) {
   const prefix = L.text.endsWith('\n') ? L.text : L.text + '\n';
   const shift = [...prefix].length;
   const reportElements = R.elements.replace(/startOffset="(\d+)"/g, (_, n) => `startOffset="${Number(n) + shift}"`);
-  const pb = `<page-break><paragraph><content startOffset="${shift}" length="0" family="Times New Roman" size="11" underline="false" /></paragraph></page-break>`;
+  const pb = '<page-break/>';
   const xml = `<?xml version="1.0" encoding="UTF-8" ?>\n<template format_id="${R.formatId}">\n<content><![CDATA[${udfCdata(prefix + R.text)}]]></content>${R.properties}\n<elements resolver="${R.resolver}">${L.elements}${pb}${reportElements}</elements>${R.styles}\n</template>`;
   const parsed = new DOMParser().parseFromString(xml, 'application/xml');
   if (parsed.querySelector('parsererror')) throw new Error('Birleşik UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı.');
@@ -25448,7 +25449,9 @@ async function udfDocument(opts = {}) {
     return narrativeParagraphs(text).map((p) => paragraph(p, opts)).join('');
   }
   function pageBreak() {
-    return `<page-break><paragraph><content startOffset="${codePointOffset}" length="0" family="${udfFamily}" size="11" underline="false" /></paragraph></page-break>`;
+    // v2.581 — UYAP'ın beklediği biçim BOŞ `<page-break/>` öğesidir.
+    // Paragraf sarmalı UYAP editöründe sayfa kırılması üretmiyordu.
+    return '<page-break/>';
   }
   function table(rows, widths, { header = true, shadeFirstCol = false } = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
@@ -31970,6 +31973,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.581': {
+    title: 'UDF sayfalama ve kapak alanı düzeltmesi',
+    body:
+      'UDF çıktısındaki sayfa kırılması UYAP’ın beklediği boş “page-break” öğesiyle üretilir; kapak, içindekiler ve bulgular artık UYAP editöründe yeni sayfadan başlar. Birleşik/tam raporda “gösterilmez” yapılan kapak ve künye alanları artık gizli kalır; önceden kapak mercii yeniden çıkıyordu. Metin, veri ve diğer çıktılar değişmez.'
+  },
   '2.580': {
     title: 'Soru alanında odak korunuyor',
     body:

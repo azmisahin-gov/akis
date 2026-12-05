@@ -4635,7 +4635,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('yazdırma @page kuralı üretilir', /@page \{ size: A4/.test(src), true);
   // UDF font ailesi artık ayardan gelir (varsayılan Times); kaynakta `${udfFamily}`.
-  eq('UDF font ailesi ayardan gelir', /family="\$\{udfFamily\}"/.test(src), true);
+  eq('UDF font ailesi ayardan gelir', /family="\$\{font \|\| udfFamily\}"/.test(src), true);
   eq('UDF font varsayılanı Times', /udfFamily = REPORT_FONT_DOCX\[fmt\.fontFamily\] \|\| 'Times New Roman'/.test(src), true);
 }
 
@@ -8502,6 +8502,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('tam rapor: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => full.report.sections[d.key] === true), true);
   eq('tam rapor: arşiv boş', Object.values(full.report.archived || {}).some(Boolean), false);
   eq('tam rapor: ek listesi boş', full.letterAnnexes.length, 0);
+  const hide = T.fullReportCase({ ...c, report: { parts: { cover: { court: false } } } });
+  eq('tam rapor: kapak mercii gizli kalır', hide.report.parts.cover.court, false);
   eq('tam rapor adı', T.fullReportFileName(cNo, 'udf').startsWith('Tam_Rapor_2026_214_E_'), true);
   const combo = T.emptyCaseForTest({ id: 'cCombo', court: 'Antalya 4. Asliye Hukuk Mahkemesi', fileNo: '2026/214 E.', expertName: 'Örnek Bilirkişi', expert: { name: 'Örnek Bilirkişi' }, registryNo: 'R-1' });
   const comboXml = T.docxCombinedXml(combo);
