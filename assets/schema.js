@@ -1751,9 +1751,18 @@ export const REPORT_SECTION_PARTS = {
   ],
   // v2.565 — Kalan bölümler.
   cover: [
-    { key: 'header', label: 'Başlık bandı' },
-    { key: 'meta', label: 'Kapak bilgileri' },
-    { key: 'expert', label: 'Bilirkişi bloğu' }
+    { key: 'court', label: 'Mahkeme / merci adı' },
+    { key: 'heading', label: 'Rapor başlığı' },
+    { key: 'fileNo', label: 'Dosya no' },
+    { key: 'reportNo', label: 'Rapor no' },
+    { key: 'subject', label: 'Konu' },
+    { key: 'assignment', label: 'İlgi (görevlendirme)' },
+    { key: 'inspectionDate', label: 'İnceleme tarihi' },
+    { key: 'reportDate', label: 'Rapor tarihi' },
+    { key: 'expertName', label: 'Bilirkişi adı' },
+    { key: 'expertTitle', label: 'Bilirkişi unvanı' },
+    { key: 'registryNo', label: 'Sicil no' },
+    { key: 'expertField', label: 'Uzmanlık alanı' }
   ],
   identity: [
     { key: 'rows', label: 'Künye tablosu' },

@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.565';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.565';
-import { HELP_HTML } from './help-content.js?v=2.565';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.565';
-import { COMMANDS, commandById } from './commands.js?v=2.565';
-import { createStorage } from './storage/index.js?v=2.565';
-import { createPlatform } from './platform/index.js?v=2.565';
-import { iconSvg } from './icons.js?v=2.565';
+} from './schema.js?v=2.566';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.566';
+import { HELP_HTML } from './help-content.js?v=2.566';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.566';
+import { COMMANDS, commandById } from './commands.js?v=2.566';
+import { createStorage } from './storage/index.js?v=2.566';
+import { createPlatform } from './platform/index.js?v=2.566';
+import { iconSvg } from './icons.js?v=2.566';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.565';
+const APP_VERSION = '2.566';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3322,28 +3322,47 @@ function reportTocLines(c) {
 function reportCoverModel(c) {
   const spec = reportTypeSpec(c && c.reportType);
   const rows = [];
-  const add = (label, value) => {
+  const rowKeys = [];
+  const add = (key, label, value) => {
     const v = String(value == null ? '' : value).trim();
-    if (v) rows.push([label, v]);
+    if (v) {
+      rows.push([label, v]);
+      rowKeys.push(key);
+    }
   };
-  add(spec.fileNo, c && c.fileNo);
-  add('RAPOR NO', reportNoFor(c));
-  add(spec.subject, c && c.subject);
+  add('fileNo', spec.fileNo, c && c.fileNo);
+  add('reportNo', 'RAPOR NO', reportNoFor(c));
+  add('subject', spec.subject, c && c.subject);
   const aDate = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
-  if (aDate) add('İLGİ', `${aDate} tarihli ${trLowerCase(spec.assignmentLabel || 'görevlendirme yazısı')}`);
-  add('İNCELEME TARİHİ', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
-  add('RAPOR TARİHİ', c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : '');
+  if (aDate) add('assignment', 'İLGİ', `${aDate} tarihli ${trLowerCase(spec.assignmentLabel || 'görevlendirme yazısı')}`);
+  add('inspectionDate', 'İNCELEME TARİHİ', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
+  add('reportDate', 'RAPOR TARİHİ', c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : '');
   const expert = [];
-  if (c && c.expertName) expert.push(String(c.expertName).trim());
-  if (c && c.expertTitle) expert.push(String(c.expertTitle).trim());
-  if (c && c.registryNo) expert.push(`${REPORT_TEXT.registryNoLabel}: ${String(c.registryNo).trim()}`);
+  const expertKeys = [];
+  if (c && c.expertName) {
+    expert.push(String(c.expertName).trim());
+    expertKeys.push('expertName');
+  }
+  if (c && c.expertTitle) {
+    expert.push(String(c.expertTitle).trim());
+    expertKeys.push('expertTitle');
+  }
+  if (c && c.registryNo) {
+    expert.push(`${REPORT_TEXT.registryNoLabel}: ${String(c.registryNo).trim()}`);
+    expertKeys.push('registryNo');
+  }
   const field = expertFieldParts((c && c.expertField) || '').main;
-  if (field) expert.push(field);
+  if (field) {
+    expert.push(field);
+    expertKeys.push('expertField');
+  }
   return {
     court: String((c && c.court) || '').trim(),
     heading: (spec && spec.heading) || 'BİLİRKİŞİ RAPORU',
     rows,
-    expert: expert.filter(Boolean)
+    rowKeys,
+    expert: expert.filter(Boolean),
+    expertKeys
   };
 }
 // KÜNYE satırları (v2.431): dosya kimliği tek yerde. Sıra sabittir; boş alan
@@ -23624,16 +23643,18 @@ function renderReport() {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
-      const rows = !P('meta') ? '' : m.rows.map((r) => `<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('');
-      const expert = !P('expert') || !m.expert.length ? '' : `<div class="paper-cover-expert">${m.expert.map(esc).join('<br>')}</div>`;
-      const header = !P('header')
-        ? ''
-        : `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` +
-          `<div class="paper-cover-kind">${esc(m.heading)}</div>` +
-          `<div class="paper-cover-rule"></div>`;
+      const rows = m.rows.map((r, i) => (P(m.rowKeys[i]) ? `<div>${esc(r[0])}: ${esc(r[1])}</div>` : '')).join('');
+      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
+      const expert = expertLines.length ? `<div class="paper-cover-expert">${expertLines.map(esc).join('<br>')}</div>` : '';
+      const court =
+        P('court') && m.court ? `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` : '';
+      const heading = P('heading')
+        ? `<div class="paper-cover-kind">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
+        : '';
       return (
         `<div class="paper-section paper-cover">` +
-        header +
+        court +
+        heading +
         `<div class="paper-cover-meta">${rows}</div>` +
         expert +
         `</div><div class="paper-page-break"></div>`
@@ -24328,14 +24349,14 @@ function docxXml(c) {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       let out = '';
-      if (P('header')) {
-        if (m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
-        out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
-      }
-      if (P('meta')) for (const r of m.rows) out += wP(`${r[0]}: ${r[1]}`, { align: 'center', size: 22, after: 50 });
-      if (P('expert') && m.expert.length) {
+      if (P('court') && m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
+      if (P('heading')) out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
+      for (let i = 0; i < m.rows.length; i++)
+        if (P(m.rowKeys[i])) out += wP(`${m.rows[i][0]}: ${m.rows[i][1]}`, { align: 'center', size: 22, after: 50 });
+      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
+      if (expertLines.length) {
         out += wP('', { after: 240 });
-        for (const line of m.expert) out += wP(line, { align: 'center', size: 22, after: 30 });
+        for (const line of expertLines) out += wP(line, { align: 'center', size: 22, after: 30 });
       }
       return out + pageBreakPara;
     },
@@ -25144,14 +25165,14 @@ async function udfDocument(opts = {}) {
     cover: () => {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
-      if (P('header')) {
-        if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
-        el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
-      }
-      if (P('meta')) for (const r of m.rows) el.push(paragraph(`${r[0]}: ${r[1]}`, { size: 11, align: 1, after: 4 }));
-      if (P('expert') && m.expert.length) {
+      if (P('court') && m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
+      if (P('heading')) el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
+      for (let i = 0; i < m.rows.length; i++)
+        if (P(m.rowKeys[i])) el.push(paragraph(`${m.rows[i][0]}: ${m.rows[i][1]}`, { size: 11, align: 1, after: 4 }));
+      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
+      if (expertLines.length) {
         el.push(paragraph('', { size: 11, after: 14 }));
-        for (const line of m.expert) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
+        for (const line of expertLines) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
       }
       el.push(pageBreak());
     },
@@ -31554,6 +31575,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.566': {
+    title: 'Kapak alanları tek tek',
+    body:
+      'Kapaktaki her bilgi artık ayrı açılıp kapatılabilir: Mahkeme/merci adı, rapor başlığı, dosya no, rapor no, konu, ilgi (görevlendirme), inceleme tarihi, rapor tarihi, bilirkişi adı, unvanı, sicil no ve uzmanlık alanı. Sağdaki “Bölüm ayarları”nda her alanın kendi onay kutusu ve başlığı var; sırası taşınabilir. Üç çıktı aynı alanları kullanır; veri silinmez.'
+  },
   '2.565': {
     title: 'Kalan bölümler de parçalı',
     body:
