@@ -1674,6 +1674,53 @@ export function sadeReportSections() {
   return out;
 }
 
+// ---- DENGELİ RAPOR (v2.572) -----------------------------------------------
+// Uzman geri bildirimi: tam rapor gereksiz uzun, sade rapor ise köken/teslim
+// tablolarını da kapatıyor. Dengeli düzen, mahkemenin gördüğü çekirdek delil
+// zincirini korur; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümlerini
+// kapatır. Veri SİLİNMEZ.
+export const DENGELI_REPORT_SECTION_KEYS = [
+  'identity',
+  'assignment',
+  'questions',
+  'examinedItems',
+  'origin',
+  'packagingRecord',
+  'method',
+  'findings',
+  'speakers',
+  'answers',
+  'limits',
+  'conclusion',
+  'handoverRecord',
+  'fileInventory',
+  'signature'
+];
+export const DENGELI_REPORT_ORDER = [
+  'identity',
+  'assignment',
+  'questions',
+  'examinedItems',
+  'origin',
+  'packagingRecord',
+  'method',
+  'findings',
+  'speakers',
+  'answers',
+  'limits',
+  'conclusion',
+  'handoverRecord',
+  'fileInventory',
+  'signature'
+];
+/** Dengeli düzenin bölüm görünürlük haritası: yalnız listedekiler açık. */
+export function dengeliReportSections() {
+  const on = new Set(DENGELI_REPORT_SECTION_KEYS);
+  const out = {};
+  for (const d of REPORT_SECTION_DEFS) out[d.key] = on.has(d.key);
+  return out;
+}
+
 // ---- BÖLÜM PARÇALARI / ALT BÖLÜM (v2.556) ---------------------------------
 // Kompozit bir bölümün içindeki parçalar tek tek açılıp kapanabilir. İki
 // gösterim: 'combined' (bugünkü: tek başlık altında etiketli paragraflar) ve

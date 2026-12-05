@@ -96,6 +96,9 @@ import {
   SADE_REPORT_SECTION_KEYS,
   SADE_REPORT_ORDER,
   sadeReportSections,
+  DENGELI_REPORT_SECTION_KEYS,
+  DENGELI_REPORT_ORDER,
+  dengeliReportSections,
   REPORT_SECTION_PARTS,
   REPORT_PART_MODES,
   REPORT_PART_MODE_LABEL,
@@ -182,21 +185,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.571';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.571';
-import { HELP_HTML } from './help-content.js?v=2.571';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.571';
-import { COMMANDS, commandById } from './commands.js?v=2.571';
-import { createStorage } from './storage/index.js?v=2.571';
-import { createPlatform } from './platform/index.js?v=2.571';
-import { iconSvg } from './icons.js?v=2.571';
+} from './schema.js?v=2.572';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.572';
+import { HELP_HTML } from './help-content.js?v=2.572';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.572';
+import { COMMANDS, commandById } from './commands.js?v=2.572';
+import { createStorage } from './storage/index.js?v=2.572';
+import { createPlatform } from './platform/index.js?v=2.572';
+import { iconSvg } from './icons.js?v=2.572';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.571';
+const APP_VERSION = '2.572';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19833,6 +19836,7 @@ function renderReportSections(c) {
   // bölümler kapalı; soru cevapları korunur). Tek tık, geri alınabilir.
   const sadeBar =
     `<div class="rsec-profiles"><span class="rsec-note">Hazır düzen:</span>` +
+    `<button type="button" class="mini-button" data-report-dengeli="1" title="Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır.">Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</button>` +
     `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre 9 ana bölüm + soru cevapları açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (9 bölüm)</button>` +
     `<span class="rsec-note">Teknik bölümler kapanır; veri silinmez. Profil olarak kaydedip başka dosyada kullanabilirsiniz.</span></div>`;
   host.innerHTML =
@@ -19992,6 +19996,31 @@ async function applyDefaultArchive() {
   );
 }
 
+// v2.572 — DENGELİ RAPOR: köken/zarf/teslim/envanter kalır; yalnız teknik
+// ölçüm, muhafaza günlüğü, gösterim anahtarı ve hukuki dayanak kapanır.
+async function applyDengeliReport() {
+  const c = currentCase();
+  if (!c) return;
+  const hidden = REPORT_SECTION_DEFS.length - DENGELI_REPORT_SECTION_KEYS.length;
+  const ok = await askConfirm(
+    'Dengeli raporu uygula',
+    `Mahkeme raporu için ${DENGELI_REPORT_SECTION_KEYS.length} bölüm açılacak, ${hidden} teknik/ölçüm/kayıt bölümü kapatılacak. ` +
+      'Köken, zarf, teslim ve envanter korunur. Veri SİLİNMEZ; Ctrl+Z ile geri alınabilir.'
+  );
+  if (!ok) return;
+  snapshotForUndo('Dengeli rapor düzeni');
+  c.report = c.report || {};
+  c.report.sections = normalizeReportSections(dengeliReportSections());
+  const layout = normalizeReportLayout({ ...(c.report.layout || {}), order: [...DENGELI_REPORT_ORDER] });
+  layout.order = ensureFreeBlockOrder(layout.order, c.report.blocks || []);
+  c.report.layout = layout;
+  persist();
+  renderReport();
+  showToast(
+    `Dengeli rapor düzeni uygulandı: ${DENGELI_REPORT_SECTION_KEYS.length} bölüm açık, ${hidden} teknik bölüm kapalı. ` +
+      'Veri silinmedi; Ctrl+Z ile geri alınabilir.'
+  );
+}
 // v2.548 — SADE RAPOR: bilirkişi düzenine göre 9 ana bölüm + soru cevapları.
 // Teknik/ölçüm/tutanak bölümleri ana raporda KAPATILIR; veri SİLİNMEZ.
 async function applySadeReport() {
@@ -30275,6 +30304,10 @@ $('#reportSections')?.addEventListener('click', (e) => {
     applyDefaultArchive();
     return;
   }
+  if (e.target.closest('[data-report-dengeli]')) {
+    applyDengeliReport();
+    return;
+  }
   if (e.target.closest('[data-report-sade]')) {
     applySadeReport();
     return;
@@ -31782,6 +31815,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.572': {
+    title: 'Dengeli rapor düzeni',
+    body:
+      'Rapor → Bölümler panelinde “Dengeli rapor (15 bölüm)” hazır düzeni eklendi. Künye, görevlendirme, sorular, maddi unsurlar, kayıt kökeni, zarf/ambalaj, yöntem, bulgular, konuşmacılar, cevaplar, sınırlılıklar, sonuç, materyal teslim, dosya envanteri ve imza açık kalır; yalnız teknik ölçüm, muhafaza günlüğü, gösterim anahtarı, hukuki dayanak, gömülü bilgi, delil edinme/bütünlük, okuma metni, konuşmacı süreleri ve teknik ortam bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır. “Sade rapor (9 bölüm)” seçeneği de yerinde durur.'
+  },
   '2.571': {
     title: 'Teslim tutanağı üç ayrı parça',
     body:

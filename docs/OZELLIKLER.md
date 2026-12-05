@@ -1,10 +1,17 @@
-# Özellikler (v2.571 — mevcut durum)
+# Özellikler (v2.572 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dengeli rapor düzeni (v2.572)
+- **Yer:** Rapor → Bölümler → “Dengeli rapor (15 bölüm)”.
+- **Açık:** Künye, görev, sorular, maddi unsurlar, köken, zarf, yöntem, bulgular, konuşmacılar, cevaplar, sınırlılıklar, sonuç, teslim, envanter, imza.
+- **Kapalı:** Teknik ölçüm, muhafaza günlüğü, gösterim anahtarı, hukuki dayanak, gömülü bilgi, edinme/bütünlük, okuma metni, konuşmacı süreleri, teknik ortam, kapak/içindekiler.
+- **Sınır:** Onay ister, geri alınabilir, veri silmez.
+- **Test:** birim dengeli düzen açık/kapalı bölümler ve sıra.
 
 ## Teslim tutanağı üç ayrı parça (v2.571)
 - **Parçalar:** Giriş, fizikî dosya teslimi, teslim alınan materyaller, fizikî dosya iadesi.

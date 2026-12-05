@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.571.**
+yazılır. **Güncel sürüm: v2.572.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.571):** **v2.517–v2.570** tamamlandı; **v2.571 Teslim tutanağı üç ayrı parça** (2026-12-05):
+> **DURUM (mevcut v2.572):** **v2.517–v2.571** tamamlandı; **v2.572 Dengeli rapor düzeni** (2026-12-05):
+> 15 bölümlük dengeli profil; köken/zarf/teslim/envanter kalır, teknik bölümler kapanır.
+> **v2.571 Teslim tutanağı üç ayrı parça** (2026-12-05):
 > Teslim / materyaller / iade tabloları ayrı aç/kapat; ayrı tutanak imza bloklarını korur.
 > **v2.570 Envanterde takma ad birliği ve mükerrer parçası** (2026-12-05):
 > Ses/video her yerde KAYIT-xx; mükerrer tablosu ayrı parça ve sütunlu.
@@ -27,6 +29,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.572 — Dengeli rapor düzeni (TAMAMLANDI)
+- **Profil:** 15 bölüm; köken, zarf, teslim ve envanter açık; teknik ölçüm/muhafaza/gösterim/dayanak kapalı.
+- **UI:** “Dengeli rapor (15 bölüm)” düğmesi; onay + geri al; veri silinmez.
+- **Test:** birim açık/kapalı bölümler ve sıra.
 
 ## v2.571 — Teslim tutanağı üç ayrı parça (TAMAMLANDI)
 - **Parçalar:** Giriş / fizikî dosya teslimi / teslim alınan materyaller / fizikî dosya iadesi.

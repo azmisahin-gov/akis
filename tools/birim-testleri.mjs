@@ -10098,6 +10098,21 @@ console.log('\n[230] Sade rapor düzeni (v2.548)');
   eq('sade normalize: findings açık', norm.findings, true);
   eq('sade normalize: levels kapalı', norm.levels, false);
 }
+// [230b] v2.572 — DENGELİ RAPOR: köken/zarf/teslim/envanter kalır.
+console.log('\n[230b] Dengeli rapor düzeni (v2.572)');
+{
+  const S = __schemaMod;
+  const map = S.dengeliReportSections();
+  eq('dengeli: açık bölüm sayısı', Object.values(map).filter(Boolean).length, S.DENGELI_REPORT_SECTION_KEYS.length);
+  for (const k of ['identity', 'assignment', 'origin', 'packagingRecord', 'findings', 'speakers', 'handoverRecord', 'fileInventory', 'signature']) {
+    eq(`dengeli açık: ${k}`, map[k], true);
+  }
+  for (const k of ['cover', 'contents', 'embeddedInfo', 'acquisition', 'integrity', 'readingText', 'speakerDurations', 'levels', 'tech', 'custodyLog', 'notationKey', 'legalBasis']) {
+    eq(`dengeli kapalı: ${k}`, map[k], false);
+  }
+  eq('dengeli sıra yalnız açık bölümleri taşır', S.DENGELI_REPORT_ORDER.every((k) => S.DENGELI_REPORT_SECTION_KEYS.includes(k)), true);
+  eq('dengeli sıra son eleman imza', S.DENGELI_REPORT_ORDER[S.DENGELI_REPORT_ORDER.length - 1], 'signature');
+}
 // [231] v2.549 — TOPLU TASLAK: boş doldurulur, dolu alan onaya bağlı.
 console.log('\n[231] Toplu taslak planı (v2.549)');
 {
