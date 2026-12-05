@@ -6084,3 +6084,48 @@ input[type="radio"] {
   max-height: none;
   overflow: visible;
 }
+
+/* ============================================================================
+   v2.611 — DETAY ODAĞI: deşifre detay paneli tam ekran.
+   Sol kayıt listesi, sekmeler, sayfa başlığı, üst şerit ve durum çubuğu
+   gizlenir; dinleme şeridi (dalga + konuşmacı zaman çizelgesi) ve metin kalır.
+   Durum korunur; yalnız görünüm değişir. Çıkış: düğme veya Esc.
+   ========================================================================== */
+body.detail-focus .sidebar,
+body.detail-focus .rail,
+body.detail-focus .topbar,
+body.detail-focus .statusbar { display: none; }
+body.detail-focus .app-shell { grid-template-columns: minmax(0, 1fr); }
+body.detail-focus #view-audio.active {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  gap: 0;
+  background: var(--bg);
+}
+body.detail-focus #view-audio > .section-intro,
+body.detail-focus #view-audio > .review-tabs,
+body.detail-focus #view-audio > .panel:not(.detail-panel) { display: none; }
+body.detail-focus #view-audio > .detail-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.detail-focus #view-audio .audio-card {
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+body.detail-focus #view-audio .listen-kbd { display: none; }
+body.detail-focus #view-audio .transcript-head { display: none; }
+body.detail-focus #view-audio .audio-status-zone:empty { display: none; }

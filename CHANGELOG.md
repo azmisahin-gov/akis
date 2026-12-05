@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.610.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.611.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.611 — Detay odağı
+
+**KULLANICI NE GÖRECEK:** Deşifre detay panelinin başlığında **⤢** düğmesi var. Basınca panel **tam ekran** olur: sol kayıt listesi, sekmeler, sayfa başlığı, üst şerit ve durum çubuğu gizlenir; **dinleme şeridi (dalga + konuşmacı zaman çizelgesi) ve metin** kalır. Aktif bölüm, kaydırma ve oynatma korunur. Çıkış: aynı düğme (**⤡**) veya **Esc**.
+
+- **Neden:** Detay paneli soldaki liste + sekmeler + üst şerit yüzünden daralıyordu; mevcut “Odak” yalnız menüyü gizliyor, yükseklik vermiyordu.
+- **Mobil/masaüstü:** aynı davranış; `aria-pressed` ve çıkışta odak geri dönüşü.
+- **Test:** birim 3881/597; akış **83/83** (detay odağı adımları dâhil); `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.610 — Bölümler sayfası: kompakt kutular ve sayfa kaydırma
 

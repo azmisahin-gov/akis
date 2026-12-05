@@ -309,6 +309,20 @@ async function run() {
     check('kayıt rozeti %100 ile tutarlı', /Kontrol tamam/.test(await txt('#audioList .mc-state')));
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
+
+    // v2.611 — Detay odağı: panel tam ekran; Esc/düğme ile çıkar.
+    check('detay odak düğmesi var', await ev("!!document.querySelector('[data-detail-focus]')"));
+    await click('[data-detail-focus]');
+    await sleep(350);
+    check('detay odağı açılır', await ev("document.body.classList.contains('detail-focus')"));
+    check(
+      'detay paneli tam yükseklik',
+      await ev("(()=>{const d=document.querySelector('#view-audio > .detail-panel');return !!d && Math.abs(d.getBoundingClientRect().height-innerHeight)<=2})()")
+    );
+    check('detay odağında sol liste gizli', await ev("(()=>{const p=document.querySelector('#reviewRecordsPanel');return !p || p.getBoundingClientRect().height===0})()"));
+    await click('[data-detail-focus]');
+    await sleep(250);
+    check('detay odağı kapanır', !(await ev("document.body.classList.contains('detail-focus')")));
     await shot('05-inceleme-onay');
 
     // ---- 4. Rapor ----------------------------------------------------------

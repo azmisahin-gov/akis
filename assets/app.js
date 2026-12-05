@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.610';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.610';
-import { HELP_HTML } from './help-content.js?v=2.610';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.610';
-import { COMMANDS, commandById } from './commands.js?v=2.610';
-import { createStorage } from './storage/index.js?v=2.610';
-import { createPlatform } from './platform/index.js?v=2.610';
-import { iconSvg } from './icons.js?v=2.610';
+} from './schema.js?v=2.611';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.611';
+import { HELP_HTML } from './help-content.js?v=2.611';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.611';
+import { COMMANDS, commandById } from './commands.js?v=2.611';
+import { createStorage } from './storage/index.js?v=2.611';
+import { createPlatform } from './platform/index.js?v=2.611';
+import { iconSvg } from './icons.js?v=2.611';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.610';
+const APP_VERSION = '2.611';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2745,6 +2745,7 @@ function switchView(name, opts = {}) {
   const fromRoute = !!opts.fromRoute;
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
+  if (name !== 'review' && name !== 'audio' && name !== 'questions') setDetailFocus(false);
   // v2.504 — eski adlar korunur: `audio` deşifre çalışma alanı, `questions`
   // o alanın sorular sekmesidir. Böylece kayıtlı bağlantılar ve hazırlık
   // satırları kırılmaz.
@@ -11030,6 +11031,7 @@ function segDetailHtml(m) {
       <button class="seg-tool" data-seg-nav="next" title="Sonraki bölüm (↓)">↓</button>
       <button class="seg-tool play-main ${isPlaying ? 'on' : ''}" data-play-active="1" title="Bu bölümü dinle / duraklat (Boşluk)">${isPlaying ? '⏸ Duraklat' : '▶ Bölümü dinle'}</button>
       <button class="seg-tool" data-stop-active="1" title="Durdur ve başa dön" ${canStop ? '' : 'disabled'}>⏹</button>
+      <button class="seg-tool sd-focus-btn" data-detail-focus="1" aria-pressed="${document.body.classList.contains('detail-focus') ? 'true' : 'false'}" title="${document.body.classList.contains('detail-focus') ? 'Detay odak modundan çık (Esc)' : 'Detayı tam ekrana al (Esc ile çık)'}" aria-label="Detayı tam ekrana al">${document.body.classList.contains('detail-focus') ? '⤡' : '⤢'}</button>
     </span>
       <!-- KONTROL, DİNLE'NİN YANINDA (v2.196): kullanıcı dinledikten sonra
            fareyle sağ uca gitmiyor. Sıra: dinle → karar → sonraki. -->
@@ -28546,6 +28548,27 @@ function setSettingsDrawer(open) {
     applySettingsTab(settingsTabPref());
   }
 }
+// v2.611 — DETAY ODAĞI: deşifre detay panelini tam ekran yapar. Sol liste,
+// sekmeler, üst şerit ve durum çubuğu gizlenir; dinleme şeridi + metin kalır.
+// Durum (aktif bölüm, kaydırma, oynatma) korunur; yalnız görünüm değişir.
+let __detailFocusPrev = null;
+function setDetailFocus(on) {
+  const next = !!on;
+  const cur = document.body.classList.contains('detail-focus');
+  if (next === cur) return;
+  if (next) __detailFocusPrev = document.activeElement;
+  document.body.classList.toggle('detail-focus', next);
+  document.querySelectorAll('[data-detail-focus]').forEach((b) => {
+    b.setAttribute('aria-pressed', next ? 'true' : 'false');
+    b.textContent = next ? '⤡' : '⤢';
+    b.title = next ? 'Detay odak modundan çık (Esc)' : 'Detayı tam ekrana al (Esc ile çık)';
+  });
+  if (!next && __detailFocusPrev && typeof __detailFocusPrev.focus === 'function') {
+    try { __detailFocusPrev.focus(); } catch (e) {}
+  }
+  __detailFocusPrev = null;
+  showToast(next ? 'Detay odağı açık. Çıkmak için Esc.' : 'Detay odağı kapandı.');
+}
 function setFocusMode(on) {
   document.body.classList.toggle('focus-mode', on);
   const fb = $('#focusModeBtn');
@@ -31844,11 +31867,20 @@ $('#settingsTabs').addEventListener('click', (e) => {
     });
 });
 $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.classList.contains('focus-mode')));
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-detail-focus]') : null;
+    if (b) setDetailFocus(!document.body.classList.contains('detail-focus'));
+  });
   $('#focusExitBtn').addEventListener('click', () => setFocusMode(false));
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'textarea' || tag === 'input' || tag === 'select') return;
+    // Detay odağından çık (rapor tam ekranından önce).
+    if (document.body.classList.contains('detail-focus')) {
+      setDetailFocus(false);
+      return;
+    }
     // Tam ekran rapordan çık.
     if (document.body.classList.contains('report-full')) {
       setReportFull(false);
@@ -32846,6 +32878,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.611': {
+    title: 'Detay odağı',
+    body:
+      'Deşifre detay panelinin başlığında ⤢ düğmesi vardır. Basınca panel tam ekran olur: sol kayıt listesi, sekmeler, sayfa başlığı, üst şerit ve durum çubuğu gizlenir; dinleme şeridi (dalga + konuşmacı zaman çizelgesi) ve metin kalır. Aktif bölüm, kaydırma ve oynatma korunur. Çıkış: aynı düğme (⤡) veya Esc.'
+  },
   '2.610': {
     title: 'Bölümler sayfası: kompakt kutular + sayfa kaydırma',
     body:

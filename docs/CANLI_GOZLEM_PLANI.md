@@ -79,6 +79,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   grubu; tablo sütunları ilgili parçanın altında.
 - **v2.610:** Bölüm listesi onay kutuları 16 px görünür (hedef 24 px);
   iskeletin iç kaydırması kaldırıldı, sayfa kaydırma çalışır.
+- **v2.611:** Deşifre detayı için tam ekran “detay odağı” (⤢/Esc).
+  Sol liste/sekme/üst şerit gizlenir; dalga + konuşmacı şeridi + metin kalır.
 
 ## Kabul ölçütleri
 
