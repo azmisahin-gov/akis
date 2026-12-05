@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.611.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.612.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.612 — Konuşmacı zaman çizelgesinde tıkla/sürükle
+
+**KULLANICI NE GÖRECEK:** İnceleme'de konuşmacı zaman çizelgesine **tıklayınca** kayıt o konuma gider ve çalar; **fareyle sağa/sola sürükleyince** konum ilerler/geri gelir. Dokunmatikte de çalışır. Odaktayken **←/→ 5 sn**, **Home/End** başa/sona.
+
+- **Sürükleme:** çalma duraklar; bırakınca önceki duruma döner. Tek tık oynatır.
+- **Erişilebilirlik:** `role=slider`, `aria-valuenow` güncellenir; imleç ew-resize; odak halkası.
+- **Test:** birim 3881/597; akış **84/84** (zaman çizelgesi tıklaması dâhil); denetimler 0; gerçek Chromium tık/sürükle/klavye.
 
 ## v2.611 — Detay odağı
 

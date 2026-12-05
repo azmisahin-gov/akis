@@ -1,4 +1,4 @@
-# Özellikler (v2.611 — mevcut durum)
+# Özellikler (v2.612 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Zaman çizelgesinde tıkla/sürükle (v2.612)
+- Tıkla → konum + oynat; sürükle → tara; dokunmatik destekli.
+- ←/→ 5 sn, Home/End; role=slider + aria-valuenow.
+- Sürüklemede çalma duraklar, bırakınca sürer; tek tık oynatır.
 ## Detay odağı (v2.611)
 - Deşifre detay başlığında ⤢; panel tam ekran.
 - Sol liste, sekmeler, üst şerit gizlenir; dalga + konuşmacı şeridi + metin kalır.

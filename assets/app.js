@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.611';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.611';
-import { HELP_HTML } from './help-content.js?v=2.611';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.611';
-import { COMMANDS, commandById } from './commands.js?v=2.611';
-import { createStorage } from './storage/index.js?v=2.611';
-import { createPlatform } from './platform/index.js?v=2.611';
-import { iconSvg } from './icons.js?v=2.611';
+} from './schema.js?v=2.612';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.612';
+import { HELP_HTML } from './help-content.js?v=2.612';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.612';
+import { COMMANDS, commandById } from './commands.js?v=2.612';
+import { createStorage } from './storage/index.js?v=2.612';
+import { createPlatform } from './platform/index.js?v=2.612';
+import { iconSvg } from './icons.js?v=2.612';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.611';
+const APP_VERSION = '2.612';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6301,7 +6301,7 @@ function materialCardHtml(m) {
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
-          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; alt kırmızı bant zaman damgalarının çakıştığı aralıkları gösterir" title="Konuşmacı zaman çizelgesi. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
+          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
             <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">0:00</span>
             <span class="live-body" id="livebody-${esc(m.id)}" role="status" aria-live="polite" aria-atomic="true">Oynatınca konuşmacılar burada görünür</span>
@@ -7520,6 +7520,64 @@ function attachWave(card, m, url) {
   if (!player) return;
   const tl = card.querySelector('canvas.spk-timeline');
   m.__paintSpeakers = () => tl && drawSpeakerTimeline(tl, m);
+  // v2.612 — Konuşmacı zaman çizelgesinde tıkla/sürükle ile konum.
+  // Dalga formuyla aynı davranış: tıkla → konum + oynat; sürükle → tara.
+  if (tl) {
+    const durOf = () => Number(m.duration) || player.duration || 0;
+    const seekTo = (clientX) => {
+      const dur = durOf();
+      if (!(dur > 0)) return;
+      const rect = tl.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const t = ratio * dur;
+      player.currentTime = t;
+      m.__playheadSec = t;
+      if (m.__paintSpeakers) m.__paintSpeakers();
+    };
+    let dragging = false;
+    let moved = false;
+    let wasPlaying = false;
+    let startX = 0;
+    tl.addEventListener('pointerdown', (e) => {
+      if (!(durOf() > 0)) return;
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      wasPlaying = !player.paused;
+      if (wasPlaying) player.pause();
+      try { tl.setPointerCapture(e.pointerId); } catch (err) {}
+      seekTo(e.clientX);
+      e.preventDefault();
+    });
+    tl.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      if (Math.abs(e.clientX - startX) > 3) moved = true;
+      seekTo(e.clientX);
+      e.preventDefault();
+    });
+    const endDrag = (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { tl.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (wasPlaying || !moved) player.play().catch(() => {});
+    };
+    tl.addEventListener('pointerup', endDrag);
+    tl.addEventListener('pointercancel', endDrag);
+    // Ok tuşları UYGULAMANIN genel kısayoludur (←/→ 5 sn); burada
+    // tekrar işlenirse çift atlar. Yalnız Home/End burada ele alınır.
+    tl.addEventListener('keydown', (e) => {
+      const dur = durOf();
+      if (!(dur > 0)) return;
+      if (e.key !== 'Home' && e.key !== 'End') return;
+      e.preventDefault();
+      e.stopPropagation();
+      const t = e.key === 'Home' ? 0 : dur;
+      player.currentTime = t;
+      m.__playheadSec = t;
+      if (m.__paintSpeakers) m.__paintSpeakers();
+    });
+  }
   const paint = () => {
     if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m);
     else drawWave(canvas, peakCache.get(m.id), m);
@@ -7559,6 +7617,7 @@ function attachWave(card, m, url) {
     if (pt) pt.textContent = `${fmtShort(player.currentTime)} / ${fmtShort(dur)}`;
     if (!(dur > 0)) return;
     m.__playheadSec = player.currentTime;
+    if (tl) tl.setAttribute('aria-valuenow', String(Math.round(player.currentTime)));
     paint();
     if (!player.paused || player.currentTime > 0) refreshLiveStrip(m, player.currentTime);
     const x = Math.floor((player.currentTime / dur) * canvas.width);
@@ -32878,6 +32937,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.612': {
+    title: 'Zaman çizelgesinde tıkla/sürükle',
+    body:
+      'İnceleme’de konuşmacı zaman çizelgesine tıklayınca kayıt o konuma gider ve çalar; fareyle sağa/sola sürükleyince konum ilerler/geri gelir. Dokunmatikte de çalışır. Odaktayken ←/→ 5 saniye, Home/End başa/sona. Sürükleme sırasında çalma duraklar; bırakınca önceki duruma döner. Tek tık oynatır. Ekran okuyucu için role=slider ve aria-valuenow güncellenir.'
+  },
   '2.611': {
     title: 'Detay odağı',
     body:

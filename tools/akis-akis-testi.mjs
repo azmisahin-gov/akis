@@ -323,6 +323,18 @@ async function run() {
     await click('[data-detail-focus]');
     await sleep(250);
     check('detay odağı kapanır', !(await ev("document.body.classList.contains('detail-focus')")));
+
+    // v2.612 — Konuşmacı zaman çizelgesi: tıkla → konum.
+    const tlBox = await ev("(()=>{const t=document.querySelector('#view-audio canvas.spk-timeline');if(!t)return null;const r=t.getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}})()");
+    if (tlBox && tlBox.w > 0) {
+      const mx = tlBox.x + tlBox.w * 0.5;
+      const my = tlBox.y + tlBox.h / 2;
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: mx, y: my, button: 'left', buttons: 1, clickCount: 1 });
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: mx, y: my, button: 'left', buttons: 0, clickCount: 1 });
+      await sleep(700);
+      check('zaman çizelgesi tıklaması konum değiştirir', await ev("document.querySelector('#view-audio .audio-card audio').currentTime>0"));
+      await ev("document.querySelector('#view-audio .audio-card audio').pause()");
+    }
     await shot('05-inceleme-onay');
 
     // ---- 4. Rapor ----------------------------------------------------------

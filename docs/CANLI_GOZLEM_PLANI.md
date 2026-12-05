@@ -81,6 +81,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   iskeletin iç kaydırması kaldırıldı, sayfa kaydırma çalışır.
 - **v2.611:** Deşifre detayı için tam ekran “detay odağı” (⤢/Esc).
   Sol liste/sekme/üst şerit gizlenir; dalga + konuşmacı şeridi + metin kalır.
+- **v2.612:** Konuşmacı zaman çizelgesinde tıkla/sürükle ile konum; ←/→ 5 sn,
+  Home/End; sürüklemede çalma duraklar, bırakınca sürer.
 
 ## Kabul ölçütleri
 
