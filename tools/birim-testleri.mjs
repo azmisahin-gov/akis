@@ -10409,5 +10409,28 @@ console.log('\n[242] Bütünlük ve Seviye parçaları (v2.561)');
   const lp = T.reportPartsEditorHtml(c, 'levels');
   eq('seviye paneli sütun içerir', /data-col-table="levels"/.test(lp), true);
 }
+// [243] v2.562 — DİĞER TABLO PARÇALARI (6 bölüm).
+console.log('\n[243] Diğer tablo parçaları (v2.562)');
+{
+  const S = __schemaMod;
+  for (const [k, n] of [
+    ['examinedItems', 3],
+    ['origin', 2],
+    ['embeddedInfo', 2],
+    ['acquisition', 3],
+    ['speakerDurations', 2],
+    ['notationKey', 2]
+  ]) {
+    eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
+  }
+  const c = T.emptyCaseForTest({ id: 'tbl562' });
+  eq('köken tablo açık', T.reportPartOn(c, 'origin', 'table'), true);
+  c.report = { ...(c.report || {}), parts: { origin: { table: false } } };
+  eq('köken tablo kapalı', T.reportPartOn(c, 'origin', 'table'), false);
+  eq('köken paneli sütun', /data-col-table="origin"/.test(T.reportPartsEditorHtml(c, 'origin')), true);
+  eq('edinme paneli dosya zamanı', /data-col-table="fileTimes"/.test(T.reportPartsEditorHtml(c, 'acquisition')), true);
+  eq('notasyon paneli sütun', /data-col-table="notationKey"/.test(T.reportPartsEditorHtml(c, 'notationKey')), true);
+  eq('maddi unsurlar paneli ağaç parçası', /data-part-on="tree"/.test(T.reportPartsEditorHtml(c, 'examinedItems')), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

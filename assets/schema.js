@@ -1698,6 +1698,33 @@ export const REPORT_SECTION_PARTS = {
   levels: [
     { key: 'intro', label: 'Giriş' },
     { key: 'table', label: 'Ses seviyesi tablosu', table: 'levels' }
+  ],
+  // v2.562 — Diğer tablo bölümleri: giriş / tablo / not.
+  examinedItems: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'tree', label: 'Dizin ve dosya ağacı' },
+    { key: 'refs', label: 'Kaynak bağları' }
+  ],
+  origin: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Köken tablosu', table: 'origin' }
+  ],
+  embeddedInfo: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Gömülü bilgi tablosu', table: 'embedded' }
+  ],
+  acquisition: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Edinme tablosu', table: 'acquisition' },
+    { key: 'fileTimes', label: 'Dosya zamanları', table: 'fileTimes' }
+  ],
+  speakerDurations: [
+    { key: 'table', label: 'Süre tablosu', table: 'speakerDurations' },
+    { key: 'notes', label: 'Notlar' }
+  ],
+  notationKey: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Gösterim anahtarı tablosu', table: 'notationKey' }
   ]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];

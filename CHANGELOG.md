@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.561.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.562.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.562 — Altı tablo bölümünde parçalar
+
+**KULLANICI NE GÖRECEK:** **Maddi unsurlar, Köken, Gömülü bilgi, Edinme, Konuşmacı süreleri ve Gösterim anahtarı** bölümleri de parçalara ayrıldı. Her parça sağdaki **“Bölüm ayarları”**nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; **tablo parçaları kendi sütun çipleriyle** gelir (Köken, Edinme + Dosya zamanları, Gömülü bilgi, Süre, Gösterim anahtarı). Üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır; veri silinmez.
+
+- **Şema:** `REPORT_SECTION_PARTS` → examinedItems(3), origin(2), embeddedInfo(2), acquisition(3), speakerDurations(2), notationKey(2).
+- **Çıktı:** üç üretici `reportPartOn` ile süzer; tablo parçaları kendi sütunlarına bağlı.
+- **Test:** birim **3750** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.561 — Bütünlük ve seviye parçaları
 

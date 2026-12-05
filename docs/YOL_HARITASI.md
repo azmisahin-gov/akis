@@ -2,16 +2,16 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.561.**
+yazılır. **Güncel sürüm: v2.562.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.561):** **v2.517–v2.560** tamamlandı; **v2.561 Bütünlük ve seviye parçaları** (2026-12-04):
-> Bütünlük ve Seviye de parçalara ayrıldı; parça sütunları/sıra/numara.
+> **DURUM (mevcut v2.562):** **v2.517–v2.561** tamamlandı; **v2.562 Altı tablo bölümünde parçalar** (2026-12-04):
+> Maddi unsurlar, Köken, Gömülü, Edinme, Süre, Notasyon parçalara ayrıldı.
 > UI denetimi **96 hücre** (72 dolu + 24 durum; 1440/1024/720/414/390/360) 0; akış **78/78**; `akis-denetimi --kati` 0.
-> Sıradaki aday **v2.562 diğer tablo bölümleri parçaları**.
+> Sıradaki aday **v2.563 kalan bölümler (Konuşmacılar, Muhafaza, Bulgular)**.
 > Ölçüm bulguları `docs/UI_DENETIMI.md`; araç `tools/ui-denetim.mjs`.
 > **Tauri/masaüstü çalışması ertelendi.** v2.401–2.517 tamamlandı.
 > Aşağıdaki eski v2.394–v2.400 başlıkları **tarihseldir**.
@@ -19,6 +19,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.562 — Altı tablo bölümünde parçalar (TAMAMLANDI)
+- **Bölümler:** Maddi unsurlar, Köken, Gömülü, Edinme, Süre, Notasyon.
+- **Parça:** aç/kapat, başlık, sıra, sütun çipleri.
+- **Test:** birim **3750** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.
 
 ## v2.561 — Bütünlük ve seviye parçaları (TAMAMLANDI)
 - **Bütünlük:** giriş / tablo / notlar (kendi sütunları).

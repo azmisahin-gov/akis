@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.561';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.561';
-import { HELP_HTML } from './help-content.js?v=2.561';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.561';
-import { COMMANDS, commandById } from './commands.js?v=2.561';
-import { createStorage } from './storage/index.js?v=2.561';
-import { createPlatform } from './platform/index.js?v=2.561';
-import { iconSvg } from './icons.js?v=2.561';
+} from './schema.js?v=2.562';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.562';
+import { HELP_HTML } from './help-content.js?v=2.562';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.562';
+import { COMMANDS, commandById } from './commands.js?v=2.562';
+import { createStorage } from './storage/index.js?v=2.562';
+import { createPlatform } from './platform/index.js?v=2.562';
+import { iconSvg } from './icons.js?v=2.562';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.561';
+const APP_VERSION = '2.562';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23655,24 +23655,28 @@ function renderReport() {
       return out + `</div>`;
     },
     examinedItems: () => {
+      const P = (k) => reportPartOn(c, 'examinedItems', k);
       const m = examinedItemsParts(c);
-      const tree = m.lines.length
-        ? `<pre class="paper-tree">${esc(m.lines.join('\n'))}</pre>`
-        : `<p class="paper-muted">${esc(m.empty)}</p>`;
-      const refs = m.refs.map((r) => `<p class="paper-muted">${esc(r)}</p>`).join('');
-      return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3>${m.intro ? `<p>${esc(m.intro)}</p>` : ''}${tree}${refs}</div>`;
+      const tree = !P('tree')
+        ? ''
+        : m.lines.length
+          ? `<pre class="paper-tree">${esc(m.lines.join('\n'))}</pre>`
+          : `<p class="paper-muted">${esc(m.empty)}</p>`;
+      const refs = !P('refs') ? '' : m.refs.map((r) => `<p class="paper-muted">${esc(r)}</p>`).join('');
+      return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3>${P('intro') && m.intro ? `<p>${esc(m.intro)}</p>` : ''}${tree}${refs}</div>`;
     },
     origin: () => {
+      const P = (k) => reportPartOn(c, 'origin', k);
       const orgRows = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, orgRows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : t.rows.length
-          ? paperTable(t)
-          : `<p class="paper-muted">${esc(REPORT_TEXT.noMaterials)}</p>`;
-      const meta = orgRows.length
-        ? `<p>${esc(REPORT_TEXT.originIntro)}</p>`
-        : '';
+      const body = !P('table')
+        ? ''
+        : t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : t.rows.length
+            ? paperTable(t)
+            : `<p class="paper-muted">${esc(REPORT_TEXT.noMaterials)}</p>`;
+      const meta = P('intro') && orgRows.length ? `<p>${esc(REPORT_TEXT.originIntro)}</p>` : '';
       return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}</div>`;
     },
     packagingRecord: () => {
@@ -23693,31 +23697,39 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3><p>${esc(packagingIntroText(c))}</p>${rootTable}${itemHtml}<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p></div>`;
     },
     embeddedInfo: () => {
+      const P = (k) => reportPartOn(c, 'embeddedInfo', k);
       const embRows = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
       if (!embRows.length) return '';
       const t = reportTableColumns(c, 'embedded', REPORT_TEXT.embeddedHeaders, embRows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('embeddedInfo'))}</h3><p>${esc(defaultTextFor('embeddedIntro'))}</p>${body}</div>`;
+      const body = !P('table')
+        ? ''
+        : t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : paperTable(t);
+      return `<div class="paper-section"><h3>${esc(H('embeddedInfo'))}</h3>${P('intro') ? `<p>${esc(defaultTextFor('embeddedIntro'))}</p>` : ''}${body}</div>`;
     },
     acquisition: () => {
+      const P = (k) => reportPartOn(c, 'acquisition', k);
       const acqRows = acquisitionRows(c);
       const ftRows = originFileTimeRows(c);
       if (!acqRows.length && !ftRows.length) return '';
       const t = reportTableColumns(c, 'acquisition', REPORT_TEXT.acqHeaders, acqRows);
-      const body = acqRows.length
-        ? t.empty
-          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-          : paperTable(t)
-        : '';
+      const body = !P('table')
+        ? ''
+        : acqRows.length
+          ? t.empty
+            ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+            : paperTable(t)
+          : '';
       const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
-      const ftHtml = ftRows.length
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
-          (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT)) +
-          `<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>`
-        : '';
-      return `<div class="paper-section"><h3>${esc(H('acquisition'))}</h3><p>${esc(REPORT_TEXT.acqIntro)}</p>${body}${ftHtml}</div>`;
+      const ftHtml = !P('fileTimes')
+        ? ''
+        : ftRows.length
+          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.fileTimeHeading)}</b></p>` +
+            (ftT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(ftT)) +
+            `<p class="paper-muted">${esc(REPORT_TEXT.originFileTimeNote)}</p>`
+          : '';
+      return `<div class="paper-section"><h3>${esc(H('acquisition'))}</h3>${P('intro') ? `<p>${esc(REPORT_TEXT.acqIntro)}</p>` : ''}${body}${ftHtml}</div>`;
     },
     speakers: () => {
       const spkRows = speakerReportRows(c);
@@ -23739,13 +23751,20 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3><p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>${conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : ''}${unlinked ? `<p class="paper-muted"><b>${esc(unlinked)}</b></p>` : ''}${spkTable}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}${notesHtml}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>${speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : ''}</div>`;
     },
     speakerDurations: () => {
+      const P = (k) => reportPartOn(c, 'speakerDurations', k);
       const rows = speakerDurationReportRows(c);
       const legend = speakerRecordLegend(c);
       const t = reportTableColumns(c, 'speakerDurations', REPORT_TEXT.speakerDurationHeaders, rows);
-      const body = t.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : paperTable(t);
-      return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p></div>`;
+      const body = !P('table')
+        ? ''
+        : t.empty
+          ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+          : paperTable(t);
+      const notes = !P('notes')
+        ? ''
+        : (legend ? `<p class="paper-muted">${esc(legend)}</p>` : '') +
+          `<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>`;
+      return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${notes}</div>`;
     },
     method: () =>
       `<div class="paper-section"><h3>${esc(H('method'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
@@ -23895,7 +23914,10 @@ function renderReport() {
         : '';
       return `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${chHtml}${recordBlockHtml(c, 'custodyLog')}</div>`;
     },
-    notationKey: () => `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3><p>${esc(REPORT_TEXT.notationKeyIntro)}</p>${recordBlockHtml(c, 'notationKey')}</div>`,
+    notationKey: () => {
+      const P = (k) => reportPartOn(c, 'notationKey', k);
+      return `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3>${P('intro') ? `<p>${esc(REPORT_TEXT.notationKeyIntro)}</p>` : ''}${P('table') ? recordBlockHtml(c, 'notationKey') : ''}</div>`;
+    },
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
     signature: () => {
       const foot = reportChrome(c);
@@ -24311,27 +24333,33 @@ function docxXml(c) {
       return out;
     },
     examinedItems: () => {
+      const P = (k) => reportPartOn(c, 'examinedItems', k);
       const m = examinedItemsParts(c);
       return (
         headingXml(H('examinedItems')) +
-        (m.intro ? wP(m.intro, { keep: true }) : '') +
-        (m.lines.length
-          ? m.lines.map((line) => wP(line, { size: 18, keepLines: true })).join('')
-          : wP(m.empty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
-        m.refs.map((r) => wP(r, { color: '74869A', size: 17, italic: true })).join('')
+        (P('intro') && m.intro ? wP(m.intro, { keep: true }) : '') +
+        (!P('tree')
+          ? ''
+          : m.lines.length
+            ? m.lines.map((line) => wP(line, { size: 18, keepLines: true })).join('')
+            : wP(m.empty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
+        (!P('refs') ? '' : m.refs.map((r) => wP(r, { color: '74869A', size: 17, italic: true })).join(''))
       );
     },
     origin: () => {
+      const P = (k) => reportPartOn(c, 'origin', k);
       const dOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, dOrg);
       return (
         headingXml(H('origin')) +
-        (dOrg.length ? wP(REPORT_TEXT.originIntro, { keep: true }) : '') +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : t.rows.length
-            ? wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })
-            : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true }))
+        (P('intro') && dOrg.length ? wP(REPORT_TEXT.originIntro, { keep: true }) : '') +
+        (!P('table')
+          ? ''
+          : t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+            : t.rows.length
+              ? wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })
+              : wP(REPORT_TEXT.noMaterials, { color: '74869A', size: 17, italic: true }))
       );
     },
     packagingRecord: () => {
@@ -24354,18 +24382,22 @@ function docxXml(c) {
       );
     },
     embeddedInfo: () => {
+      const P = (k) => reportPartOn(c, 'embeddedInfo', k);
       const dEmb = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
       if (!dEmb.length) return '';
       const t = reportTableColumns(c, 'embedded', REPORT_TEXT.embeddedHeaders, dEmb);
       return (
         headingXml(H('embeddedInfo')) +
-        wP(defaultTextFor('embeddedIntro'), { keep: true }) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
+        (P('intro') ? wP(defaultTextFor('embeddedIntro'), { keep: true }) : '') +
+        (!P('table')
+          ? ''
+          : t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+            : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true }))
       );
     },
     acquisition: () => {
+      const P = (k) => reportPartOn(c, 'acquisition', k);
       const dAcq = acquisitionRows(c);
       const ftRows = originFileTimeRows(c);
       if (!dAcq.length && !ftRows.length) return '';
@@ -24373,19 +24405,23 @@ function docxXml(c) {
       const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       return (
         headingXml(H('acquisition')) +
-        wP(REPORT_TEXT.acqIntro, { keep: true }) +
-        (dAcq.length
-          ? t.empty
-            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-            : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true })
-          : '') +
-        (ftRows.length
-          ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
-            (ftT.empty
+        (P('intro') ? wP(REPORT_TEXT.acqIntro, { keep: true }) : '') +
+        (!P('table')
+          ? ''
+          : dAcq.length
+            ? t.empty
               ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-              : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true })) +
-            wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
-          : '')
+              : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true })
+            : '') +
+        (!P('fileTimes')
+          ? ''
+          : ftRows.length
+            ? wP(REPORT_TEXT.fileTimeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+              (ftT.empty
+                ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+                : wTable([[...ftT.headers], ...ftT.rows], { widths: ftT.widths, header: true, keepLast: true })) +
+              wP(REPORT_TEXT.originFileTimeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+            : '')
       );
     },
     speakers: () => {
@@ -24421,16 +24457,21 @@ function docxXml(c) {
       );
     },
     speakerDurations: () => {
+      const P = (k) => reportPartOn(c, 'speakerDurations', k);
       const rows = speakerDurationReportRows(c);
       const legend = speakerRecordLegend(c);
       const t = reportTableColumns(c, 'speakerDurations', REPORT_TEXT.speakerDurationHeaders, rows);
       return (
         headingXml(H('speakerDurations')) +
-        (t.empty
-          ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
-          : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })) +
-        (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
-        wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        (!P('table')
+          ? ''
+          : t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
+            : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true })) +
+        (!P('notes')
+          ? ''
+          : (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
+            wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true }))
       );
     },
     method: () =>
@@ -24612,7 +24653,14 @@ function docxXml(c) {
         recordBlockXml(c, 'custodyLog')
       );
     },
-    notationKey: () => headingXml(H('notationKey')) + wP(REPORT_TEXT.notationKeyIntro, { keep: true }) + recordBlockXml(c, 'notationKey'),
+    notationKey: () => {
+      const P = (k) => reportPartOn(c, 'notationKey', k);
+      return (
+        headingXml(H('notationKey')) +
+        (P('intro') ? wP(REPORT_TEXT.notationKeyIntro, { keep: true }) : '') +
+        (P('table') ? recordBlockXml(c, 'notationKey') : '')
+      );
+    },
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
     signature: () => {
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
@@ -25059,18 +25107,23 @@ async function udfDocument(opts = {}) {
       else el.push(paragraph(questionsFallbackText(c)));
     },
     examinedItems: () => {
+      const P = (k) => reportPartOn(c, 'examinedItems', k);
       el.push(h(H('examinedItems')));
       const m = examinedItemsParts(c);
-      if (m.intro) el.push(paragraph(m.intro));
-      if (m.lines.length) for (const line of m.lines) el.push(paragraph(line, { size: 9, after: 1 }));
-      else el.push(paragraph(m.empty, { size: 9, italic: true, color: 'muted', after: 7 }));
-      for (const r of m.refs) el.push(paragraph(r, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('intro') && m.intro) el.push(paragraph(m.intro));
+      if (P('tree')) {
+        if (m.lines.length) for (const line of m.lines) el.push(paragraph(line, { size: 9, after: 1 }));
+        else el.push(paragraph(m.empty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
+      if (P('refs')) for (const r of m.refs) el.push(paragraph(r, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     origin: () => {
+      const P = (k) => reportPartOn(c, 'origin', k);
       const uOrg = originRows(c);
       const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, uOrg);
       el.push(h(H('origin')));
-      if (uOrg.length) el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
+      if (P('intro') && uOrg.length) el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
+      if (!P('table')) return;
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else if (t.rows.length) el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
       else el.push(paragraph(REPORT_TEXT.noMaterials, { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -25095,11 +25148,13 @@ async function udfDocument(opts = {}) {
       el.push(paragraph(REPORT_TEXT.packagingNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     embeddedInfo: () => {
+      const P = (k) => reportPartOn(c, 'embeddedInfo', k);
       const uEmb = c.report && c.report.includeEmbedded ? embeddedRows(c) : [];
       if (!uEmb.length) return;
       const t = reportTableColumns(c, 'embedded', REPORT_TEXT.embeddedHeaders, uEmb);
       el.push(h(H('embeddedInfo')));
-      el.push(paragraph(defaultTextFor('embeddedIntro'), { size: 10 }));
+      if (P('intro')) el.push(paragraph(defaultTextFor('embeddedIntro'), { size: 10 }));
+      if (!P('table')) return;
       el.push(
         t.empty
           ? paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 })
@@ -25107,18 +25162,19 @@ async function udfDocument(opts = {}) {
       );
     },
     acquisition: () => {
+      const P = (k) => reportPartOn(c, 'acquisition', k);
       const uAcq = acquisitionRows(c);
       const ftRows = originFileTimeRows(c);
       if (!uAcq.length && !ftRows.length) return;
       const t = reportTableColumns(c, 'acquisition', REPORT_TEXT.acqHeaders, uAcq);
       const ftT = reportTableColumns(c, 'fileTimes', REPORT_TEXT.fileTimeHeaders, ftRows);
       el.push(h(H('acquisition')));
-      el.push(paragraph(REPORT_TEXT.acqIntro, { size: 10 }));
-      if (uAcq.length) {
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.acqIntro, { size: 10 }));
+      if (P('table') && uAcq.length) {
         if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
         else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
       }
-      if (ftRows.length) {
+      if (P('fileTimes') && ftRows.length) {
         el.push(paragraph(REPORT_TEXT.fileTimeHeading, { size: 9, bold: true, after: 3 }));
         if (ftT.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
         else el.push(table([[...ftT.headers], ...ftT.rows], ftT.widths, { header: true }));
@@ -25152,14 +25208,19 @@ async function udfDocument(opts = {}) {
       if (speakerMethodNoteText(c)) el.push(paragraph(speakerMethodNoteText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
     },
     speakerDurations: () => {
+      const P = (k) => reportPartOn(c, 'speakerDurations', k);
       el.push(h(H('speakerDurations')));
       const rows = speakerDurationReportRows(c);
       const legend = speakerRecordLegend(c);
       const t = reportTableColumns(c, 'speakerDurations', REPORT_TEXT.speakerDurationHeaders, rows);
-      if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
-      else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
-      if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
-      el.push(paragraph(REPORT_TEXT.speakerFootnote, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('table')) {
+        if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+        else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+      }
+      if (P('notes')) {
+        if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
+        el.push(paragraph(REPORT_TEXT.speakerFootnote, { size: 9, italic: true, color: 'muted', after: 4 }));
+      }
     },
     method: () => {
       el.push(h(H('method')));
@@ -25364,9 +25425,10 @@ async function udfDocument(opts = {}) {
       recordBlockUdf(c, 'custodyLog', el, { paragraph, paragraphLines, table });
     },
     notationKey: () => {
+      const P = (k) => reportPartOn(c, 'notationKey', k);
       el.push(h(H('notationKey')));
-      el.push(paragraph(REPORT_TEXT.notationKeyIntro, { size: 10 }));
-      recordBlockUdf(c, 'notationKey', el, { paragraph, paragraphLines, table });
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.notationKeyIntro, { size: 10 }));
+      if (P('table')) recordBlockUdf(c, 'notationKey', el, { paragraph, paragraphLines, table });
     },
     legalBasis: () => {
       el.push(h(H('legalBasis')));
@@ -31374,6 +31436,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.562': {
+    title: 'Altı tablo bölümünde parçalar',
+    body:
+      'Maddi unsurlar, Köken, Gömülü bilgi, Edinme, Konuşmacı süreleri ve Gösterim anahtarı bölümleri de parçalara ayrıldı. Her parça sağdaki “Bölüm ayarları”nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; tablo parçaları kendi sütun çipleriyle gelir (Köken, Edinme+Dosya zamanları, Gömülü bilgi, Süre, Gösterim anahtarı). Üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır; veri silinmez.'
+  },
   '2.561': {
     title: 'Bütünlük ve seviye parçaları',
     body:
