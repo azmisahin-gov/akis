@@ -1,10 +1,14 @@
-# Özellikler (v2.583 — mevcut durum)
+# Özellikler (v2.584 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Hızlı konuşmacı düğmeleri dar ekranda sarar (v2.584)
+- **CSS:** S1/S2… düğmeleri 360 px’te alt satıra sarar.
+- **Test:** `ui-denetim --kati` 0.
 
 ## Tek tıkla konuşmacı atama (v2.583)
 - **Yer:** Bölüm detayı, konuşmacı seçiminin yanı.

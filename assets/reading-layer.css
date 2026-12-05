@@ -678,8 +678,9 @@ input::placeholder, textarea::placeholder {
 }
 #view-audio .sd-field input, #view-audio .sd-field select { width: 100%; min-width: 0; }
 /* Konuşmacı seçimi + "yeni konuşmacı" düğmesi aynı satırda. */
-#view-audio .sd-spk-pick { display: flex; gap: 4px; align-items: stretch; }
+#view-audio .sd-spk-pick { display: flex; gap: 4px; align-items: stretch; flex-wrap: wrap; }
 #view-audio .sd-spk-pick select { flex: 1; min-width: 0; }
+#view-audio .sd-spk-quick { display: inline-flex; flex-wrap: wrap; gap: 2px; align-items: center; }
 #view-audio .sd-spk-pick .seg-tool {
   flex: none; border: 1px solid var(--line-2); border-radius: var(--r-sm);
   padding: 0 var(--sp-2); font-size: var(--fs-sm); line-height: 1;

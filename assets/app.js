@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.583';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.583';
-import { HELP_HTML } from './help-content.js?v=2.583';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.583';
-import { COMMANDS, commandById } from './commands.js?v=2.583';
-import { createStorage } from './storage/index.js?v=2.583';
-import { createPlatform } from './platform/index.js?v=2.583';
-import { iconSvg } from './icons.js?v=2.583';
+} from './schema.js?v=2.584';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.584';
+import { HELP_HTML } from './help-content.js?v=2.584';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.584';
+import { COMMANDS, commandById } from './commands.js?v=2.584';
+import { createStorage } from './storage/index.js?v=2.584';
+import { createPlatform } from './platform/index.js?v=2.584';
+import { iconSvg } from './icons.js?v=2.584';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.583';
+const APP_VERSION = '2.584';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -31999,6 +31999,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.584': {
+    title: 'Hızlı konuşmacı düğmeleri dar ekranda sarar',
+    body:
+      'Bölüm detayındaki S1/S2… hızlı atama düğmeleri 360 px gibi dar ekranlarda taşmaz; satıra sığmayınca alt satıra sarar. Masaüstü görünümü değişmez. Atama, veri ve diğer ekranlar aynı kalır.'
+  },
   '2.583': {
     title: 'Tek tıkla konuşmacı atama',
     body:
