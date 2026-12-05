@@ -28,25 +28,26 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3804 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.573**.
+Beklenen: **3820 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.595**.
 
-## 3. v2.547 kapsamı (onaya tabi)
+## 3. Sıradaki iş (onaya tabi)
 
 - **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu, Bakanlık usul kontrolü.
 - **Uyum denetimi:** Bakanlık matrisindeki kalan 2 kısmi ve 6 uygulama dışı maddeyi gözden geçir.
 - **Kabul:** gerçek telefonda PWA açılır, çevrimdışı çalışır, uzun kayıtta dalga/oynatıcı çökmez; bulgular yazılı.
-- **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 39/39; `rapor-tutarlilik` değişmeden.
+- **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış 78/78; `rapor-tutarlilik` değişmeden.
+- **Sonraki aday:** Bulgular konuşmacı–metin zaman grafiği (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`); v2.595 itibarıyla ertelendi.
 
 ## 4. Değişmezler
 
 - Rapor metinleri, bölüm sırası, üç çıktı (HTML/DOCX/UDF) ve `assets/schema.js` **değişmez** (yeni alan gerekiyorsa şema + normalize + üç çıktı birlikte).
-- **Tek sürüm = tek konu**; v2.536 bitmeden v2.537’ye geçilmez.
+- **Tek sürüm = tek konu**; bir sürüm bitmeden sonrakine geçilmez.
 - **Önce kıran test**, sonra düzeltme; testler yeşil olmadan commit/push yok.
 - **Sürüm zinciri:** `APP_VERSION`, `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `index.html` beş `?v=`, `version.json`, `AGENTS.md`, `docs/DEVIR_NOTU.md`.
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.546’da kapanan işler
+## 5. v2.520–v2.595’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -72,15 +73,19 @@ Beklenen: **3804 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --
 - **Uzun etiket (v2.544):** rozet/çip sarar; kart dışına taşmaz; stres denetimde.
 - **Bakanlık uyumu (v2.545):** sicil zorunlu, uzmanlık alanı kontrolü, hukuki dil uyarısı, araç beyanı.
 - **Bakanlık usul kontrolü (v2.546):** 7 maddelik kişisel usul listesi; rapora girmez, paketle taşınır.
-- **Akış testi:** `tools/akis-akis-testi.mjs`; 39 kontrol.
+- **Bölüm yönetimi (v2.547–v2.567):** sade rapor düzeni, tek tık taslaklar, takma ad sabitleme, sade envanter, bağımsız nüsha, profil aktarma; bölüm alt parçaları ve kapak/künye alanları sağ çekmeceden yönetilir.
+- **Rapor çıktısı (v2.568–v2.579):** kapak hizası, teslim tutanağı üç parça, dengeli düzen, zaman kodu biçimi, kısa bölüm adları, tam rapor/üst yazı tek DOCX ve tek UDF.
+- **İnceleme/dinleme (v2.580–v2.594):** soru alanında odak, UDF sayfalama, uyarı yerleşimi, tek tık konuşmacı atama, kanal bazlı dalga/spektrogram, stereo mid/side, dinleme şeridi, filtre çipleri, konuşmacı renkli zaman çizelgesi, odak modu + zaman imleci.
+- **Rapor sadeleştirme (v2.595):** konuşmacı zaman çizelgesi tablosu kaldırıldı; arayüzdeki renkli çizelge ve imleç kaldı.
+- **Akış testi:** `tools/akis-akis-testi.mjs`; 78 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü
 
 ```bash
 bash tools/test.sh                       # yeşil
-node tools/akis-akis-testi.mjs           # 39/39
+node tools/akis-akis-testi.mjs           # 78/78
 node tools/akis-denetimi.mjs --kati      # 0 bulgu
-node tools/ui-denetim.mjs --kati         # 64 hücre 0
+node tools/ui-denetim.mjs --kati         # 96 hücre 0
 node tools/ui-denetim.mjs --ekran        # ekran görüntüleri
 ```
 

@@ -11,6 +11,7 @@ okunur. Arşivdeki bir plan ile güncel kod çelişirse **güncel kod esastır**
 | `YOL_HARITASI_ARSIV.md` | Eski yol haritası kayıtları. |
 | `SURUM_NOTLARI_ARSIV.md` | Uygulama içi sürüm notlarının tamamı (pencere son 40'ı gösterir). |
 | `YARDIM_GECMISI.md` | Yardım ekranından çıkarılan tarihçe. |
+| `SIRADAKI_PLAN.md` | v2.401–v2.406 turu planı (kapandı); güncel iş için `docs/DEVIR_NOTU.md`. |
 | `ISKELET_YENIDEN.md` | v2.379 rapor iskeleti yeniden yapım planı. |
 | `DENETIM_VE_PLAN.md` | v2.238 dönemi rapor biçimi denetimi. |
 | `RAPOR_EKRANI_PLANI.md` | v2.218 rapor ekranı planı. |

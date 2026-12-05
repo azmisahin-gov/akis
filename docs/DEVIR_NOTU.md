@@ -5,7 +5,7 @@
 >
 > **SON DURUM (v2.595):** Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
 > **Test (son):** 3820 birim + 597 şema; akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
-> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`). **Güvenli kopya:** `v2/567` (eski).
+> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`). **Güvenli kopya:** `v2/595` (= `main`); daha eski kopyalar `v2/579`, `v2/575`, `v2/574`.
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -14,42 +14,11 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi**, **v2.530 uyum matrisi**, **v2.531 mükerrer kayıt otomatik**, **v2.532 bölümlü mükerrerler**, **v2.533 kalan usul yazıları**, **v2.534 Yazılar merkezi**, **v2.535 UDF tipografi hizası** tamamlandı.
-> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması.
-> **v2.535:** UDF SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
-> **v2.536:** mobil iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; `ui-denetim` 96 hücre.
-> **v2.537:** hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; akış 49/49.
-> **v2.538:** SVG ikon seti; `.info-i` dokunmada açılır, Esc kapatır; akış 55/55.
-> **v2.539:** mobilde A4 yatay kaydırılır; sıkışmaz; akış 57/57.
-> **v2.540:** PWA + service worker, `storage.persist()`, Wake Lock/Media Session; akış 63/63.
-> **v2.541:** WAV blok okuma + paket boyut sınırı; birim 3569.
-> **v2.542:** oynatma durumu tek kaynak; dar çubuk tek satır; akış 70/70.
-> **v2.543:** deşifre odak modu; akış 75/75.
-> **v2.544:** uzun etiketler karttan taşmaz; uzun etiket stresi denetimde.
-> **v2.545:** Bakanlık uyumu; sicil zorunlu, hukuki dil uyarısı, araç beyanı; birim 3578.
-> **v2.546:** Bakanlık usul kontrolü 7 madde; rapora girmez; birim 3581/şema 597; akış 78/78.
-> **v2.547:** yöntem/sonuç taslakları tamamlanmamış incelemeyi tamamlanmış gibi yazmaz; gerçek kontrol durumu; birim 3595/şema 597; akış 78/78.
-> **v2.548:** sade rapor düzeni (9 bölüm + cevaplar); teknik bölümler kapanır; birim 3630/şema 597; akış 78/78.
-> **v2.549:** tek tık taslaklar (boş dolar, dolu onay ister); birim 3638/şema 597; akış 78/78.
-> **v2.550:** takma ad kayda sabit (aliasSeq); deşifre ekranı rapordaki ad kuralını kullanır; birim 3649/şema 597; akış 78/78.
-> **v2.551:** sade dil açıklaması (yalnız ölçülen terim); birim 3656/şema 597; akış 78/78.
-> **v2.552:** sade envanter (4 sütun; SHA/kanal/örnekleme gizli, veri korunur); birim 3665/şema 597; akış 78/78.
-> **v2.553:** bağımsız inceleme nüshası (kimliksiz; tam anonimleştirme değil); birim 3681/şema 597; akış 78/78.
-> **v2.554:** profil dışa/içe aktarma (yalnız düzen; dava verisi yok); birim 3693/şema 597; akış 78/78.
-> **v2.555:** cevaplar boş davranışı; birim 3697/şema 597; akış 78/78.
-> **v2.556:** Görevlendirme alt bölümleri (parça aç/kapat; Birleşik/Alt başlıklı); birim 3707/şema 597; akış 78/78.
-> **v2.557:** bölüm ağacı + sütun çipleri; birim 3715/şema 597; akış 78/78.
-> **v2.558:** sol ağaç kaldırıldı; ayarlar sağ çekmecede; alt numara ana numaraya uyar; birim 3718/şema 597; akış 78/78.
-> **v2.559:** envanter 6 parça; eski sütun paneli kapalı; birim 3724/şema 597; akış 78/78.
-> **v2.560:** parça sütunları/sıra/numara; eski sütun paneli kaldırıldı; birim 3731/şema 597; akış 78/78.
-> **v2.561:** bütünlük+seviye parçaları; birim 3738/şema 597; akış 78/78.
-> **v2.562:** altı tablo bölümünde parçalar; birim 3750/şema 597; akış 78/78.
-> **v2.563:** konuşmacılar/muhafaza/ambalaj parçaları; birim 3758/şema 597; akış 78/78.
-> **v2.564:** Bulgular parçaları; birim 3763/şema 597; akış 78/78.
-> **v2.565:** kalan bölümler de parçalı; birim 3775/şema 597; akış 78/78.
-> **v2.566:** kapak alanları tek tek; birim 3776/şema 597; akış 78/78.
-> **v2.573:** seviye ve hukuki dayanak sadeleşti; birim 3804/şema 597; akış 78/78.
-> **v2.572:** dengeli rapor düzeni. **v2.571:** teslim tutanağı üç parça. **v2.570:** envanter takma ad birliği. **v2.569:** görevlendirme metni + paragraflar. **v2.568:** kapak hizası + UDF tablo. **v2.567:** künye alanları tek tek; birim 3778/şema 597; akış 78/78.
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.595 web UI turu kapandı**
+> (96 hücrelik UI kapısı, akış testi 78/78, `akis-denetimi --kati` 0). Sürüm bazında
+> iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
+> `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
+> `docs/ARSIV/AGENTS_TAM_GECMISI.md` dosyasındadır.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -58,10 +27,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.573** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3804 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78** |
-| Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.573** (push sonrası doğrulanır) |
+| Sürüm | **v2.595** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3820 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **0** |
+| Git | `main` = `origin/main` = `80aa026`; güvenli kopya `v2/595` aynı commit |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.595** (doğrulandı: 2026-12-05) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -200,6 +169,55 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.544 | Uzun etiket | Rozet/çip sarar; kart dışına taşmaz; uzun etiket stresi |
 | v2.545 | Bakanlık uyumu | Sicil zorunlu; uzmanlık alanı kontrolü; hukuki dil uyarısı; araç beyanı |
 | v2.546 | Bakanlık usul kontrolü | 7 maddelik kişisel usul listesi; rapora girmez, paketle taşınır |
+| v2.547 | Yöntem/sonuç taslağı | Tamamlanmamış incelemeyi tamamlanmış gibi yazmaz; gerçek kontrol durumu |
+| v2.548 | Sade rapor | 9 bölüm + cevaplar; teknik bölümler kapanır, veri silinmez |
+| v2.549 | Tek tık taslak | Boş alanı doldurur, dolu alan onay ister |
+| v2.550 | Takma ad | `aliasSeq` ile kayda sabit; deşifre ekranı rapor ad kuralını kullanır |
+| v2.551 | Sade dil | Teknik sınırlılık terimi tek cümleyle; yalnız ölçülen |
+| v2.552 | Sade envanter | 4 sütun; SHA/kanal/örnekleme gizlenir, veri korunur |
+| v2.553 | Bağımsız nüsha | Kimliksiz yapı+dil; tam anonimleştirme değil |
+| v2.554 | Profil aktarma | Yalnız düzen; dava verisi taşınmaz |
+| v2.555 | Boş cevaplar | Soru yoksa gizli; açıkça açılınca not |
+| v2.556 | Görevlendirme parçaları | Alt bölüm aç/kapat; Birleşik/Alt başlıklı |
+| v2.557 | Bölüm ağacı | Ağaç + sütun çipleri |
+| v2.558 | Sağ çekmece | Sol ağaç kaldırıldı; ayarlar çekmecede; alt numara ana numaraya uyar |
+| v2.559 | Envanter parçaları | 6 parça; eski sütun paneli kapalı |
+| v2.560 | Parça düzeni | Parça sütunları/sıra/numara; eski sütun paneli kaldırıldı |
+| v2.561 | Bütünlük + seviye | Parçalı bölümler |
+| v2.562 | Tablo bölümleri | Altı tablo bölümünde parçalar |
+| v2.563 | Konuşmacı/muhafaza/ambalaj | Parçalı bölümler |
+| v2.564 | Bulgular | Parçalı bölüm |
+| v2.565 | Kalan bölümler | Tüm bölümler parçalı |
+| v2.566 | Kapak | 12 alan tek tek açılır/kapanır |
+| v2.567 | Künye | 11 alan tek tek açılır/kapanır |
+| v2.568 | Kapak hizası | UDF tablo çerçevesi |
+| v2.569 | Görevlendirme metni | Paragraf yapısı |
+| v2.570 | Envanter | Takma ad birliği + mükerrer parçası |
+| v2.571 | Teslim tutanağı | Üç parça |
+| v2.572 | Rapor düzeni | Dengeli yerleşim |
+| v2.573 | Seviye/dayanak | Metin sadeleşti |
+| v2.574 | Zaman kodu | Biçim birliği |
+| v2.575 | Kısa bölüm adları | Arayüzde kısa adlar |
+| v2.576 | Dosya adı | Rapor no + 85/13 notu |
+| v2.577 | Tam rapor | Tek dosya |
+| v2.578 | Üst yazı + rapor | Tek DOCX |
+| v2.579 | Üst yazı + rapor | Tek UDF |
+| v2.580 | Soru alanı | Yazarken odak korunur |
+| v2.581 | UDF | Sayfalama + kapak alanı |
+| v2.582 | Uyarılar | Sayfayı itmez |
+| v2.583 | Konuşmacı atama | Tek tık |
+| v2.584 | Hızlı düğmeler | Dar ekranda sarar |
+| v2.585 | Üst üste konuşma | O tuşu |
+| v2.586 | Spektrogram | Kanal bazlı |
+| v2.587 | Dinleme | Stereo mid/side |
+| v2.588 | Dar ekran | Kanal açılır listesi |
+| v2.589 | Dalga formu | Kanal bazlı + ikon düğmeler |
+| v2.590 | Dinleme şeridi | İkonlar + belirgin L/R |
+| v2.591 | Filtre çipleri | İkon |
+| v2.592 | Zaman çizelgesi | Konuşmacı renkli |
+| v2.593 | Rapor | Konuşmacı zaman çizelgesi |
+| v2.594 | Odak modu | Zaman imleci |
+| v2.595 | Rapor | Zaman çizelgesi tablosu kaldırıldı |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -271,7 +289,7 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 - **Üç çıktı eşitliği** (HTML/DOCX/UDF birebir).
 - **Tek kaynak** (metin `REPORT_TEXT`/`defaultTextFor`, satır üreticisi tek fonksiyon).
 - **Açık/kapalı/veri yok** üç durum testli.
-- **Sürüm zinciri:** `APP_VERSION`, `index.html` dört `?v=`, `version.json`,
+- **Sürüm zinciri:** `APP_VERSION`, `index.html` beş `?v=`, `version.json`,
   `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `AGENTS.md`, `VERSION_NOTICES`, metin envanteri.
 - `bash tools/test.sh` **yeşil**.
 - **Commit (Türkçe) + push + canlı doğrulama** (`git ls-remote`, Pages `built`,
@@ -284,15 +302,15 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-**Web UI sağlamlaştırma turu sürüyor.** v2.507 envanteri, v2.508 kabuk/gezinme,
-v2.509 formlar, v2.510 İnceleme dar ekran, v2.511 tablo başlıkları, v2.512
-katmanlar, v2.513 geri bildirim, v2.514 erişilebilirlik, v2.515 performans ve
-CSS borcu tamamlandı; **UI denetimi 0 bulgu**. **v2.516 kapısı kapandı**
-(kullanıcı onayı 2026-12-02). **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 arayüz düzeltmeleri** tamamlandı;
-`akis-denetimi --kati` 0. Sıradaki adım **v2.520 görev akışı ve yönlendirme**.
-**Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz.
-Ayrıntı ve kabul ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7. Sürüm geçmişi
-`CHANGELOG.md` ve `docs/YOL_HARITASI.md` dosyalarındadır.
+**Web UI sağlamlaştırma turu kapandı (v2.507–v2.595).** Envanter (v2.507),
+kabuk/gezinme, formlar, dar ekran, tablo başlıkları, katmanlar, geri bildirim,
+erişilebilirlik, performans/CSS borcu, UI regresyon kapısı (96 hücre, 0 bulgu),
+durum modeli, bilgi mimarisi, görev akışı, mobil yerleşim, gezinme kabuğu, PWA,
+oynatma/dinleme, rapor çıktıları ve parça turu tamamlandı.
+`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 78/78.
+**Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz. Ayrıntı ve kabul
+ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7; sürüm geçmişi `CHANGELOG.md` ve
+`docs/YOL_HARITASI.md` dosyalarındadır.
 
 Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
@@ -316,10 +334,10 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.520–v2.546 tamamlandı:** görev akışı, kartın kaldırılması, 96 hücrelik kapı, görsel sadeleştirme, dar ekran, dikey metin, inceleme doğruluğu, mükerrer kayıt, Bakanlık yazıları, alan denetimi, uyum matrisi, otomatik/bölümlü mükerrer, kalan usul yazıları, Yazılar merkezi, UDF tipografi hizası, mobil yerleşim bütünlüğü, gezinme kabuğu, anlamlı ikonlar ve dokunma ipucu, mobil rapor sunumu, çevrimdışı/kalıcılık/dinleme oturumu, uzun kayıt/paket sınırı, oynatma durumu, dar çubuk, deşifre odak modu, uzun etiket taşması ve Bakanlık uyum sertleştirmesi ve kişisel usul kontrolü.
-2. **Sıradaki aday v2.547 — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi.
+1. **v2.507–v2.595 tamamlandı:** web UI envanteri ve 96 hücrelik regresyon kapısı; kabuk/gezinme, formlar, dar ekran, tablolar, katmanlar, geri bildirim, erişilebilirlik, performans/CSS borcu; durum modeli, bilgi mimarisi, görev akışı; mobil yerleşim, hash rotası, PWA/çevrimdışı, oynatma/dinleme; Bakanlık yazıları, uyum matrisi ve usul kontrolü; rapor bölümlerinin parça parça yönetimi ve tek dosya çıktıları.
+2. **Sıradaki aday — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi. Ardından **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`, v2.595 itibarıyla ertelendi). İkisi de **kullanıcı onayına tabidir**.
 3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
-4. **Dosya sayfası görsel tutarlılığı:** sekmeler sayfayı kısalttı; ancak widget/panel dili hâlâ yer yer farklı. v2.520/v2.521’de ölçülü sadeleştirme adayı.
+4. **Dosya sayfası görsel tutarlılığı:** v2.520–v2.523 sadeleştirmeleri uygulandı; yeni oturumda widget/panel dilinin kalan farkları **görsel regresyon** açısından yeniden bakılmalı.
 5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.
 6. **Rapor metinleri / üç çıktı / `schema.js`** bu turda değişmedi; sonraki sürümlerde de değişmemeli.
 7. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel; `docs/BILINEN_SORUNLAR.md` §6 — ertelendi.

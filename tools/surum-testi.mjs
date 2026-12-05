@@ -698,17 +698,17 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
   check('WER tablo tanımı yok', !/\bwer: \[/.test(schemaSrc));
 }
 
-// 14) BELGE SÜRÜM TAZELİĞİ (v2.407). Gelecek planı ve sıradaki plan, gerçek
-// sürümü göstermeli; "tamamlandı" başlığı ile eski "canlıda" satırı çelişmemeli.
+// 14) BELGE SÜRÜM TAZELİĞİ (v2.407). Gelecek planı gerçek sürümü göstermeli;
+// arşivlenmiş sıradaki plan eski "canlıda" satırını taşımamalı.
 {
   const plan = read('docs/GELECEK_PLANI.md');
   check(
     'GELECEK_PLANI güncel sürümü gösterir',
     new RegExp(`v${version.replace(/\./g, '\\.')}(?!\\d)`).test(plan)
   );
-  const siradaki = read('docs/SIRADAKI_PLAN.md');
+  const siradaki = read('docs/ARSIV/SIRADAKI_PLAN.md');
   check(
-    'SIRADAKI_PLAN eski "v2.394 canlıda" satırını taşımıyor',
+    'arşiv SIRADAKI_PLAN eski "v2.394 canlıda" satırını taşımıyor',
     !/\*\*Durum:\*\*\s*v2\.394 canlıda/.test(siradaki)
   );
 }
