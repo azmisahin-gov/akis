@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.604.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.605.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.605 — Grafikte satır etiketleri
+
+**KULLANICI NE GÖRECEK:** Grafik satırlarının solunda **“S1 KİRACI”, “S2 EV SAHİBİ”** yazar; ayrı KOD/ETİKET tablosu yoktur. Yazılar 1574 piksel genişlikte yaklaşık **5–6 punto**. Adı olmayan konuşmacı **“S1 KONUŞMACI 1”** olarak yazılır. Türkçe büyük harfler (Ç Ğ İ Ö Ş Ü) görselde doğru çizilir. Grafik Bölüm ayarlarından açılıp kapatılır; HTML, DOCX ve UDF aynı görseli taşır.
+
+- **Görsel:** satır etiketi + renkli çubuk + zaman ekseni; başka tablo yok.
+- **Test:** birim 3873/597; rapor Senaryo 111–112; akış 78/78; denetimler 0.
 
 ## v2.604 — Grafikte KOD/ETİKET sütunları
 

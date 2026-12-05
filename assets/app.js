@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.604';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.604';
-import { HELP_HTML } from './help-content.js?v=2.604';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.604';
-import { COMMANDS, commandById } from './commands.js?v=2.604';
-import { createStorage } from './storage/index.js?v=2.604';
-import { createPlatform } from './platform/index.js?v=2.604';
-import { iconSvg } from './icons.js?v=2.604';
+} from './schema.js?v=2.605';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.605';
+import { HELP_HTML } from './help-content.js?v=2.605';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.605';
+import { COMMANDS, commandById } from './commands.js?v=2.605';
+import { createStorage } from './storage/index.js?v=2.605';
+import { createPlatform } from './platform/index.js?v=2.605';
+import { iconSvg } from './icons.js?v=2.605';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.604';
+const APP_VERSION = '2.605';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13849,12 +13849,12 @@ function speakerGraphModel(m, opts = {}) {
     { text: shortClock(timecode(duration / 2)), at: 0.5 },
     { text: shortClock(timecode(duration)), at: 1 }
   ];
-  const speakerRows = speakers.map((sp, i) => [
-    sp.code || `S${i + 1}`,
-    sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1))
-  ]);
-  const image = speakerGraphPng({ width, lines, axisLabels });
-  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image, speakerRows };
+  const labels = speakers.map((sp, i) => {
+    const name = sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1));
+    return `${sp.code || `S${i + 1}`} ${name.toLocaleUpperCase('tr-TR')}`;
+  });
+  const image = speakerGraphPng({ width, lines, axisLabels, labels });
+  return { ok: true, width, duration, speakers, cells, lines, axisLabels, image, labels };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -13941,73 +13941,110 @@ function hexToRgb(hex) {
   const h = String(hex || '').replace('#', '');
   return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
 }
-// 5x7 bitmap yazı tipi: yalnız S, rakamlar ve iki nokta (etiketler için).
+// 5x9 bitmap yazı tipi: Türkçe büyük harf (Ç Ğ İ Ö Ş Ü), rakam, noktalama.
+// Satır 0: nokta/umlaut/breve · satır 1-7: harf gövdesi · satır 8: çengel.
 const PNG_GLYPHS = {
-  '0': [14, 17, 19, 21, 25, 17, 14],
-  '1': [4, 12, 4, 4, 4, 4, 14],
-  '2': [14, 17, 1, 2, 4, 8, 31],
-  '3': [30, 1, 1, 14, 1, 1, 30],
-  '4': [2, 6, 10, 18, 31, 2, 2],
-  '5': [31, 16, 30, 1, 1, 17, 14],
-  '6': [6, 8, 16, 30, 17, 17, 14],
-  '7': [31, 1, 2, 4, 8, 8, 8],
-  '8': [14, 17, 17, 14, 17, 17, 14],
-  '9': [14, 17, 17, 15, 1, 2, 12],
-  S: [15, 16, 16, 14, 1, 1, 30],
-  ':': [0, 4, 4, 0, 4, 4, 0]
+  A: [0, 14, 17, 17, 31, 17, 17, 17, 0],
+  B: [0, 30, 17, 17, 30, 17, 17, 30, 0],
+  C: [0, 14, 17, 16, 16, 16, 17, 14, 0],
+  Ç: [0, 14, 17, 16, 16, 16, 17, 14, 4],
+  D: [0, 30, 17, 17, 17, 17, 17, 30, 0],
+  E: [0, 31, 16, 16, 30, 16, 16, 31, 0],
+  F: [0, 31, 16, 16, 30, 16, 16, 16, 0],
+  G: [0, 14, 17, 16, 23, 17, 17, 15, 0],
+  Ğ: [14, 14, 17, 16, 23, 17, 17, 15, 0],
+  H: [0, 17, 17, 17, 31, 17, 17, 17, 0],
+  I: [0, 14, 4, 4, 4, 4, 4, 14, 0],
+  İ: [4, 14, 4, 4, 4, 4, 4, 14, 0],
+  J: [0, 7, 2, 2, 2, 2, 18, 12, 0],
+  K: [0, 17, 18, 20, 24, 20, 18, 17, 0],
+  L: [0, 16, 16, 16, 16, 16, 16, 31, 0],
+  M: [0, 17, 27, 21, 21, 17, 17, 17, 0],
+  N: [0, 17, 25, 21, 19, 17, 17, 17, 0],
+  O: [0, 14, 17, 17, 17, 17, 17, 14, 0],
+  Ö: [10, 14, 17, 17, 17, 17, 17, 14, 0],
+  P: [0, 30, 17, 17, 30, 16, 16, 16, 0],
+  Q: [0, 14, 17, 17, 17, 21, 18, 13, 0],
+  R: [0, 30, 17, 17, 30, 20, 18, 17, 0],
+  S: [0, 15, 16, 16, 14, 1, 1, 30, 0],
+  Ş: [0, 15, 16, 16, 14, 1, 1, 30, 4],
+  T: [0, 31, 4, 4, 4, 4, 4, 4, 0],
+  U: [0, 17, 17, 17, 17, 17, 17, 14, 0],
+  Ü: [10, 17, 17, 17, 17, 17, 17, 14, 0],
+  V: [0, 17, 17, 17, 17, 17, 10, 4, 0],
+  W: [0, 17, 17, 17, 21, 21, 27, 17, 0],
+  X: [0, 17, 17, 10, 4, 10, 17, 17, 0],
+  Y: [0, 17, 17, 10, 4, 4, 4, 4, 0],
+  Z: [0, 31, 1, 2, 4, 8, 16, 31, 0],
+  '0': [0, 14, 17, 19, 21, 25, 17, 14, 0],
+  '1': [0, 4, 12, 4, 4, 4, 4, 14, 0],
+  '2': [0, 14, 17, 1, 2, 4, 8, 31, 0],
+  '3': [0, 30, 1, 1, 14, 1, 1, 30, 0],
+  '4': [0, 2, 6, 10, 18, 31, 2, 2, 0],
+  '5': [0, 31, 16, 30, 1, 1, 17, 14, 0],
+  '6': [0, 6, 8, 16, 30, 17, 17, 14, 0],
+  '7': [0, 31, 1, 2, 4, 8, 8, 8, 0],
+  '8': [0, 14, 17, 17, 14, 17, 17, 14, 0],
+  '9': [0, 14, 17, 17, 15, 1, 2, 12, 0],
+  ':': [0, 0, 4, 4, 0, 4, 4, 0, 0],
+  '.': [0, 0, 0, 0, 0, 0, 4, 4, 0],
+  '-': [0, 0, 0, 0, 14, 0, 0, 0, 0],
+  '·': [0, 0, 0, 4, 0, 0, 0, 0, 0],
+  ' ': [0, 0, 0, 0, 0, 0, 0, 0, 0]
 };
-function pngGlyph(px, width, x, y, ch, colorIdx, scale) {
+function pngGlyph(px, width, height, x, y, ch, colorIdx, scale) {
   const rows = PNG_GLYPHS[ch];
   if (!rows) return;
-  for (let r = 0; r < 7; r++) {
+  for (let r = 0; r < rows.length; r++) {
     for (let c = 0; c < 5; c++) {
       if (!(rows[r] & (1 << (4 - c)))) continue;
       for (let dy = 0; dy < scale; dy++)
         for (let dx = 0; dx < scale; dx++) {
           const xx = x + c * scale + dx;
           const yy = y + r * scale + dy;
-          if (xx >= 0 && xx < width) px[yy * width + xx] = colorIdx;
+          if (xx >= 0 && xx < width && yy >= 0 && yy < height) px[yy * width + xx] = colorIdx;
         }
     }
   }
 }
-function pngText(px, width, x, y, text, colorIdx, scale) {
+function pngText(px, width, height, x, y, text, colorIdx, scale) {
   let cx = x;
   for (const ch of String(text)) {
-    pngGlyph(px, width, cx, y, ch, colorIdx, scale);
+    pngGlyph(px, width, height, cx, y, ch, colorIdx, scale);
     cx += 6 * scale;
   }
 }
-// Grafik görseli: konuşmacı kodu + renkli çubuklar + zaman ekseni.
-// Metinler GÖRSELİN İÇİNDEDİR; rapor metnine ek satır yazılmaz.
+// Grafik görseli: “S1 KİRACI” satır etiketi + renkli çubuk + zaman ekseni.
+// Etiketler GÖRSELİN İÇİNDEDİR; ayrı tablo yok.
 function speakerGraphPng(g) {
-  const width = 1200;
+  const scale = 2;
   const pad = 10;
-  const labelW = 64;
-  const rowH = 24;
+  const rowH = 30;
   const gap = 8;
   const rows = g.lines.length;
-  const axisH = 20;
+  const labels = g.labels || [];
+  const maxChars = Math.max(1, ...labels.map((l) => l.length));
+  const labelW = Math.max(60, maxChars * 6 * scale + 10);
+  const plotW = 1400;
+  const width = pad * 2 + labelW + plotW;
+  const axisH = 22;
   const height = pad + rows * rowH + Math.max(0, rows - 1) * gap + 8 + axisH + pad;
-  // 0 beyaz · 1..8 konuşmacı · 9 kılavuz · 10 metin
   const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [220, 228, 238], [60, 72, 86]];
   const gridIdx = palette.length - 2;
   const textIdx = palette.length - 1;
   const px = new Uint8Array(width * height);
   const plotX = pad + labelW;
-  const plotW = width - plotX - pad;
   for (let k = 1; k < 4; k++) {
     const x = plotX + Math.round((plotW * k) / 4);
     for (let y = pad; y < height - pad - axisH; y++) px[y * width + x] = gridIdx;
   }
   for (let r = 0; r < rows; r++) {
     const y = pad + r * (rowH + gap);
-    const line = g.lines[r];
-    pngText(px, width, pad, y + Math.round((rowH - 14) / 2), line.label, textIdx, 2);
+    pngText(px, width, height, pad, y + Math.round((rowH - 9 * scale) / 2), labels[r] || '', textIdx, scale);
     const colorIdx = 1 + (r % SPEAKER_TIMELINE_COLORS.length);
     let start = -1;
     for (let i = 0; i <= g.width; i++) {
-      const on = i < g.width && line.bar[i] !== '.';
+      const on = i < g.width && g.lines[r].bar[i] !== '.';
       if (on && start < 0) start = i;
       if (!on && start >= 0) {
         const x0 = plotX + Math.round((plotW * start) / g.width);
@@ -14019,12 +14056,11 @@ function speakerGraphPng(g) {
     }
     for (let x = plotX; x < width - pad; x++) px[(y + rowH) * width + x] = gridIdx;
   }
-  // Zaman etiketleri (başlangıç / orta / bitiş).
-  const axisY = height - pad - 14;
+  const axisY = height - pad - 9 * scale;
   for (const lbl of g.axisLabels || []) {
-    const tw = String(lbl.text).length * 12;
+    const tw = String(lbl.text).length * 6 * scale;
     const x = lbl.at === 0 ? plotX : lbl.at === 1 ? width - pad - tw : plotX + Math.round((plotW - tw) / 2);
-    pngText(px, width, x, axisY, lbl.text, textIdx, 2);
+    pngText(px, width, height, x, axisY, lbl.text, textIdx, scale);
   }
   const bytes = pngEncodeIndexed(width, height, px, palette);
   return { base64: bytesToBase64(bytes), width, height, bytes: bytes.length };
@@ -14034,8 +14070,7 @@ function speakerGraphHtml(m) {
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   return (
     `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` +
-    paperTable({ headers: ['KOD', 'ETİKET'], rows: g.speakerRows, widths: [12, 88] }) +
-    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">` +
+    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.labels.join(', '))}">` +
     `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>`
   );
 }
@@ -14044,8 +14079,7 @@ function speakerGraphDocx(m) {
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
   return (
     wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
-    wTable([['KOD', 'ETİKET'], ...g.speakerRows], { widths: [1200, 7800], header: true, keepTogether: true }) +
-    docxGraphImage(g.image, REPORT_TEXT.speakerGraphHeading) +
+    docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
     wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true })
   );
 }
@@ -26510,8 +26544,7 @@ async function udfDocument(opts = {}) {
             const g = speakerGraphModel(m);
             if (!g.ok) el.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
             else {
-              el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
-              el.push(table([['KOD', 'ETİKET'], ...g.speakerRows], [80, 430], { header: true }));
+              el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
               el.push(addImage(g.image.base64, g.image.width, g.image.height));
               el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
             }
@@ -32750,6 +32783,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.605': {
+    title: 'Grafikte satır etiketleri',
+    body:
+      'Grafik satırlarının solunda “S1 KİRACI”, “S2 EV SAHİBİ” yazar; ayrı KOD/ETİKET tablosu yoktur. Yazılar 1574 piksel genişlikte yaklaşık 5–6 puntodur. Adı olmayan konuşmacı “S1 KONUŞMACI 1” olarak yazılır. Türkçe büyük harfler (Ç Ğ İ Ö Ş Ü) görselde doğru çizilir. Grafik Bölüm ayarlarından açılıp kapatılır; HTML, DOCX ve UDF aynı görseli taşır.'
+  },
   '2.604': {
     title: 'Grafikte KOD/ETİKET sütunları',
     body:

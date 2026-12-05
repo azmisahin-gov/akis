@@ -67,6 +67,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   Üstte “S1 – Ali · S2 – Veli” legendı, altta tek satır kısa not vardır.
 - **v2.604:** Legend yerine **KOD | ETİKET** tablosu (S1/Ali, S2/Veli)
   grafiğin üstünde; görsel içi yazılar 1200 px ile daha küçük.
+- **v2.605:** Ayrı tablo kaldırıldı. Satır etiketi (“S1 KİRACI”) doğrudan
+  görselin içinde; Türkçe büyük harf bitmap yazı tipi eklendi.
 
 ## Kabul ölçütleri
 

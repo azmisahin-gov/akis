@@ -1,4 +1,4 @@
-# Özellikler (v2.604 — mevcut durum)
+# Özellikler (v2.605 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Grafikte satır etiketleri (v2.605)
+- Satır solunda “S1 KİRACI”, “S2 EV SAHİBİ”; ayrı tablo yok.
+- Türkçe büyük harf bitmap yazı tipi (Ç Ğ İ Ö Ş Ü).
+- Görsel içi yazılar ~5–6 punto.
+- Bölüm ayarlarından aç/kapat; üç çıktı aynı.
 ## Grafikte KOD/ETİKET sütunları (v2.604)
 - Grafiğin üstünde KOD | ETİKET tablosu (S1/Ali, S2/Veli).
 - Görsel içi yazılar 1200 px ile daha küçük (~5–6 punto).
