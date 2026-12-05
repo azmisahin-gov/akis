@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.562.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.563.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.563 — Konuşmacılar, muhafaza, ambalaj parçaları
+
+**KULLANICI NE GÖRECEK:** **Konuşmacılar**, **Muhafaza günlüğü** ve **Ambalaj/zarf** bölümleri de parçalara ayrıldı. **Konuşmacılar:** Giriş · Konuşmacı tablosu · Notlar. **Muhafaza:** Giriş · Delil zinciri kronolojisi · İşlem günlüğü. **Ambalaj:** Giriş · Zarf/ambalaj bilgisi · Materyal kalemleri · Notlar. Her parça sağdaki **“Bölüm ayarları”**nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; tablo parçaları kendi sütun çipleriyle. Üç çıktı aynı parçaları kullanır, veri silinmez.
+
+- **Şema:** `REPORT_SECTION_PARTS` → speakers(3), custodyLog(3), packagingRecord(4).
+- **Çıktı:** HTML/DOCX/UDF üreticileri `reportPartOn` ile süzer.
+- **Test:** birim **3758** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.562 — Altı tablo bölümünde parçalar
 

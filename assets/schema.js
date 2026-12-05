@@ -1725,6 +1725,23 @@ export const REPORT_SECTION_PARTS = {
   notationKey: [
     { key: 'intro', label: 'Giriş' },
     { key: 'table', label: 'Gösterim anahtarı tablosu', table: 'notationKey' }
+  ],
+  // v2.563 — Kalan karmaşık bölümler.
+  speakers: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Konuşmacı tablosu', table: 'speakers' },
+    { key: 'notes', label: 'Notlar' }
+  ],
+  custodyLog: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'chronology', label: 'Delil zinciri kronolojisi', table: 'chronology' },
+    { key: 'log', label: 'İşlem günlüğü', table: 'custodyLog' }
+  ],
+  packagingRecord: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'root', label: 'Zarf/ambalaj bilgisi' },
+    { key: 'items', label: 'Materyal kalemleri', table: 'packagingItems' },
+    { key: 'notes', label: 'Notlar' }
   ]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];

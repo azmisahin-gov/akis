@@ -10432,5 +10432,24 @@ console.log('\n[243] Diğer tablo parçaları (v2.562)');
   eq('notasyon paneli sütun', /data-col-table="notationKey"/.test(T.reportPartsEditorHtml(c, 'notationKey')), true);
   eq('maddi unsurlar paneli ağaç parçası', /data-part-on="tree"/.test(T.reportPartsEditorHtml(c, 'examinedItems')), true);
 }
+// [244] v2.563 — KONUŞMACILAR + MUHAFAZA + AMBALAJ parçaları.
+console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
+{
+  const S = __schemaMod;
+  for (const [k, n] of [
+    ['speakers', 3],
+    ['custodyLog', 3],
+    ['packagingRecord', 4]
+  ]) {
+    eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
+  }
+  const c = T.emptyCaseForTest({ id: 'tbl563' });
+  eq('konuşmacı tablo açık', T.reportPartOn(c, 'speakers', 'table'), true);
+  c.report = { ...(c.report || {}), parts: { speakers: { table: false } } };
+  eq('konuşmacı tablo kapalı', T.reportPartOn(c, 'speakers', 'table'), false);
+  eq('konuşmacı paneli sütun', /data-col-table="speakers"/.test(T.reportPartsEditorHtml(c, 'speakers')), true);
+  eq('muhafaza paneli kronoloji', /data-col-table="chronology"/.test(T.reportPartsEditorHtml(c, 'custodyLog')), true);
+  eq('ambalaj paneli kalemler', /data-col-table="packagingItems"/.test(T.reportPartsEditorHtml(c, 'packagingRecord')), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

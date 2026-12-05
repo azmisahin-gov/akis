@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.562';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.562';
-import { HELP_HTML } from './help-content.js?v=2.562';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.562';
-import { COMMANDS, commandById } from './commands.js?v=2.562';
-import { createStorage } from './storage/index.js?v=2.562';
-import { createPlatform } from './platform/index.js?v=2.562';
-import { iconSvg } from './icons.js?v=2.562';
+} from './schema.js?v=2.563';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.563';
+import { HELP_HTML } from './help-content.js?v=2.563';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.563';
+import { COMMANDS, commandById } from './commands.js?v=2.563';
+import { createStorage } from './storage/index.js?v=2.563';
+import { createPlatform } from './platform/index.js?v=2.563';
+import { iconSvg } from './icons.js?v=2.563';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.562';
+const APP_VERSION = '2.563';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23680,21 +23680,22 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}</div>`;
     },
     packagingRecord: () => {
+      const P = (k) => reportPartOn(c, 'packagingRecord', k);
       const root = packagingRootRows(c);
       const items = packagingItemRows(c);
       const showItems = items.length && (root.length || hasPackagingRecord(c));
       if (!root.length && !showItems) return '';
       const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
-      const rootTable = root.length
-        ? `<table class="paper-table cover-fields"><tbody>${root
+      const rootTable = !P('root') || !root.length
+        ? ''
+        : `<table class="paper-table cover-fields"><tbody>${root
             .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
-            .join('')}</tbody></table>`
-        : '';
-      const itemHtml = showItems
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.packagingItemHeading)}</b></p>` +
-          (itemT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(itemT))
-        : '';
-      return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3><p>${esc(packagingIntroText(c))}</p>${rootTable}${itemHtml}<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p></div>`;
+            .join('')}</tbody></table>`;
+      const itemHtml = !P('items') || !showItems
+        ? ''
+        : `<p class="paper-muted"><b>${esc(REPORT_TEXT.packagingItemHeading)}</b></p>` +
+          (itemT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(itemT));
+      return `<div class="paper-section"><h3>${esc(H('packagingRecord'))}</h3>${P('intro') ? `<p>${esc(packagingIntroText(c))}</p>` : ''}${rootTable}${itemHtml}${P('notes') ? `<p class="paper-muted">${esc(REPORT_TEXT.packagingNote)}</p>` : ''}</div>`;
     },
     embeddedInfo: () => {
       const P = (k) => reportPartOn(c, 'embeddedInfo', k);
@@ -23732,6 +23733,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('acquisition'))}</h3>${P('intro') ? `<p>${esc(REPORT_TEXT.acqIntro)}</p>` : ''}${body}${ftHtml}</div>`;
     },
     speakers: () => {
+      const P = (k) => reportPartOn(c, 'speakers', k);
       const spkRows = speakerReportRows(c);
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
@@ -23748,7 +23750,18 @@ function renderReport() {
           : unlinked
             ? ''
             : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
-      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3><p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>${conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : ''}${unlinked ? `<p class="paper-muted"><b>${esc(unlinked)}</b></p>` : ''}${spkTable}${legend ? `<p class="paper-muted">${esc(legend)}</p>` : ''}${notesHtml}<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>${speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : ''}</div>`;
+      const introHtml = !P('intro')
+        ? ''
+        : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>` +
+          (conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : '') +
+          (unlinked ? `<p class="paper-muted"><b>${esc(unlinked)}</b></p>` : '');
+      const notesBlock = !P('notes')
+        ? ''
+        : (legend ? `<p class="paper-muted">${esc(legend)}</p>` : '') +
+          notesHtml +
+          `<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>` +
+          (speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : '');
+      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3>${introHtml}${P('table') ? spkTable : ''}${notesBlock}</div>`;
     },
     speakerDurations: () => {
       const P = (k) => reportPartOn(c, 'speakerDurations', k);
@@ -23905,14 +23918,17 @@ function renderReport() {
     handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
     fileInventory: () => fileInventoryHtml(c, H('fileInventory')),
     custodyLog: () => {
+      const P = (k) => reportPartOn(c, 'custodyLog', k);
       const chRows = caseChronologyRows(c);
       const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
-      const chHtml = chRows.length
-        ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.chronologyHeading)}</b></p><p class="paper-muted">${esc(REPORT_TEXT.chronologyIntro)}</p>` +
-          (chT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(chT)) +
-          `<p class="paper-muted"><b>${esc(REPORT_TEXT.materialLogHeading)}</b></p>`
-        : '';
-      return `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3><p>${esc(REPORT_TEXT.custodyLogIntro)}</p>${chHtml}${recordBlockHtml(c, 'custodyLog')}</div>`;
+      const chHtml = !P('chronology')
+        ? ''
+        : chRows.length
+          ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.chronologyHeading)}</b></p><p class="paper-muted">${esc(REPORT_TEXT.chronologyIntro)}</p>` +
+            (chT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(chT)) +
+            `<p class="paper-muted"><b>${esc(REPORT_TEXT.materialLogHeading)}</b></p>`
+          : '';
+      return `<div class="paper-section"><h3>${esc(H('custodyLog'))}</h3>${P('intro') ? `<p>${esc(REPORT_TEXT.custodyLogIntro)}</p>` : ''}${chHtml}${P('log') ? recordBlockHtml(c, 'custodyLog') : ''}</div>`;
     },
     notationKey: () => {
       const P = (k) => reportPartOn(c, 'notationKey', k);
@@ -24363,6 +24379,7 @@ function docxXml(c) {
       );
     },
     packagingRecord: () => {
+      const P = (k) => reportPartOn(c, 'packagingRecord', k);
       const root = packagingRootRows(c);
       const items = packagingItemRows(c);
       const showItems = items.length && (root.length || hasPackagingRecord(c));
@@ -24370,15 +24387,15 @@ function docxXml(c) {
       const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
       return (
         headingXml(H('packagingRecord')) +
-        wP(packagingIntroText(c), { keep: true }) +
-        (root.length ? wTable(root, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
-        (showItems
+        (P('intro') ? wP(packagingIntroText(c), { keep: true }) : '') +
+        (P('root') && root.length ? wTable(root, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (P('items') && showItems
           ? wP(REPORT_TEXT.packagingItemHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
             (itemT.empty
               ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
               : wTable([[...itemT.headers], ...itemT.rows], { widths: itemT.widths, header: true, keepLast: true }))
           : '') +
-        wP(REPORT_TEXT.packagingNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        (P('notes') ? wP(REPORT_TEXT.packagingNote, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
     embeddedInfo: () => {
@@ -24425,35 +24442,42 @@ function docxXml(c) {
       );
     },
     speakers: () => {
+      const P = (k) => reportPartOn(c, 'speakers', k);
       const dSpk = speakerReportRows(c);
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
       return (
         headingXml(H('speakers')) +
-        wP(REPORT_TEXT.speakerIntro, { keep: true }) +
-        wP(REPORT_TEXT.speakerCodeNote, { color: '6F8295', size: 17, keep: true }) +
-        (conf ? wP(conf, { bold: true, color: '9A6B2D', size: 18 }) : '') +
-        (speakerUnlinkedText(c)
-          ? wP(speakerUnlinkedText(c), { color: '6F8295', size: 17, italic: true, keepLines: true })
-          : '') +
-        (() => {
-          const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
-          return st.empty
-            ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
-            : st.rows.length
-              ? wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: true })
-              : speakerUnlinkedText(c)
-                ? ''
-                : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
-        })() +
-        (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
-        (notes.length
-          ? wP('Notlar:', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
-            notes.map((n) => wP(`${n.code} · ${n.name}: ${n.note}`, { color: '657D92', size: 17, italic: true, keepLines: true })).join('')
-          : '') +
-        wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
-        (speakerMethodNoteText(c) ? wP(speakerMethodNoteText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
+        (!P('intro')
+          ? ''
+          : wP(REPORT_TEXT.speakerIntro, { keep: true }) +
+            wP(REPORT_TEXT.speakerCodeNote, { color: '6F8295', size: 17, keep: true }) +
+            (conf ? wP(conf, { bold: true, color: '9A6B2D', size: 18 }) : '') +
+            (speakerUnlinkedText(c)
+              ? wP(speakerUnlinkedText(c), { color: '6F8295', size: 17, italic: true, keepLines: true })
+              : '')) +
+        (!P('table')
+          ? ''
+          : (() => {
+              const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
+              return st.empty
+                ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
+                : st.rows.length
+                  ? wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: true })
+                  : speakerUnlinkedText(c)
+                    ? ''
+                    : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
+            })()) +
+        (!P('notes')
+          ? ''
+          : (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
+            (notes.length
+              ? wP('Notlar:', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
+                notes.map((n) => wP(`${n.code} · ${n.name}: ${n.note}`, { color: '657D92', size: 17, italic: true, keepLines: true })).join('')
+              : '') +
+            wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true }) +
+            (speakerMethodNoteText(c) ? wP(speakerMethodNoteText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : ''))
       );
     },
     speakerDurations: () => {
@@ -24637,12 +24661,13 @@ function docxXml(c) {
     handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
     fileInventory: () => fileInventoryXml(c, H('fileInventory')),
     custodyLog: () => {
+      const P = (k) => reportPartOn(c, 'custodyLog', k);
       const chRows = caseChronologyRows(c);
       const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
       return (
         headingXml(H('custodyLog')) +
-        wP(REPORT_TEXT.custodyLogIntro, { keep: true }) +
-        (chRows.length
+        (P('intro') ? wP(REPORT_TEXT.custodyLogIntro, { keep: true }) : '') +
+        (P('chronology') && chRows.length
           ? wP(REPORT_TEXT.chronologyHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
             wP(REPORT_TEXT.chronologyIntro, { color: '74869A', size: 17, italic: true, keepLines: true }) +
             (chT.empty
@@ -24650,7 +24675,7 @@ function docxXml(c) {
               : wTable([[...chT.headers], ...chT.rows], { widths: chT.widths, header: true, keepLast: true })) +
             wP(REPORT_TEXT.materialLogHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true })
           : '') +
-        recordBlockXml(c, 'custodyLog')
+        (P('log') ? recordBlockXml(c, 'custodyLog') : '')
       );
     },
     notationKey: () => {
@@ -25129,14 +25154,15 @@ async function udfDocument(opts = {}) {
       else el.push(paragraph(REPORT_TEXT.noMaterials, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     packagingRecord: () => {
+      const P = (k) => reportPartOn(c, 'packagingRecord', k);
       const root = packagingRootRows(c);
       const items = packagingItemRows(c);
       const showItems = items.length && (root.length || hasPackagingRecord(c));
       if (!root.length && !showItems) return;
       el.push(h(H('packagingRecord')));
-      el.push(paragraph(packagingIntroText(c), { size: 10 }));
-      if (root.length) el.push(table(root, [170, 340], { header: false, shadeFirstCol: true }));
-      if (showItems) {
+      if (P('intro')) el.push(paragraph(packagingIntroText(c), { size: 10 }));
+      if (P('root') && root.length) el.push(table(root, [170, 340], { header: false, shadeFirstCol: true }));
+      if (P('items') && showItems) {
         el.push(paragraph(REPORT_TEXT.packagingItemHeading, { size: 9, bold: true, after: 3 }));
         const itemT = reportTableColumns(c, 'packagingItems', REPORT_TEXT.packagingItemHeaders, items);
         el.push(
@@ -25145,7 +25171,7 @@ async function udfDocument(opts = {}) {
             : table([[...itemT.headers], ...itemT.rows], itemT.widths, { header: true })
         );
       }
-      el.push(paragraph(REPORT_TEXT.packagingNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('notes')) el.push(paragraph(REPORT_TEXT.packagingNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     embeddedInfo: () => {
       const P = (k) => reportPartOn(c, 'embeddedInfo', k);
@@ -25182,30 +25208,35 @@ async function udfDocument(opts = {}) {
       }
     },
     speakers: () => {
+      const P = (k) => reportPartOn(c, 'speakers', k);
       const uSpk = speakerReportRows(c);
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
       el.push(h(H('speakers')));
-      el.push(paragraph(REPORT_TEXT.speakerIntro, { size: 10 }));
-      el.push(paragraph(REPORT_TEXT.speakerCodeNote, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (conf) el.push(paragraph(conf, { size: 10, bold: true, color: 'gold', after: 4 }));
-      if (speakerUnlinkedText(c))
-        el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
-      {
+      if (P('intro')) {
+        el.push(paragraph(REPORT_TEXT.speakerIntro, { size: 10 }));
+        el.push(paragraph(REPORT_TEXT.speakerCodeNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (conf) el.push(paragraph(conf, { size: 10, bold: true, color: 'gold', after: 4 }));
+        if (speakerUnlinkedText(c))
+          el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
+      }
+      if (P('table')) {
         const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, uSpk);
         if (st.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
         else if (st.rows.length) el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
         else if (!speakerUnlinkedText(c))
           el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
       }
-      if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (notes.length) {
-        el.push(paragraph('Notlar:', { size: 10, bold: true, color: 'mid', after: 3 }));
-        for (const n of notes) el.push(paragraph(`${n.code} · ${n.name}: ${n.note}`, { size: 9, italic: true, color: 'muted', after: 3 }));
+      if (P('notes')) {
+        if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (notes.length) {
+          el.push(paragraph('Notlar:', { size: 10, bold: true, color: 'mid', after: 3 }));
+          for (const n of notes) el.push(paragraph(`${n.code} · ${n.name}: ${n.note}`, { size: 9, italic: true, color: 'muted', after: 3 }));
+        }
+        el.push(paragraph(REPORT_TEXT.speakerFootnote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (speakerMethodNoteText(c)) el.push(paragraph(speakerMethodNoteText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
       }
-      el.push(paragraph(REPORT_TEXT.speakerFootnote, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (speakerMethodNoteText(c)) el.push(paragraph(speakerMethodNoteText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
     },
     speakerDurations: () => {
       const P = (k) => reportPartOn(c, 'speakerDurations', k);
@@ -25408,11 +25439,12 @@ async function udfDocument(opts = {}) {
     },
     fileInventory: () => fileInventoryUdf(c, H('fileInventory'), el, { paragraph, paragraphLines, table, h }),
     custodyLog: () => {
+      const P = (k) => reportPartOn(c, 'custodyLog', k);
       el.push(h(H('custodyLog')));
-      el.push(paragraph(REPORT_TEXT.custodyLogIntro, { size: 10 }));
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.custodyLogIntro, { size: 10 }));
       const chRows = caseChronologyRows(c);
       const chT = reportTableColumns(c, 'chronology', REPORT_TEXT.chronologyHeaders, chRows);
-      if (chRows.length) {
+      if (P('chronology') && chRows.length) {
         el.push(paragraph(REPORT_TEXT.chronologyHeading, { size: 9, bold: true, after: 3 }));
         el.push(paragraph(REPORT_TEXT.chronologyIntro, { size: 9, italic: true, color: 'muted', after: 7 }));
         el.push(
@@ -25422,7 +25454,7 @@ async function udfDocument(opts = {}) {
         );
         el.push(paragraph(REPORT_TEXT.materialLogHeading, { size: 9, bold: true, after: 3 }));
       }
-      recordBlockUdf(c, 'custodyLog', el, { paragraph, paragraphLines, table });
+      if (P('log')) recordBlockUdf(c, 'custodyLog', el, { paragraph, paragraphLines, table });
     },
     notationKey: () => {
       const P = (k) => reportPartOn(c, 'notationKey', k);
@@ -31436,6 +31468,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.563': {
+    title: 'Konuşmacılar, muhafaza, ambalaj parçaları',
+    body:
+      'Konuşmacılar, Muhafaza günlüğü ve Ambalaj/zarf bölümleri de parçalara ayrıldı. Konuşmacılar: Giriş · Konuşmacı tablosu · Notlar. Muhafaza: Giriş · Delil zinciri kronolojisi · İşlem günlüğü. Ambalaj: Giriş · Zarf/ambalaj bilgisi · Materyal kalemleri · Notlar. Her parça sağdaki “Bölüm ayarları”nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; tablo parçaları kendi sütun çipleriyle. Üç çıktı aynı parçaları kullanır, veri silinmez.'
+  },
   '2.562': {
     title: 'Altı tablo bölümünde parçalar',
     body:
