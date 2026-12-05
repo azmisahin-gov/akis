@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.568.**
+yazılır. **Güncel sürüm: v2.569.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.568):** **v2.517–v2.567** tamamlandı; **v2.568 Kapak hizası ve UDF tablo çerçevesi** (2026-12-05):
+> **DURUM (mevcut v2.569):** **v2.517–v2.568** tamamlandı; **v2.569 Görevlendirme metni ve paragraflar** (2026-12-05):
+> Alt başlıkta “Görevlendirme” tekrarı kalktı; çok paragraflı metin üç çıktıda korunuyor; “Kapsam yorumu” → “Kapsam değerlendirmesi”.
+> **v2.568 Kapak hizası ve UDF tablo çerçevesi** (2026-12-05):
 > Kapak bilgi satırları HTML'de de ortalı; UDF tablo çerçevesi raporun tablo stiline uyar (`grid=15`, `lines=5`, `plain=0`).
 > **v2.567 Künye alanları tek tek** (2026-12-04):
 > Künyedeki 11 alan ayrı aç/kapat; dosya no rapor no’dan önce.
@@ -21,6 +23,12 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.569 — Görevlendirme metni ve paragraflar (TAMAMLANDI)
+- **Alt başlık:** “Görevlendirme” başlığı + cümle başında tekrar yok.
+- **Paragraf:** Görev/kapsam metni HTML, DOCX ve UDF'te ayrı paragraf.
+- **Etiket:** “Kapsam yorumu” → “Kapsam değerlendirmesi”.
+- **Test:** rapor senaryo 108; birim etiket testleri güncellendi.
 
 ## v2.568 — Kapak hizası ve UDF tablo çerçevesi (TAMAMLANDI)
 - **Kapak:** `.paper-cover-meta` HTML'de ortalı; DOCX/UDF ile aynı hiza.
@@ -88,7 +96,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 ## v2.556 — Alt bölümler (Görevlendirme) (TAMAMLANDI)
 - **Panel:** Bölüm düzenle → “Alt bölümler (4)”.
-- **Parça:** Görevlendirme · İnceleme konusu · Kapsam ve sınırlar · Kapsam yorumu.
+- **Parça:** Görevlendirme · İnceleme konusu · Kapsam ve sınırlar · Kapsam değerlendirmesi.
 - **Gösterim:** Birleşik (varsayılan) / Alt başlıklı (2.1, 2.2…).
 - **Şema:** `REPORT_SECTION_PARTS`, `report.parts/partMode/partTitles`; profillere girer.
 - **Test:** birim **3707** + şema **597**; akış **78/78**; `akis-denetimi` 0; `ui-denetim` 0.

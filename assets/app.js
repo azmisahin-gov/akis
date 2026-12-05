@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.568';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.568';
-import { HELP_HTML } from './help-content.js?v=2.568';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.568';
-import { COMMANDS, commandById } from './commands.js?v=2.568';
-import { createStorage } from './storage/index.js?v=2.568';
-import { createPlatform } from './platform/index.js?v=2.568';
-import { iconSvg } from './icons.js?v=2.568';
+} from './schema.js?v=2.569';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.569';
+import { HELP_HTML } from './help-content.js?v=2.569';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.569';
+import { COMMANDS, commandById } from './commands.js?v=2.569';
+import { createStorage } from './storage/index.js?v=2.569';
+import { createPlatform } from './platform/index.js?v=2.569';
+import { iconSvg } from './icons.js?v=2.569';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.568';
+const APP_VERSION = '2.569';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3217,15 +3217,18 @@ function examinationSubjectText(c) {
 // GÖREVLENDİRME BÖLÜMÜ ÜÇ PARÇA (v2.403): görevlendirme bilgisi · kapsam ve
 // sınırlar · inceleme konusu. Her parça YALNIZ gerçek alandan üretilir; boş
 // alan için uydurma cümle yazılmaz. Metin üç çıktıda AYNI (tek kaynak).
-function assignmentLeadText(c) {
+function assignmentLeadText(c, opts = {}) {
   const date = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
   if (!date) return '';
   // v2.431 — merci adı KÜNYEDE yazar; burada TEKRAR EDİLMEZ.
   // v2.432 — terim türden gelir (kurumda "Talep", mahkemede "Görevlendirme").
+  // v2.569 — alt başlıklı gösterimde başlık zaten "Görevlendirme" der; cümle
+  // başında aynı sözcüğü ikinci kez yazmayız.
   const spec = reportTypeSpec(c && c.reportType);
-  return `${(spec && spec.assignmentTerm) || 'Görevlendirme'}: ${date} tarihli yazı ile yapılmıştır.`;
+  const core = `${date} tarihli yazı ile yapılmıştır.`;
+  return opts.headed ? core : `${(spec && spec.assignmentTerm) || 'Görevlendirme'}: ${core}`;
 }
-function assignmentSectionParts(c) {
+function assignmentSectionParts(c, opts = {}) {
   // Sıra BAŞLIKLA aynıdır: görevlendirme → incelemenin konusu → sınırlar.
   // v2.556 — Her parça AYRI açılıp kapanabilir; başlığı düzenlenebilir.
   const parts = [];
@@ -3239,7 +3242,7 @@ function assignmentSectionParts(c) {
       text
     });
   };
-  push('assignmentInfo', assignmentLeadText(c));
+  push('assignmentInfo', assignmentLeadText(c, { headed: !!opts.headed }));
   push('subject', examinationSubjectText(c));
   push('scope', String((c && c.assignmentScope) || '').trim());
   // v2.492 — Görev metni görüntü/resim istiyorsa veya dosyada video/resim
@@ -3298,7 +3301,7 @@ function reportPartSubNo(c, parent, key) {
 // Rapor üreticileri bu listeyi kullanır: her parça + alt başlık numarası.
 function assignmentRenderParts(c) {
   const headed = reportPartMode(c, 'assignment') === 'headed';
-  return assignmentSectionParts(c).map((p) => ({
+  return assignmentSectionParts(c, { headed }).map((p) => ({
     ...p,
     headed,
     subNo: reportPartSubNo(c, 'assignment', p.key)
@@ -23623,14 +23626,20 @@ function renderReport() {
   const body = {
     assignment: () => {
       const parts = assignmentRenderParts(c);
+      // v2.569 — Paragraflar korunur: boş satırla ayrılan metin ayrı <p> olur.
+      const partHtml = (p) => {
+        const paras = narrativeParagraphs(p.text);
+        if (p.headed)
+          return (
+            `<h4>${esc(p.subNo ? p.subNo + '. ' : '')}${esc(p.headLabel || p.label)}</h4>` +
+            paras.map((x) => `<p>${esc(x)}</p>`).join('')
+          );
+        return paras
+          .map((x, i) => `<p>${i === 0 && p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(x)}</p>`)
+          .join('');
+      };
       const body = parts.length
-        ? parts
-            .map((p) =>
-              p.headed
-                ? `<h4>${esc(p.subNo ? p.subNo + '. ' : '')}${esc(p.headLabel || p.label)}</h4><p>${esc(p.text)}</p>`
-                : `<p>${p.label ? `<b>${esc(p.label)}:</b> ` : ''}${esc(p.text)}</p>`
-            )
-            .join('')
+        ? parts.map(partHtml).join('')
         : `<p class="paper-muted">${esc(REPORT_TEXT.defaultScope)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('assignment'))}</h3>${body}</div>`;
     },
@@ -24379,23 +24388,28 @@ function docxXml(c) {
     },
     assignment: () => {
       const parts = assignmentRenderParts(c);
+      // v2.569 — Paragraflar korunur: boş satırla ayrılan metin ayrı paragraf olur.
+      const partXml = (p) => {
+        const paras = narrativeParagraphs(p.text);
+        if (p.headed)
+          return (
+            wP(`${p.subNo ? p.subNo + '. ' : ''}${p.headLabel || p.label}`, {
+              bold: true,
+              size: 20,
+              color: '385873',
+              before: 80,
+              after: 40,
+              keep: true
+            }) + paras.map((x) => wP(x, { keepLines: true })).join('')
+          );
+        return paras
+          .map((x, i) => wP(`${i === 0 && p.label ? p.label + ': ' : ''}${x}`, { keepLines: true }))
+          .join('');
+      };
       return (
         headingXml(H('assignment')) +
         (parts.length
-          ? parts
-              .map((p) =>
-                p.headed
-                  ? wP(`${p.subNo ? p.subNo + '. ' : ''}${p.headLabel || p.label}`, {
-                      bold: true,
-                      size: 20,
-                      color: '385873',
-                      before: 80,
-                      after: 40,
-                      keep: true
-                    }) + wP(p.text, { keepLines: true })
-                  : wP(`${p.label ? p.label + ': ' : ''}${p.text}`, { keepLines: true })
-              )
-              .join('')
+          ? parts.map(partXml).join('')
           : wP(REPORT_TEXT.defaultScope, { color: '74869A', size: 17, italic: true }))
       );
     },
@@ -25206,6 +25220,7 @@ async function udfDocument(opts = {}) {
       const parts = assignmentRenderParts(c);
       if (parts.length) {
         for (const p of parts) {
+          const paras = narrativeParagraphs(p.text);
           if (p.headed) {
             el.push(
               paragraph(`${p.subNo ? p.subNo + '. ' : ''}${p.headLabel || p.label}`, {
@@ -25216,9 +25231,10 @@ async function udfDocument(opts = {}) {
                 after: 3
               })
             );
-            el.push(paragraph(p.text, { justify: true, after: 7 }));
+            for (const x of paras) el.push(paragraph(x, { justify: true, after: 7 }));
           } else {
-            el.push(paragraph(`${p.label ? p.label + ': ' : ''}${p.text}`, { justify: true, after: 7 }));
+            for (let i = 0; i < paras.length; i++)
+              el.push(paragraph(`${i === 0 && p.label ? p.label + ': ' : ''}${paras[i]}`, { justify: true, after: 7 }));
           }
         }
       } else el.push(paragraph(REPORT_TEXT.defaultScope, { size: 9, italic: true, color: 'muted', after: 7 }));
@@ -31590,6 +31606,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.569': {
+    title: 'Görevlendirme metni ve paragraflar',
+    body:
+      'Görevlendirme bölümü “Alt başlıklı” gösterimdeyken başlık ile metin artık aynı sözcüğü tekrarlamaz: başlık “Görevlendirme”, altındaki cümle “01.01.2026 tarihli yazı ile yapılmıştır.” olur. Kapsam, inceleme konusu ve cevap metinlerinde boş satırla ayırdığınız paragraflar HTML, DOCX ve UDF çıktısında ayrı paragraf olarak korunur; metin düzleşmez. “Kapsam yorumu” parçasının adı “Kapsam değerlendirmesi” oldu. Veri, hesaplar ve diğer bölümler değişmez.'
+  },
   '2.568': {
     title: 'Kapak ve UDF tablo görünümü',
     body:
@@ -31653,7 +31674,7 @@ const VERSION_NOTICES = {
   '2.556': {
     title: 'Alt bölümler (Görevlendirme)',
     body:
-      'Rapor → Bölümler → Görevlendirme bölümünü düzenlerken “Alt bölümler (4)” paneli çıkar. Görevlendirme, İnceleme konusu, Kapsam ve sınırlar ile Kapsam yorumu parçalarını tek tek açıp kapatabilir, başlıklarını değiştirebilirsiniz. “Gösterim: Birleşik” mevcut görünümü korur; “Alt başlıklı” seçilirse 2.1 / 2.2 / 2.3 olarak numaralanır. Varsayılan Birleşik olduğu için mevcut raporlar değişmez. Veri silinmez; düzen profillere ve dışa aktarıma da girer.'
+      'Rapor → Bölümler → Görevlendirme bölümünü düzenlerken “Alt bölümler (4)” paneli çıkar. Görevlendirme, İnceleme konusu, Kapsam ve sınırlar ile Kapsam değerlendirmesi parçalarını tek tek açıp kapatabilir, başlıklarını değiştirebilirsiniz. “Gösterim: Birleşik” mevcut görünümü korur; “Alt başlıklı” seçilirse 2.1 / 2.2 / 2.3 olarak numaralanır. Varsayılan Birleşik olduğu için mevcut raporlar değişmez. Veri silinmez; düzen profillere ve dışa aktarıma da girer.'
   },
   '2.555': {
     title: 'Cevaplar boş davranışı',

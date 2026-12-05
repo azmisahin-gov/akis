@@ -3680,5 +3680,27 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`imza kapalı: sicil yok (${name})`, !out.includes('R-42'), '');
   }
 }
+// Senaryo 108 (v2.569): GÖREVLENDİRME — alt başlıklı gösterimde tekrar yok;
+// çok paragraflı kapsam metni üç çıktıda paragraf olarak korunur.
+{
+  console.log('\n[Senaryo 108] görevlendirme alt başlık + çok paragraf (v2.569)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...withMaterial(),
+    assignmentDate: '2026-01-01',
+    assignmentScope: 'Birinci kapsam paragrafı.\n\nİkinci kapsam paragrafı.',
+    examinationSubject: 'İnceleme konusu',
+    report: { partMode: { assignment: 'headed' } }
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  const Hr = htmlRaw(c), Ur = await udfRaw(c), Dr = await docxRaw(c);
+  check('alt başlıklı: Görevlendirme başlığı var', H.includes('Görevlendirme') && U.includes('Görevlendirme') && D.includes('Görevlendirme'), '');
+  check('alt başlıklı: cümle başında tekrar yok', !(H + U + D).includes('Görevlendirme: 01.01.2026'), '');
+  checkShared('alt başlıklı: görev cümlesi', '01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  check('çok paragraf: HTML ayrı <p>', Hr.includes('<p>Birinci kapsam paragrafı.</p>') && Hr.includes('<p>İkinci kapsam paragrafı.</p>'), '');
+  check('çok paragraf: DOCX satır kırması değil', !Dr.includes('Birinci kapsam paragrafı.<w:br/>İkinci kapsam paragrafı.'), '');
+  check('çok paragraf: UDF düzleşmiyor', !Ur.includes('Birinci kapsam paragrafı. İkinci kapsam paragrafı.'), '');
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

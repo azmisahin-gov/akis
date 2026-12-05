@@ -1,10 +1,16 @@
-# Özellikler (v2.568 — mevcut durum)
+# Özellikler (v2.569 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Görevlendirme metni ve paragraflar (v2.569)
+- **Alt başlık:** “Görevlendirme” başlığı altında cümle “01.01.2026 tarihli yazı ile yapılmıştır.”; başlık sözcüğü tekrarlanmaz.
+- **Paragraf:** Görev, kapsam, inceleme konusu ve cevap metinlerinde boş satırla ayrılan paragraflar HTML, DOCX ve UDF'te korunur.
+- **Etiket:** “Kapsam yorumu” → “Kapsam değerlendirmesi”.
+- **Test:** rapor senaryo 108; birim etiket testleri.
 
 ## Kapak hizası ve UDF tablo çerçevesi (v2.568)
 - **Kapak:** Bilgi satırları HTML önizlemede de ortalı; DOCX ve UDF ile aynı hizada.

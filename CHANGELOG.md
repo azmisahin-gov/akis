@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.568.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.569.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.569 — Görevlendirme metni ve paragraflar
+
+**KULLANICI NE GÖRECEK:** Görevlendirme bölümü **“Alt başlıklı”** gösterimdeyken başlık ile metin artık aynı sözcüğü tekrarlamaz: başlık **“Görevlendirme”**, altındaki cümle **“01.01.2026 tarihli yazı ile yapılmıştır.”** olur. Kapsam, inceleme konusu ve cevap metinlerinde boş satırla ayırdığınız paragraflar **HTML, DOCX ve UDF** çıktısında ayrı paragraf olarak korunur; metin düzleşmez. **“Kapsam yorumu”** parçasının adı **“Kapsam değerlendirmesi”** oldu. Veri, hesaplar ve diğer bölümler değişmez.
+
+- **Görevlendirme:** `assignmentLeadText(c, { headed })`; alt başlıklı modda cümle başındaki etiket kaldırıldı.
+- **Paragraf:** HTML `<p>`, DOCX ayrı `w:p`, UDF ayrı `paragraph`; `narrativeParagraphs` tek kaynak.
+- **Etiket:** `REPORT_SECTION_PARTS.assignment.scopeNote` → “Kapsam değerlendirmesi”.
+- **Test:** rapor senaryo 108 (alt başlık + çok paragraf); birim etiket testleri güncellendi.
 
 ## v2.568 — Kapak hizası ve UDF tablo çerçevesi
 

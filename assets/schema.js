@@ -1678,7 +1678,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'assignmentInfo', label: '', headLabel: 'Görevlendirme' },
     { key: 'subject', label: 'Teknik inceleme konusu', headLabel: 'İnceleme konusu' },
     { key: 'scope', label: 'Kapsam ve sınırlar', headLabel: 'Kapsam ve sınırlar' },
-    { key: 'scopeNote', label: 'Kapsam yorumu', headLabel: 'Kapsam yorumu' }
+    { key: 'scopeNote', label: 'Kapsam değerlendirmesi', headLabel: 'Kapsam değerlendirmesi' }
   ],
   // v2.559 — Tablo bölümü örneği: envanterin iç parçaları ayrı açılıp kapanır.
   fileInventory: [

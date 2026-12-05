@@ -9738,7 +9738,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   const o = T.scopeLetterModel(c, 'outOfScope');
   eq('bir hafta kuralı yazıda', o.paragraphs.some((p) => /11\/2 ve 53\/1/.test(p) && /bir hafta/.test(p)), true);
   const parts = T.assignmentSectionParts(c);
-  eq('rapor kapsam yorumu var', parts.some((p) => p.label === 'Kapsam yorumu' && /56\.12/.test(p.text)), true);
+  eq('rapor kapsam yorumu var', parts.some((p) => p.label === 'Kapsam değerlendirmesi' && /56\.12/.test(p.text)), true);
   eq('disiplin notu 48/62', /48\/62/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('disiplin notu 2020/17', /2020\/17/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('sicil kodu notu', /60\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /58\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /56\.12/.test(T.REPORT_TEXT.scopeRegistryNote), true);
@@ -9750,7 +9750,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('kartta sicil kodu', /60\.14/.test(html), true);
   const d = T.emptyCaseForTest({ id: 'scope3' });
   d.disks = [{ id: 'd', files: [{ name: 'a.jpg', role: 'other', sizeBytes: 1 }] }];
-  eq('medya kapsam yorumu', T.assignmentSectionParts(d).some((p) => p.label === 'Kapsam yorumu' && /Dosyada video\/resim/.test(p.text)), true);
+  eq('medya kapsam yorumu', T.assignmentSectionParts(d).some((p) => p.label === 'Kapsam değerlendirmesi' && /Dosyada video\/resim/.test(p.text)), true);
 }
 // [219] v2.493 — Kapsam yazısı kaydı ve önizleme.
 {
