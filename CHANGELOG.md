@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.596.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.597.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.597 — Raporda konuşmacı–metin zaman grafiği
+
+**KULLANICI NE GÖRECEK:** Bulgular bölümünde her kayıt için **“Konuşmacı–metin zaman grafiği”** eklendi: konuşmacı başına satır ve zaman dilimlerine bölünmüş renkli hücreler. Aynı sütunda iki satır doluysa o aralıkta **üst üste konuşma** vardır. Grafik **varsayılan kapalı**; Rapor → Bölümler → Bulgular → Düzenle → Bölüm ayarları’ndan açılır. Zaman ekseni metin olarak yazılır (“Zaman ekseni: 00:00:00 – 00:00:20 · her sütun 5 sn.”); uzun kayıtta dilim büyür ve “grafik ölçeklendi” notu düşülür. HTML, DOCX ve UDF **aynı satırları, aynı zaman eksenini ve aynı dolu hücre sayısını** taşır.
+
+- **Yer:** Bulgular → kayıt bloğu; konuşmacı özetinden sonra, deşifre tablosundan önce.
+- **Sınır:** Ses analizi ve kaynak ayrıştırma yoktur; grafik yalnız bölüm zaman damgalarını kullanır. Renk tek başına anlam taşımaz; satır etiketinde S1/S2 kodu yazılır.
+- **Ölçek:** Sütun sayısı belge genişliği için 120 ile sınırlı; aşılırsa adım 5 sn'nin katı olarak büyür.
+- **Varsayılan kapalı:** `findings.timeline` parçası `defaultOff`; kayıtta değer yoksa şema varsayılanı geçerlidir.
+- **Test:** birim 3870/597; rapor tutarlılık Senaryo 111 (üç çıktı + dolu hücre sayısı); akış 78/78; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
+- **Plan:** `docs/CANLI_GOZLEM_PLANI.md` (Aşama 1 + 2 tamamlandı).
 
 ## v2.596 — Deşifre alanında canlı konuşmacı şeridi
 

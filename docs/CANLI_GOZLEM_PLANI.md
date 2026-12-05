@@ -31,16 +31,23 @@ etiketleri uzman tarafından verilir; otomatik kimlik tespiti yoktur.
 **Varsayılan:** Canlı şerit her zaman görünür (ayrı bir aç/kapat yok); oynatma
 yokken “Oynatınca konuşmacılar burada görünür” yazar.
 
-## Aşama 2 — v2.597: Raporda konuşmacı–metin zaman grafiği
+## Aşama 2 — v2.597: Raporda konuşmacı–metin zaman grafiği (TAMAMLANDI)
 
-`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md` kararları uygulanır:
+`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md` kararları uygulandı:
 
 - Yer: Bulgular → kayıt bloğu, konuşmacı özetinden sonra, deşifre tablosundan önce.
-- Bölüm parçası olarak aç/kapat; **varsayılan kapalı**.
-- Zaman dilimi 5 sn (sabit başlar; seçenek sonraki sürüm).
-- HTML: SVG şerit; DOCX/UDF: renkli hücre tablosu (aynı dilim verisi).
-- Üst üste: ikinci satır. Renk tek başına anlam taşımaz; S1/S2 etiketi yazılır.
-- Uzun kayıtta dilim üst sınırı; aşılırsa “grafik ölçeklendi” notu.
+- Bölüm parçası (`findings.timeline`); **varsayılan kapalı** (`defaultOff`).
+- Zaman dilimi 5 sn; sütun sayısı **120** ile sınırlı (belge genişliği). Aşılırsa
+  adım büyür ve “grafik ölçeklendi” notu yazılır.
+- **Üç çıktıda da aynı renkli hücre tablosu** kullanılır (HTML/DOCX/UDF):
+  metin, satır etiketleri, zaman ekseni ve dolu hücre sayısı birebir aynıdır.
+  HTML'de hücreler CSS arka planı, DOCX/UDF'te hücre dolgusu ile renklendirilir.
+- Zaman ekseni **metin** olarak verilir (“Zaman ekseni: 00:00:00 – 00:00:20 ·
+  her sütun 5 sn.”). 120 sütunda hücre başına saat yazmak okunmaz; HTML'de her
+  dolu hücrenin tam aralığı `title` ipucundadır.
+- Üst üste: aynı sütunda iki satır dolu. Renk tek başına anlam taşımaz; S1/S2
+  satır etiketinde yazılır.
+- Konuşmacısı belirtilmemiş bölümler grafiğe girmez; sayısı not olarak yazılır.
 
 ## Kabul ölçütleri
 

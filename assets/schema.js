@@ -1840,6 +1840,9 @@ export const REPORT_SECTION_PARTS = {
   findings: [
     { key: 'intro', label: 'Giriş' },
     { key: 'records', label: 'Kayıt blokları', table: 'segments' },
+    // v2.597 — Konuşmacı–metin zaman grafiği. VARSAYILAN KAPALI: raporu
+    // şişirmemek için kullanıcı açar (defaultOff).
+    { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', defaultOff: true },
     { key: 'unanalyzed', label: 'İncelenmeyen dosyalar' }
   ],
   // v2.565 — Kalan bölümler.
@@ -1904,7 +1907,7 @@ export function emptyReportParts() {
   const out = {};
   for (const parent of Object.keys(REPORT_SECTION_PARTS)) {
     out[parent] = {};
-    for (const p of REPORT_SECTION_PARTS[parent]) out[parent][p.key] = true;
+    for (const p of REPORT_SECTION_PARTS[parent]) out[parent][p.key] = p.defaultOff !== true;
   }
   return out;
 }

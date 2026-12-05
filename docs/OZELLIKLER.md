@@ -1,4 +1,4 @@
-# Özellikler (v2.596 — mevcut durum)
+# Özellikler (v2.597 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,12 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Raporda konuşmacı–metin zaman grafiği (v2.597)
+- Bulgular → kayıt bloğunda, konuşmacı özeti ile deşifre tablosu arasında renkli zaman grafiği.
+- Konuşmacı başına satır; 5 sn'lik dilimler; aynı sütunda iki satır doluysa üst üste konuşma.
+- Varsayılan kapalı; Bölüm ayarlarından açılır.
+- Üç çıktı (HTML/DOCX/UDF) aynı satırları, zaman eksenini ve dolu hücre sayısını taşır.
+- Sınır: ses analizi/kaynak ayrıştırma yok; renk tek başına anlam taşımaz (S1/S2 yazılır).
 ## Deşifre alanında canlı konuşmacı şeridi (v2.596)
 
 - Oynatma sırasında o an konuşan konuşmacı(lar) kod, ad ve renkle görünür.

@@ -1,8 +1,9 @@
 # Bulgular — Konuşmacı / Metin Zaman Grafiği Planı
 
-> **Durum:** v2.595 itibarıyla **ertelendi**. Rapora eklenen “konuşmacı zaman
-> çizelgesi” **tablosu kaldırıldı**; yalnız arayüzdeki renkli çizelge ve oynatma
-> imleci kaldı.
+> **Durum:** **v2.597'de uygulandı** (`docs/CANLI_GOZLEM_PLANI.md` Aşama 2).
+> Bulgular → kayıt bloğunda “Konuşmacı–metin zaman grafiği” vardır; varsayılan
+> kapalıdır, Bölüm ayarlarından açılır. Üç çıktıda (HTML/DOCX/UDF) aynı renkli
+> hücre tablosu kullanılır. Aşağıdaki bölümler karar kaydıdır.
 >
 > **Amaç:** Mahkemenin, Bulgular bölümünde **konuşmacı şeritleri ile deşifre
 > metninin zaman içinde nasıl kesiştiğini** tek bakışta görmesi. Satır satır

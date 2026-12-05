@@ -173,6 +173,7 @@ const EXPOSE = [
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
+  'speakerTimelineModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_GRAPH_STEP', 'SPEAKER_GRAPH_MAX_CELLS',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
   'speakerEmbeddingProfiles',
@@ -10496,7 +10497,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 console.log('\n[245] Bulgular parçaları (v2.564)');
 {
   const S = __schemaMod;
-  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 3);
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 4);
   const c = T.emptyCaseForTest({ id: 'fnd564' });
   eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
@@ -10584,6 +10585,61 @@ console.log('\n[247] Deşifre alanında canlı gözlem (v2.596)');
   eq('ortam filtresi sayımı', T.segCounts({ segments: [{ text: '[müzik/ses]' }, { text: 'konuşma' }] }).env, 1);
   eq('ortam filtresi eşleşmesi', T.segMatchesFilter({ text: '[gürültü]' }, 'env'), true);
   eq('ortam filtresi düz metni almaz', T.segMatchesFilter({ text: 'konuşma' }, 'env'), false);
+}
+
+
+// [248] v2.597 — Raporda konuşmacı–metin zaman grafiği (model + varsayılan kapalı).
+console.log('\n[248] Konuşmacı–metin zaman grafiği modeli (v2.597)');
+{
+  const S = __schemaMod;
+  const m = {
+    id: 'g1',
+    duration: 20,
+    speakers: [
+      { id: 'p1', name: 'Ali', code: 'S1' },
+      { id: 'p2', name: 'Veli', code: 'S2' }
+    ],
+    segments: [
+      { id: 'sg1', start: '00:00:00', end: '00:00:10', speaker: 'Ali' },
+      { id: 'sg2', start: '00:00:10', end: '00:00:20', speaker: 'Veli' }
+    ]
+  };
+  eq('speakerTimelineModel tanımlı', typeof T.speakerTimelineModel, 'function');
+  if (typeof T.speakerTimelineModel === 'function') {
+    const g = T.speakerTimelineModel(m);
+    eq('grafik adımı 5 sn', g.step, 5);
+    eq('dilim sayısı', g.slices.length, 4);
+    eq('ilk dilim S1', g.slices[0].speakers, [0]);
+    eq('üçüncü dilim S2', g.slices[2].speakers, [1]);
+    eq('konuşmacı satırı sayısı', g.rows.length, 2);
+    eq('başlık hücresi sayısı', g.headers.length, 5);
+    eq('S1 ilk dilim dolu', !!g.fills[0][1], true);
+    eq('S1 üçüncü dilim boş', !!g.fills[0][3], false);
+    eq('S2 üçüncü dilim dolu', !!g.fills[1][3], true);
+
+    const o = {
+      ...m,
+      duration: 15,
+      segments: [
+        { id: 'sg1', start: '00:00:00', end: '00:00:10', speaker: 'Ali' },
+        { id: 'sg2', start: '00:00:05', end: '00:00:15', speaker: 'Veli' }
+      ]
+    };
+    const go = T.speakerTimelineModel(o);
+    eq('çakışan dilim iki konuşmacı', go.slices[1].speakers, [0, 1]);
+    eq('çakışan dilimde iki satır dolu', !!go.fills[0][2] && !!go.fills[1][2], true);
+
+    const gl = T.speakerTimelineModel({ ...m, duration: 3600 });
+    eq('uzun kayıt ölçeklendi', gl.scaled, true);
+    eq('dilim üst sınırı aşılmaz', gl.slices.length <= 120, true);
+    eq('ölçekli adım 5 sn katı', gl.step % 5, 0);
+  }
+  eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
+  eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);
+  eq('boş dosyada grafik kapalı', T.reportPartOn(T.normalizeCaseForTest({}), 'findings', 'timeline'), false);
+  eq('parça tanımı var', T.reportPartDefs(T.normalizeCaseForTest({}), 'findings').some((x) => x.key === 'timeline'), true);
+  const cOn = T.normalizeCaseForTest({ report: { parts: { findings: { timeline: true } } } });
+  eq('açıkça açılınca açık', T.reportPartOn(cOn, 'findings', 'timeline'), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

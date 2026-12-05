@@ -1206,3 +1206,12 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 /* Odak halkasıyla çakışmasın: outline değil iç gölge kullanılır. */
 .seg-item.is-live{box-shadow:inset 0 0 0 2px #4a7bab}
 .seg-item.is-live-overlap{box-shadow:inset 0 0 0 2px #c0392b}
+
+/* v2.597 — Raporda konuşmacı–metin zaman grafiği (renkli hücre tablosu).
+   Renk tek başına anlam taşımaz: satır etiketinde S1/S2 kodu yazılır.
+   Sütunlar dar; metin sarmaya devam eder (kırpma yok). */
+.spk-graph{width:100%;table-layout:fixed;border-collapse:collapse}
+.spk-graph th,.spk-graph td{border:1px solid var(--line);padding:2px 3px}
+.spk-graph thead th{font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.spk-graph th[scope="row"]{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.spk-graph-cell{height:12px;padding:0}

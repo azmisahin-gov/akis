@@ -3776,5 +3776,64 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('birleşik UDF rapor offset', /startOffset="\d+"/.test(xml), true);
 }
 
+
+// Senaryo 111 (v2.597): KONUŞMACI–METİN ZAMAN GRAFİĞİ — varsayılan kapalı,
+// açılınca üç çıktıda aynı başlık/not/zaman etiketleri ve aynı satır etiketleri.
+{
+  console.log('\n[Senaryo 111] konuşmacı–metin zaman grafiği (v2.597)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    materials: [
+      {
+        id: 'gm1',
+        name: 'grafik.wav',
+        type: 'audio/wav',
+        size: 1000,
+        duration: 20,
+        speakers: [
+          { id: 'gp1', name: 'Ali', code: 'S1' },
+          { id: 'gp2', name: 'Veli', code: 'S2' }
+        ],
+        segments: [
+          { id: 'gs1', start: '00:00:00.000', end: '00:00:10.000', speaker: 'Ali', speakerId: 'gp1', text: 'bir' },
+          { id: 'gs2', start: '00:00:10.000', end: '00:00:20.000', speaker: 'Veli', speakerId: 'gp2', text: 'iki' }
+        ],
+        log: []
+      }
+    ]
+  });
+  const H0 = htmlText(c), U0 = await udfText(c), D0 = await docxText(c);
+  check('grafik varsayılan kapalı (H)', !H0.includes(REPORT_TEXT.speakerGraphHeading), '');
+  check('grafik varsayılan kapalı (U)', !U0.includes(REPORT_TEXT.speakerGraphHeading), '');
+  check('grafik varsayılan kapalı (D)', !D0.includes(REPORT_TEXT.speakerGraphHeading), '');
+
+  const on = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: true } } } });
+  const H = htmlText(on), U = await udfText(on), D = await docxText(on);
+  checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
+  checkShared('grafik notu', 'kimlik tespiti değildir', H, U, D);
+  checkShared('grafik S1 satırı', 'S1 · Ali', H, U, D);
+  checkShared('grafik S2 satırı', 'S2 · Veli', H, U, D);
+  checkShared('grafik zaman ekseni', 'her sütun 5 sn', H, U, D);
+  checkShared('grafik bitiş zamanı', '00:00:20', H, U, D);
+  checkShared('grafik sütun başlığı', REPORT_TEXT.speakerGraphColumn, H, U, D);
+  const axisH = (H.match(/Zaman ekseni/g) || []).length;
+  const axisU = (U.match(/Zaman ekseni/g) || []).length;
+  const axisD = (D.match(/Zaman ekseni/g) || []).length;
+  check('zaman ekseni üç çıktıda bir kez', axisH === 1 && axisU === 1 && axisD === 1, `H:${axisH} U:${axisU} D:${axisD}`);
+
+  // Renkli hücreler ÜÇ ÇIKTIDA da gerçekten dolu mu? (Metin değil, yapı.)
+  const HR = htmlRaw(on), DR = await docxRaw(on), UR = await udfRaw(on);
+  const fillHtml = (HR.match(/spk-graph-cell[^>]*background:#[0-9A-F]{6}/gi) || []).length;
+  const fillDocx = (DR.match(/w:fill="(?:4A7BAB|3F9C74)"/g) || []).length;
+  const fillUdf = (UR.match(/fillColor="(?:-11895893|-12608396)"/g) || []).length;
+  check('dolu hücre sayısı üç çıktıda aynı', fillHtml > 0 && fillHtml === fillDocx && fillDocx === fillUdf, `H:${fillHtml} D:${fillDocx} U:${fillUdf}`);
+  check('dolu hücre sayısı dilimlerle uyumlu', fillHtml === 4, String(fillHtml));
+
+  const off = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: false } } } });
+  const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
+  check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
