@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.591';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.591';
-import { HELP_HTML } from './help-content.js?v=2.591';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.591';
-import { COMMANDS, commandById } from './commands.js?v=2.591';
-import { createStorage } from './storage/index.js?v=2.591';
-import { createPlatform } from './platform/index.js?v=2.591';
-import { iconSvg } from './icons.js?v=2.591';
+} from './schema.js?v=2.592';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.592';
+import { HELP_HTML } from './help-content.js?v=2.592';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.592';
+import { COMMANDS, commandById } from './commands.js?v=2.592';
+import { createStorage } from './storage/index.js?v=2.592';
+import { createPlatform } from './platform/index.js?v=2.592';
+import { iconSvg } from './icons.js?v=2.592';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.591';
+const APP_VERSION = '2.592';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6290,6 +6290,7 @@ function materialCardHtml(m) {
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
+          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor"></canvas>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
         </div>
         <div class="transcript-editor">
@@ -6874,6 +6875,80 @@ function drawWaveSplit(canvas, chPeaks, m) {
   tag('SOL', 15);
   tag('SAĞ', half + 15);
 }
+// v2.592 — KONUŞMACI RENKLİ ZAMAN ÇİZELGESİ. Her konuşmacı bir satır;
+// bölümler kendi renginde çizilir. Etiketler UZMAN tarafından verilmiştir;
+// otomatik kimlik tespiti değildir. Üst üste konuşma işaretli bölüm kırmızı
+// çerçeveyle gösterilir.
+const SPEAKER_TIMELINE_COLORS = ['#4a7bab', '#3f9c74', '#c9903f', '#8e6bbf', '#c05a5a', '#4aa3a3', '#b07a3f', '#6b7f95'];
+function drawSpeakerTimeline(canvas, m) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width,
+    h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  const segs = (m && m.segments) || [];
+  const speakers = speakerIndexList(m);
+  const rows = Math.max(1, speakers.length);
+  const rowH = Math.max(12, Math.floor((h - 4) / rows));
+  const left = 30;
+  const plotW = Math.max(1, w - left - 2);
+  ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
+  ctx.fillRect(0, 0, w, h);
+  const dur = Number(m && m.duration) || 0;
+  if (!segs.length || dur <= 0) {
+    ctx.fillStyle = themeVar('--ink-3', '#718193');
+    ctx.font = '11px Segoe UI';
+    ctx.fillText('Konuşmacı zaman çizelgesi — bölüm yok', 4, h / 2 + 4);
+    return;
+  }
+  ctx.font = '10px Segoe UI';
+  speakers.forEach((sp, i) => {
+    const y = 2 + i * rowH;
+    ctx.fillStyle = themeVar('--ink-3', '#718193');
+    ctx.fillText(sp.code || `S${i + 1}`, 2, y + rowH - 2);
+    ctx.strokeStyle = themeVar('--line', '#dce4eb');
+    ctx.beginPath();
+    ctx.moveTo(left, y + rowH - 1);
+    ctx.lineTo(w - 2, y + rowH - 1);
+    ctx.stroke();
+  });
+  const rowFor = (s) => {
+    const name = String(s.speaker || '');
+    if (!name) return -1;
+    const i = speakers.findIndex((sp) => sp.name === name || (sp.id && sp.id === s.speakerId));
+    return i;
+  };
+  for (const s of segs) {
+    const st = secondsFromTimecode(s.start),
+      en = secondsFromTimecode(s.end);
+    if (!(en > st)) continue;
+    const ri = rowFor(s);
+    if (ri < 0) continue;
+    const x0 = left + Math.floor((st / dur) * plotW);
+    const x1 = left + Math.ceil((en / dur) * plotW);
+    const y = 2 + ri * rowH;
+    ctx.fillStyle = SPEAKER_TIMELINE_COLORS[ri % SPEAKER_TIMELINE_COLORS.length];
+    ctx.globalAlpha = 0.82;
+    ctx.fillRect(x0, y + 2, Math.max(1, x1 - x0), rowH - 4);
+    ctx.globalAlpha = 1;
+    if (s.obs && s.obs.overlap) {
+      ctx.strokeStyle = '#c0392b';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x0 + 0.5, y + 2.5, Math.max(1, x1 - x0) - 1, rowH - 5);
+    }
+  }
+  // Zaman ızgarası (5 eşit aralık).
+  ctx.strokeStyle = themeVar('--line', '#dce4eb');
+  ctx.globalAlpha = 0.45;
+  for (let i = 1; i < 5; i++) {
+    const x = left + Math.round((i / 5) * plotW);
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+}
 // TUVAL RENKLERİ TEMADAN (v2.162). Tuval JS ile boyandığı için CSS token'ı
 // doğrudan uygulanmaz; her çizimde hesaplanan değer okunur. Böylece koyu temada
 // dalga kutusu beyaz bir levha olarak kalmaz.
@@ -7406,9 +7481,12 @@ function attachWave(card, m, url) {
   const canvas = card.querySelector('canvas.wave-canvas');
   const player = card.querySelector('audio');
   if (!player) return;
+  const tl = card.querySelector('canvas.spk-timeline');
+  m.__paintSpeakers = () => tl && drawSpeakerTimeline(tl, m);
   const paint = () => {
     if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m);
     else drawWave(canvas, peakCache.get(m.id), m);
+    if (m.__paintSpeakers) m.__paintSpeakers();
     const zw = card.querySelector('canvas.zoom-wave');
     if (zw) {
       const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
@@ -12623,6 +12701,7 @@ function assignSpeakerHotkey(m, speakerIndex) {
   persist();
   updateSegListItem(m, idx);
   syncSegDetailInPlace(m);
+  if (m.__paintSpeakers) m.__paintSpeakers();
   scheduleLightRefresh(m);
   showToast(`Bölüm ${idx + 1} → ${res.code} · ${res.name}.`);
   return true;
@@ -32222,6 +32301,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.592': {
+    title: 'Konuşmacı renkli zaman çizelgesi',
+    body:
+      'Dalga formunun altında konuşmacı zaman çizelgesi eklendi. Her konuşmacı kendi satırında ve renginde görünür; S1, S2… etiketleri solda. Üst üste konuşma işaretli bölüm kırmızı çerçeveyle gösterilir. Etiketler uzman tarafından verilir; otomatik kimlik tespiti değildir. Veri değişmez.'
+  },
   '2.591': {
     title: 'Filtre çipleri ikon oldu',
     body:

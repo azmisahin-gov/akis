@@ -1,10 +1,16 @@
-# Özellikler (v2.591 — mevcut durum)
+# Özellikler (v2.592 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı renkli zaman çizelgesi (v2.592)
+- **Yer:** Dalga formunun altı.
+- **Satır/renk:** Her konuşmacı ayrı.
+- **Üst üste:** Kırmızı çerçeve.
+- **Sınır:** Etiket uzman verir; kimlik tespiti değil.
 
 ## Filtre çipleri ikon oldu (v2.591)
 - **UI:** Filtre çipleri ikon + sayaç.
