@@ -69,6 +69,8 @@ yokken “Oynatınca konuşmacılar burada görünür” yazar.
   grafiğin üstünde; görsel içi yazılar 1200 px ile daha küçük.
 - **v2.605:** Ayrı tablo kaldırıldı. Satır etiketi (“S1 KİRACI”) doğrudan
   görselin içinde; Türkçe büyük harf bitmap yazı tipi eklendi.
+- **v2.606:** Etiket büyük harfe çevrilmez; ad etiketteki gibi görünür.
+  Küçük harf ve Türkçe karakterler (ç ğ ı i ö ş ü) bitmap yazı tipine eklendi.
 
 ## Kabul ölçütleri
 

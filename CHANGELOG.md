@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.605.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.606.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.606 — Etiket aynen görünür
+
+**KULLANICI NE GÖRECEK:** Grafik satırındaki ad, etikete yazdığınız gibi görünür (“S1 Kiracı”, “S2 Ev sahibi”); otomatik büyük harfe çevrilmez. Küçük harf ve Türkçe karakterler (ç ğ ı i ö ş ü) görselde doğru çizilir. Diğer görünüm ve aç/kapat davranışı değişmez.
+
+- **Neden:** v2.605'te adlar `toLocaleUpperCase('tr-TR')` ile büyütülüyordu; kullanıcı etiketi olduğu gibi görmek istedi.
+- **Düzeltme:** Etiket aynen kullanılır; 5x9 bitmap yazı tipine küçük harf ve Türkçe küçük harfler eklendi.
+- **Test:** birim 3873/597; rapor Senaryo 111–112; akış 78/78; denetimler 0.
 
 ## v2.605 — Grafikte satır etiketleri
 
