@@ -1,7 +1,7 @@
 # Yeni Oturum Talimatı — v2.568
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-04):** v2.517–v2.567 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-04):** v2.517–v2.573 tamamlandı. Parça turu TAMAM. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti:** Rapor bölümleri sağ çekmeceden parça parça yönetilir (aç/kapat, başlık, ↑/↓ sıra, alt numara, tablo sütunları). Kapak ve künye alan alan açılır. Eski sütun paneli kaldırıldı. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3778 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.567**.
+Beklenen: **3778 birim + 597 şema** yeşil; akış **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.573**.
 
 ## 3. v2.547 kapsamı (onaya tabi)
 
