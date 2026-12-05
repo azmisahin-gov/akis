@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.582.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.583.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.583 — Tek tıkla konuşmacı atama
+
+**KULLANICI NE GÖRECEK:** Bölüm detayında konuşmacı seçiminin yanında **S1, S2…** düğmeleri çıktı. Dinlerken bölümü seçip doğru konuşmacı düğmesine basınca atama yapılır; **Alt+1…9** kısayolu da aynı işi yapar. Atama anında listede ve detayda görünür, ses yeniden çözümlenmez. Kimlik tespiti değildir; etiket uzman tarafından verilir.
+
+- **UI:** `data-assign-spk` / `data-assign-seg` düğmeleri.
+- **Yol:** `assignSpeakerHotkey`; mevcut tek atama kapısı.
+- **Test:** mevcut atama ve akış testleri.
 
 ## v2.582 — Uyarılar artık sayfayı itmiyor
 

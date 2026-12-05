@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.582.**
+yazılır. **Güncel sürüm: v2.583.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.582):** **v2.517–v2.581** tamamlandı; **v2.582 Uyarılar sayfayı itmiyor** (2026-12-05):
+> **DURUM (mevcut v2.583):** **v2.517–v2.582** tamamlandı; **v2.583 Tek tıkla konuşmacı atama** (2026-12-05):
+> Bölüm detayında S1/S2… düğmeleri; Alt+1…9.
+> **v2.582 Uyarılar sayfayı itmiyor** (2026-12-05):
 > Çok uyarı tek satır özette; ayrıntı açılır.
 > **v2.581 UDF sayfalama + kapak alanı** (2026-12-05):
 > UDF boş page-break; birleşik raporda kapak alanları korunur.
@@ -49,6 +51,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.583 — Tek tıkla konuşmacı atama (TAMAMLANDI)
+- **UI:** Bölüm detayında S1/S2… düğmeleri.
+- **Kısayol:** Alt+1…9 aynı yolu kullanır.
 
 ## v2.582 — Uyarılar artık sayfayı itmiyor (TAMAMLANDI)
 - **UI:** Çok uyarı tek satır “N uyarı”; ayrıntı açılır.

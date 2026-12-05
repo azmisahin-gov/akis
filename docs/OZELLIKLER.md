@@ -1,10 +1,15 @@
-# Özellikler (v2.582 — mevcut durum)
+# Özellikler (v2.583 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Tek tıkla konuşmacı atama (v2.583)
+- **Yer:** Bölüm detayı, konuşmacı seçiminin yanı.
+- **Davranış:** S1/S2… düğmesi veya Alt+1…9.
+- **Sınır:** Kimlik tespiti değil; etiket uzman verir.
 
 ## Uyarılar artık sayfayı itmiyor (v2.582)
 - **Yer:** Deşifre ve kayıt detayı.

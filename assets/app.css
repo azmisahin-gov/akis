@@ -38,6 +38,7 @@
 .reference-box{margin-top:12px;border:1px solid #e3e9ef;border-radius:7px;padding:9px 11px}.reference-box summary{cursor:pointer;color:#526d87;font-weight:600}.reference-box div{padding-top:7px}.reference-box p{color:#758493;margin:7px 0}.reference-box b{font-weight:700;color:#526d87}
 .warn-box{margin-top:10px;border-left:3px solid #c9903f;padding:9px 11px;}
 .warn-stack summary{cursor:pointer;font-weight:600;list-style:none}
+.sd-spk-quick{display:inline-flex;gap:2px;flex-wrap:wrap;align-items:center}
 .warn-stack summary::-webkit-details-marker{display:none}
 .warn-stack ul{margin:6px 0 0 18px;padding:0}
 .warn-stack li{margin:3px 0}

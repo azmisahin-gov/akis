@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.582';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.582';
-import { HELP_HTML } from './help-content.js?v=2.582';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.582';
-import { COMMANDS, commandById } from './commands.js?v=2.582';
-import { createStorage } from './storage/index.js?v=2.582';
-import { createPlatform } from './platform/index.js?v=2.582';
-import { iconSvg } from './icons.js?v=2.582';
+} from './schema.js?v=2.583';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.583';
+import { HELP_HTML } from './help-content.js?v=2.583';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.583';
+import { COMMANDS, commandById } from './commands.js?v=2.583';
+import { createStorage } from './storage/index.js?v=2.583';
+import { createPlatform } from './platform/index.js?v=2.583';
+import { iconSvg } from './icons.js?v=2.583';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.582';
+const APP_VERSION = '2.583';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -10742,7 +10742,7 @@ function segDetailHtml(m) {
       <!-- KONTROL, DİNLE'NİN YANINDA (v2.196): kullanıcı dinledikten sonra
            fareyle sağ uca gitmiyor. Sıra: dinle → karar → sonraki. -->
       <label class="sd-field sd-field-review" title="Kontrol durumu — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz"><span>Kontrol</span><select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Kontrol durumu" title="Kontrol: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${opts}</select></label>
-      <label class="sd-field" title="Konuşmacı — bölümdeki konuşmacıyı listeden seçin (standart kod: S1, S2…)"><span>Konuşmacı</span><span class="sd-spk-pick"><select data-seg="${i}" data-key="speaker" aria-label="Konuşmacı" title="Konuşmacı seçimi standarttır: S1, S2… Bölümdeki konuşmacıyı listeden seçin.">${spkSelectOptions(m, s.speaker)}</select><button class="seg-tool" data-add-spk="${esc(m.id)}" title="Yeni konuşmacı ekle (sıradaki standart kod verilir)">＋</button>${s.speakerAuto ? '<span class="sd-auto" title="Konuşmacı otomatik ön-atandı (anonim ses benzerliği). Dinleyip kontrol edin; yanlışsa değiştirin veya yeni konuşmacı ekleyin.">≈ otomatik</span>' : ''}<button class="seg-tool" data-suggest-speaker="${i}" title="Bu bölümün konuşmacısını ses benzerliğiyle tahmin et (öneri; atama yapmaz). Model gerekirse indirilir.">≈?</button>${m.__spkSuggest && m.__spkSuggest.idx === i ? `<span class="sd-suggest${m.__spkSuggest.match === 'uncertain' ? ' is-uncertain' : ''}" title="Ses benzerliği önerisi; kimlik tespiti değil. 'Uygula' ile atanır.">≈ ${esc(m.__spkSuggest.code || '—')} · ${Number(m.__spkSuggest.sim || 0).toFixed(2)}${m.__spkSuggest.match === 'uncertain' ? ' (belirsiz)' : ''} <button type="button" class="mini-button" data-apply-suggest="${i}">Uygula</button></span>` : ''}</span></label>
+      <label class="sd-field" title="Konuşmacı — bölümdeki konuşmacıyı listeden seçin (standart kod: S1, S2…)"><span>Konuşmacı</span><span class="sd-spk-pick"><select data-seg="${i}" data-key="speaker" aria-label="Konuşmacı" title="Konuşmacı seçimi standarttır: S1, S2… Bölümdeki konuşmacıyı listeden seçin.">${spkSelectOptions(m, s.speaker)}</select>${speakerIndexList(m).length ? `<span class="sd-spk-quick" role="group" aria-label="Hızlı konuşmacı atama">${speakerIndexList(m).map((sp, si) => `<button type="button" class="seg-tool" data-assign-spk="${si}" data-assign-seg="${i}" title="Alt+${si + 1} — bu bölümü ${esc(sp.code || 'S' + (si + 1))} ${esc(sp.name)} yap">${esc(sp.code || 'S' + (si + 1))}</button>`).join('')}</span>` : ''}<button class="seg-tool" data-add-spk="${esc(m.id)}" title="Yeni konuşmacı ekle (sıradaki standart kod verilir)">＋</button>${s.speakerAuto ? '<span class="sd-auto" title="Konuşmacı otomatik ön-atandı (anonim ses benzerliği). Dinleyip kontrol edin; yanlışsa değiştirin veya yeni konuşmacı ekleyin.">≈ otomatik</span>' : ''}<button class="seg-tool" data-suggest-speaker="${i}" title="Bu bölümün konuşmacısını ses benzerliğiyle tahmin et (öneri; atama yapmaz). Model gerekirse indirilir.">≈?</button>${m.__spkSuggest && m.__spkSuggest.idx === i ? `<span class="sd-suggest${m.__spkSuggest.match === 'uncertain' ? ' is-uncertain' : ''}" title="Ses benzerliği önerisi; kimlik tespiti değil. 'Uygula' ile atanır.">≈ ${esc(m.__spkSuggest.code || '—')} · ${Number(m.__spkSuggest.sim || 0).toFixed(2)}${m.__spkSuggest.match === 'uncertain' ? ' (belirsiz)' : ''} <button type="button" class="mini-button" data-apply-suggest="${i}">Uygula</button></span>` : ''}</span></label>
   </div>
 
   <!-- DÜZENLEME BİLGİSİ (v2.180): konuşmacı ve kontrol ANALİZ DEĞİLDİR; her
@@ -28960,6 +28960,15 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       // v2.301 — boş bölümlerin konuşmacısını anonim benzerlikle ön-ata.
       const mm = c.materials.find((x) => x.id === b.dataset.autoSpeakers);
       if (mm) autoAssignSpeakers(mm);
+    } else if (b.dataset.assignSpk !== undefined) {
+      // v2.583 — tek tıkla konuşmacı atama; Alt+1…9 ile aynı yolu kullanır.
+      const si = Number(b.dataset.assignSpk);
+      const segIdx = Number(b.dataset.assignSeg);
+      const mm = activeMaterial();
+      if (mm && Number.isInteger(segIdx)) {
+        mm.activeSeg = segIdx;
+        assignSpeakerHotkey(mm, si);
+      }
     } else if (b.dataset.suggestSpeaker !== undefined) {
       // v2.302 — bölüm bazında konuşmacı tahmini (öneri; atama yapmaz).
       const idx = Number(b.dataset.suggestSpeaker);
@@ -31990,6 +31999,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.583': {
+    title: 'Tek tıkla konuşmacı atama',
+    body:
+      'Bölüm detayında konuşmacı seçiminin yanında S1, S2… düğmeleri çıktı. Dinlerken bölümü seçip doğru konuşmacı düğmesine basınca atama yapılır; Alt+1…9 kısayolu da aynı işi yapar. Atama anında listede ve detayda görünür, ses yeniden çözümlenmez. Kimlik tespiti değildir; etiket uzman tarafından verilir.'
+  },
   '2.582': {
     title: 'Uyarılar artık sayfayı itmiyor',
     body:
