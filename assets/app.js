@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.592';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.592';
-import { HELP_HTML } from './help-content.js?v=2.592';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.592';
-import { COMMANDS, commandById } from './commands.js?v=2.592';
-import { createStorage } from './storage/index.js?v=2.592';
-import { createPlatform } from './platform/index.js?v=2.592';
-import { iconSvg } from './icons.js?v=2.592';
+} from './schema.js?v=2.593';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.593';
+import { HELP_HTML } from './help-content.js?v=2.593';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.593';
+import { COMMANDS, commandById } from './commands.js?v=2.593';
+import { createStorage } from './storage/index.js?v=2.593';
+import { createPlatform } from './platform/index.js?v=2.593';
+import { iconSvg } from './icons.js?v=2.593';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.592';
+const APP_VERSION = '2.593';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -561,6 +561,9 @@ Object.assign(REPORT_TEXT, {
   speakerDurationHeaders: ['KOD', 'ETİKET', 'KAYIT', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'],
   speakerFootnote:
     'Süre (dk:sn), ilgili konuşmacının bölümlerinin toplamı; ilk duyulma–son duyulma, kayıtta duyulduğu zaman aralığıdır. Ölçülmeyen değer “—” olarak yazılır.',
+  speakerTimelineHeaders: ['KAYIT', 'KONUŞMACI', 'BAŞLANGIÇ', 'BİTİŞ', 'SÜRE', 'BÖLÜM'],
+  speakerTimelineNote:
+    'Konuşmacı etiketleri uzman tarafından verilmiştir; kimlik tespiti değildir. Satırlar, aynı konuşmacının ardışık bölümlerini tek blokta gösterir.',
   speakerVerifiedSuffix: 'doğrulandı',
   // v2.383 — raporda KAYIT sütunu kısa etiket taşır; tam ad bu satırda yazılır.
   speakerRecordLegendPrefix: 'KAYIT NUMARALARI',
@@ -7505,6 +7508,17 @@ function attachWave(card, m, url) {
       });
     });
   }
+  if (tlc) {
+    tlc.addEventListener('click', (e) => {
+      const rect = tlc.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const dur = Number(m.duration) || player.duration || 0;
+      if (dur > 0) {
+        player.currentTime = ratio * dur;
+        player.play().catch(() => {});
+      }
+    });
+  }
   canvas.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();
     const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
@@ -7530,6 +7544,17 @@ function attachWave(card, m, url) {
     ctx.moveTo(x, 0);
     ctx.lineTo(x, canvas.height);
     ctx.stroke();
+    // v2.593 — zaman çizelgesinde de oynatma imleci.
+    if (tlc) {
+      const tx = Math.floor((player.currentTime / dur) * tlc.width);
+      const tctx = tlc.getContext('2d');
+      tctx.strokeStyle = themeVar('--gold', '#b88645');
+      tctx.lineWidth = 2;
+      tctx.beginPath();
+      tctx.moveTo(tx, 0);
+      tctx.lineTo(tx, tlc.height);
+      tctx.stroke();
+    }
   };
   player.addEventListener('timeupdate', ph);
   player.addEventListener('seeked', ph);
@@ -18113,6 +18138,43 @@ function speakerDurationRows(c) {
   return out;
 }
 
+// v2.593 — Konuşmacı zaman çizelgesi: aynı konuşmacının ardışık bölümleri
+// tek blokta. Etiket uzman beyanıdır; kimlik tespiti değildir.
+function speakerTimelineRows(c) {
+  const out = [];
+  for (const m of (c && c.materials) || []) {
+    const segs = [...((m && m.segments) || [])].sort(
+      (a, b) => secondsFromTimecode(a.start) - secondsFromTimecode(b.start)
+    );
+    let prev = null,
+      block = null;
+    const flush = () => {
+      if (!block) return;
+      const sec = Math.max(0, secondsFromTimecode(block.end) - secondsFromTimecode(block.start));
+      out.push([
+        reportRecordName(c, m),
+        block.key || '—',
+        block.start ? timecode(secondsFromTimecode(block.start), reportTimeFormat()) : '—',
+        block.end ? timecode(secondsFromTimecode(block.end), reportTimeFormat()) : '—',
+        fmtShort(sec),
+        `${block.count} bölüm`
+      ]);
+    };
+    for (const sg of segs) {
+      const key = String(sg.speaker || '');
+      if (!block || key !== prev) {
+        flush();
+        block = { key, start: sg.start, end: sg.end, count: 1 };
+        prev = key;
+      } else {
+        block.end = sg.end;
+        block.count++;
+      }
+    }
+    flush();
+  }
+  return out;
+}
 // Rapor tablosunda zaman aralığını TEK biçimde yazar. Bölüm sınırı elle
 // girilmiş eski kayıtta "00:00:00" (ms'siz) olabilir; yanında ".000" varsa
 // sütun tutarsız görünür. Bu yardımcı her iki ucu aynı biçime çeker.
@@ -24305,6 +24367,15 @@ function renderReport() {
           : unlinked
             ? ''
             : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
+      const tlRows = speakerTimelineRows(c);
+      const tlT = reportTableColumns(c, 'speakerTimeline', REPORT_TEXT.speakerTimelineHeaders, tlRows);
+      const timelineHtml = !P('timeline')
+        ? ''
+        : tlRows.length
+          ? `<p class="paper-muted"><b>Konuşmacı zaman çizelgesi</b></p>` +
+            (tlT.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(tlT)) +
+            `<p class="paper-muted">${esc(REPORT_TEXT.speakerTimelineNote)}</p>`
+          : '';
       const introHtml = !P('intro')
         ? ''
         : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>` +
@@ -24316,7 +24387,7 @@ function renderReport() {
           notesHtml +
           `<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>` +
           (speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : '');
-      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3>${introHtml}${P('table') ? spkTable : ''}${notesBlock}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3>${introHtml}${P('table') ? spkTable : ''}${timelineHtml}${notesBlock}</div>`;
     },
     speakerDurations: () => {
       const P = (k) => reportPartOn(c, 'speakerDurations', k);
@@ -25090,6 +25161,20 @@ function docxXml(c) {
                   : speakerUnlinkedText(c)
                     ? ''
                     : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
+            })()) +
+        (!P('timeline')
+          ? ''
+          : (() => {
+              const rows = speakerTimelineRows(c);
+              const t = reportTableColumns(c, 'speakerTimeline', REPORT_TEXT.speakerTimelineHeaders, rows);
+              if (!rows.length) return '';
+              return (
+                wP('Konuşmacı zaman çizelgesi', { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+                (t.empty
+                  ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17 })
+                  : wTable([t.headers, ...t.rows], { header: true, widths: t.widths, keepLast: true })) +
+                wP(REPORT_TEXT.speakerTimelineNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+              );
             })()) +
         (!P('notes')
           ? ''
@@ -25999,6 +26084,16 @@ async function udfDocument(opts = {}) {
         else if (st.rows.length) el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
         else if (!speakerUnlinkedText(c))
           el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
+      }
+      if (P('timeline')) {
+        const rows = speakerTimelineRows(c);
+        if (rows.length) {
+          const t = reportTableColumns(c, 'speakerTimeline', REPORT_TEXT.speakerTimelineHeaders, rows);
+          el.push(paragraph('Konuşmacı zaman çizelgesi', { size: 10, bold: true, color: 'mid', before: 5, after: 3 }));
+          if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+          else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+          el.push(paragraph(REPORT_TEXT.speakerTimelineNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        }
       }
       if (P('notes')) {
         if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
@@ -32301,6 +32396,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.593': {
+    title: 'Raporda konuşmacı zaman çizelgesi',
+    body:
+      'Konuşmacılar bölümüne “Konuşmacı zaman çizelgesi” tablosu eklendi: kayıt, konuşmacı, başlangıç, bitiş, süre ve bölüm sayısı. Aynı konuşmacının ardışık bölümleri tek blokta gösterilir. Bölüm ayarlarından açılıp kapatılabilir, sütunları seçilebilir. Etiketler uzman tarafından verilir; kimlik tespiti değildir. Arayüzde zaman çizelgesine oynatma imleci ve tıklayarak konuma gitme eklendi.'
+  },
   '2.592': {
     title: 'Konuşmacı renkli zaman çizelgesi',
     body:
