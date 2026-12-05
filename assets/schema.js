@@ -726,7 +726,6 @@ export const REPORT_SHORT_LABELS = {
   readingText: 'Okuma metni',
   speakers: 'Konuşmacılar',
   speakerDurations: 'Konuşmacı süreleri',
-  speakerTimeline: 'Konuşmacı zaman çizelgesi',
   levels: 'Ses seviyesi',
   answers: 'Cevaplar',
   limits: 'Sınırlılıklar',
@@ -941,7 +940,6 @@ export const REPORT_COLUMN_TABLES = {
   speakers: ['code', 'label', 'material', 'role', 'gender', 'age', 'pitch', 'parts'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
   materialSpeakers: ['code', 'label', 'chapters', 'duration', 'span', 'person'],
-  speakerTimeline: ['record', 'speaker', 'start', 'end', 'duration', 'segments'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
   // sütunlarıyla görünür; kapatılan sütun üç çıktıda da basılmaz.
   physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
@@ -1097,7 +1095,6 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   levels: 'Ses seviyesi tablosu',
   segments: 'Analiz / kanıt tablosu',
   speakers: 'Konuşmacı tablosu',
-  speakerTimeline: 'Konuşmacı zaman çizelgesi tablosu',
   speakerDurations: 'Konuşmacı süreleri',
   materialSpeakers: 'Kayıt konuşmacı tablosu',
   physicalItems: 'Teslim/iade materyalleri',
@@ -1124,7 +1121,6 @@ export const REPORT_COLUMN_WEIGHTS = {
   segments: { time: 10, speakerCode: 7, speakerLabel: 9, text: 42, review: 9, obs: 8 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
-  speakerTimeline: { record: 14, speaker: 18, start: 15, end: 15, duration: 14, segments: 10 },
   materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
   packagingItems: { index: 6, type: 8, label: 12, seal: 10, opened: 8, closedAt: 12, closedBy: 10, newSeal: 10, note: 16 },
@@ -1827,7 +1823,6 @@ export const REPORT_SECTION_PARTS = {
   speakers: [
     { key: 'intro', label: 'Giriş' },
     { key: 'table', label: 'Konuşmacı tablosu', table: 'speakers' },
-    { key: 'timeline', label: 'Konuşmacı zaman çizelgesi', table: 'speakerTimeline' },
     { key: 'notes', label: 'Notlar' }
   ],
   custodyLog: [

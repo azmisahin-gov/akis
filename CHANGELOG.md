@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.593.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.592.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,14 +22,6 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
-
-## v2.593 — Raporda konuşmacı zaman çizelgesi
-
-**KULLANICI NE GÖRECEK:** Konuşmacılar bölümüne **“Konuşmacı zaman çizelgesi”** tablosu eklendi: kayıt, konuşmacı, başlangıç, bitiş, süre ve bölüm sayısı. Aynı konuşmacının ardışık bölümleri tek blokta gösterilir. Bölüm ayarlarından açılıp kapatılabilir, sütunları seçilebilir. Etiketler uzman tarafından verilir; kimlik tespiti değildir. Arayüzde zaman çizelgesine oynatma imleci ve tıklayarak konuma gitme eklendi.
-
-- **Rapor:** `speakers.timeline` parçası; `speakerTimeline` tablosu.
-- **UI:** Oynatma imleci + tıklayarak konum.
-- **Sınır:** Etiket uzman beyanı; kimlik tespiti değil.
 
 ## v2.592 — Konuşmacı renkli zaman çizelgesi
 

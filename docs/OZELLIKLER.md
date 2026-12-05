@@ -1,16 +1,10 @@
-# Özellikler (v2.593 — mevcut durum)
+# Özellikler (v2.592 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
-
-## Raporda konuşmacı zaman çizelgesi (v2.593)
-- **Parça:** Konuşmacılar → zaman çizelgesi; aç/kapat.
-- **Tablo:** Kayıt/konuşmacı/başlangıç/bitiş/süre/bölüm.
-- **UI:** İmleç + tıklayarak konum.
-- **Sınır:** Etiket uzman beyanı.
 
 ## Konuşmacı renkli zaman çizelgesi (v2.592)
 - **Yer:** Dalga formunun altı.
