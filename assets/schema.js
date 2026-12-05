@@ -1748,7 +1748,38 @@ export const REPORT_SECTION_PARTS = {
     { key: 'intro', label: 'Giriş' },
     { key: 'records', label: 'Kayıt blokları', table: 'segments' },
     { key: 'unanalyzed', label: 'İncelenmeyen dosyalar' }
-  ]
+  ],
+  // v2.565 — Kalan bölümler.
+  cover: [
+    { key: 'header', label: 'Başlık bandı' },
+    { key: 'meta', label: 'Kapak bilgileri' },
+    { key: 'expert', label: 'Bilirkişi bloğu' }
+  ],
+  identity: [
+    { key: 'rows', label: 'Künye tablosu' },
+    { key: 'notes', label: 'Uyarı ve notlar' }
+  ],
+  questions: [{ key: 'list', label: 'Soru listesi' }],
+  answers: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'items', label: 'Soru cevapları' }
+  ],
+  limits: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'scope', label: 'Kapsam paragrafları' },
+    { key: 'text', label: 'Sınırlılık metni' },
+    { key: 'measured', label: 'Ölçülen sınırlılıklar' }
+  ],
+  tech: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'table', label: 'Teknik tablo' },
+    { key: 'notes', label: 'Notlar' }
+  ],
+  readingText: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'groups', label: 'Okuma blokları' }
+  ],
+  handoverRecord: [{ key: 'table', label: 'Teslim tablosu', table: 'physicalItems' }]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];
 export const REPORT_PART_MODE_LABEL = { combined: 'Birleşik', headed: 'Alt başlıklı' };

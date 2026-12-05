@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.564';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.564';
-import { HELP_HTML } from './help-content.js?v=2.564';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.564';
-import { COMMANDS, commandById } from './commands.js?v=2.564';
-import { createStorage } from './storage/index.js?v=2.564';
-import { createPlatform } from './platform/index.js?v=2.564';
-import { iconSvg } from './icons.js?v=2.564';
+} from './schema.js?v=2.565';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.565';
+import { HELP_HTML } from './help-content.js?v=2.565';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.565';
+import { COMMANDS, commandById } from './commands.js?v=2.565';
+import { createStorage } from './storage/index.js?v=2.565';
+import { createPlatform } from './platform/index.js?v=2.565';
+import { iconSvg } from './icons.js?v=2.565';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.564';
+const APP_VERSION = '2.565';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23621,15 +23621,19 @@ function renderReport() {
     },
     // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
     cover: () => {
+      const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
-      const rows = m.rows.map((r) => `<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('');
-      const expert = m.expert.length ? `<div class="paper-cover-expert">${m.expert.map(esc).join('<br>')}</div>` : '';
+      const rows = !P('meta') ? '' : m.rows.map((r) => `<div>${esc(r[0])}: ${esc(r[1])}</div>`).join('');
+      const expert = !P('expert') || !m.expert.length ? '' : `<div class="paper-cover-expert">${m.expert.map(esc).join('<br>')}</div>`;
+      const header = !P('header')
+        ? ''
+        : `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` +
+          `<div class="paper-cover-kind">${esc(m.heading)}</div>` +
+          `<div class="paper-cover-rule"></div>`;
       return (
         `<div class="paper-section paper-cover">` +
-        `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` +
-        `<div class="paper-cover-kind">${esc(m.heading)}</div>` +
-        `<div class="paper-cover-rule"></div>` +
+        header +
         `<div class="paper-cover-meta">${rows}</div>` +
         expert +
         `</div><div class="paper-page-break"></div>`
@@ -23637,21 +23641,31 @@ function renderReport() {
     },
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
+      const P = (k) => reportPartOn(c, 'identity', k);
       const rows = reportIdentityRows(c);
       const missing = missingIdentityText(c);
       const sameParty = identitySamePartyText(c);
-      const table = rows.length
-        ? `<table class="paper-table cover-fields"><tbody>${rows
-            .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
-            .join('')}</tbody></table>`
-        : '';
-      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : ''}${table}${sameParty ? `<p class="paper-muted">${esc(sameParty)}</p>` : ''}</div>`;
+      const table = !P('rows')
+        ? ''
+        : rows.length
+          ? `<table class="paper-table cover-fields"><tbody>${rows
+              .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
+              .join('')}</tbody></table>`
+          : '';
+      const notes = !P('notes')
+        ? ''
+        : (missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : '') +
+          (sameParty ? `<p class="paper-muted">${esc(sameParty)}</p>` : '');
+      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${table}${notes}</div>`;
     },
     questions: () => {
+      const P = (k) => reportPartOn(c, 'questions', k);
       let out = `<div class="paper-section"><h3>${esc(H('questions'))}</h3>`;
-      if (c.questions?.length) {
-        out += `<ol class="question-list">${c.questions.map((q) => `<li>${esc(q.question || REPORT_TEXT.defaultQuestion)}</li>`).join('')}</ol>`;
-      } else out += `<p>${esc(questionsFallbackText(c))}</p>`;
+      if (P('list')) {
+        if (c.questions?.length) {
+          out += `<ol class="question-list">${c.questions.map((q) => `<li>${esc(q.question || REPORT_TEXT.defaultQuestion)}</li>`).join('')}</ol>`;
+        } else out += `<p>${esc(questionsFallbackText(c))}</p>`;
+      }
       return out + `</div>`;
     },
     examinedItems: () => {
@@ -23782,9 +23796,20 @@ function renderReport() {
     method: () =>
       `<div class="paper-section"><h3>${esc(H('method'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     tech: () => {
+      const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
-      return `<div class="paper-section"><h3>${esc(H('tech'))}</h3><p>${esc(REPORT_TEXT.techIntro)}</p>${has ? `<table class="paper-table cover-fields"><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>` : `<p class="paper-muted">${esc(REPORT_TEXT.techEmpty)}</p>`}<p class="paper-muted">${esc(REPORT_TEXT.techNote)}</p></div>`;
+      return (
+        `<div class="paper-section"><h3>${esc(H('tech'))}</h3>` +
+        (P('intro') ? `<p>${esc(REPORT_TEXT.techIntro)}</p>` : '') +
+        (P('table')
+          ? has
+            ? `<table class="paper-table cover-fields"><tbody>${rows.map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('')}</tbody></table>`
+            : `<p class="paper-muted">${esc(REPORT_TEXT.techEmpty)}</p>`
+          : '') +
+        (P('notes') ? `<p class="paper-muted">${esc(REPORT_TEXT.techNote)}</p>` : '') +
+        `</div>`
+      );
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
@@ -23837,29 +23862,33 @@ function renderReport() {
     // v2.261 — s5'ten ayrılan CEVAPLAR bölümü. Soru yoksa çizilmez
     // (`reportBlockRenders`), boş başlık bırakılmaz.
     answers: () => {
+      const P = (k) => reportPartOn(c, 'answers', k);
       const na = map.answers || 0;
       if (!Array.isArray(c.questions) || !c.questions.length) {
-        return `<div class="paper-section"><h3>${esc(H('answers'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.answersEmptyNote)}</p></div>`;
+        return `<div class="paper-section"><h3>${esc(H('answers'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.answersEmptyNote)}</p>` : ''}</div>`;
       }
-      let out = `<div class="paper-section"><h3>${esc(H('answers'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.answersIntro)}</p>`;
-      for (let i = 0; i < c.questions.length; i++) {
-        const q = c.questions[i];
-        out += `<h4>${na}.${i + 1}. ${esc(q.question || REPORT_TEXT.defaultQuestion)}</h4><p>${esc(answeredAnswerText(q))}</p>` +
-          (questionAnswered(q)
-            ? ''
-            : `<p class="paper-muted"><b>${esc(REPORT_TEXT.noAnswerReasonLabel)}:</b> ${esc(String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing)}</p>`) +
-          `<p class="paper-muted"><b>Dayanak:</b> ${esc(questionBasisText(c, q))}</p>`;
-      }
+      let out = `<div class="paper-section"><h3>${esc(H('answers'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.answersIntro)}</p>` : ''}`;
+      if (P('items'))
+        for (let i = 0; i < c.questions.length; i++) {
+          const q = c.questions[i];
+          out += `<h4>${na}.${i + 1}. ${esc(q.question || REPORT_TEXT.defaultQuestion)}</h4><p>${esc(answeredAnswerText(q))}</p>` +
+            (questionAnswered(q)
+              ? ''
+              : `<p class="paper-muted"><b>${esc(REPORT_TEXT.noAnswerReasonLabel)}:</b> ${esc(String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing)}</p>`) +
+            `<p class="paper-muted"><b>Dayanak:</b> ${esc(questionBasisText(c, q))}</p>`;
+        }
       return out + `</div>`;
     },
     // v2.261 — SINIRLILIKLAR: serbest metin + bölüm işaretlerinden ölçülen özet.
     limits: () => {
+      const P = (k) => reportPartOn(c, 'limits', k);
       const measLines = limitsMeasuredLines(c);
       return (
-        `<div class="paper-section"><h3>${esc(H('limits'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` +
-        scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') +
-        limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') +
-        (measLines.length
+        `<div class="paper-section"><h3>${esc(H('limits'))}</h3>` +
+        (P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` : '') +
+        (P('scope') ? scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
+        (P('text') ? limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
+        (P('measured') && measLines.length
           ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
               .map((l) => `<li>${esc(l)}</li>`)
               .join('')}</ul></div>`
@@ -23889,21 +23918,23 @@ function renderReport() {
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234): s5 kapalı olsa da tek başına açılabilir.
     readingText: () => {
+      const P = (k) => reportPartOn(c, 'readingText', k);
       const parts = [];
-      for (const m of c.materials || []) {
-        const groups = readingGroupsFor(m);
-        if (!groups.length) continue;
-        parts.push(`<h4>${esc(reportRecordName(c, m))}</h4>`);
-        {
-          // v2.268 — S kodları kayıt içidir; okuma metninde de kaydın
-          // konuşmacıları yazılır (bulgular bölümüyle aynı satır).
-          const spkLine = materialSpeakerLine(m);
-          if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
+      if (P('groups'))
+        for (const m of c.materials || []) {
+          const groups = readingGroupsFor(m);
+          if (!groups.length) continue;
+          parts.push(`<h4>${esc(reportRecordName(c, m))}</h4>`);
+          {
+            // v2.268 — S kodları kayıt içidir; okuma metninde de kaydın
+            // konuşmacıları yazılır (bulgular bölümüyle aynı satır).
+            const spkLine = materialSpeakerLine(m);
+            if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
+          }
+          for (const g of groups) parts.push(`<p class="paper-reading-head"><b>${esc(readingHead(c, g))}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
         }
-        for (const g of groups) parts.push(`<p class="paper-reading-head"><b>${esc(readingHead(c, g))}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
-      }
       if (!parts.length) return '';
-      return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3><p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>${parts.join('')}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
     conclusion: () => `<div class="paper-section"><h3>${esc(H('conclusion'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
@@ -23919,7 +23950,10 @@ function renderReport() {
           : paperTable(t);
       return `<div class="paper-section"><h3>${esc(H('levels'))}</h3>${P('intro') ? `<p>${esc(defaultTextFor('levelIntro'))}</p>` : ''}${body}</div>`;
     },
-    handoverRecord: () => `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`,
+    handoverRecord: () => {
+      const P = (k) => reportPartOn(c, 'handoverRecord', k);
+      return `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${P('table') ? recordBlockHtml(c, 'handoverRecord') : ''}</div>`;
+    },
     fileInventory: () => fileInventoryHtml(c, H('fileInventory')),
     custodyLog: () => {
       const P = (k) => reportPartOn(c, 'custodyLog', k);
@@ -24291,27 +24325,31 @@ function docxXml(c) {
       return headingXml(H('contents')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
     },
     cover: () => {
+      const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       let out = '';
-      if (m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
-      out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
-      for (const r of m.rows) out += wP(`${r[0]}: ${r[1]}`, { align: 'center', size: 22, after: 50 });
-      if (m.expert.length) {
+      if (P('header')) {
+        if (m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
+        out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
+      }
+      if (P('meta')) for (const r of m.rows) out += wP(`${r[0]}: ${r[1]}`, { align: 'center', size: 22, after: 50 });
+      if (P('expert') && m.expert.length) {
         out += wP('', { after: 240 });
         for (const line of m.expert) out += wP(line, { align: 'center', size: 22, after: 30 });
       }
       return out + pageBreakPara;
     },
     identity: () => {
+      const P = (k) => reportPartOn(c, 'identity', k);
       const rows = reportIdentityRows(c);
       const sameParty = identitySamePartyText(c);
       return (
         headingXml(H('identity')) +
-        (missingIdentityText(c)
+        (P('notes') && missingIdentityText(c)
           ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
           : '') +
-        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
-        (sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
+        (P('rows') && rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
+        (P('notes') && sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
     assignment: () => {
@@ -24337,19 +24375,22 @@ function docxXml(c) {
       );
     },
     questions: () => {
+      const P = (k) => reportPartOn(c, 'questions', k);
       let out = headingXml(H('questions'));
-      if (c.questions?.length) {
-        c.questions.forEach((q, i) => {
-          out += wP(`${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
-            size: 21,
-            bold: true,
-            color: '385873',
-            before: 70,
-            after: 80,
-            keep: true
+      if (P('list')) {
+        if (c.questions?.length) {
+          c.questions.forEach((q, i) => {
+            out += wP(`${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
+              size: 21,
+              bold: true,
+              color: '385873',
+              before: 70,
+              after: 80,
+              keep: true
+            });
           });
-        });
-      } else out += wP(questionsFallbackText(c));
+        } else out += wP(questionsFallbackText(c));
+      }
       return out;
     },
     examinedItems: () => {
@@ -24506,13 +24547,18 @@ function docxXml(c) {
       headingXml(H('method')) +
       narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p)).join(''),
     tech: () => {
+      const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
       return (
         headingXml(H('tech')) +
-        wP(REPORT_TEXT.techIntro, { keep: true }) +
-        (has ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : wP(REPORT_TEXT.techEmpty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
-        wP(REPORT_TEXT.techNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+        (P('intro') ? wP(REPORT_TEXT.techIntro, { keep: true }) : '') +
+        (P('table')
+          ? has
+            ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true })
+            : wP(REPORT_TEXT.techEmpty, { color: '74869A', size: 17, italic: true, keepLines: true })
+          : '') +
+        (P('notes') ? wP(REPORT_TEXT.techNote, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
     findings: () => {
@@ -24575,41 +24621,47 @@ function docxXml(c) {
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
     answers: () => {
+      const P = (k) => reportPartOn(c, 'answers', k);
       const na = map.answers || 0;
-      let out = headingXml(H('answers')) + wP(REPORT_TEXT.answersIntro, { color: '6F8295', size: 17, keep: true });
+      let out = headingXml(H('answers'));
       if (!Array.isArray(c.questions) || !c.questions.length) {
-        return headingXml(H('answers')) + wP(REPORT_TEXT.answersEmptyNote, { color: '74869A', size: 17, italic: true, keep: true });
+        return P('intro')
+          ? out + wP(REPORT_TEXT.answersEmptyNote, { color: '74869A', size: 17, italic: true, keep: true })
+          : out;
       }
-      c.questions.forEach((q, i) => {
-        out += wP(`${na}.${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
-          bold: true,
-          color: '385873',
-          size: 20,
-          before: 80,
-          after: 60,
-          keep: true
-        });
-        out += wP(answeredAnswerText(q));
-        if (!questionAnswered(q))
-          out += wP(`${REPORT_TEXT.noAnswerReasonLabel}: ${String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing}`, {
-            color: '657D92',
-            size: 17,
-            italic: true,
-            keepLines: true
+      if (P('intro')) out += wP(REPORT_TEXT.answersIntro, { color: '6F8295', size: 17, keep: true });
+      if (P('items'))
+        c.questions.forEach((q, i) => {
+          out += wP(`${na}.${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
+            bold: true,
+            color: '385873',
+            size: 20,
+            before: 80,
+            after: 60,
+            keep: true
           });
-        out += wP(`Dayanak: ${questionBasisText(c, q)}`, { color: '657D92', size: 17, italic: true, keepLines: true });
-      });
+          out += wP(answeredAnswerText(q));
+          if (!questionAnswered(q))
+            out += wP(`${REPORT_TEXT.noAnswerReasonLabel}: ${String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing}`, {
+              color: '657D92',
+              size: 17,
+              italic: true,
+              keepLines: true
+            });
+          out += wP(`Dayanak: ${questionBasisText(c, q)}`, { color: '657D92', size: 17, italic: true, keepLines: true });
+        });
       return out;
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
     limits: () => {
+      const P = (k) => reportPartOn(c, 'limits', k);
       const measLines = limitsMeasuredLines(c);
       return (
         headingXml(H('limits')) +
-        wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) +
-        scopeParagraphs(c).map((p) => wP(p)).join('') +
-        limitsParagraphs(c).map((p) => wP(p)).join('') +
-        (measLines.length
+        (P('intro') ? wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) : '') +
+        (P('scope') ? scopeParagraphs(c).map((p) => wP(p)).join('') : '') +
+        (P('text') ? limitsParagraphs(c).map((p) => wP(p)).join('') : '') +
+        (P('measured') && measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
             measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
           : '')
@@ -24633,22 +24685,24 @@ function docxXml(c) {
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
+      const P = (k) => reportPartOn(c, 'readingText', k);
       let out = '';
-      for (const m of c.materials || []) {
-        const groups = readingGroupsFor(m);
-        if (!groups.length) continue;
-        out += wP(reportRecordName(c, m), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
-        {
-          const spkLine = materialSpeakerLine(m);
-          if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
+      if (P('groups'))
+        for (const m of c.materials || []) {
+          const groups = readingGroupsFor(m);
+          if (!groups.length) continue;
+          out += wP(reportRecordName(c, m), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+          {
+            const spkLine = materialSpeakerLine(m);
+            if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
+          }
+          for (const g of groups) {
+            out += wP(readingHead(c, g), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+            out += wP(g.text);
+          }
         }
-        for (const g of groups) {
-          out += wP(readingHead(c, g), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
-          out += wP(g.text);
-        }
-      }
       if (!out) return '';
-      return headingXml(H('readingText')) + wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) + out;
+      return headingXml(H('readingText')) + (P('intro') ? wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) : '') + out;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
     conclusion: () =>
@@ -24669,7 +24723,10 @@ function docxXml(c) {
           : '')
       );
     },
-    handoverRecord: () => headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord'),
+    handoverRecord: () => {
+      const P = (k) => reportPartOn(c, 'handoverRecord', k);
+      return headingXml(H('handoverRecord')) + (P('table') ? recordBlockXml(c, 'handoverRecord') : '');
+    },
     fileInventory: () => fileInventoryXml(c, H('fileInventory')),
     custodyLog: () => {
       const P = (k) => reportPartOn(c, 'custodyLog', k);
@@ -25085,24 +25142,28 @@ async function udfDocument(opts = {}) {
       el.push(pageBreak());
     },
     cover: () => {
+      const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
-      if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
-      el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
-      for (const r of m.rows) el.push(paragraph(`${r[0]}: ${r[1]}`, { size: 11, align: 1, after: 4 }));
-      if (m.expert.length) {
+      if (P('header')) {
+        if (m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
+        el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
+      }
+      if (P('meta')) for (const r of m.rows) el.push(paragraph(`${r[0]}: ${r[1]}`, { size: 11, align: 1, after: 4 }));
+      if (P('expert') && m.expert.length) {
         el.push(paragraph('', { size: 11, after: 14 }));
         for (const line of m.expert) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
       }
       el.push(pageBreak());
     },
     identity: () => {
+      const P = (k) => reportPartOn(c, 'identity', k);
       el.push(h(H('identity')));
-      if (missingIdentityText(c))
+      if (P('notes') && missingIdentityText(c))
         el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
       const idRows = reportIdentityRows(c);
-      if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
+      if (P('rows') && idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
       const sameParty = identitySamePartyText(c);
-      if (sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('notes') && sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     assignment: () => {
       el.push(h(H('assignment')));
@@ -25127,7 +25188,9 @@ async function udfDocument(opts = {}) {
       } else el.push(paragraph(REPORT_TEXT.defaultScope, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     questions: () => {
+      const P = (k) => reportPartOn(c, 'questions', k);
       el.push(h(H('questions')));
+      if (!P('list')) return;
       if (c.questions?.length)
         c.questions.forEach((q, i) =>
           el.push(
@@ -25269,13 +25332,16 @@ async function udfDocument(opts = {}) {
       el.push(narrativeLines(c.methodText || defaultTextFor('methodText'), { justify: true }));
     },
     tech: () => {
+      const P = (k) => reportPartOn(c, 'tech', k);
       el.push(h(H('tech')));
-      el.push(paragraph(REPORT_TEXT.techIntro, { size: 10 }));
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.techIntro, { size: 10 }));
       const rows = reportTechRows(c);
       const has = rows.some((r) => String(r[1] || '').trim() && String(r[1]).trim() !== '—');
-      if (has) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true }));
-      else el.push(paragraph(REPORT_TEXT.techEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
-      el.push(paragraph(REPORT_TEXT.techNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('table')) {
+        if (has) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true }));
+        else el.push(paragraph(REPORT_TEXT.techEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
+      if (P('notes')) el.push(paragraph(REPORT_TEXT.techNote, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
@@ -25345,13 +25411,15 @@ async function udfDocument(opts = {}) {
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
     answers: () => {
+      const P = (k) => reportPartOn(c, 'answers', k);
       const na = map.answers || 0;
       el.push(h(H('answers')));
       if (!Array.isArray(c.questions) || !c.questions.length) {
-        el.push(paragraph(REPORT_TEXT.answersEmptyNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (P('intro')) el.push(paragraph(REPORT_TEXT.answersEmptyNote, { size: 9, italic: true, color: 'muted', after: 4 }));
         return;
       }
-      el.push(paragraph(REPORT_TEXT.answersIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.answersIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (!P('items')) return;
       c.questions.forEach((q, i) => {
         el.push(
           paragraph(`${na}.${i + 1}. ${q.question || REPORT_TEXT.defaultQuestion}`, {
@@ -25384,12 +25452,13 @@ async function udfDocument(opts = {}) {
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
     limits: () => {
+      const P = (k) => reportPartOn(c, 'limits', k);
       const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
-      el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
-      for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
-      if (measLines.length) {
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('scope')) for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
+      if (P('text')) for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
+      if (P('measured') && measLines.length) {
         el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
         for (const l of measLines) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
       }
@@ -25412,12 +25481,14 @@ async function udfDocument(opts = {}) {
     },
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
+      const P = (k) => reportPartOn(c, 'readingText', k);
       const groupsByMat = (c.materials || [])
         .map((m) => ({ m, groups: readingGroupsFor(m) }))
         .filter((x) => x.groups.length);
       if (!groupsByMat.length) return;
       el.push(h(H('readingText')));
-      el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('intro')) el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (!P('groups')) return;
       for (const { m, groups } of groupsByMat) {
         el.push(paragraph(reportRecordName(c, m), { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
         {
@@ -25448,8 +25519,9 @@ async function udfDocument(opts = {}) {
       }
     },
     handoverRecord: () => {
+      const P = (k) => reportPartOn(c, 'handoverRecord', k);
       el.push(h(H('handoverRecord')));
-      recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
+      if (P('table')) recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
     },
     fileInventory: () => fileInventoryUdf(c, H('fileInventory'), el, { paragraph, paragraphLines, table, h }),
     custodyLog: () => {
@@ -31482,6 +31554,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.565': {
+    title: 'Kalan bölümler de parçalı',
+    body:
+      'Kalan bölümler de parçalara ayrıldı: Kapak (başlık bandı / kapak bilgileri / bilirkişi bloğu), Künye (tablo / uyarı ve notlar), Sorular (liste), Cevaplar (giriş / cevaplar), Sınırlılıklar (giriş / kapsam / metin / ölçülen), Teknik ortam (giriş / tablo / notlar), Okuma metni (giriş / bloklar), Teslim tutanağı (tablo). Her parça sağdaki “Bölüm ayarları”nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; tablo parçaları kendi sütun çipleriyle. Üç çıktı aynı parçaları kullanır; veri silinmez. Böylece parça turu tüm bölümlerde tamamlandı.'
+  },
   '2.564': {
     title: 'Bulgular parçaları',
     body:

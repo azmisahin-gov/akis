@@ -10463,5 +10463,28 @@ console.log('\n[245] Bulgular parçaları (v2.564)');
   eq('bulgular paneli kayıt parçası', /data-part-on="records"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
   eq('bulgular paneli incelenmeyen parçası', /data-part-on="unanalyzed"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
 }
+// [246] v2.565 — KALAN BÖLÜM PARÇALARI.
+console.log('\n[246] Kalan bölüm parçaları (v2.565)');
+{
+  const S = __schemaMod;
+  for (const [k, n] of [
+    ['cover', 3],
+    ['identity', 2],
+    ['questions', 1],
+    ['answers', 2],
+    ['limits', 4],
+    ['tech', 3],
+    ['readingText', 2],
+    ['handoverRecord', 1]
+  ]) {
+    eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
+  }
+  const c = T.emptyCaseForTest({ id: 'rest565' });
+  c.report = { ...(c.report || {}), parts: { limits: { measured: false } } };
+  eq('limits measured kapalı', T.reportPartOn(c, 'limits', 'measured'), false);
+  eq('limits paneli measured', /data-part-on="measured"/.test(T.reportPartsEditorHtml(c, 'limits')), true);
+  eq('handover paneli physicalItems', /data-col-table="physicalItems"/.test(T.reportPartsEditorHtml(c, 'handoverRecord')), true);
+  eq('cover paneli header', /data-part-on="header"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.564.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.565.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.565 — Kalan bölümler de parçalı
+
+**KULLANICI NE GÖRECEK:** Kalan bölümler de parçalara ayrıldı: **Kapak** (başlık bandı / kapak bilgileri / bilirkişi bloğu), **Künye** (tablo / uyarı ve notlar), **Sorular** (liste), **Cevaplar** (giriş / cevaplar), **Sınırlılıklar** (giriş / kapsam / metin / ölçülen), **Teknik ortam** (giriş / tablo / notlar), **Okuma metni** (giriş / bloklar), **Teslim tutanağı** (tablo). Her parça sağdaki **“Bölüm ayarları”**nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır; tablo parçaları kendi sütun çipleriyle. Üç çıktı aynı parçaları kullanır; veri silinmez. **Parça turu tüm bölümlerde tamamlandı.**
+
+- **Şema:** `REPORT_SECTION_PARTS` → cover(3), identity(2), questions(1), answers(2), limits(4), tech(3), readingText(2), handoverRecord(1).
+- **Çıktı:** HTML/DOCX/UDF üreticileri `reportPartOn` ile süzer.
+- **Test:** birim **3775** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.564 — Bulgular parçaları
 
