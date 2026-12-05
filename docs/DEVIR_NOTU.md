@@ -1,7 +1,7 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.563 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.564 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.563 tamamlandı (2026-12-04). Sıradaki oturum: v2.564 Bulgular parçaları.**
+> **v2.564 tamamlandı (2026-12-04). Parça turu (v2.556–v2.564) tamamlandı.**
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -11,7 +11,7 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md`. **v2.515 performans ve CSS borcu**, **v2.516 UI regresyon kapısı**, **v2.517 durum modeli**, **v2.518 bilgi mimarisi**, **v2.519 Dosya sekmeleri**, **v2.520 görev akışı**, **v2.521 kartın kaldırılması**, **v2.522 genişletilmiş kapı**, **v2.523 görsel sadeleştirme**, **v2.524 dar ekran başlıkları**, **v2.525 dikey metin**, **v2.526 inceleme doğruluğu**, **v2.527 mükerrer kayıt raporu**, **v2.528 Bakanlık yazıları**, **v2.529 alan denetimi**, **v2.530 uyum matrisi**, **v2.531 mükerrer kayıt otomatik**, **v2.532 bölümlü mükerrerler**, **v2.533 kalan usul yazıları**, **v2.534 Yazılar merkezi**, **v2.535 UDF tipografi hizası** tamamlandı.
-> **Sıradaki aday:** v2.564 Bulgular parçaları.
+> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması.
 > **v2.535:** UDF SpaceAbove/SpaceBelow + 0.08; başlık puntoları DOCX ile aynı.
 > **v2.536:** mobil iç kırpma, alt menü örtüşmesi, boş alt menü, 44 px hedef, 16 px giriş; `ui-denetim` 96 hücre.
 > **v2.537:** hash rotası, geri/ileri, derin bağlantı, yenilemede yer koruma; akış 49/49.
@@ -41,6 +41,7 @@
 > **v2.561:** bütünlük+seviye parçaları; birim 3738/şema 597; akış 78/78.
 > **v2.562:** altı tablo bölümünde parçalar; birim 3750/şema 597; akış 78/78.
 > **v2.563:** konuşmacılar/muhafaza/ambalaj parçaları; birim 3758/şema 597; akış 78/78.
+> **v2.564:** Bulgular parçaları; birim 3763/şema 597; akış 78/78.
 > Tauri/masaüstü çalışması **şimdilik ertelendi**.
 
 ---
@@ -49,10 +50,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.563** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3758 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78** |
+| Sürüm | **v2.564** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3763 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78** |
 | Git | `main` = `origin/main` (push sonrası) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.563** (push sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.564** (push sonrası doğrulanır) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 

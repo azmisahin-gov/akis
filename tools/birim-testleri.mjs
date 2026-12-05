@@ -10451,5 +10451,17 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
   eq('muhafaza paneli kronoloji', /data-col-table="chronology"/.test(T.reportPartsEditorHtml(c, 'custodyLog')), true);
   eq('ambalaj paneli kalemler', /data-col-table="packagingItems"/.test(T.reportPartsEditorHtml(c, 'packagingRecord')), true);
 }
+// [245] v2.564 — BULGULAR parçaları.
+console.log('\n[245] Bulgular parçaları (v2.564)');
+{
+  const S = __schemaMod;
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 3);
+  const c = T.emptyCaseForTest({ id: 'fnd564' });
+  eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
+  c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
+  eq('bulgular kayıt parçası kapalı', T.reportPartOn(c, 'findings', 'records'), false);
+  eq('bulgular paneli kayıt parçası', /data-part-on="records"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
+  eq('bulgular paneli incelenmeyen parçası', /data-part-on="unanalyzed"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

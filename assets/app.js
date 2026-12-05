@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.563';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.563';
-import { HELP_HTML } from './help-content.js?v=2.563';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.563';
-import { COMMANDS, commandById } from './commands.js?v=2.563';
-import { createStorage } from './storage/index.js?v=2.563';
-import { createPlatform } from './platform/index.js?v=2.563';
-import { iconSvg } from './icons.js?v=2.563';
+} from './schema.js?v=2.564';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.564';
+import { HELP_HTML } from './help-content.js?v=2.564';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.564';
+import { COMMANDS, commandById } from './commands.js?v=2.564';
+import { createStorage } from './storage/index.js?v=2.564';
+import { createPlatform } from './platform/index.js?v=2.564';
+import { iconSvg } from './icons.js?v=2.564';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.563';
+const APP_VERSION = '2.564';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23788,9 +23788,13 @@ function renderReport() {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
-      let out = `<div class="paper-section"><h3>${esc(H('findings'))}</h3><h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+      const P = (k) => reportPartOn(c, 'findings', k);
+      let out = `<div class="paper-section"><h3>${esc(H('findings'))}</h3>`;
+      if (P('intro'))
+        out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
       if (materials.length) {
-        for (let i = 0; i < materials.length; i++) {
+        if (P('records'))
+          for (let i = 0; i < materials.length; i++) {
           const m = materials[i];
           if (m.duplicateOf || materialEmptyFile(m)) continue;
           out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4><p class="paper-muted">${esc(recordMetaText(m))}</p>`;
@@ -23823,7 +23827,7 @@ function renderReport() {
             out += `<p>${esc(noT)}</p>`;
           }
         }
-        const un = unanalyzedRows(c);
+        const un = P('unanalyzed') ? unanalyzedRows(c) : [];
         if (un.length)
           out += `<h4>${esc(REPORT_TEXT.unanalyzedHeading)}</h4>` +
             paperTable({ headers: REPORT_TEXT.unanalyzedHeaders, rows: un, widths: [12, 40] });
@@ -24513,9 +24517,16 @@ function docxXml(c) {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
-      let out = headingXml(H('findings')) + headingXml(s5sub.s51, 2) + wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) + (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
+      const P = (k) => reportPartOn(c, 'findings', k);
+      let out = headingXml(H('findings'));
+      if (P('intro'))
+        out +=
+          headingXml(s5sub.s51, 2) +
+          wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) +
+          (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
       let rendered = 0;
-      for (let i = 0; i < c.materials.length; i++) {
+      if (P('records'))
+        for (let i = 0; i < c.materials.length; i++) {
         const m = c.materials[i];
         if (m.duplicateOf || materialEmptyFile(m)) continue;
         // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
@@ -24556,7 +24567,7 @@ function docxXml(c) {
         }
         rendered++;
       }
-      const un = unanalyzedRows(c);
+      const un = P('unanalyzed') ? unanalyzedRows(c) : [];
       if (un.length)
         out += headingXml(REPORT_TEXT.unanalyzedHeading, 2) +
           wTable([[...REPORT_TEXT.unanalyzedHeaders], ...un], { widths: [2400, 6600], header: true, keepLast: true });
@@ -25268,11 +25279,14 @@ async function udfDocument(opts = {}) {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
+      const P = (k) => reportPartOn(c, 'findings', k);
       el.push(h(H('findings')));
-      el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
-      el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
-      if (c.materials?.length) {
+      if (P('intro')) {
+        el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
+        el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
+      }
+      if (P('records') && c.materials?.length) {
         c.materials.forEach((m, i) => {
           if (m.duplicateOf || materialEmptyFile(m)) return;
           el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
@@ -25322,7 +25336,7 @@ async function udfDocument(opts = {}) {
             el.push(paragraph(noT, { italic: true, color: 'muted' }));
           }
         });
-        const un = unanalyzedRows(c);
+        const un = P('unanalyzed') ? unanalyzedRows(c) : [];
         if (un.length) {
           el.push(paragraph(REPORT_TEXT.unanalyzedHeading, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
           el.push(table([[...REPORT_TEXT.unanalyzedHeaders], ...un], [120, 390], { header: true }));
@@ -31468,6 +31482,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.564': {
+    title: 'Bulgular parçaları',
+    body:
+      'Bulgular bölümü de parçalara ayrıldı: Giriş (alt başlık + inceleme durumu), Kayıt blokları (her kaydın konuşmacı/deşifre tablosu; kendi kanıt sütun çipleriyle) ve İncelenmeyen dosyalar. Parçalar sağdaki “Bölüm ayarları”nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır. Üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır; veri silinmez.'
+  },
   '2.563': {
     title: 'Konuşmacılar, muhafaza, ambalaj parçaları',
     body:

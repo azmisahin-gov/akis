@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.563.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.564.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.564 — Bulgular parçaları
+
+**KULLANICI NE GÖRECEK:** **Bulgular** bölümü de parçalara ayrıldı: **Giriş** (alt başlık + inceleme durumu), **Kayıt blokları** (her kaydın konuşmacı/deşifre tablosu; kendi kanıt sütun çipleriyle) ve **İncelenmeyen dosyalar**. Parçalar sağdaki **“Bölüm ayarları”**nda açılıp kapatılır, başlığı değiştirilir, sırası taşınır. Üç çıktı (HTML/DOCX/UDF) aynı parçaları kullanır; veri silinmez.
+
+- **Şema:** `REPORT_SECTION_PARTS.findings` (intro / records / unanalyzed); `records` → `segments` sütunları.
+- **Çıktı:** üç üretici `reportPartOn` ile süzer.
+- **Test:** birim **3763** + şema **597**; akış **78/78**; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
 
 ## v2.563 — Konuşmacılar, muhafaza, ambalaj parçaları
 

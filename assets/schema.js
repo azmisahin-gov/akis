@@ -1742,6 +1742,12 @@ export const REPORT_SECTION_PARTS = {
     { key: 'root', label: 'Zarf/ambalaj bilgisi' },
     { key: 'items', label: 'Materyal kalemleri', table: 'packagingItems' },
     { key: 'notes', label: 'Notlar' }
+  ],
+  // v2.564 — Bulgular: giriş / kayıt blokları / incelenmeyen dosyalar.
+  findings: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'records', label: 'Kayıt blokları', table: 'segments' },
+    { key: 'unanalyzed', label: 'İncelenmeyen dosyalar' }
   ]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];
