@@ -1,10 +1,16 @@
-# Özellikler (v2.573 — mevcut durum)
+# Özellikler (v2.574 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman kodu biçimi seçilebilir (v2.574)
+- **Yer:** Rapor → Ayarlar → Biçim → Zaman kodu.
+- **Seçenek:** Tam (`00:03:56.660`) / Kısa (`03:56.660`; saat varsa `1:03:56.660`).
+- **Kapsam:** Üç çıktı ve deşifre aralığı; varsayılan Tam.
+- **Test:** birim biçim ve normalize.
 
 ## Ses seviyesi ve hukuki dayanak sadeleşti (v2.573)
 - **Seviye:** Rapora giren “bu bölüm kapatılabilir” talimatı çıkarıldı; açıklama kısaldı.

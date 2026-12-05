@@ -128,6 +128,8 @@ import {
   REPORT_TABLE_THEME_LABEL,
   REPORT_ORIENTATION_LABEL,
   REPORT_TABLE_STYLES,
+  REPORT_TIME_FORMATS,
+  REPORT_TIME_FORMAT_LABEL,
   REPORT_TABLE_STYLE_LABEL,
   REPORT_DENSITIES,
   REPORT_DENSITY_LABEL,
@@ -185,21 +187,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.573';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.573';
-import { HELP_HTML } from './help-content.js?v=2.573';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.573';
-import { COMMANDS, commandById } from './commands.js?v=2.573';
-import { createStorage } from './storage/index.js?v=2.573';
-import { createPlatform } from './platform/index.js?v=2.573';
-import { iconSvg } from './icons.js?v=2.573';
+} from './schema.js?v=2.574';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.574';
+import { HELP_HTML } from './help-content.js?v=2.574';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.574';
+import { COMMANDS, commandById } from './commands.js?v=2.574';
+import { createStorage } from './storage/index.js?v=2.574';
+import { createPlatform } from './platform/index.js?v=2.574';
+import { iconSvg } from './icons.js?v=2.574';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.573';
+const APP_VERSION = '2.574';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16422,11 +16424,11 @@ function upgradeAllLogChains(state) {
   }
   return total;
 }
-function timecode(seconds) {
+function timecode(seconds, format = 'full') {
   // Zaman kodu HER ZAMAN milisaniye içerir: "00:00:06.880".
   // Tutarlılık kritik: bir bölüm "00:00:00" diğeri "00:00:06.880" yazarsa
   // uzman sütunu okuyamaz. Eski "HH:MM:SS" biçimi hâlâ okunur.
-  if (seconds == null || !Number.isFinite(seconds)) return '00:00:00.000';
+  if (seconds == null || !Number.isFinite(seconds)) return format === 'short' ? '00:00.000' : '00:00:00.000';
   const total = Math.max(0, seconds);
   let whole = Math.floor(total);
   let ms = Math.round((total - whole) * 1000);
@@ -16435,7 +16437,18 @@ function timecode(seconds) {
     ms -= 1000;
   }
   const pad = (n, w = 2) => String(n).padStart(w, '0');
-  return `${pad(Math.floor(whole / 3600))}:${pad(Math.floor((whole % 3600) / 60))}:${pad(whole % 60)}.${pad(ms, 3)}`;
+  const h = Math.floor(whole / 3600);
+  const m = Math.floor((whole % 3600) / 60);
+  const s = whole % 60;
+  if (format === 'short') return h > 0 ? `${h}:${pad(m)}:${pad(s)}.${pad(ms, 3)}` : `${pad(m)}:${pad(s)}.${pad(ms, 3)}`;
+  return `${pad(h)}:${pad(m)}:${pad(s)}.${pad(ms, 3)}`;
+}
+function reportTimeFormat() {
+  try {
+    return reportFormat(currentCase()).timeFormat || 'full';
+  } catch (e) {
+    return 'full';
+  }
 }
 // Filler-only output ("(Konuşma)", "(Müzik - Jenerik)" and similar bracketed tokens)
 // is how Whisper reports hallucinated silence. Such a segment carries no transcript,
@@ -17784,7 +17797,8 @@ function speakerDurationRows(c) {
 function tcRange(a, b) {
   const dash = REPORT_TEXT.timeDash;
   if (!a && !b) return dash;
-  const norm = (v) => (v == null || v === '' ? dash : timecode(secondsFromTimecode(v)));
+  const fmt = reportTimeFormat();
+  const norm = (v) => (v == null || v === '' ? dash : timecode(secondsFromTimecode(v), fmt));
   return `${norm(a)} – ${norm(b)}`;
 }
 function segObsText(s) {
@@ -22378,6 +22392,9 @@ function renderReportFormat(c) {
   const thOpts = REPORT_TABLE_THEMES.map(
     (k) => `<option value="${k}"${k === f.tableTheme ? ' selected' : ''}>${esc(REPORT_TABLE_THEME_LABEL[k] || k)}</option>`
   ).join('');
+  const tfOpts = REPORT_TIME_FORMATS.map(
+    (k) => `<option value="${k}"${k === (f.timeFormat || 'full') ? ' selected' : ''}>${esc(REPORT_TIME_FORMAT_LABEL[k] || k)}</option>`
+  ).join('');
   const mx = (k, lab) =>
     `<label class="field rtech-field"><span>${lab} (mm)</span><input type="number" min="${REPORT_MARGIN_MIN_MM}" max="${REPORT_MARGIN_MAX_MM}" step="0.5" data-fmt-margin="${k}" value="${f.marginsMm[k]}"></label>`;
   host.innerHTML =
@@ -22396,6 +22413,7 @@ function renderReportFormat(c) {
     `<div class="report-tech">` +
     `<label class="field rtech-field"><span>Tablo çizgisi</span><select data-fmt-table-style>${tsOpts}</select></label>` +
     `<label class="field rtech-field"><span>Yoğunluk</span><select data-fmt-density>${denOpts}</select></label>` +
+    `<label class="field rtech-field"><span>Zaman kodu</span><select data-fmt-time>${tfOpts}</select></label>` +
     `<label class="field rtech-field"><span>Kayıt adları (rapor + deşifre)</span><select data-fmt-anon><option value="alias"${reportRecordAliases(c) ? ' selected' : ''}>KAYIT-01 (özgün ad gizli)</option><option value="original"${!reportRecordAliases(c) ? ' selected' : ''}>Özgün dosya adı</option></select></label>` +
     `</div>` +
     `<div class="report-tech">` +
@@ -22415,6 +22433,7 @@ function readReportFormatPanel(c) {
   const tableStyle = host.querySelector('[data-fmt-table-style]');
   const density = host.querySelector('[data-fmt-density]');
   const tableTheme = host.querySelector('[data-fmt-theme]');
+  const timeFormat = host.querySelector('[data-fmt-time]');
   const anon = host.querySelector('[data-fmt-anon]');
   const marginsMm = {};
   host.querySelectorAll('[data-fmt-margin]').forEach((el) => {
@@ -22430,6 +22449,7 @@ function readReportFormatPanel(c) {
     tableStyle: tableStyle ? tableStyle.value : undefined,
     density: density ? density.value : undefined,
     tableTheme: tableTheme ? tableTheme.value : undefined,
+    timeFormat: timeFormat ? timeFormat.value : undefined,
     marginsMm
   });
   applyReportFormat(c);
@@ -31813,6 +31833,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.574': {
+    title: 'Zaman kodu biçimi seçilebilir',
+    body:
+      'Rapor → Ayarlar → Biçim panelinde “Zaman kodu” seçeneği eklendi. “Tam” mevcut biçimi korur: 00:03:56.660. “Kısa” saat sıfırsa iki sıfırı atar: 03:56.660; saat varsa 1:03:56.660 yazar. Seçim üç çıktıya (HTML/PDF, DOCX, UDF) uygulanır; deşifre tablosundaki başlangıç–bitiş aralığı aynı biçimi kullanır. Varsayılan “Tam”dır; mevcut dosyaların görünümü değişmez. Metin, veri ve hesaplar değişmez.'
+  },
   '2.573': {
     title: 'Ses seviyesi ve hukuki dayanak metni sadeleşti',
     body:

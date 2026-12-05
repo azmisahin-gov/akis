@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.573.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.574.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.574 — Zaman kodu biçimi seçilebilir
+
+**KULLANICI NE GÖRECEK:** Rapor → Ayarlar → Biçim panelinde **“Zaman kodu”** seçeneği eklendi. **“Tam”** mevcut biçimi korur: `00:03:56.660`. **“Kısa”** saat sıfırsa iki sıfırı atar: `03:56.660`; saat varsa `1:03:56.660` yazar. Seçim üç çıktıya (HTML/PDF, DOCX, UDF) uygulanır; deşifre tablosundaki başlangıç–bitiş aralığı aynı biçimi kullanır. Varsayılan “Tam”dır; mevcut dosyaların görünümü değişmez. Metin, veri ve hesaplar değişmez.
+
+- **Şema:** `REPORT_TIME_FORMATS`, `REPORT_TIME_FORMAT_LABEL`; `report.format.timeFormat`.
+- **Biçim:** `timecode(seconds, 'short')`; `tcRange` seçili biçimi kullanır.
+- **Test:** birim tam/kısa/saatli biçim ve normalize.
 
 ## v2.573 — Ses seviyesi ve hukuki dayanak metni sadeleşti
 

@@ -6168,6 +6168,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('compact korunur', S.normalizeReportFormat({ tableStyle: 'plain', density: 'compact' }).density, 'compact');
   eq('geçersiz stil → lines', S.normalizeReportFormat({ tableStyle: 'zzz' }).tableStyle, 'lines');
   eq('geçersiz yoğunluk → comfortable', S.normalizeReportFormat({ density: 'zzz' }).density, 'comfortable');
+  eq('yeni dosya zaman kodu full', nf.timeFormat, 'full');
+  eq('zaman kodu tam', T.timecode(236.66), '00:03:56.660');
+  eq('zaman kodu kısa', T.timecode(236.66, 'short'), '03:56.660');
+  eq('zaman kodu kısa saatli', T.timecode(3836.66, 'short'), '1:03:56.660');
+  eq('geçersiz zaman biçimi → full', S.normalizeReportFormat({ timeFormat: 'zzz' }).timeFormat, 'full');
 }
 
 

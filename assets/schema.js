@@ -1406,6 +1406,12 @@ export const REPORT_ORIENTATION_LABEL = { portrait: 'Dikey', landscape: 'Yatay' 
 // density: comfortable (rahat) · compact (sıkı). Ekran + yazdırma + DOCX'e
 // uygulanır; UDF tablo kenarlığı UYAP şablonundan gelir (UDF'e uygulanmaz).
 export const REPORT_TABLE_STYLES = ['grid', 'lines', 'plain'];
+// v2.574 — ZAMAN KODU BİÇİMİ (görsel; metin aynı kalır).
+export const REPORT_TIME_FORMATS = ['full', 'short'];
+export const REPORT_TIME_FORMAT_LABEL = {
+  full: 'Tam (00:03:56.660)',
+  short: 'Kısa (03:56.660)'
+};
 // v2.386 — KURUMSAL BELGE TASARIMI (yalnız GÖRSEL). Tablo görünümü
 // (nötr gri / mevcut koyu mavi). İçerik, durum ve hesaplar DEĞİŞMEZ.
 export const REPORT_TABLE_THEMES = ['neutral', 'classic'];
@@ -1436,7 +1442,8 @@ export function emptyReportFormat(over = {}) {
     // v2.372 — yeni dosya: yalnız yatay çizgi + rahat yoğunluk (Öneri A görünümü).
     tableStyle: 'lines',
     density: 'comfortable',
-    tableTheme: 'neutral'
+    tableTheme: 'neutral',
+    timeFormat: 'full'
   };
   return { ...base, ...over, marginsMm: { ...base.marginsMm, ...(over && over.marginsMm) } };
 }
@@ -1462,6 +1469,7 @@ export function normalizeReportFormat(src) {
     left: fmtClamp(m.left, REPORT_MARGIN_MIN_MM, REPORT_MARGIN_MAX_MM, base.marginsMm.left)
   };
   const orientation = REPORT_ORIENTATIONS.includes(src.orientation) ? src.orientation : base.orientation;
+  const timeFormat = REPORT_TIME_FORMATS.includes(src.timeFormat) ? src.timeFormat : base.timeFormat;
   // v2.372 — ESKİ dosyalarda bu alanlar YOKTUR; mevcut görünümü (tam çerçeve +
   // rahat) KORUMAK için tanımsızsa eski değere düşülür. Yeni dosya (emptyReportFormat)
   // 'lines' alır; geçersiz değer base'e döner.
@@ -1478,7 +1486,7 @@ export function normalizeReportFormat(src) {
         ? src.density
         : base.density;
   const tableTheme = REPORT_TABLE_THEMES.includes(src.tableTheme) ? src.tableTheme : base.tableTheme;
-  return { ...src, fontFamily, fontSizePt: size, marginsMm, orientation, tableStyle, density, tableTheme };
+  return { ...src, fontFamily, fontSizePt: size, marginsMm, orientation, tableStyle, density, tableTheme, timeFormat };
 }
 
 // ---- 5c. Teknik ortam alanları (v2.222) ----------------------------------

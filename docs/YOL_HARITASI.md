@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.573.**
+yazılır. **Güncel sürüm: v2.574.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.573):** **v2.517–v2.572** tamamlandı; **v2.573 Ses seviyesi ve hukuki dayanak sadeleşti** (2026-12-05):
+> **DURUM (mevcut v2.574):** **v2.517–v2.573** tamamlandı; **v2.574 Zaman kodu biçimi** (2026-12-05):
+> Tam/kısa zaman kodu seçimi üç çıktıya uygulanır.
+> **v2.573 Ses seviyesi ve hukuki dayanak sadeleşti** (2026-12-05):
 > Rapora giren kullanıcı talimatı çıktı; dayanak üç paragraf.
 > **v2.572 Dengeli rapor düzeni** (2026-12-05):
 > 15 bölümlük dengeli profil; köken/zarf/teslim/envanter kalır, teknik bölümler kapanır.
@@ -31,6 +33,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.574 — Zaman kodu biçimi seçilebilir (TAMAMLANDI)
+- **Ayar:** Rapor → Biçim → Zaman kodu: Tam / Kısa.
+- **Çıktı:** HTML, DOCX, UDF; deşifre aralığı aynı biçim.
+- **Test:** birim tam/kısa/saatli biçim.
 
 ## v2.573 — Ses seviyesi ve hukuki dayanak sadeleşti (TAMAMLANDI)
 - **Seviye:** `levelIntro` kısaldı; “bu bölüm kapatılabilir” talimatı rapordan çıktı.
