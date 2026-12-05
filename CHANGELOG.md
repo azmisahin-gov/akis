@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.577.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.578.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.578 — Üst yazı + rapor tek DOCX
+
+**KULLANICI NE GÖRECEK:** Rapor → ⋯ Diğer menüsüne **“Üst yazı + rapor (tek DOCX)”** eklendi. Üst yazı ile bütün rapor bölümlerini tek Word dosyasında birleştirir; araya sayfa kırılması koyar. Üst yazı kendi 12 pt/15 mm biçimini, rapor kendi biçimini korur. UYAP’a ayrı ek yükleme gerekiyorsa bu dosya yerine ayrı belge setini kullanın. UDF birleşik çıktısı bu sürümde yoktur.
+
+- **DOCX:** `docxCombinedXml`; üst yazı gövdesi + sayfa kırı + tam rapor gövdesi.
+- **Buton:** `downloadCombinedDocxBtn`.
+- **Test:** birleşik XML’de üst yazı, KÜNYE ve sayfa kırı.
 
 ## v2.577 — Tam rapor tek dosya
 

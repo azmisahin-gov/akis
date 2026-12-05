@@ -123,7 +123,7 @@ const EXPOSE = [
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT',
-  'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName',
+  'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
   'reportFormat', 'normalizeReportFormat', 'emptyReportFormat', 'REPORT_FONT_KEYS', 'REPORT_FONT_DOCX', 'REPORT_FONT_CSS', 'REPORT_ORIENTATIONS',
@@ -8503,6 +8503,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('tam rapor: arşiv boş', Object.values(full.report.archived || {}).some(Boolean), false);
   eq('tam rapor: ek listesi boş', full.letterAnnexes.length, 0);
   eq('tam rapor adı', T.fullReportFileName(cNo, 'udf').startsWith('Tam_Rapor_2026_214_E_'), true);
+  const combo = T.emptyCaseForTest({ id: 'cCombo', court: 'Antalya 4. Asliye Hukuk Mahkemesi', fileNo: '2026/214 E.', expertName: 'Örnek Bilirkişi', expert: { name: 'Örnek Bilirkişi' }, registryNo: 'R-1' });
+  const comboXml = T.docxCombinedXml(combo);
+  eq('birleşik DOCX üst yazı', comboXml.includes('ANTALYA 4. ASLİYE HUKUK MAHKEMESİ'), true);
+  eq('birleşik DOCX rapor', comboXml.includes('KÜNYE'), true);
+  eq('birleşik DOCX sayfa kırı', /w:br w:type="page"/.test(comboXml), true);
   const names = S.letterAnnexNumbering([
     { kind: 'report' },
     { kind: 'sections', sections: ['assignment'], label: 'Kapsam' },

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.577';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.577';
-import { HELP_HTML } from './help-content.js?v=2.577';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.577';
-import { COMMANDS, commandById } from './commands.js?v=2.577';
-import { createStorage } from './storage/index.js?v=2.577';
-import { createPlatform } from './platform/index.js?v=2.577';
-import { iconSvg } from './icons.js?v=2.577';
+} from './schema.js?v=2.578';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.578';
+import { HELP_HTML } from './help-content.js?v=2.578';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.578';
+import { COMMANDS, commandById } from './commands.js?v=2.578';
+import { createStorage } from './storage/index.js?v=2.578';
+import { createPlatform } from './platform/index.js?v=2.578';
+import { iconSvg } from './icons.js?v=2.578';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.577';
+const APP_VERSION = '2.578';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -24546,6 +24546,21 @@ function preInventoryDocxXml(c) {
   return docxWrapBody(out);
 }
 
+// v2.578 — ÜST YAZI + TAM RAPOR tek DOCX. İki gövde aynı yardımcılarla
+// üretilir; araya sayfa kırılması konur. Üst yazı kendi 12 pt/15 mm biçimini,
+// rapor kendi biçimini korur; birleşik belgenin sayfa ayarı raporundur.
+function docxBodyInner(xml) {
+  const m = String(xml || '').match(/<w:body>([\s\S]*)<\/w:body>/);
+  return (m ? m[1] : '').replace(/<w:sectPr[\s\S]*?<\/w:sectPr>\s*$/, '');
+}
+function docxCombinedXml(c) {
+  const lm = letterModel(c);
+  if (!lm.ready) throw new Error(`Üst yazı hazır değil: ${letterMissingRows(lm).map((r) => r.label).join(', ')} eksik.`);
+  const letterBody = docxBodyInner(docxLetterXml(c));
+  const reportBody = docxBodyInner(docxXml(fullReportCase(c)));
+  docxFormatInit(c); // birleşik belgenin sayfa ayarı rapor biçiminden
+  return docxWrapBody(letterBody + '<w:p><w:r><w:br w:type="page"/></w:r></w:p>' + reportBody);
+}
 function docxXml(c) {
   docxFormatInit(c);
   const on = (k) => reportSectionOn(c, k);
@@ -25060,6 +25075,7 @@ async function docxDocument(opts = {}) {
   const c = (opts && opts.case) || currentCase();
   const letterMode = !!(opts && opts.letter);
   const preInventoryMode = !!(opts && opts.preInventory);
+  const combinedMode = !!(opts && opts.combined);
   if (!window.JSZip) {
     throw new Error('DOCX oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edin.');
   }
@@ -25076,7 +25092,13 @@ async function docxDocument(opts = {}) {
       `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>`
     );
   const w = zip.folder('word');
-  const docXml = preInventoryMode ? preInventoryDocxXml(c) : letterMode ? docxLetterXml(c) : docxXml(c);
+  const docXml = combinedMode
+    ? docxCombinedXml(c)
+    : preInventoryMode
+      ? preInventoryDocxXml(c)
+      : letterMode
+        ? docxLetterXml(c)
+        : docxXml(c);
   // v2.385 — UDF'te olduğu gibi DOCX de yazılmadan ÖNCE doğrulanır. Bozuk
   // XML üretilirse dosya indirilmez; sessizce "açılamayan DOCX" oluşmaz.
   {
@@ -25232,6 +25254,13 @@ function fullReportFileName(c, ext) {
   const fileNo = safeName((c && c.fileNo) || 'Dosya');
   const reportNo = safeName(reportNoFor(c) || '');
   return `Tam_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.${ext}`;
+}
+async function makeCombinedDocx() {
+  const c = currentCase();
+  if (!c) return;
+  const fileNo = safeName((c && c.fileNo) || 'Dosya');
+  const reportNo = safeName(reportNoFor(c) || '');
+  await makeDocx({ case: c, combined: true, fileName: `UstYazi_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.docx` });
 }
 async function makeFullReport(ext) {
   const c = currentCase();
@@ -29619,6 +29648,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#downloadUdfBtn').addEventListener('click', guardExport(() => makeUdf()));
   $('#downloadFullUdfBtn')?.addEventListener('click', guardExport(() => makeFullReport('udf')));
   $('#downloadFullDocxBtn')?.addEventListener('click', guardExport(() => makeFullReport('docx')));
+  $('#downloadCombinedDocxBtn')?.addEventListener('click', guardExport(() => makeCombinedDocx()));
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
   $$('#reportDocs [data-report-doc]').forEach((b) =>
@@ -31871,6 +31901,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.578': {
+    title: 'Üst yazı + rapor tek DOCX',
+    body:
+      'Rapor → ⋯ Diğer menüsüne “Üst yazı + rapor (tek DOCX)” eklendi. Üst yazı ile bütün rapor bölümlerini tek Word dosyasında birleştirir; araya sayfa kırılması koyar. Üst yazı kendi 12 pt/15 mm biçimini, rapor kendi biçimini korur. UYAP’a ayrı ek yükleme gerekiyorsa bu dosya yerine ayrı belge setini kullanın. UDF birleşik çıktısı bu sürümde yoktur.'
+  },
   '2.577': {
     title: 'Tam rapor tek dosya',
     body:

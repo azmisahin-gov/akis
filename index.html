@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.577'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.578'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.577">
-  <link rel="stylesheet" href="assets/app.css?v=2.577">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.578">
+  <link rel="stylesheet" href="assets/app.css?v=2.578">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.577">
+  <link rel="stylesheet" href="assets/shell.css?v=2.578">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.577">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.578">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.577"></script>
+  <script type="module" src="assets/app.js?v=2.578"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -373,7 +373,7 @@
             </div>
             <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
               <span class="report-group-label">Çıktı</span>
-              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı" type="button">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="downloadFullUdfBtn" title="Tüm bölümleri (eklerde kalanlar dahil) tek UDF içinde indirir. Üst yazıyı içermez.">Tam rapor (tek UDF)</button><button type="button" class="button button-light button-small" id="downloadFullDocxBtn" title="Tüm bölümleri (eklerde kalanlar dahil) tek DOCX içinde indirir. Üst yazıyı içermez.">Tam rapor (tek DOCX)</button><button type="button" class="button button-light button-small" id="openTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)" type="button">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)" type="button">Word (.docx)</button></div></details></div>
+              <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="downloadUdfBtn" class="button button-primary" title="Bilirkişi Portalı için UDF indir (.udf) — birincil çıktı" type="button">UDF indir (.udf)</button><details class="report-more" id="reportMore" open><summary class="button button-light button-small" title="Diğer rapor işlemleri">⋯ Diğer</summary><div class="report-more-body"><button type="button" class="button button-light button-small" id="deliveryOpenBtn" title="Belgeler ve teslim: belge setini ZIP'le, UYAP alındısını ve imzalı UDF özetini kaydet">⤓ Belgeler / Teslim</button><button type="button" class="button button-light button-small" id="downloadFullUdfBtn" title="Tüm bölümleri (eklerde kalanlar dahil) tek UDF içinde indirir. Üst yazıyı içermez.">Tam rapor (tek UDF)</button><button type="button" class="button button-light button-small" id="downloadFullDocxBtn" title="Tüm bölümleri (eklerde kalanlar dahil) tek DOCX içinde indirir. Üst yazıyı içermez.">Tam rapor (tek DOCX)</button><button type="button" class="button button-light button-small" id="downloadCombinedDocxBtn" title="Üst yazı + tüm rapor bölümlerini tek DOCX içinde indirir. UYAP'a ayrı ek yükleme gerekiyorsa kullanmayın.">Üst yazı + rapor (tek DOCX)</button><button type="button" class="button button-light button-small" id="openTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button><button id="reportFullBtn" class="button button-light" title="Tam ekran önizleme (F)" type="button">⛶ Tam ekran</button><button id="downloadDocxBtn" class="button button-light" title="İsteğe bağlı Word kopyası (.docx)" type="button">Word (.docx)</button></div></details></div>
             </div>
           </div>
           <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterUdfBtn2" title="Üst yazıyı UDF olarak indir (ayrı dosya)">Üst yazı UDF (.udf)</button><button type="button" class="button button-light" id="letterDocxBtn2" title="Üst yazının isteğe bağlı Word kopyası">Word (.docx)</button><button type="button" class="button button-light" id="letterZipBtn2" title="Üst yazı + rapor + tüm belge ekleri TEK ZIP'te, her belge İKİ biçimde: UDF (UYAP) ve DOCX (Word kopyası). İçinde belgeler.json manifesti ve SHA256SUMS.txt var.">⤓ Tüm belgeler</button><button type="button" class="button button-light" id="letterPrintBtn2" title="Tarayıcı yazdırma penceresinde Hedef: PDF. Üst yazı kendi sayfa ayarını kullanır; rapor başlığı ve alt bilgisi basılmaz.">🖨 PDF</button></div>

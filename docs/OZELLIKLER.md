@@ -1,10 +1,16 @@
-# Özellikler (v2.577 — mevcut durum)
+# Özellikler (v2.578 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Üst yazı + rapor tek DOCX (v2.578)
+- **Yer:** Rapor → ⋯ Diğer → Üst yazı + rapor (tek DOCX).
+- **Kapsam:** Üst yazı + tam rapor; sayfa kırı; UDF birleşik yok.
+- **Sınır:** UYAP ayrı ek istiyorsa kullanılmaz.
+- **Test:** üst yazı, KÜNYE, sayfa kırı.
 
 ## Tam rapor tek dosya (v2.577)
 - **Yer:** Rapor → ⋯ Diğer → Tam rapor (tek UDF/DOCX).
