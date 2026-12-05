@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.581.**
+yazılır. **Güncel sürüm: v2.582.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.581):** **v2.517–v2.580** tamamlandı; **v2.581 UDF sayfalama + kapak alanı** (2026-12-05):
+> **DURUM (mevcut v2.582):** **v2.517–v2.581** tamamlandı; **v2.582 Uyarılar sayfayı itmiyor** (2026-12-05):
+> Çok uyarı tek satır özette; ayrıntı açılır.
+> **v2.581 UDF sayfalama + kapak alanı** (2026-12-05):
 > UDF boş page-break; birleşik raporda kapak alanları korunur.
 > **v2.580 Soru alanında odak korunuyor** (2026-12-05):
 > Soru listesi yeniden çizilse de alan/imleç korunur.
@@ -47,6 +49,10 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.582 — Uyarılar artık sayfayı itmiyor (TAMAMLANDI)
+- **UI:** Çok uyarı tek satır “N uyarı”; ayrıntı açılır.
+- **CSS:** `.warn-stack`.
 
 ## v2.581 — UDF sayfalama ve kapak alanı düzeltmesi (TAMAMLANDI)
 - **UDF:** `<page-break/>`; UYAP sayfalama.

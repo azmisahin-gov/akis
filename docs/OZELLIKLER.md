@@ -1,10 +1,15 @@
-# Özellikler (v2.581 — mevcut durum)
+# Özellikler (v2.582 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uyarılar artık sayfayı itmiyor (v2.582)
+- **Yer:** Deşifre ve kayıt detayı.
+- **Davranış:** Çok uyarı tek satır özette; açınca tümü.
+- **Sınır:** Hiçbir uyarı gizlenmez.
 
 ## UDF sayfalama ve kapak alanı düzeltmesi (v2.581)
 - **UDF:** Boş `<page-break/>`; paragraf sarmalı kaldırıldı.

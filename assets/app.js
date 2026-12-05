@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.581';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.581';
-import { HELP_HTML } from './help-content.js?v=2.581';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.581';
-import { COMMANDS, commandById } from './commands.js?v=2.581';
-import { createStorage } from './storage/index.js?v=2.581';
-import { createPlatform } from './platform/index.js?v=2.581';
-import { iconSvg } from './icons.js?v=2.581';
+} from './schema.js?v=2.582';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.582';
+import { HELP_HTML } from './help-content.js?v=2.582';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.582';
+import { COMMANDS, commandById } from './commands.js?v=2.582';
+import { createStorage } from './storage/index.js?v=2.582';
+import { createPlatform } from './platform/index.js?v=2.582';
+import { iconSvg } from './icons.js?v=2.582';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.581';
+const APP_VERSION = '2.582';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -5989,18 +5989,35 @@ function materialStatusLabel(m) {
   if (reviewed < segs.length) return `Kontrol sürüyor · %${Math.round((reviewed / segs.length) * 100)}`;
   return 'Kontrol tamam';
 }
+// v2.582 — Uyarı yığını: tek uyarı normal kutudur; birden çok uyarı tek
+// satırlık özette toplanır, ayrıntı açılınca görünür. Böylece deşifre ve
+// detay sayfası uyarılar yüzünden aşağı itilmez; hiçbir uyarı gizlenmez.
+function warnStackHtml(items) {
+  const list = (items || []).filter(Boolean);
+  if (!list.length) return '';
+  if (list.length === 1) return `<div class="warn-box">${list[0]}</div>`;
+  return (
+    `<details class="warn-box warn-stack"><summary><b>${list.length} uyarı</b> · ${list[0]}</summary>` +
+    `<ul>${list.slice(1).map((x) => `<li>${x}</li>`).join('')}</ul></details>`
+  );
+}
 function audioStatusZoneHtml(m) {
-  // Durum şeridi TEK satır: dosya + durum + kontrol + model + eylemler.
-  // Tekrar eden bilgiler (SHA-256, codec, köken, doğrulama, günlük) artık
-  // "Kayıt bilgileri" sekmesinde; burada ölü alan bırakılmaz.
   const segs = m.segments || [];
   const checked = segs.filter((s) => isReviewed(s)).length;
   const dup = m.duplicateOf ? ((currentCase() && currentCase().materials) || []).find((x) => x.id === m.duplicateOf) : null;
   const hiddenDups = ((currentCase() && currentCase().materials) || []).filter((x) => x && x.duplicateOf === m.id);
   const status = materialStatusLabel(m);
-  // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${((m.duplicates || []).length || hiddenDups.length) ? `<div class="warn-box">Aynı SHA-256 taşıyan dosya(lar): <b>${[...(m.duplicates || []).map((d) => d.name), ...hiddenDups.map((x) => x.name || x.fileName)].filter(Boolean).map((n) => esc(n)).join(', ')}</b>. Birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir. Bölümlü kopya varsa içeriği raporda tekrarlanmaz.</div>` : ''}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${dup ? `<div class="warn-box">Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.</div>` : ''}${isVideoMaterial(m) ? '<div class="warn-box">Video dosyası: yalnızca SES çözülür; görüntü incelenmez.</div>' : ''}${m.lastVerify && m.lastVerify.state === 'mismatch' ? `<div class="warn-box">Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.</div>` : ''}${m.lastVerify && m.lastVerify.state === 'unavailable' ? `<div class="warn-box">Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.</div>` : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}${m.hallucinationWarning ? `<div class="warn-box">${esc(m.hallucinationWarning)}</div>` : ''}${m.languageWarning ? `<div class="warn-box">${esc(m.languageWarning)}</div>` : ''}`;
+  const warnings = [];
+  if ((m.duplicates || []).length || hiddenDups.length)
+    warnings.push(`Aynı SHA-256 taşıyan dosya(lar): <b>${[...(m.duplicates || []).map((d) => d.name), ...hiddenDups.map((x) => x.name || x.fileName)].filter(Boolean).map((n) => esc(n)).join(', ')}</b>. Birebir aynı dosyadır; ayrı inceleme gerekmez, raporda listelenir. Bölümlü kopya varsa içeriği raporda tekrarlanmaz.`);
+  if (dup) warnings.push(`Bu dosya, <b>${esc(dup.name)}</b> ile aynı SHA-256 taşıyor; birebir aynı dosya. Mükerrer olarak işaretlendi ve raporda eşleşen kayıtla birlikte gösterilir.`);
+  if (isVideoMaterial(m)) warnings.push('Video dosyası: yalnızca SES çözülür; görüntü incelenmez.');
+  if (m.lastVerify && m.lastVerify.state === 'mismatch') warnings.push('Son SHA-256 doğrulaması FARKLI: dosya değişmiş olabilir. Ayrıntı "Kayıt bilgileri" sekmesinde.');
+  if (m.lastVerify && m.lastVerify.state === 'unavailable') warnings.push('Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.');
+  if (m.hallucinationWarning) warnings.push(esc(m.hallucinationWarning));
+  if (m.languageWarning) warnings.push(esc(m.languageWarning));
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${warnStackHtml(warnings)}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -31973,6 +31990,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.582': {
+    title: 'Uyarılar artık sayfayı itmiyor',
+    body:
+      'Deşifre ve kayıt detayında birden çok uyarı varsa artık tek satırlık “N uyarı” özeti görünür; ayrıntıyı açınca tüm uyarılar okunur. Tek uyarı eskisi gibi tam kutu olarak kalır. Hiçbir uyarı gizlenmez; yalnız dikey yer kaplaması azalır. Metin, veri ve çıktılar değişmez.'
+  },
   '2.581': {
     title: 'UDF sayfalama ve kapak alanı düzeltmesi',
     body:
