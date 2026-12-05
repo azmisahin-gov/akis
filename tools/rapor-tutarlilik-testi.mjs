@@ -3540,6 +3540,20 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`tutanak kapalı: başlık yok (${name})`, !out.includes('MATERYAL TESLİM VE İADE TUTANAĞI'), '');
     check(`tutanak kapalı: teslim başlığı yok (${name})`, !out.includes(REPORT_TEXT.physicalHandoverHeading), '');
   }
+  // v2.571 — üç tablo ayrı parça: iade kapatılınca teslim/materyal kalır.
+  const noReturn = S.normalizeCase({ ...c, report: { parts: { handoverRecord: { return: false } } } });
+  const HNR = htmlText(noReturn), UNR = await udfText(noReturn), DNR = await docxText(noReturn);
+  for (const [name, out] of [['HTML', HNR], ['UDF', UNR], ['DOCX', DNR]]) {
+    check(`teslim parçası: iade kapalı (${name})`, !out.includes(REPORT_TEXT.physicalReturnHeading), '');
+    check(`teslim parçası: teslim açık (${name})`, out.includes(REPORT_TEXT.physicalHandoverHeading), '');
+    check(`teslim parçası: materyal açık (${name})`, out.includes('SN-111'), '');
+  }
+  const noItems = S.normalizeCase({ ...c, report: { parts: { handoverRecord: { items: false } } } });
+  const HNI = htmlText(noItems), UNI = await udfText(noItems), DNI = await docxText(noItems);
+  for (const [name, out] of [['HTML', HNI], ['UDF', UNI], ['DOCX', DNI]]) {
+    check(`teslim parçası: materyal kapalı (${name})`, !out.includes(REPORT_TEXT.physicalItemsHeading), '');
+    check(`teslim parçası: teslim açık (${name})`, out.includes(REPORT_TEXT.physicalHandoverHeading), '');
+  }
 }
 // Senaryo 103 (v2.457): DOSYA TEKNİK ENVANTERİ — boş bölüm çizilmez,
 // tablo/ağaç, kapalı hâl, üç çıktı.

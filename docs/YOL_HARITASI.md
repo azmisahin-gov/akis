@@ -2,13 +2,15 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.570.**
+yazılır. **Güncel sürüm: v2.571.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
-> **DURUM (mevcut v2.570):** **v2.517–v2.569** tamamlandı; **v2.570 Envanterde takma ad birliği ve mükerrer parçası** (2026-12-05):
+> **DURUM (mevcut v2.571):** **v2.517–v2.570** tamamlandı; **v2.571 Teslim tutanağı üç ayrı parça** (2026-12-05):
+> Teslim / materyaller / iade tabloları ayrı aç/kapat; ayrı tutanak imza bloklarını korur.
+> **v2.570 Envanterde takma ad birliği ve mükerrer parçası** (2026-12-05):
 > Ses/video her yerde KAYIT-xx; mükerrer tablosu ayrı parça ve sütunlu.
 > **v2.569 Görevlendirme metni ve paragraflar** (2026-12-05):
 > Alt başlıkta “Görevlendirme” tekrarı kalktı; çok paragraflı metin üç çıktıda korunuyor; “Kapsam yorumu” → “Kapsam değerlendirmesi”.
@@ -25,6 +27,11 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/YOL_HARITASI_ARSIV.md` dosyasındadır.
 > Veri modeli **v3 veri şeması**dır; ayrıntı `ALAN_SISTEMI.md` ve `MIMARI.md`.
+
+## v2.571 — Teslim tutanağı üç ayrı parça (TAMAMLANDI)
+- **Parçalar:** Giriş / fizikî dosya teslimi / teslim alınan materyaller / fizikî dosya iadesi.
+- **Çıktı:** Üç tablo ayrı aç/kapat; ayrı tutanak imza/açma bloklarını korur.
+- **Test:** rapor senaryo 102 parça aç/kapat; birim parça sayısı 4.
 
 ## v2.570 — Envanterde takma ad birliği ve mükerrer parçası (TAMAMLANDI)
 - **Takma ad:** Envanter ağacı, dosya tablosu, incelenmeyen dosyalar ve mükerrer tablosu aynı kuralı kullanır.

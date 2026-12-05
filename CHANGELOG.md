@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.570.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.571.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.571 — Teslim tutanağı üç ayrı parça
+
+**KULLANICI NE GÖRECEK:** **“Materyal teslim ve iade tutanağı”** bölümü artık üç tabloyu ayrı yönetir: **“Fizikî dosya teslimi”**, **“Teslim alınan materyaller”** ve **“Fizikî dosya iadesi”**. Bölüm ayarlarında her tabloyu tek tek açıp kapatabilir, materyal tablosunun sütunlarını seçebilirsiniz. Bir tabloyu kapatmak diğerlerini etkilemez; veri silinmez. Ayrı teslim/iade tutanağı belgesi kendi imza ve açma bloklarını aynen korur. Diğer bölümler ve üç çıktı değişmez.
+
+- **Parçalar:** `REPORT_SECTION_PARTS.handoverRecord` → giriş / teslim / materyaller / iade.
+- **Çıktı:** HTML/DOCX/UDF aynı parça süzgecini kullanır; ayrı tutanak `__tutanakKind` yolunda eski bloklarını korur.
+- **Test:** rapor senaryo 102 parça aç/kapat; birim parça sayısı 4.
 
 ## v2.570 — Envanterde takma ad birliği ve mükerrer parçası
 

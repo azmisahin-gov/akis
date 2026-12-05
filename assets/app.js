@@ -182,21 +182,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.570';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.570';
-import { HELP_HTML } from './help-content.js?v=2.570';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.570';
-import { COMMANDS, commandById } from './commands.js?v=2.570';
-import { createStorage } from './storage/index.js?v=2.570';
-import { createPlatform } from './platform/index.js?v=2.570';
-import { iconSvg } from './icons.js?v=2.570';
+} from './schema.js?v=2.571';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.571';
+import { HELP_HTML } from './help-content.js?v=2.571';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.571';
+import { COMMANDS, commandById } from './commands.js?v=2.571';
+import { createStorage } from './storage/index.js?v=2.571';
+import { createPlatform } from './platform/index.js?v=2.571';
+import { iconSvg } from './icons.js?v=2.571';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.570';
+const APP_VERSION = '2.571';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -21017,6 +21017,100 @@ function physicalAnnexBlock(c) {
   // yazar (physicalReturnRows). Burada ikinci kez basılmaz.
   return { kind: 'blocks', blocks };
 }
+// v2.571 — TESLİM/İADE BÖLÜMÜ PARÇALARI: üç tablo ayrı açılıp kapatılır.
+// Veri kaynağı `physicalAnnexBlock` ile AYNI; yalnız parça süzgeci eklenir.
+function physicalAnnexPartHtml(c, key) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (!physicalFileActive(pf)) return key === 'intro' ? `<p class="paper-muted">${esc(REPORT_TEXT.physicalAnnexEmpty)}</p>` : '';
+  if (key === 'intro') return `<p>${esc(REPORT_TEXT.physicalIntro)}</p>`;
+  if (key === 'handover') {
+    let out =
+      `<p class="paper-muted"><b>${esc(REPORT_TEXT.physicalHandoverHeading)}</b></p>` +
+      paperTable({ headers: REPORT_TEXT.physicalHandoverHeaders, rows: physicalHandoverRows(c) });
+    if (pf.handover.indexDelivered === 'no')
+      out += `<p class="paper-muted">${esc(REPORT_TEXT.physicalNoIndexWarning)}</p>`;
+    return out;
+  }
+  if (key === 'items') {
+    const rows = physicalItemRows(c);
+    if (!rows.length) return `<p class="paper-muted">${esc(REPORT_TEXT.physicalNoItems)}</p>`;
+    const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, rows);
+    return (
+      `<p class="paper-muted"><b>${esc(REPORT_TEXT.physicalItemsHeading)}</b></p>` +
+      (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t))
+    );
+  }
+  if (key === 'return')
+    return (
+      `<p class="paper-muted"><b>${esc(REPORT_TEXT.physicalReturnHeading)}</b></p>` +
+      paperTable({ headers: REPORT_TEXT.physicalReturnHeaders, rows: physicalReturnRows(c) })
+    );
+  return '';
+}
+function physicalAnnexPartXml(c, key) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (!physicalFileActive(pf))
+    return key === 'intro' ? wP(REPORT_TEXT.physicalAnnexEmpty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '';
+  if (key === 'intro') return wP(REPORT_TEXT.physicalIntro, { keepLines: true });
+  if (key === 'handover') {
+    let out =
+      wP(REPORT_TEXT.physicalHandoverHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      wTable([REPORT_TEXT.physicalHandoverHeaders, ...physicalHandoverRows(c)], { header: true, widths: [3200, 5800], keepLast: true });
+    if (pf.handover.indexDelivered === 'no')
+      out += wP(REPORT_TEXT.physicalNoIndexWarning, { color: '74869A', size: 17, italic: true, keepLines: true });
+    return out;
+  }
+  if (key === 'items') {
+    const rows = physicalItemRows(c);
+    if (!rows.length) return wP(REPORT_TEXT.physicalNoItems, { color: '74869A', size: 17, italic: true, keepLines: true });
+    const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, rows);
+    return (
+      wP(REPORT_TEXT.physicalItemsHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      (t.empty ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17 }) : wTable([t.headers, ...t.rows], { header: true, widths: t.widths, keepLast: true }))
+    );
+  }
+  if (key === 'return')
+    return (
+      wP(REPORT_TEXT.physicalReturnHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
+      wTable([REPORT_TEXT.physicalReturnHeaders, ...physicalReturnRows(c)], { header: true, widths: [3200, 5800], keepLast: true })
+    );
+  return '';
+}
+function physicalAnnexPartUdf(c, key, el, H) {
+  const { paragraph, table } = H;
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (!physicalFileActive(pf)) {
+    if (key === 'intro') el.push(paragraph(REPORT_TEXT.physicalAnnexEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
+    return;
+  }
+  if (key === 'intro') {
+    el.push(paragraph(REPORT_TEXT.physicalIntro, { size: 10 }));
+    return;
+  }
+  if (key === 'handover') {
+    el.push(paragraph(REPORT_TEXT.physicalHandoverHeading, { size: 9, bold: true, after: 3 }));
+    el.push(table([REPORT_TEXT.physicalHandoverHeaders, ...physicalHandoverRows(c)], [170, 340], { header: true }));
+    if (pf.handover.indexDelivered === 'no')
+      el.push(paragraph(REPORT_TEXT.physicalNoIndexWarning, { size: 9, italic: true, color: 'muted', after: 7 }));
+    return;
+  }
+  if (key === 'items') {
+    const rows = physicalItemRows(c);
+    if (!rows.length) {
+      el.push(paragraph(REPORT_TEXT.physicalNoItems, { size: 9, italic: true, color: 'muted', after: 7 }));
+      return;
+    }
+    const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, rows);
+    el.push(paragraph(REPORT_TEXT.physicalItemsHeading, { size: 9, bold: true, after: 3 }));
+    if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+    else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    return;
+  }
+  if (key === 'return') {
+    el.push(paragraph(REPORT_TEXT.physicalReturnHeading, { size: 9, bold: true, after: 3 }));
+    el.push(table([REPORT_TEXT.physicalReturnHeaders, ...physicalReturnRows(c)], [170, 340], { header: true }));
+  }
+}
 // AYRI TUTANAK BELGESİ (v2.330): teslim alma ve iade için ayrı çıktı.
 // Raporun kendi üreticisini kullanır (kopya biçim yok); geçici kopyada yalnız
 // EK-1 açılır, kapak/içindekiler/imza/ek listesi kapatılır.
@@ -24022,8 +24116,23 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('levels'))}</h3>${P('intro') ? `<p>${esc(defaultTextFor('levelIntro'))}</p>` : ''}${body}</div>`;
     },
     handoverRecord: () => {
-      const P = (k) => reportPartOn(c, 'handoverRecord', k);
-      return `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${P('table') ? recordBlockHtml(c, 'handoverRecord') : ''}</div>`;
+      // Ayrı tutanak belgesi (v2.330): kendi bloklarını (açma/imza) korur.
+      if (c.__tutanakKind)
+        return `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${recordBlockHtml(c, 'handoverRecord')}</div>`;
+      // v2.571 — Üç tablo ayrı parça: teslim / materyaller / iade.
+      const headed = reportPartMode(c, 'handoverRecord') === 'headed';
+      const out = [];
+      for (const d of reportPartDefs(c, 'handoverRecord')) {
+        if (!reportPartOn(c, 'handoverRecord', d.key)) continue;
+        const block = physicalAnnexPartHtml(c, d.key);
+        if (!block) continue;
+        if (headed) {
+          const sub = reportPartSubNo(c, 'handoverRecord', d.key);
+          const title = reportPartLabel(c, 'handoverRecord', d.key, true) || d.label || d.key;
+          out.push(`<h4>${esc(sub ? sub + '. ' : '')}${esc(title)}</h4>${block}`);
+        } else out.push(block);
+      }
+      return `<div class="paper-section"><h3>${esc(H('handoverRecord'))}</h3>${out.join('')}</div>`;
     },
     fileInventory: () => fileInventoryHtml(c, H('fileInventory')),
     custodyLog: () => {
@@ -24801,8 +24910,22 @@ function docxXml(c) {
       );
     },
     handoverRecord: () => {
-      const P = (k) => reportPartOn(c, 'handoverRecord', k);
-      return headingXml(H('handoverRecord')) + (P('table') ? recordBlockXml(c, 'handoverRecord') : '');
+      // Ayrı tutanak belgesi (v2.330): kendi bloklarını (açma/imza) korur.
+      if (c.__tutanakKind) return headingXml(H('handoverRecord')) + recordBlockXml(c, 'handoverRecord');
+      // v2.571 — Üç tablo ayrı parça: teslim / materyaller / iade.
+      const headed = reportPartMode(c, 'handoverRecord') === 'headed';
+      let out = headingXml(H('handoverRecord'));
+      for (const d of reportPartDefs(c, 'handoverRecord')) {
+        if (!reportPartOn(c, 'handoverRecord', d.key)) continue;
+        const block = physicalAnnexPartXml(c, d.key);
+        if (!block) continue;
+        if (headed) {
+          const sub = reportPartSubNo(c, 'handoverRecord', d.key);
+          const title = reportPartLabel(c, 'handoverRecord', d.key, true) || d.label || d.key;
+          out += wP(`${sub ? sub + '. ' : ''}${title}`, { bold: true, size: 20, color: '385873', before: 80, after: 40, keep: true }) + block;
+        } else out += block;
+      }
+      return out;
     },
     fileInventory: () => fileInventoryXml(c, H('fileInventory')),
     custodyLog: () => {
@@ -25609,9 +25732,24 @@ async function udfDocument(opts = {}) {
       }
     },
     handoverRecord: () => {
-      const P = (k) => reportPartOn(c, 'handoverRecord', k);
+      // Ayrı tutanak belgesi (v2.330): kendi bloklarını (açma/imza) korur.
+      if (c.__tutanakKind) {
+        el.push(h(H('handoverRecord')));
+        recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
+        return;
+      }
+      // v2.571 — Üç tablo ayrı parça: teslim / materyaller / iade.
+      const headed = reportPartMode(c, 'handoverRecord') === 'headed';
       el.push(h(H('handoverRecord')));
-      if (P('table')) recordBlockUdf(c, 'handoverRecord', el, { paragraph, paragraphLines, table });
+      for (const d of reportPartDefs(c, 'handoverRecord')) {
+        if (!reportPartOn(c, 'handoverRecord', d.key)) continue;
+        if (headed) {
+          const sub = reportPartSubNo(c, 'handoverRecord', d.key);
+          const title = reportPartLabel(c, 'handoverRecord', d.key, true) || d.label || d.key;
+          el.push(paragraph(`${sub ? sub + '. ' : ''}${title}`, { size: 10, bold: true, color: 'mid', before: 4, after: 3 }));
+        }
+        physicalAnnexPartUdf(c, d.key, el, { paragraph, paragraphLines, table });
+      }
     },
     fileInventory: () => fileInventoryUdf(c, H('fileInventory'), el, { paragraph, paragraphLines, table, h }),
     custodyLog: () => {
@@ -31644,6 +31782,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.571': {
+    title: 'Teslim tutanağı üç ayrı parça',
+    body:
+      '“Materyal teslim ve iade tutanağı” bölümü artık üç tabloyu ayrı yönetir: “Fizikî dosya teslimi”, “Teslim alınan materyaller” ve “Fizikî dosya iadesi”. Bölüm ayarlarında her tabloyu tek tek açıp kapatabilir, materyal tablosunun sütunlarını seçebilirsiniz. Bir tabloyu kapatmak diğerlerini etkilemez; veri silinmez. Ayrı teslim/iade tutanağı belgesi kendi imza ve açma bloklarını aynen korur. Diğer bölümler ve üç çıktı değişmez.'
+  },
   '2.570': {
     title: 'Envanterde takma ad birliği',
     body:

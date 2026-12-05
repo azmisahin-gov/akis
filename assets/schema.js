@@ -1803,7 +1803,13 @@ export const REPORT_SECTION_PARTS = {
     { key: 'intro', label: 'Giriş' },
     { key: 'groups', label: 'Okuma blokları' }
   ],
-  handoverRecord: [{ key: 'table', label: 'Teslim tablosu', table: 'physicalItems' }]
+  // v2.571 — Üç tablo ayrı yönetilir: teslim, materyaller, iade.
+  handoverRecord: [
+    { key: 'intro', label: 'Giriş' },
+    { key: 'handover', label: 'Fizikî dosya teslimi' },
+    { key: 'items', label: 'Teslim alınan materyaller', table: 'physicalItems' },
+    { key: 'return', label: 'Fizikî dosya iadesi' }
+  ]
 };
 export const REPORT_PART_MODES = ['combined', 'headed'];
 export const REPORT_PART_MODE_LABEL = { combined: 'Birleşik', headed: 'Alt başlıklı' };

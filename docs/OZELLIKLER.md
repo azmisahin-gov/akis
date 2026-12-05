@@ -1,10 +1,16 @@
-# Özellikler (v2.570 — mevcut durum)
+# Özellikler (v2.571 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Teslim tutanağı üç ayrı parça (v2.571)
+- **Parçalar:** Giriş, fizikî dosya teslimi, teslim alınan materyaller, fizikî dosya iadesi.
+- **Yönetim:** Her tablo ayrı aç/kapat; materyal tablosunun sütunları seçilebilir.
+- **Ayrı tutanak:** Teslim/iade/zarf tutanağı belgesi kendi imza ve açma bloklarını korur.
+- **Test:** rapor senaryo 102 parça aç/kapat; birim parça sayısı 4.
 
 ## Envanterde takma ad birliği ve mükerrer parçası (v2.570)
 - **Takma ad:** Envanter ağacı, dosya tablosu, incelenmeyen dosyalar ve mükerrer tablosu aynı `KAYIT-xx` kuralını kullanır; ses dışı dosyalar özgün adıyla kalır.

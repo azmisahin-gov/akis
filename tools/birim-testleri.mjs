@@ -10478,7 +10478,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['limits', 4],
     ['tech', 3],
     ['readingText', 2],
-    ['handoverRecord', 1]
+    ['handoverRecord', 4]
   ]) {
     eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
   }
