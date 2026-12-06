@@ -1544,6 +1544,12 @@ export const REPORT_FONT_SIZE_DEFAULT = 11; // DOCX/UDF gövde tabanı 11 pt
  * saklar (`42.525 pt = 15 mm`). Biz mm tutup UDF'e punto yazıyoruz (v2.257).
  * Üç çıktı (UDF/DOCX/PDF) aynı 15 mm'yi kullanır. Panelden 10–50 mm ayarlanır.
  */
+// v2.648 — Kapak görünümü: klasik (ortalanmış) veya künye benzeri tablo.
+export const COVER_STYLES = ['classic', 'identity'];
+export const COVER_STYLE_LABEL = { classic: 'Klasik (ortalanmış)', identity: 'Künye görünümü (tablo)' };
+export function normalizeCoverStyle(v) {
+  return COVER_STYLES.includes(v) ? v : 'classic';
+}
 export function emptyReportFormat(over = {}) {
   const base = {
     fontFamily: 'times',
@@ -2002,6 +2008,12 @@ export const REPORT_SECTION_PARTS = {
     { key: 'inspectionDate', label: 'İnceleme tarihi' },
     { key: 'notes', label: 'Uyarı ve notlar' }
   ],
+  // v2.649 — Yöntem üç alt parça: her biri ayrı aç/kapat ve sıralanabilir.
+  method: [
+    { key: 'methodText', label: 'İnceleme yöntemi' },
+    { key: 'scientific', label: 'Bilimsel dayanak' },
+    { key: 'technical', label: 'Teknik dayanak' }
+  ],
   questions: [{ key: 'list', label: 'Soru listesi' }],
   answers: [
     { key: 'intro', label: 'Giriş' },
@@ -2397,6 +2409,8 @@ export function emptyCase(over = {}) {
       // Rapor biçimi (v2.238): sayfa · font · punto · yön. TEK KAYNAK; ekran,
       // yazdırma/PDF (@page), DOCX ve UDF bu değerleri okur.
       format: emptyReportFormat(),
+      // v2.648 — kapak görünümü (klasik / künye tablosu).
+      coverStyle: 'classic',
       // Üst/alt yazı (v2.646): üç köşe; sağ alt sayfa numarasıdır.
       chrome: emptyReportChrome(),
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
@@ -3930,6 +3944,7 @@ export function normalizeCase(src = {}) {
       tech: normalizeReportTech(report.tech),
       // Rapor biçimi (v2.238): eksik/bozuk güvenli varsayılana çekilir.
       format: normalizeReportFormat(report.format),
+      coverStyle: normalizeCoverStyle(report.coverStyle),
       chrome: normalizeReportChrome(report.chrome),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),

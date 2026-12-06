@@ -145,6 +145,9 @@ import {
   REPORT_CHROME_MODES,
   REPORT_CHROME_LABEL,
   normalizeReportChrome,
+  COVER_STYLES,
+  COVER_STYLE_LABEL,
+  normalizeCoverStyle,
   questionEvidenceRows,
   autoSpeakerPlan,
   bestSpeakerMatch,
@@ -194,21 +197,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.647';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.647';
-import { HELP_HTML } from './help-content.js?v=2.647';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.647';
-import { COMMANDS, commandById } from './commands.js?v=2.647';
-import { createStorage } from './storage/index.js?v=2.647';
-import { createPlatform } from './platform/index.js?v=2.647';
-import { iconSvg } from './icons.js?v=2.647';
+} from './schema.js?v=2.648';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.648';
+import { HELP_HTML } from './help-content.js?v=2.648';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.648';
+import { COMMANDS, commandById } from './commands.js?v=2.648';
+import { createStorage } from './storage/index.js?v=2.648';
+import { createPlatform } from './platform/index.js?v=2.648';
+import { iconSvg } from './icons.js?v=2.648';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.647';
+const APP_VERSION = '2.648';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3375,6 +3378,10 @@ function displayCourt(c) {
   const s = String((c && c.court) || '').trim();
   if (!s) return '';
   return c && c.reportType === 'kurum' ? s.toLocaleUpperCase('tr-TR') : s;
+}
+// v2.648 — Kapak görünümü (klasik / künye tablosu).
+function reportCoverStyle(c) {
+  return normalizeCoverStyle(c && c.report && c.report.coverStyle);
 }
 function reportCoverModel(c) {
   const spec = reportTypeSpec(c && c.reportType);
@@ -20782,6 +20789,17 @@ function renderReportSectionEditor(c) {
       reportSectionFieldsHtml(c, key) +
       `<p class="rse-note">Yazarken model güncellenir; alandan çıkınca önizleme tazelenir. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.</p>` +
       `</div></details>`;
+  } else if (key === 'cover') {
+    const st = reportCoverStyle(c);
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      `<label class="field"><span>Kapak görünümü</span><select data-cover-style>` +
+      COVER_STYLES.map(
+        (x) => `<option value="${x}"${st === x ? ' selected' : ''}>${esc(COVER_STYLE_LABEL[x] || x)}</option>`
+      ).join('') +
+      `</select></label>` +
+      `<p class="rse-note">Klasik: ortalanmış başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      `</div></details>`;
   } else if (key === 'signature') {
     const m = (c.report && c.report.signatureMethod) || '';
     const opt = (v, t) => `<option value="${v}"${m === v ? ' selected' : ''}>${t}</option>`;
@@ -23487,6 +23505,27 @@ function narrativeParagraphs(text) {
   const parts = /\n\s*\n/.test(s) ? s.split(/\n\s*\n/) : s.split(/\n/);
   return parts.map((x) => x.trim()).filter(Boolean);
 }
+// v2.649 — Yöntem metnini üç alt parçaya ayırır. Önek yoksa hepsi yöntem metni.
+function methodParagraphParts(c) {
+  const paras = narrativeParagraphs(c.methodText || defaultTextFor('methodText'));
+  const isSci = (p) => p.startsWith('Bilimsel dayanak:');
+  const isTech = (p) => p.startsWith('Teknik dayanak:');
+  return {
+    methodText: paras.filter((p) => !isSci(p) && !isTech(p)),
+    scientific: paras.filter(isSci),
+    technical: paras.filter(isTech)
+  };
+}
+// Parça sırası ve aç/kapat durumuna göre yöntem paragrafları.
+function methodPartsOrdered(c) {
+  const mp = methodParagraphParts(c);
+  const out = [];
+  for (const d of reportPartDefs(c, 'method')) {
+    if (!reportPartOn(c, 'method', d.key)) continue;
+    for (const p of mp[d.key] || []) out.push(p);
+  }
+  return out;
+}
 // Mahkemeye "uzman gerçekten kontrol etti mi?" sorusunun tek satırlık cevabı.
 // v2.477 — SIFIR SAYIM YOK: "0 tanesi belirsiz" gibi makine dili yerine yalnız
 // gerçekleşen durumlar yazılır. Otomatik çözümleme taslağı da ayrıca söylenir;
@@ -25599,8 +25638,6 @@ function renderReport() {
     cover: () => {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
-      // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
-      const rows = m.rows.map((r, i) => (P(m.rowKeys[i]) ? `<div>${esc(r[0])}: ${esc(r[1])}</div>` : '')).join('');
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
       const expert = expertLines.length ? `<div class="paper-cover-expert">${expertLines.map(esc).join('<br>')}</div>` : '';
       const court =
@@ -25608,6 +25645,25 @@ function renderReport() {
       const heading = P('heading')
         ? `<div class="paper-cover-kind">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
         : '';
+      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      if (reportCoverStyle(c) === 'identity') {
+        const rows = m.rows.filter((_, i) => P(m.rowKeys[i]));
+        const table = rows.length
+          ? `<table class="paper-table cover-fields"><tbody>${rows
+              .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
+              .join('')}</tbody></table>`
+          : '';
+        return (
+          `<div class="paper-section paper-cover paper-cover-identity">` +
+          court +
+          heading +
+          table +
+          expert +
+          `</div><div class="paper-page-break"></div>`
+        );
+      }
+      // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
+      const rows = m.rows.map((r, i) => (P(m.rowKeys[i]) ? `<div>${esc(r[0])}: ${esc(r[1])}</div>` : '')).join('');
       return (
         `<div class="paper-section paper-cover">` +
         court +
@@ -25770,7 +25826,7 @@ function renderReport() {
       return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${notes}</div>`;
     },
     method: () =>
-      `<div class="paper-section"><h3>${esc(H('method'))}</h3>${narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
+      `<div class="paper-section"><h3>${esc(H('method'))}</h3>${methodPartsOrdered(c).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
@@ -26379,6 +26435,18 @@ function docxXml(c) {
       let out = '';
       if (P('court') && m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
       if (P('heading')) out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
+      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      if (reportCoverStyle(c) === 'identity') {
+        const rows = [];
+        for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
+        if (rows.length) out += wTable(rows, { header: false, widths: [3000, 6000], shadeFirstCol: true, keepLast: true });
+        const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
+        if (expertLines.length) {
+          out += wP('', { after: 240 });
+          for (const line of expertLines) out += wP(line, { align: 'center', size: 22, after: 30 });
+        }
+        return out + pageBreakPara;
+      }
       for (let i = 0; i < m.rows.length; i++)
         if (P(m.rowKeys[i])) out += wP(`${m.rows[i][0]}: ${m.rows[i][1]}`, { align: 'center', size: 22, after: 50 });
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
@@ -26600,7 +26668,7 @@ function docxXml(c) {
     },
     method: () =>
       headingXml(H('method')) +
-      narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p, { align: 'both', firstLine: 709 })).join(''),
+      methodPartsOrdered(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join(''),
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
@@ -27382,6 +27450,19 @@ async function udfDocument(opts = {}) {
       const m = reportCoverModel(c);
       if (P('court') && m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
       if (P('heading')) el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
+      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      if (reportCoverStyle(c) === 'identity') {
+        const rows = [];
+        for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
+        if (rows.length) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true }));
+        const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
+        if (expertLines.length) {
+          el.push(paragraph('', { size: 11, after: 14 }));
+          for (const line of expertLines) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
+        }
+        el.push(pageBreak());
+        return;
+      }
       for (let i = 0; i < m.rows.length; i++)
         if (P(m.rowKeys[i])) el.push(paragraph(`${m.rows[i][0]}: ${m.rows[i][1]}`, { size: 11, align: 1, after: 4 }));
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
@@ -27569,7 +27650,7 @@ async function udfDocument(opts = {}) {
     },
     method: () => {
       el.push(h(H('method')));
-      el.push(narrativeLines(c.methodText || defaultTextFor('methodText'), { justify: true }));
+      for (const p of methodPartsOrdered(c)) el.push(paragraph(p, { justify: true }));
     },
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
@@ -32206,6 +32287,17 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   persist();
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
+  // v2.648 — kapak görünümü.
+  const cs = e.target.closest('[data-cover-style]');
+  if (cs) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.coverStyle = normalizeCoverStyle(cs.value);
+    persist();
+    renderReport();
+    return;
+  }
   // v2.643 — imza yöntemi (ıslak/e-imza).
   const sm = e.target.closest('[data-signature-method]');
   if (sm) {
@@ -34170,6 +34262,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.648': {
+    title: 'İkinci kapak görünümü',
+    body:
+      'Kapak bölümünde “Kapak görünümü” seçilir: Klasik (ortalanmış) veya Künye görünümü (tablo). Künye görünümü kapak alanlarını etiket/değer tablosu olarak basar; içerik aynıdır. Varsayılan klasik kalır.'
+  },
   '2.647': {
     title: 'Deşifre sütun dengesi',
     body:

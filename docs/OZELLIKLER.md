@@ -1,10 +1,15 @@
-# Özellikler (v2.647 — mevcut durum)
+# Özellikler (v2.648 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## İkinci kapak görünümü (v2.648)
+- **Seçim:** klasik (ortalanmış) veya künye görünümü (tablo).
+- **İçerik:** aynı kapak alanları; yalnız görünüm değişir.
+- **Üç çıktı:** HTML/DOCX/UDF aynı görünümü kullanır.
 
 ## Deşifre sütun dengesi (v2.647)
 - **Zaman:** içerik kadar dar; başlık “ZAMAN”.

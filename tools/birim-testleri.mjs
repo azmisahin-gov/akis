@@ -200,7 +200,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -11145,6 +11145,29 @@ console.log('\n[253] Üst/alt yazı özelleştirme (v2.646)');
     T.normalizeCaseForTest({ ...c, reportType: 'kurum', court: 'Örnek Kurum A.Ş.', report: { ...c.report, chrome: { topLeft: 'court' } } })
   );
   eq('kurum köşesi büyük harf', k.topLeft, 'ÖRNEK KURUM A.Ş.');
+}
+console.log('\n[254] Kapak görünümü (v2.648)');
+{
+  const S = __schemaMod;
+  eq('varsayılan klasik', S.normalizeCoverStyle(''), 'classic');
+  eq('künye görünümü', S.normalizeCoverStyle('identity'), 'identity');
+  eq('geçersiz klasik', S.normalizeCoverStyle('yok'), 'classic');
+  const c = T.normalizeCaseForTest({ id: 'c648', report: { coverStyle: 'identity' } });
+  eq('normalize korur', c.report.coverStyle, 'identity');
+}
+console.log('\n[255] Yöntem alt parçaları (v2.649)');
+{
+  const c = T.emptyCaseForTest({ id: 'm649' });
+  eq('bilimsel parça varsayılan açık', T.reportPartOn(c, 'method', 'scientific'), true);
+  const parts = T.methodPartsOrdered(c);
+  eq('üç parça', parts.length, 3);
+  const off = T.normalizeCaseForTest({
+    ...c,
+    report: { ...c.report, parts: { method: { scientific: false } } }
+  });
+  eq('bilimsel kapalı', T.methodPartsOrdered(off).some((p) => p.startsWith('Bilimsel dayanak:')), false);
+  eq('yöntem kalır', T.methodPartsOrdered(off).some((p) => p.startsWith('İnceleme yöntemi:')), true);
+  eq('teknik kalır', T.methodPartsOrdered(off).some((p) => p.startsWith('Teknik dayanak:')), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
