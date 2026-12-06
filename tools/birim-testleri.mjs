@@ -10573,8 +10573,15 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
   cold.report = { parts: { limits: { scope: true } } };
   const cn = T.normalizeCaseForTest(cold);
   eq('eski limits.scope yok sayılır', T.reportPartOn(cn, 'limits', 'scopeNote'), false);
-  cn.report.parts = { limits: { scopeNote: true } };
-  eq('scopeNote açılınca görünür', T.reportPartOn(cn, 'limits', 'scopeNote'), true);
+  // v2.636 — Eski dosyada `scopeNote:true` kayıtlı olsa bile BİR KEZ kapanır.
+  const cold2 = T.emptyCaseForTest({ id: 'cold2' });
+  cold2.report = { parts: { limits: { scopeNote: true } } };
+  const cn2 = T.normalizeCaseForTest(cold2);
+  eq('eski açık kapsam parçası bir kez kapatılır', T.reportPartOn(cn2, 'limits', 'scopeNote'), false);
+  eq('parça şeması işaretlendi', cn2.report.partsSchema, 2);
+  cn2.report.parts = { ...cn2.report.parts, limits: { ...cn2.report.parts.limits, scopeNote: true } };
+  const cn3 = T.normalizeCaseForTest(cn2);
+  eq('sonraki açma tercihi korunur', T.reportPartOn(cn3, 'limits', 'scopeNote'), true);
 }
 // [234] v2.552 — SADE ENVANTER: ana raporda 4 sütun; teknik veri korunur.
 console.log('\n[234] Sade envanter sütunları (v2.552)');

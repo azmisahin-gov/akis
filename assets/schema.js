@@ -1776,6 +1776,9 @@ export function dengeliReportSections() {
 // Kompozit bir bölümün içindeki parçalar tek tek açılıp kapanabilir. İki
 // gösterim: 'combined' (bugünkü: tek başlık altında etiketli paragraflar) ve
 // 'headed' (N.1, N.2… alt başlıkları). Varsayılan 'combined' → çıktı değişmez.
+// v2.636 — Parça tercihleri şema sürümü. İşaret yoksa eski dosyada
+// `limits.scopeNote` bir kez kapatılır (56.12 kapsam paragrafı tekrarı).
+export const REPORT_PARTS_SCHEMA = 2;
 export const REPORT_SECTION_PARTS = {
   assignment: [
     { key: 'assignmentInfo', label: '', headLabel: 'Görevlendirme' },
@@ -3778,7 +3781,15 @@ export function normalizeCase(src = {}) {
       // (annex) taşınır; boş "EKLER" listesi varsayılan olarak kapanır.
       sections: normalizeReportSections(sectionsSrc),
       // v2.556 — Bölüm parçaları (alt bölüm): parça aç/kapat, gösterim, başlık.
-      parts: normalizeReportParts(report.parts),
+      // v2.636 — TEK SEFERLİK GÖÇ: parça şeması işareti yoksa eski dosyada
+      // `limits.scopeNote` (Kapsam paragrafları) KAPATILIR; 56.12 kapsam
+      // paragrafı sınırlılıklar bölümünde tekrar etmez. Sonraki açma korunur.
+      parts: (() => {
+        const p = normalizeReportParts(report.parts);
+        if (Number(report.partsSchema) !== REPORT_PARTS_SCHEMA) p.limits.scopeNote = false;
+        return p;
+      })(),
+      partsSchema: REPORT_PARTS_SCHEMA,
       partMode: normalizeReportPartMode(report.partMode),
       partTitles: normalizeReportPartTitles(report.partTitles),
       partOrder: normalizeReportPartOrder(report.partOrder),

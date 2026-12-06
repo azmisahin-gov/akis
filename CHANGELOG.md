@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.635.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.636.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.636 — Eski dosyada açık kalmış kapsam parçası bir kez kapatılır
+
+**KULLANICI NE GÖRECEK:** “Anlaşılabilirlik ve teknik sınırlılıklar” bölümünün başında hâlâ “Bu rapor, 56.12 …” görüyorsanız nedeni dosyada bu parçanın **açık kayıtlı** olmasıydı. Yeni sürümde **parça şeması** işareti olmayan eski dosyalarda **Kapsam paragrafları bir kez kapatılır**; 56.12 tanımı bu bölümde tekrar etmez. Sonradan bilinçli olarak açarsanız tercihiniz korunur.
+
+- **Göç:** `report.partsSchema` yoksa `limits.scopeNote=false`; işaret yazılır (2). Bir daha sıfırlanmaz.
+- **Yeni dosyalar:** varsayılan kapalı (v2.634).
+- **Test:** eski açık parça → kapalı; sonraki açma → korunur. Birim 4008 → **4010**.
 
 ## v2.635 — 56.12 tam adı raporda tek yerde
 

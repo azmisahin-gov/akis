@@ -415,6 +415,7 @@ async function run() {
     await waitFor("document.body.dataset.view==='report'", 6000, 'Rapor görünümü');
     check('Rapor kapısı açık (gerekçe paneli yok)', (await ev("document.querySelectorAll('#reportPreview .view-gate-panel').length")) === 0);
     check('Rapor önizlemesi dolu', (await txt('#reportPreview')).length > 200);
+
     // v2.629 — Mükerrer tablosu: GRUP sütunu, birincil + kopya satırı, özet.
     const dupTbl = await ev(`(() => {
       const t=[...document.querySelectorAll('#reportPreview table')].find(x=>x.querySelector('th')?.textContent.trim()==='GRUP');

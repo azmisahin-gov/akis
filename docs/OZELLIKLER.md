@@ -1,4 +1,4 @@
-# Özellikler (v2.635 — mevcut durum)
+# Özellikler (v2.636 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Eski dosyada kapsam parçası göçü (v2.636)
+- **Tek seferlik göç:** `partsSchema` yoksa `limits.scopeNote` kapatılır.
+- **Sonraki tercih korunur:** bilinçli açma sıfırlanmaz.
+- **Sonuç:** 56.12 kapsam paragrafı sınırlılıklar bölümünde tekrar etmez.
 
 ## 56.12 tam adı tek yerde (v2.635)
 - **Tam ad:** “56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında” raporda **1 kez** (hukuki dayanak).
