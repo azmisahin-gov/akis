@@ -6,7 +6,7 @@
 > **SON DURUM (v2.624):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede. **v2.624:** rapor önizlemesinde yakınlaştırma (%75–%200; − / % / + / Sıfırla; klavye + / − / 0); yalnız ekran, yazdırma ve üç çıktı değişmez.
 > **Test (son):** **3961 birim + 597 şema**; akış **155/155**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
-> **Güvenli kopya:** `v2/623` = `7c1b20a`; **v2.624** yerel `main` ucunda (yayın sonrası `v2/624` oluşturulur).
+> **Güvenli kopya:** `v2/624` = `main` = `0c69452` (yayınlandı).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -30,8 +30,8 @@
 |---|---|
 | Sürüm | **v2.624** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3961 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **155/155**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
-| Git | yerel `main` = v2.624 commit'i; `origin/main` = `7c1b20a`; güvenli kopya `v2/623` = `7c1b20a` (v2.624 yayın bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.623**; yerel **2.624** yayın bekliyor |
+| Git | `main` = `origin/main` = `0c69452`; güvenli kopya `v2/624` aynı commit |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.624** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
