@@ -1894,9 +1894,11 @@ export const REPORT_SECTION_PARTS = {
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },
-    // v2.633 — 56.12 kapsam paragrafı atama/kapsam bölümünde var; burada
-    // varsayılan KAPALI (tekrar yok). İstenirse ayardan açılır.
-    { key: 'scope', label: 'Kapsam paragrafları', defaultOff: true },
+    // v2.633/v2.634 — 56.12 kapsam paragrafı atama/kapsam bölümünde var;
+    // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
+    // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar
+    // (kayıt göçü); istenirse ayardan açılır.
+    { key: 'scopeNote', label: 'Kapsam paragrafları', defaultOff: true },
     { key: 'text', label: 'Sınırlılık metni' },
     { key: 'measured', label: 'Ölçülen sınırlılıklar' }
   ],

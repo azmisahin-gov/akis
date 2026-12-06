@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.633';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.633';
-import { HELP_HTML } from './help-content.js?v=2.633';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.633';
-import { COMMANDS, commandById } from './commands.js?v=2.633';
-import { createStorage } from './storage/index.js?v=2.633';
-import { createPlatform } from './platform/index.js?v=2.633';
-import { iconSvg } from './icons.js?v=2.633';
+} from './schema.js?v=2.634';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.634';
+import { HELP_HTML } from './help-content.js?v=2.634';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.634';
+import { COMMANDS, commandById } from './commands.js?v=2.634';
+import { createStorage } from './storage/index.js?v=2.634';
+import { createPlatform } from './platform/index.js?v=2.634';
+import { iconSvg } from './icons.js?v=2.634';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.633';
+const APP_VERSION = '2.634';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25764,7 +25764,7 @@ function renderReport() {
       return (
         `<div class="paper-section"><h3>${esc(H('limits'))}</h3>` +
         (P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` : '') +
-        (P('scope') ? scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
+        (P('scopeNote') ? scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
         (P('text') ? limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
         (P('measured') && measLines.length
           ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
@@ -26591,7 +26591,7 @@ function docxXml(c) {
       return (
         headingXml(H('limits')) +
         (P('intro') ? wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) : '') +
-        (P('scope') ? scopeParagraphs(c).map((p) => wP(p)).join('') : '') +
+        (P('scopeNote') ? scopeParagraphs(c).map((p) => wP(p)).join('') : '') +
         (P('text') ? limitsParagraphs(c).map((p) => wP(p)).join('') : '') +
         (P('measured') && measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
@@ -27560,7 +27560,7 @@ async function udfDocument(opts = {}) {
       const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
       if (P('intro')) el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (P('scope')) for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
+      if (P('scopeNote')) for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
       if (P('text')) for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
       if (P('measured') && measLines.length) {
         el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
@@ -33928,6 +33928,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.634': {
+    title: 'Kapsam paragrafı tekrarı kalktı',
+    body:
+      '“Anlaşılabilirlik ve teknik sınırlılıklar” bölümündeki “Bu rapor 56.12 …” paragrafı yeni ve eski dosyalarda varsayılan olarak görünmez; aynı bilgi görevlendirme/kapsam ve hukuki dayanak bölümlerinde vardır. İsterseniz bölüm ayarından “Kapsam paragrafları”nı açabilirsiniz.'
+  },
   '2.633': {
     title: 'Sınırlılıklar sade dille',
     body:

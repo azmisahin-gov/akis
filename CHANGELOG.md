@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.633.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.634.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.634 — Eski dosyalarda 56.12 kapsam paragrafı kapanır
+
+**KULLANICI NE GÖRECEK:** “Anlaşılabilirlik ve teknik sınırlılıklar” bölümünün ilk paragrafı (“Bu rapor 56.12 … kapsamındadır”) **yeni ve eski dosyalarda artık varsayılan olarak görünmez**. Bu bilgi **Görevlendirme/Kapsam** ve **Hukuki ve yöntemsel dayanaklar** bölümlerinde zaten vardır; burada tekrar edilmez. İsteyen uzman bölüm ayarından **“Kapsam paragrafları”**nı açabilir.
+
+- **Kayıt göçü:** eski dosyada `parts.limits.scope:true` kayıtlı olsa bile yeni `scopeNote` anahtarı **kapalı** başlar; eski kayıt sessizce açık kalmaz.
+- **Tekrar analizi:** 56.12 ifadesi kalan yerlerde işlevlidir — görevlendirmede görüntü/resim uyuşmazlığı uyarısı, hukuki dayanakta alan tanımı, yöntemde 56.11 sınırı, kapsam dışı yazılarında mercie bildirim.
+- **Tek kaynak:** kapsam paragrafı `scopeParagraphs`ten gelir; üç çıktı aynı metni kullanır.
+- **Test:** birim 4002 → **4004**.
 
 ## v2.633 — Sınırlılıklar sade dilde; 56.12 tekrarı kaldırıldı
 

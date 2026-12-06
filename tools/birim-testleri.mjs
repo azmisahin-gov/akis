@@ -10549,6 +10549,15 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
   const c3 = mk(['approved', 'approved']);
   eq('sınırlılık yoksa taslak boş', T.limitationsDraftText(c3), '');
   eq('plainLanguageNote kaldırıldı', typeof T.plainLanguageNote, 'undefined');
+
+  // v2.634 — ESKİ DOSYA GÖÇÜ: `limits.scope:true` kayıtlı olsa bile yeni
+  // `scopeNote` KAPALI başlar (56.12 kapsam paragrafı bu bölümde tekrarlanmaz).
+  const cold = T.emptyCaseForTest({ id: 'cold' });
+  cold.report = { parts: { limits: { scope: true } } };
+  const cn = T.normalizeCaseForTest(cold);
+  eq('eski limits.scope yok sayılır', T.reportPartOn(cn, 'limits', 'scopeNote'), false);
+  cn.report.parts = { limits: { scopeNote: true } };
+  eq('scopeNote açılınca görünür', T.reportPartOn(cn, 'limits', 'scopeNote'), true);
 }
 // [234] v2.552 — SADE ENVANTER: ana raporda 4 sütun; teknik veri korunur.
 console.log('\n[234] Sade envanter sütunları (v2.552)');

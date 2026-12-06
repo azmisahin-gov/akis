@@ -1,4 +1,4 @@
-# Özellikler (v2.633 — mevcut durum)
+# Özellikler (v2.634 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Kapsam paragrafı tekrarı yok (v2.634)
+- **Sınırlılıklar bölümü:** 56.12 kapsam paragrafı varsayılan kapalı; istenirse açılır.
+- **Eski dosya göçü:** kayıtlı `limits.scope:true` yok sayılır, yeni `scopeNote` kapalı başlar.
+- **Kalan 56.12 ifadeleri işlevlidir:** görevlendirme uyuşmazlığı, hukuki dayanak, 56.11 sınırı, kapsam dışı yazıları.
 
 ## Sınırlılıklar sade dilde (v2.633)
 - **Yalnız sınırlılık:** anlaşılamayan söz, iki okuma, otomatik taslak, kırpılma, konuşmasız bölüm, kapsam boşluğu, 0 bayt, uzun/zaman sorunu.
