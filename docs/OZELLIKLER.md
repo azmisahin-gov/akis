@@ -1,4 +1,4 @@
-# Özellikler (v2.630 — mevcut durum)
+# Özellikler (v2.631 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Mükerrerler kontrolden tamamen çıktı (v2.631)
+- **Doğrulama özeti / iş yükü:** mükerrer bölümleri sayılmaz.
+- **Teslim kontrol listesi:** bölümlenmemiş/konuşmacısız maddeleri mükerreri saymaz.
+- **Konuşmacı kodu çakışması:** yalnız birincil kayıtlarda.
+- **Kontrol → İnceleme:** madde birincil kaydı açar.
+- **Mükerrer detayı:** “inceleme dışı, rapora girmez” uyarısı + “Birincil kayda git”.
 
 ## Mükerrer kayıtlar inceleme dışı (v2.630)
 - **Hazırlık:** yalnız birincil kayıt sayılır; mükerrerin yarım bölümü “Kontrol bekliyor” üretmez.

@@ -197,7 +197,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -7798,9 +7798,11 @@ console.log('[159] Depolama yazma/silme hatası görünür (v2.332)');
 
   // Uyarı bölümden bağımsız çizilmeli: renderMaterialDetail içinde çağrılır.
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  // v2.631 — Mükerrer uyarı bloğu araya girdi; pencere aynı işlevi kapsayacak
+  // şekilde genişletildi (uyarı yine kartın EN ÜSTÜNDE çizilir).
   eq(
     'materyal detayı kalıcı ses uyarısını çizer',
-    /async function renderMaterialDetail[\s\S]{0,1200}audioPersistWarningHtml/.test(js),
+    /async function renderMaterialDetail[\s\S]{0,2600}audioPersistWarningHtml/.test(js),
     true
   );
   eq(
@@ -9826,6 +9828,25 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   const rr3 = T.applyDuplicateCleanup(cm3);
   eq('korunan kayıt silinmez', cm3.materials.length, 2);
   eq('korunan sayısı', rr3.kept, 1);
+
+  // v2.631 — Doğrulama özeti, teslim kontrolü ve rota mükerrerleri saymaz.
+  const cv = T.emptyCaseForTest({ id: 'cv' });
+  const vp = mk('vp', 'a.wav', [
+    T.emptySegmentForTest({ id: 'v1', start: '00:00:00.000', end: '00:00:01.000', text: 'x', review: 'approved', speaker: 'A' })
+  ]);
+  const vd = mk('vd', 'b.wav');
+  vd.duplicateOf = 'vp';
+  vd.segments = [
+    T.emptySegmentForTest({ id: 'v2', start: '00:00:00.000', end: '00:00:01.000', text: 'x', review: 'pending', speaker: '' })
+  ];
+  cv.materials = [vp, vd];
+  eq('doğrulama özeti mükerreri saymaz', T.verificationSummary(cv).segmentCount, 1);
+  eq('iş yükü mükerreri saymaz', T.caseWorkload(cv).segmentCount, 1);
+  const dl = T.deliveryChecklistRows(cv);
+  eq('teslim kontrolü bölümlenmemiş saymaz', (dl.find((r) => r[0] === 'Bölümlenmemiş kayıt') || [])[1], 'Tamam');
+  eq('teslim kontrolü konuşmacı saymaz', (dl.find((r) => r[0] === 'Konuşmacı atanmamış bölüm') || [])[1], 'Tamam');
+  eq('rota mükerreri birincile çevirir', T.primaryMaterialFor(cv, 'vd').id, 'vp');
+  eq('rota birincili korur', T.primaryMaterialFor(cv, 'vp').id, 'vp');
 }
 
 console.log('\n[225] Kayıt kontrol rozeti (v2.526)');

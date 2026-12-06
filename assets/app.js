@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.630';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.630';
-import { HELP_HTML } from './help-content.js?v=2.630';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.630';
-import { COMMANDS, commandById } from './commands.js?v=2.630';
-import { createStorage } from './storage/index.js?v=2.630';
-import { createPlatform } from './platform/index.js?v=2.630';
-import { iconSvg } from './icons.js?v=2.630';
+} from './schema.js?v=2.631';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.631';
+import { HELP_HTML } from './help-content.js?v=2.631';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.631';
+import { COMMANDS, commandById } from './commands.js?v=2.631';
+import { createStorage } from './storage/index.js?v=2.631';
+import { createPlatform } from './platform/index.js?v=2.631';
+import { iconSvg } from './icons.js?v=2.631';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.630';
+const APP_VERSION = '2.631';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3530,7 +3530,8 @@ function formatWorkloadDuration(sec) {
   return `${m} dk ${s} sn`;
 }
 function caseWorkload(c) {
-  const mats = (c && c.materials) || [];
+  // v2.631 — Mükerrer kayıtlar iş yükü/doğrulama sayımına girmez.
+  const mats = ((c && c.materials) || []).filter((m) => !(m && m.duplicateOf));
   let audioSeconds = 0;
   let durKnown = false;
   let segmentCount = 0;
@@ -3694,7 +3695,8 @@ function verificationSummary(c) {
     coverageGaps: (w && w.flags && w.flags.coverageGaps) || 0
   };
   if (!base.hasData) return base;
-  for (const m of (c && c.materials) || []) {
+  const primaries = ((c && c.materials) || []).filter((m) => !(m && m.duplicateOf));
+  for (const m of primaries) {
     (m.segments || []).forEach((seg, index) => {
       const initial = String(seg && seg.asrText || '').trim();
       const final = String(seg && seg.text || '').trim();
@@ -3733,7 +3735,7 @@ function verificationSummary(c) {
   base.topEdited.sort((a, b) => b.changedWords - a.changedWords || a.index - b.index);
   base.topEdited = base.topEdited.slice(0, 5);
   base.terms = ((c && c.materials) || []).reduce((n, m) => n + materialTermIssues(m).length, 0);
-  base.speakerConflicts = speakerCodeIssues(c).length;
+  base.speakerConflicts = speakerCodeIssues({ ...(c || {}), materials: primaries }).length;
   return base;
 }
 function verificationSummaryHtml(c) {
@@ -6064,6 +6066,16 @@ function refreshAudioStatusZone(m) {
 // aşırı uzatıyordu. Artık üstte kompakt bir kayıt listesi, altta yalnızca
 // seçili kaydın tam detayı gösterilir. Böylece sayfa uzamaz ve uzman kayıtlar
 // arasında hızla geçebilir; rapor yine tek çalışma dosyasında bütün kalır.
+/** Bir kaydın inceleme karşılığı: mükerrerse BİRİNCİL kaydı döndürür.
+ *  v2.631 — Kontrol maddesinden İnceleme'ye geçince mükerrer kayıt açık
+ *  kalıyordu; kullanıcı onun %0 bölümlerini görüyordu. */
+function primaryMaterialFor(c, id) {
+  const mats = (c && c.materials) || [];
+  const m = mats.find((x) => x && x.id === id);
+  if (!m) return null;
+  if (!m.duplicateOf) return m;
+  return mats.find((x) => x && x.id === m.duplicateOf) || mats.find((x) => x && !x.duplicateOf) || null;
+}
 function activeMaterial() {
   const c = currentCase();
   if (!c) return null;
@@ -6563,6 +6575,22 @@ async function renderMaterialDetail() {
   card.innerHTML = materialCardHtml(m);
   wrap.innerHTML = '';
   wrap.appendChild(card);
+  // v2.631 — Mükerrer kayıt açıksa NE OLDUĞUNU söyle: bölümleri rapora girmez.
+  if (m.duplicateOf) {
+    const prim = (c.materials || []).find((x) => x && x.id === m.duplicateOf);
+    card.insertAdjacentHTML(
+      'afterbegin',
+      `<div class="notice-box dup-detail"><b>Mükerrer · inceleme dışı</b><p>Bu dosya <b>${esc(
+        prim ? uiRecordName(prim) : 'birincil kayıt'
+      )}</b> ile birebir aynıdır (aynı SHA-256). Bu kaydın bölümleri <b>rapora girmez</b>; inceleme birincil kayıtta yapılır.</p>` +
+        (prim ? `<button type="button" class="mini-button" data-goto-primary="${esc(prim.id)}">Birincil kayda git</button>` : '') +
+        `</div>`
+    );
+    card.querySelector('[data-goto-primary]')?.addEventListener('click', (e) => {
+      const id = e.currentTarget && e.currentTarget.dataset && e.currentTarget.dataset.gotoPrimary;
+      if (id) setActiveMaterial(id);
+    });
+  }
   const url = await attachObjectUrl(c, m);
   // KALICI SES DURUMU (v2.332): bellekte çalınabilen URL olsa bile ses
   // tarayıcı deposunda YOKSA söylenir. Bölümü olmayan kayıtta da görünür;
@@ -19702,6 +19730,10 @@ function readinessRoute(target, action) {
 }
 function applyReadinessRoute(route, filter) {
   if (!route) return;
+  // v2.631 — Mükerrer kayıt açıksa inceleme BİRİNCİL kayda geçer.
+  const cur = activeMaterial();
+  const primary = primaryMaterialFor(currentCase(), cur && cur.id);
+  if (primary && (!cur || primary.id !== cur.id)) setActiveMaterial(primary.id);
   if (filter) {
     const m = activeMaterial();
     if (m) {
@@ -22050,7 +22082,8 @@ function deliveryChecklistRows(c) {
   const badS = REPORT_TEXT.deliveryCheckStateMissing;
   const infoS = REPORT_TEXT.deliveryCheckStateInfo;
   const box = c && typeof c === 'object' ? c : {};
-  const materials = Array.isArray(box.materials) ? box.materials : [];
+  // v2.631 — Teslim kontrolü de mükerrer kayıtları saymaz (birincil esastır).
+  const materials = (Array.isArray(box.materials) ? box.materials : []).filter((m) => !(m && m.duplicateOf));
   const segs = materials.flatMap((m) => (m && Array.isArray(m.segments) ? m.segments : []));
   const txt = (v) => String(v == null ? '' : v).trim();
   const rows = [];
@@ -22075,7 +22108,7 @@ function deliveryChecklistRows(c) {
   );
   const noSpk = segs.filter((s) => !txt(s.speaker) || txt(s.speaker) === 'Belirtilmedi').length;
   add('Konuşmacı atanmamış bölüm', noSpk ? badS : okS, noSpk ? `${noSpk} bölüm` : 'Tüm bölümlerde konuşmacı atandı.');
-  const codeConf = speakerCodeIssues(box).reduce((n, i) => n + (i.speakerIds.length - 1), 0);
+  const codeConf = speakerCodeIssues({ ...box, materials }).reduce((n, i) => n + (i.speakerIds.length - 1), 0);
   add('Konuşmacı kodu çakışması', codeConf ? badS : okS, codeConf ? `${codeConf} çakışma` : 'Çakışma yok.');
   // KAPSAMA: süre bilinmiyorsa "Bilgi" — uydurma yüzde/boşluk yok.
   const covs = materials.map((m) => segmentCoverage((m && m.segments) || [], Number(m && m.duration) || 0)).filter((x) => x && x.ok);
@@ -33930,6 +33963,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.631': {
+    title: 'Mükerrerler kontrolden tamamen çıktı',
+    body:
+      'Doğrulama özeti, iş yükü ve teslim kontrol listesi artık mükerrer kayıtları saymaz; yalnız birincil kayıt esastır. Kontrol panelindeki bir maddeye tıklayınca İnceleme mükerrer kaydı değil birincil kaydı açar. Mükerrer kaydı açarsanız üstte “inceleme dışı, rapora girmez” uyarısı ve “Birincil kayda git” düğmesi görünür.'
+  },
   '2.630': {
     title: 'Mükerrer kayıtlar inceleme dışı',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.630.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.631.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.631 — Mükerrerler doğrulama ve kontrolden tamamen çıktı
+
+**KULLANICI NE GÖRECEK:** Mükerrer kayıtlar artık **hiçbir kontrol sayımına** girmez: Doğrulama özeti, teslim kontrol listesi ve rapor hazırlığı yalnız **birincil kaydı** sayar. Kontrol panelindeki bir maddeye tıklayınca İnceleme **mükerrer kaydı değil birincil kaydı** açar. Mükerrer bir kaydı açarsanız üstte açık uyarı görürsünüz: **“Mükerrer · inceleme dışı; bu kaydın bölümleri rapora girmez”** + **Birincil kayda git**.
+
+- **Doğrulama özeti / iş yükü:** mükerrer bölümleri sayılmaz.
+- **Teslim kontrol listesi (EK-5):** “bölümlenmemiş kayıt” ve “konuşmacı atanmamış” maddeleri mükerreri saymaz.
+- **Konuşmacı kodu çakışması:** yalnız birincil kayıtlarda aranır (kopyanın kodları sahte çakışma üretmez).
+- **Rota:** kontrol maddesinden İnceleme’ye geçiş birincil kayda yönlenir.
+- **Rapor:** mükerrer bölümleri gövdeye girmez (v2.629’dan beri).
+- **Test:** birim 3995 → **4001**.
 
 ## v2.630 — Mükerrer kayıtlar inceleme dışı; elle birleştirme
 
