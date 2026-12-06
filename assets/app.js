@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.629';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.629';
-import { HELP_HTML } from './help-content.js?v=2.629';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.629';
-import { COMMANDS, commandById } from './commands.js?v=2.629';
-import { createStorage } from './storage/index.js?v=2.629';
-import { createPlatform } from './platform/index.js?v=2.629';
-import { iconSvg } from './icons.js?v=2.629';
+} from './schema.js?v=2.630';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.630';
+import { HELP_HTML } from './help-content.js?v=2.630';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.630';
+import { COMMANDS, commandById } from './commands.js?v=2.630';
+import { createStorage } from './storage/index.js?v=2.630';
+import { createPlatform } from './platform/index.js?v=2.630';
+import { iconSvg } from './icons.js?v=2.630';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.629';
+const APP_VERSION = '2.630';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6006,6 +6006,8 @@ function materialStatus(m) {
   return STATUS_LABEL[raw] ? raw : MATERIAL_STATUS_LEGACY[raw] || 'pending';
 }
 function materialStatusLabel(m) {
+  // v2.630 — Mükerrer kayıt inceleme dışıdır; "Kontrol bekliyor" denmez.
+  if (m && m.duplicateOf) return 'Mükerrer · inceleme dışı';
   const st = materialStatus(m);
   // Çözümleme/aktarım arızaları kendi etiketini korur.
   if (st === 'error' || st === 'empty' || st === 'partial' || st === 'cancelled' || st === 'transcribing') {
@@ -6160,6 +6162,34 @@ function materialRowHtml(m, i) {
   </div>`;
 }
 // Yalnızca kayıt listesini çizer. Kaydırma konumu korunur.
+// Oturumluk: mükerrer kayıtlar listede görünsün mü? (Kayda yazılmaz.)
+let showDuplicateMaterials = false;
+async function cleanupDuplicates() {
+  const c = currentCase();
+  if (!c) return;
+  const plan = duplicateCleanupPlan(c);
+  if (!plan.length) {
+    showToast('Birleştirilecek mükerrer kayıt yok.');
+    return;
+  }
+  const counts = { remove: 0, move: 0, keep: 0 };
+  for (const p of plan) counts[p.action] += 1;
+  const parts = [];
+  if (counts.remove) parts.push(`${counts.remove} boş mükerrer kayıt kaldırılacak (adı korunur).`);
+  if (counts.move) parts.push(`${counts.move} mükerrer kaydın bölümleri birincile taşınacak.`);
+  if (counts.keep) parts.push(`${counts.keep} kayıt KORUNACAK (kendi bölümleri var).`);
+  const ok = await askConfirm(
+    'Mükerrerleri birleştir',
+    `${parts.join(' ')} Dosyalar silinmez; yalnız aynı SHA-256 taşıyan KAYITLAR birleştirilir. Devam edilsin mi?`
+  );
+  if (!ok) return;
+  snapshotForUndo('mükerrerler birleştirildi');
+  const r = applyDuplicateCleanup(c);
+  persist();
+  renderAudioList();
+  renderOverview();
+  showToast(`Mükerrer birleştirme: ${r.merged} kayıt birleştirildi, ${r.kept} kayıt korundu.`);
+}
 function renderMaterialList() {
   const c = currentCase();
   if (!c) return;
@@ -6173,6 +6203,9 @@ function renderMaterialList() {
   const allMats = c.materials || [];
   const mats = allMats.filter((m) => !(m && m.duplicateOf));
   const dupNames = duplicateFileNameList(c);
+  // v2.630 — Mükerrer kayıtlar varsayılan GİZLİ (inceleme dışı). İstenirse
+  // "Mükerrerleri göster" ile açılır; hiçbir kayıt silinmez.
+  const visibleMats = showDuplicateMaterials ? allMats : mats;
   $('#audioListLabel').textContent = `${mats.length} kayıt${dupNames.length ? ` · ${dupNames.length} mükerrer` : ''}`;
   const reviewStatus = $('#reviewStatus');
   if (reviewStatus) {
@@ -6189,9 +6222,16 @@ function renderMaterialList() {
   }
   activeMaterial();
   const notice = dupNames.length
-    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>${dupNames.length} dosya aynı SHA-256 taşıyor: ${dupNames.map((n) => esc(n)).join(', ')}. Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez, raporda GRUP altında listelenir. Hiçbir kayıt silinmez.</p></div>`
+    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>${dupNames.length} dosya aynı SHA-256 taşıyor: ${dupNames.map((n) => esc(n)).join(', ')}. Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez, raporda GRUP altında listelenir. Hiçbir kayıt otomatik silinmez.</p>` +
+      `<div class="dup-actions"><label class="dup-show"><input type="checkbox" id="showDuplicatesToggle"${showDuplicateMaterials ? ' checked' : ''}> Mükerrerleri göster</label>` +
+      `<button type="button" class="mini-button" data-dup-merge title="Boş mükerrer kayıtları birincile katar; bölümü olan kopyaları KORUR.">Mükerrerleri birleştir</button></div></div>`
     : '';
-  root.innerHTML = notice + allMats.map((m) => materialRowHtml(m, allMats.indexOf(m))).join('');
+  root.innerHTML = notice + visibleMats.map((m) => materialRowHtml(m, allMats.indexOf(m))).join('');
+  root.querySelector('#showDuplicatesToggle')?.addEventListener('change', (e) => {
+    showDuplicateMaterials = !!e.target.checked;
+    renderMaterialList();
+  });
+  root.querySelector('[data-dup-merge]')?.addEventListener('click', () => cleanupDuplicates());
   root.scrollTop = prev;
 }
 // Tek bir kayıt satırını yerinde tazeler (durum/ilerleme değişince).
@@ -15581,6 +15621,81 @@ function delilDuplicateOf(materials, hash) {
   const primaries = matches.filter((m) => !m.duplicateOf);
   return pickDuplicatePrimary(primaries.length ? primaries : matches);
 }
+/** v2.630 — Mükerrer TEMİZLİK PLANI (saf). Otomatik ÇALIŞMAZ; kullanıcı
+ *  "Mükerrerleri birleştir" dediğinde uygulanır.
+ *  - Boş kopya → kayıt kaldırılır (adı birincile yazılır).
+ *  - Birincil boş, kopyada bölüm var → bölümler birincile TAŞINIR, kopya kalkar.
+ *  - İkisinde de bölüm var → KORUNUR (veri kaybı yok; uzman karar verir). */
+function duplicateCleanupPlan(c) {
+  const mats = (c && c.materials) || [];
+  const groups = new Map();
+  for (const m of mats) {
+    const h = normalizeSha256(m && m.sha256);
+    if (!isSha256Hex(h)) continue;
+    if (!groups.has(h)) groups.set(h, []);
+    groups.get(h).push(m);
+  }
+  const plan = [];
+  for (const [hash, list] of groups) {
+    if (list.length < 2) continue;
+    const primary = pickDuplicatePrimary(list);
+    const primaryHas = ((primary.segments || []).length > 0) || ((primary.speakers || []).length > 0);
+    for (const m of list) {
+      if (m === primary) continue;
+      const has = ((m.segments || []).length > 0) || ((m.speakers || []).length > 0);
+      plan.push({
+        id: m.id,
+        name: String(m.name || m.fileName || ''),
+        hash,
+        primaryId: primary.id,
+        action: !has ? 'remove' : !primaryHas ? 'move' : 'keep'
+      });
+    }
+  }
+  return plan;
+}
+function applyDuplicateCleanup(c) {
+  const plan = duplicateCleanupPlan(c);
+  if (!plan.length) return { merged: 0, kept: 0 };
+  const byId = new Map(((c && c.materials) || []).map((m) => [m.id, m]));
+  const remove = new Set();
+  let merged = 0;
+  let kept = 0;
+  for (const step of plan) {
+    const m = byId.get(step.id);
+    const primary = byId.get(step.primaryId);
+    if (!m || !primary || remove.has(primary.id)) {
+      kept += 1;
+      continue;
+    }
+    if (step.action === 'keep') {
+      kept += 1;
+      continue;
+    }
+    if (step.action === 'move') {
+      primary.segments = m.segments || [];
+      primary.speakers = (m.speakers || []).length ? m.speakers : primary.speakers;
+      m.segments = [];
+      m.speakers = [];
+      logEvent(primary, 'Mükerrer kayıt birleştirildi', `${step.name || m.id} · aynı SHA-256; bölümler birincile taşındı`);
+    }
+    primary.duplicates = Array.isArray(primary.duplicates) ? primary.duplicates : [];
+    if (step.name && !primary.duplicates.some((d) => d && d.name === step.name && d.sha256 === step.hash)) {
+      primary.duplicates.push({
+        name: step.name,
+        path: '',
+        sha256: step.hash,
+        source: 'elle',
+        addedAt: m.addedAt || new Date().toISOString()
+      });
+      logEvent(primary, 'Mükerrer dosya', `${step.name} · aynı SHA-256; mükerrer kayıt birleştirildi`);
+    }
+    remove.add(m.id);
+    merged += 1;
+  }
+  if (remove.size) c.materials = (c.materials || []).filter((m) => !remove.has(m.id));
+  return { merged, kept };
+}
 /** Aynı içerikli dosya ADLARI (atlanan adlar + ayrı duran mükerrer kayıtlar).
  *  Listede ve rapor durumunda aynı sayı görünsün diye tek kaynak. */
 function duplicateFileNameList(c) {
@@ -19091,7 +19206,11 @@ function readinessSummary(r) {
 // "Hazır" bile DENETİM LİSTESİdir, onay değildir (detail bunu söyler).
 function reportRecordStatus(c) {
   const summary = readinessSummary(reportReadiness(c));
-  const segs = (c && Array.isArray(c.materials) ? c.materials : []).flatMap((m) => (m && m.segments) || []);
+  // v2.630 — Mükerrer kayıtlar İNCELEME DIŞIDIR: aynı sesin ikinci kopyasının
+  // yarım bölümleri "Kontrol bekliyor" üretmez. Birincil kayıt esastır.
+  const segs = (c && Array.isArray(c.materials) ? c.materials : [])
+    .filter((m) => !(m && m.duplicateOf))
+    .flatMap((m) => (m && m.segments) || []);
   const pending = pendingBreakdown(segs).pending;
   if (summary.blocking > 0) {
     return {
@@ -19121,7 +19240,10 @@ function reportRecordStatus(c) {
 }
 function reportReadiness(c) {
   const items = [];
-  const materials = c && Array.isArray(c.materials) ? c.materials : [];
+  // v2.630 — Mükerrer kayıt (duplicateOf) inceleme dışıdır: hazırlık sayımına,
+  // bekleyen bölüm sayısına ve rapora GİRMEZ. Aksi hâlde %100 tamamlanmış bir
+  // dosya, aynı sesin yarım kalmış kopyası yüzünden "Kontrol bekliyor" diyordu.
+  const materials = (c && Array.isArray(c.materials) ? c.materials : []).filter((m) => !(m && m.duplicateOf));
   const segs = materials.flatMap((m) => (m && Array.isArray(m.segments) ? m.segments : []));
   const txt = (v) => String(v == null ? '' : v).trim();
   const add = (key, label, count, target, detail, filter, action) => {
@@ -33808,6 +33930,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.630': {
+    title: 'Mükerrer kayıtlar inceleme dışı',
+    body:
+      'Aynı SHA-256 taşıyan ikinci kayıt artık “Kontrol bekliyor” sayılmaz; hazırlık yalnız birincil kaydı esas alır. Mükerrer kayıtlar listede varsayılan gizlidir; “Mükerrerleri göster” ile açılır. “Mükerrerleri birleştir” yalnız elle çalışır: boş kopya birincile katılır, bölümü olan kopya korunur. Hiçbir dosya silinmez; işlem geri alınabilir ve günlüğe yazılır.'
+  },
   '2.629': {
     title: 'Mükerrer kayıtlar GRUP tablosunda',
     body:

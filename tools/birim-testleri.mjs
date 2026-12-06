@@ -197,7 +197,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9781,6 +9781,51 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   eq('SHA sütunu kilitli', __schemaMod.REPORT_COLUMN_LOCKED.duplicates.includes('sha256'), true);
   eq('otomatik birleştirme kaldırıldı', typeof T.mergeDuplicateMaterials, 'undefined');
   eq('normalizeSha256 büyük harfi küçültür', __schemaMod.normalizeSha256('AA'.repeat(32)), 'aa'.repeat(32));
+
+  // v2.630 — Mükerrer kayıt inceleme dışıdır: yarım bölümü hazırlığı bozmaz.
+  const cr = T.emptyCaseForTest({ id: 'cr' });
+  const rp = mk('rp', 'r1.wav', [T.emptySegmentForTest({ id: 'r1', start: '00:00:00.000', end: '00:00:01.000', text: 'x', review: 'approved' })]);
+  const rd = mk('rd', 'r2.wav');
+  rd.duplicateOf = 'rp';
+  rd.segments = [T.emptySegmentForTest({ id: 'r2', start: '00:00:00.000', end: '00:00:01.000', text: 'x', review: 'pending' })];
+  cr.materials = [rp, rd];
+  eq('mükerrer bekleyen sayılmaz', T.reportReadiness(cr).items.some((i) => i.key === 'pending'), false);
+  eq('mükerrer etiketi', T.materialStatusLabel(rd), 'Mükerrer · inceleme dışı');
+  eq('birincil etiketi korunur', T.materialStatusLabel(rp), 'Kontrol tamam');
+
+  // v2.630 — Elle temizlik planı: boş → kaldır, taşı, koru.
+  eq('duplicateCleanupPlan tanımlı', typeof T.duplicateCleanupPlan, 'function');
+  const cc = T.emptyCaseForTest({ id: 'cc' });
+  const cp = mk('cp', 'a.wav', seg('c1'));
+  const ce = mk('ce', 'b.wav');
+  ce.duplicateOf = 'cp';
+  cc.materials = [cp, ce];
+  const plan1 = T.duplicateCleanupPlan(cc);
+  eq('boş kopya planı', plan1.length === 1 && plan1[0].action, 'remove');
+  const rr1 = T.applyDuplicateCleanup(cc);
+  eq('boş kopya birleştirildi', rr1.merged, 1);
+  eq('tek kayıt kaldı', cc.materials.length, 1);
+  eq('kopya adı korunur', cp.duplicates[0].name, 'b.wav');
+
+  const cm2 = T.emptyCaseForTest({ id: 'cm2' });
+  const e2 = mk('e2', 'a.wav');
+  const f2 = mk('f2', 'b.wav', seg('f1'));
+  f2.duplicateOf = 'e2';
+  cm2.materials = [e2, f2];
+  eq('boş birincile taşıma planı', T.duplicateCleanupPlan(cm2)[0].action, 'move');
+  const rr2 = T.applyDuplicateCleanup(cm2);
+  eq('taşıma birleşti', rr2.merged, 1);
+  eq('bölüm birincile geçti', (cm2.materials[0].segments || []).length, 1);
+
+  const cm3 = T.emptyCaseForTest({ id: 'cm3' });
+  const g1 = mk('g1', 'a.wav', seg('g1'));
+  const g2 = mk('g2', 'b.wav', seg('g2'));
+  g2.duplicateOf = 'g1';
+  cm3.materials = [g1, g2];
+  eq('iki tarafta bölüm → koru', T.duplicateCleanupPlan(cm3)[0].action, 'keep');
+  const rr3 = T.applyDuplicateCleanup(cm3);
+  eq('korunan kayıt silinmez', cm3.materials.length, 2);
+  eq('korunan sayısı', rr3.kept, 1);
 }
 
 console.log('\n[225] Kayıt kontrol rozeti (v2.526)');

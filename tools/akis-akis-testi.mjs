@@ -287,6 +287,15 @@ async function run() {
     await waitFor("/Aynı SHA-256/.test(document.querySelector('#audioList')?.innerText||'')", 10000, 'mükerrer bilgi kutusu');
     check('aynı dosya ikinci kayıt açmaz', (await ev("document.querySelectorAll('#audioList .material-chip').length")) === 1);
     check('mükerrer bilgisi görünür', /Aynı SHA-256/.test(await txt('#audioList')));
+    // v2.630 — Mükerrer kayıtlar varsayılan gizli; elle birleştirme var.
+    check('mükerrerleri göster anahtarı', await ev("!!document.querySelector('#showDuplicatesToggle')"));
+    check('mükerrerler varsayılan gizli', await ev("document.querySelector('#showDuplicatesToggle')?.checked === false"));
+    await click('#showDuplicatesToggle');
+    check('mükerrerleri göster açılır', await ev("document.querySelector('#showDuplicatesToggle')?.checked === true"));
+    await click('#showDuplicatesToggle');
+    check('mükerrer birleştir düğmesi', await ev("!!document.querySelector('[data-dup-merge]')"));
+    await click('[data-dup-merge]');
+    check('birleştirilecek kayıt yoksa söyler', /Birleştirilecek mükerrer kayıt yok/.test(await txt('.toast')));
     await shot('04b-mukerrer');
 
     // ---- 3. İnceleme -------------------------------------------------------
