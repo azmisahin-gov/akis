@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.637.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.638.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.638 — Zaman aralığı sütunu içeriğe göre genişler
+
+**KULLANICI NE GÖRECEK:** Deşifre tablosundaki **Zaman Aralığı** sütunu ile konuşmacı tablolarındaki **İlk duyulma – Son duyulma** sütunu artık içindeki en uzun zaman aralığına göre genişler. “00:00:00.000 – 00:00:06.000” eskiden 92 px'lik sütunda **beş satıra** bölünüyordu; artık geniş ekranda **tek satırda** okunur. Aynı oran **üç çıktıya** (ekran/yazdırma, Word, UDF) uygulanır. Veri, rapor metni ve sütun görünürlüğü değişmez; çok dar ekranda sütun yine sarabilir.
+
+- **Tek model:** `reportColumnWidthsFor` sütun ağırlığını satırdaki en uzun zaman metninden türetir; `REPORT_TIME_COLUMNS` hangi sütunların zaman olduğunu söyler. Diğer tabloların ağırlıkları ve `reportColumnWidths` (sabit model) aynı kalır.
+- **Ölçüm (Chromium, demo dosyası):** 1440 px'te zaman sütunu 92 → 244 px, 5 satır → **1 satır**; 1280 px'te **1 satır**; 1024 px'te 2 satır (başlangıç/bitiş ayrı; rastgele kırılma yok). Yazdırma A4 ve DOCX/UDF aynı oranı taşır.
+- **Test:** birim 4012 → **4020**.
 
 ## v2.637 — İsteğe bağlı kapsam paragrafı da 56.12 kodunu tekrarlamaz
 

@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.637.**
+yazılır. **Güncel sürüm: v2.638.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.638 Zaman sütunu içeriğe göre genişler** (2026-12-06):
+> Deşifre “Zaman Aralığı” ve konuşmacı “İlk duyulma – Son duyulma” sütunları en uzun zaman metnine göre genişler; 1440 px'te tek satır, üç çıktı aynı oran.
 > **v2.637 Kapsam paragrafı kodu tekrarlamaz** (2026-12-06):
 > İsteğe bağlı kapsam paragrafı yalnız kapsamı anlatır; 56.12 künye + hukuki dayanakta.
 > **v2.636 Eski dosya kapsam parçası** (2026-12-06):

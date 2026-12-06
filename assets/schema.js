@@ -1148,12 +1148,8 @@ export function reportColumnWeights(table, keys) {
   const w = REPORT_COLUMN_WEIGHTS[table] || {};
   return (Array.isArray(keys) ? keys : []).map((k) => (Number(w[k]) > 0 ? Number(w[k]) : 10));
 }
-/**
- * Ağırlıkları `total` birimine ölçekler (tam sayı, toplam = total).
- * HTML yüzde (100), DOCX twip (~10206), UDF columnSpans (510) için kullanılır.
- */
-export function reportColumnWidths(table, keys, total = 100) {
-  const w = reportColumnWeights(table, keys);
+/** Ağırlıkları `total` birimine ölçekler (tam sayı, toplam = total). */
+function scaleColumnWeights(w, total = 100) {
   const n = w.length;
   if (!n) return [];
   const sum = w.reduce((a, b) => a + b, 0) || n;
@@ -1169,6 +1165,56 @@ export function reportColumnWidths(table, keys, total = 100) {
     }
   }
   return out;
+}
+/**
+ * Ağırlıkları `total` birimine ölçekler (tam sayı, toplam = total).
+ * HTML yüzde (100), DOCX twip (~10206), UDF columnSpans (510) için kullanılır.
+ */
+export function reportColumnWidths(table, keys, total = 100) {
+  return scaleColumnWeights(reportColumnWeights(table, keys), total);
+}
+// v2.638 — ZAMAN SÜTUNU İÇERİK UYARLAMALI GENİŞLİK.
+// Sabit ağırlıkla "00:00:00.000 – 00:00:06.000" sütuna sığmıyor, 5 satıra
+// bölünüyordu. Ağırlık, sütundaki EN UZUN metinden türetilir; üç çıktı
+// (HTML/DOCX/UDF) aynı oranı kullandığı için tek düzeltme üçünü kapsar.
+// Oran, 9 pt tablo yazısında 510 pt metin genişliği için ölçüldü: 27 karakter
+// ≈ %31, 21 karakter ≈ %24. Alt sınır %12 (tek zaman damgası), üst sınır %40.
+export const REPORT_TIME_COLUMNS = {
+  segments: 'time',
+  materialSpeakers: 'span',
+  speakerDurations: 'span'
+};
+const TIME_COLUMN_RATIO_PER_CHAR = 0.0115;
+const TIME_COLUMN_MIN_RATIO = 0.12;
+const TIME_COLUMN_MAX_RATIO = 0.4;
+/**
+ * Tablo ağırlıkları; zaman sütunu varsa içerik uzunluğuna göre asgari
+ * genişlik verilir. Diğer sütun ağırlıkları DEĞİŞMEZ.
+ */
+export function reportContentWeights(table, keys, rows) {
+  const w = reportColumnWeights(table, keys);
+  const timeKey = REPORT_TIME_COLUMNS[table];
+  if (!timeKey) return w;
+  const ti = keys.indexOf(timeKey);
+  if (ti < 0 || !Array.isArray(rows) || !rows.length) return w;
+  let chars = 0;
+  for (const r of rows) {
+    const v = r && r[ti] != null ? String(r[ti]) : '';
+    if (v.length > chars) chars = v.length;
+  }
+  if (!chars) return w;
+  const others = w.reduce((a, v, i) => a + (i === ti ? 0 : v), 0);
+  if (!others) return w;
+  const ratio = Math.min(
+    TIME_COLUMN_MAX_RATIO,
+    Math.max(TIME_COLUMN_MIN_RATIO, chars * TIME_COLUMN_RATIO_PER_CHAR)
+  );
+  w[ti] = Math.max(w[ti], Math.ceil((others * ratio) / (1 - ratio)));
+  return w;
+}
+/** İçerik uyarlamalı genişlikler (zaman sütunları dâhil). */
+export function reportColumnWidthsFor(table, keys, rows, total = 100) {
+  return scaleColumnWeights(reportContentWeights(table, keys, rows), total);
 }
 /** Tüm sütunlar AÇIK. */
 export function emptyReportColumns(over = {}) {

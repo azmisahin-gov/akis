@@ -1,10 +1,16 @@
-# Özellikler (v2.637 — mevcut durum)
+# Özellikler (v2.638 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman sütunu içeriğe göre genişler (v2.638)
+- **Deşifre “Zaman Aralığı”:** en uzun zaman metnine göre genişler; 1440 px'te tek satır.
+- **Konuşmacı tabloları:** “İlk duyulma – Son duyulma” sütunu da içerik uyarlamalı.
+- **Üç çıktı:** ekran/yazdırma, DOCX ve UDF aynı oranı kullanır; veri değişmez.
+- **Dar ekran:** çok dar genişlikte sütun yine sarabilir (kırpma yok).
 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.

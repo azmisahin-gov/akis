@@ -151,7 +151,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -11012,6 +11012,55 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
   eq('parça tanımı var', T.reportPartDefs(T.normalizeCaseForTest({}), 'findings').some((x) => x.key === 'timeline'), true);
   const cOn = T.normalizeCaseForTest({ report: { parts: { findings: { timeline: true } } } });
   eq('açıkça açılınca açık', T.reportPartOn(cOn, 'findings', 'timeline'), true);
+}
+
+console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638)');
+{
+  const S = __schemaMod;
+  const keys = S.REPORT_COLUMN_TABLES.segments;
+  const ti = keys.indexOf('time');
+  const row = (t) => [t, 'S1', 'Kiracı', 'Metin', 'Onaylı', '—'];
+
+  // Tam biçim 27 karakter: tek satır için zaman sütunu en az %28 olmalı.
+  const full = S.reportColumnWidthsFor('segments', keys, [row('00:00:00.000 – 00:00:06.000')], 1000);
+  eq('tam biçim toplam 1000', full.reduce((a, b) => a + b, 0), 1000);
+  eq('tam biçim zaman sütunu ≥ %28', full[ti] >= 280, true);
+
+  // Kısa biçim 21 karakter: en az %22.
+  const short = S.reportColumnWidthsFor('segments', keys, [row('00:00.000 – 00:06.000')], 1000);
+  eq('kısa biçim zaman sütunu ≥ %22', short[ti] >= 220, true);
+
+  // Sabit model geriye dönük DEĞİŞMEZ.
+  const base = S.reportColumnWidths('segments', keys, 1000);
+  eq('sabit model zaman sütunu 118', base[ti], 118);
+
+  // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
+  const mkeys = S.REPORT_COLUMN_TABLES.materialSpeakers;
+  const mrow = ['S1', 'Kiracı', '1', '47,7 sn', '00:00:00.000 – 00:00:47.700', '—'];
+  const mw = S.reportColumnWidthsFor('materialSpeakers', mkeys, [mrow], 1000);
+  const mi = mkeys.indexOf('span');
+  eq('konuşmacı span ≥ %28', mw[mi] >= 280, true);
+
+  // Konuşmacı süreleri span sütunu.
+  const dkeys = S.REPORT_COLUMN_TABLES.speakerDurations;
+  const drow = ['S1', 'Kiracı', 'Kayıt', '1', '47,7 sn', '00:00:00.000 – 00:00:47.700'];
+  const dw = S.reportColumnWidthsFor('speakerDurations', dkeys, [drow], 1000);
+  eq('süre span ≥ %28', dw[dkeys.indexOf('span')] >= 280, true);
+
+  // Zaman sütunu olmayan tablo sabit modelle aynı kalır.
+  const ikeys = S.REPORT_COLUMN_TABLES.inventory;
+  eq(
+    'envanter değişmedi',
+    JSON.stringify(S.reportColumnWidthsFor('inventory', ikeys, [['a', 'b', 'c', 'd', 'e', 'f', 'g']], 1000)),
+    JSON.stringify(S.reportColumnWidths('inventory', ikeys, 1000))
+  );
+
+  // Satır yoksa sabit model.
+  eq(
+    'boş satır sabit model',
+    JSON.stringify(S.reportColumnWidthsFor('segments', keys, [], 1000)),
+    JSON.stringify(base)
+  );
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
