@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.646.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.647.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.647 — Deşifre sütun dengesi: zaman dar, ETİKET geniş
+
+**KULLANICI NE GÖRECEK:** Deşifre tablosunda **ZAMAN** sütunu (eski adı “Zaman Aralığı”) içerik kadar dar kalır; **ETİKET** sütununa daha fazla yer verilir. Böylece konuşmacı etiketi sıkışmaz, zaman sütunu gereksiz yer kaplamaz.
+
+- **Başlık:** `ZAMAN ARALIĞI → ZAMAN`.
+- **Ağırlıklar:** `speakerCode 7→6`, `speakerLabel 9→12`, `text 42→39`; zaman içerik uyarlamalı.
+- **Üç çıktı:** aynı ağırlık modeli (HTML/DOCX/UDF).
+- **Test:** birim 4048; tasarım testi güncellendi.
 
 ## v2.646 — Üst/alt yazı köşeleri özelleştirilebilir
 

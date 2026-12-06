@@ -3233,7 +3233,7 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   const schemaW = read('assets/schema.js');
   check(
     'kanıt tablosu sütunları dengeli (metin en ağır)',
-    /segments: \{ time: \d+, speakerCode: \d+, speakerLabel: \d+, text: 42,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
+    /segments: \{ time: \d+, speakerCode: \d+, speakerLabel: \d+, text: 39,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
   );
 }
 

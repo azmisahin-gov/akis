@@ -1052,7 +1052,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   ];
   c.report = { sections: { findings: true, speakers: false }, columns: { segments: { speaker: false, review: false, obs: false } } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('kanıt: zaman korunur', 'ZAMAN ARALIĞI', H, U, D);
+  checkShared('kanıt: zaman korunur', 'ZAMAN', H, U, D);
   checkShared('kanıt: metin korunur', 'ÇÖZÜMLENEN KONUŞMA', H, U, D);
   // v2.640 — Kısa başlıklar: KOD / ETİKET / DURUM. Yalnız KANIT TABLOSU
   // başlıkları aranır; başka bölümlerdeki aynı sözcük yanlış sonuç vermesin.
@@ -1069,7 +1069,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   c2.materials[0].segments = c.materials[0].segments;
   c2.report = { sections: { findings: true, speakers: false }, columns: { segments: { time: false, text: false } } };
   const H2 = htmlText(c2);
-  check('kilit: zaman yine basılır', H2.includes('ZAMAN ARALIĞI'));
+  check('kilit: zaman yine basılır', H2.includes('ZAMAN'));
   check('kilit: metin yine basılır', H2.includes('ÇÖZÜMLENEN KONUŞMA'));
 }
 
@@ -1502,7 +1502,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
 
 
 // Senaryo 41: soru dayanağı (v2.300). Bir soruya bölüm bağlanınca rapor
-// "Dayanak" satırı serbest notu + KAYIT · ZAMAN ARALIĞI · alıntıyı taşır ve
+// "Dayanak" satırı serbest notu + KAYIT · ZAMAN · alıntıyı taşır ve
 // üç çıktı (HTML/DOCX/UDF) aynı metni üretir (tek kaynak: questionBasisText).
 {
   console.log('\n[Senaryo 41] soru dayanağı: bölüm bağlama (v2.300)');

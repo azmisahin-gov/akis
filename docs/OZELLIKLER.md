@@ -1,10 +1,15 @@
-# Özellikler (v2.646 — mevcut durum)
+# Özellikler (v2.647 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre sütun dengesi (v2.647)
+- **Zaman:** içerik kadar dar; başlık “ZAMAN”.
+- **ETİKET:** daha geniş pay (speakerLabel 12).
+- **Metin:** 39; üç çıktı aynı modeli kullanır.
 
 ## Üst/alt yazı köşeleri özelleştirilebilir (v2.646)
 - **Köşeler:** sol üst, sağ üst, sol alt.
@@ -1634,7 +1639,7 @@ uzmanlık alanını gösterir.
 - **"Git" düğmeleri (v2.284):** perde/gömme işaretli bölüme giderken **Deşifre**
   sekmesine geçer, bölümü açar ve satıra odaklanır.
 - **Rapor sütunları: konuşmacı KODU ve ETİKETİ ayrı (v2.281):** kanıt tablosunda
-  `ZAMAN ARALIĞI · KOD · ETİKET · ÇÖZÜMLENEN KONUŞMA · DURUM · GÖZLEM`; konuşmacı tablolarında `KOD · ETİKET …`. "Rapor alanları"
+  `ZAMAN · KOD · ETİKET · ÇÖZÜMLENEN KONUŞMA · DURUM · GÖZLEM`; konuşmacı tablolarında `KOD · ETİKET …`. "Rapor alanları"
   panelinde **9 grup** (konuşmacı tablosu · konuşmacı süreleri · kayıt konuşmacı
   tablosu dâhil); her sütun tek tek açılıp kapanır, üç çıktıda da geçerlidir.
 - **Ses gömme (embedding) benzerliği (v2.279):** konuşmacı doğrulama modeli

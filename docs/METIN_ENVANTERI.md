@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.646 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.647 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -843,16 +843,6 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 
 > noise: arka plan gürültüsü; overlap: üst üste konuşma; inaudible: anlaşılmaz bölüm; music: müzik/ses efekti; phone: telefon görüşmesi; phoneRing: telefon zili / çalma sesi; noSpeech: sessizlik (konuşma yok); echo: yankı / oda akustiği; dropout: kesinti / kopukluk; notAudible: duyulmuyor (ses yok/kısık); distance: uzaktan/zayıf konuşma; distortion: bozuk ses / artefakt; foreignLanguage: dil değişimi (farklı dil/lehçe)
 
-**`segmentHeadersObs`**
-
-- **Belge/bölüm:** Rapor · Diğer uzun metinler
-- **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
-- **Tür:** otomatik açıklama
-- **Durum:** Aktif
-
-> ZAMAN ARALIĞI · KOD · ETİKET · ÇÖZÜMLENEN KONUŞMA · DURUM · GÖZLEM
-
 **`levelHeaders`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
@@ -1227,6 +1217,7 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `duplicatesHeading` | MÜKERRER / AYNI SHA-256 KAYITLARI |
 | `duplicatesHeaders` | GRUP · DOSYA · SHA-256 · DAYANAK |
 | `noSpeakerText` | Konuşmacı etiketi girilmemiştir. |
+| `segmentHeadersObs` | ZAMAN · KOD · ETİKET · ÇÖZÜMLENEN KONUŞMA · DURUM · GÖZLEM |
 | `originUnknown` | bilinmiyor |
 | `originEmpty` | — |
 | `fileTimeHeading` | Ortamdan gözlenen dosya zamanları (kayıt zamanı değildir) |

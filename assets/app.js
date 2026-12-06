@@ -194,21 +194,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.646';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.646';
-import { HELP_HTML } from './help-content.js?v=2.646';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.646';
-import { COMMANDS, commandById } from './commands.js?v=2.646';
-import { createStorage } from './storage/index.js?v=2.646';
-import { createPlatform } from './platform/index.js?v=2.646';
-import { iconSvg } from './icons.js?v=2.646';
+} from './schema.js?v=2.647';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.647';
+import { HELP_HTML } from './help-content.js?v=2.647';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.647';
+import { COMMANDS, commandById } from './commands.js?v=2.647';
+import { createStorage } from './storage/index.js?v=2.647';
+import { createPlatform } from './platform/index.js?v=2.647';
+import { iconSvg } from './icons.js?v=2.647';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.646';
+const APP_VERSION = '2.647';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -448,7 +448,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['ZAMAN ARALIĞI', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+  segmentHeadersObs: ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -34170,6 +34170,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.647': {
+    title: 'Deşifre sütun dengesi',
+    body:
+      'Deşifre tablosunda zaman sütunu içerik kadar dar kalır; konuşmacı ETİKET sütununa daha fazla yer verilir. Zaman başlığı “ZAMAN” olarak kısaldı. Üç çıktı aynı ağırlık modelini kullanır.'
+  },
   '2.646': {
     title: 'Üst/alt yazı köşeleri özelleştirilebilir',
     body:

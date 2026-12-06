@@ -6544,11 +6544,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const t = T.reportTableColumns(
     c,
     'segments',
-    ['ZAMAN ARALIĞI', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+    ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
     [['a', 'b', 'c', 'd', 'e', 'f']]
   );
   eq('başlık geçersiz kılınır', t.headers[3], 'KONUŞMA METNİ');
-  eq('diğer başlık varsayılan', t.headers[0], 'ZAMAN ARALIĞI');
+  eq('diğer başlık varsayılan', t.headers[0], 'ZAMAN');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('panelde başlık girişi var', /data-rcol-label-key/.test(js), true);
   eq('başlık normalize edilir', /normalizeReportLabels\(c\.report\.labels\)/.test(js), true);
@@ -11038,7 +11038,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
 
   // Sabit model geriye dönük DEĞİŞMEZ.
   const base = S.reportColumnWidths('segments', keys, 1000);
-  eq('sabit model zaman sütunu 118', base[ti], 118);
+  eq('sabit model zaman sütunu 119', base[ti], 119);
 
   // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
   const mkeys = S.REPORT_COLUMN_TABLES.materialSpeakers;

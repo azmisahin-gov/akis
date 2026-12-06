@@ -1026,7 +1026,7 @@ export const REPORT_COLUMN_LABELS = {
     extra: 'EK ÖLÇÜMLER'
   },
   segments: {
-    time: 'ZAMAN ARALIĞI',
+    time: 'ZAMAN',
     // v2.640 — Kısa başlıklar: "KONUŞMACI" üç sütunda yineleniyordu ve dar
     // sütunda ortadan kırılıyordu. Anlam aynı; kullanıcı panelden değiştirebilir.
     speakerCode: 'KOD',
@@ -1131,7 +1131,8 @@ export const REPORT_COLUMN_WEIGHTS = {
   origin: { name: 11, mediumType: 9, mediumLabel: 9, deliveredBy: 9, deliveredAt: 9, deliveryPlace: 10, recordingDevice: 12, recordingAt: 10 },
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
-  segments: { time: 10, speakerCode: 7, speakerLabel: 9, text: 42, review: 9, obs: 8 },
+  // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
+  segments: { time: 10, speakerCode: 6, speakerLabel: 12, text: 39, review: 9, obs: 8 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
