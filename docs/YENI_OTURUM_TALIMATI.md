@@ -122,6 +122,7 @@ Beklenen: **4033 birim + 597 şema** yeşil; akış **198/198**; `akis-denetimi 
 - **Kapsam paragrafı kodu tekrarlamaz (v2.637):** alan yalnız künye + hukuki dayanakta; kapsam cümlesi kapsamı anlatır.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 84 kontrol.
 - **Sabit önizleme (v2.645):** önizleme çubuğu üstte sabit; belge araçları menüsü kırpılmaz.
+- **Sabit önizleme (v2.645):** önizleme çubuğu üstte sabit; belge araçları menüsü kırpılmaz.
 - **Resmî yazışma düzeni (v2.644):** edilgen yöntem metni; iki yana yaslı + ilk satır girintili paragraflar.
 - **İmza yöntemi (v2.643):** ıslak/e-imza seçimi; e-imzada “e-imza ile imzalanmıştır” satırı; aç/kapat.
 - **İmza yöntemi (v2.643):** ıslak/e-imza seçimi; e-imzada “e-imza ile imzalanmıştır” satırı; aç/kapat.

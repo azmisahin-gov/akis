@@ -32,6 +32,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - **İskelet:** >900 px sabit; telefonda tek sütun (mevcut davranış).
 - **Test:** birim 4037 → **4039**.
 
+## v2.645 — Sabit önizleme çubuğu ve belge araçları menüsü
+
+**KULLANICI NE GÖRECEK:** Rapor önizlemesinin üstündeki **Sürekli/Sayfalı · yakınlaştırma · sayfa gezinme** çubuğu artık sayfayla birlikte kaymaz; üstte sabit kalır. **Belge araçları** menüsü, kayan iskeletin içinde kırpılıp ekran dışına taşmıyor; açılınca görünür alana göre konumlanır, kaydırınca kapanır. İskelet sütunu geniş ekranda sabit kalır; telefonda “Bölümler” düğmesiyle açılır.
+
+- **Önizleme çubuğu:** `position: sticky` (rapor sahnesi).
+- **Belge araçları:** `position: fixed` + görünür alan hesabı; menü kırpılmaz.
+- **İskelet:** >900 px sabit; telefonda tek sütun (mevcut davranış).
+- **Test:** birim 4037 → **4039**.
+
 ## v2.644 — Resmî yazışma dili ve paragraf düzeni
 
 **KULLANICI NE GÖRECEK:** Varsayılan **İnceleme yöntemi** metni artık edilgen ve resmî yazışma diline uygundur (“dinledim/oluşturdum” yerine “dinlenmiştir/oluşturulmuştur”). Yöntem, sınırlılık, sonuç ve cevap paragrafları **iki yana yaslı** ve **ilk satırı girintili** basılır. Ekran/yazdırma, Word ve UDF aynı düzeni kullanır (UDF’te yaslama; girinti UDF şemasında yoksa uygulanmaz).

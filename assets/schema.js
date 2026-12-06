@@ -1599,6 +1599,34 @@ export function normalizeReportFormat(src) {
   return { ...src, fontFamily, fontSizePt: size, marginsMm, orientation, tableStyle, density, tableTheme, timeFormat };
 }
 
+// ---- 5b-3. Üst/alt yazı (sayfa kenarı) özelleştirme (v2.646) --------------
+// Üç köşe kullanıcıya açıktır; sağ alt her zaman gerçek sayfa numarasıdır.
+export const REPORT_CHROME_CORNERS = ['topLeft', 'topRight', 'bottomLeft'];
+export const REPORT_CHROME_MODES = ['auto', 'off', 'text', 'heading', 'court', 'fileNo', 'reportNo', 'date'];
+export const REPORT_CHROME_LABEL = {
+  auto: 'Otomatik (mevcut)',
+  off: 'Kapalı',
+  text: 'Serbest metin',
+  heading: 'Rapor başlığı',
+  court: 'Mahkeme / kurum',
+  fileNo: 'Dosya no',
+  reportNo: 'Rapor no',
+  date: 'Rapor tarihi'
+};
+export function emptyReportChrome() {
+  return { topLeft: 'auto', topRight: 'auto', bottomLeft: 'auto', text: { topLeft: '', topRight: '', bottomLeft: '' } };
+}
+export function normalizeReportChrome(src) {
+  const base = emptyReportChrome();
+  if (!src || typeof src !== 'object') return base;
+  for (const k of REPORT_CHROME_CORNERS) {
+    if (REPORT_CHROME_MODES.includes(src[k])) base[k] = src[k];
+    const t = src.text && typeof src.text[k] === 'string' ? src.text[k] : '';
+    base.text[k] = String(t || '').slice(0, 200);
+  }
+  return base;
+}
+
 // ---- 5c. Teknik ortam alanları (v2.222) ----------------------------------
 // Bilirkişi elle doldurur; boşsa rapora "—" yazılır (uydurulmaz). Alanlar
 // rapor 4. bölümünü (teknik özellikler/inceleme ortamı) besler.
@@ -2368,6 +2396,8 @@ export function emptyCase(over = {}) {
       // Rapor biçimi (v2.238): sayfa · font · punto · yön. TEK KAYNAK; ekran,
       // yazdırma/PDF (@page), DOCX ve UDF bu değerleri okur.
       format: emptyReportFormat(),
+      // Üst/alt yazı (v2.646): üç köşe; sağ alt sayfa numarasıdır.
+      chrome: emptyReportChrome(),
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
       // Boşsa rapora SATIR BASILMAZ (uydurma "—" yok).
       impartiality: '',
@@ -3899,6 +3929,7 @@ export function normalizeCase(src = {}) {
       tech: normalizeReportTech(report.tech),
       // Rapor biçimi (v2.238): eksik/bozuk güvenli varsayılana çekilir.
       format: normalizeReportFormat(report.format),
+      chrome: normalizeReportChrome(report.chrome),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),
       // İmza yöntemi (v2.643): yalnız bilinen değerler; diğeri boş.

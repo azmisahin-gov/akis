@@ -141,6 +141,10 @@ import {
   REPORT_FONT_SIZE_MAX,
   emptyReportFormat,
   normalizeReportFormat,
+  REPORT_CHROME_CORNERS,
+  REPORT_CHROME_MODES,
+  REPORT_CHROME_LABEL,
+  normalizeReportChrome,
   questionEvidenceRows,
   autoSpeakerPlan,
   bestSpeakerMatch,
@@ -24015,6 +24019,14 @@ function renderReportFormat(c) {
   const tfOpts = REPORT_TIME_FORMATS.map(
     (k) => `<option value="${k}"${k === (f.timeFormat || 'full') ? ' selected' : ''}>${esc(REPORT_TIME_FORMAT_LABEL[k] || k)}</option>`
   ).join('');
+  const ch = normalizeReportChrome(c && c.report && c.report.chrome);
+  const chromeRow = (k, lab) =>
+    `<div class="report-tech">` +
+    `<label class="field rtech-field"><span>${lab}</span><select data-chrome-corner="${k}">${REPORT_CHROME_MODES.map(
+      (m) => `<option value="${m}"${ch[k] === m ? ' selected' : ''}>${esc(REPORT_CHROME_LABEL[m] || m)}</option>`
+    ).join('')}</select></label>` +
+    `<label class="field rtech-field"><span>Serbest metin</span><input data-chrome-text="${k}" value="${esc(ch.text[k] || '')}" maxlength="200" placeholder="Yalnız “Serbest metin” seçilince"></label>` +
+    `</div>`;
   const mx = (k, lab) =>
     `<label class="field rtech-field"><span>${lab} (mm)</span><input type="number" min="${REPORT_MARGIN_MIN_MM}" max="${REPORT_MARGIN_MAX_MM}" step="0.5" data-fmt-margin="${k}" value="${f.marginsMm[k]}"></label>`;
   host.innerHTML =
@@ -24041,7 +24053,12 @@ function renderReportFormat(c) {
     mx('right', 'Sağ') +
     mx('bottom', 'Alt') +
     mx('left', 'Sol') +
-    `</div>`;
+    `</div>` +
+    // v2.646 — Üst/alt yazı: üç köşe; sağ alt her zaman sayfa numarasıdır.
+    `<p class="merge-note"><b>Üst/alt yazı:</b> Sağ alt köşe her zaman gerçek sayfa numarasıdır. Diğer üç köşe için hazır veri (dosya no, rapor no, tarih, mahkeme/kurum, başlık) veya serbest metin seçin.</p>` +
+    chromeRow('topLeft', 'Sol üst') +
+    chromeRow('topRight', 'Sağ üst') +
+    chromeRow('bottomLeft', 'Sol alt');
 }
 // Biçim paneli değişikliğini modelden okuyup uygular; kâğıt/kilavuz tazelenir.
 function readReportFormatPanel(c) {
@@ -24072,6 +24089,15 @@ function readReportFormatPanel(c) {
     timeFormat: timeFormat ? timeFormat.value : undefined,
     marginsMm
   });
+  // v2.646 — üst/alt yazı köşeleri.
+  const chrome = normalizeReportChrome(c.report.chrome);
+  host.querySelectorAll('[data-chrome-corner]').forEach((el) => {
+    chrome[el.dataset.chromeCorner] = el.value;
+  });
+  host.querySelectorAll('[data-chrome-text]').forEach((el) => {
+    chrome.text[el.dataset.chromeText] = el.value;
+  });
+  c.report.chrome = normalizeReportChrome(chrome);
   applyReportFormat(c);
   applyReportFit();
   applyReportPageView();
@@ -28227,15 +28253,48 @@ function signatureMethodText(c) {
   const label = REPORT_TEXT.signatureMethodLabels[m];
   return label ? `${REPORT_TEXT.signatureMethodHeading}: ${label}` : '';
 }
-function reportChrome(c) {
-  const heading = reportTypeSpec(c && c.reportType).heading;
+// v2.646 — Üst/alt yazı köşesi: kullanıcı seçimi veya otomatik değer.
+function reportChromeValue(c, mode, text, auto, spec) {
   const no = reportNoFor(c);
   const rawDate = c && (c.reportDate || (c.report && c.report.date));
   const date = rawDate ? niceDate(rawDate) : '';
+  switch (mode) {
+    case 'off':
+      return '';
+    case 'text':
+      return String(text || '').trim();
+    case 'heading':
+      return (spec && spec.heading) || '';
+    case 'court':
+      return displayCourt(c);
+    case 'fileNo':
+      return c && String(c.fileNo || '').trim() ? `${(spec && spec.fileNo) || 'DOSYA NO'}: ${String(c.fileNo).trim()}` : '';
+    case 'reportNo':
+      return no ? `${REPORT_TEXT.chromeReportNoLabel}: ${no}` : '';
+    case 'date':
+      return date ? `${REPORT_TEXT.chromeReportDateLabel}: ${date}` : '';
+    default:
+      return auto;
+  }
+}
+function reportChrome(c) {
+  const spec = reportTypeSpec(c && c.reportType);
+  const heading = (spec && spec.heading) || '';
+  const no = reportNoFor(c);
+  const rawDate = c && (c.reportDate || (c.report && c.report.date));
+  const date = rawDate ? niceDate(rawDate) : '';
+  const ch = normalizeReportChrome(c && c.report && c.report.chrome);
+  const t = ch.text || {};
   return {
-    topLeft: heading,
-    topRight: no ? `${REPORT_TEXT.chromeReportNoLabel}: ${no}` : '',
-    bottomLeft: date ? `${REPORT_TEXT.chromeReportDateLabel}: ${date}` : ''
+    topLeft: reportChromeValue(c, ch.topLeft, t.topLeft, heading, spec),
+    topRight: reportChromeValue(c, ch.topRight, t.topRight, no ? `${REPORT_TEXT.chromeReportNoLabel}: ${no}` : '', spec),
+    bottomLeft: reportChromeValue(
+      c,
+      ch.bottomLeft,
+      t.bottomLeft,
+      date ? `${REPORT_TEXT.chromeReportDateLabel}: ${date}` : '',
+      spec
+    )
   };
 }
 // Ekranda görünen dosya adı. Dosya numarası varsa yalnız o; yoksa ad + kısa
@@ -34111,6 +34170,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.645': {
+    title: 'Sabit önizleme çubuğu ve belge araçları',
+    body:
+      'Rapor önizlemesinin üstündeki Sürekli/Sayfalı, yakınlaştırma ve sayfa gezinme çubuğu artık sayfayla birlikte kaymaz. Belge araçları menüsü kayan iskeletin içinde kırpılmaz; açılınca görünür alana konumlanır ve kaydırınca kapanır.'
+  },
   '2.645': {
     title: 'Sabit önizleme çubuğu ve belge araçları',
     body:

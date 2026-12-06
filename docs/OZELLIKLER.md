@@ -11,6 +11,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Belge araçları:** kayan iskelette kırpılmaz; görünür alana konumlanır.
 - **İskelet:** geniş ekranda sabit; telefonda “Bölümler” düğmesi.
 
+## Sabit önizleme çubuğu ve belge araçları (v2.645)
+- **Önizleme çubuğu:** sayfayla kaymaz; üstte sabit.
+- **Belge araçları:** kayan iskelette kırpılmaz; görünür alana konumlanır.
+- **İskelet:** geniş ekranda sabit; telefonda “Bölümler” düğmesi.
+
 ## Resmî yazışma dili ve paragraf düzeni (v2.644)
 - **Dil:** varsayılan/taslak metinler edilgen (“dinlenmiştir”, “oluşturulmuştur”).
 - **Düzen:** iki yana yaslı + 1,25 cm ilk satır girintisi.

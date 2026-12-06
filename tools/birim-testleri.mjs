@@ -11115,5 +11115,36 @@ console.log('\n[252] Sabit önizleme çubuğu + belge araçları (v2.645)');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('belge araçları görünür alana konumlanır', /reportTools[\s\S]{0,1200}position = 'fixed'/.test(js), true);
 }
+console.log('\n[253] Üst/alt yazı özelleştirme (v2.646)');
+{
+  const S = __schemaMod;
+  const c = T.normalizeCaseForTest({
+    id: 'c646', reportType: 'hukuk', court: 'Antalya 4. Asliye Hukuk Mahkemesi',
+    fileNo: '2026/1', expertName: 'A', reportDate: '2026-02-01', report: { no: 'R-1' }
+  });
+  const auto = T.reportChrome(c);
+  eq('otomatik sol üst başlık', auto.topLeft, 'BİLİRKİŞİ RAPORU');
+  eq('otomatik sağ üst rapor no', /RAPOR NO: R-1/.test(auto.topRight), true);
+  eq('otomatik sol alt tarih', /RAPOR TARİHİ:/.test(auto.bottomLeft), true);
+  const fileNo = T.reportChrome(
+    T.normalizeCaseForTest({ ...c, report: { ...c.report, chrome: { topRight: 'fileNo' } } })
+  );
+  eq('sağ üst dosya no', fileNo.topRight, 'DOSYA NO: 2026/1');
+  const text = T.reportChrome(
+    T.normalizeCaseForTest({ ...c, report: { ...c.report, chrome: { topLeft: 'text', text: { topLeft: 'ÖZEL BAŞLIK' } } } })
+  );
+  eq('sol üst serbest metin', text.topLeft, 'ÖZEL BAŞLIK');
+  const off = T.reportChrome(
+    T.normalizeCaseForTest({ ...c, report: { ...c.report, chrome: { bottomLeft: 'off' } } })
+  );
+  eq('sol alt kapalı', off.bottomLeft, '');
+  const bad = S.normalizeReportChrome({ topLeft: 'yok', text: { topLeft: 'x' } });
+  eq('geçersiz mod otomatiğe döner', bad.topLeft, 'auto');
+  eq('metin korunur', bad.text.topLeft, 'x');
+  const k = T.reportChrome(
+    T.normalizeCaseForTest({ ...c, reportType: 'kurum', court: 'Örnek Kurum A.Ş.', report: { ...c.report, chrome: { topLeft: 'court' } } })
+  );
+  eq('kurum köşesi büyük harf', k.topLeft, 'ÖRNEK KURUM A.Ş.');
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

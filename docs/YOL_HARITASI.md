@@ -11,6 +11,9 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 > **v2.645 Sabit önizleme çubuğu + belge araçları** (2026-12-06):
 > Önizleme çubuğu üstte sabit; belge araçları menüsü kırpılmaz.
 
+> **v2.645 Sabit önizleme çubuğu + belge araçları** (2026-12-06):
+> Önizleme çubuğu üstte sabit; belge araçları menüsü kırpılmaz.
+
 > **v2.644 Resmî yazışma dili ve paragraf düzeni** (2026-12-06):
 > Edilgen yöntem metni; iki yana yaslı + ilk satır girintili paragraflar (HTML/DOCX/UDF).
 
