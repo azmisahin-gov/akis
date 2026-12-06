@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.643.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.645.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.645 — Sabit önizleme çubuğu ve belge araçları menüsü
+
+**KULLANICI NE GÖRECEK:** Rapor önizlemesinin üstündeki **Sürekli/Sayfalı · yakınlaştırma · sayfa gezinme** çubuğu artık sayfayla birlikte kaymaz; üstte sabit kalır. **Belge araçları** menüsü, kayan iskeletin içinde kırpılıp ekran dışına taşmıyor; açılınca görünür alana göre konumlanır, kaydırınca kapanır. İskelet sütunu geniş ekranda sabit kalır; telefonda “Bölümler” düğmesiyle açılır.
+
+- **Önizleme çubuğu:** `position: sticky` (rapor sahnesi).
+- **Belge araçları:** `position: fixed` + görünür alan hesabı; menü kırpılmaz.
+- **İskelet:** >900 px sabit; telefonda tek sütun (mevcut davranış).
+- **Test:** birim 4037 → **4039**.
+
+## v2.644 — Resmî yazışma dili ve paragraf düzeni
+
+**KULLANICI NE GÖRECEK:** Varsayılan **İnceleme yöntemi** metni artık edilgen ve resmî yazışma diline uygundur (“dinledim/oluşturdum” yerine “dinlenmiştir/oluşturulmuştur”). Yöntem, sınırlılık, sonuç ve cevap paragrafları **iki yana yaslı** ve **ilk satırı girintili** basılır. Ekran/yazdırma, Word ve UDF aynı düzeni kullanır (UDF’te yaslama; girinti UDF şemasında yoksa uygulanmaz).
+
+- **Dil:** birinci tekil şahıs varsayılan/taslaklardan kaldırıldı; eski varsayılan metinler yeni metne göç eder.
+- **HTML/yazdırma:** `text-align: justify; text-indent: 1.25cm`; not satırları girintisiz.
+- **DOCX:** `w:jc both` + `w:ind firstLine="709"` (1,25 cm).
+- **UDF:** `Alignment="3"` (iki yana yaslı).
+- **Test:** birim 4033 → **4037**.
+
+## v2.643 — İmza yöntemi: ıslak / e-imza
+
+**KULLANICI NE GÖRECEK:** İmza ve alt bilgi bölümünde **İmza yöntemi** seçilir: **Belirtilmedi / Islak imza / E-imza (elektronik)**. E-imza seçilirse imza bloğuna **“İMZA YÖNTEMİ: E-imza (elektronik) — e-imza ile imzalanmıştır”** satırı eklenir. Satır, bölüm ayarlarından ayrıca kapatılabilir; seçim yapılmazsa satır basılmaz. Üç çıktı (HTML/DOCX/UDF) aynı metni kullanır.
+
+- **Yer:** Rapor → İmza ve alt bilgi → Düzenle → İçerik → İmza yöntemi.
+- **Parça:** `İmza yöntemi` aç/kapat; sırası taşınabilir.
+- **Uydurma yok:** seçim yoksa satır yok.
+- **Test:** e-imza/ıslak/seçimsiz üç çıktıda doğrulanır.
 
 ## v2.643 — İmza yöntemi: ıslak / e-imza
 

@@ -8222,8 +8222,9 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
 {
   const R = T.REPORT_TEXT;
   const method = T.DEFAULT_METHOD || '';
-  // 1) Yöntem metni BİRİNCİ KİŞİ ve sade: jargon yok.
-  eq('yöntem birinci kişi', /(dinledim|oluşturdum|kullandım|kontrol ettim|işaretledim)/.test(method), true);
+  // 1) Yöntem metni EDİLGEN ve sade: jargon yok; birinci kişi kullanılmaz.
+  eq('yöntem edilgen', /(dinlenmiştir|oluşturulmuş|kullanılmış|kontrol edilmiştir|işaretlenmiş)/.test(method), true);
+  eq('yöntem birinci kişi kullanmaz', /(dinledim|oluşturdum|kullandım|kontrol ettim|işaretledim|yaptım|ettim)/.test(method), false);
   const jargon = /(otomatik konuşma tanıma|\bASR\b|yapay zek|model çıktısı|ham model|diarizasyon|speaker embedding|pipeline|otomatik ön atama)/i;
   eq('yöntemde jargon yok', jargon.test(method), false);
   // 2) SHA-256 KOŞULLU yazılır (her dosyada hesaplandı iddiası yok).
@@ -9575,7 +9576,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const D = T.DEFAULT_METHOD;
   eq('varsayılan yöntem üç paragraf', T.narrativeParagraphs(D).length, 3);
   eq('varsayılan yöntemde SHA-256 ayrıntısı yok', /SHA-256 özeti hesaplanmışsa/.test(D), false);
-  eq('varsayılan yöntem koşullu kontrol', /Kontrol edilmemiş bölüm varsa/.test(D), true);
+  eq('varsayılan yöntem koşullu kontrol', /Kontrol edilmemiş bölüm/.test(D), true);
   eq('varsayılan yöntem kanaat üretmez', /kanaat|suç|sorumluluk/i.test(D), false);
   eq('varsayılan yöntem ilgili bölüme atıf yapar', /ilgili bölümlerde gösterilmiştir/.test(D), true);
 
@@ -9608,7 +9609,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   c.materials = [m1, m2];
   const draft = T.methodDraftText(c);
   eq('taslak üç paragraf', T.narrativeParagraphs(draft).length, 3);
-  eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölümü ayrı ayrı dinledim/.test(draft), true);
+  eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölüm ayrı ayrı dinlenmiştir/.test(draft), true);
   eq('taslak bilimsel dayanak', /Bilimsel dayanak:/.test(draft), true);
   eq('taslak teknik dayanak', /Teknik dayanak:/.test(draft), true);
 }
@@ -10399,7 +10400,7 @@ console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547
   };
   // 1) Tamamı dinlenmiş (onaylı + anlaşılmadı) → "ayrı ayrı dinledim" dürüst.
   const all = T.methodDraftText(build(['approved', 'approved', 'inaudible']));
-  eq('tamamı dinlenmiş → dinledim', /ayrı ayrı dinledim/.test(all), true);
+  eq('tamamı dinlenmiş → dinlenmiştir', /ayrı ayrı dinlenmiştir/.test(all), true);
 
   // 2) Bekleyen bölüm varken "dinledim" yazmaz.
   const pend = T.methodDraftText(build(['approved', 'pending', 'pending']));
@@ -11098,6 +11099,21 @@ console.log('\n[250] Kapak/künye alanları (v2.642)');
   eq('kapak parçası varsayılan açık', T.reportPartOn(c, 'cover', 'assignmentDate'), true);
   const off = T.normalizeCaseForTest({ ...c, report: { ...c.report, parts: { cover: { assignmentDate: false } } } });
   eq('kapak parçası kapatılır', T.reportPartOn(off, 'cover', 'assignmentDate'), false);
+}
+console.log('\n[251] Resmî yazışma düzeni (v2.644)');
+{
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('HTML paragraf girintisi', /paper-section p \{ text-align: justify; text-indent: 1\.25cm/.test(css), true);
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('DOCX iki yana yaslı + girinti', /firstLine: 709/.test(js) && /align: 'both'/.test(js), true);
+  eq('UDF justify Alignment 3', /const al = justify \? 3 : align/.test(js), true);
+}
+console.log('\n[252] Sabit önizleme çubuğu + belge araçları (v2.645)');
+{
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('önizleme çubuğu sabit', /\.report-stage-bar \{[\s\S]{0,200}position: sticky/.test(css), true);
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('belge araçları görünür alana konumlanır', /reportTools[\s\S]{0,1200}position = 'fixed'/.test(js), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

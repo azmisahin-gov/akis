@@ -3417,6 +3417,12 @@ input::placeholder, textarea::placeholder {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 14px;
+  /* v2.645 — Önizleme çubuğu sayfayla birlikte kaymaz; üstte sabit kalır. */
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg);
+  padding-block: 4px;
 }
 .report-stage-bar .report-toggle { margin: 0; }
 /* v2.620 — GÖRÜNÜR ÖNİZLEME ÇUBUĞU: Sürekli/Sayfalı, Sığdır, sayfa gezinme
@@ -4073,6 +4079,10 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
    v2.310 kuralından gelir. */
 /* Tablo tipografisi: başlık bandı + zebra + ilk sütun */
 .report-paper .paper-table th { letter-spacing: .3px; }
+/* v2.644 — Resmî yazışma düzeni: gövde paragrafları iki yana yaslı ve ilk
+   satırı girintili. Not/açıklama satırları (.paper-muted) girintisiz kalır. */
+.report-paper .paper-section p { text-align: justify; text-indent: 1.25cm; }
+.report-paper .paper-section p.paper-muted { text-indent: 0; }
 .report-paper .paper-table tbody tr:nth-child(even) td:not(:first-child) { background: var(--paper-band); }
 /* İmza: ad üstünde çizgi (yalnız görsel) */
 .report-paper .paper-signature div { border-top: 1px solid var(--paper-line); padding-top: 8px; }

@@ -2,11 +2,20 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.643.**
+yazılır. **Güncel sürüm: v2.645.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.645 Sabit önizleme çubuğu + belge araçları** (2026-12-06):
+> Önizleme çubuğu üstte sabit; belge araçları menüsü kırpılmaz.
+
+> **v2.644 Resmî yazışma dili ve paragraf düzeni** (2026-12-06):
+> Edilgen yöntem metni; iki yana yaslı + ilk satır girintili paragraflar (HTML/DOCX/UDF).
+
+> **v2.643 İmza yöntemi** (2026-12-06):
+> Islak/e-imza seçimi; e-imzada “e-imza ile imzalanmıştır” satırı; aç/kapat.
 
 > **v2.643 İmza yöntemi** (2026-12-06):
 > Islak/e-imza seçimi; e-imzada “e-imza ile imzalanmıştır” satırı; aç/kapat.

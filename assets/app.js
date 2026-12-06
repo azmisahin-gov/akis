@@ -190,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.643';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.643';
-import { HELP_HTML } from './help-content.js?v=2.643';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.643';
-import { COMMANDS, commandById } from './commands.js?v=2.643';
-import { createStorage } from './storage/index.js?v=2.643';
-import { createPlatform } from './platform/index.js?v=2.643';
-import { iconSvg } from './icons.js?v=2.643';
+} from './schema.js?v=2.645';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.645';
+import { HELP_HTML } from './help-content.js?v=2.645';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.645';
+import { COMMANDS, commandById } from './commands.js?v=2.645';
+import { createStorage } from './storage/index.js?v=2.645';
+import { createPlatform } from './platform/index.js?v=2.645';
+import { iconSvg } from './icons.js?v=2.645';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.643';
+const APP_VERSION = '2.645';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -931,7 +931,7 @@ const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kay�
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
-const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim. Deşifre metnini zaman bilgileriyle birlikte oluşturdum; konuşmacıları kayıt içinde ayırt etmek amacıyla etiketledim. Otomatik çözümleme çıktısını yalnız taslak olarak kullandım; metni ses kaydıyla karşılaştırarak kontrol ettim. Kontrol edilmemiş bölüm varsa bunları ayrıca işaretledim; duyulmayan içeriği tahminle tamamlamadım.
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Otomatik çözümleme çıktısı yalnız taslak olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
 
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
 
@@ -20745,7 +20745,7 @@ function reportSectionFieldsHtml(c, key) {
       return (
         `<label class="rse-field"><span>${esc(f.label)}${badge}</span><textarea rows="${f.rows}" data-rse-field="${f.field}">${esc(val)}</textarea></label>` +
         (f.field === 'methodText'
-          ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz.</p>'
+          ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz. Resmî yazışma diline uygun, edilgen ve tarafsız cümleler kullanın (ör. “incelenmiştir”, “tespit edilmiştir”).</p>'
           : '') +
         draftBtn +
         reset +
@@ -23585,7 +23585,7 @@ function methodDraftText(c) {
   if (!total) {
     lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`;
   } else if (reviewed >= total) {
-    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölümü ayrı ayrı dinledim.`;
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm ayrı ayrı dinlenmiştir.`;
   } else {
     const remaining = total - reviewed;
     const done = reviewed
@@ -23594,7 +23594,7 @@ function methodDraftText(c) {
     lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${done}`;
   }
   return base.replace(
-    /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim\./,
+    /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir\./,
     lead
   );
 }
@@ -26091,12 +26091,15 @@ function wP(
     keep = false,
     keepLines = false,
     italic = false,
+    firstLine = 0,
     font = null
   } = {}
 ) {
   // v2.384 — `keepLines`: paragraf SAYFA ARASINDA BÖLÜNMEZ. Kısa açıklama
   // paragraflarında 2 satırlık "dul" satır kalmasını önler.
-  const ppr = `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${keep ? '<w:keepNext/>' : ''}${keepLines ? '<w:keepLines/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing w:before="${before}" w:after="${after}" w:line="300" w:lineRule="auto"/></w:pPr>`;
+  // v2.644 — `firstLine`: ilk satır girintisi (twip). Resmî yazışma düzeni.
+  const ind = Number(firstLine) > 0 ? `<w:ind w:firstLine="${Math.round(firstLine)}"/>` : '';
+  const ppr = `<w:pPr>${style ? `<w:pStyle w:val="${style}"/>` : ''}${keep ? '<w:keepNext/>' : ''}${keepLines ? '<w:keepLines/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}${ind}<w:spacing w:before="${before}" w:after="${after}" w:line="300" w:lineRule="auto"/></w:pPr>`;
   const runs = String(text)
     .split('\n')
     .map((line, i) => (i ? '<w:r><w:br/></w:r>' : '') + wRun(line, { bold, color, size, italic, font }))
@@ -26571,7 +26574,7 @@ function docxXml(c) {
     },
     method: () =>
       headingXml(H('method')) +
-      narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p)).join(''),
+      narrativeParagraphs(c.methodText || defaultTextFor('methodText')).map((p) => wP(p, { align: 'both', firstLine: 709 })).join(''),
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
@@ -26667,7 +26670,7 @@ function docxXml(c) {
             after: 60,
             keep: true
           });
-          out += wP(answeredAnswerText(q));
+          out += wP(answeredAnswerText(q), { align: 'both', firstLine: 709 });
           if (!questionAnswered(q))
             out += wP(`${REPORT_TEXT.noAnswerReasonLabel}: ${String(q.noAnswerReason || '').trim() || REPORT_TEXT.noAnswerReasonMissing}`, {
               color: '657D92',
@@ -26686,8 +26689,8 @@ function docxXml(c) {
       return (
         headingXml(H('limits')) +
         (P('intro') ? wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) : '') +
-        (P('scopeNote') ? scopeParagraphs(c).map((p) => wP(p)).join('') : '') +
-        (P('text') ? limitsParagraphs(c).map((p) => wP(p)).join('') : '') +
+        (P('scopeNote') ? scopeParagraphs(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join('') : '') +
+        (P('text') ? limitsParagraphs(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join('') : '') +
         (P('measured') && measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
             measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
@@ -26734,7 +26737,7 @@ function docxXml(c) {
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
     conclusion: () =>
       headingXml(H('conclusion')) +
-      narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p)).join(''),
+      narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => wP(p, { align: 'both', firstLine: 709 })).join(''),
     levels: () => {
       const P = (k) => reportPartOn(c, 'levels', k);
       const dLevel = levelRowsForCase(c);
@@ -27233,7 +27236,9 @@ async function udfDocument(opts = {}) {
   ) {
     // v2.535 — Resmî UDF şablonu `SpaceAbove/SpaceBelow` ve `LineSpacing="0.08"`
     // kullanır. `SpaceBefore/SpaceAfter` + 1.15 UYAP'ta fazla aralık üretiyordu.
-    return `<paragraph Alignment="${align}" SpaceAbove="${before}" SpaceBelow="${after}" LineSpacing="0.08">${runRef(text, {
+    // v2.644 — `justify` artık UYAP Alignment="3" (iki yana yaslı) üretir.
+    const al = justify ? 3 : align;
+    return `<paragraph Alignment="${al}" SpaceAbove="${before}" SpaceBelow="${after}" LineSpacing="0.08">${runRef(text, {
       size,
       bold,
       italic,
@@ -32556,6 +32561,40 @@ $('#reportSections')?.addEventListener('click', (e) => {
   );
 });
 // Başlık düzenleme (v2.285): Enter uygular (change → kaydet), Esc vazgeçer.
+  // v2.645 — Belge araçları menüsü kayan iskelet içinde KIRPILMAZ: açılınca
+  // görünür alana göre sabit konumlanır; kaydırınca kapanır.
+  document.addEventListener(
+    'toggle',
+    (ev) => {
+      const d = ev.target;
+      if (!d || d.id !== 'reportTools') return;
+      const body = d.querySelector('.rsec-tools-body');
+      if (!body) return;
+      if (!d.open) {
+        body.style.position = '';
+        body.style.top = '';
+        body.style.left = '';
+        body.style.right = '';
+        return;
+      }
+      const r = d.getBoundingClientRect();
+      const w = Math.min(340, window.innerWidth - 24);
+      body.style.position = 'fixed';
+      body.style.right = 'auto';
+      body.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - w - 8))}px`;
+      const h = body.offsetHeight || 180;
+      body.style.top = `${r.bottom + 4 + h > window.innerHeight - 8 ? Math.max(8, r.top - 4 - h) : r.bottom + 4}px`;
+    },
+    true
+  );
+  document.addEventListener(
+    'scroll',
+    () => {
+      const d = document.getElementById('reportTools');
+      if (d && d.open) d.open = false;
+    },
+    true
+  );
 $('#reportSections')?.addEventListener('keydown', (e) => {
   const inp = e.target.closest('[data-report-title-input]');
   const ta = e.target.closest('[data-report-block-text]');
@@ -34072,6 +34111,21 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.645': {
+    title: 'Sabit önizleme çubuğu ve belge araçları',
+    body:
+      'Rapor önizlemesinin üstündeki Sürekli/Sayfalı, yakınlaştırma ve sayfa gezinme çubuğu artık sayfayla birlikte kaymaz. Belge araçları menüsü kayan iskeletin içinde kırpılmaz; açılınca görünür alana konumlanır ve kaydırınca kapanır.'
+  },
+  '2.644': {
+    title: 'Resmî yazışma dili ve paragraf düzeni',
+    body:
+      'Varsayılan inceleme yöntemi edilgen ve resmî yazışma diline uygundur (“dinledim” yerine “dinlenmiştir”). Yöntem, sınırlılık, sonuç ve cevap paragrafları iki yana yaslı ve ilk satırı girintili basılır; ekran/yazdırma, Word ve UDF aynı düzeni izler. Eski varsayılan yöntem metinleri yeni metne göç eder.'
+  },
+  '2.643': {
+    title: 'İmza yöntemi: ıslak / e-imza',
+    body:
+      'İmza ve alt bilgi bölümünde “İmza yöntemi” seçilir: Belirtilmedi, Islak imza veya E-imza (elektronik). E-imza seçilirse imza bloğuna “İMZA YÖNTEMİ: E-imza (elektronik) — e-imza ile imzalanmıştır” satırı eklenir; satır bölüm ayarlarından ayrıca kapatılabilir. Seçim yapılmazsa satır basılmaz. Üç çıktı aynı metni kullanır.'
+  },
   '2.643': {
     title: 'İmza yöntemi: ıslak / e-imza',
     body:

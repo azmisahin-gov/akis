@@ -1915,7 +1915,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const m1 = { transcribedWithModel: 'Xenova/whisper-small', asrAt: '2026-02-01T10:00:00Z' };
   const c = __schemaMod.normalizeCase({ ...withMaterial(m1), report: { sections: { integrity: true } } });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('yöntem birinci kişi', 'tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim', H, U, D);
+  checkShared('yöntem birinci kişi', 'tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir', H, U, D);
   checkShared('SHA-256 ilgili bölüme atıf', 'SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir', H, U, D);
   checkShared('bütünlük notu sınırı', 'kanıtlamaz', H, U, D);
   check('elle doldurulmalıdır kalktı (üç çıktı)', !(H + U + D).includes('elle doldurulmalıdır'));
@@ -2495,7 +2495,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
-  checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim.', H, U, D);
+  checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir.', H, U, D);
   checkShared('yöntem 2. paragraf', 'Bilimsel dayanak:', H, U, D);
   checkShared('yöntem 3. paragraf', 'Ses dosyalarının teknik özellikleri, orijinalin korunması', H, U, D);
   // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
@@ -2955,7 +2955,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   }
   const def = S.normalizeCase({ ...baseCase(), methodText: '' });
   const HD = htmlText(def), UD = await udfText(def), DD = await docxText(def);
-  checkShared('yöntem varsayılan metni', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim.', HD, UD, DD);
+  checkShared('yöntem varsayılan metni', 'İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir.', HD, UD, DD);
 }
 // Senaryo 87 (v2.442): KAYIT KÖKENİ — başlık çakışması, tablo, kapalı hâl,
 // veri yok hâli.
