@@ -10,6 +10,8 @@
 > **Uygulama durumu (v2.619):** Aşama 1 uygulandı — birincil UDF dışındaki çıktılar tek “Çıktı” menüsünde, kapsam etiketleriyle.
 >
 > **Uygulama durumu (v2.620):** Aşama 2 uygulandı — sığdır varsayılan, görünür Sürekli/Sayfalı + sayfa gezinme, mobilde yatay kaydırma yok.
+>
+> **Uygulama durumu (v2.621):** Aşama 3 uygulandı — bölüm düzenleyici Durum / İçerik / Tablolar; “neden görünmüyor” tek cümle.
 **Değişmez kurallar:** Rapor metni tek kaynaktan gelir; üç çıktı aynı metni üretir; ölçülmeyen değer yazılmaz; kırpma ve sessiz hata yoktur; e-imza üretilmez, UYAP'a gönderim yapılmaz.
 
 ---

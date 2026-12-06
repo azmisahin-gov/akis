@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.620';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.620';
-import { HELP_HTML } from './help-content.js?v=2.620';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.620';
-import { COMMANDS, commandById } from './commands.js?v=2.620';
-import { createStorage } from './storage/index.js?v=2.620';
-import { createPlatform } from './platform/index.js?v=2.620';
-import { iconSvg } from './icons.js?v=2.620';
+} from './schema.js?v=2.621';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.621';
+import { HELP_HTML } from './help-content.js?v=2.621';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.621';
+import { COMMANDS, commandById } from './commands.js?v=2.621';
+import { createStorage } from './storage/index.js?v=2.621';
+import { createPlatform } from './platform/index.js?v=2.621';
+import { iconSvg } from './icons.js?v=2.621';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.620';
+const APP_VERSION = '2.621';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20212,11 +20212,39 @@ function reportSectionInspectorKey(key) {
 // v2.375 — ÇEKMEDEKİ ORTAK BÖLÜM İŞLEMLERİ: başlık düzenle + EKLER'e taşı/Gövdeye
 // al. Satırdaki ✎/EK/G düğmeleri kaldırıldı; işlev buraya taşındı (tek yer).
 function reportSectionActionsHtml(c, key) {
+  const archived = reportSectionArchived(c, key);
+  const archiveAction = archived
+    ? `<div class="rse-archive-action"><button type="button" class="mini-button" data-rse-unarchive="${esc(key)}" title="Bölümü arşivden geri alır; bölüm kapalı başlar. Veri SİLİNMEZ.">Arşivden geri al</button></div>`
+    : `<div class="rse-archive-action"><button type="button" class="mini-button" data-rse-archive="${esc(key)}" title="Bölümü arşive alır: raporda ve üst yazıda kullanılmaz. Veri SİLİNMEZ; Arşiv panelinden geri alınır.">Bu bölümü arşive al</button></div>`;
   return (
     `<div class="rse-actions">` +
     `<label class="rse-field rse-title"><span>Bölüm başlığı</span><input type="text" maxlength="160" data-rse-title="${esc(key)}" value="${esc(reportSectionTitle(c, key))}" aria-label="Bölüm başlığı" title="Başlığı değiştirip Enter'a basın"></label>` +
-    `<div class="rse-archive-action"><button type="button" class="mini-button" data-rse-archive="${esc(key)}" title="Bölümü arşive alır: raporda ve üst yazıda kullanılmaz. Veri SİLİNMEZ; Arşiv panelinden geri alınır.">Bu bölümü arşive al</button></div>` +
+    archiveAction +
     `</div>`
+  );
+}
+// v2.621 — Bölüm düzenleyicinin "Durum" bölümü: tek cümlede neden görünmediği
+// ve varsa tek tık çözümü. Skeleton rozetiyle AYNI `reportSectionStatus` kaynağı.
+function reportSectionStatusPanelHtml(c, key) {
+  const st = reportSectionStatus(c, key);
+  const actions = [];
+  if (st.state === 'annex') {
+    actions.push(`<button type="button" class="mini-button" data-rse-annex-return="${esc(key)}" title="${esc(st.reason)}">Rapora al</button>`);
+  } else if (st.state === 'off') {
+    actions.push(`<button type="button" class="mini-button" data-rse-open="${esc(key)}" title="${esc(st.reason)}">Bölümü aç</button>`);
+  } else if (st.state === 'parts') {
+    actions.push(`<button type="button" class="mini-button" data-rse-parts-open="${esc(key)}" title="${esc(st.reason)}">Tüm parçaları aç</button>`);
+  }
+  const line =
+    st.state === 'visible'
+      ? 'Bu bölüm raporda görünür.'
+      : `Bu bölüm görünmüyor: ${st.reason}`;
+  return (
+    `<details class="rse-section" open><summary>Durum</summary><div class="rse-section-body">` +
+    `<p class="rse-status-line${st.state === 'visible' ? '' : ' is-blocked'}">${esc(line)}</p>` +
+    (actions.length ? `<div class="rse-status-actions">${actions.join('')}</div>` : '') +
+    reportSectionActionsHtml(c, key) +
+    `</div></details>`
   );
 }
 // v2.557 — Bölüm → tablo eşlemesi (şemadan) ve sütun çipleri.
@@ -20300,13 +20328,63 @@ function reportPartsEditorHtml(c, key) {
   const cols = reportSectionColumnsPanel(c, key);
   if (!defs.length && !cols) return '';
   return (
-    `<details class="rse-parts" open><summary>Bölüm ayarları</summary>` +
+    `<div class="rse-parts-body">` +
     (defs.length
       ? `<p class="rtech-hint">Parçaları açıp kapatın, başlıklarını değiştirin, sırasını taşıyın; “Alt başlıklı” ana numaraya bağlı alt numara (2.1 / B.1) verir. Veri silinmez.</p>` +
         reportPartsInlineHtml(c, key)
       : cols) +
-    `</details>`
+    `</div>`
   );
+}
+function reportSectionFieldsHtml(c, key) {
+  const fields = reportSectionEditableFields(key);
+  if (!fields) return '';
+  return fields
+    .map((f) => {
+      // VARSAYILAN METİN (v2.342): alan boşsa etkin varsayılan GÖSTERİLİR.
+      // Rozet, metnin dosyaya yazılmadığını söyler (yanlış izlenim yok).
+      const stored = String(c[f.field] || '');
+      const val = stored.trim() ? stored : defaultTextForField(f.field);
+      const badge = stored.trim()
+        ? ''
+        : ' <span class="rse-badge" title="Bu metin varsayılandan geliyor; alana yazmaya başladığınızda dosyaya kaydedilir.">VARSAYILAN METİN</span>';
+      // TASLAK (v2.404): ölçülen verilerden metin üretir. Yalnız AÇIK
+      // tıklamayla; alanda metin varsa onay ister.
+      const draftBtn = NARRATIVE_DRAFTS[f.field]
+        ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-draft="${f.field}" title="Ölçülen verilerden taslak metin oluşturur; alandaki metni değiştirir (onay ister).">Taslak oluştur</button></div>`
+        : '';
+      const reset = stored.trim()
+        ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-default-reset="${f.field}" title="Alanı boşaltır; etkin varsayılan metin yeniden basılır (dosyadaki metin silinir).">Varsayılana dön</button></div>`
+        : '';
+      // KAYITLI METİNLERİM (v2.343): alanın altında, KAPALI başlar.
+      // Tek tık metni alana YAZAR (kopya); sonra normal düzenlemedir.
+      const lib = libraryFor(f.field);
+      const libRows = lib.length
+        ? lib
+            .map(
+              (x) =>
+                `<div class="rse-lib-row"><button type="button" class="mini-button" data-lib-insert="${esc(x.id)}" data-lib-for="${f.field}" title="Bu metni alana yazar; sonra normal düzenleme yapabilirsiniz.">${esc(x.label)}</button>` +
+                `<button type="button" class="icon-button" data-lib-del="${esc(x.id)}" data-lib-for="${f.field}" aria-label="Kayıtlı metni sil" title="Kayıtlı metni sil">×</button></div>`
+            )
+            .join('')
+        : '<p class="rtech-hint">Bu alan için kayıtlı metin yok. Aşağıdan bu alandaki metni kaydedin.</p>';
+      const libBox =
+        `<details class="rse-lib" data-lib-field="${f.field}"><summary>Kayıtlı metinlerim (${lib.length})</summary>` +
+        `<div class="rse-lib-body">${libRows}` +
+        `<div class="rse-lib-save"><input data-lib-label="${f.field}" placeholder="Kısa ad (ör. Antalya yöntem)" aria-label="Kayıt adı">` +
+        `<button type="button" class="mini-button" data-lib-save="${f.field}">Mevcut metni kaydet</button></div>` +
+        `<p class="rtech-hint">Kayıtlı metinler yalnız bu tarayıcıda tutulur; dosyaya ve pakete girmez. Ekleme metni alana yazar; sonrası normal düzenlemedir.</p></div></details>`;
+      return (
+        `<label class="rse-field"><span>${esc(f.label)}${badge}</span><textarea rows="${f.rows}" data-rse-field="${f.field}">${esc(val)}</textarea></label>` +
+        (f.field === 'methodText'
+          ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz.</p>'
+          : '') +
+        draftBtn +
+        reset +
+        libBox
+      );
+    })
+    .join('');
 }
 function renderReportSectionEditor(c) {
   const host = $('#reportSectionEditorFields');
@@ -20318,75 +20396,35 @@ function renderReportSectionEditor(c) {
       `<p class="rse-note">Düzenlemek için iskelette bir satırdaki <b>Düzenle</b> düğmesine basın ya da belgede bir bölüme tıklayın. Serbest metin yalnız <b>İnceleme yöntemi</b>, <b>Teknik sınırlılıklar</b> ve <b>Sonuç</b> bölümlerinde vardır; diğerleri veriden üretilir.</p>`;
     return;
   }
-  const head =
-    `<div class="rse-head"><b>Bölüm düzenle</b><small>${esc(reportUiLabel(c, key))}</small><button type="button" class="rse-close" data-rse-close="1" aria-label="Düzenleyiciyi kapat" title="Kapat">×</button></div>` +
-    reportSectionActionsHtml(c, key) +
-    reportPartsEditorHtml(c, key);
+  const head = `<div class="rse-head"><b>Bölüm düzenle</b><small>${esc(reportUiLabel(c, key))}</small><button type="button" class="rse-close" data-rse-close="1" aria-label="Düzenleyiciyi kapat" title="Kapat">×</button></div>`;
+  const statusSection = reportSectionStatusPanelHtml(c, key);
+  const tables = reportPartsEditorHtml(c, key);
+  const tablesSection = tables
+    ? `<details class="rse-section" open><summary>Tablolar · Bölüm ayarları</summary><div class="rse-section-body">${tables}</div></details>`
+    : '';
   const fields = reportSectionEditableFields(key);
+  let contentSection = '';
   if (fields) {
-    host.innerHTML =
-      head +
-      fields
-        .map((f) => {
-          // VARSAYILAN METİN (v2.342): alan boşsa etkin varsayılan GÖSTERİLİR.
-          // Rozet, metnin dosyaya yazılmadığını söyler (yanlış izlenim yok).
-          const stored = String(c[f.field] || '');
-          const val = stored.trim() ? stored : defaultTextForField(f.field);
-          const badge = stored.trim()
-            ? ''
-            : ' <span class="rse-badge" title="Bu metin varsayılandan geliyor; alana yazmaya başladığınızda dosyaya kaydedilir.">VARSAYILAN METİN</span>';
-          // TASLAK (v2.404): ölçülen verilerden metin üretir. Yalnız AÇIK
-          // tıklamayla; alanda metin varsa onay ister.
-          const draftBtn = NARRATIVE_DRAFTS[f.field]
-            ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-draft="${f.field}" title="Ölçülen verilerden taslak metin oluşturur; alandaki metni değiştirir (onay ister).">Taslak oluştur</button></div>`
-            : '';
-          const reset = stored.trim()
-            ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-default-reset="${f.field}" title="Alanı boşaltır; etkin varsayılan metin yeniden basılır (dosyadaki metin silinir).">Varsayılana dön</button></div>`
-            : '';
-          // KAYITLI METİNLERİM (v2.343): alanın altında, KAPALI başlar.
-          // Tek tık metni alana YAZAR (kopya); sonra normal düzenlemedir.
-          const lib = libraryFor(f.field);
-          const libRows = lib.length
-            ? lib
-                .map(
-                  (x) =>
-                    `<div class="rse-lib-row"><button type="button" class="mini-button" data-lib-insert="${esc(x.id)}" data-lib-for="${f.field}" title="Bu metni alana yazar; sonra normal düzenleme yapabilirsiniz.">${esc(x.label)}</button>` +
-                    `<button type="button" class="icon-button" data-lib-del="${esc(x.id)}" data-lib-for="${f.field}" aria-label="Kayıtlı metni sil" title="Kayıtlı metni sil">×</button></div>`
-                )
-                .join('')
-            : '<p class="rtech-hint">Bu alan için kayıtlı metin yok. Aşağıdan bu alandaki metni kaydedin.</p>';
-          const libBox =
-            `<details class="rse-lib" data-lib-field="${f.field}"><summary>Kayıtlı metinlerim (${lib.length})</summary>` +
-            `<div class="rse-lib-body">${libRows}` +
-            `<div class="rse-lib-save"><input data-lib-label="${f.field}" placeholder="Kısa ad (ör. Antalya yöntem)" aria-label="Kayıt adı">` +
-            `<button type="button" class="mini-button" data-lib-save="${f.field}">Mevcut metni kaydet</button></div>` +
-            `<p class="rtech-hint">Kayıtlı metinler yalnız bu tarayıcıda tutulur; dosyaya ve pakete girmez. Ekleme metni alana yazar; sonrası normal düzenlemedir.</p></div></details>`;
-          return (
-            `<label class="rse-field"><span>${esc(f.label)}${badge}</span><textarea rows="${f.rows}" data-rse-field="${f.field}">${esc(val)}</textarea></label>` +
-            (f.field === 'methodText'
-              ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz.</p>'
-              : '') +
-            draftBtn +
-            reset +
-            libBox
-          );
-        })
-        .join('') +
-      `<p class="rse-note">Yazarken model güncellenir; alandan çıkınca önizleme tazelenir. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.</p>`;
-    return;
-  }
-  if (reportSectionInspectorKey(key)) {
-    host.innerHTML =
-      head +
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      reportSectionFieldsHtml(c, key) +
+      `<p class="rse-note">Yazarken model güncellenir; alandan çıkınca önizleme tazelenir. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.</p>` +
+      `</div></details>`;
+  } else if (reportSectionInspectorKey(key)) {
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
       `<p class="rse-note">Bu bölümün alanları <b>Kontrol</b> panelinde düzenlenir.</p>` +
-      `<button type="button" class="mini-button" data-rse-check="1">Kontrol panelini aç ›</button>`;
-    return;
+      `<button type="button" class="mini-button" data-rse-check="1">Kontrol panelini aç ›</button>` +
+      `</div></details>`;
+  } else {
+    const target = reportSectionDerivedTarget(key);
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      `<p class="rse-note">Bu bölüm <b>veriden üretilir</b>; burada serbest metin yok.${target ? ' İlgili alanı açıp düzenleyin.' : ''}</p>` +
+      (target ? `<button type="button" class="mini-button" data-rse-goto="${target}">İlgili yeri aç ›</button>` : '') +
+      `</div></details>`;
   }
-  const target = reportSectionDerivedTarget(key);
-  host.innerHTML =
-    head +
-    `<p class="rse-note">Bu bölüm <b>veriden üretilir</b>; burada serbest metin yok.${target ? ' İlgili alanı açıp düzenleyin.' : ''}</p>` +
-    (target ? `<button type="button" class="mini-button" data-rse-goto="${target}">İlgili yeri aç ›</button>` : '');
+  host.innerHTML = head + statusSection + contentSection + tablesSection;
 }
 function setReportEditSection(key) {
   const opener = document.activeElement;
@@ -31603,6 +31641,27 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
+  // v2.621 — Durum bölümündeki tek tık çözümler.
+  const so = e.target.closest('[data-rse-open]');
+  if (so) {
+    setReportSection(so.dataset.rseOpen, true);
+    return;
+  }
+  const sr = e.target.closest('[data-rse-annex-return]');
+  if (sr) {
+    setReportSection(sr.dataset.rseAnnexReturn, true);
+    return;
+  }
+  const sp = e.target.closest('[data-rse-parts-open]');
+  if (sp) {
+    openAllReportParts(sp.dataset.rsePartsOpen);
+    return;
+  }
+  const su = e.target.closest('[data-rse-unarchive]');
+  if (su) {
+    unarchiveReportSection(su.dataset.rseUnarchive);
+    return;
+  }
   // v2.560 — parça sırası (↑/↓).
   const pmv = e.target.closest('[data-part-move]');
   if (pmv) {
@@ -33387,6 +33446,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.621': {
+    title: 'Bölüm düzenleyici üç bölüm',
+    body:
+      'Bölüm düzenle çekmecesi artık üç bölümdür: “Durum” (bu bölüm neden görünmüyor; aç/arşiv/EK çözümü), “İçerik” (serbest metin, taslak, kayıtlı metinler) ve “Tablolar” (parçalar ve sütunlar). Durum satırı iskeletteki rozetle aynı kaynaktan gelir; “Rapora al”, “Bölümü aç” ve “Tüm parçaları aç” tek tıkla çalışır. Sütun aç/kapat artık yalnız bu çekmecededir.'
+  },
   '2.620': {
     title: 'Rapor önizlemesi ekrana sığar',
     body:

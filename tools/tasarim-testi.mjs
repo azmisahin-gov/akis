@@ -3296,7 +3296,7 @@ console.log('\n[2em] Bölüm arşivi (v2.389)');
   check('düzenleyicide arşive al', /data-rse-archive=/.test(app));
   check(
     'arşive al düğmesi CLICK ile (change değil)',
-    /#reportSectionEditorFields'\)\?\.addEventListener\('click', async \(e\) => \{[\s\S]{0,400}data-rse-archive/.test(app)
+    /#reportSectionEditorFields'\)\?\.addEventListener\('click', async \(e\) => \{[\s\S]{0,1200}data-rse-archive/.test(app)
   );
   check('arşiv paneli + geri al', /data-report-unarchive=/.test(app) && /id="reportArchive"/.test(app));
   check('önerilen arşiv düğmesi', /data-report-archive-default=/.test(app) && /DEFAULT_ARCHIVED_SECTIONS\.length/.test(app));

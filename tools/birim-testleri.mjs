@@ -170,7 +170,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
+  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -6334,6 +6334,25 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   c.report.parts = {};
   c.report.sections.levels = true;
   eq('veri yok durumu', T.reportSectionStatus(c, 'levels').state, 'empty');
+  // v2.621 — Düzenleyici "Durum" paneli aynı kaynaktan.
+  const offC = T.freshCase();
+  offC.report.sections.assignment = false;
+  const offPanel = T.reportSectionStatusPanelHtml(offC, 'assignment');
+  eq('durum paneli kapalı', /Bu bölüm görünmüyor/.test(offPanel), true);
+  eq('durum paneli aç düğmesi', /data-rse-open="assignment"/.test(offPanel), true);
+  const annexC = T.freshCase();
+  annexC.letterAnnexes = [
+    { id: 'rep', kind: 'report', label: 'Rapor' },
+    { id: 'a2', kind: 'sections', sections: ['assignment'], label: 'Test' }
+  ];
+  const annexPanel = T.reportSectionStatusPanelHtml(annexC, 'assignment');
+  eq('durum paneli EK', /data-rse-annex-return="assignment"/.test(annexPanel), true);
+  const partsC = T.freshCase();
+  partsC.report.parts = { ...(partsC.report.parts || {}), assignment: { assignmentInfo: false, subject: false, scope: false, scopeNote: false } };
+  const partsPanel = T.reportSectionStatusPanelHtml(partsC, 'assignment');
+  eq('durum paneli parçalar', /data-rse-parts-open="assignment"/.test(partsPanel), true);
+  const visPanel = T.reportSectionStatusPanelHtml(T.freshCase(), 'assignment');
+  eq('durum paneli görünür', /Bu bölüm raporda görünür/.test(visPanel), true);
   const appSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('EK rozeti raporda', /data-report-annex-return/.test(appSrc), true);
   eq('parçaları aç rozeti', /data-report-parts-open/.test(appSrc), true);

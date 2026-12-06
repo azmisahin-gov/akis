@@ -436,6 +436,15 @@ async function run() {
     await click('[data-report-view="continuous"]');
     check('sürekli görünüm', await ev("document.querySelector('#reportWorkspace')?.dataset.page === 'continuous'"));
     check('sürekli modda gezinme gizli', await ev("document.querySelector('#reportPreviewNav')?.hidden === true"));
+    // v2.621 — Bölüm düzenleyici: Durum / İçerik / Tablolar.
+    await click('#reportSections [data-report-edit]');
+    await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bölüm düzenleyici açılsın');
+    const rseSections = await ev("Array.from(document.querySelectorAll('#reportSectionEditorFields .rse-section > summary')).map(e=>e.textContent.trim()).join('|')");
+    check('bölüm düzenleyici bölümleri', /Durum/.test(rseSections) && /İçerik/.test(rseSections), rseSections);
+    check('bölüm durum satırı', await ev("!!document.querySelector('#reportSectionEditorFields .rse-status-line')"));
+    await click('#reportSectionEditorFields [data-rse-close]');
+    await sleep(120);
+    check('bölüm düzenleyici kapanır', await ev("!document.querySelector('#reportSectionEditor')?.classList.contains('open')"));
     await shot('06-rapor');
 
     // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).

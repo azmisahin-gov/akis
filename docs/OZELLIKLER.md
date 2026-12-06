@@ -1,4 +1,4 @@
-# Özellikler (v2.620 — mevcut durum)
+# Özellikler (v2.621 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Bölüm düzenleyici üç bölüm (v2.621)
+- **Durum:** “Bu bölüm neden görünmüyor?” tek cümle; “Rapora al”, “Bölümü aç”, “Tüm parçaları aç”.
+- **İçerik:** serbest metin, taslak, varsayılana dön, kayıtlı metinler.
+- **Tablolar:** parçalar ve sütun çipleri; sütun aç/kapat yalnız burada.
+- **Tek kaynak:** durum satırı iskelet rozetiyle aynı `reportSectionStatus` fonksiyonundan.
 ## Önizleme ekrana sığar (v2.620)
 - **Sığdır:** kâğıt görünür genişliğe oturur (320–900 px); dar ekranda yatay kaydırma yok.
 - **Görünür çubuk:** Sürekli / Sayfalı, Sığdır ve ‹ Sayfa N/M › kâğıdın üstünde.

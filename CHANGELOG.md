@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.620.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.621.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.621 — Bölüm düzenleyici üç bölüm
+
+**KULLANICI NE GÖRECEK:** Bölüm düzenle çekmecesi artık üç bölümdür: **Durum**, **İçerik**, **Tablolar**. Durum satırı “Bu bölüm neden görünmüyor?” sorusunu tek cümlede yanıtlar; “Rapora al”, “Bölümü aç”, “Tüm parçaları aç” tek tıkla çalışır. İçerik serbest metin/taslak/kayıtlı metinleri, Tablolar parçalar ve sütunları taşır.
+
+- **Durum:** arşiv/EK/kapalı/parçalar/veri yok; aynı `reportSectionStatus` kaynağı.
+- **İçerik:** serbest metin, taslak, varsayılana dön, kayıtlı metinler.
+- **Tablolar:** parçalar + sütun çipleri; sütun aç/kapat yalnız burada.
+- **Test:** birim 3929/597; akış 119/119; denetimler 0.
 
 ## v2.620 — Rapor önizlemesi ekrana sığar
 

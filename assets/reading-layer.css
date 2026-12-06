@@ -3754,6 +3754,14 @@ body.report-full .report-edit-hint { display: none; }
 /* v2.556 — Alt bölüm (parça) düzenleyicisi */
 .rse-parts { margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
 .rse-parts > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+/* v2.621 — Bölüm düzenleyici üç bölüm: Durum / İçerik / Tablolar. */
+.rse-section { margin: 6px 0 8px; border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.rse-section > summary { cursor: pointer; font-size: var(--fs-sm); font-weight: 600; color: var(--ink); }
+.rse-section-body { padding-top: 6px; }
+.rse-status-line { font-size: var(--fs-2xs); line-height: 1.45; color: var(--ink-3); margin: 0 0 8px; }
+.rse-status-line.is-blocked { color: var(--gold); }
+.rse-status-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.rse-parts-body { display: block; }
 .rse-part-mode { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-xs); color: var(--ink-2); }
 .rse-part-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0; padding: 2px 0; border-bottom: 1px solid var(--line); }
 .rse-part-row:last-of-type { border-bottom: 0; }
