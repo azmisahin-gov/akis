@@ -1,10 +1,15 @@
-# Özellikler (v2.640 — mevcut durum)
+# Özellikler (v2.641 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## İmza alanları tek tek açılıp kapatılabilir (v2.641)
+- **Alanlar:** Bilirkişi adı · Unvan · Sicil no · Uzmanlık alanı · Tarafsızlık beyanı · İmza satırı.
+- **Yer:** Rapor → İmza ve alt bilgi → Düzenle → Tablolar · Bölüm ayarları.
+- **Sıra/başlık:** ↑/↓ ile taşınır, ✎ ile başlık değiştirilir; üç çıktı aynı.
 
 ## Zaman sütunu tam metin kadar; kısa başlıklar (v2.640)
 - **Zaman sütunu:** sabit yüzde yok; ekran önizlemesinde tarayıcı içeriğe daraltır.

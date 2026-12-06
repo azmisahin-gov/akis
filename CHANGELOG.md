@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.640.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.641.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.641 — İmza alanları tek tek açılıp kapatılabilir
+
+**KULLANICI NE GÖRECEK:** Rapor → **İmza ve alt bilgi** → **Düzenle** → **Tablolar · Bölüm ayarları** altında imza bloğunun her alanı ayrı onay kutusuyla açılıp kapatılabilir: **Bilirkişi adı, Unvan, Sicil no, Uzmanlık alanı, Tarafsızlık beyanı, İmza satırı**. Sırası ↑/↓ ile taşınır; başlığı ✎ ile değiştirilir. Üç çıktı (HTML/DOCX/UDF) aynı seçimi kullanır; veri silinmez.
+
+- **Varsayılan:** hepsi açık (mevcut görünüm değişmez).
+- **Uzmanlık alanı:** varsayılan metin rahatsız ediyorsa bu onay kutusuyla kapatılabilir; başlığı da değiştirilebilir.
+- **Tümü kapalı:** imza satırları basılmaz; belge alt bilgisi (rapor tarihi) yerinde kalır.
+- **Test:** üç çıktıda alan kapatma/açma ve tümü kapalı durumu.
 
 ## v2.640 — Zaman sütunu tam metin kadar; kısa başlıklar
 

@@ -13,11 +13,20 @@
 > (LLM, rapor, Rust/Tauri, delil Tier 2) **öneridir**; uygulanmamıştır.
 > Uygulanmadan önce ölçüm, test ve kullanıcı onayı gerekir.
 >
-> **Güncel sürüm:** v2.640. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
+> **Güncel sürüm:** v2.641. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
 > konuşmacı ön-atama (v2.301–v2.303), rapor yeniden tasarımı, delil paketi,
 > envanter, gömülü metadata ve soru dayanağı **tamamlandı**. Kalan maddeler
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
 > **Sıradaki iş:** yeni konu seçimi (v2.418+, kullanıcı belirleyecek).
+
+> **NOT (2026-12-06, kullanıcı isteği): Tablo/sütun tam özelleştirme.** Kullanıcı,
+> deşifre ve diğer rapor tablolarında sütun genişliklerini, başlıklarını ve
+> sırasını kendisi ayrıntılı olarak değiştirebilmek istiyor. Mevcut: başlık
+> düzenleme (Rapor ayarları → sütun başlıkları), sütun aç/kapat (bölüm ayarları),
+> zaman sütununda otomatik içerik uyarlaması. Eksik: **kullanıcı tanımlı genişlik
+> (yüzde veya kaydırıcı)**, **sürükle-bırak sütun sırası**, bu ayarların **üç
+> çıktıya** (HTML/DOCX/UDF) birebir uygulanması ve **profil olarak saklanması**.
+> Bu konu ayrı bir sürümde (tek konu) ele alınacak; kullanıcı onayı bekleniyor.
 
 ## 0. Öncelik sırası (kullanıcı kararı)
 

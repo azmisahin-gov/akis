@@ -1944,6 +1944,16 @@ export const REPORT_SECTION_PARTS = {
     { key: 'registryNo', label: 'Sicil no' },
     { key: 'expertField', label: 'Uzmanlık alanı' }
   ],
+  // v2.641 — İmza bloğundaki her alan tek tek açılıp kapatılabilir ve sırası
+  // taşınabilir. Varsayılan: hepsi AÇIK (mevcut görünüm değişmez).
+  signature: [
+    { key: 'expertName', label: 'Bilirkişi adı' },
+    { key: 'expertTitle', label: 'Unvan' },
+    { key: 'registryNo', label: 'Sicil no' },
+    { key: 'expertField', label: 'Uzmanlık alanı' },
+    { key: 'impartiality', label: 'Tarafsızlık beyanı' },
+    { key: 'signatureLabel', label: 'İmza satırı' }
+  ],
   identity: [
     { key: 'merci', label: 'Mahkeme / merci' },
     { key: 'fileNo', label: 'Dosya no' },

@@ -190,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.640';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.640';
-import { HELP_HTML } from './help-content.js?v=2.640';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.640';
-import { COMMANDS, commandById } from './commands.js?v=2.640';
-import { createStorage } from './storage/index.js?v=2.640';
-import { createPlatform } from './platform/index.js?v=2.640';
-import { iconSvg } from './icons.js?v=2.640';
+} from './schema.js?v=2.641';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.641';
+import { HELP_HTML } from './help-content.js?v=2.641';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.641';
+import { COMMANDS, commandById } from './commands.js?v=2.641';
+import { createStorage } from './storage/index.js?v=2.641';
+import { createPlatform } from './platform/index.js?v=2.641';
+import { iconSvg } from './icons.js?v=2.641';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.640';
+const APP_VERSION = '2.641';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20656,9 +20656,12 @@ function reportPartsInlineHtml(c, key) {
   const modeOpts = REPORT_PART_MODES.map(
     (m) => `<option value="${esc(m)}"${m === mode ? ' selected' : ''}>${esc(REPORT_PART_MODE_LABEL[m] || m)}</option>`
   ).join('');
-  return (
-    `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>` + rows
-  );
+  // İmza alanları düz satırdır; "Alt başlıklı" gösterim onlara uygulanmaz.
+  const modeHtml =
+    parent === 'signature'
+      ? ''
+      : `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>`;
+  return modeHtml + rows;
 }
 // v2.556/2.557/2.560 — Bölüm ayarları (sağ çekmece): parçalar + (parçasızsa) sütunlar.
 function reportPartsEditorHtml(c, key) {
@@ -25900,10 +25903,27 @@ function renderReport() {
     },
     legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
     signature: () => {
+      const P = (k) => reportPartOn(c, 'signature', k);
       const foot = reportChrome(c);
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
       const imp = String((c.report && c.report.impartiality) || '').trim();
-      return `<div class="paper-signature"><div><b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b><br>${esc(c.expertTitle || REPORT_TEXT.defaultTitle)}<br>${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}<br>${esc(REPORT_TEXT.expertFieldHeading)}: ${esc(field)}<br>${imp ? `${esc(REPORT_TEXT.impartialityHeading)}: ${esc(imp)}<br>` : ''}<span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span></div></div><div class="paper-footer"><span>${esc(foot.bottomLeft)}</span><span class="paper-footer-page"></span></div>`;
+      // v2.641 — Her alan ayrı parça; sıra ve aç/kapat bölüm ayarlarından gelir.
+      const lineFor = {
+        expertName: () => `<b>${esc(c.expertName || REPORT_TEXT.defaultExpert)}</b>`,
+        expertTitle: () => esc(c.expertTitle || REPORT_TEXT.defaultTitle),
+        registryNo: () => `${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}`,
+        expertField: () => `${esc(REPORT_TEXT.expertFieldHeading)}: ${esc(field)}`,
+        impartiality: () => (imp ? `${esc(REPORT_TEXT.impartialityHeading)}: ${esc(imp)}` : ''),
+        signatureLabel: () => `<span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span>`
+      };
+      const lines = reportPartDefs(c, 'signature')
+        .filter((d) => P(d.key) && lineFor[d.key])
+        .map((d) => lineFor[d.key]())
+        .filter(Boolean);
+      return (
+        (lines.length ? `<div class="paper-signature"><div>${lines.join('<br>')}</div></div>` : '') +
+        `<div class="paper-footer"><span>${esc(foot.bottomLeft)}</span><span class="paper-footer-page"></span></div>`
+      );
     }
   };
 
@@ -26735,9 +26755,24 @@ function docxXml(c) {
     },
     legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
     signature: () => {
+      const P = (k) => reportPartOn(c, 'signature', k);
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
       const imp = String((c.report && c.report.impartiality) || '').trim();
-      return `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${wRun(c.expertName || REPORT_TEXT.defaultExpert, { bold: true, size: 22, color: '1C426B' })}<w:r><w:br/></w:r>${wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 })}<w:r><w:br/></w:r>${wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 })}<w:r><w:br/></w:r>${imp ? `${wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 })}<w:r><w:br/></w:r>` : ''}${wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })}</w:p>`;
+      // v2.641 — Her alan ayrı parça; sıra ve aç/kapat bölüm ayarlarından gelir.
+      const runFor = {
+        expertName: () => wRun(c.expertName || REPORT_TEXT.defaultExpert, { bold: true, size: 22, color: '1C426B' }),
+        expertTitle: () => wRun(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 20 }),
+        registryNo: () => wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 }),
+        expertField: () => wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 }),
+        impartiality: () => (imp ? wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 }) : ''),
+        signatureLabel: () => wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })
+      };
+      const runs = reportPartDefs(c, 'signature')
+        .filter((d) => P(d.key) && runFor[d.key])
+        .map((d) => runFor[d.key]())
+        .filter(Boolean);
+      if (!runs.length) return '';
+      return `<w:p><w:pPr><w:jc w:val="right"/><w:spacing w:before="260" w:after="0"/><w:keepLines/></w:pPr>${runs.join('<w:r><w:br/></w:r>')}</w:p>`;
     }
   };
 
@@ -27705,29 +27740,38 @@ async function udfDocument(opts = {}) {
       recordBlockUdf(c, 'legalBasis', el, { paragraph, paragraphLines, table });
     },
     signature: () => {
-      el.push(
-        paragraph(c.expertName || REPORT_TEXT.defaultExpert, {
-          size: 13,
-          bold: true,
-          color: 'navy',
-          align: 2,
-          before: 18,
-          after: 2
-        })
-      );
-      el.push(paragraph(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 10, align: 2, after: 2 }));
-      el.push(
-        paragraph(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, {
-          size: 10,
-          align: 2,
-          after: 2
-        })
-      );
+      const P = (k) => reportPartOn(c, 'signature', k);
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
-      el.push(paragraph(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 10, align: 2, after: 2 }));
       const imp = String((c.report && c.report.impartiality) || '').trim();
-      if (imp) el.push(paragraph(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 10, align: 2, after: 2 }));
-      el.push(paragraph(REPORT_TEXT.signatureLabel, { size: 10, color: 'muted', align: 2, after: 0 }));
+      // v2.641 — Her alan ayrı parça; sıra ve aç/kapat bölüm ayarlarından gelir.
+      const pushFor = {
+        expertName: () =>
+          el.push(
+            paragraph(c.expertName || REPORT_TEXT.defaultExpert, {
+              size: 13,
+              bold: true,
+              color: 'navy',
+              align: 2,
+              before: 18,
+              after: 2
+            })
+          ),
+        expertTitle: () => el.push(paragraph(c.expertTitle || REPORT_TEXT.defaultTitle, { size: 10, align: 2, after: 2 })),
+        registryNo: () =>
+          el.push(
+            paragraph(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, {
+              size: 10,
+              align: 2,
+              after: 2
+            })
+          ),
+        expertField: () => el.push(paragraph(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 10, align: 2, after: 2 })),
+        impartiality: () => {
+          if (imp) el.push(paragraph(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 10, align: 2, after: 2 }));
+        },
+        signatureLabel: () => el.push(paragraph(REPORT_TEXT.signatureLabel, { size: 10, color: 'muted', align: 2, after: 0 }))
+      };
+      for (const d of reportPartDefs(c, 'signature')) if (P(d.key) && pushFor[d.key]) pushFor[d.key]();
     }
   };
 
@@ -33961,6 +34005,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.641': {
+    title: 'İmza alanları tek tek açılıp kapatılabilir',
+    body:
+      'Rapor → İmza ve alt bilgi → Düzenle → “Tablolar · Bölüm ayarları”nda imza bloğunun her alanı ayrı açılıp kapatılabilir: bilirkişi adı, unvan, sicil no, uzmanlık alanı, tarafsızlık beyanı ve imza satırı. Sırası ↑/↓ ile taşınır, başlığı ✎ ile değiştirilir. Üç çıktı (HTML/DOCX/UDF) aynı seçimi kullanır; veri silinmez.'
+  },
   '2.640': {
     title: 'Zaman sütunu tam metin kadar; kısa başlıklar',
     body:

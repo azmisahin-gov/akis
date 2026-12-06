@@ -3720,6 +3720,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`imza kapalı: ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
     check(`imza kapalı: sicil yok (${name})`, !out.includes('R-42'), '');
   }
+
+  // v2.641 — İmza alanları tek tek açılıp kapatılabilir; üç çıktı aynı.
+  const partOff = S.normalizeCase({
+    ...c,
+    report: {
+      ...c.report,
+      sections: { ...c.report.sections, signature: true },
+      parts: { signature: { expertField: false, impartiality: false } }
+    }
+  });
+  const HP = htmlText(partOff), UP = await udfText(partOff), DP = await docxText(partOff);
+  for (const [name, out] of [['HTML', HP], ['UDF', UP], ['DOCX', DP]]) {
+    check(`imza parça: uzmanlık yok (${name})`, !out.includes(REPORT_TEXT.expertFieldHeading), '');
+    check(`imza parça: tarafsızlık yok (${name})`, !out.includes('Tarafsızlık beyanı metni.'), '');
+    check(`imza parça: ad kalır (${name})`, out.includes('Ayşe Yılmaz'), '');
+  }
+
+  const allOff = S.normalizeCase({
+    ...c,
+    report: {
+      ...c.report,
+      sections: { ...c.report.sections, signature: true },
+      parts: {
+        signature: {
+          expertName: false,
+          expertTitle: false,
+          registryNo: false,
+          expertField: false,
+          impartiality: false,
+          signatureLabel: false
+        }
+      }
+    }
+  });
+  const HZ = htmlText(allOff), UZ = await udfText(allOff), DZ = await docxText(allOff);
+  for (const [name, out] of [['HTML', HZ], ['UDF', UZ], ['DOCX', DZ]]) {
+    check(`imza parça: tümü kapalı ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
+    check(`imza parça: tümü kapalı imza yok (${name})`, !out.includes(REPORT_TEXT.signatureLabel), '');
+  }
 }
 // Senaryo 108 (v2.569): GÖREVLENDİRME — alt başlıklı gösterimde tekrar yok;
 // çok paragraflı kapsam metni üç çıktıda paragraf olarak korunur.
