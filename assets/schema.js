@@ -965,7 +965,7 @@ export const REPORT_COLUMN_TABLES = {
   diskSummary: ['medium', 'file', 'audio', 'size', 'record'],
   unexamined: ['file', 'type', 'status', 'reason'],
   // v2.570 — Mükerrer tablosu ayrı parça; sütunları seçilebilir.
-  duplicates: ['name', 'match', 'sha256', 'basis']
+  duplicates: ['group', 'name', 'sha256', 'basis']
 };
 // v2.557 — Bölüm → tablo eşlemesi: sağ liste ağacında o bölümün sütun çipleri
 // gösterilir. Yalnız gösterim; veri ve rapor metni değişmez.
@@ -1095,10 +1095,10 @@ export const REPORT_COLUMN_LABELS = {
   integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
   diskSummary: { medium: 'ORTAM', file: 'DOSYA', audio: 'SES', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
   unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' },
-  duplicates: { name: 'DOSYA', match: 'EŞLEŞEN KAYIT', sha256: 'SHA-256', basis: 'DAYANAK' }
+  duplicates: { group: 'GRUP', name: 'DOSYA', sha256: 'SHA-256', basis: 'DAYANAK' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
-export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'] };
+export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'], duplicates: ['sha256'] };
 export const REPORT_COLUMN_TABLE_LABELS = {
   inventory: 'Envanter tablosu',
   origin: 'Kayıt kökeni tablosu',
@@ -1141,7 +1141,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
   fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
   integrity: { name: 14, sha256: 30, verify: 11, log: 13 },
-  duplicates: { name: 24, match: 24, sha256: 40, basis: 12 }
+  duplicates: { group: 8, name: 30, sha256: 46, basis: 16 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
 export function reportColumnWeights(table, keys) {
@@ -2310,6 +2310,10 @@ export function emptyCase(over = {}) {
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+/** SHA-256 TEK BİÇİM (v2.629): boşluk atılır, KÜÇÜK harfe çevrilir.
+ *  Bazı edinim araçları büyük harf yazar; doğrulama, mükerrer tespiti ve
+ *  gruplama aynı biçimi görmelidir (aksi hâlde aynı dosya "farklı" görünür). */
+export const normalizeSha256 = (v) => str(v).trim().toLowerCase();
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 
 // ---- 5b. Fizikî dosya teslim ve iade (v2.330) ----------------------------
@@ -3341,7 +3345,7 @@ export function normalizeMaterial(src = {}) {
     mimeType: str(m.mimeType || m.type),
     sizeBytes: num(m.sizeBytes ?? m.size),
     durationSec: num(m.durationSec ?? m.duration),
-    sha256: str(m.sha256),
+    sha256: normalizeSha256(m.sha256),
     tech: {
       codec: str(tech.codec),
       channels: num(tech.channels),
@@ -3374,7 +3378,7 @@ export function normalizeMaterial(src = {}) {
       .map((d) => ({
         name: str(d.name),
         path: str(d.path),
-        sha256: str(d.sha256),
+        sha256: normalizeSha256(d.sha256),
         source: str(d.source),
         addedAt: str(d.addedAt)
       })),

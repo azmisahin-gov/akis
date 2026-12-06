@@ -2176,7 +2176,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
   check('segments sütun tanımı (kod+etiket ayrı)', /segments: \['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'\]/.test(schema));
-  check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\] \}/.test(schema));
+  check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
   check('üç çıktı segments filtresi', (js.match(/reportTableColumns\(c, 'segments'/g) || []).length >= 3);

@@ -197,7 +197,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'mergeDuplicateMaterials', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
@@ -9690,77 +9690,97 @@ console.log('\n[227] Bakanlık yazıları (v2.528)');
   eq('bakanlık yazısı dosyayı doldurur', T.isEmptyCase(empty), false);
 }
 
-console.log('\n[226] Mükerrer kayıt raporu (v2.527)');
+console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
 {
-  const c = T.emptyCaseForTest({ id: 'cdup' });
   const h = 'a'.repeat(64);
-  const m1 = T.emptyMaterialForTest({ id: 'm1', fileName: 'ornek1.mp4' });
-  m1.sha256 = h;
-  m1.size = 1000;
-  m1.segments = [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'x', review: 'approved' }];
-  const m2 = T.emptyMaterialForTest({ id: 'm2', fileName: 'ornek2.mp4' });
-  m2.sha256 = h;
-  m2.size = 1000;
+  const seg = (id) => [T.emptySegmentForTest({ id, start: '00:00:00.000', end: '00:00:01.000', text: 'x', review: 'approved' })];
+  const mk = (id, name, segs) => {
+    const m = T.emptyMaterialForTest({ id, fileName: name });
+    m.sha256 = h;
+    m.size = 1000;
+    if (segs) m.segments = segs;
+    return m;
+  };
+  const c = T.emptyCaseForTest({ id: 'cdup' });
+  const m1 = mk('m1', 'ornek1.mp4', seg('s1'));
+  const m2 = mk('m2', 'ornek2.mp4');
   m2.duplicateOf = 'm1';
   c.materials = [m1, m2];
   const d = T.duplicateReportModel(c);
-  eq('mükerrer satırı üretilir', d.rows.length, 1);
-  eq('mükerrer dosya adı', d.rows[0][0], 'KAYIT-02');
-  eq('eşleşen kayıt', d.rows[0][1], 'KAYIT-01');
-  eq('mükerrer dayanağı SHA-256', /SHA-256/.test(d.rows[0][3]), true);
+  eq('sütunlar GRUP/DOSYA/SHA-256/DAYANAK', d.headers.join('|'), 'GRUP|DOSYA|SHA-256|DAYANAK');
+  eq('grup numarası G1', d.rows[0][0], 'G1');
+  eq('birincil satırı', d.rows[0][1], 'KAYIT-01');
+  eq('birincil dayanağı', d.rows[0][3], 'Birincil kayıt');
+  eq('mükerrer satırı', d.rows[1][1], 'KAYIT-02');
+  eq('mükerrer dayanağı', d.rows[1][3], 'Birebir aynı dosya (SHA-256)');
+  eq('grup satırı (birincil dâhil)', d.rows.length, 2);
+  eq('özet mükerrer dosya', /1 mükerrer dosya/.test(d.summary), true);
+  eq('özet farklı içerik', /1 farklı içerik/.test(d.summary), true);
   eq('mükerrer notu benzerlik iddiası reddeder', /benzerlik/i.test(d.note) && /değildir/i.test(d.note), true);
-  // Paket içinde atlanan dosya adı da raporda kalır.
-  m1.duplicates = [{ name: 'kopya.mp4', sha256: h, source: 'delil-paketi' }];
-  eq('paket mükerreri satırı', T.duplicateReportModel(c).rows.length, 2);
-  // Mükerrer kayıt, "bölümlenmemiş kayıt" hazırlık engeline sayılmaz.
-  const r = T.reportReadiness(c);
-  const ns = r.items.find((x) => x.key === 'noSegments');
-  eq('mükerrer bölümlenmemiş sayılmaz', ns ? ns.count : 0, 0);
-  const m3 = T.emptyMaterialForTest({ id: 'm3', fileName: 'ornek3.mp4' });
-  m3.sha256 = h;
-  const dup3 = T.linkDuplicateMaterial(c, m3);
-  eq('elle eklenen mükerrer bağlanır', m3.duplicateOf, 'm1');
-  eq('mükerrer bağ hedefi döner', dup3 && dup3.id, 'm1');
-  // v2.531 — boş mükerrer kayıt otomatik birleşir; bölümlü kopya korunur.
-  const cm = T.emptyCaseForTest({ id: 'cmerge' });
-  const p1 = T.emptyMaterialForTest({ id: 'p1', fileName: 'a.wav' });
-  p1.sha256 = h;
-  const d1 = T.emptyMaterialForTest({ id: 'd1', fileName: 'b.wav' });
-  d1.sha256 = h;
-  d1.duplicateOf = 'p1';
-  cm.materials = [p1, d1];
-  const mr = T.mergeDuplicateMaterials(cm);
-  eq('boş mükerrer birleşti', mr.merged, 1);
-  eq('tek kayıt kaldı', cm.materials.length, 1);
-  eq('mükerrer adı korunur', p1.duplicates[0].name, 'b.wav');
-  const d2 = T.emptyMaterialForTest({ id: 'd2', fileName: 'c.wav' });
-  d2.sha256 = h;
-  d2.duplicateOf = 'p1';
-  d2.segments = [{ id: 's1', start: '00:00:00', end: '00:00:01', text: 'x', review: 'approved' }];
-  cm.materials = [p1, d2];
-  const mr2 = T.mergeDuplicateMaterials(cm);
-  eq('bölümlü kopya birincile taşınır', mr2.merged, 1);
-  eq('bölümlü kopya silinir', cm.materials.length, 1);
-  eq('bölüm birincile geçer', p1.segments.length, 1);
-  // Birincil doluysa ikinci bölümlü kopya korunur (veri kaybı yok).
-  const d3 = T.emptyMaterialForTest({ id: 'd3', fileName: 'd.wav' });
-  d3.sha256 = h;
-  d3.segments = [{ id: 's2', start: '00:00:01', end: '00:00:02', text: 'y', review: 'approved' }];
-  cm.materials = [p1, d3];
-  const mr3 = T.mergeDuplicateMaterials(cm);
-  eq('dolu birincilde kopya korunur', mr3.kept, 1);
-  eq('dolu birincilde kopya silinmez', cm.materials.length, 2);
-  eq('korunan kopya bağlanır', d3.duplicateOf, 'p1');
 
-  const dup = T.duplicateReportModel(c);
-  eq('mükerrer modeli satır taşır', dup.rows.some((row) => /SHA-256/.test(row[3])), true);
-  const inv = T.recordSectionDefs(c).fileInventory;
-  eq('envanter kayıt bloğu mükerreri tekrar etmez', inv.kind === 'table' || inv.kind === 'para', true);
-  eq(
-    'mükerrer parçası tanımlı',
-    __schemaMod.REPORT_SECTION_PARTS.fileInventory.some((p) => p.key === 'duplicates' && p.table === 'duplicates'),
-    true
-  );
+  // 3+ dosya + elle/paket atlanan adlar: TEK grup, her dosya kendi satırında.
+  const m3 = mk('m3', 'ornek3.mp4');
+  m3.duplicateOf = 'm1';
+  m1.duplicates = [
+    { name: 'elle.wav', sha256: h, source: 'elle' },
+    { name: 'paket.wav', sha256: h, source: 'delil-paketi' }
+  ];
+  c.materials = [m1, m2, m3];
+  const d3 = T.duplicateReportModel(c);
+  eq('tek grup', d3.groups.length, 1);
+  eq('grupta 5 satır (1 birincil + 2 kopya + 2 atlanan)', d3.rows.length, 5);
+  eq('tüm satırlar aynı grup', d3.rows.every((r) => r[0] === 'G1'), true);
+  eq('atlanan kopyalar ayırt edilir', d3.rows.filter((r) => /\(kopya [12]\)$/.test(r[1])).length, 2);
+  eq('elle dayanağı', d3.rows.some((r) => /yeniden eklendi/.test(r[3])), true);
+  eq('paket dayanağı', d3.rows.some((r) => /Delil paketinde/.test(r[3])), true);
+  eq('özet 4 mükerrer dosya', /4 mükerrer dosya/.test(d3.summary), true);
+
+  // Büyük harf hash AYNI içerik sayılır (v2.629).
+  const cu = T.emptyCaseForTest({ id: 'cu' });
+  const u1 = mk('u1', 'u1.wav'); u1.sha256 = h.toUpperCase();
+  const u2 = mk('u2', 'u2.wav'); u2.sha256 = h.toUpperCase();
+  cu.materials = [u1, u2];
+  eq('büyük harf hash gruplanır', T.duplicateReportModel(cu).rows.length, 2);
+  const u3 = mk('u3', 'u3.wav'); u3.sha256 = h.toUpperCase();
+  const hitU = T.linkDuplicateMaterial(cu, u3);
+  eq('büyük harf hash bağlanır', hitU && hitU.id, 'u1');
+
+  // Kopya listede ÖNCE gelse de yeni dosya BİRİNCİLE bağlanır.
+  const co = T.emptyCaseForTest({ id: 'co' });
+  const q = mk('q', 'q.wav', seg('q1'));
+  q.duplicateOf = 'p';
+  const p = mk('p', 'p.wav', seg('p1'));
+  co.materials = [q, p];
+  const n = mk('n', 'n.wav');
+  const hit = T.linkDuplicateMaterial(co, n);
+  eq('yeni dosya birincile bağlanır', hit && hit.id, 'p');
+  eq('kopyaya bağlanmaz', n.duplicateOf, 'p');
+
+  // Hash'siz dosya sessizce yutulmaz: özette sayılır, tabloya girmez.
+  const cn = T.emptyCaseForTest({ id: 'cn' });
+  const no = T.emptyMaterialForTest({ id: 'no', fileName: 'yok.wav' });
+  no.sha256 = '';
+  cn.materials = [mk('h1', 'h1.wav'), mk('h2', 'h2.wav'), no];
+  const dn = T.duplicateReportModel(cn);
+  eq('hash yoksa tabloda satır yok', dn.rows.length, 2);
+  eq('hash yoksa özette yazar', /1 dosyada SHA-256 yok/.test(dn.summary), true);
+
+  // Silme: birincile bağlı kayıt yetim kalmaz.
+  eq('unlinkDuplicateChildren tanımlı', typeof T.unlinkDuplicateChildren, 'function');
+  const cl = T.emptyCaseForTest({ id: 'cl' });
+  const pr = mk('pr', 'p.wav');
+  const ch = mk('ch', 'c.wav');
+  ch.duplicateOf = 'pr';
+  cl.materials = [pr, ch];
+  const un = T.unlinkDuplicateChildren(cl, 'pr');
+  eq('bağ çözüldü', un, 1);
+  eq('kayıt bağımsız', ch.duplicateOf, '');
+  eq('mükerrer ad listesi boş', T.duplicateFileNameList(cl).length, 0);
+
+  // SHA sütunu kilitli; otomatik birleştirme kaldırıldı.
+  eq('SHA sütunu kilitli', __schemaMod.REPORT_COLUMN_LOCKED.duplicates.includes('sha256'), true);
+  eq('otomatik birleştirme kaldırıldı', typeof T.mergeDuplicateMaterials, 'undefined');
+  eq('normalizeSha256 büyük harfi küçültür', __schemaMod.normalizeSha256('AA'.repeat(32)), 'aa'.repeat(32));
 }
 
 console.log('\n[225] Kayıt kontrol rozeti (v2.526)');

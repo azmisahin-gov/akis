@@ -315,7 +315,10 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   console.log('\n[Senaryo 1d] mükerrer kayıt');
   checkShared('mükerrer başlığı', REPORT_TEXT.duplicatesHeading, H, U, D);
   checkShared('mükerrer dayanağı', 'Birebir aynı dosya (SHA-256)', H, U, D);
-  checkShared('mükerrer eşleşen kayıt', 'KAYIT-01', H, U, D);
+  checkShared('mükerrer birincil kaydı', 'KAYIT-01', H, U, D);
+  checkShared('mükerrer grup sütunu', 'GRUP', H, U, D);
+  checkShared('mükerrer birincil dayanağı', 'Birincil kayıt', H, U, D);
+  checkShared('mükerrer özeti', '1 mükerrer grup · 1 mükerrer dosya · 1 farklı içerik', H, U, D);
   checkShared('mükerrer notu', REPORT_TEXT.duplicatesNote, H, U, D);
 }
 
@@ -3765,7 +3768,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     }
   });
   const HS = htmlText(noSha), US = await udfText(noSha), DS = await docxText(noSha);
-  check('mükerrer SHA sütunu kapatılınca hash yok', !(HS + US + DS).includes(sha), '');
+  // v2.629 — Mükerrer tablosunda SHA-256 sütunu KİLİTLİDİR: kapatılamaz,
+  // çünkü eşleşmenin dayanağı odur. Kapalı tercih yazılsa da hash basılır.
+  check('mükerrer SHA sütunu kilitli (kapatılamaz)', (HS + US + DS).includes(sha), '');
 }
 
 // Senaryo 110 (v2.579): ÜST YAZI + TAM RAPOR tek UDF.

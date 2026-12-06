@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.628.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.629.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.629 — Mükerrer kayıt bütünlüğü ve GRUP tablosu
+
+**KULLANICI NE GÖRECEK:** Mükerrer tablosu artık **GRUP** sütunlu: aynı içerikli dosyalar tek grupta (**G1, G2…**), her dosyanın **kendi adı ve SHA-256 değeriyle** listelenir; birincil satır **“Birincil kayıt”** olarak işaretlenir. Tablonun üstünde **“N mükerrer grup · N mükerrer dosya · N farklı içerik · N dosyada SHA-256 yok”** özeti yazar. **Hiçbir kayıt otomatik silinmez/birleştirilmez**; mükerrer kayıtlar listede “Mükerrer” rozetiyle görünür. Birincil kayıt silinirse bağlı mükerrerler **bağımsız** hâle gelir (yetim kalmaz). SHA-256 sütunu mükerrer tablosunda **kilitlidir** (kapatılamaz).
+
+- **Hash tek biçim:** SHA-256 trim + küçük harf; büyük harfli manifest hash’leri de doğrulanır ve mükerrer sayılır.
+- **Birincil seçimi:** kopya kaydı listede önce gelse bile yeni dosya kopyaya değil **birincile** bağlanır (zincir oluşmaz).
+- **DAYANAK doğru:** “Delil paketinde…” / “Aynı SHA-256 ile yeniden eklendi…” kaynağa göre yazılır.
+- **Otomatik birleştirme kaldırıldı:** render sırasında veri değiştiren eski davranış kaldırıldı; delil günlüğü ve edinim izi korunur.
+- **Sayılar:** rapor durumu “N kayıt · M mükerrer”; gövdede mükerrer bölümleri tekrarlanmaz.
+- **Test:** birim 3972 → **3981**, akış 188 → **193**.
 
 ## v2.628 — Sabit iskelet kendi içinde kayar
 

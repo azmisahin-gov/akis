@@ -1,4 +1,4 @@
-# Özellikler (v2.628 — mevcut durum)
+# Özellikler (v2.629 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Mükerrer kayıt bütünlüğü (v2.629)
+- **GRUP tablosu:** GRUP | DOSYA | SHA-256 | DAYANAK; aynı içerik G1, G2… altında; her dosya kendi adı/hash’iyle.
+- **Özet:** “N mükerrer grup · N mükerrer dosya · N farklı içerik · N dosyada SHA-256 yok”.
+- **Otomatik tekilleştirme yok:** kayıtlar silinmez; mükerrer kayıt listede “Mükerrer” rozetiyle görünür.
+- **Silme güvenliği:** birincil silinince bağlı kayıtların bağı çözülür (yetim kalmaz).
+- **Hash tek biçim:** büyük harf/küçük harf aynı sayılır; SHA sütunu kilitli.
+- **Dayanak:** elle / delil paketi kaynağına göre doğru metin.
 
 ## Sabit iskelet kendi içinde kayar (v2.628)
 - **Sabit:** rapor iskeleti sayfa kaydırılırken yerinde kalır.
