@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.613.**
+yazılır. **Güncel sürüm: v2.614.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.614 Telefon zili ayrı işaret** (2026-12-06):
+> `phoneRing` gözlemi + `[telefon zili]` etiketi; menü açıklamaları; GÖZLEM sütunu kapalı notu.
 > **v2.613 Konum senkronu** (2026-12-05):
 > Kaydırınca liste/detay/şerit/süre birlikte; S1/S2 etiketi ilk bölüme.
 > **v2.612 Zaman çizelgesi tıkla/sürükle** (2026-12-05):

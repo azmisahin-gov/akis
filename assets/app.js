@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.613';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.613';
-import { HELP_HTML } from './help-content.js?v=2.613';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.613';
-import { COMMANDS, commandById } from './commands.js?v=2.613';
-import { createStorage } from './storage/index.js?v=2.613';
-import { createPlatform } from './platform/index.js?v=2.613';
-import { iconSvg } from './icons.js?v=2.613';
+} from './schema.js?v=2.614';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.614';
+import { HELP_HTML } from './help-content.js?v=2.614';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.614';
+import { COMMANDS, commandById } from './commands.js?v=2.614';
+import { createStorage } from './storage/index.js?v=2.614';
+import { createPlatform } from './platform/index.js?v=2.614';
+import { iconSvg } from './icons.js?v=2.614';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.613';
+const APP_VERSION = '2.614';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -353,7 +353,11 @@ const REPORT_TEXT = {
   packagingNote:
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
-  notationKeyIntro: 'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır.',
+  notationKeyIntro:
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür.',
+  // v2.614 — GÖZLEM sütunu kapatıldığında işaretler sessizce kaybolmasın.
+  obsColumnHiddenNote:
+    'GÖZLEM sütunu bu raporda kapalıdır. İşaretlenmiş gözlemler bu tabloda gösterilmez; metinde kalması gereken olaylar için deşifre metnindeki [etiket] işaretlerini kullanın.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
@@ -621,9 +625,9 @@ Object.assign(REPORT_TEXT, {
 // HIZLI ETİKET SÖZLÜĞÜ (v2.316). Uzmanın elle yazmadan METNE etiket eklemesini
 // sağlar. Etiketler köşeli parantezle metne girer ve rapora AYNEN akar; uydurma
 // metin üretilmez. `label` DAİMA `text` ile aynıdır.
-// GÖZLEM işaretleri (gürültü, üst üste, duyulmuyor, telefon…) BURADA TEKRARLANMAZ;
-// onlar sağdaki "Gözlem işaretle" menüsündedir (OBS_DEFS tek kaynak). Böylece
-// aynı kavram iki yerde görünüp bilirkişiyi yanıltmaz (v2.316 kuralı).
+// İKİ KATMAN (v2.320): metin etiketi deşifre metnine yazılır; gözlem işareti
+// (OBS_DEFS) raporun GÖZLEM sütununa yazılır ve metni değiştirmez. Aynı kavram
+// iki katmanda da bulunabilir; hangisinin seçileceğini ipuçları söyler.
 const QUICK_TAG_GROUPS = [
   { key: 'clarity', label: 'Anlaşılırlık' },
   { key: 'environment', label: 'Ortam / teknik' },
@@ -638,18 +642,19 @@ const QUICK_TAG_DEFS = [
   { text: '[tahmin]', group: 'clarity', hint: 'En iyi tahmin; kesin değil.' },
   { text: '[kesik]', group: 'clarity', hint: 'Kelime veya cümle yarım kaldı.' },
   { text: '[bozuk ses]', group: 'clarity', hint: 'Bozulma/artefakt; ses çözülemiyor.' },
-  // --- Ortam / teknik (9) ---
+  // --- Ortam / teknik (10) ---
   { text: '[gürültü]', group: 'environment', hint: 'Arka plan gürültüsü konuşmayı bastırıyor.' },
   { text: '[üst üste]', group: 'environment', hint: 'İki veya daha fazla konuşma çakışıyor.' },
   { text: '[yankı]', group: 'environment', hint: 'Belirgin yankı veya oda akustiği.' },
   { text: '[kesinti]', group: 'environment', hint: 'Kayıtta kopma/kesinti; içeriğin bir bölümü eksik olabilir.' },
   { text: '[sessizlik]', group: 'environment', hint: 'Bu aralıkta konuşma yok; sessizlik.' },
-  { text: '[müzik/ses]', group: 'environment', hint: 'Müzik veya ses efekti; konuşma değil.' },
+  { text: '[müzik/ses]', group: 'environment', hint: 'Müzik veya ses efekti; telefon zili için [telefon zili] kullanın.' },
+  { text: '[telefon zili]', group: 'environment', hint: 'Ortamda çalan telefon zili; konuşma değildir. Yalnız rapor GÖZLEM sütununda görünmesi yetiyorsa “Gözlem işaretle → zil sesi” kullanın.' },
   { text: '[mikrofon teması]', group: 'environment', hint: 'Mikrofon teması/hışırtı; konuşmayı bozabilir.' },
   { text: '[rüzgar]', group: 'environment', hint: 'Rüzgar sesi.' },
   { text: '[trafik/araç]', group: 'environment', hint: 'Trafik/araç sesi.' },
   // --- Konuşma biçimi / konuşmacı (10) ---
-  { text: '[telefon]', group: 'speech', hint: 'Telefon görüşmesi; karşı taraf duyuluyor veya duyulmuyor olabilir.' },
+  { text: '[telefon]', group: 'speech', hint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse “Gözlem işaretle → telefon” daha doğrudur. Zil sesi için [telefon zili].' },
   { text: '[uzaktan konuşma]', group: 'speech', hint: 'Konuşma çok uzaktan veya zayıf; net değil.' },
   { text: '[fısıltı]', group: 'speech', hint: 'Fısıltıyla konuşma.' },
   { text: '[bağırma]', group: 'speech', hint: 'Yüksek ses/bağırma.' },
@@ -657,7 +662,7 @@ const QUICK_TAG_DEFS = [
   { text: '[öksürük]', group: 'speech', hint: 'Öksürük.' },
   { text: '[ağlama]', group: 'speech', hint: 'Ağlama.' },
   { text: '[alkış]', group: 'speech', hint: 'Alkış.' },
-  { text: '[karşı taraf]', group: 'speech', hint: 'Telefonun karşı tarafındaki ses.' },
+  { text: '[karşı taraf]', group: 'speech', hint: 'Telefonun karşı ucundaki ses. Kim olduğu bilinmiyorsa kimlik yazılmaz; yalnız duyulan ses işaretlenir.' },
   { text: '[dil değişimi]', group: 'speech', hint: 'Farklı dil/lehçe; çözümleme güvenilir olmayabilir.' },
   // --- İçerik notu (5) ---
   { text: '[isim belirsiz]', group: 'content', hint: 'Özel isim belirsiz; doğrulanmalı.' },
@@ -710,7 +715,7 @@ function quickMenuHtml(i) {
   }).join('');
   return (
     `<div class="sd-quick-menu" role="group" aria-label="Etiket ekle" hidden>` +
-    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
+    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Metin işareti deşifre metnine yazılır; rapora metin olarak geçer. Yalnız GÖZLEM sütununda görünmesi yeterliyse sağdaki “Gözlem işaretle”yi kullanın.</div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
     recentHtml +
     `<div class="qt-groups">${groups}</div>` +
     `<div class="qt-empty" hidden>Eşleşen etiket yok.</div>` +
@@ -10389,7 +10394,7 @@ function segmentHasObs(s, key) {
 }
 // v2.596 — ORTAM SESİ ETİKETLERİ. Metne yazılan gözlem etiketleridir; ses
 // analizi değildir. Tek çip bu bölümleri bulur (kaynak ayrıştırma yapılmaz).
-const ENV_SOUND_TAGS = ['[müzik/ses]', '[gürültü]', '[yankı]', '[sessizlik]', '[rüzgar]', '[trafik/araç]', '[mikrofon teması]'];
+const ENV_SOUND_TAGS = ['[müzik/ses]', '[telefon zili]', '[gürültü]', '[yankı]', '[sessizlik]', '[rüzgar]', '[trafik/araç]', '[mikrofon teması]'];
 function segmentHasEnvSound(s) {
   const text = trLowerCase((s && s.text) || '');
   if (!text) return false;
@@ -10942,6 +10947,8 @@ function segmentWorkSummary(s, opts = {}) {
   if (o.inaudible) flags.push({ key: 'inaudibleObs', label: 'Anlaşılmayan gözlem', hint: 'Bu aralık anlaşılmayan gözlem işaretiyle işaretlenmiş.', tone: 'warn' });
   if (o.noSpeech) flags.push({ key: 'noSpeech', label: 'Sessizlik gözlem', hint: 'Konuşma yok olarak işaretlenmiş (ölçülen sessizlik oranından ayrıdır).', tone: 'info' });
   if (o.phone) flags.push({ key: 'phone', label: 'Telefon gözlem', hint: 'Telefon görüşmesi olarak işaretlenmiş.', tone: 'info' });
+  if (o.phoneRing)
+    flags.push({ key: 'phoneRing', label: 'Telefon zili gözlem', hint: 'Telefon zili/çalma sesi olarak işaretlenmiş; görüşme değildir.', tone: 'info' });
   if (o.notAudible)
     flags.push({ key: 'notAudible', label: 'Duyulmuyor gözlem', hint: 'Ses yok/çok kısık olarak işaretlenmiş; "anlaşılmaz"dan farklıdır.', tone: 'warn' });
   if (o.distance)
@@ -11212,7 +11219,7 @@ function segDetailHtml(m) {
             <span class="sd-obs-active" role="group" aria-label="Etkin gözlem işaretleri">${activeObsChips}</span>
             <details class="sd-obs-menu">
               <summary class="sd-mini" title="Gözlem işaretle — raporun GÖZLEM sütununa işaret ekler; metni değiştirmez." aria-label="Gözlem işaretle">Gözlem işaretle${activeObsCount ? ` (${activeObsCount})` : ''}</summary>
-              <div class="sd-obs" role="group" aria-label="Gözlem işaretleri (tümü)"><div class="qt-head"><div class="qt-head-row"><b>Gözlem işaretle</b><button type="button" class="mini-button" data-obs-close="1" aria-label="Kapat" title="Paneli kapat (Esc)">Kapat ×</button></div></div>${obsAllBtns}</div>
+              <div class="sd-obs" role="group" aria-label="Gözlem işaretleri (tümü)"><div class="qt-head"><div class="qt-head-row"><b>Gözlem işaretle</b><button type="button" class="mini-button" data-obs-close="1" aria-label="Kapat" title="Paneli kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Gözlem işareti raporun GÖZLEM sütununa yazılır; metni değiştirmez. GÖZLEM sütunu kapalıysa raporda görünmez.</div></div>${obsAllBtns}</div>
             </details>
           </div>
         </div>
@@ -18741,6 +18748,13 @@ function segObsText(s) {
   if (!keys.length) return '—';
   return keys.map((k) => REPORT_TEXT.obsLabels[k] || k).join(', ');
 }
+// v2.614 — GÖZLEM sütunu kapalıyken işaretli gözlem varsa rapor nedenini söyler.
+// Üç çıktı (HTML/DOCX/UDF) aynı `REPORT_TEXT` satırını basar.
+function hiddenObsNote(st, segs) {
+  if (!st || !Array.isArray(st.keys) || st.keys.includes('obs')) return '';
+  const has = (segs || []).some((s) => s && s.obs && OBS_KEYS.some((k) => s.obs[k]));
+  return has ? REPORT_TEXT.obsColumnHiddenNote : '';
+}
 // YARDIM: gözlem işaretleri listesi TEK KAYNAKTAN (v2.203). Yeni bir OBS_DEFS
 // satırı yardım ekranında kendiliğinden görünür; ayrı metin güncellemesi yok.
 function renderObsHelp() {
@@ -22324,7 +22338,7 @@ function recordSectionDefs(c) {
         {
           // TEK KAYNAK (v2.318): metin işaretleri QUICK_TAG_DEFS'ten üretilir.
           // Eski sabit dört etiket (anlaşılmıyor/eşzamanlı…) menüde yoktu; anahtar
-          // ile menü ayrışıyordu. Artık 18 etiketin tamamı raporda tanımlıdır.
+          // ile menü ayrışıyordu. Artık menüdeki tüm etiketler raporda tanımlıdır.
           title: 'Metin işaretleri',
           columns: 'notationKey',
           headers: ['İŞARET', 'ANLAMI'],
@@ -25008,6 +25022,8 @@ function renderReport() {
             });
             const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
             out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
+            const obsNote = hiddenObsNote(st, m.segments);
+            if (obsNote) out += `<p class="paper-muted">${esc(obsNote)}</p>`;
             if (amb.length)
               out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
           } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -25822,6 +25838,8 @@ function docxXml(c) {
           const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
           out += wP(REPORT_TEXT.recordTranscriptHeading, { bold: true, color: '6F8295', size: 17, keep: true });
           out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
+          const obsNote = hiddenObsNote(st, m.segments);
+          if (obsNote) out += wP(obsNote, { color: '74869A', size: 17, italic: true, keepLines: true });
           if (amb.length)
             out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
         } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -26761,6 +26779,8 @@ async function udfDocument(opts = {}) {
             const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
             el.push(paragraph(REPORT_TEXT.recordTranscriptHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
             el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
+            const obsNote = hiddenObsNote(st, m.segments);
+            if (obsNote) el.push(paragraph(obsNote, { size: 9, italic: true, color: 'muted', after: 4 }));
             if (amb.length)
               el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
           } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -33025,6 +33045,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.614': {
+    title: 'Telefon zili ayrı işaret',
+    body:
+      'Telefon zili/çalma sesi artık ayrı bir gözlem işaretidir; telefon görüşmesiyle karışmaz. “Gözlem işaretle” panelinde “zil sesi”, metin etiketlerinde [telefon zili] bulunur. Zil çalarken insanlar da konuşuyorsa ayrıca “üst üste” işaretini koyun. Etiket ve gözlem menülerinin başında hangi katmanın ne yaptığını söyleyen kısa bir açıklama vardır. Rapor GÖZLEM sütunu kapatıldığında ve işaretli gözlem varsa rapor bunu not olarak söyler; metinde kalması gereken olay için [etiket] kullanılır.'
+  },
   '2.613': {
     title: 'Kaydırınca her yer anında senkron',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.613.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.614.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.614 — Telefon zili ayrı işaret
+
+**KULLANICI NE GÖRECEK:** Telefon zili/çalma sesi artık **telefon görüşmesinden ayrı** bir gözlem işaretidir. “Gözlem işaretle” panelinde **zil sesi**, metin etiketlerinde **[telefon zili]** bulunur. Zil çalarken insanlar da konuşuyorsa ayrıca **üst üste** işareti konur. Etiket ve gözlem menülerinin başında **hangi katmanın ne yaptığını** söyleyen kısa açıklama görünür. Rapor **GÖZLEM sütunu kapalıysa** ve işaretli gözlem varsa bunu **not** olarak söyler; metinde kalması gereken olay için `[etiket]` kullanılır.
+
+- **Yeni gözlem:** `phoneRing` — “telefon zili / çalma sesi”. Telefon görüşmesi (`phone`) ayrı kalır; zil sesi “müzik/ses efekti” sayılmaz.
+- **Yeni metin etiketi:** `[telefon zili]` (Ortam/teknik). Etiket menüsü **31**, gözlem paneli **13** işaret.
+- **Açıklamalar:** `phone`, `music`, `[telefon]`, `[karşı taraf]` ipuçları hangi durumda hangisinin seçileceğini yazar.
+- **Menü başlıkları:** “Metin işareti deşifre metnine yazılır” / “Gözlem işareti GÖZLEM sütununa yazılır; sütun kapalıysa görünmez”.
+- **Rapor:** GÖZLEM sütunu kapalı + işaretli gözlem varsa üç çıktıda (HTML/DOCX/UDF) aynı `obsColumnHiddenNote` satırı basılır. Gösterim anahtarı girişi metin/gözlem ayrımını söyler.
+- **Test:** birim 3887/597; rapor tutarlılık 114 senaryo; şema 597; tasarım tutarlı.
 
 ## v2.613 — Kaydırınca her yer anında senkron
 

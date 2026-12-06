@@ -1,4 +1,4 @@
-# Özellikler (v2.613 — mevcut durum)
+# Özellikler (v2.614 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Telefon zili ayrı işaret (v2.614)
+- **Gözlem:** `phoneRing` — “telefon zili / çalma sesi”; telefon görüşmesinden (`phone`) ayrı.
+- **Metin etiketi:** `[telefon zili]`; zil sesi “müzik/ses efekti” sayılmaz.
+- **Açıklama:** etiket ve gözlem menülerinin başında katman farkı yazar; ipuçları hangi durumda hangisinin seçileceğini söyler.
+- **Rapor:** GÖZLEM sütunu kapalıysa ve işaretli gözlem varsa üç çıktıda aynı not basılır.
 ## Konum senkronu (v2.613)
 - Dalga/şerit tıklama-sürüklemede liste, detay, konuşmacı şeridi, süre aynı anda.
 - Aktif bölüm otomatik seçilir ve listeye kaydırılır.
@@ -1271,9 +1276,10 @@ tuşları bozulmaz.
   bölüme atlar.
 - **Bölüm işlemleri:** oynatıcı konumundan böl (`B`), sonrakiyle birleştir
   (`M`), sil.
-- **Gözlem işaretleri (v2.317):** 12 bayrak — arka plan gürültüsü, üst üste konuşma,
+- **Gözlem işaretleri (v2.317):** 13 bayrak — arka plan gürültüsü, üst üste konuşma,
   anlaşılmaz bölüm, **duyulmuyor (ses yok/kısık)**, müzik/ses efekti, telefon,
-  sessizlik, kesinti, yankı, **uzaktan/zayıf**, **bozuk ses**, **dil değişimi**.
+  **telefon zili / çalma sesi**, sessizlik, kesinti, yankı, **uzaktan/zayıf**,
+  **bozuk ses**, **dil değişimi**.
   **Tümü “Gözlem işaretle” panelindedir**; yan yana 8 düğme kaldırıldı. **Etkin**
   işaretler alt şeritte **çip** olarak görünür; çipe tıklayınca kaldırılır.
   İşaretler rapora **“GÖZLEM”** sütunu ve **EK-5** olarak yansır.
@@ -1298,14 +1304,14 @@ tuşları bozulmaz.
 - **Dinle / Duraklat / Durdur:** "Dinle" düğmesi akıllıdır; aynı bölümde tekrar
   basınca duraklar, duraklatılmışken kaldığı yerden devam eder. "Durdur" çalmayı
   keser ve bölüm başına sarar. Bölüm bitişinde otomatik durur.
-- **Hızlı etiketler (v2.320):** soldaki **“Etiket ekle · 30”** menüsü **gruplu ve aranabilir** — Anlaşılırlık · Ortam/teknik · Konuşma biçimi · İçerik notu. **30 metin etiketi:**
+- **Hızlı etiketler (v2.320):** soldaki **“Etiket ekle · 31”** menüsü **gruplu ve aranabilir** — Anlaşılırlık · Ortam/teknik · Konuşma biçimi · İçerik notu. **31 metin etiketi:**
   `[duyulmuyor]`, `[anlaşılmaz]`, `[şüpheli]`, `[tahmin]`, `[kesik]`, `[bozuk ses]`,
   `[gürültü]`, `[üst üste]`, `[yankı]`, `[kesinti]`, `[sessizlik]`, `[müzik/ses]`,
-  `[telefon]`, `[uzaktan konuşma]`, `[fısıltı]`, `[bağırma]`, `[gülüşme]`,
+  `[telefon zili]`, `[telefon]`, `[uzaktan konuşma]`, `[fısıltı]`, `[bağırma]`, `[gülüşme]`,
   `[öksürük]`, `[ağlama]`, `[alkış]`, `[karşı taraf]`, `[dil değişimi]`,
   `[mikrofon teması]`, `[rüzgar]`, `[trafik/araç]`, `[isim belirsiz]`,
   `[yer belirsiz]`, `[rakam belirsiz]`, `[tarih belirsiz]`, `[küfür]` + **“Etiketleri temizle”**.
-  **12 gözlem kavramı hem bu menüde (metne) hem “Gözlem işaretle” panelinde (rapora) bulunur.** `[belirsiz]` etiketi **yoktur** (Belirsiz okuma bir kontrol durumudur). Etiket görünen adı ile metne giren değer **aynı**; “son kullanılan 5” hatırlanır (kayda yazılmaz). Etiket **imlecin olduğu yere** eklenir (v2.239). **Menü segment listesine doğru (sola) açılır** ve deşifre metni alanını örtmez; **seçim yapılmasa da** üst ×, alt “Kapat”, **Esc** ve dış tıklama kapatır (v2.322). **“Etiketleri temizle”** yalnız `[etiket]` işaretlerini kaldırır; **metnin kendisi korunur**, bilinmeyen köşeli parantezler (`[bkz. 3]`, `[...]`) dokunulmaz; onay ister ve Ctrl+Z ile geri alınır (v2.322).
+  **13 gözlem kavramı hem bu menüde (metne) hem “Gözlem işaretle” panelinde (rapora) bulunur.** `[belirsiz]` etiketi **yoktur** (Belirsiz okuma bir kontrol durumudur). Etiket görünen adı ile metne giren değer **aynı**; “son kullanılan 5” hatırlanır (kayda yazılmaz). Etiket **imlecin olduğu yere** eklenir (v2.239). **Menü segment listesine doğru (sola) açılır** ve deşifre metni alanını örtmez; **seçim yapılmasa da** üst ×, alt “Kapat”, **Esc** ve dış tıklama kapatır (v2.322). **“Etiketleri temizle”** yalnız `[etiket]` işaretlerini kaldırır; **metnin kendisi korunur**, bilinmeyen köşeli parantezler (`[bkz. 3]`, `[...]`) dokunulmaz; onay ister ve Ctrl+Z ile geri alınır (v2.322).
 - **Sessizlik ölçümü:** "Sessizlik ölç" düğmesi bölüm aralığını RMS tabanlı
   inceler; sessiz oran, sessiz süre ve toplam süre gösterilir. Eşik kaydın
   kendi gürültü zeminine göre uyarlanır. Metin boş/dolgu ve aralık büyük ölçüde
@@ -1850,7 +1856,7 @@ rapor biçimi (font/punto/marj) kullanılır.
 - **Belge ekleri yönetimi (v2.324):** üst yazıya **teknik bilgiler** (bölümlerden), **rapor içi ek** ve **serbest ek** eklenir; sıralanır, indirilir, kaldırılır. Eke alınan içerik raporda tekrar etmez.
 - **Üst yazı ayrı belge (v2.323):** Rapor ekranında **Rapor | Üst yazı** sekmesi. Üst yazı kendi UDF/DOCX dosyasıdır; rapor **EK-1**'dir; **“Üst yazı + rapor (2 dosya)”** tek tıkla indirir. Eksik künyede üretilmez. Ayrıntı: yukarıdaki “Üst yazı ve belge ekleri”.
 - **Etiket menüsü onarıldı (v2.322):** menü **segment listesine doğru (sola)** açılır, deşifre metni alanını örtmez; **seçim yapılmasa da** üst × / alt “Kapat” / **Esc** / dış tıklama kapatır (inline `display` artık `[hidden]` kuralını ezmiyor). **“Etiketleri temizle”** yalnız `[etiket]` işaretlerini kaldırır — **metin korunur**, bilinmeyen köşeli parantezler dokunulmaz, onay ister. Yeniden çizimden sonra backdrop eşitlenir; etiket eklendikten sonra menü yine açılır.
-- **30 etiket geri + kapatma garantisi (v2.320):** Etiket menüsünde **30 etiketin tamamı** (12 gözlem kavramı dâhil) görünür; başlıkta **“Etiket ekle · 30”**. Alt **Kapat** şeridi sabittir; kapatma **yakalama aşamasında** da bağlanır. Menü yüksekliği 30 etikete göre büyütüldü, kaydırılır.
+- **Etiket menüsü eksiksiz + kapatma garantisi (v2.320):** Etiket menüsünde **31 etiketin tamamı** (13 gözlem kavramı dâhil) görünür; başlıkta **“Etiket ekle · 31”**. Alt **Kapat** şeridi sabittir; kapatma **yakalama aşamasında** da bağlanır. Menü yüksekliği etiket sayısına göre büyütüldü, kaydırılır.
 - **Görünür sürüm + tek tık yenile (v2.319):** üst barda **⟳ vX.Y** düğmesi; tıklayınca sayfa `?t=` ile önbelleği kırarak yenilenir. İlk sürüm denetimi **hemen**, sonra 30 sn’de bir ve sekmeye dönüşte. Eski sürümde “Yeni sürüm hazır” şeridi.
 - **Envanter bütünlüğü (v2.318):** EK-5 “Metin işaretleri” anahtarı **o sürümde menüdeki 18 etiketten** (`QUICK_TAG_DEFS`), “Gözlem işaretleri” **12 bayraktan** (`OBS_DEFS`) üretilir; eski/olmayan etiketler kaldırıldı. Etiket/Gözlem menülerinde **üst/alt Kapat + backdrop + Esc**; tarayıcının arama ×’i gizli; gözlem panelinde **Kapat ×**.
 - **Etiket menüsü kapatma + onaylı temizleme (v2.317):** “Etiket ekle” menüsünde sağ üstte **× Kapat**; **Esc**, dış tıklama ve düğmeye tekrar basma da kapatır. **“Metni temizle”** artık **onay ister** (yanlışlıkla silme yok). Metin alanı **~3 satır** (min ~87 px); uzun metin kendi içinde kayar.

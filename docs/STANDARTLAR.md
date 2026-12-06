@@ -89,8 +89,8 @@ kullanılır.
 **Anlaşılırlık (6):** `[duyulmuyor]`, `[anlaşılmaz]`, `[şüpheli]`, `[tahmin]`,
 `[kesik]`, `[bozuk ses]`
 
-**Ortam / teknik (9):** `[gürültü]`, `[üst üste]`, `[yankı]`, `[kesinti]`,
-`[sessizlik]`, `[müzik/ses]`, `[mikrofon teması]`, `[rüzgar]`, `[trafik/araç]`
+**Ortam / teknik (10):** `[gürültü]`, `[üst üste]`, `[yankı]`, `[kesinti]`,
+`[sessizlik]`, `[müzik/ses]`, `[telefon zili]`, `[mikrofon teması]`, `[rüzgar]`, `[trafik/araç]`
 
 **Konuşma biçimi (10):** `[telefon]`, `[uzaktan konuşma]`, `[fısıltı]`,
 `[bağırma]`, `[gülüşme]`, `[öksürük]`, `[ağlama]`, `[alkış]`, `[karşı taraf]`,
@@ -99,14 +99,21 @@ kullanılır.
 **İçerik notu (5):** `[isim belirsiz]`, `[yer belirsiz]`, `[rakam belirsiz]`,
 `[tarih belirsiz]`, `[küfür]`
 
-**Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **30 etiketten**
-(`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **12 bayraktan** (`OBS_DEFS`)
+**Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **31 etiketten**
+(`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **13 bayraktan** (`OBS_DEFS`)
 üretilir; anahtar ile menü ayrışmaz (v2.320).
 
-**Gözlem işaretleri (v2.320):** 12 gözlem kavramı **hem Etiket menüsünde**
+**Gözlem işaretleri (v2.320):** 13 gözlem kavramı **hem Etiket menüsünde**
 (metne eklenir) **hem “Gözlem işaretle” panelinde** (rapora işaret olur) bulunur.
 Etiket metni, gözlem işareti raporun GÖZLEM sütununu değiştirir; ikisi ayrı
 katmandır.
+
+**Telefon ayrımı (v2.614):** **telefon zili** ortamda çalan telefondur;
+görüşme değildir, arayan/aranan bilinmez. **telefon görüşmesi** odadaki kişinin
+telefonla konuşmasıdır. Zil anında insanlar da konuşuyorsa ayrıca **üst üste**
+işareti konur. Zil sesi **müzik/ses efekti değildir**. GÖZLEM sütunu kapalıysa
+gözlem işaretleri raporda görünmez; metinde kalması gereken olay `[telefon zili]`
+gibi metin etiketiyle yazılır.
 
 **Kural:** Etiket **imlecin olduğu yere** eklenir (v2.239); bir kelimeyi
 seçtiyseniz seçimin yerine yazılır. `label` ve metne giren değer **aynıdır**

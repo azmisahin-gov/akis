@@ -1,10 +1,10 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.613 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.614 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.613 tamamlandı (2026-12-05). Parça turu (v2.556–v2.567) TAMAM.**
+> **v2.614 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.613):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**.
-> **Test (son):** **3881 birim + 597 şema**; akış **84/84**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
+> **SON DURUM (v2.614):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu.
+> **Test (son):** **3887 birim + 597 şema**; akış **84/84**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
 > **Güvenli kopya:** `v2/613` (= `main`, `dc5f764`).
 >
@@ -15,7 +15,7 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.613 web UI turu kapandı**
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.614 web UI turu kapandı**
 > (96 hücrelik UI kapısı, akış 84/84, `akis-denetimi --kati` 0). Sürüm bazında
 > iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
 > `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
@@ -28,10 +28,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.613** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3881 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **84/84**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
+| Sürüm | **v2.614** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3887 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **84/84**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` = `dc5f764`; güvenli kopya `v2/613` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.613** (doğrulandı) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.614** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -237,6 +237,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.611 | Detay odağı | Tam ekran deşifre paneli (⤢/Esc) |
 | v2.612 | Zaman çizelgesi | Tıkla/sürükle; ←/→; Home/End |
 | v2.613 | Konum senkronu | Liste/detay/şerit birlikte; S1/S2 etiketi |
+| v2.614 | Telefon zili ayrı işaret | `phoneRing` + `[telefon zili]`; menü açıklamaları; GÖZLEM sütunu kapalı notu |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

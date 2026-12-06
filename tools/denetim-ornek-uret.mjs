@@ -299,7 +299,7 @@ function baseMaterial(id, origin, segments, speakers) {
   };
 }
 
-const obs0 = { noise: false, overlap: false, inaudible: false, music: false, phone: false, noSpeech: false, echo: false, dropout: false, notAudible: false, distance: false, distortion: false, foreignLanguage: false };
+const obs0 = { noise: false, overlap: false, inaudible: false, music: false, phone: false, phoneRing: false, noSpeech: false, echo: false, dropout: false, notAudible: false, distance: false, distortion: false, foreignLanguage: false };
 const seg = (id, start, end, speaker, review, text, obs = {}) => ({
   id, start, end, speaker, review, text, obs: { ...obs0, ...obs },
   reviewedBy: review === 'approved' || review === 'ambiguous' ? 'Örnek Bilirkişi' : '',

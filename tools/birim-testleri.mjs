@@ -5457,7 +5457,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [118] v2.272 — Gözlem bayrakları: yankı ve kesinti (tek tanım noktası).
 {
   console.log('[118] Yeni gözlem bayrakları: yankı / kesinti (v2.272)');
-  eq('OBS_KEYS on iki bayrak', __schemaMod.OBS_KEYS.length, 12);
+  eq('OBS_KEYS on üç bayrak', __schemaMod.OBS_KEYS.length, 13);
   eq('yankı anahtarı var', __schemaMod.OBS_KEYS.includes('echo'), true);
   eq('kesinti anahtarı var', __schemaMod.OBS_KEYS.includes('dropout'), true);
   eq('yankı etiketi', __schemaMod.OBS_LABEL.echo, 'yankı / oda akustiği');
@@ -6941,7 +6941,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('her etiketin grubu tanımlı', tags.every((t) => groups.has(t.group)), true);
   const need = [
     '[duyulmuyor]', '[anlaşılmaz]', '[şüpheli]', '[tahmin]', '[kesik]', '[bozuk ses]',
-    '[gürültü]', '[üst üste]', '[yankı]', '[kesinti]', '[sessizlik]', '[müzik/ses]',
+    '[gürültü]', '[üst üste]', '[yankı]', '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon zili]',
     '[telefon]', '[uzaktan konuşma]', '[fısıltı]', '[bağırma]', '[gülüşme]',
     '[öksürük]', '[ağlama]', '[alkış]', '[karşı taraf]', '[dil değişimi]',
     '[mikrofon teması]', '[rüzgar]', '[trafik/araç]', '[isim belirsiz]', '[yer belirsiz]',
@@ -6952,7 +6952,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // sağdaki "Gözlem işaretle" panelinde yapısal işaret olarak durur.
   const obsAlso = [
     '[duyulmuyor]', '[anlaşılmaz]', '[gürültü]', '[üst üste]', '[yankı]',
-    '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon]', '[uzaktan konuşma]',
+    '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon zili]', '[telefon]', '[uzaktan konuşma]',
     '[bozuk ses]', '[dil değişimi]'
   ];
   for (const x of obsAlso) eq('gözlem etiketi Etiket menüsünde: ' + x, texts.includes(x), true);
@@ -6998,7 +6998,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('etiket distortion', S.OBS_LABEL.distortion, 'bozuk ses / artefakt');
   eq('etiket foreignLanguage', S.OBS_LABEL.foreignLanguage, 'dil değişimi (farklı dil/lehçe)');
   const eo = S.emptyObs();
-  eq('emptyObs 12 anahtar', Object.keys(eo).length, 12);
+  eq('emptyObs 13 anahtar', Object.keys(eo).length, 13);
   eq('emptyObs yeni anahtarlar false', keys.every((k) => eo[k] === false), true);
   // Normalize: yeni bayrak korunur, bilinmeyen silinmez, eksik false olur.
   const seg = S.normalizeSegment({ obs: { notAudible: true, future: true } });
@@ -7131,12 +7131,15 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const S = __schemaMod;
   const quick = T.QUICK_TAGS || [];
   const obs = S.OBS_DEFS || [];
-  eq('metin etiketi 30', quick.length, 30);
-  eq('gözlem işareti 12', obs.length, 12);
+  eq('metin etiketi 31', quick.length, 31);
+  eq('gözlem işareti 13', obs.length, 13);
+  eq('telefon zili gözlemi tanımlı', obs.some((d) => d.key === 'phoneRing'), true);
+  eq('telefon zili metin etiketi tanımlı', quick.some((t) => t.text === '[telefon zili]'), true);
   const menu = T.quickMenuHtml(0);
   eq('menüde her metin etiketi seçilebilir', quick.every((t) => menu.includes(`data-quick-tag="0|${t.text}"`)), true);
+  eq('etiket menüsü katman açıklaması taşır', menu.includes('Metin işareti deşifre metnine yazılır'), true);
   eq('gözlem paneli OBS_DEFS ten', /const obsAllBtns = OBS_DEFS\.map\(/.test(fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8')), true);
-  eq('REPORT_TEXT.obsLabels 12', Object.keys(T.REPORT_TEXT.obsLabels || {}).length, 12);
+  eq('REPORT_TEXT.obsLabels 13', Object.keys(T.REPORT_TEXT.obsLabels || {}).length, 13);
   eq(
     'segObsText tüm gözlemleri basar',
     T.segObsText({ obs: Object.fromEntries(S.OBS_KEYS.map((k) => [k, true])) }),
@@ -7151,6 +7154,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('EK-5 gözlem = OBS_DEFS', b.tables[2].rows.length, obs.length);
   const appJs = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('yardım listesi OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => `<b>/.test(appJs), true);
+  eq('gözlem paneli katman açıklaması taşır', /Gözlem işareti raporun GÖZLEM sütununa yazılır/.test(appJs), true);
 }
 
 

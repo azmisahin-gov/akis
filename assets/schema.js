@@ -248,12 +248,23 @@ export const OBS_DEFS = [
   { key: 'noise', label: 'arka plan gürültüsü', short: 'gürültü', hint: 'Arka plan gürültüsü' },
   { key: 'overlap', label: 'üst üste konuşma', short: 'üst üste', hint: 'Üst üste konuşma' },
   { key: 'inaudible', label: 'anlaşılmaz bölüm', short: 'anlaşılmaz', hint: 'Anlaşılmayan bölüm' },
-  { key: 'music', label: 'müzik/ses efekti', short: 'müzik', hint: 'Müzik/ses efekti' },
+  {
+    key: 'music',
+    label: 'müzik/ses efekti',
+    short: 'müzik',
+    hint: 'Müzik veya ses efekti. Telefon zili bu işarete girmez; onun için "telefon zili" işaretini kullanın.'
+  },
   {
     key: 'phone',
     label: 'telefon görüşmesi',
     short: 'telefon',
-    hint: 'Konuşma telefon görüşmesi; karşı tarafın sesi duyuluyor veya duyulmuyor olabilir.'
+    hint: 'Ortamdaki kişi telefonla görüşüyor; karşı taraf duyuluyor veya duyulmuyor olabilir. Telefonun çalma/zil sesi için ayrı "telefon zili" işaretini kullanın.'
+  },
+  {
+    key: 'phoneRing',
+    label: 'telefon zili / çalma sesi',
+    short: 'zil sesi',
+    hint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme için "telefon görüşmesi", zil anında konuşma varsa ayrıca "üst üste konuşma" işaretini kullanın.'
   },
   {
     key: 'noSpeech',

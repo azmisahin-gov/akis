@@ -166,7 +166,7 @@ function largeCase() {
   const proto = (c.materials && c.materials[0]) || {};
   const spk = (proto.speakers && proto.speakers[0]) || { id: 'perf-sp1', name: 'Konuşmacı 1', code: 'S1' };
   const obs = {
-    noise: false, overlap: false, inaudible: false, music: false, phone: false,
+    noise: false, overlap: false, inaudible: false, music: false, phone: false, phoneRing: false,
     noSpeech: false, echo: false, dropout: false, notAudible: false, distance: false,
     distortion: false, foreignLanguage: false
   };
