@@ -190,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.642';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.642';
-import { HELP_HTML } from './help-content.js?v=2.642';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.642';
-import { COMMANDS, commandById } from './commands.js?v=2.642';
-import { createStorage } from './storage/index.js?v=2.642';
-import { createPlatform } from './platform/index.js?v=2.642';
-import { iconSvg } from './icons.js?v=2.642';
+} from './schema.js?v=2.643';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.643';
+import { HELP_HTML } from './help-content.js?v=2.643';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.643';
+import { COMMANDS, commandById } from './commands.js?v=2.643';
+import { createStorage } from './storage/index.js?v=2.643';
+import { createPlatform } from './platform/index.js?v=2.643';
+import { iconSvg } from './icons.js?v=2.643';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.642';
+const APP_VERSION = '2.643';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -499,6 +499,12 @@ const REPORT_TEXT = {
   emptySpeaker: 'Belirtilmemiş',
   timeDash: '—',
   signatureLabel: 'İmza',
+  // v2.643 — İmza yöntemi: ıslak veya e-imza. Seçim yoksa satır basılmaz.
+  signatureMethodHeading: 'İMZA YÖNTEMİ',
+  signatureMethodLabels: {
+    wet: 'Islak imza',
+    electronic: 'E-imza (elektronik) — e-imza ile imzalanmıştır'
+  },
   // BELGE KİMLİĞİ (v2.401): sicil numarası etiketi TEK KAYNAK. Rapor imza
   // bloğu, künye ve üst yazı aynı etiketi kullanır (rapor no ile karışmaz).
   registryNoLabel: 'Bilirkişilik Sicil No',
@@ -20772,6 +20778,18 @@ function renderReportSectionEditor(c) {
       reportSectionFieldsHtml(c, key) +
       `<p class="rse-note">Yazarken model güncellenir; alandan çıkınca önizleme tazelenir. Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.</p>` +
       `</div></details>`;
+  } else if (key === 'signature') {
+    const m = (c.report && c.report.signatureMethod) || '';
+    const opt = (v, t) => `<option value="${v}"${m === v ? ' selected' : ''}>${t}</option>`;
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      `<label class="field"><span>İmza yöntemi</span><select data-signature-method>` +
+      opt('', 'Belirtilmedi') +
+      opt('wet', 'Islak imza') +
+      opt('electronic', 'E-imza (elektronik) — e-imza ile imzalanmıştır') +
+      `</select></label>` +
+      `<p class="rse-note">Seçim yapılmazsa imza yöntemi satırı basılmaz. Satırı <b>Tablolar · Bölüm ayarları</b>ndan ayrıca kapatabilirsiniz.</p>` +
+      `</div></details>`;
   } else if (reportSectionInspectorKey(key)) {
     contentSection =
       `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
@@ -25934,6 +25952,10 @@ function renderReport() {
         registryNo: () => `${esc(REPORT_TEXT.registryNoLabel)}: ${esc(c.registryNo || REPORT_TEXT.emptyFileNo)}`,
         expertField: () => `${esc(REPORT_TEXT.expertFieldHeading)}: ${esc(field)}`,
         impartiality: () => (imp ? `${esc(REPORT_TEXT.impartialityHeading)}: ${esc(imp)}` : ''),
+        signatureMethod: () => {
+          const t = signatureMethodText(c);
+          return t ? esc(t) : '';
+        },
         signatureLabel: () => `<span class="paper-muted">${esc(REPORT_TEXT.signatureLabel)}</span>`
       };
       const lines = reportPartDefs(c, 'signature')
@@ -26785,6 +26807,10 @@ function docxXml(c) {
         registryNo: () => wRun(`${REPORT_TEXT.registryNoLabel}: ${c.registryNo || REPORT_TEXT.emptyFileNo}`, { size: 20 }),
         expertField: () => wRun(`${REPORT_TEXT.expertFieldHeading}: ${field}`, { size: 18 }),
         impartiality: () => (imp ? wRun(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 18 }) : ''),
+        signatureMethod: () => {
+          const t = signatureMethodText(c);
+          return t ? wRun(t, { size: 18 }) : '';
+        },
         signatureLabel: () => wRun(REPORT_TEXT.signatureLabel, { size: 18, color: '718399' })
       };
       const runs = reportPartDefs(c, 'signature')
@@ -27789,6 +27815,10 @@ async function udfDocument(opts = {}) {
         impartiality: () => {
           if (imp) el.push(paragraph(`${REPORT_TEXT.impartialityHeading}: ${imp}`, { size: 10, align: 2, after: 2 }));
         },
+        signatureMethod: () => {
+          const t = signatureMethodText(c);
+          if (t) el.push(paragraph(t, { size: 10, align: 2, after: 2 }));
+        },
         signatureLabel: () => el.push(paragraph(REPORT_TEXT.signatureLabel, { size: 10, color: 'muted', align: 2, after: 0 }))
       };
       for (const d of reportPartDefs(c, 'signature')) if (P(d.key) && pushFor[d.key]) pushFor[d.key]();
@@ -28186,6 +28216,12 @@ function reportNoFor(c) {
 // Dört köşe: sol üst rapor başlığı, sağ üst rapor no, sol alt rapor tarihi,
 // sağ alt sayfa numarası. Sayfa numarası CSS/DOCX alanıdır; burada metin
 // üretilmez. Boş değer satır üretmez, "—" ile uydurulmaz.
+// v2.643 — İmza yöntemi satırı TEK KAYNAK. Seçim yoksa boş döner (uydurma yok).
+function signatureMethodText(c) {
+  const m = c && c.report && c.report.signatureMethod;
+  const label = REPORT_TEXT.signatureMethodLabels[m];
+  return label ? `${REPORT_TEXT.signatureMethodHeading}: ${label}` : '';
+}
 function reportChrome(c) {
   const heading = reportTypeSpec(c && c.reportType).heading;
   const no = reportNoFor(c);
@@ -32106,6 +32142,17 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   persist();
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
+  // v2.643 — imza yöntemi (ıslak/e-imza).
+  const sm = e.target.closest('[data-signature-method]');
+  if (sm) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.signatureMethod = ['wet', 'electronic'].includes(sm.value) ? sm.value : '';
+    persist();
+    renderReport();
+    return;
+  }
   // v2.375 — çekmecedeki başlık düzenleme.
   const tt = e.target.closest('[data-rse-title]');
   if (tt) {
@@ -34025,6 +34072,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.643': {
+    title: 'İmza yöntemi: ıslak / e-imza',
+    body:
+      'İmza ve alt bilgi bölümünde “İmza yöntemi” seçilir: Belirtilmedi, Islak imza veya E-imza (elektronik). E-imza seçilirse imza bloğuna “İMZA YÖNTEMİ: E-imza (elektronik) — e-imza ile imzalanmıştır” satırı eklenir; satır bölüm ayarlarından ayrıca kapatılabilir. Seçim yapılmazsa satır basılmaz. Üç çıktı aynı metni kullanır.'
+  },
   '2.642': {
     title: 'Kapak ve künyede tarih/süre; kurum adı büyük harf',
     body:

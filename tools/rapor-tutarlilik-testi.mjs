@@ -3759,6 +3759,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`imza parça: tümü kapalı ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
     check(`imza parça: tümü kapalı imza yok (${name})`, !out.includes(REPORT_TEXT.signatureLabel), '');
   }
+
+  // v2.643 — İmza yöntemi: ıslak / e-imza; seçim yoksa satır basılmaz.
+  const sigBase = (m) =>
+    S.normalizeCase({
+      ...c,
+      report: { ...c.report, sections: { ...c.report.sections, signature: true }, signatureMethod: m }
+    });
+  const eSig = sigBase('electronic');
+  const HES = htmlText(eSig), UES = await udfText(eSig), DES = await docxText(eSig);
+  for (const [name, out] of [['HTML', HES], ['UDF', UES], ['DOCX', DES]]) {
+    check(
+      `e-imza satırı (${name})`,
+      out.includes(REPORT_TEXT.signatureMethodHeading) && out.includes('e-imza ile imzalanmıştır'),
+      ''
+    );
+  }
+  const wSig = sigBase('wet');
+  const HWS = htmlText(wSig), UWS = await udfText(wSig), DWS = await docxText(wSig);
+  for (const [name, out] of [['HTML', HWS], ['UDF', UWS], ['DOCX', DWS]]) {
+    check(`ıslak imza satırı (${name})`, out.includes('Islak imza') && !out.includes('e-imza ile imzalanmıştır'), '');
+  }
+  const nSig = sigBase('');
+  const HNS = htmlText(nSig), UNS = await udfText(nSig), DNS = await docxText(nSig);
+  for (const [name, out] of [['HTML', HNS], ['UDF', UNS], ['DOCX', DNS]]) {
+    check(`imza yöntemi yok (${name})`, !out.includes(REPORT_TEXT.signatureMethodHeading), '');
+  }
 }
 // Senaryo 108 (v2.569): GÖREVLENDİRME — alt başlıklı gösterimde tekrar yok;
 // çok paragraflı kapsam metni üç çıktıda paragraf olarak korunur.

@@ -1,10 +1,15 @@
-# Özellikler (v2.642 — mevcut durum)
+# Özellikler (v2.643 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## İmza yöntemi: ıslak / e-imza (v2.643)
+- **Seçim:** Belirtilmedi · Islak imza · E-imza (elektronik).
+- **E-imza:** imza bloğuna “e-imza ile imzalanmıştır” bilgisi eklenir.
+- **Aç/kapat:** satır bölüm ayarlarından ayrıca kapatılabilir; seçim yoksa basılmaz.
 
 ## Kapak/künye tarih ve süre; kurum adı büyük harf (v2.642)
 - **Kapak:** GÖREVLENDİRME TARİHİ · VERİLEN SÜRE (aç/kapat).

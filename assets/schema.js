@@ -1954,6 +1954,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'registryNo', label: 'Sicil no' },
     { key: 'expertField', label: 'Uzmanlık alanı' },
     { key: 'impartiality', label: 'Tarafsızlık beyanı' },
+    { key: 'signatureMethod', label: 'İmza yöntemi' },
     { key: 'signatureLabel', label: 'İmza satırı' }
   ],
   identity: [
@@ -2370,6 +2371,8 @@ export function emptyCase(over = {}) {
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
       // Boşsa rapora SATIR BASILMAZ (uydurma "—" yok).
       impartiality: '',
+      // İmza yöntemi (v2.643): '' | 'wet' | 'electronic'. Boşsa satır basılmaz.
+      signatureMethod: '',
       // Kalite kontrolü / ikinci göz (v2.226): elle; boşsa rapora "—".
       qcBy: '',
       qcScope: '',
@@ -3898,6 +3901,8 @@ export function normalizeCase(src = {}) {
       format: normalizeReportFormat(report.format),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),
+      // İmza yöntemi (v2.643): yalnız bilinen değerler; diğeri boş.
+      signatureMethod: ['wet', 'electronic'].includes(report.signatureMethod) ? report.signatureMethod : '',
       // Kalite kontrolü / ikinci göz (v2.226): boş metin varsayılan.
       qcBy: str(report.qcBy),
       qcScope: str(report.qcScope),
