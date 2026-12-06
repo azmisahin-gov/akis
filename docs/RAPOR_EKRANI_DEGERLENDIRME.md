@@ -6,6 +6,8 @@
 **Kapsam:** `#view-report`, `#reportSide`, `#reportSectionEditor`, `#letterSide` ve üç çıktı (HTML/DOCX/UDF).
 
 > **Uygulama durumu (v2.618):** Aşama 0 uygulandı — tek durum rozeti, EK/parçalar/veri yok durumları, güvenli toplu aç/kapat ve “Tam rapor” kapsam onayı.
+>
+> **Uygulama durumu (v2.619):** Aşama 1 uygulandı — birincil UDF dışındaki çıktılar tek “Çıktı” menüsünde, kapsam etiketleriyle.
 **Değişmez kurallar:** Rapor metni tek kaynaktan gelir; üç çıktı aynı metni üretir; ölçülmeyen değer yazılmaz; kırpma ve sessiz hata yoktur; e-imza üretilmez, UYAP'a gönderim yapılmaz.
 
 ---

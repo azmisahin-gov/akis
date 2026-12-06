@@ -1,4 +1,4 @@
-# Özellikler (v2.618 — mevcut durum)
+# Özellikler (v2.619 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Tek çıktı menüsü (v2.619)
+- **Birincil:** “UDF indir (.udf)” — yalnız açık bölümler.
+- **“Çıktı ▾” menüsü:** Rapor (açık bölümler), Tam rapor (kapalı/arşiv dahil), Üst yazı + tam rapor, Belge seti ve görünüm.
+- **Kapsam etiketleri:** her grup neyi içerdiğini yazar; tam rapor onay ister.
+- **Kapanma:** seçimde, dışarı tıklamada ve Esc’te kapanır; kapalı başlar.
 ## Rapor bölümlerinde tek durum (v2.618)
 - **Tek rozet:** açık / kapalı / arşivde / EK-2’de / parçalar kapalı / veri yok.
 - **EK’ten rapora al:** “EK-2’de · Rapora al” tek tıkla eki kaldırır ve bölümü açar.

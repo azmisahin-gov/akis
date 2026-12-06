@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.618.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.619.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.619 — Tek çıktı menüsü
+
+**KULLANICI NE GÖRECEK:** Rapor ekranında artık **tek birincil düğme** var: “UDF indir (.udf)” (açık bölümler). Diğer tüm çıktılar **“Çıktı ▾”** menüsünde toplandı ve menü **kapalı** başlar. Menüde her grup kapsamını yazar: Rapor · açık bölümler, Tam rapor · kapalı/arşiv dahil, Üst yazı + tam rapor, Belge seti ve görünüm. PDF/Yazdır da menüdedir.
+
+- **Sadeleşme:** Masaüstünde 8 düğme satıra yayılıyordu; artık 1 birincil + 1 menü.
+- **Kapsam:** “Tam rapor” ve “Üst yazı + rapor” kapalı/arşiv bölümleri de içerir; onay ister.
+- **Kapanma:** Menü seçimde, dışarı tıklamada ve Esc’te kapanır.
+- **Test:** birim 3918/597; akış 106/106; denetimler 0.
 
 ## v2.618 — Rapor bölümlerinde tek durum
 

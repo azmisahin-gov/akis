@@ -1,10 +1,10 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.618 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.619 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.618 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
+> **v2.619 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.618):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı.
-> **Test (son):** **3918 birim + 597 şema**; akış **101/101**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
+> **SON DURUM (v2.619):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri.
+> **Test (son):** **3918 birim + 597 şema**; akış **106/106**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
 > **Güvenli kopya:** `v2/613` (= `main`, `dc5f764`).
 >
@@ -15,7 +15,7 @@
 > sağlamlaştırılmasını yapacağız gerekltiğinde iyileştirmeler uygulanacak.
 > planını şimdilik bu yonde evir”
 >
-> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.618 web UI turu kapandı**
+> **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.619 web UI turu kapandı**
 > (96 hücrelik UI kapısı, akış 84/84, `akis-denetimi --kati` 0). Sürüm bazında
 > iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
 > `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
@@ -28,10 +28,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.618** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.619** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **3887 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **84/84**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` = `dc5f764`; güvenli kopya `v2/613` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.618** (doğrulandı) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.619** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -242,6 +242,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.616 | Detay odağı menüleri | Etiket/gözlem menüleri tıklanabilir; backdrop + uyarı şeridi katmanı |
 | v2.617 | Konuşmacı atamalarını temizle | Eski ad/kimlik/otomatik bayrak; bölme taşımaz |
 | v2.618 | Rapor bölümlerinde tek durum | Açık/kapalı/arşiv/EK/parçalar/veri yok; güvenli toplu aç/kapat |
+| v2.619 | Tek çıktı menüsü | Birincil UDF + “Çıktı” menüsü; kapsam etiketleri |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 

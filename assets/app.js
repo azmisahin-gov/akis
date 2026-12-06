@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.618';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.618';
-import { HELP_HTML } from './help-content.js?v=2.618';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.618';
-import { COMMANDS, commandById } from './commands.js?v=2.618';
-import { createStorage } from './storage/index.js?v=2.618';
-import { createPlatform } from './platform/index.js?v=2.618';
-import { iconSvg } from './icons.js?v=2.618';
+} from './schema.js?v=2.619';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.619';
+import { HELP_HTML } from './help-content.js?v=2.619';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.619';
+import { COMMANDS, commandById } from './commands.js?v=2.619';
+import { createStorage } from './storage/index.js?v=2.619';
+import { createPlatform } from './platform/index.js?v=2.619';
+import { iconSvg } from './icons.js?v=2.619';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.618';
+const APP_VERSION = '2.619';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -31249,6 +31249,11 @@ async function confirmLetterOnlyDownload() {
     // Escape: açık Etiket/Gözlem menülerini ve rapor çekmecelerini kapat (v2.317/v2.368).
     if (e.key === 'Escape') {
       closeFloatingMenus(null);
+      const more = $('#reportMore');
+      if (more && more.open) {
+        more.open = false;
+        return;
+      }
       const red = $('#reportSectionEditor');
       if (red && red.classList.contains('open')) {
         setReportEditSection(null);
@@ -31499,26 +31504,18 @@ $('#reportOutlineBtn')?.addEventListener('click', () => {
 });
 // v2.373 — sol iskelet daralt/genişlet (≥901px; tercih tarayıcıda).
 $('#reportSkeletonToggle')?.addEventListener('click', () => toggleReportSkeletonCollapsed());
-// v2.367 — "⋯ Diğer" menüsü: seçimde ve dışarı tıklamada kapanır.
+// v2.619 — ÇIKTI menüsü: her genişlikte kapalı başlar. Seçimde, dışarı
+// tıklamada ve Esc'te kapanır. Birincil UDF düğmesi menünün dışında kalır.
 $('#reportMore')?.addEventListener('click', (e) => {
-  // Yalnız DAR ekranda seçim menüyü kapatır; geniş ekranda düğmeler satır içidir.
-  if (e.target.closest('.report-more-body button') && window.innerWidth <= 900) {
+  if (e.target.closest('.report-more-body button')) {
     const d = $('#reportMore');
     if (d) d.open = false;
   }
 });
 document.addEventListener('click', (e) => {
   const d = $('#reportMore');
-  if (d && d.open && window.innerWidth <= 900 && !e.target.closest('#reportMore')) d.open = false;
+  if (d && d.open && !e.target.closest('#reportMore')) d.open = false;
 });
-// Geniş ekranda menü AÇIK (düğmeler satır içi), dar ekranda KAPALI (⋯ menüsü).
-function syncReportMoreMode() {
-  const d = $('#reportMore');
-  if (!d) return;
-  d.open = window.innerWidth > 900;
-}
-window.addEventListener('resize', syncReportMoreMode);
-syncReportMoreMode();
 // v2.368 — sağ çekmeceyi aç/kapat.
 $('#reportSettingsBtn')?.addEventListener('click', () => setReportSettings(true));
 $('#closeReportSettings')?.addEventListener('click', () => setReportSettings(false));
@@ -32160,6 +32157,7 @@ window.addEventListener('resize', () => {
 });
 $('#reportBackBtn').addEventListener('click', () => setReportFull(false));
 $('#reportPrintBtn').addEventListener('click', () => window.print());
+$('#reportPrintBtn2')?.addEventListener('click', () => window.print());
 $('#reportUdfBtn2').addEventListener('click', () => {
   const info = exportGateInfo(currentCase());
   if (!info.allowed) return showToast(info.reason, true);
@@ -33351,6 +33349,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.619': {
+    title: 'Tek çıktı menüsü',
+    body:
+      'Rapor ekranında birincil “UDF indir” dışındaki tüm çıktılar tek “Çıktı” menüsünde toplandı. Menü kapalı başlar; her grup kapsamını yazar: Rapor (açık bölümler), Tam rapor (kapalı/arşiv dahil), Üst yazı + tam rapor, Belge seti ve görünüm. PDF/Yazdır da menüdedir. Tam rapor ve birleşik çıktılar kapalı bölüm varsa onay ister.'
+  },
   '2.618': {
     title: 'Rapor bölümlerinde tek durum',
     body:
