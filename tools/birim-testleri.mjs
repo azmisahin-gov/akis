@@ -149,7 +149,7 @@ const EXPOSE = [
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
-  'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
+  'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
@@ -11258,6 +11258,25 @@ console.log('\n[262] Sade dil tanımları (v2.656)');
   eq('edinmede SHA-256 açıklaması', /dijital parmak izi/.test(R.acqIntro), true);
   eq('okuma metni kısaca', /Kısaca: bu bölüm/.test(R.readingIntro), true);
   eq('envanter kısaca', /Kısaca: bu tablo/.test(R.fileInventoryIntro), true);
+}
+console.log('\n[263] Okuma metni düzeni ve alanları (v2.657)');
+{
+  const m = T.emptyMaterialForTest({ id: 'm657', name: 'a.wav' });
+  m.speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', role: 'complainant', gender: 'unspecified' }];
+  m.segments = [
+    T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:05.000', text: 'merhaba', speaker: 'Kiracı', review: 'approved' }),
+    T.emptySegmentForTest({ id: 's2', start: '00:00:05.000', end: '00:00:10.000', text: 'dünya', speaker: 'Kiracı', review: 'approved' })
+  ];
+  const g = T.readingGroupsFor(m)[0];
+  eq('kod+etiket varsayılan', T.readingHead({ report: {} }, g), 'S1 · Kiracı · 2 bölüm');
+  eq('yalnız kod', T.readingHead({ report: { readingShowLabel: false } }, g), 'S1 · 2 bölüm');
+  eq('yalnız etiket', T.readingHead({ report: { readingShowCode: false } }, g), 'Kiracı · 2 bölüm');
+  eq('zaman isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(T.readingHead({ report: { readingTime: true } }, g)), true);
+  eq('varsayılan düzen kompakt', T.readingLayout({ report: {} }), 'inline');
+  eq('alt alta seçilebilir', T.readingLayout({ report: { readingStyle: 'stacked' } }), 'stacked');
+  const norm = T.normalizeCaseForTest({ id: 'r657', report: { readingStyle: 'stacked', readingShowCode: false } });
+  eq('normalize: düzen', norm.report.readingStyle, 'stacked');
+  eq('normalize: kod kapalı', norm.report.readingShowCode, false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

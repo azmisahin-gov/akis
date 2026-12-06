@@ -5243,6 +5243,14 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   line-height: 1.65;
   text-align: justify;
 }
+/* v2.657 — Kompakt okuma satırı: başlık ve metin aynı paragrafta. */
+.report-paper .paper-reading-line {
+  margin: 0 0 10px;
+  line-height: 1.65;
+  text-align: justify;
+  text-indent: 0;
+}
+.report-paper .paper-reading-line .paper-reading-text { margin: 0; text-indent: 0; }
 @media print {
   .report-paper .paper-reading-head { break-after: avoid; }
   .report-paper .paper-reading-text { orphans: 3; widows: 3; }

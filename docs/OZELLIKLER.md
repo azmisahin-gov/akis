@@ -1,10 +1,16 @@
-# Özellikler (v2.656 — mevcut durum)
+# Özellikler (v2.657 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Okuma metni kompakt (v2.657)
+- **Varsayılan:** başlık ve metin aynı satır (“S1 · Kiracı  Merhaba…”).
+- **Düzen:** aynı satır veya alt alta.
+- **Alanlar:** konuşmacı kodu, etiket, zaman aralığı ayrı aç/kapat.
+- **Üç çıktı:** HTML/DOCX/UDF aynı.
 
 ## Kişisel nitelik sütunları varsayılan kapalı (v2.656)
 - **Kapalı:** CİNSİYET · YAŞ ARALIĞI · ÖLÇÜLEN PERDE.

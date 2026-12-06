@@ -2404,6 +2404,10 @@ export function emptyCase(over = {}) {
       // Okuma metninde zaman aralıkları gösterilsin mi? VARSAYILAN KAPALI:
       // okuma metni sade kalsın; ayrıntı Bulgular tablosundadır (v2.483).
       readingTime: false,
+      // v2.657 — Okuma metni düzeni ve başlık alanları.
+      readingStyle: 'inline',
+      readingShowCode: true,
+      readingShowLabel: true,
       methodText: '',
       limitationsText: '',
       conclusionText: '',
@@ -3935,6 +3939,9 @@ export function normalizeCase(src = {}) {
       embeddedExplicit: report.embeddedExplicit === true,
       speakerMethod: !!report.speakerMethod,
       readingTime: !!report.readingTime,
+      readingStyle: ['inline', 'stacked'].includes(report.readingStyle) ? report.readingStyle : 'inline',
+      readingShowCode: report.readingShowCode !== false,
+      readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),
       // Boş iç içe alan düz alandan (eski/göç) doldurulur: `??` boş dizeyi
       // geçirmediği için `||` kullanılır.

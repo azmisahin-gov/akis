@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.656.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.657.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.657 — Okuma metni kompakt; zaman/kod/etiket seçilebilir
+
+**KULLANICI NE GÖRECEK:** Okuma metninde konuşmacı başlığı ile metin artık **aynı satırda**: “S1 · Kiracı  Merhaba, …”. Böylece bölüm daha az yer kaplar ve daha okunaklı olur. Rapor → ⚙ → **Rapora giren içerik** bölümünde:
+- **Okuma metni düzeni:** Aynı satır (kompakt) veya Alt alta (başlık + metin).
+- **Konuşmacı kodu (S1)** ve **Konuşmacı etiketi** ayrı ayrı aç/kapat.
+- **Zaman aralıkları** isteğe bağlı (mevcut kutu).
+
+Üç çıktı (HTML/DOCX/UDF) aynı düzeni kullanır. Varsayılan **kompakt**tır.
+
+- **Test:** birim 4100 → **4108**.
 
 ## v2.656 — Kişisel nitelik sütunları varsayılan kapalı; sade dil tanımları
 

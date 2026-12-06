@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.656';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.656';
-import { HELP_HTML } from './help-content.js?v=2.656';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.656';
-import { COMMANDS, commandById } from './commands.js?v=2.656';
-import { createStorage } from './storage/index.js?v=2.656';
-import { createPlatform } from './platform/index.js?v=2.656';
-import { iconSvg } from './icons.js?v=2.656';
+} from './schema.js?v=2.657';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.657';
+import { HELP_HTML } from './help-content.js?v=2.657';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.657';
+import { COMMANDS, commandById } from './commands.js?v=2.657';
+import { createStorage } from './storage/index.js?v=2.657';
+import { createPlatform } from './platform/index.js?v=2.657';
+import { iconSvg } from './icons.js?v=2.657';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.656';
+const APP_VERSION = '2.657';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15247,8 +15247,11 @@ function paragraphSpeakerLabel(m, name) {
 function readingGroupsFor(m) {
   return paragraphGroups((m && m.segments) || []).map((g) => {
     const speakerLabel = paragraphSpeakerLabel(m, g.speaker);
+    const sp = speakerByName(m, g.speaker);
     return {
       speaker: g.speaker,
+      speakerCode: sp && sp.code ? String(sp.code) : '',
+      speakerName: sp && sp.name ? String(sp.name) : String(g.speaker || 'Konuşmacı belirtilmedi'),
       speakerLabel,
       start: g.start,
       end: g.end,
@@ -15263,11 +15266,20 @@ function readingGroupsFor(m) {
 // 1'den çok bölüm varsa sayı; yalnız onaylı DEĞİLSE durum. "1 bölüm · Onaylandı"
 // her satırda tekrarlanmaz. Ayrıntılı zaman/onay tablosu Bulgular bölümündedir.
 function readingHead(c, g) {
-  const bits = [g.speakerLabel || g.head || ''];
-  if (c && c.report && c.report.readingTime) bits.push(tcRange(g.start, g.end));
+  const r = (c && c.report) || {};
+  const bits = [];
+  // v2.657 — Kod ve etiket AYRI açılıp kapatılabilir; ikisi de açıksa
+  // "S1 · Kiracı" biçiminde birleşir. Zaman isteğe bağlı.
+  if (r.readingShowCode !== false && g.speakerCode) bits.push(g.speakerCode);
+  if (r.readingShowLabel !== false && g.speakerName) bits.push(g.speakerName);
+  if (r.readingTime) bits.push(tcRange(g.start, g.end));
   if (Number(g.count) > 1) bits.push(`${g.count} bölüm`);
   if (g.status && g.status !== 'Onaylandı') bits.push(g.status);
   return bits.filter(Boolean).join(' · ');
+}
+// v2.657 — Okuma metni düzeni: aynı satır (kompakt) veya alt alta (başlık+metin).
+function readingLayout(c) {
+  return (c && c.report && c.report.readingStyle) === 'stacked' ? 'stacked' : 'inline';
 }
 function paragraphViewText(m) {
   return readingGroupsFor(m)
@@ -25543,6 +25555,13 @@ function renderReport() {
   if (spkMethodToggle) spkMethodToggle.checked = !!(c.report && c.report.speakerMethod);
   const readingTimeToggle = $('#reportReadingTimeToggle');
   if (readingTimeToggle) readingTimeToggle.checked = !!(c.report && c.report.readingTime);
+  // v2.657 — okuma metni düzeni ve başlık alanları.
+  const readingStyleEl = $('#reportReadingStyle');
+  if (readingStyleEl) readingStyleEl.value = readingLayout(c);
+  const readingCodeEl = $('#reportReadingCodeToggle');
+  if (readingCodeEl) readingCodeEl.checked = !(c.report && c.report.readingShowCode === false);
+  const readingLabelEl = $('#reportReadingLabelToggle');
+  if (readingLabelEl) readingLabelEl.checked = !(c.report && c.report.readingShowLabel === false);
   renderReportReadiness(c);
   // TESLİM (v2.312): araç çubuğunda HER İKİ modda da görünen tek çip.
   const dinfo = deliveryInfo(c);
@@ -26028,7 +26047,13 @@ function renderReport() {
             const spkLine = materialSpeakerLine(m);
             if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
           }
-          for (const g of groups) parts.push(`<p class="paper-reading-head"><b>${esc(readingHead(c, g))}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
+          for (const g of groups) {
+            const head = readingHead(c, g);
+            if (readingLayout(c) === 'inline')
+              parts.push(`<p class="paper-reading-line">${head ? `<b>${esc(head)}</b>  ` : ''}<span class="paper-reading-text">${esc(g.text)}</span></p>`);
+            else
+              parts.push(`<p class="paper-reading-head"><b>${esc(head)}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
+          }
         }
       if (!parts.length) return '';
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
@@ -26885,8 +26910,13 @@ function docxXml(c) {
             if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
           }
           for (const g of groups) {
-            out += wP(readingHead(c, g), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
-            out += wP(g.text);
+            const head = readingHead(c, g);
+            if (readingLayout(c) === 'inline') {
+              out += `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="60" w:after="40" w:line="300" w:lineRule="auto"/></w:pPr>${head ? wRun(head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
+            } else {
+              out += wP(head, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+              out += wP(g.text);
+            }
           }
         }
       if (!out) return '';
@@ -27891,8 +27921,18 @@ async function udfDocument(opts = {}) {
           if (spkLine) el.push(paragraph(spkLine, { size: 9, color: 'muted', after: 2 }));
         }
         for (const g of groups) {
-          el.push(paragraph(readingHead(c, g), { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-          el.push(paragraph(g.text, { justify: true }));
+          const head = readingHead(c, g);
+          if (readingLayout(c) === 'inline') {
+            el.push(
+              paragraphRuns(
+                [...(head ? [{ text: head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
+                { align: 3, before: 2, after: 3 }
+              )
+            );
+          } else {
+            el.push(paragraph(head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+            el.push(paragraph(g.text, { justify: true }));
+          }
         }
       }
     },
@@ -32281,6 +32321,31 @@ $('#reportReadingTimeToggle')?.addEventListener('change', (e) => {
   persist();
   renderReport();
 });
+// v2.657 — Okuma metni düzeni ve başlık alanları.
+$('#reportReadingStyle')?.addEventListener('change', (e) => {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.readingStyle = e.target.value === 'stacked' ? 'stacked' : 'inline';
+  persist();
+  renderReport();
+});
+$('#reportReadingCodeToggle')?.addEventListener('change', (e) => {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.readingShowCode = !!e.target.checked;
+  persist();
+  renderReport();
+});
+$('#reportReadingLabelToggle')?.addEventListener('change', (e) => {
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.readingShowLabel = !!e.target.checked;
+  persist();
+  renderReport();
+});
 // Rapor bölümleri (v2.219) — aç/kapa; önizleme ANINDA tazelenir.
 // Karar tek kapıdan: `setReportSection` (persist + renderReport).
 // Rapor çalışma modu (v2.228): Düzenle / Kontrol. Mod UI tercihidir.
@@ -34359,6 +34424,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.657': {
+    title: 'Okuma metni kompakt; zaman/kod/etiket seçilebilir',
+    body:
+      'Okuma metninde konuşmacı başlığı ile metin artık aynı satırda: “S1 · Kiracı  Merhaba, …”. Rapor ayarları → Rapora giren içerik bölümünde düzen (aynı satır/alt alta), konuşmacı kodu, etiket ve zaman aralığı ayrı ayrı seçilebilir. Üç çıktı aynı düzeni kullanır.'
+  },
   '2.656': {
     title: 'Kişisel nitelik sütunları varsayılan kapalı',
     body:

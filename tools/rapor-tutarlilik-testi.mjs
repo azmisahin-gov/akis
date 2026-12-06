@@ -3237,7 +3237,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('okuma metni metin', 'OKUMA İŞARETİ', H, U, D);
   checkShared('okuma metni paragraf başlığı', '1 bölüm', H, U, D);
   checkShared('okuma metni zaman aralığı', '00:00:00', H, U, D);
-  check('okuma metni başlık ve metin ayrı paragraf (HTML)', /<p class="paper-reading-head"><b>[^<]*<\/b><\/p><p class="paper-reading-text">OKUMA İŞARETİ<\/p>/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
+  check('okuma metni başlık ve metin aynı satır (HTML)', /<p class="paper-reading-line"><b>[^<]*<\/b>  <span class="paper-reading-text">OKUMA İŞARETİ<\/span><\/p>/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
+  const rbase = mk('OKUMA İŞARETİ');
+  const rstack = S.normalizeCase({ ...rbase, report: { ...rbase.report, readingStyle: 'stacked' } });
+  check('okuma metni alt alta (seçenek)', /<p class="paper-reading-head"><b>[^<]*<\/b><\/p><p class="paper-reading-text">OKUMA İŞARETİ<\/p>/.test(htmlRaw(rstack)), '');
 
   const off = S.normalizeCase({ ...mk('OKUMA İŞARETİ'), report: { sections: { readingText: false, findings: false } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
