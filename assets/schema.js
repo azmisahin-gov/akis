@@ -1173,48 +1173,67 @@ function scaleColumnWeights(w, total = 100) {
 export function reportColumnWidths(table, keys, total = 100) {
   return scaleColumnWeights(reportColumnWeights(table, keys), total);
 }
-// v2.638 — ZAMAN SÜTUNU İÇERİK UYARLAMALI GENİŞLİK.
-// Sabit ağırlıkla "00:00:00.000 – 00:00:06.000" sütuna sığmıyor, 5 satıra
-// bölünüyordu. Ağırlık, sütundaki EN UZUN metinden türetilir; üç çıktı
-// (HTML/DOCX/UDF) aynı oranı kullandığı için tek düzeltme üçünü kapsar.
-// Oran, 9 pt tablo yazısında 510 pt metin genişliği için ölçüldü: 27 karakter
-// ≈ %31, 21 karakter ≈ %24. Alt sınır %12 (tek zaman damgası), üst sınır %40.
+// v2.638/v2.639 — ZAMAN SÜTUNU İÇERİĞE TAM OTURUR.
+// v2.638'de oran en kötü senaryoya göre (%31) seçilmişti; 1440 px'te sütun
+// metinden çok geniş kalıyordu. Artık genişlik, metnin GERÇEK em genişliğinden
+// ve seçili yazı tipinden hesaplanır (Times ~%22, Arial ~%24). Ekran
+// önizlemesinde ayrıca `fit-time` + `nowrap` ile tarayıcı içeriğe daraltır.
 export const REPORT_TIME_COLUMNS = {
   segments: 'time',
   materialSpeakers: 'span',
   speakerDurations: 'span'
 };
-const TIME_COLUMN_RATIO_PER_CHAR = 0.0115;
+// Yazı tipi başına rakam genişliği (em). Times rakamları daha dar.
+const TIME_FONT_DIGIT_EM = { times: 0.5, arial: 0.556, segoe: 0.556 };
+const TIME_TABLE_EM = 56.7; // 510 pt metin genişliği / 9 pt tablo yazısı
+const TIME_CELL_PAD_EM = 1.0; // 180 twip hücre dolgusu / 180 twip-em
 const TIME_COLUMN_MIN_RATIO = 0.12;
 const TIME_COLUMN_MAX_RATIO = 0.4;
+/** Zaman metninin genişliği (em). Bilinmeyen karakter 0.5 em sayılır. */
+function timeTextEm(text, fontKey) {
+  const digit = TIME_FONT_DIGIT_EM[fontKey] || 0.556;
+  let em = 0;
+  for (const ch of String(text || '')) {
+    if (ch >= '0' && ch <= '9') em += digit;
+    else if (ch === ':') em += 0.28;
+    else if (ch === '.') em += 0.25;
+    else if (ch === '–' || ch === '-') em += 0.5;
+    else if (ch === ' ') em += 0.25;
+    else em += 0.5;
+  }
+  return em;
+}
 /**
- * Tablo ağırlıkları; zaman sütunu varsa içerik uzunluğuna göre asgari
- * genişlik verilir. Diğer sütun ağırlıkları DEĞİŞMEZ.
+ * Tablo ağırlıkları; zaman sütunu varsa en uzun metnin gerçek genişliğine
+ * göre asgari genişlik verilir. Diğer sütun ağırlıkları DEĞİŞMEZ.
  */
-export function reportContentWeights(table, keys, rows) {
+export function reportContentWeights(table, keys, rows, fontKey = 'times') {
   const w = reportColumnWeights(table, keys);
   const timeKey = REPORT_TIME_COLUMNS[table];
   if (!timeKey) return w;
   const ti = keys.indexOf(timeKey);
   if (ti < 0 || !Array.isArray(rows) || !rows.length) return w;
-  let chars = 0;
+  let maxEm = 0;
   for (const r of rows) {
     const v = r && r[ti] != null ? String(r[ti]) : '';
-    if (v.length > chars) chars = v.length;
+    if (!v) continue;
+    const em = timeTextEm(v, fontKey);
+    if (em > maxEm) maxEm = em;
   }
-  if (!chars) return w;
+  if (!maxEm) return w;
   const others = w.reduce((a, v, i) => a + (i === ti ? 0 : v), 0);
   if (!others) return w;
   const ratio = Math.min(
     TIME_COLUMN_MAX_RATIO,
-    Math.max(TIME_COLUMN_MIN_RATIO, chars * TIME_COLUMN_RATIO_PER_CHAR)
+    Math.max(TIME_COLUMN_MIN_RATIO, (maxEm + TIME_CELL_PAD_EM) / TIME_TABLE_EM)
   );
-  w[ti] = Math.max(w[ti], Math.ceil((others * ratio) / (1 - ratio)));
+  // Zaman sütunu TAM içeriğe göre ayarlanır: gerekiyorsa daralır da.
+  w[ti] = Math.max(2, Math.ceil((others * ratio) / (1 - ratio)));
   return w;
 }
 /** İçerik uyarlamalı genişlikler (zaman sütunları dâhil). */
-export function reportColumnWidthsFor(table, keys, rows, total = 100) {
-  return scaleColumnWeights(reportContentWeights(table, keys, rows), total);
+export function reportColumnWidthsFor(table, keys, rows, total = 100, fontKey = 'times') {
+  return scaleColumnWeights(reportContentWeights(table, keys, rows, fontKey), total);
 }
 /** Tüm sütunlar AÇIK. */
 export function emptyReportColumns(over = {}) {

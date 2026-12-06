@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.638.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.639.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.639 — Zaman sütunu tam metin kadar (v2.638 düzeltmesi)
+
+**KULLANICI NE GÖRECEK:** v2.638'de zaman sütunu en kötü senaryoya (dar ekran + geniş yedek yazı tipi) göre fazla geniş bırakılmıştı; 1440 px'te bile metinden çok yer kaplıyordu. Artık genişlik, **seçili yazı tipine göre metnin gerçek boyundan** hesaplanır ve ekran önizlemesinde tarayıcı sütunu **içeriğe tam daraltır**. “00:00:00.000 – 00:00:06.000” tek satırda okunur; sütun metinden fazla yer kaplamaz. Kısa zaman biçiminde sütun daha da daralır. Aynı davranış ekran/yazdırma, Word ve UDF çıktısında geçerlidir.
+
+- **Ölçüm (Chromium, demo dosyası):** 1440/1280/1024 px ve A4 yazdırmada zaman sütunu **196 px** (metin 175 px); tek satır. v2.638'de 244 px idi.
+- **Dar ekran (≤900 px):** kırpma olmaması için sarma geri açılır.
+- **Değişmez:** veri, rapor metni, sütun görünürlüğü ve diğer tabloların ağırlıkları aynı.
+- **Test:** birim 4020 → **4021**.
 
 ## v2.638 — Zaman aralığı sütunu içeriğe göre genişler
 

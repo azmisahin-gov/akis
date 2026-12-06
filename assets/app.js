@@ -88,6 +88,7 @@ import {
   REPORT_COLUMN_LABELS,
   REPORT_COLUMN_TABLE_LABELS,
   REPORT_COLUMN_WEIGHTS,
+  REPORT_TIME_COLUMNS,
   reportColumnWidthsFor,
   normalizeReportArchived,
   reportSectionArchived,
@@ -189,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.638';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.638';
-import { HELP_HTML } from './help-content.js?v=2.638';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.638';
-import { COMMANDS, commandById } from './commands.js?v=2.638';
-import { createStorage } from './storage/index.js?v=2.638';
-import { createPlatform } from './platform/index.js?v=2.638';
-import { iconSvg } from './icons.js?v=2.638';
+} from './schema.js?v=2.639';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.639';
+import { HELP_HTML } from './help-content.js?v=2.639';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.639';
+import { COMMANDS, commandById } from './commands.js?v=2.639';
+import { createStorage } from './storage/index.js?v=2.639';
+import { createPlatform } from './platform/index.js?v=2.639';
+import { iconSvg } from './icons.js?v=2.639';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.638';
+const APP_VERSION = '2.639';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19813,14 +19814,18 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // türetilir (1000 birim). HTML yüzdeye, DOCX twip'e, UDF columnSpans'a
   // kendi tarafında ölçekler. Böylece aynı tablo üç çıktıda aynı oranı taşır.
   const explicit = Array.isArray(widths) && idx.every((i) => Number(widths[i]) > 0);
-  // v2.638 — zaman sütunları (deşifre, konuşmacı, süre) içerik uzunluğuna
-  // göre genişler; sabit model diğer tablolarda aynen kalır.
-  const model = REPORT_COLUMN_WEIGHTS[table] ? reportColumnWidthsFor(table, keys, rows, 1000) : null;
+  // v2.638/v2.639 — zaman sütunları (deşifre, konuşmacı, süre) seçili yazı
+  // tipine göre içeriğe tam oturur; sabit model diğer tablolarda aynen kalır.
+  const fontKey = (reportFormat(c) || {}).fontFamily || 'times';
+  const model = REPORT_COLUMN_WEIGHTS[table] ? reportColumnWidthsFor(table, keys, rows, 1000, fontKey) : null;
+  const timeKey = REPORT_TIME_COLUMNS[table];
+  const timeCols = timeKey ? idx.reduce((a, i, j) => (keys[i] === timeKey ? [...a, j] : a), []) : [];
   return {
     keys: idx.map((i) => keys[i]),
     headers: idx.map((i) => tableLabels[keys[i]] || headers[i]),
     rows: (rows || []).map((r) => idx.map((i) => r[i])),
     widths: explicit ? idx.map((i) => widths[i]) : model ? idx.map((i) => model[i]) : null,
+    timeCols,
     empty: idx.length === 0
   };
 }
@@ -19830,6 +19835,11 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
 // sarmaya devam eder (kırpma yok).
 function paperTable(t, opts = {}) {
   const widths = Array.isArray(t.widths) && t.widths.length === t.headers.length ? t.widths : null;
+  // v2.639 — zaman sütunu içeriğe TAM oturur: hücre `nowrap` + `width:1px`,
+  // tablo `fit-time` ile auto yerleşimde metnin gerçek genişliğine daralır
+  // (ekran + yazdırma). Fazla pay metin sütununa kalır.
+  const timeSet = new Set(Array.isArray(t.timeCols) ? t.timeCols : []);
+  const fitTime = timeSet.size > 0;
   const sum = widths ? widths.reduce((a, b) => a + (Number(b) || 1), 0) : 0;
   const colgroup = widths
     ? `<colgroup>${widths.map((w) => `<col style="width:${(((Number(w) || 1) / sum) * 100).toFixed(2)}%">`).join('')}</colgroup>`
@@ -19841,14 +19851,21 @@ function paperTable(t, opts = {}) {
             (r) =>
               `<tr>${r
                 .map((x, i) => {
-                  const cls = opts.cellClass ? opts.cellClass(i) : '';
+                  const parts = [];
+                  const extra = opts.cellClass ? opts.cellClass(i) : '';
+                  if (extra) parts.push(extra);
+                  if (timeSet.has(i)) parts.push('nowrap');
+                  const cls = parts.join(' ');
                   return `<td${cls ? ` class="${cls}"` : ''}>${esc(x)}</td>`;
                 })
                 .join('')}</tr>`
           )
           .join('')
       : `<tr><td colspan="${t.headers.length}">${esc(t.empty || '—')}</td></tr>`;
-  return `<table class="${opts.cls || 'paper-table'}">${colgroup}<thead><tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+  const head = t.headers
+    .map((h, i) => `<th scope="col"${timeSet.has(i) ? ' class="nowrap"' : ''}>${esc(h)}</th>`)
+    .join('');
+  return `<table class="${opts.cls || 'paper-table'}${fitTime ? ' fit-time' : ''}">${colgroup}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function setReportColumn(table, key, on) {
   const c = currentCase();
@@ -33932,6 +33949,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.639': {
+    title: 'Zaman sütunu artık tam metin kadar',
+    body:
+      'Bir önceki sürümde zaman sütunu en kötü senaryoya göre fazla geniş bırakılmıştı. Artık genişlik, seçili yazı tipine göre metnin gerçek boyundan hesaplanır; ekran önizlemesinde tarayıcı sütunu içeriğe tam daraltır. “00:00:00.000 – 00:00:06.000” tek satırda okunur ve sütun metinden fazla yer kaplamaz. “Kısa” zaman biçimini seçerseniz sütun daha da daralır. Aynı davranış üç çıktıda (ekran/yazdırma, Word, UDF) geçerlidir.'
+  },
   '2.638': {
     title: 'Zaman aralığı sütunu artık sığıyor',
     body:

@@ -2334,7 +2334,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // HTML: kanıt tablosunda <colgroup> yüzdeleri olmalı.
   setCase(c); renderReport();
   const rawHtml = els.get('#reportPreview').innerHTML;
-  const segTable = (rawHtml.match(/<table class="paper-table">[\s\S]*?<\/table>/g) || []).find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
+  const segTable = (rawHtml.match(/<table class="paper-table[^"]*">[\s\S]*?<\/table>/g) || []).find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
   check('HTML tabloda colgroup var', !!segTable && /<colgroup>/.test(segTable));
   const cols = [...(segTable || '').matchAll(/<col style="width:([0-9.]+)%">/g)].map((m) => Number(m[1]));
   check('HTML sütun sayısı 6', cols.length === 6, String(cols.length));

@@ -11014,21 +11014,23 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
   eq('açıkça açılınca açık', T.reportPartOn(cOn, 'findings', 'timeline'), true);
 }
 
-console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638)');
+console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
 {
   const S = __schemaMod;
   const keys = S.REPORT_COLUMN_TABLES.segments;
   const ti = keys.indexOf('time');
   const row = (t) => [t, 'S1', 'Kiracı', 'Metin', 'Onaylı', '—'];
 
-  // Tam biçim 27 karakter: tek satır için zaman sütunu en az %28 olmalı.
-  const full = S.reportColumnWidthsFor('segments', keys, [row('00:00:00.000 – 00:00:06.000')], 1000);
-  eq('tam biçim toplam 1000', full.reduce((a, b) => a + b, 0), 1000);
-  eq('tam biçim zaman sütunu ≥ %28', full[ti] >= 280, true);
+  // Tam biçim: seçili yazı tipine göre DAR (içeriğe yakın) olmalı.
+  const fullT = S.reportColumnWidthsFor('segments', keys, [row('00:00:00.000 – 00:00:06.000')], 1000, 'times');
+  eq('Times tam biçim toplam 1000', fullT.reduce((a, b) => a + b, 0), 1000);
+  eq('Times tam biçim zaman sütunu %21–25', fullT[ti] >= 210 && fullT[ti] <= 250, true);
+  const fullA = S.reportColumnWidthsFor('segments', keys, [row('00:00:00.000 – 00:00:06.000')], 1000, 'arial');
+  eq('Arial tam biçim zaman sütunu %23–27', fullA[ti] >= 230 && fullA[ti] <= 270, true);
 
-  // Kısa biçim 21 karakter: en az %22.
-  const short = S.reportColumnWidthsFor('segments', keys, [row('00:00.000 – 00:06.000')], 1000);
-  eq('kısa biçim zaman sütunu ≥ %22', short[ti] >= 220, true);
+  // Kısa biçim: daha da dar.
+  const shortT = S.reportColumnWidthsFor('segments', keys, [row('00:00.000 – 00:06.000')], 1000, 'times');
+  eq('Times kısa biçim zaman sütunu %17–21', shortT[ti] >= 170 && shortT[ti] <= 210, true);
 
   // Sabit model geriye dönük DEĞİŞMEZ.
   const base = S.reportColumnWidths('segments', keys, 1000);
@@ -11037,15 +11039,15 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638)');
   // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
   const mkeys = S.REPORT_COLUMN_TABLES.materialSpeakers;
   const mrow = ['S1', 'Kiracı', '1', '47,7 sn', '00:00:00.000 – 00:00:47.700', '—'];
-  const mw = S.reportColumnWidthsFor('materialSpeakers', mkeys, [mrow], 1000);
+  const mw = S.reportColumnWidthsFor('materialSpeakers', mkeys, [mrow], 1000, 'times');
   const mi = mkeys.indexOf('span');
-  eq('konuşmacı span ≥ %28', mw[mi] >= 280, true);
+  eq('konuşmacı span %21–25', mw[mi] >= 210 && mw[mi] <= 250, true);
 
   // Konuşmacı süreleri span sütunu.
   const dkeys = S.REPORT_COLUMN_TABLES.speakerDurations;
   const drow = ['S1', 'Kiracı', 'Kayıt', '1', '47,7 sn', '00:00:00.000 – 00:00:47.700'];
-  const dw = S.reportColumnWidthsFor('speakerDurations', dkeys, [drow], 1000);
-  eq('süre span ≥ %28', dw[dkeys.indexOf('span')] >= 280, true);
+  const dw = S.reportColumnWidthsFor('speakerDurations', dkeys, [drow], 1000, 'times');
+  eq('süre span %21–25', dw[dkeys.indexOf('span')] >= 210 && dw[dkeys.indexOf('span')] <= 250, true);
 
   // Zaman sütunu olmayan tablo sabit modelle aynı kalır.
   const ikeys = S.REPORT_COLUMN_TABLES.inventory;

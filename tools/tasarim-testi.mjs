@@ -3344,7 +3344,8 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('şema: ağırlık → genişlik yardımcısı', /export function reportColumnWidths\(/.test(schema));
   check('şema: içerik uyarlamalı genişlik', /export function reportColumnWidthsFor\(/.test(schema) && /REPORT_TIME_COLUMNS/.test(schema));
   check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
-  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\] \? reportColumnWidthsFor\(table, keys, rows, 1000\)/.test(app));
+  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\] \? reportColumnWidthsFor\(table, keys, rows, 1000, fontKey\)/.test(app));
+  check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
   // Eski elle yazılmış DOCX/UDF genişlik dizileri KALDIRILDI (tek model).

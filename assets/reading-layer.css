@@ -3799,6 +3799,33 @@ body.report-full .report-edit-hint { display: none; }
 #reportPreview .paper-table { table-layout: fixed; width: 100%; }
 #reportPreview .paper-table th,
 #reportPreview .paper-table td { overflow-wrap: anywhere; word-break: break-word; }
+/* v2.639 — Zaman sütunu içeriğe TAM oturur (ekran + yazdırma). `fit-time`
+   tablo auto yerleşime geçer; zaman hücresi bölünmez. Dar ekranda (≤900 px)
+   kırpma olmaması için sarma geri açılır. */
+#reportPreview .paper-table.fit-time { table-layout: auto; }
+#reportPreview .paper-table.fit-time th.nowrap,
+#reportPreview .paper-table.fit-time td.nowrap,
+.report-paper .paper-table.fit-time th.nowrap,
+.report-paper .paper-table.fit-time td.nowrap {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+/* Auto yerleşimde sütunu İÇERİK genişliğine kilitle (fazla payı metne bırak). */
+#reportPreview .paper-table.fit-time td.nowrap,
+.report-paper .paper-table.fit-time td.nowrap { width: 1px; }
+@media screen and (max-width: 900px) {
+  #reportPreview .paper-table.fit-time { table-layout: fixed; }
+  #reportPreview .paper-table.fit-time th.nowrap,
+  #reportPreview .paper-table.fit-time td.nowrap,
+  .report-paper .paper-table.fit-time th.nowrap,
+  .report-paper .paper-table.fit-time td.nowrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    width: auto;
+  }
+}
 
 /* v2.231 — belge odaklı bölüm düzenleme */
 .paper-block { display: contents; }
