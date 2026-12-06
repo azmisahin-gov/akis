@@ -2954,6 +2954,29 @@ input::placeholder, textarea::placeholder {
   font-size: var(--fs-2xs);
 }
 
+/* v2.615 — Hassas sınır ayarı: 0,01 sn'ye kadar adım.
+   Sınır sürüklemek kaba kalıyordu; bu satır seçilen adımla başlangıç/bitişi
+   kaydırır. Yalnız oturumluktur; kayda ve şemaya yazılmaz. */
+#view-audio .sd-nudge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+}
+#view-audio .sd-nudge-title { font-weight: 700; color: var(--ink-2); }
+#view-audio .sd-nudge-step { display: inline-flex; align-items: center; gap: 4px; }
+#view-audio .sd-nudge-step select { height: 24px; font-size: var(--fs-2xs); padding: 0 4px; }
+#view-audio .sd-nudge-set { display: inline-flex; align-items: center; gap: 3px; }
+#view-audio .sd-nudge-set b { font-weight: 600; color: var(--ink-2); }
+#view-audio .sd-nudge-row .nudge-btn { min-width: 26px; min-height: 24px; padding: 2px 6px; }
+
 /* ============================================================================
    v2.192 — KONUŞMACI SİLME / KULLANILMAYANLARI TEMİZLEME
    ----------------------------------------------------------------------------

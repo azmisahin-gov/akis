@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.614.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.615.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.615 — Bölüm sonunda hassas duruş + ince sınır ayarı
+
+**KULLANICI NE GÖRECEK:** Bölümü dinlerken ses artık **bitiş noktasını geçmiyor**; oynatıcı tam sınırda duruyor. Dalganın altında **“Hassas sınır”** satırı var: adımı **0,01 / 0,05 / 0,1 sn** seçip **Başlangıç** ve **Bitiş**i tek tek kaydırabilirsiniz. Dinlerken sınırı değiştirirseniz durma noktası **anında** yeni sınıra uyar. A–B döngüsü de aynı hassas denetimi kullanır.
+
+- **Neden:** `timeupdate` tarayıcıda ~4–10 Hz çalışıyordu; bölüm sonu 100–250 ms geçilebiliyordu. Durdurma artık `requestAnimationFrame` ile ~60 Hz denetleniyor ve konum tam sınıra çekiliyor.
+- **Hassas sınır:** `0,01`, `0,05`, `0,1 sn` adım; `−`/`+` düğmeleri; karşı sınır sürüklenmez, en az 0,1 sn aralık korunur.
+- **Canlı sınır:** Dalga/spektrogramda sınır sürüklenirken veya zaman alanı değiştirilirken çalan bölümün durma hedefi güncellenir.
+- **Test:** birim 3898/597; akış **90/90** (gerçek Chromium: 1,00 sn'de durdu, 1,05 sn'yi aşmadı; hassas −/+ 0,01 sn uyguladı); denetimler 0.
 
 ## v2.614 — Telefon zili ayrı işaret
 

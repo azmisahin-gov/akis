@@ -1,4 +1,4 @@
-# Özellikler (v2.614 — mevcut durum)
+# Özellikler (v2.615 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Hassas duruş ve ince sınır (v2.615)
+- **Duruş:** Bölüm sonunda oynatıcı rAF ile ~60 Hz denetlenir ve tam sınırda durur; `timeupdate` gecikmesiyle 100–250 ms taşma olmaz.
+- **Hassas sınır:** Dalganın altında adım seçici (0,01 / 0,05 / 0,1 sn) ve Başlangıç/Bitiş için −/+ düğmeleri.
+- **Canlı hedef:** Dinlerken sınır değişirse durma noktası anında güncellenir; A–B döngüsü de aynı denetimi kullanır.
 ## Telefon zili ayrı işaret (v2.614)
 - **Gözlem:** `phoneRing` — “telefon zili / çalma sesi”; telefon görüşmesinden (`phone`) ayrı.
 - **Metin etiketi:** `[telefon zili]`; zil sesi “müzik/ses efekti” sayılmaz.

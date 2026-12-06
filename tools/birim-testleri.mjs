@@ -93,6 +93,7 @@ const EXPOSE = [
   'parseAsrResult', 'asrWindows', 'looksNonTurkish', 'safeName',
   'dtypeCandidates', 'dtypeLabel', 'modelShortName', 'looksLikeGarbage',
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
+  'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
@@ -796,6 +797,40 @@ console.log('\n[11] Bölüm sınırı ve dinleme döngüsü');
   // Ters sıra: B, A'nın gerisine ayarlanırsa geçersiz aralık kabul edilmez.
   T.setLoopPoint(m3, 'b', 11);
   eq('B, A gerisindeyse aralık geçersiz', T.loopRange(m3), null);
+}
+
+// --- 11b. Bölüm sonunda hassas durdurma (v2.615) ---------------------------
+// `timeupdate` ~4–10 Hz çalıştığı için bölüm sonu 100–250 ms geçilebiliyordu.
+// Durdurma artık rAF ile denetlenir; hedefe varınca konum tam sınıra çekilir.
+console.log('\n[11b] Hassas durdurma (v2.615)');
+{
+  const mkPlayer = (stopAt) => ({
+    currentTime: 0, paused: false, ended: false, duration: 10,
+    __segStop: { stopAt, materialId: null, index: null, raf: null },
+    pause() { this.paused = true; },
+    play() { this.paused = false; return Promise.resolve(); },
+    addEventListener() {}
+  });
+  const p = mkPlayer(0.05);
+  eq('hedefe varmadan durmaz', T.segStopTargetReached(p), false);
+  p.currentTime = 0.051;
+  eq('hedefe varınca durur', T.segStopTargetReached(p), true);
+  eq('durdu', p.paused, true);
+  eq('konum tam sınıra çekildi', p.currentTime, 0.05);
+  eq('hedef temizlendi', p.__segStop.stopAt, null);
+
+  const p2 = mkPlayer(0.05);
+  T.armSegStop(p2);
+  setTimeout(() => { p2.currentTime = 0.06; }, 30);
+  await new Promise((r) => setTimeout(r, 140));
+  eq('rAF denetimi hedefte durdurur', p2.paused, true);
+  eq('rAF denetimi konumu sınıra çeker', p2.currentTime, 0.05);
+
+  const appSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('hassas sınır satırı var', /class="sd-nudge-row"/.test(appSrc), true);
+  eq('hassas adım seçici var', /data-nudge-step/.test(appSrc), true);
+  eq('durdurma hedefi rAF ile kurulur', /armSegStop\(player\)/.test(appSrc), true);
+  eq('sınır değişince durma hedefi tazelenir', /syncSegStopTarget\(m, index\)/.test(appSrc), true);
 }
 
 // --- 12. Hızlı onaya uygunluk ölçütü --------------------------------------

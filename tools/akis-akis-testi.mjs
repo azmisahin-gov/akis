@@ -310,6 +310,35 @@ async function run() {
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
 
+    // v2.615 — Hassas sınır satırı: 0,01 sn adımla başlangıç/bitiş kaydırma.
+    check('hassas sınır satırı var', await ev("!!document.querySelector('#audioDetail .sd-nudge-row')"));
+    check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#audioDetail [data-nudge-step]')?.value === '0.01'"));
+    const nudgeBefore = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
+    await click('#audioDetail .sd-nudge-row [data-nudge="0|end|-"]');
+    const nudgeAfter = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
+    check('hassas − bitişi geri alır', nudgeAfter !== nudgeBefore, `${nudgeBefore} → ${nudgeAfter}`);
+    await click('#audioDetail .sd-nudge-row [data-nudge="0|end|+"]');
+    const nudgeBack = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
+    check('hassas + eski değere döndürür', nudgeBack === nudgeBefore, `${nudgeAfter} → ${nudgeBack}`);
+
+    // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
+    // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
+    const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);
+    if (origTimes.start && origTimes.end) {
+      const setTime = async (key, val) =>
+        ev(`(()=>{const e=document.querySelector('#audioDetail [data-key="${key}"]');if(!e)return false;e.value='${val}';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('focusout',{bubbles:true}));return true;})()`);
+      await setTime('start', '00:00:00.000');
+      await setTime('end', '00:00:01.000');
+      await click('#audioDetail [data-play-active]');
+      await waitFor("!document.querySelector('#view-audio .audio-card audio')?.paused", 5000, 'bölüm çalsın');
+      await sleep(1600);
+      const stopped = await ev("(()=>{const a=document.querySelector('#view-audio .audio-card audio');return {paused:a?.paused, t:a?.currentTime};})()");
+      check('bölüm sonunda hassas durur', stopped.paused === true, JSON.stringify(stopped));
+      check('bitiş noktası aşılmaz (≤1,05 sn)', Number(stopped.t) <= 1.05, String(stopped.t));
+      await setTime('end', origTimes.end);
+      await setTime('start', origTimes.start);
+    }
+
     // v2.611 — Detay odağı: panel tam ekran; Esc/düğme ile çıkar.
     check('detay odak düğmesi var', await ev("!!document.querySelector('[data-detail-focus]')"));
     await click('[data-detail-focus]');

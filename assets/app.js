@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.614';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.614';
-import { HELP_HTML } from './help-content.js?v=2.614';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.614';
-import { COMMANDS, commandById } from './commands.js?v=2.614';
-import { createStorage } from './storage/index.js?v=2.614';
-import { createPlatform } from './platform/index.js?v=2.614';
-import { iconSvg } from './icons.js?v=2.614';
+} from './schema.js?v=2.615';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.615';
+import { HELP_HTML } from './help-content.js?v=2.615';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.615';
+import { COMMANDS, commandById } from './commands.js?v=2.615';
+import { createStorage } from './storage/index.js?v=2.615';
+import { createPlatform } from './platform/index.js?v=2.615';
+import { iconSvg } from './icons.js?v=2.615';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.614';
+const APP_VERSION = '2.615';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -11191,6 +11191,24 @@ function segDetailHtml(m) {
           </div>
         </div>
       </div>
+      <div class="sd-nudge-row" role="group" aria-label="Hassas sınır ayarı">
+        <span class="sd-nudge-title">Hassas sınır</span>
+        <label class="sd-nudge-step" title="Bir tıklamada kaydırılacak süre">Adım
+          <select data-nudge-step aria-label="Hassas ayar adımı">
+            <option value="0.1">0,1 sn</option>
+            <option value="0.05">0,05 sn</option>
+            <option value="0.01" selected>0,01 sn</option>
+          </select>
+        </label>
+        <span class="sd-nudge-set"><b>Başlangıç</b>
+          <button type="button" class="nudge-btn" data-nudge="${i}|start|-" title="Başlangıcı bir adım geri al">−</button>
+          <button type="button" class="nudge-btn" data-nudge="${i}|start|+" title="Başlangıcı bir adım ileri al">+</button>
+        </span>
+        <span class="sd-nudge-set"><b>Bitiş</b>
+          <button type="button" class="nudge-btn" data-nudge="${i}|end|-" title="Bitişi bir adım geri al">−</button>
+          <button type="button" class="nudge-btn" data-nudge="${i}|end|+" title="Bitişi bir adım ileri al">+</button>
+        </span>
+      </div>
     </div>
     <div class="sd-right">
       <div class="sd-text">
@@ -11574,6 +11592,7 @@ function attachSegmentSpectrogram(m, index) {
       if (field === 'end' && t <= other + 0.1) return;
       s0[field] = timecode(t);
       persist();
+      syncSegStopTarget(m, index);
       const root = $(`#seg-detail-${CSS.escape(m.id)}`);
       const inp = root?.querySelector(`[data-seg="${index}"][data-key="${field}"]`);
       if (inp) inp.value = s0[field];
@@ -11819,6 +11838,7 @@ function attachSegWave(m, index) {
 
   const commit = (field) => {
     persist();
+    syncSegStopTarget(m, index2);
     syncFields();
     updateSegListItem(m, index2);
     draw();
@@ -11905,6 +11925,7 @@ function attachSegWave(m, index) {
       const ok = drag === 'start' ? t <= other - 0.1 : t >= other + 0.1;
       if (ok) {
         s[drag] = timecode(Math.max(0, Math.min(dur || t, t)));
+        syncSegStopTarget(m, index2);
         syncFields();
         draw();
         if (!m.__boundaryRaf) {
@@ -12390,6 +12411,7 @@ function playWholeRecording(m) {
   // Önceden burada `setFollow(true)` vardı; kullanıcı ana oynata basınca
   // istemediği hâlde takip açılıyordu (canlı veri bildirimi).
   player.play().catch(() => {});
+  armSegStop(player);
   refreshPlayButtons();
 }
 function cycleSpeed(m, delta) {
@@ -13129,6 +13151,7 @@ function nudgeBoundary(m, index, field, deltaSec) {
   invalidateSegmentSilence(s);
   invalidateSpeakerPitchForSegment(m, s);
   persist();
+  syncSegStopTarget(m, index);
   // Girdi alanını yerinde güncelle; tam panel yeniden çizilmez.
   const root = $(`#segments-${CSS.escape(m.id)}`);
   if (root) {
@@ -13388,6 +13411,7 @@ function setLoopPoint(m, which, t) {
   L[which] = Math.max(0, t);
   if (which === 'a' && Number.isFinite(L.b) && L.b <= L.a + 0.05) L.b = null;
   if (which === 'b' && Number.isFinite(L.a) && L.b <= L.a + 0.05) L.a = null;
+  syncPlayingSegStopTarget(m);
 }
 function loopLabel(m) {
   const L = loopRange(m);
@@ -13427,10 +13451,14 @@ function toggleLoop(m, player, index) {
     player.__segStop.index = index;
     segPlayback = { materialId: m.id, index, playing: true, atEnd: false };
     player.play().catch(() => {});
+    armSegStop(player);
     refreshPlayButtons();
     showToast(`Döngü açık: ${loopLabel(m)} — bölüm sınırları değişmedi. K ile kapatın.`);
   } else {
-    if (player && player.__segStop) player.__segStop.stopAt = null;
+    if (player && player.__segStop) {
+      player.__segStop.stopAt = null;
+      armSegStop(player);
+    }
     showToast('Döngü kapalı.');
   }
   refreshSegWave(m, Number.isInteger(index) ? index : 0);
@@ -13439,6 +13467,103 @@ function toggleLoop(m, player, index) {
 // Bölüm bitişinde durmayı sağlayan tek dinleyici. Önceki sürümde her çalma yeni
 // bir timeupdate dinleyicisi ekliyor, bazıları kaldırılmıyordu; bu da üst üste
 // durma çağrılarına yol açıyordu.
+// v2.615 — `timeupdate` tarayıcıda ~4–10 Hz çalışır; bölüm sonu 100–250 ms
+// geçilebiliyordu. Durdurma artık `requestAnimationFrame` ile ~60 Hz denetlenir;
+// `timeupdate` yalnız karaoke/şerit tazelemesi ve yedek denetim içindir.
+function segRaf(fn) {
+  return typeof requestAnimationFrame === 'function' ? requestAnimationFrame(fn) : setTimeout(fn, 16);
+}
+function segCancelRaf(id) {
+  if (id == null) return;
+  if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id);
+  else clearTimeout(id);
+}
+// Hedefe ulaşıldıysa durur (veya A–B döngüsünde A'ya sarar). `true` = işlendi.
+function segStopTargetReached(player) {
+  const st = player.__segStop;
+  if (!st || st.stopAt == null) return false;
+  if (player.currentTime < st.stopAt - 0.004) return false;
+  // A–B döngüsü açıksa durmak yerine A'ya sar ve çalmaya devam et.
+  const L = st.materialId ? loopRange(currentCase()?.materials.find((x) => x.id === st.materialId)) : null;
+  if (L && L.on) {
+    try {
+      player.currentTime = L.a;
+    } catch (e) {}
+    player.play().catch(() => {});
+    return true;
+  }
+  player.pause();
+  // Duyulan son örnek hedefi geçmesin: konumu tam sınıra çek.
+  try {
+    player.currentTime = Math.min(st.stopAt, player.duration || st.stopAt);
+  } catch (e) {}
+  st.stopAt = null;
+  if (st.raf) {
+    segCancelRaf(st.raf);
+    st.raf = null;
+  }
+  // Konuşmacı dinleme kuyruğu (v2.263): sıradaki bölüme geçer. Kuyruk
+  // işi devraldıysa "durdu" durumuna geçilmez.
+  if (st.materialId) {
+    const mmq = currentCase()?.materials.find((x) => x.id === st.materialId);
+    if (mmq && advanceSpeakerQueue(mmq, player)) return true;
+  }
+  segPlayback.playing = false;
+  segPlayback.atEnd = true;
+  refreshPlayButtons();
+  if (st.materialId) {
+    const mm = currentCase()?.materials.find((x) => x.id === st.materialId);
+    if (mm) hideKaraoke(mm);
+  }
+  return true;
+}
+// Durdurma hedefi değiştiğinde hassas denetimi yeniden kur.
+function armSegStop(player) {
+  const st = player && player.__segStop;
+  if (!st) return;
+  if (st.raf) {
+    segCancelRaf(st.raf);
+    st.raf = null;
+  }
+  if (st.stopAt == null) return;
+  let waits = 0;
+  const tick = () => {
+    st.raf = null;
+    if (st.stopAt == null || player.ended) return;
+    if (player.paused) {
+      // play() çağrısı henüz etkili olmamış olabilir; kısa süre bekle.
+      if (waits++ < 120) st.raf = segRaf(tick);
+      return;
+    }
+    if (segStopTargetReached(player)) {
+      // Döngü açıksa hedef hâlâ duruyor; denetimi sürdür.
+      if (st.stopAt != null && !player.paused) st.raf = segRaf(tick);
+      return;
+    }
+    st.raf = segRaf(tick);
+  };
+  st.raf = segRaf(tick);
+}
+// Sınır düzenlenirken çalan bölümün durma hedefi eski değerde kalmasın (v2.615).
+function syncSegStopTarget(m, index) {
+  if (!m || !Number.isInteger(index)) return;
+  if (segPlayback.materialId !== m.id || segPlayback.index !== index) return;
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  const player = card?.querySelector('audio');
+  if (!player || !player.__segStop) return;
+  const s = (m.segments || [])[index];
+  if (!s) return;
+  const start = secondsFromTimecode(s.start);
+  const end = secondsFromTimecode(s.end);
+  player.__segStop.stopAt = loopStopTarget(m, end > start ? end : null);
+  player.__segStop.materialId = m.id;
+  player.__segStop.index = index;
+  armSegStop(player);
+}
+function syncPlayingSegStopTarget(m) {
+  if (!m || segPlayback.materialId !== m.id || !Number.isInteger(segPlayback.index)) return;
+  syncSegStopTarget(m, segPlayback.index);
+}
 function ensureSegStopListener(player) {
   if (player.__segStop) return;
   const onTime = () => {
@@ -13453,32 +13578,7 @@ function ensureSegStopListener(player) {
         paintSpecOverlay(mm, idxNow, null);
       }
     }
-    if (st.stopAt != null && player.currentTime >= st.stopAt - 0.01) {
-      // A–B döngüsü açıksa durmak yerine A'ya sar ve çalmaya devam et.
-      const L = st.materialId ? loopRange(currentCase()?.materials.find((x) => x.id === st.materialId)) : null;
-      if (L && L.on) {
-        try {
-          player.currentTime = L.a;
-        } catch (e) {}
-        player.play().catch(() => {});
-        return;
-      }
-      player.pause();
-      st.stopAt = null;
-      // Konuşmacı dinleme kuyruğu (v2.263): sıradaki bölüme geçer. Kuyruk
-      // işi devraldıysa "durdu" durumuna geçilmez.
-      if (st.materialId) {
-        const mmq = currentCase()?.materials.find((x) => x.id === st.materialId);
-        if (mmq && advanceSpeakerQueue(mmq, player)) return;
-      }
-      segPlayback.playing = false;
-      segPlayback.atEnd = true;
-      refreshPlayButtons();
-      if (st.materialId) {
-        const mm = currentCase()?.materials.find((x) => x.id === st.materialId);
-        if (mm) hideKaraoke(mm);
-      }
-    }
+    segStopTargetReached(player);
   };
   player.__segStop = onTime;
   player.addEventListener('timeupdate', onTime);
@@ -14639,6 +14739,7 @@ function playSegmentRange(card, m, s, index, { restart = false, seconds = 0 } = 
     player.__segStop.index = index;
     segPlayback.playing = true;
     player.play().catch(() => {});
+    armSegStop(player);
     refreshPlayButtons();
     return;
   }
@@ -14651,6 +14752,7 @@ function playSegmentRange(card, m, s, index, { restart = false, seconds = 0 } = 
   player.__segStop.index = index;
   segPlayback = { materialId: m.id, index, playing: true, atEnd: false };
   player.play().catch(() => {});
+  armSegStop(player);
   // OTOMATİK AÇMA YOK (v2.119): "Dinle" de takibi kendiliğinden açmaz.
   if (Number.isInteger(index)) {
     m.activeSeg = index;
@@ -14678,7 +14780,10 @@ function stopSegmentPlayback(m) {
       player.currentTime = secondsFromTimecode(s.start);
     } catch (e) {}
   }
-  if (player.__segStop) player.__segStop.stopAt = null;
+  if (player.__segStop) {
+    player.__segStop.stopAt = null;
+    armSegStop(player);
+  }
   segPlayback = { materialId: m.id, index: idx, playing: false, atEnd: false };
   hideKaraoke(m);
   refreshPlayButtons();
@@ -30088,8 +30193,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        const [ix, field, delta] = b.dataset.nudge.split('|');
-        nudgeBoundary(m, Number(ix), field, Number(delta));
+        const [ix, field, dir] = b.dataset.nudge.split('|');
+        const step = Number(b.closest('.sd-nudge-row')?.querySelector('[data-nudge-step]')?.value) || 0.1;
+        const delta = dir === '-' ? -step : dir === '+' ? step : Number(dir);
+        if (Number.isFinite(delta)) nudgeBoundary(m, Number(ix), field, delta);
       }
     } else if (b.dataset.deleteSeg !== undefined) {
       const card = b.closest('.audio-card');
@@ -30393,6 +30500,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     invalidateSegmentSilence(s);
     invalidateSpeakerPitchForSegment(m, s);
     persist();
+    syncSegStopTarget(m, idx);
     // Çakışma iki satırı ilgilendirir: kendisi + önceki/sonraki (v2.146).
     updateSegListItem(m, idx);
     if (idx > 0) updateSegListItem(m, idx - 1);
@@ -33045,6 +33153,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.615': {
+    title: 'Bölüm sonunda hassas duruş + ince sınır ayarı',
+    body:
+      'Bölümü dinlerken ses artık bitiş noktasını geçmiyor: durdurma ~60 Hz denetlenir ve oynatıcı tam sınırda durur. Dalganın altında “Hassas sınır” satırı vardır; adımı 0,01 / 0,05 / 0,1 saniye seçip başlangıç ve bitişi tek tek kaydırabilirsiniz. Dinlerken sınırı değiştirirseniz durma noktası anında yeni sınıra uyar. A–B döngüsü de aynı hassas denetimi kullanır.'
+  },
   '2.614': {
     title: 'Telefon zili ayrı işaret',
     body:
