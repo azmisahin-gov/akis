@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.623';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.623';
-import { HELP_HTML } from './help-content.js?v=2.623';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.623';
-import { COMMANDS, commandById } from './commands.js?v=2.623';
-import { createStorage } from './storage/index.js?v=2.623';
-import { createPlatform } from './platform/index.js?v=2.623';
-import { iconSvg } from './icons.js?v=2.623';
+} from './schema.js?v=2.624';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.624';
+import { HELP_HTML } from './help-content.js?v=2.624';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.624';
+import { COMMANDS, commandById } from './commands.js?v=2.624';
+import { createStorage } from './storage/index.js?v=2.624';
+import { createPlatform } from './platform/index.js?v=2.624';
+import { iconSvg } from './icons.js?v=2.624';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.623';
+const APP_VERSION = '2.624';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20000,6 +20000,47 @@ function reportFitWidthByStage(availW, orientation) {
   if (w <= 0) return cap;
   return Math.max(320, Math.min(cap, Math.round(w)));
 }
+// ---- Önizleme yakınlaştırma (v2.624) -------------------------------------
+// Kâğıt CSS `zoom` ile büyür. Chrome'da `getBoundingClientRect` ZOOM'LU
+// (görsel) ölçü verir; `scrollHeight` ise YEREL (ölçeksiz) kalır. Bu yüzden
+// sayfa yüksekliği yerel birimde hesaplanır, kaydırma zoom'a bölünür. Birim
+// karışırsa sayfa sayısı ve sayfa gezinmesi yanlış olur.
+const REPORT_ZOOM_STEPS = Object.freeze([0.75, 1, 1.25, 1.5, 1.75, 2]);
+function reportZoomPref() {
+  try {
+    const v = Number(localStorage.getItem('akis.reportZoom'));
+    return REPORT_ZOOM_STEPS.includes(v) ? v : 1;
+  } catch (e) {
+    return 1;
+  }
+}
+function reportZoomClamp(value) {
+  const v = Number(value);
+  if (!Number.isFinite(v)) return 1;
+  let best = REPORT_ZOOM_STEPS[0];
+  for (const s of REPORT_ZOOM_STEPS) {
+    if (Math.abs(s - v) < Math.abs(best - v)) best = s;
+  }
+  return best;
+}
+function reportZoomStep(current, dir) {
+  const i = REPORT_ZOOM_STEPS.indexOf(reportZoomClamp(current));
+  const next = Math.max(0, Math.min(REPORT_ZOOM_STEPS.length - 1, i + (Number(dir) < 0 ? -1 : 1)));
+  return REPORT_ZOOM_STEPS[next];
+}
+function reportZoomPageHeightLocal(visualWidth, zoom, orientation) {
+  const w = Number(visualWidth) || 0;
+  const z = Number(zoom) > 0 ? Number(zoom) : 1;
+  if (w <= 0) return 0;
+  const ratio = orientation === 'landscape' ? 210 / 297 : 297 / 210;
+  return Math.round((w / z) * ratio);
+}
+function reportZoomTranslate(index, pageHeightVisual, zoom) {
+  const z = Number(zoom) > 0 ? Number(zoom) : 1;
+  const h = Number(pageHeightVisual) || 0;
+  const i = Math.max(0, Number(index) || 0);
+  return -(i * h) / z;
+}
 // v2.620 — Önizleme çubuğu ve sağ çekmecedeki kontroller AYNI durumu gösterir.
 function syncReportPreviewControls() {
   const continuous = reportContinuousPref();
@@ -20014,6 +20055,23 @@ function syncReportPreviewControls() {
   if (f1) f1.checked = fit;
   const f2 = $('#reportFitToggle2');
   if (f2) f2.checked = fit;
+  // v2.624 — Yakınlaştırma etiketi ve sınır düğmeleri.
+  const zoom = reportZoomPref();
+  const zl = $('#reportZoomLabel');
+  if (zl) zl.textContent = Math.round(zoom * 100) + '%';
+  const zin = $('#reportZoomIn');
+  if (zin) zin.disabled = zoom >= REPORT_ZOOM_STEPS[REPORT_ZOOM_STEPS.length - 1];
+  const zout = $('#reportZoomOut');
+  if (zout) zout.disabled = zoom <= REPORT_ZOOM_STEPS[0];
+  const zres = $('#reportZoomReset');
+  if (zres) zres.disabled = zoom === 1;
+  const note = document.querySelector('.report-mobile-note');
+  if (note) {
+    note.textContent =
+      zoom > 1
+        ? `Ekran önizlemesi · yakınlaştırma %${Math.round(zoom * 100)} · yazı büyür, sayfa sayısı artar.`
+        : 'Ekran önizlemesi (yaklaşık sayfa) · Sığdır açıkken yatay kaydırma gerekmez.';
+  }
 }
 function applyReportFit() {
   const ws = $('#reportWorkspace');
@@ -20024,6 +20082,9 @@ function applyReportFit() {
   if (ws) ws.dataset.fit = fit ? 'page' : 'full';
   syncReportPreviewControls();
   if (!paper) return;
+  if (paper.style && typeof paper.style.setProperty === 'function') {
+    paper.style.setProperty('--report-zoom', String(reportZoomPref()));
+  }
   if (!fit) {
     paper.style.maxWidth = '';
     return;
@@ -20031,7 +20092,11 @@ function applyReportFit() {
   const stage = $('.report-stage');
   const availW = stage ? stage.clientWidth - 24 : 0;
   const o = reportFormat(currentCase()).orientation;
-  paper.style.maxWidth = reportFitWidthByStage(availW, o) + 'px';
+  // v2.624 — Sığdırma GÖRSEL genişliğe göredir: kâğıt yerel genişliği zoom'a
+  // bölünür, böylece yakınlaştırma metni büyütür ama kâğıt sahaya sığar
+  // (yatay kaydırma gerekmez). "Sığdır" kapalıyken doğal genişlik + zoom.
+  const zoom = reportZoomPref();
+  paper.style.maxWidth = Math.round(reportFitWidthByStage(availW, o) / zoom) + 'px';
 }
 function setReportFit(on) {
   try {
@@ -20074,7 +20139,12 @@ function reportPageCountFor(contentH, pageH) {
 }
 function reportPageCountValue() {
   const paper = $('#reportPreview');
-  return reportPageCountFor(paper ? paper.scrollHeight : 0, reportPageHeight());
+  if (!paper) return 1;
+  // v2.624 — `scrollHeight` yerel; sayfa yüksekliği de yerel olmalı.
+  const rect = typeof paper.getBoundingClientRect === 'function' ? paper.getBoundingClientRect() : null;
+  const visualW = rect ? rect.width : 0;
+  const pageH = reportZoomPageHeightLocal(visualW, reportZoomPref(), reportFormat(currentCase()).orientation);
+  return reportPageCountFor(paper.scrollHeight, pageH);
 }
 function applyReportPageView() {
   const ws = $('#reportWorkspace');
@@ -20104,7 +20174,12 @@ function applyReportPageView() {
   reportPageIndex = Math.max(0, Math.min(pages - 1, reportPageIndex));
   if (pageH) {
     win.style.height = pageH + 'px';
-    paper.style.transform = `translateY(-${reportPageIndex * pageH}px)`;
+    // v2.624 — Yatay kaydırma çubuğu sayfa yüksekliğinden yer alır; alt satır
+    // kırpılmasın diye pencere yüksekliğine eklenir (yerleşik çubukta 0'dır).
+    const sb = (win.offsetHeight || 0) - (win.clientHeight || 0);
+    if (sb > 0) win.style.height = pageH + sb + 'px';
+    // v2.624 — transform zoom'lu uzayda ölçeklenir; zoom'a bölünür.
+    paper.style.transform = `translateY(${reportZoomTranslate(reportPageIndex, pageH, reportZoomPref())}px)`;
   }
   if (nav) nav.hidden = false;
   if (nav2) nav2.hidden = false;
@@ -20130,6 +20205,18 @@ function setReportPage(idx) {
 function setReportContinuous(on) {
   try {
     localStorage.setItem('akis.reportContinuous', on ? '1' : '0');
+  } catch (e) {}
+  reportPageIndex = 0;
+  applyReportFit();
+  applyReportPageView();
+  renderPageGuides();
+}
+// v2.624 — Yakınlaştırma yalnız EKRAN görünümüdür; rapor metni, üç çıktı ve
+// yazdırma değişmez. Sayfa sınırları değiştiği için ilk sayfaya dönülür.
+function setReportZoom(value) {
+  const next = reportZoomClamp(value);
+  try {
+    localStorage.setItem('akis.reportZoom', String(next));
   } catch (e) {}
   reportPageIndex = 0;
   applyReportFit();
@@ -23479,7 +23566,9 @@ function renderPageGuides() {
   const h = paper.scrollHeight || rect.height || 0;
   if (!w || !h) return;
   const __o = reportFormat(currentCase()).orientation;
-  const pageH = Math.round(w * (__o === 'landscape' ? 210 / 297 : 297 / 210)); // A4 oranı (yön)
+  // v2.624 — Kılavuzlar kâğıdın İÇİNDE (zoom'lu uzay) çizilir; ölçü yerel
+  // olmalı. `scrollHeight` yereldir, görsel genişlik zoom'a bölünür.
+  const pageH = reportZoomPageHeightLocal(w, reportZoomPref(), __o);
   if (pageH < 200) return;
   const pages = Math.max(1, Math.ceil(h / pageH));
   // Kılavuz çizgileri yalnız "Sayfalı önizleme" açıkken çizilir; "Sayfaya
@@ -32351,6 +32440,28 @@ $('#reportPageNext2')?.addEventListener('click', () => setReportPage(reportPageI
 document.querySelectorAll('[data-report-view]').forEach((b) => {
   b.addEventListener('click', () => setReportContinuous(b.dataset.reportView === 'continuous'));
 });
+// v2.624 — Önizleme yakınlaştırma: düğmeler + klavye (+ / − / 0).
+$('#reportZoomOut')?.addEventListener('click', () => setReportZoom(reportZoomStep(reportZoomPref(), -1)));
+$('#reportZoomIn')?.addEventListener('click', () => setReportZoom(reportZoomStep(reportZoomPref(), 1)));
+$('#reportZoomReset')?.addEventListener('click', () => setReportZoom(1));
+document.addEventListener('keydown', (e) => {
+  const view = document.querySelector('#view-report');
+  if (!view || !view.classList.contains('active')) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable)) return;
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === '+' || e.key === '=') {
+    e.preventDefault();
+    setReportZoom(reportZoomStep(reportZoomPref(), 1));
+  } else if (e.key === '-' || e.key === '_') {
+    e.preventDefault();
+    setReportZoom(reportZoomStep(reportZoomPref(), -1));
+  } else if (e.key === '0') {
+    e.preventDefault();
+    setReportZoom(1);
+  }
+});
 document.addEventListener('keydown', (e) => {
   const view = document.querySelector('#view-report');
   if (!view || !view.classList.contains('active')) return;
@@ -32476,9 +32587,16 @@ $('#openTextsBtn').addEventListener('click', openTextsDialog);
 window.addEventListener('beforeprint', () => {
   const c = currentCase();
   if (c) applyDocumentTitle(c);
+  // v2.624 — Ekran yakınlaştırması ve sayfa kaydırması yazdırmaya geçmez.
+  const win = $('#reportPageWindow');
+  if (win) win.style.height = '';
+  const paper = $('#reportPreview');
+  if (paper) paper.style.transform = '';
 });
 window.addEventListener('afterprint', () => {
   if (!document.body || !document.body.dataset || document.body.dataset.view !== 'report') restoreAppDocumentTitle();
+  // Sayfa görüntüleyici durumu yazdırmadan sonra geri kurulur.
+  applyReportPageView();
 });
 $('#deliveryOpenBtn')?.addEventListener('click', openDeliveryDialog);
 $('#closeDelivery')?.addEventListener('click', closeDeliveryDialog);
@@ -33592,6 +33710,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.624': {
+    title: 'Rapor önizlemesinde yakınlaştırma',
+    body:
+      'Rapor ekranındaki önizleme çubuğuna yakınlaştırma eklendi: − / % / + ve “Sıfırla”. Kâğıt %75–%200 arasında büyür; yazı büyür, satırlar yeniden sarılır, sayfa sayısı güncellenir. Kâğıt görünür genişliğe sığmaya devam eder. Yakınlaştırma yalnız ekran içindir; rapor metni, HTML/DOCX/UDF çıktıları ve yazdırma değişmez. Klavyede + / − / 0 da çalışır.'
+  },
   '2.623': {
     title: 'Belge yapısı tek bakışta',
     body:

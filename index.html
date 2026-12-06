@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.623'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.624'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.623">
-  <link rel="stylesheet" href="assets/app.css?v=2.623">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.624">
+  <link rel="stylesheet" href="assets/app.css?v=2.624">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.623">
+  <link rel="stylesheet" href="assets/shell.css?v=2.624">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.623">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.624">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.623"></script>
+  <script type="module" src="assets/app.js?v=2.624"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -404,6 +404,12 @@
                 <button type="button" class="report-view-btn" data-report-view="single" aria-pressed="false" title="Tek A4 sayfası; ‹ › ile gezin">Sayfalı</button>
               </div>
               <label class="report-fit-toggle" title="Kâğıdı görünür genişliğe sığdırır. Kapatınca gerçek genişlik; dar ekranda yatay kaydırma gerekir."><input type="checkbox" id="reportFitToggle2"> <span>Sığdır</span></label>
+              <span class="report-zoom" role="group" aria-label="Önizleme yakınlaştırma">
+                <button type="button" class="report-pg-btn" id="reportZoomOut" aria-label="Uzaklaştır" title="Uzaklaştır (−)">−</button>
+                <span class="report-zoom-value" id="reportZoomLabel" role="status">100%</span>
+                <button type="button" class="report-pg-btn" id="reportZoomIn" aria-label="Yakınlaştır" title="Yakınlaştır (+)">+</button>
+                <button type="button" class="report-zoom-reset" id="reportZoomReset" aria-label="Yakınlaştırmayı sıfırla" title="Yakınlaştırmayı %100’e döndür (0)">Sıfırla</button>
+              </span>
               <span class="report-preview-nav" id="reportPreviewNav" hidden>
                 <button type="button" class="report-pg-btn" id="reportPagePrev2" aria-label="Önceki sayfa" title="Önceki sayfa (PageUp)">‹</button>
                 <span class="report-pg-label" id="reportPageLabel2">Sayfa 1 / 1</span>

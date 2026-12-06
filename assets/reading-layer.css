@@ -3436,6 +3436,20 @@ input::placeholder, textarea::placeholder {
 .report-fit-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
 .report-preview-nav { display: inline-flex; align-items: center; gap: 4px; }
 .report-preview-nav[hidden] { display: none; }
+/* v2.624 — Önizleme yakınlaştırma: kâğıt CSS `zoom` ile büyür; genişlik
+   sahaya sığmadığında kâğıt kendi penceresinde YATAY KAYDIRILIR (kırpılmaz). */
+.report-zoom { display: inline-flex; align-items: center; gap: 3px; }
+.report-zoom-value {
+  min-width: 38px; text-align: center; font-variant-numeric: tabular-nums;
+  font-size: var(--fs-2xs); color: var(--ink-2);
+}
+.report-zoom-reset {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-2);
+  border-radius: var(--r-sm); min-height: 24px; padding: 0 7px;
+  font-size: var(--fs-2xs); cursor: pointer;
+}
+.report-zoom-reset:disabled { opacity: 0.45; cursor: default; }
+#reportPreview { zoom: var(--report-zoom, 1); }
 .report-preview-count { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 .report-pagecount {
   margin-left: auto;
@@ -3758,8 +3772,10 @@ body.report-full .report-edit-hint { display: none; }
   padding-block: 4px;
   flex-wrap: wrap;
 }
-.report-page-window { position: relative; overflow: hidden; margin: 0 auto; max-width: 100%; }
-#reportWorkspace[data-page="continuous"] .report-page-window { overflow: visible; height: auto; }
+/* Sayfalı görünümde pencere DİKEYDE kırpar (tek sayfa); yatayda içerik
+   taşarsa kırpılmaz, kaydırılır (v2.624 — yakınlaştırma/sığdırma). */
+.report-page-window { position: relative; overflow: hidden; overflow-x: auto; margin: 0 auto; max-width: 100%; }
+#reportWorkspace[data-page="continuous"] .report-page-window { overflow: auto; height: auto; }
 .report-page-nav { display: inline-flex; align-items: center; gap: 4px; }
 .report-pg-btn {
   border: 1px solid var(--line);
@@ -3868,6 +3884,9 @@ body.report-full .report-edit-hint { display: none; }
   .report-side,
   .report-editor,
   .report-stage-bar { display: none; }
+  /* v2.624 — Ekran yakınlaştırması ve sayfa kaydırması yazdırmaya GEÇMEZ. */
+  #reportWorkspace[data-page] .report-page-window { overflow: visible; }
+  #reportPreview { zoom: 1; }
 }
 /* Tam ekran rapor: yalnız kâğıt. */
 body.report-full .report-workspace { display: block; }

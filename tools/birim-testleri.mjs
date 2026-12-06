@@ -151,7 +151,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -4555,6 +4555,44 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('2800/700 → 4', T.reportPageCountFor(2800, 700), 4);
   eq('boş içerik → 1', T.reportPageCountFor(0, 700), 1);
   eq('geçersiz pageH → 1', T.reportPageCountFor(3000, 0), 1);
+}
+
+// [88b] Önizleme yakınlaştırma (v2.624) — adım, sınır ve sayfa matematiği.
+// CSS `zoom` görsel ölçüyü büyütür; `scrollHeight` yerel (ölçeksiz) kalır.
+// Bu yüzden sayfa yüksekliği yerel birimde hesaplanır, kaydırma ise zoom'a
+// bölünerek verilir. Yanlış birim sayfa sayısını ve gezinmeyi bozar.
+{
+  const step = (v, d) => (typeof T.reportZoomStep === 'function' ? T.reportZoomStep(v, d) : 'yok');
+  const clamp = (v) => (typeof T.reportZoomClamp === 'function' ? T.reportZoomClamp(v) : 'yok');
+  const localH = (w, z, o) => (typeof T.reportZoomPageHeightLocal === 'function' ? T.reportZoomPageHeightLocal(w, z, o) : 'yok');
+  const move = (i, h, z) => (typeof T.reportZoomTranslate === 'function' ? T.reportZoomTranslate(i, h, z) : 'yok');
+  eq('reportZoomStep tanımlı', typeof T.reportZoomStep, 'function');
+  eq('zoom adımları', (T.REPORT_ZOOM_STEPS || []).join(','), '0.75,1,1.25,1.5,1.75,2');
+  eq('adım: 100 → 125', step(1, 1), 1.25);
+  eq('adım: 100 → 75', step(1, -1), 0.75);
+  eq('adım: üst sınır 200', step(2, 1), 2);
+  eq('adım: alt sınır 75', step(0.75, -1), 0.75);
+  eq('sınır: 1.4 → 1.5', clamp(1.4), 1.5);
+  eq('sınır: 0.1 → 0.75', clamp(0.1), 0.75);
+  eq('sınır: 9 → 2', clamp(9), 2);
+  eq('sınır: geçersiz → 1', clamp('x'), 1);
+  eq('varsayılan zoom %100', typeof T.reportZoomPref === 'function' ? T.reportZoomPref() : 'yok', 1);
+  T.store.setItem('akis.reportZoom', '1.5');
+  eq('kayıtlı zoom okunur', typeof T.reportZoomPref === 'function' ? T.reportZoomPref() : 'yok', 1.5);
+  T.store.setItem('akis.reportZoom', '1.33');
+  eq('adım dışı zoom yok sayılır', typeof T.reportZoomPref === 'function' ? T.reportZoomPref() : 'yok', 1);
+  T.store.removeItem('akis.reportZoom');
+  eq('sayfa yüksekliği yerel (600 px → 849)', localH(600, 1, 'portrait'), 849);
+  eq('zoom görsel genişliği böler (900/1.5 → 849)', localH(900, 1.5, 'portrait'), 849);
+  eq('yatay yön oranı (600 → 424)', localH(600, 1, 'landscape'), 424);
+  eq('zoom yoksa yükseklik 0', localH(0, 1.5, 'portrait'), 0);
+  eq('kaydırma: zoom 1 → -700', move(1, 700, 1), -700);
+  eq('kaydırma: zoom 2 → -700 (görsel sabit)', move(2, 700, 2), -700);
+  eq('kaydırma: geçersiz zoom → 1', move(1, 700, 0), -700);
+  const idxHtml = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  eq('yakınlaştırma düğmeleri HTML’de', /id="reportZoomIn"/.test(idxHtml) && /id="reportZoomOut"/.test(idxHtml) && /id="reportZoomReset"/.test(idxHtml) && /id="reportZoomLabel"/.test(idxHtml), true);
+  const layerCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('yazdırmada zoom sıfırlanır', /@media print[\s\S]*?#reportPreview\s*\{\s*zoom:\s*1/.test(layerCss), true);
 }
 
 // [89] Okuma metni bağımsız bölüm (v2.234).

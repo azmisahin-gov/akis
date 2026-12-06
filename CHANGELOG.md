@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.623.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.624.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.624 — Rapor önizlemesinde yakınlaştırma
+
+**KULLANICI NE GÖRECEK:** Rapor ekranındaki önizleme çubuğuna **− / % / + / Sıfırla** yakınlaştırma eklendi. Kâğıt **%75–%200** arasında adım adım büyür; yazı büyür, satırlar yeniden sarılır ve sayfa sayısı buna göre güncellenir. Kâğıt görünür genişliğe sığmaya devam eder; yatay kaydırma gerekmez. Yakınlaştırma yalnız **EKRAN** görünümüdür: rapor metni, HTML/DOCX/UDF çıktıları ve yazdırma değişmez. Tercih aygıtta saklanır. Klavye: **+ / − / 0** (giriş alanı dışında).
+
+- **Ekran ≠ çıktı:** yakınlaştırma `--report-zoom` değişkeniyle yalnız önizlemeye uygulanır; `@media print` sıfırlar.
+- **Sayfa matematiği:** `zoom` görsel ölçüyü büyütür, `scrollHeight` yerel kalır; sayfa yüksekliği yerel birimde hesaplanır, kaydırma zoom'a bölünür.
+- **Sığdırma:** “Sığdır” açıkken kâğıdın yerel genişliği zoom'a bölünür; görsel genişlik sabit kalır.
+- **Kırpma yok:** sayfa penceresi yatayda kaydırılabilir; dikeyde sayfalı görünüm korunur.
+- **Yazdırma:** yazdırmadan önce sayfa kaydırması ve zoom sıfırlanır; sonra geri kurulur.
+- **Test:** birim 3939 → **3961**, akış 129 → **155**.
 
 ## v2.623 — Belge yapısı tek bakışta
 
