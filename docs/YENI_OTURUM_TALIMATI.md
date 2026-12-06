@@ -35,7 +35,7 @@ Beklenen: **3939 birim + 597 şema** yeşil; akış **129/129**; `akis-denetimi 
 - **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu, Bakanlık usul kontrolü.
 - **Uyum denetimi:** Bakanlık matrisindeki kalan 2 kısmi ve 6 uygulama dışı maddeyi gözden geçir.
 - **Kabul:** gerçek telefonda PWA açılır, çevrimdışı çalışır, uzun kayıtta dalga/oynatıcı çökmez; bulgular yazılı.
-- **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış **84/84**; `rapor-tutarlilik` değişmeden.
+- **Kapı:** `ui-denetim --kati` 96 hücre 0; `akis-denetimi --kati` 0; akış **129/129**; `rapor-tutarlilik` değişmeden.
 - **Bekletilen:** Bulgular ayarları (kullanıcı isteğiyle); kayıt kayıt özelleştirme aday.
 - **Sonraki aday:** Gerçek cihaz doğrulaması (iPhone/Android PWA, dokunma, çevrimdışı, uzun kayıt).
 
@@ -112,7 +112,7 @@ Beklenen: **3939 birim + 597 şema** yeşil; akış **129/129**; `akis-denetimi 
 
 ```bash
 bash tools/test.sh                       # yeşil
-node tools/akis-akis-testi.mjs           # 84/84
+node tools/akis-akis-testi.mjs           # 129/129
 node tools/akis-denetimi.mjs --kati      # 0 bulgu
 node tools/ui-denetim.mjs --kati         # 96 hücre 0
 node tools/ui-denetim.mjs --ekran        # ekran görüntüleri

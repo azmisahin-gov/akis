@@ -6,7 +6,7 @@
 > **SON DURUM (v2.623):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede.
 > **Test (son):** **3939 birim + 597 şema**; akış **129/129**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
-> **Güvenli kopya:** `v2/613` (= `main`, `dc5f764`).
+> **Güvenli kopya:** `v2/623` (= `main`, `793c6d1`).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -16,7 +16,7 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.623 web UI turu kapandı**
-> (96 hücrelik UI kapısı, akış 84/84, `akis-denetimi --kati` 0). Sürüm bazında
+> (96 hücrelik UI kapısı, akış 129/129, `akis-denetimi --kati` 0). Sürüm bazında
 > iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
 > `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
 > `docs/ARSIV/AGENTS_TAM_GECMISI.md` dosyasındadır.
@@ -29,8 +29,8 @@
 | | |
 |---|---|
 | Sürüm | **v2.623** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3887 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **84/84**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` = `dc5f764`; güvenli kopya `v2/613` aynı commit |
+| Testler | `bash tools/test.sh` → **3939 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **129/129**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main` = `793c6d1`; güvenli kopya `v2/623` aynı commit |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.623** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
@@ -331,12 +331,12 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 
 ## 5. Sürüm haritası
 
-**Web UI sağlamlaştırma turu kapandı (v2.507–v2.613).** Envanter (v2.507),
+**Web UI sağlamlaştırma turu kapandı (v2.507–v2.623).** Envanter (v2.507),
 kabuk/gezinme, formlar, dar ekran, tablo başlıkları, katmanlar, geri bildirim,
 erişilebilirlik, performans/CSS borcu, UI regresyon kapısı (96 hücre, 0 bulgu),
 durum modeli, bilgi mimarisi, görev akışı, mobil yerleşim, gezinme kabuğu, PWA,
 oynatma/dinleme, rapor çıktıları ve parça turu tamamlandı.
-`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 84/84.
+`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 129/129.
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz. Ayrıntı ve kabul
 ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7; sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.
