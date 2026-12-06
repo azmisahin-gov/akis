@@ -322,6 +322,17 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('mükerrer notu', REPORT_TEXT.duplicatesNote, H, U, D);
 }
 
+// Senaryo 1e (v2.635): 56.12 TAM ADI raporda TEK kez — künye alanı dışında
+// yalnız hukuki dayanakta. Görevlendirme notu kodu tekrarlamaz.
+{
+  console.log('\n[Senaryo 1e] 56.12 tam adı tek kez');
+  const c = withMaterial();
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  const re = /56\.12 \(Ses Kayıtlarının Metin Haline Dönüştürülmesi\) uzmanlık alanı kapsamında/g;
+  const n = (t) => (t.match(re) || []).length;
+  check('56.12 tam adı raporda tek kez', n(H) === 1 && n(U) === 1 && n(D) === 1, `${n(H)}/${n(U)}/${n(D)}`);
+}
+
 // Senaryo 1c: 0 bayt dosya — tek resmî cümle; decode uyarısı tekrarlanmaz.
 {
   const c = withMaterial({

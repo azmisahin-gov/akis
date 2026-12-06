@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.634.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.635.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.635 — 56.12 tam adı raporda tek yerde
+
+**KULLANICI NE GÖRECEK:** “56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında” ifadesi raporda **tek kez** geçer: künyedeki uzmanlık alanı alanı ve **hukuki ve yöntemsel dayanaklar** bölümündeki tek cümle. **Görevlendirme** bölümündeki görüntü/resim uyuşmazlığı notu artık alan kodunu **tekrarlamaz**; yalnız “bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir” der. Sınırlılıklar bölümündeki kapsam paragrafı zaten kapalı (v2.634).
+
+- **Kalan yerler:** künye (kimlik alanı), hukuki dayanak (tek tanım), yöntem (56.11 sınırı), kapsam dışı yazıları (ayrı belge).
+- **Test:** raporda tam ad **tam 1 kez** (HTML/DOCX/UDF); atama notu kod taşımaz.
+- **Test:** birim 4004 → **4008**.
 
 ## v2.634 — Eski dosyalarda 56.12 kapsam paragrafı kapanır
 

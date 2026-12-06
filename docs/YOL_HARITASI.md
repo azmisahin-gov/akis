@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.634.**
+yazılır. **Güncel sürüm: v2.635.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.635 56.12 tam adı tek yerde** (2026-12-06):
+> Künye + hukuki dayanak; görevlendirme notu kodu tekrarlamaz.
 > **v2.634 Kapsam tekrarı kapandı** (2026-12-06):
 > 56.12 paragrafı sınırlılıklar bölümünde varsayılan kapalı; eski dosyalar da göç eder.
 > **v2.633 Sınırlılıklar sade dil** (2026-12-06):

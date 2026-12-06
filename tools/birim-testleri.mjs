@@ -9499,6 +9499,18 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const lim = T.limitsMeasuredLines(make(['approved', 'approved', 'machine'])).join(' ');
   eq('sınırlılıkta makine taslağı', /1 bölüm otomatik çözümleme taslağıdır/.test(lim), true);
 }
+// [206b] v2.635 — 56.12 TAM ADI RAPORDA TEK YERDE.
+// Künye alanı ve hukuki dayanak dışında kod tekrarlanmaz; atama kapsam notu
+// yalnız uyuşmazlığı söyler.
+{
+  console.log('\n[206b] 56.12 tekrarı (v2.635)');
+  const R = T.REPORT_TEXT;
+  eq('atama kapsam notu 56.12 kodu taşımaz', /56\.12/.test(R.assignmentScopeInterpretation), false);
+  eq('atama medya notu 56.12 kodu taşımaz', /56\.12/.test(R.assignmentScopeInterpretationMedia), false);
+  eq('hukuki dayanak 56.12 alanını anar', /56\.12/.test(R.annexLegalText), true);
+  eq('hukuki dayanak alan adını anar', /Ses Kayıtlarının Metin Haline Dönüştürülmesi/.test(R.annexLegalText), true);
+}
+
 // [206] v2.479 — KURUM PROFİLİ: merci, talep eden tekrarı ve üst yazı dili.
 {
   console.log('\n[206] Kurum profili ve üst yazı (v2.479)');
@@ -10074,7 +10086,12 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   const o = T.scopeLetterModel(c, 'outOfScope');
   eq('bir hafta kuralı yazıda', o.paragraphs.some((p) => /11\/2 ve 53\/1/.test(p) && /bir hafta/.test(p)), true);
   const parts = T.assignmentSectionParts(c);
-  eq('rapor kapsam yorumu var', parts.some((p) => p.label === 'Kapsam değerlendirmesi' && /56\.12/.test(p.text)), true);
+  // v2.635 — Kapsam yorumu uyuşmazlığı söyler; 56.12 kodunu TEKRARLAMAZ.
+  eq(
+    'rapor kapsam yorumu kodu tekrarlamaz',
+    parts.some((p) => p.label === 'Kapsam değerlendirmesi' && /görüntü\/resim/.test(p.text) && !/56\.12/.test(p.text)),
+    true
+  );
   eq('disiplin notu 48/62', /48\/62/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('disiplin notu 2020/17', /2020\/17/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('sicil kodu notu', /60\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /58\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /56\.12/.test(T.REPORT_TEXT.scopeRegistryNote), true);

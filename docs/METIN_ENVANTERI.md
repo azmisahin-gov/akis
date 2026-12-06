@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.634 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.635 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -791,7 +791,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.
+> Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler bulunmakla birlikte, bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.
 
 **`assignmentScopeInterpretationMedia`**
 
@@ -801,7 +801,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.
+> Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.
 
 **`inventoryHeaders`**
 

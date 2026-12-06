@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.634';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.634';
-import { HELP_HTML } from './help-content.js?v=2.634';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.634';
-import { COMMANDS, commandById } from './commands.js?v=2.634';
-import { createStorage } from './storage/index.js?v=2.634';
-import { createPlatform } from './platform/index.js?v=2.634';
-import { iconSvg } from './icons.js?v=2.634';
+} from './schema.js?v=2.635';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.635';
+import { HELP_HTML } from './help-content.js?v=2.635';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.635';
+import { COMMANDS, commandById } from './commands.js?v=2.635';
+import { createStorage } from './storage/index.js?v=2.635';
+import { createPlatform } from './platform/index.js?v=2.635';
+import { iconSvg } from './icons.js?v=2.635';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.634';
+const APP_VERSION = '2.635';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -422,9 +422,9 @@ const REPORT_TEXT = {
     'Görev uzmanlık alanınıza girmiyorsa, Bilirkişilik Yönetmeliği m. 11/2 ve 53/1 uyarınca en geç bir hafta içinde görevlendiren mercie yazılı bildirim yapın.',
   // Raporun görevlendirme bölümüne giren kapsam yorumu (koşullu).
   assignmentScopeInterpretation:
-    'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
+    'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler bulunmakla birlikte, bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
   assignmentScopeInterpretationMedia:
-    'Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor 56.12 kapsamındaki ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
+    'Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
   // v2.235: tablo sütunları kapatılırsa boş tablo yerine bu satır yazılır.
   noColumns: 'Bu tablo için alan seçilmedi.',
   inventoryHeaders: ['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'],
@@ -33928,6 +33928,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.635': {
+    title: '56.12 tam adı tek yerde',
+    body:
+      '“56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında” ifadesi raporda artık tek kez geçer: künye alanı ve hukuki/yöntemsel dayanaklar. Görevlendirme bölümündeki görüntü/resim uyuşmazlığı notu alan kodunu tekrarlamaz. Kapsam dışı bildirim yazısı alan adını taşımaya devam eder (ayrı belge).'
+  },
   '2.634': {
     title: 'Kapsam paragrafı tekrarı kalktı',
     body:
