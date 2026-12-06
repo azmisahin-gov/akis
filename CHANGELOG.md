@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.648.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.649.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.649 — Yöntem üç alt parça; bölüm esnekliği
+
+**KULLANICI NE GÖRECEK:** İnceleme yöntemi bölümü üç ayrı parçaya ayrıldı: **İnceleme yöntemi**, **Bilimsel dayanak**, **Teknik dayanak**. Her parça bölüm ayarlarından tek tek açılıp kapatılabilir ve sırası taşınabilir. Özel metniniz bu başlıkları kullanmıyorsa tüm paragraflar “İnceleme yöntemi” parçasında kalır.
+
+- **Varsayılan:** üçü de açık (mevcut görünüm değişmez).
+- **Üç çıktı:** HTML/yazdırma, DOCX ve UDF aynı parçaları kullanır.
+- **Test:** birim 4052 → **4057**.
 
 ## v2.648 — İkinci kapak görünümü: künye tablosu
 

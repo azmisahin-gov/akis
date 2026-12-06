@@ -197,21 +197,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.648';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.648';
-import { HELP_HTML } from './help-content.js?v=2.648';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.648';
-import { COMMANDS, commandById } from './commands.js?v=2.648';
-import { createStorage } from './storage/index.js?v=2.648';
-import { createPlatform } from './platform/index.js?v=2.648';
-import { iconSvg } from './icons.js?v=2.648';
+} from './schema.js?v=2.649';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.649';
+import { HELP_HTML } from './help-content.js?v=2.649';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.649';
+import { COMMANDS, commandById } from './commands.js?v=2.649';
+import { createStorage } from './storage/index.js?v=2.649';
+import { createPlatform } from './platform/index.js?v=2.649';
+import { iconSvg } from './icons.js?v=2.649';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.648';
+const APP_VERSION = '2.649';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -34262,6 +34262,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.649': {
+    title: 'Yöntem üç alt parça',
+    body:
+      'İnceleme yöntemi bölümü İnceleme yöntemi, Bilimsel dayanak ve Teknik dayanak olarak üç parçaya ayrıldı; her biri bölüm ayarlarından tek tek açılıp kapatılabilir ve sırası taşınabilir. Varsayılan hepsi açıktır.'
+  },
   '2.648': {
     title: 'İkinci kapak görünümü',
     body:
