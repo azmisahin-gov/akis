@@ -3480,6 +3480,30 @@ input::placeholder, textarea::placeholder {
 .rsec-edit-open { font-size: var(--fs-2xs); white-space: nowrap; }
 .rse-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin: 0 0 8px; }
 .rse-actions .rse-title { flex: 1 1 200px; margin: 0; }
+/* v2.622 — KONTROL MODU: yapı kilitli; belge araçları tek menüde. */
+.report-mode-note {
+  margin: 0 0 8px; padding: 6px 10px; border: 1px solid var(--gold);
+  border-radius: var(--r-sm); background: var(--gold-soft);
+  color: var(--ink-2); font-size: var(--fs-2xs); line-height: 1.4;
+}
+.report-mode-note[hidden] { display: none; }
+.rsec-tools { display: inline-block; position: relative; }
+.rsec-tools > summary { list-style: none; cursor: pointer; }
+.rsec-tools > summary::-webkit-details-marker { display: none; }
+.rsec-tools-body {
+  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 20;
+  min-width: 240px; max-width: min(340px, calc(100vw - 24px));
+  padding: 6px; border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--surface); box-shadow: var(--shadow-md);
+  flex-direction: column; gap: 4px;
+}
+.rsec-tools[open] > .rsec-tools-body { display: flex; }
+.rsec-tools-body .mini-button { width: 100%; justify-content: flex-start; text-align: left; }
+#reportWorkspace[data-mode="check"] #reportSections .rsec-row,
+#reportWorkspace[data-mode="check"] #reportSections .rsec-actions,
+#reportWorkspace[data-mode="check"] #reportSections .rsec-profiles,
+#reportWorkspace[data-mode="check"] #reportSections .rsec-archive { opacity: .62; }
+#reportWorkspace[data-mode="check"] #reportSections .rsec-row { cursor: not-allowed; }
 .rs-hint {
   margin: 0 0 8px;
   font-size: var(--fs-2xs);

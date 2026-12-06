@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.621.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.622.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.622 — Kontrol modu kilitler, belge araçları tek menüde
+
+**KULLANICI NE GÖRECEK:** “Kontrol paneli” açıkken rapor yapısı artık kilitlidir: bölüm aç/kapat, sıra, arşiv ve düzenleme yapılamaz; yanlışlıkla değişiklik önlenir. Düzenlemek için “Düzenle”ye geçin. “Taslakları hazırla”, “Sade envanter” ve “Bağımsız inceleme nüshası” görünürlük anahtarlarının yanından “Belge araçları” menüsüne taşındı.
+
+- **Kontrol modu:** yapı eylemleri yakalama aşamasında durdurulur; gezinme/arama/çıktı serbest.
+- **Belge araçları:** üç içerik aracı tek menüde; seçimde kapanır.
+- **Not:** kontrol modunda yapı değiştirilmeye çalışılırsa görünür uyarı.
+- **Test:** birim 3932/597; akış 126/126; denetimler 0.
 
 ## v2.621 — Bölüm düzenleyici üç bölüm
 

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.621';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.621';
-import { HELP_HTML } from './help-content.js?v=2.621';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.621';
-import { COMMANDS, commandById } from './commands.js?v=2.621';
-import { createStorage } from './storage/index.js?v=2.621';
-import { createPlatform } from './platform/index.js?v=2.621';
-import { iconSvg } from './icons.js?v=2.621';
+} from './schema.js?v=2.622';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.622';
+import { HELP_HTML } from './help-content.js?v=2.622';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.622';
+import { COMMANDS, commandById } from './commands.js?v=2.622';
+import { createStorage } from './storage/index.js?v=2.622';
+import { createPlatform } from './platform/index.js?v=2.622';
+import { iconSvg } from './icons.js?v=2.622';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.621';
+const APP_VERSION = '2.622';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19715,6 +19715,10 @@ function applyReportMode() {
   const mode = reportModePref();
   const ws = $('#reportWorkspace');
   if (ws) ws.dataset.mode = mode;
+  const note = $('#reportModeNote');
+  if (note) note.hidden = mode !== 'check';
+  const tools = $('#reportTools');
+  if (tools) tools.open = false;
   $$('#reportModes [data-report-mode]').forEach((b) =>
     b.setAttribute('aria-pressed', String(b.dataset.reportMode === mode))
   );
@@ -19953,6 +19957,10 @@ function setReportMode(mode) {
   // v2.368: "Kontrol" sağ çekmeceyi Kontrol sekmesiyle açar; "Düzenle" kapatır.
   if (m === 'check') {
     reportEditKey = null;
+    reportEditorOpen = false;
+    const ws = $('#reportWorkspace');
+    if (ws) ws.dataset.edit = 'closed';
+    setReportEditor(false);
     applyReportSideTab('check');
     setReportSettings(true);
   } else {
@@ -21109,7 +21117,7 @@ function renderReportSections(c) {
     sadeBar +
     archivePanel +
     profileBar +
-    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
+    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><details class="rsec-tools" id="reportTools"><summary class="mini-button" title="Belge araçları: taslaklar, sade envanter, bağımsız inceleme nüshası">Belge araçları ▾</summary><div class="rsec-tools-body"><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button></div></details><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
 }
 // v2.556 — Alt bölüm ayarları (parça aç/kapat, gösterim, başlık).
 function setReportPartOn(parent, key, on) {
@@ -31597,6 +31605,10 @@ $('#reportDrawerBackdrop')?.addEventListener('click', () => {
 $('#reportPreview')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-report-key]');
   if (b) {
+    if (reportModePref() === 'check') {
+      showToast('Kontrol modu: rapor yapısı kilitli. Düzenlemek için “Düzenle”ye geçin.', true);
+      return;
+    }
     setReportEditSection(b.dataset.reportKey);
     // v2.366 — seçilen bölüm iskelette görünür kalsın (mutlak kaydırma).
     requestAnimationFrame(() => scrollSkeletonToKey(b.dataset.reportKey));
@@ -31854,7 +31866,26 @@ $('#reportSections')?.addEventListener('change', (e) => {
     return;
   }
 });
+// v2.622 — KONTROL MODU: iskelette yapı değiştiren eylemleri yakalama
+// aşamasında durdurur. Gezinme, arama, kategori ve çıktılar serbest kalır.
+$('#reportSections')?.addEventListener(
+  'click',
+  (e) => {
+    if (reportModePref() !== 'check') return;
+    const actionable = e.target.closest(
+      'input[data-report-section], [data-report-move], [data-report-edit], [data-report-title], [data-report-block-add], [data-report-block-del], [data-report-unarchive], [data-report-archive-default], [data-report-dengeli], [data-report-sade], [data-report-drafts], [data-report-sade-inv], [data-report-review-copy], [data-report-profile-save], [data-report-profile-apply], [data-report-profile-del], [data-report-profile-export], [data-report-profile-import], [data-report-sections-all], .rsec-tools-body button'
+    );
+    if (!actionable) return;
+    e.preventDefault();
+    e.stopPropagation();
+    showToast('Kontrol modu: rapor yapısı kilitli. Düzenlemek için “Düzenle”ye geçin.', true);
+  },
+  true
+);
 $('#reportSections')?.addEventListener('click', (e) => {
+  // v2.622 — Belge araçları menüsü seçimde kapanır (delege: yeniden çizimde korunur).
+  const tools = e.target.closest('#reportTools');
+  if (tools && e.target.closest('.rsec-tools-body button')) tools.open = false;
   // v2.375 — satırdaki "Düzenle": sağ çekmeceyi AÇAR (tıklama kendiliğinden açmaz).
   const edit = e.target.closest('[data-report-edit]');
   if (edit) {
@@ -33446,6 +33477,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.622': {
+    title: 'Kontrol modu kilitler, belge araçları tek menüde',
+    body:
+      '“Kontrol paneli” açıkken rapor yapısı artık kilitlidir: bölüm aç/kapat, sıra, arşiv ve düzenleme yapılamaz; yanlışlıkla değişiklik önlenir. Düzenlemek için “Düzenle”ye geçin. “Taslakları hazırla”, “Sade envanter” ve “Bağımsız inceleme nüshası” görünürlük anahtarlarının yanından “Belge araçları” menüsüne taşındı.'
+  },
   '2.621': {
     title: 'Bölüm düzenleyici üç bölüm',
     body:

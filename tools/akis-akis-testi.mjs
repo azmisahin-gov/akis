@@ -445,6 +445,21 @@ async function run() {
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(120);
     check('bölüm düzenleyici kapanır', await ev("!document.querySelector('#reportSectionEditor')?.classList.contains('open')"));
+    // v2.622 — Belge araçları menüsü + kontrol modu kilidi.
+    check('belge araçları menüsü var', await ev("!!document.querySelector('#reportTools')"));
+    await click('#reportTools > summary');
+    check('belge araçları üç eylem', await ev("document.querySelectorAll('#reportTools .rsec-tools-body button').length === 3"));
+    await ev("document.querySelector('#reportTools').open = false; true");
+    await click('[data-report-mode="check"]');
+    check('kontrol modu açılır', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'check'"));
+    check('kontrol modu notu görünür', await ev("document.querySelector('#reportModeNote')?.hidden === false"));
+    const cbBefore = await ev("document.querySelector('#reportSections input[data-report-section]')?.checked");
+    await click('#reportSections input[data-report-section]');
+    const cbAfter = await ev("document.querySelector('#reportSections input[data-report-section]')?.checked");
+    check('kontrol modunda yapı kilitli', cbBefore === cbAfter, `${cbBefore} → ${cbAfter}`);
+    await click('[data-report-mode="edit"]');
+    check('düzenleme moduna dönülür', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'edit'"));
+    check('kontrol modu notu gizlenir', await ev("document.querySelector('#reportModeNote')?.hidden === true"));
     await shot('06-rapor');
 
     // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).

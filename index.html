@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.621'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.622'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.621">
-  <link rel="stylesheet" href="assets/app.css?v=2.621">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.622">
+  <link rel="stylesheet" href="assets/app.css?v=2.622">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.621">
+  <link rel="stylesheet" href="assets/shell.css?v=2.622">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.621">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.622">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.621"></script>
+  <script type="module" src="assets/app.js?v=2.622"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -384,6 +384,7 @@
           <button class="button button-light button-small" id="reportPrintBtn" title="Tarayıcı yazdırma penceresinde Hedef: PDF olarak kaydet. Üst bilgi ve alt bilgi (site adı/URL) KAPALI olsun." type="button">🖨 PDF / Yazdır</button>
           <button class="button button-primary button-small" id="reportUdfBtn2" type="button">UDF indir</button>
         </div>
+        <div class="report-mode-note" id="reportModeNote" role="status" hidden>Kontrol modu: rapor yapısı kilitli. Düzenlemek için <b>Düzenle</b>’ye geçin.</div>
         <div class="report-workspace" id="reportWorkspace">
           <aside class="report-skeleton" id="reportSectionsBox" aria-label="Rapor iskeleti">
             <div class="rs-head"><b>Rapor iskeleti</b><small id="reportSkeletonCount"></small><button type="button" class="rs-collapse" id="reportSkeletonToggle" aria-label="İskeleti daralt" title="İskeleti daralt / genişlet" aria-expanded="true">‹</button></div>

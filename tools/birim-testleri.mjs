@@ -6357,6 +6357,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('EK rozeti raporda', /data-report-annex-return/.test(appSrc), true);
   eq('parçaları aç rozeti', /data-report-parts-open/.test(appSrc), true);
   eq('tam rapor kapsam onayı', /confirmFullReport/.test(appSrc), true);
+  eq('kontrol modu yapı kilidi', /reportModePref\(\) !== 'check'/.test(appSrc), true);
+  eq('kontrol modu notu', /id="reportModeNote"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), true);
+  eq('belge araçları menüsü', /id="reportTools"/.test(appSrc), true);
 }
 
 // [184c] v2.424 — 8 adımlı dosya akışı veriden hesaplanır.

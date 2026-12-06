@@ -12,6 +12,8 @@
 > **Uygulama durumu (v2.620):** Aşama 2 uygulandı — sığdır varsayılan, görünür Sürekli/Sayfalı + sayfa gezinme, mobilde yatay kaydırma yok.
 >
 > **Uygulama durumu (v2.621):** Aşama 3 uygulandı — bölüm düzenleyici Durum / İçerik / Tablolar; “neden görünmüyor” tek cümle.
+>
+> **Uygulama durumu (v2.622):** Aşama 4 uygulandı — kontrol modu yapıyı kilitler; belge araçları tek menüde.
 **Değişmez kurallar:** Rapor metni tek kaynaktan gelir; üç çıktı aynı metni üretir; ölçülmeyen değer yazılmaz; kırpma ve sessiz hata yoktur; e-imza üretilmez, UYAP'a gönderim yapılmaz.
 
 ---
