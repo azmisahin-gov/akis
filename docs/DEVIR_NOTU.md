@@ -3,9 +3,10 @@
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 > **v2.613 tamamlandı (2026-12-05). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.613):** Deşifre alanında **canlı konuşmacı şeridi** vardır: oynatma sırasında o an konuşan konuşmacı(lar) kod+ad+renkle görünür, üst üste konuşmada “üst üste · N konuşmacı” yazar, çalınan satırlar listede işaretlenir ve zaman çizelgesinde çakışma bandı çıkar. Deşifre filtrelerinde **“Ortam sesi”** çipi vardır. Plan: `docs/CANLI_GOZLEM_PLANI.md`. Raporun **her bölümü** sağ çekmecedeki **“Bölüm ayarları”** panelinden yönetilir: alt parçalar aç/kapat, başlık, **↑/↓ sıra**, **alt numara** ve varsa **tablo sütun çipleri**. **Kapak (12 alan)** ve **Künye (11 alan)** de alan alan açılıp kapatılır. Alt numara ana numaraya uyar (`1,2,3` → 2.1; `A,B,C` → B.1; `Numarasız` → yok). Eski “Rapor alanları” sütun paneli kaldırıldı; sol liste sade kaldı.
-> **Test (son):** 3878 birim + 597 şema; akış 84/84; `akis-denetimi --kati` 0; `ui-denetim --kati` 0.
-> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular konuşmacı–metin zaman grafiği** (`docs/BULGULAR_ZAMAN_GRAFIK_PLANI.md`). **Güvenli kopya:** `v2/595` (= `main`); daha eski kopyalar `v2/579`, `v2/575`, `v2/574`.
+> **SON DURUM (v2.613):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**.
+> **Test (son):** **3881 birim + 597 şema**; akış **84/84**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
+> **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
+> **Güvenli kopya:** `v2/613` (= `main`, `dc5f764`).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
@@ -15,7 +16,7 @@
 > planını şimdilik bu yonde evir”
 >
 > **Plan:** `docs/SAYFA_DUZENI_PLANI.md` — **v2.507–v2.613 web UI turu kapandı**
-> (96 hücrelik UI kapısı, akış testi 78/78, `akis-denetimi --kati` 0). Sürüm bazında
+> (96 hücrelik UI kapısı, akış 84/84, `akis-denetimi --kati` 0). Sürüm bazında
 > iş listesi ve test sayıları **§2** tablosundadır; ayrıntı `CHANGELOG.md` ve
 > `docs/YOL_HARITASI.md` içinde, tarihsel oturum notları
 > `docs/ARSIV/AGENTS_TAM_GECMISI.md` dosyasındadır.
@@ -28,9 +29,9 @@
 | | |
 |---|---|
 | Sürüm | **v2.613** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3820 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış testi **78/78**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **0** |
-| Git | `main` = `origin/main` = `80aa026`; güvenli kopya `v2/595` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.613** (push sonrası doğrulanır) |
+| Testler | `bash tools/test.sh` → **3881 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **84/84**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main` = `dc5f764`; güvenli kopya `v2/613` aynı commit |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.613** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -325,7 +326,7 @@ kabuk/gezinme, formlar, dar ekran, tablo başlıkları, katmanlar, geri bildirim
 erişilebilirlik, performans/CSS borcu, UI regresyon kapısı (96 hücre, 0 bulgu),
 durum modeli, bilgi mimarisi, görev akışı, mobil yerleşim, gezinme kabuğu, PWA,
 oynatma/dinleme, rapor çıktıları ve parça turu tamamlandı.
-`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 78/78.
+`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 84/84.
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz. Ayrıntı ve kabul
 ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7; sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.
@@ -343,6 +344,9 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 | Satır üreticileri | `originRows`, `reportIdentityRows`, `reportCoverModel`, `reportTocLines`, `integrityRows`, `levelRowsForCase`… |
 | Metinler | `assets/app.js` → `REPORT_TEXT`, `defaultTextFor` |
 | Bölüm aç/kapat/arşiv | `reportSectionOn`, `reportSectionArchived`, `reportBlockRenders` |
+| Rapor grafiği (PNG) | `speakerGraphModel`, `speakerGraphPng`, `speakerGraphHtml/Docx`; UDF `addImage`, DOCX `docxGraphImage` |
+| Konum senkronu | `syncPlaybackPosition`, `attachWave` (dalga), `attachSegWave` (bölüm dalgası), `attachSegmentSpectrogram`, `drawSpeakerTimeline` |
+| Detay odağı | `setDetailFocus`; CSS `body.detail-focus`; düğme `[data-detail-focus]` |
 | Testler | `tools/rapor-tutarlilik-testi.mjs` (üç çıktı), `tools/birim-testleri.mjs`, `tools/sema-testi.mjs`, `tools/tasarim-testi.mjs`, `tools/surum-testi.mjs` |
 | Performans / CSS borcu | `tools/performans-testi.mjs`, `tools/css-borcu.mjs`; `docs/PERFORMANS.md`, `docs/CSS_BORCU.md` |
 | Analiz/kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` §8–§9 |
@@ -352,13 +356,13 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
-1. **v2.507–v2.613 tamamlandı:** web UI envanteri ve 96 hücrelik regresyon kapısı; kabuk/gezinme, formlar, dar ekran, tablolar, katmanlar, geri bildirim, erişilebilirlik, performans/CSS borcu; durum modeli, bilgi mimarisi, görev akışı; mobil yerleşim, hash rotası, PWA/çevrimdışı, oynatma/dinleme; Bakanlık yazıları, uyum matrisi ve usul kontrolü; rapor bölümlerinin parça parça yönetimi ve tek dosya çıktıları; deşifre alanında canlı konuşmacı şeridi, ortam sesi filtresi, raporda konuşmacı–metin zaman grafiği UDF görünürlük düzeltmesi, üst üste satırı, çubuk grafik, PNG görsel, sade grafik, yazı standardı, KOD/ETİKET tablosu, satır etiketleri etiket aynen gösterimi, atanmamış satır Bulgular alt parçaları, hiyerarşik ayarlar kompakt bölüm listesi, detay odağı, zaman çizelgesinde konum ve konum senkronu.
-2. **Sıradaki aday — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi. **Kullanıcı onayına tabidir.**
-3. **v2.519’da kapanan geri bildirimler:** Ayarlar sekme sızıntısı; Dosya sayfası dokuz bölüm sekmeli; işlem geçmişi boşken tıklanabilir/neden yazılı; Yardım → Örnekler en üstte/kart; Dosya notları padding/kart. Yeni oturumda **görsel regresyon** açısından yeniden bakılmalı.
-4. **Dosya sayfası görsel tutarlılığı:** v2.520–v2.523 sadeleştirmeleri uygulandı; yeni oturumda widget/panel dilinin kalan farkları **görsel regresyon** açısından yeniden bakılmalı.
-5. **Depolama:** sayfa yenileme artık yazmaz; eski stale IndexedDB sayfaları kullanıcı verisi değildir ve elle silinmez. Gerçekten küçültmek gerekirse **önce paket oluştur**, sonra site verilerini temizle.
-6. **Rapor metinleri / üç çıktı / `schema.js`** bu turda değişmedi; sonraki sürümlerde de değişmemeli.
-7. **UI önizleme ile DOCX/UDF görsel farkı** (kullanıcı notu): içerik değil görsel; `docs/BILINEN_SORUNLAR.md` §6 — ertelendi.
+1. **Bu oturumda kapananlar (v2.596–v2.613):** canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (önce tablo, sonra çubuk, sonra PNG; UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; bölüm listesi sayfa kaydırma; detay odağı; zaman çizelgesinde tıkla/sürükle; konum senkronu; S1/S2 etiketiyle ilk bölüme gitme.
+2. **Bekletilen (kullanıcı isteği):** **Bulgular ayarları** hiyerarşisi/parçaları üzerinde çalışma şimdilik durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıklarının sadeleştirilmesi, alt parça sırası.
+3. **Sıradaki aday — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi. **Kullanıcı onayına tabidir.**
+4. **Rapor grafiği:** üç çıktıda aynı PNG doğrulandı; **gerçek UYAP editöründe** görsel/yerleşim kontrolü kullanıcıda. `udf-js` referansı: `<image imageData>` + U+FFFC.
+5. **Konuşmacı şeridi:** blok seçimi (tıklayınca bölümü seçme) ve sınır önizlemesi sonraki aday; şu an tıklama konum + senkron yapıyor.
+6. **Depolama:** sayfa yenileme yazmaz; stale IndexedDB kullanıcı verisi değildir, elle silinmez. Küçültmek için önce paket oluştur.
+7. **Rapor metinleri / üç çıktı / `schema.js`** bu turda değişmedi; sonraki sürümlerde de değişmemeli. **UI önizleme ile DOCX/UDF görsel farkı** (`docs/BILINEN_SORUNLAR.md` §6) ertelendi.
 
 ---
 
