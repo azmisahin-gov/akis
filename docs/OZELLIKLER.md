@@ -1,4 +1,4 @@
-# Özellikler (v2.624 — mevcut durum)
+# Özellikler (v2.625 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Üst yazıda da yakınlaştırma (v2.625)
+- **Ortak zoom:** − / % / + / Sıfırla rapor ve üst yazıda aynı tercihi kullanır (%75–%200).
+- **Etkin belge:** üst yazıda Sürekli/Sayfalı, Sığdır ve sayfa gezinme gizlenir; çubuk üst yazının sayfa sayısını gösterir.
+- **Ayrı belge, ortak motor:** üst yazı kendi 12 pt/15 mm biçimini ve `@page`'ini korur.
+- **Dar ekran:** üst yazı 680 px tabanını korur, kendi kabında kaydırılır; zoom metni büyütür.
+- **Yazdırma:** iki kâğıtta da zoom ve ekran genişliği sıfırlanır.
 
 ## Rapor önizlemesinde yakınlaştırma (v2.624)
 - **Düğmeler:** önizleme çubuğunda − / % / + / Sıfırla; %75–%200 arası adımlar.

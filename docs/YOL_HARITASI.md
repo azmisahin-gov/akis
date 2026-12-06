@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.624.**
+yazılır. **Güncel sürüm: v2.625.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.625 Üst yazıda da yakınlaştırma** (2026-12-06):
+> Zoom iki belgede ortak; üst yazıda rapora özgü kontroller gizli, sayfa sayısı üst yazıya ait.
 > **v2.624 Rapor önizlemesinde yakınlaştırma** (2026-12-06):
 > Önizleme çubuğunda − / % / + / Sıfırla; %75–%200; yalnız ekran, çıktı değişmez.
 > **v2.623 Belge yapısı** (2026-12-06):

@@ -151,7 +151,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -4593,6 +4593,24 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('yakınlaştırma düğmeleri HTML’de', /id="reportZoomIn"/.test(idxHtml) && /id="reportZoomOut"/.test(idxHtml) && /id="reportZoomReset"/.test(idxHtml) && /id="reportZoomLabel"/.test(idxHtml), true);
   const layerCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
   eq('yazdırmada zoom sıfırlanır', /@media print[\s\S]*?#reportPreview\s*\{\s*zoom:\s*1/.test(layerCss), true);
+}
+
+// [88c] Üst yazı önizleme genişliği (v2.625) — aynı zoom, ayrı belge.
+// Üst yazı kendi biçimini korur (12 pt, 15 mm); dar ekranda 680 px tabanı
+// vardır. Zoom metni büyütür, görsel genişlik sabit kalır.
+{
+  const f = (w, narrow) => (typeof T.letterBaseWidthFor === 'function' ? T.letterBaseWidthFor(w, narrow) : 'yok');
+  eq('letterBaseWidthFor tanımlı', typeof T.letterBaseWidthFor, 'function');
+  eq('geniş sahne 900 tavan', f(1400, false), 900);
+  eq('sahne 700 → 700', f(700, false), 700);
+  eq('dar ekran 680 taban', f(300, true), 680);
+  eq('dar ekran 700 → 700', f(700, true), 700);
+  eq('geçersiz genişlik 900', f(0, false), 900);
+  const layerCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('üst yazı kâğıdı zoom taşır', /#letterPreview\s*\{[^}]*zoom:\s*var\(--report-zoom/.test(layerCss), true);
+  eq('yazdırmada üst yazı zoom sıfır', /@media print[\s\S]*?#letterPreview\s*\{\s*zoom:\s*1/.test(layerCss), true);
+  const appSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('çubuk etkin belgeyi bilir', /reportDocMode === 'letter'/.test(appSrc) && /report-view-toggle/.test(appSrc), true);
 }
 
 // [89] Okuma metni bağımsız bölüm (v2.234).

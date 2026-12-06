@@ -506,6 +506,40 @@ async function run() {
     check('zoom görünüm değişiminde korunur', (await txt('#reportZoomLabel')).trim() === '125%');
     await click('#reportZoomReset');
     check('zoom sıfırlandı (temiz başlangıç)', (await txt('#reportZoomLabel')).trim() === '100%');
+    // v2.625 — Üst yazı AYNI zoom'u paylaşır; çubuk ETKİN belgeye bağlıdır.
+    await click('#reportDocs [data-report-doc="letter"]');
+    await sleep(700);
+    check('üst yazı: önizleme çubuğu görünür', await ev("(() => { const b=document.querySelector('.report-preview-bar'); return !!b && b.getBoundingClientRect().height>0; })()"));
+    check('üst yazı: rapor görünüm anahtarı gizli', await ev("document.querySelector('.report-view-toggle')?.hidden === true"));
+    check('üst yazı: sığdır gizli', await ev("document.querySelector('.report-fit-toggle')?.hidden === true"));
+    check('üst yazı: sayfa sayısı üst yazıya ait', /≈\d+ sayfa/.test(await txt('#reportPageCount2')), await txt('#reportPageCount2'));
+    const letterW0 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
+    const letterParaH0 = await ev("Math.round(document.querySelector('#letterPreview .letter-para')?.getBoundingClientRect().height || 0)");
+    await click('#reportZoomIn');
+    check('üst yazı: yakınlaştırma %125', (await txt('#reportZoomLabel')).trim() === '125%');
+    check('üst yazı: CSS zoom uygulanır', (await ev("getComputedStyle(document.querySelector('#letterPreview')).zoom")) === '1.25');
+    const letterParaH1 = await ev("Math.round(document.querySelector('#letterPreview .letter-para')?.getBoundingClientRect().height || 0)");
+    check('üst yazı: yazı büyür', letterParaH0 > 0 && letterParaH1 > letterParaH0 + 2, `${letterParaH0} → ${letterParaH1}`);
+    const letterW1 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
+    check('üst yazı: kâğıt genişliği sabit', Math.abs(letterW1 - letterW0) <= 2, `${letterW0} → ${letterW1}`);
+    check('üst yazı: sayfa yatay taşmaz', await ev("document.documentElement.scrollWidth <= innerWidth + 1"));
+    await shot('06c-ustyazi-zoom-125');
+    // Daralan sahada üst yazı taban genişliği yeniden hesaplanır.
+    await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 768, deviceScaleFactor: 1, mobile: false });
+    await sleep(500);
+    const letterW1024 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
+    check('üst yazı: yeniden boyutlanınca sığar', letterW1024 <= 900 && letterW1024 > 320, String(letterW1024));
+    check('üst yazı: yeniden boyutlanınca taşmaz', await ev("document.documentElement.scrollWidth <= innerWidth + 1"));
+    check('üst yazı: gezinme gizli kalır', await ev("document.querySelector('#reportPreviewNav')?.hidden === true"));
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(500);
+    await click('#reportDocs [data-report-doc="report"]');
+    await sleep(700);
+    check('rapor: zoom üst yazıdan devralınır', (await txt('#reportZoomLabel')).trim() === '125%');
+    check('rapor: görünüm anahtarı geri gelir', await ev("document.querySelector('.report-view-toggle')?.hidden === false"));
+    check('rapor: sığdır geri gelir', await ev("document.querySelector('.report-fit-toggle')?.hidden === false"));
+    await click('#reportZoomReset');
+    check('zoom sıfırlandı (ortak tercih)', (await txt('#reportZoomLabel')).trim() === '100%');
     // v2.621 — Bölüm düzenleyici: Durum / İçerik / Tablolar.
     await click('#reportSections [data-report-edit]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bölüm düzenleyici açılsın');
@@ -702,6 +736,22 @@ async function run() {
     );
     await click('#reportZoomReset');
     check('mobil: yakınlaştırma sıfırlanır', (await txt('#reportZoomLabel')).trim() === '100%');
+    // v2.625 — Mobilde üst yazı 680 px tabanını korur; zoom metni büyütür.
+    await ev("location.hash = '#/rapor/ustyazi'");
+    await waitFor("document.body.dataset.view==='report' && document.querySelector('#view-report')?.dataset.doc==='letter'", 6000, 'mobil üst yazı');
+    await sleep(700);
+    const mobLetterW0 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
+    const mobParaH0 = await ev("Math.round(document.querySelector('#letterPreview .letter-para')?.getBoundingClientRect().height || 0)");
+    await click('#reportZoomIn');
+    check('mobil üst yazı: %125', (await txt('#reportZoomLabel')).trim() === '125%');
+    check('mobil üst yazı: sayfa yatay taşmaz', await ev("document.documentElement.scrollWidth <= innerWidth + 1"));
+    const mobParaH1 = await ev("Math.round(document.querySelector('#letterPreview .letter-para')?.getBoundingClientRect().height || 0)");
+    check('mobil üst yazı: yazı büyür', mobParaH0 > 0 && mobParaH1 > mobParaH0 + 2, `${mobParaH0} → ${mobParaH1}`);
+    check('mobil üst yazı: 680 px tabanı korunur', Math.abs(mobLetterW0 - 680) <= 2, String(mobLetterW0));
+    check('mobil üst yazı: kendi kabında kaydırılır', await ev("(() => { const w=document.querySelector('#letterWindow'); return w.scrollWidth > w.clientWidth + 2; })()"));
+    await click('#reportZoomReset');
+    await ev("location.hash = '#/rapor/rapor'");
+    await sleep(400);
 
     // ---- v2.542 — Dar ekran eylem çubuğu tek satır -----------------------
     await ev("location.hash = '#/inceleme'");

@@ -3449,7 +3449,12 @@ input::placeholder, textarea::placeholder {
   font-size: var(--fs-2xs); cursor: pointer;
 }
 .report-zoom-reset:disabled { opacity: 0.45; cursor: default; }
+/* v2.625 — Üst yazıda rapora özgü kontroller gizlenir (çubuk etkin belgeye bağlı). */
+.report-view-toggle[hidden],
+.report-fit-toggle[hidden] { display: none; }
 #reportPreview { zoom: var(--report-zoom, 1); }
+/* v2.625 — Üst yazı aynı zoom'u paylaşır; belge ve biçim ayrı kalır. */
+#letterPreview { zoom: var(--report-zoom, 1); }
 .report-preview-count { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 .report-pagecount {
   margin-left: auto;
@@ -3887,6 +3892,7 @@ body.report-full .report-edit-hint { display: none; }
   /* v2.624 — Ekran yakınlaştırması ve sayfa kaydırması yazdırmaya GEÇMEZ. */
   #reportWorkspace[data-page] .report-page-window { overflow: visible; }
   #reportPreview { zoom: 1; }
+  #letterPreview { zoom: 1; }
 }
 /* Tam ekran rapor: yalnız kâğıt. */
 body.report-full .report-workspace { display: block; }

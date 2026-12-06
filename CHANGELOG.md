@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.624.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.625.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.625 — Üst yazıda da yakınlaştırma, çubuk etkin belgeye bağlı
+
+**KULLANICI NE GÖRECEK:** Rapor ekranındaki **− / % / + / Sıfırla** artık **üst yazı** önizlemesinde de çalışır. Tercih iki belgede **ortaktır**: raporda %125 yapıp üst yazıya geçince üst yazı da %125 görünür. Üst yazıda **rapora özgü** kontroller (Sürekli/Sayfalı, Sığdır, sayfa gezinme) gizlenir; çubukta **üst yazının** yaklaşık sayfa sayısı yazar. Dar ekranda üst yazı **680 px tabanını** korur ve kendi kabında yatay kaydırılır; zoom metni büyütür, kâğıdı daraltmaz.
+
+- **Belgeler ayrı, motor tek:** rapor ve üst yazı kendi biçimini/`@page`'ini korur; önizleme geometrisi (zoom, taban genişlik, sayfa yüksekliği) tek yerden yönetilir.
+- **Sayfa matematiği:** üst yazıda `--letter-page-h` ve sayfa sayısı **yerel** birime çevrildi (`scrollHeight` yerel, `rect` görsel; görsel genişlik zoom'a bölünür).
+- **Yazdırma:** iki kâğıtta da zoom ve ekran genişliği sıfırlanır; yazdırmadan sonra etkin belgenin geometrisi geri kurulur.
+- **Test:** birim 3961 → **3970**, akış 155 → **176**.
 
 ## v2.624 — Rapor önizlemesinde yakınlaştırma
 
