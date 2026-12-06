@@ -3504,6 +3504,7 @@ input::placeholder, textarea::placeholder {
 .rsec-move-lock { color: var(--line); text-align: center; }
 .report-skeleton .rsec-item {
   flex: 1 1 auto;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 6px;
   font-size: var(--fs-2xs);
@@ -4168,6 +4169,22 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 /* v2.289 — "veri yok" rozeti: bölüm açık ama rapora giremiyor; nedeni title'da.
    Renk tek başına anlam vermez: metin de taşır. */
 .rsec-nodata { font-size: var(--fs-2xs); color: var(--gold); background: var(--gold-soft); border: 1px solid var(--gold); border-radius: 999px; padding: 0 6px; white-space: nowrap; }
+/* v2.618 — Tek durum rozeti: EK'te / parçalar kapalı / veri yok. */
+.rsec-status {
+  font-size: var(--fs-2xs);
+  border-radius: 999px;
+  padding: 0 6px;
+  white-space: nowrap;
+  border: 1px solid var(--line-2);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font: inherit;
+  line-height: 1.5;
+}
+button.rsec-status { cursor: pointer; }
+button.rsec-status:hover { border-color: var(--accent); color: var(--accent); }
+.rsec-status.is-annex { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
+.rsec-status.is-parts, .rsec-status.is-empty { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
 /* v2.389 — BÖLÜM ARŞİVİ: arşivdeki bölüm listede GÖRÜNMEZ; ayrı panelde
    geri alınır. Panel kapalı başlar; satırlar SARAR (kırpma yok). */
 .rsec-archive { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }

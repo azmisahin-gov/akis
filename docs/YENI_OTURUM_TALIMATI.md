@@ -1,10 +1,10 @@
-# Yeni Oturum Talimatı — v2.617
+# Yeni Oturum Talimatı — v2.618
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-06):** v2.517–v2.617 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-06):** v2.517–v2.618 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
-> **Son iş özeti (v2.596–v2.617):** Deşifrede canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (PNG; HTML/DOCX/UDF aynı, UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; detay odağı (⤢/Esc); konuşmacı şeridinde tıkla/sürükle; kaydırınca liste/detay/şerit/süre **anlık senkron**; S1/S2 etiketi ilk bölüme. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
+> **Son iş özeti (v2.596–v2.618):** Deşifrede canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (PNG; HTML/DOCX/UDF aynı, UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; detay odağı (⤢/Esc); konuşmacı şeridinde tıkla/sürükle; kaydırınca liste/detay/şerit/süre **anlık senkron**; S1/S2 etiketi ilk bölüme. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
 
 ## 1. Okuma sırası
 
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3907 birim + 597 şema** yeşil; akış **95/95**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.617**.
+Beklenen: **3918 birim + 597 şema** yeşil; akış **101/101**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.618**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -48,7 +48,7 @@ Beklenen: **3907 birim + 597 şema** yeşil; akış **95/95**; `akis-denetimi --
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.617’te kapanan işler
+## 5. v2.520–v2.618’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -100,6 +100,7 @@ Beklenen: **3907 birim + 597 şema** yeşil; akış **95/95**; `akis-denetimi --
 - **Hassas duruş + ince sınır (v2.615):** bölüm sonunda rAF ile tam duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef.
 - **Detay odağı menüleri (v2.616):** odak modunda etiket/gözlem menüleri tıklanabilir; backdrop + uyarı şeridi katmanı düzeltildi.
 - **Konuşmacı atamalarını temizle (v2.617):** eski ad/kimlik/otomatik bayrak tek tıkla; bölme taşımaz.
+- **Rapor tek durum rozeti (v2.618):** açık/kapalı/arşiv/EK/parçalar/veri yok; güvenli toplu aç/kapat.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 84 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

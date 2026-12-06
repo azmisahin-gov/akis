@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.617'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.618'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.617">
-  <link rel="stylesheet" href="assets/app.css?v=2.617">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.618">
+  <link rel="stylesheet" href="assets/app.css?v=2.618">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.617">
+  <link rel="stylesheet" href="assets/shell.css?v=2.618">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.617">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.618">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.617"></script>
+  <script type="module" src="assets/app.js?v=2.618"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -365,7 +365,7 @@
             <div class="report-group" role="group" aria-label="Kontrol">
               <span class="report-group-label">Kontrol</span>
               <div class="report-group-items">
-                <div class="report-modes" id="reportModes" role="group" aria-label="Rapor çalışma modu"><button type="button" class="report-mode-btn" data-report-mode="edit" aria-pressed="true" title="Düzenle: bölüm iskeleti ve belge. Kontrol paneli kapalıdır.">Düzenle</button><button type="button" class="report-mode-btn" data-report-mode="check" aria-pressed="false" title="Kontrol: engelleyen eksikler, uzman kontrolü ve iyileştirme önerileri.">Kontrol</button></div>
+                <div class="report-modes" id="reportModes" role="group" aria-label="Rapor çalışma modu"><button type="button" class="report-mode-btn" data-report-mode="edit" aria-pressed="true" title="Düzenle: bölüm iskeleti ve belge. Kontrol paneli kapalıdır.">Düzenle</button><button type="button" class="report-mode-btn" data-report-mode="check" aria-pressed="false" title="Kontrol panelini açar. Düzenlemeyi kilitlemez; bölüm aç/kapat ve Düzenle aktif kalır.">Kontrol paneli</button></div>
                 <div class="report-status" id="reportStatus"><span class="status-dot"></span> Önizleme güncel</div>
                 <span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span>
                 <button type="button" class="report-check-chip" id="reportCheckChip" data-report-mode="check" hidden title="Kontrol modunu aç"></button>
@@ -453,6 +453,7 @@
               </div>
               <div class="rside-panel" data-lside-section="annex" hidden>
                 <p class="letter-side-hint">EK numarası buradan <b>türetilir</b> (bitişik). <b>EK-1</b> her zaman rapordur; diğer belgeler sırayla numaralanır.</p>
+                <p class="letter-side-hint">Bir bölüm buraya alınınca <b>rapordan çıkar</b> (tek sahip). Geri almak için iskeletteki <b>EK-N’de · Rapora al</b> rozetine tıklayın.</p>
                 <ol class="letter-annex-list" id="letterAnnexList"></ol>
                 <p class="letter-side-note" id="letterAnnexNote"></p>
                 <div class="la-add" role="group" aria-label="Belge eki ekle">

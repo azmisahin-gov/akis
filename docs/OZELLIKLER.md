@@ -1,4 +1,4 @@
-# Özellikler (v2.617 — mevcut durum)
+# Özellikler (v2.618 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,12 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Rapor bölümlerinde tek durum (v2.618)
+- **Tek rozet:** açık / kapalı / arşivde / EK-2’de / parçalar kapalı / veri yok.
+- **EK’ten rapora al:** “EK-2’de · Rapora al” tek tıkla eki kaldırır ve bölümü açar.
+- **Parçaları aç:** “Parçalar kapalı · Aç” tüm alt parçaları açar.
+- **Güvenli toplu işlem:** Tümünü kapat imzayı korur; Tümünü aç gömülü metadata tercihini değiştirmez.
+- **Tam rapor onayı:** kapalı/arşiv/EK bölümler varsa çıktı öncesi kapsam onayı.
 ## Konuşmacı atamalarını temizle (v2.617)
 - **Tüm atamaları temizle:** bölümlerdeki eski konuşmacı adı, kimliği ve otomatik bayrağını birlikte kaldırır.
 - **Korunanlar:** konuşmacı kartları, ses, metin ve ses ölçümü/grupları.

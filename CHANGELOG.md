@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.617.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.618.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.618 — Rapor bölümlerinde tek durum
+
+**KULLANICI NE GÖRECEK:** Rapor iskeletinde her bölümün tek durumu görünür: **açık, kapalı, arşivde, EK-2’de, parçalar kapalı, veri yok**. “EK-2’de · Rapora al” ve “Parçalar kapalı · Aç” rozetleri tek tıkla çözer. “Tümünü kapat” artık **imzayı açık bırakır**; “Tümünü aç” **gömülü metadata tercihini değiştirmez**. “Tam rapor” ve “Üst yazı + rapor” kapalı/arşiv bölümleri de içereceğini **önceden onaylatır**. Sade rapor sayısı dinamiktir.
+
+- **Tek durum:** `reportSectionStatus` dört kapıyı (arşiv, EK, kapalı, parçalar/veri) tek rozete indirir.
+- **EK sahipliği:** Üst yazı ekine taşınan bölüm artık “EK-2’de” rozetiyle görünür; tek tıkla rapora alınır.
+- **Parçalar:** Tüm parçaları kapalı bölüm “Parçalar kapalı · Aç” rozetiyle görünür.
+- **Güvenlik:** Tümünü kapat imzayı korur; Tümünü aç gömülü metadata’yı sessizce açmaz; tam rapor kapsamı onay ister.
+- **Sade rapor:** Etiket `SADE_REPORT_SECTION_KEYS.length` ile dinamik.
+- **Test:** birim 3918/597; akış 101/101; denetimler 0.
 
 ## v2.617 — Konuşmacı atamalarını temizle
 

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.617';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.617';
-import { HELP_HTML } from './help-content.js?v=2.617';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.617';
-import { COMMANDS, commandById } from './commands.js?v=2.617';
-import { createStorage } from './storage/index.js?v=2.617';
-import { createPlatform } from './platform/index.js?v=2.617';
-import { iconSvg } from './icons.js?v=2.617';
+} from './schema.js?v=2.618';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.618';
+import { HELP_HTML } from './help-content.js?v=2.618';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.618';
+import { COMMANDS, commandById } from './commands.js?v=2.618';
+import { createStorage } from './storage/index.js?v=2.618';
+import { createPlatform } from './platform/index.js?v=2.618';
+import { iconSvg } from './icons.js?v=2.618';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.617';
+const APP_VERSION = '2.618';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20679,6 +20679,75 @@ function reportBlockEmptyReason(c, key) {
       return 'Bu bölüm için veri yok.';
   }
 }
+// v2.618 — TEK DURUM: bir bölümün neden görünmediğini tek yerde söyler.
+// Kapılar: arşiv → üst yazı eki → kullanıcı kapalı → parçalar kapalı → veri yok.
+function reportSectionAnnexNo(c, key) {
+  const owner = letterSectionOwner(c && c.letterAnnexes, key);
+  if (!owner) return '';
+  const numbered = letterAnnexNumbering(c.letterAnnexes).find((a) => a.id === owner.id);
+  return numbered ? numbered.no : 'EK';
+}
+function reportSectionPartsAllOff(c, key) {
+  const parent = mapReportKey(key);
+  const defs = REPORT_SECTION_PARTS[parent] || [];
+  if (!defs.length) return false;
+  return defs.every((d) => !reportPartOn(c, parent, d.key));
+}
+function reportSectionStatus(c, key) {
+  const k = isFreeBlockKey(key) ? key : mapReportKey(key);
+  if (reportSectionArchived(c, k)) {
+    return {
+      state: 'archived',
+      label: 'Arşivde',
+      reason: 'Bölüm arşivde; raporda ve üst yazıda çizilmez. Arşiv panelinden geri alın.'
+    };
+  }
+  const annexNo = reportSectionAnnexNo(c, k);
+  if (annexNo) {
+    return {
+      state: 'annex',
+      label: `${annexNo}'de`,
+      reason: `Bu bölüm ${annexNo} belge ekinde; raporda çizilmez. Rapora almak için tıklayın.`
+    };
+  }
+  if (!reportSectionOn(c, k)) {
+    return {
+      state: 'off',
+      label: 'Kapalı',
+      reason: 'Bölüm kapalı; raporda çizilmez. Açmak için kutucuğu işaretleyin.'
+    };
+  }
+  if (reportSectionPartsAllOff(c, k)) {
+    return {
+      state: 'parts',
+      label: 'Parçalar kapalı',
+      reason: 'Bölüm açık ama tüm alt parçaları kapalı; gövde boş kalır. Parçaları açın.'
+    };
+  }
+  if (!reportBlockRenders(c, k)) {
+    return {
+      state: 'empty',
+      label: 'Veri yok',
+      reason: reportBlockEmptyReason(c, k) || 'Bu bölüm için veri yok.'
+    };
+  }
+  return { state: 'visible', label: 'Açık', reason: '' };
+}
+function openAllReportParts(key) {
+  const c = currentCase();
+  if (!c) return;
+  const parent = mapReportKey(key);
+  const defs = REPORT_SECTION_PARTS[parent] || [];
+  if (!defs.length) return;
+  snapshotForUndo('bölüm parçaları açıldı');
+  c.report = c.report || {};
+  c.report.parts = { ...(c.report.parts || {}) };
+  c.report.parts[parent] = { ...(c.report.parts[parent] || {}) };
+  for (const d of defs) c.report.parts[parent][d.key] = true;
+  persist();
+  renderReport();
+  showToast(`“${reportUiLabel(c, key)}” bölümünün tüm parçaları açıldı.`);
+}
 function setReportLayout(mut) {
   const c = currentCase();
   if (!c) return;
@@ -20861,12 +20930,7 @@ function renderReportSections(c) {
     } else if (editing) {
       label = `<input class="rsec-title-input" type="text" maxlength="160" data-report-title-input="${esc(key)}" value="${esc(reportSectionTitle(c, key))}" aria-label="Bölüm başlığı" title="Enter: uygula · Esc: vazgeç">`;
     } else {
-      const emptyReason = on && !reportBlockRenders(c, key) ? reportBlockEmptyReason(c, key) : '';
-      label =
-        `<span>${esc(reportUiLabel(c, key))}</span>` +
-        (emptyReason
-          ? ` <span class="rsec-nodata" title="${esc(emptyReason)}">veri yok</span>`
-          : '');
+      label = `<span>${esc(reportUiLabel(c, key))}</span>`;
     }
     // v2.375 — SADELEŞTİRME: normal bölümde TEK "Düzenle" (çekmece). Serbest
     // blokta satır içi düzen (✎) + sil (×) korunur. EK/G satırdan kaldırıldı;
@@ -20889,7 +20953,17 @@ function renderReportSections(c) {
     const inner = editing
       ? label
       : `<button type="button" class="rsec-go" data-report-goto="${esc(key)}" title="Bu bölüme git${esc(groupTip)}">${label}</button>`;
-    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}</span>${editBtn}</div>`;
+    // v2.618 — Tek durum rozeti: EK'te / parçalar kapalı / veri yok.
+    const status = isFreeBlockKey(key) ? null : reportSectionStatus(c, key);
+    let statusHtml = '';
+    if (status && status.state === 'annex') {
+      statusHtml = ` <button type="button" class="rsec-status is-annex" data-report-annex-return="${esc(key)}" title="${esc(status.reason)}">${esc(status.label)} · Rapora al</button>`;
+    } else if (status && status.state === 'parts') {
+      statusHtml = ` <button type="button" class="rsec-status is-parts" data-report-parts-open="${esc(key)}" title="${esc(status.reason)}">${esc(status.label)} · Aç</button>`;
+    } else if (status && status.state === 'empty') {
+      statusHtml = ` <span class="rsec-status is-empty" title="${esc(status.reason)}">${esc(status.label)}</span>`;
+    }
+    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}${statusHtml}</span>${editBtn}</div>`;
   };
   syncReportOutlineControls();
   // v2.377 — TEK DÜZ LİSTE: her bölüm tek listede (gövde + eke taşınanlar). Eke
@@ -20903,12 +20977,16 @@ function renderReportSections(c) {
   const allOff = emptyReportSections(Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, false])));
   host.dataset.allOff = JSON.stringify(allOff);
   const archivedKeys = REPORT_SECTION_DEFS.filter((d) => reportSectionArchived(c, d.key));
-  const activeCount = REPORT_SECTION_DEFS.length - archivedKeys.length;
-  const openCount = REPORT_SECTION_DEFS.filter((d) => reportSectionOn(c, d.key)).length;
+  const archivedSet = new Set(archivedKeys.map((d) => d.key));
+  const annexKeys = letterMovedSectionKeys(c.letterAnnexes);
+  const activeKeys = REPORT_SECTION_DEFS.filter((d) => !archivedSet.has(d.key) && !annexKeys.has(d.key));
+  const openCount = activeKeys.filter((d) => reportSectionOn(c, d.key)).length;
+  const closedCount = Math.max(0, activeKeys.length - openCount);
   const cnt = $('#reportSkeletonCount');
   if (cnt) {
     cnt.textContent =
-      `${openCount} dahil · ${Math.max(0, activeCount - openCount)} hariç` +
+      `${openCount} açık · ${closedCount} kapalı` +
+      (annexKeys.size ? ` · ${annexKeys.size} EK'te` : '') +
       (archivedKeys.length ? ` · ${archivedKeys.length} arşivde` : '');
   }
   const sig =
@@ -20928,14 +21006,15 @@ function renderReportSections(c) {
         )}" title="Bölümü listeye geri alır; KAPALI başlar, isterseniz açarsınız.">Geri al</button></div>`
     )
     .join('');
-  const archivePanel =
-    `<details class="rsec-archive" id="reportArchive"><summary>Arşiv (${archivedKeys.length})</summary>` +
-    `<p class="rsec-note">Arşivdeki bölümler <b>raporda ve üst yazıda kullanılmaz</b>. Veri silinmez; “Geri al” listeye döndürür (kapalı başlar).</p>` +
-    (archiveRows || `<p class="rsec-note">Arşivde bölüm yok.</p>`) +
-    (DEFAULT_ARCHIVED_SECTIONS.length
-      ? `<div class="rsec-archive-actions"><button type="button" class="mini-button" data-report-archive-default="1" title="Önerilen teknik/ölçüm/tutanak bölümlerini arşive alır; çekirdek rapor kalır. Veri silinmez.">Çekirdek raporu kur (${DEFAULT_ARCHIVED_SECTIONS.length} arşiv · ${REPORT_SECTION_DEFS.length - DEFAULT_ARCHIVED_SECTIONS.length} açık)</button></div>`
-      : '') +
-    `</details>`;
+  const archivePanel = archivedKeys.length
+    ? `<details class="rsec-archive" id="reportArchive"><summary>Arşiv (${archivedKeys.length})</summary>` +
+      `<p class="rsec-note">Arşivdeki bölümler <b>raporda ve üst yazıda kullanılmaz</b>. Veri silinmez; “Geri al” listeye döndürür (kapalı başlar).</p>` +
+      (archiveRows || `<p class="rsec-note">Arşivde bölüm yok.</p>`) +
+      (DEFAULT_ARCHIVED_SECTIONS.length
+        ? `<div class="rsec-archive-actions"><button type="button" class="mini-button" data-report-archive-default="1" title="Önerilen teknik/ölçüm/tutanak bölümlerini arşive alır; çekirdek rapor kalır. Veri silinmez.">Çekirdek raporu kur (${DEFAULT_ARCHIVED_SECTIONS.length} arşiv · ${REPORT_SECTION_DEFS.length - DEFAULT_ARCHIVED_SECTIONS.length} açık)</button></div>`
+        : '') +
+      `</details>`
+    : '';
   // Kullanıcı profilleri (v2.288): yalnız düzen taşır; kanıt/metin taşımaz.
   const profiles = normalizeReportProfiles(c.report && c.report.userProfiles);
   if (!profiles.some((p) => p.id === reportProfileSel)) reportProfileSel = profiles[0] ? profiles[0].id : '';
@@ -20960,7 +21039,7 @@ function renderReportSections(c) {
   const sadeBar =
     `<div class="rsec-profiles"><span class="rsec-note">Hazır düzen:</span>` +
     `<button type="button" class="mini-button" data-report-dengeli="1" title="Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır.">Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</button>` +
-    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre 9 ana bölüm + soru cevapları açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (9 bölüm)</button>` +
+    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre ana bölümleri açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (${SADE_REPORT_SECTION_KEYS.length} bölüm)</button>` +
     `<span class="rsec-note">Teknik bölümler kapanır; veri silinmez. Profil olarak kaydedip başka dosyada kullanabilirsiniz.</span></div>`;
   host.innerHTML =
     (groups || `<div class="rsec-empty">Eşleşen bölüm yok. Arama veya kategori filtresini temizleyin.</div>`) +
@@ -24171,8 +24250,9 @@ function moveSectionsOutOfReport(c, keys) {
 }
 /**
  * "Tümünü aç / Tümünü kapat" TEK KAPI. Açınca bölümler belge eklerinden
- * ÇIKARILIR (tek sahip: aynı içerik hem raporda hem ekte olmaz) ve gömülü
- * bilgiler de rapora dahil edilir. Kapatınca ek sahipliği değişmez.
+ * ÇIKARILIR (tek sahip: aynı içerik hem raporda hem ekte olmaz). Kapatınca
+ * İMZA açık bırakılır (yapısal kapanış); gömülü metadata kullanıcı tercihidir
+ * ve "Tümünü aç" onu sessizce değiştirmez (v2.618).
  */
 function setAllReportSections(c, on) {
   if (!c) return;
@@ -24180,10 +24260,12 @@ function setAllReportSections(c, on) {
   c.report.sections = emptyReportSections(
     Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, !!on]))
   );
-  if (!on) return;
+  if (!on) {
+    // İmza yapısal kapanıştır: "Tümünü kapat" onu kapatmaz. Tek tek kapatılabilir.
+    c.report.sections.signature = true;
+    return;
+  }
   c.letterAnnexes = removeSectionsFromLetterAnnexes(c.letterAnnexes, REPORT_SECTION_KEYS);
-  c.report.includeEmbedded = true;
-  c.report.embeddedExplicit = true;
 }
 
 // v2.394b — Bölüm grupları: öneri adı, varsayılan gruplar, tooltip.
@@ -26436,6 +26518,7 @@ async function udfCombinedBlob(c) {
 async function makeCombinedUdf() {
   const c = currentCase();
   if (!c) return;
+  if (!(await confirmFullReport(c, 'Üst yazı + tam rapor'))) return;
   const out = await udfCombinedBlob(c);
   const fileNo = safeName((c && c.fileNo) || 'Dosya');
   const reportNo = safeName(reportNoFor(c) || '');
@@ -26445,13 +26528,35 @@ async function makeCombinedUdf() {
 async function makeCombinedDocx() {
   const c = currentCase();
   if (!c) return;
+  if (!(await confirmFullReport(c, 'Üst yazı + tam rapor'))) return;
   const fileNo = safeName((c && c.fileNo) || 'Dosya');
   const reportNo = safeName(reportNoFor(c) || '');
   await makeDocx({ case: c, combined: true, fileName: `UstYazi_Rapor_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.docx` });
 }
+function fullReportOverrideSummary(c) {
+  const annexKeys = letterMovedSectionKeys(c && c.letterAnnexes);
+  const archivedKeys = new Set(
+    REPORT_SECTION_DEFS.filter((d) => reportSectionArchived(c, d.key)).map((d) => d.key)
+  );
+  const closed = REPORT_SECTION_DEFS.filter(
+    (d) => !archivedKeys.has(d.key) && !annexKeys.has(d.key) && !reportSectionOn(c, d.key)
+  ).length;
+  return { closed, archived: archivedKeys.size, annex: annexKeys.size };
+}
+// v2.618 — "Tam rapor" kapalı/arşivdeki bölümleri de basar; sessiz sürpriz yok.
+async function confirmFullReport(c, label) {
+  const s = fullReportOverrideSummary(c);
+  if (!s.closed && !s.archived && !s.annex) return true;
+  return askConfirm(
+    label,
+    `Bu çıktı “tam rapor”dur: kapalı (${s.closed}), arşivde (${s.archived}) ve üst yazı ekinde (${s.annex}) bölümler de girebilir. ` +
+      'Yalnız açık bölümler için “UDF indir” veya “Word (.docx)” kullanın. Devam edilsin mi?'
+  );
+}
 async function makeFullReport(ext) {
   const c = currentCase();
   if (!c) return;
+  if (!(await confirmFullReport(c, 'Tam rapor'))) return;
   const temp = fullReportCase(c);
   const name = fullReportFileName(c, ext);
   if (ext === 'docx') await makeDocx({ case: temp, fileName: name });
@@ -31675,6 +31780,16 @@ $('#reportSections')?.addEventListener('click', (e) => {
     goToReportSection(go.dataset.reportGoto);
     return;
   }
+  const ar = e.target.closest('[data-report-annex-return]');
+  if (ar) {
+    setReportSection(ar.dataset.reportAnnexReturn, true);
+    return;
+  }
+  const po = e.target.closest('[data-report-parts-open]');
+  if (po) {
+    openAllReportParts(po.dataset.reportPartsOpen);
+    return;
+  }
   const un = e.target.closest('[data-report-unarchive]');
   if (un) {
     unarchiveReportSection(un.dataset.reportUnarchive);
@@ -31781,10 +31896,16 @@ $('#reportSections')?.addEventListener('click', (e) => {
   if (!b) return;
   const c = currentCase();
   if (!c) return;
-  setAllReportSections(c, b.dataset.reportSectionsAll === 'on');
+  const allOn = b.dataset.reportSectionsAll === 'on';
+  setAllReportSections(c, allOn);
   persist();
   renderReport();
   renderLetter();
+  showToast(
+    allOn
+      ? 'Tüm bölümler açıldı; belge eklerindeki bölümler rapora alındı.'
+      : 'Tüm bölümler kapatıldı; imza açık bırakıldı. Gömülü metadata tercihi değişmedi.'
+  );
 });
 // Başlık düzenleme (v2.285): Enter uygular (change → kaydet), Esc vazgeçer.
 $('#reportSections')?.addEventListener('keydown', (e) => {
@@ -33230,6 +33351,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.618': {
+    title: 'Rapor bölümlerinde tek durum',
+    body:
+      'Rapor iskeletinde her bölümün tek durumu görünür: açık, kapalı, arşivde, EK-2’de, parçalar kapalı veya veri yok. “EK-2’de · Rapora al” ve “Parçalar kapalı · Aç” rozetleri tek tıkla çözer. “Tümünü kapat” artık imzayı açık bırakır; “Tümünü aç” gömülü metadata tercihini değiştirmez. “Tam rapor” ve “Üst yazı + rapor” kapalı/arşiv bölümleri de içereceğini önceden onaylatır. Sade rapor sayısı artık dinamik.'
+  },
   '2.617': {
     title: 'Konuşmacı atamalarını temizle',
     body:

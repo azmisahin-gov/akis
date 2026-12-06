@@ -170,7 +170,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
+  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -6191,7 +6191,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('tüm çizilen bölümler bitişik numaralı', nums.every((n, i) => n === i + 1), true);
   eq('köken bölümü de numaralı', typeof map.origin, 'number');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('iskelette "veri yok" rozeti var', /rsec-nodata/.test(js), true);
+  eq('iskelette "veri yok" rozeti var', /rsec-status is-empty/.test(js), true);
   eq('açma anında neden söylenir', /reportBlockEmptyReason\(c, key\)/.test(js), true);
 }
 
@@ -6276,14 +6276,55 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const c = T.freshCase();
   eq('yeni dosyada yalnız EK-1 (rapor)', c.letterAnnexes.length, 1);
   eq('yeni dosyada bölümler açık', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === true), true);
+  // Kullanıcı gömülü metadata'yı bilinçli kapattıysa "Tümünü aç" bunu değiştirmez.
+  c.report.includeEmbedded = false;
+  c.report.embeddedExplicit = true;
   T.setAllReportSections(c, true);
   eq('tümü aç: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === true), true);
   eq('tümü aç: yalnız EK-1 kalır', c.letterAnnexes.length, 1);
-  eq('tümü aç: gömülü bilgiler dahil', c.report.includeEmbedded, true);
+  eq('tümü aç: gömülü tercih korunur', c.report.includeEmbedded, false);
   eq('tümü aç: gömülü seçim işaretli', c.report.embeddedExplicit, true);
   T.setAllReportSections(c, false);
-  eq('tümü kapat: tüm bölümler kapalı', T.REPORT_SECTION_DEFS.every((d) => c.report.sections[d.key] === false), true);
+  eq('tümü kapat: imza açık kalır', c.report.sections.signature, true);
+  eq(
+    'tümü kapat: diğer bölümler kapalı',
+    T.REPORT_SECTION_DEFS.filter((d) => d.key !== 'signature').every((d) => c.report.sections[d.key] === false),
+    true
+  );
   eq('tümü kapat: ekler değişmez', c.letterAnnexes.length, 1);
+}
+
+// [184d] v2.618 — Tek durum rozeti: açık / kapalı / arşiv / EK / parçalar / veri yok.
+{
+  console.log('[184d] Bölüm durumu tek kaynak (v2.618)');
+  const c = T.freshCase();
+  eq('açık bölüm durumu', T.reportSectionStatus(c, 'assignment').state, 'visible');
+  c.report.sections.assignment = false;
+  eq('kapalı bölüm durumu', T.reportSectionStatus(c, 'assignment').state, 'off');
+  c.report.sections.assignment = true;
+  c.report.archived = { ...(c.report.archived || {}), assignment: true };
+  eq('arşiv durumu', T.reportSectionStatus(c, 'assignment').state, 'archived');
+  c.report.archived = {};
+  c.letterAnnexes = [
+    { id: 'rep', kind: 'report', label: 'Rapor' },
+    { id: 'a2', kind: 'sections', sections: ['assignment'], label: 'Test' }
+  ];
+  const annex = T.reportSectionStatus(c, 'assignment');
+  eq('EK durumu', annex.state, 'annex');
+  eq('EK etiketi', annex.label, "EK-2'de");
+  c.letterAnnexes = [];
+  c.report.parts = {
+    ...(c.report.parts || {}),
+    assignment: { assignmentInfo: false, subject: false, scope: false, scopeNote: false }
+  };
+  eq('parçalar kapalı durumu', T.reportSectionStatus(c, 'assignment').state, 'parts');
+  c.report.parts = {};
+  c.report.sections.levels = true;
+  eq('veri yok durumu', T.reportSectionStatus(c, 'levels').state, 'empty');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('EK rozeti raporda', /data-report-annex-return/.test(appSrc), true);
+  eq('parçaları aç rozeti', /data-report-parts-open/.test(appSrc), true);
+  eq('tam rapor kapsam onayı', /confirmFullReport/.test(appSrc), true);
 }
 
 // [184c] v2.424 — 8 adımlı dosya akışı veriden hesaplanır.

@@ -2058,8 +2058,8 @@ console.log('\n[2ca] Tek kayıt durumu + dahil/kontrol (v2.230)');
   check('reportRecordStatus tanımlı', /function reportRecordStatus\(/.test(js));
   check('durum çipi render', /report-status-chip \$\{rec\.tone\}/.test(js) && /report-status-detail/.test(js));
   check(
-    'dahil/hariç sayacı',
-    /dahil · \$\{Math\.max\(0, activeCount - openCount\)\} hariç/.test(js) && /arşivde/.test(js)
+    'açık/kapalı sayacı',
+    /\$\{openCount\} açık · \$\{closedCount\} kapalı/.test(js) && /arşivde/.test(js)
   );
   check('is-excluded sınıfı', /is-excluded/.test(js));
   check('dahil/kontrol açıklaması', /ready-concepts/.test(js) && /Dahil<\/b> = rapora girer/.test(js));

@@ -400,6 +400,18 @@ async function run() {
     await waitFor("document.body.dataset.view==='report'", 6000, 'Rapor görünümü');
     check('Rapor kapısı açık (gerekçe paneli yok)', (await ev("document.querySelectorAll('#reportPreview .view-gate-panel').length")) === 0);
     check('Rapor önizlemesi dolu', (await txt('#reportPreview')).length > 200);
+    // v2.618 — Tek durum rozeti + güvenli toplu aç/kapat.
+    check('rapor durum sayacı açık/kapalı', /açık · \d+ kapalı/.test(await txt('#reportSkeletonCount')));
+    check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await txt('[data-report-sade]')));
+    check('Kontrol düğmesi paneli der', /Kontrol paneli/.test(await txt('[data-report-mode="check"]')));
+    check('bölüm durum rozeti var', await ev("document.querySelectorAll('#reportSections .rsec-status').length > 0"));
+    const beforeOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
+    await click('[data-report-sections-all="off"]');
+    const sigChecked = await ev("document.querySelector('#reportSections input[data-report-section=\"signature\"]')?.checked === true");
+    check('tümünü kapat: imza açık kalır', sigChecked);
+    const afterOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
+    check('tümünü kapat: yalnız imza açık', afterOpen === 1, `${beforeOpen} → ${afterOpen}`);
+    await click('[data-report-sections-all="on"]');
     await shot('06-rapor');
 
     // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).
