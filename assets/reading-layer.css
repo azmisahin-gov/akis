@@ -4305,6 +4305,11 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 #view-audio .sd-mini[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 #sdPopBackdrop { position: fixed; inset: 0; z-index: 1190; background: transparent; }
 #sdPopBackdrop[hidden] { display: none; }
+/* v2.616 — Menü açıkken body düzeyindeki uyarı şeritleri (z-index 90)
+   #view-audio yığın bağlamının (odak modunda z-index 30) üstünde kalıp
+   etiket/gözlem menüsünü tıklanamaz yapıyordu. Menü açıkken şeritler geri
+   plana alınır; menü kapanınca eski düzen döner. */
+body.sd-menu-open .storage-banner { z-index: 0; }
 #view-audio .qt-recent { display: flex; flex-direction: column; gap: 4px; margin: 0 0 6px; }
 #view-audio .qt-recent-head, #view-audio .qt-group-head { font-size: var(--fs-2xs); font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: .02em; }
 #view-audio .qt-group { margin-top: 6px; }

@@ -349,6 +349,35 @@ async function run() {
       await ev("(()=>{const d=document.querySelector('#view-audio > .detail-panel');return !!d && Math.abs(d.getBoundingClientRect().height-innerHeight)<=2})()")
     );
     check('detay odağında sol liste gizli', await ev("(()=>{const p=document.querySelector('#reviewRecordsPanel');return !p || p.getBoundingClientRect().height===0})()"));
+
+    // v2.616 — Detay odağında etiket/gözlem menüleri tıklanabilir olmalı.
+    // Backdrop `#view-audio` dışında kalınca odak modunda (z-index 30) menüyü
+    // örtüyordu; elementFromPoint backdrop döndürüyordu.
+    await click('#audioDetail [data-quick-menu]');
+    await waitFor("!!document.querySelector('#audioDetail .sd-quick-menu:not([hidden])')", 4000, 'etiket menüsü açılsın');
+    const quickHit = await ev("(()=>{const m=document.querySelector('#audioDetail .sd-quick-menu:not([hidden])');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el&&el.closest('.sd-quick-menu')?'menü':(el?el.tagName+'.'+(el.className||''):'yok');})()");
+    check('odakta etiket menüsü tıklanabilir', quickHit === 'menü', quickHit);
+    await click('#audioDetail [data-quick-menu]');
+    await sleep(120);
+    check('etiket menüsü kapanır', await ev("!document.querySelector('#audioDetail .sd-quick-menu:not([hidden])')"));
+
+    const obsSummary = await ev("!!document.querySelector('#audioDetail .sd-obs-menu > summary')");
+    if (obsSummary) {
+      await click('#audioDetail .sd-obs-menu > summary');
+      await waitFor("!!document.querySelector('#audioDetail .sd-obs-menu[open] .sd-obs')", 4000, 'gözlem paneli açılsın');
+      const obsHit = await ev("(()=>{const m=document.querySelector('#audioDetail .sd-obs-menu[open] .sd-obs');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el?(el.closest('.sd-obs')?'gözlem':'backdrop/başka'):'yok';})()");
+      check('odakta gözlem paneli tıklanabilir', obsHit === 'gözlem', obsHit);
+      const obsBefore = await ev("(()=>{const b=document.querySelector('#audioDetail .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
+      if (obsBefore !== null) {
+        await click('#audioDetail .sd-obs-menu[open] .obs-btn');
+        const obsAfter = await ev("(()=>{const b=document.querySelector('#audioDetail .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
+        check('odakta gözlem işaretlenir', obsAfter !== obsBefore, `${obsBefore} → ${obsAfter}`);
+        await click('#audioDetail .sd-obs-menu[open] .obs-btn');
+      }
+      await click('#audioDetail .sd-obs-menu > summary');
+      await sleep(120);
+      check('gözlem paneli kapanır', await ev("!document.querySelector('#audioDetail .sd-obs-menu[open]')"));
+    }
     await click('[data-detail-focus]');
     await sleep(250);
     check('detay odağı kapanır', !(await ev("document.body.classList.contains('detail-focus')")));

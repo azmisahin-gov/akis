@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.615';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.615';
-import { HELP_HTML } from './help-content.js?v=2.615';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.615';
-import { COMMANDS, commandById } from './commands.js?v=2.615';
-import { createStorage } from './storage/index.js?v=2.615';
-import { createPlatform } from './platform/index.js?v=2.615';
-import { iconSvg } from './icons.js?v=2.615';
+} from './schema.js?v=2.616';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.616';
+import { HELP_HTML } from './help-content.js?v=2.616';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.616';
+import { COMMANDS, commandById } from './commands.js?v=2.616';
+import { createStorage } from './storage/index.js?v=2.616';
+import { createPlatform } from './platform/index.js?v=2.616';
+import { iconSvg } from './icons.js?v=2.616';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.615';
+const APP_VERSION = '2.616';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -756,6 +756,21 @@ function syncFloatingBackdrop() {
   const any =
     !!document.querySelector('.sd-quick-menu:not([hidden])') || !!document.querySelector('.sd-obs-menu[open]');
   b.hidden = !any;
+  // v2.616 — Uyarı şeritleri (z-index 90) odak modunda #view-audio yığın
+  // bağlamının (30) üstünde kalıp menüyü tıklanamaz yapıyordu. Menü açıkken
+  // şeritleri geri plana al; menü kapanınca eski düzen döner.
+  document.body.classList.toggle('sd-menu-open', any);
+}
+// v2.616 — DETAY ODAĞI YIĞIN BAĞLAMI. Odak modunda `#view-audio` position:fixed
+// + z-index:30 ile kendi yığın bağlamını kurar. Body düzeyindeki backdrop
+// (z-index 1190) bu bağlamın ÜSTÜNDE kaldığı için menü (1200) tıklanamıyordu
+// (ölçüldü: elementFromPoint backdrop döndürüyordu). Backdrop'u #view-audio
+// içine alarak aynı bağlama getiriyoruz; menü yine backdrop'un üstünde kalır.
+function ensureFloatingBackdropInView() {
+  const b = $('#sdPopBackdrop');
+  const view = $('#view-audio');
+  if (!b || !view) return;
+  if (b.parentElement !== view) view.appendChild(b);
 }
 function closeFloatingMenus(except) {
   // Kaydırma sırasında her olayda DOM taraması yapılmaz: açık menü yoksa
@@ -33153,6 +33168,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.616': {
+    title: 'Detay odağında etiket ve gözlem menüleri',
+    body:
+      'Detay odak modunda (⤢) “Etiket ekle” ve “Gözlem işaretle” menüleri artık tıklanabilir. Önce menünün üstünü uyarı şeridi veya görünmez perde kapatıyordu; menü açıkken bu şeritler geri plana alınır ve perde aynı katmana taşınır. Etiket ekleme, gözlem işaretleme ve menüyü kapatma odak modunda da çalışır.'
+  },
   '2.615': {
     title: 'Bölüm sonunda hassas duruş + ince sınır ayarı',
     body:
@@ -34386,6 +34406,7 @@ async function init() {
   initMediaSession();
   renderObsHelp();
   renderQueue();
+  ensureFloatingBackdropInView();
   // v2.537 — Adres çubuğu/derin bağlantı, olaylar bağlandıktan SONRA uygulanır.
   initRouting();
   // GECİKME UYARISI (v2.338, A-3): açılışta bir kez, günde bir kez.

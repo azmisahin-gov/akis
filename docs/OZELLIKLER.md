@@ -1,4 +1,4 @@
-# Özellikler (v2.615 — mevcut durum)
+# Özellikler (v2.616 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Detay odağında menüler (v2.616)
+- **Etiket ekle** ve **Gözlem işaretle** detay odak modunda da tıklanabilir.
+- Menü açıkken uyarı şeritleri geri plana alınır; görünmez perde menüyle aynı yığın bağlamındadır.
+- Neden: odak modunda `#view-audio` `position:fixed; z-index:30` yığın bağlamı kuruyordu; body düzeyindeki backdrop (1190) ve şeritler (90) menüyü örtüyordu.
 ## Hassas duruş ve ince sınır (v2.615)
 - **Duruş:** Bölüm sonunda oynatıcı rAF ile ~60 Hz denetlenir ve tam sınırda durur; `timeupdate` gecikmesiyle 100–250 ms taşma olmaz.
 - **Hassas sınır:** Dalganın altında adım seçici (0,01 / 0,05 / 0,1 sn) ve Başlangıç/Bitiş için −/+ düğmeleri.

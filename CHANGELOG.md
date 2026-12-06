@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.615.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.616.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.616 — Detay odağında etiket ve gözlem menüleri
+
+**KULLANICI NE GÖRECEK:** Detay odak modunda (⤢) **Etiket ekle** ve **Gözlem işaretle** menüleri artık **tıklanabilir**. Menü açılınca üstteki uyarı şeritleri geri plana alınır; görünmez perde menüyle aynı katmana taşınır. Etiket ekleme, gözlem işaretleme ve menüyü kapatma odak modunda da çalışır.
+
+- **Neden:** Odak modunda `#view-audio` `position:fixed; z-index:30` ile kendi yığın bağlamını kuruyordu. Body düzeyindeki backdrop (1190) ve uyarı şeritleri (90) bu bağlamın üstünde kalıp menüyü örtüyordu; `elementFromPoint` menü yerine perdeyi/şeridi döndürüyordu.
+- **Düzeltme:** Backdrop `#view-audio` içine alındı; menü açıkken `body.sd-menu-open` ile `.storage-banner` geri plana alınıyor.
+- **Test:** birim 3900/597; akış **95/95** (gerçek Chromium: odak modunda etiket ve gözlem menüleri tıklanabilir, ikisi de kapanır); denetimler 0.
 
 ## v2.615 — Bölüm sonunda hassas duruş + ince sınır ayarı
 

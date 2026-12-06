@@ -7189,6 +7189,9 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('EK-5 gözlem = OBS_DEFS', b.tables[2].rows.length, obs.length);
   const appJs = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('yardım listesi OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => `<b>/.test(appJs), true);
+  const rlCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('backdrop #view-audio içine alınır', /function ensureFloatingBackdropInView/.test(appJs) && /view\.appendChild\(b\)/.test(appJs), true);
+  eq('menü açıkken uyarı şeridi geri planda', /body\.sd-menu-open \.storage-banner/.test(rlCss), true);
   eq('gözlem paneli katman açıklaması taşır', /Gözlem işareti raporun GÖZLEM sütununa yazılır/.test(appJs), true);
 }
 
