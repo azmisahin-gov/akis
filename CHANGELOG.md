@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.632.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.633.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.633 — Sınırlılıklar sade dilde; 56.12 tekrarı kaldırıldı
+
+**KULLANICI NE GÖRECEK:** “Anlaşılabilirlik ve teknik sınırlılıklar” bölümü artık **yalnız işi zorlaştıran durumları** sade dille yazıyor: anlaşılamayan söz, iki okuma, otomatik taslak, ses bozulması (kırpılma varsa), konuşmasız bölüm, dosyaya gömülü bilgi, kapsam boşluğu, 0 bayt dosya, uzun/zaman sorunlu bölüm. **“Ses düzeyi ölçüldü” gibi nötr ölçüm satırları kaldırıldı**; ölçüm kendi bölümünde kalır. **56.12 kapsam paragrafı bu bölümde varsayılan kapalı** (atama/kapsam bölümünde zaten var) — tekrar yok. **Sonuç taslağındaki teknik ölçüm listesi** de kaldırıldı.
+
+- **Sade dil:** “tepe kırpılma” yerine “ses çok yüksek olduğu için bozulma”; “sessizlik oranı” yerine “konuşma yok veya duyulamayacak kadar az”; “ses tutarlılığı” yerine “konuşmacının sesi diğerlerinden farklı”.
+- **Ölçülmeyen yazılmaz:** kırpılma yoksa seviye satırı yok; ses tutarlılığı şüphesi yoksa satır yok.
+- **Çelişki yok:** sınırlılık yoksa yalnız “kayda geçirilmiş bir sınırlılık yoktur” yazılır.
+- **Üç çıktı:** HTML/DOCX/UDF aynı metni üretir.
+- **Test:** birim 4001 → **4002**.
 
 ## v2.632 — GÖZLEM kapalı notu kaldırıldı
 

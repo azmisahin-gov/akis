@@ -1894,7 +1894,9 @@ export const REPORT_SECTION_PARTS = {
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },
-    { key: 'scope', label: 'Kapsam paragrafları' },
+    // v2.633 — 56.12 kapsam paragrafı atama/kapsam bölümünde var; burada
+    // varsayılan KAPALI (tekrar yok). İstenirse ayardan açılır.
+    { key: 'scope', label: 'Kapsam paragrafları', defaultOff: true },
     { key: 'text', label: 'Sınırlılık metni' },
     { key: 'measured', label: 'Ölçülen sınırlılıklar' }
   ],

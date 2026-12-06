@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.632';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.632';
-import { HELP_HTML } from './help-content.js?v=2.632';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.632';
-import { COMMANDS, commandById } from './commands.js?v=2.632';
-import { createStorage } from './storage/index.js?v=2.632';
-import { createPlatform } from './platform/index.js?v=2.632';
-import { iconSvg } from './icons.js?v=2.632';
+} from './schema.js?v=2.633';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.633';
+import { HELP_HTML } from './help-content.js?v=2.633';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.633';
+import { COMMANDS, commandById } from './commands.js?v=2.633';
+import { createStorage } from './storage/index.js?v=2.633';
+import { createPlatform } from './platform/index.js?v=2.633';
+import { iconSvg } from './icons.js?v=2.633';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.632';
+const APP_VERSION = '2.633';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -315,7 +315,7 @@ const REPORT_TEXT = {
   noAnswerReasonMissing: 'gerekçe belirtilmedi.',
   defaultBasis: 'Belirtilmemiş',
   defaultLimitations:
-    'İncelemede karşılaşılan teknik sınırlılıklar varsa, somut kayıt ve zaman aralıklarıyla açıklanır.',
+    'İnceleme sırasında karşılaşılan sınırlılıklar, ilgili kayıt ve zaman aralığıyla birlikte aşağıda yazılmıştır.',
   defaultConclusion:
     'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.',
   defaultExpert: 'BİLİRKİŞİ',
@@ -535,9 +535,9 @@ Object.assign(REPORT_TEXT, {
   answersIntro:
     'Görevlendirme kararındaki sorular, sorulma sırası korunarak aşağıda cevaplanmıştır. Her cevap, ilgili kayıt ve zaman aralığıyla ilişkilendirilir; cevaplanamayan sorunun nedeni açıkça yazılır. Sorular metni değiştirilmeden aktarılır.',
   limitsIntro:
-    'Aşağıda inceleme sırasında gerçekten karşılaşılan teknik sınırlılıklar açıklanmıştır. Sınırlılık yoksa bu açıkça belirtilir; ölçülmeyen değer yazılmaz ve konuşmanın anlamı bağlamdan tamamlanmaz.',
-  limitsMeasuredPrefix: 'Bölüm işaretlerinden ölçülen: ',
-  noLimitations: 'İnceleme kayıtlarında ayrıca belirtilmiş bir teknik sınırlılık bulunmamaktadır.',
+    'Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.',
+  limitsMeasuredPrefix: 'Ölçülen sınırlılıklar: ',
+  noLimitations: 'İnceleme sırasında kayda geçirilmiş bir sınırlılık yoktur.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
     'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki özetler, hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
@@ -23446,36 +23446,38 @@ function limitsMeasuredLines(c) {
   const f = narrativeFacts(c);
   const r = f.review;
   const lines = [];
-  if (r.inaudible) lines.push(`${r.inaudible} bölüm anlaşılmadı.`);
-  if (r.ambiguous) lines.push(`${r.ambiguous} bölüm belirsiz okuma olarak işaretlendi.`);
-  if (r.relisten) lines.push(`${r.relisten} bölüm yeniden dinlenecek.`);
-  if (r.machine) lines.push(`${r.machine} bölüm otomatik çözümleme taslağıdır; bilirkişi incelemesi beklemektedir.`);
-  if (f.levelsMeasured)
+  // Yalnız İŞİ ZORLAŞTIRAN durum yazılır. "Ses düzeyi ölçüldü" gibi nötr
+  // ölçüm satırları 56.12 raporunda sınırlılık değildir; ölçüm bölümünde kalır.
+  if (r.inaudible) lines.push(`${r.inaudible} bölümde söylenenler anlaşılamadı; bu bölümlerde metin tahmin edilmedi.`);
+  if (r.ambiguous)
+    lines.push(`${r.ambiguous} bölümde iki farklı okuma mümkün; hangisinin doğru olduğu kayıttan kesin anlaşılamadı.`);
+  if (r.relisten) lines.push(`${r.relisten} bölümün yeniden dinlenmesi gerekiyor.`);
+  if (r.machine) lines.push(`${r.machine} bölüm otomatik çözümleme taslağıdır; bilirkişi dinleyip onaylamadı.`);
+  if (f.clipped)
     lines.push(
-      `${f.levelsMeasured} kayıtta ses düzeyi ve tepe kırpılma ölçüldü` +
-        (f.clipped ? `; ${f.clipped} kayıtta tepe kırpılma saptandı.` : '; tepe kırpılma saptanmadı.')
+      `${f.clipped} kayıtta ses çok yüksek olduğu için bozulma (kırpılma) var; bu kayıtlarda bazı sözler eksik duyulmuş olabilir.`
     );
   if (f.silenceSegments)
     lines.push(
-      `${f.silenceSegments} bölümde sessizlik oranı ölçüldü` + (f.maxSilencePct ? ` (en yüksek %${f.maxSilencePct}).` : '.')
+      `${f.silenceSegments} bölümde konuşma yok veya duyulamayacak kadar az; bu bölümlerde metin oluşmadı.` +
+        (f.maxSilencePct ? ` (en yüksek sessizlik %${f.maxSilencePct})` : '')
     );
-  if (f.voiceMeasured)
+  if (f.voiceOutliers)
     lines.push(
-      `${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçüldü` +
-        (f.voiceOutliers ? `; ${f.voiceOutliers} bölüm şüpheli.` : '; şüpheli bölüm saptanmadı.')
+      `${f.voiceOutliers} bölümde konuşmacının sesi diğer bölümlerden farklı; bu bölümlerin kime ait olduğu doğrulanmalı.`
     );
   if (f.embeddedCount) {
     const included = !!(c && c.report && c.report.includeEmbedded);
     lines.push(
-      `${f.embeddedCount} kayıtta dosyaya gömülü metadata okundu; bu dosya etiketidir, kayıt zamanı kanıtı değildir.` +
-        (included ? '' : ' Bu bölüm rapora dahil edilmedi.')
+      `${f.embeddedCount} kayıtta dosyaya gömülü bilgi var; bu bilgi dosya etiketidir, kayıt zamanı kanıtı değildir.` +
+        (included ? '' : ' Bu bilgi rapora dahil edilmedi.')
     );
   }
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
-  if (emptyFiles) lines.push(`${emptyFiles} kayıt dosyası boş (0 bayt) olduğundan deşifre ve teknik ölçüm oluşturulamamıştır.`);
-  if (f.coverageKnown && f.gaps) lines.push(`Ses kapsamı %${f.coveragePct}; ${f.gaps} bölümlenmemiş aralık var.`);
-  if (f.long) lines.push(`${f.long} bölüm 45 saniyenin üzerindedir; bölünmesi önerilir.`);
-  if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman sorunu (çakışma/yinelenen) vardır.`);
+  if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
+  if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var.`);
+  if (f.long) lines.push(`${f.long} bölüm 45 saniyeden uzun; bölünmesi önerilir.`);
+  if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman çakışması veya tekrarı var.`);
   return lines;
 }
 // v2.453 — Sınırlılık paragrafları TEK KAYNAK: kullanıcı metni yoksa ve
@@ -23483,11 +23485,14 @@ function limitsMeasuredLines(c) {
 // (giriş cümlesi bunu vaat eder). Kullanıcı varsayılanı varsa ona dokunulmaz.
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
-  const text = userText || defaultTextFor('limitationsText');
-  const paragraphs = narrativeParagraphs(text);
-  if (!userText && text === REPORT_TEXT.defaultLimitations && !limitsMeasuredLines(c).length)
-    paragraphs.push(REPORT_TEXT.noLimitations);
-  return paragraphs;
+  if (userText) return narrativeParagraphs(userText);
+  const text = defaultTextFor('limitationsText');
+  // Kullanıcının kendi varsayılanı varsa o yazılır.
+  if (text !== REPORT_TEXT.defaultLimitations) return narrativeParagraphs(text);
+  // v2.633 — Ölçülen sınırlılık yoksa "aşağıda yazılmıştır" cümlesi ile
+  // "yoktur" cümlesi ÇELİŞMESİN: yalnız "yoktur" yazılır.
+  if (!limitsMeasuredLines(c).length) return [REPORT_TEXT.noLimitations];
+  return narrativeParagraphs(text);
 }
 // v2.547 — İnsan incelemesi sayılan bölüm: onaylı + anlaşılmadı (dinlenmiş).
 // 'pending/relisten/machine/ambiguous' tamamlanmış dinleme DEĞİLDİR.
@@ -23519,25 +23524,9 @@ function methodDraftText(c) {
     lead
   );
 }
-// SINIRLILIK TASLAĞI: yalnız ölçülen kalemler.
-// v2.551 — SADE DİL: teknik terimi ilk geçtiği yerde tek cümleyle açıklar.
-// Yalnız o ölçüm gerçekten varsa yazılır; uydurma açıklama yok.
-function plainLanguageNote(c) {
-  const f = narrativeFacts(c);
-  const parts = [];
-  if (f.levelsMeasured)
-    parts.push('“ses düzeyi” sesin ne kadar yüksek olduğunu, “tepe kırpılma” sesin en yüksek noktasında bozulma olup olmadığını anlatır');
-  if (f.silenceSegments)
-    parts.push('“sessizlik oranı” bir bölümde konuşma olmayan sürenin payını gösterir');
-  if (f.voiceMeasured)
-    parts.push('“konuşmacı ses tutarlılığı” aynı kişinin sesinin kayıt boyunca benzer kalıp kalmadığını gösterir');
-  if (!parts.length) return '';
-  return `Sade dille: ${parts.join('; ')}.`;
-}
+// SINIRLILIK TASLAĞI: yalnız ölçülen, işi zorlaştıran kalemler; sade dil.
 function limitationsDraftText(c) {
-  const lines = limitsMeasuredLines(c);
-  if (!lines.length) return '';
-  return [plainLanguageNote(c), lines.join(' ')].filter(Boolean).join(' ');
+  return limitsMeasuredLines(c).join(' ');
 }
 // GEREKÇELİ SONUÇ TASLAĞI: ölçülen sayılar; hukuki kanaat YOK.
 function conclusionDraftText(c) {
@@ -23558,15 +23547,7 @@ function conclusionDraftText(c) {
     bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır.`);
   }
   bits.push(reviewStatusSentences(f).join(' '));
-  const ms = [];
-  if (f.levelsMeasured)
-    ms.push(
-      `${f.levelsMeasured} kayıtta ses düzeyi ve tepe kırpılma ölçülmüştür` +
-        (f.clipped ? ` (${f.clipped} kayıtta tepe kırpılma saptanmıştır)` : '')
-    );
-  if (f.silenceSegments) ms.push(`${f.silenceSegments} bölümde sessizlik oranı ölçülmüştür`);
-  if (f.voiceMeasured) ms.push(`${f.voiceMeasured} kayıtta konuşmacı ses tutarlılığı ölçülmüştür`);
-  if (ms.length) bits.push(`Ölçümler: ${ms.join('; ')}.`);
+  // v2.633 — Teknik ölçüm listesi BURADA TEKRARLANMAZ; kendi bölümünde.
   if (f.coverageKnown)
     bits.push(
       f.gaps
@@ -33947,6 +33928,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.633': {
+    title: 'Sınırlılıklar sade dille',
+    body:
+      '“Anlaşılabilirlik ve teknik sınırlılıklar” bölümü artık yalnız işi zorlaştıran durumları sade dille yazıyor. “Ses düzeyi ölçüldü” gibi nötr ölçüm satırları ve 56.12 kapsam paragrafı bu bölümden kaldırıldı (ölçüm kendi bölümünde; kapsam atama bölümünde). Sonuç taslağındaki teknik ölçüm listesi de tekrarlanmıyor. Üç çıktı aynı metni üretir.'
+  },
   '2.632': {
     title: 'GÖZLEM kapalı notu kaldırıldı',
     body:

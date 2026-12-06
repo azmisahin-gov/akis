@@ -2471,10 +2471,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const c = S.normalizeCase(base);
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
-  checkShared('sınırlılık: seviye/kırpılma', 'kayıtta ses düzeyi ve tepe kırpılma ölçüldü', H, U, D);
-  checkShared('sınırlılık: sessizlik', 'bölümde sessizlik oranı ölçüldü', H, U, D);
-  checkShared('sınırlılık: konuşmacı tutarlılığı', 'konuşmacı ses tutarlılığı ölçüldü', H, U, D);
-  checkShared('sınırlılık: gömülü metadata etiket', 'gömülü metadata okundu; bu dosya etiketidir', H, U, D);
+  checkShared('sınırlılık: kırpılma', 'ses çok yüksek olduğu için bozulma (kırpılma) var', H, U, D);
+  checkShared('sınırlılık: sessizlik', 'konuşma yok veya duyulamayacak kadar az', H, U, D);
+  checkShared('sınırlılık: konuşmacı farkı', 'konuşmacının sesi diğer bölümlerden farklı', H, U, D);
+  checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
   checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtlarını ayrı ayrı dinledim.', H, U, D);
@@ -2486,8 +2486,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // 5) Ölçüm yoksa sınırlılık satırı YOK (uydurma yok).
   const cEmpty = S.normalizeCase({ ...withMaterial() });
   const HE = htmlText(cEmpty);
-  check('ölçümsüz sessizlik satırı yok', !HE.includes('bölümde sessizlik oranı ölçüldü'));
-  check('ölçümsüz seviye satırı yok', !HE.includes('kayıtta ses düzeyi ve tepe kırpılma ölçüldü'));
+  check('ölçümsüz sessizlik satırı yok', !HE.includes('konuşma yok veya duyulamayacak kadar az'));
+  check('ölçümsüz kırpılma satırı yok', !HE.includes('ses çok yüksek olduğu için bozulma'));
 }
 // Senaryo 74 (v2.406): GİZLİLİK — raporda KAYIT-01; özgün dosya adı yok.
 // Kullanıcı Biçim panelinden kapatırsa özgün ad geri gelir (bilinçli seçim).
@@ -3434,14 +3434,14 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'a', review: 'inaudible' }] }]
   });
   const HM = htmlText(meas), UM = await udfText(meas), DM = await docxText(meas);
-  checkShared('sınırlılık ölçülen satır', '1 bölüm anlaşılmadı.', HM, UM, DM);
+  checkShared('sınırlılık ölçülen satır', '1 bölümde söylenenler anlaşılamadı; bu bölümlerde metin tahmin edilmedi.', HM, UM, DM);
 
   const emb = S.normalizeCase({
     ...withMaterial(),
     materials: [{ ...withMaterial().materials[0], origin: { embedded: { recordingAt: '2026-03-10T10:00:00' } } }]
   });
   const HE = htmlText(emb), UE = await udfText(emb), DE = await docxText(emb);
-  checkShared('sınırlılık gömülü etiket', 'bu dosya etiketidir', HE, UE, DE);
+  checkShared('sınırlılık gömülü etiket', 'bu bilgi dosya etiketidir', HE, UE, DE);
   check('sınırlılıkta "bu beyandır" yok', !(HE + UE + DE).includes('bu beyandır'), '');
 
   const off = S.normalizeCase({ ...meas, report: { sections: { limits: false } } });

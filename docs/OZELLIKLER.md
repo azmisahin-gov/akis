@@ -1,4 +1,4 @@
-# Özellikler (v2.632 — mevcut durum)
+# Özellikler (v2.633 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Sınırlılıklar sade dilde (v2.633)
+- **Yalnız sınırlılık:** anlaşılamayan söz, iki okuma, otomatik taslak, kırpılma, konuşmasız bölüm, kapsam boşluğu, 0 bayt, uzun/zaman sorunu.
+- **Nötr ölçüm yok:** “ses düzeyi ölçüldü” gibi satırlar kaldırıldı; ölçüm kendi bölümünde.
+- **56.12 tekrarı yok:** kapsam paragrafı bu bölümde varsayılan kapalı.
+- **Sade dil:** “tepe kırpılma” → “ses çok yüksek olduğu için bozulma”; “sessizlik oranı” → “konuşma yok…”.
+- **Sonuç taslağı:** teknik ölçüm listesi tekrarlanmaz.
 
 ## GÖZLEM kapalı notu yok (v2.632)
 - **Davranış:** GÖZLEM sütunu kapalıysa tablo altına “kapalıdır” açıklaması **yazılmaz**.

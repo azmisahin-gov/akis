@@ -200,7 +200,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'plainLanguageNote', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -9151,16 +9151,18 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 2) Sınırlılık: yalnız ölçülen kalemler.
   const lim = T.limitsMeasuredLines(c);
   const limText = lim.join(' ');
-  eq('sınırlılık seviye', /ses düzeyi ve tepe kırpılma ölçüldü; 1 kayıtta tepe kırpılma saptandı/.test(limText), true);
-  eq('sınırlılık sessizlik', /sessizlik oranı ölçüldü \(en yüksek %40\)/.test(limText), true);
-  eq('sınırlılık konuşmacı', /konuşmacı ses tutarlılığı ölçüldü; 1 bölüm şüpheli/.test(limText), true);
-  eq('sınırlılık gömülü', /gömülü metadata okundu; bu dosya etiketidir/.test(limText), true);
+  eq('sınırlılık kırpılma', /1 kayıtta ses çok yüksek olduğu için bozulma \(kırpılma\) var/.test(limText), true);
+  eq('sınırlılık sessizlik', /1 bölümde konuşma yok veya duyulamayacak kadar az.*en yüksek sessizlik %40/.test(limText), true);
+  eq('sınırlılık konuşmacı', /1 bölümde konuşmacının sesi diğer bölümlerden farklı/.test(limText), true);
+  eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
+  const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
+  eq('kırpılmasız seviye satırı yok', /ses düzeyi|kırpılma/.test(T.limitsMeasuredLines(cNoClip).join(' ')), false);
   const cOffEmb = { ...c, report: { ...(c.report || {}), includeEmbedded: false } };
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
-  eq('0 bayt sınırlılık', /1 kayıt dosyası boş \(0 bayt\)/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam', /Ses kapsamı %\d+; 1 bölümlenmemiş aralık/.test(limText), true);
-  eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyenin üzerindedir/.test(limText), true);
+  eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
+  eq('sınırlılık kapsam', /Sesin %\d+'i bölümlendi; 1 yerde boşluk var/.test(limText), true);
+  eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyeden uzun/.test(limText), true);
   // Ölçüm yoksa satır yok.
   eq('ölçümsüz sınırlılık boş', T.limitsMeasuredLines(T.emptyCaseForTest({ id: 'e404' })).length, 0);
   // 3) Sonuç TASLAĞI: sayılar; hukuki kanaat yok.
@@ -9169,7 +9171,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç materyal/bölüm (tamamlanmamış)', con.includes('1 ses kaydı ve 8 bölüm bulunmaktadır.'), true);
   eq('sonuç tamamlanmamışta "değerlendirilmiştir" yok', /8 bölüm değerlendirilmiştir/.test(con), false);
   eq('sonuç onay dağılımı', /2 bölüm dinlenerek incelenmiştir/.test(con), true);
-  eq('sonuç ölçüm özeti', /Ölçümler: .*ses düzeyi ve tepe kırpılma ölçülmüştür/.test(con), true);
+  eq('sonuçta teknik ölçüm tekrarı yok', /ses düzeyi|tepe kırpılma|sessizlik oranı|ses tutarlılığı|Ölçümler:/.test(con), false);
   eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
   // 4) Yöntem: üç paragraf.
@@ -10474,9 +10476,13 @@ console.log('\n[231] Toplu taslak planı (v2.549)');
   eq('dolu alan hasStored=true', p2.find((x) => x.field === 'methodText').hasStored, true);
   eq('dolu alan taslağı yine hesaplanır', String(p2.find((x) => x.field === 'methodText').text).length > 0, true);
 
+  // v2.633 — Nötr ölçüm sınırlılık değildir; kırpılma varsa plana girer.
   const c3 = mk(['approved', 'approved']);
-  c3.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
-  eq('ölçüm varsa sınırlılık plana girer', T.narrativeDraftPlan(c3).some((x) => x.field === 'limitationsText'), true);
+  c3.materials[0].levels = { ok: true, schema: 3, clippedSamples: 3 };
+  eq('kırpılma varsa sınırlılık plana girer', T.narrativeDraftPlan(c3).some((x) => x.field === 'limitationsText'), true);
+  const c4 = mk(['approved', 'approved']);
+  c4.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
+  eq('kırpılmasız ölçüm sınırlılık planına girmez', T.narrativeDraftPlan(c4).some((x) => x.field === 'limitationsText'), false);
 }
 // [232] v2.550 — TAKMA AD KARARLILIĞI: KAYIT-01 sıra/silme ile kaymaz.
 console.log('\n[232] Takma ad kalıcı sırası (v2.550)');
@@ -10528,21 +10534,21 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
     c.materials = [m];
     return c;
   };
+  // v2.633 — Nötr "ses düzeyi ölçüldü" satırı sınırlılık DEĞİLDİR; kırpılma yoksa yazılmaz.
   const c = mk(['approved', 'approved']);
   c.materials[0].levels = { ok: true, schema: 3, clippedSamples: 0 };
   const lim = T.limitationsDraftText(c);
-  eq('sade dil notu var', /Sade dille:/.test(lim), true);
-  eq('tepe kırpılma açıklanır', /tepe kırpılma.*bozulma/.test(lim), true);
-  eq('ölçüm satırı korunur', /ses düzeyi ve tepe kırpılma ölçüldü/.test(lim), true);
+  eq('kırpılmasız ölçüm sınırlılık değil', lim, '');
+  eq('sade dil sözlüğü kaldırıldı', /Sade dille/.test(lim), false);
 
   const c2 = mk(['approved', 'inaudible']);
   const lim2 = T.limitationsDraftText(c2);
-  eq('ölçümsüz sade not yok', /Sade dille:/.test(lim2), false);
-  eq('anlaşılmadı satırı var', /anlaşılmadı/.test(lim2), true);
+  eq('anlaşılamadı sade cümle', /anlaşılamadı; bu bölümlerde metin tahmin edilmedi/.test(lim2), true);
+  eq('sade dil notu yok (v2.633)', /Sade dille/.test(lim2), false);
 
   const c3 = mk(['approved', 'approved']);
   eq('sınırlılık yoksa taslak boş', T.limitationsDraftText(c3), '');
-  eq('plainLanguageNote ölçümsüz boş', T.plainLanguageNote(c3), '');
+  eq('plainLanguageNote kaldırıldı', typeof T.plainLanguageNote, 'undefined');
 }
 // [234] v2.552 — SADE ENVANTER: ana raporda 4 sütun; teknik veri korunur.
 console.log('\n[234] Sade envanter sütunları (v2.552)');
