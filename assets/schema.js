@@ -2012,20 +2012,22 @@ export const REPORT_SECTION_PARTS = {
     { key: 'signatureMethod', label: 'İmza yöntemi' },
     { key: 'signatureLabel', label: 'İmza satırı' }
   ],
+  // v2.651 — ÖNERİLEN KÜNYE SIRASI: merci → dosya no → rapor no → konu →
+  // tarih → taraflar → görevlendirme/süre → inceleme/rapor tarihi → notlar.
   identity: [
     { key: 'merci', label: 'Mahkeme / merci' },
     { key: 'fileNo', label: 'Dosya no' },
     { key: 'reportNo', label: 'Rapor no' },
     { key: 'subject', label: 'Konu' },
     { key: 'date', label: 'Tarih' },
-    { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
-    { key: 'assignmentDuration', label: 'Verilen süre' },
-    { key: 'reportDate', label: 'Rapor tarihi' },
     { key: 'plaintiff', label: 'Taraf' },
     { key: 'plaintiffCounsel', label: 'Vekil' },
     { key: 'defendant', label: 'Karşı taraf' },
     { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
+    { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
+    { key: 'assignmentDuration', label: 'Verilen süre' },
     { key: 'inspectionDate', label: 'İnceleme tarihi' },
+    { key: 'reportDate', label: 'Rapor tarihi' },
     { key: 'notes', label: 'Uyarı ve notlar' }
   ],
   // v2.649 — Yöntem üç alt parça: her biri ayrı aç/kapat ve sıralanabilir.

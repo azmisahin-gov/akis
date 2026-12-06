@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.650.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.651.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.651 — Künye sırası ve büyük harf başlıklar
+
+**KULLANICI NE GÖRECEK:** Künye alanlarının **sırası artık bölüm ayarlarındaki ↑/↓ ile belirlenir** ve üç çıktıya aynen yansır. Varsayılan sıra önerilen düzene çekildi: **Mahkeme → Dosya no → Rapor no → Konu → Tarih → Taraflar/vekiller → Görevlendirme tarihi → Verilen süre → İnceleme tarihi → Rapor tarihi → Notlar**. Künye alan başlıkları **BÜYÜK HARF** yazılır.
+
+- **Sıralama:** `report.partOrder.identity`; paneldeki sıra çıktıya yansır.
+- **Büyük harf:** `MAHKEME`, `DOSYA NO`, `KONU`, `GÖREVLENDİRME TARİHİ`…
+- **Kapak:** aynı sıralama desteği kapak satırlarına da uygulandı.
+- **Test:** birim 4062 → **4066**.
 
 ## v2.650 — Sütun genişliği elle ayarlanabilir
 

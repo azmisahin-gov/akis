@@ -170,7 +170,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportCoverModel', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
+  'reportCoverModel', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -9536,7 +9536,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     letter: { place: 'İstanbul' }
   });
   const rows = T.reportIdentityRows(c);
-  eq('kurum merci etiketi', rows[0][0], 'Raporun Sunulacağı Kurum / Kuruluş');
+  eq('kurum merci etiketi', rows[0][0], 'RAPORUN SUNULACAĞI KURUM / KURULUŞ');
   eq('aynı taraf iki kez yazılmaz', rows.filter((r) => r[0] === 'TALEP EDEN').length, 0);
   eq('aynı taraf notu', T.identitySamePartyText(c), 'Raporun sunulduğu kurum aynı zamanda talebi yapan taraftır.');
   const c2 = { ...c, parties: { plaintiff: 'Başka Kişi', defendant: 'Ali Veli' } };
@@ -11086,9 +11086,9 @@ console.log('\n[250] Kapak/künye alanları (v2.642)');
   eq('kapak: görevlendirme tarihi', labels.includes('GÖREVLENDİRME TARİHİ'), true);
   eq('kapak: verilen süre', labels.includes('VERİLEN SÜRE'), true);
   const id = T.reportIdentityRows(c);
-  eq('künye: görevlendirme tarihi', id.some((r) => r[0] === 'Görevlendirme tarihi'), true);
-  eq('künye: verilen süre', id.some((r) => r[0] === 'Verilen süre'), true);
-  eq('künye: rapor tarihi', id.some((r) => r[0] === 'Rapor tarihi'), true);
+  eq('künye: görevlendirme tarihi', id.some((r) => r[0] === 'GÖREVLENDİRME TARİHİ'), true);
+  eq('künye: verilen süre', id.some((r) => r[0] === 'VERİLEN SÜRE'), true);
+  eq('künye: rapor tarihi', id.some((r) => r[0] === 'RAPOR TARİHİ'), true);
   const k = T.normalizeCaseForTest({ ...c, reportType: 'kurum', court: 'Örnek Kurum A.Ş.' });
   eq('kurum: kapak büyük harf', T.reportCoverModel(k).court, 'ÖRNEK KURUM A.Ş.');
   eq(
@@ -11182,6 +11182,20 @@ console.log('\n[256] Sütun genişliği (v2.650)');
     ['00:00:00.000 – 00:00:06.000', 'S1', 'A', 'metin', 'Onaylı', '—']
   ]);
   eq('kullanıcı genişliği uygulanır', t.widths[0], 100);
+}
+console.log('\n[257] Künye sırası ve büyük harf (v2.651)');
+{
+  const c = T.normalizeCaseForTest({
+    id: 'ord651', court: 'Antalya 4. Asliye Hukuk Mahkemesi', fileNo: '2026/1',
+    subject: 'Konu', reportDate: '2026-02-01', expertName: 'A'
+  });
+  eq('künye başlığı büyük harf', T.reportIdentityRows(c)[0][0], 'MAHKEME');
+  const order = ['reportDate', 'merci', 'fileNo', 'subject', 'date', 'plaintiff', 'plaintiffCounsel', 'defendant', 'defendantCounsel', 'assignmentDate', 'assignmentDuration', 'inspectionDate', 'notes'];
+  const c2 = T.normalizeCaseForTest({ ...c, report: { ...c.report, partOrder: { identity: order } } });
+  const parts = T.orderReportParts(c2, 'identity', T.reportIdentityParts(c2));
+  eq('künye sırası kullanıcıdan gelir', parts[0].key, 'reportDate');
+  eq('ikinci sıra merci', parts[1].key, 'merci');
+  eq('varsayılan sıra merci', T.reportIdentityParts(c)[0].key, 'merci');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

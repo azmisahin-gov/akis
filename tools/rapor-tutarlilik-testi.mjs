@@ -2688,7 +2688,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // Belge adı ÜST BİLGİDE yazar (UDF'te üst bilgi yoktur; gövde metni değildir).
   check('kurum belge adı (H üst şerit)', H.includes('TEKNİK İNCELEME RAPORU'), '');
   check('kurum belge adı (D üst bilgi)', (await docxHeaderText(k)).includes('TEKNİK İNCELEME RAPORU'), '');
-  checkShared('kurum merci etiketi', 'Kurum / Kuruluş', H, U, D);
+  checkShared('kurum merci etiketi', 'KURUM / KURULUŞ', H, U, D);
   checkShared('kurum numara etiketi', 'REFERANS NO', H, U, D);
   checkShared('kurum konu etiketi', 'İNCELEME KONUSU', H, U, D);
   checkShared('kurum talep eden rolü', 'TALEP EDEN', H, U, D);

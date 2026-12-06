@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.650';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.650';
-import { HELP_HTML } from './help-content.js?v=2.650';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.650';
-import { COMMANDS, commandById } from './commands.js?v=2.650';
-import { createStorage } from './storage/index.js?v=2.650';
-import { createPlatform } from './platform/index.js?v=2.650';
-import { iconSvg } from './icons.js?v=2.650';
+} from './schema.js?v=2.651';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.651';
+import { HELP_HTML } from './help-content.js?v=2.651';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.651';
+import { COMMANDS, commandById } from './commands.js?v=2.651';
+import { createStorage } from './storage/index.js?v=2.651';
+import { createPlatform } from './platform/index.js?v=2.651';
+import { iconSvg } from './icons.js?v=2.651';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.650';
+const APP_VERSION = '2.651';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3334,6 +3334,23 @@ function reportPartOrderOf(c, parent) {
   for (const k of base) if (!arr.includes(k)) arr.push(k);
   return arr;
 }
+// v2.651 — Parçaları kullanıcı sırasına göre dizer (paneldeki ↑/↓ çıktıya yansır).
+function orderReportParts(c, parent, items) {
+  const order = reportPartOrderOf(c, parent);
+  const pos = (k) => {
+    const i = order.indexOf(k);
+    return i < 0 ? 999 : i;
+  };
+  return items.slice().sort((a, b) => pos(a.key) - pos(b.key));
+}
+function coverRowsOrdered(c) {
+  const m = reportCoverModel(c);
+  return orderReportParts(
+    c,
+    'cover',
+    m.rows.map((r, i) => ({ key: m.rowKeys[i], label: r[0], value: r[1] }))
+  );
+}
 function reportPartDefs(c, parent) {
   const defs = REPORT_SECTION_PARTS[parent] || [];
   return reportPartOrderOf(c, parent)
@@ -3443,7 +3460,8 @@ function reportIdentityParts(c) {
   const out = [];
   const add = (key, label, value) => {
     const v = String(value == null ? '' : value).trim();
-    if (v) out.push({ key, label, value: v });
+    // v2.651 — Künye alan başlıkları BÜYÜK HARF (bölüm başlığı kuralı).
+    if (v) out.push({ key, label: String(label == null ? '' : label).toLocaleUpperCase('tr-TR'), value: v });
   };
   const court = displayCourt(c);
   const plaintiff = String(p.plaintiff || (c && c.plaintiff) || '').trim();
@@ -25687,7 +25705,7 @@ function renderReport() {
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
       const P = (k) => reportPartOn(c, 'identity', k);
-      const parts = reportIdentityParts(c).filter((p) => P(p.key));
+      const parts = orderReportParts(c, 'identity', reportIdentityParts(c)).filter((p) => P(p.key));
       const missing = missingIdentityText(c);
       const sameParty = identitySamePartyText(c);
       const table = parts.length
@@ -26469,7 +26487,7 @@ function docxXml(c) {
     },
     identity: () => {
       const P = (k) => reportPartOn(c, 'identity', k);
-      const parts = reportIdentityParts(c).filter((p) => P(p.key));
+      const parts = orderReportParts(c, 'identity', reportIdentityParts(c)).filter((p) => P(p.key));
       const rows = parts.map((p) => [p.label, p.value]);
       const sameParty = identitySamePartyText(c);
       return (
@@ -27488,7 +27506,7 @@ async function udfDocument(opts = {}) {
       el.push(h(H('identity')));
       if (P('notes') && missingIdentityText(c))
         el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
-      const idRows = reportIdentityParts(c)
+      const idRows = orderReportParts(c, 'identity', reportIdentityParts(c))
         .filter((p) => P(p.key))
         .map((p) => [p.label, p.value]);
       if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
@@ -34305,6 +34323,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.651': {
+    title: 'Künye sırası ve büyük harf başlıklar',
+    body:
+      'Künye alanlarının sırası bölüm ayarlarındaki ↑/↓ ile belirlenir ve üç çıktıya yansır. Varsayılan sıra önerilen düzene çekildi; künye alan başlıkları büyük harf yazılır.'
+  },
   '2.650': {
     title: 'Sütun genişliği elle ayarlanabilir',
     body:
