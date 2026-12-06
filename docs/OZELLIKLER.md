@@ -1,10 +1,16 @@
-# Özellikler (v2.645 — mevcut durum)
+# Özellikler (v2.646 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Üst/alt yazı köşeleri özelleştirilebilir (v2.646)
+- **Köşeler:** sol üst, sağ üst, sol alt.
+- **Seçenekler:** otomatik, kapalı, serbest metin, başlık, mahkeme/kurum, dosya no, rapor no, tarih.
+- **Sabit:** sağ alt her zaman gerçek sayfa numarası.
+- **Üç çıktı:** ekran/yazdırma, DOCX ve UDF aynı köşe metnini kullanır.
 
 ## Sabit önizleme çubuğu ve belge araçları (v2.645)
 - **Önizleme çubuğu:** sayfayla kaymaz; üstte sabit.

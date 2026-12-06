@@ -194,21 +194,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.645';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.645';
-import { HELP_HTML } from './help-content.js?v=2.645';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.645';
-import { COMMANDS, commandById } from './commands.js?v=2.645';
-import { createStorage } from './storage/index.js?v=2.645';
-import { createPlatform } from './platform/index.js?v=2.645';
-import { iconSvg } from './icons.js?v=2.645';
+} from './schema.js?v=2.646';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.646';
+import { HELP_HTML } from './help-content.js?v=2.646';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.646';
+import { COMMANDS, commandById } from './commands.js?v=2.646';
+import { createStorage } from './storage/index.js?v=2.646';
+import { createPlatform } from './platform/index.js?v=2.646';
+import { iconSvg } from './icons.js?v=2.646';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.645';
+const APP_VERSION = '2.646';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -34170,6 +34170,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.646': {
+    title: 'Üst/alt yazı köşeleri özelleştirilebilir',
+    body:
+      'Rapor ayarları → Biçim’de sol üst, sağ üst ve sol alt köşeler için Otomatik, Kapalı, Serbest metin, Rapor başlığı, Mahkeme/kurum, Dosya no, Rapor no veya Rapor tarihi seçilebilir. Sağ alt köşe her zaman sayfa numarasıdır. Seçim ekran/yazdırma, Word ve UDF üst/alt bilgisine uygulanır.'
+  },
   '2.645': {
     title: 'Sabit önizleme çubuğu ve belge araçları',
     body:

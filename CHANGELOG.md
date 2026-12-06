@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.645.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.646.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.646 — Üst/alt yazı köşeleri özelleştirilebilir
+
+**KULLANICI NE GÖRECEK:** Rapor → ⚙ → **Biçim** panelinde **Sol üst**, **Sağ üst** ve **Sol alt** köşeler için ne yazılacağını seçebilirsiniz: **Otomatik (mevcut)**, **Kapalı**, **Serbest metin**, **Rapor başlığı**, **Mahkeme / kurum**, **Dosya no**, **Rapor no**, **Rapor tarihi**. Sağ alt köşe her zaman gerçek sayfa numarasıdır. Seçim ekran/yazdırma, Word ve UDF üst/alt bilgisine uygulanır.
+
+- **Öneri:** Sağ üstte “Rapor no” yerine **Dosya no** göstermek için “Dosya no” seçin; kurum profilinde “Mahkeme / kurum” büyük harf gelir.
+- **Serbest metin:** 200 karakter; yalnız “Serbest metin” seçilince basılır.
+- **Kapalı:** köşe boş kalır (uydurma “—” yok).
+- **Test:** birim 4039 → **4048**.
 
 ## v2.645 — Sabit önizleme çubuğu ve belge araçları menüsü
 
