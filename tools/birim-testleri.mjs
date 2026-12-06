@@ -11197,5 +11197,15 @@ console.log('\n[257] Künye sırası ve büyük harf (v2.651)');
   eq('ikinci sıra merci', parts[1].key, 'merci');
   eq('varsayılan sıra merci', T.reportIdentityParts(c)[0].key, 'merci');
 }
+console.log('\n[258] Yöntem dili: otomatik çözümleme terimi (v2.652)');
+{
+  const D = T.DEFAULT_METHOD;
+  eq('yöntemde otomatik çözümleme yok', /otomatik çözümleme/i.test(D), false);
+  eq('yöntemde ön taslak var', /Ön taslak/.test(D), true);
+  eq('yöntemde mükerrer yok', /mükerrer/i.test(D), false);
+  const R = T.REPORT_TEXT;
+  eq('model hata metninde terim yok', /otomatik çözümleme/i.test(R.modelFailedNote || ''), false);
+  eq('uyarı metninde terim yok', /otomatik çözümleme/i.test(R.warnModel || ''), false);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.651 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.652 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -44,11 +44,11 @@ değişince kendiliğinden değişmez.
 - **Tür:** beyan/otomatik
 - **Durum:** Aktif
 
-> İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Otomatik çözümleme çıktısı yalnız taslak olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+> İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Ön taslak yalnızca yardımcı veri olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
 >
 > Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
 >
-> Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Otomatik çözümleme yalnız ön taslak üretir; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.
+> Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Ön taslak yalnızca karşılaştırma için kullanılır; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.
 
 ## 4) Katalog metinleri (rapora/üst yazıya giren cümleler)
 
@@ -621,7 +621,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Otomatik çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.
+> Çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.
 
 **`partialTextNote`**
 
@@ -921,7 +921,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Bazı kayıtlarda otomatik çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.
+> Bazı kayıtlarda çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.
 
 **`warnWindows`**
 

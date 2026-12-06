@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.651';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.651';
-import { HELP_HTML } from './help-content.js?v=2.651';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.651';
-import { COMMANDS, commandById } from './commands.js?v=2.651';
-import { createStorage } from './storage/index.js?v=2.651';
-import { createPlatform } from './platform/index.js?v=2.651';
-import { iconSvg } from './icons.js?v=2.651';
+} from './schema.js?v=2.652';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.652';
+import { HELP_HTML } from './help-content.js?v=2.652';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.652';
+import { COMMANDS, commandById } from './commands.js?v=2.652';
+import { createStorage } from './storage/index.js?v=2.652';
+import { createPlatform } from './platform/index.js?v=2.652';
+import { iconSvg } from './icons.js?v=2.652';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.651';
+const APP_VERSION = '2.652';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -381,7 +381,7 @@ const REPORT_TEXT = {
   decodeFailedNote:
     'Kayıt dosyasındaki ses verisi teknik olarak okunamamıştır; bu kayıt bakımından deşifre ve teknik ölçüm oluşturulamamıştır.',
   modelFailedNote:
-    'Otomatik çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.',
+    'Çözümleme bu kayıt için yürütülememiştir; deşifre oluşturulmamıştır. Kayıt, ses üzerinden ayrıca değerlendirilmelidir.',
   partialTextNote:
     'Kaydın bazı bölümlerinde güvenilir konuşma metni elde edilememiştir; bu bölümler ses kaydı üzerinden ayrıca değerlendirilmelidir. Anlaşılamayan içerik tahminle tamamlanmamıştır.',
   noSpeechNote:
@@ -527,7 +527,7 @@ const REPORT_TEXT = {
   warnDecode:
     'Bazı kayıtlarda ses verisi teknik olarak okunamamıştır; bu kayıtlar bakımından deşifre oluşturulamamıştır.',
   warnModel:
-    'Bazı kayıtlarda otomatik çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.',
+    'Bazı kayıtlarda çözümleme yürütülememiştir; bu kayıtlar ses üzerinden ayrıca değerlendirilmelidir.',
   warnWindows:
     'Bazı kayıtlarda çözümleme tamamlanamayan aralıklar vardır; bu aralıklar ses üzerinden ayrıca dinlenmelidir.',
   warnHallucination:
@@ -939,11 +939,11 @@ const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kay�
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
-const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Otomatik çözümleme çıktısı yalnız taslak olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Ön taslak yalnızca yardımcı veri olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
 
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
 
-Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Otomatik çözümleme yalnız ön taslak üretir; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
+Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Ön taslak yalnızca karşılaştırma için kullanılır; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
 
 // KULLANICI VARSAYILANLARI (v2.342). Depo: yalnız bu tarayıcı (`akis.defaults`).
 // KURAL: varsayılan metin DOSYAYA YAZILMAZ; boş alanın yerine basılır. Böylece
@@ -34323,6 +34323,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.652': {
+    title: 'Yöntem dili sadeleşti',
+    body:
+      'İnceleme yöntemi ve rapor metinlerinde “otomatik çözümleme / otomatik çözümleme çıktısı” yerine “ön taslak” ve “çözümleme” kullanılır. Mükerrer kayıtlar yöntemde anılmaz; mükerrer bilgisi kendi tablosunda kalır.'
+  },
   '2.651': {
     title: 'Künye sırası ve büyük harf başlıklar',
     body:
