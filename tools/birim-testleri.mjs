@@ -170,7 +170,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
+  'reportCoverModel', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -10870,8 +10870,8 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
 {
   const S = __schemaMod;
   for (const [k, n] of [
-    ['cover', 12],
-    ['identity', 11],
+    ['cover', 14],
+    ['identity', 14],
     ['questions', 1],
     ['answers', 2],
     ['limits', 4],
@@ -10890,6 +10890,9 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
   eq('cover paneli heading', /data-part-on="heading"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
   eq('künye paneli dosya no', /data-part-on="fileNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
   eq('künye paneli rapor no', /data-part-on="reportNo"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
+  eq('cover paneli görevlendirme tarihi', /data-part-on="assignmentDate"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
+  eq('cover paneli verilen süre', /data-part-on="assignmentDuration"/.test(T.reportPartsEditorHtml(c, 'cover')), true);
+  eq('künye paneli rapor tarihi', /data-part-on="reportDate"/.test(T.reportPartsEditorHtml(c, 'identity')), true);
 }
 
 // [247] v2.596 — Deşifre alanında canlı gözlem.
@@ -11063,6 +11066,38 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
     JSON.stringify(S.reportColumnWidthsFor('segments', keys, [], 1000)),
     JSON.stringify(base)
   );
+}
+console.log('\n[250] Kapak/künye alanları (v2.642)');
+{
+  const c = T.normalizeCaseForTest({
+    id: 'c642',
+    reportType: 'hukuk',
+    court: 'Antalya 4. Asliye Hukuk Mahkemesi',
+    fileNo: '2026/1',
+    subject: 'Konu',
+    expertName: 'A',
+    assignmentDate: '2026-01-05',
+    assignmentDurationDays: 30,
+    reportDate: '2026-02-01'
+  });
+  const cov = T.reportCoverModel(c);
+  const labels = cov.rows.map((r) => r[0]);
+  eq('kapak: görevlendirme tarihi', labels.includes('GÖREVLENDİRME TARİHİ'), true);
+  eq('kapak: verilen süre', labels.includes('VERİLEN SÜRE'), true);
+  const id = T.reportIdentityRows(c);
+  eq('künye: görevlendirme tarihi', id.some((r) => r[0] === 'Görevlendirme tarihi'), true);
+  eq('künye: verilen süre', id.some((r) => r[0] === 'Verilen süre'), true);
+  eq('künye: rapor tarihi', id.some((r) => r[0] === 'Rapor tarihi'), true);
+  const k = T.normalizeCaseForTest({ ...c, reportType: 'kurum', court: 'Örnek Kurum A.Ş.' });
+  eq('kurum: kapak büyük harf', T.reportCoverModel(k).court, 'ÖRNEK KURUM A.Ş.');
+  eq(
+    'kurum: künye büyük harf',
+    (T.reportIdentityRows(k).find((r) => String(r[0]).toLocaleLowerCase('tr-TR').includes('kurum')) || [])[1],
+    'ÖRNEK KURUM A.Ş.'
+  );
+  eq('kapak parçası varsayılan açık', T.reportPartOn(c, 'cover', 'assignmentDate'), true);
+  const off = T.normalizeCaseForTest({ ...c, report: { ...c.report, parts: { cover: { assignmentDate: false } } } });
+  eq('kapak parçası kapatılır', T.reportPartOn(off, 'cover', 'assignmentDate'), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

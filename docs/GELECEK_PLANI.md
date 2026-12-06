@@ -13,7 +13,7 @@
 > (LLM, rapor, Rust/Tauri, delil Tier 2) **öneridir**; uygulanmamıştır.
 > Uygulanmadan önce ölçüm, test ve kullanıcı onayı gerekir.
 >
-> **Güncel sürüm:** v2.641. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
+> **Güncel sürüm:** v2.642. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
 > konuşmacı ön-atama (v2.301–v2.303), rapor yeniden tasarımı, delil paketi,
 > envanter, gömülü metadata ve soru dayanağı **tamamlandı**. Kalan maddeler
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
@@ -27,6 +27,17 @@
 > (yüzde veya kaydırıcı)**, **sürükle-bırak sütun sırası**, bu ayarların **üç
 > çıktıya** (HTML/DOCX/UDF) birebir uygulanması ve **profil olarak saklanması**.
 > Bu konu ayrı bir sürümde (tek konu) ele alınacak; kullanıcı onayı bekleniyor.
+
+> **KULLANICI İSTEK LİSTESİ (2026-12-06) — sıradaki sürümler (tek konu = tek sürüm):**
+> 1. **v2.642 Kapak/künye alanları** — görevlendirme tarihi, verilen süre, rapor tarihi; kurum adı büyük harf; aç/kapat. *(bu sürümde yapıldı)*
+> 2. **v2.643 İmza yöntemi** — ıslak/e-imza bilgisi ve “e-imzalanmıştır” notu; eklenebilir/çıkarılabilir.
+> 3. **v2.644 Metin dili ve paragraf düzeni** — “yaptım/ettim” → “yapılmıştır/edilmiştir”; iki yana yaslama + paragraf girintisi + yazışma kuralları.
+> 4. **v2.645 Rapor iskeleti/önizleme çubuğu** — belge araçları menüsü sayfa dışına taşmasın; önizleme çubuğu ve sağ iskelet sabit kalsın.
+> 5. **v2.646 Üst/alt yazı özelleştirme** — sol/sağ alanlara kullanıcı metni veya veri seçimi (rapor no, dosya no, tarih…).
+> 6. **v2.647 Deşifre sütun dengesi** — zaman sütunu daha dar, ETİKET daha geniş.
+> 7. **v2.648 İkinci kapak görünümü** — künye benzeri alternatif stil; varsayılan mevcut.
+> 8. **v2.649 Bölüm altı esneklik denetimi** — aç/kapat eksik kalan alanlar.
+> 9. **v2.650 Tablo/sütun tam özelleştirme** — kullanıcı tanımlı genişlik, sürükle-bırak sıra, profil.
 
 ## 0. Öncelik sırası (kullanıcı kararı)
 

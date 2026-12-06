@@ -1,10 +1,15 @@
-# Özellikler (v2.641 — mevcut durum)
+# Özellikler (v2.642 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapak/künye tarih ve süre; kurum adı büyük harf (v2.642)
+- **Kapak:** GÖREVLENDİRME TARİHİ · VERİLEN SÜRE (aç/kapat).
+- **Künye:** Görevlendirme tarihi · Verilen süre · Rapor tarihi (aç/kapat).
+- **Kurum:** kurum adı Türkçe büyük harf; mahkeme adı girdiğiniz gibi.
 
 ## İmza alanları tek tek açılıp kapatılabilir (v2.641)
 - **Alanlar:** Bilirkişi adı · Unvan · Sicil no · Uzmanlık alanı · Tarafsızlık beyanı · İmza satırı.

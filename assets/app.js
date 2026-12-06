@@ -190,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.641';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.641';
-import { HELP_HTML } from './help-content.js?v=2.641';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.641';
-import { COMMANDS, commandById } from './commands.js?v=2.641';
-import { createStorage } from './storage/index.js?v=2.641';
-import { createPlatform } from './platform/index.js?v=2.641';
-import { iconSvg } from './icons.js?v=2.641';
+} from './schema.js?v=2.642';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.642';
+import { HELP_HTML } from './help-content.js?v=2.642';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.642';
+import { COMMANDS, commandById } from './commands.js?v=2.642';
+import { createStorage } from './storage/index.js?v=2.642';
+import { createPlatform } from './platform/index.js?v=2.642';
+import { iconSvg } from './icons.js?v=2.642';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.641';
+const APP_VERSION = '2.642';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3359,6 +3359,13 @@ function reportTocLines(c) {
 }
 // KAPAK modeli (v2.433): üç çıktı aynı satırları basar. Yeni veri alanı yok;
 // künye alanları + bilirkişi kimliği kullanılır. Boş satır basılmaz.
+// v2.642 — Kurum profilinde kurum adı BÜYÜK HARF yazılır; mahkeme adı kullanıcı
+// girdiği gibi kalır. "Mahkeme" etiketi rapordaki metindir, adı kullanıcı verisidir.
+function displayCourt(c) {
+  const s = String((c && c.court) || '').trim();
+  if (!s) return '';
+  return c && c.reportType === 'kurum' ? s.toLocaleUpperCase('tr-TR') : s;
+}
 function reportCoverModel(c) {
   const spec = reportTypeSpec(c && c.reportType);
   const rows = [];
@@ -3375,6 +3382,10 @@ function reportCoverModel(c) {
   add('subject', spec.subject, c && c.subject);
   const aDate = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
   if (aDate) add('assignment', 'İLGİ', `${aDate} tarihli ${trLowerCase(spec.assignmentLabel || 'görevlendirme yazısı')}`);
+  // v2.642 — Kapakta ayrı başlıklar: görevlendirme tarihi ve verilen süre.
+  add('assignmentDate', 'GÖREVLENDİRME TARİHİ', aDate);
+  const aDur = String((c && c.assignmentDurationDays) || '').trim();
+  add('assignmentDuration', 'VERİLEN SÜRE', aDur ? `${aDur} gün` : '');
   add('inspectionDate', 'İNCELEME TARİHİ', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
   add('reportDate', 'RAPOR TARİHİ', c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : '');
   const expert = [];
@@ -3397,7 +3408,7 @@ function reportCoverModel(c) {
     expertKeys.push('expertField');
   }
   return {
-    court: String((c && c.court) || '').trim(),
+    court: displayCourt(c),
     heading: (spec && spec.heading) || 'BİLİRKİŞİ RAPORU',
     rows,
     rowKeys,
@@ -3416,7 +3427,7 @@ function reportIdentityParts(c) {
     const v = String(value == null ? '' : value).trim();
     if (v) out.push({ key, label, value: v });
   };
-  const court = String((c && c.court) || '').trim();
+  const court = displayCourt(c);
   const plaintiff = String(p.plaintiff || (c && c.plaintiff) || '').trim();
   const sameParty =
     !!court && !!plaintiff && court.toLocaleLowerCase('tr-TR') === plaintiff.toLocaleLowerCase('tr-TR');
@@ -3427,6 +3438,15 @@ function reportIdentityParts(c) {
   add('reportNo', 'RAPOR NO', reportNoFor(c));
   add('subject', (spec && spec.subject) || 'Konu', c && c.subject);
   add('date', (spec && spec.date) || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
+  // v2.642 — Künyede görevlendirme tarihi, verilen süre ve rapor tarihi.
+  add('assignmentDate', 'Görevlendirme tarihi', c && c.assignmentDate ? niceDate(c.assignmentDate) : '');
+  const aDur = String((c && c.assignmentDurationDays) || '').trim();
+  add('assignmentDuration', 'Verilen süre', aDur ? `${aDur} gün` : '');
+  add(
+    'reportDate',
+    'Rapor tarihi',
+    c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : ''
+  );
   // v2.479 — kurum profili: raporun sunulduğu kurum aynı zamanda talebi
   // yapan taraftır. Aynı adı iki satırda yazmak yerine tek satır + açıklama.
   if (!sameParty) add('plaintiff', roles.plaintiff || 'Taraf', plaintiff);
@@ -34005,6 +34025,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.642': {
+    title: 'Kapak ve künyede tarih/süre; kurum adı büyük harf',
+    body:
+      'Kapak ve künyeye “Görevlendirme tarihi”, “Verilen süre” ve (künyeye) “Rapor tarihi” eklendi. Her alan bölüm ayarlarından tek tek açılıp kapatılabilir; veri yoksa satır basılmaz. Kurum/kuruluş profilinde kurum adı artık BÜYÜK HARF yazılır; mahkeme adı girdiğiniz gibi kalır.'
+  },
   '2.641': {
     title: 'İmza alanları tek tek açılıp kapatılabilir',
     body:

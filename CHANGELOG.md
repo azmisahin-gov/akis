@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.641.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.642.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.642 — Kapak ve künyede tarih/süre; kurum adı büyük harf
+
+**KULLANICI NE GÖRECEK:** Kapak ve künyeye **Görevlendirme tarihi**, **Verilen süre** ve (künyeye) **Rapor tarihi** eklendi. Her alan bölüm ayarlarından tek tek açılıp kapatılabilir; veri yoksa satır basılmaz. **Kurum/kuruluş** profilinde kurum adı artık **BÜYÜK HARF** yazılır; mahkeme adı girdiğiniz gibi kalır.
+
+- **Kapak:** `GÖREVLENDİRME TARİHİ` ve `VERİLEN SÜRE` satırları; parça aç/kapat.
+- **Künye:** `Görevlendirme tarihi`, `Verilen süre`, `Rapor tarihi`; parça aç/kapat.
+- **Kurum:** `court` alanı `kurum` profilinde Türkçe büyük harfe çevrilir; “Mahkeme” etiketi rapordaki metindir, adı kullanıcı verisidir.
+- **Test:** birim 4021 → **4033**; üç çıktı ve parça sayıları güncellendi.
 
 ## v2.641 — İmza alanları tek tek açılıp kapatılabilir
 
