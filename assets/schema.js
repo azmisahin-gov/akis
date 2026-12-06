@@ -1027,10 +1027,12 @@ export const REPORT_COLUMN_LABELS = {
   },
   segments: {
     time: 'ZAMAN ARALIĞI',
-    speakerCode: 'KONUŞMACI KODU',
-    speakerLabel: 'KONUŞMACI ETİKETİ',
+    // v2.640 — Kısa başlıklar: "KONUŞMACI" üç sütunda yineleniyordu ve dar
+    // sütunda ortadan kırılıyordu. Anlam aynı; kullanıcı panelden değiştirebilir.
+    speakerCode: 'KOD',
+    speakerLabel: 'ETİKET',
     text: 'ÇÖZÜMLENEN KONUŞMA',
-    review: 'KONTROL DURUMU',
+    review: 'DURUM',
     obs: 'GÖZLEM'
   },
   speakers: {

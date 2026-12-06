@@ -190,21 +190,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.639';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.639';
-import { HELP_HTML } from './help-content.js?v=2.639';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.639';
-import { COMMANDS, commandById } from './commands.js?v=2.639';
-import { createStorage } from './storage/index.js?v=2.639';
-import { createPlatform } from './platform/index.js?v=2.639';
-import { iconSvg } from './icons.js?v=2.639';
+} from './schema.js?v=2.640';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.640';
+import { HELP_HTML } from './help-content.js?v=2.640';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.640';
+import { COMMANDS, commandById } from './commands.js?v=2.640';
+import { createStorage } from './storage/index.js?v=2.640';
+import { createPlatform } from './platform/index.js?v=2.640';
+import { iconSvg } from './icons.js?v=2.640';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.639';
+const APP_VERSION = '2.640';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -443,7 +443,8 @@ const REPORT_TEXT = {
   noSpeakerText: 'Konuşmacı etiketi girilmemiştir.',
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
-  segmentHeadersObs: ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
+  // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
+  segmentHeadersObs: ['ZAMAN ARALIĞI', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -19841,8 +19842,18 @@ function paperTable(t, opts = {}) {
   const timeSet = new Set(Array.isArray(t.timeCols) ? t.timeCols : []);
   const fitTime = timeSet.size > 0;
   const sum = widths ? widths.reduce((a, b) => a + (Number(b) || 1), 0) : 0;
+  // Zaman sütununun `<col>` genişliği VERİLMEZ: auto yerleşimde tarayıcı onu
+  // tam içerik kadar ölçer. Sabit düzende (dar ekran) yüzdeye döner.
+  const timePct =
+    widths && sum ? (widths.reduce((a, w, i) => a + (timeSet.has(i) ? Number(w) || 1 : 0), 0) / sum) * 100 : 0;
   const colgroup = widths
-    ? `<colgroup>${widths.map((w) => `<col style="width:${(((Number(w) || 1) / sum) * 100).toFixed(2)}%">`).join('')}</colgroup>`
+    ? `<colgroup>${widths
+        .map((w, i) =>
+          timeSet.has(i)
+            ? '<col class="time-col">'
+            : `<col style="width:${(((Number(w) || 1) / sum) * 100).toFixed(2)}%">`
+        )
+        .join('')}</colgroup>`
     : '';
   const body =
     t.rows && t.rows.length
@@ -19865,7 +19876,8 @@ function paperTable(t, opts = {}) {
   const head = t.headers
     .map((h, i) => `<th scope="col"${timeSet.has(i) ? ' class="nowrap"' : ''}>${esc(h)}</th>`)
     .join('');
-  return `<table class="${opts.cls || 'paper-table'}${fitTime ? ' fit-time' : ''}">${colgroup}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  const styleAttr = fitTime ? ` style="--time-col-w:${timePct.toFixed(2)}%"` : '';
+  return `<table class="${opts.cls || 'paper-table'}${fitTime ? ' fit-time' : ''}"${styleAttr}>${colgroup}<thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function setReportColumn(table, key, on) {
   const c = currentCase();
@@ -33949,6 +33961,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.640': {
+    title: 'Zaman sütunu tam metin kadar; kısa başlıklar',
+    body:
+      'Zaman sütununun sabit yüzdesi kaldırıldı; ekran önizlemesinde tarayıcı sütunu tam metin genişliğine daraltıyor. Deşifre tablosunun başlıkları kısaldı: “KOD”, “ETİKET”, “DURUM”. Böylece “ETİKET” sütunu daralmıyor ve başlıklar ortadan kırılmıyor. Başlıkları Rapor ayarları → sütun başlıkları panelinden yine değiştirebilirsiniz.'
+  },
   '2.639': {
     title: 'Zaman sütunu artık tam metin kadar',
     body:

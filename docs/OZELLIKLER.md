@@ -1,10 +1,15 @@
-# Özellikler (v2.639 — mevcut durum)
+# Özellikler (v2.640 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman sütunu tam metin kadar; kısa başlıklar (v2.640)
+- **Zaman sütunu:** sabit yüzde yok; ekran önizlemesinde tarayıcı içeriğe daraltır.
+- **Kısa başlıklar:** KOD · ETİKET · DURUM (eski: KONUŞMACI KODU · KONUŞMACI ETİKETİ · KONTROL DURUMU).
+- **Başlık düzenleme:** Rapor ayarları → sütun başlıkları panelinden değiştirilebilir.
 
 ## Zaman sütunu tam metin kadar (v2.639)
 - **Genişlik:** seçili yazı tipine göre metnin gerçek boyu; ekran önizlemesinde içeriğe tam daralır.
@@ -1588,8 +1593,7 @@ uzmanlık alanını gösterir.
 - **"Git" düğmeleri (v2.284):** perde/gömme işaretli bölüme giderken **Deşifre**
   sekmesine geçer, bölümü açar ve satıra odaklanır.
 - **Rapor sütunları: konuşmacı KODU ve ETİKETİ ayrı (v2.281):** kanıt tablosunda
-  `ZAMAN ARALIĞI · KONUŞMACI KODU · KONUŞMACI ETİKETİ · ÇÖZÜMLENEN KONUŞMA ·
-  KONTROL DURUMU · GÖZLEM`; konuşmacı tablolarında `KOD · ETİKET …`. "Rapor alanları"
+  `ZAMAN ARALIĞI · KOD · ETİKET · ÇÖZÜMLENEN KONUŞMA · DURUM · GÖZLEM`; konuşmacı tablolarında `KOD · ETİKET …`. "Rapor alanları"
   panelinde **9 grup** (konuşmacı tablosu · konuşmacı süreleri · kayıt konuşmacı
   tablosu dâhil); her sütun tek tek açılıp kapanır, üç çıktıda da geçerlidir.
 - **Ses gömme (embedding) benzerliği (v2.279):** konuşmacı doğrulama modeli

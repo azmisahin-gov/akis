@@ -3814,8 +3814,15 @@ body.report-full .report-edit-hint { display: none; }
 /* Auto yerleşimde sütunu İÇERİK genişliğine kilitle (fazla payı metne bırak). */
 #reportPreview .paper-table.fit-time td.nowrap,
 .report-paper .paper-table.fit-time td.nowrap { width: 1px; }
+/* Dar sütunlarda başlık ortadan kırılmasın: yatay dolgu azalır. */
+#reportPreview .paper-table.fit-time th,
+#reportPreview .paper-table.fit-time td,
+.report-paper .paper-table.fit-time th,
+.report-paper .paper-table.fit-time td { padding-left: 6px; padding-right: 6px; }
 @media screen and (max-width: 900px) {
   #reportPreview .paper-table.fit-time { table-layout: fixed; }
+  #reportPreview .paper-table.fit-time .time-col,
+  .report-paper .paper-table.fit-time .time-col { width: var(--time-col-w, 18%); }
   #reportPreview .paper-table.fit-time th.nowrap,
   #reportPreview .paper-table.fit-time td.nowrap,
   .report-paper .paper-table.fit-time th.nowrap,

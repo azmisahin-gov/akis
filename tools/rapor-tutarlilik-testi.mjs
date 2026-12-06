@@ -1054,9 +1054,14 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('kanıt: zaman korunur', 'ZAMAN ARALIĞI', H, U, D);
   checkShared('kanıt: metin korunur', 'ÇÖZÜMLENEN KONUŞMA', H, U, D);
-  check('kanıt: konuşmacı kodu kapalı (H)', !H.includes('KONUŞMACI KODU'));
-  check('kanıt: konuşmacı etiketi kapalı (H)', !H.includes('KONUŞMACI ETİKETİ'));
-  check('kanıt: kontrol sütunu kapalı (H)', !H.includes('KONTROL DURUMU'));
+  // v2.640 — Kısa başlıklar: KOD / ETİKET / DURUM. Yalnız KANIT TABLOSU
+  // başlıkları aranır; başka bölümlerdeki aynı sözcük yanlış sonuç vermesin.
+  const rawH = els.get('#reportPreview').innerHTML;
+  const segH =
+    (rawH.match(/<table class="paper-table[^"]*"[^>]*>[\s\S]*?<\/table>/g) || []).find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA')) || '';
+  check('kanıt: konuşmacı kodu kapalı (H)', !segH.includes('>KOD<'));
+  check('kanıt: konuşmacı etiketi kapalı (H)', !segH.includes('>ETİKET<'));
+  check('kanıt: kontrol sütunu kapalı (H)', !segH.includes('>DURUM<'));
   // 'GÖZLEM' başka bir başlıkta (…GÖZLEMLENMESİ…) geçebilir; tam satır aranır.
   check('kanıt: gözlem sütunu kapalı (H)', !/^\s*GÖZLEM\s*$/m.test(H));
 
@@ -2334,12 +2339,14 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // HTML: kanıt tablosunda <colgroup> yüzdeleri olmalı.
   setCase(c); renderReport();
   const rawHtml = els.get('#reportPreview').innerHTML;
-  const segTable = (rawHtml.match(/<table class="paper-table[^"]*">[\s\S]*?<\/table>/g) || []).find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
+  const segTable = (rawHtml.match(/<table class="paper-table[^"]*"[^>]*>[\s\S]*?<\/table>/g) || []).find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
   check('HTML tabloda colgroup var', !!segTable && /<colgroup>/.test(segTable));
+  // v2.640 — zaman sütunu `<col class="time-col">` (auto); diğer beş sütun yüzde taşır.
   const cols = [...(segTable || '').matchAll(/<col style="width:([0-9.]+)%">/g)].map((m) => Number(m[1]));
-  check('HTML sütun sayısı 6', cols.length === 6, String(cols.length));
-  check('HTML yüzdeler toplamı ~100', Math.abs(cols.reduce((a, b) => a + b, 0) - 100) < 0.5, String(cols.reduce((a, b) => a + b, 0)));
-  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 3, String(cols));
+  const timePct = Number(((segTable || '').match(/--time-col-w:([0-9.]+)%/) || [])[1] || 0);
+  check('HTML 5 sütun + zaman sütunu', cols.length === 5 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
+  check('HTML yüzdeler + zaman ~100', Math.abs(cols.reduce((a, b) => a + b, 0) + timePct - 100) < 1.5, String(cols.reduce((a, b) => a + b, 0) + timePct));
+  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 2, String(cols));
 
   // DOCX: kanıt tablosu genişlikleri 10206'ya oturur; metin sütunu en geniş.
   downloads.length = 0; setCase(c); await makeDocx();

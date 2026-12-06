@@ -6544,7 +6544,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const t = T.reportTableColumns(
     c,
     'segments',
-    ['ZAMAN ARALIĞI', 'KONUŞMACI KODU', 'KONUŞMACI ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'KONTROL DURUMU', 'GÖZLEM'],
+    ['ZAMAN ARALIĞI', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
     [['a', 'b', 'c', 'd', 'e', 'f']]
   );
   eq('başlık geçersiz kılınır', t.headers[3], 'KONUŞMA METNİ');

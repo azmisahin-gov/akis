@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.639.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.640.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.640 — Zaman sütunu tam metin kadar; kısa başlıklar
+
+**KULLANICI NE GÖRECEK:** Zaman sütununun sabit yüzdesi kaldırıldı; ekran önizlemesinde tarayıcı sütunu **tam metin genişliğine** daraltıyor. Deşifre tablosunun başlıkları kısaldı: **KOD**, **ETİKET**, **DURUM**. Böylece “ETİKET” sütunu daralmıyor ve başlıklar ortadan kırılmıyor. Başlıkları **Rapor ayarları → sütun başlıkları** panelinden yine değiştirebilirsiniz.
+
+- **Zaman sütunu:** `<col>` genişliği verilmez; `nowrap` + auto yerleşim içeriğe daraltır. Dar ekranda (≤900 px) yüzdeye döner ve sarar; kırpma yok.
+- **Kısa başlıklar:** `KONUŞMACI KODU → KOD`, `KONUŞMACI ETİKETİ → ETİKET`, `KONTROL DURUMU → DURUM`. `ZAMAN ARALIĞI`, `ÇÖZÜMLENEN KONUŞMA`, `GÖZLEM` aynı.
+- **Üç çıktı:** HTML/DOCX/UDF aynı başlıkları ve aynı genişlik modelini kullanır; veri değişmez.
+- **Test:** birim **4021**; üç çıktı ve sütun genişliği testleri güncellendi.
 
 ## v2.639 — Zaman sütunu tam metin kadar (v2.638 düzeltmesi)
 
