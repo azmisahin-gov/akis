@@ -252,19 +252,19 @@ export const OBS_DEFS = [
     key: 'music',
     label: 'müzik/ses efekti',
     short: 'müzik',
-    hint: 'Müzik veya ses efekti. Telefon zili bu işarete girmez; onun için "telefon zili" işaretini kullanın.'
+    hint: 'Müzik veya ses efekti. Telefon zili bu işarete girmez; onun için "telefon zili" işaretini kullanın.', reportHint: 'Müzik veya ses efekti. Telefon zili bu işarete girmez; zil ayrı "telefon zili" işaretiyle gösterilir.'
   },
   {
     key: 'phone',
     label: 'telefon görüşmesi',
     short: 'telefon',
-    hint: 'Ortamdaki kişi telefonla görüşüyor; karşı taraf duyuluyor veya duyulmuyor olabilir. Telefonun çalma/zil sesi için ayrı "telefon zili" işaretini kullanın.'
+    hint: 'Ortamdaki kişi telefonla görüşüyor; karşı taraf duyuluyor veya duyulmuyor olabilir. Telefonun çalma/zil sesi için ayrı "telefon zili" işaretini kullanın.', reportHint: 'Ortamdaki kişi telefonla görüşüyor; karşı taraf duyuluyor veya duyulmuyor olabilir. Telefonun çalma/zil sesi ayrı "telefon zili" işaretiyle gösterilir.'
   },
   {
     key: 'phoneRing',
     label: 'telefon zili / çalma sesi',
     short: 'zil sesi',
-    hint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme için "telefon görüşmesi", zil anında konuşma varsa ayrıca "üst üste konuşma" işaretini kullanın.'
+    hint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme için "telefon görüşmesi", zil anında konuşma varsa ayrıca "üst üste konuşma" işaretini kullanın.', reportHint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme "telefon görüşmesi" işaretiyle, zil anındaki konuşma ayrıca "üst üste konuşma" işaretiyle gösterilir.'
   },
   {
     key: 'noSpeech',

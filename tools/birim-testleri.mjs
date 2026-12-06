@@ -11223,5 +11223,15 @@ console.log('\n[259] Sade dil: terimler ve usul notu (v2.654)');
   eq('mükerrer sade açıklaması', b.tables[3].rows.some((r) => r[0] === 'Mükerrer kayıt'), true);
   eq('usul notu metni var', /ek rapor talep edebilir/.test(T.REPORT_TEXT.procedureNote), true);
 }
+console.log('\n[260] Raporda uygulama dili yok (v2.655)');
+{
+  const c = T.emptyCaseForTest({ id: 'plain655' });
+  const b = T.recordSectionDefs(c).notationKey;
+  const all = b.tables.flatMap((t) => t.rows.flat()).join(' | ');
+  eq('gösterim anahtarında GÖZLEM sütunu yok', /GÖZLEM sütunu/i.test(all), false);
+  eq('gösterim anahtarında Gözlem işaretle yok', /Gözlem işaretle/i.test(all), false);
+  eq('girişte GÖZLEM sütunu yok', /GÖZLEM sütunu/i.test(T.REPORT_TEXT.notationKeyIntro), false);
+  eq('girişte açıkken yok', /açıkken/i.test(T.REPORT_TEXT.notationKeyIntro), false);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

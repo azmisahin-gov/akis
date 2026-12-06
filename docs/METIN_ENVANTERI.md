@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.654 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.655 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -579,7 +579,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür. Teknik bir terim size yabancı gelirse önce bu bölümdeki “Teknik terimler” tablosuna bakın.
+> Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.
 
 **`emptyRecordNote`**
 

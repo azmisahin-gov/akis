@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.654.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.655.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.655 — Rapor metinlerinden uygulama dili temizlendi
+
+**KULLANICI NE GÖRECEK:** Kâğıt çıktıyı okuyan kişi artık uygulamanın iç işleyişine dair ifade görmez. **Deşifre gösterim anahtarı** girişindeki “yalnız GÖZLEM sütunu açıkken görünür” ifadesi kaldırıldı; yerine “gözlem işaretleri ilgili bölümün yanında yazılır” dendi. İşaret açıklamalarındaki **“Gözlem işaretle → …”** ve **“GÖZLEM sütunu”** gibi uygulama yönergeleri rapor metninden çıkarıldı; arayüz ipuçları korunuyor (rapor için ayrı `reportHint`).
+
+- **Rapor metni:** yalnız okurun gördüğü içerik; panel/sekme/düğme/sütun aç/kapat anlatılmaz.
+- **Arayüz:** ipuçları eskisi gibi kalır; tek kaynak bozulmaz.
+- **Test:** raporda “GÖZLEM sütunu / Gözlem işaretle / açıkken” yasak; birim 4082 → **4086**.
 
 ## v2.654 — Sade dil: teknik terimler sözlüğü + usul notu
 

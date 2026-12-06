@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.654';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.654';
-import { HELP_HTML } from './help-content.js?v=2.654';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.654';
-import { COMMANDS, commandById } from './commands.js?v=2.654';
-import { createStorage } from './storage/index.js?v=2.654';
-import { createPlatform } from './platform/index.js?v=2.654';
-import { iconSvg } from './icons.js?v=2.654';
+} from './schema.js?v=2.655';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.655';
+import { HELP_HTML } from './help-content.js?v=2.655';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.655';
+import { COMMANDS, commandById } from './commands.js?v=2.655';
+import { createStorage } from './storage/index.js?v=2.655';
+import { createPlatform } from './platform/index.js?v=2.655';
+import { iconSvg } from './icons.js?v=2.655';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.654';
+const APP_VERSION = '2.655';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -364,7 +364,7 @@ const REPORT_TEXT = {
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
-    'Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür. Teknik bir terim size yabancı gelirse önce bu bölümdeki “Teknik terimler” tablosuna bakın.',
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
@@ -657,7 +657,7 @@ const QUICK_TAG_DEFS = [
   // --- Anlaşılırlık (6) ---
   { text: '[duyulmuyor]', group: 'clarity', hint: 'Ses yok veya çok kısık; işitilmiyor. "Anlaşılmaz"dan farklıdır.' },
   { text: '[anlaşılmaz]', group: 'clarity', hint: 'Ses duyuluyor ama kelimeler seçilemiyor.' },
-  { text: '[şüpheli]', group: 'clarity', hint: 'Okuma şüpheli; dinleyip doğrulayın. (Belirsiz okuma ayrı bir DURUMDUR.)' },
+  { text: '[şüpheli]', group: 'clarity', hint: 'Okuma şüpheli; dinleyip doğrulayın. (Belirsiz okuma ayrı bir DURUMDUR.)', reportHint: 'Okuma şüpheli; kesin değildir. (Belirsiz okuma ayrı bir değerlendirmedir.)' },
   { text: '[tahmin]', group: 'clarity', hint: 'En iyi tahmin; kesin değil.' },
   { text: '[kesik]', group: 'clarity', hint: 'Kelime veya cümle yarım kaldı.' },
   { text: '[bozuk ses]', group: 'clarity', hint: 'Bozulma/artefakt; ses çözülemiyor.' },
@@ -667,13 +667,13 @@ const QUICK_TAG_DEFS = [
   { text: '[yankı]', group: 'environment', hint: 'Belirgin yankı veya oda akustiği.' },
   { text: '[kesinti]', group: 'environment', hint: 'Kayıtta kopma/kesinti; içeriğin bir bölümü eksik olabilir.' },
   { text: '[sessizlik]', group: 'environment', hint: 'Bu aralıkta konuşma yok; sessizlik.' },
-  { text: '[müzik/ses]', group: 'environment', hint: 'Müzik veya ses efekti; telefon zili için [telefon zili] kullanın.' },
-  { text: '[telefon zili]', group: 'environment', hint: 'Ortamda çalan telefon zili; konuşma değildir. Yalnız rapor GÖZLEM sütununda görünmesi yetiyorsa “Gözlem işaretle → zil sesi” kullanın.' },
+  { text: '[müzik/ses]', group: 'environment', hint: 'Müzik veya ses efekti; telefon zili için [telefon zili] kullanın.', reportHint: 'Müzik veya ses efekti. Telefon zili bu işarete girmez; zil ayrı [telefon zili] işaretiyle gösterilir.' },
+  { text: '[telefon zili]', group: 'environment', hint: 'Ortamda çalan telefon zili; konuşma değildir. Yalnız rapor GÖZLEM sütununda görünmesi yetiyorsa “Gözlem işaretle → zil sesi” kullanın.', reportHint: 'Ortamda çalan telefon zili; konuşma değildir. Arayan veya aranan bilinmez.' },
   { text: '[mikrofon teması]', group: 'environment', hint: 'Mikrofon teması/hışırtı; konuşmayı bozabilir.' },
   { text: '[rüzgar]', group: 'environment', hint: 'Rüzgar sesi.' },
   { text: '[trafik/araç]', group: 'environment', hint: 'Trafik/araç sesi.' },
   // --- Konuşma biçimi / konuşmacı (10) ---
-  { text: '[telefon]', group: 'speech', hint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse “Gözlem işaretle → telefon” daha doğrudur. Zil sesi için [telefon zili].' },
+  { text: '[telefon]', group: 'speech', hint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse “Gözlem işaretle → telefon” daha doğrudur. Zil sesi için [telefon zili].', reportHint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse ayrıca “telefon görüşmesi” gözlemi yazılır. Zil sesi ayrı [telefon zili] işaretiyle gösterilir.' },
   { text: '[uzaktan konuşma]', group: 'speech', hint: 'Konuşma çok uzaktan veya zayıf; net değil.' },
   { text: '[fısıltı]', group: 'speech', hint: 'Fısıltıyla konuşma.' },
   { text: '[bağırma]', group: 'speech', hint: 'Yüksek ses/bağırma.' },
@@ -23079,13 +23079,13 @@ function recordSectionDefs(c) {
           title: 'Metin işaretleri',
           columns: 'notationKey',
           headers: ['İŞARET', 'ANLAMI'],
-          rows: QUICK_TAG_DEFS.map((d) => [d.text, d.hint])
+          rows: QUICK_TAG_DEFS.map((d) => [d.text, d.reportHint || d.hint])
         },
         {
           title: 'Gözlem işaretleri',
           columns: 'notationKey',
           headers: ['İŞARET', 'ANLAMI'],
-          rows: OBS_DEFS.map((d) => [d.label, d.hint])
+          rows: OBS_DEFS.map((d) => [d.label, d.reportHint || d.hint])
         },
         {
           // v2.654 — Teknik terimlerin SADE açıklaması. Raporu okuyan herkes
@@ -34359,6 +34359,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.655': {
+    title: 'Rapor metinlerinden uygulama dili temizlendi',
+    body:
+      'Kâğıt çıktıyı okuyan kişi artık “GÖZLEM sütunu açıkken”, “Gözlem işaretle → …” gibi uygulama yönergelerini görmez. Gösterim anahtarı girişi ve işaret açıklamaları yalnız okurun anlayacağı dille yazıldı; arayüz ipuçları korunuyor.'
+  },
   '2.654': {
     title: 'Sade dil: teknik terimler sözlüğü + usul notu',
     body:

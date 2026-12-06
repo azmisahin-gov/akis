@@ -2254,7 +2254,7 @@ console.log('\n[2cm] Rapor netliği: süre tablosu + üç anahtar tablosu (v2.26
   check('süre tablosu ayrı bölüm', /function speakerDurationRows\(/.test(js) && /speakerDurations:\s*\(\)\s*=>/.test(js));
   check('ana tablo sade (süre/aralık taşımaz)', /^\s*g\.parts$/m.test(js));
   check('EK-5 üç tablo', /tables: \[/.test(js) && /Konuşmacı kodları/.test(js) && /Metin işaretleri/.test(js) && /Gözlem işaretleri/.test(js));
-  check('gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.hint\]\)/.test(js));
+  check('gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.reportHint \|\| d\.hint\]\)/.test(js));
   check('üç çıktı tables destekler', (js.match(/b\.kind === 'tables'/g) || []).length >= 3);
   check('okuma metninde kayıt satırı', (js.match(/materialSpeakerLine\(m\)/g) || []).length >= 5);
 }
@@ -2289,7 +2289,7 @@ console.log('\n[2cp] Yeni gözlem bayrakları tek kaynaktan (v2.272)');
   check('uygulama etiket kopyası taşımaz', !/yankı \/ oda akustiği/.test(js) && !/kesinti \/ kopukluk/.test(js));
   check('düğmeler OBS_DEFS ten üretilir', /const obsAllBtns = OBS_DEFS\.map\(/.test(js) && /function activeObsChipsHtml\(/.test(js));
   check('yardım listesi OBS_DEFS ten doldurulur', /el\.innerHTML = OBS_DEFS\.map\(\(d\) => `<b>/.test(js));
-  check('EK-5 gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.hint\]\)/.test(js));
+  check('EK-5 gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.reportHint \|\| d\.hint\]\)/.test(js));
   check('index.html sabit gözlem etiketi taşımaz', !/kesinti \/ kopukluk/.test(html) && !/oda akustiği/.test(html));
 }
 
@@ -2425,7 +2425,7 @@ console.log('\n[2cv] Yeni gözlem işaretleri (v2.314)');
   check('etiket: dil değişimi', /label: 'dil değişimi \(farklı dil\/lehçe\)'/.test(schema));
   check('gözlem düğmeleri OBS_DEFS ten', /OBS_DEFS\.map\(/.test(app));
   check('yardım listesi OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => `<b>/.test(app));
-  check('EK-5 gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.hint\]\)/.test(app));
+  check('EK-5 gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.reportHint \|\| d\.hint\]\)/.test(app));
   check('filtreler yeni anahtarları taşır', /notAudible/.test(app) && /foreignLanguage/.test(app));
   check('dar ekranda tek "Gözlem" paneli', /\.sd-obs-menu\s*\{/.test(layer));
   check('gözlem satırı kaldırıldı (tek panel)', !/OBS_PRIMARY_KEYS/.test(schema) && !/sd-obs-row/.test(app));

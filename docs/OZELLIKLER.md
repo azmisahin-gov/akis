@@ -1,10 +1,15 @@
-# Özellikler (v2.654 — mevcut durum)
+# Özellikler (v2.655 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Raporda uygulama dili temizliği (v2.655)
+- **Kaldırıldı:** “yalnız GÖZLEM sütunu açıkken”, “Gözlem işaretle → …”.
+- **Yerine:** okurun gördüğü, kâğıt çıktıya uygun açıklama.
+- **Arayüz:** ipuçları korunur; rapor için ayrı `reportHint`.
 
 ## Sade dil: teknik terimler ve usul notu (v2.654)
 - **Terimler:** deşifre, zaman kodu, konuşmacı etiketi, üst üste, mükerrer, SHA-256, metadata, dBFS, RMS, kanal, örnekleme, artefakt.
