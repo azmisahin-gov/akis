@@ -1,10 +1,16 @@
-# Özellikler (v2.655 — mevcut durum)
+# Özellikler (v2.656 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kişisel nitelik sütunları varsayılan kapalı (v2.656)
+- **Kapalı:** CİNSİYET · YAŞ ARALIĞI · ÖLÇÜLEN PERDE.
+- **Veri:** silinmez; “Rapor alanları”ndan açılır.
+- **Göç:** eski dosyada bir kez kapatılır; kullanıcı açarsa korunur.
+- **Sade dil:** sınırlılık, metadata, SHA-256, okuma metni, envanter tanımları.
 
 ## Raporda uygulama dili temizliği (v2.655)
 - **Kaldırıldı:** “yalnız GÖZLEM sütunu açıkken”, “Gözlem işaretle → …”.
