@@ -2049,7 +2049,8 @@ export const REPORT_SECTION_PARTS = {
     // (kayıt göçü); istenirse ayardan açılır.
     { key: 'scopeNote', label: 'Kapsam paragrafları', defaultOff: true },
     { key: 'text', label: 'Sınırlılık metni' },
-    { key: 'measured', label: 'Ölçülen sınırlılıklar' }
+    { key: 'measured', label: 'Ölçülen sınırlılıklar' },
+    { key: 'procedureNote', label: 'Raporun kullanımı ve ek rapor' }
   ],
   tech: [
     { key: 'intro', label: 'Giriş' },

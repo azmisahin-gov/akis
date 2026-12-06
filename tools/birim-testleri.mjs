@@ -5433,10 +5433,12 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const b = T.recordSectionDefs(c).notationKey;
   eq('EK-5 bulundu', !!b, true);
   eq('tables türü', b.kind, 'tables');
-  eq('üç tablo', b.tables.length, 3);
+  eq('dört tablo', b.tables.length, 4);
   eq('tablo 1 başlığı', b.tables[0].title, 'Konuşmacı kodları');
   eq('tablo 2 başlığı', b.tables[1].title, 'Metin işaretleri');
   eq('tablo 3 başlığı', b.tables[2].title, 'Gözlem işaretleri');
+  eq('tablo 4 başlığı', b.tables[3].title, 'Teknik terimler (sade açıklama)');
+  eq('teknik terim SHA-256', b.tables[3].rows.some((r) => r[0] === 'SHA-256'), true);
   eq('gözlem satırı sayısı = OBS_DEFS', b.tables[2].rows.length, __schemaMod.OBS_DEFS.length);
   eq('gözlem satırı etiketi', b.tables[2].rows[0][0], __schemaMod.OBS_DEFS[0].label);
   eq('gözlem satırı ipucu', b.tables[2].rows[0][1], __schemaMod.OBS_DEFS[0].hint);
@@ -10875,7 +10877,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['identity', 14],
     ['questions', 1],
     ['answers', 2],
-    ['limits', 4],
+    ['limits', 5],
     ['tech', 3],
     ['readingText', 2],
     ['handoverRecord', 4]
@@ -11210,6 +11212,16 @@ console.log('\n[258] Yöntem dili: otomatik çözümleme terimi (v2.652)');
   const R = T.REPORT_TEXT;
   eq('model hata metninde terim yok', /otomatik çözümleme/i.test(R.modelFailedNote || ''), false);
   eq('uyarı metninde terim yok', /otomatik çözümleme/i.test(R.warnModel || ''), false);
+}
+console.log('\n[259] Sade dil: terimler ve usul notu (v2.654)');
+{
+  const c = T.emptyCaseForTest({ id: 'plain654' });
+  eq('usul notu parçası açık', T.reportPartOn(c, 'limits', 'procedureNote'), true);
+  const b = T.recordSectionDefs(c).notationKey;
+  eq('dört tablo (terimler dahil)', b.tables.length, 4);
+  eq('dBFS sade açıklaması', b.tables[3].rows.some((r) => r[0] === 'dBFS'), true);
+  eq('mükerrer sade açıklaması', b.tables[3].rows.some((r) => r[0] === 'Mükerrer kayıt'), true);
+  eq('usul notu metni var', /ek rapor talep edebilir/.test(T.REPORT_TEXT.procedureNote), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.653';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.653';
-import { HELP_HTML } from './help-content.js?v=2.653';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.653';
-import { COMMANDS, commandById } from './commands.js?v=2.653';
-import { createStorage } from './storage/index.js?v=2.653';
-import { createPlatform } from './platform/index.js?v=2.653';
-import { iconSvg } from './icons.js?v=2.653';
+} from './schema.js?v=2.654';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.654';
+import { HELP_HTML } from './help-content.js?v=2.654';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.654';
+import { COMMANDS, commandById } from './commands.js?v=2.654';
+import { createStorage } from './storage/index.js?v=2.654';
+import { createPlatform } from './platform/index.js?v=2.654';
+import { iconSvg } from './icons.js?v=2.654';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.653';
+const APP_VERSION = '2.654';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -364,7 +364,7 @@ const REPORT_TEXT = {
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
-    'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür.',
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür. Teknik bir terim size yabancı gelirse önce bu bölümdeki “Teknik terimler” tablosuna bakın.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
@@ -454,7 +454,7 @@ const REPORT_TEXT = {
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
   segmentHeadersObs: ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
-    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir.',
+    'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
   originIntro:
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
@@ -547,7 +547,7 @@ Object.assign(REPORT_TEXT, {
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
   annexNoInventory: 'Teknik envanter kaydı yok.',
   techIntro:
-    'İncelemenin yürütüldüğü iş istasyonu, yazılım ve dinleme donanımı aşağıda tarafımca yapılan beyana göre gösterilmiştir. Boş alan rapora "—" olarak yazılır; uydurulmaz.',
+    'İncelemenin yürütüldüğü iş istasyonu, yazılım ve dinleme donanımı aşağıda tarafımca yapılan beyana göre gösterilmiştir. Boş alan rapora "—" olarak yazılır; uydurulmaz. Teknik terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündedir.',
   techNote: 'Teknik araçların adı ve sürümü yalnız fiilen kullanıldığı ölçüde yazılır; aracın dosyayı açabilmesi tek başına bilimsel doğrulama değildir.',
   techEmpty: 'Teknik ortam bilgisi girilmedi.',
   answersIntro:
@@ -556,6 +556,9 @@ Object.assign(REPORT_TEXT, {
     'Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.',
   limitsMeasuredPrefix: 'Ölçülen sınırlılıklar: ',
   noLimitations: 'İnceleme sırasında kayda geçirilmiş bir sınırlılık yoktur.',
+  // v2.654 — Bilirkişiyi ve tarafları koruyan usul bilgisi: ek/teknik rapor ve itiraz.
+  procedureNote:
+    'Bu rapor, incelemenin yöntemini, bulgularını ve sınırlarını sade dille açıklar. İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir; böyle bir talep hâlinde inceleme ayrıntılandırılarak ayrıca sunulabilir. Bir tespite itiraz edilirse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğunun açıkça belirtilmesi, itirazın sağlıklı değerlendirilmesine yardımcı olur.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
     'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki özetler, hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
@@ -573,7 +576,7 @@ Object.assign(REPORT_TEXT, {
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
   s5Intro:
-    'Her kayıt için sırasıyla: (a) kısa kayıt bilgisi, (b) o kayıtta konuşanların tablosu, (c) zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez.',
+    'Her kayıt için sırasıyla: (a) kısa kayıt bilgisi, (b) o kayıtta konuşanların tablosu, (c) zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; üst üste konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
   recordSpeakersHeading: 'Konuşmacılar (bu kayıt)',
   recordTranscriptHeading: 'Deşifre (zaman damgalı)',
   // v2.600 — Konuşmacı–metin zaman grafiği: monospace çubuk şerit (tablo değil).
@@ -23083,6 +23086,28 @@ function recordSectionDefs(c) {
           columns: 'notationKey',
           headers: ['İŞARET', 'ANLAMI'],
           rows: OBS_DEFS.map((d) => [d.label, d.hint])
+        },
+        {
+          // v2.654 — Teknik terimlerin SADE açıklaması. Raporu okuyan herkes
+          // (vatandaş, avukat, hâkim, kâtip) aynı şeyi anlasın diye tek yer.
+          title: 'Teknik terimler (sade açıklama)',
+          columns: 'notationKey',
+          headers: ['TERİM', 'SADE AÇIKLAMA'],
+          rows: [
+            ['Deşifre', 'Ses kaydında duyulan konuşmanın yazıya dökülmesi.'],
+            ['Zaman kodu', 'Kaydın başından itibaren geçen süre. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
+            ['Konuşmacı etiketi (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
+            ['Üst üste konuşma', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
+            ['Mükerrer kayıt', 'Aynı içeriği taşıyan ikinci kayıt. Bir kez incelenir; hangi kaydın esas alındığı envanterde gösterilir.'],
+            ['SHA-256', 'Dosyanın dijital parmak izi. Dosya değişirse bu değer de değişir; tek başına dosyanın özgünlüğünü kanıtlamaz.'],
+            ['Gömülü metadata', 'Dosyanın içine kaydedilmiş cihaz, tarih gibi bilgiler. Beyan değildir; dosya etiketidir.'],
+            ['dBFS', 'Ses düzeyinin tam ölçeğe göre desibel değeri. 0 dBFS en yüksek düzeydir; eksi değerler daha kısık sesi gösterir.'],
+            ['RMS', 'Sesin ortalama düzeyi. Tepe düzeyinden farklıdır; kısa süreli yüksek sesleri tek başına göstermez.'],
+            ['Kanal (sağ/sol)', 'Stereo kayıtta iki ses kanalı. Bir konuşmacı bir kanalda daha belirgin olabilir; bu kimlik tespiti değildir.'],
+            ['Örnekleme hızı', 'Sesin saniyede kaç kez örneklendiği. Yüksek değer daha ayrıntılı kayıt demektir.'],
+            ['Artefakt', 'Sıkıştırma veya bozulmadan kaynaklanan yapay ses/kusur.'],
+            ['Kalibre edilmiş dB SPL', 'Gerçek ortam ses basıncının özel cihazla ölçümü. Bu raporda yapılmamıştır; dBFS ile karıştırılmamalıdır.']
+          ]
         }
       ]
     },
@@ -25964,6 +25989,7 @@ function renderReport() {
               .map((l) => `<li>${esc(l)}</li>`)
               .join('')}</ul></div>`
           : '') +
+        (P('procedureNote') ? `<p class="paper-muted">${esc(REPORT_TEXT.procedureNote)}</p>` : '') +
         `</div>`
       );
     },
@@ -26825,7 +26851,8 @@ function docxXml(c) {
         (P('measured') && measLines.length
           ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
             measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
-          : '')
+          : '') +
+        (P('procedureNote') ? wP(REPORT_TEXT.procedureNote, { color: '6F8295', size: 17, keepLines: true }) : '')
       );
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
@@ -27829,6 +27856,7 @@ async function udfDocument(opts = {}) {
         el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
         for (const l of measLines) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
       }
+      if (P('procedureNote')) el.push(paragraph(REPORT_TEXT.procedureNote, { size: 9, italic: true, color: 'muted', after: 4 }));
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
@@ -34331,6 +34359,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.654': {
+    title: 'Sade dil: teknik terimler sözlüğü + usul notu',
+    body:
+      'Deşifre gösterim anahtarına “Teknik terimler (sade açıklama)” tablosu eklendi: deşifre, zaman kodu, konuşmacı etiketi, üst üste konuşma, mükerrer, SHA-256, metadata, dBFS, RMS, kanal, örnekleme hızı ve artefakt. Sınırlılıklara, daha ayrıntılı/teknik rapor talebi ve itirazın hangi tespite yönelik olduğunun belirtilmesi gerektiğini açıklayan usul notu eklendi.'
+  },
   '2.653': {
     title: 'Yöntem uçtan uca, sade dille',
     body:

@@ -3446,6 +3446,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const none = mk('');
   const HN = htmlText(none), UN = await udfText(none), DN = await docxText(none);
   checkShared('sınırlılık yok cümlesi', REPORT_TEXT.noLimitations, HN, UN, DN);
+  checkShared('usul notu (ek rapor/itiraz)', REPORT_TEXT.procedureNote, HN, UN, DN);
 
   const meas = S.normalizeCase({
     ...withMaterial({ hallucinationWarning: '' }),

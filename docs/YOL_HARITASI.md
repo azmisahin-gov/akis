@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.653.**
+yazılır. **Güncel sürüm: v2.654.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.654 Sade dil sözlüğü + usul notu** (2026-12-06):
+> Gösterim anahtarına teknik terimler; sınırlılıklara ek rapor/itiraz notu.
 
 > **v2.653 Yöntem uçtan uca** (2026-12-06):
 > Yedi paragraflık sade yöntem; üst üste konuşma, mükerrer, kontrol ve teslim; sonuç sürece atıf yapar.

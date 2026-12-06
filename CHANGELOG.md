@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.653.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.654.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.654 — Sade dil: teknik terimler sözlüğü + usul notu
+
+**KULLANICI NE GÖRECEK:** **Deşifre gösterim anahtarı** bölümüne **“Teknik terimler (sade açıklama)”** tablosu eklendi: deşifre, zaman kodu, konuşmacı etiketi, üst üste konuşma, mükerrer kayıt, SHA-256, gömülü metadata, dBFS, RMS, kanal, örnekleme hızı, artefakt ve kalibre dB SPL — her biri bir iki cümleyle, herkesin anlayacağı dille. Ses seviyesi ve teknik ortam girişleri bu tabloya yönlendirir. Bulgular girişine mükerrer/üst üste konuşma açıklaması eklendi.
+
+**Sınırlılıklara usul notu:** “Bu rapor … sade dille açıklar. Daha ayrıntılı teknik açıklama veya ek rapor talep edilebilir; itirazın hangi tespite ve gerekçeye yönelik olduğu açıkça belirtilmelidir.” Bu not bilirkişiyi ve tarafları korur; bölüm ayarlarından kapatılabilir.
+
+- **Yer:** Deşifre gösterim anahtarı (4. tablo); sınırlılıklar → “Raporun kullanımı ve ek rapor”.
+- **Üç çıktı:** HTML/DOCX/UDF aynı metni kullanır.
+- **Test:** birim 4075 → **4082**.
 
 ## v2.653 — Yöntem uçtan uca, sade dille; sonuç süreci özetler
 
