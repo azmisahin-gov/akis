@@ -11169,5 +11169,19 @@ console.log('\n[255] Yöntem alt parçaları (v2.649)');
   eq('yöntem kalır', T.methodPartsOrdered(off).some((p) => p.startsWith('İnceleme yöntemi:')), true);
   eq('teknik kalır', T.methodPartsOrdered(off).some((p) => p.startsWith('Teknik dayanak:')), true);
 }
+console.log('\n[256] Sütun genişliği (v2.650)');
+{
+  const S = __schemaMod;
+  const n = S.normalizeReportColumnWidths({ segments: { time: 12.5, text: 200, yok: 5 }, bilinmeyen: { a: 10 } });
+  eq('geçerli genişlik', n.segments.time, 12.5);
+  eq('aşırı genişlik atılır', 'text' in n.segments, false);
+  eq('bilinmeyen anahtar atılır', 'yok' in n.segments, false);
+  eq('bilinmeyen tablo atılır', 'bilinmeyen' in n, false);
+  const c = T.normalizeCaseForTest({ id: 'cw650', report: { columnWidths: { segments: { time: 10 } } } });
+  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [
+    ['00:00:00.000 – 00:00:06.000', 'S1', 'A', 'metin', 'Onaylı', '—']
+  ]);
+  eq('kullanıcı genişliği uygulanır', t.widths[0], 100);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

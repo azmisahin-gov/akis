@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.649.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.650.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.650 — Sütun genişliği elle ayarlanabilir
+
+**KULLANICI NE GÖRECEK:** Rapor → ⚙ → **Alanlar** → **Sütun başlıkları** panelinde her sütunun yanında **genişlik (%)** kutusu vardır. Boş bırakılan sütun otomatik genişler; 1–90 arası bir yüzde yazınca o sütun sabit pay alır. Her tablo için **Genişlikleri sıfırla** düğmesi vardır. Değişiklik üç çıktıya (HTML/DOCX/UDF) aynı oranla uygulanır; veri silinmez.
+
+- **Zaman sütunu:** kullanıcı genişliği verirse içerik uyarlaması yerine bu değer geçerlidir.
+- **Kayıt:** `report.columnWidths`; 1–100 dışı ve bilinmeyen anahtarlar atılır.
+- **Test:** birim 4057 → **4062**.
 
 ## v2.649 — Yöntem üç alt parça; bölüm esnekliği
 

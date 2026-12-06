@@ -111,6 +111,7 @@ import {
   REPORT_COLUMN_LOCKED,
   emptyReportColumns,
   normalizeReportColumns,
+  normalizeReportColumnWidths,
   normalizeReportTitles,
   normalizeReportBlocks,
   normalizeReportProfiles,
@@ -197,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.649';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.649';
-import { HELP_HTML } from './help-content.js?v=2.649';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.649';
-import { COMMANDS, commandById } from './commands.js?v=2.649';
-import { createStorage } from './storage/index.js?v=2.649';
-import { createPlatform } from './platform/index.js?v=2.649';
-import { iconSvg } from './icons.js?v=2.649';
+} from './schema.js?v=2.650';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.650';
+import { HELP_HTML } from './help-content.js?v=2.650';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.650';
+import { COMMANDS, commandById } from './commands.js?v=2.650';
+import { createStorage } from './storage/index.js?v=2.650';
+import { createPlatform } from './platform/index.js?v=2.650';
+import { iconSvg } from './icons.js?v=2.650';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.649';
+const APP_VERSION = '2.650';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19856,6 +19857,14 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // tipine göre içeriğe tam oturur; sabit model diğer tablolarda aynen kalır.
   const fontKey = (reportFormat(c) || {}).fontFamily || 'times';
   const model = REPORT_COLUMN_WEIGHTS[table] ? reportColumnWidthsFor(table, keys, rows, 1000, fontKey) : null;
+  // v2.650 — kullanıcı tanımlı genişlik (%) modele üstün gelir.
+  const userW = normalizeReportColumnWidths(c && c.report && c.report.columnWidths)[table] || {};
+  if (model) {
+    for (let i = 0; i < keys.length; i++) {
+      const n = Number(userW[keys[i]]);
+      if (Number.isFinite(n) && n >= 1) model[i] = Math.round(n * 10);
+    }
+  }
   const timeKey = REPORT_TIME_COLUMNS[table];
   const timeCols = timeKey ? idx.reduce((a, i, j) => (keys[i] === timeKey ? [...a, j] : a), []) : [];
   return {
@@ -19931,26 +19940,28 @@ function renderReportColumns(c) {
   const host = $('#reportColumnsFields');
   if (!host) return;
   const cols = normalizeReportColumns(c.report && c.report.columns);
+  const widths = normalizeReportColumnWidths(c.report && c.report.columnWidths);
   host.innerHTML =
     Object.keys(REPORT_COLUMN_TABLES)
       .map((table) => {
         const keys = REPORT_COLUMN_TABLES[table];
         const labels = REPORT_COLUMN_LABELS[table] || {};
         const on = keys.filter((k) => cols[table][k] !== false).length;
+        const tw = widths[table] || {};
         return (
-          `<div class="rcol-group"><div class="rcol-head"><b>${esc(REPORT_COLUMN_TABLE_LABELS[table] || table)}</b><span>${on}/${keys.length}</span></div>` +
+          `<div class="rcol-group"><div class="rcol-head"><b>${esc(REPORT_COLUMN_TABLE_LABELS[table] || table)}</b><span>${on}/${keys.length}</span><button type="button" class="mini-button rcol-reset" data-rcol-width-reset="${esc(table)}" title="Bu tablonun sütun genişliklerini otomatiğe döndür">Genişlikleri sıfırla</button></div>` +
           keys
             .map((k) => {
               const locked = reportColumnLocked(table, k);
               const on = locked || cols[table][k] !== false;
-              return `<label class="rcol-item${locked ? ' is-locked' : ''}"><input type="checkbox" data-rcol-table="${esc(table)}" data-rcol-key="${esc(k)}"${on ? ' checked' : ''}${locked ? ' disabled' : ''} title="${locked ? 'Kanıt için zorunlu; kapatılamaz.' : ''}"> <span>${esc(labels[k] || k)}</span><input class="rcol-label" type="text" maxlength="60" data-rcol-label-table="${esc(table)}" data-rcol-label-key="${esc(k)}" value="${esc((c.report && c.report.labels && c.report.labels[table] && c.report.labels[table][k]) || '')}" placeholder="Başlık" title="Sütun başlığını değiştir (boşsa varsayılan)"></label>`;
+              return `<label class="rcol-item${locked ? ' is-locked' : ''}"><input type="checkbox" data-rcol-table="${esc(table)}" data-rcol-key="${esc(k)}"${on ? ' checked' : ''}${locked ? ' disabled' : ''} title="${locked ? 'Kanıt için zorunlu; kapatılamaz.' : ''}"> <span>${esc(labels[k] || k)}</span><input class="rcol-label" type="text" maxlength="60" data-rcol-label-table="${esc(table)}" data-rcol-label-key="${esc(k)}" value="${esc((c.report && c.report.labels && c.report.labels[table] && c.report.labels[table][k]) || '')}" placeholder="Başlık" title="Sütun başlığını değiştir (boşsa varsayılan)"><input class="rcol-width" type="number" min="1" max="90" step="1" data-rcol-width-table="${esc(table)}" data-rcol-width-key="${esc(k)}" value="${tw[k] != null ? esc(String(tw[k])) : ''}" placeholder="otomatik" title="Sütun genişliği (%) — boşsa otomatik"></label>`;
             })
             .join('') +
           `</div>`
         );
       })
       .join('') +
-    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada yalnız <b>sütun başlıklarını</b> değiştirebilirsiniz. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
+    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada <b>sütun başlıklarını</b> ve <b>genişliklerini (%)</b> değiştirebilirsiniz; boş genişlik otomatiktir. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
 }
 
 // ---- Rapor çalışma modu (v2.228) -----------------------------------------
@@ -32834,6 +32845,25 @@ $('#reportSections')?.addEventListener('dragend', () => {
 });
 // Tablo sütunları (v2.235): kapat/aç → üç çıktıda da yansır.
 $('#reportColumnsFields')?.addEventListener('change', (e) => {
+  const w = e.target.closest('[data-rcol-width-key]');
+  if (w) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    const widths = normalizeReportColumnWidths(c.report.columnWidths);
+    const t = w.dataset.rcolWidthTable;
+    const k = w.dataset.rcolWidthKey;
+    if (!widths[t]) widths[t] = {};
+    const v = String(w.value || '').trim();
+    const n = Number(v);
+    if (v && Number.isFinite(n) && n >= 1 && n <= 100) widths[t][k] = Math.round(n * 10) / 10;
+    else delete widths[t][k];
+    if (!Object.keys(widths[t]).length) delete widths[t];
+    c.report.columnWidths = normalizeReportColumnWidths(widths);
+    persist();
+    renderReport();
+    return;
+  }
   const lab = e.target.closest('[data-rcol-label-key]');
   if (lab) {
     const c = currentCase();
@@ -32852,6 +32882,19 @@ $('#reportColumnsFields')?.addEventListener('change', (e) => {
   const cb = e.target.closest('[data-rcol-key]');
   if (!cb) return;
   setReportColumn(cb.dataset.rcolTable, cb.dataset.rcolKey, cb.checked);
+});
+// v2.650 — sütun genişliklerini sıfırla.
+$('#reportColumnsFields')?.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-rcol-width-reset]');
+  if (!btn) return;
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  const widths = normalizeReportColumnWidths(c.report.columnWidths);
+  delete widths[btn.dataset.rcolWidthReset];
+  c.report.columnWidths = normalizeReportColumnWidths(widths);
+  persist();
+  renderReport();
 });
 // Rapor revizyonu (v2.227) — kaydet / geri yükle / sil.
 $('#reportRevisions')?.addEventListener('click', (e) => {
@@ -34262,6 +34305,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.650': {
+    title: 'Sütun genişliği elle ayarlanabilir',
+    body:
+      'Rapor ayarları → Alanlar → Sütun başlıkları panelinde her sütunun genişliğini yüzde olarak yazabilirsiniz. Boş bırakılan sütun otomatik genişler; “Genişlikleri sıfırla” otomatiğe döndürür. Değişiklik üç çıktıya aynı oranla uygulanır.'
+  },
   '2.649': {
     title: 'Yöntem üç alt parça',
     body:
