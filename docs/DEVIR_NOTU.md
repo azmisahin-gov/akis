@@ -1,10 +1,10 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.625 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.626 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
-> **v2.625 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
+> **v2.626 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.625):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede. **v2.624:** rapor önizlemesinde yakınlaştırma (%75–%200; − / % / + / Sıfırla; klavye + / − / 0); yalnız ekran, yazdırma ve üç çıktı değişmez. **v2.625:** üst yazıda da yakınlaştırma; tercih iki belgede ortak; çubuk etkin belgeye bağlı (üst yazıda Sürekli/Sayfalı, Sığdır ve gezinme gizli; sayfa sayısı üst yazıya ait).
-> **Test (son):** **3970 birim + 597 şema**; akış **176/176**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
+> **SON DURUM (v2.626):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede. **v2.624:** rapor önizlemesinde yakınlaştırma (%75–%200; − / % / + / Sıfırla; klavye + / − / 0); yalnız ekran, yazdırma ve üç çıktı değişmez. **v2.625:** üst yazıda da yakınlaştırma; tercih iki belgede ortak; çubuk etkin belgeye bağlı (üst yazıda rapora özgü kontroller gizli; sayfa sayısı üst yazıya ait). **v2.626:** gerçek yakınlaştırma — kâğıt büyür, satır sonları/sayfa düzeni değişmez, %100 üstünde yatay kaydırılır; “Sığdır” kaldırıldı; çubukta “← yatay kaydırın →” ipucu.
+> **Test (son):** **3972 birim + 597 şema**; akış **181/181**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
 > **Güvenli kopya:** `v2/625` = `main` = `9180276` (yayınlandı).
 >
@@ -28,10 +28,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.625** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **3970 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **176/176**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` = `9180276`; güvenli kopya `v2/625` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.625** (doğrulandı) |
+| Sürüm | **v2.626** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **3972 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **181/181**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `origin/main` = `63e036f`; güvenli kopya `v2/625` = `9180276`; **v2.626 yerel** (yayın bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.625**; yerel **2.626** yayın bekliyor |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -249,6 +249,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.623 | Belge yapısı | Üst yazı → EK-1 → EK-2…; “Rapora al” |
 | v2.624 | Önizleme yakınlaştırma | − / % / + / Sıfırla; %75–%200; yalnız ekran |
 | v2.625 | Üst yazıda da yakınlaştırma | Ortak zoom; çubuk etkin belgeye bağlı |
+| v2.626 | Gerçek yakınlaştırma | Kâğıt büyür, düzen sabit, yatay kaydırılır; “Sığdır” kaldırıldı |
 
 Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygulama günlüğü).
 
@@ -338,7 +339,7 @@ kabuk/gezinme, formlar, dar ekran, tablo başlıkları, katmanlar, geri bildirim
 erişilebilirlik, performans/CSS borcu, UI regresyon kapısı (96 hücre, 0 bulgu),
 durum modeli, bilgi mimarisi, görev akışı, mobil yerleşim, gezinme kabuğu, PWA,
 oynatma/dinleme, rapor çıktıları ve parça turu tamamlandı.
-`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 176/176. **v2.624–v2.625:** rapor ve üst yazı önizlemesinde yakınlaştırma (ekran; çıktı değişmez).
+`akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0; akış testi 181/181. **v2.624–v2.626:** rapor ve üst yazı önizlemesinde yakınlaştırma (ekran; çıktı değişmez); v2.626’da gerçek zoom (kâğıt büyür, yatay kaydırılır).
 **Tauri ertelendi**; bu turda masaüstü çalışması yapılmaz. Ayrıntı ve kabul
 ölçütleri `docs/SAYFA_DUZENI_PLANI.md` §7; sürüm geçmişi `CHANGELOG.md` ve
 `docs/YOL_HARITASI.md` dosyalarındadır.

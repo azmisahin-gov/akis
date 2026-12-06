@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.625
+# Yeni Oturum Talimatı — v2.626
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-06):** v2.517–v2.625 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) ve üst yazıda da yakınlaştırma (v2.625) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-06):** v2.517–v2.626 tamamlandı. Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) üst yazıda da yakınlaştırma (v2.625) ve gerçek yakınlaştırma (v2.626) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti (v2.596–v2.623):** Deşifrede canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (PNG; HTML/DOCX/UDF aynı, UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; detay odağı (⤢/Esc); konuşmacı şeridinde tıkla/sürükle; kaydırınca liste/detay/şerit/süre **anlık senkron**; S1/S2 etiketi ilk bölüme. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,7 +28,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **3970 birim + 597 şema** yeşil; akış **176/176**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.625**.
+Beklenen: **3972 birim + 597 şema** yeşil; akış **181/181**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.626**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
@@ -48,7 +48,7 @@ Beklenen: **3970 birim + 597 şema** yeşil; akış **176/176**; `akis-denetimi 
 - Commit mesajları **Türkçe**; push sonrası **canlı `version.json`** doğrulanır.
 - Kullanıcı onayı olmadan görünür tasarımda büyük yön değişikliği yapılmaz.
 
-## 5. v2.520–v2.625’te kapanan işler
+## 5. v2.520–v2.626’te kapanan işler
 
 - **Görev akışı:** süreç “ŞİMDİ” kartı `nextStep`ten; rapor kapısında tek birincil eylem.
 - **Kart kaldırıldı (v2.521):** sayfa başlıklarındaki “SIRADAKİ ADIM” kartı yok.
@@ -108,6 +108,7 @@ Beklenen: **3970 birim + 597 şema** yeşil; akış **176/176**; `akis-denetimi 
 - **Belge yapısı (v2.623):** Üst yazı → EK-1 → EK-2… tek pencerede; “Rapora al”.
 - **Önizleme yakınlaştırma (v2.624):** − / % / + / Sıfırla (%75–%200); klavye + / − / 0; yalnız ekran, yazdırma ve üç çıktı değişmez.
 - **Üst yazıda da yakınlaştırma (v2.625):** ortak tercih; çubuk etkin belgeye bağlı (üst yazıda rapora özgü kontroller gizli, sayfa sayısı üst yazıya ait).
+- **Gerçek yakınlaştırma (v2.626):** kâğıt büyür, satır sonları/sayfa düzeni değişmez, %100 üstünde yatay kaydırılır; “Sığdır” kaldırıldı; “← yatay kaydırın →” ipucu.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 84 kontrol.
 
 ## 6. Bitmiş sayılma ölçütü

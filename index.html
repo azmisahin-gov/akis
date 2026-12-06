@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.625'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.626'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.625">
-  <link rel="stylesheet" href="assets/app.css?v=2.625">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.626">
+  <link rel="stylesheet" href="assets/app.css?v=2.626">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.625">
+  <link rel="stylesheet" href="assets/shell.css?v=2.626">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.625">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.626">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.625"></script>
+  <script type="module" src="assets/app.js?v=2.626"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -396,19 +396,19 @@
           </aside>
           
           <div class="report-stage">
-            <p class="report-mobile-note">Ekran önizlemesi (yaklaşık sayfa) · Sığdır açıkken yatay kaydırma gerekmez.</p>
+            <p class="report-mobile-note">Ekran önizlemesi · yakınlaştırınca kâğıt büyür; yatay kaydırarak okuyun.</p>
             <div class="report-preview-bar" role="group" aria-label="Rapor önizleme görünümü">
               <span class="report-preview-label">Önizleme</span>
               <div class="report-view-toggle" role="group" aria-label="Sayfa görünümü">
                 <button type="button" class="report-view-btn" data-report-view="continuous" aria-pressed="true" title="Sürekli kaydırma (normal belge)">Sürekli</button>
                 <button type="button" class="report-view-btn" data-report-view="single" aria-pressed="false" title="Tek A4 sayfası; ‹ › ile gezin">Sayfalı</button>
               </div>
-              <label class="report-fit-toggle" title="Kâğıdı görünür genişliğe sığdırır. Kapatınca gerçek genişlik; dar ekranda yatay kaydırma gerekir."><input type="checkbox" id="reportFitToggle2"> <span>Sığdır</span></label>
               <span class="report-zoom" role="group" aria-label="Önizleme yakınlaştırma">
                 <button type="button" class="report-pg-btn" id="reportZoomOut" aria-label="Uzaklaştır" title="Uzaklaştır (−)">−</button>
                 <span class="report-zoom-value" id="reportZoomLabel" role="status">100%</span>
                 <button type="button" class="report-pg-btn" id="reportZoomIn" aria-label="Yakınlaştır" title="Yakınlaştır (+)">+</button>
                 <button type="button" class="report-zoom-reset" id="reportZoomReset" aria-label="Yakınlaştırmayı sıfırla" title="Yakınlaştırmayı %100’e döndür (0)">Sıfırla</button>
+                <span class="report-zoom-hint" id="reportZoomHint" hidden>← yatay kaydırın →</span>
               </span>
               <span class="report-preview-nav" id="reportPreviewNav" hidden>
                 <button type="button" class="report-pg-btn" id="reportPagePrev2" aria-label="Önceki sayfa" title="Önceki sayfa (PageUp)">‹</button>
@@ -451,8 +451,7 @@
                 <details class="report-tech-box" id="reportFormatBox" open><summary>Rapor biçimi · sayfa · font · punto</summary><div id="reportFormatFields"></div></details>
                 <details class="report-tech-box" id="reportViewBox" open><summary>Görünüm · sayfa · sürekli</summary>
                   <label class="report-toggle" title="A4 sayfa sınırlarını ekranda gösterir. Kesin sayfa kırılması yazdırma/PDF sırasında oluşur."><input type="checkbox" id="reportPageViewToggle"> <span>Sayfalı önizleme (A4)</span></label>
-                  <label class="report-toggle" title="Tek bir A4 sayfası ekrana sığacak şekilde kâğıdı küçültür (okumak için kapatın)."><input type="checkbox" id="reportFitToggle"> <span>Sayfaya sığdır</span></label>
-                  <label class="report-toggle" title="Sürekli kaydırma (normal belge gibi). Kapatınca tek-sayfa A4 görünümü ve 'Sayfaya sığdır' açılır."><input type="checkbox" id="reportContinuousToggle"> <span>Sürekli</span></label>
+                  <label class="report-toggle" title="Sürekli kaydırma (normal belge gibi). Kapatınca tek-sayfa A4 görünümü açılır."><input type="checkbox" id="reportContinuousToggle"> <span>Sürekli</span></label>
                   <div class="report-page-nav" id="reportPageNav" hidden><button type="button" class="report-pg-btn" id="reportPagePrev" aria-label="Önceki sayfa" title="Önceki sayfa (PageUp)">‹</button><span class="report-pg-label" id="reportPageLabel">Sayfa 1 / 1</span><button type="button" class="report-pg-btn" id="reportPageNext" aria-label="Sonraki sayfa" title="Sonraki sayfa (PageDown)">›</button></div>
                   <span class="report-pagecount" id="reportPageCount"></span>
                 </details>

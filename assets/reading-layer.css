@@ -3433,7 +3433,6 @@ input::placeholder, textarea::placeholder {
   padding: 2px 8px; min-height: 24px; font-size: var(--fs-2xs); cursor: pointer;
 }
 .report-view-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
-.report-fit-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
 .report-preview-nav { display: inline-flex; align-items: center; gap: 4px; }
 .report-preview-nav[hidden] { display: none; }
 /* v2.624 — Önizleme yakınlaştırma: kâğıt CSS `zoom` ile büyür; genişlik
@@ -3449,9 +3448,10 @@ input::placeholder, textarea::placeholder {
   font-size: var(--fs-2xs); cursor: pointer;
 }
 .report-zoom-reset:disabled { opacity: 0.45; cursor: default; }
+.report-zoom-hint { font-size: var(--fs-2xs); color: var(--ink-3); white-space: nowrap; }
+.report-zoom-hint[hidden] { display: none; }
 /* v2.625 — Üst yazıda rapora özgü kontroller gizlenir (çubuk etkin belgeye bağlı). */
-.report-view-toggle[hidden],
-.report-fit-toggle[hidden] { display: none; }
+.report-view-toggle[hidden] { display: none; }
 #reportPreview { zoom: var(--report-zoom, 1); }
 /* v2.625 — Üst yazı aynı zoom'u paylaşır; belge ve biçim ayrı kalır. */
 #letterPreview { zoom: var(--report-zoom, 1); }
@@ -4497,7 +4497,8 @@ body.sd-menu-open .storage-banner { z-index: 0; }
 }
 .report-doc-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 #view-report[data-doc="letter"] .report-stage-bar { display: none; }
-.letter-window { padding: 0 0 12px; width: 100%; max-width: 920px; margin-inline: auto; }
+/* v2.626 — Kâğıt yakınlaştırılınca pencereyi aşar; YATAY kaydırılır (kırpılmaz). */
+.letter-window { padding: 0 0 12px; width: 100%; max-width: 920px; margin-inline: auto; overflow-x: auto; overflow-y: hidden; }
 .letter-paper { min-height: 320px; }
 /* v2.387 — A4 oranı: yükseklik JS'ten `--letter-page-h` ile gelir. */
 #view-report[data-doc="letter"] .letter-paper { min-height: var(--letter-page-h, 0); }
@@ -6066,11 +6067,6 @@ input[type="radio"] {
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
   }
-  /* v2.620 — Rapor kâğıdı artık görünür genişliğe sığar; 680 px min-width
-     yatay kaydırma zorunluluğu doğuruyordu. "Sığdır" kapatılırsa gerçek
-     genişlik (900 px) ve yatay kaydırma yine mümkündür. Üst yazı kâğıdı
-     kendi min-width'ini korur (ayrı belge). */
-  #letterPreview { min-width: 680px; }
 }
 
 /* ============================================================================

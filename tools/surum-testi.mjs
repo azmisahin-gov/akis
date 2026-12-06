@@ -396,7 +396,6 @@ const REQUIRED_IDS = [
   ['durum çubuğu bölüm sayacı', 'sbSegmentsWrap'],
   ['bölüm düzenleyici', 'reportSectionEditor'],
   ['bölüm düzenleyici alanları', 'reportSectionEditorFields'],
-  ['sayfaya sığdır anahtarı', 'reportFitToggle'],
   ['sayfa penceresi', 'reportPageWindow'],
   ['sayfa gezinme', 'reportPageNav'],
   ['sürekli mod anahtarı', 'reportContinuousToggle'],

@@ -151,7 +151,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -4916,29 +4916,25 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq("'0' → tek-sayfa (false)", T.reportContinuousPref(), false);
   T.store.setItem('akis.reportContinuous', '1');
   eq("'1' → sürekli (true)", T.reportContinuousPref(), true);
-  // v2.620 — Kaynak sözleşmesi: applyReportFit sürekli modda DA genişliğe sığdırır
-  // (dar ekranda 900 px kâğıt yatay taşmasın).
+  // v2.626 — Kaynak sözleşmesi: kâğıt %100'de sahaya sığar; zoom kâğıdı
+  // BÜYÜTÜR (yerel genişlik zoom'a bölünmez).
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq(
-    'applyReportFit sürekli modda da genişliğe sığdırır',
-    /const fit = reportFitPref\(\)/.test(src) && /reportFitWidthByStage\(availW/.test(src),
-    true
-  );
+  eq('applyReportFit sahaya sığdırır', /reportFitWidthByStage\(availW/.test(src), true);
+  eq('rapor kâğıdı gerçek zoom (genişlik sabit)', /paper\.style\.width = baseW \+ 'px'/.test(src), true);
 }
 
-// [99] v2.247 — "Sayfaya sığdır" düğmesi gerçekten aç/kapa olmalı.
+// [99] v2.626 — "Sayfaya sığdır" kaldırıldı; gerçek yakınlaştırma.
 {
-  console.log('[99] Sayfaya sığdır düğmesi (v2.247)');
-  eq('reportFitPref tanımlı', typeof T.reportFitPref, 'function');
-  T.store.removeItem('akis.reportFit');
-  eq('sığdır varsayılan AÇIK', T.reportFitPref(), true);
-  T.store.setItem('akis.reportFit', '0');
-  eq("'0' → kapalı", T.reportFitPref(), false);
-  T.store.setItem('akis.reportFit', '1');
-  eq("'1' → açık", T.reportFitPref(), true);
+  console.log('[99] Sığdır kaldırıldı + gerçek zoom (v2.626)');
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  // applyReportPageView artık her çizimde zorla sığdırma AÇMAZ (düğme ölüydü).
-  eq('zorla setReportFit(true) kaldırıldı', /if \(!reportFitPref\(\)\) \{\s*setReportFit\(true\)/.test(src), false);
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('reportFitPref kaldırıldı', /function reportFitPref/.test(src), false);
+  eq('setReportFit kaldırıldı', /function setReportFit/.test(src), false);
+  eq('sığdır anahtarı HTML’de yok', /reportFitToggle/.test(html), false);
+  eq('üst yazı gerçek zoom (genişlik sabit)', /paper\.style\.width = letterBaseWidth\(\) \+ 'px'/.test(src), true);
+  eq('üst yazı penceresi yatay kaydırır', /\.letter-window\s*\{[^}]*overflow-x:\s*auto/.test(css), true);
+  eq('rapor penceresi yatay kaydırır', /\.report-page-window\s*\{[^}]*overflow-x:\s*auto/.test(css), true);
 }
 
 // [100] v2.248 — Video konteynerleri: yalnız ses çözülür (sınıflandırma).

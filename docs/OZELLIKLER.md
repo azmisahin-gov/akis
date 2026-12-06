@@ -1,4 +1,4 @@
-# Özellikler (v2.625 — mevcut durum)
+# Özellikler (v2.626 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,16 +10,24 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Gerçek yakınlaştırma (v2.626)
+- **Kâğıt büyür:** − / % / + / Sıfırla (%75–%200); satır sonları ve sayfa düzeni değişmez.
+- **%100 ekrana sığar; üstü yatay kaydırılır:** rapor ve üst yazı pencereleri kaydırır (kırpma yok).
+- **Sığdır kaldırıldı:** etkisizdi ve yakınlaştırmayla karışıyordu.
+- **İpucu:** %100 üstünde “← yatay kaydırın →”.
+- **Üst yazı:** ortak tercih; dar ekranda 680 px tabanı korunur.
+- **Yalnız ekran:** metin, üç çıktı ve yazdırma değişmez.
+
 ## Üst yazıda da yakınlaştırma (v2.625)
 - **Ortak zoom:** − / % / + / Sıfırla rapor ve üst yazıda aynı tercihi kullanır (%75–%200).
 - **Etkin belge:** üst yazıda Sürekli/Sayfalı, Sığdır ve sayfa gezinme gizlenir; çubuk üst yazının sayfa sayısını gösterir.
 - **Ayrı belge, ortak motor:** üst yazı kendi 12 pt/15 mm biçimini ve `@page`'ini korur.
-- **Dar ekran:** üst yazı 680 px tabanını korur, kendi kabında kaydırılır; zoom metni büyütür.
+- **Dar ekran:** üst yazı 680 px tabanını korur, kendi kabında kaydırılır (v2.626: kâğıt da büyür).
 - **Yazdırma:** iki kâğıtta da zoom ve ekran genişliği sıfırlanır.
 
 ## Rapor önizlemesinde yakınlaştırma (v2.624)
 - **Düğmeler:** önizleme çubuğunda − / % / + / Sıfırla; %75–%200 arası adımlar.
-- **Davranış:** yazı büyür, satırlar yeniden sarılır, sayfa sayısı güncellenir; kâğıt görünür genişliğe sığar.
+- **Davranış (v2.626’da gerçek zoom’a çevrildi):** o sürümde yazı büyürken satırlar yeniden sarılıyordu.
 - **Yalnız ekran:** rapor metni ve HTML/DOCX/UDF çıktısı değişmez; yazdırmada zoom sıfırlanır.
 - **Klavye:** + / − / 0 (giriş alanı dışında).
 - **Saklama:** tercih aygıtta (`akis.reportZoom`), dava verisine yazılmaz.

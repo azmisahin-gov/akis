@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.625.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.626.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.626 — Gerçek yakınlaştırma: kâğıt büyür, yatay kaydırılır
+
+**KULLANICI NE GÖRECEK:** Rapor ve üst yazı önizlemesinde **− / % / + / Sıfırla** artık kâğıdı **gerçekten büyütür**: satır sonları ve sayfa düzeni **değişmez**; kâğıt %100’de ekrana sığar, %125 ve üstünde pencereyi aşar ve **yatay kaydırılır** (PDF okuyucu gibi). %75’te küçülür. **“Sayfaya sığdır / Sığdır” anahtarı kaldırıldı**; etkisizdi ve yakınlaştırmayla karışıyordu. Çubukta %100 üstünde **“← yatay kaydırın →”** ipucu görünür. Üst yazıda zoom ortaktır; dar ekranda 680 px tabanı korunur.
+
+- **Önceki davranış (v2.624–v2.625):** zoom genişliğe sığdırıp metni yeniden sarıyordu; tek sayfalık üst yazıda “sayfaya sığdır” gibi görünüyordu.
+- **Sayfa matematiği:** yerel sayfa yüksekliği `rect.width / zoom` ile hesaplanır (iki belgede aynı); sayfa sayısı zoom’la değişmez.
+- **Kaydırma:** rapor ve üst yazı pencereleri yatayda kaydırır (`overflow-x:auto`); kırpma yok.
+- **Yazdırma:** zoom ve ekran genişliği yazdırmaya geçmez.
+- **Test:** birim 3970 → **3972**, akış 176 → **181**.
 
 ## v2.625 — Üst yazıda da yakınlaştırma, çubuk etkin belgeye bağlı
 
