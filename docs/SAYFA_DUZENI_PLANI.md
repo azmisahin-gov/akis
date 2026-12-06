@@ -182,6 +182,9 @@ ray daralır, “çalışma” ile “rehber” ayrılır.
 - Mevcut yapı korunur; araç çubuğu “Belge”, “Kontrol”, “Çıktı” gruplarına ayrılır.
 - Üst yazı ayrı belge sekmesi olarak kalır.
 
+> Ayrıntılı değerlendirme, ölçülen sorunlar ve aşamalı sadeleştirme planı:
+> [`RAPOR_EKRANI_DEGERLENDIRME.md`](RAPOR_EKRANI_DEGERLENDIRME.md).
+
 ---
 
 ## 4. Tek ev matrisi (uygulama sırası)

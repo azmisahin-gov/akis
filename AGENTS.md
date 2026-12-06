@@ -134,6 +134,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Web UI sağlamlaştırma planı (Tauri ertelendi) | `docs/SAYFA_DUZENI_PLANI.md` |
 | UI denetimi / bulgular | `docs/UI_DENETIMI.md` |
 | Rapor bölümleri analizi, öncelik ve kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` |
+| Rapor ekranı değerlendirmesi ve sadeleştirme planı (v2.618+) | `docs/RAPOR_EKRANI_DEGERLENDIRME.md` |
 | **Agent 2 devir kaydı** | `docs/AGENT_2_DEVIR.md` — yetenek/sınır, OpenHands uyumluluğu ve v2.546 başlangıç noktası |
 | **Devir notu (yeni oturum ilk talimatı)** | `docs/DEVIR_NOTU.md` |
 | **Edinim (native edinme aracı)** | [azmisahin-gov/edinim](https://github.com/azmisahin-gov/edinim) · v0.2.2 · devir: `docs/DEVIR_NOTU.md` |
