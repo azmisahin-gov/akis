@@ -1,4 +1,4 @@
-# Özellikler (v2.622 — mevcut durum)
+# Özellikler (v2.623 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Belge yapısı (v2.623)
+- **Belge yapısı** düğmesi: Üst yazı → EK-1 Rapor → EK-2… zinciri tek pencerede.
+- **Bölüm listesi:** her bölüm ekinin içindeki bölümler ve “Rapora al” düğmesi.
+- **Rapora al:** bölümü ekinden çıkarır; ek boşalırsa kendiliğinden kalkar.
+- **Sayaç:** EK-1 satırında açık/kapalı/arşiv/EK sayıları.
 ## Kontrol modu kilidi (v2.622)
 - **Kontrol paneli açıkken** bölüm aç/kapat, sıra, arşiv ve düzenleme kilitlidir.
 - **Uyarı:** yapı değiştirilmeye çalışılırsa görünür mesaj; “Düzenle”ye geçilir.

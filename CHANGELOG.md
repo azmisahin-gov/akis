@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.622.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.623.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.623 — Belge yapısı tek bakışta
+
+**KULLANICI NE GÖRECEK:** Rapor araç çubuğuna **Belge yapısı** düğmesi eklendi. **Üst yazı → EK-1 Rapor → EK-2…** zinciri tek pencerede görünür. Her bölüm ekinin içindeki bölümler listelenir; **Rapora al** ile bölüm ekinden çıkarılıp rapora alınır, ek boşalırsa kendiliğinden kalkar. EK-1 satırında açık/kapalı/arşiv/EK sayaçları yazar.
+
+- **Model:** `reportStructureModel` tek kaynak; sayaçlar ve ek listesi aynı yerden.
+- **Rapora al:** bölüm ekinden çıkar, rapora döner; ek boşalırsa kalkar.
+- **Git:** “Üst yazıya git” / “Rapora git” belge sekmesini açar.
+- **Test:** birim 3939/597; akış 129/129; denetimler 0.
 
 ## v2.622 — Kontrol modu kilitler, belge araçları tek menüde
 

@@ -3504,6 +3504,29 @@ input::placeholder, textarea::placeholder {
 #reportWorkspace[data-mode="check"] #reportSections .rsec-profiles,
 #reportWorkspace[data-mode="check"] #reportSections .rsec-archive { opacity: .62; }
 #reportWorkspace[data-mode="check"] #reportSections .rsec-row { cursor: not-allowed; }
+/* v2.623 — BELGE YAPISI diyaloğu: Üst yazı → EK-1 → EK-2… ağacı. */
+.report-structure-dialog { width: min(680px, calc(100vw - 30px)); }
+.report-structure-dialog .dialog-body { max-height: 72vh; }
+.rs-structure-note { font-size: var(--fs-2xs); color: var(--ink-3); line-height: 1.45; margin: 0 0 8px; }
+.rs-structure-tree, .rs-structure-children, .rs-structure-sections {
+  list-style: none; padding: 0; display: flex; flex-direction: column;
+}
+.rs-structure-tree { margin: 0; gap: 6px; }
+.rs-structure-children { margin: 6px 0 0 16px; gap: 6px; }
+.rs-structure-sections { margin: 6px 0 0 16px; gap: 4px; }
+.rs-structure-tree > li, .rs-structure-children > li {
+  border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+}
+.rs-structure-sections > li {
+  border: 0; padding: 2px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+}
+.rs-structure-tree b { color: var(--ink); }
+.rs-structure-meta { font-size: var(--fs-2xs); color: var(--ink-3); }
+.rs-structure-ok { color: var(--green); font-weight: 700; font-size: var(--fs-2xs); }
+.rs-structure-warn { color: var(--gold); font-weight: 700; font-size: var(--fs-2xs); }
+.rs-structure-tree .mini-button { margin-left: auto; }
+.rs-structure-sections .mini-button { margin-left: auto; }
 .rs-hint {
   margin: 0 0 8px;
   font-size: var(--fs-2xs);

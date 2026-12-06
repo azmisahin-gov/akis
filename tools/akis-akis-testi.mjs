@@ -460,6 +460,14 @@ async function run() {
     await click('[data-report-mode="edit"]');
     check('düzenleme moduna dönülür', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'edit'"));
     check('kontrol modu notu gizlenir', await ev("document.querySelector('#reportModeNote')?.hidden === true"));
+    // v2.623 — Belge yapısı: Üst yazı → EK-1 → EK-2…
+    await click('#reportStructureBtn');
+    await waitFor("document.querySelector('#reportStructureDialog')?.open === true", 4000, 'belge yapısı açılsın');
+    check('belge yapısı EK-1 gösterir', /EK-1/.test(await txt('#reportStructureDialog')));
+    check('belge yapısı üst yazı gösterir', /ÜST YAZI/.test(await txt('#reportStructureDialog')));
+    await click('#reportStructureDialog [data-structure-close]');
+    await sleep(120);
+    check('belge yapısı kapanır', await ev("document.querySelector('#reportStructureDialog')?.open !== true"));
     await shot('06-rapor');
 
     // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).

@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.622';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.622';
-import { HELP_HTML } from './help-content.js?v=2.622';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.622';
-import { COMMANDS, commandById } from './commands.js?v=2.622';
-import { createStorage } from './storage/index.js?v=2.622';
-import { createPlatform } from './platform/index.js?v=2.622';
-import { iconSvg } from './icons.js?v=2.622';
+} from './schema.js?v=2.623';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.623';
+import { HELP_HTML } from './help-content.js?v=2.623';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.623';
+import { COMMANDS, commandById } from './commands.js?v=2.623';
+import { createStorage } from './storage/index.js?v=2.623';
+import { createPlatform } from './platform/index.js?v=2.623';
+import { iconSvg } from './icons.js?v=2.623';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.622';
+const APP_VERSION = '2.623';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23841,6 +23841,100 @@ function letterAnnexRows(c) {
     display: letterAnnexDisplayLabel(a, c)
   }));
 }
+// v2.623 — BELGE YAPISI: Üst yazı → EK-1 Rapor → EK-2… zinciri tek bakışta.
+// Saf model: test edilebilir; HTML aynı modelden üretilir.
+function reportStructureModel(c) {
+  const lm = letterModel(c);
+  const annexRows = letterAnnexNumbering((c && c.letterAnnexes) || []);
+  const archivedKeys = new Set(
+    REPORT_SECTION_DEFS.filter((d) => reportSectionArchived(c, d.key)).map((d) => d.key)
+  );
+  const annexKeys = letterMovedSectionKeys(c && c.letterAnnexes);
+  const open = REPORT_SECTION_DEFS.filter((d) => reportSectionOn(c, d.key)).length;
+  const closed = REPORT_SECTION_DEFS.filter(
+    (d) => !archivedKeys.has(d.key) && !annexKeys.has(d.key) && !reportSectionOn(c, d.key)
+  ).length;
+  const reportLabel = (reportTypeSpec(c && c.reportType).letterReportLabel) || LETTER_TEXT.reportAnnexLabel;
+  return {
+    letter: { ready: !!lm.ready, missing: letterMissingRows(lm).map((r) => r.label) },
+    report: {
+      no: 'EK-1',
+      label: reportLabel,
+      open,
+      closed,
+      archived: archivedKeys.size,
+      annex: annexKeys.size
+    },
+    annexes: annexRows
+      .filter((a) => a.kind !== 'report')
+      .map((a) => ({
+        id: a.id,
+        no: a.no,
+        kind: a.kind,
+        label: letterAnnexLabel(a, c),
+        sections:
+          a.kind === 'sections'
+            ? (a.sections || []).map((k) => ({ key: k, label: reportUiLabel(c, k) }))
+            : []
+      }))
+  };
+}
+function reportStructureHtml(c) {
+  const m = reportStructureModel(c);
+  const letterState = m.letter.ready
+    ? '<span class="rs-structure-ok">Hazır</span>'
+    : `<span class="rs-structure-warn">Eksik: ${esc(m.letter.missing.join(', '))}</span>`;
+  const reportMeta = `${m.report.open} açık · ${m.report.closed} kapalı · ${m.report.archived} arşivde · ${m.report.annex} EK'te`;
+  const annexRows = m.annexes
+    .map((a) => {
+      if (a.kind === 'sections') {
+        const items = a.sections
+          .map(
+            (s) =>
+              `<li><span>${esc(s.label)}</span><button type="button" class="mini-button" data-structure-return="${esc(s.key)}" title="Bu bölümü ekinden çıkarır ve rapora alır">Rapora al</button></li>`
+          )
+          .join('');
+        return (
+          `<li class="rs-structure-annex"><b>${esc(a.no)} · ${esc(a.label)}</b>` +
+          `<span class="rs-structure-meta">${a.sections.length} bölüm</span>` +
+          `<ul class="rs-structure-sections">${items || '<li><span>Bölüm yok.</span></li>'}</ul></li>`
+        );
+      }
+      return `<li class="rs-structure-annex"><b>${esc(a.no)} · ${esc(a.label)}</b><span class="rs-structure-meta">Serbest ek</span></li>`;
+    })
+    .join('');
+  const reportRow =
+    `<li class="rs-structure-report"><b>${esc(m.report.no)} · ${esc(m.report.label)}</b>` +
+    `<span class="rs-structure-meta">${esc(reportMeta)}</span>` +
+    `<button type="button" class="mini-button" data-structure-goto="report">Rapora git ›</button>` +
+    (annexRows ? `<ul class="rs-structure-children">${annexRows}</ul>` : '') +
+    `</li>`;
+  return (
+    `<div class="dialog-head"><div><div class="eyebrow">BELGE YAPISI</div><h2>Üst yazı ve ekler</h2></div><button type="button" class="icon-button" data-structure-close="1" aria-label="Kapat">×</button></div>` +
+    `<div class="dialog-body rs-structure">` +
+    `<p class="rs-structure-note">Bir bölüm yalnızca bir yerde bulunur: raporda veya tek bir ekte. “Rapora al” bölümü ekinden çıkarır; ek boşalırsa kendiliğinden kalkar.</p>` +
+    `<ul class="rs-structure-tree">` +
+    `<li class="rs-structure-letter"><b>ÜST YAZI</b>${letterState}<button type="button" class="mini-button" data-structure-goto="letter">Üst yazıya git ›</button>` +
+    `<ul class="rs-structure-children">${reportRow}</ul></li>` +
+    `</ul>` +
+    `<div class="dialog-actions"><button type="button" class="button button-light" data-structure-close="1">Kapat</button></div>` +
+    `</div>`
+  );
+}
+function openReportStructure() {
+  const c = currentCase();
+  const dlg = $('#reportStructureDialog');
+  if (!c || !dlg) return;
+  dlg.innerHTML = reportStructureHtml(c);
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+function closeReportStructure() {
+  const dlg = $('#reportStructureDialog');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function') dlg.close();
+  else dlg.removeAttribute('open');
+}
 
 /**
  * Varsayılan gövde (standart §2.5). Uydurma yok: ikinci paragraf yalnız EK-1
@@ -32286,6 +32380,27 @@ window.addEventListener('resize', () => {
 $('#reportBackBtn').addEventListener('click', () => setReportFull(false));
 $('#reportPrintBtn').addEventListener('click', () => window.print());
 $('#reportPrintBtn2')?.addEventListener('click', () => window.print());
+// v2.623 — Belge yapısı diyaloğu: üst yazı → EK-1 → EK-2… ve “Rapora al”.
+$('#reportStructureBtn')?.addEventListener('click', openReportStructure);
+$('#reportStructureDialog')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-structure-close]')) {
+    closeReportStructure();
+    return;
+  }
+  const ret = e.target.closest('[data-structure-return]');
+  if (ret) {
+    setReportSection(ret.dataset.structureReturn, true);
+    const c = currentCase();
+    const dlg = $('#reportStructureDialog');
+    if (c && dlg) dlg.innerHTML = reportStructureHtml(c);
+    return;
+  }
+  const go = e.target.closest('[data-structure-goto]');
+  if (go) {
+    closeReportStructure();
+    setReportDoc(go.dataset.structureGoto === 'letter' ? 'letter' : 'report');
+  }
+});
 $('#reportUdfBtn2').addEventListener('click', () => {
   const info = exportGateInfo(currentCase());
   if (!info.allowed) return showToast(info.reason, true);
@@ -33477,6 +33592,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.623': {
+    title: 'Belge yapısı tek bakışta',
+    body:
+      'Rapor araç çubuğuna “Belge yapısı” düğmesi eklendi. Üst yazı → EK-1 Rapor → EK-2… zinciri tek pencerede görünür. Her bölüm ekinin içindeki bölümler listelenir; “Rapora al” ile bölüm ekinden çıkarılıp rapora alınır, ek boşalırsa kendiliğinden kalkar. EK-1 satırında açık/kapalı/arşiv/EK sayaçları yazar.'
+  },
   '2.622': {
     title: 'Kontrol modu kilitler, belge araçları tek menüde',
     body:

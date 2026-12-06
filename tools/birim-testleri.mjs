@@ -123,7 +123,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT',
+  'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
@@ -6360,6 +6360,25 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('kontrol modu yapı kilidi', /reportModePref\(\) !== 'check'/.test(appSrc), true);
   eq('kontrol modu notu', /id="reportModeNote"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), true);
   eq('belge araçları menüsü', /id="reportTools"/.test(appSrc), true);
+}
+
+// [184e] v2.623 — Belge yapısı: Üst yazı → EK-1 → EK-2… tek model.
+{
+  console.log('[184e] Belge yapısı (v2.623)');
+  const c = T.freshCase();
+  c.letterAnnexes = [
+    { id: 'rep', kind: 'report', label: 'Rapor' },
+    { id: 'a2', kind: 'sections', sections: ['assignment', 'method'], label: 'Kapsam' }
+  ];
+  const m = T.reportStructureModel(c);
+  eq('belge yapısı EK-1', m.report.no, 'EK-1');
+  eq('belge yapısı EK-2', m.annexes[0].no, 'EK-2');
+  eq('EK-2 bölümleri', m.annexes[0].sections.map((s) => s.key).join(','), 'assignment,method');
+  eq('rapor EK sayacı', m.report.annex, 2);
+  const html = T.reportStructureHtml(c);
+  eq('yapı HTML EK-2', /EK-2/.test(html), true);
+  eq('yapı HTML rapora al', /data-structure-return="assignment"/.test(html), true);
+  eq('yapı HTML üst yazı', /ÜST YAZI/.test(html), true);
 }
 
 // [184c] v2.424 — 8 adımlı dosya akışı veriden hesaplanır.

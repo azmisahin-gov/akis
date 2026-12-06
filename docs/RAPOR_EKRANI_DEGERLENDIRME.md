@@ -14,6 +14,8 @@
 > **Uygulama durumu (v2.621):** Aşama 3 uygulandı — bölüm düzenleyici Durum / İçerik / Tablolar; “neden görünmüyor” tek cümle.
 >
 > **Uygulama durumu (v2.622):** Aşama 4 uygulandı — kontrol modu yapıyı kilitler; belge araçları tek menüde.
+>
+> **Uygulama durumu (v2.623):** Aşama 5 uygulandı — belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede; “Rapora al”. Plan tamamlandı; sıradaki adım gerçek cihaz doğrulaması.
 **Değişmez kurallar:** Rapor metni tek kaynaktan gelir; üç çıktı aynı metni üretir; ölçülmeyen değer yazılmaz; kırpma ve sessiz hata yoktur; e-imza üretilmez, UYAP'a gönderim yapılmaz.
 
 ---
