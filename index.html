@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.619'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.620'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.619">
-  <link rel="stylesheet" href="assets/app.css?v=2.619">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.620">
+  <link rel="stylesheet" href="assets/app.css?v=2.620">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.619">
+  <link rel="stylesheet" href="assets/shell.css?v=2.620">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.619">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.620">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.619"></script>
+  <script type="module" src="assets/app.js?v=2.620"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -394,7 +394,21 @@
           </aside>
           
           <div class="report-stage">
-            <p class="report-mobile-note">A4 önizleme · yatay kaydırın · tam belge için “UDF indir” veya “PDF”.</p>
+            <p class="report-mobile-note">Ekran önizlemesi (yaklaşık sayfa) · Sığdır açıkken yatay kaydırma gerekmez.</p>
+            <div class="report-preview-bar" role="group" aria-label="Rapor önizleme görünümü">
+              <span class="report-preview-label">Önizleme</span>
+              <div class="report-view-toggle" role="group" aria-label="Sayfa görünümü">
+                <button type="button" class="report-view-btn" data-report-view="continuous" aria-pressed="true" title="Sürekli kaydırma (normal belge)">Sürekli</button>
+                <button type="button" class="report-view-btn" data-report-view="single" aria-pressed="false" title="Tek A4 sayfası; ‹ › ile gezin">Sayfalı</button>
+              </div>
+              <label class="report-fit-toggle" title="Kâğıdı görünür genişliğe sığdırır. Kapatınca gerçek genişlik; dar ekranda yatay kaydırma gerekir."><input type="checkbox" id="reportFitToggle2"> <span>Sığdır</span></label>
+              <span class="report-preview-nav" id="reportPreviewNav" hidden>
+                <button type="button" class="report-pg-btn" id="reportPagePrev2" aria-label="Önceki sayfa" title="Önceki sayfa (PageUp)">‹</button>
+                <span class="report-pg-label" id="reportPageLabel2">Sayfa 1 / 1</span>
+                <button type="button" class="report-pg-btn" id="reportPageNext2" aria-label="Sonraki sayfa" title="Sonraki sayfa (PageDown)">›</button>
+              </span>
+              <span class="report-preview-count" id="reportPageCount2"></span>
+            </div>
             <div class="report-page-window" id="reportPageWindow"><table class="print-chrome" id="reportPrintChrome" aria-hidden="true"><thead><tr><td><div class="print-chrome-hdr" id="printChromeHdr"></div></td></tr></thead><tfoot><tr><td><div class="print-chrome-ftr" id="printChromeFtr"></div></td></tr></tfoot><tbody><tr><td><div id="reportPreview" class="report-paper"></div></td></tr></tbody></table></div>
             <div class="letter-window" id="letterWindow" hidden><div id="letterPreview" class="report-paper letter-paper"></div></div>
           </div>

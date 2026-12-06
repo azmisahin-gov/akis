@@ -1,4 +1,4 @@
-# Özellikler (v2.619 — mevcut durum)
+# Özellikler (v2.620 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Önizleme ekrana sığar (v2.620)
+- **Sığdır:** kâğıt görünür genişliğe oturur (320–900 px); dar ekranda yatay kaydırma yok.
+- **Görünür çubuk:** Sürekli / Sayfalı, Sığdır ve ‹ Sayfa N/M › kâğıdın üstünde.
+- **Sayfa sayısı:** “≈N sayfa” (ekran); kesin A4 PDF/UDF’te.
+- **Sığdır kapalı:** gerçek genişlik ve yatay kaydırma.
 ## Tek çıktı menüsü (v2.619)
 - **Birincil:** “UDF indir (.udf)” — yalnız açık bölümler.
 - **“Çıktı ▾” menüsü:** Rapor (açık bölümler), Tam rapor (kapalı/arşiv dahil), Üst yazı + tam rapor, Belge seti ve görünüm.

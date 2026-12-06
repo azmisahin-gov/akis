@@ -3163,7 +3163,7 @@ console.log('\n[2eb] Araç çubuğu sadeleşmesi + F kısayolu (v2.367)');
   check('menü açılınca görünür', /\.report-more\[open\] > \.report-more-body \{ display: flex; \}/.test(css));
   check('durum ayrıntısı dar ekranda gizli', /\.report-status-detail \{ display: none; \}/.test(css));
   check('çip sayı tekrarı yok', /chip\.textContent = s\.blocking \? '⚠ Engelleri aç' : 'Kontrolü aç'/.test(app));
-  check('sayfa sayısı yaklaşık', /A4 · ≈\$\{pages\} sayfa/.test(app));
+  check('sayfa sayısı yaklaşık', /≈\$\{pages\} sayfa/.test(app));
   check('F rapor tam ekran', /setReportFull\(!document\.body\.classList\.contains\('report-full'\)\)/.test(app));
   check('menü seçimde kapanır', /#reportMore'\)\?\.addEventListener\('click'/.test(app));
   check('iskelet grid izi daraltıldı', /\.report-skeleton \.report-sections,[\s\S]{0,80}grid-template-columns: minmax\(0, 1fr\)/.test(css));

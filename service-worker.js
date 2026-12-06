@@ -12,7 +12,7 @@
  * SÜRÜM: `CACHE` ve `ASSETS` içindeki `?v=` her sürümde APP_VERSION ile
  * birlikte artırılır. `tools/surum-testi.mjs` bunu denetler.
  */
-const VERSION = '2.619';
+const VERSION = '2.620';
 const CACHE = `akis-${VERSION}`;
 const ASSETS = [
   './',

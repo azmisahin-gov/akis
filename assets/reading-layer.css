@@ -3419,6 +3419,24 @@ input::placeholder, textarea::placeholder {
   gap: 6px 14px;
 }
 .report-stage-bar .report-toggle { margin: 0; }
+/* v2.620 — GÖRÜNÜR ÖNİZLEME ÇUBUĞU: Sürekli/Sayfalı, Sığdır, sayfa gezinme
+   ve yaklaşık sayfa sayısı. Sağ çekmecedeki kontrollerle aynı durumu gösterir. */
+.report-preview-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px;
+  padding: 4px 8px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface-2); font-size: var(--fs-2xs); color: var(--ink-3);
+}
+.report-preview-label { font-weight: 700; color: var(--ink-2); }
+.report-view-toggle { display: inline-flex; border: 1px solid var(--line-2); border-radius: var(--r-sm); overflow: hidden; }
+.report-view-btn {
+  border: 0; background: var(--surface); color: var(--ink-2);
+  padding: 2px 8px; min-height: 24px; font-size: var(--fs-2xs); cursor: pointer;
+}
+.report-view-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.report-fit-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; }
+.report-preview-nav { display: inline-flex; align-items: center; gap: 4px; }
+.report-preview-nav[hidden] { display: none; }
+.report-preview-count { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
 .report-pagecount {
   margin-left: auto;
   font-size: var(--fs-2xs);
@@ -5968,8 +5986,10 @@ input[type="radio"] {
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
   }
-  #reportPrintChrome,
-  #reportPreview,
+  /* v2.620 — Rapor kâğıdı artık görünür genişliğe sığar; 680 px min-width
+     yatay kaydırma zorunluluğu doğuruyordu. "Sığdır" kapatılırsa gerçek
+     genişlik (900 px) ve yatay kaydırma yine mümkündür. Üst yazı kâğıdı
+     kendi min-width'ini korur (ayrı belge). */
   #letterPreview { min-width: 680px; }
 }
 

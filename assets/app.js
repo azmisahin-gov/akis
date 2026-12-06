@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.619';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.619';
-import { HELP_HTML } from './help-content.js?v=2.619';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.619';
-import { COMMANDS, commandById } from './commands.js?v=2.619';
-import { createStorage } from './storage/index.js?v=2.619';
-import { createPlatform } from './platform/index.js?v=2.619';
-import { iconSvg } from './icons.js?v=2.619';
+} from './schema.js?v=2.620';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.620';
+import { HELP_HTML } from './help-content.js?v=2.620';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.620';
+import { COMMANDS, commandById } from './commands.js?v=2.620';
+import { createStorage } from './storage/index.js?v=2.620';
+import { createPlatform } from './platform/index.js?v=2.620';
+import { iconSvg } from './icons.js?v=2.620';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.619';
+const APP_VERSION = '2.620';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19979,33 +19979,51 @@ function reportFitWidth(availH, orientation) {
   const h = Number(availH) || 0;
   if (h <= 0) return 900;
   // Dikey A4: genişlik = yükseklik × 210/297. Yatay: × 297/210 (v2.238).
+  // v2.620 — Bu yardımcı geriye uyum için korunur; yeni önizleme GENİŞLİĞE
+  // sığdırır (aşağıdaki `reportFitWidthByStage`). Yükseklikten türetilen eski
+  // yöntem dar ekranda kâğıdı ince bir şeride sıkıştırıyordu.
   const ratio = orientation === 'landscape' ? 297 / 210 : 210 / 297;
   const cap = orientation === 'landscape' ? 1200 : 900;
   return Math.max(320, Math.min(cap, Math.round((h - 8) * ratio)));
 }
+function reportFitWidthByStage(availW, orientation) {
+  const w = Number(availW) || 0;
+  const cap = orientation === 'landscape' ? 1200 : 900;
+  if (w <= 0) return cap;
+  return Math.max(320, Math.min(cap, Math.round(w)));
+}
+// v2.620 — Önizleme çubuğu ve sağ çekmecedeki kontroller AYNI durumu gösterir.
+function syncReportPreviewControls() {
+  const continuous = reportContinuousPref();
+  const fit = reportFitPref();
+  document.querySelectorAll('[data-report-view]').forEach((b) => {
+    const isCont = b.dataset.reportView === 'continuous';
+    b.setAttribute('aria-pressed', String(isCont === continuous));
+  });
+  const cb = $('#reportContinuousToggle');
+  if (cb) cb.checked = continuous;
+  const f1 = $('#reportFitToggle');
+  if (f1) f1.checked = fit;
+  const f2 = $('#reportFitToggle2');
+  if (f2) f2.checked = fit;
+}
 function applyReportFit() {
   const ws = $('#reportWorkspace');
   const paper = $('#reportPreview');
-  // Sürekli (normal kaydırma) modda "sayfaya sığdırma" UYGULANMAZ: aksi hâlde
-  // kâğıt min genişliğe (320px) sıkışıp ince-uzun bir şerit oluyordu (v2.246
-  // ölçümü). Sığdırma yalnız tek-sayfa (A4 penceresi) modunda anlamlıdır.
-  const continuous = reportContinuousPref();
-  const fit = !continuous && reportFitPref();
+  // v2.620 — GENİŞLİĞE SIĞDIRMA: kâğıt görünür sahnenin genişliğine oturur.
+  // Sürekli modda da uygulanır; aksi hâlde 900 px kâğıt dar ekranda yatay taşar.
+  const fit = reportFitPref();
   if (ws) ws.dataset.fit = fit ? 'page' : 'full';
-  const cb = $('#reportFitToggle');
-  if (cb) cb.checked = reportFitPref();
+  syncReportPreviewControls();
   if (!paper) return;
   if (!fit) {
     paper.style.maxWidth = '';
     return;
   }
-  const v = $('#view-report');
-  const bar = $('.report-stage-bar');
-  const intro = $('#view-report .section-intro');
-  const introH = intro && getComputedStyle(intro).display !== 'none' ? intro.getBoundingClientRect().height : 0;
-  const barH = bar ? bar.getBoundingClientRect().height : 0;
-  const avail = (v ? v.clientHeight : 0) - introH - barH - 24;
-  paper.style.maxWidth = reportFitWidth(avail, reportFormat(currentCase()).orientation) + 'px';
+  const stage = $('.report-stage');
+  const availW = stage ? stage.clientWidth - 24 : 0;
+  const o = reportFormat(currentCase()).orientation;
+  paper.style.maxWidth = reportFitWidthByStage(availW, o) + 'px';
 }
 function setReportFit(on) {
   try {
@@ -20056,18 +20074,17 @@ function applyReportPageView() {
   const win = $('#reportPageWindow');
   if (!ws || !paper || !win) return;
   const continuous = reportContinuousPref();
-  const cb = $('#reportContinuousToggle');
-  if (cb) cb.checked = continuous;
+  syncReportPreviewControls();
   ws.dataset.page = continuous ? 'continuous' : 'single';
   const nav = $('#reportPageNav');
-  // "Sayfaya sığdır" yalnız tek-sayfa modunda anlamlıdır; sürekli modda gizle.
-  const fitLabel = $('#reportFitToggle')?.closest('label');
-  if (fitLabel) fitLabel.style.display = continuous ? 'none' : '';
+  const nav2 = $('#reportPreviewNav');
   if (continuous) {
     win.style.height = '';
     paper.style.transform = '';
-    paper.style.maxWidth = ''; // eski sığdırma genişliğini temizle
+    // v2.620 — Sığdırma genişliği SİLİNMEZ: sürekli modda da kâğıt görünür
+    // genişliğe oturur; dar ekranda yatay taşma olmaz.
     if (nav) nav.hidden = true;
+    if (nav2) nav2.hidden = true;
     return;
   }
   // NOT (v2.247): Burada eskiden `if(!reportFitPref()) setReportFit(true)` vardı;
@@ -20082,12 +20099,20 @@ function applyReportPageView() {
     paper.style.transform = `translateY(-${reportPageIndex * pageH}px)`;
   }
   if (nav) nav.hidden = false;
+  if (nav2) nav2.hidden = false;
+  const label = `Sayfa ${reportPageIndex + 1} / ${pages}`;
   const lbl = $('#reportPageLabel');
-  if (lbl) lbl.textContent = `Sayfa ${reportPageIndex + 1} / ${pages}`;
+  if (lbl) lbl.textContent = label;
+  const lbl2 = $('#reportPageLabel2');
+  if (lbl2) lbl2.textContent = label;
   const prev = $('#reportPagePrev');
   if (prev) prev.disabled = reportPageIndex <= 0;
   const next = $('#reportPageNext');
   if (next) next.disabled = reportPageIndex >= pages - 1;
+  const prev2 = $('#reportPagePrev2');
+  if (prev2) prev2.disabled = reportPageIndex <= 0;
+  const next2 = $('#reportPageNext2');
+  if (next2) next2.disabled = reportPageIndex >= pages - 1;
 }
 function setReportPage(idx) {
   const pages = reportPageCountValue();
@@ -23384,6 +23409,7 @@ function renderPageGuides() {
   const paper = $('#reportPreview');
   if (!paper) return;
   const pc = $('#reportPageCount');
+  const pc2 = $('#reportPageCount2');
   const footPage = typeof paper.querySelector === 'function' ? paper.querySelector('.paper-footer-page') : null;
   if (typeof paper.querySelector === 'function') {
     const old = paper.querySelector('.paper-pageguides');
@@ -23392,6 +23418,7 @@ function renderPageGuides() {
   if (!on && !fit) {
     if (paper.dataset) delete paper.dataset.pageCount;
     if (pc) pc.textContent = '';
+    if (pc2) pc2.textContent = '';
     if (footPage) footPage.textContent = '';
     return;
   }
@@ -23433,8 +23460,12 @@ function renderPageGuides() {
   if (paper.dataset) paper.dataset.pageCount = String(pages);
   if (footPage) footPage.textContent = on ? `Sayfa ${pages} / ${pages}` : '';
   if (pc) {
-    pc.textContent = `A4 · ≈${pages} sayfa`;
-    pc.title = 'Ekrandaki kâğıt genişliğine göre yaklaşık sayfa sayısı; kesin sayfa sayısı yazdırmada/PDF’te oluşur.';
+    pc.textContent = `≈${pages} sayfa`;
+    pc.title = 'Ekrandaki kâğıt genişliğine göre yaklaşık ekran sayfası; kesin A4 sayfa sayısı yazdırmada/PDF’te oluşur.';
+  }
+  if (pc2) {
+    pc2.textContent = `≈${pages} sayfa`;
+    pc2.title = 'Ekrandaki kâğıt genişliğine göre yaklaşık ekran sayfası; kesin A4 sayfa sayısı yazdırmada/PDF’te oluşur.';
   }
 }
 // v2.546 — BAKANLIK USUL KONTROLÜ. Bakanlık ilkelerinin yazılımla
@@ -32129,6 +32160,13 @@ $('#reportFitToggle')?.addEventListener('change', (e) => setReportFit(!!e.target
 $('#reportContinuousToggle')?.addEventListener('change', (e) => setReportContinuous(!!e.target.checked));
 $('#reportPagePrev')?.addEventListener('click', () => setReportPage(reportPageIndex - 1));
 $('#reportPageNext')?.addEventListener('click', () => setReportPage(reportPageIndex + 1));
+// v2.620 — Görünür önizleme çubuğu: aynı durumu sağ çekmecedeki kontrollerle paylaşır.
+$('#reportFitToggle2')?.addEventListener('change', (e) => setReportFit(!!e.target.checked));
+$('#reportPagePrev2')?.addEventListener('click', () => setReportPage(reportPageIndex - 1));
+$('#reportPageNext2')?.addEventListener('click', () => setReportPage(reportPageIndex + 1));
+document.querySelectorAll('[data-report-view]').forEach((b) => {
+  b.addEventListener('click', () => setReportContinuous(b.dataset.reportView === 'continuous'));
+});
 document.addEventListener('keydown', (e) => {
   const view = document.querySelector('#view-report');
   if (!view || !view.classList.contains('active')) return;
@@ -33349,6 +33387,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.620': {
+    title: 'Rapor önizlemesi ekrana sığar',
+    body:
+      'Rapor kâğıdı artık görünür genişliğe sığar; dar ekranda yatay kaydırma gerekmez. Kâğıdın üstünde “Sürekli / Sayfalı”, “Sığdır” ve sayfa gezinmesi olan bir önizleme çubuğu vardır. “Sayfalı” seçilince ‹ › ile sayfa gezinir; sayfa sayısı yaklaşıktır ve kesin A4 düzeni PDF/UDF’tedir. “Sığdır” kapatılırsa kâğıt gerçek genişlikte gösterilir.'
+  },
   '2.619': {
     title: 'Tek çıktı menüsü',
     body:

@@ -424,6 +424,18 @@ async function run() {
     await ev("document.querySelector('.report-toolbar').click(); true");
     await sleep(120);
     check('çıktı menüsü dışarı tıklamada kapanır', await ev("document.querySelector('#reportMore')?.open === false"));
+    // v2.620 — Görünür önizleme çubuğu: Sürekli/Sayfalı + Sığdır + sayfa gezinme.
+    check('önizleme çubuğu var', await ev("!!document.querySelector('.report-preview-bar')"));
+    check('sığdır varsayılan açık', await ev("document.querySelector('#reportFitToggle2')?.checked === true"));
+    check('yaklaşık sayfa sayısı görünür', /≈\d+ sayfa/.test(await txt('#reportPageCount2')));
+    await click('[data-report-view="single"]');
+    check('sayfalı görünüm', await ev("document.querySelector('#reportWorkspace')?.dataset.page === 'single'"));
+    check('görünür sayfa gezinme', await ev("document.querySelector('#reportPreviewNav')?.hidden === false"));
+    await click('#reportPageNext2');
+    check('sayfa etiketi var', /^Sayfa \d+ \/ \d+$/.test(await txt('#reportPageLabel2')));
+    await click('[data-report-view="continuous"]');
+    check('sürekli görünüm', await ev("document.querySelector('#reportWorkspace')?.dataset.page === 'continuous'"));
+    check('sürekli modda gezinme gizli', await ev("document.querySelector('#reportPreviewNav')?.hidden === true"));
     await shot('06-rapor');
 
     // Dar ekranda sayfa taşmaz (kırpma yasak; sığmayan öğe sarar).
@@ -431,6 +443,9 @@ async function run() {
     await sleep(350);
     const narrow = await ev("(()=>({belge:document.documentElement.scrollWidth, ekran:innerWidth}))()");
     check('360 px: rapor taşmaz', narrow.belge <= narrow.ekran + 1, JSON.stringify(narrow));
+    const fitNarrow = await ev("(()=>{const p=document.querySelector('#reportPreview');const s=document.querySelector('.report-stage');const cs=getComputedStyle(p);let widest=null;p.querySelectorAll('*').forEach(el=>{const r=el.getBoundingClientRect();if(!widest||r.width>widest.w)widest={tag:el.tagName,cls:String(el.className||'').slice(0,40),w:Math.round(r.width)};});return {pw:Math.round(p.getBoundingClientRect().width),sw:Math.round(s.getBoundingClientRect().width),ps:p.scrollWidth,pc:p.clientWidth,mw:cs.maxWidth,cw:cs.width,disp:cs.display,minw:cs.minWidth,widest};})()");
+    check('360 px: kâğıt sahaya sığar', fitNarrow.pw <= fitNarrow.sw + 1, JSON.stringify(fitNarrow));
+    check('360 px: kâğıt içi yatay taşma yok', fitNarrow.ps <= fitNarrow.pc + 2, JSON.stringify(fitNarrow));
     await shot('06b-rapor-360');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
@@ -567,8 +582,11 @@ async function run() {
     await ev("location.hash = '#/rapor/rapor'");
     await waitFor("document.body.dataset.view==='report'", 6000, 'mobil rapor');
     await sleep(700);
-    check('mobil rapor: A4 yatay kaydırılır', await ev("(() => { const w=document.querySelector('#reportPageWindow'); const t=document.querySelector('#reportPrintChrome'); return !!w && !!t && t.getBoundingClientRect().width >= 600 && w.scrollWidth > w.clientWidth; })()"));
-    check('mobil rapor: yatay kaydırma ipucu görünür', await ev("(() => { const e=document.querySelector('.report-mobile-note'); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()"));
+    check(
+      'mobil rapor: kâğıt görünür genişliğe sığar',
+      await ev("(() => { const w=document.querySelector('#reportPageWindow'); const p=document.querySelector('#reportPreview'); return !!w && !!p && p.getBoundingClientRect().width <= w.getBoundingClientRect().width + 1 && w.scrollWidth <= w.clientWidth + 2; })()")
+    );
+    check('mobil rapor: önizleme ipucu görünür', await ev("(() => { const e=document.querySelector('.report-mobile-note'); if(!e) return false; const r=e.getBoundingClientRect(); return r.width>0 && r.height>0; })()"));
 
     // ---- v2.542 — Dar ekran eylem çubuğu tek satır -----------------------
     await ev("location.hash = '#/inceleme'");

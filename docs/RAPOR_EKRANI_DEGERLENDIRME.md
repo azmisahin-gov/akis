@@ -8,6 +8,8 @@
 > **Uygulama durumu (v2.618):** Aşama 0 uygulandı — tek durum rozeti, EK/parçalar/veri yok durumları, güvenli toplu aç/kapat ve “Tam rapor” kapsam onayı.
 >
 > **Uygulama durumu (v2.619):** Aşama 1 uygulandı — birincil UDF dışındaki çıktılar tek “Çıktı” menüsünde, kapsam etiketleriyle.
+>
+> **Uygulama durumu (v2.620):** Aşama 2 uygulandı — sığdır varsayılan, görünür Sürekli/Sayfalı + sayfa gezinme, mobilde yatay kaydırma yok.
 **Değişmez kurallar:** Rapor metni tek kaynaktan gelir; üç çıktı aynı metni üretir; ölçülmeyen değer yazılmaz; kırpma ve sessiz hata yoktur; e-imza üretilmez, UYAP'a gönderim yapılmaz.
 
 ---

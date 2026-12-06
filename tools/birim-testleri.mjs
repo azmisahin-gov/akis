@@ -151,7 +151,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportFitPref', 'reportPageCountFor', 'reportContinuousPref', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidths', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -4538,6 +4538,14 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('küçük yükseklik taban 320', T.reportFitWidth(200), 320);
   eq('büyük yükseklik tavan 900', T.reportFitWidth(2000), 900);
   eq('geçersiz yükseklik 900', T.reportFitWidth(0), 900);
+  // v2.620 — Genişliğe sığdırma: dar sahne kâğıdı taşırmaz, tavan 900.
+  eq('genişlik 400 → 400', T.reportFitWidthByStage(400), 400);
+  eq('genişlik 2000 → 900', T.reportFitWidthByStage(2000), 900);
+  eq('genişlik 0 → 900', T.reportFitWidthByStage(0), 900);
+  eq('genişlik 200 → taban 320', T.reportFitWidthByStage(200), 320);
+  const appFit = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('sığdırma sahne genişliğini kullanır', /stage\.clientWidth - 24/.test(appFit), true);
+  eq('önizleme çubuğu görünür', /class="report-preview-bar"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), true);
 }
 
 // [88] Sayfa sayısı (v2.233) — A4 sayfa penceresi.
@@ -4852,9 +4860,14 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq("'0' → tek-sayfa (false)", T.reportContinuousPref(), false);
   T.store.setItem('akis.reportContinuous', '1');
   eq("'1' → sürekli (true)", T.reportContinuousPref(), true);
-  // Kaynak sözleşmesi: applyReportFit sürekli modda fit UYGULAMAZ (maxWidth temizlenir).
+  // v2.620 — Kaynak sözleşmesi: applyReportFit sürekli modda DA genişliğe sığdırır
+  // (dar ekranda 900 px kâğıt yatay taşmasın).
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('applyReportFit sürekli modu dikkate alır', /const fit = !continuous && reportFitPref\(\)/.test(src), true);
+  eq(
+    'applyReportFit sürekli modda da genişliğe sığdırır',
+    /const fit = reportFitPref\(\)/.test(src) && /reportFitWidthByStage\(availW/.test(src),
+    true
+  );
 }
 
 // [99] v2.247 — "Sayfaya sığdır" düğmesi gerçekten aç/kapa olmalı.

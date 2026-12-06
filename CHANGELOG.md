@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.619.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.620.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.620 — Rapor önizlemesi ekrana sığar
+
+**KULLANICI NE GÖRECEK:** Rapor kâğıdı artık görünür genişliğe sığar; dar ekranda yatay kaydırma gerekmez. Kâğıdın üstünde **Sürekli / Sayfalı**, **Sığdır** ve **sayfa gezinmesi** olan bir önizleme çubuğu vardır. “Sayfalı” seçilince ‹ › ile sayfa gezinir. Sayfa sayısı yaklaşıktır; kesin A4 düzeni PDF/UDF’tedir.
+
+- **Sığdır:** genişliğe göre; 320–900 px arası. Kapatınca gerçek genişlik ve yatay kaydırma.
+- **Görünür gezinme:** ‹ Sayfa N/M › kâğıdın üstünde; sağ çekmecedeki kontrolle aynı durum.
+- **Mobil:** 680 px min-width kaldırıldı; kâğıt 360 px'te sahaya sığar.
+- **Etiket:** “≈N sayfa” (ekran sayfası); kesin A4 PDF/UDF'te.
+- **Test:** birim 3924/597; akış 116/116; denetimler 0.
 
 ## v2.619 — Tek çıktı menüsü
 
