@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.636';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.636';
-import { HELP_HTML } from './help-content.js?v=2.636';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.636';
-import { COMMANDS, commandById } from './commands.js?v=2.636';
-import { createStorage } from './storage/index.js?v=2.636';
-import { createPlatform } from './platform/index.js?v=2.636';
-import { iconSvg } from './icons.js?v=2.636';
+} from './schema.js?v=2.637';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.637';
+import { HELP_HTML } from './help-content.js?v=2.637';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.637';
+import { COMMANDS, commandById } from './commands.js?v=2.637';
+import { createStorage } from './storage/index.js?v=2.637';
+import { createPlatform } from './platform/index.js?v=2.637';
+import { iconSvg } from './icons.js?v=2.637';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.636';
+const APP_VERSION = '2.637';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -391,8 +391,10 @@ const REPORT_TEXT = {
     'Kesitteki video dosyalarından yalnızca ses kanalı çözümlenmiştir; görüntü incelenmemiştir.',
   // v2.490 — KAPSAM VE SINIRLILIK. 56.12 ses deşifresi alanıdır; görüntü/resim
   // içerik incelemesi bu alanın dışındadır. Metinler üç çıktıda AYNI.
+  // v2.637 — Bu paragraf KAPSAMI anlatır; alan kodu/adi künyede ve hukuki
+  // dayanakta bir kez yazılır. Burada tekrarlanmaz (uzman isteği).
   scopeIntro:
-    'Bu rapor, 56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında, dosyaya teslim edilen dijital ortamdaki ses kayıtlarının metne dönüştürülmesine ilişkindir. Görüntü ve resim dosyalarının görsel içerik incelemesi bu raporun kapsamı dışındadır.',
+    'Bu rapor, dosyaya teslim edilen dijital ortamdaki ses kayıtlarının metne dönüştürülmesine ilişkindir. Görüntü ve resim dosyalarının görsel içerik incelemesi bu raporun kapsamı dışındadır.',
   scopeVideoNote:
     'Video dosyalarından yalnızca ses kanalı çözümlenmiş ve metne dönüştürülmüştür; görüntü akışı incelenmemiştir.',
   scopeImageNote:
@@ -33928,6 +33930,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.637': {
+    title: 'Kapsam paragrafı kodu tekrarlamaz',
+    body:
+      'Sınırlılıklar bölümünde “Kapsam paragrafları”nı açarsanız ilk paragraf yalnız kapsamı anlatır; “56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında” ifadesi burada tekrarlanmaz. Alan kodu ve adı künyede ve hukuki dayanakta bir kez yazar. Video/resim/diğer dosya notları aynen kalır.'
+  },
   '2.636': {
     title: 'Eski dosyada kapsam parçası kapanır',
     body:

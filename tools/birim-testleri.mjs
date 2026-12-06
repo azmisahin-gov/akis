@@ -9509,6 +9509,14 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('atama medya notu 56.12 kodu taşımaz', /56\.12/.test(R.assignmentScopeInterpretationMedia), false);
   eq('hukuki dayanak 56.12 alanını anar', /56\.12/.test(R.annexLegalText), true);
   eq('hukuki dayanak alan adını anar', /Ses Kayıtlarının Metin Haline Dönüştürülmesi/.test(R.annexLegalText), true);
+  // v2.637 — İsteğe bağlı kapsam paragrafı alan kodunu tekrarlamaz.
+  eq('kapsam paragrafı 56.12 kodu taşımaz', /56\.12/.test(R.scopeIntro), false);
+  const cScope = T.emptyCaseForTest({ id: 'scope637' });
+  const sm = T.emptyMaterialForTest({ id: 'sm637', fileName: 'k.wav' });
+  sm.segments = [];
+  cScope.materials = [sm];
+  cScope.disks = [{ id: 'd637', files: [{ name: 'video.mp4' }, { name: 'resim.jpg' }] }];
+  eq('kapsam paragrafları 56.12 kodu taşımaz', /56\.12/.test(T.scopeParagraphs(cScope).join(' ')), false);
 }
 
 // [206] v2.479 — KURUM PROFİLİ: merci, talep eden tekrarı ve üst yazı dili.

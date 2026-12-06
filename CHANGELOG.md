@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.636.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.637.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.637 — İsteğe bağlı kapsam paragrafı da 56.12 kodunu tekrarlamaz
+
+**KULLANICI NE GÖRECEK:** Sınırlılıklar bölümünde “Kapsam paragrafları”nı açtığınızda ilk paragraf artık “Bu rapor, dosyaya teslim edilen dijital ortamdaki ses kayıtlarının metne dönüştürülmesine ilişkindir…” diye başlar; **“56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında” ifadesi burada tekrarlanmaz.** Video/resim/diğer dosya notları aynen kalır. Alan kodu ve adı künyede ve hukuki dayanakta **bir kez** yazar.
+
+- **Kayıp yok:** kapsam cümlesi geçerli; kimlik ve hukuki dayanak yerinde.
+- **Test:** isteğe bağlı kapsam paragrafları 56.12 kodu taşımaz; tam ad raporda **1 kez**.
+- **Test:** birim 4010 → **4012**.
 
 ## v2.636 — Eski dosyada açık kalmış kapsam parçası bir kez kapatılır
 
