@@ -9176,7 +9176,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
   // 4) Yöntem: üç paragraf.
-  eq('yöntem üç paragraf', T.narrativeParagraphs(T.methodDraftText()).length, 3);
+  eq('yöntem yedi paragraf', T.narrativeParagraphs(T.methodDraftText()).length, 7);
   eq('paragraf ayırıcı (boş satır)', T.narrativeParagraphs('a\n\nb\n\nc').length, 3);
   eq('paragraf ayırıcı (satır)', T.narrativeParagraphs('a\nb').length, 2);
   // 5) Boş dosya: dürüst cümleler.
@@ -9492,7 +9492,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuçta "0 tanesi" yok', /0 tanesi/.test(conAll), false);
   eq('sonuç tam kapsam doğal', /Sesin tamamı bölümlere ayrılmıştır/.test(conAll), true);
   eq('sonuçta yüzde 100 ifadesi yok', /Ses kapsamı %100/.test(conAll), false);
-  eq('sonuç kapanışı', /Bu tespitler, yukarıda açıklanan yöntem ve ölçümlere dayanmaktadır/.test(conAll), true);
+  eq('sonuç kapanışı', /Bu tespitler; kayıtların dinlenmesi/.test(conAll), true);
   eq('ölçüm yoksa Ölçümler başlığı yok', /Ölçümler:/.test(conAll), false);
   const conMixed = T.conclusionDraftText(make(['approved', 'approved', 'inaudible']));
   eq('sonuç anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(conMixed), true);
@@ -9574,9 +9574,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('yöntem eylemi bölüm düzenleyici', route && route.editSection, 'method');
 
   const D = T.DEFAULT_METHOD;
-  eq('varsayılan yöntem üç paragraf', T.narrativeParagraphs(D).length, 3);
+  eq('varsayılan yöntem yedi paragraf', T.narrativeParagraphs(D).length, 7);
   eq('varsayılan yöntemde SHA-256 ayrıntısı yok', /SHA-256 özeti hesaplanmışsa/.test(D), false);
-  eq('varsayılan yöntem koşullu kontrol', /Kontrol edilmemiş bölüm/.test(D), true);
+  eq('varsayılan yöntem koşullu kontrol', /kontrol edilmemiş bölüm/i.test(D), true);
   eq('varsayılan yöntem kanaat üretmez', /kanaat|suç|sorumluluk/i.test(D), false);
   eq('varsayılan yöntem ilgili bölüme atıf yapar', /ilgili bölümlerde gösterilmiştir/.test(D), true);
 
@@ -9593,7 +9593,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('yöntem alt başlığı', /^İnceleme yöntemi:/m.test(D), true);
   eq('bilimsel dayanak alt başlığı', /^Bilimsel dayanak:/m.test(D), true);
   eq('teknik dayanak alt başlığı', /^Teknik dayanak:/m.test(D), true);
-  eq('üç paragraf', T.narrativeParagraphs(D).length, 3);
+  eq('yedi paragraf', T.narrativeParagraphs(D).length, 7);
   eq('bilimsel dayanak kimlik iddiası taşımaz', /kimlik tespiti değildir/.test(D), true);
   eq('teknik dayanak ölçüm sınırı', /Ölçüm yapılmayan değer yazılmaz/.test(D), true);
   eq('mevzuat künyesi uydurulmaz', /(kanun|yönetmelik|TBK|CMK)\s*(m\.|madde)/i.test(D), false);
@@ -9608,7 +9608,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   m2.segments = [T.emptySegmentForTest({ id: 's3', start: '00:00:00.000', end: '00:00:05.000', text: 'c', speaker: 'S1', review: 'approved' })];
   c.materials = [m1, m2];
   const draft = T.methodDraftText(c);
-  eq('taslak üç paragraf', T.narrativeParagraphs(draft).length, 3);
+  eq('taslak yedi paragraf', T.narrativeParagraphs(draft).length, 7);
   eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölüm ayrı ayrı dinlenmiştir/.test(draft), true);
   eq('taslak bilimsel dayanak', /Bilimsel dayanak:/.test(draft), true);
   eq('taslak teknik dayanak', /Teknik dayanak:/.test(draft), true);
@@ -11160,7 +11160,8 @@ console.log('\n[255] Yöntem alt parçaları (v2.649)');
   const c = T.emptyCaseForTest({ id: 'm649' });
   eq('bilimsel parça varsayılan açık', T.reportPartOn(c, 'method', 'scientific'), true);
   const parts = T.methodPartsOrdered(c);
-  eq('üç parça', parts.length, 3);
+  eq('üç parça grubu', __schemaMod.REPORT_SECTION_PARTS.method.length, 3);
+  eq('yedi paragraf', parts.length, 7);
   const off = T.normalizeCaseForTest({
     ...c,
     report: { ...c.report, parts: { method: { scientific: false } } }
@@ -11202,7 +11203,10 @@ console.log('\n[258] Yöntem dili: otomatik çözümleme terimi (v2.652)');
   const D = T.DEFAULT_METHOD;
   eq('yöntemde otomatik çözümleme yok', /otomatik çözümleme/i.test(D), false);
   eq('yöntemde ön taslak var', /Ön taslak/.test(D), true);
-  eq('yöntemde mükerrer yok', /mükerrer/i.test(D), false);
+  eq('yöntemde mükerrer var', /Mükerrer kayıtlar:/.test(D), true);
+  eq('yöntemde bölümlendirme var', /Kayıtların incelenmesi ve bölümlendirme:/.test(D), true);
+  eq('yöntemde üst üste var', /üst üste/i.test(D), true);
+  eq('yöntemde teslim var', /teslim ve iade/i.test(D), true);
   const R = T.REPORT_TEXT;
   eq('model hata metninde terim yok', /otomatik çözümleme/i.test(R.modelFailedNote || ''), false);
   eq('uyarı metninde terim yok', /otomatik çözümleme/i.test(R.warnModel || ''), false);

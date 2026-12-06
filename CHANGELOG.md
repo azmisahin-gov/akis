@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.652.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.653.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.653 — Yöntem uçtan uca, sade dille; sonuç süreci özetler
+
+**KULLANICI NE GÖRECEK:** İnceleme yöntemi artık **yedi paragraflık, sade dilli, uçtan uca** bir metindir: kayıtların dinlenmesi, bölümlendirme, konuşmacı etiketleme, **üst üste konuşmanın ayrıştırılması** (sorun değil, kim ne zaman konuştu bulgusu), arka plan konuşmaları, **mükerrer kayıtların gruplanıp bir kez sayılması**, tekrar kontrol, okunabilirlik ve teslim. Gerekçeli sonuç taslağı da bu sürece açıkça atıf yapar.
+
+- **Yöntem:** 7 paragraf; bölümlendirme, üst üste konuşma, mükerrer, kontrol/teslim başlıkları.
+- **Sonuç:** “Bu tespitler; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanmasıyla ulaşılan bulgulara dayanmaktadır.”
+- **Kimlik/cinsiyet:** Yöntemde kimlik veya kişisel nitelik tespiti yapılmadığı açıkça yazılır.
+- **Test:** birim 4071 → **4075**.
 
 ## v2.652 — Yöntem dili: “otomatik çözümleme” terimi kaldırıldı
 

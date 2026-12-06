@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.652 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.653 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -44,9 +44,17 @@ değişince kendiliğinden değişmez.
 - **Tür:** beyan/otomatik
 - **Durum:** Aktif
 
-> İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Ön taslak yalnızca yardımcı veri olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+> İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiş; kontrol edilmemiş bölümler ayrıca işaretlenmiştir.
 >
-> Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
+> Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmıştır. Bölüm sınırları konuşmanın doğru yerinden geçecek şekilde belirlenmiş; cümle ortasında kalan yerlerde bölüm gerekirse birleştirilmiş veya doğru sınırdan yeniden bölünmüştür. Her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, mahkemenin konuşmayı kayıt üzerinde kolayca bulabilmesi ve okuyabilmesidir.
+>
+> Konuşmacılar ve üst üste konuşma: Konuşmacılar, kayıt içinde birbirinden ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. İki veya daha fazla kişinin aynı anda konuştuğu yerler ayrıca belirlenmiş ve mümkün olduğunca doğru sınırdan ayrıştırılmıştır. Üst üste konuşma bir sorun olarak değil, kimin ne zaman konuştuğunu gösteren bir bulgu olarak yazılmıştır. Arka planda duyulan başka konuşmalar, duyulabildiği ölçüde ayrıca belirtilmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+>
+> Mükerrer kayıtlar: Aynı içeriği taşıyan kayıtlar tespit edilmiş ve gruplanmıştır. Mükerrer kayıtlar ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Mükerrer kayıtların listesi ve hangi kaydın birincil olduğu dosya envanterinde ayrıca gösterilmiştir. Böylece aynı içerik raporda iki kez sayılmaz ve karışıklık önlenir.
+>
+> Kontrol, okunabilirlik ve teslim: Metin, ses kaydıyla karşılaştırılarak birden çok kez gözden geçirilmiştir. Anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmemiş; ilgili yerde açıkça belirtilmiştir. Kullanılan terimler ve konuşmacı etiketleri tüm rapor boyunca aynı anlamda kullanılmıştır. Rapor, mahkemenin ve tarafların kolayca okuyabileceği düzende hazırlanmıştır. Orijinal kayıtlar değiştirilmeden korunmuş; teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+>
+> Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön taslağa dayanılmaz; insan kontrolü esastır.
 >
 > Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Ön taslak yalnızca karşılaştırma için kullanılır; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.
 
@@ -115,7 +123,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** beyan/otomatik
 - **Durum:** Aktif
 
-> Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.
+> Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır. Bu sonuç; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanması sonucunda ulaşılan bulgulara dayanır. İnceleme yöntemi ile bilimsel ve teknik dayanak yukarıda ayrıntılı olarak açıklanmıştır.
 
 ### Envanter ve kayıtlar
 
@@ -1149,30 +1157,30 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 24392 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
-| `letterDefaultBody` | 24396 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 24497 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 25531 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
-| `renderReport` | 25533 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
-| `renderReport` | 25538 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
-| `renderReport` | 25543 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
-| `renderReport` | 25555 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
-| `renderReport` | 25558 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 25569 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 25575 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 25578 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 25581 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 25601 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 25603 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 25611 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `docxLetterXml` | 26398 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
-| `udfDocument` | 27276 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 27279 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 27284 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 28040 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 28055 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 28057 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 28058 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 24400 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
+| `letterDefaultBody` | 24404 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 24505 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 25539 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
+| `renderReport` | 25541 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
+| `renderReport` | 25546 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
+| `renderReport` | 25551 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
+| `renderReport` | 25563 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
+| `renderReport` | 25566 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 25577 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 25583 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 25586 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 25589 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 25609 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 25611 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 25619 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `docxLetterXml` | 26406 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
+| `udfDocument` | 27284 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 27287 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 27292 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 28048 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 28063 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 28065 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 28066 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 

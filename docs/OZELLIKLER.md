@@ -1,10 +1,15 @@
-# Özellikler (v2.652 — mevcut durum)
+# Özellikler (v2.653 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yöntem uçtan uca, sade dille (v2.653)
+- **Yöntem:** 7 paragraf; dinleme, bölümlendirme, konuşmacı, üst üste, mükerrer, kontrol/teslim.
+- **Sonuç:** süreç adımlarına açık atıf.
+- **Sınır:** kimlik/kişisel nitelik tespiti yapılmadığı yazılır.
 
 ## Yöntem dili (v2.652)
 - **Terim:** “otomatik çözümleme” yerine “ön taslak” ve “çözümleme”.

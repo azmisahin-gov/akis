@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.652';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.652';
-import { HELP_HTML } from './help-content.js?v=2.652';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.652';
-import { COMMANDS, commandById } from './commands.js?v=2.652';
-import { createStorage } from './storage/index.js?v=2.652';
-import { createPlatform } from './platform/index.js?v=2.652';
-import { iconSvg } from './icons.js?v=2.652';
+} from './schema.js?v=2.653';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.653';
+import { HELP_HTML } from './help-content.js?v=2.653';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.653';
+import { COMMANDS, commandById } from './commands.js?v=2.653';
+import { createStorage } from './storage/index.js?v=2.653';
+import { createPlatform } from './platform/index.js?v=2.653';
+import { iconSvg } from './icons.js?v=2.653';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.652';
+const APP_VERSION = '2.653';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -326,7 +326,7 @@ const REPORT_TEXT = {
   defaultLimitations:
     'İnceleme sırasında karşılaşılan sınırlılıklar, ilgili kayıt ve zaman aralığıyla birlikte aşağıda yazılmıştır.',
   defaultConclusion:
-    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır.',
+    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır. Bu sonuç; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanması sonucunda ulaşılan bulgulara dayanır. İnceleme yöntemi ile bilimsel ve teknik dayanak yukarıda ayrıntılı olarak açıklanmıştır.',
   defaultExpert: 'BİLİRKİŞİ',
   expertFieldHeading: 'UZMANLIK ALANI',
   defaultTitle: 'Bilirkişi',
@@ -939,9 +939,17 @@ const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kay�
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
-const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Deşifre metni zaman bilgileriyle birlikte oluşturulmuş; konuşmacılar kayıt içinde ayırt edilmek amacıyla etiketlenmiştir. Ön taslak yalnızca yardımcı veri olarak kullanılmış; metin ses kaydıyla karşılaştırılarak kontrol edilmiştir. Kontrol edilmemiş bölümler ayrıca işaretlenmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiş; kontrol edilmemiş bölümler ayrıca işaretlenmiştir.
 
-Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir otomatik çıktıya dayanılmaz; insan kontrolü esastır.
+Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmıştır. Bölüm sınırları konuşmanın doğru yerinden geçecek şekilde belirlenmiş; cümle ortasında kalan yerlerde bölüm gerekirse birleştirilmiş veya doğru sınırdan yeniden bölünmüştür. Her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, mahkemenin konuşmayı kayıt üzerinde kolayca bulabilmesi ve okuyabilmesidir.
+
+Konuşmacılar ve üst üste konuşma: Konuşmacılar, kayıt içinde birbirinden ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. İki veya daha fazla kişinin aynı anda konuştuğu yerler ayrıca belirlenmiş ve mümkün olduğunca doğru sınırdan ayrıştırılmıştır. Üst üste konuşma bir sorun olarak değil, kimin ne zaman konuştuğunu gösteren bir bulgu olarak yazılmıştır. Arka planda duyulan başka konuşmalar, duyulabildiği ölçüde ayrıca belirtilmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+
+Mükerrer kayıtlar: Aynı içeriği taşıyan kayıtlar tespit edilmiş ve gruplanmıştır. Mükerrer kayıtlar ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Mükerrer kayıtların listesi ve hangi kaydın birincil olduğu dosya envanterinde ayrıca gösterilmiştir. Böylece aynı içerik raporda iki kez sayılmaz ve karışıklık önlenir.
+
+Kontrol, okunabilirlik ve teslim: Metin, ses kaydıyla karşılaştırılarak birden çok kez gözden geçirilmiştir. Anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmemiş; ilgili yerde açıkça belirtilmiştir. Kullanılan terimler ve konuşmacı etiketleri tüm rapor boyunca aynı anlamda kullanılmıştır. Rapor, mahkemenin ve tarafların kolayca okuyabileceği düzende hazırlanmıştır. Orijinal kayıtlar değiştirilmeden korunmuş; teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+
+Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön taslağa dayanılmaz; insan kontrolü esastır.
 
 Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Ön taslak yalnızca karşılaştırma için kullanılır; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
 
@@ -23646,7 +23654,7 @@ function narrativeReviewedCount(f) {
   const r = (f && f.review) || {};
   return (Number(r.approved) || 0) + (Number(r.inaudible) || 0);
 }
-// YÖNTEM TASLAĞI: etkin varsayılan yöntem (üç paragraf yapısı DEFAULT_METHOD'ta).
+// YÖNTEM TASLAĞI: etkin varsayılan yöntem (yedi paragraf yapısı DEFAULT_METHOD'ta).
 function methodDraftText(c) {
   const base = String(defaultTextFor('methodText') || '').trim();
   const f = narrativeFacts(c);
@@ -23701,7 +23709,7 @@ function conclusionDraftText(c) {
         : 'Sesin tamamı bölümlere ayrılmıştır.'
     );
   if (f.long) bits.push(`${f.long} bölüm 45 saniyenin üzerindedir.`);
-  bits.push('Bu tespitler, yukarıda açıklanan yöntem ve ölçümlere dayanmaktadır.');
+  bits.push('Bu tespitler; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanmasıyla ulaşılan bulgulara dayanmaktadır.');
   return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
@@ -34323,6 +34331,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.653': {
+    title: 'Yöntem uçtan uca, sade dille',
+    body:
+      'İnceleme yöntemi yedi paragraflık, sade dilli bir metin oldu: dinleme, bölümlendirme, konuşmacı etiketleme, üst üste konuşmanın ayrıştırılması, arka plan konuşmaları, mükerrer kayıtların gruplanıp bir kez sayılması, tekrar kontrol, okunabilirlik ve teslim. Gerekçeli sonuç taslağı da bu sürece atıf yapar.'
+  },
   '2.652': {
     title: 'Yöntem dili sadeleşti',
     body:
