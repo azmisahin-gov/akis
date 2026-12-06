@@ -1,4 +1,4 @@
-# Özellikler (v2.627 — mevcut durum)
+# Özellikler (v2.628 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## Sabit iskelet kendi içinde kayar (v2.628)
+- **Sabit:** rapor iskeleti sayfa kaydırılırken yerinde kalır.
+- **Tam erişim:** 28 bölümün tamamı liste içinde kaydırılarak görülür.
+- **Görünür kaydırma:** ince ve kalıcı kaydırma oluğu.
 
 ## Üst yazı önizlemesi sahaya yayılır (v2.627)
 - **Tam genişlik:** üst yazı penceresi sahanın tamamını kaplar (dar 920 px kutu yok).

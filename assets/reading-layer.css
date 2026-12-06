@@ -6227,10 +6227,16 @@ input[type="radio"] {
   opacity: 0.55;
   cursor: default;
 }
-/* Bölümler sayfası: iç kaydırma yok; tüm sayfa kayar (kullanıcı beklentisi). */
+/* v2.628 — İSKELET SABİT + KENDİ İÇİNDE KAYAR.
+   ÖLÇÜM: 28 bölüm ~2251 px; `max-height:none` ile sticky iskeletin ekran
+   altında kalan kısmı ERİŞİLEMİYORDU. Sabit kalması için yüksekliği görünür
+   alanla sınırlanır ve liste kendi içinde kaydırılır (tüm bölümler erişilir). */
 #view-report .report-skeleton {
-  max-height: none;
-  overflow: visible;
+  max-height: calc(100vh - 72px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  /* Kaydırma çubuğu için kalıcı oluk: liste kaydırılabilir olduğu görünür. */
+  scrollbar-gutter: stable;
 }
 
 /* ============================================================================

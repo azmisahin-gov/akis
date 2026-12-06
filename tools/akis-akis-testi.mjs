@@ -411,6 +411,24 @@ async function run() {
     check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await txt('[data-report-sade]')));
     check('Kontrol düğmesi paneli der', /Kontrol paneli/.test(await txt('[data-report-mode="check"]')));
     check('bölüm durum rozeti var', await ev("document.querySelectorAll('#reportSections .rsec-status').length > 0"));
+    // v2.628 — Sabit iskelet KENDİ İÇİNDE kayar; 28 bölümün tamamı erişilir.
+    const sk = await ev(`(() => {
+      const b=document.querySelector('#reportSectionsBox');
+      const rows=document.querySelectorAll('#reportSections .rsec-row');
+      const last=rows[rows.length-1];
+      const cs=getComputedStyle(b);
+      const bottom=b.getBoundingClientRect().bottom;
+      const before=last?last.getBoundingClientRect().bottom:0;
+      b.scrollTop = b.scrollHeight;
+      const after=last?last.getBoundingClientRect().bottom:0;
+      b.scrollTop = 0;
+      return { pos:cs.position, ch:b.clientHeight, sh:b.scrollHeight, rows:rows.length, before:Math.round(before), after:Math.round(after), bottom:Math.round(bottom), vh:innerHeight };
+    })()`);
+    check('iskelet sabit kalır (sticky)', sk.pos === 'sticky', sk.pos);
+    check('iskelet görünür alana sığar', sk.ch > 200 && sk.ch <= sk.vh - 60, `${sk.ch} / ${sk.vh}`);
+    check('iskelet kendi içinde kayar', sk.sh > sk.ch + 2, `${sk.sh} > ${sk.ch}`);
+    check('kaydırmadan son bölüm ekran dışında', sk.before > sk.bottom, `${sk.before} > ${sk.bottom}`);
+    check('son bölüm kaydırınca görünür', sk.rows >= 20 && sk.after <= sk.bottom, `${sk.rows} satır · ${sk.after} ≤ ${sk.bottom}`);
     const beforeOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
     await click('[data-report-sections-all="off"]');
     const sigChecked = await ev("document.querySelector('#reportSections input[data-report-section=\"signature\"]')?.checked === true");
