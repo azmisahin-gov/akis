@@ -4498,7 +4498,9 @@ body.sd-menu-open .storage-banner { z-index: 0; }
 .report-doc-btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 #view-report[data-doc="letter"] .report-stage-bar { display: none; }
 /* v2.626 — Kâğıt yakınlaştırılınca pencereyi aşar; YATAY kaydırılır (kırpılmaz). */
-.letter-window { padding: 0 0 12px; width: 100%; max-width: 920px; margin-inline: auto; overflow-x: auto; overflow-y: hidden; }
+/* v2.627 — Pencere SAHAYA yayılır (rapor gibi); 920 px dar kutu zoom'u
+   kendi içine hapsediyordu. Kâğıt yine en çok 900 px (A4 oranı). */
+.letter-window { padding: 0 0 12px; width: 100%; max-width: 100%; margin-inline: auto; overflow-x: auto; overflow-y: hidden; }
 .letter-paper { min-height: 320px; }
 /* v2.387 — A4 oranı: yükseklik JS'ten `--letter-page-h` ile gelir. */
 #view-report[data-doc="letter"] .letter-paper { min-height: var(--letter-page-h, 0); }

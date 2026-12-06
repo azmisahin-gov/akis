@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.626.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.627.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.627 — Üst yazı önizlemesi sahaya yayılır
+
+**KULLANICI NE GÖRECEK:** Üst yazı önizlemesi artık **920 px’lik dar bir kutuda değil**, rapor gibi **sahanın tamamında** görünür. %100’de A4 kâğıdı ortada; yakınlaştırınca kâğıt sahaya doğru büyür ve sahaya sığmazsa yatay kaydırılır. Rapor ve üst yazı aynı davranışta.
+
+- **Kök neden:** `.letter-window` üzerindeki `max-width: 920px`, yakınlaştırmayı kendi kutusuna hapsediyordu; rapor penceresi sahaya yayıldığı için farklı görünüyordu.
+- **Çözüm:** üst yazı penceresi `max-width: 100%` (sahaya yayılır); kâğıt yine en çok 900 px (A4 oranı).
+- **Test:** akış 181 → **183** (pencere sahaya yayılır; %200’de yatay kaydırma).
 
 ## v2.626 — Gerçek yakınlaştırma: kâğıt büyür, yatay kaydırılır
 

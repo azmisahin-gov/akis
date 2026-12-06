@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.626';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.626';
-import { HELP_HTML } from './help-content.js?v=2.626';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.626';
-import { COMMANDS, commandById } from './commands.js?v=2.626';
-import { createStorage } from './storage/index.js?v=2.626';
-import { createPlatform } from './platform/index.js?v=2.626';
-import { iconSvg } from './icons.js?v=2.626';
+} from './schema.js?v=2.627';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.627';
+import { HELP_HTML } from './help-content.js?v=2.627';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.627';
+import { COMMANDS, commandById } from './commands.js?v=2.627';
+import { createStorage } from './storage/index.js?v=2.627';
+import { createPlatform } from './platform/index.js?v=2.627';
+import { iconSvg } from './icons.js?v=2.627';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.626';
+const APP_VERSION = '2.627';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -33759,6 +33759,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.627': {
+    title: 'Üst yazı önizlemesi sahaya yayıldı',
+    body:
+      'Üst yazı önizlemesi artık dar bir kutuya sığmıyor: rapor gibi sahanın tamamında görünür. Yakınlaştırınca kâğıt sahaya doğru büyür; sığmazsa yatay kaydırılır. Rapor ve üst yazı aynı davranışta.'
+  },
   '2.626': {
     title: 'Gerçek yakınlaştırma',
     body:
