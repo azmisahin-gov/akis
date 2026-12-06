@@ -2156,7 +2156,7 @@ console.log('\n[2cf] Rapor alanları: tablo sütunları (v2.235)');
   );
   check(
     'case.report.columns varsayılan + normalize',
-    /columns: emptyReportColumns\(\)/.test(schema) && /columns: normalizeReportColumns\(report\.columns\)/.test(schema)
+    /columns: emptyReportColumns\(\)/.test(schema) && /normalizeReportColumns\(report\.columns\)/.test(schema) && /REPORT_COLUMN_DEFAULT_OFF/.test(schema)
   );
   check(
     'filtre + panel fonksiyonları',

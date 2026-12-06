@@ -103,7 +103,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.
+> Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Sınırlılık; kaydın kendisinden veya inceleme koşullarından kaynaklanan ve sonucu etkileyebilecek durumdur (ör. gürültü, anlaşılmayan bölüm, kesinti). Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.
 
 **`defaultLimitations`**
 
@@ -239,7 +239,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Aşağıdaki bilgiler, delilin alındığı dijital ortamdan edinme aracıyla çıkarılan tutanağa dayanır. “Delil ortamı” kaydın alındığı disk/USB/SD karttır; kayıt cihazı değildir (kayıt cihazı ve tarihi yalnız beyan varsa “Kayıt kökeni” tablosunda yazar). Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. “Doğrulandı” yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa “Doğrulanamadı” yazılır.
+> Aşağıdaki bilgiler, delilin alındığı dijital ortamdan edinme aracıyla çıkarılan tutanağa dayanır. “Delil ortamı” kaydın alındığı disk/USB/SD karttır; kayıt cihazı değildir (kayıt cihazı ve tarihi yalnız beyan varsa “Kayıt kökeni” tablosunda yazar). Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256, dosyanın dijital parmak izi) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. “Doğrulandı” yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa “Doğrulanamadı” yazılır.
 
 **`embeddedIntro`**
 
@@ -249,7 +249,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz.
+> Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz. Kısaca: metadata, dosyanın içine kaydedilmiş cihaz/tarih gibi bilgilerdir; bu bilgiler dosya etiketidir, doğrulanmış cihaz beyanı değildir.
 
 ### Ölçümler (seviye)
 
@@ -273,7 +273,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki özetler, hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.
+> Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki SHA-256 özetleri (dosyanın dijital parmak izi), hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.
 
 **`integrityNote`**
 
@@ -331,7 +331,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir.
+> Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir. Kısaca: bu bölüm, konuşmayı konuşmacı sırasına göre okunabilir bir metin olarak verir; kanıt tablosunun yerini almaz.
 
 ### Teslim kontrolü / tarafsızlık
 
@@ -499,7 +499,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir.
+> İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.
 
 **`custodyLogIntro`**
 

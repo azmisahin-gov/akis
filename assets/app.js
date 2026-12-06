@@ -198,21 +198,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.655';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.655';
-import { HELP_HTML } from './help-content.js?v=2.655';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.655';
-import { COMMANDS, commandById } from './commands.js?v=2.655';
-import { createStorage } from './storage/index.js?v=2.655';
-import { createPlatform } from './platform/index.js?v=2.655';
-import { iconSvg } from './icons.js?v=2.655';
+} from './schema.js?v=2.656';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.656';
+import { HELP_HTML } from './help-content.js?v=2.656';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.656';
+import { COMMANDS, commandById } from './commands.js?v=2.656';
+import { createStorage } from './storage/index.js?v=2.656';
+import { createPlatform } from './platform/index.js?v=2.656';
+import { iconSvg } from './icons.js?v=2.656';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.655';
+const APP_VERSION = '2.656';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -303,7 +303,7 @@ const REPORT_TEXT = {
   // RAPOR "OKUMA METNİ" (v2.202). Paragraf görünümüyle AYNI gruplama; rapora
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
   readingIntro:
-    'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir.',
+    'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir. Kısaca: bu bölüm, konuşmayı konuşmacı sırasına göre okunabilir bir metin olarak verir; kanıt tablosunun yerini almaz.',
   emptyFileNo: '—',
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
@@ -346,7 +346,7 @@ const REPORT_TEXT = {
   inventoryTreeEmpty:
     'Dizin ağacı yok: kayıtlar delil paketi dışında (elle) eklendiği için kaynak dizin yapısı bulunmuyor.',
   fileInventoryIntro:
-    'İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir.',
+    'İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   chronologyHeading: 'DELİL ZİNCİRİ KRONOLOJİSİ',
   chronologyIntro:
@@ -470,11 +470,11 @@ const REPORT_TEXT = {
   // v2.212: metin ürün kimliği taşımaz ("uygulama", marka adı yok). Cihaz
   // bilgisi edinme tutanağındaki BEYANDIR; cihaz bu ortamda okunmaz.
   acqIntro:
-    'Aşağıdaki bilgiler, delilin alındığı dijital ortamdan edinme aracıyla çıkarılan tutanağa dayanır. “Delil ortamı” kaydın alındığı disk/USB/SD karttır; kayıt cihazı değildir (kayıt cihazı ve tarihi yalnız beyan varsa “Kayıt kökeni” tablosunda yazar). Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. “Doğrulandı” yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa “Doğrulanamadı” yazılır.',
+    'Aşağıdaki bilgiler, delilin alındığı dijital ortamdan edinme aracıyla çıkarılan tutanağa dayanır. “Delil ortamı” kaydın alındığı disk/USB/SD karttır; kayıt cihazı değildir (kayıt cihazı ve tarihi yalnız beyan varsa “Kayıt kökeni” tablosunda yazar). Cihaz bilgisi tutanaktaki beyandır; cihaz bu ortamda okunmaz. Dosya özetleri (SHA-256, dosyanın dijital parmak izi) hesaplanabildiği ölçüde yeniden hesaplanarak karşılaştırılır. “Doğrulandı” yalnız özet tutuyorsa yazılır; özet yoksa veya hesaplanamazsa “Doğrulanamadı” yazılır.',
   acqHeaders: ['KAYIT', 'DELİL ORTAMI', 'ETİKET', 'SERİ NO', 'YÖNTEM', 'ARAÇ', 'OPERATÖR', 'ALINMA', 'PAKET DOĞRULAMASI'],
   // GÖMÜLÜ METADATA (v2.217): yalnız kullanıcı açarsa rapora girer.
   embeddedIntro:
-    'Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz.',
+    'Aşağıdaki değerler ses dosyasına gömülü metadata bilgilerinden okunmuştur. Bu bilgiler dosyanın kendi kaydından gelir; kaynağı ve doğruluğu ayrıca doğrulanmadıkça cihaz tarafından doğrulanmış beyan olarak kabul edilmez ve tek başına kayıt zamanı kanıtı sayılmaz. Kısaca: metadata, dosyanın içine kaydedilmiş cihaz/tarih gibi bilgilerdir; bu bilgiler dosya etiketidir, doğrulanmış cihaz beyanı değildir.',
   embeddedHeaders: [
     'KAYIT',
     'KAYIT ZAMANI (beyan)',
@@ -553,7 +553,7 @@ Object.assign(REPORT_TEXT, {
   answersIntro:
     'Görevlendirme kararındaki sorular, sorulma sırası korunarak aşağıda cevaplanmıştır. Her cevap, ilgili kayıt ve zaman aralığıyla ilişkilendirilir; cevaplanamayan sorunun nedeni açıkça yazılır. Sorular metni değiştirilmeden aktarılır.',
   limitsIntro:
-    'Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.',
+    'Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Sınırlılık; kaydın kendisinden veya inceleme koşullarından kaynaklanan ve sonucu etkileyebilecek durumdur (ör. gürültü, anlaşılmayan bölüm, kesinti). Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.',
   limitsMeasuredPrefix: 'Ölçülen sınırlılıklar: ',
   noLimitations: 'İnceleme sırasında kayda geçirilmiş bir sınırlılık yoktur.',
   // v2.654 — Bilirkişiyi ve tarafları koruyan usul bilgisi: ek/teknik rapor ve itiraz.
@@ -561,7 +561,7 @@ Object.assign(REPORT_TEXT, {
     'Bu rapor, incelemenin yöntemini, bulgularını ve sınırlarını sade dille açıklar. İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir; böyle bir talep hâlinde inceleme ayrıntılandırılarak ayrıca sunulabilir. Bir tespite itiraz edilirse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğunun açıkça belirtilmesi, itirazın sağlıklı değerlendirilmesine yardımcı olur.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
-    'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki özetler, hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
+    'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki SHA-256 özetleri (dosyanın dijital parmak izi), hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
   integrityHeaders: ['KAYIT', 'SHA-256', 'DOĞRULAMA', 'DELİL GÜNLÜĞÜ'],
   integrityNoHash: 'hesaplanmadı',
   integrityNotVerified: 'Doğrulanmadı',
@@ -34359,6 +34359,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.656': {
+    title: 'Kişisel nitelik sütunları varsayılan kapalı',
+    body:
+      'Konuşmacı tablosundaki CİNSİYET, YAŞ ARALIĞI ve ÖLÇÜLEN PERDE sütunları artık varsayılan kapalı; veri silinmez, istenirse açılır. Eski dosyalarda bu üç sütun bir kez kapatılır. Ayrıca sınırlılık, metadata, SHA-256, okuma metni ve envanter girişlerine birer cümlelik sade açıklama eklendi.'
+  },
   '2.655': {
     title: 'Rapor metinlerinden uygulama dili temizlendi',
     body:

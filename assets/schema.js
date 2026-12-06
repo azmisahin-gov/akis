@@ -1258,12 +1258,20 @@ export function normalizeReportColumnWidths(src) {
   }
   return out;
 }
-/** Tüm sütunlar AÇIK. */
+// v2.656 — Varsayılan KAPALI sütunlar: kimlik/kişisel nitelik izlenimi veren
+// alanlar raporda kendiliğinden görünmez; veri korunur, istenirse açılır.
+export const REPORT_COLUMN_DEFAULT_OFF = {
+  speakers: ['gender', 'age', 'pitch']
+};
+export function reportColumnDefaultOn(table, key) {
+  return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);
+}
+/** Tüm sütunlar AÇIK (varsayılan kapalı olanlar hariç). */
 export function emptyReportColumns(over = {}) {
   const out = {};
   for (const table of Object.keys(REPORT_COLUMN_TABLES)) {
     out[table] = {};
-    for (const key of REPORT_COLUMN_TABLES[table]) out[table][key] = true;
+    for (const key of REPORT_COLUMN_TABLES[table]) out[table][key] = reportColumnDefaultOn(table, key);
   }
   return { ...out, ...over };
 }
@@ -1281,7 +1289,8 @@ export function normalizeReportColumns(src) {
       delete s.speaker;
     }
     out[table] = {};
-    for (const key of REPORT_COLUMN_TABLES[table]) out[table][key] = typeof s[key] === 'boolean' ? s[key] : true;
+    for (const key of REPORT_COLUMN_TABLES[table])
+      out[table][key] = typeof s[key] === 'boolean' ? s[key] : reportColumnDefaultOn(table, key);
   }
   return { ...base, ...out };
 }
@@ -2412,6 +2421,7 @@ export function emptyCase(over = {}) {
       layout: emptyReportLayout(),
       // Tablo sütun görünürlüğü (v2.235): tümü açık.
       columns: emptyReportColumns(),
+      columnsSchema: 2,
       // Numaralandırma (v2.285): 'auto' | 'letters' | 'none'.
       numbering: 'auto',
       // Bölüm başlığı düzenlemeleri (v2.285): anahtar → kullanıcı başlığı.
@@ -3958,7 +3968,15 @@ export function normalizeCase(src = {}) {
       userProfiles: normalizeReportProfiles(report.userProfiles),
       labels: normalizeReportLabels(report.labels),
       // Tablo sütun görünürlüğü (v2.235): eksik alan açık varsayılır.
-      columns: normalizeReportColumns(report.columns),
+      columns: (() => {
+        const cols = normalizeReportColumns(report.columns);
+        // v2.656 — Eski dosyada kişisel nitelik sütunları bir kez kapatılır.
+        if (Number(report.columnsSchema) !== 2) {
+          cols.speakers = { ...cols.speakers, gender: false, age: false, pitch: false };
+        }
+        return cols;
+      })(),
+      columnsSchema: 2,
       // Numaralandırma (v2.285): bilinmeyen/boş değer 'auto' olur.
       numbering: REPORT_NUMBERING.includes(report.numbering) ? report.numbering : 'auto',
       // Başlık düzenlemeleri: yalnız bilinen bölüm anahtarları, boş atılır.

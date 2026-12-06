@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.655.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.656.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.656 — Kişisel nitelik sütunları varsayılan kapalı; sade dil tanımları
+
+**KULLANICI NE GÖRECEK:** Konuşmacı tablosundaki **CİNSİYET**, **YAŞ ARALIĞI** ve **ÖLÇÜLEN PERDE** sütunları artık **varsayılan kapalı**. Veri silinmez; istenirse “Rapor alanları”ndan açılır. Eski dosyalarda bu üç sütun bir kez kapatılır (sonradan açarsanız korunur). Böylece rapor metnindeki “kimlik veya kişisel nitelik tespiti değildir” ifadesiyle çelişki kalmaz.
+
+**Sade dil tanımları:** Sınırlılıklar girişine “Sınırlılık nedir?” tanımı; metadata, SHA-256 (dijital parmak izi), okuma metni ve dosya envanteri girişlerine birer cümlelik “Kısaca:” açıklaması eklendi.
+
+- **Varsayılan kapalı:** `speakers.gender`, `speakers.age`, `speakers.pitch`.
+- **Göç:** `columnsSchema` yoksa bir kez kapatılır; `2` ise kullanıcı tercihi korunur.
+- **Test:** birim 4086 → **4100**.
 
 ## v2.655 — Rapor metinlerinden uygulama dili temizlendi
 

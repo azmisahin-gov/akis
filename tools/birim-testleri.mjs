@@ -8685,12 +8685,13 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const eqw = S.reportColumnWidths('bilinmeyenTablo', ['a', 'b', 'c'], 300);
   eq('ağırlık yoksa eşit pay', eqw.join(','), '100,100,100');
   // reportTableColumns açık genişlik yoksa modelden türetir.
-  const c = T.emptyCaseForTest({ id: 'cWeights' });
+  const allSpeaker = { code: true, label: true, material: true, role: true, gender: true, age: true, pitch: true, parts: true };
+  const c = T.emptyCaseForTest({ id: 'cWeights', report: { columns: { speakers: { ...allSpeaker } } } });
   const t = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
   eq('model genişliği döner', Array.isArray(t.widths) && t.widths.length === 8, true);
   eq('model toplamı 1000', t.widths.reduce((a, b) => a + b, 0), 1000);
   // Sütun kapatılınca genişlik de küçülür (anahtar hizası korunur).
-  c.report.columns = { speakers: { parts: false } };
+  c.report.columns = { speakers: { ...allSpeaker, parts: false } };
   const t2 = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
   eq('kapalı sütun genişlikte yok', t2.widths.length, 7);
   // Kalan sütunların ORANLARI korunur (kapalı sütunun payı düşer; normalize
@@ -11232,6 +11233,31 @@ console.log('\n[260] Raporda uygulama dili yok (v2.655)');
   eq('gösterim anahtarında Gözlem işaretle yok', /Gözlem işaretle/i.test(all), false);
   eq('girişte GÖZLEM sütunu yok', /GÖZLEM sütunu/i.test(T.REPORT_TEXT.notationKeyIntro), false);
   eq('girişte açıkken yok', /açıkken/i.test(T.REPORT_TEXT.notationKeyIntro), false);
+}
+console.log('\n[261] Varsayılan kapalı sütunlar (v2.656)');
+{
+  const S = __schemaMod;
+  const cols = S.emptyReportColumns();
+  eq('cinsiyet varsayılan kapalı', cols.speakers.gender, false);
+  eq('yaş varsayılan kapalı', cols.speakers.age, false);
+  eq('perde varsayılan kapalı', cols.speakers.pitch, false);
+  eq('diğer konuşmacı sütunu açık', cols.speakers.code, true);
+  const old = T.normalizeCaseForTest({ id: 'old656', report: { columns: { speakers: { gender: true, age: true, pitch: true } } } });
+  eq('eski dosya: cinsiyet kapalı', old.report.columns.speakers.gender, false);
+  eq('eski dosya: yaş kapalı', old.report.columns.speakers.age, false);
+  eq('eski dosya: perde kapalı', old.report.columns.speakers.pitch, false);
+  const fresh = T.normalizeCaseForTest({ id: 'new656', report: { columnsSchema: 2, columns: { speakers: { gender: true } } } });
+  eq('yeni dosya: kullanıcı açtıysa açık', fresh.report.columns.speakers.gender, true);
+}
+console.log('\n[262] Sade dil tanımları (v2.656)');
+{
+  const R = T.REPORT_TEXT;
+  eq('sınırlılık tanımı var', /Sınırlılık;/.test(R.limitsIntro), true);
+  eq('metadata sade açıklama', /dosyanın içine kaydedilmiş/.test(R.embeddedIntro), true);
+  eq('SHA-256 dijital parmak izi', /dijital parmak izi/.test(R.integrityIntro), true);
+  eq('edinmede SHA-256 açıklaması', /dijital parmak izi/.test(R.acqIntro), true);
+  eq('okuma metni kısaca', /Kısaca: bu bölüm/.test(R.readingIntro), true);
+  eq('envanter kısaca', /Kısaca: bu tablo/.test(R.fileInventoryIntro), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
