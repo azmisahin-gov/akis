@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.616.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.617.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.617 — Konuşmacı atamalarını temizle
+
+**KULLANICI NE GÖRECEK:** Konuşmacılar panelinde **Tüm atamaları temizle** düğmesi var. Bölümlerde kalan eski konuşmacı adı, kimliği ve “otomatik” bayrağını birlikte kaldırır. Konuşmacı kartları, ses, metin ve ses ölçümü korunur. Böylece bölme sırasında eski konuşmacı yeni parçalara taşınmaz.
+
+- **Neden:** Konuşmacı kartı silinse bile bazı bölümlerde eski `speaker`/`speakerId`/`speakerAuto` kalabiliyordu; bölme `{...s}` ile bu değeri kopyalıyordu.
+- **Temizlik:** `clearSpeakerAssignments` üç alanı birlikte temizler; `removeSpeaker` ve bölme de otomatik bayrağı temizler.
+- **Yeniden ayırma:** “Konuşmacıları önceden belirle (otomatik)” yalnız boş bölümlere anonim S1/S2 atar. “Yeniden ölç” atama yapmaz. Grup A/B ölçüm kümeleridir; “Ata” ile atanır.
+- **Test:** birim 3907/597; akış 95/95; denetimler 0.
 
 ## v2.616 — Detay odağında etiket ve gözlem menüleri
 

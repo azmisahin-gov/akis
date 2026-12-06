@@ -118,7 +118,7 @@ const EXPOSE = [
   'casesForStorage',
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
-  'speakerSegments', 'removeSpeaker', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
+  'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
@@ -3291,8 +3291,8 @@ console.log('\n== [69] Konuşmacı silme ve rapor filtresi (v2.192)');
   ];
   // seg1: ad ile; seg2: YALNIZ speakerId ile (v3 kaydı) bağlı.
   m.segments = [
-    T.emptySegmentForTest({ id: 'g1', speaker: 'S1', text: 'a' }),
-    T.emptySegmentForTest({ id: 'g2', speakerId: 'sp1', text: 'b' }),
+    T.emptySegmentForTest({ id: 'g1', speaker: 'S1', speakerAuto: true, text: 'a' }),
+    T.emptySegmentForTest({ id: 'g2', speakerId: 'sp1', speakerAuto: true, text: 'b' }),
     T.emptySegmentForTest({ id: 'g3', speaker: '', speakerId: '', text: 'c' })
   ];
   c.materials = [m];
@@ -3317,9 +3317,40 @@ console.log('\n== [69] Konuşmacı silme ve rapor filtresi (v2.192)');
   eq('S1 iki bölümden temizlendi', cleared1, 2);
   eq('bölüm 1 ataması boş', m.segments[0].speaker, '');
   eq('bölüm 2 kimliği boş', m.segments[1].speakerId, '');
+  eq('otomatik bayrak da temizlendi', m.segments[0].speakerAuto === false && m.segments[1].speakerAuto === false, true);
   eq('S1 listeden çıktı', m.speakers.some((s) => s.name === 'S1'), false);
   eq('rapor artık boş (atanmış konuşmacı yok)', T.speakerRows(c).length, 0);
   eq('metinler hâlâ korundu', m.segments.map((s) => s.text).join(''), 'abc');
+}
+
+console.log('\n== [69b] Konuşmacı atamalarını temizle (v2.617)');
+{
+  const m = {
+    id: 'm617a',
+    segments: [
+      T.emptySegmentForTest({ id: 'g617a', speaker: 'S1', speakerId: 'sp617', speakerAuto: true }),
+      T.emptySegmentForTest({ id: 'g617b', speaker: '', speakerId: '', speakerAuto: true }),
+      T.emptySegmentForTest({ id: 'g617c', speaker: '', speakerId: '', speakerAuto: false })
+    ]
+  };
+  eq('atamalı bölüm sayısı', T.clearSpeakerAssignments(m), 2);
+  eq('ad temiz', m.segments.every((s) => s.speaker === ''), true);
+  eq('kimlik temiz', m.segments.every((s) => s.speakerId === ''), true);
+  eq('otomatik bayrak temiz', m.segments.every((s) => s.speakerAuto === false), true);
+
+  // Bölme, boş atamada eski otomatik bayrağı taşımamalı.
+  const c = T.emptyCaseForTest({ id: 'c617' });
+  const mm = T.emptyMaterialForTest({ id: 'm617', fileName: 'b.wav' });
+  mm.segments.push(
+    T.emptySegmentForTest({
+      id: 's617', start: '00:00:00.000', end: '00:00:10.000',
+      speaker: '', speakerId: '', speakerAuto: true, text: 'bir iki'
+    })
+  );
+  c.materials.push(mm);
+  T.setAppState({ cases: [c], activeCaseId: 'c617' });
+  T.splitSegmentAt(mm, 0, 5);
+  eq('bölmede boş atama otomatik görünmez', mm.segments.every((s) => !s.speakerAuto), true);
 }
 
 console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
@@ -7193,6 +7224,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('backdrop #view-audio içine alınır', /function ensureFloatingBackdropInView/.test(appJs) && /view\.appendChild\(b\)/.test(appJs), true);
   eq('menü açıkken uyarı şeridi geri planda', /body\.sd-menu-open \.storage-banner/.test(rlCss), true);
   eq('gözlem paneli katman açıklaması taşır', /Gözlem işareti raporun GÖZLEM sütununa yazılır/.test(appJs), true);
+  eq('tüm atamaları temizle düğmesi var', /data-clear-spk-assign/.test(appJs), true);
 }
 
 

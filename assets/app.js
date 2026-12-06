@@ -188,21 +188,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.616';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.616';
-import { HELP_HTML } from './help-content.js?v=2.616';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.616';
-import { COMMANDS, commandById } from './commands.js?v=2.616';
-import { createStorage } from './storage/index.js?v=2.616';
-import { createPlatform } from './platform/index.js?v=2.616';
-import { iconSvg } from './icons.js?v=2.616';
+} from './schema.js?v=2.617';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.617';
+import { HELP_HTML } from './help-content.js?v=2.617';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.617';
+import { COMMANDS, commandById } from './commands.js?v=2.617';
+import { createStorage } from './storage/index.js?v=2.617';
+import { createPlatform } from './platform/index.js?v=2.617';
+import { iconSvg } from './icons.js?v=2.617';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.616';
+const APP_VERSION = '2.617';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8155,12 +8155,29 @@ function removeSpeaker(m, sp) {
     if (!match) continue;
     sg.speaker = '';
     sg.speakerId = '';
+    sg.speakerAuto = false;
     cleared++;
   }
   m.speakers = (m.speakers || []).filter((x) => x.id !== sp.id);
   assignSpeakerCodes(m.speakers);
   logEvent(m, 'Konuşmacı silindi', `${sp.name || sp.id}${cleared ? ` · ${cleared} bölümün ataması kaldırıldı` : ''}`);
   return cleared;
+}
+// TÜM KONUŞMACI ATAMALARINI TEMİZLE (v2.617). Kullanıcı konuşmacı kartlarını
+// sildiğinde bazı bölümlerde eski ad/kimlik kalabiliyor; bölme `{...s}` ile bu
+// değeri kopyalayınca "kendiliğinden konuşmacı atanmış" görünüyordu. Bu tek yol
+// bölümlerdeki ad + kimlik + otomatik bayrağını BİRLİKTE temizler. Konuşmacı
+// kartları, ses ve metin silinmez.
+function clearSpeakerAssignments(m) {
+  if (!m) return 0;
+  let n = 0;
+  for (const sg of m.segments || []) {
+    if (String(sg.speaker || '').trim() || sg.speakerId || sg.speakerAuto) n++;
+    sg.speaker = '';
+    sg.speakerId = '';
+    sg.speakerAuto = false;
+  }
+  return n;
 }
 // ---- Konuşmacı atama (v2.263) -------------------------------------------
 // TEK KAPI: adı VE kimliği birlikte yazar. Yalnız ad yazılırsa (eski davranış)
@@ -9719,6 +9736,7 @@ function renderSpeakerSegmentTable(m) {
 function speakersPanelHtml(m) {
   const c = currentCase();
   const sp = m.speakers || [];
+  const assignedSegs = (m.segments || []).filter((s) => String(s.speaker || '').trim() || s.speakerId || s.speakerAuto).length;
   const casePersons = (c && c.speakers) || [];
   const roleOptions = (role) =>
     SPEAKER_ROLE.map(
@@ -9786,11 +9804,16 @@ function speakersPanelHtml(m) {
     <button class="mini-button" data-add-person="${esc(m.id)}" title="Boş bir dosya geneli kişi oluştur; sonra konuşmacıları bağlayın.">＋ Kişi ekle</button>
   </div>`;
 
-  if (!sp.length)
+  if (!sp.length) {
     // Konuşmacı YOKKEN de gömme paneli görünür: ölçüm, atanmamış bölümler için
     // "hangi konuşmacıya benziyor" önerisi üretir (v2.280). Panel gizlenirse
-    // öneriden hiç haberdar olunmaz.
-    return `${voiceEmbedPanelHtml(m)}<div class="seg-empty-note">Konuşmacı etiketi girilmedi. Bölümlerde konuşmacı adı girdiğinizde burada listelenir.</div>`;
+    // öneriden hiç haberdar olunmaz. Eski atama kaldıysa temizleme yolu da
+    // görünür (v2.617).
+    const staleBar = assignedSegs
+      ? `<div class="spk-toolbar"><span>${assignedSegs} bölümde eski konuşmacı ataması var.</span><button class="mini-button danger" data-clear-spk-assign="${esc(m.id)}" title="Tüm bölümlerin konuşmacı atamasını kaldırır; konuşmacı kartları, ses ve metin silinmez.">Tüm atamaları temizle (${assignedSegs})</button></div>`
+      : '';
+    return `${voiceEmbedPanelHtml(m)}${staleBar}<div class="seg-empty-note">Konuşmacı etiketi girilmedi. Bölümlerde konuşmacı adı girdiğinizde burada listelenir.</div>`;
+  }
   const merges = suggestSpeakerMerges(m);
   const mergeNote = merges.length
     ? `<div class="halluc-note" style="background:#eef4fb;border-color:#d6e4f2;color:#2f6f95">Öneri (kimlik tespiti değildir): benzer perdede görünen etiketler — ${merges.map((g) => g.map((s) => esc(s.name)).join(' ≈ ')).join(' · ')}. Aynı kişi olup olmadığına uzman karar verir.</div>`
@@ -9837,6 +9860,9 @@ function speakersPanelHtml(m) {
   const unused = unusedSpeakers(m);
   const cleanBar = unused.length
     ? `<div class="spk-toolbar"><span>${unused.length} konuşmacı hiçbir bölüme atanmamış; raporda görünmez.</span><button class="mini-button" data-clean-spk="${esc(m.id)}" title="Hiçbir bölüme atanmamış konuşmacıları listeden kaldır. Ses ve metinler silinmez.">Kullanılmayanları temizle (${unused.length})</button></div>`
+    : '';
+  const clearBar = assignedSegs
+    ? `<div class="spk-toolbar"><span>${assignedSegs} bölümde konuşmacı ataması var.</span><button class="mini-button danger" data-clear-spk-assign="${esc(m.id)}" title="Tüm bölümlerin konuşmacı atamasını kaldırır; konuşmacı kartları, ses ve metin silinmez. Ardından Kullanılmayanları temizle ile kartları kaldırabilirsiniz.">Tüm atamaları temizle (${assignedSegs})</button></div>`
     : '';
   const rows = sp
     .map((s) => {
@@ -9886,7 +9912,7 @@ function speakersPanelHtml(m) {
     })
     .join('');
   const embedBlock = voiceEmbedPanelHtml(m);
-  return `${codeNote}${voiceBlock}${embedBlock}${codeBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
+  return `${codeNote}${voiceBlock}${embedBlock}${codeBar}${clearBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
 }
 // v2.279 — Gömme ölçümü paneli (Konuşmacılar bölümünde).
 // v2.292 — benzer grup ataması: ONAY + snapshot + günlük; otomatik değil.
@@ -9963,6 +9989,9 @@ function voiceEmbedInnerHtml(m) {
             }" title="Bu bölüme git">Git</button></div>`
         ),
         ...(ve && (ve.clusters || []).length
+          ? [`<div class="vc-row"><span class="vc-txt"><b>Gruplar (A, B…):</b> ölçümün benzer bulduğu ses kümeleridir; <b>atama değildir</b>. “Ata” ile seçili konuşmacıya aktarabilirsiniz.</span></div>`]
+          : []),
+        ...(ve && (ve.clusters || []).length
           ? ve.clusters.map((c) => {
               const s0 = (m.segments || [])[c.first] || {};
               const s1 = (m.segments || [])[c.last] || {};
@@ -9987,7 +10016,7 @@ function voiceEmbedInnerHtml(m) {
     <p class="spk-person-note">Konuşmacı doğrulama modeli (WavLM-SV) <b>benzerlik</b> ölçer; <b>kimlik tespiti değildir</b>. Eşikler ölçüldü: ≥ ${VOICE_EMBED_SAME} aynı · &lt; ${VOICE_EMBED_DIFF} farklı; arası belirsiz sayılır. <b>Ön-atama öneridir</b>; uzman dinleyip doğrular, yanlışı değiştirir veya yeni konuşmacı ekler.</p>
     <div class="vc-actions"><button class="mini-button primary" data-auto-speakers="${esc(m.id)}" title="BOŞ bölümlerin konuşmacısını ses benzerliğine göre ötomatik ön-atar (S1, S2…). Kimlik tespiti DEĞİLDİR; öneridir. Dinleyip düzeltirsiniz; Ctrl+Z ile geri alınır.">Konuşmacıları önceden belirle (ötomatik)</button><button class="mini-button" data-voice-embed="${esc(
       m.id
-    )}" title="Modeli (gerekirse indirip) bölümleri ölçer. Model ~${esc(
+    )}" title="Modeli (gerekirse indirip) bölümleri ölçer; ATAMA YAPMAZ. Model ~${esc(
       fmtBytes(VOICE_EMBED_BYTES)
     )}; indirme bir kez yapılır. Ölçüm uzun sürebilir (bölüm başına ~1–3 sn).">${
     ve ? 'Yeniden ölç' : 'Modeli indir ve ölç'
@@ -14906,6 +14935,9 @@ function splitSegmentAt(m, index, cut) {
   right.text = parts.rightText;
   left.silence = null;
   right.silence = null;
+  // v2.617 — Boş atamada eski `speakerAuto` bayrağı bölmeyle taşınmasın.
+  if (!String(left.speaker || '').trim() && !left.speakerId) left.speakerAuto = false;
+  if (!String(right.speaker || '').trim() && !right.speakerId) right.speakerAuto = false;
   invalidateSpeakerPitchForSegment(m, s);
   // ADLİ AYRIM (v2.98): `{...s}` TAM asrText'i iki yarıya kopyalıyordu; oysa
   // modelin çıktısı da metinle aynı oranda paylaştırılmalıdır. Aksi hâlde iki
@@ -29999,6 +30031,36 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       renderOverview();
       if ($('#view-report').classList.contains('active')) renderReport();
       showToast(`${changed.length} konuşmacı kodu düzeltildi: ${changed.map((x) => `${x.from}→${x.to}`).join(', ')}.`);
+    } else if (b.dataset.clearSpkAssign !== undefined) {
+      // v2.617 — TÜM bölüm atamalarını temizle: eski ad/kimlik/otomatik bayrağı
+      // birlikte kalkar. Konuşmacı kartları, ses ve metin SİLİNMEZ.
+      const m = c.materials.find((x) => x.id === b.dataset.clearSpkAssign);
+      if (!m) return;
+      const n = (m.segments || []).filter(
+        (s) => String(s.speaker || '').trim() || s.speakerId || s.speakerAuto
+      ).length;
+      if (!n) {
+        showToast('Temizlenecek konuşmacı ataması yok.');
+        return;
+      }
+      const ok = await askConfirm(
+        'Tüm konuşmacı atamalarını temizle',
+        `${n} bölümün konuşmacı ataması kaldırılacak. Konuşmacı kartları, ses ve metin SİLİNMEZ. ` +
+          'Konuşmacı kartları, ses, metin ve ses ölçümü/grupları KORUNUR. Ardından “Kullanılmayanları temizle” ile kartları da kaldırabilirsiniz. Devam edilsin mi?'
+      );
+      if (!ok) return;
+      snapshotForUndo('konuşmacı atamaları temizlendi');
+      const cleared = clearSpeakerAssignments(m);
+      logEvent(m, 'Konuşmacı atamaları temizlendi', `${cleared} bölüm`);
+      persist();
+      renderSpeakersPanel(m);
+      renderSegments(m, b.closest('.audio-card'));
+      renderSpeakerSegmentTable(m);
+      renderOverview();
+      if ($('#view-report').classList.contains('active')) renderReport();
+      showToast(
+        `${cleared} bölümün konuşmacı ataması kaldırıldı. Şimdi “Konuşmacıları önceden belirle (otomatik)” ile yeniden başlayabilirsiniz.`
+      );
     } else if (b.dataset.cleanSpk !== undefined) {
       // Kullanılmayan (hiçbir bölüme atanmamış) konuşmacıları tek tıkla temizle.
       const m = c.materials.find((x) => x.id === b.dataset.cleanSpk);
@@ -33168,6 +33230,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.617': {
+    title: 'Konuşmacı atamalarını temizle',
+    body:
+      'Konuşmacılar panelinde “Tüm atamaları temizle” düğmesi eklendi: bölümlerde kalan eski konuşmacı adı, kimliği ve otomatik atama bayrağını birlikte kaldırır. Konuşmacı kartları, ses ve metin silinmez. Böylece bölme sırasında eski konuşmacı yeni parçalara taşınmaz. Yeniden ayırmak için “Konuşmacıları önceden belirle (otomatik)” kullanılır; “Yeniden ölç” yalnız ses benzerliğini ölçer, atama yapmaz. Grup A/B ölçüm kümeleridir; atama değildir.'
+  },
   '2.616': {
     title: 'Detay odağında etiket ve gözlem menüleri',
     body:

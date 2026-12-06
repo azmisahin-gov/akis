@@ -1,4 +1,4 @@
-# Özellikler (v2.616 — mevcut durum)
+# Özellikler (v2.617 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -10,6 +10,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
 
+## Konuşmacı atamalarını temizle (v2.617)
+- **Tüm atamaları temizle:** bölümlerdeki eski konuşmacı adı, kimliği ve otomatik bayrağını birlikte kaldırır.
+- **Korunanlar:** konuşmacı kartları, ses, metin ve ses ölçümü/grupları.
+- **Bölme:** boş atamada `speakerAuto` bayrağını yeni parçalara taşımaz.
+- **Yeniden ayırma:** “Konuşmacıları önceden belirle (otomatik)” yalnız boş bölümlere atar; “Yeniden ölç” atama yapmaz; Grup A/B ölçüm kümeleridir.
 ## Detay odağında menüler (v2.616)
 - **Etiket ekle** ve **Gözlem işaretle** detay odak modunda da tıklanabilir.
 - Menü açıkken uyarı şeritleri geri plana alınır; görünmez perde menüyle aynı yığın bağlamındadır.
