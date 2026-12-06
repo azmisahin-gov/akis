@@ -189,21 +189,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.631';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.631';
-import { HELP_HTML } from './help-content.js?v=2.631';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.631';
-import { COMMANDS, commandById } from './commands.js?v=2.631';
-import { createStorage } from './storage/index.js?v=2.631';
-import { createPlatform } from './platform/index.js?v=2.631';
-import { iconSvg } from './icons.js?v=2.631';
+} from './schema.js?v=2.632';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.632';
+import { HELP_HTML } from './help-content.js?v=2.632';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.632';
+import { COMMANDS, commandById } from './commands.js?v=2.632';
+import { createStorage } from './storage/index.js?v=2.632';
+import { createPlatform } from './platform/index.js?v=2.632';
+import { iconSvg } from './icons.js?v=2.632';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.631';
+const APP_VERSION = '2.632';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -356,9 +356,6 @@ const REPORT_TEXT = {
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
     'Raporda kullanılan konuşmacı kodları, metin işaretleri ve gözlem işaretlerinin anlamları aşağıdadır. Metin işaretleri deşifre metninde görünür; gözlem işaretleri bölüm bazındadır ve yalnız GÖZLEM sütunu açıkken görünür.',
-  // v2.614 — GÖZLEM sütunu kapatıldığında işaretler sessizce kaybolmasın.
-  obsColumnHiddenNote:
-    'GÖZLEM sütunu bu raporda kapalıdır. İşaretlenmiş gözlemler bu tabloda gösterilmez; metinde kalması gereken olaylar için deşifre metnindeki [etiket] işaretlerini kullanın.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
@@ -19083,13 +19080,6 @@ function segObsText(s) {
   if (!keys.length) return '—';
   return keys.map((k) => REPORT_TEXT.obsLabels[k] || k).join(', ');
 }
-// v2.614 — GÖZLEM sütunu kapalıyken işaretli gözlem varsa rapor nedenini söyler.
-// Üç çıktı (HTML/DOCX/UDF) aynı `REPORT_TEXT` satırını basar.
-function hiddenObsNote(st, segs) {
-  if (!st || !Array.isArray(st.keys) || st.keys.includes('obs')) return '';
-  const has = (segs || []).some((s) => s && s.obs && OBS_KEYS.some((k) => s.obs[k]));
-  return has ? REPORT_TEXT.obsColumnHiddenNote : '';
-}
 // YARDIM: gözlem işaretleri listesi TEK KAYNAKTAN (v2.203). Yeni bir OBS_DEFS
 // satırı yardım ekranında kendiliğinden görünür; ayrı metin güncellemesi yok.
 function renderObsHelp() {
@@ -25752,8 +25742,6 @@ function renderReport() {
             });
             const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
             out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
-            const obsNote = hiddenObsNote(st, m.segments);
-            if (obsNote) out += `<p class="paper-muted">${esc(obsNote)}</p>`;
             if (amb.length)
               out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
           } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -26568,8 +26556,6 @@ function docxXml(c) {
           const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
           out += wP(REPORT_TEXT.recordTranscriptHeading, { bold: true, color: '6F8295', size: 17, keep: true });
           out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
-          const obsNote = hiddenObsNote(st, m.segments);
-          if (obsNote) out += wP(obsNote, { color: '74869A', size: 17, italic: true, keepLines: true });
           if (amb.length)
             out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
         } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -27532,8 +27518,6 @@ async function udfDocument(opts = {}) {
             const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
             el.push(paragraph(REPORT_TEXT.recordTranscriptHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
             el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
-            const obsNote = hiddenObsNote(st, m.segments);
-            if (obsNote) el.push(paragraph(obsNote, { size: 9, italic: true, color: 'muted', after: 4 }));
             if (amb.length)
               el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
           } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
@@ -33963,6 +33947,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.632': {
+    title: 'GÖZLEM kapalı notu kaldırıldı',
+    body:
+      'Kayıt bazında bulgularda GÖZLEM sütunu kapatılınca tablonun altına yazılan “kapalıdır” açıklaması kaldırıldı. Sütun kapalıysa yalnız sütun basılmaz; ek açıklama çıkmaz. Üç çıktı (HTML/DOCX/UDF) aynı davranır.'
+  },
   '2.631': {
     title: 'Mükerrerler kontrolden tamamen çıktı',
     body:

@@ -3894,9 +3894,11 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('kayıt bilgisi kapatılınca kayıt başlığı kalır', (HM + UM + DM).includes('KAYIT-01'), '');
 }
 
-// Senaryo 114: GÖZLEM sütunu kapalıyken işaretli gözlem sessizce kaybolmaz (v2.614)
+// Senaryo 114: GÖZLEM sütunu kapalıyken "kapalıdır" NOTU YAZILMAZ (v2.632).
+// Kullanıcı: kayıt bazında bulgularda GÖZLEM kapatılınca altına "kapalıdır"
+// yazılmasın. Gözlem işaretleri zaten tabloda yok; ek açıklama istenmiyor.
 {
-  console.log('\n[Senaryo 114] GÖZLEM sütunu kapalı — bilgi kaybı yok (v2.614)');
+  console.log('\n[Senaryo 114] GÖZLEM sütunu kapalı — not yazılmaz (v2.632)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -3908,7 +3910,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     }]
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('GÖZLEM sütunu kapalı notu', REPORT_TEXT.obsColumnHiddenNote, H, U, D);
+  check('GÖZLEM kapalı notu yazılmaz', !/GÖZLEM sütunu bu raporda kapalıdır/.test(H + U + D), '');
   checkShared('telefon zili gözlem etiketi anahtarda', 'telefon zili / çalma sesi', H, U, D);
 }
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.631.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.632.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.632 — GÖZLEM kapalı notu kaldırıldı
+
+**KULLANICI NE GÖRECEK:** Kayıt bazında bulgularda **GÖZLEM sütunu kapatılınca** tablonun altına yazılan “GÖZLEM sütunu bu raporda kapalıdır…” açıklaması **kaldırıldı**. Sütun kapalıysa yalnız sütun basılmaz; ek açıklama çıkmaz. Üç çıktı (HTML/DOCX/UDF) aynı davranır.
+
+- **Metin:** `obsColumnHiddenNote` ve `hiddenObsNote` kaldırıldı (ölü kod bırakılmadı).
+- **Üç çıktı:** HTML/DOCX/UDF notu basmıyor; tutarlılık testi artık notun **YOKLUĞUNU** doğrular.
+- **Test:** `rapor-tutarlilik` senaryo 114 güncellendi.
 
 ## v2.631 — Mükerrerler doğrulama ve kontrolden tamamen çıktı
 

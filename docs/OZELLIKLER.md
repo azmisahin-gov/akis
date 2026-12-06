@@ -1,4 +1,4 @@
-# Özellikler (v2.631 — mevcut durum)
+# Özellikler (v2.632 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -9,6 +9,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Odak modu düzeltmesi ve zaman imleci (v2.594)
 - **Düzeltme:** Odak modu deşifre alanı.
 - **İmleç:** Zaman çizelgesinde.
+
+## GÖZLEM kapalı notu yok (v2.632)
+- **Davranış:** GÖZLEM sütunu kapalıysa tablo altına “kapalıdır” açıklaması **yazılmaz**.
+- **Üç çıktı:** HTML/DOCX/UDF aynı; not hiçbirinde yok.
 
 ## Mükerrerler kontrolden tamamen çıktı (v2.631)
 - **Doğrulama özeti / iş yükü:** mükerrer bölümleri sayılmaz.
