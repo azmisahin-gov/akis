@@ -990,7 +990,7 @@ export const REPORT_COLUMN_LABELS = {
     name: 'DOSYA ADI',
     format: 'DOSYA BİÇİMİ',
     size: 'DOSYA BOYUTU',
-    duration: 'SÜRE',
+    duration: 'SÜRE (sa:dk:sn)',
     channels: 'SES KANALI',
     sampleRate: 'ÖRNEKLEME HIZI',
     createdAt: 'OLUŞTURULMA TARİHİ',

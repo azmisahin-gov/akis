@@ -2535,7 +2535,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const S = __schemaMod;
   const c1 = S.normalizeCase(withMaterial());
   const H1 = htmlText(c1), U1 = await udfText(c1), D1 = await docxText(c1);
-  const meta1 = 'Süre: 00:00:12 · Biçim: WAV · Deşifre bölümü: 1';
+  const meta1 = 'Süre: 00:00:12 (sa:dk:sn) · Biçim: WAV · Deşifre bölümü: 1';
   checkShared('kayıt başlık satırı birebir', meta1, H1, U1, D1);
 
   const c2 = S.normalizeCase({

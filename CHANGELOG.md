@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.661.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.662.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.662 — Süre birimi ve kontrol edilmemiş bölümde rapor kilidi
+
+**KULLANICI NE GÖRECEK:**
+- Yöntem ve gerekçeli sonuçta toplam süre artık **birimli**: “16 dakika 27 saniye” (gerektiğinde “1 saat 5 dakika 3 saniye”).
+- Kayıt bilgisi **“Süre: 00:16:27 (sa:dk:sn)”**, envanter başlığı **“SÜRE (sa:dk:sn)”**.
+- “Kontrol edilmemiş bölümler ayrıca işaretlenmiştir” koşulsuz cümlesi kaldırıldı. Yöntem gerçeği yazar: tamamı dinlendiyse **“Bölümlerin tamamı dinlenerek kontrol edilmiştir.”**; eksik varsa **“X bölüm henüz dinlenmemiştir. Bu bölümler tamamlanmadan rapor teslim edilmez.”**
+- **Kontrol edilmemiş bölüm varsa UDF/DOCX çıktısı ve rapor teslimi kapalıdır.** “Kontrol bekleyen”, “yeniden dinlenecek”, “makine taslağı” ve “seçimsiz belirsiz” bölümler engelleyicidir; rapor ancak bu bölümler dinlenip karara bağlandıktan sonra çıkar.
+
+**KAYIP YOK:** Bölümler, metinler ve onaylar değişmez; yalnız süre gösterimi, yöntem dürüstlüğü ve teslim kapısı düzelir.
+
+- **Test:** birim 4136; rapor tutarlılık, şema 597, akış 198, UI 0 bulgu.
 
 ## v2.661 — Üst üste konuşma ile zaman sınırı hatası ayrıldı
 

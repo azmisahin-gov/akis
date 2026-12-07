@@ -2968,6 +2968,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     eq('bekleyen sayısı', pItem.count, 1);
     eq('bekleyen hedefi ses görünümü', pItem.target, 'audio');
     eq('bekleyen filtresi', pItem.filter, 'pending');
+    eq('bekleyen bölüm engelleyici', pItem.severity, 'blocking');
 
     const ambNo = T.reportReadiness(base({ materials: [mat({ segments: [seg({ review: 'ambiguous', reading1: 'geldi', reading2: 'kaldı' })] })] }));
     eq('seçimsiz belirsiz okuma yakalanır', keys(ambNo).includes('ambiguous'), true);
@@ -3019,9 +3020,9 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const some = T.readinessRowsHtml({ ok: false, items: [{ key: 'pending', label: 'Kontrol edilmemiş bölüm', count: 3, target: 'audio', filter: 'pending' }] });
     eq('madde satırı sayı taşır', some.includes('>3<') || some.includes('3'), true);
     eq('madde satırı tıklanabilir', some.includes('data-ready-goto="audio"'), true);
-    // v2.228 — gruplu gösterim: 'pending' uzman kontrolü grubuna düşer.
-    eq('gruplu gösterim başlığı', some.includes('Uzman kontrolü gerekli'), true);
-    eq('grup sınıfı taşınır', some.includes('ready-group ready-expert'), true);
+    // v2.663 — 'pending' artık engelleyici: rapor teslimi durur.
+    eq('gruplu gösterim başlığı', some.includes('Engelleyen eksikler'), true);
+    eq('grup sınıfı taşınır', some.includes('ready-group ready-blocking'), true);
   }
 }
 
@@ -4505,7 +4506,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('dosya no boş blocked', blocked.code, 'blocked');
   eq('engelleyen tonu', blocked.tone, 'blocked');
   const pend = T.reportRecordStatus(base({ materials: [mat({ segments: [seg({ review: 'pending' })] })] }));
-  eq('bekleyen bölüm review', pend.code, 'review');
+  eq('bekleyen bölüm engelleyici', pend.code, 'blocked');
   const longSeg = seg({ start: '00:00:00.000', end: '00:00:50.000' });
   const adv = T.reportRecordStatus(base({ materials: [mat({ duration: 50, segments: [longSeg] })] }));
   eq('yalnız öneri ready', adv.code, 'ready');
@@ -9587,7 +9588,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const D = T.DEFAULT_METHOD;
   eq('varsayılan yöntem yedi paragraf', T.narrativeParagraphs(D).length, 7);
   eq('varsayılan yöntemde SHA-256 ayrıntısı yok', /SHA-256 özeti hesaplanmışsa/.test(D), false);
-  eq('varsayılan yöntem koşullu kontrol', /kontrol edilmemiş bölüm/i.test(D), true);
+  eq('varsayılan yöntem kontrolü söyler', /kontrol edilmiştir/i.test(D), true);
+  eq('varsayılan yöntem koşulsuz "kontrol edilmemiş" demez', /kontrol edilmemiş bölüm/i.test(D), false);
   eq('varsayılan yöntem kanaat üretmez', /kanaat|suç|sorumluluk/i.test(D), false);
   eq('varsayılan yöntem ilgili bölüme atıf yapar', /ilgili bölümlerde gösterilmiştir/.test(D), true);
 
@@ -11346,7 +11348,7 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   ];
   c.materials = [m];
   const md = T.methodDraftText(c);
-  eq('yöntem toplam süre', /Kayıtların toplam süresi 00:01:30/.test(md), true);
+  eq('yöntem toplam süre birimli', /Kayıtların toplam süresi 1 dakika 30 saniye/.test(md), true);
   eq('yöntem toplam boyut', /Toplam dosya boyutu 2.0 KB/.test(md), true);
 
   const t = T.emptyCaseForTest({ id: 'v660c' });

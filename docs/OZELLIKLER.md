@@ -1,10 +1,16 @@
-# Özellikler (v2.661 — mevcut durum)
+# Özellikler (v2.662 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Süre birimi + kontrol edilmemiş bölüm kilidi (v2.662)
+
+- Toplam süre “16 dakika 27 saniye”; tabloda SÜRE (sa:dk:sn).
+- Kontrol edilmemiş bölüm varsa UDF/DOCX ve teslim kapalı.
+- Yöntem “kontrol edilmemiş bölümler işaretlenmiştir” demez; gerçek durumu yazar.
 
 ## Üst üste konuşma ile sınır hatası ayrıldı (v2.661)
 
