@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.670.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.671.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.671 — Delil görselleri tek listede
+
+**KULLANICI NE GÖRECEK:**
+- Delil paketindeki tüm resimler ve video kareleri **Deliller → “Delil görselleri”** panelinde **tek listede** yönetilir.
+- Her görselde **“İlgili kayıt”** seçilir (Genel veya KAYIT-01, KAYIT-02…), **“Rapora ekle”** açılır.
+- İnceleme → kayıt → **Görsel bağlam** artık yalnız o kayda bağlı görselleri gösterir; tüm delil görselleri tekrar tekrar her kaydın altında görünmez.
+- “İlgili kayıt” seçilmezse görsel raporda **“Genel”** altında görünür.
+- Görsel silme **geri alınabilir**; işlem günlüğüne yazılır.
+- Eski dosyada alınmamış resimler için **delil paketini bir kez yeniden yüklemek** yeterlidir; sonraki yüklemelerde otomatik gelir.
 
 ## v2.670 — Görsel bağlam: yerleşim, boyut ve künye denetimi
 

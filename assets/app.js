@@ -208,21 +208,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.670';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.670';
-import { HELP_HTML } from './help-content.js?v=2.670';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.670';
-import { COMMANDS, commandById } from './commands.js?v=2.670';
-import { createStorage } from './storage/index.js?v=2.670';
-import { createPlatform } from './platform/index.js?v=2.670';
-import { iconSvg } from './icons.js?v=2.670';
+} from './schema.js?v=2.671';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.671';
+import { HELP_HTML } from './help-content.js?v=2.671';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.671';
+import { COMMANDS, commandById } from './commands.js?v=2.671';
+import { createStorage } from './storage/index.js?v=2.671';
+import { createPlatform } from './platform/index.js?v=2.671';
+import { iconSvg } from './icons.js?v=2.671';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.670';
+const APP_VERSION = '2.671';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2883,6 +2883,7 @@ function renderEvidencePage() {
   if (!gate.allowed) return;
   renderSourceSummary();
   renderDelilInventory();
+  renderVisualManager().catch(() => {});
 }
 function renderReviewPage(tab) {
   const c = currentCase();
@@ -6598,8 +6599,6 @@ async function renderVisualPanel(m) {
   const host = $(`#visual-panel-${CSS.escape(m.id)}`);
   if (!c || !host) return;
   const current = visualsForMaterial(m);
-  const allEvidence = evidenceImages(c);
-  const available = allEvidence.filter((v) => !v.materialId || v.materialId !== m.id);
   const currentCards = [];
   for (const v of current) {
     const im = await loadVisualImage(c, v);
@@ -6627,38 +6626,14 @@ async function renderVisualPanel(m) {
         (v.redacted
           ? `<label class="visual-redaction"><span>Maskeleme notu</span><input data-visual-redaction="${esc(v.id)}" value="${esc(v.redactionNote)}" maxlength="200"></label>`
           : '') +
-        (v.sha256 && v.sourceSha256
-          ? ''
-          : `<p class="paper-warn">${esc(REPORT_TEXT.visualContextNoHash)}</p>`) +
-        `</div></div>`
-    );
-  }
-  const evidenceCards = [];
-  for (const v of available) {
-    const im = await loadVisualImage(c, v);
-    const thumb = im
-      ? `<img class="evidence-thumb" src="${esc(im.dataUrl)}" alt="${esc(v.caption || REPORT_TEXT.visualContextImageAlt)}">`
-      : `<span class="evidence-thumb is-missing" aria-hidden="true">?</span>`;
-    const owner = v.materialId ? (c.materials || []).find((x) => x && x.id === v.materialId) : null;
-    evidenceCards.push(
-      `<div class="evidence-item" data-evidence-id="${esc(v.id)}">` +
-        thumb +
-        `<div class="evidence-meta"><b>${esc(v.sourceFileName || v.caption || 'Görsel')}</b><small>${esc(v.sha256 ? v.sha256.slice(0, 12) + '…' : 'özet yok')}</small>` +
-        (owner
-          ? `<span class="paper-muted">${esc(uiRecordName(owner))} kaydına bağlı</span>`
-          : `<button type="button" class="mini-button" data-visual-assign="${esc(v.id)}">Bu kayda ekle</button>`) +
-        `<button type="button" class="mini-button danger" data-visual-delete="${esc(v.id)}">Sil</button>` +
+        (v.sha256 && v.sourceSha256 ? '' : `<p class="paper-warn">${esc(REPORT_TEXT.visualContextNoHash)}</p>`) +
         `</div></div>`
     );
   }
   host.innerHTML =
     `<div class="visual-current"><div class="pane-title">Bu kayda bağlı görseller</div>` +
-    (currentCards.length ? currentCards.join('') : `<p class="paper-muted">Bu kayda bağlı görsel yok.</p>`) +
-    `</div>` +
-    `<div class="visual-evidence"><div class="pane-title">Delil paketindeki resimler</div>` +
-    (evidenceCards.length
-      ? `<div class="evidence-grid">${evidenceCards.join('')}</div>`
-      : `<p class="paper-muted">${allEvidence.length ? 'Tüm delil resimleri bu kayda bağlı.' : 'Delil paketinde resim yok. Resimler delil paketiyle birlikte gelir.'}</p>`) +
+    (currentCards.length ? currentCards.join('') : `<p class="paper-muted">Bu kayda bağlı görsel yok. Delil görsellerini yönet panelinden bu kayda ekleyin.</p>`) +
+    `<div class="evidence-actions"><button type="button" class="mini-button" data-goto-visual-manager="1">Delil görsellerini yönet</button><span class="paper-muted">Tüm delil resimleri tek listede yönetilir.</span></div>` +
     `</div>`;
 }
 
@@ -6715,6 +6690,7 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   logEvent(m, 'Görsel bağlam eklendi', `${v.kind} · ${v.sourceFileName || '—'} · ${v.sha256.slice(0, 12)}…`);
   persist();
   await renderMaterialDetail();
+  await renderVisualManager();
   if ($('#view-report')?.classList.contains('active')) renderReport();
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
@@ -6745,30 +6721,24 @@ async function captureVideoFrame(c, m) {
   });
 }
 
-async function assignEvidenceVisual(c, m, id) {
-  const v = visualById(c, id);
-  if (!v || !m) return;
-  v.materialId = m.id;
-  v.order = (visualsForMaterial(m).length || 0) + 1;
-  logEvent(m, 'Görsel bağlam kayda bağlandı', `${v.sourceFileName || v.id} · ${v.sha256 ? v.sha256.slice(0, 12) + '…' : 'özet yok'}`);
-  persist();
-  await renderMaterialDetail();
-  if ($('#view-report')?.classList.contains('active')) renderReport();
-  showToast('Delil görseli bu kayda bağlandı. Rapora girmesi için “Rapora ekle”yi açın.');
-}
+
 async function deleteVisual(c, m, id) {
   const v = visualById(c, id);
   if (!v) return;
   if (!window.confirm('Bu görsel bağlam kaydı silinsin mi? Görsel dosyası da silinir.')) return;
+  snapshotForUndo('görsel bağlam silindi');
+  const owner = v.materialId ? (c.materials || []).find((x) => x && x.id === v.materialId) : null;
+  const logTo = m || owner || null;
   const ok = await deleteBlob(visualBlobKey(c, v));
   if (!ok) {
     showToast('Görsel depodan silinemedi; kayıt korundu.');
     return;
   }
   c.visuals = (c.visuals || []).filter((x) => x.id !== id);
-  logEvent(m, 'Görsel bağlam silindi', `${v.caption || v.sourceFileName || v.id}`);
+  logEvent(logTo, 'Görsel bağlam silindi', `${v.caption || v.sourceFileName || v.id}`);
   persist();
   await renderMaterialDetail();
+  await renderVisualManager();
   if ($('#view-report')?.classList.contains('active')) renderReport();
   showToast('Görsel bağlam silindi.');
 }
@@ -6788,14 +6758,84 @@ function bindVisualContextEvents() {
       if (c && m) await deleteVisual(c, m, del.dataset.visualDelete);
       return;
     }
-    const asg = e.target.closest && e.target.closest('[data-visual-assign]');
-    if (asg) {
+    const vmDel = e.target.closest && e.target.closest('[data-vm-delete]');
+    if (vmDel) {
       const c = currentCase();
-      const m = activeMaterial();
-      if (c && m) await assignEvidenceVisual(c, m, asg.dataset.visualAssign);
+      if (c) await deleteVisual(c, null, vmDel.dataset.vmDelete);
+      return;
+    }
+    const vmGo = e.target.closest && e.target.closest('[data-goto-visual-manager]');
+    if (vmGo) {
+      switchView('evidence');
     }
   });
   document.addEventListener('change', async (e) => {
+    const vmf = e.target.closest && e.target.closest('[data-vm-filter]');
+    if (vmf) {
+      visualManagerFilter = vmf.value;
+      await renderVisualManager();
+      return;
+    }
+    const vmMat = e.target.closest && e.target.closest('[data-vm-material]');
+    if (vmMat) {
+      const c = currentCase();
+      const v = c && visualById(c, vmMat.dataset.vmMaterial);
+      if (!c || !v) return;
+      v.materialId = String(vmMat.value || '');
+      v.order = v.materialId ? (visualsForMaterial({ id: v.materialId }).length || 0) + 1 : v.order;
+      persist();
+      await renderVisualManager();
+      await renderMaterialDetail();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const vmInc = e.target.closest && e.target.closest('[data-vm-include]');
+    if (vmInc) {
+      const c = currentCase();
+      const v = c && visualById(c, vmInc.dataset.vmInclude);
+      if (!c || !v) return;
+      if (vmInc.checked && (!v.sha256 || !v.sourceSha256)) {
+        vmInc.checked = false;
+        showToast(REPORT_TEXT.visualContextNoHash);
+        return;
+      }
+      v.includeInReport = !!vmInc.checked;
+      persist();
+      await renderVisualManager();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const vmRed = e.target.closest && e.target.closest('[data-vm-redacted]');
+    if (vmRed) {
+      const c = currentCase();
+      const v = c && visualById(c, vmRed.dataset.vmRedacted);
+      if (!c || !v) return;
+      v.redacted = !!vmRed.checked;
+      persist();
+      await renderVisualManager();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const vmCap = e.target.closest && e.target.closest('[data-vm-caption]');
+    if (vmCap) {
+      const c = currentCase();
+      const v = c && visualById(c, vmCap.dataset.vmCaption);
+      if (!c || !v) return;
+      v.caption = String(vmCap.value || '').trim();
+      persist();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const vmRedNote = e.target.closest && e.target.closest('[data-vm-redaction]');
+    if (vmRedNote) {
+      const c = currentCase();
+      const v = c && visualById(c, vmRedNote.dataset.vmRedaction);
+      if (!c || !v) return;
+      v.redactionNote = String(vmRedNote.value || '').trim();
+      persist();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
     const inc = e.target.closest && e.target.closest('[data-visual-include]');
     if (inc) {
       const c = currentCase();
@@ -7172,12 +7212,79 @@ async function renderMaterialDetail() {
   refreshFollowButtons();
 }
 // Kayıt listesi + seçili kaydın detayı.
+let visualManagerFilter = 'all';
+async function renderVisualManager() {
+  const c = currentCase();
+  const host = $('#visualManagerBody');
+  const sum = $('#visualManagerSummary');
+  if (!host) return;
+  const list = ((c && c.visuals) || []).slice().sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
+  const mats = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  const included = list.filter((v) => v.includeInReport).length;
+  const general = list.filter((v) => !v.materialId).length;
+  if (sum) sum.textContent = `${list.length} görsel · ${included} rapora giren · ${general} genel`;
+  if (!list.length) {
+    host.innerHTML = `<p class="paper-muted">Delil paketinde görsel yok. Resimler ve video kareleri delil paketiyle birlikte gelir; video karesi için İnceleme → kayıt → Görsel bağlam → “Kare al” kullanılır.</p>`;
+    return;
+  }
+  if (visualManagerFilter !== 'all' && visualManagerFilter !== '' && !mats.some((m) => m.id === visualManagerFilter)) visualManagerFilter = 'all';
+  const filterSelect =
+    `<label class="visual-manager-filter"><span>Göster</span><select data-vm-filter>` +
+    `<option value="all"${visualManagerFilter === 'all' ? ' selected' : ''}>Tümü (${list.length})</option>` +
+    `<option value=""${visualManagerFilter === '' ? ' selected' : ''}>Genel (${general})</option>` +
+    mats
+      .map((m) => {
+        const n = list.filter((v) => v.materialId === m.id).length;
+        return `<option value="${esc(m.id)}"${visualManagerFilter === m.id ? ' selected' : ''}>${esc(uiRecordName(m))} (${n})</option>`;
+      })
+      .join('') +
+    `</select></label>`;
+  const shown = list.filter((v) =>
+    visualManagerFilter === 'all' ? true : visualManagerFilter === '' ? !v.materialId : v.materialId === visualManagerFilter
+  );
+  const cards = [];
+  for (const v of shown) {
+    const im = await loadVisualImage(c, v);
+    const thumb = im
+      ? `<img class="visual-thumb" src="${esc(im.dataUrl)}" alt="${esc(v.caption || REPORT_TEXT.visualContextImageAlt)}">`
+      : `<span class="visual-thumb is-missing" aria-hidden="true">?</span>`;
+    const kind = v.kind === 'video-frame' ? 'Video karesi' : v.kind === 'document-page' ? 'Belge sayfası' : 'Resim';
+    const hashShort = v.sha256 ? `${v.sha256.slice(0, 12)}…` : 'özet yok';
+    const matOptions =
+      `<option value="">Genel</option>` +
+      mats
+        .map((m) => `<option value="${esc(m.id)}"${v.materialId === m.id ? ' selected' : ''}>${esc(uiRecordName(m))}</option>`)
+        .join('');
+    cards.push(
+      `<div class="visual-manager-item" data-vm-item="${esc(v.id)}">` +
+        thumb +
+        `<div class="vm-body">` +
+        `<div class="vm-head"><b>${esc(v.sourceFileName || v.caption || 'Görsel')}</b><small>${esc(kind)} · ${esc(hashShort)}</small></div>` +
+        `<label class="vm-field"><span>Açıklama</span><input data-vm-caption="${esc(v.id)}" value="${esc(v.caption)}" maxlength="200"></label>` +
+        `<label class="vm-field"><span>İlgili kayıt</span><select data-vm-material="${esc(v.id)}">${matOptions}</select></label>` +
+        `<div class="vm-toggles">` +
+        `<label><input type="checkbox" data-vm-include="${esc(v.id)}"${v.includeInReport ? ' checked' : ''}${v.sha256 && v.sourceSha256 ? '' : ' disabled'}> Rapora ekle</label>` +
+        `<label><input type="checkbox" data-vm-redacted="${esc(v.id)}"${v.redacted ? ' checked' : ''}> Maskeleme</label>` +
+        `<button type="button" class="mini-button danger" data-vm-delete="${esc(v.id)}">Sil</button>` +
+        `</div>` +
+        (v.redacted
+          ? `<label class="vm-field"><span>Maskeleme notu</span><input data-vm-redaction="${esc(v.id)}" value="${esc(v.redactionNote)}" maxlength="200"></label>`
+          : '') +
+        (v.sha256 && v.sourceSha256 ? '' : `<p class="paper-warn">${esc(REPORT_TEXT.visualContextNoHash)}</p>`) +
+        `</div></div>`
+    );
+  }
+  host.innerHTML =
+    `<div class="visual-manager-toolbar">${filterSelect}<span class="paper-muted">${shown.length} görsel gösteriliyor. “İlgili kayıt” seçilmezse raporda “Genel” altında görünür.</span></div>` +
+    (cards.length ? `<div class="visual-manager-grid">${cards.join('')}</div>` : `<p class="paper-muted">Bu filtrede görsel yok.</p>`);
+}
 async function renderAudioList() {
   const c = currentCase();
   if (!c) return;
   renderSourceSummary();
   renderMaterialList();
   await renderMaterialDetail();
+  await renderVisualManager();
 }
 // ===== DELİL ENVANTERİ (v2.216) =========================================
 // Paket içindeki TÜM dosyalar (ses + ses dışı) disk yapısıyla gösterilir.
@@ -35782,6 +35889,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.671': {
+    title: 'Delil görselleri tek listede',
+    body:
+      'Delil paketindeki tüm resimler ve video kareleri artık Deliller → “Delil görselleri” panelinde tek listede yönetilir. Her görsel için “İlgili kayıt” seçilir, “Rapora ekle” açılır; genel görseller raporda “Genel” altında görünür. İnceleme → kayıt → Görsel bağlam yalnız o kayda bağlı görselleri gösterir. Silme geri alınabilir. Eski dosyada alınmamış resimler için delil paketini bir kez yeniden yüklemek yeterlidir; sonraki yüklemelerde otomatik gelir.'
+  },
   '2.670': {
     title: 'Görsel bağlam: daha iyi yerleşim ve künye denetimi',
     body:

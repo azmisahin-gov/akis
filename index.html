@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.670'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.671'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.670">
-  <link rel="stylesheet" href="assets/app.css?v=2.670">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.671">
+  <link rel="stylesheet" href="assets/app.css?v=2.671">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.670">
+  <link rel="stylesheet" href="assets/shell.css?v=2.671">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.670">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.671">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.670"></script>
+  <script type="module" src="assets/app.js?v=2.671"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -297,6 +297,14 @@
             <div class="source-summary" id="sourceSummary"></div>
           </div>
           <details id="delilInventory" class="delil-inventory" hidden><summary><span class="di-title">Delil envanteri</span><span class="di-sub" id="delilInventorySummary"></span></summary><div class="di-body" id="delilInventoryBody"></div></details>
+        </section>
+        <section class="panel" id="visualManagerPanel" aria-labelledby="visualManagerTitle">
+          <div class="panel-heading">
+            <div><div class="eyebrow">GÖRSEL BAĞLAM</div><h3 id="visualManagerTitle">Delil görselleri<span class="info-i" tabindex="0" data-tip="Delil paketinden gelen resimler ve video kareleri burada tek listede yönetilir. İlgili kaydı seçin, rapora girmesini istiyorsanız 'Rapora ekle'yi açın. Görüntü içeriği 56.12 kapsamında incelenmez.">i</span></h3></div>
+            <span class="panel-head-actions"><span class="subtle-pill" id="visualManagerSummary">—</span></span>
+          </div>
+          <p class="drawer-note">Delil paketindeki resimler ve videolardan alınan kareler burada tek listede yönetilir. “İlgili kayıt” seçin; “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir. Görüntü içeriği incelenmez.</p>
+          <div id="visualManagerBody"></div>
         </section>
       </section>
 

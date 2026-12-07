@@ -1,6 +1,6 @@
 # Görsel / Video / Belge Bağlamı — Nihai Plan
 
-> **Durum: v2.670’te uygulandı** (delil resimleri + kayıt videosu karesi + boyut/künye denetimi). Belge sayfası (v2.671) ve EK-N cilası (v2.672) bekliyor. Tarih: 2026-12-07.
+> **Durum: v2.671’de uygulandı** (delil görselleri tek listede; ilgili kayıt seçimi). Belge sayfası (v2.672) ve EK-N cilası (v2.673) bekliyor. Tarih: 2026-12-07.
 > Bu belge, `docs/GORSEL_VIDEO_DELIL_NOTU.md` düşünce notunun karara bağlanmış
 > uygulama planıdır. Kesin hukuki görüş değildir; mevzuat/standart künyesi
 > doğrulanmadan rapora ve ürüne yazılmaz.
@@ -323,9 +323,9 @@ node tools/ui-denetim.mjs --kati
 
 | Sürüm | İş | Rapor etkisi |
 |---|---|---|
-| **v2.670** | Delil resimleri + kayıt videosu karesi; iki sütun + kayar liste; boyut dörtlü/üçlü/ikili/tek/tam sayfa; künye alanları aç/kapat; paket taşıma | **Uygulandı** |
-| **v2.671** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
-| **v2.672** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
+| **v2.671** | Delil görselleri tek listede; ilgili kayıt seçimi; rapora ekleme; silme geri alınır | **Uygulandı** |
+| **v2.672** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
+| **v2.673** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
 
 Her sürüm tek konu; kullanıcı onayı olmadan başlanmaz. Sürüm zinciri
 (`APP_VERSION`, `CHANGELOG`, `YOL_HARITASI`, `index.html` beş `?v=`,
