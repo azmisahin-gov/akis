@@ -200,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.660';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.660';
-import { HELP_HTML } from './help-content.js?v=2.660';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.660';
-import { COMMANDS, commandById } from './commands.js?v=2.660';
-import { createStorage } from './storage/index.js?v=2.660';
-import { createPlatform } from './platform/index.js?v=2.660';
-import { iconSvg } from './icons.js?v=2.660';
+} from './schema.js?v=2.661';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.661';
+import { HELP_HTML } from './help-content.js?v=2.661';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.661';
+import { COMMANDS, commandById } from './commands.js?v=2.661';
+import { createStorage } from './storage/index.js?v=2.661';
+import { createPlatform } from './platform/index.js?v=2.661';
+import { iconSvg } from './icons.js?v=2.661';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.660';
+const APP_VERSION = '2.661';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -10299,8 +10299,25 @@ const TIME_ISSUE_LABEL = {
   inverted: 'bitiş başlangıçtan önce',
   invalid: 'zaman okunamadı'
 };
-function segmentTimeIssueLabel(kind) {
+function segmentTimeIssueLabel(kind, cls) {
+  // Aynı anda konuşan İKİ FARKLI konuşmacının aralıkları bilerek çakışır;
+  // bu bir sınır hatası değildir (v2.661).
+  if (cls === 'simultaneous') {
+    if (kind === 'duplicate') return 'aynı anda iki konuşmacı';
+    return 'aynı anda başka konuşmacı (bilinçli)';
+  }
+  if (kind === 'overlap') return 'aynı konuşmacının önceki bölümüyle çakışıyor';
   return TIME_ISSUE_LABEL[kind] || 'zaman sorunu';
+}
+function segSpeakerKey(s) {
+  return String((s && (s.speakerId || s.speaker)) || '').trim();
+}
+// İki bölüm FARKLI ve TANIMLI konuşmacılara aitse çakışma bilinçli olabilir.
+// Konuşmacı boşsa "aynı kişi mi" bilinemez; güvenli taraf: kontrol gerektirir.
+function segmentsSimultaneous(a, b) {
+  const ka = segSpeakerKey(a);
+  const kb = segSpeakerKey(b);
+  return !!ka && !!kb && ka !== kb;
 }
 function segmentTimeIssues(segments) {
   const segs = Array.isArray(segments) ? segments : [];
@@ -10313,15 +10330,29 @@ function segmentTimeIssues(segments) {
     const a = parseTimecodeStrict(s.start);
     const b = parseTimecodeStrict(s.end);
     if (a == null || b == null) {
-      issues.push({ kind: 'invalid', i, j: i });
+      issues.push({ kind: 'invalid', i, j: i, cls: 'conflict' });
       continue;
     }
-    if (b < a) issues.push({ kind: 'inverted', i, j: i });
-    else if (b === a) issues.push({ kind: 'zero', i, j: i });
+    if (b < a) issues.push({ kind: 'inverted', i, j: i, cls: 'conflict' });
+    else if (b === a) issues.push({ kind: 'zero', i, j: i, cls: 'conflict' });
     const key = a + '|' + b;
-    if (seen.has(key)) issues.push({ kind: 'duplicate', i, j: seen.get(key) });
-    else seen.set(key, i);
-    if (a < prevEnd - 1e-9) issues.push({ kind: 'overlap', i, j: prevIdx });
+    if (seen.has(key)) {
+      const j = seen.get(key);
+      issues.push({
+        kind: 'duplicate',
+        i,
+        j,
+        cls: segmentsSimultaneous(segs[i], segs[j]) ? 'simultaneous' : 'conflict'
+      });
+    } else seen.set(key, i);
+    if (a < prevEnd - 1e-9) {
+      issues.push({
+        kind: 'overlap',
+        i,
+        j: prevIdx,
+        cls: segmentsSimultaneous(segs[i], segs[prevIdx]) ? 'simultaneous' : 'conflict'
+      });
+    }
     if (b > prevEnd) {
       prevEnd = b;
       prevIdx = i;
@@ -10338,9 +10369,11 @@ function segmentTimeIssueAt(segments, i) {
   }
   return null;
 }
-function segmentTimeIssueIndexes(segments) {
+function segmentTimeIssueIndexes(segments, onlyConflicts) {
   const set = new Set();
   for (const it of segmentTimeIssues(segments)) {
+    // onlyConflicts: bilinçli üst üste konuşma "zaman sorunu" sayılmaz.
+    if (onlyConflicts && it.cls === 'simultaneous') continue;
     set.add(it.i);
     if (it.j != null) set.add(it.j);
   }
@@ -10431,10 +10464,11 @@ function segQuickCheck(s, prev) {
   const o = s.obs || {};
   if (o.overlap) reasons.push('üst üste konuşma işaretli');
   if (o.inaudible) reasons.push('anlaşılmaz işaretli');
-  if (prev) {
+  if (prev && !segmentsSimultaneous(s, prev)) {
+    // Farklı konuşmacıların bilinçli üst üste konuşması hızlı onayı engellemez.
     const pb = secondsFromTimecode(prev.end);
     const pa = secondsFromTimecode(prev.start);
-    if (pa < pb && secondsFromTimecode(s.start) < pb) reasons.push('öncekiyle çakışıyor');
+    if (pa < pb && secondsFromTimecode(s.start) < pb) reasons.push('aynı konuşmacının önceki bölümüyle çakışıyor');
   }
   return { ok: reasons.length === 0, reasons };
 }
@@ -10674,7 +10708,7 @@ function segCounts(m) {
   // Hızlı onay sayısı TEK KAYNAKTAN gelir (filtre ve toplu onayla aynı).
   c.quick = quickApproveTargets(m).length;
   // Zaman sorunlu bölüm SAYISI (çakışmanın iki tarafı da sayılır).
-  c.time = segmentTimeIssueIndexes(segs).size;
+  c.time = segmentTimeIssueIndexes(segs, true).size;
   // Birleştirme adayı SAYISI (filtre ve rozetle aynı kaynak).
   c.merge = mergeCandidateIndexes(segs).size;
   return c;
@@ -10964,10 +10998,11 @@ function segItemHtml(m, s, i, prev, issue) {
   const [bCls, bTxt] = badgeFor[rev] || ['', REVIEW_SHORT.pending];
   const state = `<span class="badge ${bCls}" title="${esc(reviewHintText(s))}">${esc(bTxt)}</span>`;
   // ZAMAN SORUNU (v2.144): çakışma/yinelenme/sıfır süre listede GÖRÜNÜR.
+  const simTime = !!(issue && issue.cls === 'simultaneous');
   const timeBadge = issue
-    ? `<span class="badge warn" title="Zaman sorunu: ${esc(segmentTimeIssueLabel(issue.kind))}${
-        issue.j != null && issue.j !== i ? ` (bölüm ${issue.j + 1})` : ''
-      }">⚠</span>`
+    ? `<span class="badge ${simTime ? 'prio' : 'warn'}" title="${simTime ? 'Aynı anda konuşma (bilinçli)' : 'Zaman sorunu'}: ${esc(
+        segmentTimeIssueLabel(issue.kind, issue.cls)
+      )}${issue.j != null && issue.j !== i ? ` (bölüm ${issue.j + 1})` : ''}">${simTime ? '⇄' : '⚠'}</span>`
     : '';
   // SES TUTARLILIĞI (v2.265): ölçüm yapıldıysa ve bu bölüm atandığı
   // konuşmacıdan sapıyorsa listede GÖRÜNÜR. Yalnız işarettir; atama değişmez.
@@ -11030,7 +11065,7 @@ function segListHtml(m) {
   if (!segs.length) return '<div class="seg-empty-note">Henüz bölüm yok. "Çözümle" veya "＋ Bölüm" ile başlayın.</div>';
   const filter = segFilter(m);
   const issues = segmentTimeIssues(segs);
-  const issueSet = segmentTimeIssueIndexes(segs);
+  const issueSet = segmentTimeIssueIndexes(segs, true);
   const issueAt = new Map();
   for (const it of issues) {
     if (!issueAt.has(it.i)) issueAt.set(it.i, it);
@@ -11149,8 +11184,15 @@ function segmentWorkSummary(s, opts = {}) {
       hint: 'Sonraki bölümle birleştirmeye uygun (aynı konuşmacı, kısa, cümle bitmemiş). Birleştirme ⋮ menüsü/M tuşu ile yapılır.',
       tone: 'info'
     });
-  if (opts.timeIssue)
-    flags.push({ key: 'time', label: 'Zaman sorunu', hint: segmentTimeIssueLabel(opts.timeIssue.kind), tone: 'warn' });
+  if (opts.timeIssue) {
+    const sim = opts.timeIssue.cls === 'simultaneous';
+    flags.push({
+      key: 'time',
+      label: sim ? 'Aynı anda konuşma' : 'Zaman sorunu',
+      hint: segmentTimeIssueLabel(opts.timeIssue.kind, opts.timeIssue.cls),
+      tone: sim ? 'info' : 'warn'
+    });
+  }
   if (o.overlap) flags.push({ key: 'overlap', label: 'Üst üste gözlem', hint: 'Bu aralıkta üst üste konuşma gözlem işareti konmuş.', tone: 'warn' });
   if (o.inaudible) flags.push({ key: 'inaudibleObs', label: 'Anlaşılmayan gözlem', hint: 'Bu aralık anlaşılmayan gözlem işaretiyle işaretlenmiş.', tone: 'warn' });
   if (o.noSpeech) flags.push({ key: 'noSpeech', label: 'Sessizlik gözlem', hint: 'Konuşma yok olarak işaretlenmiş (ölçülen sessizlik oranından ayrıdır).', tone: 'info' });
@@ -12498,7 +12540,7 @@ function navSegment(m, dir) {
   const segs = m.segments || [];
   if (!segs.length) return;
   const filter = segFilter(m);
-  const issueSet = segmentTimeIssueIndexes(segs);
+  const issueSet = segmentTimeIssueIndexes(segs, true);
   const mergeSet = mergeCandidateIndexes(segs);
   const order = segs.map((s, i) => i).filter((i) => segMatchesFilter(segs[i], filter, segs[i - 1], i, issueSet, mergeSet));
   const list = order.length ? order : segs.map((s, i) => i);
@@ -19630,7 +19672,7 @@ function reportReadiness(c) {
   // olmayan "çakışma" üretiyordu (v2.200 ölçümü). Ses görünümündeki `time`
   // filtresi de kayıt başına sayar; iki araç AYNI gerçeği söylemeli.
   const timeIssues = materials.reduce(
-    (n, m) => n + segmentTimeIssueIndexes((m && m.segments) || []).size,
+    (n, m) => n + segmentTimeIssueIndexes((m && m.segments) || [], true).size,
     0
   );
   add(
@@ -19638,7 +19680,7 @@ function reportReadiness(c) {
     'Zaman sorunu olan bölüm',
     timeIssues,
     'audio',
-    'Çakışan/yinelenen aralıklar raporda da çelişkili görünür.',
+    'Aynı konuşmacının çakışan veya yinelenen aralıkları raporda da çelişkili görünür.',
     'time'
   );
   // UZUN BÖLÜM (v2.200): standart 1–3 cümle veya 15–30 sn; üst sınır 45 sn.
@@ -23633,12 +23675,26 @@ function narrativeFacts(c) {
   }
   let totalSize = 0;
   for (const m of materials) totalSize += matSize(m);
-  const timeKinds = { overlap: 0, duplicate: 0, invalid: 0 };
+  const timeKinds = {
+    overlap: 0,
+    duplicate: 0,
+    invalid: 0,
+    overlapSame: 0,
+    duplicateSame: 0,
+    simultaneous: 0,
+    conflict: 0
+  };
   for (const m of materials) {
     for (const it of segmentTimeIssues((m && m.segments) || [])) {
       if (it.kind === 'overlap') timeKinds.overlap++;
       else if (it.kind === 'duplicate') timeKinds.duplicate++;
       else timeKinds.invalid++;
+      if (it.cls === 'simultaneous') timeKinds.simultaneous++;
+      else {
+        timeKinds.conflict++;
+        if (it.kind === 'overlap') timeKinds.overlapSame++;
+        else if (it.kind === 'duplicate') timeKinds.duplicateSame++;
+      }
     }
   }
   const overlapObs = segs.filter((s) => s && s.obs && s.obs.overlap).length;
@@ -23784,6 +23840,10 @@ function methodDefaultParagraphs(c) {
     methodScopeLead(c, f)
   );
   paras[1] = methodProcessParagraph(c);
+  // Bilinçli üst üste konuşma varsa yöntem bunu açıkça söyler (v2.661).
+  if (f.timeKinds && f.timeKinds.simultaneous)
+    paras[3] +=
+      ' Aynı anda konuşulan aralıklarda iki konuşmacının bölümleri bilerek çakışabilir; bu, sınır hatası değil, birlikte duyulan konuşmanın gösterimidir.';
   const dup = duplicateReportModel(c);
   const groups = new Set(dup.rows.map((r) => r[0])).size;
   const copies = dup.rows.length - groups;
@@ -23883,16 +23943,21 @@ function limitsMeasuredLines(c) {
   if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
   if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var.`);
   if (f.long) lines.push(`${f.long} bölüm 45 saniyeden uzun; bölünmesi önerilir.`);
-  // ZAMAN SORUNLARI AYRI AYRI yazılır: bölüm aralıklarının çakışması ile
-  // üst üste konuşma AYNI ŞEY DEĞİLDİR (v2.660).
+  // ZAMAN BULGULARI AYRI AYRI yazılır (v2.661):
+  //  • farklı konuşmacıların bilinçli üst üste konuşması → sınır hatası DEĞİL
+  //  • aynı konuşmacının çakışması / aynı aralığın yinelenmesi → kontrol gerekir
   const tk = f.timeKinds || {};
-  if (tk.overlap)
+  if (tk.simultaneous)
     lines.push(
-      `${tk.overlap} yerde bölümlerin zaman aralıkları çakışmaktadır; aynı saniyeler iki bölüme birden yazılmış olabilir. Bu bölümlerin sınırları yeniden kontrol edilmelidir.`
+      `${tk.simultaneous} bölümde iki farklı konuşmacı aynı zaman aralığında konuşmuştur. Duyulabildiği ölçüde her iki konuşmacının sözleri ayrı bölümlerde yazılmıştır; bu bölümlerin zaman aralıkları bilerek çakışır ve bu bir sınır hatası değildir.`
     );
-  if (tk.duplicate)
+  if (tk.overlapSame)
     lines.push(
-      `${tk.duplicate} yerde aynı başlangıç ve bitiş zamanı iki kez kullanılmıştır; bölüm tekrarı olabilir.`
+      `${tk.overlapSame} yerde aynı konuşmacının bölümleri zaman bakımından çakışmaktadır; bu bölümlerin sınırları yeniden kontrol edilmelidir.`
+    );
+  if (tk.duplicateSame)
+    lines.push(
+      `${tk.duplicateSame} yerde aynı konuşmacının aynı başlangıç ve bitiş zamanı iki kez kullanılmıştır; bölüm tekrarı olabilir.`
     );
   if (tk.invalid)
     lines.push(
@@ -23900,7 +23965,7 @@ function limitsMeasuredLines(c) {
     );
   if (f.overlapObs)
     lines.push(
-      `${f.overlapObs} bölümde üst üste konuşma gözlenmiştir; bir kişi konuşurken diğeri de aynı anda konuşmaktadır. Bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir; kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+      `${f.overlapObs} bölümde üst üste konuşma gözlem işareti vardır; bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir. Kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
     );
   return lines;
 }
@@ -23973,9 +24038,13 @@ function conclusionDraftText(c) {
     bits.push(
       `Aynı dijital özet değerini (SHA-256) taşıyan ${dupCopies} dosya tek kayıt olarak değerlendirilmiş; aynı içerik iki kez sayılmamıştır.`
     );
+  if (f.timeKinds && f.timeKinds.simultaneous)
+    bits.push(
+      `${f.timeKinds.simultaneous} bölümde iki farklı konuşmacı aynı anda konuşmuştur; duyulabilen sözlerin her biri ilgili konuşmacının bölümünde yazılmıştır.`
+    );
   if (f.overlapObs)
     bits.push(
-      `${f.overlapObs} bölümde üst üste konuşma gözlenmiştir; bu aralıklarda kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+      `${f.overlapObs} bölümde üst üste konuşma gözlem işareti vardır; bu aralıklarda kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
     );
   bits.push(
     'Bu tespitler; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme ve zaman bilgilerinin kontrol edilmesiyle ulaşılan bulgulara dayanmaktadır.'
@@ -34730,6 +34799,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.661': {
+    title: 'Üst üste konuşma ile sınır hatası ayrıldı',
+    body:
+      'İki konuşmacı aynı anda konuştuğunda iki bölümün zaman aralıkları bilerek çakışır; uygulama bunu artık sınır hatası saymıyor. Farklı konuşmacıların çakışması “bilerek çakışır, hata değildir” diye yazılır; yalnız aynı konuşmacının çakışması ve aynı aralığın yinelenmesi kontrol gerektirir. Listede bilinçli çakışma ⇄ (mavi), gerçek zaman sorunu ⚠ (altın) ile görünür. “Zaman sorunları” filtresi yalnız gerçek sorunları sayar; hızlı onay bilinçli üst üste konuşmayı engellemez.'
+  },
   '2.660': {
     title: 'Rapor metinleri veriye göre; bulgular ve hukuki dayanak netleşti',
     body:

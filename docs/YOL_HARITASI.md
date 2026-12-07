@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.660.**
+yazılır. **Güncel sürüm: v2.661.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.661 Üst üste konuşma ≠ sınır hatası** (2026-12-07):
+> Farklı konuşmacıların bilinçli çakışması sınır hatası sayılmaz; aynı konuşmacının çakışması ve yinelenme kontrol gerektirir. Liste rozeti ⇄/⚠, zaman filtresi yalnız gerçek sorunları sayar, hızlı onay bilinçli çakışmayı engellemez.
 
 > **v2.660 Rapor metinleri veriden üretilir** (2026-12-07):
 > Yöntem iş akışı + toplam süre/boyut; mükerrer paragrafı yalnız varsa; sınırlılıkta çakışma/tekrar/üst üste ayrı; sonuç toparlayıcı; hukuki dayanak dört parça; bulgular adları ve parça sırası; envanterde dosya tarihi sütunları (varsayılan kapalı).

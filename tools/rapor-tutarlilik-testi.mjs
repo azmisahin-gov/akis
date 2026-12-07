@@ -4024,7 +4024,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(c);
   check('yöntem iş akışı yazar', /İnceleme süreci:/.test(H));
   check('yöntem toplam süre/boyut yazar', /Toplam dosya boyutu 2\.0 KB/.test(H));
-  check('bölüm çakışması ayrı satır', /bölümlerin zaman aralıkları çakışmaktadır/.test(H));
+  check('bilinçli üst üste konuşma sınır hatası sayılmaz', /bilerek çakışır ve bu bir sınır hatası değildir/.test(H));
+  check('bilinçli çakışmada "sınırları kontrol et" denmez', !/aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(H));
   check('eski birleşik zaman ifadesi yok', !/zaman çakışması veya tekrarı/.test(H));
   check('sonuç değerlendirilmeyeni söyler', /hukuki nitelendirme değerlendirilmemiştir/.test(H));
   check(

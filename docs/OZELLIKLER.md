@@ -1,10 +1,17 @@
-# Özellikler (v2.660 — mevcut durum)
+# Özellikler (v2.661 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Üst üste konuşma ile sınır hatası ayrıldı (v2.661)
+
+- Farklı konuşmacıların bilinçli çakışması sınır hatası sayılmaz.
+- Aynı konuşmacının çakışması ve aynı aralığın yinelenmesi kontrol gerektirir.
+- Listede ⇄ (bilinçli) / ⚠ (gerçek sorun); zaman filtresi yalnız gerçek sorunları sayar.
+- Hızlı onay bilinçli üst üste konuşmayı engellemez.
 
 ## Rapor metinleri veriden üretilir (v2.660)
 

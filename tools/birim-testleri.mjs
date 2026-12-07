@@ -11353,15 +11353,42 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   const tm = T.emptyMaterialForTest({ id: 'v660tm', name: 'b.wav' });
   tm.segments = [
     T.emptySegmentForTest({ id: 't1', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' }),
-    T.emptySegmentForTest({ id: 't2', start: '00:00:04.000', end: '00:00:09.000', text: 'b', speaker: 'S2', review: 'approved' })
+    T.emptySegmentForTest({ id: 't2', start: '00:00:04.000', end: '00:00:09.000', text: 'b', speaker: 'S1', review: 'approved' })
   ];
   tm.segments[1].obs.overlap = true;
   t.materials = [tm];
   const lim = T.limitsMeasuredLines(t).join(' ');
-  eq('aralık çakışması ayrı satır', /bölümlerin zaman aralıkları çakışmaktadır/.test(lim), true);
+  eq('aynı konuşmacı çakışması ayrı satır', /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim), true);
   eq('eski birleşik ifade yok', /zaman çakışması veya tekrarı/.test(lim), false);
-  eq('üst üste konuşma ayrı satır', /üst üste konuşma gözlenmiştir/.test(lim), true);
+  eq('üst üste konuşma gözlem işareti ayrı satır', /üst üste konuşma gözlem işareti vardır/.test(lim), true);
   eq('mükerrer yoksa sonuçta mükerrer cümlesi yok', /mükerrer/i.test(T.conclusionDraftText(c)), false);
+}
+console.log('\n[266] Üst üste konuşma ile sınır hatası ayrıldı (v2.661)');
+{
+  const mk = (id, a, b, spk) =>
+    T.emptySegmentForTest({ id, start: a, end: b, text: 'duyulan söz', speaker: spk, review: 'approved' });
+  const diff = [mk('a', '00:00:00.000', '00:00:05.000', 'S1'), mk('b', '00:00:04.000', '00:00:09.000', 'S2')];
+  const di = T.segmentTimeIssues(diff);
+  eq('farklı konuşmacı çakışması bilinçli', di.some((x) => x.kind === 'overlap' && x.cls === 'simultaneous'), true);
+  eq('bilinçli çakışma zaman sorunu sayılmaz', T.segmentTimeIssueIndexes(diff, true).size, 0);
+  eq('bilinçli çakışma rozet için görünür', T.segmentTimeIssueIndexes(diff).size, 2);
+  const same = [mk('c', '00:00:00.000', '00:00:05.000', 'S1'), mk('d', '00:00:04.000', '00:00:09.000', 'S1')];
+  eq('aynı konuşmacı çakışması hatadır', T.segmentTimeIssueIndexes(same, true).size, 2);
+  eq('bilinçli çakışma hızlı onayı engellemez', T.segQuickCheck(diff[1], diff[0]).ok, true);
+  eq('aynı konuşmacı çakışması hızlı onayı engeller', T.segQuickCheck(same[1], same[0]).ok, false);
+
+  const c = T.emptyCaseForTest({ id: 'sim661' });
+  const m = T.emptyMaterialForTest({ id: 'sim661m', name: 'a.wav' });
+  m.segments = diff;
+  c.materials = [m];
+  const lim = T.limitsMeasuredLines(c).join(' ');
+  eq('sınırlılık bilinçli çakışmayı açıklar', /bilerek çakışır ve bu bir sınır hatası değildir/.test(lim), true);
+  eq(
+    'bilinçli çakışmada "sınırları kontrol et" denmez',
+    /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim),
+    false
+  );
+  eq('zaman sorunu sayısı 0', T.segCounts(m).time, 0);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.660.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.661.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,20 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.661 — Üst üste konuşma ile zaman sınırı hatası ayrıldı
+
+**KULLANICI NE GÖRECEK:** İki konuşmacı aynı anda konuştuğunda iki bölümün zaman aralıkları **bilerek** çakışır. Uygulama bunu artık sınır hatası saymıyor:
+- **Farklı konuşmacıların çakışması:** “X bölümde iki farklı konuşmacı aynı zaman aralığında konuşmuştur. Duyulabildiği ölçüde her iki konuşmacının sözleri ayrı bölümlerde yazılmıştır; bu bölümlerin zaman aralıkları bilerek çakışır ve bu bir sınır hatası değildir.”
+- **Aynı konuşmacının çakışması:** “sınırları yeniden kontrol edilmelidir.”
+- **Aynı aralığın yinelenmesi:** “bölüm tekrarı olabilir.”
+- Listede bilinçli çakışma **⇄** (mavi), gerçek zaman sorunu **⚠** (altın) ile gösterilir. “Zaman sorunları” filtresi ve sayacı yalnız gerçek sorunları sayar.
+- **Hızlı onay**, bilinçli üst üste konuşmayı artık engellemez.
+- Yöntem ve gerekçeli sonuç, bilinçli çakışmayı açıkça “hata değildir” diye yazar.
+
+**KAYIP YOK:** Bölümler, metinler, onaylar ve süreler değişmez; yalnız sınıflandırma ve rapor dili düzelir.
+
+- **Test:** birim 4134; rapor tutarlılık, şema 597, akış 198, UI 0 bulgu.
 
 ## v2.660 — Rapor metinleri veriden üretilir; bulgular ve hukuki dayanak netleşti
 

@@ -1558,7 +1558,7 @@ console.log('\n[2ba] Rapor hazırlığı: zaman sayacı kayıt başına (v2.201)
   // (kayıt başına) olmalı.
   check(
     'zaman sorunu kayıt başına toplanıyor',
-    /materials\.reduce\([\s\S]{0,220}segmentTimeIssueIndexes\(\(m && m\.segments\) \|\| \[\]\)/.test(fn)
+    /materials\.reduce\([\s\S]{0,220}segmentTimeIssueIndexes\(\(m && m\.segments\) \|\| \[\](?:, true)?\)/.test(fn)
   );
   check('düzleştirilmiş zaman sayımı kaldırıldı', !/segmentTimeIssueIndexes\(segs\)\.size/.test(fn));
   check('hazırlık maddesi time filtresine götürür', /'Zaman sorunu olan bölüm'/.test(fn) && /'time'/.test(fn));
