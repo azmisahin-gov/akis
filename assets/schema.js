@@ -1238,6 +1238,23 @@ export function reportContentWeights(table, keys, rows, fontKey = 'times') {
 export function reportColumnWidthsFor(table, keys, rows, total = 100, fontKey = 'times') {
   return scaleColumnWeights(reportContentWeights(table, keys, rows, fontKey), total);
 }
+// v2.658 — Kullanıcı tanımlı SÜTUN SIRASI. Bilinmeyen anahtar atılır; eksik
+// anahtar sona eklenir. Boş = şema sırası.
+export function emptyReportColumnOrder() {
+  return {};
+}
+export function normalizeReportColumnOrder(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  for (const table of Object.keys(REPORT_COLUMN_TABLES)) {
+    const base = REPORT_COLUMN_TABLES[table];
+    const raw = Array.isArray(src[table]) ? src[table] : [];
+    const arr = raw.filter((k) => base.includes(k));
+    for (const k of base) if (!arr.includes(k)) arr.push(k);
+    out[table] = arr;
+  }
+  return out;
+}
 // v2.650 — Kullanıcı tanımlı sütun genişliği (%). Boş = otomatik model.
 export function emptyReportColumnWidths() {
   return {};
@@ -2450,6 +2467,8 @@ export function emptyCase(over = {}) {
       coverStyle: 'classic',
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
+      // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
+      columnOrder: {},
       // Üst/alt yazı (v2.646): üç köşe; sağ alt sayfa numarasıdır.
       chrome: emptyReportChrome(),
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
@@ -3996,6 +4015,7 @@ export function normalizeCase(src = {}) {
       format: normalizeReportFormat(report.format),
       coverStyle: normalizeCoverStyle(report.coverStyle),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),
+      columnOrder: normalizeReportColumnOrder(report.columnOrder),
       chrome: normalizeReportChrome(report.chrome),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),

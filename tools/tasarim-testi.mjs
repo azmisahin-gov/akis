@@ -1830,14 +1830,14 @@ console.log('\n[2bl] Gömülü metadata (cihaz beyanı) (v2.217)');
   const appJs = read('assets/app.js');
   const html = read('index.html');
   const layer = read('assets/reading-layer.css');
-  check('rapor anahtarı var', /id="reportEmbeddedToggle"/.test(html));
+  check('rapor anahtarı var', /data-embedded-include/.test(appJs));
   check('anahtar varsayılan AÇIK', /includeEmbedded:\s*true/.test(read('assets/schema.js')));
   check('açık seçim işareti var', /embeddedExplicit:\s*false/.test(read('assets/schema.js')));
   check('ayrıştırıcılar tanımlı', /function parseId3v2/.test(appJs) && /function parseMp4Meta/.test(appJs) && /function parseWavMeta/.test(appJs) && /function parseFlacMeta/.test(appJs));
   check('köken panelinde okuma düğmesi', /data-read-embedded/.test(appJs));
   check('rapor bölümü tek kaynak', /function embeddedRows/.test(appJs) && /H\('embeddedInfo'\)/.test(appJs));
   check('gömülü stil token kullanır', /\.origin-embedded[\s\S]{0,200}var\(--ink-2/.test(layer));
-  check('yardım gömülü metadata anar', /Gömülü metadata/.test(html));
+  check('yardım gömülü metadata anar', /gömülü metadata/i.test(read('assets/help-content.js')));
 }
 
 console.log('\n[2bm] Masaüstü ızgarası: kaynaklar üstte, kayıt/detay altta (v2.503)');
@@ -3183,8 +3183,8 @@ console.log('\n[2ec] Sağ çekmece + stage bar kaldırıldı (v2.368)');
   const fieldsPanel = (html.match(/data-rside-section="fields"[\s\S]*?data-rside-section="format"/) || [''])[0];
   const formatPanel = (html.match(/data-rside-section="format"[\s\S]*?data-rside-section="revision"/) || [''])[0];
   check(
-    'içerik anahtarları Alanlar sekmesinde',
-    /id="reportContentBox"/.test(fieldsPanel) && /id="reportEmbeddedToggle"/.test(fieldsPanel) && /id="reportSpeakerMethodToggle"/.test(fieldsPanel)
+    'okuma metni anahtarları Alanlar sekmesinde',
+    /id="reportReadingBox"/.test(fieldsPanel) && /id="reportReadingStyle"/.test(fieldsPanel) && /id="reportReadingTimeToggle"/.test(fieldsPanel) && !/id="reportContentBox"/.test(html)
   );
   check(
     'görünüm anahtarları Biçim sekmesinde',

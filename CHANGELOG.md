@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.657.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.658.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.658 — Rapor ayarları sadeleşti; sütunlar sıralanabilir
+
+**KULLANICI NE GÖRECEK:** Anlamsız kalan **“Rapora giren içerik”** ara katmanı kaldırıldı. Seçenekler doğru yerlere taşındı:
+- **Okuma metni** ayarları artık **Rapor → ⚙ → Alanlar** sekmesinde ve **Okuma metni → Düzenle** ekranında (iki yerde).
+- **Gömülü metadata** anahtarı **Gömülü bilgiler → Düzenle** içinde.
+- **Otomatik konuşmacı yöntem notu** anahtarı **Konuşmacılar → Düzenle** içinde.
+
+Ayrıca **sütun sırası değiştirilebilir:** “Sütun başlıkları” panelinde her sütunun yanındaki **← →** ile sütun sola/sağa taşınır. Örneğin **zaman damgası** sütununu en öne alabilirsiniz. Sıra üç çıktıya (HTML/DOCX/UDF) uygulanır.
+
+- **Veri:** silinmez; görünürlük, başlık, genişlik ve sıra ayrı ayrı yönetilir.
+- **Test:** birim 4108 → **4114**.
 
 ## v2.657 — Okuma metni kompakt; zaman/kod/etiket seçilebilir
 

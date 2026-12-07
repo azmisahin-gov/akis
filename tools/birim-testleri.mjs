@@ -6814,7 +6814,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   eq('üç çıktı yöntem notunu kullanır', (js.match(/speakerMethodNoteText\(c\)/g) || []).length >= 3, true);
   eq('ön-atama speakerAutoAt yazar', /m\.speakerAutoAt = new Date\(\)\.toISOString\(\)/.test(js), true);
-  eq('rapor anahtarı (app + html)', /reportSpeakerMethodToggle/.test(js) && /reportSpeakerMethodToggle/.test(html), true);
+  eq('rapor anahtarı (bölüm düzenleyici)', /data-speaker-method/.test(js), true);
   eq('revizyona girer', /speakerMethod: !!r\.speakerMethod/.test(js), true);
 }
 
@@ -11277,6 +11277,25 @@ console.log('\n[263] Okuma metni düzeni ve alanları (v2.657)');
   const norm = T.normalizeCaseForTest({ id: 'r657', report: { readingStyle: 'stacked', readingShowCode: false } });
   eq('normalize: düzen', norm.report.readingStyle, 'stacked');
   eq('normalize: kod kapalı', norm.report.readingShowCode, false);
+}
+console.log('\n[264] Sütun sırası (v2.658)');
+{
+  const S = __schemaMod;
+  const n = S.normalizeReportColumnOrder({ segments: ['text', 'time', 'yok'] });
+  eq('bilinmeyen atılır', n.segments.includes('yok'), false);
+  eq('time korunur', n.segments.includes('time'), true);
+  eq('eksik anahtar sona eklenir', n.segments.length, S.REPORT_COLUMN_TABLES.segments.length);
+  const c = T.normalizeCaseForTest({
+    id: 'ord658',
+    report: { columnOrder: { segments: ['speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'time'] } }
+  });
+  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [
+    ['00:00:00.000 – 00:00:05.000', 'S1', 'A', 'metin', 'Onaylı', '—']
+  ]);
+  eq('zaman sütunu sona taşındı', t.keys[t.keys.length - 1], 'time');
+  eq('ilk sütun kod', t.keys[0], 'speakerCode');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('sütun taşıma düğmesi var', /data-rcol-move-key/.test(js), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

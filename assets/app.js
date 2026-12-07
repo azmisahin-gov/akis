@@ -112,6 +112,7 @@ import {
   emptyReportColumns,
   normalizeReportColumns,
   normalizeReportColumnWidths,
+  normalizeReportColumnOrder,
   normalizeReportTitles,
   normalizeReportBlocks,
   normalizeReportProfiles,
@@ -198,21 +199,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.657';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.657';
-import { HELP_HTML } from './help-content.js?v=2.657';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.657';
-import { COMMANDS, commandById } from './commands.js?v=2.657';
-import { createStorage } from './storage/index.js?v=2.657';
-import { createPlatform } from './platform/index.js?v=2.657';
-import { iconSvg } from './icons.js?v=2.657';
+} from './schema.js?v=2.658';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.658';
+import { HELP_HTML } from './help-content.js?v=2.658';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.658';
+import { COMMANDS, commandById } from './commands.js?v=2.658';
+import { createStorage } from './storage/index.js?v=2.658';
+import { createPlatform } from './platform/index.js?v=2.658';
+import { iconSvg } from './icons.js?v=2.658';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.657';
+const APP_VERSION = '2.658';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19876,10 +19877,22 @@ function reportColumnLocked(table, key) {
   const list = REPORT_COLUMN_LOCKED[table];
   return Array.isArray(list) && list.includes(key);
 }
+// v2.658 — Tablo sütunlarının kullanıcı sırası (yoksa şema sırası).
+function reportColumnOrderFor(c, table) {
+  const base = REPORT_COLUMN_TABLES[table] || [];
+  const raw = normalizeReportColumnOrder(c && c.report && c.report.columnOrder)[table];
+  return Array.isArray(raw) && raw.length ? raw : base.slice();
+}
 function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // `keysOverride`: sütun kümesi KOŞULLU ise (ör. yalnız kişi bağı varsa
   // eklenen sütun) çağıran taraf gerçek anahtarları verir (v2.281).
-  const keys = Array.isArray(keysOverride) ? keysOverride : REPORT_COLUMN_TABLES[table] || [];
+  const baseKeys = Array.isArray(keysOverride) ? keysOverride : REPORT_COLUMN_TABLES[table] || [];
+  const order = reportColumnOrderFor(c, table);
+  const keys = [...baseKeys].sort((a, b) => {
+    const ia = order.indexOf(a);
+    const ib = order.indexOf(b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
   // MIGRATION READ-TIME: eski kayıtta `segments.speaker` varsa kod+etikete
   // çevrilir. `reportColumnOn` ham değeri okusaydı, kullanıcının kapattığı
   // sütun sessizce geri açılırdı (v2.281'de ölçüldü).
@@ -19985,7 +19998,7 @@ function renderReportColumns(c) {
   host.innerHTML =
     Object.keys(REPORT_COLUMN_TABLES)
       .map((table) => {
-        const keys = REPORT_COLUMN_TABLES[table];
+        const keys = reportColumnOrderFor(c, table);
         const labels = REPORT_COLUMN_LABELS[table] || {};
         const on = keys.filter((k) => cols[table][k] !== false).length;
         const tw = widths[table] || {};
@@ -19995,7 +20008,7 @@ function renderReportColumns(c) {
             .map((k) => {
               const locked = reportColumnLocked(table, k);
               const on = locked || cols[table][k] !== false;
-              return `<label class="rcol-item${locked ? ' is-locked' : ''}"><input type="checkbox" data-rcol-table="${esc(table)}" data-rcol-key="${esc(k)}"${on ? ' checked' : ''}${locked ? ' disabled' : ''} title="${locked ? 'Kanıt için zorunlu; kapatılamaz.' : ''}"> <span>${esc(labels[k] || k)}</span><input class="rcol-label" type="text" maxlength="60" data-rcol-label-table="${esc(table)}" data-rcol-label-key="${esc(k)}" value="${esc((c.report && c.report.labels && c.report.labels[table] && c.report.labels[table][k]) || '')}" placeholder="Başlık" title="Sütun başlığını değiştir (boşsa varsayılan)"><input class="rcol-width" type="number" min="1" max="90" step="1" data-rcol-width-table="${esc(table)}" data-rcol-width-key="${esc(k)}" value="${tw[k] != null ? esc(String(tw[k])) : ''}" placeholder="otomatik" title="Sütun genişliği (%) — boşsa otomatik"></label>`;
+              return `<label class="rcol-item${locked ? ' is-locked' : ''}"><input type="checkbox" data-rcol-table="${esc(table)}" data-rcol-key="${esc(k)}"${on ? ' checked' : ''}${locked ? ' disabled' : ''} title="${locked ? 'Kanıt için zorunlu; kapatılamaz.' : ''}"> <span>${esc(labels[k] || k)}</span><input class="rcol-label" type="text" maxlength="60" data-rcol-label-table="${esc(table)}" data-rcol-label-key="${esc(k)}" value="${esc((c.report && c.report.labels && c.report.labels[table] && c.report.labels[table][k]) || '')}" placeholder="Başlık" title="Sütun başlığını değiştir (boşsa varsayılan)"><input class="rcol-width" type="number" min="1" max="90" step="1" data-rcol-width-table="${esc(table)}" data-rcol-width-key="${esc(k)}" value="${tw[k] != null ? esc(String(tw[k])) : ''}" placeholder="otomatik" title="Sütun genişliği (%) — boşsa otomatik"><span class="rcol-move"><button type="button" class="rcol-mv" data-rcol-move-table="${esc(table)}" data-rcol-move-key="${esc(k)}" data-rcol-move-dir="-1" aria-label="Sütunu sola taşı" title="Sola taşı">←</button><button type="button" class="rcol-mv" data-rcol-move-table="${esc(table)}" data-rcol-move-key="${esc(k)}" data-rcol-move-dir="1" aria-label="Sütunu sağa taşı" title="Sağa taşı">→</button></span></label>`;
             })
             .join('') +
           `</div>`
@@ -20851,6 +20864,29 @@ function renderReportSectionEditor(c) {
       ).join('') +
       `</select></label>` +
       `<p class="rse-note">Klasik: ortalanmış başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      `</div></details>`;
+  } else if (key === 'readingText') {
+    const r = c.report || {};
+    const opt = (v, t, sel) => `<option value="${v}"${sel === v ? ' selected' : ''}>${t}</option>`;
+    contentSection =
+      `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
+      `<label class="field"><span>Düzen</span><select data-reading-style>${opt('inline', 'Aynı satır (kompakt)', r.readingStyle || 'inline')}${opt('stacked', 'Alt alta (başlık + metin)', r.readingStyle || 'inline')}</select></label>` +
+      `<label class="report-toggle"><input type="checkbox" data-reading-code${r.readingShowCode !== false ? ' checked' : ''}> <span>Konuşmacı kodu (S1)</span></label>` +
+      `<label class="report-toggle"><input type="checkbox" data-reading-label${r.readingShowLabel !== false ? ' checked' : ''}> <span>Konuşmacı etiketi</span></label>` +
+      `<label class="report-toggle"><input type="checkbox" data-reading-time${r.readingTime ? ' checked' : ''}> <span>Zaman aralığı</span></label>` +
+      `<p class="rse-note">Yalnız okuma metnini etkiler; Bulgular tablosu değişmez.</p>` +
+      `</div></details>`;
+  } else if (key === 'embeddedInfo') {
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      `<label class="report-toggle"><input type="checkbox" data-embedded-include${c.report && c.report.includeEmbedded ? ' checked' : ''}> <span>Gömülü metadata tablosunu göster</span></label>` +
+      `<p class="rse-note">Dosyanın kendi etiketidir; cihaz beyanı değildir. Yalnız siz açarsanız rapora girer.</p>` +
+      `</div></details>`;
+  } else if (key === 'speakers') {
+    contentSection =
+      `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
+      `<label class="report-toggle"><input type="checkbox" data-speaker-method${c.report && c.report.speakerMethod ? ' checked' : ''}> <span>Otomatik konuşmacı yöntem notu</span></label>` +
+      `<p class="rse-note">Otomatik konuşmacı ön-ataması kullanıldıysa dürüst bir yöntem cümlesi ekler; kimlik tespiti değildir.</p>` +
       `</div></details>`;
   } else if (key === 'signature') {
     const m = (c.report && c.report.signatureMethod) || '';
@@ -32417,6 +32453,67 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   persist();
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
+  // v2.658 — okuma metni, gömülü metadata, konuşmacı yöntem notu (bölüm düzenleyici).
+  const rstyle = e.target.closest('[data-reading-style]');
+  if (rstyle) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingStyle = rstyle.value === 'stacked' ? 'stacked' : 'inline';
+    persist();
+    renderReport();
+    return;
+  }
+  const rcode = e.target.closest('[data-reading-code]');
+  if (rcode) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingShowCode = !!rcode.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const rlabel = e.target.closest('[data-reading-label]');
+  if (rlabel) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingShowLabel = !!rlabel.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const rtime = e.target.closest('[data-reading-time]');
+  if (rtime) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingTime = !!rtime.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const emb = e.target.closest('[data-embedded-include]');
+  if (emb) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.includeEmbedded = !!emb.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const spm = e.target.closest('[data-speaker-method]');
+  if (spm) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.speakerMethod = !!spm.checked;
+    persist();
+    renderReport();
+    return;
+  }
   // v2.648 — kapak görünümü.
   const cs = e.target.closest('[data-cover-style]');
   if (cs) {
@@ -33004,6 +33101,27 @@ $('#reportColumnsFields')?.addEventListener('change', (e) => {
 });
 // v2.650 — sütun genişliklerini sıfırla.
 $('#reportColumnsFields')?.addEventListener('click', (e) => {
+  // v2.658 — sütun sırasını sola/sağa taşı.
+  const mv = e.target.closest('[data-rcol-move-key]');
+  if (mv) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    const order = normalizeReportColumnOrder(c.report.columnOrder);
+    const table = mv.dataset.rcolMoveTable;
+    const key = mv.dataset.rcolMoveKey;
+    const dir = Number(mv.dataset.rcolMoveDir) || 0;
+    const arr = (order[table] || []).slice();
+    const i = arr.indexOf(key);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= arr.length) return;
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+    order[table] = arr;
+    c.report.columnOrder = normalizeReportColumnOrder(order);
+    persist();
+    renderReport();
+    return;
+  }
   const btn = e.target.closest('[data-rcol-width-reset]');
   if (!btn) return;
   const c = currentCase();
@@ -34424,6 +34542,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.658': {
+    title: 'Rapor ayarları sadeleşti; sütunlar sıralanabilir',
+    body:
+      '“Rapora giren içerik” ara katmanı kaldırıldı. Okuma metni ayarları Alanlar sekmesinde ve Okuma metni bölüm düzenleyicisinde; gömülü metadata kendi bölümünde; konuşmacı yöntem notu Konuşmacılar bölümünde. Sütun başlıkları panelinde ← → ile sütun sırası değiştirilebilir (ör. zaman damgası en öne).'
+  },
   '2.657': {
     title: 'Okuma metni kompakt; zaman/kod/etiket seçilebilir',
     body:

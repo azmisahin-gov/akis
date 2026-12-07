@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.657.**
+yazılır. **Güncel sürüm: v2.658.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.658 Rapor ayarları sadeleşti + sütun sırası** (2026-12-06):
+> “Rapora giren içerik” kaldırıldı; seçenekler bölüm düzenleyicide; sütunlar ← → ile sıralanır.
 
 > **v2.657 Okuma metni kompakt** (2026-12-06):
 > Başlık + metin aynı satır; düzen/kod/etiket/zaman seçilebilir.
