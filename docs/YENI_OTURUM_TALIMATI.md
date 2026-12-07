@@ -32,6 +32,8 @@ Beklenen: **4179 birim + 612 şema** yeşil; akış **196/196**; `akis-denetimi 
 
 ## 3. Sıradaki iş (onaya tabi)
 
+> Güncel kalan işler listesi: [`KALAN_ISLER.md`](KALAN_ISLER.md).
+
 - **Kapak/künye + mükerrer (v2.673):** Ortak alanlar, aç/kapat + sıra, başlık/içerik hizası; mükerrer tablo sadeleşti. **Bilirkişi doğrulaması bekleniyor.** Belge sayfası v2.674 adayı.
 - **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu, Bakanlık usul kontrolü.
 - **Uyum denetimi:** Bakanlık matrisindeki kalan 2 kısmi ve 6 uygulama dışı maddeyi gözden geçir.

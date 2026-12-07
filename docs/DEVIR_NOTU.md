@@ -458,6 +458,8 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 
 ## 7. Sonraki oturum / açık noktalar
 
+> Güncel liste: [`KALAN_ISLER.md`](KALAN_ISLER.md).
+
 1. **Bu oturumda kapananlar (v2.596–v2.613):** canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (önce tablo, sonra çubuk, sonra PNG; UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; bölüm listesi sayfa kaydırma; detay odağı; zaman çizelgesinde tıkla/sürükle; konum senkronu; S1/S2 etiketiyle ilk bölüme gitme.
 2. **Bekletilen (kullanıcı isteği):** **Bulgular ayarları** hiyerarşisi/parçaları üzerinde çalışma şimdilik durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıklarının sadeleştirilmesi, alt parça sırası.
 3. **Sıradaki aday — Gerçek cihaz doğrulaması.** iPhone/Android’de PWA, dokunma, çevrimdışı ve uzun kayıt; kalan uyum denetimi. **Kullanıcı onayına tabidir.**

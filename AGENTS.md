@@ -131,6 +131,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Tarihsel planlar (okunmaz) | `docs/ARSIV/OKUBENI.md` |
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
 | Görsel/video bağlam planı | `docs/GORSEL_VIDEO_DELIL_PLANI.md` |
+| Kalan işler listesi | `docs/KALAN_ISLER.md` |
 | Rapor bölümleri iyileştirme planı (v2.426+) | `docs/RAPOR_BOLUMLERI_PLANI.md` |
 | Web UI sağlamlaştırma planı (Tauri ertelendi) | `docs/SAYFA_DUZENI_PLANI.md` |
 | UI denetimi / bulgular | `docs/UI_DENETIMI.md` |

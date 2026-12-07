@@ -1,0 +1,94 @@
+# Kalan İşler — v2.673 sonrası
+
+> **Durum:** Canlı sürüm **v2.673**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
+
+## 0. Bu turda tamamlananlar
+
+- **v2.668–v2.670:** Görsel bağlam — delil paketinden resim, video karesi, kaynak/
+  zaman/SHA-256, isteğe bağlı rapor bölümü, iki sütunlu çalışma alanı, görsel
+  boyutu ve künye alanları.
+- **v2.671–v2.672:** Delil görselleri tek listede; ilgili kayıt seçimi; Deliller
+  sayfası kaydırma düzeltmesi.
+- **v2.673:** Kapak/künye ortak alanları + başlık/içerik hizası; mükerrer
+  tablosunda aynı ad + SHA-256 paket tekrarının kaldırılması; genel görsel
+  açıklaması.
+
+## 1. Ürün / özellik olarak yapılmayanlar
+
+| Öncelik | İş | Durum | Not |
+|---|---|---|---|
+| **P0** | **Gerçek cihaz doğrulaması** | Yapılmadı | iPhone/Android PWA, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu. Resmî sıradaki aday. |
+| **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.674. |
+| **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. |
+| **P1** | **Bulgular ayarları** | Bekletiliyor | Kullanıcı isteğiyle durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıkları, alt parça sırası. |
+| **P1** | **Hazır düzen sadeleştirmesi** | Karar bekliyor | Tek “Hazır düzen” listesi + Uygula + “Varsayılana dön” + “Dengeli/Özel” durum etiketi. Karar: 3+1 düzen mi, yalnız Dengeli+Tam mı? |
+| **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
+| **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
+| **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
+| **P2** | **LLM yerel yazı yardımcısı** | Öneri | Yerel/çevrimdışı, yalnız taslak; ham ses/metin dışarı çıkmaz. Karar bekliyor. |
+| **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
+| **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
+
+## 2. Doğrulama bekleyenler
+
+- **Gerçek delil paketiyle uçtan uca test:** 18 video + 8 resimli pakette
+  resimlerin **Deliller → Delil görselleri** panelinde görünmesi, kayda
+  bağlanması ve rapora girmesi.
+- **Gerçek UYAP Editör:** konuşmacı grafiği ve görsel bağlam görsellerinin
+  görünürlüğü, sayfa taşması, yazdırma kalitesi.
+- **Gerçek cihaz:** iPhone/Android PWA, dokunma, çevrimdışı, uzun kayıt.
+- **Bakanlık 32 ilke:** 25 karşılanıyor, **1 kısmi** (sicil/uzmanlık alanının
+  bölge kurulu kaydından doğrulanması), **6 uygulama dışı** (kişisel usul).
+- **7 maddelik kişisel usul kontrolü:** rapora girmez; bilirkişi işaretler.
+- **UYAP alındısı / e-imza:** uygulama üretmez; bilirkişi kendi yetkili
+  ortamında tamamlar.
+
+> Not: Bilirkişi daha önce aynı delil ZIP’ini bir kez yeniden yüklediyse ve
+> “N resim alındı” gördüyse **tekrar yüklemesi gerekmez**. Resimler
+> **Deliller → Delil görselleri** panelinde; ana kayıt listesinde değil.
+
+## 3. Karar bekleyenler
+
+1. **Bulgular ayarları:** kayıt kayıt özelleştirme açılsın mı; hangi parçalar?
+2. **Hazır düzen:** 3+1 mi, yalnız Dengeli + Tam mı?
+3. **Ses seviyesi:** varsayılan kapalı mı, açık mı?
+4. **Kamuya açık anonim özet:** ayrı çıktı olarak yapılsın mı?
+5. **LLM:** yerel model kabul edilebilir mi; hangi kapsam?
+6. **Delil Tier 2:** gerekli mi; donanım write-blocker alınacak mı?
+7. **Tauri:** ne zaman, hangi kapsamda?
+
+## 4. Teknik borç / bilinen sorunlar
+
+- **UI önizleme ile DOCX/UDF görsel farkı:** içerik aynı; görsel/ölçü farkı
+  ertelendi (`docs/BILINEN_SORUNLAR.md` §6).
+- **UDF `U+200B`:** uzun SHA-256 satırlarında görünmez satır kırma karakteri;
+  kopyala-yapıştırda metne sızabilir. Düşük öncelik.
+- **`templates/BOS.udf` ikili dosya:** git geçmişinde okunamaz; kaynağı kullanıcı
+  belgesi.
+- **Prettier/biçim borcu:** `package.json` ve sabit Prettier sürümü yok; toplu
+  biçimlendirme ayrı sürümde testlerle yapılmalı.
+- **Denetim örneği varyant doğrulayıcısı:** `tools/denetim-varyant-dogrula.mjs`
+  `app.js` içindeki `storage/platform` importlarını sıyamadığı için
+  “app.js import sıyırma hatası” veriyor. Ürün testlerini etkilemiyor; araç
+  onarılmalı.
+- **Denetim örneği sürümü:** `sample_data/denetim/2026-214` v2.462 snapshot’ı;
+  v2.673 üreticisiyle yeniden üretilmediği için güncel rapor görünümünü birebir
+  temsil etmiyor olabilir.
+- **500 bölümlü dosyada rapor ilk çizimi:** ~0,6–0,7 sn; bilinen performans
+  sınırı. Tuş başına işlem akıcı.
+- **Tarihsel plan metinleri:** `docs/GELECEK_PLANI.md` içindeki eski öncelik
+  listeleri tarihsel; güncel sürüm v2.673.
+
+## 5. Önerilen sıra (kullanıcı onayına tabi)
+
+1. Bilirkişi doğrulaması: kapak/künye, mükerrer tablosu, delil görselleri.
+2. **Belge sayfası görüntüsü** (PDF/Word/Excel) — v2.674 adayı.
+3. **EK-N + gerçek UYAP/print** doğrulaması.
+4. **Gerçek cihaz** doğrulaması.
+5. **Bulgular ayarları**.
+6. **Hazır düzen sadeleştirmesi**.
+7. **Ses seviyesi varsayılanı**.
+8. **Kamuya açık anonim özet** (hukuki teyit).
+9. **Tablo/sütun tam özelleştirme**.
+10. **LLM / Tier 2 / Tauri** (uzun vade).
