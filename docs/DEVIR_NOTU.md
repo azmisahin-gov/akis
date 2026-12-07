@@ -22,7 +22,7 @@
 > **v2.643:** imza yöntemi seçimi (ıslak/e-imza); e-imzada “e-imza ile imzalanmıştır” satırı, aç/kapat.
 > **Test (son):** **4001 birim + 597 şema**; akış **198/198**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
-> **Güvenli kopya:** `v2/657` = `main` = `a48d947` (yayınlandı).
+> **Güvenli kopya:** `v2/658` = `main` = `37fbd94` (yayınlandı).
 >
 > **Kullanıcının talimatı (birebir):** “şu anda henuz bu konuda çalıma
 > yapmayacağız! Şu an ki ana odak tum ui nin duzeni gorunumu ayrıştırılması ve
