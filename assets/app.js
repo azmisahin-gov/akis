@@ -6449,11 +6449,11 @@ function renderMaterialList() {
   // "Mükerrer" rozetiyle görünür, raporda GRUP altında toplanır.
   const allMats = c.materials || [];
   const mats = allMats.filter((m) => !(m && m.duplicateOf));
-  const dupNames = duplicateFileNameList(c);
+  const dupNotice = duplicateNoticeModel(c);
   // v2.630 — Mükerrer kayıtlar varsayılan GİZLİ (inceleme dışı). İstenirse
   // "Mükerrerleri göster" ile açılır; hiçbir kayıt silinmez.
   const visibleMats = showDuplicateMaterials ? allMats : mats;
-  $('#audioListLabel').textContent = `${mats.length} kayıt${dupNames.length ? ` · ${dupNames.length} mükerrer` : ''}`;
+  $('#audioListLabel').textContent = `${mats.length} kayıt${dupNotice.count ? ` · ${dupNotice.count} mükerrer` : ''}`;
   const reviewStatus = $('#reviewStatus');
   if (reviewStatus) {
     const segTotal = mats.reduce((n, m) => n + ((m && m.segments) || []).length, 0);
@@ -6468,8 +6468,13 @@ function renderMaterialList() {
     return;
   }
   activeMaterial();
-  const notice = dupNames.length
-    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>${dupNames.length} dosya aynı SHA-256 taşıyor: ${dupNames.map((n) => esc(n)).join(', ')}. Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez, raporda GRUP altında listelenir. Hiçbir kayıt otomatik silinmez.</p>` +
+  const notice = dupNotice.count
+    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>` +
+      (dupNotice.groups
+        ? `${dupNotice.groups} mükerrer grup · ${dupNotice.extraFiles} mükerrer dosya.`
+        : 'Pakette aynı SHA-256 taşıyan dosya görüldü; yeni kayıt açılmadı.') +
+      (dupNotice.sameSkipped ? ` ${dupNotice.sameSkipped} paket kopyası raporda ayrı satır açmaz.` : '') +
+      ` Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez. Hiçbir kayıt otomatik silinmez.</p>` +
       `<div class="dup-actions"><label class="dup-show"><input type="checkbox" id="showDuplicatesToggle"${showDuplicateMaterials ? ' checked' : ''}> Mükerrerleri göster</label>` +
       `<button type="button" class="mini-button" data-dup-merge title="Boş mükerrer kayıtları birincile katar; bölümü olan kopyaları KORUR.">Mükerrerleri birleştir</button></div></div>`
     : '';
@@ -16460,6 +16465,18 @@ function applyDuplicateCleanup(c) {
 }
 /** Aynı içerikli dosya ADLARI (atlanan adlar + ayrı duran mükerrer kayıtlar).
  *  Listede ve rapor durumunda aynı sayı görünsün diye tek kaynak. */
+function duplicateNoticeModel(c) {
+  const model = duplicateReportModel(c);
+  const extras = model.rows.filter((r) => r[3] !== 'Birincil kayıt');
+  const matNames = new Set(((c && c.materials) || []).map((m) => String((m && (m.name || m.fileName)) || '').trim()).filter(Boolean));
+  let sameSkipped = 0;
+  for (const m of (c && c.materials) || []) {
+    for (const d of (m && m.duplicates) || []) {
+      if (matNames.has(String((d && d.name) || '').trim())) sameSkipped++;
+    }
+  }
+  return { groups: model.groups.length, extraFiles: extras.length, sameSkipped, count: extras.length || (sameSkipped ? 1 : 0) };
+}
 function duplicateFileNameList(c) {
   const out = [];
   const seen = new Set();
