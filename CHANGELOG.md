@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.664.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.665.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.665 — Dizin ağacı kâğıtta düzenli: tür özeti, etiket ve sağa yaslı sütun
+
+**KULLANICI NE GÖRECEK:**
+- Kök satır **“26 dosya · 221.51 MB”**; hemen altında **“Türler: 8 resim · 18 video”** özeti.
+- Her dosya satırında tür etiketi: **[R]** resim · **[V]** video · **[S]** ses · **[D]** diğer.
+- Boyut/tarih/süre **sağa yaslı sütunda**; uzun adlarda tek boşlukla devam eder. Böylece düz liste kâğıtta tablo gibi okunur.
+- Yeni ayrıntı çipleri: **Dosya türü** (açık), **Oluşturulma tarihi** (kapalı), **Değiştirilme tarihi** (kapalı). Toplam yedi çip.
+- Tarihler **“O:02.11.2026 11:54 · D:03.11.2026 09:00”** biçiminde.
+
+**NEDEN:** Düz 26 dosyalık liste, klasör yoksa ağaç gibi görünmüyordu. Tür özeti ve sağa yaslı değer sütunu, yapıyı bozmadan okunabilirliği artırır.
+
+- **Test:** birim 4160; rapor tutarlılık, şema 597, akış 198, UI 0 bulgu.
 
 ## v2.664 — Dizin ağacı: ortam özeti, klasör sayısı ve aç/kapat ayrıntıları
 

@@ -1,10 +1,16 @@
-# Özellikler (v2.664 — mevcut durum)
+# Özellikler (v2.665 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dizin ağacı kâğıt düzeni (v2.665)
+
+- Kökte dosya sayısı/boyut, altında tür özeti.
+- [R]/[V]/[S]/[D] tür etiketi, sağa yaslı değer sütunu.
+- Oluşturulma/değiştirilme tarihi ayrı aç/kapat.
 
 ## Dizin ağacı ayrıntıları (v2.664)
 

@@ -942,7 +942,7 @@ export const SADE_INVENTORY_HIDDEN = ['channels', 'sampleRate', 'createdAt', 'mo
 export const REPORT_COLUMN_TABLES = {
   inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'createdAt', 'modifiedAt', 'sha256'],
   // v2.664 — Dizin ağacı ayrıntıları: her satır kullanıcı tarafından açılıp kapanır.
-  tree: ['size', 'counts', 'legend', 'duration'],
+  tree: ['size', 'counts', 'types', 'legend', 'duration', 'created', 'modified'],
   origin: ['name', 'mediumType', 'mediumLabel', 'deliveredBy', 'deliveredAt', 'deliveryPlace', 'recordingDevice', 'recordingAt'],
   acquisition: ['name', 'device', 'label', 'serial', 'method', 'tool', 'operator', 'acquiredAt', 'hashState'],
   levels: ['name', 'peak', 'rms', 'clipped', 'noiseFloor', 'snr', 'extra'],
@@ -991,8 +991,11 @@ export const REPORT_COLUMN_LABELS = {
   tree: {
     size: 'DOSYA BOYUTU',
     counts: 'DOSYA SAYISI',
+    types: 'DOSYA TÜRÜ',
     legend: 'AÇIKLAMA SATIRI',
-    duration: 'SES SÜRESİ'
+    duration: 'SES SÜRESİ',
+    created: 'OLUŞTURULMA TARİHİ',
+    modified: 'DEĞİŞTİRİLME TARİHİ'
   },
   inventory: {
     name: 'DOSYA ADI',
@@ -1293,7 +1296,7 @@ export const REPORT_COLUMN_DEFAULT_OFF = {
   // v2.660 — Dosya tarihleri gözlemdir, kayıt zamanı değildir; ana raporda
   // kendiliğinden görünmez, istenirse açılır.
   inventory: ['createdAt', 'modifiedAt'],
-  tree: ['legend', 'duration']
+  tree: ['legend', 'duration', 'created', 'modified']
 };
 export function reportColumnDefaultOn(table, key) {
   return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);

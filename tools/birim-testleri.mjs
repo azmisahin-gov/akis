@@ -8858,7 +8858,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const inv = T.caseInventoryTreeLines(c);
   const invJoined = inv.join('\n');
   eq('envanter ağacı klasör', invJoined.includes('ses/'), true);
-  eq('envanter ağacı ses dosyası', /k1\.wav · /.test(invJoined), true);
+  eq('envanter ağacı ses dosyası', /k1\.wav\s+· /.test(invJoined), true);
   eq('envanter ağacı ses dışı dosya', invJoined.includes('bilgi.txt'), true);
   eq('envanter ağacında SHA-256 yok', /[0-9a-f]{64}/.test(invJoined), false);
 
@@ -9940,8 +9940,8 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('ağaç kökünde seri tekrarı yok', /DKS|seri/.test(joined), false);
   eq('ağaç ilk dal', /├─ SES\//.test(joined), true);
   eq('ağaç son dal', /└─ VIDEO\//.test(joined), true);
-  eq('ağaç dosya dalı', /└─ b\.txt · /.test(joined), true);
-  eq('ağaç dikey bağ', /│  └─ a\.wav|└─ a\.wav/.test(joined), true);
+  eq('ağaç dosya dalı', /└─ \[D\] b\.txt\s+· /.test(joined), true);
+  eq('ağaç dikey bağ', /│  └─ \[S\] a\.wav|└─ \[S\] a\.wav/.test(joined), true);
 }
 // [212] v2.484 — Kapsam sınırları: düzey ölçümü destek verisi; hukuki dayanak.
 {
@@ -11395,7 +11395,7 @@ console.log('\n[266] Üst üste konuşma ile sınır hatası ayrıldı (v2.661)'
 console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
 {
   const S = __schemaMod;
-  eq('ağaç ayrıntıları dört', S.REPORT_COLUMN_TABLES.tree.join(','), 'size,counts,legend,duration');
+  eq('ağaç ayrıntıları yedi', S.REPORT_COLUMN_TABLES.tree.join(','), 'size,counts,types,legend,duration,created,modified');
   eq('ağaç parçası sütun çipleri', S.REPORT_SECTION_PARTS.fileInventory.find((x) => x.key === 'tree').table, 'tree');
   eq('süre varsayılan kapalı', S.REPORT_COLUMN_DEFAULT_OFF.tree.includes('duration'), true);
   eq('açıklama varsayılan kapalı', S.REPORT_COLUMN_DEFAULT_OFF.tree.includes('legend'), true);
@@ -11405,7 +11405,15 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
     id: 'd664',
     device: { model: 'Test Disk' },
     files: [
-      { name: 'a.wav', relPath: 'SES/a.wav', role: 'audio', sizeBytes: 1024, duration: 12 },
+      {
+        name: 'a.wav',
+        relPath: 'SES/a.wav',
+        role: 'audio',
+        sizeBytes: 1024,
+        duration: 12,
+        createdAt: '2026-11-02T11:54:58',
+        modifiedAt: '2026-11-03T09:00:00'
+      },
       { name: 'b.txt', relPath: 'SES/b.txt', role: 'other', sizeBytes: 2048 }
     ]
   }];
@@ -11414,11 +11422,16 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
   eq('kök ses sayısı', /1 ses/.test(txt), true);
   eq('kök toplam boyut', /3\.0 KB/.test(txt), true);
   eq('klasör dosya sayısı', /SES\/ \(2 dosya\)/.test(txt), true);
-  eq('dosya boyutu', /a\.wav · 1\.0 KB/.test(txt), true);
+  eq('dosya boyutu', /a\.wav\s+· 1\.0 KB/.test(txt), true);
+  eq('tür özeti', /Türler: 1 ses · 1 diğer/.test(txt), true);
+  eq('tür etiketi ses', /\[S\] a\.wav/.test(txt), true);
+  eq('tür etiketi diğer', /\[D\] b\.txt/.test(txt), true);
+  eq('boyut sağa yaslı', /a\.wav\s{2,}· 1\.0 KB/.test(txt), true);
+  eq('tarih varsayılan kapalı', /O:02\.11\.2026/.test(txt), false);
   eq('süre varsayılan kapalı', /00:00:12/.test(txt), false);
 
   const dur = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { duration: true } } } });
-  eq('süre açılınca görünür', /a\.wav · 1\.0 KB · 00:00:12/.test(T.caseInventoryTreeLines(dur).join('\n')), true);
+  eq('süre açılınca görünür', /a\.wav\s+· 1\.0 KB · 00:00:12/.test(T.caseInventoryTreeLines(dur).join('\n')), true);
 
   const noCounts = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { counts: false } } } });
   const nc = T.caseInventoryTreeLines(noCounts).join('\n');
@@ -11427,6 +11440,19 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
 
   const noSize = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { size: false } } } });
   eq('boyut kapanınca KB yok', /KB/.test(T.caseInventoryTreeLines(noSize).join('\n')), false);
+
+  const dated = T.normalizeCaseForTest({
+    ...c,
+    report: { columns: { tree: { created: true, modified: true } } }
+  });
+  const dt = T.caseInventoryTreeLines(dated).join('\n');
+  eq('oluşturulma tarihi açılır', /O:02\.11\.2026/.test(dt), true);
+  eq('değiştirilme tarihi açılır', /D:03\.11\.2026/.test(dt), true);
+
+  const noTypes = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { types: false } } } });
+  const nt = T.caseInventoryTreeLines(noTypes).join('\n');
+  eq('tür kapanınca etiket yok', /\[S\]/.test(nt), false);
+  eq('tür kapanınca özet yok', /Türler:/.test(nt), false);
 
   const legend = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { legend: true } } } });
   eq('açıklama satırı açılır', /^Açıklama:/.test(T.caseInventoryTreeLines(legend)[0]), true);

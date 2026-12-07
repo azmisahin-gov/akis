@@ -200,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.664';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.664';
-import { HELP_HTML } from './help-content.js?v=2.664';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.664';
-import { COMMANDS, commandById } from './commands.js?v=2.664';
-import { createStorage } from './storage/index.js?v=2.664';
-import { createPlatform } from './platform/index.js?v=2.664';
-import { iconSvg } from './icons.js?v=2.664';
+} from './schema.js?v=2.665';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.665';
+import { HELP_HTML } from './help-content.js?v=2.665';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.665';
+import { COMMANDS, commandById } from './commands.js?v=2.665';
+import { createStorage } from './storage/index.js?v=2.665';
+import { createPlatform } from './platform/index.js?v=2.665';
+import { iconSvg } from './icons.js?v=2.665';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.664';
+const APP_VERSION = '2.665';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -346,7 +346,7 @@ const REPORT_TEXT = {
   inventoryTreeNote:
     'Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.',
   inventoryTreeLegend:
-    'Açıklama: ■ dijital ortam (dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya (boyut · süre).',
+    'Açıklama: ■ dijital ortam (dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · [S] ses · [V] video · [R] resim · [D] diğer · O:/D: oluşturulma/değiştirilme tarihi.',
   inventoryTreeEmpty:
     'Dizin ağacı yok: kayıtlar delil paketi dışında (elle) eklendiği için kaynak dizin yapısı bulunmuyor.',
   fileInventoryIntro:
@@ -22493,6 +22493,30 @@ function physicalItemStateText(item) {
 // Teknik dosya envanteri TABLOSUNDAN ayrıdır; biri "ne teslim edildi", diğeri
 // "hangi dosya hangi teknik özellikte" sorusunu cevaplar. Uydurma satır yoktur.
 const MATERIAL_TREE_MAX_LINES = 80;
+// Ağaçta tür kısa kodu: [S] ses · [V] video · [R] resim · [D] diğer.
+const TREE_TYPE_ORDER = ['audio', 'video', 'image', 'other'];
+const TREE_TYPE_LABEL = { audio: 'ses', video: 'video', image: 'resim', other: 'diğer' };
+const TREE_TYPE_TAG = { audio: 'S', video: 'V', image: 'R', other: 'D' };
+function treeFileType(f) {
+  const name = String((f && (f.name || f.relPath || f.base)) || '');
+  if ((f && f.role === 'video') || isVideoFileName(name)) return 'video';
+  if ((f && f.role === 'audio') || isAudioFileName(name)) return 'audio';
+  if (isImageFileName(name)) return 'image';
+  return 'other';
+}
+function treeTypeCounts(files) {
+  const out = { audio: 0, video: 0, image: 0, other: 0 };
+  for (const f of files || []) out[treeFileType(f)]++;
+  return out;
+}
+// Sağa yaslı değer sütunu: ad ... boyut/tarih. Uzun adlarda tek boşluk.
+function treeValuesLine(namePart, values) {
+  const val = (values || []).filter(Boolean).join(' · ');
+  if (!val) return namePart;
+  const target = 90;
+  const pad = target - namePart.length - val.length - 2;
+  return `${namePart}${' '.repeat(Math.max(1, pad))}· ${val}`;
+}
 // Bir dizin düğümünün ALTINDAKİ toplam dosya sayısı (alt klasörler dâhil).
 function treeFileCount(node) {
   let n = (node && node.files ? node.files.length : 0);
@@ -22503,7 +22527,10 @@ function inventoryTreeLines(node, depth, out, nameOf, prefixes, c) {
   const label = typeof nameOf === 'function' ? nameOf : (f) => (f && f.base) || '';
   const showSize = !c || reportColumnOn(c, 'tree', 'size');
   const showCounts = !c || reportColumnOn(c, 'tree', 'counts');
+  const showTypes = !c || reportColumnOn(c, 'tree', 'types');
   const showDuration = !!(c && reportColumnOn(c, 'tree', 'duration'));
+  const showCreated = !!(c && reportColumnOn(c, 'tree', 'created'));
+  const showModified = !!(c && reportColumnOn(c, 'tree', 'modified'));
   // v2.484 — GERÇEK AĞAÇ: ├─ / └─ / │ bağlantıları. Düz girinti yerine
   // dallar görünür; okunaklı ve kopyalanabilir ASCII ağaç.
   const pre = (prefixes || []).join('');
@@ -22523,10 +22550,13 @@ function inventoryTreeLines(node, depth, out, nameOf, prefixes, c) {
     } else {
       const size = Number(e.f && e.f.sizeBytes) || 0;
       const dur = Number((e.f && (e.f.duration ?? e.f.durationSec)) || 0);
+      const tag = showTypes ? `[${TREE_TYPE_TAG[treeFileType(e.f)]}] ` : '';
       const bits = [];
       if (showSize && size) bits.push(fmtSize(size));
+      if (showCreated && e.f && e.f.createdAt) bits.push(`O:${niceDateTime(e.f.createdAt)}`);
+      if (showModified && e.f && e.f.modifiedAt) bits.push(`D:${niceDateTime(e.f.modifiedAt)}`);
       if (showDuration && dur > 0) bits.push(fmtTime(dur));
-      out.push(`${pre}${branch}${label(e.f)}${bits.length ? ` · ${bits.join(' · ')}` : ''}`);
+      out.push(treeValuesLine(`${pre}${branch}${tag}${label(e.f)}`, bits));
     }
   });
 }
@@ -22693,6 +22723,7 @@ function caseInventoryTreeLines(c) {
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
   const showSize = reportColumnOn(c, 'tree', 'size');
   const showCounts = reportColumnOn(c, 'tree', 'counts');
+  const showTypes = reportColumnOn(c, 'tree', 'types');
   const showLegend = reportColumnOn(c, 'tree', 'legend');
   if (showLegend && disks.some((d) => ((d && d.files) || []).length)) out.push(REPORT_TEXT.inventoryTreeLegend);
   let truncated = false;
@@ -22705,12 +22736,14 @@ function caseInventoryTreeLines(c) {
     const files = Array.isArray(d && d.files) ? d.files : [];
     const cnt = inventoryCounts(files);
     const rootBits = [];
-    if (showCounts) {
-      rootBits.push(`${cnt.total} dosya`);
-      if (cnt.audio) rootBits.push(`${cnt.audio} ses`);
-    }
+    if (showCounts) rootBits.push(`${cnt.total} dosya`);
     if (showSize && cnt.bytes) rootBits.push(fmtSize(cnt.bytes));
     out.push(`■ Dijital ortam ${di + 1} · ${devLabel}${rootBits.length ? ` · ${rootBits.join(' · ')}` : ''}`);
+    if (showTypes) {
+      const tc = treeTypeCounts(files);
+      const typeBits = TREE_TYPE_ORDER.filter((k) => tc[k]).map((k) => `${tc[k]} ${TREE_TYPE_LABEL[k]}`);
+      if (typeBits.length) out.push(`   Türler: ${typeBits.join(' · ')}`);
+    }
     if (!files.length) {
       out.push('└─ (dosya listesi yok)');
       continue;
@@ -34892,6 +34925,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.665': {
+    title: 'Dizin ağacı kâğıtta düzenli',
+    body:
+      'Ağacın kökünde dosya sayısı ve toplam boyut, altında tür özeti (resim/video/ses/diğer) yazar. Dosya satırlarında [R]/[V]/[S]/[D] tür etiketi ve sağa yaslı boyut sütunu vardır; uzun adlarda tek boşlukla devam eder. Ayrıntılar altında dosya türü, oluşturulma tarihi ve değiştirilme tarihi de açılıp kapatılabilir. Tarihler O:/D: kısaltmasıyla gösterilir.'
+  },
   '2.664': {
     title: 'Dizin ağacı: özet, klasör sayısı ve aç/kapat ayrıntıları',
     body:
