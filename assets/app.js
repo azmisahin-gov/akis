@@ -200,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.665';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.665';
-import { HELP_HTML } from './help-content.js?v=2.665';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.665';
-import { COMMANDS, commandById } from './commands.js?v=2.665';
-import { createStorage } from './storage/index.js?v=2.665';
-import { createPlatform } from './platform/index.js?v=2.665';
-import { iconSvg } from './icons.js?v=2.665';
+} from './schema.js?v=2.666';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.666';
+import { HELP_HTML } from './help-content.js?v=2.666';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.666';
+import { COMMANDS, commandById } from './commands.js?v=2.666';
+import { createStorage } from './storage/index.js?v=2.666';
+import { createPlatform } from './platform/index.js?v=2.666';
+import { iconSvg } from './icons.js?v=2.666';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.665';
+const APP_VERSION = '2.666';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -425,10 +425,10 @@ const REPORT_TEXT = {
     'Görevlendirme metninde görüntü/resim incelemesine işaret eden ifadeler var. Bu iş 56.12 kapsamı dışında olabilir; 56.11/18.06 uzmanı gerekebilir.',
   // v2.492 — Uzmanın görmesi gereken mevzuat/risk notları (rapora GİRMEZ).
   scopeRiskSummary:
-    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir (Yönetmelik m. 48/62). Ayrıntı: “Risk ve mevzuat notları”.',
+    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir (6754 sayılı Kanun m. 13; Yönetmelik m. 48/62). Ayrıntı: “Risk ve mevzuat notları”.',
   scopeLegalHeading: 'Risk ve mevzuat notları',
   scopeDisciplineNote:
-    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir: Bilirkişilik Yönetmeliği m. 48/62 uyarınca uyarma veya bir yıla kadar geçici listeden çıkarma uygulanabilir. Resmî örnek: İstanbul Bilirkişilik Bölge Kurulu 2020/17 (60.14 alanında kayıtlı bilirkişinin 60.03 alanında rapor düzenlemesi).',
+    'Alan dışı iş kabulü disiplin yaptırımına yol açabilir: 6754 sayılı Bilirkişilik Kanunu m. 13 ve Bilirkişilik Yönetmeliği m. 48/62 uyarınca uyarma veya bir yıla kadar geçici listeden çıkarma uygulanabilir. Resmî örnek: İstanbul Bilirkişilik Bölge Kurulu 2020/17 (60.14 alanında kayıtlı bilirkişinin 60.03 alanında rapor düzenlemesi).',
   scopeRegistryNote:
     'Kendi sicil kaydınızdaki alan kodunu ve adını doğrulayın. Alan kodları sürümden sürüme değişebilir (60.14 / 58.14 / 56.12 gibi); varsayılan alan kodu 56.12’dir. Kesin kayıt, bölge kurulunuzun güncel listesidir.',
   scopeSegbisNote:
@@ -509,7 +509,7 @@ const REPORT_TEXT = {
   // v2.405 — "otomatik denetim" ifadesi kaldırıldı: bu bir DENETİM LİSTESİdir,
   // onay değildir. Durum sembolle + metinle yazılır (renk tek başına yetmez).
   deliveryCheckNote:
-    'Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır. Güvenli elektronik imza ile imzalanan belgede ayrıca fiziki nüsha aranmayabilir (Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır.',
+    'Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır. Güvenli elektronik imza ile oluşturulan belge ayrıca fizikî olarak gönderilmez ve belge örneği aranmaz (HMK m. 445/2; Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır.',
   deliveryCheckStateOk: 'Tamam',
   deliveryCheckStateMissing: 'Eksik',
   deliveryCheckStateInfo: 'Bilgi',
@@ -34925,6 +34925,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.666': {
+    title: 'Hukuki atıf denetimi: disiplin ve e-imza notları',
+    body:
+      'Disiplin risk notu 6754 sayılı Kanun m. 13 ve Bilirkişilik Yönetmeliği m. 48/62’ye dayandırıldı. E-imza teslim notu HMK m. 445/2 ve Yönetmelik m. 85/13’ü birlikte anıyor; “fiziki nüsha” yerine “belge örneği aranmaz” yazıyor. Bilirkişilik yapmaktan yasaklama m. 13’ün değil, m. 14/6 (Yönetmelik m. 62/4) hükmünün konusudur; raporun hukuki dayanak bölümü değişmedi.'
+  },
   '2.665': {
     title: 'Dizin ağacı kâğıtta düzenli',
     body:

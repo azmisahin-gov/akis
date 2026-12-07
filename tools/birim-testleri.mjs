@@ -8730,6 +8730,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const cNo = T.emptyCaseForTest({ id: 'c394b', fileNo: '2026/214 E.', report: { no: 'R-2026-TEST' } });
   eq('EK-01 rapor adı rapor no taşır', /_R[-_]2026[-_]TEST_/.test(T.reportFileNameBase(cNo)), true);
   eq('teslim notu 85/13', T.REPORT_TEXT.deliveryCheckNote.includes('85/13'), true);
+  eq('teslim notu HMK 445/2', T.REPORT_TEXT.deliveryCheckNote.includes('445/2'), true);
   const full = T.fullReportCase({ ...c, report: { sections: { findings: false }, archived: { levels: true } }, letterAnnexes: [{ kind: 'report' }] });
   eq('tam rapor: tüm bölümler açık', T.REPORT_SECTION_DEFS.every((d) => full.report.sections[d.key] === true), true);
   eq('tam rapor: arşiv boş', Object.values(full.report.archived || {}).some(Boolean), false);
@@ -10115,6 +10116,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
     true
   );
   eq('disiplin notu 48/62', /48\/62/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
+  eq('disiplin notu 6754 m.13', /6754[^.]*m\. 13|m\. 13[^.]*6754/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('disiplin notu 2020/17', /2020\/17/.test(T.REPORT_TEXT.scopeDisciplineNote), true);
   eq('sicil kodu notu', /60\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /58\.14/.test(T.REPORT_TEXT.scopeRegistryNote) && /56\.12/.test(T.REPORT_TEXT.scopeRegistryNote), true);
   eq('SEGBİS notu', /SEGBİS/.test(T.REPORT_TEXT.scopeSegbisNote), true);

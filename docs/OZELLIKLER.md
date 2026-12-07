@@ -1,10 +1,16 @@
-# Özellikler (v2.665 — mevcut durum)
+# Özellikler (v2.666 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Hukuki atıf denetimi (v2.666)
+
+- Disiplin: 6754 m.13 + Yönetmelik m.48/62.
+- E-imza: HMK m.445/2 + Yönetmelik m.85/13.
+- Yasaklama m.14/6 (Yönetmelik m.62/4) ayrımı.
 
 ## Dizin ağacı kâğıt düzeni (v2.665)
 

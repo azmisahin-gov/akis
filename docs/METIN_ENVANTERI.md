@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.665 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.666 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -345,7 +345,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır. Güvenli elektronik imza ile imzalanan belgede ayrıca fiziki nüsha aranmayabilir (Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır.
+> Bu tablo, teslimden önce gözden geçirilecek bir kontrol listesidir; satırlar elle işaretlenmez, durum burada yazılıdır. Lejant: ✓ tamam · ✗ eksik · i bilgi. "Eksik" satırının teslimden önce gözden geçirilmesi önerilir. "Bilgi" satırı eksik DEĞİLDİR: alan isteğe bağlıdır ya da ölçüm yapılamamıştır. Güvenli elektronik imza ile oluşturulan belge ayrıca fizikî olarak gönderilmez ve belge örneği aranmaz (HMK m. 445/2; Bilirkişilik Yönetmeliği m. 85/13); somut merci işleyişi esastır.
 
 **`impartialityHint`**
 
@@ -761,7 +761,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Alan dışı iş kabulü disiplin yaptırımına yol açabilir (Yönetmelik m. 48/62). Ayrıntı: “Risk ve mevzuat notları”.
+> Alan dışı iş kabulü disiplin yaptırımına yol açabilir (6754 sayılı Kanun m. 13; Yönetmelik m. 48/62). Ayrıntı: “Risk ve mevzuat notları”.
 
 **`scopeDisciplineNote`**
 
@@ -771,7 +771,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Alan dışı iş kabulü disiplin yaptırımına yol açabilir: Bilirkişilik Yönetmeliği m. 48/62 uyarınca uyarma veya bir yıla kadar geçici listeden çıkarma uygulanabilir. Resmî örnek: İstanbul Bilirkişilik Bölge Kurulu 2020/17 (60.14 alanında kayıtlı bilirkişinin 60.03 alanında rapor düzenlemesi).
+> Alan dışı iş kabulü disiplin yaptırımına yol açabilir: 6754 sayılı Bilirkişilik Kanunu m. 13 ve Bilirkişilik Yönetmeliği m. 48/62 uyarınca uyarma veya bir yıla kadar geçici listeden çıkarma uygulanabilir. Resmî örnek: İstanbul Bilirkişilik Bölge Kurulu 2020/17 (60.14 alanında kayıtlı bilirkişinin 60.03 alanında rapor düzenlemesi).
 
 **`scopeRegistryNote`**
 

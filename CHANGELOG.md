@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.665.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.666.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.666 — Hukuki atıf denetimi: disiplin ve e-imza notları
+
+**KULLANICI NE GÖRECEK:**
+- Disiplin risk notu artık **6754 sayılı Kanun m. 13 + Bilirkişilik Yönetmeliği m. 48/62** diyor.
+- Teslim notu e-imza için **HMK m. 445/2 + Yönetmelik m. 85/13** diyor; “fiziki nüsha aranmayabilir” yerine **“belge örneği aranmaz”** yazıyor.
+- Raporun **hukuki ve yöntemsel dayanaklar** bölümü değişmedi: genel çerçeve verir, hukuki görüş/nitelendirme içermez.
+
+**ÖNEMLİ AYRIM (dış kaynaklarda sık karışıyor):**
+- **6754 m. 13:** sicil ve listeden çıkarma; m. 13/2 alternatifi **uyarma** veya **bir yıla kadar geçici listeden çıkarma**.
+- **6754 m. 14/6 (Yönetmelik m. 62/4):** sicil/liste kaydı olmayan “harici” bilirkişi hakkında **bilirkişilik yapmaktan yasaklama**. Bu, m. 13’ün yaptırımı değildir.
+- **TCK m. 276:** kasten gerçeğe aykırı görüş → **3–7 yıl hapis**; teknik hata tek başına suç değildir.
+- **HMK m. 285:** kast/ağır ihmal ile gerçeğe aykırı rapor hükme esas alınırsa zarar gören **Devlete** tazminat davası açar; Devlet bilirkişiye rücu eder.
+
+- **Test:** birim 4162; rapor tutarlılık, şema 597, akış 198, UI 0 bulgu.
 
 ## v2.665 — Dizin ağacı kâğıtta düzenli: tür özeti, etiket ve sağa yaslı sütun
 
