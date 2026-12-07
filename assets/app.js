@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.674';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.674';
-import { HELP_HTML } from './help-content.js?v=2.674';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.674';
-import { COMMANDS, commandById } from './commands.js?v=2.674';
-import { createStorage } from './storage/index.js?v=2.674';
-import { createPlatform } from './platform/index.js?v=2.674';
-import { iconSvg } from './icons.js?v=2.674';
+} from './schema.js?v=2.675';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.675';
+import { HELP_HTML } from './help-content.js?v=2.675';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.675';
+import { COMMANDS, commandById } from './commands.js?v=2.675';
+import { createStorage } from './storage/index.js?v=2.675';
+import { createPlatform } from './platform/index.js?v=2.675';
+import { iconSvg } from './icons.js?v=2.675';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.674';
+const APP_VERSION = '2.675';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28777,6 +28777,33 @@ async function makeUdf(opts = {}) {
   downloadBlob(out.blob, out.name);
   showToast(out.message);
 }
+// v2.675 — UYAP GÖRSEL DÜĞÜMÜ. UYAP metin havuzunda görsel yer tutucusu
+// U+FFFC değil `¸` (U+00B8) karakteridir; gövde görseli paragrafı Alignment
+// taşımaz. Hücre içi görselden önce bir `<space>` düğümü gelir ve paragraf/
+// space/content aynı girintiyi taşır. Kaynak: udf-js UYAP 5.4.20 notları.
+function udfImageBlock(base64, width, height, opts = {}) {
+  const w = Math.max(1, Math.round(Number(width) || 1));
+  const h = Math.max(1, Math.round(Number(height) || 1));
+  const start = Math.max(0, Number(opts.start) || 0);
+  if (opts.inCell) {
+    const ind = ' Alignment="0" LeftIndent="3.0" RightIndent="1.0"';
+    return {
+      text: ' \u00B8\n',
+      xml:
+        `<paragraph${ind}>` +
+        `<space${ind} startOffset="${start}" length="1" />` +
+        `<image imageData="${base64}" startOffset="${start + 1}" length="1" width="${w}" height="${h}" />` +
+        `<content${ind} startOffset="${start + 2}" length="1" />` +
+        `</paragraph>`
+    };
+  }
+  return {
+    text: '\u00B8\n',
+    xml:
+      `<paragraph><image imageData="${base64}" startOffset="${start}" length="1" width="${w}" height="${h}" />` +
+      `<content startOffset="${start + 1}" length="1" /></paragraph>`
+  };
+}
 async function udfDocument(opts = {}) {
   const c = (opts && opts.case) || currentCase();
   const letterMode = !!(opts && opts.letter);
@@ -28829,13 +28856,13 @@ async function udfDocument(opts = {}) {
     pale: udfSignedColor('EAF0F6'),
     line: udfSignedColor('D9E2EB')
   };
-  // v2.601 — UDF görsel düğümü (udf-js yapısı): <image imageData="base64"
-  // startOffset length width height /> + U+FFFC yer tutucusu ve bitirici satır.
-  function addImage(base64, width, height) {
-    const start = codePointOffset;
-    textParts.push('\uFFFC', '\n');
-    codePointOffset += 2;
-    return `<paragraph Alignment="0"><image imageData="${base64}" startOffset="${start}" length="1" width="${width}" height="${height}" /><content startOffset="${start + 1}" length="1" /></paragraph>`;
+  // v2.601 — UDF görsel düğümü (udf-js yapısı). v2.675 — yer tutucu U+00B8,
+  // gövde paragrafında Alignment yok, hücre içinde `<space>` düğümü.
+  function addImage(base64, width, height, opts = {}) {
+    const block = udfImageBlock(base64, width, height, { inCell: !!(opts && opts.inCell), start: codePointOffset });
+    textParts.push(block.text);
+    codePointOffset += Array.from(block.text).length;
+    return block.xml;
   }
   function addText(value, font = null) {
     let text = String(value ?? '')
@@ -29370,7 +29397,8 @@ async function udfDocument(opts = {}) {
             addImage(
               v.__img.base64,
               Math.max(1, Math.round((Number(v.__img.width) || 1) * k)),
-              Math.max(1, Math.round((Number(v.__img.height) || 1) * k))
+              Math.max(1, Math.round((Number(v.__img.height) || 1) * k)),
+              { inCell: true }
             )
           );
         } else {
@@ -36078,6 +36106,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.675': {
+    title: 'UDF görselleri UYAP yapısına çekildi',
+    body:
+      'UDF içindeki görseller artık UYAP Editör’ün beklediği yapıda yazılır: görsel yer tutucusu `¸` (U+00B8); gövde görseli paragrafında Alignment özniteliği yok; tablo hücresi içi görselden önce `<space>` düğümü ve girintiler var. Bu, konuşmacı–metin zaman grafiğini ve görsel bağlam görsellerini etkiler. HTML ve DOCX çıktısı değişmedi; rapor metni ve bölüm sırası değişmedi. UDF’de görsellerin görünürlüğü gerçek UYAP Editör’de doğrulanmalıdır.'
+  },
   '2.674': {
     title: 'Rapor hazırlığı satırları doğru bölümleri gösterir',
     body:

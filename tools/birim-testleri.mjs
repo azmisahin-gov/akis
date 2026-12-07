@@ -96,6 +96,7 @@ const EXPOSE = [
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial', 'applyReadinessFilter',
+  'udfImageBlock',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
@@ -11606,6 +11607,28 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('yeni filtreler koşullu', T.CONDITIONAL_FILTERS.has('noSpeaker') && T.CONDITIONAL_FILTERS.has('blank'), true);
   eq('konuşmacısız filtre etiketi', (T.SEG_FILTERS.find(([k]) => k === 'noSpeaker') || [])[1], 'Konuşmacı atanmamış');
   eq('boş metin filtre etiketi', (T.SEG_FILTERS.find(([k]) => k === 'blank') || [])[1], 'Anlamlı metin yok');
+}
+// [270] v2.675 — UDF GÖRSEL DÜĞÜMÜ. UYAP yer tutucusu U+00B8'dir (U+FFFC
+// değil); gövde paragrafı Alignment taşımaz, hücre görselinden önce `<space>`
+// düğümü gelir. Kaynak: udf-js UYAP 5.4.20 notları.
+{
+  console.log('\n[270] UDF görsel düğümü (v2.675)');
+  const b64 = 'iVBORw0KGgo=';
+  const body = T.udfImageBlock(b64, 660, 120, { start: 10 });
+  eq('gövde havuzu U+00B8 + satır sonu', body.text, '\u00B8\n');
+  eq('gövde U+FFFC kullanmaz', body.text.includes('\uFFFC'), false);
+  eq('gövde paragrafı Alignment taşımaz', /^<paragraph>/.test(body.xml), true);
+  eq('gövde görseli başlangıç', /<image [^>]*startOffset="10"/.test(body.xml), true);
+  eq('gövde bitirici içerik', /<content startOffset="11" length="1" \/>/.test(body.xml), true);
+  eq('boyut tam sayı', /width="660" height="120"/.test(body.xml), true);
+
+  const cell = T.udfImageBlock(b64, 220, 140, { start: 5, inCell: true });
+  eq('hücre havuzu boşluk + U+00B8 + satır sonu', cell.text, ' \u00B8\n');
+  eq('hücrede space düğümü', /<space [^>]*startOffset="5" length="1" \/>/.test(cell.xml), true);
+  eq('hücre görseli space sonrası', /<image [^>]*startOffset="6"/.test(cell.xml), true);
+  eq('hücre bitirici içerik', /<content [^>]*startOffset="7" length="1"/.test(cell.xml), true);
+  eq('hücre girintisi', /LeftIndent="3.0" RightIndent="1.0"/.test(cell.xml), true);
+  eq('hücre paragrafı Alignment taşır', /^<paragraph Alignment="0"/.test(cell.xml), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

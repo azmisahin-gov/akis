@@ -1,7 +1,7 @@
-# Yeni Oturum Talimatı — v2.674
+# Yeni Oturum Talimatı — v2.675
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
-> **Durum (2026-12-07):** v2.517–v2.674 tamamlandı. **v2.674 hazırlık satırları doğru bölüme gider.** **v2.673 kapak/künye ortak alanlar + hizalama; mükerrer tablo sadeleşmesi.** Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) üst yazıda da yakınlaştırma (v2.625) gerçek yakınlaştırma (v2.626) üst yazının sahaya yayılması (v2.627) iskelet listesinin kaydırılması (v2.628) mükerrer kayıt bütünlüğü (v2.629) mükerrerlerin inceleme dışı sayılması (v2.630) kontrolden tamamen çıkarılması (v2.631) GÖZLEM kapalı notunun kaldırılması (v2.632) sınırlılık metinlerinin sadeleştirilmesi (v2.633) 56.12 kapsam tekrarının kaldırılması (v2.634) tam adın tek yere indirilmesi (v2.635) eski dosya parça göçü (v2.636) ve kapsam paragrafının kodu tekrarlamaması (v2.637) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
+> **Durum (2026-12-07):** v2.517–v2.675 tamamlandı. **v2.675 UDF görselleri UYAP yapısına çekildi.** **v2.673 kapak/künye ortak alanlar + hizalama; mükerrer tablo sadeleşmesi.** Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) üst yazıda da yakınlaştırma (v2.625) gerçek yakınlaştırma (v2.626) üst yazının sahaya yayılması (v2.627) iskelet listesinin kaydırılması (v2.628) mükerrer kayıt bütünlüğü (v2.629) mükerrerlerin inceleme dışı sayılması (v2.630) kontrolden tamamen çıkarılması (v2.631) GÖZLEM kapalı notunun kaldırılması (v2.632) sınırlılık metinlerinin sadeleştirilmesi (v2.633) 56.12 kapsam tekrarının kaldırılması (v2.634) tam adın tek yere indirilmesi (v2.635) eski dosya parça göçü (v2.636) ve kapsam paragrafının kodu tekrarlamaması (v2.637) eklendi. Sıradaki **aday**: **gerçek cihaz doğrulaması**.
 > Kullanıcı yeni bir sürüm için açık onay vermediyse **önce onay al**.
 >
 > **Son iş özeti (v2.596–v2.623):** Deşifrede canlı konuşmacı şeridi + ortam sesi filtresi; raporda konuşmacı–metin zaman grafiği (PNG; HTML/DOCX/UDF aynı, UDF `<image>`); Bulgular 8 alt parça + hiyerarşik/kompakt ayarlar; detay odağı (⤢/Esc); konuşmacı şeridinde tıkla/sürükle; kaydırınca liste/detay/şerit/süre **anlık senkron**; S1/S2 etiketi ilk bölüme. Ayrıntı: `docs/DEVIR_NOTU.md` → “SON DURUM”.
@@ -28,12 +28,13 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **4213 birim + 612 şema** yeşil; akış **196/196**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.674**.
+Beklenen: **4225 birim + 612 şema** yeşil; akış **196/196**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.675**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
 > Güncel kalan işler listesi: [`KALAN_ISLER.md`](KALAN_ISLER.md).
 
+- **UDF görselleri (v2.675):** yer tutucu U+00B8; gövde görsel paragrafında Alignment yok; hücre içi görselden önce `<space>` ve girintiler. Rapor metni değişmedi.
 - **Hazırlık satırları (v2.674):** “Konuşmacı atanmamış”, “Anlamlı metin yok”, “Anlaşılmadı”, “Seviye ölçümü” ve “0 bayt” satırları doğru bölümü/kaydı açar; 0 bayt yanlış pozitifi düzeltildi. Rapor metni ve üç çıktı değişmedi.
 - **Kapak/künye + mükerrer (v2.673):** Ortak alanlar, aç/kapat + sıra, başlık/içerik hizası; mükerrer tablo sadeleşti. **Bilirkişi doğrulaması bekleniyor.** Belge sayfası v2.675 adayı.
 - **Gerçek cihaz:** iPhone/Android’de PWA kurulumu, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu, Bakanlık usul kontrolü.
@@ -125,6 +126,7 @@ Beklenen: **4213 birim + 612 şema** yeşil; akış **196/196**; `akis-denetimi 
 - **Kapsam parçası göçü (v2.636):** eski dosyada açık kalmış “Kapsam paragrafları” bir kez kapatılır.
 - **Kapsam paragrafı kodu tekrarlamaz (v2.637):** alan yalnız künye + hukuki dayanakta; kapsam cümlesi kapsamı anlatır.
 - **Akış testi:** `tools/akis-akis-testi.mjs`; 84 kontrol.
+- **UDF görselleri (v2.675):** yer tutucu U+00B8; gövde görsel paragrafında Alignment yok; hücre içi görselden önce `<space>` ve girintiler. Rapor metni değişmedi.
 - **Hazırlık satırları (v2.674):** “Konuşmacı atanmamış”, “Anlamlı metin yok”, “Anlaşılmadı”, “Seviye ölçümü” ve “0 bayt” satırları doğru bölümü/kaydı açar; 0 bayt yanlış pozitifi düzeltildi. Rapor metni ve üç çıktı değişmedi.
 - **Kapak/künye + mükerrer (v2.673):** ortak alanlar; aç/kapat + sıra; başlık/içerik hizası; mükerrer tablo sadeleşti; EK-N; görüntü içeriği incelenmez.
 - **Kısa taslak (v2.667):** yöntem/sınırlılık/sonuç için tek paragraf özet.

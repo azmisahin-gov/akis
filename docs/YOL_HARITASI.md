@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.674.**
+yazılır. **Güncel sürüm: v2.675.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.675 UDF görselleri** (2026-12-07):
+> UDF görsel yer tutucusu `U+00B8`; gövde görsel paragrafında `Alignment` yok; hücre içi görselden önce `<space>` ve girintiler. HTML/DOCX ve rapor metni değişmedi.
 
 > **v2.674 Hazırlık satırları doğru bölüme gider** (2026-12-07):
 > “Konuşmacı atanmamış” ve “Anlamlı metin yok” satırları ilgili bölümleri filtreler; sayaç ve çip aynı kaynaktan. “Anlaşılmadı” filtresi bağlandı; seviye/0 bayt satırları doğru kaydı açar. “0 bayt” sayımı düzeltildi (boyutu dolu kayıt boş sayılmaz). Rapor metni ve üç çıktı değişmedi.

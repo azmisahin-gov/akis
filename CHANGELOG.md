@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.674.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.675.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,14 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.675 — UDF görselleri UYAP yapısına çekildi
+
+**KULLANICI NE GÖRECEK:**
+- UDF içindeki görseller (konuşmacı grafiği ve görsel bağlam) **UYAP Editör’ün beklediği yapıda** yazılır: görsel yer tutucusu artık **`¸` (U+00B8)**; eskiden `￼` (U+FFFC) yazılıyordu.
+- **Gövde görseli** paragrafında `Alignment` özniteliği yoktur; **tablo hücresi içi görselden önce `<space>` düğümü** ve girintiler vardır.
+- Görsel boyutları tam sayı ve 1–2000 aralığında sınırlandırılır.
+- HTML ve DOCX çıktısı **değişmedi**; rapor metni ve bölüm sırası değişmedi. UDF’de görsellerin görünürlüğü **gerçek UYAP Editör’de** doğrulanmalıdır.
 
 ## v2.674 — Rapor hazırlığı satırları doğru bölümleri gösterir
 

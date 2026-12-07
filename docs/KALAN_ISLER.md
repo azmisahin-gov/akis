@@ -1,10 +1,11 @@
 # Kalan İşler — v2.673 sonrası
 
-> **Durum:** Canlı sürüm **v2.674**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.675**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.675:** UDF görselleri UYAP 5.4.20 yapısına çekildi (U+00B8 yer tutucu, gövde Alignment yok, hücre `<space>`); rapor metni değişmedi.
 - **v2.674:** Hazırlık satırları doğru bölüme gider — konuşmacısız / anlamlı metin yok / anlaşılmadı / seviye / 0 bayt; 0 bayt yanlış pozitifi düzeltildi; rapor metni değişmedi.
 - **v2.668–v2.670:** Görsel bağlam — delil paketinden resim, video karesi, kaynak/
   zaman/SHA-256, isteğe bağlı rapor bölümü, iki sütunlu çalışma alanı, görsel

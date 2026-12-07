@@ -4191,5 +4191,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('DOCX hizalama kodları', /w:jc w:val="center"/.test(dr) && /w:jc w:val="right"/.test(dr));
 }
 
+// --- Senaryo 119: v2.675 UDF görsel yer tutucusu --------------------------
+{
+  console.log('\n[Senaryo 119] UDF görsel yer tutucusu ve gövde yerleşimi (v2.675)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    report: { parts: { findings: { timeline: true } } },
+    materials: [
+      {
+        id: 'g1', name: 'grafik.wav', type: 'audio/wav', size: 2048, duration: 10,
+        sha256: 'b'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+        speakers: [{ id: 'g1sp1', code: 'S1', name: 'Tanık', label: 'Tanık' }],
+        segments: [
+          { id: 'g1s1', start: '00:00:00.000', end: '00:00:05.000', text: 'birinci kayıt metni', review: 'approved', speaker: 'Tanık', speakerId: 'g1sp1' },
+          { id: 'g1s2', start: '00:00:05.000', end: '00:00:10.000', text: 'ikinci kayıt metni', review: 'approved', speaker: 'Tanık', speakerId: 'g1sp1' }
+        ],
+        log: []
+      }
+    ]
+  });
+  const ux = await udfRaw(c);
+  check('UDF görsel yer tutucusu U+00B8', ux.includes('\u00B8'));
+  check('UDF görsel yer tutucusu U+FFFC değil', !ux.includes('\uFFFC'));
+  check('UDF gövde görsel paragrafı Alignment taşımaz', /<paragraph><image /.test(ux));
+  check('UDF görsel verisi gömülü', /<image imageData="[A-Za-z0-9+/=]+"/.test(ux));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
