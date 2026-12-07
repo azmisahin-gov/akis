@@ -1,10 +1,16 @@
-# Özellikler (v2.662 — mevcut durum)
+# Özellikler (v2.663 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı grafiği DOCX sayfa sınırı (v2.663)
+
+- Grafik metin alanına orantılı küçültülür; sayfa dışına taşmaz.
+- Çerçeveli tek hücreli tabloda, başlık/not boşluklarıyla.
+- HTML ve UDF değişmez.
 
 ## Süre birimi + kontrol edilmemiş bölüm kilidi (v2.662)
 

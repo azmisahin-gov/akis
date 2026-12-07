@@ -200,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.662';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.662';
-import { HELP_HTML } from './help-content.js?v=2.662';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.662';
-import { COMMANDS, commandById } from './commands.js?v=2.662';
-import { createStorage } from './storage/index.js?v=2.662';
-import { createPlatform } from './platform/index.js?v=2.662';
-import { iconSvg } from './icons.js?v=2.662';
+} from './schema.js?v=2.663';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.663';
+import { HELP_HTML } from './help-content.js?v=2.663';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.663';
+import { COMMANDS, commandById } from './commands.js?v=2.663';
+import { createStorage } from './storage/index.js?v=2.663';
+import { createPlatform } from './platform/index.js?v=2.663';
+import { iconSvg } from './icons.js?v=2.663';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.662';
+const APP_VERSION = '2.663';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14612,9 +14612,9 @@ function speakerGraphDocx(m) {
   const g = speakerGraphModel(m);
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
   return (
-    wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
+    wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true, before: 160, after: 60 }) +
     docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
-    wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true })
+    wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
   );
 }
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
@@ -26745,10 +26745,42 @@ function docxGraphImage(png, alt) {
   const name = `graph${id}.png`;
   const rId = `rId${20 + id}`;
   __docxMedia.push({ name, base64: png.base64, rId });
-  const cx = Math.round(png.width * 9525);
-  const cy = Math.round(png.height * 9525);
+  // v2.663 — GÖRSEL SAYFAYA SIĞAR: piksel → EMU (9525) doğrudan kullanılırsa
+  // 1500 px'lik grafik A4 metin alanını aşar ve DOCX'te sayfa dışına taşar.
+  // Genişlik metin alanına, yükseklik kullanılabilir sayfa yüksekliğine göre
+  // orantılı küçültülür.
+  const mmToTw = (mm) => Math.round((Number(mm) || 0) * 56.6929);
+  const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
+  const dm = (__docxFmt && __docxFmt.margins) || { top: 20, bottom: 20 };
+  const pageH = (__docxFmt && __docxFmt.orientation === 'landscape') ? 11906 : 16838;
+  // Hücre iç boşluğu (sol+sağ 100 twip) düşülür; aksi hâlde görsel + boşluk
+  // tablo genişliğini aşar ve yine sayfa dışına taşar.
+  const maxCx = Math.round(Math.max(2000, contentTw - 200) * 635);
+  const maxCy = Math.round(Math.max(2400, pageH - mmToTw(dm.top) - mmToTw(dm.bottom) - 1200) * 635);
+  let cx = Math.round(Number(png.width) * 9525);
+  let cy = Math.round(Number(png.height) * 9525);
+  const k = Math.min(1, maxCx / cx, maxCy / cy);
+  cx = Math.round(cx * k);
+  cy = Math.round(cy * k);
   const descr = xesc(String(alt || 'Grafik'));
-  return `<w:p><w:pPr><w:spacing w:before="0" w:after="60" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${id}" name="Grafik ${id}" descr="${descr}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  const pic =
+    `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>` +
+    `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
+    `<wp:docPr id="${id}" name="Grafik ${id}" descr="${descr}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
+    `<pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
+    `<pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
+    `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+  // Görsel TEK HÜCRELİ ÇERÇEVELİ TABLO içinde: önceki/sonraki alanla
+  // karışmaz, sınırı görünür ve sayfa ortasında durur.
+  const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="C9D3DF"/>`;
+  return (
+    `<w:tbl><w:tblPr><w:tblW w:w="${contentTw}" w:type="dxa"/><w:jc w:val="center"/>` +
+    `<w:tblBorders>${border('top')}${border('left')}${border('bottom')}${border('right')}${border('insideH')}${border('insideV')}</w:tblBorders>` +
+    `<w:tblCellMar><w:top w:w="100" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="100" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>` +
+    `</w:tblPr><w:tblGrid><w:gridCol w:w="${contentTw}"/></w:tblGrid>` +
+    `<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="${contentTw}" w:type="dxa"/></w:tcPr>${pic}</w:tc></w:tr></w:tbl>`
+  );
 }
 /**
  * DOCX gövdesini TAM belgeye sarar. `word/document.xml` KÖK `<w:document>`
@@ -34833,6 +34865,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.663': {
+    title: 'Konuşmacı grafiği DOCX’te sayfaya sığar',
+    body:
+      'DOCX çıktısında konuşmacı–metin zaman grafiği artık sayfa dışına taşmıyor. Görsel metin alanına ve sayfa yüksekliğine göre orantılı küçültülür; çerçeveli tek hücreli tablo içinde durur, başlık ve not boşluklarıyla ayrılır. HTML önizleme ve UDF görünümü değişmedi.'
+  },
   '2.662': {
     title: 'Süre birimi ve kontrol edilmemiş bölümde rapor kilidi',
     body:

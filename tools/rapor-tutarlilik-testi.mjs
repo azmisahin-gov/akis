@@ -187,11 +187,14 @@ async function docxEntries(c) {
   const zip = await JSZip.loadAsync(buf);
   return Object.keys(zip.files);
 }
-async function docxText(c) {
+async function docxRawXml(c) {
   downloads.length = 0; setCase(c); await makeDocx();
   const buf = Buffer.from(await downloads[0].blob.arrayBuffer());
   const zip = await JSZip.loadAsync(buf);
-  const xml = await zip.file('word/document.xml').async('string');
+  return await zip.file('word/document.xml').async('string');
+}
+async function docxText(c) {
+  const xml = await docxRawXml(c);
   // XML varlıkları çözülür: metin karşılaştırması ham kaçışla değil, okunan
   // metinle yapılır (HTML çıktısıyla aynı ölçüt).
   // `<w:t` önekı `<w:tblPr>`/`<w:tblW>`/`<w:tc>` gibi etiketleri de yakalıyordu
@@ -4048,6 +4051,54 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const HN = htmlText(legalNone);
   check('tüm hukuki parçalar kapalıysa başlık çizilmez', !/HUKUKİ VE YÖNTEMSEL DAYANAKLAR/.test(HN));
+}
+// --- Senaryo 116: v2.663 konuşmacı grafiği DOCX'te sayfaya sığar ----------
+{
+  console.log('\n[Senaryo 116] Konuşmacı grafiği DOCX sayfa sınırı (v2.663)');
+  const S = __schemaMod;
+  const speakers = Array.from({ length: 6 }, (_, i) => ({
+    id: 'p' + (i + 1),
+    code: 'S' + (i + 1),
+    name: 'KONUŞMACI ' + (i + 1)
+  }));
+  const segments = speakers.map((sp, i) => ({
+    id: 'gs' + (i + 1),
+    start: `00:00:${String(i * 8).padStart(2, '0')}.000`,
+    end: `00:00:${String(i * 8 + 10).padStart(2, '0')}.000`,
+    text: 'konuşma ' + (i + 1),
+    speaker: sp.name,
+    review: 'approved'
+  }));
+  const c = S.normalizeCase({
+    ...baseCase(),
+    report: { parts: { findings: { timeline: true } } },
+    materials: [{
+      id: 'g1', name: 'g.wav', type: 'audio/wav', size: 1000, duration: 60,
+      sha256: 'a'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+      speakers, segments, log: []
+    }]
+  });
+  const xml = await docxRawXml(c);
+  const pgW = Number((xml.match(/<w:pgSz[^>]*w:w="(\d+)"/) || [])[1]);
+  const left = Number((xml.match(/<w:pgMar[^>]*w:left="(\d+)"/) || [])[1]);
+  const right = Number((xml.match(/<w:pgMar[^>]*w:right="(\d+)"/) || [])[1]);
+  const contentTw = pgW - left - right;
+  const maxCx = (contentTw - 200) * 635; // tablo hücresi iç boşluğu
+  const gi = xml.search(/graph\d+\.png/);
+  check('grafik DOCX gövdesinde var', gi >= 0);
+  const around = gi >= 0 ? xml.slice(Math.max(0, gi - 6000), gi + 2000) : '';
+  const ext = around.match(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/);
+  check('grafik ölçüsü okunur', !!ext);
+  if (ext) {
+    const cx = Number(ext[1]);
+    const cy = Number(ext[2]);
+    check('grafik metin alanından geniş değil', cx <= maxCx, `${cx} <= ${maxCx}`);
+    check('grafik sayfa yüksekliğini aşmıyor', cy <= 16838 * 635, `${cy}`);
+  }
+  check('grafik çerçeveli tablo içinde', /<w:tbl>[\s\S]{0,6000}graph\d+\.png/.test(around));
+  check('grafik tablosu çerçeveli', /<w:tblBorders>[\s\S]{0,600}<w:top w:val="single"/.test(around));
+  check('grafik satırı sayfada bölünmez', /<w:cantSplit\/>/.test(around));
+  check('grafik başlığından önce boşluk var', /w:before="160"/.test(around));
 }
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
