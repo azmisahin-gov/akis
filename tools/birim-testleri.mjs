@@ -11392,5 +11392,44 @@ console.log('\n[266] Üst üste konuşma ile sınır hatası ayrıldı (v2.661)'
   );
   eq('zaman sorunu sayısı 0', T.segCounts(m).time, 0);
 }
+console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
+{
+  const S = __schemaMod;
+  eq('ağaç ayrıntıları dört', S.REPORT_COLUMN_TABLES.tree.join(','), 'size,counts,legend,duration');
+  eq('ağaç parçası sütun çipleri', S.REPORT_SECTION_PARTS.fileInventory.find((x) => x.key === 'tree').table, 'tree');
+  eq('süre varsayılan kapalı', S.REPORT_COLUMN_DEFAULT_OFF.tree.includes('duration'), true);
+  eq('açıklama varsayılan kapalı', S.REPORT_COLUMN_DEFAULT_OFF.tree.includes('legend'), true);
+
+  const c = T.emptyCaseForTest({ id: 'tree664' });
+  c.disks = [{
+    id: 'd664',
+    device: { model: 'Test Disk' },
+    files: [
+      { name: 'a.wav', relPath: 'SES/a.wav', role: 'audio', sizeBytes: 1024, duration: 12 },
+      { name: 'b.txt', relPath: 'SES/b.txt', role: 'other', sizeBytes: 2048 }
+    ]
+  }];
+  const txt = T.caseInventoryTreeLines(c).join('\n');
+  eq('kök dosya sayısı', /2 dosya/.test(txt), true);
+  eq('kök ses sayısı', /1 ses/.test(txt), true);
+  eq('kök toplam boyut', /3\.0 KB/.test(txt), true);
+  eq('klasör dosya sayısı', /SES\/ \(2 dosya\)/.test(txt), true);
+  eq('dosya boyutu', /a\.wav · 1\.0 KB/.test(txt), true);
+  eq('süre varsayılan kapalı', /00:00:12/.test(txt), false);
+
+  const dur = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { duration: true } } } });
+  eq('süre açılınca görünür', /a\.wav · 1\.0 KB · 00:00:12/.test(T.caseInventoryTreeLines(dur).join('\n')), true);
+
+  const noCounts = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { counts: false } } } });
+  const nc = T.caseInventoryTreeLines(noCounts).join('\n');
+  eq('sayı kapanınca klasörde yok', /\(2 dosya\)/.test(nc), false);
+  eq('sayı kapanınca kökte yok', /2 dosya/.test(nc), false);
+
+  const noSize = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { size: false } } } });
+  eq('boyut kapanınca KB yok', /KB/.test(T.caseInventoryTreeLines(noSize).join('\n')), false);
+
+  const legend = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { legend: true } } } });
+  eq('açıklama satırı açılır', /^Açıklama:/.test(T.caseInventoryTreeLines(legend)[0]), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

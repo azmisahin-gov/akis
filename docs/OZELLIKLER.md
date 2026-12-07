@@ -1,10 +1,16 @@
-# Özellikler (v2.663 — mevcut durum)
+# Özellikler (v2.664 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dizin ağacı ayrıntıları (v2.664)
+
+- Kökte ortam özeti, klasörlerde dosya sayısı.
+- Dosya boyutu, dosya sayısı, açıklama satırı, ses süresi ayrı aç/kapat.
+- SHA-256/kanal/örnekleme/tarih ağaca eklenmez (envanter tablosunda).
 
 ## Konuşmacı grafiği DOCX sayfa sınırı (v2.663)
 

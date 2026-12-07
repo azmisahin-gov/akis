@@ -941,6 +941,8 @@ export function normalizeReportLayout(src) {
 export const SADE_INVENTORY_HIDDEN = ['channels', 'sampleRate', 'createdAt', 'modifiedAt', 'sha256'];
 export const REPORT_COLUMN_TABLES = {
   inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'createdAt', 'modifiedAt', 'sha256'],
+  // v2.664 — Dizin ağacı ayrıntıları: her satır kullanıcı tarafından açılıp kapanır.
+  tree: ['size', 'counts', 'legend', 'duration'],
   origin: ['name', 'mediumType', 'mediumLabel', 'deliveredBy', 'deliveredAt', 'deliveryPlace', 'recordingDevice', 'recordingAt'],
   acquisition: ['name', 'device', 'label', 'serial', 'method', 'tool', 'operator', 'acquiredAt', 'hashState'],
   levels: ['name', 'peak', 'rms', 'clipped', 'noiseFloor', 'snr', 'extra'],
@@ -986,6 +988,12 @@ export const REPORT_SECTION_TABLES = {
   examinedItems: ['physicalItems']
 };
 export const REPORT_COLUMN_LABELS = {
+  tree: {
+    size: 'DOSYA BOYUTU',
+    counts: 'DOSYA SAYISI',
+    legend: 'AÇIKLAMA SATIRI',
+    duration: 'SES SÜRESİ'
+  },
   inventory: {
     name: 'DOSYA ADI',
     format: 'DOSYA BİÇİMİ',
@@ -1105,6 +1113,7 @@ export const REPORT_COLUMN_LABELS = {
 export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'], duplicates: ['sha256'] };
 export const REPORT_COLUMN_TABLE_LABELS = {
   inventory: 'Envanter tablosu',
+  tree: 'Dizin ağacı ayrıntıları',
   origin: 'Kayıt kökeni tablosu',
   acquisition: 'Delil edinme tablosu',
   levels: 'Ses seviyesi tablosu',
@@ -1283,7 +1292,8 @@ export const REPORT_COLUMN_DEFAULT_OFF = {
   speakers: ['gender', 'age', 'pitch'],
   // v2.660 — Dosya tarihleri gözlemdir, kayıt zamanı değildir; ana raporda
   // kendiliğinden görünmez, istenirse açılır.
-  inventory: ['createdAt', 'modifiedAt']
+  inventory: ['createdAt', 'modifiedAt'],
+  tree: ['legend', 'duration']
 };
 export function reportColumnDefaultOn(table, key) {
   return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);
@@ -1943,7 +1953,7 @@ export const REPORT_SECTION_PARTS = {
   fileInventory: [
     { key: 'intro', label: 'Giriş' },
     { key: 'disk', label: 'Dijital ortam özeti', table: 'diskSummary' },
-    { key: 'tree', label: 'Dizin ve dosya ağacı' },
+    { key: 'tree', label: 'Dizin ve dosya ağacı', table: 'tree' },
     { key: 'unexamined', label: 'Kapsam dışı dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
     { key: 'duplicates', label: 'Mükerrer kayıtlar', table: 'duplicates' },
