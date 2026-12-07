@@ -6268,11 +6268,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 27', S.REPORT_SECTION_KEYS.length, 27);
+  eq('bölüm sayısı 28', S.REPORT_SECTION_KEYS.length, 28);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 26', S.REPORT_BODY_ORDER.length, 26);
+  eq('gövde sırası 27', S.REPORT_BODY_ORDER.length, 27);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler açık', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === true), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);

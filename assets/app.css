@@ -1210,3 +1210,22 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 /* v2.601 — Raporda konuşmacı–metin grafiği: PNG görsel.
    Görsel üç çıktıda da aynıdır; etiketler/özetler metin olarak yanındadır. */
 .spk-graph-img{display:block;max-width:100%;height:auto;margin:4px 0 6px}
+
+/* v2.668 — Görsel bağlam (video karesi / görsel / belge sayfası).
+   Yalnızca bağlam içindir; görüntü içeriği incelenmez. Kırpma yok. */
+.visual-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.visual-video{display:block;width:100%;max-width:720px;height:auto;margin:6px 0;border:1px solid var(--line);border-radius:4px;background:#000}
+.visual-panel{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.visual-item{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);min-width:0}
+.visual-thumb{width:120px;height:80px;object-fit:contain;flex:0 0 auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+.visual-thumb.is-missing{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:20px}
+.visual-body{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1 1 auto}
+.visual-caption,.visual-redaction{display:flex;flex-direction:column;gap:2px;font-size:12px;color:var(--ink-3)}
+.visual-caption input,.visual-redaction input{width:100%;min-width:0}
+.visual-meta{font-size:12px;color:var(--ink-3);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.visual-toggles{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
+.visual-toggles label{display:inline-flex;align-items:center;gap:4px}
+.paper-figure{margin:10px 0;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--surface);break-inside:avoid;page-break-inside:avoid}
+.paper-visual-img{display:block;max-width:100%;height:auto;margin:0 auto 4px}
+.paper-figure figcaption{font-size:12px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
+@media (max-width:520px){.visual-item{flex-direction:column}.visual-thumb{width:100%;height:auto;max-height:220px}}

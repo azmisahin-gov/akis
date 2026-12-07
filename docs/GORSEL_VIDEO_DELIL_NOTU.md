@@ -1,9 +1,11 @@
 # Görsel / Video / Belge Delilleri — Düşünce Notu
 
-> **Durum: DÜŞÜNCE NOTU — araştırma bekliyor. Kod değişikliği YAPILMADI.**
-> Tarih: 2026-12-06. Bu not, ileride kapsamlı araştırma ve karar için başlangıç
-> noktalarını tutar. Buradaki hiçbir cümle hukuki görüş veya ürün kararı değildir.
-> Mevzuat/standart künyesi **doğrulanmadan** rapora ve ürüne yazılmaz.
+> **Durum: v2.668’de uygulandı** — çalışma ortamı + isteğe bağlı rapor bölümü. Belge sayfası ve EK-N cilası sonraki adımlar.
+> Tarih: 2026-12-07. Uygulama kararı ve sürüm sırası
+> [`GORSEL_VIDEO_DELIL_PLANI.md`](GORSEL_VIDEO_DELIL_PLANI.md) dosyasındadır.
+> Bu not, planın gerekçesini ve araştırma başlangıç noktalarını tutar. Buradaki
+> hiçbir cümle hukuki görüş değildir. Mevzuat/standart künyesi
+> **doğrulanmadan** rapora ve ürüne yazılmaz.
 
 ## 1. Neden bu not?
 

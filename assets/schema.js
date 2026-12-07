@@ -694,6 +694,10 @@ export const REPORT_SECTION_DEFS = [
   { key: 'embeddedInfo', def: true, group: 'evidence', title: 'DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ)' },
   { key: 'acquisition', def: true, group: 'evidence', title: 'DELİL EDİNME VE DOĞRULAMA' },
   { key: 'integrity', def: false, group: 'evidence', title: 'ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI' },
+  // v2.668 — GÖRSEL BAĞLAM: isteğe bağlı, varsayılan KAPALI. Yalnızca
+  // bağlam içindir; görüntü içeriği incelenmez. Mevcut "bölümü belge ekine
+  // taşı" özelliğiyle EK-N'ye taşınabilir.
+  { key: 'visualContext', def: false, group: 'evidence', title: 'KAYIT ORTAMINA İLİŞKİN GÖRSEL BAĞLAM' },
   // Bulgular
   { key: 'findings', def: true, group: 'findings', title: 'KAYIT BAZINDA BULGULAR VE DEŞİFRE' },
   { key: 'readingText', def: true, group: 'findings', title: 'OKUMA METNİ' },
@@ -733,6 +737,7 @@ export const REPORT_SHORT_LABELS = {
   embeddedInfo: 'Gömülü bilgiler',
   acquisition: 'Delil edinme',
   integrity: 'Bütünlük',
+  visualContext: 'Görsel bağlam',
   findings: 'Bulgular',
   readingText: 'Okuma metni',
   speakers: 'Konuşmacılar',
@@ -801,6 +806,7 @@ export const REPORT_BODY_ORDER = [
   'embeddedInfo',
   'acquisition',
   'integrity',
+  'visualContext',
   'findings',
   'readingText',
   'speakers',
@@ -2201,6 +2207,68 @@ export function normalizeReportPartOrder(src) {
 // `sections` ekine göç eder (aşağıdaki normalizeLetterAnnexes).
 export const LETTER_ANNEX_KINDS = ['report', 'sections', 'custom'];
 
+// ---- GÖRSEL BAĞLAM (v2.668) ---------------------------------------------
+// Video karesi, görsel dosyası veya belge sayfası. TÜRETİLMİŞ kayıttır:
+// kaynak dosya + kare/sayfa + hash olmadan rapora girmez. Görüntü içeriği
+// incelenmez; yalnızca ortam bağlamı gösterilir.
+export const VISUAL_KINDS = ['video-frame', 'image', 'document-page'];
+
+export function emptyVisual(over = {}) {
+  return {
+    id: newId('vs'),
+    materialId: '',
+    sourceMaterialId: '',
+    kind: 'image',
+    sourceFileName: '',
+    sourceSha256: '',
+    atSec: 0,
+    pageNo: 0,
+    mimeType: '',
+    width: 0,
+    height: 0,
+    sizeBytes: 0,
+    sha256: '',
+    method: '',
+    capturedAt: '',
+    capturedBy: '',
+    caption: '',
+    redacted: false,
+    redactionNote: '',
+    includeInReport: false,
+    order: 0,
+    ...over
+  };
+}
+
+export function normalizeVisual(src = {}) {
+  const s = isObj(src) ? src : {};
+  const kind = VISUAL_KINDS.includes(String(s.kind || '')) ? String(s.kind) : 'image';
+  return {
+    ...s,
+    id: s.id || newId('vs'),
+    materialId: str(s.materialId),
+    sourceMaterialId: str(s.sourceMaterialId),
+    kind,
+    sourceFileName: str(s.sourceFileName),
+    sourceSha256: normalizeSha256(s.sourceSha256),
+    atSec: num(s.atSec),
+    pageNo: num(s.pageNo),
+    mimeType: str(s.mimeType),
+    width: num(s.width),
+    height: num(s.height),
+    sizeBytes: num(s.sizeBytes),
+    sha256: normalizeSha256(s.sha256),
+    method: str(s.method),
+    capturedAt: str(s.capturedAt),
+    capturedBy: str(s.capturedBy),
+    caption: str(s.caption),
+    redacted: s.redacted === true,
+    redactionNote: str(s.redactionNote),
+    includeInReport: s.includeInReport === true,
+    order: num(s.order)
+  };
+}
+
 export function emptyLetter() {
   return {
     place: '', // "Antalya" — boşsa yazılmaz
@@ -2416,6 +2484,9 @@ export function emptyCase(over = {}) {
     // Disk/bölüm/birim metadata'sı + dizin ağacı; raw sektör YOKTUR.
     // Kayıtlar burada tutulur; materyal `origin.acquisition.diskId` ile bağlanır.
     disks: [],
+    // GÖRSEL BAĞLAM (v2.668): video karesi / görsel / belge sayfası.
+    // Yalnızca bağlam içindir; görüntü içeriği incelenmez.
+    visuals: [],
 
     // ÜST YAZI (v2.323): ayrı belge; rapor onun EK-1'idir.
     letter: emptyLetter(),
@@ -3980,6 +4051,8 @@ export function normalizeCase(src = {}) {
     ministryChecklist: normalizeMinistryChecklist(c.ministryChecklist),
     // Disk envanteri: bilinmeyen alanlar korunur; kimlik yoksa verilir.
     disks: (Array.isArray(c.disks) ? c.disks : []).filter(isObj).map((d) => ({ ...d, id: d.id || newId('dk') })),
+    // Görsel bağlam: isteğe bağlı; eski dosyada yoksa boş dizi.
+    visuals: (Array.isArray(c.visuals) ? c.visuals : []).filter(isObj).map(normalizeVisual),
     report: {
       date: str(report.date || c.reportDate),
       no: str(report.no || c.reportNo),
@@ -4719,6 +4792,30 @@ export function mergeCases(mine, theirs) {
         mine: `${(md.content && md.content.fileCount) || 0} dosya`,
         theirs: `${(td.content && td.content.fileCount) || 0} dosya`,
         reason: 'aynı disk kimliğinde farklı envanter'
+      });
+    }
+  }
+
+  // GÖRSEL BAĞLAM (v2.668): id ile birleşir; aynı id + farklı hash/açıklama
+  // sessizce ezilmez, çakışma bildirilir. Görsel blob'u pakette taşınır.
+  merged.visuals = Array.isArray(merged.visuals) ? merged.visuals : [];
+  const myVisuals = new Map(merged.visuals.map((v) => [v.id, v]));
+  for (const tv of Array.isArray(theirs.visuals) ? theirs.visuals : []) {
+    const mv = myVisuals.get(tv.id);
+    if (!mv) {
+      merged.visuals.push(tv);
+      myVisuals.set(tv.id, tv);
+      applied.push(`görsel bağlam eklendi: ${tv.caption || tv.sourceFileName || tv.id}`);
+      continue;
+    }
+    if (JSON.stringify(mv) !== JSON.stringify(tv)) {
+      conflicts.push({
+        kind: 'visual',
+        visualId: mv.id,
+        field: 'visuals',
+        mine: mv.caption || mv.sha256 || mv.id,
+        theirs: tv.caption || tv.sha256 || tv.id,
+        reason: 'aynı görsel kimliğinde farklı içerik'
       });
     }
   }

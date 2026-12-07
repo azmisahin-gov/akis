@@ -1,9 +1,10 @@
-# Devir Notu — Web UI Sağlamlaştırma (v2.667 sonrası)
+# Devir Notu — Web UI Sağlamlaştırma (v2.668 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 > **v2.659 tamamlandı (2026-12-06). Parça turu (v2.556–v2.567) TAMAM.**
 >
-> **SON DURUM (v2.659):** Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede. **v2.624:** rapor önizlemesinde yakınlaştırma (%75–%200; − / % / + / Sıfırla; klavye + / − / 0); yalnız ekran, yazdırma ve üç çıktı değişmez. **v2.625:** üst yazıda da yakınlaştırma; tercih iki belgede ortak; çubuk etkin belgeye bağlı (üst yazıda rapora özgü kontroller gizli; sayfa sayısı üst yazıya ait). **v2.626:** gerçek yakınlaştırma — kâğıt büyür, satır sonları/sayfa düzeni değişmez, %100 üstünde yatay kaydırılır; “Sığdır” kaldırıldı; çubukta “← yatay kaydırın →” ipucu. **v2.627:** üst yazı önizlemesi sahaya yayılır (dar 920 px kutu kaldırıldı); rapor ve üst yazı aynı zoom davranışında. **v2.628:** sabit iskelet kendi içinde kayar; 28 bölümün tamamı erişilir. **v2.629:** mükerrer kayıt bütünlüğü — GRUP tablosu, hash normalizasyonu, birincil seçimi, otomatik birleştirmenin kaldırılması, silme güvenliği. **v2.630:** mükerrer kayıtlar inceleme dışı; liste varsayılan gizli; elle birleştirme. **v2.631:** doğrulama özeti, iş yükü ve teslim kontrolü de mükerreri saymaz; kontrol maddesinden İnceleme birincil kaydı açar; mükerrer detayında “rapora girmez” uyarısı + birincile git. **v2.632:** GÖZLEM sütunu kapalıyken “kapalıdır” notu kaldırıldı. **v2.633:** sınırlılıklar sade dilde (yalnız işi zorlaştıran durumlar); nötr ölçüm satırları ve sonuçtaki teknik ölçüm listesi kaldırıldı. **v2.634:** 56.12 kapsam paragrafı sınırlılıklar bölümünde kapalı (kayıt göçü). **v2.635:** 56.12 tam adı raporda tek yerde; görevlendirme notu kodu tekrarlamaz. **v2.636:** eski dosyada açık kalmış “Kapsam paragrafları” bir kez kapatılır (`partsSchema` göçü). **v2.637:** isteğe bağlı kapsam paragrafı 56.12 kodunu tekrarlamaz; alan yalnız künye + hukuki dayanakta. **v2.638:** zaman sütunları içerik uzunluğuna göre genişler. **v2.639:** v2.638'in fazla genişliği düzeltildi. **v2.640:** zaman sütununun sabit yüzdesi kaldırıldı; başlıklar KOD · ETİKET · DURUM. **v2.641:** imza bloğunun altı alanı tek tek aç/kapat. **v2.642:** kapak/künyede görevlendirme tarihi, verilen süre, rapor tarihi; kurum adı büyük harf.
+> **SON DURUM (v2.668):** Görsel bağlam eklendi (video karesi/görsel; isteğe bağlı bölüm, varsayılan kapalı; EK-N). Web UI turu kapandı. Deşifre alanında **canlı konuşmacı şeridi** ve **ortam sesi** filtresi; raporda **konuşmacı–metin zaman grafiği** (PNG; HTML/DOCX/UDF aynı, UDF’de `<image imageData>`); **Bulgular 8 alt parça** ve hiyerarşik ayarlar; bölüm listesi kompakt + sayfa kaydırma; **detay odağı** (⤢ tam ekran, Esc); konuşmacı zaman çizelgesinde **tıkla/sürükle**; kaydırınca **liste/detay/şerit/süre anlık senkron**; **S1/S2 etiketine tıkla → ilk bölüm**. **v2.614:** telefon zili ayrı gözlem (`phoneRing`) + `[telefon zili]`; etiket/gözlem menüsü açıklamaları; GÖZLEM sütunu kapalıysa rapor notu. **v2.615:** bölüm sonunda rAF ile hassas duruş; 0,01/0,05/0,1 sn adımlı hassas sınır; canlı hedef. **v2.616:** detay odağında etiket/gözlem menüleri tıklanabilir. **v2.617:** tüm konuşmacı atamalarını temizle; bölme eski atamayı taşımaz. **v2.618:** rapor bölümlerinde tek durum rozeti; güvenli toplu aç/kapat; tam rapor kapsam onayı. **v2.619:** tek çıktı menüsü; kapsam etiketleri. **v2.620:** rapor önizlemesi ekrana sığar; görünür sayfa gezinme. **v2.621:** bölüm düzenleyici Durum/İçerik/Tablolar. **v2.622:** kontrol modu yapıyı kilitler; belge araçları tek menüde. **v2.623:** belge yapısı (Üst yazı → EK-1 → EK-2…) tek pencerede. **v2.624:** rapor önizlemesinde yakınlaştırma (%75–%200; − / % / + / Sıfırla; klavye + / − / 0); yalnız ekran, yazdırma ve üç çıktı değişmez. **v2.625:** üst yazıda da yakınlaştırma; tercih iki belgede ortak; çubuk etkin belgeye bağlı (üst yazıda rapora özgü kontroller gizli; sayfa sayısı üst yazıya ait). **v2.626:** gerçek yakınlaştırma — kâğıt büyür, satır sonları/sayfa düzeni değişmez, %100 üstünde yatay kaydırılır; “Sığdır” kaldırıldı; çubukta “← yatay kaydırın →” ipucu. **v2.627:** üst yazı önizlemesi sahaya yayılır (dar 920 px kutu kaldırıldı); rapor ve üst yazı aynı zoom davranışında. **v2.628:** sabit iskelet kendi içinde kayar; 28 bölümün tamamı erişilir. **v2.629:** mükerrer kayıt bütünlüğü — GRUP tablosu, hash normalizasyonu, birincil seçimi, otomatik birleştirmenin kaldırılması, silme güvenliği. **v2.630:** mükerrer kayıtlar inceleme dışı; liste varsayılan gizli; elle birleştirme. **v2.631:** doğrulama özeti, iş yükü ve teslim kontrolü de mükerreri saymaz; kontrol maddesinden İnceleme birincil kaydı açar; mükerrer detayında “rapora girmez” uyarısı + birincile git. **v2.632:** GÖZLEM sütunu kapalıyken “kapalıdır” notu kaldırıldı. **v2.633:** sınırlılıklar sade dilde (yalnız işi zorlaştıran durumlar); nötr ölçüm satırları ve sonuçtaki teknik ölçüm listesi kaldırıldı. **v2.634:** 56.12 kapsam paragrafı sınırlılıklar bölümünde kapalı (kayıt göçü). **v2.635:** 56.12 tam adı raporda tek yerde; görevlendirme notu kodu tekrarlamaz. **v2.636:** eski dosyada açık kalmış “Kapsam paragrafları” bir kez kapatılır (`partsSchema` göçü). **v2.637:** isteğe bağlı kapsam paragrafı 56.12 kodunu tekrarlamaz; alan yalnız künye + hukuki dayanakta. **v2.638:** zaman sütunları içerik uzunluğuna göre genişler. **v2.639:** v2.638'in fazla genişliği düzeltildi. **v2.640:** zaman sütununun sabit yüzdesi kaldırıldı; başlıklar KOD · ETİKET · DURUM. **v2.641:** imza bloğunun altı alanı tek tek aç/kapat. **v2.642:** kapak/künyede görevlendirme tarihi, verilen süre, rapor tarihi; kurum adı büyük harf.
+> **v2.668:** görsel bağlam — video karesi/görsel; isteğe bağlı bölüm (varsayılan kapalı); mevcut “bölümü belge ekine taşı” ile EK-N; görüntü içeriği incelenmez; ses gömülmez.
 > **v2.667:** kısa taslak düğmesi (kapsam + kontrol durumu).
 >
 > **v2.666:** hukuki atıf denetimi (disiplin/e-imza).
@@ -37,7 +38,7 @@
 > **v2.644:** edilgen yöntem metni; paragraflar iki yana yaslı + ilk satır girintili (HTML/DOCX/UDF).
 > **v2.643:** imza yöntemi seçimi (ıslak/e-imza); e-imzada “e-imza ile imzalanmıştır” satırı, aç/kapat.
 > **v2.643:** imza yöntemi seçimi (ıslak/e-imza); e-imzada “e-imza ile imzalanmıştır” satırı, aç/kapat.
-> **Test (son):** **4001 birim + 597 şema**; akış **198/198**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
+> **Test (son):** **4177 birim + 606 şema**; akış **198/198**; `akis-denetimi --kati` 0; `ui-denetim --kati` 96 hücre 0.
 > **Sıradaki aday:** gerçek cihaz (iPhone/Android) doğrulaması; **Bulgular ayarları kullanıcı isteğiyle bekletiliyor**; kayıt kayıt özelleştirme adayı.
 > **Güvenli kopya:** `v2/659` = `main` = `8f35973` (yayınlandı).
 >
@@ -61,10 +62,10 @@
 
 | | |
 |---|---|
-| Sürüm | **v2.667** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4033 birim + 597 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **198/198**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
+| Sürüm | **v2.668** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4177 birim + 606 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **198/198**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` = `d1c1a58`; güvenli kopya `v2/637` aynı commit |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.667** (doğrulandı) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.668** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
 
@@ -315,6 +316,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | v2.656 | Kişisel nitelik sütunları kapalı | CİNSİYET/YAŞ/PERDE varsayılan kapalı; sade tanımlar |
 | v2.657 | Okuma metni kompakt | Aynı satır; düzen/kod/etiket/zaman seçilebilir |
 | v2.658 | Rapor ayarları sadeleşti | Ara katman kaldırıldı; sütun sırası ← → |
+| v2.668 | Görsel bağlam | Video karesi/görsel; kaynak+zaman+SHA-256; isteğe bağlı bölüm, varsayılan kapalı; EK-N; görüntü içeriği incelenmez |
 | v2.667 | Kısa taslak | Yöntem/sınırlılık/sonuç için tek paragraf özet |
 | v2.666 | Hukuki atıf denetimi | Disiplin 6754 m.13 + Yön. m.48/62; e-imza HMK m.445/2 + Yön. m.85/13 |
 | v2.665 | Dizin ağacı kâğıt düzeni | Tür özeti, [R]/[V]/[S]/[D], sağa yaslı sütun, tarih çipleri |
@@ -331,7 +333,7 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 3. Kanonik sıra (27 kayıt)
+## 3. Kanonik sıra (28 kayıt)
 
 | # | Anahtar | Başlık | Varsayılan | Numara (varsayılan) |
 |---|---|---|---|---|
@@ -347,21 +349,22 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 | 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ) | açık | 8 |
 | 11 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
 | 12 | `integrity` | ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI | kapalı | — |
-| 13 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
-| 14 | `readingText` | OKUMA METNİ | açık | 11 |
-| 15 | `speakers` | KONUŞMACILAR | açık | 12 |
-| 16 | `speakerDurations` | KONUŞMACI SÜRELERİ | açık | 13 |
-| 17 | `levels` | SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ | açık | 14 |
-| 18 | `answers` | GÖREVLENDİRME SORULARINA CEVAPLAR | açık | 15 |
-| 19 | `limits` | ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR | açık | 16 |
-| 20 | `conclusion` | GEREKÇELİ SONUÇ | açık | 17 |
-| 21 | `tech` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI | kapalı | — |
-| 22 | `handoverRecord` | MATERYAL TESLİM VE İADE TUTANAĞI | açık | 18 |
-| 23 | `fileInventory` | DOSYA TEKNİK ENVANTERİ | açık | 19 |
-| 24 | `custodyLog` | ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ | açık | 20 |
-| 25 | `notationKey` | DEŞİFRE GÖSTERİM ANAHTARI | açık | 21 |
-| 26 | `legalBasis` | HUKUKİ VE YÖNTEMSEL DAYANAKLAR | açık | 22 |
-| 27 | `signature` | İMZA VE ALT BİLGİ | açık | — |
+| 13 | `visualContext` | KAYIT ORTAMINA İLİŞKİN GÖRSEL BAĞLAM | kapalı | — |
+| 14 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
+| 15 | `readingText` | OKUMA METNİ | açık | 11 |
+| 16 | `speakers` | KONUŞMACILAR | açık | 12 |
+| 17 | `speakerDurations` | KONUŞMACI SÜRELERİ | açık | 13 |
+| 18 | `levels` | SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ | açık | 14 |
+| 19 | `answers` | GÖREVLENDİRME SORULARINA CEVAPLAR | açık | 15 |
+| 20 | `limits` | ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR | açık | 16 |
+| 21 | `conclusion` | GEREKÇELİ SONUÇ | açık | 17 |
+| 22 | `tech` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI | kapalı | — |
+| 23 | `handoverRecord` | MATERYAL TESLİM VE İADE TUTANAĞI | açık | 18 |
+| 24 | `fileInventory` | DOSYA TEKNİK ENVANTERİ | açık | 19 |
+| 25 | `custodyLog` | ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ | açık | 20 |
+| 26 | `notationKey` | DEŞİFRE GÖSTERİM ANAHTARI | açık | 21 |
+| 27 | `legalBasis` | HUKUKİ VE YÖNTEMSEL DAYANAKLAR | açık | 22 |
+| 28 | `signature` | İMZA VE ALT BİLGİ | açık | — |
 
 - **Numara türetilir:** çizilen (veri olan/açık) bölüme göre; boşluk kalmaz.
 - **Numarasız:** `cover`, `contents`, `signature` — numarayı kaydırmaz.
@@ -452,6 +455,7 @@ Sıra bozulmaz; tabloda yer darsa yalnız sürüm numarası artar.
 5. **Konuşmacı şeridi:** blok seçimi (tıklayınca bölümü seçme) ve sınır önizlemesi sonraki aday; şu an tıklama konum + senkron yapıyor.
 6. **Depolama:** sayfa yenileme yazmaz; stale IndexedDB kullanıcı verisi değildir, elle silinmez. Küçültmek için önce paket oluştur.
 7. **Rapor metinleri / üç çıktı / `schema.js`** bu turda değişmedi; sonraki sürümlerde de değişmemeli. **UI önizleme ile DOCX/UDF görsel farkı** (`docs/BILINEN_SORUNLAR.md` §6) ertelendi.
+8. **Görsel/video/belge bağlamı — plan hazır.** `docs/GORSEL_VIDEO_DELIL_PLANI.md`: isteğe bağlı `visualContext` bölümü (varsayılan kapalı); mevcut “bölümü belge ekine taşı” ile EK-N; ses gömme yok; görüntü içeriği incelenmez. **Kod yok; kullanıcı onayı bekliyor.**
 
 ---
 

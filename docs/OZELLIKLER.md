@@ -1,10 +1,17 @@
-# Özellikler (v2.667 — mevcut durum)
+# Özellikler (v2.668 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Görsel bağlam (v2.668)
+
+- İnceleme → kayıt kartında **Görsel bağlam** sekmesi; video varsa **Kare al**, ayrıca **Görsel ekle** (PNG/JPG/WebP).
+- Her görselde kaynak dosya, zaman/sayfa, yöntem ve **SHA-256**; **Rapora ekle** varsayılan kapalı.
+- Raporda isteğe bağlı **Kayıt ortamına ilişkin görsel bağlam** bölümü; kayıt bazında gösterim; mevcut “bölümü belge ekine taşı” ile **EK-N**.
+- Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.
 
 ## Kısa taslak (v2.667)
 
@@ -1875,10 +1882,10 @@ uzmanlık alanını gösterir.
   **0** + paragraf girintisi (90) → **tablo kenarlığı metin marjıyla aynı hizada**;
   "sola çıkıntı" olmaz. (`rapor` 29.)
 - **Parametrik rapor — bölüm aç/kapa (v2.219; güncel yapı v2.463):** Rapor
-  görünümünde "Rapor bölümleri" paneli; **27 kayıt** (24 numaralı bölüm + 3
+  görünümünde "Rapor bölümleri" paneli; **28 kayıt** (25 numaralı bölüm + 3
   numarasız: kapak, içindekiler, imza) — kapak, içindekiler, künye,
   görevlendirme, sorular, maddi unsurlar, yöntem, köken, zarf/ambalaj
-  açma-kapatma, gömülü bilgiler, delil edinme, bütünlük, kayıt bazında bulgular
+  açma-kapatma, gömülü bilgiler, delil edinme, bütünlük, görsel bağlam, kayıt bazında bulgular
   ve deşifre, okuma metni, konuşmacılar, süreler, seviye, cevaplar,
   sınırlılıklar, sonuç, teknik özellikler, teslim/iade, envanter, işlem günlüğü,
   gösterim anahtarı, hukuki dayanaklar, imza — tek tek açılır/kapatılır. Kapalı

@@ -6,6 +6,8 @@ import {
   newId,
   normalizeCase,
   normalizeMaterial,
+  emptyVisual,
+  normalizeVisual,
   validateCase,
   logEntry,
   verifyLogChain,
@@ -200,21 +202,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.667';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.667';
-import { HELP_HTML } from './help-content.js?v=2.667';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.667';
-import { COMMANDS, commandById } from './commands.js?v=2.667';
-import { createStorage } from './storage/index.js?v=2.667';
-import { createPlatform } from './platform/index.js?v=2.667';
-import { iconSvg } from './icons.js?v=2.667';
+} from './schema.js?v=2.668';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.668';
+import { HELP_HTML } from './help-content.js?v=2.668';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.668';
+import { COMMANDS, commandById } from './commands.js?v=2.668';
+import { createStorage } from './storage/index.js?v=2.668';
+import { createPlatform } from './platform/index.js?v=2.668';
+import { iconSvg } from './icons.js?v=2.668';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.667';
+const APP_VERSION = '2.668';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -402,6 +404,26 @@ const REPORT_TEXT = {
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
   videoAudioNote:
     'Kesitteki video dosyalarından yalnızca ses kanalı çözümlenmiştir; görüntü incelenmemiştir.',
+  // v2.668 — Görsel bağlam bölümü açıkken kullanılan dürüst metin.
+  videoAudioNoteVisual:
+    'Kesitteki video dosyalarından yalnızca ses kanalı çözümlenmiştir; görüntü içeriği teknik incelemeye tabi tutulmamıştır. Bağlam amacıyla alınan kareler ilgili bölümde veya ekte gösterilmiştir.',
+  scopeVideoNoteVisual:
+    'Video dosyalarından yalnızca ses kanalı çözümlenmiş ve metne dönüştürülmüştür; görüntü içeriği teknik incelemeye tabi tutulmamıştır. Bağlam amacıyla alınan kareler ilgili bölümde veya ekte gösterilmiştir.',
+  scopeImageNoteVisualSuffix:
+    ' Bazı resimler yalnızca bağlam amacıyla gösterilmiştir; görsel içerik incelemesi yapılmamıştır.',
+  visualContextIntro:
+    'Bu bölüm, inceleme konusu ses kayıtlarının alındığı ortamın bağlamını göstermek amacıyla, video içeriği bulunan kayıtlardan alınan temsilî kareleri içerir. Kareler; kaynak dosya adı, kaynak dosyanın SHA-256 özeti, kare zamanı, kare alma yöntemi ve karenin SHA-256 özetiyle birlikte verilmiştir. Bu kareler üzerinden kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmamıştır; görüntü içeriği 56.12 kapsamında teknik incelemeye tabi tutulmamıştır.',
+  visualContextNote:
+    'Görseller yalnızca bağlam içindir; delil değerlendirmesi değildir. Orijinal video/resim/belge dosyaları değiştirilmemiştir.',
+  visualContextGeneral: 'Genel',
+  visualContextSourceLabel: 'Kaynak',
+  visualContextTimeLabel: 'Zaman',
+  visualContextPageLabel: 'Sayfa',
+  visualContextMethodLabel: 'Yöntem',
+  visualContextHashLabel: 'SHA-256',
+  visualContextRedactedNote: 'Maskeleme uygulanmıştır.',
+  visualContextImageAlt: 'Görsel bağlam karesi',
+  visualContextNoHash: 'Kaynak veya görsel özeti yok; rapora alınmaz.',
   // v2.490 — KAPSAM VE SINIRLILIK. 56.12 ses deşifresi alanıdır; görüntü/resim
   // içerik incelemesi bu alanın dışındadır. Metinler üç çıktıda AYNI.
   // v2.637 — Bu paragraf KAPSAMI anlatır; alan kodu/adi künyede ve hukuki
@@ -2552,6 +2574,58 @@ async function deleteBlob(key) {
 }
 function blobKey(c, m) {
   return `${c.id}::${m.id}`;
+}
+// v2.668 — Görsel bağlam blob'u (video karesi / görsel / belge sayfası).
+function visualBlobKey(c, v) {
+  return `${c.id}::visual::${v.id}`;
+}
+const visualImageCache = new Map();
+function blobToDataUrl(blob) {
+  return new Promise((resolve, reject) => {
+    try {
+      const r = new FileReader();
+      r.onload = () => resolve(String(r.result || ''));
+      r.onerror = () => reject(r.error || new Error('Görsel okunamadı'));
+      r.readAsDataURL(blob);
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+async function imagePixelSize(blob, fallback = {}) {
+  try {
+    if (typeof createImageBitmap === 'function') {
+      const bmp = await createImageBitmap(blob);
+      const out = { width: bmp.width, height: bmp.height };
+      if (typeof bmp.close === 'function') bmp.close();
+      return out;
+    }
+  } catch (e) {}
+  return { width: Number(fallback.width) || 800, height: Number(fallback.height) || 600 };
+}
+async function loadVisualImage(c, v) {
+  if (!c || !v) return null;
+  if (v.__img) return v.__img;
+  const key = visualBlobKey(c, v);
+  if (visualImageCache.has(key)) {
+    v.__img = visualImageCache.get(key);
+    return v.__img;
+  }
+  const blob = await readBlob(key);
+  if (!blob) return null;
+  const dataUrl = await blobToDataUrl(blob);
+  const base64 = String(dataUrl).split(',')[1] || '';
+  const dims = await imagePixelSize(blob, v);
+  const img = { dataUrl, base64, width: dims.width, height: dims.height, mimeType: blob.type || v.mimeType || 'image/png' };
+  visualImageCache.set(key, img);
+  v.__img = img;
+  return img;
+}
+async function hydrateVisualCache(c, strict = false) {
+  for (const v of reportVisuals(c)) {
+    const im = await loadVisualImage(c, v);
+    if (!im && strict) throw new Error(`Görsel bağlam görseli yüklenemedi: ${v.caption || v.sourceFileName || v.id}`);
+  }
 }
 // Bir materyalin bellekteki medya kaynaklarını BIRAKIR (v2.275): AudioContext
 // kapanır, object URL iptal edilir, blob kalıcı silinir. Üç silme yolu da
@@ -6464,6 +6538,245 @@ function removeAudioWarning(m) {
     'Geri alma (Ctrl+Z) yalnız kaydı ve metinleri geri getirir; SES DOSYASI GERİ GELMEZ. ' +
     'Dosya başka bir yerde saklanmıyorsa önce paket oluşturmanız önerilir.';
 }
+// ---- GÖRSEL BAĞLAM ARAYÜZÜ (v2.668) -------------------------------------
+function visualsForMaterial(m) {
+  const c = currentCase();
+  return ((c && c.visuals) || [])
+    .filter((v) => v && v.materialId === (m && m.id))
+    .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
+}
+function visualById(c, id) {
+  return ((c && c.visuals) || []).find((v) => v && v.id === id) || null;
+}
+async function renderVisualPanel(m) {
+  const c = currentCase();
+  const host = $(`#visual-panel-${CSS.escape(m.id)}`);
+  if (!c || !host) return;
+  const list = visualsForMaterial(m);
+  if (!list.length) {
+    host.innerHTML = `<p class="paper-muted">Bu kayda bağlı görsel yok. Video varsa “Kare al”; ayrıca görsel dosyası ekleyebilirsiniz.</p>`;
+    return;
+  }
+  const cards = [];
+  for (const v of list) {
+    const im = await loadVisualImage(c, v);
+    const thumb = im
+      ? `<img class="visual-thumb" src="${esc(im.dataUrl)}" alt="${esc(v.caption || REPORT_TEXT.visualContextImageAlt)}">`
+      : `<span class="visual-thumb is-missing" aria-hidden="true">?</span>`;
+    const time =
+      v.kind === 'video-frame'
+        ? `${REPORT_TEXT.visualContextTimeLabel}: ${timecode(v.atSec, reportTimeFormat())}`
+        : v.kind === 'document-page' && v.pageNo
+          ? `${REPORT_TEXT.visualContextPageLabel}: ${v.pageNo}`
+          : '';
+    const hashShort = v.sha256 ? `${v.sha256.slice(0, 16)}…` : 'özet yok';
+    cards.push(
+      `<div class="visual-item" data-visual-item="${esc(v.id)}">` +
+        thumb +
+        `<div class="visual-body">` +
+        `<label class="visual-caption"><span>Açıklama</span><input data-visual-caption="${esc(v.id)}" value="${esc(v.caption)}" maxlength="200"></label>` +
+        `<div class="visual-meta">${esc(v.sourceFileName || '—')}${time ? ' · ' + esc(time) : ''} · ${esc(hashShort)}</div>` +
+        `<div class="visual-toggles">` +
+        `<label><input type="checkbox" data-visual-include="${esc(v.id)}"${v.includeInReport ? ' checked' : ''}${v.sha256 && v.sourceSha256 ? '' : ' disabled'}> Rapora ekle</label>` +
+        `<label><input type="checkbox" data-visual-redacted="${esc(v.id)}"${v.redacted ? ' checked' : ''}> Maskeleme uygulandı</label>` +
+        `<button type="button" class="mini-button danger" data-visual-delete="${esc(v.id)}">Sil</button>` +
+        `</div>` +
+        (v.redacted
+          ? `<label class="visual-redaction"><span>Maskeleme notu</span><input data-visual-redaction="${esc(v.id)}" value="${esc(v.redactionNote)}" maxlength="200"></label>`
+          : '') +
+        (v.sha256 && v.sourceSha256
+          ? ''
+          : `<p class="paper-warn">${esc(REPORT_TEXT.visualContextNoHash)}</p>`) +
+        `</div></div>`
+    );
+  }
+  host.innerHTML = cards.join('');
+}
+async function addVisualFromBlob(c, m, blob, meta = {}) {
+  if (!c || !m || !blob) return;
+  if (!String(blob.type || '').startsWith('image/')) {
+    showToast('Görsel dosyası seçin (PNG, JPG veya WebP).');
+    return;
+  }
+  if (blob.size > 20 * 1024 * 1024) {
+    showToast('Görsel 20 MB üstünde; küçültüp tekrar deneyin.');
+    return;
+  }
+  const hash = await sha256(blob);
+  if (!hash) {
+    showToast('Görselin SHA-256 özeti hesaplanamadı; eklenmedi.');
+    return;
+  }
+  let sourceSha = meta.sourceSha256 || m.sha256 || '';
+  if (!sourceSha) {
+    const srcBlob = await getAudioBlob(c, m);
+    sourceSha = srcBlob ? await sha256(srcBlob) : '';
+  }
+  const dims = await imagePixelSize(blob, meta);
+  const v = normalizeVisual({
+    id: newId('vs'),
+    materialId: m.id,
+    sourceMaterialId: meta.sourceMaterialId || '',
+    kind: meta.kind || 'image',
+    sourceFileName: meta.sourceFileName || m.name || m.fileName || '',
+    sourceSha256: sourceSha,
+    atSec: meta.atSec || 0,
+    pageNo: meta.pageNo || 0,
+    mimeType: blob.type || '',
+    width: dims.width,
+    height: dims.height,
+    sizeBytes: blob.size,
+    sha256: hash,
+    method: meta.method || '',
+    capturedAt: new Date().toISOString(),
+    capturedBy: editorName() || 'bilinmiyor',
+    caption: meta.caption || '',
+    includeInReport: false,
+    order: ((c.visuals || []).length || 0) + 1
+  });
+  c.visuals = Array.isArray(c.visuals) ? c.visuals : [];
+  c.visuals.push(v);
+  const ok = await storeBlob(visualBlobKey(c, v), blob);
+  if (!ok) {
+    c.visuals = c.visuals.filter((x) => x.id !== v.id);
+    showToast('Görsel kalıcı depoya yazılamadı; eklenmedi.');
+    return;
+  }
+  logEvent(m, 'Görsel bağlam eklendi', `${v.kind} · ${v.sourceFileName || '—'} · ${v.sha256.slice(0, 12)}…`);
+  persist();
+  await renderMaterialDetail();
+  if ($('#view-report')?.classList.contains('active')) renderReport();
+  showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
+}
+async function captureVideoFrame(c, m) {
+  const video = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
+  if (!video || !video.videoWidth) {
+    showToast('Video hazır değil; önce oynatıp tekrar deneyin.');
+    return;
+  }
+  const at = Number(video.currentTime) || 0;
+  const canvas = document.createElement('canvas');
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  canvas.getContext('2d').drawImage(video, 0, 0);
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  if (!blob) {
+    showToast('Kare alınamadı.');
+    return;
+  }
+  await addVisualFromBlob(c, m, blob, {
+    kind: 'video-frame',
+    atSec: at,
+    method: 'Video oynatıcıda zaman koduna gidilerek kare alma',
+    sourceFileName: m.name || m.fileName || '',
+    sourceSha256: m.sha256 || '',
+    caption: `Kare ${timecode(at, reportTimeFormat())}`
+  });
+}
+async function addVisualFile(c, m, file) {
+  if (!file) return;
+  const hash = await sha256(file);
+  if (!hash) {
+    showToast('Görselin SHA-256 özeti hesaplanamadı; eklenmedi.');
+    return;
+  }
+  await addVisualFromBlob(c, m, file, {
+    kind: 'image',
+    sourceFileName: file.name || '',
+    sourceSha256: hash,
+    method: 'Görsel dosyası olarak eklendi',
+    caption: file.name || ''
+  });
+}
+async function deleteVisual(c, m, id) {
+  const v = visualById(c, id);
+  if (!v) return;
+  if (!window.confirm('Bu görsel bağlam kaydı silinsin mi? Görsel dosyası da silinir.')) return;
+  const ok = await deleteBlob(visualBlobKey(c, v));
+  if (!ok) {
+    showToast('Görsel depodan silinemedi; kayıt korundu.');
+    return;
+  }
+  c.visuals = (c.visuals || []).filter((x) => x.id !== id);
+  logEvent(m, 'Görsel bağlam silindi', `${v.caption || v.sourceFileName || v.id}`);
+  persist();
+  await renderMaterialDetail();
+  if ($('#view-report')?.classList.contains('active')) renderReport();
+  showToast('Görsel bağlam silindi.');
+}
+function bindVisualContextEvents() {
+  document.addEventListener('click', async (e) => {
+    const cap = e.target.closest && e.target.closest('[data-capture-frame]');
+    if (cap) {
+      const c = currentCase();
+      const m = (c && c.materials || []).find((x) => x && x.id === cap.dataset.captureFrame);
+      if (c && m) await captureVideoFrame(c, m);
+      return;
+    }
+    const del = e.target.closest && e.target.closest('[data-visual-delete]');
+    if (del) {
+      const c = currentCase();
+      const m = activeMaterial();
+      if (c && m) await deleteVisual(c, m, del.dataset.visualDelete);
+    }
+  });
+  document.addEventListener('change', async (e) => {
+    const fileInput = e.target.closest && e.target.closest('[data-visual-input]');
+    if (fileInput) {
+      const c = currentCase();
+      const m = (c && c.materials || []).find((x) => x && x.id === fileInput.dataset.visualInput);
+      const f = fileInput.files && fileInput.files[0];
+      if (c && m && f) await addVisualFile(c, m, f);
+      fileInput.value = '';
+      return;
+    }
+    const inc = e.target.closest && e.target.closest('[data-visual-include]');
+    if (inc) {
+      const c = currentCase();
+      const v = c && visualById(c, inc.dataset.visualInclude);
+      if (!c || !v) return;
+      if (inc.checked && (!v.sha256 || !v.sourceSha256)) {
+        inc.checked = false;
+        showToast(REPORT_TEXT.visualContextNoHash);
+        return;
+      }
+      v.includeInReport = !!inc.checked;
+      persist();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const red = e.target.closest && e.target.closest('[data-visual-redacted]');
+    if (red) {
+      const c = currentCase();
+      const v = c && visualById(c, red.dataset.visualRedacted);
+      if (!c || !v) return;
+      v.redacted = !!red.checked;
+      persist();
+      await renderVisualPanel(activeMaterial());
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const capIn = e.target.closest && e.target.closest('[data-visual-caption]');
+    if (capIn) {
+      const c = currentCase();
+      const v = c && visualById(c, capIn.dataset.visualCaption);
+      if (!c || !v) return;
+      v.caption = String(capIn.value || '').trim();
+      persist();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+      return;
+    }
+    const redNote = e.target.closest && e.target.closest('[data-visual-redaction]');
+    if (redNote) {
+      const c = currentCase();
+      const v = c && visualById(c, redNote.dataset.visualRedaction);
+      if (!c || !v) return;
+      v.redactionNote = String(redNote.value || '').trim();
+      persist();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
+    }
+  });
+}
 function materialCardHtml(m) {
   const segs = m.segments || [];
   // Kart iki ana işe göre düzenlenir:
@@ -6473,7 +6786,8 @@ function materialCardHtml(m) {
   //    deşifre sırasında nadiren gerekir. Dinleme yardımcısı ve kanal seçimi
   //    ise her zaman görünür olmaları gerektiği için dinleme şeridindedir.
   // Tüm id/data-* işaretleri korunur.
-  const tab = ['record', 'listen', 'speakers'].includes(m.uiTab) ? m.uiTab : 'transcript';
+  const tab = ['record', 'listen', 'speakers', 'visual'].includes(m.uiTab) ? m.uiTab : 'transcript';
+  const visualCount = visualsForMaterial(m).length;
   const tabBtn = (k, label, extra = '') =>
     `<button class="card-tab ${tab === k ? 'on' : ''}" data-card-tab="${esc(m.id)}|${k}" role="tab" aria-selected="${tab === k}">${label}${extra}</button>`;
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
@@ -6481,6 +6795,7 @@ function materialCardHtml(m) {
       ${tabBtn('transcript', 'Deşifre', ` <span class="tab-n">${segs.length}</span>`)}
       ${tabBtn('speakers', 'Konuşmacılar', ` <span class="tab-n">${(m.speakers || []).length}</span>`)}
       ${tabBtn('listen', 'Ölçümler')}
+      ${tabBtn('visual', 'Görsel bağlam', visualCount ? ` <span class="tab-n">${visualCount}</span>` : '')}
       ${tabBtn('record', 'Kayıt bilgileri')}
     </div>
     <div class="audio-content-zone">
@@ -6518,6 +6833,18 @@ function materialCardHtml(m) {
         <div id="measure-panel-${esc(m.id)}">${measurementPanelHtml(m)}</div>
         <div class="pane-section"><div class="pane-title">Spektrogram<span class="info-i" tabindex="0" data-tip="Log frekans ekseni 20 Hz – 8 kHz. Sarı çizgiler bölüm sınırlarını gösterir. Talep üzerine hesaplanır.">i</span></div><div class="evidence-actions"><button class="mini-button" data-spec="${esc(m.id)}">Spektrogramı göster ${m.spectrogramReviewed ? '✓' : ''}</button></div><div class="spec-wrap" id="spec-wrap-${esc(m.id)}" hidden><div class="zw-head"><span>20 Hz – 8 kHz · sarı çizgiler bölüm sınırları</span>${m.tech?.channels === 2 ? `<select class="spec-channel" data-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır."><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}<span>FFT 512</span></div><canvas class="spec-canvas" id="spec-${esc(m.id)}" width="900" height="160" aria-label="Spektrogram"></canvas></div></div>
         <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz.">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
+      </div>
+      <div class="card-pane ${tab === 'visual' ? 'on' : ''}" data-pane="visual" role="tabpanel">
+        <div class="pane-section">
+          <div class="pane-title">Görsel bağlam<span class="info-i" tabindex="0" data-tip="Video karesi veya görsel dosyası yalnızca konuşma ortamının bağlamını göstermek içindir. Görüntü içeriği 56.12 kapsamında incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Rapora girmesi için ayrıca “Rapora ekle”yi açın.">i</span></div>
+          <p class="drawer-note">Video karesi veya görsel dosyası ekleyin. Kaynak dosya, zaman/sayfa ve SHA-256 kaydedilir; raporda görünmesi için “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir.</p>
+          <div class="evidence-actions visual-actions">
+            ${isVideoMaterial(m) ? `<button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Videonun geçerli anından kare al">Kare al</button>` : ''}
+            <label class="button button-light button-small upload-label">Görsel ekle<input type="file" data-visual-input="${esc(m.id)}" accept="image/png,image/jpeg,image/webp" hidden></label>
+          </div>
+          ${isVideoMaterial(m) ? `<video class="visual-video" id="visual-video-${esc(m.id)}" controls preload="metadata" aria-label="Video — kare almak için istediğiniz konuma gelin"></video>` : ''}
+          <div id="visual-panel-${esc(m.id)}" class="visual-panel"></div>
+        </div>
       </div>
       <div class="card-pane ${tab === 'record' ? 'on' : ''}" data-pane="record" role="tabpanel">
         <div class="pane-section"><div class="pane-title">Kayıt bilgileri</div><div id="record-panel-${esc(m.id)}">${recordPanelHtml(m)}</div></div>
@@ -6758,6 +7085,10 @@ async function renderMaterialDetail() {
   ensureSpeakers(m);
   renderSpeakersPanel(m);
   renderSpeakerSegmentTable(m);
+  // v2.668 — Görsel bağlam: video kaynağı + görsel listesi.
+  const visualVideo = card.querySelector(`#visual-video-${CSS.escape(m.id)}`);
+  if (visualVideo && url) visualVideo.src = url;
+  await renderVisualPanel(m);
   // Takip durumu dosya bazlı saklanır; sayfa yenilenince korunur.
   const c2 = currentCase();
   if (c2 && typeof c2.followMode === 'boolean') {
@@ -15646,11 +15977,22 @@ function isVideoMaterial(m) {
   const t = String((m && m.type) || '').toLowerCase();
   return t.startsWith('video/') || isVideoFileName(m && m.name);
 }
-// Rapor: envanter notuna "yalnız ses" ekini döndürür (video materyal varsa).
-// Üç çıktı (HTML/DOCX/UDF) AYNI metni üretmeli → tek kaynak.
+// v2.668 — Rapor çıktısına giren görsel bağlam var mı? Bölüm açık VEYA
+// mevcut "bölümü belge ekine taşı" ile EK-N'ye taşınmış olabilir.
+function includedVisuals(c) {
+  return ((c && c.visuals) || []).filter((v) => v && v.includeInReport);
+}
+function visualContextInOutput(c) {
+  if (!c) return false;
+  if (reportSectionOn(c, 'visualContext')) return true;
+  return !!letterSectionOwner(c.letterAnnexes, 'visualContext');
+}
 function reportVideoNote(c) {
   const any = ((c && c.materials) || []).some((m) => isVideoMaterial(m));
-  return any ? REPORT_TEXT.videoAudioNote : '';
+  if (!any) return '';
+  return visualContextInOutput(c) && includedVisuals(c).length
+    ? REPORT_TEXT.videoAudioNoteVisual
+    : REPORT_TEXT.videoAudioNote;
 }
 function videoNoteSuffix(c) {
   const n = reportVideoNote(c);
@@ -15788,9 +16130,11 @@ function unexaminedTableModel(c) {
 // eklenir; yoksa yalnız kapsam girişi yazılır.
 function scopeParagraphs(c) {
   const counts = scopeCounts(c);
+  const visual = visualContextInOutput(c) && includedVisuals(c).length > 0;
   const out = [REPORT_TEXT.scopeIntro];
-  if (counts.video) out.push(REPORT_TEXT.scopeVideoNote);
-  if (counts.image) out.push(REPORT_TEXT.scopeImageNote);
+  if (counts.video) out.push(visual ? REPORT_TEXT.scopeVideoNoteVisual : REPORT_TEXT.scopeVideoNote);
+  if (counts.image)
+    out.push(REPORT_TEXT.scopeImageNote + (visual ? REPORT_TEXT.scopeImageNoteVisualSuffix : ''));
   if (counts.other) out.push(REPORT_TEXT.scopeOtherNote);
   return out;
 }
@@ -21291,6 +21635,9 @@ function reportBlockRenders(c, key) {
       return !!(c.report && c.report.answersForce === true);
     case 'integrity':
       return integrityRows(c).length > 0;
+    // v2.668 — görsel yoksa/hash yoksa bölüm çizilmez.
+    case 'visualContext':
+      return reportVisuals(c).length > 0;
     case 'levels':
       return levelRowsForCase(c).length > 0;
     case 'readingText':
@@ -26018,6 +26365,107 @@ function renderReportGate(c, gate) {
   const status = $('#reportStatus');
   if (status) status.textContent = 'Rapor kapalı';
 }
+// ---- GÖRSEL BAĞLAM (v2.668) ---------------------------------------------
+// Rapor çıktısına giren görseller: includeInReport + kaynak/görsel hash'i
+// zorunlu. Hash yoksa görsel rapora alınmaz (uydurma/izsiz görsel olmaz).
+function reportVisuals(c) {
+  return includedVisuals(c)
+    .filter((v) => v && v.sha256 && v.sourceSha256)
+    .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
+}
+function visualContextGroups(c) {
+  const list = reportVisuals(c);
+  const mats = (c && c.materials) || [];
+  const index = new Map(mats.map((m, i) => [m.id, i]));
+  const groups = new Map();
+  for (const v of list) {
+    const key = v.materialId || '';
+    if (!groups.has(key)) groups.set(key, { material: mats.find((m) => m && m.id === key) || null, visuals: [] });
+    groups.get(key).visuals.push(v);
+  }
+  return [...groups.values()].sort((a, b) => {
+    const ai = a.material ? index.get(a.material.id) ?? 999 : 999;
+    const bi = b.material ? index.get(b.material.id) ?? 999 : 999;
+    return ai - bi;
+  });
+}
+function visualSourceLines(v) {
+  const lines = [];
+  if (v.sourceFileName) lines.push(`${REPORT_TEXT.visualContextSourceLabel}: ${v.sourceFileName}`);
+  if (v.kind === 'video-frame') lines.push(`${REPORT_TEXT.visualContextTimeLabel}: ${timecode(v.atSec, reportTimeFormat())}`);
+  if (v.kind === 'document-page' && v.pageNo) lines.push(`${REPORT_TEXT.visualContextPageLabel}: ${v.pageNo}`);
+  if (v.method) lines.push(`${REPORT_TEXT.visualContextMethodLabel}: ${v.method}`);
+  if (v.sourceSha256) lines.push(`Kaynak ${REPORT_TEXT.visualContextHashLabel}: ${v.sourceSha256}`);
+  if (v.sha256) lines.push(`Görsel ${REPORT_TEXT.visualContextHashLabel}: ${v.sha256}`);
+  if (v.redacted) lines.push(REPORT_TEXT.visualContextRedactedNote + (v.redactionNote ? ' ' + v.redactionNote : ''));
+  return lines;
+}
+function visualFigureHtml(c, v) {
+  const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
+  const img = v.__img?.dataUrl
+    ? `<img class="paper-visual-img" src="${esc(v.__img.dataUrl)}" alt="${esc(alt)}" width="${Number(v.__img.width) || ''}" height="${Number(v.__img.height) || ''}">`
+    : `<img class="paper-visual-img" data-visual-id="${esc(v.id)}" alt="${esc(alt)}">`;
+  const lines = visualSourceLines(v);
+  return (
+    `<figure class="paper-figure">${img}<figcaption><b>${esc(alt)}</b>` +
+    (lines.length ? `<br>${lines.map(esc).join('<br>')}` : '') +
+    `</figcaption></figure>`
+  );
+}
+function visualContextHtml(c, H) {
+  const groups = visualContextGroups(c);
+  if (!groups.length) return '';
+  return (
+    `<div class="paper-section"><h3>${esc(H('visualContext'))}</h3>` +
+    `<p>${esc(REPORT_TEXT.visualContextIntro)}</p>` +
+    groups
+      .map(
+        (g) =>
+          `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>` +
+          g.visuals.map((v) => visualFigureHtml(c, v)).join('')
+      )
+      .join('') +
+    `<p class="paper-muted">${esc(REPORT_TEXT.visualContextNote)}</p></div>`
+  );
+}
+function visualContextDocx(c, H) {
+  const groups = visualContextGroups(c);
+  if (!groups.length) return '';
+  let out = headingXml(H('visualContext')) + wP(REPORT_TEXT.visualContextIntro, { size: 21, keepLines: true });
+  for (const g of groups) {
+    out += wP(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral, {
+      bold: true,
+      size: 20,
+      color: '385873',
+      before: 100,
+      after: 40,
+      keep: true
+    });
+    for (const v of g.visuals) {
+      const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
+      out += wP(alt, { bold: true, size: 19, keep: true, before: 60, after: 30 });
+      if (v.__img) out += docxGraphImage(v.__img, alt);
+      else out += wP(REPORT_TEXT.visualContextNoHash, { color: '9A6B2D', size: 17, italic: true });
+      for (const line of visualSourceLines(v)) out += wP(line, { color: '74869A', size: 16, keepLines: true, after: 20 });
+    }
+  }
+  out += wP(REPORT_TEXT.visualContextNote, { color: '74869A', size: 17, italic: true, keepLines: true, before: 80 });
+  return out;
+}
+async function hydrateReportVisuals(c) {
+  if (!c || typeof document === 'undefined') return;
+  const imgs = document.querySelectorAll('#reportPreview img[data-visual-id]');
+  for (const img of imgs) {
+    const v = (c.visuals || []).find((x) => x && x.id === img.dataset.visualId);
+    if (!v) continue;
+    const im = await loadVisualImage(c, v);
+    if (im) {
+      img.src = im.dataUrl;
+      if (im.width) img.width = im.width;
+      if (im.height) img.height = im.height;
+    }
+  }
+}
 function renderReport() {
   const c = currentCase();
   if (!c) return renderReportGate(null, null);
@@ -26519,6 +26967,9 @@ function renderReport() {
         `</div>`
       );
     },
+    // v2.668 — GÖRSEL BAĞLAM: isteğe bağlı, varsayılan kapalı. Görüntü
+    // içeriği incelenmez; yalnızca kaynak/zaman/hash ile bağlam karesi.
+    visualContext: () => visualContextHtml(c, H),
     // BAĞIMSIZ OKUMA METNİ (v2.234): s5 kapalı olsa da tek başına açılabilir.
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
@@ -26658,6 +27109,8 @@ function renderReport() {
     ? ''
     : `<div class="paper-chrome" aria-hidden="true"><span>${esc(chromeTop.topLeft)}</span><span>${esc(chromeTop.topRight)}</span></div>`;
   $('#reportPreview').innerHTML = chromeStrip + html;
+  // Görsel bağlam img'leri async yüklenir; metin/tablo hemen çizilir.
+  hydrateReportVisuals(c).catch(() => {});
   renderPrintChrome(c);
   // TEK kayıt durumu (v2.230) + kısa ayrıntı. Ayrıntı istatistik tekrarı
   // yapmaz; asıl durum tek çipte.
@@ -27435,6 +27888,8 @@ function docxXml(c) {
         (P('notes') ? wP(defaultTextFor('integrityNote'), { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
       );
     },
+    // v2.668 — GÖRSEL BAĞLAM (DOCX): aynı açıklama/kaynak metni + PNG.
+    visualContext: () => visualContextDocx(c, H),
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
@@ -27601,6 +28056,7 @@ async function docxDocument(opts = {}) {
   const letterMode = !!(opts && opts.letter);
   const preInventoryMode = !!(opts && opts.preInventory);
   const combinedMode = !!(opts && opts.combined);
+  if (!letterMode && !preInventoryMode) await hydrateVisualCache(c, true);
   if (!window.JSZip) {
     throw new Error('DOCX oluşturma bileşeni yüklenemedi. İnternet bağlantısını kontrol edin.');
   }
@@ -27882,6 +28338,7 @@ async function udfDocument(opts = {}) {
   const c = (opts && opts.case) || currentCase();
   const letterMode = !!(opts && opts.letter);
   const preInventoryMode = !!(opts && opts.preInventory);
+  if (!letterMode && !preInventoryMode) await hydrateVisualCache(c, true);
   // Rapor biçimi: font + gövde puntosu + kenar boşluğu + yön UDF'e uygulanır.
   // Varsayılan font Times New Roman (resmî); kullanıcı değiştirirse UDF de izler.
   // Üst yazı KENDİ biçimini kullanır (12 pt, 15 mm) — rapor biçiminden bağımsız.
@@ -28448,6 +28905,32 @@ async function udfDocument(opts = {}) {
       }
       if (P('notes')) el.push(paragraph(defaultTextFor('integrityNote'), { size: 9, italic: true, color: 'muted', after: 7 }));
     },
+    // v2.668 — GÖRSEL BAĞLAM (UDF): aynı metin + <image imageData>.
+    visualContext: () => {
+      const groups = visualContextGroups(c);
+      if (!groups.length) return;
+      el.push(h(H('visualContext')));
+      el.push(paragraph(REPORT_TEXT.visualContextIntro, { justify: true, after: 6 }));
+      for (const g of groups) {
+        el.push(
+          paragraph(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral, {
+            size: 11,
+            bold: true,
+            color: 'mid',
+            before: 6,
+            after: 3
+          })
+        );
+        for (const v of g.visuals) {
+          const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
+          el.push(paragraph(alt, { size: 11, bold: true, after: 2 }));
+          if (v.__img) el.push(addImage(v.__img.base64, v.__img.width, v.__img.height));
+          else el.push(paragraph(REPORT_TEXT.visualContextNoHash, { size: 9, italic: true, color: 'muted', after: 2 }));
+          for (const line of visualSourceLines(v)) el.push(paragraph(line, { size: 8, color: 'muted', after: 1 }));
+        }
+      }
+      el.push(paragraph(REPORT_TEXT.visualContextNote, { size: 9, italic: true, color: 'muted', before: 6, after: 6 }));
+    },
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
@@ -28753,6 +29236,9 @@ function matchAudioEntries(entryNames, materials, caseId) {
 function isEmptyCase(c) {
   if (!c || typeof c !== 'object') return true;
   if ((c.materials || []).length) return false;
+  // Görsel bağlam da kullanıcı verisidir (v2.668): yalnız görsel eklenmiş
+  // dosya boş sayılırsa pakete girmez ve görsel sessizce kaybolur.
+  if ((c.visuals || []).length) return false;
   if ((c.team || []).length) return false;
   // Dosya geneli kişi kaydı kullanıcı verisidir (v2.205): yalnız kişi tanımlanmış
   // olsa bile dosya boş sayılmaz; aksi hâlde kayıt dışa aktarmada düşer.
@@ -35009,6 +35495,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.668': {
+    title: 'Görsel bağlam: video karesi ve görsel',
+    body:
+      'İnceleme ekranındaki kayıt kartına “Görsel bağlam” sekmesi eklendi. Video varsa “Kare al” ile geçerli andaki kare, ayrıca “Görsel ekle” ile PNG/JPG/WebP eklenebilir. Her görselde kaynak dosya, zaman/sayfa, yöntem ve SHA-256 kaydedilir; “Rapora ekle” varsayılan kapalıdır. Raporda isteğe bağlı “Kayıt ortamına ilişkin görsel bağlam” bölümü açılınca görseller kayıt bazında gösterilir; istenirse mevcut “bölümü belge ekine taşı” ile EK-N’ye taşınır. Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.'
+  },
   '2.667': {
     title: 'Kısa taslak: en az bilgiyle özet',
     body:
@@ -36502,6 +36993,7 @@ async function init() {
   populateQuestionsForm();
   renderOverview();
   setupEvents();
+  bindVisualContextEvents();
   try {
     reviewFocus = sessionStorage.getItem('akis.reviewFocus') === '1';
   } catch (e) {}

@@ -55,6 +55,8 @@ import {
   OBS_HINT,
   emptyObs,
   emptyCase,
+  emptyVisual,
+  normalizeVisual,
   emptyMaterial,
   emptySegment,
   emptySpeaker,
@@ -2012,6 +2014,28 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('göç: eski anahtar kalmadı (archived)', 's5' in n.report.archived, false);
   eq('göç: profil sections', n.report.userProfiles[0].sections.assignment, false);
   eq('göç: profil titles', n.report.userProfiles[0].titles.questions, 'X');
+}
+
+
+// v2.668 — GÖRSEL BAĞLAM: türetilmiş görsel kaydı.
+{
+  const e = emptyCase();
+  eq('görsel: boş dizi', Array.isArray(e.visuals) && e.visuals.length, 0);
+  const v = normalizeVisual({ kind: 'video-frame', atSec: '12.5', includeInReport: 1, sourceSha256: 'A'.repeat(64) });
+  eq('görsel: tür', v.kind, 'video-frame');
+  eq('görsel: zaman', v.atSec, 12.5);
+  eq('görsel: rapora ekleme boolean', v.includeInReport, false);
+  eq('görsel: hash normalize', v.sourceSha256, 'a'.repeat(64));
+  const v2 = normalizeVisual({ kind: 'bilinmeyen' });
+  eq('görsel: geçersiz tür varsayılan', v2.kind, 'image');
+  const c = normalizeCase({ id: 'vc1', visuals: [{ id: 'vs1', kind: 'image', sha256: 'b'.repeat(64), sourceSha256: 'a'.repeat(64) }] });
+  eq('görsel: normalizeCase korur', c.visuals.length, 1);
+  const merged = mergeCases(
+    normalizeCase({ id: 'vc2', visuals: [{ id: 'vs1', caption: 'A' }] }),
+    normalizeCase({ id: 'vc2', visuals: [{ id: 'vs1', caption: 'B' }, { id: 'vs2', caption: 'C' }] })
+  );
+  eq('görsel: birleştirme yeni kayıt', merged.merged.visuals.length, 2);
+  ok('görsel: birleştirme çakışma bildirir', merged.conflicts.some((x) => x.kind === 'visual'));
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);

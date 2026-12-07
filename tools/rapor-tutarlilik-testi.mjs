@@ -4100,5 +4100,46 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('grafik satırı sayfada bölünmez', /<w:cantSplit\/>/.test(around));
   check('grafik başlığından önce boşluk var', /w:before="160"/.test(around));
 }
+
+// --- Senaryo 117: v2.668 görsel bağlam bölümü -----------------------------
+{
+  console.log('\n[Senaryo 117] Görsel bağlam bölümü (v2.668)');
+  const S = __schemaMod;
+  const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl2nWQAAAAASUVORK5CYII=';
+  const img = { dataUrl: 'data:image/png;base64,' + png, base64: png, width: 1, height: 1 };
+  const visual = (over = {}) => ({
+    id: 'vs1', materialId: 'v1', sourceMaterialId: 'v1', kind: 'video-frame',
+    sourceFileName: 'kayit.mp4', sourceSha256: 'a'.repeat(64), atSec: 12.5,
+    mimeType: 'image/png', width: 1, height: 1, sizeBytes: 68, sha256: 'b'.repeat(64),
+    method: 'Video oynatıcıda zaman koduna gidilerek kare alma',
+    capturedAt: '2026-12-07T10:00:00.000Z', capturedBy: 'test', caption: 'Kare 00:00:12.500',
+    includeInReport: true, order: 1, __img: img, ...over
+  });
+  const mk = (visualOver = {}, sectionOn = true) => S.normalizeCase({
+    ...baseCase(),
+    report: { sections: { visualContext: sectionOn } },
+    materials: [{ id: 'v1', name: 'kayit.mp4', type: 'video/mp4', size: 1000, duration: 30, sha256: 'a'.repeat(64), tech: { codec: 'MP4', channels: 2, sampleRate: 48000 }, segments: [], log: [] }],
+    visuals: [visual(visualOver)]
+  });
+  const c = mk();
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('görsel bağlam başlığı', SEC_TITLE.visualContext, H, U, D);
+  checkShared('görsel açıklaması', 'Kare 00:00:12.500', H, U, D);
+  checkShared('kaynak dosya', 'kayit.mp4', H, U, D);
+  checkShared('görsel bağlam uyarısı', REPORT_TEXT.visualContextIntro, H, U, D);
+  checkShared('görsel bağlam notu', REPORT_TEXT.visualContextNote, H, U, D);
+  checkShared('kaynak SHA-256', 'a'.repeat(64), H, U, D);
+  checkShared('görsel SHA-256', 'b'.repeat(64), H, U, D);
+  check('HTML görseli taşır', /<img class="paper-visual-img"[^>]+src="data:image\/png/.test(htmlRaw(c)));
+  const ux = await udfRaw(c);
+  check('UDF görsel düğümü taşır', /<image imageData="[^"]+"/.test(ux));
+  const dx = await docxRaw(c);
+  check('DOCX görsel ilişkisi taşır', /graph\d+\.png/.test(dx));
+  check('bölüm kapalıyken görsel bağlam yok', !htmlText(mk({}, false)).includes(SEC_TITLE.visualContext));
+  check('hash yoksa bölüm çizilmez', !htmlText(mk({ sha256: '', sourceSha256: '' })).includes(SEC_TITLE.visualContext));
+  const annex = annexDocumentCase(c, { kind: 'sections', sections: ['visualContext'] });
+  check('EK-N görsel bağlamı taşır', htmlText(annex).includes(SEC_TITLE.visualContext));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

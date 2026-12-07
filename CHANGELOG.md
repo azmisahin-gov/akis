@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.667.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.668.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.668 — Görsel bağlam: video karesi ve görsel
+
+**KULLANICI NE GÖRECEK:**
+- İnceleme ekranındaki kayıt kartında **Görsel bağlam** sekmesi var. Video kaydında **“Kare al”**, ayrıca **“Görsel ekle”** ile PNG/JPG/WebP eklenir.
+- Her görselde **kaynak dosya, zaman/sayfa, kare alma yöntemi ve SHA-256** kaydedilir. **“Rapora ekle”** varsayılan kapalıdır; açılmadan rapora girmez.
+- Rapor → Bölümler’de **“Kayıt ortamına ilişkin görsel bağlam”** bölümü vardır; **varsayılan kapalıdır**. Açılırsa görseller kayıt bazında gösterilir; istenirse mevcut **“bölümü belge ekine taşı”** ile **EK-N**’ye taşınır.
+- Bölüm metni açıkça söyler: **görüntü içeriği incelenmez**; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.
+- Kaynak veya görsel SHA-256’sı yoksa görsel rapora alınmaz; sessiz ekleme yoktur.
+
+**KURAL:** Görsel bağlam yalnızca ortam bağlamı içindir; 56.12 kapsamında görüntü incelemesi değildir. Görüntü değerlendirmesi gerekiyorsa 56.11/18.06 uzmanı veya merciden yazılı kapsam netleştirmesi gerekir. Üç çıktı (HTML/DOCX/UDF) aynı açıklama ve kaynak metnini üretir.
 
 ## v2.667 — Kısa taslak: en az bilgiyle özet
 
