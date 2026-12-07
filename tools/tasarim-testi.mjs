@@ -3029,7 +3029,7 @@ console.log('\n[2dv] Ayarlar sekmeleri + metin penceresi (v2.360/v2.361)');
   check('metinler katlanır madde', /\.dflt-item/.test(css) && /<details class="dflt-item"/.test(app));
   check('arama yalnız görünürlük süzer', /function filterDefaultsPanel[\s\S]{0,600}el\.hidden = !hit/.test(app));
   check('sekme tercihi saklanır', /akis\.settingsTab/.test(app));
-  check('rapor metinleri penceresini açar', /#openTextsBtn'\)\.addEventListener\('click', openTextsDialog\)/.test(app));
+  check('rapor metinleri penceresini açar', /#openTextsBtn'\)\.addEventListener\('click'[\s\S]{0,80}openTextsDialog\(\)/.test(app));
   check('sekme stili token kullanır', /\.settings-tab\.is-active\s*\{[^}]*var\(--/.test(css));
 }
 
@@ -3157,19 +3157,21 @@ console.log('\n[2eb] Araç çubuğu sadeleşmesi + F kısayolu (v2.367)');
   const html = read('index.html');
   const css = read('assets/reading-layer.css');
   const app = read('assets/app.js');
-  check('Çıktı menüsü var', /id="reportMore"/.test(html));
-  const menu = (html.match(/id="reportMore"[\s\S]*?<\/details>/) || [''])[0];
-  check('ikincil düğmeler menüde', /id="openTextsBtn"/.test(menu) && /id="reportFullBtn"/.test(menu) && /id="downloadDocxBtn"/.test(menu));
-  check('tam rapor ve birleşik menüde', /id="downloadFullUdfBtn"/.test(menu) && /id="downloadCombinedUdfBtn"/.test(menu));
-  check('kapsam etiketleri menüde', /report-more-label/.test(menu) && /report-more-hint/.test(menu));
-  check('birincil UDF menü dışında', /id="downloadUdfBtn"/.test(html) && !/id="downloadUdfBtn"/.test(menu));
-  check('çıktı menüsü her genişlikte katlanır', /\.report-more \{ display: block; position: relative; \}/.test(css) && /\.report-more-body \{[\s\S]{0,120}display: none;/.test(css));
-  check('menü açılınca görünür', /\.report-more\[open\] > \.report-more-body \{ display: flex; \}/.test(css));
+  check('tek çıktı düğmesi var', /id="reportOutputBtn"/.test(html) && !/id="reportMore"/.test(html));
+  const outDlg = (html.match(/<dialog id="outputDialog"[\s\S]*?<\/dialog>/) || [''])[0];
+  check('çıktı penceresi var', /id="outputDialog"/.test(html));
+  check('birincil UDF pencerede', /id="downloadUdfBtn"/.test(outDlg));
+  check('ikincil düğmeler pencerede', /id="openTextsBtn"/.test(outDlg) && /id="reportFullBtn"/.test(outDlg) && /id="downloadDocxBtn"/.test(outDlg));
+  check('tam rapor ve birleşik pencerede', /id="downloadFullUdfBtn"/.test(outDlg) && /id="downloadCombinedUdfBtn"/.test(outDlg));
+  check('gelişmiş grup katlanır', /class="output-advanced"/.test(outDlg));
+  check('çıktı penceresi kaydırılır', /\.output-dialog \.dialog-body \{ max-height: 82vh; overflow-y: auto; \}/.test(css));
+  check('çıktı satırları sarmalar', /\.output-row \{ display: flex; align-items: flex-start; gap: 12px;/.test(css));
+  check('dar ekranda çıktı satırı alt alta', /@media \(max-width: 560px\) \{[\s\S]{0,80}\.output-row \{ flex-direction: column;/.test(css));
+  check('pencere kapatma düğmesi', /#closeOutput'\)\?\.addEventListener\('click', \(\) => closeOutputDialog\(\)\)/.test(app));
   check('durum ayrıntısı dar ekranda gizli', /\.report-status-detail \{ display: none; \}/.test(css));
   check('çip sayı tekrarı yok', /chip\.textContent = s\.blocking \? '⚠ Engelleri aç' : 'Kontrolü aç'/.test(app));
   check('sayfa sayısı yaklaşık', /≈\$\{pages\} sayfa/.test(app));
   check('F rapor tam ekran', /setReportFull\(!document\.body\.classList\.contains\('report-full'\)\)/.test(app));
-  check('menü seçimde kapanır', /#reportMore'\)\?\.addEventListener\('click'/.test(app));
   check('iskelet grid izi daraltıldı', /\.report-skeleton \.report-sections,[\s\S]{0,80}grid-template-columns: minmax\(0, 1fr\)/.test(css));
 }
 

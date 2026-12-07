@@ -462,18 +462,22 @@ async function run() {
     const afterOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
     check('tümünü kapat: yalnız imza açık', afterOpen === 1, `${beforeOpen} → ${afterOpen}`);
     await click('[data-report-sections-all="on"]');
-    // v2.619 — Tek çıktı menüsü: kapalı başlar, kapsam etiketleri taşır.
-    check('çıktı menüsü kapalı başlar', await ev("document.querySelector('#reportMore')?.open === false"));
-    await click('#reportMore > summary');
-    check('çıktı menüsü açılır', await ev("document.querySelector('#reportMore')?.open === true"));
-    check('çıktı menüsü kapsam etiketleri', await ev("document.querySelectorAll('#reportMore .report-more-label').length >= 3"));
+    // v2.678 — Tek çıktı yeri: "Çıktılar" düğmesi tek pencere açar.
+    check('tek çıktı düğmesi var', await ev("!!document.querySelector('#reportOutputBtn')"));
+    await click('#reportOutputBtn');
+    check('çıktı penceresi açılır', await ev("!!document.querySelector('#outputDialog')?.open"));
     check(
-      'çıktı menüsü PDF + tam rapor + birleşik',
-      await ev("!!document.querySelector('#reportMore #reportPrintBtn2') && !!document.querySelector('#reportMore #downloadFullUdfBtn') && !!document.querySelector('#reportMore #downloadCombinedUdfBtn')")
+      'çıktı penceresi UYAP açıklaması taşır',
+      /UYAP'a UDF yüklenir/.test(await ev("document.querySelector('#outputDialog')?.textContent || ''"))
     );
-    await ev("document.querySelector('.report-toolbar').click(); true");
-    await sleep(120);
-    check('çıktı menüsü dışarı tıklamada kapanır', await ev("document.querySelector('#reportMore')?.open === false"));
+    check(
+      'çıktı penceresi teslim + yardımcı + gelişmiş taşır',
+      await ev(
+        "!!document.querySelector('#outputDialog #downloadUdfBtn') && !!document.querySelector('#outputDialog #deliveryOpenBtn') && !!document.querySelector('#outputDialog #downloadDocxBtn') && !!document.querySelector('#outputDialog #downloadFullUdfBtn')"
+      )
+    );
+    await click('#closeOutput');
+    check('çıktı penceresi kapanır', await ev("!document.querySelector('#outputDialog')?.open"));
     // v2.620/v2.626 — Görünür önizleme çubuğu: Sürekli/Sayfalı + zoom + sayfa gezinme.
     check('önizleme çubuğu var', await ev("!!document.querySelector('.report-preview-bar')"));
     check('sığdır anahtarı kaldırıldı (v2.626)', await ev("!document.querySelector('#reportFitToggle2') && !document.querySelector('#reportFitToggle')"));

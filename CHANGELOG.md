@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.677.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.678.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.678 — Tek çıktı yeri: “Çıktılar” penceresi
+
+**KULLANICI NE GÖRECEK:**
+- Rapor ekranındaki çıktı kalabalığı kalktı. Araç çubuğunda **tek bir “Çıktılar”** düğmesi var.
+- Düğme tek pencere açar; her çıktı **ne işe yaradığı yazılı** olarak listelenir:
+  - **Teslim:** Rapor UDF (EK-1) · Belgeler / Teslim (belge seti ZIP + UYAP alındısı)
+  - **Yardımcı:** Rapor Word (.docx) · PDF / Yazdır
+  - **Gelişmiş (katlanır):** Tam rapor (UDF/DOCX) · Üst yazı + rapor (UDF/DOCX)
+- Pencerenin başında tek cümle: **“UYAP’a UDF yüklenir. Rapor EK-1’dir; üst yazı kendi ekranındadır. DOCX yalnız yardımcı kopyadır.”**
+- **Üst yazı çıktıları rapor ekranından kaldırıldı**; üst yazının kendi ekranındaki düğmeleri kullanılır. Aynı şey iki yerde tekrarlanmaz.
+- Rapor engelleyen eksik taşıyorsa penceredeki UDF/Word düğmeleri pasif ve nedeni yazılıdır.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.677 — Teslim çıktısı netleşti
 

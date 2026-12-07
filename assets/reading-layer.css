@@ -5082,27 +5082,7 @@ body.sd-menu-open .storage-banner { z-index: 0; }
    Durum ayrıntısı ("N kayıt · N bölüm") dar ekranda gizlenir (alt çubukta var).
    İskelet grid izi `minmax(0,1fr)`: 4 px yatay taşma (satır çizgisi) biter.
    ========================================================================== */
-/* v2.619 — ÇIKTI MENÜSÜ: her genişlikte kapalı başlar; birincil UDF dışındaki
-   tüm çıktılar tek menüde, kapsam etiketiyle. Eski "⋯ Diğer" masaüstünde
-   display:contents ile 8 düğmeyi satıra yayıyordu. */
-.report-more { display: block; position: relative; }
-.report-more > summary { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; list-style: none; }
-.report-more > summary::-webkit-details-marker { display: none; }
-.report-more-body {
-  display: none; position: absolute; right: 0; top: calc(100% + 4px); z-index: 30;
-  min-width: 260px; max-width: min(380px, calc(100vw - 24px)); max-height: min(70vh, 520px);
-  overflow-y: auto; padding: 8px; gap: 4px;
-  background: var(--surface); border: 1px solid var(--line);
-  border-radius: var(--r-md); box-shadow: var(--shadow-md);
-  flex-direction: column;
-}
-.report-more[open] > .report-more-body { display: flex; }
-.report-more-body .button { width: 100%; justify-content: flex-start; }
-.report-more-label {
-  font-size: var(--fs-2xs); font-weight: 700; color: var(--ink-3);
-  text-transform: uppercase; letter-spacing: .04em; padding: 4px 2px 0;
-}
-.report-more-hint { font-size: var(--fs-2xs); color: var(--ink-3); line-height: 1.35; padding: 0 2px 4px; }
+/* v2.678 — Çıktılar artık tek pencerededir; eski açılır menü kaldırıldı. */
 /* İskelet: grid izi max-content'e şişmesin; uzun başlık sarar. */
 .report-skeleton .report-sections,
 .report-skeleton .rsec-group { grid-template-columns: minmax(0, 1fr); }
@@ -5260,6 +5240,18 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 /* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
    tablo hücresi sarar; durum çipi metin + renk taşır. */
 .delivery-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
+/* v2.678 — TEK ÇIKTI YERİ: rapor çıktıları tek pencerede. */
+.output-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
+.output-row { display: flex; align-items: flex-start; gap: 12px; padding: 5px 0; }
+.output-row > button { flex: 0 0 auto; min-width: 190px; text-align: left; }
+.output-row > span { font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.5; }
+.output-advanced { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+.output-advanced > summary { cursor: pointer; font-weight: 700; color: var(--navy); }
+.output-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+@media (max-width: 560px) {
+  .output-row { flex-direction: column; gap: 3px; }
+  .output-row > button { width: 100%; }
+}
 .delivery-docs { display: grid; gap: 6px; margin: 6px 0 8px; }
 .delivery-doc {
   display: flex;

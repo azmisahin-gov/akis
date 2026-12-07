@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.677';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.677';
-import { HELP_HTML } from './help-content.js?v=2.677';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.677';
-import { COMMANDS, commandById } from './commands.js?v=2.677';
-import { createStorage } from './storage/index.js?v=2.677';
-import { createPlatform } from './platform/index.js?v=2.677';
-import { iconSvg } from './icons.js?v=2.677';
+} from './schema.js?v=2.678';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.678';
+import { HELP_HTML } from './help-content.js?v=2.678';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.678';
+import { COMMANDS, commandById } from './commands.js?v=2.678';
+import { createStorage } from './storage/index.js?v=2.678';
+import { createPlatform } from './platform/index.js?v=2.678';
+import { iconSvg } from './icons.js?v=2.678';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.677';
+const APP_VERSION = '2.678';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3137,7 +3137,7 @@ function exportGateInfo(c) {
 }
 function updateExportGate(c) {
   const info = exportGateInfo(c);
-  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2', '#letterUdfQuickBtn']) {
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2']) {
     const b = $(sel);
     if (!b) continue;
     if (b.dataset.gateTitle == null) b.dataset.gateTitle = b.title || '';
@@ -31435,6 +31435,28 @@ function renderDeliveryDialog() {
       : `Üst yazı hazır değil: ${letterMissingRows(m).map((r) => r.label).join(', ')} eksik. ZIP üretilemez.`;
   refreshDeliveryChecklist();
 }
+function openOutputDialog() {
+  const dlg = $('#outputDialog');
+  if (!dlg) return;
+  renderOutputDialog();
+  if (!dlg.open) dlg.showModal();
+}
+function closeOutputDialog() {
+  const dlg = $('#outputDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+// v2.678 — Pencere açılırken rapor kapısı tazelenir: engel varsa UDF/Word
+// düğmeleri pasif ve nedeni yazılı olur.
+function renderOutputDialog() {
+  const c = currentCase();
+  const info = exportGateInfo(c);
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn']) {
+    const b = $(sel);
+    if (!b) continue;
+    b.disabled = !info.allowed;
+    b.title = info.allowed ? b.dataset.gateTitle || b.title : info.reason;
+  }
+}
 function openDeliveryDialog() {
   const dlg = $('#deliveryDialog');
   if (!dlg) return;
@@ -33576,12 +33598,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!info.allowed) return showToast(info.reason, true);
     fn().catch((e) => showToast(e.message));
   };
-  $('#downloadDocxBtn').addEventListener('click', guardExport(() => makeDocx()));
-  $('#downloadUdfBtn').addEventListener('click', guardExport(() => makeUdf()));
-  $('#downloadFullUdfBtn')?.addEventListener('click', guardExport(() => makeFullReport('udf')));
-  $('#downloadFullDocxBtn')?.addEventListener('click', guardExport(() => makeFullReport('docx')));
-  $('#downloadCombinedUdfBtn')?.addEventListener('click', guardExport(() => makeCombinedUdf()));
-  $('#downloadCombinedDocxBtn')?.addEventListener('click', guardExport(() => makeCombinedDocx()));
+  $('#downloadDocxBtn').addEventListener('click', guardExport(() => { closeOutputDialog(); return makeDocx(); }));
+  $('#downloadUdfBtn').addEventListener('click', guardExport(() => { closeOutputDialog(); return makeUdf(); }));
+  $('#downloadFullUdfBtn')?.addEventListener('click', guardExport(() => { closeOutputDialog(); return makeFullReport('udf'); }));
+  $('#downloadFullDocxBtn')?.addEventListener('click', guardExport(() => { closeOutputDialog(); return makeFullReport('docx'); }));
+  $('#downloadCombinedUdfBtn')?.addEventListener('click', guardExport(() => { closeOutputDialog(); return makeCombinedUdf(); }));
+  $('#downloadCombinedDocxBtn')?.addEventListener('click', guardExport(() => { closeOutputDialog(); return makeCombinedDocx(); }));
   // ÜST YAZI (v2.323): belge sekmesi, alanlar ve ayrı çıktı. Rapor çıktısı
   // DEĞİŞMEZ; üst yazı kendi dosyasıdır (EK-1 = rapor).
   $$('#reportDocs [data-report-doc]').forEach((b) =>
@@ -33635,19 +33657,6 @@ async function confirmLetterOnlyDownload() {
       makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
     })
   );
-  // v2.677 — Rapor ekranındaki "Üst yazı UDF": UYAP'a yüklenecek üst yazıyı
-  // hazır değilse önce üst yazı sekmesine götürür; hazırsa doğrudan indirir.
-  $('#letterUdfQuickBtn')?.addEventListener('click', async () => {
-    const c = currentCase();
-    const lm = letterModel(c);
-    if (!lm.ready) {
-      setReportDoc('letter');
-      showToast(`Üst yazı hazır değil: ${letterMissingRows(lm).map((r) => r.label).join(', ')} eksik.`, true);
-      return;
-    }
-    if (!(await confirmLetterOnlyDownload())) return;
-    makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
-  });
   ['#letterDocxBtn', '#letterDocxBtn2'].forEach((sel) =>
     $(sel)?.addEventListener('click', async () => {
       if (!(await confirmLetterOnlyDownload())) return;
@@ -33796,11 +33805,6 @@ async function confirmLetterOnlyDownload() {
     // Escape: açık Etiket/Gözlem menülerini ve rapor çekmecelerini kapat (v2.317/v2.368).
     if (e.key === 'Escape') {
       closeFloatingMenus(null);
-      const more = $('#reportMore');
-      if (more && more.open) {
-        more.open = false;
-        return;
-      }
       const red = $('#reportSectionEditor');
       if (red && red.classList.contains('open')) {
         setReportEditSection(null);
@@ -33998,7 +34002,7 @@ $('#autoSpeakerToggle')?.addEventListener('change', async (e) => {
       : 'Çözümleme sonrası anonim konuşmacı ön-ataması kapalı.'
   );
 });
-$('#reportFullBtn').addEventListener('click', () => setReportFull(true));
+$('#reportFullBtn').addEventListener('click', () => { closeOutputDialog(); setReportFull(true); });
 // Gömülü metadata rapora girsin mi? (v2.418) — varsayılan AÇIK.
 $('#reportEmbeddedToggle')?.addEventListener('change', (e) => {
   const c = currentCase();
@@ -34047,18 +34051,10 @@ $('#reportOutlineBtn')?.addEventListener('click', () => {
 });
 // v2.373 — sol iskelet daralt/genişlet (≥901px; tercih tarayıcıda).
 $('#reportSkeletonToggle')?.addEventListener('click', () => toggleReportSkeletonCollapsed());
-// v2.619 — ÇIKTI menüsü: her genişlikte kapalı başlar. Seçimde, dışarı
-// tıklamada ve Esc'te kapanır. Birincil UDF düğmesi menünün dışında kalır.
-$('#reportMore')?.addEventListener('click', (e) => {
-  if (e.target.closest('.report-more-body button')) {
-    const d = $('#reportMore');
-    if (d) d.open = false;
-  }
-});
-document.addEventListener('click', (e) => {
-  const d = $('#reportMore');
-  if (d && d.open && !e.target.closest('#reportMore')) d.open = false;
-});
+// v2.678 — TEK ÇIKTI YERİ: rapor ekranındaki "Çıktılar" düğmesi tek pencere
+// açar. UDF birincil; Word/PDF yardımcı; tam rapor ve birleşik çıktı gelişmiş.
+$('#reportOutputBtn')?.addEventListener('click', () => openOutputDialog());
+$('#closeOutput')?.addEventListener('click', () => closeOutputDialog());
 // v2.368 — sağ çekmeceyi aç/kapat.
 $('#reportSettingsBtn')?.addEventListener('click', () => setReportSettings(true));
 $('#closeReportSettings')?.addEventListener('click', () => setReportSettings(false));
@@ -34953,7 +34949,7 @@ window.addEventListener('resize', () => {
 });
 $('#reportBackBtn').addEventListener('click', () => setReportFull(false));
 $('#reportPrintBtn').addEventListener('click', () => window.print());
-$('#reportPrintBtn2')?.addEventListener('click', () => window.print());
+$('#reportPrintBtn2')?.addEventListener('click', () => { closeOutputDialog(); window.print(); });
 // v2.623 — Belge yapısı diyaloğu: üst yazı → EK-1 → EK-2… ve “Rapora al”.
 $('#reportStructureBtn')?.addEventListener('click', openReportStructure);
 $('#reportStructureDialog')?.addEventListener('click', (e) => {
@@ -35043,7 +35039,7 @@ document.addEventListener('keydown', (e) => {
 });
 $('#closeCase')?.addEventListener('click', () => setCaseDrawer(false));
 // Rapor metinleri penceresi (v2.361/v2.518): tek giriş — Rapor araç çubuğu.
-$('#openTextsBtn').addEventListener('click', openTextsDialog);
+$('#openTextsBtn').addEventListener('click', () => { closeOutputDialog(); openTextsDialog(); });
 // TESLİM / BELGELER (v2.405)
 // PDF metadata (v2.406): yazdırmadan önce nötr başlık, sonra rapor görünümünde
 // kalırsa nötr kalır; başka görünümde uygulama başlığına dönülür.
@@ -35075,7 +35071,7 @@ window.addEventListener('afterprint', () => {
   }
   applyReportPageView();
 });
-$('#deliveryOpenBtn')?.addEventListener('click', openDeliveryDialog);
+$('#deliveryOpenBtn')?.addEventListener('click', () => { closeOutputDialog(); openDeliveryDialog(); });
 $('#closeDelivery')?.addEventListener('click', closeDeliveryDialog);
 $('#deliveryDialog')?.addEventListener('close', () => {});
 $('#deliveryBody')?.addEventListener('input', (e) => {
@@ -36187,6 +36183,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.678': {
+    title: 'Tek çıktı yeri: “Çıktılar” penceresi',
+    body:
+      'Rapor ekranındaki çıktı kalabalığı kalktı: araç çubuğunda tek “Çıktılar” düğmesi var. Pencere çıktıları üç grupta, ne işe yaradıkları yazılı gösterir: Teslim (Rapor UDF (EK-1), Belgeler / Teslim), Yardımcı (Word, PDF) ve Gelişmiş (tam rapor, üst yazı + rapor). Üst yazı çıktıları rapor ekranından kaldırıldı; üst yazının kendi ekranındaki düğmeler kullanılır. UYAP’a UDF yüklenir; DOCX yalnız yardımcı kopyadır. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.677': {
     title: 'Teslim çıktısı netleşti',
     body:

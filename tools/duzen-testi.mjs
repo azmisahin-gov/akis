@@ -156,18 +156,25 @@ for (const id of [
   'reportStatus',
   'reportDueChip',
   'reportCheckChip',
-  'downloadUdfBtn',
-  'reportMore'
+  'reportOutputBtn'
 ]) {
   check(`rapor düğmesi grupta: ${id}`, reportToolbarBlock.includes(`id="${id}"`));
 }
 check('belge eylemleri ayrı kapta', html.includes('id="reportDocActions"'));
 check('çıktı grubu ayrı kapta', html.includes('id="reportOutputGroup"'));
-// v2.677 — Teslim çıktısı netleşti: rapor EK-1 + üst yazı ayrı UDF.
-check('birincil çıktı rapor EK-1 der', /id="downloadUdfBtn"[^>]*>[^<]*EK-1/.test(reportToolbarBlock));
-check('üst yazı UDF düğmesi çıktı grubunda', /id="letterUdfQuickBtn"/.test(reportToolbarBlock));
-check('çıktı menüsü UYAP açıklaması taşır', /UYAP'a UDF yüklenir/.test(reportToolbarBlock));
-check('DOCX yardımcı kopya olarak yazılı', /DOCX yalnız yardımcı kopyadır/.test(reportToolbarBlock));
+// v2.678 — TEK ÇIKTI YERİ: araç çubuğunda tek "Çıktılar" düğmesi; tüm
+// çıktılar tek pencerede, kapsamlarıyla.
+const outputDialog = (html.match(/<dialog id="outputDialog"[\s\S]*?<\/dialog>/) || [''])[0];
+const outGroup = (reportToolbarBlock.match(/id="reportToolbarActions"[\s\S]*?<\/div>/) || [''])[0];
+check('çıktı grubu tek düğme', (outGroup.match(/<button/g) || []).length === 1 && /id="reportOutputBtn"/.test(outGroup));
+check('tek çıktı penceresi var', /id="outputDialog"/.test(html));
+check('UDF çıktısı pencerede', /id="downloadUdfBtn"/.test(outputDialog) && !/id="downloadUdfBtn"/.test(reportToolbarBlock));
+check('belge seti pencerede', /id="deliveryOpenBtn"/.test(outputDialog));
+check('yardımcı çıktılar pencerede', /id="downloadDocxBtn"/.test(outputDialog) && /id="reportPrintBtn2"/.test(outputDialog));
+check('gelişmiş çıktılar katlanır', /output-advanced/.test(outputDialog) && /id="downloadCombinedUdfBtn"/.test(outputDialog));
+check('pencere UYAP açıklaması taşır', /UYAP'a UDF yüklenir/.test(outputDialog));
+check('DOCX yardımcı kopya olarak yazılı', /DOCX yalnız yardımcı kopyadır/.test(outputDialog));
+check('üst yazı çıktısı rapor ekranında değil', !/letterUdfQuickBtn/.test(html));
 check(
   'üst yazıda belge/çıktı grupları gizlenir',
   /toggle\('#reportDocActions', !isLetter\)/.test(app) && /toggle\('#reportOutputGroup', !isLetter\)/.test(app)
