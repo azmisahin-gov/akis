@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.678.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.679.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.679 — Rapor iskeleti sadeleşti
+
+**KULLANICI NE GÖRECEK:**
+- Bölüm listesinde her satırda **tek “⋯” menüsü** var: Düzenle · Yukarı · Aşağı. Eski **Düzenle + ↑ + ↓** düğmeleri kalktı.
+- İskeletin altındaki 12 ayrı araç **tek “Düzen ▾” menüsünde** toplandı: hazır düzen, profiller, arşiv, tümünü aç/kapat ve belge araçları.
+- **Tek “Kontrol” düğmesi**: paneli açar/kapatır; “⚠ Engelleri aç” çipi kaldırıldı. Panel açıkken yapı kilitli, kapanınca kilit kalkar.
+- **Bölüm düzenleyici artık modal değil:** açıkken rapor **kaydırılabilir**; karartma ve kaydırma kilidi yok. Menü kendi içinde kayar; × veya Esc kapatır.
+- **Üst yazı ekranında rapora ait Kontrol düğmesi görünmez.**
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.678 — Tek çıktı yeri: “Çıktılar” penceresi
 

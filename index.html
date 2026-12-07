@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.678'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.679'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.678">
-  <link rel="stylesheet" href="assets/app.css?v=2.678">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.679">
+  <link rel="stylesheet" href="assets/app.css?v=2.679">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.678">
+  <link rel="stylesheet" href="assets/shell.css?v=2.679">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.678">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.679">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.678"></script>
+  <script type="module" src="assets/app.js?v=2.679"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -371,13 +371,12 @@
                 <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button></span>
               </div>
             </div>
-            <div class="report-group" role="group" aria-label="Kontrol">
+            <div class="report-group" id="reportControlGroup" role="group" aria-label="Kontrol">
               <span class="report-group-label">Kontrol</span>
               <div class="report-group-items">
-                <div class="report-modes" id="reportModes" role="group" aria-label="Rapor çalışma modu"><button type="button" class="report-mode-btn" data-report-mode="edit" aria-pressed="true" title="Düzenle: bölüm iskeleti ve belge. Kontrol paneli kapalıdır.">Düzenle</button><button type="button" class="report-mode-btn" data-report-mode="check" aria-pressed="false" title="Kontrol panelini açar. Düzenlemeyi kilitlemez; bölüm aç/kapat ve Düzenle aktif kalır.">Kontrol paneli</button></div>
+                <button type="button" class="report-mode-btn" id="reportModeBtn" aria-pressed="false" title="Kontrol panelini açar/kapatır. Panel açıkken rapor yapısı kilitlidir.">Kontrol</button>
                 <div class="report-status" id="reportStatus"><span class="status-dot"></span> Önizleme güncel</div>
                 <span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span>
-                <button type="button" class="report-check-chip" id="reportCheckChip" data-report-mode="check" hidden title="Kontrol modunu aç"></button>
               </div>
             </div>
             <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
@@ -393,7 +392,7 @@
           <button class="button button-light button-small" id="reportPrintBtn" title="Tarayıcı yazdırma penceresinde Hedef: PDF olarak kaydet. Üst bilgi ve alt bilgi (site adı/URL) KAPALI olsun." type="button">🖨 PDF / Yazdır</button>
           <button class="button button-primary button-small" id="reportUdfBtn2" title="Rapor UDF (EK-1)" type="button">Rapor UDF (EK-1)</button>
         </div>
-        <div class="report-mode-note" id="reportModeNote" role="status" hidden>Kontrol modu: rapor yapısı kilitli. Düzenlemek için <b>Düzenle</b>’ye geçin.</div>
+        <div class="report-mode-note" id="reportModeNote" role="status" hidden>Kontrol paneli açıkken rapor yapısı kilitlidir. Düzenlemek için paneli kapatın.</div>
         <div class="report-workspace" id="reportWorkspace">
           <aside class="report-skeleton" id="reportSectionsBox" aria-label="Rapor iskeleti">
             <div class="rs-head"><b>Rapor iskeleti</b><small id="reportSkeletonCount"></small><button type="button" class="rs-collapse" id="reportSkeletonToggle" aria-label="İskeleti daralt" title="İskeleti daralt / genişlet" aria-expanded="true">‹</button></div>

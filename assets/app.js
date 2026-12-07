@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.678';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.678';
-import { HELP_HTML } from './help-content.js?v=2.678';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.678';
-import { COMMANDS, commandById } from './commands.js?v=2.678';
-import { createStorage } from './storage/index.js?v=2.678';
-import { createPlatform } from './platform/index.js?v=2.678';
-import { iconSvg } from './icons.js?v=2.678';
+} from './schema.js?v=2.679';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.679';
+import { HELP_HTML } from './help-content.js?v=2.679';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.679';
+import { COMMANDS, commandById } from './commands.js?v=2.679';
+import { createStorage } from './storage/index.js?v=2.679';
+import { createPlatform } from './platform/index.js?v=2.679';
+import { iconSvg } from './icons.js?v=2.679';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.678';
+const APP_VERSION = '2.679';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20839,21 +20839,14 @@ function applyReportMode() {
   if (note) note.hidden = mode !== 'check';
   const tools = $('#reportTools');
   if (tools) tools.open = false;
-  $$('#reportModes [data-report-mode]').forEach((b) =>
-    b.setAttribute('aria-pressed', String(b.dataset.reportMode === mode))
-  );
-  const chip = $('#reportCheckChip');
-  if (chip) {
-    const c = currentCase();
-    const s = readinessSummary(c ? reportReadiness(c) : { items: [] });
-    chip.hidden = mode !== 'edit' || s.total === 0;
-    if (!chip.hidden) {
-      chip.classList.toggle('is-blocking', s.blocking > 0);
-      chip.textContent = s.blocking ? '⚠ Engelleri aç' : 'Kontrolü aç';
-      chip.title = s.blocking
-        ? `${s.blocking} engelleyen eksik · Kontrol panelini aç`
-        : `${s.expert + s.advisory} kontrol maddesi · Kontrol panelini aç`;
-    }
+  const btn = $('#reportModeBtn');
+  if (btn) {
+    const on = mode === 'check';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.textContent = on ? 'Kontrolü kapat' : 'Kontrol';
+    btn.title = on
+      ? 'Kontrol panelini kapat; rapor yapısı yeniden düzenlenebilir.'
+      : 'Kontrol panelini aç; panel açıkken rapor yapısı kilitlenir.';
   }
 }
 // v2.365 — Sağ panel sekmeleri (Kontrol · Alanlar · Biçim · Ekler · Revizyon).
@@ -20904,8 +20897,17 @@ function drawerFocusables(d) {
     'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
   )].filter((el) => !el.hidden && (el.offsetWidth > 0 || el.offsetHeight > 0));
 }
+function unlockLayerBody() {
+  document.body.classList.remove('layer-open');
+  document.querySelectorAll('[data-layer-overflow]').forEach((el) => {
+    el.style.overflow = el.dataset.layerOverflow;
+    delete el.dataset.layerOverflow;
+  });
+}
 function layerBodyLock() {
-  const hasDrawer = !!document.querySelector('.drawer.open');
+  // v2.679 — Bölüm düzenleyici MODAL DEĞİLDİR: açıkken rapor kaydırılabilir
+  // kalır. Bu yüzden yalnız o açıksa kaydırma kilidi uygulanmaz.
+  const hasDrawer = [...document.querySelectorAll('.drawer.open')].some((d) => d.id !== 'reportSectionEditor');
   const hasDialog = !!document.querySelector('dialog[open]');
   const on = hasDrawer || hasDialog;
   document.body.classList.toggle('layer-open', on);
@@ -20920,34 +20922,38 @@ function layerBodyLock() {
       }
     });
   } else {
-    document.querySelectorAll('[data-layer-overflow]').forEach((el) => {
-      el.style.overflow = el.dataset.layerOverflow;
-      delete el.dataset.layerOverflow;
-    });
+    unlockLayerBody();
   }
 }
 function focusIdentity(el) {
   if (!el || el === document.body) return null;
   if (el.id) return '#' + CSS.escape(el.id);
-  if (el.dataset && el.dataset.reportEdit != null) return `[data-report-edit="${CSS.escape(el.dataset.reportEdit)}"]`;
+  // v2.679 — Odak dönüşü GÖRÜNÜR satır başlığına olur: "Düzenle" artık
+  // kapalı bir "⋯" menüsünün içinde; doğrudan ona odaklanamaz.
+  if (el.dataset && el.dataset.reportEdit != null) return `[data-report-goto="${CSS.escape(el.dataset.reportEdit)}"]`;
   if (el.dataset && el.dataset.reportGoto != null) return `[data-report-goto="${CSS.escape(el.dataset.reportGoto)}"]`;
+  if (el.dataset && el.dataset.reportKey != null) return `[data-report-goto="${CSS.escape(el.dataset.reportKey)}"]`;
+  const row = el.closest ? el.closest('[data-rsec-key]') : null;
+  if (row && row.dataset.rsecKey) return `[data-report-goto="${CSS.escape(row.dataset.rsecKey)}"]`;
   return null;
 }
-function openDrawerLayer(d, opener) {
+function openDrawerLayer(d, opener, opts = {}) {
   if (!d) return;
   document.querySelectorAll('.drawer.open').forEach((other) => {
     if (other === d) return;
     other.classList.remove('open');
     other.setAttribute('aria-hidden', 'true');
   });
+  const wantBackdrop = opts.backdrop !== false;
   Object.entries(DRAWER_BACKDROP).forEach(([id, backdropId]) => {
     const b = document.getElementById(backdropId);
-    if (b) b.hidden = backdropId !== DRAWER_BACKDROP[d.id];
+    if (b) b.hidden = !wantBackdrop || backdropId !== DRAWER_BACKDROP[d.id];
   });
   activeDrawer = d;
   // Yeniden çizim düğümü değiştirebilir (rapor iskeleti): kimliği sakla.
   drawerReturnFocus = opener && opener !== document.body && !d.contains(opener) ? { el: opener, sel: focusIdentity(opener) } : null;
-  layerBodyLock();
+  if (opts.lock === false) unlockLayerBody();
+  else layerBodyLock();
   const target = d.querySelector('.drawer-close') || drawerFocusables(d)[0] || d;
   requestAnimationFrame(() => {
     try {
@@ -21027,8 +21033,8 @@ function setReportEditor(open, openerArg) {
   const opener = openerArg || document.activeElement;
   ed.classList.toggle('open', !!open);
   ed.setAttribute('aria-hidden', open ? 'false' : 'true');
-  if (b) b.hidden = !open;
-  if (open) openDrawerLayer(ed, opener);
+  if (b) b.hidden = true;
+  if (open) openDrawerLayer(ed, opener, { lock: false, backdrop: false });
   else closeDrawerLayer(ed);
   if (open) {
     const s = $('#reportSide');
@@ -21067,6 +21073,13 @@ function setReportSettings(open) {
     d.setAttribute('aria-hidden', 'true');
     if (b) b.hidden = true;
     closeDrawerLayer(d);
+    // v2.679 — Panel kapanınca yapı kilidi de kalkar (tek "Kontrol" düğmesi).
+    if (reportModePref() === 'check') {
+      try {
+        localStorage.setItem('akis.reportMode', 'edit');
+      } catch (e) {}
+      applyReportMode();
+    }
   }
 }
 function setReportMode(mode) {
@@ -21765,8 +21778,14 @@ function renderReportSectionEditor(c) {
   }
   host.innerHTML = head + statusSection + contentSection + tablesSection;
 }
-function setReportEditSection(key) {
-  const opener = document.activeElement;
+function setReportEditSection(key, openerArg) {
+  // v2.679 — Odak dönüşü için GÖRÜNÜR açıcı: tıklanan "Düzenle" kapalı menüde
+  // kalabilir; yoksa satır başlığına dönülür.
+  const active = openerArg || document.activeElement;
+  const opener =
+    active && active !== document.body && active.isConnected
+      ? active
+      : document.querySelector(`[data-report-goto="${CSS.escape(String(key || ''))}"]`) || document.activeElement;
   reportEditKey = key || null;
   reportEditorOpen = !!reportEditKey; // v2.375 — çekmece YALNIZ açık çağrıda
   const ws = $('#reportWorkspace');
@@ -22321,9 +22340,6 @@ function renderReportSections(c) {
   const canDrag = !reportOutlineState.q && reportOutlineState.cat === 'all' && !reportOutlineState.onlyOpen;
   const row = (key, { move = false, child = false } = {}) => {
     const on = reportSectionOn(c, key);
-    const mover = move
-      ? `<span class="rsec-move"><button type="button" class="rsec-mv" data-report-move="${esc(key)}" data-dir="-1" aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rsec-mv" data-report-move="${esc(key)}" data-dir="1" aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>`
-      : `<span class="rsec-move rsec-move-lock" aria-hidden="true" title="Sırası sabit">•</span>`;
     const editing = reportTitleEditKey === key;
     const free = isFreeBlockKey(key);
     const block = free ? reportBlockByKey(c, key) : null;
@@ -22343,14 +22359,27 @@ function renderReportSections(c) {
     // v2.375 — SADELEŞTİRME: normal bölümde TEK "Düzenle" (çekmece). Serbest
     // blokta satır içi düzen (✎) + sil (×) korunur. EK/G satırdan kaldırıldı;
     // taşıma sürükle-bırak + çekmecedeki "EKLER'e taşı / Gövdeye al" ile.
-    let editBtn;
-    if (free) {
-      editBtn = editing
+    // v2.679 — Satır başına TEK "⋯" menüsü: Düzenle, Yukarı/Aşağı,
+    // serbest blokta Başlığı düzenle/Sil. Böylece 28 satırda 84 düğme yerine
+    // 28 menü kalır.
+    let editBtn = '';
+    if (editing) {
+      editBtn = free
         ? `<button type="button" class="rsec-edit" data-report-title-cancel="${esc(key)}" aria-label="Vazgeç" title="Vazgeç (Esc)">×</button>`
-        : `<button type="button" class="rsec-edit" data-report-title="${esc(key)}" aria-label="Başlığı düzenle" title="Başlığı düzenle">✎</button>` +
-          `<button type="button" class="rsec-edit" data-report-block-del="${esc(key)}" aria-label="Bölümü sil" title="Bu serbest bölümü sil">×</button>`;
+        : '';
     } else {
-      editBtn = `<button type="button" class="rsec-edit rsec-edit-open" data-report-edit="${esc(key)}" aria-label="Bölümü düzenle" title="Bölümü düzenle (sağ çekmece)">Düzenle</button>`;
+      const acts = [];
+      if (move) {
+        acts.push(`<button type="button" data-report-move="${esc(key)}" data-dir="-1" title="Yukarı taşı">↑ Yukarı</button>`);
+        acts.push(`<button type="button" data-report-move="${esc(key)}" data-dir="1" title="Aşağı taşı">↓ Aşağı</button>`);
+      }
+      if (free) {
+        acts.push(`<button type="button" data-report-title="${esc(key)}" title="Başlığı düzenle">✎ Başlığı düzenle</button>`);
+        acts.push(`<button type="button" data-report-block-del="${esc(key)}" title="Bu serbest bölümü sil">× Sil</button>`);
+      } else {
+        acts.push(`<button type="button" data-report-edit="${esc(key)}" title="Bölümü düzenle (sağ çekmece)">✎ Düzenle</button>`);
+      }
+      editBtn = `<details class="rsec-more"><summary aria-label="Bölüm işlemleri" title="Bölüm işlemleri: düzenle, sırala">⋯</summary><div class="rsec-more-body">${acts.join('')}</div></details>`;
     }
     const drag = move && canDrag ? ` draggable="true" data-drag-kind="body" data-drag-key="${esc(key)}"` : '';
     const depth = reportSectionDepth(c, key);
@@ -22371,7 +22400,7 @@ function renderReportSections(c) {
     } else if (status && status.state === 'empty') {
       statusHtml = ` <span class="rsec-status is-empty" title="${esc(status.reason)}">${esc(status.label)}</span>`;
     }
-    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}>${mover}<span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}${statusHtml}</span>${editBtn}</div>`;
+    return `<div style="--depth:${depth}" data-rsec-key="${esc(key)}" class="rsec-row${child ? ' rsec-child' : ''}${on ? '' : ' is-excluded'}${reportEditKey === key ? ' is-selected' : ''}${editing ? ' is-editing' : ''}"${drag}><span class="rsec-item"><input type="checkbox" data-report-section="${esc(key)}" aria-label="${esc(reportUiLabel(c, key))}"${on ? ' checked' : ''}> ${inner}${statusHtml}</span>${editBtn}</div>`;
   };
   syncReportOutlineControls();
   // v2.377 — TEK DÜZ LİSTE: her bölüm tek listede (gövde + eke taşınanlar). Eke
@@ -22434,27 +22463,35 @@ function renderReportSections(c) {
         )
         .join('')
     : `<option value="">(kayıtlı profil yok)</option>`;
-  const profileBar =
-    `<div class="rsec-profiles"><span class="rsec-note">Profiller:</span>` +
+  // v2.679 — TEK "Düzen" menüsü: hazır düzen, profiller, arşiv, bölüm
+  // işlemleri ve belge araçları. İskeletin altındaki 12 düğme tek menüye indi.
+  const toolsBody =
+    `<div class="rsec-tools-sec"><span class="rsec-note">Hazır düzen</span>` +
+    `<button type="button" class="mini-button" data-report-dengeli="1" title="Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır.">Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</button>` +
+    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre ana bölümleri açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (${SADE_REPORT_SECTION_KEYS.length} bölüm)</button>` +
+    `</div>` +
+    `<div class="rsec-tools-sec"><span class="rsec-note">Profiller</span>` +
     `<select data-report-profile-select aria-label="Rapor profili">${profileOptions}</select>` +
     `<button type="button" class="mini-button" data-report-profile-apply="1"${profiles.length ? '' : ' disabled'}>Uygula</button>` +
     `<button type="button" class="mini-button" data-report-profile-del="1"${profiles.length ? '' : ' disabled'}>Sil</button>` +
-    `<button type="button" class="mini-button" data-report-profile-save="1" title="Bu rapor düzenini (bölümler, sıra, başlıklar, numara biçimi, tablo alanları) profil olarak kaydet. Ses/deşifre kanıtı girmez.">＋ Bu düzeni kaydet</button>` +
+    `<button type="button" class="mini-button" data-report-profile-save="1" title="Bu rapor düzenini (bölümler, sıra, başlıklar, numara biçimi, tablo alanları) profil olarak kaydet. Ses/deşifre kanıtı girmez.">＋ Kaydet</button>` +
     `<button type="button" class="mini-button" data-report-profile-export="1" title="Seçili profili JSON olarak indirir. Yalnız düzen taşınır; dava/ses/deşifre/kişi verisi YOK.">Dışa aktar</button>` +
-    `<button type="button" class="mini-button" data-report-profile-import="1" title="Bu uygulamanın dışa aktardığı profil JSON dosyasını içe alır. Yalnız düzen yüklenir.">İçe aktar</button></div>`;
-  // v2.548 — HAZIR DÜZEN: bilirkişi geri bildirimi (ana rapor yalın; teknik
-  // bölümler kapalı; soru cevapları korunur). Tek tık, geri alınabilir.
-  const sadeBar =
-    `<div class="rsec-profiles"><span class="rsec-note">Hazır düzen:</span>` +
-    `<button type="button" class="mini-button" data-report-dengeli="1" title="Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır.">Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</button>` +
-    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre ana bölümleri açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (${SADE_REPORT_SECTION_KEYS.length} bölüm)</button>` +
-    `<span class="rsec-note">Teknik bölümler kapanır; veri silinmez. Profil olarak kaydedip başka dosyada kullanabilirsiniz.</span></div>`;
+    `<button type="button" class="mini-button" data-report-profile-import="1" title="Bu uygulamanın dışa aktardığı profil JSON dosyasını içe alır. Yalnız düzen yüklenir.">İçe aktar</button>` +
+    `</div>` +
+    (archivePanel ? `<div class="rsec-tools-sec">${archivePanel}</div>` : '') +
+    `<div class="rsec-tools-sec"><span class="rsec-note">Bölümler</span>` +
+    `<button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button>` +
+    `<button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button>` +
+    `</div>` +
+    `<div class="rsec-tools-sec"><span class="rsec-note">Belge araçları</span>` +
+    `<button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button>` +
+    `<button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button>` +
+    `<button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button>` +
+    `</div>`;
   host.innerHTML =
     (groups || `<div class="rsec-empty">Eşleşen bölüm yok. Arama veya kategori filtresini temizleyin.</div>`) +
-    sadeBar +
-    archivePanel +
-    profileBar +
-    `<div class="rsec-actions"><button type="button" class="mini-button" data-report-sections-all="on">Tümünü aç</button><button type="button" class="mini-button" data-report-sections-all="off">Tümünü kapat</button><details class="rsec-tools" id="reportTools"><summary class="mini-button" title="Belge araçları: taslaklar, sade envanter, bağımsız inceleme nüshası">Belge araçları ▾</summary><div class="rsec-tools-body"><button type="button" class="mini-button" data-report-drafts="1" title="Yöntem, sınırlılık ve sonuç taslaklarını ölçülen verilerden hazırlar. Boş alanlar doldurulur; dolu alanlar onay ister.">Taslakları hazırla</button><button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button><button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button></div></details><span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler. İsterseniz bu düzeni profil olarak kaydedin.</span></div>`;
+    `<details class="rsec-tools" id="reportTools"><summary class="mini-button" title="Düzen araçları: hazır düzen, profiller, arşiv, bölüm işlemleri ve belge araçları">Düzen ▾</summary><div class="rsec-tools-body">${toolsBody}</div></details>` +
+    `<span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler.</span>`;
 }
 // v2.556 — Alt bölüm ayarları (parça aç/kapat, gösterim, başlık).
 function setReportPartOn(parent, key, on) {
@@ -26661,6 +26698,8 @@ function setReportDoc(mode) {
   // ve çıktı grubu ayrı gruplarda; ikisi de üst yazıda gizlenir.
   toggle('#reportDocActions', !isLetter);
   toggle('#reportOutputGroup', !isLetter);
+  // v2.679 — Kontrol paneli rapora aittir; üst yazıda gösterilmez.
+  toggle('#reportControlGroup', !isLetter);
   toggle('#letterToolbarActions', isLetter);
   // Her belge KENDİ sayfa ayarını yazar (üst yazı: 15 mm, başlık/alt bilgi yok).
   if (isLetter) {
@@ -26710,6 +26749,13 @@ function setLetterSettings(open, tab) {
     d.setAttribute('aria-hidden', 'true');
     if (b) b.hidden = true;
     closeDrawerLayer(d);
+    // v2.679 — Panel kapanınca yapı kilidi de kalkar (tek "Kontrol" düğmesi).
+    if (reportModePref() === 'check') {
+      try {
+        localStorage.setItem('akis.reportMode', 'edit');
+      } catch (e) {}
+      applyReportMode();
+    }
   }
 }
 
@@ -34025,16 +34071,14 @@ $('#reportSpeakerMethodToggle')?.addEventListener('change', (e) => {
 // Rapor bölümleri (v2.219) — aç/kapa; önizleme ANINDA tazelenir.
 // Karar tek kapıdan: `setReportSection` (persist + renderReport).
 // Rapor çalışma modu (v2.228): Düzenle / Kontrol. Mod UI tercihidir.
-$('#reportModes')?.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-report-mode]');
-  if (b) setReportMode(b.dataset.reportMode);
-});
+$('#reportModeBtn')?.addEventListener('click', () =>
+  setReportMode(reportModePref() === 'check' ? 'edit' : 'check')
+);
 // v2.365 — Sağ panel sekmeleri (Kontrol · Alanlar · Biçim · Ekler · Revizyon).
 $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
-$('#reportCheckChip')?.addEventListener('click', () => setReportMode('check'));
 $('#verificationSummary')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-verify-material]');
   if (!b) return;
@@ -34056,6 +34100,12 @@ $('#reportSkeletonToggle')?.addEventListener('click', () => toggleReportSkeleton
 $('#reportOutputBtn')?.addEventListener('click', () => openOutputDialog());
 $('#closeOutput')?.addEventListener('click', () => closeOutputDialog());
 // v2.368 — sağ çekmeceyi aç/kapat.
+// v2.679 — Açık satır menüsü dışarı tıklamada kapanır.
+document.addEventListener('click', (e) => {
+  document.querySelectorAll('.rsec-more[open]').forEach((d) => {
+    if (!e.target.closest('.rsec-more')) d.open = false;
+  });
+});
 $('#reportSettingsBtn')?.addEventListener('click', () => setReportSettings(true));
 $('#closeReportSettings')?.addEventListener('click', () => setReportSettings(false));
 $('#reportDrawerBackdrop')?.addEventListener('click', () => {
@@ -34437,13 +34487,16 @@ $('#reportSections')?.addEventListener(
   true
 );
 $('#reportSections')?.addEventListener('click', (e) => {
+  // v2.679 — Satır "⋯" menüsü seçimde kapanır.
+  const more = e.target.closest('.rsec-more');
+  if (more && e.target.closest('.rsec-more-body button')) more.open = false;
   // v2.622 — Belge araçları menüsü seçimde kapanır (delege: yeniden çizimde korunur).
   const tools = e.target.closest('#reportTools');
   if (tools && e.target.closest('.rsec-tools-body button')) tools.open = false;
   // v2.375 — satırdaki "Düzenle": sağ çekmeceyi AÇAR (tıklama kendiliğinden açmaz).
   const edit = e.target.closest('[data-report-edit]');
   if (edit) {
-    setReportEditSection(edit.dataset.reportEdit);
+    setReportEditSection(edit.dataset.reportEdit, edit);
     return;
   }
   // v2.366 — başlık düğmesi: bölüme git (kutucuk yalnız aç/kapa yapar).
@@ -36183,6 +36236,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.679': {
+    title: 'Rapor iskeleti sadeleşti',
+    body:
+      'Bölüm listesinde her satırda tek “⋯” menüsü var: Düzenle, Yukarı, Aşağı. İskeletin altındaki 12 ayrı araç tek “Düzen” menüsünde toplandı. “Kontrol paneli” ve “⚠ Engelleri aç” tek “Kontrol” düğmesine indi; panel kapanınca yapı kilidi kalkar. Bölüm düzenleyici artık modal değil: açıkken rapor kaydırılabilir, karartma ve kaydırma kilidi yok. Üst yazı ekranında rapora ait Kontrol düğmesi görünmez. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.678': {
     title: 'Tek çıktı yeri: “Çıktılar” penceresi',
     body:

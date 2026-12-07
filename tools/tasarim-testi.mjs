@@ -2021,8 +2021,7 @@ console.log('\n[2by] Rapor çalışma modları + önem gruplu kontrol (v2.228)')
   const html = read('index.html');
   const js = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
-  check('mod düğmeleri HTML\'de', /id="reportModes"/.test(html) && /data-report-mode="edit"/.test(html) && /data-report-mode="check"/.test(html));
-  check('kontrol özet çipi HTML\'de', /id="reportCheckChip"/.test(html));
+  check('tek kontrol düğmesi HTML\'de', /id="reportModeBtn"/.test(html) && !/id="reportModes"/.test(html) && !/id="reportCheckChip"/.test(html));
   check('mod fonksiyonları', /function setReportMode\(/.test(js) && /function applyReportMode\(/.test(js) && /function reportModePref\(/.test(js));
   check('önem haritası tek kaynak', /const READINESS_SEVERITY = \{/.test(js) && /function readinessSeverity\(/.test(js) && /function readinessSummary\(/.test(js));
   check('readiness maddesi severity taşır', /severity: readinessSeverity\(key\)/.test(js));
@@ -3169,7 +3168,7 @@ console.log('\n[2eb] Araç çubuğu sadeleşmesi + F kısayolu (v2.367)');
   check('dar ekranda çıktı satırı alt alta', /@media \(max-width: 560px\) \{[\s\S]{0,80}\.output-row \{ flex-direction: column;/.test(css));
   check('pencere kapatma düğmesi', /#closeOutput'\)\?\.addEventListener\('click', \(\) => closeOutputDialog\(\)\)/.test(app));
   check('durum ayrıntısı dar ekranda gizli', /\.report-status-detail \{ display: none; \}/.test(css));
-  check('çip sayı tekrarı yok', /chip\.textContent = s\.blocking \? '⚠ Engelleri aç' : 'Kontrolü aç'/.test(app));
+  check('kontrol çipi kaldırıldı', !/reportCheckChip/.test(app) && !/reportCheckChip/.test(html));
   check('sayfa sayısı yaklaşık', /≈\$\{pages\} sayfa/.test(app));
   check('F rapor tam ekran', /setReportFull\(!document\.body\.classList\.contains\('report-full'\)\)/.test(app));
   check('iskelet grid izi daraltıldı', /\.report-skeleton \.report-sections,[\s\S]{0,80}grid-template-columns: minmax\(0, 1fr\)/.test(css));

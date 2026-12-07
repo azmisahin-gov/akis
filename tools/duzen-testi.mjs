@@ -152,10 +152,9 @@ for (const id of [
   'reportDocs',
   'reportOutlineBtn',
   'reportSettingsBtn',
-  'reportModes',
+  'reportModeBtn',
   'reportStatus',
   'reportDueChip',
-  'reportCheckChip',
   'reportOutputBtn'
 ]) {
   check(`rapor düğmesi grupta: ${id}`, reportToolbarBlock.includes(`id="${id}"`));

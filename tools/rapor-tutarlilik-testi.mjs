@@ -23,7 +23,10 @@ const els = new Map();
 function makeEl(sel) {
   return {
     sel, value: '', textContent: '', innerHTML: '', hidden: false, disabled: false,
-    dataset: {}, style: {},
+    dataset: {}, style: {}, attrs: {},
+    setAttribute(k, v) { this.attrs[k] = String(v); },
+    getAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null; },
+    removeAttribute(k) { delete this.attrs[k]; },
     classList: { add: noop, remove: noop, toggle: noop, contains: () => false },
     addEventListener: noop, removeEventListener: noop,
     querySelector: () => null, querySelectorAll: () => [], closest: () => null,

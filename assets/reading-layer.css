@@ -3524,10 +3524,11 @@ input::placeholder, textarea::placeholder {
   flex-direction: column; gap: 4px;
 }
 .rsec-tools[open] > .rsec-tools-body { display: flex; }
+.rsec-tools-body { max-height: min(72vh, 560px); overflow-y: auto; }
 .rsec-tools-body .mini-button { width: 100%; justify-content: flex-start; text-align: left; }
 #reportWorkspace[data-mode="check"] #reportSections .rsec-row,
 #reportWorkspace[data-mode="check"] #reportSections .rsec-actions,
-#reportWorkspace[data-mode="check"] #reportSections .rsec-profiles,
+#reportWorkspace[data-mode="check"] #reportSections .rsec-tools,
 #reportWorkspace[data-mode="check"] #reportSections .rsec-archive { opacity: .62; }
 #reportWorkspace[data-mode="check"] #reportSections .rsec-row { cursor: not-allowed; }
 /* v2.623 — BELGE YAPISI diyaloğu: Üst yazı → EK-1 → EK-2… ağacı. */
@@ -3574,25 +3575,35 @@ input::placeholder, textarea::placeholder {
 .rsec-chip { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-2xs); padding: 2px 6px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-3); }
 .rsec-chip.is-on { color: var(--ink); border-color: var(--ink-3); }
 .rsec-chip.is-locked { opacity: 0.7; }
-.rsec-move {
-  display: inline-flex;
-  flex-direction: column;
-  flex: 0 0 auto;
-  width: 16px;
-}
-.rsec-mv {
+/* v2.679 — Satır işlemleri tek "⋯" menüsünde; iskelet içinde açılır. */
+.rsec-more { flex: 0 0 auto; }
+.rsec-more > summary {
+  list-style: none;
+  cursor: pointer;
   border: 0;
   background: transparent;
   color: var(--ink-3);
-  font-size: var(--fs-2xs);
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-size: var(--fs-xs);
   line-height: 1;
-  padding: 1px 0;
+}
+.rsec-more > summary::-webkit-details-marker { display: none; }
+.rsec-more > summary:hover { background: var(--surface-3); color: var(--ink); }
+.rsec-more-body { display: none; flex-direction: column; gap: 2px; padding: 2px 0 4px 18px; }
+.rsec-more[open] > .rsec-more-body { display: flex; }
+.rsec-more-body button {
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  padding: 4px 6px;
   border-radius: 3px;
   cursor: pointer;
+  white-space: nowrap;
 }
-.rsec-mv:hover { background: var(--surface-3); color: var(--ink); }
-.rsec-mv:focus-visible { outline: none; box-shadow: var(--focus-ring); }
-.rsec-move-lock { color: var(--line); text-align: center; }
+.rsec-more-body button:hover { background: var(--surface-3); color: var(--ink); }
 .report-skeleton .rsec-item {
   flex: 1 1 auto;
   flex-wrap: wrap;
@@ -4306,8 +4317,11 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 
 /* v2.288 — Kullanıcı rapor profilleri: seç + uygula/sil + kaydet.
    Sığmayan öğe sarar; kırpma yok. */
-.rsec-profiles { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 6px 0 2px; }
-.rsec-profiles select { height: 24px; max-width: 150px; font-size: var(--fs-2xs); padding: 0 4px; }
+.rsec-tools-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+.rsec-tools-sec:last-child { border-bottom: 0; }
+.rsec-tools-sec .rsec-note { flex: 0 0 100%; margin: 0 0 2px; font-weight: 700; }
+.rsec-tools-sec .mini-button { width: auto; }
+.rsec-tools-sec select { height: 24px; max-width: 160px; font-size: var(--fs-2xs); padding: 0 4px; }
 
 /* v2.289 — "veri yok" rozeti: bölüm açık ama rapora giremiyor; nedeni title'da.
    Renk tek başına anlam vermez: metin de taşır. */

@@ -434,8 +434,8 @@ async function run() {
     await shot('06d-mukerrer-tablo');
     // v2.618 — Tek durum rozeti + güvenli toplu aç/kapat.
     check('rapor durum sayacı açık/kapalı', /açık · \d+ kapalı/.test(await txt('#reportSkeletonCount')));
-    check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await txt('[data-report-sade]')));
-    check('Kontrol düğmesi paneli der', /Kontrol paneli/.test(await txt('[data-report-mode="check"]')));
+    check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await ev("document.querySelector('[data-report-sade]')?.textContent || ''")));
+    check('Kontrol düğmesi var', /Kontrol/.test(await txt('#reportModeBtn')));
     check('bölüm durum rozeti var', await ev("document.querySelectorAll('#reportSections .rsec-status').length > 0"));
     // v2.628 — Sabit iskelet KENDİ İÇİNDE kayar; 28 bölümün tamamı erişilir.
     const sk = await ev(`(() => {
@@ -604,9 +604,17 @@ async function run() {
     check('rapor: görünüm anahtarı geri gelir', await ev("document.querySelector('.report-view-toggle')?.hidden === false"));
     await click('#reportZoomReset');
     check('zoom sıfırlandı (ortak tercih)', (await txt('#reportZoomLabel')).trim() === '100%');
+    // v2.679 — Satır başına tek "⋯" menüsü; eski ↑/↓/Düzenle düğmeleri yok.
+    check('bölüm satırı ⋯ menüsü taşır', await ev("document.querySelectorAll('#reportSections .rsec-more').length >= 20 && !document.querySelector('#reportSections .rsec-mv')"));
+    check('tek kontrol düğmesi', await ev("!!document.querySelector('#reportModeBtn') && !document.querySelector('#reportModes') && !document.querySelector('#reportCheckChip')"));
     // v2.621 — Bölüm düzenleyici: Durum / İçerik / Tablolar.
     await click('#reportSections [data-report-edit]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bölüm düzenleyici açılsın');
+    // v2.679 — Düzenleyici MODAL DEĞİL: rapor kaydırılabilir kalır.
+    check(
+      'bölüm düzenleyici modal değil',
+      await ev("document.querySelector('#reportDrawerBackdrop')?.hidden === true && getComputedStyle(document.querySelector('#view-report')).overflowY === 'auto'")
+    );
     const rseSections = await ev("Array.from(document.querySelectorAll('#reportSectionEditorFields .rse-section > summary')).map(e=>e.textContent.trim()).join('|')");
     check('bölüm düzenleyici bölümleri', /Durum/.test(rseSections) && /İçerik/.test(rseSections), rseSections);
     check('bölüm durum satırı', await ev("!!document.querySelector('#reportSectionEditorFields .rse-status-line')"));
@@ -616,16 +624,16 @@ async function run() {
     // v2.622 — Belge araçları menüsü + kontrol modu kilidi.
     check('belge araçları menüsü var', await ev("!!document.querySelector('#reportTools')"));
     await click('#reportTools > summary');
-    check('belge araçları üç eylem', await ev("document.querySelectorAll('#reportTools .rsec-tools-body button').length === 3"));
+    check('belge araçları üç eylem', await ev("!!document.querySelector('#reportTools [data-report-drafts]') && !!document.querySelector('#reportTools [data-report-sade-inv]') && !!document.querySelector('#reportTools [data-report-review-copy]')"));
     await ev("document.querySelector('#reportTools').open = false; true");
-    await click('[data-report-mode="check"]');
+    await click('#reportModeBtn');
     check('kontrol modu açılır', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'check'"));
     check('kontrol modu notu görünür', await ev("document.querySelector('#reportModeNote')?.hidden === false"));
     const cbBefore = await ev("document.querySelector('#reportSections input[data-report-section]')?.checked");
     await click('#reportSections input[data-report-section]');
     const cbAfter = await ev("document.querySelector('#reportSections input[data-report-section]')?.checked");
     check('kontrol modunda yapı kilitli', cbBefore === cbAfter, `${cbBefore} → ${cbAfter}`);
-    await click('[data-report-mode="edit"]');
+    await click('#reportModeBtn');
     check('düzenleme moduna dönülür', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'edit'"));
     check('kontrol modu notu gizlenir', await ev("document.querySelector('#reportModeNote')?.hidden === true"));
     // v2.623 — Belge yapısı: Üst yazı → EK-1 → EK-2…
