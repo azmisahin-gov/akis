@@ -1,10 +1,11 @@
 # Kalan İşler — v2.673 sonrası
 
-> **Durum:** Canlı sürüm **v2.676**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.677**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.677:** Rapor ekranı teslim çıktısı netleşti — Rapor UDF (EK-1) + Üst yazı UDF birincil; DOCX yardımcı; tam rapor teslim dosyası değil.
 - **v2.676:** Kapak sırası panelden gelir; merci/başlık dahil tüm alanlar üç çıktıda aynı sırada. Künye görünümünde tablo/bilirkişi sırası da panelden.
 - **v2.675:** UDF görselleri UYAP 5.4.20 yapısına çekildi (U+00B8 yer tutucu, gövde Alignment yok, hücre `<space>`); rapor metni değişmedi.
 - **v2.674:** Hazırlık satırları doğru bölüme gider — konuşmacısız / anlamlı metin yok / anlaşılmadı / seviye / 0 bayt; 0 bayt yanlış pozitifi düzeltildi; rapor metni değişmedi.

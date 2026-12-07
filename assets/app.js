@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.676';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.676';
-import { HELP_HTML } from './help-content.js?v=2.676';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.676';
-import { COMMANDS, commandById } from './commands.js?v=2.676';
-import { createStorage } from './storage/index.js?v=2.676';
-import { createPlatform } from './platform/index.js?v=2.676';
-import { iconSvg } from './icons.js?v=2.676';
+} from './schema.js?v=2.677';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.677';
+import { HELP_HTML } from './help-content.js?v=2.677';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.677';
+import { COMMANDS, commandById } from './commands.js?v=2.677';
+import { createStorage } from './storage/index.js?v=2.677';
+import { createPlatform } from './platform/index.js?v=2.677';
+import { iconSvg } from './icons.js?v=2.677';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.676';
+const APP_VERSION = '2.677';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3137,7 +3137,7 @@ function exportGateInfo(c) {
 }
 function updateExportGate(c) {
   const info = exportGateInfo(c);
-  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2']) {
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2', '#letterUdfQuickBtn']) {
     const b = $(sel);
     if (!b) continue;
     if (b.dataset.gateTitle == null) b.dataset.gateTitle = b.title || '';
@@ -33635,6 +33635,19 @@ async function confirmLetterOnlyDownload() {
       makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
     })
   );
+  // v2.677 — Rapor ekranındaki "Üst yazı UDF": UYAP'a yüklenecek üst yazıyı
+  // hazır değilse önce üst yazı sekmesine götürür; hazırsa doğrudan indirir.
+  $('#letterUdfQuickBtn')?.addEventListener('click', async () => {
+    const c = currentCase();
+    const lm = letterModel(c);
+    if (!lm.ready) {
+      setReportDoc('letter');
+      showToast(`Üst yazı hazır değil: ${letterMissingRows(lm).map((r) => r.label).join(', ')} eksik.`, true);
+      return;
+    }
+    if (!(await confirmLetterOnlyDownload())) return;
+    makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
+  });
   ['#letterDocxBtn', '#letterDocxBtn2'].forEach((sel) =>
     $(sel)?.addEventListener('click', async () => {
       if (!(await confirmLetterOnlyDownload())) return;
@@ -36174,6 +36187,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.677': {
+    title: 'Teslim çıktısı netleşti',
+    body:
+      'Rapor ekranında birincil iki düğme var: “Rapor UDF (EK-1)” ve “Üst yazı UDF”. UYAP’a UDF yüklenir; üst yazı ayrı belgedir, rapor onun EK-1’idir. Diğer çıktılar “Diğer çıktılar” menüsündedir: tek dosya (üst yazı + rapor), yardımcı kopyalar (Word/PDF), arşiv (tam rapor) ve belge seti (ZIP + UYAP alındısı). DOCX yalnız yardımcı kopyadır; tam rapor teslim dosyası değildir. Üst yazı hazır değilse “Üst yazı UDF” önce üst yazı sekmesine götürür ve eksik alanları söyler. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.676': {
     title: 'Kapak sırası panelden gelir',
     body:

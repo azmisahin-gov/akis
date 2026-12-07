@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.676.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.677.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.677 — Teslim çıktısı netleşti
+
+**KULLANICI NE GÖRECEK:**
+- Rapor ekranındaki çıktı düğmeleri sadeleşti. Birincil iki düğme:
+  - **Rapor UDF (EK-1)** — UYAP’a yüklenecek rapor dosyası.
+  - **Üst yazı UDF** — UYAP’a yüklenecek üst yazı (rapor onun EK-1’idir).
+- Diğer tüm çıktılar **“Diğer çıktılar ▾”** menüsünde ve kapsamları yazılı:
+  - **Tek dosya:** “Üst yazı + rapor (UDF)” — yalnız UYAP tek dosya istiyorsa.
+  - **Yardımcı kopyalar:** Rapor Word (.docx), PDF / Yazdır. **DOCX UYAP’a yüklenmez.**
+  - **Arşiv:** Tam rapor (UDF/DOCX) — kapalı/arşiv bölümleri de içerir; **teslim dosyası değildir.**
+  - **Belge seti:** Belgeler / Teslim (ZIP + UYAP alındısı), Metinler, Tam ekran.
+- Menünün başında tek cümlelik açıklama: **“UYAP’a UDF yüklenir. Üst yazı ayrı belgedir; rapor onun EK-1’idir. DOCX yalnız yardımcı kopyadır.”**
+- **Üst yazı UDF** düğmesi üst yazı hazır değilse önce üst yazı sekmesine götürür ve eksik alanları söyler.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.676 — Kapak sırası panelden gelir
 

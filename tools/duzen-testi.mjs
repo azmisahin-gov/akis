@@ -163,6 +163,11 @@ for (const id of [
 }
 check('belge eylemleri ayrı kapta', html.includes('id="reportDocActions"'));
 check('çıktı grubu ayrı kapta', html.includes('id="reportOutputGroup"'));
+// v2.677 — Teslim çıktısı netleşti: rapor EK-1 + üst yazı ayrı UDF.
+check('birincil çıktı rapor EK-1 der', /id="downloadUdfBtn"[^>]*>[^<]*EK-1/.test(reportToolbarBlock));
+check('üst yazı UDF düğmesi çıktı grubunda', /id="letterUdfQuickBtn"/.test(reportToolbarBlock));
+check('çıktı menüsü UYAP açıklaması taşır', /UYAP'a UDF yüklenir/.test(reportToolbarBlock));
+check('DOCX yardımcı kopya olarak yazılı', /DOCX yalnız yardımcı kopyadır/.test(reportToolbarBlock));
 check(
   'üst yazıda belge/çıktı grupları gizlenir',
   /toggle\('#reportDocActions', !isLetter\)/.test(app) && /toggle\('#reportOutputGroup', !isLetter\)/.test(app)
