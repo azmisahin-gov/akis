@@ -38,6 +38,7 @@
 > 7. **v2.648 İkinci kapak görünümü** — künye benzeri alternatif stil; varsayılan mevcut.
 > 8. **v2.649 Bölüm altı esneklik denetimi** — aç/kapat eksik kalan alanlar.
 > 9. **v2.650 Tablo/sütun tam özelleştirme** — kullanıcı tanımlı genişlik, sürükle-bırak sıra, profil.
+> 10. **Görsel/video/belge delilleri (ARAŞTIRMA)** — 56.12 raporunda görsel/video karesi/belge görseli kullanımı; çalışma ortamı görüntüleyici; ayrı ek; mevzuat/Bakanlık araştırması. Ayrıntı: [`GORSEL_VIDEO_DELIL_NOTU.md`](GORSEL_VIDEO_DELIL_NOTU.md). **Durum: düşünce notu; kod yok.**
 
 ## 0. Öncelik sırası (kullanıcı kararı)
 
