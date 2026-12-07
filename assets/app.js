@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.673';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.673';
-import { HELP_HTML } from './help-content.js?v=2.673';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.673';
-import { COMMANDS, commandById } from './commands.js?v=2.673';
-import { createStorage } from './storage/index.js?v=2.673';
-import { createPlatform } from './platform/index.js?v=2.673';
-import { iconSvg } from './icons.js?v=2.673';
+} from './schema.js?v=2.674';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.674';
+import { HELP_HTML } from './help-content.js?v=2.674';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.674';
+import { COMMANDS, commandById } from './commands.js?v=2.674';
+import { createStorage } from './storage/index.js?v=2.674';
+import { createPlatform } from './platform/index.js?v=2.674';
+import { iconSvg } from './icons.js?v=2.674';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.673';
+const APP_VERSION = '2.674';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -10817,6 +10817,10 @@ const SEG_FILTERS = [
   ['inaudible', REVIEW_LABEL.inaudible],
   ['relisten', REVIEW_LABEL.relisten],
   ['quick', 'Hızlı onaya uygun', 'Gözlemlenebilir işaretlere göre hızlı onaya uygun; onay yine dinlemeyle verilir.'],
+  // v2.674 — Hazırlık satırları bu filtreleri kullanır: satır sayısı ile
+  // listede görünen bölüm sayısı aynı kaynaktan gelir.
+  ['noSpeaker', 'Konuşmacı atanmamış', 'Konuşmacı alanı boş veya “Belirtilmedi”. Raporda konuşmacı sütunu boş kalır.'],
+  ['blank', 'Anlamlı metin yok', 'Onaylı bölümde metin boş, çöp veya dolgu. Dinleyip düzeltin ya da “Anlaşılmadı” işaretleyin.'],
   // Aşağıdakiler KOŞULLU: yalnız sayı > 0 iken çip çizilir (v2.146/v2.240).
   ['machine', REVIEW_LABEL.machine, 'Makine çözümledi — bilirkişi onayı YOK. Dinleyip onaylayın.'],
   ['ambiguous', REVIEW_LABEL.ambiguous, 'İki okuma var; birini seçip onaylayın.'],
@@ -10835,6 +10839,8 @@ const SEG_FILTERS = [
 // dinamik eklemenin görünür sırayla aynı olması için SEG_FILTERS sonundaki
 // sırayla eşleşir.
 const CONDITIONAL_FILTERS = new Set([
+  'noSpeaker',
+  'blank',
   'machine',
   'ambiguous',
   'merge',
@@ -11219,9 +11225,21 @@ function segmentIsLong(s) {
   if (a == null || b == null) return false;
   return segmentLengthInfo(b - a).level === 'long';
 }
+// v2.674 — TEK ÖLÇÜT: hazırlık satırı, liste filtresi ve sayaç aynı
+// fonksiyonları kullanır. Raporda konuşmacı hücresi `s.speaker` alanından
+// yazıldığı için ölçüt de bu alandır (kod çözümü değil).
+function segSpeakerMissing(s) {
+  const name = String((s && s.speaker) || '').trim();
+  return !name || name === 'Belirtilmedi';
+}
+function segBlankApproved(s) {
+  return segReview(s) === 'approved' && isHallucination(s && s.text);
+}
 function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet) {
   const r = segReview(s);
   if (filter === 'all') return true;
+  if (filter === 'noSpeaker') return segSpeakerMissing(s);
+  if (filter === 'blank') return segBlankApproved(s);
   if (filter === 'pending') return !isReviewed(s);
   if (filter === 'quick') return !isReviewed(s) && segQuickCheck(s, prev).ok;
   if (filter === 'time') return !!(issueSet && issueSet.has(idx));
@@ -11247,6 +11265,8 @@ function segCounts(m) {
     relisten: 0,
     ambiguous: 0,
     machine: 0,
+    noSpeaker: 0,
+    blank: 0,
     time: 0,
     merge: 0,
     long: 0,
@@ -11267,6 +11287,8 @@ function segCounts(m) {
     else if (r === 'ambiguous') c.ambiguous++;
     else if (r === 'machine') c.machine++;
     if (!isReviewed(s)) c.pending++;
+    if (segSpeakerMissing(s)) c.noSpeaker++;
+    if (segBlankApproved(s)) c.blank++;
     if (segmentHasObs(s, 'overlap')) c.overlap++;
     if (segmentHasObs(s, 'inaudible')) c.inaudibleObs++;
     if (segmentHasObs(s, 'notAudible')) c.notAudible++;
@@ -19624,6 +19646,37 @@ function recordMetaText(m) {
 function materialEmptyFile(m) {
   return matSize(m) === 0;
 }
+function materialLevelsMissing(m) {
+  return !(m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA);
+}
+// v2.674 — "0 bayt" yalnız GERÇEK boş dosyadır: etkin boyut 0 ve boyut alanı
+// kayıtlı. Alan hiç yoksa boyut bilinmiyordur; 0 bayt denmez (uydurma yok).
+// Eski ölçüt `sizeBytes === 0` idi; `size` dolu, `sizeBytes` boş kayıtları
+// yanlışlıkla "0 bayt" sayıyordu (demo dosyasında ölçüldü).
+function materialZeroBytes(m) {
+  if (!m) return false;
+  const has = (v) => v !== undefined && v !== null && v !== '';
+  if (!has(m.size) && !has(m.sizeBytes)) return false;
+  return matSize(m) === 0;
+}
+// v2.674 — Hazırlık satırındaki sayı DOSYA genelindedir; bu yüzden filtre tüm
+// kayıtlara yazılır. Mükerrer kayıt inceleme dışıdır; ona yazılmaz.
+function applyReadinessFilter(c, filter) {
+  if (!c || !filter) return 0;
+  let n = 0;
+  for (const m of c.materials || []) {
+    if (!m || m.duplicateOf) continue;
+    m.uiFilter = filter;
+    n++;
+  }
+  return n;
+}
+function firstMaterialMissingLevels(c) {
+  return ((c && c.materials) || []).find((m) => m && !m.duplicateOf && materialLevelsMissing(m)) || null;
+}
+function firstEmptyFileMaterial(c) {
+  return ((c && c.materials) || []).find((m) => m && !m.duplicateOf && materialZeroBytes(m)) || null;
+}
 // v2.482 — 0 bayt/okunamayan kayıt, bulgularda tam kayıt bölümü açmaz.
 // Kayıt envanterde ve sınırlılıklarda görünür; burada tek satır neden yazar.
 function unanalyzedRows(c) {
@@ -20153,21 +20206,21 @@ function reportReadiness(c) {
     '“Anlaşılmadı” işaretli bölüm',
     inaudible,
     'audio',
-    'Bu bölümler için metin iddia edilmemelidir; raporda anlaşılmadı olarak yazılır.'
+    'Bu bölümler için metin iddia edilmemelidir; raporda anlaşılmadı olarak yazılır.',
+    'inaudible'
   );
-  const noSpk = segs.filter((s) => !txt(s.speaker) || txt(s.speaker) === 'Belirtilmedi').length;
-  add('speaker', 'Konuşmacı atanmamış bölüm', noSpk, 'audio', 'Raporda konuşmacı sütunu boş kalır.');
+  const noSpk = segs.filter(segSpeakerMissing).length;
+  add('speaker', 'Konuşmacı atanmamış bölüm', noSpk, 'audio', 'Raporda konuşmacı sütunu boş kalır.', 'noSpeaker');
   // v2.473 — onaylanmış ama metni boş/dolgu ya da tekrarlı bölüm, "onaylı"
   // görünüp rapora anlamsız metin taşıyordu. Bekleyen bölüm zaten "pending"
   // maddesinde sayılır; burada yalnız onaylılar denetlenir (çift sayım yok).
-  const blankText = segs.filter((s) => segReview(s) === 'approved' && isHallucination(s.text)).length;
+  const blankText = segs.filter(segBlankApproved).length;
   add(
     'blankText',
     'Onaylı ama anlamlı metni olmayan bölüm',
     blankText,
     'audio',
     'Dolgu/boş metin onaylanmış; rapora anlamsız satır girer. Dinleyip düzeltin veya “anlaşılmadı” işaretleyin.',
-    '',
     'blank'
   );
   const repetition = segs.filter((s) => segReview(s) === 'approved' && segmentRepetitionFlag(s)).length;
@@ -20410,15 +20463,15 @@ function reportReadiness(c) {
     'audio',
     'Köken tablosunda "—" görünür.'
   );
-  const levelsMissing = materials.filter(
-    (m) => !(m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA)
-  ).length;
+  const levelsMissing = materials.filter(materialLevelsMissing).length;
   add(
     'levels',
     'Seviye ölçümü yapılmadı',
     levelsMissing,
     'audio',
-    'Seviye/kırpılma tablosu boş kalır; otomatik ölçüm kapalıysa "Tüm ölçümleri yap" ile ölçün.'
+    'Seviye/kırpılma tablosu boş kalır; otomatik ölçüm kapalıysa "Tüm ölçümleri yap" ile ölçün.',
+    '',
+    'levels'
   );
   const embRows = embeddedRows(c).length;
   add(
@@ -20444,9 +20497,11 @@ function reportReadiness(c) {
   add(
     'emptyFiles',
     '0 bayt (boş/bozuk) kayıt',
-    materials.filter((m) => m && (m.size === 0 || m.sizeBytes === 0)).length,
+    materials.filter(materialZeroBytes).length,
     'audio',
-    'Bu kayıt çözümlenemez; bulgularda hata olarak görünür.'
+    'Bu kayıt çözümlenemez; bulgularda hata olarak görünür.',
+    '',
+    'emptyFile'
   );
   const uy0 = (c && c.uyapReceipt) || {};
   add(
@@ -20488,6 +20543,12 @@ function readinessRoute(target, action) {
     return { view: 'case', focus };
   }
   if (t === 'questions') return { view: 'audio', qtab: 'questions' };
+  if (t === 'audio') {
+    // v2.674 — Kayıt düzeyi maddeler bölüm filtresi değil KAYIT seçimi ister.
+    if (a === 'levels') return { view: 'audio', materialPick: 'levels' };
+    if (a === 'emptyFile') return { view: 'audio', materialPick: 'emptyFile' };
+    return { view: 'audio' };
+  }
   if (t === 'report') {
     if (a === 'techEnv')
       return {
@@ -20512,10 +20573,23 @@ function applyReadinessRoute(route, filter) {
   const primary = primaryMaterialFor(currentCase(), cur && cur.id);
   if (primary && (!cur || primary.id !== cur.id)) setActiveMaterial(primary.id);
   if (filter) {
-    const m = activeMaterial();
+    if (applyReadinessFilter(currentCase(), filter)) persist();
+  }
+  if (route.materialPick) {
+    const c = currentCase();
+    const m = route.materialPick === 'levels' ? firstMaterialMissingLevels(c) : firstEmptyFileMaterial(c);
     if (m) {
-      m.uiFilter = filter;
-      persist();
+      setActiveMaterial(m.id);
+      // Ölçüm düğmesi "Dinle" sekmesindedir; sekme açılmadan odak görünmez.
+      if (route.materialPick === 'levels' && m.uiTab !== 'listen') {
+        m.uiTab = 'listen';
+        persist();
+      }
+      route.focus =
+        route.materialPick === 'levels'
+          ? `[data-measure-all="${m.id}"]`
+          : `[data-material-row="${m.id}"]`;
+      route.focusAfterRender = true;
     }
   }
   switchView(route.view);
@@ -20534,7 +20608,7 @@ function applyReadinessRoute(route, filter) {
   }
   if (route.editSection) setReportEditSection(route.editSection);
   if (route.deliveryDialog) openDeliveryDialog();
-  if (route.focus) {
+  if (route.focus && !route.focusAfterRender) {
     if (route.view === 'case') focusCaseField(route.focus);
     else {
       const el = document.querySelector(route.focus);
@@ -33718,13 +33792,6 @@ if (readyBox)
         showToast('Gömülü bilgiler rapora dahil edildi (dosya etiketi).');
       }
     }
-    if (filter) {
-      const m = activeMaterial();
-      if (m) {
-        m.uiFilter = filter;
-        persist();
-      }
-    }
     const route = readinessRoute(target, action);
     applyReadinessRoute(route, filter);
     if (route.view === 'audio') {
@@ -33753,6 +33820,18 @@ if (readyBox)
                   if (panel && panel.scrollIntoView) panel.scrollIntoView({ block: 'nearest' });
                 })
                 .catch(() => {});
+            }
+          }
+          // v2.674 — Kayıt düzeyi madde (seviye/0 bayt): seçilen kaydın ilgili
+          // denetimine odaklan. Liste çizildikten sonra çalışır.
+          if (route.focusAfterRender && route.focus) {
+            const el = document.querySelector(route.focus);
+            if (el && typeof el.focus === 'function') {
+              try {
+                el.focus({ preventScroll: true });
+              } catch (err) {
+                el.focus();
+              }
             }
           }
         })
@@ -35999,6 +36078,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.674': {
+    title: 'Rapor hazırlığı satırları doğru bölümleri gösterir',
+    body:
+      'Rapor → Kontrol panelindeki hazırlık satırlarında “git ›” artık ilgili bölümleri filtreler. “Konuşmacı atanmamış” satırı yalnız konuşmacısı boş bölümleri, “Onaylı ama anlamlı metni olmayan” satırı yalnız boş/dolgu metinli onaylı bölümleri gösterir; listede aynı adlı çipler çıkar ve sayaçla görünen bölüm sayısı aynı kaynaktan gelir. “Anlaşılmadı” satırı anlaşılmadı filtresini açar. “Seviye ölçümü yapılmadı” satırı ölçümü eksik kaydı seçip “Tüm ölçümleri yap” düğmesine odaklanır; “0 bayt” satırı boş kaydı seçer. “0 bayt” sayımı düzeltildi: boyutu dolu kayıt artık yanlışlıkla boş sayılmaz. Rapor metni, bölüm sırası ve üç çıktı değişmez.'
+  },
   '2.673': {
     title: 'Kapak/künye ortak alanlar, hizalama ve mükerrer sadeleşmesi',
     body:

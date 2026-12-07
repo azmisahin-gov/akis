@@ -1,10 +1,11 @@
 # Kalan İşler — v2.673 sonrası
 
-> **Durum:** Canlı sürüm **v2.673**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.674**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.674:** Hazırlık satırları doğru bölüme gider — konuşmacısız / anlamlı metin yok / anlaşılmadı / seviye / 0 bayt; 0 bayt yanlış pozitifi düzeltildi; rapor metni değişmedi.
 - **v2.668–v2.670:** Görsel bağlam — delil paketinden resim, video karesi, kaynak/
   zaman/SHA-256, isteğe bağlı rapor bölümü, iki sütunlu çalışma alanı, görsel
   boyutu ve künye alanları.
@@ -19,7 +20,7 @@
 | Öncelik | İş | Durum | Not |
 |---|---|---|---|
 | **P0** | **Gerçek cihaz doğrulaması** | Yapılmadı | iPhone/Android PWA, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu. Resmî sıradaki aday. |
-| **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.674. |
+| **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. |
 | **P1** | **Bulgular ayarları** | Bekletiliyor | Kullanıcı isteğiyle durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıkları, alt parça sırası. |
 | **P1** | **Hazır düzen sadeleştirmesi** | Karar bekliyor | Tek “Hazır düzen” listesi + Uygula + “Varsayılana dön” + “Dengeli/Özel” durum etiketi. Karar: 3+1 düzen mi, yalnız Dengeli+Tam mı? |
@@ -83,7 +84,7 @@
 ## 5. Önerilen sıra (kullanıcı onayına tabi)
 
 1. Bilirkişi doğrulaması: kapak/künye, mükerrer tablosu, delil görselleri.
-2. **Belge sayfası görüntüsü** (PDF/Word/Excel) — v2.674 adayı.
+2. **Belge sayfası görüntüsü** (PDF/Word/Excel) — v2.675 adayı.
 3. **EK-N + gerçek UYAP/print** doğrulaması.
 4. **Gerçek cihaz** doğrulaması.
 5. **Bulgular ayarları**.

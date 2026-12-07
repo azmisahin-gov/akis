@@ -95,6 +95,7 @@ const EXPOSE = [
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
+  'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial', 'applyReadinessFilter',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
@@ -3455,6 +3456,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
   eq('aktif çip işaretli', /filter-chip[^"]*on[^"]*" data-seg-filter="merge"/.test(chipHtml), true);
   eq('koşullu filtre kümesi', [...T.CONDITIONAL_FILTERS].sort(), [
     'ambiguous',
+    'blank',
     'distance',
     'distortion',
     'env',
@@ -3463,6 +3465,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
     'long',
     'machine',
     'merge',
+    'noSpeaker',
     'notAudible',
     'overlap',
     'time'
@@ -11507,6 +11510,102 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('kısa taslak düğmesi var', /data-rse-brief/.test(js), true);
   eq('kısa taslak etiketi var', /Kısa taslak<\/button>/.test(js), true);
+}
+// [269] v2.674 — HAZIRLIK SATIRI = LİSTE FİLTRESİ. "git ›" satırı doğru
+// bölümleri göstermeli; sayı ile filtre sayacı AYNI kaynaktan gelmeli.
+{
+  console.log('\n[269] Hazırlık satırları doğru bölümleri gösterir (v2.674)');
+  const sha = 'a'.repeat(64);
+  const seg = (o) =>
+    Object.assign({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'merhaba', review: 'approved', speaker: 'Tanık' }, o);
+  const mat = (o) =>
+    Object.assign(
+      {
+        id: 'm1', name: 'a.wav', duration: 10, size: 1000, sha256: sha,
+        levels: { ok: true, schema: T.LEVELS_SCHEMA, at: '2026-01-01T00:00:00Z' },
+        origin: { mediumType: 'usb', deliveredBy: 'X', deliveredAt: '2026-01-01' },
+        speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }],
+        segments: [seg()], log: []
+      },
+      o
+    );
+  const base = (o) =>
+    Object.assign(
+      {
+        id: 'c1', fileNo: '2026/1', court: 'Ankara 1. Asliye Hukuk Mahkemesi',
+        expertName: 'A. Bilirkişi', subject: 'İnceleme konusu.',
+        examinationSubject: 'Teknik inceleme konusu.', assignmentScope: 'Kapsam.',
+        limitationsText: 'Sınırlılık.', reportDate: '2026-01-02', registryNo: '12345',
+        expertField: '56.12', questions: [{ id: 'q1', question: 'Ne oldu?', answer: 'x' }],
+        conclusionText: 'Kanaat.', methodText: 'Yöntem.',
+        report: { tech: { workstation: 'PC' } },
+        uyapReceipt: { at: '2026-01-01T10:00', portalNo: 'P-1' },
+        materials: [mat()]
+      },
+      o
+    );
+  const item = (r, k) => r.items.find((x) => x.key === k);
+
+  // Konuşmacı: satır sayısı = filtre sayacı = seçilen bölümler.
+  const noSpk = base({
+    materials: [mat({ segments: [seg({ speaker: '' }), seg({ id: 's2', speaker: 'Belirtilmedi' }), seg({ id: 's3' })] })]
+  });
+  const spkItem = item(T.reportReadiness(noSpk), 'speaker');
+  eq('konuşmacısız satırı var', !!spkItem, true);
+  eq('konuşmacısız satırı filtre taşır', spkItem && spkItem.filter, 'noSpeaker');
+  eq('konuşmacısız satırı eylem taşımaz', spkItem && spkItem.action, '');
+  eq('konuşmacısız sayısı 2', spkItem && spkItem.count, 2);
+  eq('konuşmacısız filtre sayacı aynı', T.segCounts(noSpk.materials[0]).noSpeaker, 2);
+  eq('filtre boş konuşmacıyı seçer', T.segMatchesFilter(noSpk.materials[0].segments[0], 'noSpeaker'), true);
+  eq('filtre “Belirtilmedi”yi seçer', T.segMatchesFilter(noSpk.materials[0].segments[1], 'noSpeaker'), true);
+  eq('filtre dolu konuşmacıyı seçmez', T.segMatchesFilter(noSpk.materials[0].segments[2], 'noSpeaker'), false);
+
+  // Onaylı ama anlamlı metni olmayan bölüm.
+  const blankCase = base({ materials: [mat({ segments: [seg({ text: '   ' }), seg({ id: 's2', text: 'Gerçek metin.' })] })] });
+  const blankItem = item(T.reportReadiness(blankCase), 'blankText');
+  eq('boş metin satırı var', !!blankItem, true);
+  eq('boş metin satırı filtre taşır', blankItem && blankItem.filter, 'blank');
+  eq('boş metin satırı eylem taşımaz', blankItem && blankItem.action, '');
+  eq('boş metin sayısı 1', blankItem && blankItem.count, 1);
+  eq('boş metin filtre sayacı aynı', T.segCounts(blankCase.materials[0]).blank, 1);
+  eq('filtre boş metni seçer', T.segMatchesFilter(blankCase.materials[0].segments[0], 'blank'), true);
+  eq('filtre dolu metni seçmez', T.segMatchesFilter(blankCase.materials[0].segments[1], 'blank'), false);
+  const blankPending = base({ materials: [mat({ segments: [seg({ review: 'pending', text: '  ' })] })] });
+  eq('bekleyen boş metin blank filtresine girmez', T.segMatchesFilter(blankPending.materials[0].segments[0], 'blank'), false);
+
+  // “Anlaşılmadı” satırı mevcut durum filtresini kullanır.
+  const inaudCase = base({ materials: [mat({ segments: [seg({ review: 'inaudible', text: '' })] })] });
+  const inaudItem = item(T.reportReadiness(inaudCase), 'inaudible');
+  eq('anlaşılmadı satırı filtre taşır', inaudItem && inaudItem.filter, 'inaudible');
+
+  // Kayıt düzeyi maddeler: doğru kaydı açar (bölüm filtresi değil).
+  const lvCase = base({ materials: [mat({ levels: null })] });
+  const lvItem = item(T.reportReadiness(lvCase), 'levels');
+  eq('seviye satırı kayıt seçer', lvItem && lvItem.action, 'levels');
+  eq('seviye rotası kayıt seçimi', T.readinessRoute('audio', 'levels').materialPick, 'levels');
+  eq('ilk ölçümsüz kayıt', (T.firstMaterialMissingLevels(lvCase) || {}).id, 'm1');
+
+  const efCase = base({ materials: [mat({ id: 'a', size: 1000 }), mat({ id: 'b', size: 0 })] });
+  const efItem = item(T.reportReadiness(efCase), 'emptyFiles');
+  eq('0 bayt satırı kayıt seçer', efItem && efItem.action, 'emptyFile');
+  eq('0 bayt rotası kayıt seçimi', T.readinessRoute('audio', 'emptyFile').materialPick, 'emptyFile');
+  eq('ilk 0 bayt kayıt', (T.firstEmptyFileMaterial(efCase) || {}).id, 'b');
+  // Eski ölçüt `sizeBytes === 0` idi: boyutu dolu kaydı "0 bayt" sayıyordu.
+  const legacySize = base({ materials: [mat({ id: 'n', size: 2103834, sizeBytes: 0 })] });
+  eq('size dolu, sizeBytes 0 → 0 bayt sayılmaz', !!item(T.reportReadiness(legacySize), 'emptyFiles'), false);
+  const unknownSize = base({ materials: [mat({ id: 'u', size: undefined, sizeBytes: undefined })] });
+  eq('boyut bilinmiyorsa 0 bayt denmez', !!item(T.reportReadiness(unknownSize), 'emptyFiles'), false);
+
+  // Filtre TÜM kayıtlara uygulanır; mükerrer kayıt inceleme dışıdır.
+  const multi = base({ materials: [mat({ id: 'a' }), mat({ id: 'b' }), mat({ id: 'd', duplicateOf: 'a' })] });
+  eq('filtre iki kayda uygulanır', T.applyReadinessFilter(multi, 'blank'), 2);
+  eq('filtre birinci kayıtta', multi.materials[0].uiFilter, 'blank');
+  eq('filtre ikinci kayıtta', multi.materials[1].uiFilter, 'blank');
+  eq('mükerrer kayda filtre yazılmaz', multi.materials[2].uiFilter, undefined);
+
+  eq('yeni filtreler koşullu', T.CONDITIONAL_FILTERS.has('noSpeaker') && T.CONDITIONAL_FILTERS.has('blank'), true);
+  eq('konuşmacısız filtre etiketi', (T.SEG_FILTERS.find(([k]) => k === 'noSpeaker') || [])[1], 'Konuşmacı atanmamış');
+  eq('boş metin filtre etiketi', (T.SEG_FILTERS.find(([k]) => k === 'blank') || [])[1], 'Anlamlı metin yok');
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
