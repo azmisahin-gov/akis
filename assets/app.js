@@ -20015,7 +20015,7 @@ function renderReportColumns(c) {
         );
       })
       .join('') +
-    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada <b>sütun başlıklarını</b> ve <b>genişliklerini (%)</b> değiştirebilirsiniz; boş genişlik otomatiktir. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
+    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada <b>sütun başlıklarını</b>, <b>genişliklerini (%)</b> ve <b>sırasını</b> değiştirebilirsiniz; boş genişlik otomatiktir. Sıra için ← → düğmelerini kullanın. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
 }
 
 // ---- Rapor çalışma modu (v2.228) -----------------------------------------

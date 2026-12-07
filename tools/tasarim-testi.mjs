@@ -3117,7 +3117,7 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   check('sekme çubuğu var', /id="reportSideTabs"/.test(html));
   check('dört sekme var (Ekler kaldırıldı)', (html.match(/data-rside-tab="/g) || []).length === 4);
   check('dört panel var (Ekler kaldırıldı)', (html.match(/data-rside-section="/g) || []).length === 4);
-  check('sütun paneli gelişmiş (kapalı) başlar', /id="reportColumnsBox"(?![^>]*\bopen\b)/.test(html) && /Sütun başlıkları \(gelişmiş\)/.test(html));
+  check('sütun paneli (kapalı) başlar', /id="reportColumnsBox"(?![^>]*\bopen\b)/.test(html) && /Sütun başlıkları · genişlik · sıra/.test(html));
   check('sütun aç/kapat bölüm çekmecesine yönlendirir', /Bölüm ayarları/.test(app) && /Sütun aç\/kapat artık/.test(app));
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));
   check('sekme durumu saklanır', /akis\.reportSideTab/.test(app) && /function applyReportSideTab/.test(app));
