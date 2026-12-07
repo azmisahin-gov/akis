@@ -3183,8 +3183,8 @@ console.log('\n[2ec] Sağ çekmece + stage bar kaldırıldı (v2.368)');
   const fieldsPanel = (html.match(/data-rside-section="fields"[\s\S]*?data-rside-section="format"/) || [''])[0];
   const formatPanel = (html.match(/data-rside-section="format"[\s\S]*?data-rside-section="revision"/) || [''])[0];
   check(
-    'okuma metni anahtarları Alanlar sekmesinde',
-    /id="reportReadingBox"/.test(fieldsPanel) && /id="reportReadingStyle"/.test(fieldsPanel) && /id="reportReadingTimeToggle"/.test(fieldsPanel) && !/id="reportContentBox"/.test(html)
+    'okuma metni ayarları bölüm düzenleyicide (Alanlar dışında)',
+    !/id="reportReadingBox"/.test(fieldsPanel) && !/id="reportContentBox"/.test(html) && /data-reading-style/.test(read('assets/app.js')) && /readingText: \[/.test(read('assets/schema.js'))
   );
   check(
     'görünüm anahtarları Biçim sekmesinde',

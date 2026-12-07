@@ -199,21 +199,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.658';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.658';
-import { HELP_HTML } from './help-content.js?v=2.658';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.658';
-import { COMMANDS, commandById } from './commands.js?v=2.658';
-import { createStorage } from './storage/index.js?v=2.658';
-import { createPlatform } from './platform/index.js?v=2.658';
-import { iconSvg } from './icons.js?v=2.658';
+} from './schema.js?v=2.659';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.659';
+import { HELP_HTML } from './help-content.js?v=2.659';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.659';
+import { COMMANDS, commandById } from './commands.js?v=2.659';
+import { createStorage } from './storage/index.js?v=2.659';
+import { createPlatform } from './platform/index.js?v=2.659';
+import { iconSvg } from './icons.js?v=2.659';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.658';
+const APP_VERSION = '2.659';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15267,15 +15267,16 @@ function readingGroupsFor(m) {
 // 1'den çok bölüm varsa sayı; yalnız onaylı DEĞİLSE durum. "1 bölüm · Onaylandı"
 // her satırda tekrarlanmaz. Ayrıntılı zaman/onay tablosu Bulgular bölümündedir.
 function readingHead(c, g) {
-  const r = (c && c.report) || {};
+  // v2.659 — Başlık alanları PARÇA: aç/kapat ve sıra bölüm ayarlarından gelir.
   const bits = [];
-  // v2.657 — Kod ve etiket AYRI açılıp kapatılabilir; ikisi de açıksa
-  // "S1 · Kiracı" biçiminde birleşir. Zaman isteğe bağlı.
-  if (r.readingShowCode !== false && g.speakerCode) bits.push(g.speakerCode);
-  if (r.readingShowLabel !== false && g.speakerName) bits.push(g.speakerName);
-  if (r.readingTime) bits.push(tcRange(g.start, g.end));
-  if (Number(g.count) > 1) bits.push(`${g.count} bölüm`);
-  if (g.status && g.status !== 'Onaylandı') bits.push(g.status);
+  for (const d of reportPartDefs(c, 'readingText')) {
+    if (!reportPartOn(c, 'readingText', d.key)) continue;
+    if (d.key === 'speakerCode' && g.speakerCode) bits.push(g.speakerCode);
+    else if (d.key === 'speakerLabel' && g.speakerName) bits.push(g.speakerName);
+    else if (d.key === 'time') bits.push(tcRange(g.start, g.end));
+    else if (d.key === 'count' && Number(g.count) > 1) bits.push(`${g.count} bölüm`);
+    else if (d.key === 'status' && g.status && g.status !== 'Onaylandı') bits.push(g.status);
+  }
   return bits.filter(Boolean).join(' · ');
 }
 // v2.657 — Okuma metni düzeni: aynı satır (kompakt) veya alt alta (başlık+metin).
@@ -20760,7 +20761,7 @@ function reportPartsInlineHtml(c, key) {
   ).join('');
   // İmza alanları düz satırdır; "Alt başlıklı" gösterim onlara uygulanmaz.
   const modeHtml =
-    parent === 'signature'
+    parent === 'signature' || parent === 'readingText'
       ? ''
       : `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>`;
   return modeHtml + rows;
@@ -20871,10 +20872,7 @@ function renderReportSectionEditor(c) {
     contentSection =
       `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
       `<label class="field"><span>Düzen</span><select data-reading-style>${opt('inline', 'Aynı satır (kompakt)', r.readingStyle || 'inline')}${opt('stacked', 'Alt alta (başlık + metin)', r.readingStyle || 'inline')}</select></label>` +
-      `<label class="report-toggle"><input type="checkbox" data-reading-code${r.readingShowCode !== false ? ' checked' : ''}> <span>Konuşmacı kodu (S1)</span></label>` +
-      `<label class="report-toggle"><input type="checkbox" data-reading-label${r.readingShowLabel !== false ? ' checked' : ''}> <span>Konuşmacı etiketi</span></label>` +
-      `<label class="report-toggle"><input type="checkbox" data-reading-time${r.readingTime ? ' checked' : ''}> <span>Zaman aralığı</span></label>` +
-      `<p class="rse-note">Yalnız okuma metnini etkiler; Bulgular tablosu değişmez.</p>` +
+      `<p class="rse-note">Konuşmacı kodu, etiketi, zaman aralığı, bölüm sayısı ve durum aşağıdaki <b>Tablolar · Bölüm ayarları</b>nda ayrı bloklardır; açıp kapatabilir, sırasını değiştirebilirsiniz. Yalnız okuma metnini etkiler; Bulgular tablosu değişmez.</p>` +
       `</div></details>`;
   } else if (key === 'embeddedInfo') {
     contentSection =
@@ -25589,15 +25587,7 @@ function renderReport() {
   if (embToggle) embToggle.checked = !!(c.report && c.report.includeEmbedded);
   const spkMethodToggle = $('#reportSpeakerMethodToggle');
   if (spkMethodToggle) spkMethodToggle.checked = !!(c.report && c.report.speakerMethod);
-  const readingTimeToggle = $('#reportReadingTimeToggle');
-  if (readingTimeToggle) readingTimeToggle.checked = !!(c.report && c.report.readingTime);
-  // v2.657 — okuma metni düzeni ve başlık alanları.
-  const readingStyleEl = $('#reportReadingStyle');
-  if (readingStyleEl) readingStyleEl.value = readingLayout(c);
-  const readingCodeEl = $('#reportReadingCodeToggle');
-  if (readingCodeEl) readingCodeEl.checked = !(c.report && c.report.readingShowCode === false);
-  const readingLabelEl = $('#reportReadingLabelToggle');
-  if (readingLabelEl) readingLabelEl.checked = !(c.report && c.report.readingShowLabel === false);
+  // v2.659 — Okuma metni ayarları bölüm düzenleyicisindedir; Alanlar'da kontrol yok.
   renderReportReadiness(c);
   // TESLİM (v2.312): araç çubuğunda HER İKİ modda da görünen tek çip.
   const dinfo = deliveryInfo(c);
@@ -32348,40 +32338,6 @@ $('#reportSpeakerMethodToggle')?.addEventListener('change', (e) => {
   persist();
   renderReport();
 });
-// Okuma metninde zaman aralıkları gösterilsin mi? (v2.483) — varsayılan KAPALI.
-$('#reportReadingTimeToggle')?.addEventListener('change', (e) => {
-  const c = currentCase();
-  if (!c) return;
-  c.report = c.report || {};
-  c.report.readingTime = !!e.target.checked;
-  persist();
-  renderReport();
-});
-// v2.657 — Okuma metni düzeni ve başlık alanları.
-$('#reportReadingStyle')?.addEventListener('change', (e) => {
-  const c = currentCase();
-  if (!c) return;
-  c.report = c.report || {};
-  c.report.readingStyle = e.target.value === 'stacked' ? 'stacked' : 'inline';
-  persist();
-  renderReport();
-});
-$('#reportReadingCodeToggle')?.addEventListener('change', (e) => {
-  const c = currentCase();
-  if (!c) return;
-  c.report = c.report || {};
-  c.report.readingShowCode = !!e.target.checked;
-  persist();
-  renderReport();
-});
-$('#reportReadingLabelToggle')?.addEventListener('change', (e) => {
-  const c = currentCase();
-  if (!c) return;
-  c.report = c.report || {};
-  c.report.readingShowLabel = !!e.target.checked;
-  persist();
-  renderReport();
-});
 // Rapor bölümleri (v2.219) — aç/kapa; önizleme ANINDA tazelenir.
 // Karar tek kapıdan: `setReportSection` (persist + renderReport).
 // Rapor çalışma modu (v2.228): Düzenle / Kontrol. Mod UI tercihidir.
@@ -32460,36 +32416,6 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     if (!c) return;
     c.report = c.report || {};
     c.report.readingStyle = rstyle.value === 'stacked' ? 'stacked' : 'inline';
-    persist();
-    renderReport();
-    return;
-  }
-  const rcode = e.target.closest('[data-reading-code]');
-  if (rcode) {
-    const c = currentCase();
-    if (!c) return;
-    c.report = c.report || {};
-    c.report.readingShowCode = !!rcode.checked;
-    persist();
-    renderReport();
-    return;
-  }
-  const rlabel = e.target.closest('[data-reading-label]');
-  if (rlabel) {
-    const c = currentCase();
-    if (!c) return;
-    c.report = c.report || {};
-    c.report.readingShowLabel = !!rlabel.checked;
-    persist();
-    renderReport();
-    return;
-  }
-  const rtime = e.target.closest('[data-reading-time]');
-  if (rtime) {
-    const c = currentCase();
-    if (!c) return;
-    c.report = c.report || {};
-    c.report.readingTime = !!rtime.checked;
     persist();
     renderReport();
     return;
@@ -34542,6 +34468,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.659': {
+    title: 'Okuma metni ayarları yalnız bölümünde',
+    body:
+      '“Alanlar” sekmesindeki Okuma metni görünümü kaldırıldı. Okuma metni → Düzenle ekranında düzen (aynı satır/alt alta) ve başlık alanları (Giriş, Okuma blokları, Konuşmacı kodu, etiketi, Zaman aralığı, Bölüm sayısı, Durum) ayrı bloklar olarak aç/kapat ve ↑↓ ile sıralanabilir.'
+  },
   '2.658': {
     title: 'Rapor ayarları sadeleşti; sütunlar sıralanabilir',
     body:

@@ -459,8 +459,6 @@ const REQUIRED_IDS = [
   // v2.417 — otomatik hazırlık anahtarları.
   ['otomatik ölçüm anahtarı', 'autoMeasureToggle'],
   ['gömülü otomatik anahtarı', 'autoEmbeddedToggle'],
-  // v2.483 — okuma metninde zaman aralıkları.
-  ['okuma zamanı anahtarı', 'reportReadingTimeToggle'],
   ['ön-atama anahtarı', 'autoSpeakerToggle'],
   // v2.486 — bilirkişi süreç haritası görünümü.
   ['süreç görünümü', 'view-process'],

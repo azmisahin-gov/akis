@@ -2083,9 +2083,16 @@ export const REPORT_SECTION_PARTS = {
     { key: 'table', label: 'Teknik tablo' },
     { key: 'notes', label: 'Notlar' }
   ],
+  // v2.659 — Okuma metni başlığı artık PARÇA: her alan ayrı aç/kapat ve
+  // sıralanabilir. `time` varsayılan kapalı (ayrıntı Bulgular'da).
   readingText: [
     { key: 'intro', label: 'Giriş' },
-    { key: 'groups', label: 'Okuma blokları' }
+    { key: 'groups', label: 'Okuma blokları' },
+    { key: 'speakerCode', label: 'Konuşmacı kodu' },
+    { key: 'speakerLabel', label: 'Konuşmacı etiketi' },
+    { key: 'time', label: 'Zaman aralığı', defaultOff: true },
+    { key: 'count', label: 'Bölüm sayısı' },
+    { key: 'status', label: 'Durum' }
   ],
   // v2.571 — Üç tablo ayrı yönetilir: teslim, materyaller, iade.
   handoverRecord: [
@@ -2425,6 +2432,7 @@ export function emptyCase(over = {}) {
       readingStyle: 'inline',
       readingShowCode: true,
       readingShowLabel: true,
+      readingPartsSchema: 2,
       methodText: '',
       limitationsText: '',
       conclusionText: '',
@@ -3978,9 +3986,16 @@ export function normalizeCase(src = {}) {
       parts: (() => {
         const p = normalizeReportParts(report.parts);
         if (Number(report.partsSchema) !== REPORT_PARTS_SCHEMA) p.limits.scopeNote = false;
+        // v2.659 — Eski okuma metni bayrakları PARÇA'ya taşınır (tek sefer).
+        if (Number(report.readingPartsSchema) !== 2) {
+          p.readingText.time = !!report.readingTime;
+          p.readingText.speakerCode = report.readingShowCode !== false;
+          p.readingText.speakerLabel = report.readingShowLabel !== false;
+        }
         return p;
       })(),
       partsSchema: REPORT_PARTS_SCHEMA,
+      readingPartsSchema: 2,
       partMode: normalizeReportPartMode(report.partMode),
       partTitles: normalizeReportPartTitles(report.partTitles),
       partOrder: normalizeReportPartOrder(report.partOrder),

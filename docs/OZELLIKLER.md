@@ -1,10 +1,15 @@
-# Özellikler (v2.658 — mevcut durum)
+# Özellikler (v2.659 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Okuma metni ayarları bölümünde (v2.659)
+- **Alanlar:** okuma ayarı yok; yalnız sütun/teknik/künye.
+- **Bölüm düzenleyici:** Düzen seçimi + başlık alanları.
+- **Bloklar:** Giriş, Okuma blokları, kod, etiket, zaman, sayı, durum; aç/kapat + ↑↓.
 
 ## Rapor ayarları sadeleşti; sütun sırası (v2.658)
 - **Kaldırıldı:** “Rapora giren içerik” ara katmanı.

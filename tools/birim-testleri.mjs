@@ -9906,7 +9906,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('onaylı durum etiketi yok', /Onaylandı/.test(approvedHead), false);
   const inaudibleHead = T.readingHead(c, groups[1]);
   eq('anlaşılmadı durumu yazılır', inaudibleHead, 'S1 · Kiracı · Anlaşılmadı');
-  const timed = T.readingHead({ report: { readingTime: true } }, groups[0]);
+  const timed = T.readingHead({ report: { parts: { readingText: { time: true } } } }, groups[0]);
   eq('zaman aralığı isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(timed), true);
   eq('UI başlığı ayrıntılı kalır', /2 bölüm · Onaylandı/.test(T.readingGroupsFor(m)[0].head), true);
   const norm = __schemaMod.normalizeCase({ id: 'c483', report: { readingTime: true } });
@@ -10880,7 +10880,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['answers', 2],
     ['limits', 5],
     ['tech', 3],
-    ['readingText', 2],
+    ['readingText', 7],
     ['handoverRecord', 4]
   ]) {
     eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
@@ -11269,9 +11269,9 @@ console.log('\n[263] Okuma metni düzeni ve alanları (v2.657)');
   ];
   const g = T.readingGroupsFor(m)[0];
   eq('kod+etiket varsayılan', T.readingHead({ report: {} }, g), 'S1 · Kiracı · 2 bölüm');
-  eq('yalnız kod', T.readingHead({ report: { readingShowLabel: false } }, g), 'S1 · 2 bölüm');
-  eq('yalnız etiket', T.readingHead({ report: { readingShowCode: false } }, g), 'Kiracı · 2 bölüm');
-  eq('zaman isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(T.readingHead({ report: { readingTime: true } }, g)), true);
+  eq('yalnız kod', T.readingHead({ report: { parts: { readingText: { speakerLabel: false } } } }, g), 'S1 · 2 bölüm');
+  eq('yalnız etiket', T.readingHead({ report: { parts: { readingText: { speakerCode: false } } } }, g), 'Kiracı · 2 bölüm');
+  eq('zaman isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(T.readingHead({ report: { parts: { readingText: { time: true } } } }, g)), true);
   eq('varsayılan düzen kompakt', T.readingLayout({ report: {} }), 'inline');
   eq('alt alta seçilebilir', T.readingLayout({ report: { readingStyle: 'stacked' } }), 'stacked');
   const norm = T.normalizeCaseForTest({ id: 'r657', report: { readingStyle: 'stacked', readingShowCode: false } });

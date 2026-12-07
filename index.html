@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.658'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.659'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.658">
-  <link rel="stylesheet" href="assets/app.css?v=2.658">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.659">
+  <link rel="stylesheet" href="assets/app.css?v=2.659">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.658">
+  <link rel="stylesheet" href="assets/shell.css?v=2.659">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.658">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.659">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.658"></script>
+  <script type="module" src="assets/app.js?v=2.659"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -438,13 +438,6 @@
                 <div class="ministry-check" id="ministryChecklist"></div>
               </div>
               <div class="rside-panel" data-rside-section="fields" hidden>
-                <details class="report-tech-box" id="reportReadingBox" open><summary>Okuma metni görünümü</summary>
-                  <label class="report-toggle" title="Okuma metninde konuşmacı başlığı ile metni aynı satırda (kompakt) veya alt alta gösterir."><span>Düzen</span><select id="reportReadingStyle"><option value="inline">Aynı satır (kompakt)</option><option value="stacked">Alt alta (başlık + metin)</option></select></label>
-                  <label class="report-toggle" title="Okuma metninde konuşmacı kodunu (S1) gösterir."><input type="checkbox" id="reportReadingCodeToggle"> <span>Konuşmacı kodu (S1)</span></label>
-                  <label class="report-toggle" title="Okuma metninde konuşmacı etiketini gösterir."><input type="checkbox" id="reportReadingLabelToggle"> <span>Konuşmacı etiketi</span></label>
-                  <label class="report-toggle" title="Okuma metninde her konuşmacı bloğunun zaman aralığını gösterir. Varsayılan kapalı; ayrıntılı zaman tablosu Bulgular bölümündedir."><input type="checkbox" id="reportReadingTimeToggle"> <span>Zaman aralığı</span></label>
-                  <p class="rtech-hint">Bu ayarlar yalnız <b>Okuma metni</b> bölümünü etkiler; Bulgular tablosu değişmez. Aynı ayarlar bölüm düzenleyicisinde de vardır.</p>
-                </details>
                 <details class="report-tech-box" id="reportColumnsBox"><summary>Sütun başlıkları · genişlik · sıra</summary><div class="report-tech" id="reportColumnsFields"></div></details>
                 <details class="report-tech-box" id="reportTechBox"><summary>Teknik özellikler ve inceleme ortamı</summary><div class="report-tech" id="reportTechFields"></div></details>
                 <details class="report-tech-box" id="reportKunyeBox"><summary>Künye: tarafsızlığı etkileyebilecek hâl beyanı</summary><div class="report-tech" id="reportKunyeFields"></div></details>
