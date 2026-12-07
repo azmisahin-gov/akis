@@ -1278,3 +1278,6 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .vm-toggles{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px}
 .vm-toggles label{display:inline-flex;align-items:center;gap:4px}
 @media (max-width:520px){.visual-manager-grid{grid-template-columns:1fr}}
+/* v2.673 — Kapak/künye hizalama alanları. */
+.rse-align-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+@media (max-width:520px){.rse-align-grid{grid-template-columns:1fr}}

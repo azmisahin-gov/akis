@@ -1620,6 +1620,17 @@ export const COVER_STYLE_LABEL = { classic: 'Klasik (ortalanmış)', identity: '
 export function normalizeCoverStyle(v) {
   return COVER_STYLES.includes(v) ? v : 'classic';
 }
+// v2.673 — Kapak/künye başlık ve içerik hizası ayrı ayrı.
+export const REPORT_ALIGNMENTS = ['left', 'center', 'right'];
+export const REPORT_ALIGNMENT_LABEL = { left: 'Sola yaslı', center: 'Ortalı', right: 'Sağa yaslı' };
+export function emptyFrontAlign(heading = 'left', body = 'left') {
+  return { heading, body };
+}
+export function normalizeFrontAlign(v, fallback = { heading: 'left', body: 'left' }) {
+  const src = v && typeof v === 'object' ? v : {};
+  const pick = (x, d) => (REPORT_ALIGNMENTS.includes(x) ? x : d);
+  return { heading: pick(src.heading, fallback.heading), body: pick(src.body, fallback.body) };
+}
 // v2.669 — Görsel bağlam karelerinin rapor yerleşimi. En-boy oranı korunur.
 export const REPORT_VISUAL_SIZES = ['tiny', 'small', 'medium', 'large', 'full'];
 export const REPORT_VISUAL_SIZE_LABEL = {
@@ -2072,6 +2083,11 @@ export const REPORT_SECTION_PARTS = {
     { key: 'fileNo', label: 'Dosya no' },
     { key: 'reportNo', label: 'Rapor no' },
     { key: 'subject', label: 'Konu' },
+    { key: 'date', label: 'Tarih' },
+    { key: 'plaintiff', label: 'Taraf' },
+    { key: 'plaintiffCounsel', label: 'Vekil' },
+    { key: 'defendant', label: 'Karşı taraf' },
+    { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
     { key: 'assignment', label: 'İlgi (görevlendirme)' },
     { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
     { key: 'assignmentDuration', label: 'Verilen süre' },
@@ -2109,6 +2125,10 @@ export const REPORT_SECTION_PARTS = {
     { key: 'assignmentDuration', label: 'Verilen süre' },
     { key: 'inspectionDate', label: 'İnceleme tarihi' },
     { key: 'reportDate', label: 'Rapor tarihi' },
+    { key: 'expertName', label: 'Bilirkişi adı' },
+    { key: 'expertTitle', label: 'Unvan' },
+    { key: 'registryNo', label: 'Sicil no' },
+    { key: 'expertField', label: 'Uzmanlık alanı' },
     { key: 'notes', label: 'Uyarı ve notlar' }
   ],
   // v2.649 — Yöntem üç alt parça: her biri ayrı aç/kapat ve sıralanabilir.
@@ -2602,6 +2622,9 @@ export function emptyCase(over = {}) {
       coverStyle: 'classic',
       // v2.669 — görsel bağlam karelerinin rapor yerleşimi.
       visualSize: 'medium',
+      // v2.673 — kapak/künye başlık ve içerik hizası.
+      coverAlign: emptyFrontAlign('center', 'center'),
+      identityAlign: emptyFrontAlign('left', 'left'),
       // v2.670 — görsel künyesinde gösterilecek alanlar.
       visualFields: emptyReportVisualFields(),
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
@@ -4164,6 +4187,8 @@ export function normalizeCase(src = {}) {
       coverStyle: normalizeCoverStyle(report.coverStyle),
       visualSize: normalizeReportVisualSize(report.visualSize),
       visualFields: normalizeReportVisualFields(report.visualFields),
+      coverAlign: normalizeFrontAlign(report.coverAlign, { heading: 'center', body: 'center' }),
+      identityAlign: normalizeFrontAlign(report.identityAlign, { heading: 'left', body: 'left' }),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),
       columnOrder: normalizeReportColumnOrder(report.columnOrder),
       chrome: normalizeReportChrome(report.chrome),

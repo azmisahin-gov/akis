@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.672.**
+yazılır. **Güncel sürüm: v2.673.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.673 Kapak/künye ortak alanlar + hizalama** (2026-12-07):
+> Kapak ve künye aynı alanları taşır; her alan iki bölümde de aç/kapat ve sıralanabilir. Başlık/içerik hizası sola/ortaya/sağa. Mükerrer tablosunda aynı ad + SHA-256 tekrarı kaldırıldı; genel görsel açıklaması eklendi.
 
 > **v2.672 Deliller kaydırma düzeltmesi** (2026-12-07):
 > Kaynaklar + Delil görselleri panelleri birlikte kayar; kaynak paneli iç kaydırma yapmaz. Sayfa kilitlenmez.

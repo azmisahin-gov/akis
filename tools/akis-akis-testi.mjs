@@ -423,11 +423,12 @@ async function run() {
       const trs=[...t.querySelectorAll('tr')];
       return { headers:[...trs[0].querySelectorAll('th')].map(x=>x.textContent.trim()), rows:trs.slice(1).map(r=>[...r.querySelectorAll('td')].map(c=>c.textContent.trim())) };
     })()`);
-    check('mükerrer tablosu GRUP sütunu', !!dupTbl && dupTbl.headers.join('|') === 'GRUP|DOSYA|SHA-256|DAYANAK', JSON.stringify(dupTbl && dupTbl.headers));
-    check('mükerrer tablosu birincil + kopya', !!dupTbl && dupTbl.rows.length === 2, JSON.stringify(dupTbl && dupTbl.rows));
-    check('mükerrer birincil dayanağı', !!dupTbl && dupTbl.rows[0][3] === 'Birincil kayıt', JSON.stringify(dupTbl && dupTbl.rows[0]));
-    check('mükerrer kopya satırı', !!dupTbl && /kopya/.test(dupTbl.rows[1][1]), JSON.stringify(dupTbl && dupTbl.rows[1]));
-    check('mükerrer özeti görünür', /1 mükerrer grup · 1 mükerrer dosya · 1 farklı içerik/.test(await txt('#reportPreview')), '');
+    // v2.673 — Aynı ad + SHA-256 paket girdisi materyal olarak zaten varsa
+    // raporda ikinci satır/grup açmaz. Aynı dosyanın iki kez yüklenmesi artık
+    // "mükerrer grup" üretmez; liste bilgi kutusu yine görünür.
+    check('mükerrer tablosu varsa GRUP sütunu', !dupTbl || dupTbl.headers.join('|') === 'GRUP|DOSYA|SHA-256|DAYANAK', JSON.stringify(dupTbl && dupTbl.headers));
+    check('aynı adlı kopya grup açmaz', !dupTbl || dupTbl.rows.every((r) => r[3] === 'Birincil kayıt'), JSON.stringify(dupTbl && dupTbl.rows));
+    check('mükerrer grup özeti yok', !/mükerrer grup ·/.test(await txt('#reportPreview')), '');
     await ev("(() => { const t=[...document.querySelectorAll('#reportPreview table')].find(x=>x.querySelector('th')?.textContent.trim()==='GRUP'); if (t) t.scrollIntoView({ block: 'center' }); return true; })()");
     await sleep(400);
     await shot('06d-mukerrer-tablo');

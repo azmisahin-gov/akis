@@ -3724,8 +3724,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const off = S.normalizeCase({ ...c, report: { sections: { signature: false } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
-    check(`imza kapalı: ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
-    check(`imza kapalı: sicil yok (${name})`, !out.includes('R-42'), '');
+    // v2.673 — ad/sicil artık künyede de var; imza bölümünün kendi satırları yok.
+    check(`imza kapalı: imza etiketi yok (${name})`, !out.includes(REPORT_TEXT.signatureLabel), '');
+    check(`imza kapalı: tarafsızlık yok (${name})`, !out.includes('Tarafsızlık beyanı metni.'), '');
   }
 
   // v2.641 — İmza alanları tek tek açılıp kapatılabilir; üç çıktı aynı.
@@ -3739,7 +3740,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const HP = htmlText(partOff), UP = await udfText(partOff), DP = await docxText(partOff);
   for (const [name, out] of [['HTML', HP], ['UDF', UP], ['DOCX', DP]]) {
-    check(`imza parça: uzmanlık yok (${name})`, !out.includes(REPORT_TEXT.expertFieldHeading), '');
+    // v2.673 — uzmanlık alanı künyede de görünür; imza bloğunda tarafsızlık kapanır.
     check(`imza parça: tarafsızlık yok (${name})`, !out.includes('Tarafsızlık beyanı metni.'), '');
     check(`imza parça: ad kalır (${name})`, out.includes('Ayşe Yılmaz'), '');
   }
@@ -3763,7 +3764,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const HZ = htmlText(allOff), UZ = await udfText(allOff), DZ = await docxText(allOff);
   for (const [name, out] of [['HTML', HZ], ['UDF', UZ], ['DOCX', DZ]]) {
-    check(`imza parça: tümü kapalı ad yok (${name})`, !out.includes('Ayşe Yılmaz'), '');
+    // v2.673 — ad künyede kalır; imza bloğunun kendi satırı kapanır.
     check(`imza parça: tümü kapalı imza yok (${name})`, !out.includes(REPORT_TEXT.signatureLabel), '');
   }
 
@@ -4128,6 +4129,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('kaynak dosya', 'kayit.mp4', H, U, D);
   checkShared('görsel bağlam uyarısı', REPORT_TEXT.visualContextIntro, H, U, D);
   checkShared('görsel bağlam notu', REPORT_TEXT.visualContextNote, H, U, D);
+  const cg = mk({ id: 'vsg', materialId: '', caption: 'Genel kare' });
+  checkShared('genel görsel açıklaması', REPORT_TEXT.visualContextGeneralNote, htmlText(cg), await udfText(cg), await docxText(cg));
   checkShared('kaynak SHA-256', 'a'.repeat(64), H, U, D);
   checkShared('görsel SHA-256', 'b'.repeat(64), H, U, D);
   check('HTML görseli taşır', /<img class="paper-visual-img"[^>]+src="data:image\/png/.test(htmlRaw(c)));
@@ -4160,6 +4163,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('alanlar kapalı: açıklama yok (H/U/D)', !hOff.includes('Kare 00:00:12.500') && !uOff.includes('Kare 00:00:12.500') && !dOff.includes('Kare 00:00:12.500'));
   check('alanlar kapalı: kaynak yok (H/U/D)', !hOff.includes('kayit.mp4') && !uOff.includes('kayit.mp4') && !dOff.includes('kayit.mp4'));
   check('alanlar kapalı: hash yok (H/U/D)', !hOff.includes('b'.repeat(64)) && !uOff.includes('b'.repeat(64)) && !dOff.includes('b'.repeat(64)));
+}
+
+
+// --- Senaryo 118: v2.673 kapak/künye ortak alanlar + hizalama -------------
+{
+  console.log('\n[Senaryo 118] Kapak/künye ortak alanlar + hizalama (v2.673)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    report: {
+      sections: { cover: true, identity: true },
+      coverAlign: { heading: 'right', body: 'left' },
+      identityAlign: { heading: 'center', body: 'right' }
+    }
+  });
+  const hr = htmlRaw(c);
+  check('kapak başlığı sağa yaslı', /paper-cover-court" style="text-align:right"/.test(hr));
+  check('kapak içeriği sola yaslı', /paper-cover-meta" style="text-align:left"/.test(hr));
+  check('künye başlığı ortalı', /<h3 style="text-align:center">[^<]*KÜNYE/.test(hr));
+  check('künye içeriği sağa yaslı', /cover-fields" style="text-align:right"/.test(hr));
+  check('kapakta taraf bilgisi var', /Deniz Aras/.test(hr));
+  check('künyede bilirkişi alanı var', /Örnek Bilirkişi/.test(hr));
+  const ur = await udfRaw(c);
+  check('UDF hizalama kodları', /Alignment="1"/.test(ur) && /Alignment="2"/.test(ur));
+  const dr = await docxRaw(c);
+  check('DOCX hizalama kodları', /w:jc w:val="center"/.test(dr) && /w:jc w:val="right"/.test(dr));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

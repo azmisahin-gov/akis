@@ -9774,6 +9774,16 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   eq('paket dayanağı', d3.rows.some((r) => /Delil paketinde/.test(r[3])), true);
   eq('özet 4 mükerrer dosya', /4 mükerrer dosya/.test(d3.summary), true);
 
+  // v2.673 — Aynı AD + SHA-256 paket girdisi materyal olarak varsa TEKRAR satır açmaz.
+  m1.duplicates.push({ name: 'ornek1.mp4', sha256: h, source: 'delil-paketi' });
+  const d4 = T.duplicateReportModel(c);
+  eq('aynı adlı paket satırı tekrar etmez', d4.rows.length, 5);
+  const cs = T.emptyCaseForTest({ id: 'cs' });
+  const s1 = mk('s1', 'tek.wav', seg('ss1'));
+  s1.duplicates = [{ name: 'tek.wav', sha256: h, source: 'delil-paketi' }];
+  cs.materials = [s1];
+  eq('tek kayıt + aynı adlı paket grubu yok', T.duplicateReportModel(cs).rows.length, 0);
+
   // Büyük harf hash AYNI içerik sayılır (v2.629).
   const cu = T.emptyCaseForTest({ id: 'cu' });
   const u1 = mk('u1', 'u1.wav'); u1.sha256 = h.toUpperCase();
@@ -10894,8 +10904,8 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
 {
   const S = __schemaMod;
   for (const [k, n] of [
-    ['cover', 14],
-    ['identity', 14],
+    ['cover', 19],
+    ['identity', 18],
     ['questions', 1],
     ['answers', 2],
     ['limits', 5],

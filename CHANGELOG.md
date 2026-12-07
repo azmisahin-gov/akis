@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.672.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.673.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,15 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.673 — Kapak/künye ortak alanlar, hizalama ve mükerrer sadeleşmesi
+
+**KULLANICI NE GÖRECEK:**
+- **Kapak ve künye aynı bilgileri taşır:** merci, dosya/rapor no, konu, tarih, taraflar/vekiller, görevlendirme tarihi ve süresi, inceleme/rapor tarihi, bilirkişi adı/unvanı/sicil/uzmanlık alanı.
+- Her alan **hem kapakta hem künyede** tek tek açılıp kapatılır; sırası değiştirilebilir.
+- **Başlık hizası** ve **içerik hizası** ayrı ayrı **sola / ortaya / sağa** yaslanabilir.
+- **Mükerrer tablosu sadeleşti:** aynı ad + SHA-256 paket girdisi materyal olarak zaten varsa ikinci kez satır açmaz; yeniden yüklenen paket tabloyu şişirmez. Yalnız gerçekten ek kopya olan dosyalar kalır.
+- **Genel görseller** için “belirli bir kayda bağlanmamıştır” açıklaması eklendi.
 
 ## v2.672 — Deliller sayfası kaydırma düzeltmesi
 

@@ -1,10 +1,16 @@
-# Özellikler (v2.672 — mevcut durum)
+# Özellikler (v2.673 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapak ve künye ortak alanlar (v2.673)
+
+- Kapak ve künye aynı bilgi alanlarını taşır: merci, dosya/rapor no, konu, tarih, taraflar/vekiller, görevlendirme tarihi ve süresi, inceleme/rapor tarihi, bilirkişi adı/unvanı/sicil/uzmanlık alanı.
+- Her alan iki bölümde de tek tek açılıp kapatılır; sırası değiştirilebilir.
+- Başlık ve içerik hizası ayrı ayrı sola/ortaya/sağa yaslanabilir.
 
 ## Görsel bağlam (v2.671)
 

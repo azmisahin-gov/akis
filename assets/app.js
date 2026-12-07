@@ -159,6 +159,9 @@ import {
   REPORT_VISUAL_FIELDS,
   emptyReportVisualFields,
   normalizeReportVisualFields,
+  REPORT_ALIGNMENTS,
+  REPORT_ALIGNMENT_LABEL,
+  normalizeFrontAlign,
   questionEvidenceRows,
   autoSpeakerPlan,
   bestSpeakerMatch,
@@ -208,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.672';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.672';
-import { HELP_HTML } from './help-content.js?v=2.672';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.672';
-import { COMMANDS, commandById } from './commands.js?v=2.672';
-import { createStorage } from './storage/index.js?v=2.672';
-import { createPlatform } from './platform/index.js?v=2.672';
-import { iconSvg } from './icons.js?v=2.672';
+} from './schema.js?v=2.673';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.673';
+import { HELP_HTML } from './help-content.js?v=2.673';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.673';
+import { COMMANDS, commandById } from './commands.js?v=2.673';
+import { createStorage } from './storage/index.js?v=2.673';
+import { createPlatform } from './platform/index.js?v=2.673';
+import { iconSvg } from './icons.js?v=2.673';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.672';
+const APP_VERSION = '2.673';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -422,6 +425,8 @@ const REPORT_TEXT = {
   visualContextNote:
     'Görseller yalnızca bağlam içindir; delil değerlendirmesi değildir. Orijinal video/resim/belge dosyaları değiştirilmemiştir.',
   visualContextGeneral: 'Genel',
+  visualContextGeneralNote:
+    'Bu görseller belirli bir ses kaydına bağlanmamıştır; dosya bağlamı için eklenmiştir. Kaynak, zaman ve SHA-256 bilgileri her görselin altındadır.',
   visualContextSourceLabel: 'Kaynak',
   visualContextTimeLabel: 'Zaman',
   visualContextPageLabel: 'Sayfa',
@@ -3550,8 +3555,21 @@ function displayCourt(c) {
 function reportCoverStyle(c) {
   return normalizeCoverStyle(c && c.report && c.report.coverStyle);
 }
+function reportCoverAlign(c) {
+  return normalizeFrontAlign(c && c.report && c.report.coverAlign, { heading: 'center', body: 'center' });
+}
+function reportIdentityAlign(c) {
+  return normalizeFrontAlign(c && c.report && c.report.identityAlign, { heading: 'left', body: 'left' });
+}
+function docxAlign(a) {
+  return a === 'center' ? 'center' : a === 'right' ? 'right' : null;
+}
+function udfAlign(a) {
+  return a === 'center' ? 1 : a === 'right' ? 2 : 0;
+}
 function reportCoverModel(c) {
   const spec = reportTypeSpec(c && c.reportType);
+  const roles = (spec && spec.roles) || {};
   const rows = [];
   const rowKeys = [];
   const add = (key, label, value) => {
@@ -3564,6 +3582,12 @@ function reportCoverModel(c) {
   add('fileNo', spec.fileNo, c && c.fileNo);
   add('reportNo', 'RAPOR NO', reportNoFor(c));
   add('subject', spec.subject, c && c.subject);
+  add('date', spec.date || 'Tarih', c && c.caseDate ? niceDate(c.caseDate) : '');
+  const p = (c && c.parties) || {};
+  add('plaintiff', roles.plaintiff || 'Taraf', p.plaintiff || (c && c.plaintiff));
+  add('plaintiffCounsel', roles.plaintiffCounsel || 'Vekil', p.plaintiffCounsel || (c && c.plaintiffCounsel));
+  add('defendant', roles.defendant || 'Karşı taraf', p.defendant || (c && c.defendant));
+  add('defendantCounsel', roles.defendantCounsel || 'Karşı taraf vekili', p.defendantCounsel || (c && c.defendantCounsel));
   const aDate = c && c.assignmentDate ? niceDate(c.assignmentDate) : '';
   if (aDate) add('assignment', 'İLGİ', `${aDate} tarihli ${trLowerCase(spec.assignmentLabel || 'görevlendirme yazısı')}`);
   // v2.642 — Kapakta ayrı başlıklar: görevlendirme tarihi ve verilen süre.
@@ -3632,6 +3656,11 @@ function reportIdentityParts(c) {
     'Rapor tarihi',
     c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : ''
   );
+  // v2.673 — kapakta bulunan bilirkişi alanları künyede de yer alır.
+  add('expertName', 'Bilirkişi adı', c && c.expertName);
+  add('expertTitle', 'Unvan', c && c.expertTitle);
+  add('registryNo', REPORT_TEXT.registryNoLabel, c && c.registryNo);
+  add('expertField', REPORT_TEXT.expertFieldHeading, expertFieldParts((c && c.expertField) || '').main);
   // v2.479 — kurum profili: raporun sunulduğu kurum aynı zamanda talebi
   // yapan taraftır. Aynı adı iki satırda yazmak yerine tek satır + açıklama.
   if (!sameParty) add('plaintiff', roles.plaintiff || 'Taraf', plaintiff);
@@ -17216,6 +17245,19 @@ function duplicateReportModel(c) {
     const primaries = items.filter((m) => !m.duplicateOf);
     return pickDuplicatePrimary(primaries.length ? primaries : items);
   };
+  // v2.673 — Aynı AD + SHA-256 paket girdisi, grupta zaten bir materyal
+  // olarak varsa ikinci kez satır açmaz. Yeniden yüklenen aynı delil paketi
+  // tabloyu şişirmez; yalnız gerçekten ek kopya olan dosya kalır.
+  for (const g of groups.values()) {
+    const names = new Set(g.items.map((m) => String((m && (m.name || m.fileName)) || '').trim()).filter(Boolean));
+    const seen = new Set();
+    g.skipped = g.skipped.filter((d) => {
+      const key = `${d.name}|${d.sha256}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return !names.has(d.name);
+    });
+  }
   // Yalnız mükerrer gruplar (≥2 dosya) tabloya girer.
   const list = [...groups.values()].filter((g) => g.items.length + g.skipped.length >= 2);
   list.sort((a, b) => {
@@ -21492,6 +21534,16 @@ function reportSectionFieldsHtml(c, key) {
     })
     .join('');
 }
+function frontAlignFieldsHtml(c, key) {
+  const a = key === 'cover' ? reportCoverAlign(c) : reportIdentityAlign(c);
+  const opt = (part, label) =>
+    `<label class="rse-field"><span>${label}</span><select data-front-align="${key}|${part}">` +
+    REPORT_ALIGNMENTS.map(
+      (x) => `<option value="${x}"${a[part] === x ? ' selected' : ''}>${esc(REPORT_ALIGNMENT_LABEL[x] || x)}</option>`
+    ).join('') +
+    `</select></label>`;
+  return `<div class="rse-align-grid">${opt('heading', 'Başlık hizası')}${opt('body', 'İçerik hizası')}</div>`;
+}
 function renderReportSectionEditor(c) {
   const host = $('#reportSectionEditorFields');
   if (!host) return;
@@ -21525,7 +21577,14 @@ function renderReportSectionEditor(c) {
         (x) => `<option value="${x}"${st === x ? ' selected' : ''}>${esc(COVER_STYLE_LABEL[x] || x)}</option>`
       ).join('') +
       `</select></label>` +
-      `<p class="rse-note">Klasik: ortalanmış başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      `<p class="rse-note">Klasik: başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      frontAlignFieldsHtml(c, 'cover') +
+      `</div></details>`;
+  } else if (key === 'identity') {
+    contentSection =
+      `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
+      frontAlignFieldsHtml(c, 'identity') +
+      `<p class="rse-note">Künye alanlarını <b>Tablolar · Bölüm ayarları</b>ndan tek tek açıp kapatabilirsiniz. Aynı alanlar kapakta da vardır.</p>` +
       `</div></details>`;
   } else if (key === 'visualContext') {
     const vs = reportVisualSize(c);
@@ -26646,7 +26705,8 @@ function visualContextHtml(c, H) {
   const cols = size === 'tiny' ? 4 : size === 'small' ? 3 : size === 'medium' ? 2 : 1;
   const groupHtml = groups
     .map((g) => {
-      const head = `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>`;
+      const head = `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>` +
+        (g.material ? '' : `<p class="paper-muted">${esc(REPORT_TEXT.visualContextGeneralNote)}</p>`);
       if (size === 'full') {
         return (
           head +
@@ -26714,6 +26774,7 @@ function visualContextDocx(c, H) {
       after: 40,
       keep: true
     });
+    if (!g.material) out += wP(REPORT_TEXT.visualContextGeneralNote, { color: '74869A', size: 17, keepLines: true, after: 40 });
     if (size === 'full') {
       g.visuals.forEach((v, i) => {
         out += docxVisualCell(c, v, contentTw - 200);
@@ -26914,18 +26975,23 @@ function renderReport() {
     cover: () => {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
+      const ca = reportCoverAlign(c);
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
-      const expert = expertLines.length ? `<div class="paper-cover-expert">${expertLines.map(esc).join('<br>')}</div>` : '';
+      const expert = expertLines.length
+        ? `<div class="paper-cover-expert" style="text-align:${esc(ca.body)}">${expertLines.map(esc).join('<br>')}</div>`
+        : '';
       const court =
-        P('court') && m.court ? `<div class="paper-cover-court">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>` : '';
+        P('court') && m.court
+          ? `<div class="paper-cover-court" style="text-align:${esc(ca.heading)}">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>`
+          : '';
       const heading = P('heading')
-        ? `<div class="paper-cover-kind">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
+        ? `<div class="paper-cover-kind" style="text-align:${esc(ca.heading)}">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
         : '';
       // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
       if (reportCoverStyle(c) === 'identity') {
         const rows = m.rows.filter((_, i) => P(m.rowKeys[i]));
         const table = rows.length
-          ? `<table class="paper-table cover-fields"><tbody>${rows
+          ? `<table class="paper-table cover-fields" style="text-align:${esc(ca.body)}"><tbody>${rows
               .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
               .join('')}</tbody></table>`
           : '';
@@ -26944,7 +27010,7 @@ function renderReport() {
         `<div class="paper-section paper-cover">` +
         court +
         heading +
-        `<div class="paper-cover-meta">${rows}</div>` +
+        `<div class="paper-cover-meta" style="text-align:${esc(ca.body)}">${rows}</div>` +
         expert +
         `</div><div class="paper-page-break"></div>`
       );
@@ -26955,8 +27021,9 @@ function renderReport() {
       const parts = orderReportParts(c, 'identity', reportIdentityParts(c)).filter((p) => P(p.key));
       const missing = missingIdentityText(c);
       const sameParty = identitySamePartyText(c);
+      const ia = reportIdentityAlign(c);
       const table = parts.length
-        ? `<table class="paper-table cover-fields"><tbody>${parts
+        ? `<table class="paper-table cover-fields" style="text-align:${esc(ia.body)}"><tbody>${parts
             .map((p) => `<tr><td>${esc(p.label)}</td><td>${esc(p.value)}</td></tr>`)
             .join('')}</tbody></table>`
         : '';
@@ -26964,7 +27031,7 @@ function renderReport() {
         ? ''
         : (missing ? `<p class="paper-warn"><b>${esc(missing)}</b></p>` : '') +
           (sameParty ? `<p class="paper-muted">${esc(sameParty)}</p>` : '');
-      return `<div class="paper-section"><h3>${esc(H('identity'))}</h3>${table}${notes}</div>`;
+      return `<div class="paper-section"><h3 style="text-align:${esc(ia.heading)}">${esc(H('identity'))}</h3>${table}${notes}</div>`;
     },
     questions: () => {
       const P = (k) => reportPartOn(c, 'questions', k);
@@ -27495,7 +27562,7 @@ function wP(
     .join('');
   return `<w:p>${ppr}${runs}</w:p>`;
 }
-function cell(text, { header = false, shade = null, bold = false, width = 2200, size = 18, color = null, headerColor = null, keep = false } = {}) {
+function cell(text, { header = false, shade = null, bold = false, width = 2200, size = 18, color = null, headerColor = null, keep = false, align = null } = {}) {
   const sh = shade ? `<w:shd w:fill="${shade}"/>` : '';
   // v2.386 — başlık yazı rengi temaya bağlı (nötr: koyu; klasik: beyaz).
   const col = header ? headerColor || 'FFFFFF' : color || '24384D';
@@ -27503,10 +27570,10 @@ function cell(text, { header = false, shade = null, bold = false, width = 2200, 
   // metin marjıyla hizalı kalır; LibreOffice/Word'de "tablo sola çıkıntı" olmaz.
   // v2.372 — yoğunluk: sıkı rejimde satır aralığı küçülür.
   const sp = (__docxFmt && __docxFmt.density) === 'compact' ? 'w:after="20" w:line="220"' : 'w:after="50" w:line="240"';
-  const p = `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}<w:spacing ${sp}/><w:ind w:left="90" w:right="90"/></w:pPr>${wRun(text, { bold: bold || header, color: col, size })}</w:p>`;
+  const p = `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing ${sp}/><w:ind w:left="90" w:right="90"/></w:pPr>${wRun(text, { bold: bold || header, color: col, size })}</w:p>`;
   return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${sh}<w:vAlign w:val="center"/></w:tcPr>${p}</w:tc>`;
 }
-function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null } = {}) {
+function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null } = {}) {
   const n = rows[0]?.length || 1;
   // Tablo, metin genişliğine (contentTw) oturur; sütun oranları korunur. (v2.259)
   const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
@@ -27566,7 +27633,8 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
               size: isHead ? 17 : 18,
               color: shadeFirstCol && ci === 0 ? '1C426B' : null,
               headerColor: headInk,
-              keep: keepLast && !isHead && ri === rows.length - 1
+              keep: keepLast && !isHead && ri === rows.length - 1,
+              align
             });
           })
           .join('')}</w:tr>`
@@ -27574,7 +27642,7 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
     .join('');
   return `<w:tbl><w:tblPr><w:tblW w:w="${contentTw}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${borders}<w:tblCellMar><w:top w:w="${cellPad}" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="${cellPad}" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${ws.map((w) => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>${r}</w:tbl>`;
 }
-function headingXml(text, level = 1) {
+function headingXml(text, level = 1, align = null) {
   return wP(text, {
     style: `Heading${level}`,
     color: level === 1 ? '1C426B' : '385873',
@@ -27582,7 +27650,8 @@ function headingXml(text, level = 1) {
     size: level === 1 ? 24 : 20,
     before: level === 1 ? 220 : 140,
     after: 90,
-    keep: true
+    keep: true,
+    align
   });
 }
 // ---- ÜST YAZI: DOCX üreticisi (v2.323) -----------------------------------
@@ -27775,27 +27844,30 @@ function docxXml(c) {
     cover: () => {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
+      const ca = reportCoverAlign(c);
+      const ha = docxAlign(ca.heading);
+      const ba = docxAlign(ca.body);
       let out = '';
-      if (P('court') && m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: 'center', color: '1C426B', after: 120 });
-      if (P('heading')) out += wP(m.heading, { bold: true, size: 44, align: 'center', color: '1C426B', after: 200 });
+      if (P('court') && m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: ha, color: '1C426B', after: 120 });
+      if (P('heading')) out += wP(m.heading, { bold: true, size: 44, align: ha, color: '1C426B', after: 200 });
       // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
       if (reportCoverStyle(c) === 'identity') {
         const rows = [];
         for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
-        if (rows.length) out += wTable(rows, { header: false, widths: [3000, 6000], shadeFirstCol: true, keepLast: true });
+        if (rows.length) out += wTable(rows, { header: false, widths: [3000, 6000], shadeFirstCol: true, keepLast: true, align: ba });
         const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
         if (expertLines.length) {
           out += wP('', { after: 240 });
-          for (const line of expertLines) out += wP(line, { align: 'center', size: 22, after: 30 });
+          for (const line of expertLines) out += wP(line, { align: ba, size: 22, after: 30 });
         }
         return out + pageBreakPara;
       }
       for (let i = 0; i < m.rows.length; i++)
-        if (P(m.rowKeys[i])) out += wP(`${m.rows[i][0]}: ${m.rows[i][1]}`, { align: 'center', size: 22, after: 50 });
+        if (P(m.rowKeys[i])) out += wP(`${m.rows[i][0]}: ${m.rows[i][1]}`, { align: ba, size: 22, after: 50 });
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
       if (expertLines.length) {
         out += wP('', { after: 240 });
-        for (const line of expertLines) out += wP(line, { align: 'center', size: 22, after: 30 });
+        for (const line of expertLines) out += wP(line, { align: ba, size: 22, after: 30 });
       }
       return out + pageBreakPara;
     },
@@ -27804,13 +27876,14 @@ function docxXml(c) {
       const parts = orderReportParts(c, 'identity', reportIdentityParts(c)).filter((p) => P(p.key));
       const rows = parts.map((p) => [p.label, p.value]);
       const sameParty = identitySamePartyText(c);
+      const ia = reportIdentityAlign(c);
       return (
-        headingXml(H('identity')) +
+        headingXml(H('identity'), 1, docxAlign(ia.heading)) +
         (P('notes') && missingIdentityText(c)
-          ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true })
+          ? wP(missingIdentityText(c), { bold: true, color: '9A6B2D', size: 17, keepLines: true, align: docxAlign(ia.body) })
           : '') +
-        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true }) : '') +
-        (P('notes') && sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true }) : '')
+        (rows.length ? wTable(rows, { widths: [3400, 5600], header: false, shadeFirstCol: true, keepLast: true, align: docxAlign(ia.body) }) : '') +
+        (P('notes') && sameParty ? wP(sameParty, { color: '74869A', size: 17, italic: true, keepLines: true, align: docxAlign(ia.body) }) : '')
       );
     },
     assignment: () => {
@@ -28736,7 +28809,7 @@ async function udfDocument(opts = {}) {
     // Paragraf sarmalı UYAP editöründe sayfa kırılması üretmiyordu.
     return '<page-break/>';
   }
-  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false } = {}) {
+  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false, align = 0 } = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
     const neutralTheme = (fmt.tableTheme || 'neutral') !== 'classic';
     if (!rows?.length) return '';
@@ -28797,7 +28870,7 @@ async function udfDocument(opts = {}) {
               .replace('bold="false"', `bold="${bold ? 'true' : 'false'}"`)
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
               .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
-            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="0" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
+            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
@@ -28821,41 +28894,47 @@ async function udfDocument(opts = {}) {
     cover: () => {
       const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
-      if (P('court') && m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: 1, color: 'navy', after: 10 }));
-      if (P('heading')) el.push(paragraph(m.heading, { size: 22, bold: true, align: 1, color: 'navy', after: 14 }));
+      const ca = reportCoverAlign(c);
+      const ha = udfAlign(ca.heading);
+      const ba = udfAlign(ca.body);
+      if (P('court') && m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: ha, color: 'navy', after: 10 }));
+      if (P('heading')) el.push(paragraph(m.heading, { size: 22, bold: true, align: ha, color: 'navy', after: 14 }));
       // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
       if (reportCoverStyle(c) === 'identity') {
         const rows = [];
         for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
-        if (rows.length) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true }));
+        if (rows.length) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true, align: ba }));
         const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
         if (expertLines.length) {
           el.push(paragraph('', { size: 11, after: 14 }));
-          for (const line of expertLines) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
+          for (const line of expertLines) el.push(paragraph(line, { size: 11, align: ba, after: 3 }));
         }
         el.push(pageBreak());
         return;
       }
       for (let i = 0; i < m.rows.length; i++)
-        if (P(m.rowKeys[i])) el.push(paragraph(`${m.rows[i][0]}: ${m.rows[i][1]}`, { size: 11, align: 1, after: 4 }));
+        if (P(m.rowKeys[i])) el.push(paragraph(`${m.rows[i][0]}: ${m.rows[i][1]}`, { size: 11, align: ba, after: 4 }));
       const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
       if (expertLines.length) {
         el.push(paragraph('', { size: 11, after: 14 }));
-        for (const line of expertLines) el.push(paragraph(line, { size: 11, align: 1, after: 3 }));
+        for (const line of expertLines) el.push(paragraph(line, { size: 11, align: ba, after: 3 }));
       }
       el.push(pageBreak());
     },
     identity: () => {
       const P = (k) => reportPartOn(c, 'identity', k);
-      el.push(h(H('identity')));
+      const ia = reportIdentityAlign(c);
+      const ha = udfAlign(ia.heading);
+      const ba = udfAlign(ia.body);
+      el.push(paragraph(H('identity'), { size: 12, bold: true, color: 'navy', before: 9, after: 5, align: ha }));
       if (P('notes') && missingIdentityText(c))
-        el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4 }));
+        el.push(paragraph(missingIdentityText(c), { size: 9, bold: true, color: 'gold', after: 4, align: ba }));
       const idRows = orderReportParts(c, 'identity', reportIdentityParts(c))
         .filter((p) => P(p.key))
         .map((p) => [p.label, p.value]);
-      if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true }));
+      if (idRows.length) el.push(table(idRows, [170, 340], { header: false, shadeFirstCol: true, align: ba }));
       const sameParty = identitySamePartyText(c);
-      if (P('notes') && sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7 }));
+      if (P('notes') && sameParty) el.push(paragraph(sameParty, { size: 9, italic: true, color: 'muted', after: 7, align: ba }));
     },
     assignment: () => {
       el.push(h(H('assignment')));
@@ -29239,6 +29318,7 @@ async function udfDocument(opts = {}) {
             after: 3
           })
         );
+        if (!g.material) el.push(paragraph(REPORT_TEXT.visualContextGeneralNote, { size: 9, italic: true, color: 'muted', after: 3 }));
         if (size === 'full') {
           g.visuals.forEach((v, i) => {
             el.push(cellXml(v, 900));
@@ -33815,6 +33895,19 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     renderReport();
     return;
   }
+  const fa = e.target.closest('[data-front-align]');
+  if (fa) {
+    const c = currentCase();
+    if (!c) return;
+    const [section, part] = String(fa.dataset.frontAlign || '').split('|');
+    if (section !== 'cover' && section !== 'identity') return;
+    c.report = c.report || {};
+    const current = section === 'cover' ? reportCoverAlign(c) : reportIdentityAlign(c);
+    c.report[section + 'Align'] = normalizeFrontAlign({ ...current, [part]: fa.value }, current);
+    persist();
+    renderReport();
+    return;
+  }
   const vf = e.target.closest('[data-visual-field]');
   if (vf) {
     const c = currentCase();
@@ -35889,6 +35982,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.673': {
+    title: 'Kapak/künye ortak alanlar, hizalama ve mükerrer sadeleşmesi',
+    body:
+      'Kapak ve künye artık aynı bilgi alanlarını taşır: merci, dosya/rapor no, konu, tarih, taraflar/vekiller, görevlendirme tarihi ve süresi, inceleme/rapor tarihi, bilirkişi adı/unvanı/sicil/uzmanlık alanı. Her alan iki bölümde de tek tek açılıp kapatılır. Başlık ve içerik hizası ayrı ayrı sola/ortaya/sağa yaslanabilir. Mükerrer tablosunda aynı ad + SHA-256 paket girdisi tekrar satır açmaz; yeniden yüklenen paket tabloyu şişirmez. Genel görseller için açıklama satırı eklendi.'
+  },
   '2.672': {
     title: 'Deliller sayfası kaydırma düzeltmesi',
     body:
