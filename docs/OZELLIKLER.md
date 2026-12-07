@@ -1,10 +1,16 @@
-# Özellikler (v2.666 — mevcut durum)
+# Özellikler (v2.667 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kısa taslak (v2.667)
+
+- Yöntem/sınırlılık/sonuç alanlarında “Ayrıntılı taslak” + “Kısa taslak”.
+- Kısa taslak tek paragraf; ölçülmeyen değer yok.
+- Kontrol edilmemiş bölüm varsa “rapor teslim edilmez”.
 
 ## Hukuki atıf denetimi (v2.666)
 

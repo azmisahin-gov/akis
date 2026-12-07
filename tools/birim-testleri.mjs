@@ -200,7 +200,7 @@ const EXPOSE = [
   'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -11458,6 +11458,45 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
 
   const legend = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { legend: true } } } });
   eq('açıklama satırı açılır', /^Açıklama:/.test(T.caseInventoryTreeLines(legend)[0]), true);
+}
+console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
+{
+  const c = T.emptyCaseForTest({ id: 'brief667' });
+  const m = T.emptyMaterialForTest({ id: 'bm667', name: 'a.wav' });
+  m.size = 1000;
+  m.duration = 15;
+  m.levels = { ok: true, schema: 3, clippedSamples: 5 };
+  m.segments = [
+    T.emptySegmentForTest({ id: 'b1', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' }),
+    T.emptySegmentForTest({ id: 'b2', start: '00:00:05.000', end: '00:00:10.000', text: 'b', speaker: 'S1', review: 'pending' }),
+    T.emptySegmentForTest({ id: 'b3', start: '00:00:10.000', end: '00:00:15.000', text: 'c', speaker: 'S1', review: 'pending' })
+  ];
+  c.materials = [m];
+  const mb = T.methodBriefText(c);
+  eq('kısa yöntem bölüm sayısı', /3 bölüm/.test(mb), true);
+  eq('kısa yöntem bekleyeni söyler', /1 bölüm dinlenerek kontrol edilmiştir; 2 bölüm henüz dinlenmemiştir/.test(mb), true);
+  eq('kısa yöntem tamamı dinlendi demez', /Bölümlerin tamamı dinlenerek kontrol edilmiştir/.test(mb), false);
+  eq('kısa yöntem ayrıntılıdan kısa', mb.length < T.methodDraftText(c).length, true);
+  const lb = T.limitationsBriefText(c);
+  eq('kısa sınırlılık kırpılma', /1 kayıtta kırpılma/.test(lb), true);
+  eq('kısa sınırlılık başlığı', /^İncelemeyi zorlaştıran durumlar:/.test(lb), true);
+  eq(
+    'kısa sınırlılık ölçüm yoksa uydurmaz',
+    T.limitationsBriefText(T.emptyCaseForTest({ id: 'brief667e' })),
+    T.REPORT_TEXT.noLimitations
+  );
+  const cb = T.conclusionBriefText(c);
+  eq('kısa sonuç bekleyeni söyler', /2 bölüm henüz dinlenmemiştir/.test(cb), true);
+  eq('kısa sonuç teslim kapısını söyler', /rapor teslim edilmez/.test(cb), true);
+  eq('kısa sonuç değerlendirilmeyeni söyler', /kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir/.test(cb), true);
+  eq(
+    'kısa taslak alanları aynı',
+    Object.keys(T.NARRATIVE_BRIEF_DRAFTS).sort().join(','),
+    Object.keys(T.NARRATIVE_DRAFTS).sort().join(',')
+  );
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('kısa taslak düğmesi var', /data-rse-brief/.test(js), true);
+  eq('kısa taslak etiketi var', /Kısa taslak<\/button>/.test(js), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

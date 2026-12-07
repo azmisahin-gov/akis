@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.666.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.667.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.667 — Kısa taslak: en az bilgiyle özet
+
+**KULLANICI NE GÖRECEK:**
+- Yöntem, sınırlılıklar ve sonuç alanlarında artık iki düğme var: **“Ayrıntılı taslak”** ve **“Kısa taslak”**.
+- **Kısa taslak** tek paragraftır: kapsam (kaç kayıt/bölüm) + kontrol durumu. Sonuçta “kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir” cümlesi vardır.
+- Sınırlılıkta yalnız **ölçülen** kalemler kısa liste hâlinde yazılır; ölçüm yoksa “kayda geçirilmiş bir sınırlılık yoktur” der.
+- Kontrol edilmemiş bölüm varsa kısa taslak bunu söyler ve **“rapor teslim edilmez”** cümlesini ekler.
+- **Varsayılan metin** ve **ayrıntılı taslak** değişmedi; üçüncü seçenek olarak eklendi.
+
+**KURAL:** Kısa taslak da ölçülmeyen değer yazmaz, olmayan bulguyu yazmaz, hukuki kanaat üretmez.
+
+- **Test:** birim 4175; rapor tutarlılık, şema 597, akış 198, UI 0 bulgu.
 
 ## v2.666 — Hukuki atıf denetimi: disiplin ve e-imza notları
 

@@ -200,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.666';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.666';
-import { HELP_HTML } from './help-content.js?v=2.666';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.666';
-import { COMMANDS, commandById } from './commands.js?v=2.666';
-import { createStorage } from './storage/index.js?v=2.666';
-import { createPlatform } from './platform/index.js?v=2.666';
-import { iconSvg } from './icons.js?v=2.666';
+} from './schema.js?v=2.667';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.667';
+import { HELP_HTML } from './help-content.js?v=2.667';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.667';
+import { COMMANDS, commandById } from './commands.js?v=2.667';
+import { createStorage } from './storage/index.js?v=2.667';
+import { createPlatform } from './platform/index.js?v=2.667';
+import { iconSvg } from './icons.js?v=2.667';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.666';
+const APP_VERSION = '2.667';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20706,6 +20706,12 @@ const NARRATIVE_DRAFTS = {
   limitationsText: limitationsDraftText,
   conclusionText: conclusionDraftText
 };
+// v2.667 — KISA TASLAK: aynı alanlar için en az bilgiyle tek paragraf.
+const NARRATIVE_BRIEF_DRAFTS = {
+  methodText: methodBriefText,
+  limitationsText: limitationsBriefText,
+  conclusionText: conclusionBriefText
+};
 // v2.549 — TOPLU TASLAK PLANI (saf): her alan için metin + kayıtlı metin var mı.
 // Boş alanlar güvenle doldurulur; dolu alanlar YALNIZ onayla değişir.
 function narrativeDraftPlan(c) {
@@ -20905,7 +20911,11 @@ function reportSectionFieldsHtml(c, key) {
       // TASLAK (v2.404): ölçülen verilerden metin üretir. Yalnız AÇIK
       // tıklamayla; alanda metin varsa onay ister.
       const draftBtn = NARRATIVE_DRAFTS[f.field]
-        ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-draft="${f.field}" title="Ölçülen verilerden taslak metin oluşturur; alandaki metni değiştirir (onay ister).">Taslak oluştur</button></div>`
+        ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-draft="${f.field}" title="Ölçülen verilerden ayrıntılı taslak metin oluşturur; alandaki metni değiştirir (onay ister).">Ayrıntılı taslak</button>` +
+          (NARRATIVE_BRIEF_DRAFTS[f.field]
+            ? `<button type="button" class="mini-button" data-rse-brief="${f.field}" title="En az bilgiyle kısa/özet taslak oluşturur; alandaki metni değiştirir (onay ister).">Kısa taslak</button>`
+            : '') +
+          `</div>`
         : '';
       const reset = stored.trim()
         ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-default-reset="${f.field}" title="Alanı boşaltır; etkin varsayılan metin yeniden basılır (dosyadaki metin silinir).">Varsayılana dön</button></div>`
@@ -24146,6 +24156,77 @@ function conclusionDraftText(c) {
   bits.push(
     'Bu raporda konuşmacı kimliği, montaj veya değişiklik tespiti ve hukuki nitelendirme değerlendirilmemiştir; rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir.'
   );
+  return bits.join(' ');
+}
+// v2.667 — KISA TASLAK: en az bilgiyle, ölçülmüş veriye dayalı tek paragraf.
+// Amaç "süs" değil: raporu okuyan kişiye kapsamı, kontrol durumunu ve sınırı
+// en kısa yoldan söylemek. Ölçülmeyen değer yazılmaz; olmayan bulgu yazılmaz.
+function methodBriefText(c) {
+  const f = narrativeFacts(c);
+  if (!f.materialCount) return 'İncelenecek ses kaydı bulunmadığından inceleme yöntemi uygulanmamıştır.';
+  const total = Number(f.segmentCount) || 0;
+  const reviewed = narrativeReviewedCount(f);
+  const bits = [];
+  if (!total) {
+    bits.push(`${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`);
+  } else if (reviewed >= total) {
+    bits.push(`${f.materialCount} ses kaydı ve ${total} bölüm dinlenmiştir. Bölümlerin tamamı dinlenerek kontrol edilmiştir.`);
+  } else {
+    bits.push(
+      `${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${reviewed} bölüm dinlenerek kontrol edilmiştir; ${
+        total - reviewed
+      } bölüm henüz dinlenmemiştir.`
+    );
+  }
+  if (reviewed > 0) bits.push('Dinlenen bölümlerde deşifre metni ses kaydıyla karşılaştırılmıştır.');
+  return bits.join(' ');
+}
+function limitationsBriefText(c) {
+  const f = narrativeFacts(c);
+  const r = f.review || {};
+  const tk = f.timeKinds || {};
+  const bits = [];
+  if (r.inaudible) bits.push(`${r.inaudible} bölüm anlaşılamadı`);
+  if (r.ambiguous) bits.push(`${r.ambiguous} bölümde iki okuma mümkün`);
+  if (r.relisten) bits.push(`${r.relisten} bölüm yeniden dinlenmeli`);
+  if (r.machine) bits.push(`${r.machine} bölüm makine taslağı`);
+  if (f.clipped) bits.push(`${f.clipped} kayıtta kırpılma`);
+  if (f.silenceSegments) bits.push(`${f.silenceSegments} bölümde konuşma yok`);
+  if (f.overlapObs) bits.push(`${f.overlapObs} bölümde üst üste konuşma gözlemi`);
+  if (tk.simultaneous) bits.push(`${tk.simultaneous} bölümde bilinçli üst üste konuşma`);
+  if (tk.overlapSame) bits.push(`${tk.overlapSame} yerde aynı konuşmacı çakışması`);
+  if (tk.duplicateSame) bits.push(`${tk.duplicateSame} yerde bölüm tekrarı`);
+  if (tk.invalid) bits.push(`${tk.invalid} bölümde geçersiz zaman`);
+  if (f.voiceOutliers) bits.push(`${f.voiceOutliers} bölümde ses tutarlılığı şüphesi`);
+  const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
+  if (emptyFiles) bits.push(`${emptyFiles} kayıt 0 bayt`);
+  if (f.coverageKnown && f.gaps) bits.push(`sesin %${f.coveragePct}'i bölümlendi`);
+  if (f.long) bits.push(`${f.long} bölüm 45 saniyeden uzun`);
+  if (f.embeddedCount) bits.push(`${f.embeddedCount} kayıtta dosyaya gömülü bilgi`);
+  if (!bits.length) return REPORT_TEXT.noLimitations;
+  return `İncelemeyi zorlaştıran durumlar: ${bits.join('; ')}.`;
+}
+function conclusionBriefText(c) {
+  const f = narrativeFacts(c);
+  if (!f.materialCount) return 'İncelenecek ses kaydı bulunmadığından değerlendirme yapılmamıştır.';
+  const total = Number(f.segmentCount) || 0;
+  const reviewed = narrativeReviewedCount(f);
+  const bits = [];
+  if (!total) {
+    bits.push(`${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`);
+  } else if (reviewed >= total) {
+    bits.push(`${f.materialCount} ses kaydı ve ${total} bölüm değerlendirilmiştir. Bölümlerin tamamı dinlenerek kontrol edilmiştir.`);
+  } else {
+    bits.push(
+      `${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${reviewed} bölüm dinlenerek kontrol edilmiştir; ${
+        total - reviewed
+      } bölüm henüz dinlenmemiştir. Bu bölümler tamamlanmadan rapor teslim edilmez.`
+    );
+  }
+  if (f.coverageKnown) {
+    bits.push(f.gaps ? `Sesin %${f.coveragePct}'i bölümlenmiştir; ${f.gaps} aralık boştur.` : 'Sesin tamamı bölümlere ayrılmıştır.');
+  }
+  bits.push('Rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir.');
   return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
@@ -32985,28 +33066,31 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
   // TASLAK OLUŞTUR (v2.404): ölçülen verilerden metin; dolu alan sessizce
   // EZİLMEZ. Otomatik kanaat yok; bilirkişi düzenler.
   const dr = e.target.closest('[data-rse-draft]');
-  if (dr) {
-    const field = dr.dataset.rseDraft;
+  const br = e.target.closest('[data-rse-brief]');
+  if (dr || br) {
+    const field = (dr || br).dataset.rseDraft || (dr || br).dataset.rseBrief;
+    const brief = !!br;
     const c = currentCase();
     const ta = document.querySelector(`#reportSectionEditorFields [data-rse-field="${field}"]`);
-    const fn = NARRATIVE_DRAFTS[field];
+    const fn = (brief ? NARRATIVE_BRIEF_DRAFTS : NARRATIVE_DRAFTS)[field];
     if (!c || !ta || !fn) return;
+    const label = brief ? 'Kısa taslak' : 'Ayrıntılı taslak';
     const text = String(fn(c) || '').trim();
     if (!text) {
-      showToast('Taslak için yeterli ölçülmüş veri yok.', true);
+      showToast(`${label} için yeterli ölçülmüş veri yok.`, true);
       return;
     }
     if (String(c[field] || '').trim()) {
       const ok = await askConfirm(
-        'Taslak metni',
-        'Bu alanda dosyaya kaydedilmiş bir metin var. Taslak metin, mevcut metnin YERİNE yazılacak. Devam edilsin mi?'
+        `${label} metni`,
+        `Bu alanda dosyaya kaydedilmiş bir metin var. ${label} metni, mevcut metnin YERİNE yazılacak. Devam edilsin mi?`
       );
       if (!ok) return;
     }
     ta.value = text;
     ta.dispatchEvent(new Event('input', { bubbles: true }));
     renderReport();
-    showToast('Taslak alana yazıldı; düzenleyip kaydedin.');
+    showToast(`${label} alana yazıldı; düzenleyip kaydedin.`);
     return;
   }
   // v2.375 — çekmeceden EKLER'e taşı / Gövdeye al (satırdan kalkan işlev).
@@ -34925,6 +35009,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.667': {
+    title: 'Kısa taslak: en az bilgiyle özet',
+    body:
+      'Yöntem, sınırlılıklar ve sonuç alanlarında “Ayrıntılı taslak” yanında “Kısa taslak” düğmesi var. Kısa taslak kapsamı ve kontrol durumunu tek paragrafta yazar; ölçülmeyen değer ve olmayan bulgu yazmaz. Kontrol edilmemiş bölüm varsa “rapor teslim edilmez” cümlesini ekler. Sonuçta kimlik, montaj ve hukuki nitelendirme değerlendirilmediği açıkça söylenir.'
+  },
   '2.666': {
     title: 'Hukuki atıf denetimi: disiplin ve e-imza notları',
     body:
