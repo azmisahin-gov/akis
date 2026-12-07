@@ -1683,7 +1683,10 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
 {
   const appJs = read('assets/app.js');
   const ps1 = read('tools/edinme/edinme.ps1');
-  check('envanter 7 ayrı sütun', /inventoryHeaders: \['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'\]/.test(appJs));
+  check(
+    'envanter ayrı sütunlar',
+    /inventoryHeaders: \[[\s\S]*?'DOSYA ADI',[\s\S]*?'OLUŞTURULMA TARİHİ',[\s\S]*?'DEĞİŞTİRİLME TARİHİ',[\s\S]*?'SHA-256'[\s\S]*?\]/.test(appJs)
+  );
   check('envanter tek kaynak', /function inventoryRows\(/.test(appJs));
   check('köken tablosu kayıt cihazı/tarihi ayrı', /'KAYIT CİHAZI \(beyan\)', 'KAYIT TARİHİ \(beyan\)'\]/.test(appJs));
   check('edinme tablosu ortam/etiket ayrı', /'DELİL ORTAMI', 'ETİKET', 'SERİ NO'/.test(appJs));

@@ -938,9 +938,9 @@ export function normalizeReportLayout(src) {
 // üç çıktıda da (HTML/DOCX/UDF) basılmaz. VERİ SİLİNMEZ; yalnız gösterim.
 // v2.552 — SADE ENVANTER: ana raporda yalnız ad/biçim/boyut/süre; SHA-256,
 // kanal ve örnekleme hızı gizlenir (veri pakette ve Rapor alanları’nda kalır).
-export const SADE_INVENTORY_HIDDEN = ['channels', 'sampleRate', 'sha256'];
+export const SADE_INVENTORY_HIDDEN = ['channels', 'sampleRate', 'createdAt', 'modifiedAt', 'sha256'];
 export const REPORT_COLUMN_TABLES = {
-  inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'sha256'],
+  inventory: ['name', 'format', 'size', 'duration', 'channels', 'sampleRate', 'createdAt', 'modifiedAt', 'sha256'],
   origin: ['name', 'mediumType', 'mediumLabel', 'deliveredBy', 'deliveredAt', 'deliveryPlace', 'recordingDevice', 'recordingAt'],
   acquisition: ['name', 'device', 'label', 'serial', 'method', 'tool', 'operator', 'acquiredAt', 'hashState'],
   levels: ['name', 'peak', 'rms', 'clipped', 'noiseFloor', 'snr', 'extra'],
@@ -993,6 +993,8 @@ export const REPORT_COLUMN_LABELS = {
     duration: 'SÜRE',
     channels: 'SES KANALI',
     sampleRate: 'ÖRNEKLEME HIZI',
+    createdAt: 'OLUŞTURULMA TARİHİ',
+    modifiedAt: 'DEĞİŞTİRİLME TARİHİ',
     sha256: 'SHA-256'
   },
   origin: {
@@ -1119,7 +1121,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   fileTimes: 'Dosya zamanları tablosu',
   integrity: 'Bütünlük tablosu',
   diskSummary: 'Dijital ortam özeti',
-  unexamined: 'İncelenmeyen dosyalar tablosu',
+  unexamined: 'Kapsam dışı dosyalar tablosu',
   duplicates: 'Mükerrer kayıtlar tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
@@ -1127,7 +1129,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
 // KURAL: genişlik dizilerini çıktı başına elle yazmayın; buradan türetin.
 // Ağırlık yoksa sütun eşit pay alır.
 export const REPORT_COLUMN_WEIGHTS = {
-  inventory: { name: 16, format: 10, size: 9, duration: 9, channels: 8, sampleRate: 9, sha256: 28 },
+  inventory: { name: 14, format: 9, size: 8, duration: 8, channels: 7, sampleRate: 8, createdAt: 11, modifiedAt: 11, sha256: 24 },
   origin: { name: 11, mediumType: 9, mediumLabel: 9, deliveredBy: 9, deliveredAt: 9, deliveryPlace: 10, recordingDevice: 12, recordingAt: 10 },
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
@@ -1278,7 +1280,10 @@ export function normalizeReportColumnWidths(src) {
 // v2.656 — Varsayılan KAPALI sütunlar: kimlik/kişisel nitelik izlenimi veren
 // alanlar raporda kendiliğinden görünmez; veri korunur, istenirse açılır.
 export const REPORT_COLUMN_DEFAULT_OFF = {
-  speakers: ['gender', 'age', 'pitch']
+  speakers: ['gender', 'age', 'pitch'],
+  // v2.660 — Dosya tarihleri gözlemdir, kayıt zamanı değildir; ana raporda
+  // kendiliğinden görünmez, istenirse açılır.
+  inventory: ['createdAt', 'modifiedAt']
 };
 export function reportColumnDefaultOn(table, key) {
   return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);
@@ -1939,7 +1944,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'intro', label: 'Giriş' },
     { key: 'disk', label: 'Dijital ortam özeti', table: 'diskSummary' },
     { key: 'tree', label: 'Dizin ve dosya ağacı' },
-    { key: 'unexamined', label: 'İncelenmeyen dosyalar', table: 'unexamined' },
+    { key: 'unexamined', label: 'Kapsam dışı dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
     { key: 'duplicates', label: 'Mükerrer kayıtlar', table: 'duplicates' },
     { key: 'notes', label: 'Notlar' }
@@ -2008,7 +2013,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni.' },
     { key: 'warnings', label: 'Uyarılar', group: 'record', hint: 'Delil ve dil uyarıları.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu.' },
-    { key: 'unanalyzed', label: 'İncelenmeyen dosyalar', hint: 'İncelenmeyen dosyaların tablosu.' }
+    { key: 'unanalyzed', label: 'İncelenemeyen kayıtlar', hint: 'Boş veya okunamayan kayıtların tablosu.' }
   ],
   // v2.565 — Kalan bölümler.
   cover: [
@@ -2066,6 +2071,13 @@ export const REPORT_SECTION_PARTS = {
   answers: [
     { key: 'intro', label: 'Giriş' },
     { key: 'items', label: 'Soru cevapları' }
+  ],
+  // v2.660 — Hukuki dayanaklar parçalara ayrıldı: her parça açılıp kapatılır.
+  legalBasis: [
+    { key: 'scope', label: 'Uzmanlık alanı ve kapsam' },
+    { key: 'framework', label: 'Genel hukuki çerçeve' },
+    { key: 'standards', label: 'Kullanılan teknik standartlar' },
+    { key: 'limit', label: 'Görev ve yorum sınırı' }
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },

@@ -109,6 +109,7 @@ import {
   normalizeReportPartTitles,
   normalizeReportPartOrder,
   REPORT_COLUMN_LOCKED,
+  reportColumnDefaultOn,
   emptyReportColumns,
   normalizeReportColumns,
   normalizeReportColumnWidths,
@@ -199,21 +200,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.659';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.659';
-import { HELP_HTML } from './help-content.js?v=2.659';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.659';
-import { COMMANDS, commandById } from './commands.js?v=2.659';
-import { createStorage } from './storage/index.js?v=2.659';
-import { createPlatform } from './platform/index.js?v=2.659';
-import { iconSvg } from './icons.js?v=2.659';
+} from './schema.js?v=2.660';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.660';
+import { HELP_HTML } from './help-content.js?v=2.660';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.660';
+import { COMMANDS, commandById } from './commands.js?v=2.660';
+import { createStorage } from './storage/index.js?v=2.660';
+import { createPlatform } from './platform/index.js?v=2.660';
+import { iconSvg } from './icons.js?v=2.660';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.659';
+const APP_VERSION = '2.660';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -327,7 +328,7 @@ const REPORT_TEXT = {
   defaultLimitations:
     'İnceleme sırasında karşılaşılan sınırlılıklar, ilgili kayıt ve zaman aralığıyla birlikte aşağıda yazılmıştır.',
   defaultConclusion:
-    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır. Bu sonuç; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanması sonucunda ulaşılan bulgulara dayanır. İnceleme yöntemi ile bilimsel ve teknik dayanak yukarıda ayrıntılı olarak açıklanmıştır.',
+    'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır. Bu sonuç; hangi materyalin incelendiğini, hangi işlemlerin yapıldığını, hangi bulgulara ulaşıldığını ve incelemenin hangi teknik sınırlar içinde değerlendirilmesi gerektiğini birlikte açıklar. Bu raporda konuşmacı kimliği, montaj veya değişiklik tespiti ve hukuki nitelendirme değerlendirilmemiştir.',
   defaultExpert: 'BİLİRKİŞİ',
   expertFieldHeading: 'UZMANLIK ALANI',
   defaultTitle: 'Bilirkişi',
@@ -341,7 +342,7 @@ const REPORT_TEXT = {
     'Ortam fizikî bir kalemle eşleşiyorsa “fizikî kalem” numarası yazılır; cihazın etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir. İçerik ve kayıt bağı bu tabloda gösterilir.',
   packagingPointer:
     'Zarf açma/sayım bilgisi ayrı zarf/ambalaj tutanağı bölümündedir.',
-  inventoryTreeHeading: 'DİZİN VE DOSYA AĞACI (delil paketinden)',
+  inventoryTreeHeading: 'DİZİN VE DOSYA YAPISI',
   inventoryTreeNote:
     'Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.',
   inventoryTreeEmpty:
@@ -395,7 +396,7 @@ const REPORT_TEXT = {
   unanalyzedHeading: 'İncelenemeyen kayıtlar',
   unanalyzedHeaders: ['KAYIT', 'NEDEN'],
   inventoryNote:
-    'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
+    'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Dosya tarihleri dosya sisteminden okunan gözlemlerdir; kayıt zamanı değildir ve kopyalama ile değişebilir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
   // Video materyal varsa envanter notuna eklenir (yalnız ses; görüntü incelenmez).
   videoAudioNote:
     'Kesitteki video dosyalarından yalnızca ses kanalı çözümlenmiştir; görüntü incelenmemiştir.',
@@ -439,7 +440,17 @@ const REPORT_TEXT = {
     'Dosyada video/resim dosyaları bulunmakla birlikte, bu rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; görüntü ve resim dosyalarının görsel içerik incelemesi yapılmamıştır.',
   // v2.235: tablo sütunları kapatılırsa boş tablo yerine bu satır yazılır.
   noColumns: 'Bu tablo için alan seçilmedi.',
-  inventoryHeaders: ['DOSYA ADI', 'DOSYA BİÇİMİ', 'DOSYA BOYUTU', 'SÜRE', 'SES KANALI', 'ÖRNEKLEME HIZI', 'SHA-256'],
+  inventoryHeaders: [
+    'DOSYA ADI',
+    'DOSYA BİÇİMİ',
+    'DOSYA BOYUTU',
+    'SÜRE',
+    'SES KANALI',
+    'ÖRNEKLEME HIZI',
+    'OLUŞTURULMA TARİHİ',
+    'DEĞİŞTİRİLME TARİHİ',
+    'SHA-256'
+  ],
   duplicatesHeading: 'MÜKERRER / AYNI SHA-256 KAYITLARI',
   duplicatesHeaders: ['GRUP', 'DOSYA', 'SHA-256', 'DAYANAK'],
   duplicatesNote:
@@ -542,9 +553,10 @@ REPORT_TEXT.noInventoryRow = [REPORT_TEXT.noMaterials, '', '', '', ''];
 // rapor görünümü değişmez. Metinler tek kaynakta toplanır (HTML/DOCX/UDF aynı).
 Object.assign(REPORT_TEXT, {
   annexLegalText:
-    'Bu rapor, 56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında hazırlanmıştır. Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir. Somut dosyada uygulanacak usul hükümleri, yargı kolu ve görevlendirme kararına göre değişebilir. Bu bölüm hukuki görüş veya hukuki nitelendirme değildir; uygulanacak hükümler görevlendiren merci tarafından belirlenir.\n\n' +
+    'Kapsam: Bu rapor, 56.12 (Ses Kayıtlarının Metin Haline Dönüştürülmesi) uzmanlık alanı kapsamında hazırlanmıştır. Bu bölüm, raporun hangi genel çerçeve içinde hazırlandığını göstermek amacıyla verilmiştir. Somut dosyada uygulanacak usul hükümleri, yargı kolu ve görevlendirme kararına göre değişebilir.\n\n' +
     'Genel çerçeve: 6754 sayılı Bilirkişilik Kanunu ve yürürlükteki Bilirkişilik Yönetmeliği; 5271 sayılı Ceza Muhakemesi Kanunu; 6100 sayılı Hukuk Muhakemeleri Kanunu; 6698 sayılı Kişisel Verilerin Korunması Kanunu; 5237 sayılı Türk Ceza Kanunu. Somut dosyada uygulanabilir maddeler görevlendiren merci tarafından değerlendirilir; bu sayım hukuki nitelendirme değildir.\n\n' +
-    'Kullanılan uluslararası teknik rehber veya laboratuvar standardı varsa tam adı, sürüm/tarihi ve hangi yönteme dayanak yapıldığı yöntem bölümünde belirtilir. Kullanılmayan standart rapora yazılmaz.',
+    'Teknik standartlar: Kullanılan uluslararası teknik rehber veya laboratuvar standardı varsa tam adı, sürüm/tarihi ve hangi yönteme dayanak yapıldığı yöntem bölümünde belirtilir. Kullanılmayan standart rapora yazılmaz.\n\n' +
+    'Görev ve yorum sınırı: Bu bölüm hukuki görüş veya hukuki nitelendirme değildir; uygulanacak hükümler görevlendiren merci tarafından belirlenir. Bilirkişi, görevlendirme kapsamı dışında hukuki değerlendirme yapmaz.',
   annexNoLog: 'Kayıtlı işlem günlüğü yok.',
   annexNoInventory: 'Teknik envanter kaydı yok.',
   techIntro:
@@ -559,7 +571,7 @@ Object.assign(REPORT_TEXT, {
   noLimitations: 'İnceleme sırasında kayda geçirilmiş bir sınırlılık yoktur.',
   // v2.654 — Bilirkişiyi ve tarafları koruyan usul bilgisi: ek/teknik rapor ve itiraz.
   procedureNote:
-    'Bu rapor, incelemenin yöntemini, bulgularını ve sınırlarını sade dille açıklar. İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir; böyle bir talep hâlinde inceleme ayrıntılandırılarak ayrıca sunulabilir. Bir tespite itiraz edilirse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğunun açıkça belirtilmesi, itirazın sağlıklı değerlendirilmesine yardımcı olur.',
+    'Bu rapor; incelemenin hangi materyaller üzerinde, hangi yöntemle ve hangi kontrollerle yapıldığını, hangi bulgulara ulaşıldığını ve bu bulguların hangi teknik sınırlar içinde değerlendirilmesi gerektiğini, teknik bilgisi olmayan bir kişinin de kendi başına okuyup anlayabileceği biçimde açıklar. İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir; böyle bir talep hâlinde inceleme ayrıntılandırılarak ayrıca sunulabilir. Bir tespite itiraz edilirse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğunun açıkça belirtilmesi, itirazın sağlıklı değerlendirilmesine yardımcı olur.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
     'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki SHA-256 özetleri (dosyanın dijital parmak izi), hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
@@ -943,7 +955,7 @@ const PREV_DEFAULT_METHOD_V2 = `İnceleme kapsamında tarafıma sunulan ses kay�
 İlk metin taslağının hazırlanmasında bir yazılım desteğinden yararlandıysam, bu taslağı incelemem ve gerçekleştirdiğim kontroller doğrultusunda düzenledim. Kontrolü tamamlanmamış veya anlaşılamayan bölümleri ayrıca belirttim. Duyulmayan konuşmaları tahmin yoluyla tamamlamadım. Konuşmacı etiketlerini kayıt içindeki kişileri ayırt etmek amacıyla kullandım. İncelemeyi etkileyen teknik sınırlılıkları somut bulgular ve ilgili zaman aralıklarıyla açıkladım.
 
 Dosyalar için SHA-256 özeti hesaplanmışsa bu değer ve doğrulama durumu gösterilir; özet hesaplanmamışsa bu durum açıkça belirtilir.`;
-const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiş; kontrol edilmemiş bölümler ayrıca işaretlenmiştir.
+const PREV_DEFAULT_METHOD_V3 = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiş; kontrol edilmemiş bölümler ayrıca işaretlenmiştir.
 
 Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmıştır. Bölüm sınırları konuşmanın doğru yerinden geçecek şekilde belirlenmiş; cümle ortasında kalan yerlerde bölüm gerekirse birleştirilmiş veya doğru sınırdan yeniden bölünmüştür. Her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, mahkemenin konuşmayı kayıt üzerinde kolayca bulabilmesi ve okuyabilmesidir.
 
@@ -956,6 +968,19 @@ Kontrol, okunabilirlik ve teslim: Metin, ses kaydıyla karşılaştırılarak bi
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön taslağa dayanılmaz; insan kontrolü esastır.
 
 Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. Ön taslak yalnızca karşılaştırma için kullanılır; nihai metin dinleme ve karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiş; kontrol edilmemiş bölümler ayrıca işaretlenmiştir.
+
+İnceleme süreci: İnceleme, görevin ve materyallerin teslim alınmasıyla başlamıştır. Fizikî materyaller teslim tutanağına işlenmiş; zarf veya ambalaj açılırken içeriği sayılmış ve türlerine göre ayrılmıştır. Dijital ortamdaki dosyalar açılmış, dosya sayısı ve türleri belirlenmiş, incelemeye konu ses kayıtları ayrılmıştır. Dosyaların bütünlüğü, alındıkları andaki dijital özet değerleriyle karşılaştırılmıştır. Ses kayıtları dinlenerek ön deşifre metni oluşturulmuş; metin bölümlere ayrılmış ve konuşmacılar kayıt içinde etiketlenmiştir. Ardından deşifre metni ses kaydıyla karşılaştırılarak kontrol edilmiş, ölçümler yapılmış ve bulgular rapora işlenmiştir. Rapor, üst yazıyla birlikte teslim edilmiş; inceleme materyalleri teslim tutanağındaki kayıtla iade edilmiştir.
+
+Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmıştır. Bölüm sınırları konuşmanın doğru yerinden geçecek şekilde belirlenmiş; cümle ortasında kalan yerlerde bölüm gerekirse birleştirilmiş veya doğru sınırdan yeniden bölünmüştür. Her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, mahkemenin konuşmayı kayıt üzerinde kolayca bulabilmesi ve okuyabilmesidir.
+
+Konuşmacılar ve üst üste konuşma: Konuşmacılar, kayıt içinde birbirinden ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. İki veya daha fazla kişinin aynı anda konuştuğu aralıklar ayrıca belirlenmiş; hangi konuşmacının hangi zaman aralığında duyulduğu gösterilmiştir. Üst üste konuşma, kimin ne zaman konuştuğunu gösteren bir bulgu olarak yazılmıştır. Arka planda duyulan başka konuşmalar, duyulabildiği ölçüde ayrıca belirtilmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+
+Kontrol, okunabilirlik ve teslim: Oluşturulan metin, ilgili ses kaydı dinlenerek karşılaştırılmış; yanlış veya eksik duyulan sözler düzeltilmiş, konuşmacı ayrımları ve zaman bilgileri kontrol edilmiştir. Anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmemiş; ilgili yerde açıkça işaretlenmiştir. Bölüm sınırları ve zaman sırası gözden geçirilmiş; aynı terim ve konuşmacı etiketleri rapor boyunca aynı anlamda kullanılmıştır. Rapor, mahkemenin ve tarafların ek açıklama istemeden okuyabileceği düzende hazırlanmıştır. Orijinal kayıtlar değiştirilmeden korunmuş; teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+
+Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön deşifre metnine dayanılmaz; insan kontrolü esastır.
+
+Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. SHA-256, dosyanın içeriğinden üretilen ve o dosyaya özgü uzun bir dijital kontrol değeridir; dosyanın içeriğinde tek bir değişiklik olsa bile bu değer değişir. Bu değer tek başına dosyanın özgün olduğunu kanıtlamaz; yalnız inceleme öncesi ve sonrası karşılaştırmaya yarar. İlk aşamada oluşturulan metin bir ön deşifre metnidir; nihai metin, dinleme ve sesle karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
 
 // KULLANICI VARSAYILANLARI (v2.342). Depo: yalnız bu tarayıcı (`akis.defaults`).
 // KURAL: varsayılan metin DOSYAYA YAZILMAZ; boş alanın yerine basılır. Böylece
@@ -2016,7 +2041,7 @@ function freshCase() {
       // v2.517 — Yeni dosya rapor tarihi/no YAZMAZ; bunlar kullanıcı verisidir
       // ve künye tamamlanınca yazılır. Boş taslak rapor gibi görünmez.
       date: '',
-      methodText: defaultTextFor('methodText'),
+      methodText: String(userDefaults().methodText || ''),
       limitationsText: '',
       conclusionText: '',
       // v2.464 — YENİ dosya: TÜM bölümler AÇIK, varsayılan arşiv YOK.
@@ -2161,8 +2186,14 @@ function stripDerivedFields(state) {
     // Eski yöntem metni aracın kendisini anıyordu; kayıtlı dosyalarda da
     // rapora sızmasın diye yeni metne çevrilir. Yalnız eski varsayılanla
     // birebir aynıysa değiştirilir; bilirkişinin yazdığı metne dokunulmaz.
-    if ([LEGACY_DEFAULT_METHOD, PREV_DEFAULT_METHOD, PREV_DEFAULT_METHOD_V2].includes(c.methodText)) {
-      c.methodText = defaultTextFor('methodText');
+    if (
+      [LEGACY_DEFAULT_METHOD, PREV_DEFAULT_METHOD, PREV_DEFAULT_METHOD_V2, PREV_DEFAULT_METHOD_V3, DEFAULT_METHOD].includes(
+        c.methodText
+      )
+    ) {
+      // Varsayılan metin DOSYAYA YAZILMAZ: temizlenir, rapor veriye dayalı
+      // varsayılanı basar (mükerrer yoksa o paragraf çıkmaz).
+      c.methodText = '';
       cleaned = true;
     }
     for (const m of c.materials || []) {
@@ -16668,6 +16699,7 @@ function inventoryRows(c) {
     const chParts = [fmtChannels(tech.channels)];
     if (tech.channels === 2) chParts.push('Dinlenen: ' + chanModeText(m));
     if (m.spectrogramReviewed) chParts.push('Spektrogram incelendi');
+    const ft = (m.origin && m.origin.fileTimes) || {};
     out.push([
       reportRecordName(c, m),
       reportRecordFormat(m),
@@ -16675,6 +16707,8 @@ function inventoryRows(c) {
       matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor',
       chParts.join(' · '),
       fmtSampleRate(tech.sampleRate),
+      ft.createdAt ? niceDateTime(ft.createdAt) : '—',
+      ft.modifiedAt ? niceDateTime(ft.modifiedAt) : '—',
       m.sha256 || 'Hesaplanamadı'
     ]);
   }
@@ -19871,7 +19905,7 @@ function readinessRowsHtml(r) {
 function reportColumnOn(c, table, key) {
   const cols = (c && c.report && c.report.columns) || {};
   const t = cols[table];
-  if (!t || typeof t[key] !== 'boolean') return true;
+  if (!t || typeof t[key] !== 'boolean') return reportColumnDefaultOn(table, key);
   return t[key];
 }
 function reportColumnLocked(table, key) {
@@ -19898,7 +19932,8 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // çevrilir. `reportColumnOn` ham değeri okusaydı, kullanıcının kapattığı
   // sütun sessizce geri açılırdı (v2.281'de ölçüldü).
   const cols = normalizeReportColumns((c && c.report && c.report.columns) || {});
-  const on = (k) => (cols[table] && typeof cols[table][k] === 'boolean' ? cols[table][k] : true);
+  const on = (k) =>
+    cols[table] && typeof cols[table][k] === 'boolean' ? cols[table][k] : reportColumnDefaultOn(table, k);
   const idx = [];
   // Kanıt tablosunda zaman/metin ZORUNLU; kullanıcı kapatsa da basılır.
   for (let i = 0; i < keys.length; i++) if (reportColumnLocked(table, keys[i]) || on(keys[i])) idx.push(i);
@@ -20727,35 +20762,42 @@ function reportPartsInlineHtml(c, key) {
   const defs = reportPartDefs(c, parent);
   if (!defs.length) return '';
   const mode = reportPartMode(c, parent);
-  let groupOpen = false;
-  const rows = defs
-    .map((d, idx) => {
-      const on = reportPartOn(c, parent, d.key);
-      const custom =
-        (c.report && c.report.partTitles && c.report.partTitles[parent] && c.report.partTitles[parent][d.key]) || '';
-      const shown = reportPartLabel(c, parent, d.key, mode === 'headed');
-      const sub = reportPartSubNo(c, parent, d.key);
-      const cols = d.table ? reportColumnChips(c, d.table) : '';
-      const isChild = d.group === 'record';
-      let groupHead = '';
-      if (isChild && !groupOpen) {
-        groupOpen = true;
-        groupHead = `<div class="rse-part-group"><div class="rse-part-group-head">Kayıt bloğu <small>her kayıt için tekrar eder</small></div>`;
-      } else if (!isChild && groupOpen) {
-        groupOpen = false;
-        groupHead = '</div>';
-      }
-      return (
-        groupHead +
-        `<div class="rse-part-row${isChild ? ' is-child' : ''}">` +
-        `<label class="rse-part-toggle" title="${esc(d.hint || d.label || d.key)}"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <span class="rse-part-name">${esc(shown || d.key)}</span>${sub ? ` <span class="rse-part-no">${esc(sub)}</span>` : ''}</label>` +
-        `<span class="rse-part-actions"><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="-1"${idx === 0 ? ' disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="1"${idx === defs.length - 1 ? ' disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>` +
-        `<details class="rse-part-edit"><summary title="Parça başlığını düzenle" aria-label="Parça başlığını düzenle">✎</summary><input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı"></details>` +
-        `</div>` +
-        (cols ? `<div class="rse-part-cols"><span class="rsec-sub-title">Sütunlar</span><div class="rsec-chips">${cols}</div></div>` : '')
-      );
-    })
-    .join('') + (groupOpen ? '</div>' : '');
+  const isChild = (d) => d.group === 'record';
+  const top = defs.filter((d) => !isChild(d));
+  const children = defs.filter(isChild);
+  const rowHtml = (d, idx, list) => {
+    const on = reportPartOn(c, parent, d.key);
+    const custom =
+      (c.report && c.report.partTitles && c.report.partTitles[parent] && c.report.partTitles[parent][d.key]) || '';
+    const shown = reportPartLabel(c, parent, d.key, mode === 'headed');
+    const sub = reportPartSubNo(c, parent, d.key);
+    const cols = d.table ? reportColumnChips(c, d.table) : '';
+    return (
+      `<div class="rse-part-row${isChild(d) ? ' is-child' : ''}">` +
+      `<label class="rse-part-toggle" title="${esc(d.hint || d.label || d.key)}"><input type="checkbox" data-part-on="${esc(d.key)}" data-part-parent="${esc(parent)}"${on ? ' checked' : ''}> <span class="rse-part-name">${esc(shown || d.key)}</span>${sub ? ` <span class="rse-part-no">${esc(sub)}</span>` : ''}</label>` +
+      `<span class="rse-part-actions"><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="-1"${idx === 0 ? ' disabled' : ''} aria-label="Yukarı taşı" title="Yukarı taşı">↑</button><button type="button" class="rse-mv" data-part-move="${esc(d.key)}" data-part-parent="${esc(parent)}" data-part-dir="1"${idx === list.length - 1 ? ' disabled' : ''} aria-label="Aşağı taşı" title="Aşağı taşı">↓</button></span>` +
+      `<details class="rse-part-edit"><summary title="Parça başlığını düzenle" aria-label="Parça başlığını düzenle">✎</summary><input class="rse-part-title" type="text" maxlength="160" data-part-title="${esc(d.key)}" data-part-parent="${esc(parent)}" value="${esc(custom)}" placeholder="${esc(d.headLabel || d.label || 'Parça başlığı')}" aria-label="Parça başlığı"></details>` +
+      `</div>` +
+      (cols ? `<div class="rse-part-cols"><span class="rsec-sub-title">Sütunlar</span><div class="rsec-chips">${cols}</div></div>` : '')
+    );
+  };
+  // Çocuk parçalar TEK kutu içinde ve kesintisiz gösterilir; kullanıcı sırası
+  // korunur, kutu başka satırın altına kaymaz.
+  let rows = '';
+  let childBoxRendered = false;
+  for (const d of defs) {
+    if (isChild(d)) {
+      if (childBoxRendered) continue;
+      childBoxRendered = true;
+      rows += `<div class="rse-part-group"><div class="rse-part-group-head">Kayıt bloğu <small>her kayıt için tekrar eder</small></div>`;
+      children.forEach((cd, ci) => {
+        rows += rowHtml(cd, ci, children);
+      });
+      rows += `</div>`;
+      continue;
+    }
+    rows += rowHtml(d, top.indexOf(d), top);
+  }
   const modeOpts = REPORT_PART_MODES.map(
     (m) => `<option value="${esc(m)}"${m === mode ? ' selected' : ''}>${esc(REPORT_PART_MODE_LABEL[m] || m)}</option>`
   ).join('');
@@ -21144,6 +21186,9 @@ function reportBlockRenders(c, key) {
   switch (key) {
     case 'embeddedInfo':
       return !!(c.report && c.report.includeEmbedded) && embeddedRows(c).length > 0;
+    // v2.660 — Hukuki dayanaklar parçalı: hiçbir parça açık değilse çizilmez.
+    case 'legalBasis':
+      return legalBasisParts(c).some((p) => reportPartOn(c, 'legalBasis', p.key));
     case 'packagingRecord':
       return hasPackagingRecord(c);
     // v2.426 — Fizikî dosya kaydı yoksa bölüm ÇİZİLMEZ (boş başlık ve
@@ -23369,6 +23414,48 @@ function fileInventoryUdf(c, heading, el, H) {
 }
 // v2.380 — Eski ek İÇERİKLERİ artık normal bölüm üreticisidir. Blok → çıktı
 // dönüşümü üç motorda da aynı kuralları izler (para/table/tables/blocks).
+// v2.660 — Hukuki dayanaklar: dört parça, bilinen önekle ayrılır.
+function legalBasisParts(c) {
+  const map = [
+    { key: 'scope', prefix: 'Kapsam:' },
+    { key: 'framework', prefix: 'Genel çerçeve:' },
+    { key: 'standards', prefix: 'Teknik standartlar:' },
+    { key: 'limit', prefix: 'Görev ve yorum sınırı:' }
+  ];
+  const out = map.map((m) => ({ key: m.key, text: '' }));
+  for (const p of narrativeParagraphs(defaultTextFor('annexLegalText'))) {
+    const hit = map.find((m) => p.startsWith(m.prefix));
+    const slot = out.find((o) => o.key === (hit ? hit.key : 'framework'));
+    slot.text = slot.text ? slot.text + ' ' + p : p;
+  }
+  return out.filter((o) => o.text);
+}
+function legalBasisRenderHtml(c, headed) {
+  const byKey = new Map(legalBasisParts(c).map((p) => [p.key, p]));
+  let out = '';
+  for (const d of reportPartDefs(c, 'legalBasis')) {
+    if (!reportPartOn(c, 'legalBasis', d.key)) continue;
+    const p = byKey.get(d.key);
+    if (!p) continue;
+    const sub = reportPartSubNo(c, 'legalBasis', d.key);
+    if (headed) out += `<h4>${esc((sub ? sub + '. ' : '') + reportPartLabel(c, 'legalBasis', d.key, true))}</h4>`;
+    out += `<p>${esc(p.text)}</p>`;
+  }
+  return out;
+}
+function legalBasisRenderDocx(c, headed) {
+  const byKey = new Map(legalBasisParts(c).map((p) => [p.key, p]));
+  let out = '';
+  for (const d of reportPartDefs(c, 'legalBasis')) {
+    if (!reportPartOn(c, 'legalBasis', d.key)) continue;
+    const p = byKey.get(d.key);
+    if (!p) continue;
+    const sub = reportPartSubNo(c, 'legalBasis', d.key);
+    if (headed) out += headingXml((sub ? sub + '. ' : '') + reportPartLabel(c, 'legalBasis', d.key, true), 2);
+    out += wP(p.text, { align: 'both', firstLine: 709 });
+  }
+  return out;
+}
 function recordBlockHtml(c, key) {
   const b = recordSectionDefs(c)[key];
   if (!b) return '';
@@ -23544,6 +23631,17 @@ function narrativeFacts(c) {
       durationKnown = true;
     }
   }
+  let totalSize = 0;
+  for (const m of materials) totalSize += matSize(m);
+  const timeKinds = { overlap: 0, duplicate: 0, invalid: 0 };
+  for (const m of materials) {
+    for (const it of segmentTimeIssues((m && m.segments) || [])) {
+      if (it.kind === 'overlap') timeKinds.overlap++;
+      else if (it.kind === 'duplicate') timeKinds.duplicate++;
+      else timeKinds.invalid++;
+    }
+  }
+  const overlapObs = segs.filter((s) => s && s.obs && s.obs.overlap).length;
   let speakerCodes = 0;
   for (const m of materials) {
     const set = new Set();
@@ -23590,6 +23688,9 @@ function narrativeFacts(c) {
     review,
     totalSec,
     durationKnown,
+    totalSize,
+    timeKinds,
+    overlapObs,
     speakerCodes,
     levelsMeasured: levels.length,
     clipped,
@@ -23615,7 +23716,11 @@ function narrativeParagraphs(text) {
 }
 // v2.649 — Yöntem metnini üç alt parçaya ayırır. Önek yoksa hepsi yöntem metni.
 function methodParagraphParts(c) {
-  const paras = narrativeParagraphs(c.methodText || defaultTextFor('methodText'));
+  // Öncelik: dosyada yazılı metin → kullanıcının kendi varsayılanı → veriye
+  // dayalı varsayılan. Varsayılan, olmayan bulguyu (ör. mükerrer kayıt) yazmaz.
+  const stored = String((c && c.methodText) || '').trim();
+  const user = String(userDefaults().methodText || '').trim();
+  const paras = stored || user ? narrativeParagraphs(stored || user) : methodDefaultParagraphs(c);
   const isSci = (p) => p.startsWith('Bilimsel dayanak:');
   const isTech = (p) => p.startsWith('Teknik dayanak:');
   return {
@@ -23623,6 +23728,73 @@ function methodParagraphParts(c) {
     scientific: paras.filter(isSci),
     technical: paras.filter(isTech)
   };
+}
+// Yöntemin ilk paragrafı: incelemenin ölçeği (kayıt, bölüm, süre, boyut).
+function methodScopeLead(c, f) {
+  const total = Number(f.segmentCount) || 0;
+  const reviewed = narrativeReviewedCount(f);
+  let lead;
+  if (!total) {
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`;
+  } else if (reviewed >= total) {
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm ayrı ayrı dinlenmiştir.`;
+  } else {
+    const remaining = total - reviewed;
+    const done = reviewed
+      ? `Bunlardan ${reviewed} bölüm dinlenerek incelenmiştir; ${remaining} bölüm henüz dinlenmemiştir.`
+      : 'Bunların henüz hiçbiri dinlenerek incelenmemiştir.';
+    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${done}`;
+  }
+  const bits = [lead];
+  if (f.durationKnown && f.totalSec > 0) bits.push(`Kayıtların toplam süresi ${fmtTime(f.totalSec)}.`);
+  if (f.totalSize > 0) bits.push(`Toplam dosya boyutu ${fmtSize(f.totalSize)}.`);
+  const sc = scopeCounts(c);
+  const extras = [];
+  if (sc.video) extras.push(`${sc.video} video`);
+  if (sc.image) extras.push(`${sc.image} resim`);
+  if (sc.other) extras.push(`${sc.other} diğer dosya`);
+  if (extras.length)
+    bits.push(`Teslim edilen ortamda ayrıca ${extras.join(', ')} bulunmaktadır; bunların görsel içeriği incelenmemiştir.`);
+  return bits.join(' ');
+}
+// İnceleme süreci: görevden iadeye kadar YAPILAN işlemler; yalnız gerçekleşen.
+function methodProcessParagraph(c) {
+  const bits = ['İnceleme, görevin ve inceleme materyallerinin teslim alınmasıyla başlamıştır.'];
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  if (pf.handover.delivered || pf.items.length)
+    bits.push(
+      'Fizikî materyaller teslim tutanağına işlenmiş; zarf veya ambalaj açılırken içeriği sayılmış ve türlerine göre ayrılmıştır.'
+    );
+  bits.push(
+    'Dijital ortamdaki dosyalar açılmış, dosya sayısı ve türleri belirlenmiş, incelemeye konu ses kayıtları ayrılmıştır.',
+    'Dosyaların bütünlüğü, alındıkları andaki dijital özet değerleriyle karşılaştırılmıştır.',
+    'Ses kayıtları dinlenerek ön deşifre metni oluşturulmuş; metin bölümlere ayrılmış ve konuşmacılar kayıt içinde etiketlenmiştir.',
+    'Ardından deşifre metni ses kaydıyla karşılaştırılarak kontrol edilmiş, ölçümler yapılmış ve bulgular rapora işlenmiştir.',
+    'Rapor, üst yazıyla birlikte teslim edilmiş; inceleme materyalleri teslim tutanağındaki kayıtla iade edilmiştir.'
+  );
+  return 'İnceleme süreci: ' + bits.join(' ');
+}
+// VERİYE DAYALI VARSAYILAN YÖNTEM. Mükerrer paragrafı YALNIZ mükerrer varsa.
+function methodDefaultParagraphs(c) {
+  const paras = narrativeParagraphs(DEFAULT_METHOD);
+  const f = narrativeFacts(c);
+  if (!f.materialCount) return paras;
+  paras[0] = paras[0].replace(
+    /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir\./,
+    methodScopeLead(c, f)
+  );
+  paras[1] = methodProcessParagraph(c);
+  const dup = duplicateReportModel(c);
+  const groups = new Set(dup.rows.map((r) => r[0])).size;
+  const copies = dup.rows.length - groups;
+  if (copies > 0) {
+    paras.splice(
+      3,
+      0,
+      `Mükerrer kayıtlar: Aynı dijital özet değerini (SHA-256) taşıyan ${copies} dosya, ${groups} grupta toplanmıştır. Aynı içerik ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Hangi dosyanın birincil olduğu ve eşleşme dayanağı dosya envanterindeki mükerrer kayıtlar tablosunda gösterilmiştir.`
+    );
+  }
+  return paras;
 }
 // Parça sırası ve aç/kapat durumuna göre yöntem paragrafları.
 function methodPartsOrdered(c) {
@@ -23673,19 +23845,28 @@ function limitsMeasuredLines(c) {
   const lines = [];
   // Yalnız İŞİ ZORLAŞTIRAN durum yazılır. "Ses düzeyi ölçüldü" gibi nötr
   // ölçüm satırları 56.12 raporunda sınırlılık değildir; ölçüm bölümünde kalır.
-  if (r.inaudible) lines.push(`${r.inaudible} bölümde söylenenler anlaşılamadı; bu bölümlerde metin tahmin edilmedi.`);
+  if (r.inaudible)
+    lines.push(
+      `${r.inaudible} bölümde söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış, metin boş bırakılmıştır.`
+    );
   if (r.ambiguous)
-    lines.push(`${r.ambiguous} bölümde iki farklı okuma mümkün; hangisinin doğru olduğu kayıttan kesin anlaşılamadı.`);
-  if (r.relisten) lines.push(`${r.relisten} bölümün yeniden dinlenmesi gerekiyor.`);
-  if (r.machine) lines.push(`${r.machine} bölüm otomatik çözümleme taslağıdır; bilirkişi dinleyip onaylamadı.`);
+    lines.push(
+      `${r.ambiguous} bölümde iki farklı okuma mümkündür; hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamıştır.`
+    );
+  if (r.relisten)
+    lines.push(`${r.relisten} bölümün yeniden dinlenmesi gerekmektedir; bu bölümlerin metni kesinleşmemiştir.`);
+  if (r.machine)
+    lines.push(
+      `${r.machine} bölüm otomatik çözümleme taslağıdır; bilirkişi tarafından dinlenip onaylanmadığı için kesin deşifre sayılmaz.`
+    );
   if (f.clipped)
     lines.push(
-      `${f.clipped} kayıtta ses çok yüksek olduğu için bozulma (kırpılma) var; bu kayıtlarda bazı sözler eksik duyulmuş olabilir.`
+      `${f.clipped} kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma). Bu kayıtlarda bazı hece veya sözlerin eksik duyulması mümkündür; duyulmayan içerik tahminle tamamlanmamıştır.`
     );
   if (f.silenceSegments)
     lines.push(
-      `${f.silenceSegments} bölümde konuşma yok veya duyulamayacak kadar az; bu bölümlerde metin oluşmadı.` +
-        (f.maxSilencePct ? ` (en yüksek sessizlik %${f.maxSilencePct})` : '')
+      `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerde deşifre metni oluşmamıştır.` +
+        (f.maxSilencePct ? ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)` : '')
     );
   if (f.voiceOutliers)
     lines.push(
@@ -23702,7 +23883,25 @@ function limitsMeasuredLines(c) {
   if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
   if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var.`);
   if (f.long) lines.push(`${f.long} bölüm 45 saniyeden uzun; bölünmesi önerilir.`);
-  if (f.timeIssues) lines.push(`${f.timeIssues} bölümde zaman çakışması veya tekrarı var.`);
+  // ZAMAN SORUNLARI AYRI AYRI yazılır: bölüm aralıklarının çakışması ile
+  // üst üste konuşma AYNI ŞEY DEĞİLDİR (v2.660).
+  const tk = f.timeKinds || {};
+  if (tk.overlap)
+    lines.push(
+      `${tk.overlap} yerde bölümlerin zaman aralıkları çakışmaktadır; aynı saniyeler iki bölüme birden yazılmış olabilir. Bu bölümlerin sınırları yeniden kontrol edilmelidir.`
+    );
+  if (tk.duplicate)
+    lines.push(
+      `${tk.duplicate} yerde aynı başlangıç ve bitiş zamanı iki kez kullanılmıştır; bölüm tekrarı olabilir.`
+    );
+  if (tk.invalid)
+    lines.push(
+      `${tk.invalid} bölümde zaman bilgisi geçersiz, ters veya sıfır uzunluktadır; bu bölümlerin zamanı kontrol edilmelidir.`
+    );
+  if (f.overlapObs)
+    lines.push(
+      `${f.overlapObs} bölümde üst üste konuşma gözlenmiştir; bir kişi konuşurken diğeri de aynı anda konuşmaktadır. Bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir; kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+    );
   return lines;
 }
 // v2.453 — Sınırlılık paragrafları TEK KAYNAK: kullanıcı metni yoksa ve
@@ -23725,29 +23924,11 @@ function narrativeReviewedCount(f) {
   const r = (f && f.review) || {};
   return (Number(r.approved) || 0) + (Number(r.inaudible) || 0);
 }
-// YÖNTEM TASLAĞI: etkin varsayılan yöntem (yedi paragraf yapısı DEFAULT_METHOD'ta).
+// YÖNTEM TASLAĞI: ölçülen verilerden; olmayan bulguyu yazmaz.
 function methodDraftText(c) {
-  const base = String(defaultTextFor('methodText') || '').trim();
   const f = narrativeFacts(c);
-  if (!f.materialCount) return base;
-  const total = Number(f.segmentCount) || 0;
-  const reviewed = narrativeReviewedCount(f);
-  let lead;
-  if (!total) {
-    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı bulunmaktadır; kayıtlar henüz bölümlere ayrılmamıştır.`;
-  } else if (reviewed >= total) {
-    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm ayrı ayrı dinlenmiştir.`;
-  } else {
-    const remaining = total - reviewed;
-    const done = reviewed
-      ? `Bunlardan ${reviewed} bölüm dinlenerek incelenmiştir; ${remaining} bölüm henüz dinlenmemiştir.`
-      : 'Bunların henüz hiçbiri dinlenerek incelenmemiştir.';
-    lead = `İnceleme yöntemi: İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır. ${done}`;
-  }
-  return base.replace(
-    /^İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir\./,
-    lead
-  );
+  if (!f.materialCount) return String(defaultTextFor('methodText') || '').trim();
+  return methodDefaultParagraphs(c).join('\n\n');
 }
 // SINIRLILIK TASLAĞI: yalnız ölçülen, işi zorlaştıran kalemler; sade dil.
 function limitationsDraftText(c) {
@@ -23771,6 +23952,11 @@ function conclusionDraftText(c) {
   } else {
     bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır.`);
   }
+  if (f.durationKnown && f.totalSec > 0) bits.push(`Kayıtların toplam süresi ${fmtTime(f.totalSec)}'dir.`);
+  if (f.totalSize > 0) bits.push(`Toplam dosya boyutu ${fmtSize(f.totalSize)}'dir.`);
+  bits.push(
+    'Deşifre metni, kayıtların dinlenmesi ve sesle karşılaştırılmasıyla oluşturulmuş; bölümlendirme, konuşmacı etiketleme ve zaman bilgileri ayrıca kontrol edilmiştir.'
+  );
   bits.push(reviewStatusSentences(f).join(' '));
   // v2.633 — Teknik ölçüm listesi BURADA TEKRARLANMAZ; kendi bölümünde.
   if (f.coverageKnown)
@@ -23779,8 +23965,24 @@ function conclusionDraftText(c) {
         ? `Ses kapsamı %${f.coveragePct} olup ${f.gaps} bölümlenmemiş aralık bulunmaktadır.`
         : 'Sesin tamamı bölümlere ayrılmıştır.'
     );
-  if (f.long) bits.push(`${f.long} bölüm 45 saniyenin üzerindedir.`);
-  bits.push('Bu tespitler; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme, üst üste konuşmaların ayrıştırılması ve mükerrer kayıtların ayıklanmasıyla ulaşılan bulgulara dayanmaktadır.');
+  // Mükerrer kayıt YALNIZ varsa ve sayıyla yazılır.
+  const dup = duplicateReportModel(c);
+  const dupGroups = new Set(dup.rows.map((r) => r[0])).size;
+  const dupCopies = dup.rows.length - dupGroups;
+  if (dupCopies > 0)
+    bits.push(
+      `Aynı dijital özet değerini (SHA-256) taşıyan ${dupCopies} dosya tek kayıt olarak değerlendirilmiş; aynı içerik iki kez sayılmamıştır.`
+    );
+  if (f.overlapObs)
+    bits.push(
+      `${f.overlapObs} bölümde üst üste konuşma gözlenmiştir; bu aralıklarda kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+    );
+  bits.push(
+    'Bu tespitler; kayıtların dinlenmesi, deşifrenin sesle karşılaştırılması, bölümlendirme, konuşmacı etiketleme ve zaman bilgilerinin kontrol edilmesiyle ulaşılan bulgulara dayanmaktadır.'
+  );
+  bits.push(
+    'Bu raporda konuşmacı kimliği, montaj veya değişiklik tespiti ve hukuki nitelendirme değerlendirilmemiştir; rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir.'
+  );
   return bits.join(' ');
 }
 // v2.226 — Kalite kontrolü / denetlenebilirlik: otomatik sayılar + ikinci göz.
@@ -25953,51 +26155,66 @@ function renderReport() {
     findings: () => {
       const s5sub = reportSubHeadings(c);
       const P = (k) => reportPartOn(c, 'findings', k);
+      const defs = reportPartDefs(c, 'findings');
+      const topDefs = defs.filter((d) => !d.group);
+      const childDefs = defs.filter((d) => d.group === 'record');
       let out = `<div class="paper-section"><h3>${esc(H('findings'))}</h3>`;
-      if (P('intro'))
-        out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
-      if (materials.length) {
-        if (P('records'))
+      for (const d of topDefs) {
+        if (!P(d.key)) continue;
+        if (d.key === 'intro') {
+          out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+        } else if (d.key === 'records') {
           for (let i = 0; i < materials.length; i++) {
-          const m = materials[i];
-          if (m.duplicateOf || materialEmptyFile(m)) continue;
-          out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4>`;
-          if (P('recordMeta')) out += `<p class="paper-muted">${esc(recordMetaText(m))}</p>`;
-          if (P('recordSpeakers')) {
-            const spkTable = materialSpeakerRows(c, m);
-            if (spkTable.rows.length) {
-              const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
-              out += st.empty
-                ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-                : `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordSpeakersHeading)}</b></p>` + paperTable(st);
+            const m = materials[i];
+            if (m.duplicateOf || materialEmptyFile(m)) continue;
+            out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4>`;
+            for (const cd of childDefs) {
+              if (!P(cd.key)) continue;
+              if (cd.key === 'recordMeta') {
+                out += `<p class="paper-muted">${esc(recordMetaText(m))}</p>`;
+              } else if (cd.key === 'recordSpeakers') {
+                const spkTable = materialSpeakerRows(c, m);
+                if (spkTable.rows.length) {
+                  const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
+                  out += st.empty
+                    ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+                    : `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordSpeakersHeading)}</b></p>` + paperTable(st);
+                }
+              } else if (cd.key === 'timeline') {
+                out += speakerGraphHtml(m);
+              } else if (cd.key === 'warnings') {
+                const reportWarn = reportMaterialWarning(m);
+                if (reportWarn)
+                  out += `<p class="paper-muted">${esc(REPORT_TEXT.evidenceWarningPrefix)} ${esc(reportWarn)}</p>`;
+                if (m.languageWarning)
+                  out += `<p class="paper-muted">${esc(REPORT_TEXT.languageWarningPrefix)} ${esc(m.languageWarning)}</p>`;
+              } else if (cd.key === 'transcript') {
+                const reportWarn = reportMaterialWarning(m);
+                if (m.segments?.length) {
+                  const amb = ambiguousSegmentNotes(m);
+                  const segRows = m.segments.map((s) => {
+                    const sp = segSpeakerCells(m, s);
+                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
+                  });
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
+                  if (amb.length)
+                    out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
+                } else if (!materialEmptyFile(m) && !reportWarn) {
+                  const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+                  out += `<p>${esc(noT)}</p>`;
+                }
+              }
             }
           }
-          if (P('timeline')) out += speakerGraphHtml(m);
-          const reportWarn = reportMaterialWarning(m);
-          if (P('warnings') && reportWarn)
-            out += `<p class="paper-muted">${esc(REPORT_TEXT.evidenceWarningPrefix)} ${esc(reportWarn)}</p>`;
-          if (P('warnings') && m.languageWarning)
-            out += `<p class="paper-muted">${esc(REPORT_TEXT.languageWarningPrefix)} ${esc(m.languageWarning)}</p>`;
-          if (P('transcript') && m.segments?.length) {
-            const amb = ambiguousSegmentNotes(m);
-            const segRows = m.segments.map((s) => {
-              const sp = segSpeakerCells(m, s);
-              return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
-            });
-            const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
-            out += `<p class="paper-muted"><b>${esc(REPORT_TEXT.recordTranscriptHeading)}</b></p>` + paperTable(st);
-            if (amb.length)
-              out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
-          } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
-            const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
-            out += `<p>${esc(noT)}</p>`;
-          }
+        } else if (d.key === 'unanalyzed') {
+          const un = unanalyzedRows(c);
+          if (un.length)
+            out += `<h4>${esc(REPORT_TEXT.unanalyzedHeading)}</h4>` +
+              paperTable({ headers: REPORT_TEXT.unanalyzedHeaders, rows: un, widths: [12, 40] });
         }
-        const un = P('unanalyzed') ? unanalyzedRows(c) : [];
-        if (un.length)
-          out += `<h4>${esc(REPORT_TEXT.unanalyzedHeading)}</h4>` +
-            paperTable({ headers: REPORT_TEXT.unanalyzedHeaders, rows: un, widths: [12, 40] });
-      } else out += `<p>${esc(REPORT_TEXT.noMaterials)}</p>`;
+      }
+      if (!materials.length) out += `<p>${esc(REPORT_TEXT.noMaterials)}</p>`;
       return out + `</div>`;
     },
     // v2.261 — s5'ten ayrılan CEVAPLAR bölümü. Soru yoksa çizilmez
@@ -26135,7 +26352,11 @@ function renderReport() {
       const P = (k) => reportPartOn(c, 'notationKey', k);
       return `<div class="paper-section"><h3>${esc(H('notationKey'))}</h3>${P('intro') ? `<p>${esc(REPORT_TEXT.notationKeyIntro)}</p>` : ''}${P('table') ? recordBlockHtml(c, 'notationKey') : ''}</div>`;
     },
-    legalBasis: () => `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${recordBlockHtml(c, 'legalBasis')}</div>`,
+    legalBasis: () => {
+      const headed = reportPartMode(c, 'legalBasis') === 'headed';
+      const body = legalBasisRenderHtml(c, headed);
+      return body ? `<div class="paper-section"><h3>${esc(H('legalBasis'))}</h3>${body}</div>` : '';
+    },
     signature: () => {
       const P = (k) => reportPartOn(c, 'signature', k);
       const foot = reportChrome(c);
@@ -26801,60 +27022,76 @@ function docxXml(c) {
     findings: () => {
       const s5sub = reportSubHeadings(c);
       const P = (k) => reportPartOn(c, 'findings', k);
+      const defs = reportPartDefs(c, 'findings');
+      const topDefs = defs.filter((d) => !d.group);
+      const childDefs = defs.filter((d) => d.group === 'record');
       let out = headingXml(H('findings'));
-      if (P('intro'))
-        out +=
-          headingXml(s5sub.s51, 2) +
-          wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) +
-          (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
       let rendered = 0;
-      if (P('records'))
-        for (let i = 0; i < c.materials.length; i++) {
-        const m = c.materials[i];
-        if (m.duplicateOf || materialEmptyFile(m)) continue;
-        // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
-        // ardından). Böylece deşifre tablosu sayfa dibinde başlamaz ve
-        // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
-        if (!c.__annexDoc && rendered > 0) out += pageBreakPara;
-        out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
-        if (P('recordMeta')) out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
-        if (P('recordSpeakers')) {
-          const spkTable = materialSpeakerRows(c, m);
-          if (spkTable.rows.length) {
-            const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
-            out += st.empty
-              ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
-              : wP(REPORT_TEXT.recordSpeakersHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
-                wTable([[...st.headers], ...st.rows], { header: true });
+      for (const d of topDefs) {
+        if (!P(d.key)) continue;
+        if (d.key === 'intro') {
+          out +=
+            headingXml(s5sub.s51, 2) +
+            wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) +
+            (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
+        } else if (d.key === 'records') {
+          for (let i = 0; i < c.materials.length; i++) {
+            const m = c.materials[i];
+            if (m.duplicateOf || materialEmptyFile(m)) continue;
+            // v2.385 — HER KAYIT YENİ SAYFADAN başlar (ilki bölüm girişinin
+            // ardından). Böylece deşifre tablosu sayfa dibinde başlamaz ve
+            // LibreOffice'te satır kaybı oluşmaz (v2.384'te ölçüldü).
+            if (!c.__annexDoc && rendered > 0) out += pageBreakPara;
+            out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
+            for (const cd of childDefs) {
+              if (!P(cd.key)) continue;
+              if (cd.key === 'recordMeta') {
+                out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
+              } else if (cd.key === 'recordSpeakers') {
+                const spkTable = materialSpeakerRows(c, m);
+                if (spkTable.rows.length) {
+                  const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
+                  out += st.empty
+                    ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
+                    : wP(REPORT_TEXT.recordSpeakersHeading, { bold: true, color: '6F8295', size: 17, keep: true }) +
+                      wTable([[...st.headers], ...st.rows], { header: true });
+                }
+              } else if (cd.key === 'timeline') {
+                out += speakerGraphDocx(m);
+              } else if (cd.key === 'warnings') {
+                const reportWarn = reportMaterialWarning(m);
+                if (reportWarn)
+                  out += wP(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, { color: '9A6B2D', size: 17 });
+                if (m.languageWarning)
+                  out += wP(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, { color: '9A6B2D', size: 17 });
+              } else if (cd.key === 'transcript') {
+                const reportWarn = reportMaterialWarning(m);
+                if (m.segments?.length) {
+                  const amb = ambiguousSegmentNotes(m);
+                  const segRows = m.segments.map((s) => {
+                    const sp = segSpeakerCells(m, s);
+                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
+                  });
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  out += wP(REPORT_TEXT.recordTranscriptHeading, { bold: true, color: '6F8295', size: 17, keep: true });
+                  out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
+                  if (amb.length)
+                    out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
+                } else if (!materialEmptyFile(m) && !reportWarn) {
+                  const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+                  out += wP(noT);
+                }
+              }
+            }
+            rendered++;
           }
+        } else if (d.key === 'unanalyzed') {
+          const un = unanalyzedRows(c);
+          if (un.length)
+            out += headingXml(REPORT_TEXT.unanalyzedHeading, 2) +
+              wTable([[...REPORT_TEXT.unanalyzedHeaders], ...un], { widths: [2400, 6600], header: true, keepLast: true });
         }
-        if (P('timeline')) out += speakerGraphDocx(m);
-        const reportWarn = reportMaterialWarning(m);
-        if (P('warnings') && reportWarn)
-          out += wP(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, { color: '9A6B2D', size: 17 });
-        if (P('warnings') && m.languageWarning)
-          out += wP(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, { color: '9A6B2D', size: 17 });
-        if (P('transcript') && m.segments?.length) {
-          const amb = ambiguousSegmentNotes(m);
-          const segRows = m.segments.map((s) => {
-            const sp = segSpeakerCells(m, s);
-            return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
-          });
-          const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
-          out += wP(REPORT_TEXT.recordTranscriptHeading, { bold: true, color: '6F8295', size: 17, keep: true });
-          out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
-          if (amb.length)
-            out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
-        } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
-          const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
-          out += wP(noT);
-        }
-        rendered++;
       }
-      const un = P('unanalyzed') ? unanalyzedRows(c) : [];
-      if (un.length)
-        out += headingXml(REPORT_TEXT.unanalyzedHeading, 2) +
-          wTable([[...REPORT_TEXT.unanalyzedHeaders], ...un], { widths: [2400, 6600], header: true, keepLast: true });
       return out;
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
@@ -27012,7 +27249,11 @@ function docxXml(c) {
         (P('table') ? recordBlockXml(c, 'notationKey') : '')
       );
     },
-    legalBasis: () => headingXml(H('legalBasis')) + recordBlockXml(c, 'legalBasis'),
+    legalBasis: () => {
+      const headed = reportPartMode(c, 'legalBasis') === 'headed';
+      const body = legalBasisRenderDocx(c, headed);
+      return body ? headingXml(H('legalBasis')) + body : '';
+    },
     signature: () => {
       const P = (k) => reportPartOn(c, 'signature', k);
       const field = String(c.expertField || '').trim() || DEFAULT_EXPERT_FIELD;
@@ -27787,77 +28028,78 @@ async function udfDocument(opts = {}) {
     findings: () => {
       const s5sub = reportSubHeadings(c);
       const P = (k) => reportPartOn(c, 'findings', k);
+      const defs = reportPartDefs(c, 'findings');
+      const topDefs = defs.filter((d) => !d.group);
+      const childDefs = defs.filter((d) => d.group === 'record');
       el.push(h(H('findings')));
-      if (P('intro')) {
-        el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
-        el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
-        if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
-      }
-      if (P('records') && c.materials?.length) {
-        c.materials.forEach((m, i) => {
-          if (m.duplicateOf || materialEmptyFile(m)) return;
-          el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
-          if (P('recordMeta')) el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
-          if (P('recordSpeakers')) {
-            const spkTable = materialSpeakerRows(c, m);
-            if (spkTable.rows.length) {
-              const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
-              if (st.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
-              else {
-                el.push(paragraph(REPORT_TEXT.recordSpeakersHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
-                const w = st.headers.map(() => Math.floor(510 / st.headers.length));
-                el.push(table([[...st.headers], ...st.rows], w, { header: true }));
+      for (const d of topDefs) {
+        if (!P(d.key)) continue;
+        if (d.key === 'intro') {
+          el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
+          el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
+          if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
+        } else if (d.key === 'records') {
+          if (!c.materials?.length) continue;
+          c.materials.forEach((m, i) => {
+            if (m.duplicateOf || materialEmptyFile(m)) return;
+            el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
+            for (const cd of childDefs) {
+              if (!P(cd.key)) continue;
+              if (cd.key === 'recordMeta') {
+                el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
+              } else if (cd.key === 'recordSpeakers') {
+                const spkTable = materialSpeakerRows(c, m);
+                if (spkTable.rows.length) {
+                  const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
+                  if (st.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+                  else {
+                    el.push(paragraph(REPORT_TEXT.recordSpeakersHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
+                    const w = st.headers.map(() => Math.floor(510 / st.headers.length));
+                    el.push(table([[...st.headers], ...st.rows], w, { header: true }));
+                  }
+                }
+              } else if (cd.key === 'timeline') {
+                const g = speakerGraphModel(m);
+                if (!g.ok) el.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
+                else {
+                  el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
+                  el.push(addImage(g.image.base64, g.image.width, g.image.height));
+                  el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+                }
+              } else if (cd.key === 'warnings') {
+                const reportWarn = reportMaterialWarning(m);
+                if (reportWarn)
+                  el.push(paragraph(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, { size: 9, italic: true, color: 'muted' }));
+                if (m.languageWarning)
+                  el.push(paragraph(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, { size: 9, italic: true, color: 'muted' }));
+              } else if (cd.key === 'transcript') {
+                const reportWarn = reportMaterialWarning(m);
+                if (m.segments?.length) {
+                  const amb = ambiguousSegmentNotes(m);
+                  const segRows = m.segments.map((seg) => {
+                    const sp = segSpeakerCells(m, seg);
+                    return [tcRange(seg.start, seg.end), sp.code, sp.label, seg.text || '', reviewTableText(seg), segObsText(seg)];
+                  });
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  el.push(paragraph(REPORT_TEXT.recordTranscriptHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
+                  el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
+                  if (amb.length)
+                    el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
+                } else if (!materialEmptyFile(m) && !reportWarn) {
+                  const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
+                  el.push(paragraph(noT, { italic: true, color: 'muted' }));
+                }
               }
             }
+          });
+        } else if (d.key === 'unanalyzed') {
+          const un = unanalyzedRows(c);
+          if (un.length) {
+            el.push(paragraph(REPORT_TEXT.unanalyzedHeading, { size: 10, bold: true, color: 'mid', before: 6, after: 3 }));
+            el.push(table([[...REPORT_TEXT.unanalyzedHeaders], ...un], [110, 350], { header: true }));
           }
-          if (P('timeline')) {
-            const g = speakerGraphModel(m);
-            if (!g.ok) el.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
-            else {
-              el.push(paragraph(REPORT_TEXT.speakerGraphHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
-              el.push(addImage(g.image.base64, g.image.width, g.image.height));
-              el.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
-            }
-          }
-          const reportWarn = reportMaterialWarning(m);
-          if (P('warnings') && reportWarn)
-            el.push(
-              paragraph(`${REPORT_TEXT.evidenceWarningPrefix} ${reportWarn}`, {
-                size: 9,
-                italic: true,
-                color: 'muted'
-              })
-            );
-          if (P('warnings') && m.languageWarning)
-            el.push(
-              paragraph(`${REPORT_TEXT.languageWarningPrefix} ${m.languageWarning}`, {
-                size: 9,
-                italic: true,
-                color: 'muted'
-              })
-            );
-          if (P('transcript') && m.segments?.length) {
-            const amb = ambiguousSegmentNotes(m);
-            const segRows = m.segments.map((seg) => {
-              const sp = segSpeakerCells(m, seg);
-              return [tcRange(seg.start, seg.end), sp.code, sp.label, seg.text || '', reviewTableText(seg), segObsText(seg)];
-            });
-            const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
-            el.push(paragraph(REPORT_TEXT.recordTranscriptHeading, { size: 9, bold: true, color: 'mid', after: 2 }));
-            el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
-            if (amb.length)
-              el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
-          } else if (P('transcript') && !materialEmptyFile(m) && !reportWarn) {
-            const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
-            el.push(paragraph(noT, { italic: true, color: 'muted' }));
-          }
-        });
-        const un = P('unanalyzed') ? unanalyzedRows(c) : [];
-        if (un.length) {
-          el.push(paragraph(REPORT_TEXT.unanalyzedHeading, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-          el.push(table([[...REPORT_TEXT.unanalyzedHeaders], ...un], [120, 390], { header: true }));
         }
-      } else el.push(paragraph(REPORT_TEXT.noMaterials));
+      }
     },
     // v2.261 — CEVAPLAR ayrı bölüm (soru yoksa çizilmez).
     answers: () => {
@@ -28025,8 +28267,28 @@ async function udfDocument(opts = {}) {
       if (P('table')) recordBlockUdf(c, 'notationKey', el, { paragraph, paragraphLines, table });
     },
     legalBasis: () => {
+      const headed = reportPartMode(c, 'legalBasis') === 'headed';
+      const byKey = new Map(legalBasisParts(c).map((p) => [p.key, p]));
+      const body = [];
+      for (const d of reportPartDefs(c, 'legalBasis')) {
+        if (!reportPartOn(c, 'legalBasis', d.key)) continue;
+        const p = byKey.get(d.key);
+        if (!p) continue;
+        const sub = reportPartSubNo(c, 'legalBasis', d.key);
+        if (headed)
+          body.push(
+            paragraph((sub ? sub + '. ' : '') + reportPartLabel(c, 'legalBasis', d.key, true), {
+              size: 10,
+              bold: true,
+              color: 'mid',
+              after: 2
+            })
+          );
+        body.push(paragraph(p.text, { size: 10, justify: true }));
+      }
+      if (!body.length) return;
       el.push(h(H('legalBasis')));
-      recordBlockUdf(c, 'legalBasis', el, { paragraph, paragraphLines, table });
+      body.forEach((b) => el.push(b));
     },
     signature: () => {
       const P = (k) => reportPartOn(c, 'signature', k);
@@ -34468,6 +34730,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.660': {
+    title: 'Rapor metinleri veriye göre; bulgular ve hukuki dayanak netleşti',
+    body:
+      'Yöntem metni baştan sona iş akışıdır; kayıt/bölüm sayısı, toplam süre ve boyut yazar. Mükerrer kayıt paragrafı yalnız mükerrer varsa çıkar. Sınırlılıklarda bölüm aralığı çakışması, bölüm tekrarı ve üst üste konuşma ayrı satırlardır. Gerekçeli sonuç tek akışta toparlanır ve değerlendirilmeyenleri (kimlik, montaj, hukuki nitelendirme) açıkça söyler. Hukuki dayanaklar dört parçaya ayrıldı. Bulgularda “Kapsam dışı dosyalar” ile “İncelenemeyen kayıtlar” ayrıldı; parça sırası rapora yansır. Envanterde dosya tarihleri sütunu isteğe bağlı açılır (varsayılan kapalı).'
+  },
   '2.659': {
     title: 'Okuma metni ayarları yalnız bölümünde',
     body:

@@ -4007,13 +4007,13 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
     im.tech = { channels: 1, sampleRate: 48000, codec: 'MPEG (MP3)', format: 'MP3' };
     ic.materials = [im];
     const irow = T.inventoryRows(ic)[0];
-    eq('envanter 7 sütun', irow.length, 7);
+    eq('envanter 9 sütun', irow.length, 9);
     eq('dosya biçimi ayrı sütun', irow[1], 'MP3');
     eq('dosya boyutu ayrı sütun', /MB/.test(irow[2]), true);
     eq('süre ayrı sütun', irow[3], '00:17:43');
     eq('ses kanalı ayrı sütun', irow[4], 'Mono');
     eq('örnekleme hızı ayrı sütun', irow[5], '48.000 Hz');
-    eq('hash sütunu', irow[6].length, 64);
+    eq('hash sütunu', irow[8].length, 64);
     eq('biçim uzantıdan okunur', T.audioFormatLabel('a.M4A', ''), 'M4A');
     eq('uzantı yoksa codec', T.audioFormatLabel('', 'MPEG (MP3)'), 'MP3');
     eq('bilinmeyen biçim', T.audioFormatLabel('x.bin', ''), 'Bilinmiyor');
@@ -4668,7 +4668,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const c = T.emptyCaseForTest({ id: 'cCols' });
   c.report.columns = { inventory: { sha256: false } };
   eq('kapatılan sütun false', T.reportColumnOn(c, 'inventory', 'sha256'), false);
-  const t = T.reportTableColumns(c, 'inventory', T.REPORT_TEXT.inventoryHeaders, [[1, 2, 3, 4, 5, 6, 7]], [10, 20, 30, 40, 50, 60, 70]);
+  const t = T.reportTableColumns(c, 'inventory', T.REPORT_TEXT.inventoryHeaders, [[1, 2, 3, 4, 5, 6, 7, 8, 9]], [10, 20, 30, 40, 50, 60, 70, 80, 90]);
   eq('SHA-256 başlığı süzüldü', t.headers.includes('SHA-256'), false);
   eq('sütun sayısı 6', t.headers.length, 6);
   eq('satır 6 hücre', t.rows[0].length, 6);
@@ -8279,8 +8279,8 @@ console.log('[173] Eski yöntem metni göçü (v2.350)');
   const mk = (text) => ({ cases: [{ id: 'c1', methodText: text, materials: [] }], activeCaseId: 'c1' });
   const s1 = mk(prev);
   T.stripDerivedFields(s1);
-  eq('önceki varsayılan yeni metne çevrilir', s1.cases[0].methodText, T.defaultTextFor('methodText'));
-  eq('yeni metin eski jargonu taşımaz', /otomatik konuşma çözümleme çıktısı/i.test(s1.cases[0].methodText), false);
+  eq('önceki varsayılan dosyadan temizlenir', s1.cases[0].methodText, '');
+  eq('temizlenen metin eski jargonu taşımaz', /otomatik konuşma çözümleme çıktısı/i.test(s1.cases[0].methodText), false);
   const custom = 'Bilirkişinin kendi yöntem metni.';
   const s2 = mk(custom);
   T.stripDerivedFields(s2);
@@ -9155,8 +9155,16 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 2) Sınırlılık: yalnız ölçülen kalemler.
   const lim = T.limitsMeasuredLines(c);
   const limText = lim.join(' ');
-  eq('sınırlılık kırpılma', /1 kayıtta ses çok yüksek olduğu için bozulma \(kırpılma\) var/.test(limText), true);
-  eq('sınırlılık sessizlik', /1 bölümde konuşma yok veya duyulamayacak kadar az.*en yüksek sessizlik %40/.test(limText), true);
+  eq(
+    'sınırlılık kırpılma',
+    /1 kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur \(kırpılma\)/.test(limText),
+    true
+  );
+  eq(
+    'sınırlılık sessizlik',
+    /1 bölümde anlaşılabilir bir konuşma tespit edilememiştir.*en yüksek sessizlik oranı %40/.test(limText),
+    true
+  );
   eq('sınırlılık konuşmacı', /1 bölümde konuşmacının sesi diğer bölümlerden farklı/.test(limText), true);
   eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
   const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
@@ -9587,7 +9595,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   store.removeItem('akis.defaults');
   const s1 = { cases: [{ id: 'c1', methodText: T.PREV_DEFAULT_METHOD_V2, materials: [] }], activeCaseId: 'c1' };
   T.stripDerivedFields(s1);
-  eq('v2.474 varsayılanı yeni metne çevrilir', s1.cases[0].methodText, T.defaultTextFor('methodText'));
+  eq('v2.474 varsayılanı dosyadan temizlenir', s1.cases[0].methodText, '');
 }
 // [208] v2.481 — YÖNTEM: üç alt başlık ve ölçülen veriye dayalı taslak.
 {
@@ -9937,7 +9945,7 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
 {
   console.log('\n[212] Kapsam sınırları ve hukuki dayanak (v2.484)');
   const R = T.REPORT_TEXT;
-  eq('hukuki dayanak üç paragraf', R.annexLegalText.split(/\n\n/).length, 3);
+  eq('hukuki dayanak dört paragraf', R.annexLegalText.split(/\n\n/).length, 4);
   eq('hukuki dayanak yargı koluna bırakır', /görevlendiren merci tarafından belirlenir/.test(R.annexLegalText), true);
   eq('hukuki dayanak kısa ve sınırlı', !/evrensel bir işlem şartı/.test(R.annexLegalText), true);
   eq('düzey ölçümü destek verisi', /destek verisidir/.test(R.levelIntro), true);
@@ -10572,7 +10580,11 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
 
   const c2 = mk(['approved', 'inaudible']);
   const lim2 = T.limitationsDraftText(c2);
-  eq('anlaşılamadı sade cümle', /anlaşılamadı; bu bölümlerde metin tahmin edilmedi/.test(lim2), true);
+  eq(
+    'anlaşılamadı sade cümle',
+    /anlaşılamamıştır\. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış/.test(lim2),
+    true
+  );
   eq('sade dil notu yok (v2.633)', /Sade dille/.test(lim2), false);
 
   const c3 = mk(['approved', 'approved']);
@@ -10599,7 +10611,11 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
 console.log('\n[234] Sade envanter sütunları (v2.552)');
 {
   const S = __schemaMod;
-  eq('sade envanter gizlenen sütunlar', S.SADE_INVENTORY_HIDDEN.join(','), 'channels,sampleRate,sha256');
+  eq(
+    'sade envanter gizlenen sütunlar',
+    S.SADE_INVENTORY_HIDDEN.join(','),
+    'channels,sampleRate,createdAt,modifiedAt,sha256'
+  );
   const hidden = Object.fromEntries(S.SADE_INVENTORY_HIDDEN.map((k) => [k, false]));
   const c = T.emptyCaseForTest({ id: 'inv552' });
   c.report = { ...(c.report || {}), columns: S.normalizeReportColumns({ inventory: hidden }) };
@@ -11205,8 +11221,23 @@ console.log('\n[258] Yöntem dili: otomatik çözümleme terimi (v2.652)');
 {
   const D = T.DEFAULT_METHOD;
   eq('yöntemde otomatik çözümleme yok', /otomatik çözümleme/i.test(D), false);
-  eq('yöntemde ön taslak var', /Ön taslak/.test(D), true);
-  eq('yöntemde mükerrer var', /Mükerrer kayıtlar:/.test(D), true);
+  eq('yöntemde ön deşifre metni var', /ön deşifre metni/i.test(D), true);
+  const dupCase = T.emptyCaseForTest({ id: 'dup660' });
+  const dm1 = T.emptyMaterialForTest({ id: 'dm1', name: 'a.wav' });
+  dm1.sha256 = 'a'.repeat(64);
+  dm1.segments = [
+    T.emptySegmentForTest({ id: 'ds1', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' })
+  ];
+  const dm2 = T.emptyMaterialForTest({ id: 'dm2', name: 'b.wav' });
+  dm2.sha256 = 'a'.repeat(64);
+  dm2.duplicateOf = dm1.id;
+  dupCase.materials = [dm1, dm2];
+  eq('mükerrer varsa yöntemde yazılır', /Mükerrer kayıtlar:/.test(T.methodDraftText(dupCase)), true);
+  eq(
+    'mükerrer yoksa yöntemde yazılmaz',
+    /Mükerrer kayıtlar:/.test(T.methodDraftText(T.emptyCaseForTest({ id: 'nodup660' }))),
+    false
+  );
   eq('yöntemde bölümlendirme var', /Kayıtların incelenmesi ve bölümlendirme:/.test(D), true);
   eq('yöntemde üst üste var', /üst üste/i.test(D), true);
   eq('yöntemde teslim var', /teslim ve iade/i.test(D), true);
@@ -11296,6 +11327,41 @@ console.log('\n[264] Sütun sırası (v2.658)');
   eq('ilk sütun kod', t.keys[0], 'speakerCode');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('sütun taşıma düğmesi var', /data-rcol-move-key/.test(js), true);
+}
+console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki parçalar (v2.660)');
+{
+  const S = __schemaMod;
+  eq('hukuki dayanak dört parça', S.REPORT_SECTION_PARTS.legalBasis.length, 4);
+  const c0 = T.emptyCaseForTest({ id: 'v660' });
+  eq('hukuki kapsam parçası açık', T.reportPartOn(c0, 'legalBasis', 'scope'), true);
+  eq('oluşturulma tarihi varsayılan kapalı', T.reportColumnOn(c0, 'inventory', 'createdAt'), false);
+  eq('değiştirilme tarihi varsayılan kapalı', T.reportColumnOn(c0, 'inventory', 'modifiedAt'), false);
+
+  const c = T.emptyCaseForTest({ id: 'v660b' });
+  const m = T.emptyMaterialForTest({ id: 'v660m', name: 'a.wav' });
+  m.size = 2048;
+  m.duration = 90;
+  m.segments = [
+    T.emptySegmentForTest({ id: 'v660s', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' })
+  ];
+  c.materials = [m];
+  const md = T.methodDraftText(c);
+  eq('yöntem toplam süre', /Kayıtların toplam süresi 00:01:30/.test(md), true);
+  eq('yöntem toplam boyut', /Toplam dosya boyutu 2.0 KB/.test(md), true);
+
+  const t = T.emptyCaseForTest({ id: 'v660c' });
+  const tm = T.emptyMaterialForTest({ id: 'v660tm', name: 'b.wav' });
+  tm.segments = [
+    T.emptySegmentForTest({ id: 't1', start: '00:00:00.000', end: '00:00:05.000', text: 'a', speaker: 'S1', review: 'approved' }),
+    T.emptySegmentForTest({ id: 't2', start: '00:00:04.000', end: '00:00:09.000', text: 'b', speaker: 'S2', review: 'approved' })
+  ];
+  tm.segments[1].obs.overlap = true;
+  t.materials = [tm];
+  const lim = T.limitsMeasuredLines(t).join(' ');
+  eq('aralık çakışması ayrı satır', /bölümlerin zaman aralıkları çakışmaktadır/.test(lim), true);
+  eq('eski birleşik ifade yok', /zaman çakışması veya tekrarı/.test(lim), false);
+  eq('üst üste konuşma ayrı satır', /üst üste konuşma gözlenmiştir/.test(lim), true);
+  eq('mükerrer yoksa sonuçta mükerrer cümlesi yok', /mükerrer/i.test(T.conclusionDraftText(c)), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.659.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.660.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.660 — Rapor metinleri veriden üretilir; bulgular ve hukuki dayanak netleşti
+
+**KULLANICI NE GÖRECEK:** Rapor metinleri artık dosyadaki gerçek veriye göre yazılır ve olmayan bulguyu yazmaz:
+- **İnceleme yöntemi** baştan sona iş akışıdır (görev/materyal teslimi → fizikî teslim ve sayım → dijital dosya sayımı → bütünlük → ön deşifre → bölümlendirme → konuşmacı/üst üste → kontrol → rapor → teslim/iade). İlk paragraf kayıt sayısı, bölüm sayısı, **toplam süre** ve **toplam boyut** taşır; video/resim varsa sınır yazılır.
+- **Mükerrer kayıt paragrafı yalnız mükerrer varsa** ve sayıyla çıkar; yoksa hiç yazılmaz. Ayrıntı envanterdeki mükerrer tablosundadır.
+- “Üst üste konuşma bir sorun olarak değil…” ifadesi kaldırıldı; yerine ne ölçüldüğü yazıldı.
+- **SHA-256** sade dille açıklanır: dosyaya özgü dijital kontrol değeri; tek değişiklikte değişir; tek başına özgünlük kanıtı değildir.
+- “Ön taslak” yerine **“ön deşifre metni”** kullanılır.
+- **Sınırlılıklar** sadeleşti; **bölüm aralıklarının çakışması, bölüm tekrarı ve üst üste konuşma ayrı satırlardır** (aynı sayıda birleşmez).
+- **Gerekçeli sonuç** tek akışta toparlar: ne incelendi, ne yapıldı, ne bulundu, hangi sınır var, neyin değerlendirilmediği (kimlik/montaj/hukuki nitelendirme).
+- **Hukuki ve yöntemsel dayanaklar** dört parçaya ayrıldı (kapsam · genel çerçeve · teknik standartlar · görev/yorum sınırı); her parça aç/kapat ve düzenlenebilir.
+- **Bulgular** ayarları: “İncelenmeyen dosyalar” adı ikiye ayrıldı → **Kapsam dışı dosyalar** (video/resim/diğer) ve **İncelenemeyen kayıtlar** (boş/okunamayan). Parça sırası artık üç çıktıya da yansır; “Kayıt bloğu” kutusu taşımada kaymaz.
+- **Dosya teknik envanteri**: başlık **“Dizin ve dosya yapısı”**; dosya tablosuna **oluşturulma/değiştirilme tarihi** sütunları eklendi (varsayılan kapalı; açılabilir). Dosya tarihleri gözlemdir, kayıt zamanı değildir.
+
+**KAYIP YOK:** Veri, ölçüm, deşifre, onay ve SHA-256 değişmez; kapatılan sütun/parça yalnız gösterimi kapatır.
+
+- **Test:** birim 4125; rapor tutarlılık, şema 597, akış 198, UI denetimi 0 bulgu.
 
 ## v2.659 — Okuma metni ayarları yalnız bölümünde; başlık alanları blok
 

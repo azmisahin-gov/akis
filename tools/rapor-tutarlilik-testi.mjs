@@ -1915,7 +1915,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const m1 = { transcribedWithModel: 'Xenova/whisper-small', asrAt: '2026-02-01T10:00:00Z' };
   const c = __schemaMod.normalizeCase({ ...withMaterial(m1), report: { sections: { integrity: true } } });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('yöntem birinci kişi', 'tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir', H, U, D);
+  checkShared('yöntem birinci kişi', 'İnceleme yöntemi: İnceleme kapsamında', H, U, D);
   checkShared('SHA-256 ilgili bölüme atıf', 'SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir', H, U, D);
   checkShared('bütünlük notu sınırı', 'kanıtlamaz', H, U, D);
   check('elle doldurulmalıdır kalktı (üç çıktı)', !(H + U + D).includes('elle doldurulmalıdır'));
@@ -2489,13 +2489,13 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const c = S.normalizeCase(base);
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
-  checkShared('sınırlılık: kırpılma', 'ses çok yüksek olduğu için bozulma (kırpılma) var', H, U, D);
-  checkShared('sınırlılık: sessizlik', 'konuşma yok veya duyulamayacak kadar az', H, U, D);
+  checkShared('sınırlılık: kırpılma', 'kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma)', H, U, D);
+  checkShared('sınırlılık: sessizlik', 'anlaşılabilir bir konuşma tespit edilememiştir', H, U, D);
   checkShared('sınırlılık: konuşmacı farkı', 'konuşmacının sesi diğer bölümlerden farklı', H, U, D);
   checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
-  checkShared('yöntem 1. paragraf', 'İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir.', H, U, D);
+  checkShared('yöntem 1. paragraf', 'İnceleme süreci: İnceleme, görevin ve inceleme materyallerinin teslim alınmasıyla başlamıştır.', H, U, D);
   checkShared('yöntem 2. paragraf', 'Bilimsel dayanak:', H, U, D);
   checkShared('yöntem 3. paragraf', 'Ses dosyalarının teknik özellikleri, orijinalin korunması', H, U, D);
   // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
@@ -3456,7 +3456,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'a', review: 'inaudible' }] }]
   });
   const HM = htmlText(meas), UM = await udfText(meas), DM = await docxText(meas);
-  checkShared('sınırlılık ölçülen satır', '1 bölümde söylenenler anlaşılamadı; bu bölümlerde metin tahmin edilmedi.', HM, UM, DM);
+  checkShared('sınırlılık ölçülen satır', '1 bölümde söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış', HM, UM, DM);
 
   const emb = S.normalizeCase({
     ...withMaterial(),
@@ -4001,5 +4001,52 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('telefon zili gözlem etiketi anahtarda', 'telefon zili / çalma sesi', H, U, D);
 }
 
+// --- Senaryo 115: v2.660 veriye dayalı metinler ve parça sırası -----------
+{
+  console.log('\n[Senaryo 115] Veriye dayalı yöntem, ayrı zaman satırları, parça sırası (v2.660)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    materials: [
+      {
+        id: 'v1', name: 'a.wav', type: 'audio/wav', size: 2048, duration: 10,
+        sha256: 'a'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+        segments: [
+          { id: 'v1s1', start: '00:00:00.000', end: '00:00:05.000', text: 'birinci kayıt metni', review: 'approved', speaker: 'S1' },
+          { id: 'v1s2', start: '00:00:04.000', end: '00:00:09.000', text: 'ikinci bölüm', review: 'approved', speaker: 'S2' }
+        ],
+        log: []
+      },
+      { id: 'v2', name: 'bos.wav', type: 'audio/wav', size: 0, duration: 0, segments: [], log: [] }
+    ],
+    report: { partOrder: { findings: ['intro', 'unanalyzed', 'records', 'recordMeta', 'recordSpeakers', 'timeline', 'warnings', 'transcript'] } }
+  });
+  const H = htmlText(c);
+  check('yöntem iş akışı yazar', /İnceleme süreci:/.test(H));
+  check('yöntem toplam süre/boyut yazar', /Toplam dosya boyutu 2\.0 KB/.test(H));
+  check('bölüm çakışması ayrı satır', /bölümlerin zaman aralıkları çakışmaktadır/.test(H));
+  check('eski birleşik zaman ifadesi yok', !/zaman çakışması veya tekrarı/.test(H));
+  check('sonuç değerlendirilmeyeni söyler', /hukuki nitelendirme değerlendirilmemiştir/.test(H));
+  check(
+    'bulgular parça sırası uygulanır (önce incelenemeyen)',
+    H.indexOf('İncelenemeyen kayıtlar') >= 0 &&
+      H.indexOf('İncelenemeyen kayıtlar') < H.indexOf('birinci kayıt metni')
+  );
+
+  const legalOff = S.normalizeCase({
+    ...baseCase(),
+    report: { parts: { legalBasis: { standards: false } } }
+  });
+  const HL = htmlText(legalOff);
+  check('hukuki standart parçası kapatılınca çıkmaz', !/Teknik standartlar:/.test(HL));
+  check('hukuki genel çerçeve kalır', /Genel çerçeve:/.test(HL));
+
+  const legalNone = S.normalizeCase({
+    ...baseCase(),
+    report: { parts: { legalBasis: { scope: false, framework: false, standards: false, limit: false } } }
+  });
+  const HN = htmlText(legalNone);
+  check('tüm hukuki parçalar kapalıysa başlık çizilmez', !/HUKUKİ VE YÖNTEMSEL DAYANAKLAR/.test(HN));
+}
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -1,10 +1,20 @@
-# Özellikler (v2.659 — mevcut durum)
+# Özellikler (v2.660 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor metinleri veriden üretilir (v2.660)
+
+- Yöntem baştan sona iş akışı; kayıt/bölüm sayısı, toplam süre ve toplam boyut.
+- Mükerrer kayıt paragrafı yalnız mükerrer varsa ve sayıyla.
+- Sınırlılıklarda bölüm aralığı çakışması, bölüm tekrarı ve üst üste konuşma ayrı satır.
+- Gerekçeli sonuç tek akışta; değerlendirilmeyenler açık.
+- Hukuki dayanaklar dört parça (aç/kapat, düzenle).
+- Bulgularda “Kapsam dışı dosyalar” ve “İncelenemeyen kayıtlar” ayrı; parça sırası rapora yansır.
+- Envanterde dosya tarihleri sütunu (varsayılan kapalı).
 
 ## Okuma metni ayarları bölümünde (v2.659)
 - **Alanlar:** okuma ayarı yok; yalnız sütun/teknik/künye.
