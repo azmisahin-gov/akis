@@ -1620,6 +1620,17 @@ export const COVER_STYLE_LABEL = { classic: 'Klasik (ortalanmış)', identity: '
 export function normalizeCoverStyle(v) {
   return COVER_STYLES.includes(v) ? v : 'classic';
 }
+// v2.669 — Görsel bağlam karelerinin rapor yerleşimi. En-boy oranı korunur.
+export const REPORT_VISUAL_SIZES = ['small', 'medium', 'large', 'full'];
+export const REPORT_VISUAL_SIZE_LABEL = {
+  small: 'Küçük · üçlü',
+  medium: 'Orta · ikili',
+  large: 'Büyük · tek',
+  full: 'Tam sayfa · tek'
+};
+export function normalizeReportVisualSize(v) {
+  return REPORT_VISUAL_SIZES.includes(v) ? v : 'medium';
+}
 export function emptyReportFormat(over = {}) {
   const base = {
     fontFamily: 'times',
@@ -2569,6 +2580,8 @@ export function emptyCase(over = {}) {
       format: emptyReportFormat(),
       // v2.648 — kapak görünümü (klasik / künye tablosu).
       coverStyle: 'classic',
+      // v2.669 — görsel bağlam karelerinin rapor yerleşimi.
+      visualSize: 'medium',
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
@@ -4127,6 +4140,7 @@ export function normalizeCase(src = {}) {
       // Rapor biçimi (v2.238): eksik/bozuk güvenli varsayılana çekilir.
       format: normalizeReportFormat(report.format),
       coverStyle: normalizeCoverStyle(report.coverStyle),
+      visualSize: normalizeReportVisualSize(report.visualSize),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),
       columnOrder: normalizeReportColumnOrder(report.columnOrder),
       chrome: normalizeReportChrome(report.chrome),

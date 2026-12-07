@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.668.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.669.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.669 — Görsel bağlam: delil resimleri ve boyut seçimi
+
+**KULLANICI NE GÖRECEK:**
+- **Görsel bağlam artık delil paketinden gelen resimlerle çalışır.** Paket yüklenince resimler “Delil paketindeki resimler” listesinde görünür; **“Bu kayda ekle”** ile seçili kayda bağlanır.
+- **Video kaynağı** açılır listesinden delil videosu seçilir; **“Kare al”** o andaki kareyi alır ve seçili kayda bağlar.
+- Görsel bağlam sekmesi iki sütunludur: solda video/görsel sahne, sağda kareler ve künyeler. Dikey video sayfayı taşırmaz.
+- **Rapor → Bölümler → Görsel bağlam** bölümünde **görsel boyutu** seçilir: **Küçük · üçlü**, **Orta · ikili**, **Büyük · tek**, **Tam sayfa · tek**. En-boy oranı korunur; kırpma yok.
+- Delil resimleri ve görsel kareler `.akis` paketine girer; paketten geri yüklemede korunur.
+- Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.
+
+**KURAL:** Delil resmi yalnızca delil paketinden gelir; rastgele “görsel yükle” yolu kaldırıldı. Kaynak/görsel SHA-256’sı yoksa görsel rapora alınmaz.
 
 ## v2.668 — Görsel bağlam: video karesi ve görsel
 

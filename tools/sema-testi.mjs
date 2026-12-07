@@ -2036,6 +2036,9 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   );
   eq('görsel: birleştirme yeni kayıt', merged.merged.visuals.length, 2);
   ok('görsel: birleştirme çakışma bildirir', merged.conflicts.some((x) => x.kind === 'visual'));
+  eq('görsel boyutu varsayılan', normalizeCase({}).report.visualSize, 'medium');
+  eq('görsel boyutu geçersiz', normalizeCase({ report: { visualSize: 'x' } }).report.visualSize, 'medium');
+  eq('görsel boyutu korunur', normalizeCase({ report: { visualSize: 'full' } }).report.visualSize, 'full');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);

@@ -1,6 +1,6 @@
 # Görsel / Video / Belge Bağlamı — Nihai Plan
 
-> **Durum: v2.668’de uygulandı** (çalışma ortamı + rapor bölümü). Belge sayfası (v2.670) ve EK-N cilası (v2.671) bekliyor. Tarih: 2026-12-07.
+> **Durum: v2.669’da uygulandı** (delil resimleri + video karesi + rapor boyutu). Belge sayfası (v2.670) ve EK-N cilası (v2.671) bekliyor. Tarih: 2026-12-07.
 > Bu belge, `docs/GORSEL_VIDEO_DELIL_NOTU.md` düşünce notunun karara bağlanmış
 > uygulama planıdır. Kesin hukuki görüş değildir; mevzuat/standart künyesi
 > doğrulanmadan rapora ve ürüne yazılmaz.
@@ -23,7 +23,7 @@
    **yazılı kapsam netleştirmesi** gerekir. 56.12 raporu buna dönüştürülmez.
 7. Otomatik kare alma ve otomatik rapora ekleme yoktur. Her görsel açık kullanıcı
    eylemiyle eklenir; rapora girmesi ayrıca açılır.
-8. İlk uygulama **görsel dosyası + video karesi** ile sınırlıdır. PDF/Word/Excel
+8. İlk uygulama **delil paketindeki resim + video karesi** ile sınırlıdır. PDF/Word/Excel
    sayfa görüntüsü ikinci aşamadır.
 
 ## 1. Kapsam ve sınırlar
@@ -147,7 +147,7 @@ başında gösterilir. Ana raporun en üstüne ayrı bir görsel katmanı eklenm
 zaman/sayfa, kare hash’i ve kim tarafından eklendiği yazılır. Görsel silme ve
 rapora dahil etme değişikliği de günlüğe girer.
 
-## 4. Çalışma ortamı — v2.668
+## 4. Çalışma ortamı — v2.669
 
 Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin;
 **rapor değişmesin**.
@@ -157,7 +157,7 @@ Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin
 - Deliller / İnceleme ekranında seçili kayıt için **medya görüntüleyici**.
 - Video: oynat/duraklat, zaman çubuğu, geçerli zaman kodu.
 - **“Kare al”** düğmesi: geçerli andaki kareyi PNG olarak yakalar.
-- **“Görsel ekle”**: JPG/PNG/WebP dosyası seçer.
+- **Delil paketindeki resimler**: “Bu kayda ekle” ile bağlanır.
 - Önizleme + açıklama alanı + “Rapora ekle” anahtarı (varsayılan kapalı).
 - Maskeleme uyarısı: yüz/plaka/belge görünüyorsa kullanıcıya hatırlatma.
 - Görsel listesi: küçük resim, kaynak, zaman, hash kısa gösterimi, sil.
@@ -175,11 +175,11 @@ Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin
 
 ### 4.3 Rapor değişmezliği
 
-- v2.668’de `REPORT_TEXT`, bölüm sırası, üç çıktı ve `schema.js` rapor üretimi
+- v2.669’da `REPORT_TEXT`, bölüm sırası, üç çıktı ve `schema.js` rapor üretimi
   değişmez; yalnız çalışma ortamı ve veri modeli eklenir.
 - `rapor-tutarlilik-testi` değişmeden yeşil kalmalıdır.
 
-## 5. Rapor bölümü — v2.668
+## 5. Rapor bölümü — v2.669
 
 ### 5.1 Bölüm tanımı
 
@@ -196,6 +196,7 @@ Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin
 ### 5.2 Bölüm içeriği
 
 - Bölüm başında tek paragraf uyarı (`visualContextIntro`).
+- **Görsel boyutu:** küçük üçlü / orta ikili / büyük tek / tam sayfa; en-boy oranı korunur, kırpma yok. Tam sayfada her kare ayrı sayfaya alınır.
 - Her kayıt için alt başlık: `KAYIT-01` + varsa etiket.
 - Kayıt bloğunun başında görsel(ler); her görselde:
   - görsel,
@@ -242,16 +243,16 @@ Ek not (koşullu):
   “Görsel bağlam kayıtları EK-N’de sunulmuştur; görüntü içeriği incelenmemiştir.”
 - Sonuç, yalnız teknik bulguları ve gerekçeleri anlatır.
 
-## 6. Belge sayfası — v2.669
+## 6. Belge sayfası — v2.670
 
 - PDF/Word/Excel sayfası **görüntü olarak** eklenebilir; sayfa no zorunlu.
 - Belgeden tek tek resim çıkarma önerilmez; bağlam kaybolur.
 - PDF görüntüleme/rendering için ayrı bir görüntüleyici gerekir; v1’de yoksa
-  kullanıcı sayfayı PNG olarak dışa aktarıp “Görsel ekle” ile ekler.
+  kullanıcı sayfayı PNG olarak dışa aktarıp delil resmi olarak pakete ekler.
 - Excel’i görüntüye çevirmek ayrı iştir; önce PDF’e dışa aktarma önerilir.
 - Belge içeriği “incelenmiş” gibi sunulmaz; belge incelemesi ayrı uzmanlık alanıdır.
 
-## 7. Ayrı ek (EK-N) — mevcut özellik (v2.668)
+## 7. Ayrı ek (EK-N) — mevcut özellik (v2.669)
 
 - Yeni `kind` gerekmez. `letterAnnexes` içindeki `sections` türü kullanılır.
 - Bölüm EK-N’ye taşınınca:
@@ -296,7 +297,7 @@ Ek not (koşullu):
 ### 9.3 Akış/UI
 
 - Video açılır, zaman çubuğu çalışır, “Kare al” görsel üretir.
-- Görsel ekleme, açıklama, silme, geri alma.
+- Delil resmi bağlama, video karesi alma, açıklama, silme, geri alma.
 - Desteklenmeyen codec/depolama hatası görünür.
 - Otomatik rapora ekleme yok; “Rapora ekle” varsayılan kapalı.
 - 1440/1024/720/414/390/360 genişliklerde taşma/kırpma yok.
@@ -321,9 +322,9 @@ node tools/ui-denetim.mjs --kati
 
 | Sürüm | İş | Rapor etkisi |
 |---|---|---|
-| **v2.668** | Çalışma ortamı + rapor bölümü: görüntüleyici, kare al, görsel ekle, hash, depolama, `visualContext`, üç çıktı, testler | **Uygulandı** (isteğe bağlı bölüm) |
-| **v2.669** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
-| **v2.670** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
+| **v2.669** | Delil resimleri + video karesi; iki sütun; rapor boyutu (üçlü/ikili/tek/tam sayfa); paket taşıma | **Uygulandı** |
+| **v2.670** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
+| **v2.671** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
 
 Her sürüm tek konu; kullanıcı onayı olmadan başlanmaz. Sürüm zinciri
 (`APP_VERSION`, `CHANGELOG`, `YOL_HARITASI`, `index.html` beş `?v=`,
@@ -366,7 +367,7 @@ Uygulama karar vermez; yalnız araç ve uyarı verir:
   rapora ekleme kapalı.
 - **Teknik risk:** UDF/DOCX görsel uyumu. Önlem: PNG, ölçekleme, gerçek editör
   testi; başarısızsa dışa aktarma durur, sessiz atlama yok.
-- **Geri dönüş:** Bölüm kapatılır; veri silinmez. Görsel ekleme özelliği
+- **Geri dönüş:** Bölüm kapatılır; veri silinmez. Görsel bağlam özelliği
   kullanılmazsa mevcut “yalnız ses” davranışı aynen kalır.
 
 ## 14. Kaynaklar

@@ -4139,6 +4139,21 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('hash yoksa bölüm çizilmez', !htmlText(mk({ sha256: '', sourceSha256: '' })).includes(SEC_TITLE.visualContext));
   const annex = annexDocumentCase(c, { kind: 'sections', sections: ['visualContext'] });
   check('EK-N görsel bağlamı taşır', htmlText(annex).includes(SEC_TITLE.visualContext));
+  for (const [size, cols] of [['small', 3], ['medium', 2], ['large', 1]]) {
+    const cs = mk();
+    cs.report.visualSize = size;
+    const hr = htmlRaw(cs);
+    check(`HTML görsel boyutu ${size}`, new RegExp(`paper-visual-grid is-${size}`).test(hr) && hr.includes(`repeat(${cols},minmax(0,1fr))`));
+    const ur = await udfRaw(cs);
+    check(`UDF görsel boyutu ${size}`, ur.includes(`columnCount="${cols}"`));
+    const dr = await docxRaw(cs);
+    check(`DOCX görsel boyutu ${size}`, (dr.match(/<w:gridCol /g) || []).length >= cols);
+  }
+  const cf = mk();
+  cf.report.visualSize = 'full';
+  check('HTML tam sayfa görsel', htmlRaw(cf).includes('paper-visual-full'));
+  check('UDF tam sayfa sayfa kırı', (await udfRaw(cf)).includes('<page-break/>'));
+  check('DOCX tam sayfa sayfa kırı', (await docxRaw(cf)).includes('w:type="page"'));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

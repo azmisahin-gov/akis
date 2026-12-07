@@ -1214,7 +1214,6 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 /* v2.668 — Görsel bağlam (video karesi / görsel / belge sayfası).
    Yalnızca bağlam içindir; görüntü içeriği incelenmez. Kırpma yok. */
 .visual-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
-.visual-video{display:block;width:100%;max-width:720px;height:auto;margin:6px 0;border:1px solid var(--line);border-radius:4px;background:#000}
 .visual-panel{display:flex;flex-direction:column;gap:8px;margin-top:8px}
 .visual-item{display:flex;gap:10px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);min-width:0}
 .visual-thumb{width:120px;height:80px;object-fit:contain;flex:0 0 auto;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
@@ -1229,3 +1228,29 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 .paper-visual-img{display:block;max-width:100%;height:auto;margin:0 auto 4px}
 .paper-figure figcaption{font-size:12px;line-height:1.45;color:var(--ink-2);overflow-wrap:anywhere}
 @media (max-width:520px){.visual-item{flex-direction:column}.visual-thumb{width:100%;height:auto;max-height:220px}}
+/* v2.669 — Görsel bağlam rapor yerleşimi: en-boy oranı korunur, kırpma yok. */
+.paper-visual-grid{display:grid;gap:8px;align-items:start;margin:6px 0}
+.paper-visual-grid.is-small{grid-template-columns:repeat(3,minmax(0,1fr))}
+.paper-visual-grid.is-medium{grid-template-columns:repeat(2,minmax(0,1fr))}
+.paper-visual-grid.is-large{grid-template-columns:1fr}
+.paper-visual-grid .paper-figure{margin:0}
+.paper-visual-grid.is-small .paper-visual-img{max-height:120px}
+.paper-visual-grid.is-medium .paper-visual-img{max-height:220px}
+.paper-visual-grid.is-large .paper-visual-img{max-height:420px}
+.paper-visual-full .paper-visual-img{max-height:75vh}
+.paper-visual-full{break-inside:avoid;page-break-inside:avoid}
+@media (max-width:640px){.paper-visual-grid.is-small{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v2.669 — Görsel bağlam çalışma alanı: solda video/görsel sahne, sağda kareler. */
+.visual-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:12px;align-items:start;margin-top:8px}
+.visual-stage-col,.visual-side-col{min-width:0;display:flex;flex-direction:column;gap:8px}
+.visual-source{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--ink-3)}
+.visual-source select{min-width:0;max-width:100%}
+.visual-video{display:block;width:100%;max-height:60vh;height:auto;object-fit:contain;margin:0;border:1px solid var(--line);border-radius:4px;background:#000}
+.evidence-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.evidence-item{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-radius:4px;background:var(--surface-2);min-width:0}
+.evidence-thumb{width:100%;height:86px;object-fit:contain;border:1px solid var(--line);border-radius:3px;background:var(--surface)}
+.evidence-thumb.is-missing{display:flex;align-items:center;justify-content:center;color:var(--ink-3);font-size:20px}
+.evidence-meta{display:flex;flex-direction:column;gap:3px;font-size:12px;min-width:0;overflow-wrap:anywhere}
+.evidence-meta b{font-weight:600}
+.evidence-meta small{color:var(--ink-3);font-variant-numeric:tabular-nums}
+@media (max-width:900px){.visual-layout{grid-template-columns:1fr}.visual-video{max-height:48vh}}

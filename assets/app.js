@@ -153,6 +153,9 @@ import {
   COVER_STYLES,
   COVER_STYLE_LABEL,
   normalizeCoverStyle,
+  REPORT_VISUAL_SIZES,
+  REPORT_VISUAL_SIZE_LABEL,
+  normalizeReportVisualSize,
   questionEvidenceRows,
   autoSpeakerPlan,
   bestSpeakerMatch,
@@ -202,21 +205,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.668';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.668';
-import { HELP_HTML } from './help-content.js?v=2.668';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.668';
-import { COMMANDS, commandById } from './commands.js?v=2.668';
-import { createStorage } from './storage/index.js?v=2.668';
-import { createPlatform } from './platform/index.js?v=2.668';
-import { iconSvg } from './icons.js?v=2.668';
+} from './schema.js?v=2.669';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.669';
+import { HELP_HTML } from './help-content.js?v=2.669';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.669';
+import { COMMANDS, commandById } from './commands.js?v=2.669';
+import { createStorage } from './storage/index.js?v=2.669';
+import { createPlatform } from './platform/index.js?v=2.669';
+import { iconSvg } from './icons.js?v=2.669';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.668';
+const APP_VERSION = '2.669';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6539,11 +6542,54 @@ function removeAudioWarning(m) {
     'Dosya başka bir yerde saklanmıyorsa önce paket oluşturmanız önerilir.';
 }
 // ---- GÖRSEL BAĞLAM ARAYÜZÜ (v2.668) -------------------------------------
+function evidenceImages(c) {
+  return ((c && c.visuals) || []).filter((v) => v && v.kind === 'image');
+}
+async function storeEvidenceImageVisual(c, f, blob, hash) {
+  const srcHash = String((f && f.sha256) || hash || '');
+  const existing = ((c.visuals || [])).find(
+    (v) => v && v.kind === 'image' && v.sha256 && hash && v.sha256 === hash
+  );
+  if (existing) return existing;
+  const dims = await imagePixelSize(blob, {});
+  const v = normalizeVisual({
+    id: newId('vs'),
+    materialId: '',
+    sourceMaterialId: '',
+    kind: 'image',
+    sourceFileName: (f && f.name) || 'gorsel',
+    sourceSha256: srcHash,
+    mimeType: blob.type || 'image/jpeg',
+    width: dims.width,
+    height: dims.height,
+    sizeBytes: blob.size,
+    sha256: hash,
+    method: 'Delil paketinden alınan resim',
+    capturedAt: new Date().toISOString(),
+    capturedBy: editorName() || 'bilinmiyor',
+    caption: (f && f.name) || 'Görsel',
+    includeInReport: false,
+    order: ((c.visuals || []).length || 0) + 1
+  });
+  c.visuals = Array.isArray(c.visuals) ? c.visuals : [];
+  c.visuals.push(v);
+  const ok = await storeBlob(visualBlobKey(c, v), blob);
+  if (!ok) {
+    c.visuals = c.visuals.filter((x) => x.id !== v.id);
+    return null;
+  }
+  return v;
+}
 function visualsForMaterial(m) {
   const c = currentCase();
   return ((c && c.visuals) || [])
     .filter((v) => v && v.materialId === (m && m.id))
     .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
+}
+function visualVideoMaterial(c, m) {
+  const list = ((c && c.materials) || []).filter(isVideoMaterial);
+  const id = m && m.__visualVideoId;
+  return list.find((v) => v && v.id === id) || (isVideoMaterial(m) ? m : list[0] || null);
 }
 function visualById(c, id) {
   return ((c && c.visuals) || []).find((v) => v && v.id === id) || null;
@@ -6552,13 +6598,11 @@ async function renderVisualPanel(m) {
   const c = currentCase();
   const host = $(`#visual-panel-${CSS.escape(m.id)}`);
   if (!c || !host) return;
-  const list = visualsForMaterial(m);
-  if (!list.length) {
-    host.innerHTML = `<p class="paper-muted">Bu kayda bağlı görsel yok. Video varsa “Kare al”; ayrıca görsel dosyası ekleyebilirsiniz.</p>`;
-    return;
-  }
-  const cards = [];
-  for (const v of list) {
+  const current = visualsForMaterial(m);
+  const allEvidence = evidenceImages(c);
+  const available = allEvidence.filter((v) => !v.materialId || v.materialId !== m.id);
+  const currentCards = [];
+  for (const v of current) {
     const im = await loadVisualImage(c, v);
     const thumb = im
       ? `<img class="visual-thumb" src="${esc(im.dataUrl)}" alt="${esc(v.caption || REPORT_TEXT.visualContextImageAlt)}">`
@@ -6570,7 +6614,7 @@ async function renderVisualPanel(m) {
           ? `${REPORT_TEXT.visualContextPageLabel}: ${v.pageNo}`
           : '';
     const hashShort = v.sha256 ? `${v.sha256.slice(0, 16)}…` : 'özet yok';
-    cards.push(
+    currentCards.push(
       `<div class="visual-item" data-visual-item="${esc(v.id)}">` +
         thumb +
         `<div class="visual-body">` +
@@ -6590,8 +6634,35 @@ async function renderVisualPanel(m) {
         `</div></div>`
     );
   }
-  host.innerHTML = cards.join('');
+  const evidenceCards = [];
+  for (const v of available) {
+    const im = await loadVisualImage(c, v);
+    const thumb = im
+      ? `<img class="evidence-thumb" src="${esc(im.dataUrl)}" alt="${esc(v.caption || REPORT_TEXT.visualContextImageAlt)}">`
+      : `<span class="evidence-thumb is-missing" aria-hidden="true">?</span>`;
+    const owner = v.materialId ? (c.materials || []).find((x) => x && x.id === v.materialId) : null;
+    evidenceCards.push(
+      `<div class="evidence-item" data-evidence-id="${esc(v.id)}">` +
+        thumb +
+        `<div class="evidence-meta"><b>${esc(v.sourceFileName || v.caption || 'Görsel')}</b><small>${esc(v.sha256 ? v.sha256.slice(0, 12) + '…' : 'özet yok')}</small>` +
+        (owner
+          ? `<span class="paper-muted">${esc(uiRecordName(owner))} kaydına bağlı</span>`
+          : `<button type="button" class="mini-button" data-visual-assign="${esc(v.id)}">Bu kayda ekle</button>`) +
+        `<button type="button" class="mini-button danger" data-visual-delete="${esc(v.id)}">Sil</button>` +
+        `</div></div>`
+    );
+  }
+  host.innerHTML =
+    `<div class="visual-current"><div class="pane-title">Bu kayda bağlı görseller</div>` +
+    (currentCards.length ? currentCards.join('') : `<p class="paper-muted">Bu kayda bağlı görsel yok.</p>`) +
+    `</div>` +
+    `<div class="visual-evidence"><div class="pane-title">Delil paketindeki resimler</div>` +
+    (evidenceCards.length
+      ? `<div class="evidence-grid">${evidenceCards.join('')}</div>`
+      : `<p class="paper-muted">${allEvidence.length ? 'Tüm delil resimleri bu kayda bağlı.' : 'Delil paketinde resim yok. Resimler delil paketiyle birlikte gelir.'}</p>`) +
+    `</div>`;
 }
+
 async function addVisualFromBlob(c, m, blob, meta = {}) {
   if (!c || !m || !blob) return;
   if (!String(blob.type || '').startsWith('image/')) {
@@ -6649,9 +6720,10 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
 async function captureVideoFrame(c, m) {
+  const src = visualVideoMaterial(c, m);
   const video = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
-  if (!video || !video.videoWidth) {
-    showToast('Video hazır değil; önce oynatıp tekrar deneyin.');
+  if (!src || !video || !video.videoWidth) {
+    showToast('Video hazır değil; önce delil videosunu seçip oynatın.');
     return;
   }
   const at = Number(video.currentTime) || 0;
@@ -6668,25 +6740,23 @@ async function captureVideoFrame(c, m) {
     kind: 'video-frame',
     atSec: at,
     method: 'Video oynatıcıda zaman koduna gidilerek kare alma',
-    sourceFileName: m.name || m.fileName || '',
-    sourceSha256: m.sha256 || '',
+    sourceMaterialId: src.id,
+    sourceFileName: src.name || src.fileName || '',
+    sourceSha256: src.sha256 || '',
     caption: `Kare ${timecode(at, reportTimeFormat())}`
   });
 }
-async function addVisualFile(c, m, file) {
-  if (!file) return;
-  const hash = await sha256(file);
-  if (!hash) {
-    showToast('Görselin SHA-256 özeti hesaplanamadı; eklenmedi.');
-    return;
-  }
-  await addVisualFromBlob(c, m, file, {
-    kind: 'image',
-    sourceFileName: file.name || '',
-    sourceSha256: hash,
-    method: 'Görsel dosyası olarak eklendi',
-    caption: file.name || ''
-  });
+
+async function assignEvidenceVisual(c, m, id) {
+  const v = visualById(c, id);
+  if (!v || !m) return;
+  v.materialId = m.id;
+  v.order = (visualsForMaterial(m).length || 0) + 1;
+  logEvent(m, 'Görsel bağlam kayda bağlandı', `${v.sourceFileName || v.id} · ${v.sha256 ? v.sha256.slice(0, 12) + '…' : 'özet yok'}`);
+  persist();
+  await renderMaterialDetail();
+  if ($('#view-report')?.classList.contains('active')) renderReport();
+  showToast('Delil görseli bu kayda bağlandı. Rapora girmesi için “Rapora ekle”yi açın.');
 }
 async function deleteVisual(c, m, id) {
   const v = visualById(c, id);
@@ -6718,16 +6788,23 @@ function bindVisualContextEvents() {
       const c = currentCase();
       const m = activeMaterial();
       if (c && m) await deleteVisual(c, m, del.dataset.visualDelete);
+      return;
+    }
+    const asg = e.target.closest && e.target.closest('[data-visual-assign]');
+    if (asg) {
+      const c = currentCase();
+      const m = activeMaterial();
+      if (c && m) await assignEvidenceVisual(c, m, asg.dataset.visualAssign);
     }
   });
   document.addEventListener('change', async (e) => {
-    const fileInput = e.target.closest && e.target.closest('[data-visual-input]');
-    if (fileInput) {
+    const vsrc = e.target.closest && e.target.closest('[data-visual-video-source]');
+    if (vsrc) {
       const c = currentCase();
-      const m = (c && c.materials || []).find((x) => x && x.id === fileInput.dataset.visualInput);
-      const f = fileInput.files && fileInput.files[0];
-      if (c && m && f) await addVisualFile(c, m, f);
-      fileInput.value = '';
+      const m = (c && c.materials || []).find((x) => x && x.id === vsrc.dataset.visualVideoSource);
+      if (!c || !m) return;
+      m.__visualVideoId = vsrc.value;
+      await renderMaterialDetail();
       return;
     }
     const inc = e.target.closest && e.target.closest('[data-visual-include]');
@@ -6788,6 +6865,9 @@ function materialCardHtml(m) {
   // Tüm id/data-* işaretleri korunur.
   const tab = ['record', 'listen', 'speakers', 'visual'].includes(m.uiTab) ? m.uiTab : 'transcript';
   const visualCount = visualsForMaterial(m).length;
+  const c0 = currentCase();
+  const videoMats = ((c0 && c0.materials) || []).filter(isVideoMaterial);
+  const selectedVideoId = m.__visualVideoId || (isVideoMaterial(m) ? m.id : videoMats[0] ? videoMats[0].id : '');
   const tabBtn = (k, label, extra = '') =>
     `<button class="card-tab ${tab === k ? 'on' : ''}" data-card-tab="${esc(m.id)}|${k}" role="tab" aria-selected="${tab === k}">${label}${extra}</button>`;
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
@@ -6836,14 +6916,20 @@ function materialCardHtml(m) {
       </div>
       <div class="card-pane ${tab === 'visual' ? 'on' : ''}" data-pane="visual" role="tabpanel">
         <div class="pane-section">
-          <div class="pane-title">Görsel bağlam<span class="info-i" tabindex="0" data-tip="Video karesi veya görsel dosyası yalnızca konuşma ortamının bağlamını göstermek içindir. Görüntü içeriği 56.12 kapsamında incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Rapora girmesi için ayrıca “Rapora ekle”yi açın.">i</span></div>
-          <p class="drawer-note">Video karesi veya görsel dosyası ekleyin. Kaynak dosya, zaman/sayfa ve SHA-256 kaydedilir; raporda görünmesi için “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir.</p>
-          <div class="evidence-actions visual-actions">
-            ${isVideoMaterial(m) ? `<button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Videonun geçerli anından kare al">Kare al</button>` : ''}
-            <label class="button button-light button-small upload-label">Görsel ekle<input type="file" data-visual-input="${esc(m.id)}" accept="image/png,image/jpeg,image/webp" hidden></label>
+          <div class="pane-title">Görsel bağlam<span class="info-i" tabindex="0" data-tip="Delil paketinden alınan resimler ve video kareleri yalnızca konuşma ortamının bağlamını göstermek içindir. Görüntü içeriği 56.12 kapsamında incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Rapora girmesi için ayrıca “Rapora ekle”yi açın.">i</span></div>
+          <p class="drawer-note">Delil paketindeki resimleri bu kayda bağlayın; video kaynağından kare alın. Kaynak dosya, zaman/sayfa ve SHA-256 kaydedilir. Raporda görünmesi için “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir.</p>
+          <div class="visual-layout">
+            <div class="visual-stage-col">
+              ${videoMats.length
+                ? `<label class="visual-source"><span>Video kaynağı</span><select data-visual-video-source="${esc(m.id)}">${videoMats.map((v) => `<option value="${esc(v.id)}"${v.id === selectedVideoId ? ' selected' : ''}>${esc(uiRecordName(v))} — ${esc(v.name || '')}</option>`).join('')}</select></label>` +
+                  `<video class="visual-video" id="visual-video-${esc(m.id)}" controls preload="metadata" aria-label="Delil videosu — kare almak için istediğiniz konuma gelin"></video>` +
+                  `<div class="evidence-actions visual-actions"><button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Seçili videonun geçerli anından kare al">Kare al</button><span class="paper-muted">Kare, bu kayda bağlanır.</span></div>`
+                : `<p class="paper-muted">Delil paketinde video dosyası yok. Video karesi almak için önce delil paketini yükleyin.</p>`}
+            </div>
+            <div class="visual-side-col">
+              <div id="visual-panel-${esc(m.id)}" class="visual-panel"></div>
+            </div>
           </div>
-          ${isVideoMaterial(m) ? `<video class="visual-video" id="visual-video-${esc(m.id)}" controls preload="metadata" aria-label="Video — kare almak için istediğiniz konuma gelin"></video>` : ''}
-          <div id="visual-panel-${esc(m.id)}" class="visual-panel"></div>
         </div>
       </div>
       <div class="card-pane ${tab === 'record' ? 'on' : ''}" data-pane="record" role="tabpanel">
@@ -7087,7 +7173,11 @@ async function renderMaterialDetail() {
   renderSpeakerSegmentTable(m);
   // v2.668 — Görsel bağlam: video kaynağı + görsel listesi.
   const visualVideo = card.querySelector(`#visual-video-${CSS.escape(m.id)}`);
-  if (visualVideo && url) visualVideo.src = url;
+  const visualSrc = visualVideoMaterial(c, m);
+  if (visualVideo && visualSrc) {
+    const vurl = await attachObjectUrl(c, visualSrc);
+    if (vurl) visualVideo.src = vurl;
+  }
   await renderVisualPanel(m);
   // Takip durumu dosya bazlı saklanır; sayfa yenilenince korunur.
   const c2 = currentCase();
@@ -16338,7 +16428,7 @@ function delilOriginFromPack(pack) {
   };
 }
 function delilSummary(results) {
-  const out = { total: 0, verified: 0, mismatch: 0, unavailable: 0, missing: 0, duplicate: 0, skipped: 0 };
+  const out = { total: 0, verified: 0, mismatch: 0, unavailable: 0, missing: 0, duplicate: 0, skipped: 0, images: 0, imageFailed: 0 };
   for (const r of results || []) {
     out.total++;
     if (r && r.state === 'verified') out.verified++;
@@ -16346,6 +16436,8 @@ function delilSummary(results) {
     else if (r && r.state === 'missing') out.missing++;
     else if (r && r.state === 'duplicate') out.duplicate++;
     else if (r && r.state === 'skipped') out.skipped++;
+    else if (r && r.visual) out.images++;
+    else if (r && r.state === 'image-failed') out.imageFailed++;
     else out.unavailable++;
   }
   return out;
@@ -16358,7 +16450,9 @@ function delilStateLabel(state) {
       unavailable: 'Doğrulanamadı',
       missing: 'Pakette yok',
       duplicate: 'Zaten var (atlandı)',
-      skipped: 'Ses dışı (atlandı)'
+      skipped: 'Ses dışı (atlandı)',
+      image: 'Resim alındı',
+      'image-failed': 'Resim yazılamadı'
     }[state] || 'Doğrulanamadı'
   );
 }
@@ -17469,6 +17563,7 @@ async function importDelilPackRun(file, opts = {}) {
   const mp = manifestPath.replace(/\\/g, '/');
   const baseDir = mp.includes('/') ? mp.slice(0, mp.lastIndexOf('/') + 1) : '';
   const results = [];
+  let imageFailed = 0;
   const packFiles = Array.isArray(pack.files) ? pack.files : [];
   delilProgressSet('Dosyalar doğrulanıyor…', 0, packFiles.length, '');
   await delilPaint();
@@ -17477,8 +17572,10 @@ async function importDelilPackRun(file, opts = {}) {
     delilProgressSet('Dosyalar doğrulanıyor…', fi, packFiles.length, f.name);
     await delilPaint();
     // Ses ve VİDEO konteynerleri materyal olur (v2.248: videodan yalnız ses
-    // çözülür). Diğer dosyalar (bilgi.txt vb.) manifestte kalır, "ses dışı atlandı".
-    if (!isMediaFileName(f.name)) {
+    // çözülür). Resimler görsel bağlam için saklanır; diğer dosyalar (bilgi.txt
+    // vb.) manifestte kalır, "ses dışı atlandı".
+    const isImage = isImageFileName(f.name);
+    if (!isMediaFileName(f.name) && !isImage) {
       results.push({ file: f, state: 'skipped', blob: null, nowHash: null });
       continue;
     }
@@ -17504,6 +17601,12 @@ async function importDelilPackRun(file, opts = {}) {
     const blob = new Blob([raw], { type: mime });
     const nowHash = await sha256(blob);
     const state = delilFileState(f, nowHash);
+    if (isImage) {
+      const v = await storeEvidenceImageVisual(c, f, blob, nowHash);
+      if (!v) imageFailed++;
+      results.push({ file: f, state: v ? 'image' : 'image-failed', packageState: state, blob, nowHash, visual: v });
+      continue;
+    }
     results.push({ file: f, state, packageState: state, blob, nowHash });
   }
   delilProgressSet('Dosyalar doğrulandı', packFiles.length, packFiles.length, 'Tamamlandı');
@@ -17546,6 +17649,7 @@ async function importDelilPackRun(file, opts = {}) {
     const f = r.file;
     delilProgressSet('Kayıtlar oluşturuluyor…', ri, results.length, f && f.name);
     await delilPaint();
+    if (r.visual || r.state === 'image-failed') continue;
     if (r.state === 'duplicate' && r.existing) {
       const ex = r.existing;
       r.material = ex;
@@ -17699,9 +17803,10 @@ async function importDelilPackRun(file, opts = {}) {
         packagePath: f.packagePath || '',
         sizeBytes: Number(f.sizeBytes) || 0,
         sha256: f.sha256 || '',
-        role: isVideoFileName(f.name) ? 'video' : isAudioFileName(f.name) ? 'audio' : 'other',
+        role: isVideoFileName(f.name) ? 'video' : isAudioFileName(f.name) ? 'audio' : isImageFileName(f.name) ? 'image' : 'other',
         state: r ? r.state : '',
-        materialId: r && r.material ? r.material.id : ''
+        materialId: r && r.material ? r.material.id : '',
+        visualId: r && r.visual ? r.visual.id : ''
       };
     });
     invRec.files = invFiles;
@@ -17737,6 +17842,8 @@ async function importDelilPackRun(file, opts = {}) {
   if (summary.verified) parts.push(`${summary.verified} doğrulandı`);
   if (summary.duplicate) parts.push(`${summary.duplicate} zaten vardı (atlandı)`);
   if (linked) parts.push(`${linked} mevcut kayda işlendi`);
+  if (summary.images) parts.push(`${summary.images} resim alındı`);
+  if (summary.imageFailed) parts.push(`${summary.imageFailed} resim YAZILAMADI`);
   if (summary.skipped) parts.push(`${summary.skipped} ses dışı (atlandı)`);
   if (summary.mismatch) parts.push(`${summary.mismatch} uyuşmuyor`);
   if (summary.missing) parts.push(`${summary.missing} pakette yok`);
@@ -21328,6 +21435,17 @@ function renderReportSectionEditor(c) {
       ).join('') +
       `</select></label>` +
       `<p class="rse-note">Klasik: ortalanmış başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      `</div></details>`;
+  } else if (key === 'visualContext') {
+    const vs = reportVisualSize(c);
+    contentSection =
+      `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
+      `<label class="field"><span>Görsel boyutu</span><select data-visual-size>` +
+      REPORT_VISUAL_SIZES.map(
+        (x) => `<option value="${x}"${vs === x ? ' selected' : ''}>${esc(REPORT_VISUAL_SIZE_LABEL[x] || x)}</option>`
+      ).join('') +
+      `</select></label>` +
+      `<p class="rse-note">En-boy oranı korunur; görsel kırpılmaz. <b>Tam sayfa</b> her kareyi ayrı sayfaya alır. Kaynak/zaman/SHA-256 künyesi her karede kalır.</p>` +
       `</div></details>`;
   } else if (key === 'readingText') {
     const r = c.report || {};
@@ -26412,25 +26530,74 @@ function visualFigureHtml(c, v) {
     `</figcaption></figure>`
   );
 }
+function reportVisualSize(c) {
+  return normalizeReportVisualSize(c && c.report && c.report.visualSize);
+}
 function visualContextHtml(c, H) {
   const groups = visualContextGroups(c);
   if (!groups.length) return '';
+  const size = reportVisualSize(c);
+  const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+  const groupHtml = groups
+    .map((g) => {
+      const head = `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>`;
+      if (size === 'full') {
+        return (
+          head +
+          g.visuals
+            .map((v, i) => `<div class="paper-visual-full">${visualFigureHtml(c, v)}</div>` + (i < g.visuals.length - 1 ? '<div class="paper-page-break"></div>' : ''))
+            .join('')
+        );
+      }
+      return head + `<div class="paper-visual-grid is-${size}" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">` + g.visuals.map((v) => visualFigureHtml(c, v)).join('') + `</div>`;
+    })
+    .join('');
   return (
     `<div class="paper-section"><h3>${esc(H('visualContext'))}</h3>` +
     `<p>${esc(REPORT_TEXT.visualContextIntro)}</p>` +
-    groups
-      .map(
-        (g) =>
-          `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>` +
-          g.visuals.map((v) => visualFigureHtml(c, v)).join('')
-      )
-      .join('') +
+    groupHtml +
     `<p class="paper-muted">${esc(REPORT_TEXT.visualContextNote)}</p></div>`
+  );
+}
+function docxVisualCell(c, v, maxWidthTw) {
+  const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
+  let out = wP(alt, { bold: true, size: 17, keep: true, after: 20 });
+  if (v.__img) out += docxImageParagraph(v.__img, alt, { maxWidthTw });
+  else out += wP(REPORT_TEXT.visualContextNoHash, { color: '9A6B2D', size: 15, italic: true });
+  for (const line of visualSourceLines(v)) out += wP(line, { color: '74869A', size: 14, keepLines: true, after: 8 });
+  return out;
+}
+function docxVisualGrid(c, visuals, cols, contentTw) {
+  const cellTw = Math.floor(contentTw / cols);
+  const rows = [];
+  for (let i = 0; i < visuals.length; i += cols) {
+    const chunk = visuals.slice(i, i + cols);
+    const cells = [];
+    for (let j = 0; j < cols; j++) {
+      const v = chunk[j];
+      cells.push(
+        `<w:tc><w:tcPr><w:tcW w:w="${cellTw}" w:type="dxa"/></w:tcPr>` +
+          (v ? docxVisualCell(c, v, cellTw - 200) : wP('', {})) +
+          `</w:tc>`
+      );
+    }
+    rows.push(`<w:tr><w:trPr><w:cantSplit/></w:trPr>${cells.join('')}</w:tr>`);
+  }
+  const nil = (side) => `<w:${side} w:val="nil"/>`;
+  return (
+    `<w:tbl><w:tblPr><w:tblW w:w="${contentTw}" w:type="dxa"/><w:jc w:val="center"/>` +
+    `<w:tblBorders>${nil('top')}${nil('left')}${nil('bottom')}${nil('right')}${nil('insideH')}${nil('insideV')}</w:tblBorders>` +
+    `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="40" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>` +
+    `</w:tblPr><w:tblGrid>${Array(cols).fill(`<w:gridCol w:w="${cellTw}"/>`).join('')}</w:tblGrid>` +
+    `${rows.join('')}</w:tbl>`
   );
 }
 function visualContextDocx(c, H) {
   const groups = visualContextGroups(c);
   if (!groups.length) return '';
+  const size = reportVisualSize(c);
+  const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+  const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
   let out = headingXml(H('visualContext')) + wP(REPORT_TEXT.visualContextIntro, { size: 21, keepLines: true });
   for (const g of groups) {
     out += wP(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral, {
@@ -26441,17 +26608,19 @@ function visualContextDocx(c, H) {
       after: 40,
       keep: true
     });
-    for (const v of g.visuals) {
-      const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
-      out += wP(alt, { bold: true, size: 19, keep: true, before: 60, after: 30 });
-      if (v.__img) out += docxGraphImage(v.__img, alt);
-      else out += wP(REPORT_TEXT.visualContextNoHash, { color: '9A6B2D', size: 17, italic: true });
-      for (const line of visualSourceLines(v)) out += wP(line, { color: '74869A', size: 16, keepLines: true, after: 20 });
+    if (size === 'full') {
+      g.visuals.forEach((v, i) => {
+        out += docxVisualCell(c, v, contentTw - 200);
+        if (i < g.visuals.length - 1) out += '<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+      });
+    } else {
+      out += docxVisualGrid(c, g.visuals, cols, contentTw);
     }
   }
   out += wP(REPORT_TEXT.visualContextNote, { color: '74869A', size: 17, italic: true, keepLines: true, before: 80 });
   return out;
 }
+
 async function hydrateReportVisuals(c) {
   if (!c || typeof document === 'undefined') return;
   const imgs = document.querySelectorAll('#reportPreview img[data-visual-id]');
@@ -27334,7 +27503,7 @@ function docxSectionXml() {
 
 // v2.601 — DOCX görsel çalıştırma (drawing). PNG, `word/media/` altına yazılır;
 // ilişki (relationship) docxDocument içinde eklenir.
-function docxGraphImage(png, alt) {
+function docxImageParagraph(png, alt, opts = {}) {
   const id = __docxMedia.length + 1;
   const name = `graph${id}.png`;
   const rId = `rId${20 + id}`;
@@ -27342,14 +27511,13 @@ function docxGraphImage(png, alt) {
   // v2.663 — GÖRSEL SAYFAYA SIĞAR: piksel → EMU (9525) doğrudan kullanılırsa
   // 1500 px'lik grafik A4 metin alanını aşar ve DOCX'te sayfa dışına taşar.
   // Genişlik metin alanına, yükseklik kullanılabilir sayfa yüksekliğine göre
-  // orantılı küçültülür.
+  // orantılı küçültülür. v2.669 — hücre içi görsel için maxWidthTw verilebilir.
   const mmToTw = (mm) => Math.round((Number(mm) || 0) * 56.6929);
   const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
   const dm = (__docxFmt && __docxFmt.margins) || { top: 20, bottom: 20 };
   const pageH = (__docxFmt && __docxFmt.orientation === 'landscape') ? 11906 : 16838;
-  // Hücre iç boşluğu (sol+sağ 100 twip) düşülür; aksi hâlde görsel + boşluk
-  // tablo genişliğini aşar ve yine sayfa dışına taşar.
-  const maxCx = Math.round(Math.max(2000, contentTw - 200) * 635);
+  const maxWidthTw = Number(opts.maxWidthTw) > 0 ? Number(opts.maxWidthTw) : contentTw - 200;
+  const maxCx = Math.round(Math.max(1200, maxWidthTw) * 635);
   const maxCy = Math.round(Math.max(2400, pageH - mmToTw(dm.top) - mmToTw(dm.bottom) - 1200) * 635);
   let cx = Math.round(Number(png.width) * 9525);
   let cy = Math.round(Number(png.height) * 9525);
@@ -27357,14 +27525,19 @@ function docxGraphImage(png, alt) {
   cx = Math.round(cx * k);
   cy = Math.round(cy * k);
   const descr = xesc(String(alt || 'Grafik'));
-  const pic =
+  return (
     `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr>` +
     `<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/>` +
     `<wp:docPr id="${id}" name="Grafik ${id}" descr="${descr}"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">` +
     `<pic:pic><pic:nvPicPr><pic:cNvPr id="${id}" name="${name}"/><pic:cNvPicPr/></pic:nvPicPr>` +
     `<pic:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>` +
     `<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>` +
-    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+    `</pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+  );
+}
+function docxGraphImage(png, alt) {
+  const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
+  const pic = docxImageParagraph(png, alt);
   // Görsel TEK HÜCRELİ ÇERÇEVELİ TABLO içinde: önceki/sonraki alanla
   // karışmaz, sınırı görünür ve sayfa ortasında durur.
   const border = (side) => `<w:${side} w:val="single" w:sz="4" w:space="0" w:color="C9D3DF"/>`;
@@ -28906,9 +29079,48 @@ async function udfDocument(opts = {}) {
       if (P('notes')) el.push(paragraph(defaultTextFor('integrityNote'), { size: 9, italic: true, color: 'muted', after: 7 }));
     },
     // v2.668 — GÖRSEL BAĞLAM (UDF): aynı metin + <image imageData>.
+    // v2.669 — boyut: küçük üçlü / orta ikili / büyük tek / tam sayfa.
     visualContext: () => {
       const groups = visualContextGroups(c);
       if (!groups.length) return;
+      const size = reportVisualSize(c);
+      const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+      const cellXml = (v, targetW) => {
+        const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
+        const parts = [paragraph(alt, { size: 11, bold: true, after: 2 })];
+        if (v.__img) {
+          const k = Math.min(1, targetW / Math.max(1, Number(v.__img.width) || 1));
+          parts.push(
+            addImage(
+              v.__img.base64,
+              Math.max(1, Math.round((Number(v.__img.width) || 1) * k)),
+              Math.max(1, Math.round((Number(v.__img.height) || 1) * k))
+            )
+          );
+        } else {
+          parts.push(paragraph(REPORT_TEXT.visualContextNoHash, { size: 9, italic: true, color: 'muted', after: 2 }));
+        }
+        for (const line of visualSourceLines(v)) parts.push(paragraph(line, { size: 8, color: 'muted', after: 1 }));
+        return parts.join('');
+      };
+      const visualTable = (visuals, count) => {
+        const spans = Array(count).fill(Math.floor(510 / count));
+        const rows = [];
+        for (let i = 0; i < visuals.length; i += count) {
+          const chunk = visuals.slice(i, i + count);
+          const cells = [];
+          for (let j = 0; j < count; j++) {
+            const v = chunk[j];
+            cells.push(
+              `<cell colspan="1" align="top" fillColor="16777215" border="borderNone" borderSpec="0" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4">` +
+                (v ? cellXml(v, count === 3 ? 300 : count === 2 ? 460 : 900) : paragraph('', { size: 9 })) +
+                `</cell>`
+            );
+          }
+          rows.push(`<row rowName="r${++serial}" rowType="dataRow">${cells.join('')}</row>`);
+        }
+        return `<table tableName="Gorsel${++serial}" columnCount="${count}" columnSpans="${spans.join(',')}" border="borderNone" borderColor="${colors.line}" borderWidth="0">${rows.join('')}</table>`;
+      };
       el.push(h(H('visualContext')));
       el.push(paragraph(REPORT_TEXT.visualContextIntro, { justify: true, after: 6 }));
       for (const g of groups) {
@@ -28921,12 +29133,13 @@ async function udfDocument(opts = {}) {
             after: 3
           })
         );
-        for (const v of g.visuals) {
-          const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
-          el.push(paragraph(alt, { size: 11, bold: true, after: 2 }));
-          if (v.__img) el.push(addImage(v.__img.base64, v.__img.width, v.__img.height));
-          else el.push(paragraph(REPORT_TEXT.visualContextNoHash, { size: 9, italic: true, color: 'muted', after: 2 }));
-          for (const line of visualSourceLines(v)) el.push(paragraph(line, { size: 8, color: 'muted', after: 1 }));
+        if (size === 'full') {
+          g.visuals.forEach((v, i) => {
+            el.push(cellXml(v, 900));
+            if (i < g.visuals.length - 1) el.push(pageBreak());
+          });
+        } else {
+          el.push(visualTable(g.visuals, cols));
         }
       }
       el.push(paragraph(REPORT_TEXT.visualContextNote, { size: 9, italic: true, color: 'muted', before: 6, after: 6 }));
@@ -29214,6 +29427,19 @@ function validateProjectPack(pack) {
 // `${m.id}_...` (tekil paket) veya `audio/<dosyaId>/${m.id}_...` (arşiv)
 // biçimindedir. `caseId` verilirse YALNIZ o dosyanın klasörü aranır; aksi
 // hâlde başka dosyanın sesi yanlış dosyaya bağlanabilirdi.
+function matchVisualEntries(entryNames, visuals, caseId) {
+  const dirs = new Set(entryNames.filter((n) => n.endsWith('/')));
+  const prefixes = caseId ? [`visuals/${caseId}/`, 'visuals/'] : ['visuals/'];
+  const out = [];
+  for (const v of visuals || []) {
+    if (!v || !v.id) continue;
+    const entry = entryNames.find(
+      (path) => !dirs.has(path) && prefixes.some((p) => path.startsWith(`${p}${v.id}_`))
+    );
+    if (entry) out.push({ visualId: v.id, entry });
+  }
+  return out;
+}
 function matchAudioEntries(entryNames, materials, caseId) {
   const dirs = new Set(entryNames.filter((n) => n.endsWith('/')));
   const prefixBase = caseId ? `audio/${caseId}/` : 'audio/';
@@ -29693,6 +29919,7 @@ async function exportProject(scope) {
   const zip = new JSZip();
   const missingAudio = [];
   const missingDocs = [];
+  const missingVisuals = [];
   if (multi) {
     zip.file(
       'archive.json',
@@ -29725,6 +29952,12 @@ async function exportProject(scope) {
         if (blob && docFolder) docFolder.file(`${d.id}_${safeName(d.name)}`, blob);
         else missingDocs.push(`${cc.fileNo || cc.name || cc.id} → ${d.name}`);
       }
+      const visFolder = zip.folder(`visuals/${cc.id}`);
+      for (const v of cc.visuals || []) {
+        const blob = await readBlob(visualBlobKey(cc, v));
+        if (blob && visFolder) visFolder.file(`${v.id}_${safeName(v.sourceFileName || 'gorsel.png')}`, blob);
+        else missingVisuals.push(`${cc.fileNo || cc.name || cc.id} → ${v.caption || v.sourceFileName || v.id}`);
+      }
     }
   } else {
     // Tek dosyalı paket: paketlenen dosya aktif dosya olmayabilir (aktif dosya
@@ -29743,11 +29976,17 @@ async function exportProject(scope) {
       if (blob && docAssets) docAssets.file(`${d.id}_${safeName(d.name)}`, blob);
       else missingDocs.push(`${only.fileNo || only.name || only.id} → ${d.name}`);
     }
+    const visAssets = zip.folder('visuals');
+    for (const v of only.visuals || []) {
+      const blob = await readBlob(visualBlobKey(only, v));
+      if (blob && visAssets) visAssets.file(`${v.id}_${safeName(v.sourceFileName || 'gorsel.png')}`, blob);
+      else missingVisuals.push(`${only.fileNo || only.name || only.id} → ${v.caption || v.sourceFileName || v.id}`);
+    }
   }
   // EKSİK SES SESSİZCE ATLANMAZ (v2.86). Ses blobu kaybolmuşsa (tarayıcı
   // verisi temizlendi, kota) yedek "tam" görünür ama ses yoktur. Adli
   // incelemede bu kabul edilemez: kullanıcı neyi kaybettiğini bilmeli.
-  if (missingAudio.length || missingDocs.length) {
+  if (missingAudio.length || missingDocs.length || missingVisuals.length) {
     const parts = [];
     if (missingAudio.length) {
       parts.push(
@@ -29762,6 +30001,13 @@ async function exportProject(scope) {
         'Bu pakette aşağıdaki fizikî dosya belgeleri (taranmış kopya) YOKTUR:\n\n' +
           missingDocs.map((x) => '• ' + x).join('\n') +
           '\n\nTutanak kayıtları pakette vardır; belge kopyasını yeniden ekleyin.\n'
+      );
+    }
+    if (missingVisuals.length) {
+      parts.push(
+        'Bu pakette aşağıdaki görsel bağlam dosyaları YOKTUR (yerel depoda bulunamadı):\n\n' +
+          missingVisuals.map((x) => '• ' + x).join('\n') +
+          '\n\nGörsel künyeleri pakette vardır; görseli delil paketinden yeniden yükleyin.\n'
       );
     }
     zip.file('EKSIK_SES_UYARISI.txt', parts.join('\n'));
@@ -29780,11 +30026,12 @@ async function exportProject(scope) {
   const fileName = backupFileName(plan, new Date());
   downloadBlob(out, fileName);
   markBackupDone();
-  if (missingAudio.length || missingDocs.length) {
+  if (missingAudio.length || missingDocs.length || missingVisuals.length) {
     showToast(
       `Paket oluşturuldu ANCAK ${missingAudio.length ? `${missingAudio.length} ses dosyası` : ''}` +
         `${missingAudio.length && missingDocs.length ? ' ve ' : ''}` +
-        `${missingDocs.length ? `${missingDocs.length} fizikî dosya belgesi` : ''} bulunamadı ve pakete GİRMEDİ.` +
+        `${missingDocs.length ? `${missingDocs.length} fizikî dosya belgesi` : ''}` +
+        `${missingVisuals.length ? `${missingAudio.length || missingDocs.length ? ' ve ' : ''}${missingVisuals.length} görsel bağlam dosyası` : ''} bulunamadı ve pakete GİRMEDİ.` +
         ' Ayrıntı paketteki EKSIK_SES_UYARISI.txt dosyasında.' +
         (missingAudio.length ? ' Deşifre metinleri pakette var.' : '') +
         skippedNote
@@ -29956,6 +30203,12 @@ async function applyMerge() {
     const m = (merged.materials || []).find((x) => x.id === materialId);
     await storeBlob(key, new Blob([blob], { type: m?.type || 'audio/wav' }));
   }
+  for (const { visualId, entry } of matchVisualEntries(entryNames, merged.visuals || [], audioCaseId)) {
+    const v = (merged.visuals || []).find((x) => x.id === visualId);
+    if (!v) continue;
+    const blob = await zip.file(entry).async('blob');
+    await storeBlob(visualBlobKey(mine, v), new Blob([blob], { type: v.mimeType || 'image/png' }));
+  }
 
   // Birleşmiş dosyayı yerel dosyanın yerine koy (id korunur).
   merged.id = mine.id;
@@ -30065,6 +30318,12 @@ async function importArchive(zip, arch) {
       )) {
         const blob = await zip.file(entry).async('blob');
         await storeBlob(`${c.id}::pfd:${docId}`, new Blob([blob], { type: 'application/octet-stream' }));
+      }
+      for (const { visualId, entry } of matchVisualEntries(Object.keys(zip.files), c.visuals || [], sourceId)) {
+        const v = (c.visuals || []).find((x) => x.id === visualId);
+        if (!v) continue;
+        const blob = await zip.file(entry).async('blob');
+        await storeBlob(visualBlobKey(c, v), new Blob([blob], { type: v.mimeType || 'image/png' }));
       }
       // Sesi bulunamayan kayıt sessizce atlanmaz (dışa aktarmada uyarı vardı,
       // içeri alırken yoktu — v2.102'de kapatıldı).
@@ -30185,6 +30444,12 @@ async function importProject(file) {
   )) {
     const blob = await zip.file(entry).async('blob');
     await storeBlob(`${c.id}::pfd:${docId}`, new Blob([blob], { type: 'application/octet-stream' }));
+  }
+  for (const { visualId, entry } of matchVisualEntries(entryNames, c.visuals || [])) {
+    const v = (c.visuals || []).find((x) => x.id === visualId);
+    if (!v) continue;
+    const blob = await zip.file(entry).async('blob');
+    await storeBlob(visualBlobKey(c, v), new Blob([blob], { type: v.mimeType || 'image/png' }));
   }
   c.name = c.name || c.fileNo || 'Paketten yüklenen dosya';
   snapshotForUndo('paketten dosya yüklendi');
@@ -33434,6 +33699,16 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
   // v2.658 — okuma metni, gömülü metadata, konuşmacı yöntem notu (bölüm düzenleyici).
+  const vss = e.target.closest('[data-visual-size]');
+  if (vss) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.visualSize = normalizeReportVisualSize(vss.value);
+    persist();
+    renderReport();
+    return;
+  }
   const rstyle = e.target.closest('[data-reading-style]');
   if (rstyle) {
     const c = currentCase();
@@ -35495,10 +35770,15 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.669': {
+    title: 'Görsel bağlam: delil resimleri ve boyut seçimi',
+    body:
+      'Görsel bağlam artık delil paketinden gelen resimlerle çalışır: paket yüklenince resimler listelenir, “Bu kayda ekle” ile kayda bağlanır. Video kaynağı seçilip “Kare al” ile o andaki kare alınır. Rapor → Bölümler → Görsel bağlam bölümünde görsel boyutu seçilir: küçük üçlü, orta ikili, büyük tek veya tam sayfa. En-boy oranı korunur; kırpma yok. Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz.'
+  },
   '2.668': {
     title: 'Görsel bağlam: video karesi ve görsel',
     body:
-      'İnceleme ekranındaki kayıt kartına “Görsel bağlam” sekmesi eklendi. Video varsa “Kare al” ile geçerli andaki kare, ayrıca “Görsel ekle” ile PNG/JPG/WebP eklenebilir. Her görselde kaynak dosya, zaman/sayfa, yöntem ve SHA-256 kaydedilir; “Rapora ekle” varsayılan kapalıdır. Raporda isteğe bağlı “Kayıt ortamına ilişkin görsel bağlam” bölümü açılınca görseller kayıt bazında gösterilir; istenirse mevcut “bölümü belge ekine taşı” ile EK-N’ye taşınır. Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.'
+      'İnceleme ekranındaki kayıt kartına “Görsel bağlam” sekmesi eklendi. Delil paketindeki resimler “Bu kayda ekle” ile bağlanır; video kaynağı seçilip “Kare al” ile geçerli andaki kare alınır. Her görselde kaynak dosya, zaman/sayfa, yöntem ve SHA-256 kaydedilir; “Rapora ekle” varsayılan kapalıdır. Görsel boyutu raporda küçük üçlü / orta ikili / büyük tek / tam sayfa olarak seçilebilir. Raporda isteğe bağlı “Kayıt ortamına ilişkin görsel bağlam” bölümü açılınca görseller kayıt bazında gösterilir; istenirse mevcut “bölümü belge ekine taşı” ile EK-N’ye taşınır. Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.'
   },
   '2.667': {
     title: 'Kısa taslak: en az bilgiyle özet',

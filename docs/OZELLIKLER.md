@@ -1,4 +1,4 @@
-# Özellikler (v2.668 — mevcut durum)
+# Özellikler (v2.669 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,11 +6,13 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
-## Görsel bağlam (v2.668)
+## Görsel bağlam (v2.669)
 
-- İnceleme → kayıt kartında **Görsel bağlam** sekmesi; video varsa **Kare al**, ayrıca **Görsel ekle** (PNG/JPG/WebP).
+- İnceleme → kayıt kartında **Görsel bağlam** sekmesi; **delil paketindeki resimler** “Bu kayda ekle” ile bağlanır.
+- **Video kaynağı** seçilir; **Kare al** o andaki kareyi alır. Sekme iki sütunludur (solda sahne, sağda kareler).
 - Her görselde kaynak dosya, zaman/sayfa, yöntem ve **SHA-256**; **Rapora ekle** varsayılan kapalı.
 - Raporda isteğe bağlı **Kayıt ortamına ilişkin görsel bağlam** bölümü; kayıt bazında gösterim; mevcut “bölümü belge ekine taşı” ile **EK-N**.
+- **Görsel boyutu:** küçük üçlü / orta ikili / büyük tek / tam sayfa; en-boy oranı korunur, kırpma yok.
 - Görüntü içeriği incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Ses kaydı UDF/DOCX içine gömülmez.
 
 ## Kısa taslak (v2.667)

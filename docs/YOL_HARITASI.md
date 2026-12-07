@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.668.**
+yazılır. **Güncel sürüm: v2.669.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.669 Görsel bağlam: delil resimleri + boyut** (2026-12-07):
+> Delil paketindeki resimler kayda bağlanır; video kaynağı seçilip kare alınır. Sekme iki sütunlu. Raporda görsel boyutu: küçük üçlü / orta ikili / büyük tek / tam sayfa; en-boy oranı korunur.
 
 > **v2.668 Görsel bağlam** (2026-12-07):
 > İnceleme → kayıt kartında **Görsel bağlam** sekmesi; video varsa **Kare al**, ayrıca **Görsel ekle**. Kaynak dosya, zaman/sayfa, yöntem ve SHA-256; **Rapora ekle** varsayılan kapalı. Raporda isteğe bağlı **Kayıt ortamına ilişkin görsel bağlam** bölümü (varsayılan kapalı); mevcut “bölümü belge ekine taşı” ile EK-N. Görüntü içeriği incelenmez; ses UDF/DOCX içine gömülmez.
