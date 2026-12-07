@@ -1874,8 +1874,9 @@ console.log('\n[2bm] Masaüstü ızgarası: kaynaklar üstte, kayıt/detay altta
     /#view-audio > \.detail-panel\s*\{[^}]*grid-row:\s*3/.test(rl)
   );
   check(
-    'kaynak paneli kendi içinde kayar (kırpma yok)',
-    /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow:\s*auto/.test(rl)
+    'kaynak paneli kırpma yok (görünüm kayar)',
+    /#view-evidence\.active\s*\{[^}]*overflow-y:\s*auto/.test(rl) &&
+      /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*auto/.test(rl)
   );
   check(
     'detay sağ sütunu içeriğinden aşağı inmez (örtüşme yok)',

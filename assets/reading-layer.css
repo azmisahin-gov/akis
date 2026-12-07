@@ -1436,11 +1436,12 @@ input::placeholder, textarea::placeholder {
   #view-evidence.active {
     flex: 1 1 auto; min-height: 0;
     display: flex; flex-direction: column; gap: 8px;
-    overflow: hidden;
+    overflow-y: auto;
+    overflow-x: hidden;
   }
   #view-evidence > .section-intro { flex: 0 0 auto; margin: 0; }
   #view-evidence > .panel.sources-panel {
-    flex: 1 1 auto;
+    flex: 0 0 auto;
     min-height: 0;
     max-height: none;
     overflow: auto;

@@ -7337,7 +7337,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('fizikî dosyaya git Dosya sayfasına odaklanır', /#sourcesGoPhysical'\)\?\.addEventListener\('click'[\s\S]{0,220}switchView\('case'\)[\s\S]{0,120}focusCaseField\('#physicalFileForm \[data-pf\]'\)/.test(js), true);
   eq('envanter satırı kaydı açar', /data-inv-material[\s\S]{0,160}setActiveMaterial\(btn\.dataset\.invMaterial\)/.test(js), true);
   eq('kaynak paneli kalan yüksekliği alır', /#view-evidence\.active\s*\{[^}]*display:\s*flex[^}]*flex-direction:\s*column/.test(rl), true);
-  eq('kaynak paneli kırpmaz (kendi içinde kayar)', /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*1 1 auto[^}]*overflow:\s*auto/.test(rl), true);
+  eq('kaynak paneli kırpmaz (görünüm kayar)', /#view-evidence\.active\s*\{[^}]*overflow-y:\s*auto/.test(rl) && /#view-evidence > \.panel\.sources-panel\s*\{[^}]*flex:\s*0 0 auto[^}]*overflow:\s*auto/.test(rl), true);
 }
 
 

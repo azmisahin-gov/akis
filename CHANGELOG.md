@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.671.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.672.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,13 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.672 — Deliller sayfası kaydırma düzeltmesi
+
+**KULLANICI NE GÖRECEK:**
+- Deliller sayfasında **Kaynaklar** ve **Delil görselleri** panelleri birlikte kayar; sayfa kilitlenmez.
+- Kaynak paneli iç kaydırma yapmaz; tek kaydırma görünümündedir.
+- Delil görselleri paneli tek listede kalır; “İlgili kayıt”, “Rapora ekle”, maskeleme ve silme aynı yerdedir.
 
 ## v2.671 — Delil görselleri tek listede
 

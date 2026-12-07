@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.671.**
+yazılır. **Güncel sürüm: v2.672.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.672 Deliller kaydırma düzeltmesi** (2026-12-07):
+> Kaynaklar + Delil görselleri panelleri birlikte kayar; kaynak paneli iç kaydırma yapmaz. Sayfa kilitlenmez.
 
 > **v2.671 Delil görselleri tek listede** (2026-12-07):
 > Deliller → “Delil görselleri” paneli; resim + video kareleri tek liste; “İlgili kayıt” seçimi; “Rapora ekle”; Genel kayıt; silme geri alınır. İnceleme’de yalnız o kayda bağlı görseller.

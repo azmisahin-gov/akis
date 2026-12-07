@@ -13,7 +13,7 @@
 > (LLM, rapor, Rust/Tauri, delil Tier 2) **öneridir**; uygulanmamıştır.
 > Uygulanmadan önce ölçüm, test ve kullanıcı onayı gerekir.
 >
-> **Güncel sürüm:** v2.671. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
+> **Güncel sürüm:** v2.672. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
 > konuşmacı ön-atama (v2.301–v2.303), rapor yeniden tasarımı, delil paketi,
 > envanter, gömülü metadata ve soru dayanağı **tamamlandı**. Kalan maddeler
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
@@ -38,7 +38,7 @@
 > 7. **v2.648 İkinci kapak görünümü** — künye benzeri alternatif stil; varsayılan mevcut.
 > 8. **v2.649 Bölüm altı esneklik denetimi** — aç/kapat eksik kalan alanlar.
 > 9. **v2.650 Tablo/sütun tam özelleştirme** — kullanıcı tanımlı genişlik, sürükle-bırak sıra, profil.
-> 10. **Görsel/video/belge delilleri (v2.668 UYGULANDI)** — 56.12 raporunda görsel/video karesi/belge görseli kullanımı; çalışma ortamı görüntüleyici; isteğe bağlı bölüm ve EK-N; mevzuat/Bakanlık araştırması. Ayrıntı: [`GORSEL_VIDEO_DELIL_PLANI.md`](GORSEL_VIDEO_DELIL_PLANI.md) · gerekçe: [`GORSEL_VIDEO_DELIL_NOTU.md`](GORSEL_VIDEO_DELIL_NOTU.md). **Durum: v2.671’de uygulandı** (delil görselleri tek listede); belge sayfası/EK-N cilası bekliyor.
+> 10. **Görsel/video/belge delilleri (v2.668 UYGULANDI)** — 56.12 raporunda görsel/video karesi/belge görseli kullanımı; çalışma ortamı görüntüleyici; isteğe bağlı bölüm ve EK-N; mevzuat/Bakanlık araştırması. Ayrıntı: [`GORSEL_VIDEO_DELIL_PLANI.md`](GORSEL_VIDEO_DELIL_PLANI.md) · gerekçe: [`GORSEL_VIDEO_DELIL_NOTU.md`](GORSEL_VIDEO_DELIL_NOTU.md). **Durum: v2.672’de uygulandı** (delil görselleri tek liste + kaydırma); belge sayfası/EK-N cilası bekliyor.
 
 ## 0. Öncelik sırası (kullanıcı kararı)
 

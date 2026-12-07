@@ -1,4 +1,4 @@
-# Özellikler (v2.671 — mevcut durum)
+# Özellikler (v2.672 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
