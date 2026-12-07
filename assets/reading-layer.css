@@ -5345,6 +5345,12 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   color: var(--paper-ink);
 }
 .report-paper .paper-cover-meta b { color: var(--paper-ink); }
+/* v2.676 — Klasik kapakta her alan tek satırdır; panel sırası korunur. */
+.report-paper .paper-cover-line {
+  font-size: calc(var(--fs-sm, 12.5px) * var(--paper-scale));
+  line-height: 1.85;
+  color: var(--paper-ink);
+}
 .report-paper .paper-cover-expert {
   margin-top: 26px;
   font-size: calc(var(--fs-sm, 12.5px) * var(--paper-scale));

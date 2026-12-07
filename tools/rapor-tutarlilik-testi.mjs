@@ -4180,7 +4180,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const hr = htmlRaw(c);
   check('kapak başlığı sağa yaslı', /paper-cover-court" style="text-align:right"/.test(hr));
-  check('kapak içeriği sola yaslı', /paper-cover-meta" style="text-align:left"/.test(hr));
+  check('kapak içeriği sola yaslı', /paper-cover-line" style="text-align:left"/.test(hr));
   check('künye başlığı ortalı', /<h3 style="text-align:center">[^<]*KÜNYE/.test(hr));
   check('künye içeriği sağa yaslı', /cover-fields" style="text-align:right"/.test(hr));
   check('kapakta taraf bilgisi var', /Deniz Aras/.test(hr));
@@ -4216,6 +4216,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('UDF görsel yer tutucusu U+FFFC değil', !ux.includes('\uFFFC'));
   check('UDF gövde görsel paragrafı Alignment taşımaz', /<paragraph><image /.test(ux));
   check('UDF görsel verisi gömülü', /<image imageData="[A-Za-z0-9+/=]+"/.test(ux));
+}
+
+// --- Senaryo 120: v2.676 kapak sırası ------------------------------------
+{
+  console.log('\n[Senaryo 120] Kapak sırası ekrana ve üç çıktıya yansır (v2.676)');
+  const S = __schemaMod;
+  const base = S.normalizeCase({
+    ...baseCase(),
+    court: 'Antalya 4. Asliye Hukuk Mahkemesi', fileNo: '2026/1', subject: 'Konu',
+    caseDate: '2026-01-05', expertName: 'A. Bilirkişi', expertTitle: 'Bilirkişi',
+    registryNo: '123', expertField: '56.12', reportDate: '2026-02-01'
+  });
+  const defC = S.normalizeCase({ ...base, report: { ...base.report, sections: { ...base.report.sections, cover: true } } });
+  const Hd = htmlText(defC);
+  check('varsayılan kapakta merci önce', Hd.indexOf('ANTALYA 4. ASLİYE HUKUK MAHKEMESİ') >= 0 &&
+    Hd.indexOf('ANTALYA 4. ASLİYE HUKUK MAHKEMESİ') < Hd.indexOf('DOSYA NO'));
+  check('varsayılan kapakta bilirkişi sonda', Hd.indexOf('DOSYA NO') < Hd.indexOf('A. Bilirkişi'));
+
+  const rev = [
+    'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',
+    'assignmentDuration', 'assignmentDate', 'assignment', 'defendantCounsel', 'defendant',
+    'plaintiffCounsel', 'plaintiff', 'date', 'subject', 'reportNo', 'fileNo', 'heading', 'court'
+  ];
+  const revC = S.normalizeCase({
+    ...base,
+    report: { ...base.report, sections: { ...base.report.sections, cover: true }, partOrder: { ...base.report.partOrder, cover: rev } }
+  });
+  const H = htmlText(revC), U = await udfText(revC), D = await docxText(revC);
+  check('HTML kapak sırası panelden', H.indexOf('A. Bilirkişi') >= 0 && H.indexOf('A. Bilirkişi') < H.indexOf('DOSYA NO'));
+  check('UDF kapak sırası panelden', U.indexOf('A. Bilirkişi') >= 0 && U.indexOf('A. Bilirkişi') < U.indexOf('DOSYA NO'));
+  check('DOCX kapak sırası panelden', D.indexOf('A. Bilirkişi') >= 0 && D.indexOf('A. Bilirkişi') < D.indexOf('DOSYA NO'));
+
+  const idC = S.normalizeCase({
+    ...base,
+    report: { ...base.report, sections: { ...base.report.sections, cover: true }, coverStyle: 'identity', partOrder: { ...base.report.partOrder, cover: rev } }
+  });
+  const HI = htmlRaw(idC);
+  const firstRow = (HI.match(/<table class="paper-table cover-fields"[^>]*><tbody><tr><td>([^<]+)<\/td>/) || [])[1] || '';
+  check('künye görünümlü kapakta tablo sırası panelden', firstRow === 'RAPOR TARİHİ', firstRow);
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

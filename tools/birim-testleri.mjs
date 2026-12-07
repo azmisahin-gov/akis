@@ -172,7 +172,7 @@ const EXPOSE = [
   'recordSectionDefs', 'reportBlockRenders', 'reportBlockEmptyReason', 'reportSectionOn', 'reportSectionArchived', 'freshCase', 'questionBasisText', 'speakerMethodNoteText', 'questionSegmentSuggestions', 'parseId3v1', 'parseMp4MetaTail', 'frequentTerms', 'termsText', 'recordTableCols', 'pickActiveCase', 'isArchivedCase',
   'reportLayoutOf',
   'reportSkeletonCollapsedPref', 'toggleReportSkeletonCollapsed',
-  'reportCoverModel', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
+  'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
@@ -11629,6 +11629,41 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('hücre bitirici içerik', /<content [^>]*startOffset="7" length="1"/.test(cell.xml), true);
   eq('hücre girintisi', /LeftIndent="3.0" RightIndent="1.0"/.test(cell.xml), true);
   eq('hücre paragrafı Alignment taşır', /^<paragraph Alignment="0"/.test(cell.xml), true);
+}
+// [271] v2.676 — KAPAK SIRASI PANELDEN GELİR. Merci/başlık dahil tüm parçalar
+// tek sırada; satır ve bilirkişi alanları ayrı alt kümelerde de sıralıdır.
+{
+  console.log('\n[271] Kapak sırası panelden gelir (v2.676)');
+  const c = T.normalizeCaseForTest({
+    id: 'cover676', court: 'Antalya 4. Asliye Hukuk Mahkemesi', fileNo: '2026/1',
+    subject: 'Konu', caseDate: '2026-01-05', expertName: 'A. Bilirkişi', expertTitle: 'Bilirkişi',
+    registryNo: '123', expertField: '56.12',
+    parties: { plaintiff: 'Davacı', defendant: 'Davalı' },
+    assignmentDate: '2026-01-02', reportDate: '2026-02-01'
+  });
+  const def = T.coverOrderedParts(c).map((p) => p.key);
+  eq('varsayılan kapak sırası merci ile başlar', def[0], 'court');
+  eq('varsayılan kapak başlığı ikinci', def[1], 'heading');
+  eq('varsayılan kapakta dosya no var', def.includes('fileNo'), true);
+
+  const rev = [
+    'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',
+    'assignmentDuration', 'assignmentDate', 'assignment', 'defendantCounsel', 'defendant',
+    'plaintiffCounsel', 'plaintiff', 'date', 'subject', 'reportNo', 'fileNo', 'heading', 'court'
+  ];
+  const c2 = T.normalizeCaseForTest({
+    ...c,
+    report: { ...c.report, sections: { ...(c.report.sections || {}), cover: true }, partOrder: { ...(c.report.partOrder || {}), cover: rev } }
+  });
+  const parts = T.coverOrderedParts(c2);
+  eq('kapak sırası panelden gelir', parts[0].key, 'expertField');
+  eq('kapak son sıra merci', parts[parts.length - 1].key, 'court');
+  eq('kapak uzman satırı ayrı tür', parts[0].kind, 'expert');
+  eq('kapak satırı alt kümesi', T.coverOrderedRows(c2).some((p) => p.key === 'fileNo'), true);
+  eq('kapak uzman alt kümesi', T.coverOrderedExpert(c2).map((p) => p.key)[0], 'expertField');
+
+  const off = T.normalizeCaseForTest({ ...c, report: { ...c.report, parts: { cover: { subject: false } } } });
+  eq('kapalı kapak alanı sırada yok', T.coverOrderedParts(off).some((p) => p.key === 'subject'), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

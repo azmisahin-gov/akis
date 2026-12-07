@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.675';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.675';
-import { HELP_HTML } from './help-content.js?v=2.675';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.675';
-import { COMMANDS, commandById } from './commands.js?v=2.675';
-import { createStorage } from './storage/index.js?v=2.675';
-import { createPlatform } from './platform/index.js?v=2.675';
-import { iconSvg } from './icons.js?v=2.675';
+} from './schema.js?v=2.676';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.676';
+import { HELP_HTML } from './help-content.js?v=2.676';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.676';
+import { COMMANDS, commandById } from './commands.js?v=2.676';
+import { createStorage } from './storage/index.js?v=2.676';
+import { createPlatform } from './platform/index.js?v=2.676';
+import { iconSvg } from './icons.js?v=2.676';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.675';
+const APP_VERSION = '2.676';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3497,13 +3497,36 @@ function orderReportParts(c, parent, items) {
   };
   return items.slice().sort((a, b) => pos(a.key) - pos(b.key));
 }
-function coverRowsOrdered(c) {
+// v2.676 — KAPAK PARÇALARI TEK SIRADA. Paneldeki ↑/↓ sırası ekrana ve üç
+// çıktıya yansır. Merci ve başlık da bu sıranın parçasıdır; klasik kapakta
+// bulundukları yerde kendi stilleriyle çizilir.
+function coverOrderedParts(c) {
   const m = reportCoverModel(c);
-  return orderReportParts(
-    c,
-    'cover',
-    m.rows.map((r, i) => ({ key: m.rowKeys[i], label: r[0], value: r[1] }))
-  );
+  const rows = new Map();
+  m.rows.forEach((r, i) => rows.set(m.rowKeys[i], r));
+  const experts = new Map();
+  m.expert.forEach((t, i) => experts.set(m.expertKeys[i], t));
+  const out = [];
+  for (const key of reportPartOrderOf(c, 'cover')) {
+    if (!reportPartOn(c, 'cover', key)) continue;
+    if (key === 'court') {
+      if (m.court) out.push({ key, kind: 'court', value: m.court });
+    } else if (key === 'heading') {
+      if (m.heading) out.push({ key, kind: 'heading', value: m.heading });
+    } else if (rows.has(key)) {
+      const r = rows.get(key);
+      out.push({ key, kind: 'row', label: r[0], value: r[1] });
+    } else if (experts.has(key)) {
+      out.push({ key, kind: 'expert', value: experts.get(key) });
+    }
+  }
+  return out;
+}
+function coverOrderedRows(c) {
+  return coverOrderedParts(c).filter((p) => p.kind === 'row');
+}
+function coverOrderedExpert(c) {
+  return coverOrderedParts(c).filter((p) => p.kind === 'expert');
 }
 function reportPartDefs(c, parent) {
   const defs = REPORT_SECTION_PARTS[parent] || [];
@@ -27064,27 +27087,27 @@ function renderReport() {
     },
     // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
     cover: () => {
-      const P = (k) => reportPartOn(c, 'cover', k);
-      const m = reportCoverModel(c);
       const ca = reportCoverAlign(c);
-      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
-      const expert = expertLines.length
-        ? `<div class="paper-cover-expert" style="text-align:${esc(ca.body)}">${expertLines.map(esc).join('<br>')}</div>`
-        : '';
-      const court =
-        P('court') && m.court
-          ? `<div class="paper-cover-court" style="text-align:${esc(ca.heading)}">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>`
-          : '';
-      const heading = P('heading')
-        ? `<div class="paper-cover-kind" style="text-align:${esc(ca.heading)}">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
-        : '';
-      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      const m = reportCoverModel(c);
+      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu. Merci/başlık
+      // üstte kalır; tablo ve bilirkişi satırları panel sırasını izler.
       if (reportCoverStyle(c) === 'identity') {
-        const rows = m.rows.filter((_, i) => P(m.rowKeys[i]));
+        const rows = coverOrderedRows(c).map((p) => [p.label, p.value]);
+        const expertLines = coverOrderedExpert(c).map((p) => p.value);
+        const court =
+          reportPartOn(c, 'cover', 'court') && m.court
+            ? `<div class="paper-cover-court" style="text-align:${esc(ca.heading)}">${esc(m.court.toLocaleUpperCase('tr-TR'))}</div>`
+            : '';
+        const heading = reportPartOn(c, 'cover', 'heading')
+          ? `<div class="paper-cover-kind" style="text-align:${esc(ca.heading)}">${esc(m.heading)}</div><div class="paper-cover-rule"></div>`
+          : '';
         const table = rows.length
           ? `<table class="paper-table cover-fields" style="text-align:${esc(ca.body)}"><tbody>${rows
               .map((r) => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`)
               .join('')}</tbody></table>`
+          : '';
+        const expert = expertLines.length
+          ? `<div class="paper-cover-expert" style="text-align:${esc(ca.body)}">${expertLines.map(esc).join('<br>')}</div>`
           : '';
         return (
           `<div class="paper-section paper-cover paper-cover-identity">` +
@@ -27095,16 +27118,30 @@ function renderReport() {
           `</div><div class="paper-page-break"></div>`
         );
       }
-      // Etiket ve değer TEK metin düğümünde: üç çıktının metni birebir eşit kalır.
-      const rows = m.rows.map((r, i) => (P(m.rowKeys[i]) ? `<div>${esc(r[0])}: ${esc(r[1])}</div>` : '')).join('');
-      return (
-        `<div class="paper-section paper-cover">` +
-        court +
-        heading +
-        `<div class="paper-cover-meta" style="text-align:${esc(ca.body)}">${rows}</div>` +
-        expert +
-        `</div><div class="paper-page-break"></div>`
-      );
+      // v2.676 — Klasik kapak: tüm parçalar TEK sırada; etiket ve değer tek
+      // metin düğümünde kalır (üç çıktının metni birebir eşit).
+      let body = '';
+      let expertRun = [];
+      const flushExpert = () => {
+        if (!expertRun.length) return;
+        body += `<div class="paper-cover-expert" style="text-align:${esc(ca.body)}">${expertRun.map(esc).join('<br>')}</div>`;
+        expertRun = [];
+      };
+      for (const p of coverOrderedParts(c)) {
+        if (p.kind === 'expert') {
+          expertRun.push(p.value);
+          continue;
+        }
+        flushExpert();
+        if (p.kind === 'court')
+          body += `<div class="paper-cover-court" style="text-align:${esc(ca.heading)}">${esc(p.value.toLocaleUpperCase('tr-TR'))}</div>`;
+        else if (p.kind === 'heading')
+          body += `<div class="paper-cover-kind" style="text-align:${esc(ca.heading)}">${esc(p.value)}</div><div class="paper-cover-rule"></div>`;
+        else
+          body += `<div class="paper-cover-line" style="text-align:${esc(ca.body)}">${esc(p.label)}: ${esc(p.value)}</div>`;
+      }
+      flushExpert();
+      return `<div class="paper-section paper-cover">${body}</div><div class="paper-page-break"></div>`;
     },
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
@@ -27933,33 +27970,49 @@ function docxXml(c) {
       return headingXml(H('contents')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
     },
     cover: () => {
-      const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       const ca = reportCoverAlign(c);
       const ha = docxAlign(ca.heading);
       const ba = docxAlign(ca.body);
-      let out = '';
-      if (P('court') && m.court) out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: ha, color: '1C426B', after: 120 });
-      if (P('heading')) out += wP(m.heading, { bold: true, size: 44, align: ha, color: '1C426B', after: 200 });
-      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      // v2.648 — İkinci görünüm: merci/başlık üstte; tablo ve bilirkişi
+      // satırları panel sırasını izler (v2.676).
       if (reportCoverStyle(c) === 'identity') {
-        const rows = [];
-        for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
+        const rows = coverOrderedRows(c).map((p) => [p.label, p.value]);
+        const expertLines = coverOrderedExpert(c).map((p) => p.value);
+        let out = '';
+        if (reportPartOn(c, 'cover', 'court') && m.court)
+          out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: ha, color: '1C426B', after: 120 });
+        if (reportPartOn(c, 'cover', 'heading'))
+          out += wP(m.heading, { bold: true, size: 44, align: ha, color: '1C426B', after: 200 });
         if (rows.length) out += wTable(rows, { header: false, widths: [3000, 6000], shadeFirstCol: true, keepLast: true, align: ba });
-        const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
         if (expertLines.length) {
           out += wP('', { after: 240 });
           for (const line of expertLines) out += wP(line, { align: ba, size: 22, after: 30 });
         }
         return out + pageBreakPara;
       }
-      for (let i = 0; i < m.rows.length; i++)
-        if (P(m.rowKeys[i])) out += wP(`${m.rows[i][0]}: ${m.rows[i][1]}`, { align: ba, size: 22, after: 50 });
-      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
-      if (expertLines.length) {
+      // v2.676 — Klasik kapak: tüm parçalar panel sırasında.
+      let out = '';
+      let expertRun = [];
+      const flushExpert = () => {
+        if (!expertRun.length) return;
         out += wP('', { after: 240 });
-        for (const line of expertLines) out += wP(line, { align: ba, size: 22, after: 30 });
+        for (const line of expertRun) out += wP(line, { align: ba, size: 22, after: 30 });
+        expertRun = [];
+      };
+      for (const p of coverOrderedParts(c)) {
+        if (p.kind === 'expert') {
+          expertRun.push(p.value);
+          continue;
+        }
+        flushExpert();
+        if (p.kind === 'court')
+          out += wP(p.value.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: ha, color: '1C426B', after: 120 });
+        else if (p.kind === 'heading')
+          out += wP(p.value, { bold: true, size: 44, align: ha, color: '1C426B', after: 200 });
+        else out += wP(`${p.label}: ${p.value}`, { align: ba, size: 22, after: 50 });
       }
+      flushExpert();
       return out + pageBreakPara;
     },
     identity: () => {
@@ -29010,19 +29063,20 @@ async function udfDocument(opts = {}) {
       el.push(pageBreak());
     },
     cover: () => {
-      const P = (k) => reportPartOn(c, 'cover', k);
       const m = reportCoverModel(c);
       const ca = reportCoverAlign(c);
       const ha = udfAlign(ca.heading);
       const ba = udfAlign(ca.body);
-      if (P('court') && m.court) el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: ha, color: 'navy', after: 10 }));
-      if (P('heading')) el.push(paragraph(m.heading, { size: 22, bold: true, align: ha, color: 'navy', after: 14 }));
-      // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu.
+      // v2.648 — İkinci görünüm: merci/başlık üstte; tablo ve bilirkişi
+      // satırları panel sırasını izler (v2.676).
       if (reportCoverStyle(c) === 'identity') {
-        const rows = [];
-        for (let i = 0; i < m.rows.length; i++) if (P(m.rowKeys[i])) rows.push(m.rows[i]);
+        const rows = coverOrderedRows(c).map((p) => [p.label, p.value]);
+        const expertLines = coverOrderedExpert(c).map((p) => p.value);
+        if (reportPartOn(c, 'cover', 'court') && m.court)
+          el.push(paragraph(m.court.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: ha, color: 'navy', after: 10 }));
+        if (reportPartOn(c, 'cover', 'heading'))
+          el.push(paragraph(m.heading, { size: 22, bold: true, align: ha, color: 'navy', after: 14 }));
         if (rows.length) el.push(table(rows, [170, 340], { header: false, shadeFirstCol: true, align: ba }));
-        const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
         if (expertLines.length) {
           el.push(paragraph('', { size: 11, after: 14 }));
           for (const line of expertLines) el.push(paragraph(line, { size: 11, align: ba, after: 3 }));
@@ -29030,13 +29084,27 @@ async function udfDocument(opts = {}) {
         el.push(pageBreak());
         return;
       }
-      for (let i = 0; i < m.rows.length; i++)
-        if (P(m.rowKeys[i])) el.push(paragraph(`${m.rows[i][0]}: ${m.rows[i][1]}`, { size: 11, align: ba, after: 4 }));
-      const expertLines = m.expert.filter((_, i) => P(m.expertKeys[i]));
-      if (expertLines.length) {
+      // v2.676 — Klasik kapak: tüm parçalar panel sırasında.
+      let expertRun = [];
+      const flushExpert = () => {
+        if (!expertRun.length) return;
         el.push(paragraph('', { size: 11, after: 14 }));
-        for (const line of expertLines) el.push(paragraph(line, { size: 11, align: ba, after: 3 }));
+        for (const line of expertRun) el.push(paragraph(line, { size: 11, align: ba, after: 3 }));
+        expertRun = [];
+      };
+      for (const p of coverOrderedParts(c)) {
+        if (p.kind === 'expert') {
+          expertRun.push(p.value);
+          continue;
+        }
+        flushExpert();
+        if (p.kind === 'court')
+          el.push(paragraph(p.value.toLocaleUpperCase('tr-TR'), { size: 14, bold: true, align: ha, color: 'navy', after: 10 }));
+        else if (p.kind === 'heading')
+          el.push(paragraph(p.value, { size: 22, bold: true, align: ha, color: 'navy', after: 14 }));
+        else el.push(paragraph(`${p.label}: ${p.value}`, { size: 11, align: ba, after: 4 }));
       }
+      flushExpert();
       el.push(pageBreak());
     },
     identity: () => {
@@ -36106,6 +36174,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.676': {
+    title: 'Kapak sırası panelden gelir',
+    body:
+      'Kapak alanlarının ↑/↓ sırası artık ekrana ve üç çıktıya (HTML/DOCX/UDF) yansır. Merci ve rapor başlığı da sıranın parçasıdır; bilirkişi adı/unvan/sicil/uzmanlık satırları artık hep en altta sabit değildir. Künye görünümlü kapakta tablo ve bilirkişi satırları panel sırasını izler; merci/başlık üstte kalır. Varsayılan sıra değişmedi. Rapor metni, bölüm sırası ve künye davranışı değişmedi.'
+  },
   '2.675': {
     title: 'UDF görselleri UYAP yapısına çekildi',
     body:

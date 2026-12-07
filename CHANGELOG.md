@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.675.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.676.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.676 — Kapak sırası panelden gelir
+
+**KULLANICI NE GÖRECEK:**
+- Kapak alanlarının **↑/↓ sırası artık ekrana ve üç çıktıya** (HTML/DOCX/UDF) yansır.
+- **Merci ve rapor başlığı da** sıranın parçasıdır; klasik kapakta bulundukları yerde kendi stilleriyle çizilir.
+- **Bilirkişi adı/unvan/sicil/uzmanlık** satırları da panel sırasına göre yerleşir; artık hep en altta sabit değildir.
+- **Künye görünümlü kapakta** tablo satırları ve bilirkişi satırları panel sırasını izler (merci/başlık üstte kalır).
+- Varsayılan sıra **değişmedi**: merci → başlık → dosya no → … → bilirkişi alanları.
+- Rapor metni, bölüm sırası ve künye (KÜNYE) davranışı değişmedi.
 
 ## v2.675 — UDF görselleri UYAP yapısına çekildi
 
