@@ -4139,7 +4139,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('hash yoksa bölüm çizilmez', !htmlText(mk({ sha256: '', sourceSha256: '' })).includes(SEC_TITLE.visualContext));
   const annex = annexDocumentCase(c, { kind: 'sections', sections: ['visualContext'] });
   check('EK-N görsel bağlamı taşır', htmlText(annex).includes(SEC_TITLE.visualContext));
-  for (const [size, cols] of [['small', 3], ['medium', 2], ['large', 1]]) {
+  for (const [size, cols] of [['tiny', 4], ['small', 3], ['medium', 2], ['large', 1]]) {
     const cs = mk();
     cs.report.visualSize = size;
     const hr = htmlRaw(cs);
@@ -4154,6 +4154,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('HTML tam sayfa görsel', htmlRaw(cf).includes('paper-visual-full'));
   check('UDF tam sayfa sayfa kırı', (await udfRaw(cf)).includes('<page-break/>'));
   check('DOCX tam sayfa sayfa kırı', (await docxRaw(cf)).includes('w:type="page"'));
+  const cOff = mk();
+  cOff.report.visualFields = { caption: false, source: false, time: false, method: false, hashes: false, redaction: false };
+  const hOff = htmlText(cOff), uOff = await udfText(cOff), dOff = await docxText(cOff);
+  check('alanlar kapalı: açıklama yok (H/U/D)', !hOff.includes('Kare 00:00:12.500') && !uOff.includes('Kare 00:00:12.500') && !dOff.includes('Kare 00:00:12.500'));
+  check('alanlar kapalı: kaynak yok (H/U/D)', !hOff.includes('kayit.mp4') && !uOff.includes('kayit.mp4') && !dOff.includes('kayit.mp4'));
+  check('alanlar kapalı: hash yok (H/U/D)', !hOff.includes('b'.repeat(64)) && !uOff.includes('b'.repeat(64)) && !dOff.includes('b'.repeat(64)));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

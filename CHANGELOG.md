@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.669.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.670.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.670 — Görsel bağlam: yerleşim, boyut ve künye denetimi
+
+**KULLANICI NE GÖRECEK:**
+- **Video kaynağı seçimi kaldırıldı.** Yalnız seçili kaydın kendi videosundan kare alınır; yanlış video seçme riski yok.
+- **“Kare al” düğmesi videonun üstündedir**; dikey video sayfayı taşırmaz. Sağdaki “bu kayda bağlı görseller” listesi kendi içinde kayar.
+- **Görsel boyutu** seçenekleri: **çok küçük dörtlü · küçük üçlü · orta ikili · büyük tek · tam sayfa**.
+- **Gösterilecek bilgiler** tek tek açılıp kapatılır: açıklama, kaynak dosya, zaman/sayfa, yöntem, SHA-256, maskeleme notu.
+- Görsellerin **en-boy oranı korunur**; hem ekranda hem kâğıt/DOCX/UDF çıktısında kırpma ve bozulma yoktur.
+- Delil paketi = Edinim aracının ürettiği `.zip` (`delil.json` + `disk.json` + `icerik/…`); “Dosya teknik envanteri” yalnız rapordaki tablodur, resimler oradan eklenmez.
 
 ## v2.669 — Görsel bağlam: delil resimleri ve boyut seçimi
 

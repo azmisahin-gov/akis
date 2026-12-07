@@ -1,6 +1,6 @@
 # Görsel / Video / Belge Bağlamı — Nihai Plan
 
-> **Durum: v2.669’da uygulandı** (delil resimleri + video karesi + rapor boyutu). Belge sayfası (v2.670) ve EK-N cilası (v2.671) bekliyor. Tarih: 2026-12-07.
+> **Durum: v2.670’te uygulandı** (delil resimleri + kayıt videosu karesi + boyut/künye denetimi). Belge sayfası (v2.671) ve EK-N cilası (v2.672) bekliyor. Tarih: 2026-12-07.
 > Bu belge, `docs/GORSEL_VIDEO_DELIL_NOTU.md` düşünce notunun karara bağlanmış
 > uygulama planıdır. Kesin hukuki görüş değildir; mevzuat/standart künyesi
 > doğrulanmadan rapora ve ürüne yazılmaz.
@@ -147,7 +147,7 @@ başında gösterilir. Ana raporun en üstüne ayrı bir görsel katmanı eklenm
 zaman/sayfa, kare hash’i ve kim tarafından eklendiği yazılır. Görsel silme ve
 rapora dahil etme değişikliği de günlüğe girer.
 
-## 4. Çalışma ortamı — v2.669
+## 4. Çalışma ortamı — v2.670
 
 Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin;
 **rapor değişmesin**.
@@ -175,11 +175,11 @@ Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin
 
 ### 4.3 Rapor değişmezliği
 
-- v2.669’da `REPORT_TEXT`, bölüm sırası, üç çıktı ve `schema.js` rapor üretimi
+- v2.670’te `REPORT_TEXT`, bölüm sırası, üç çıktı ve `schema.js` rapor üretimi
   değişmez; yalnız çalışma ortamı ve veri modeli eklenir.
 - `rapor-tutarlilik-testi` değişmeden yeşil kalmalıdır.
 
-## 5. Rapor bölümü — v2.669
+## 5. Rapor bölümü — v2.670
 
 ### 5.1 Bölüm tanımı
 
@@ -196,7 +196,8 @@ Amaç: bilirkişi inceleme sırasında videoyu/resmi görebilsin, kare alabilsin
 ### 5.2 Bölüm içeriği
 
 - Bölüm başında tek paragraf uyarı (`visualContextIntro`).
-- **Görsel boyutu:** küçük üçlü / orta ikili / büyük tek / tam sayfa; en-boy oranı korunur, kırpma yok. Tam sayfada her kare ayrı sayfaya alınır.
+- **Görsel boyutu:** çok küçük dörtlü / küçük üçlü / orta ikili / büyük tek / tam sayfa; en-boy oranı korunur, kırpma yok. Tam sayfada her kare ayrı sayfaya alınır.
+- **Gösterilecek bilgiler:** açıklama, kaynak, zaman/sayfa, yöntem, SHA-256, maskeleme notu tek tek açılıp kapatılır.
 - Her kayıt için alt başlık: `KAYIT-01` + varsa etiket.
 - Kayıt bloğunun başında görsel(ler); her görselde:
   - görsel,
@@ -243,7 +244,7 @@ Ek not (koşullu):
   “Görsel bağlam kayıtları EK-N’de sunulmuştur; görüntü içeriği incelenmemiştir.”
 - Sonuç, yalnız teknik bulguları ve gerekçeleri anlatır.
 
-## 6. Belge sayfası — v2.670
+## 6. Belge sayfası — v2.671
 
 - PDF/Word/Excel sayfası **görüntü olarak** eklenebilir; sayfa no zorunlu.
 - Belgeden tek tek resim çıkarma önerilmez; bağlam kaybolur.
@@ -252,7 +253,7 @@ Ek not (koşullu):
 - Excel’i görüntüye çevirmek ayrı iştir; önce PDF’e dışa aktarma önerilir.
 - Belge içeriği “incelenmiş” gibi sunulmaz; belge incelemesi ayrı uzmanlık alanıdır.
 
-## 7. Ayrı ek (EK-N) — mevcut özellik (v2.669)
+## 7. Ayrı ek (EK-N) — mevcut özellik (v2.670)
 
 - Yeni `kind` gerekmez. `letterAnnexes` içindeki `sections` türü kullanılır.
 - Bölüm EK-N’ye taşınınca:
@@ -322,9 +323,9 @@ node tools/ui-denetim.mjs --kati
 
 | Sürüm | İş | Rapor etkisi |
 |---|---|---|
-| **v2.669** | Delil resimleri + video karesi; iki sütun; rapor boyutu (üçlü/ikili/tek/tam sayfa); paket taşıma | **Uygulandı** |
-| **v2.670** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
-| **v2.671** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
+| **v2.670** | Delil resimleri + kayıt videosu karesi; iki sütun + kayar liste; boyut dörtlü/üçlü/ikili/tek/tam sayfa; künye alanları aç/kapat; paket taşıma | **Uygulandı** |
+| **v2.671** | Belge sayfası görüntüsü (PDF/Word; Excel ayrı) | Yeni görsel türü |
+| **v2.672** | EK-N cilası, gerçek UYAP/print doğrulaması, yardım/örnek | Ek çıktısı |
 
 Her sürüm tek konu; kullanıcı onayı olmadan başlanmaz. Sürüm zinciri
 (`APP_VERSION`, `CHANGELOG`, `YOL_HARITASI`, `index.html` beş `?v=`,

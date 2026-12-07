@@ -1621,8 +1621,9 @@ export function normalizeCoverStyle(v) {
   return COVER_STYLES.includes(v) ? v : 'classic';
 }
 // v2.669 — Görsel bağlam karelerinin rapor yerleşimi. En-boy oranı korunur.
-export const REPORT_VISUAL_SIZES = ['small', 'medium', 'large', 'full'];
+export const REPORT_VISUAL_SIZES = ['tiny', 'small', 'medium', 'large', 'full'];
 export const REPORT_VISUAL_SIZE_LABEL = {
+  tiny: 'Çok küçük · dörtlü',
   small: 'Küçük · üçlü',
   medium: 'Orta · ikili',
   large: 'Büyük · tek',
@@ -1630,6 +1631,25 @@ export const REPORT_VISUAL_SIZE_LABEL = {
 };
 export function normalizeReportVisualSize(v) {
   return REPORT_VISUAL_SIZES.includes(v) ? v : 'medium';
+}
+// v2.670 — Görsel bağlamda hangi künye satırları gösterilsin?
+export const REPORT_VISUAL_FIELDS = [
+  { key: 'caption', label: 'Açıklama' },
+  { key: 'source', label: 'Kaynak dosya' },
+  { key: 'time', label: 'Zaman / sayfa' },
+  { key: 'method', label: 'Kare alma yöntemi' },
+  { key: 'hashes', label: 'SHA-256' },
+  { key: 'redaction', label: 'Maskeleme notu' }
+];
+export function emptyReportVisualFields() {
+  return { caption: true, source: true, time: true, method: true, hashes: true, redaction: true };
+}
+export function normalizeReportVisualFields(v) {
+  const base = emptyReportVisualFields();
+  if (!v || typeof v !== 'object') return base;
+  const out = { ...base };
+  for (const k of Object.keys(base)) out[k] = v[k] !== false;
+  return out;
 }
 export function emptyReportFormat(over = {}) {
   const base = {
@@ -2582,6 +2602,8 @@ export function emptyCase(over = {}) {
       coverStyle: 'classic',
       // v2.669 — görsel bağlam karelerinin rapor yerleşimi.
       visualSize: 'medium',
+      // v2.670 — görsel künyesinde gösterilecek alanlar.
+      visualFields: emptyReportVisualFields(),
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
@@ -4141,6 +4163,7 @@ export function normalizeCase(src = {}) {
       format: normalizeReportFormat(report.format),
       coverStyle: normalizeCoverStyle(report.coverStyle),
       visualSize: normalizeReportVisualSize(report.visualSize),
+      visualFields: normalizeReportVisualFields(report.visualFields),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),
       columnOrder: normalizeReportColumnOrder(report.columnOrder),
       chrome: normalizeReportChrome(report.chrome),

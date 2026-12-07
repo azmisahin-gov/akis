@@ -1,6 +1,6 @@
 # Görsel / Video / Belge Delilleri — Düşünce Notu
 
-> **Durum: v2.669’da uygulandı** — delil resimleri + video karesi + rapor boyutu. Belge sayfası ve EK-N cilası sonraki adımlar.
+> **Durum: v2.670’te uygulandı** — delil resimleri + kayıt videosu karesi + boyut/künye denetimi. Belge sayfası ve EK-N cilası sonraki adımlar.
 > Tarih: 2026-12-07. Uygulama kararı ve sürüm sırası
 > [`GORSEL_VIDEO_DELIL_PLANI.md`](GORSEL_VIDEO_DELIL_PLANI.md) dosyasındadır.
 > Bu not, planın gerekçesini ve araştırma başlangıç noktalarını tutar. Buradaki

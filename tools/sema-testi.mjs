@@ -2039,6 +2039,9 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('görsel boyutu varsayılan', normalizeCase({}).report.visualSize, 'medium');
   eq('görsel boyutu geçersiz', normalizeCase({ report: { visualSize: 'x' } }).report.visualSize, 'medium');
   eq('görsel boyutu korunur', normalizeCase({ report: { visualSize: 'full' } }).report.visualSize, 'full');
+  eq('görsel boyutu tiny', normalizeCase({ report: { visualSize: 'tiny' } }).report.visualSize, 'tiny');
+  eq('görsel alanı varsayılan açık', normalizeCase({}).report.visualFields.caption, true);
+  eq('görsel alanı kapatılır', normalizeCase({ report: { visualFields: { hashes: false } } }).report.visualFields.hashes, false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);

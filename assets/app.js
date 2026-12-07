@@ -156,6 +156,9 @@ import {
   REPORT_VISUAL_SIZES,
   REPORT_VISUAL_SIZE_LABEL,
   normalizeReportVisualSize,
+  REPORT_VISUAL_FIELDS,
+  emptyReportVisualFields,
+  normalizeReportVisualFields,
   questionEvidenceRows,
   autoSpeakerPlan,
   bestSpeakerMatch,
@@ -205,21 +208,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.669';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.669';
-import { HELP_HTML } from './help-content.js?v=2.669';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.669';
-import { COMMANDS, commandById } from './commands.js?v=2.669';
-import { createStorage } from './storage/index.js?v=2.669';
-import { createPlatform } from './platform/index.js?v=2.669';
-import { iconSvg } from './icons.js?v=2.669';
+} from './schema.js?v=2.670';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.670';
+import { HELP_HTML } from './help-content.js?v=2.670';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.670';
+import { COMMANDS, commandById } from './commands.js?v=2.670';
+import { createStorage } from './storage/index.js?v=2.670';
+import { createPlatform } from './platform/index.js?v=2.670';
+import { iconSvg } from './icons.js?v=2.670';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.669';
+const APP_VERSION = '2.670';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6586,11 +6589,7 @@ function visualsForMaterial(m) {
     .filter((v) => v && v.materialId === (m && m.id))
     .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
 }
-function visualVideoMaterial(c, m) {
-  const list = ((c && c.materials) || []).filter(isVideoMaterial);
-  const id = m && m.__visualVideoId;
-  return list.find((v) => v && v.id === id) || (isVideoMaterial(m) ? m : list[0] || null);
-}
+
 function visualById(c, id) {
   return ((c && c.visuals) || []).find((v) => v && v.id === id) || null;
 }
@@ -6720,10 +6719,9 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
 async function captureVideoFrame(c, m) {
-  const src = visualVideoMaterial(c, m);
   const video = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
-  if (!src || !video || !video.videoWidth) {
-    showToast('Video hazır değil; önce delil videosunu seçip oynatın.');
+  if (!isVideoMaterial(m) || !video || !video.videoWidth) {
+    showToast('Bu kayıt video değil veya video hazır değil; önce videoyu oynatın.');
     return;
   }
   const at = Number(video.currentTime) || 0;
@@ -6740,9 +6738,9 @@ async function captureVideoFrame(c, m) {
     kind: 'video-frame',
     atSec: at,
     method: 'Video oynatıcıda zaman koduna gidilerek kare alma',
-    sourceMaterialId: src.id,
-    sourceFileName: src.name || src.fileName || '',
-    sourceSha256: src.sha256 || '',
+    sourceMaterialId: m.id,
+    sourceFileName: m.name || m.fileName || '',
+    sourceSha256: m.sha256 || '',
     caption: `Kare ${timecode(at, reportTimeFormat())}`
   });
 }
@@ -6798,15 +6796,6 @@ function bindVisualContextEvents() {
     }
   });
   document.addEventListener('change', async (e) => {
-    const vsrc = e.target.closest && e.target.closest('[data-visual-video-source]');
-    if (vsrc) {
-      const c = currentCase();
-      const m = (c && c.materials || []).find((x) => x && x.id === vsrc.dataset.visualVideoSource);
-      if (!c || !m) return;
-      m.__visualVideoId = vsrc.value;
-      await renderMaterialDetail();
-      return;
-    }
     const inc = e.target.closest && e.target.closest('[data-visual-include]');
     if (inc) {
       const c = currentCase();
@@ -6865,9 +6854,6 @@ function materialCardHtml(m) {
   // Tüm id/data-* işaretleri korunur.
   const tab = ['record', 'listen', 'speakers', 'visual'].includes(m.uiTab) ? m.uiTab : 'transcript';
   const visualCount = visualsForMaterial(m).length;
-  const c0 = currentCase();
-  const videoMats = ((c0 && c0.materials) || []).filter(isVideoMaterial);
-  const selectedVideoId = m.__visualVideoId || (isVideoMaterial(m) ? m.id : videoMats[0] ? videoMats[0].id : '');
   const tabBtn = (k, label, extra = '') =>
     `<button class="card-tab ${tab === k ? 'on' : ''}" data-card-tab="${esc(m.id)}|${k}" role="tab" aria-selected="${tab === k}">${label}${extra}</button>`;
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
@@ -6920,11 +6906,10 @@ function materialCardHtml(m) {
           <p class="drawer-note">Delil paketindeki resimleri bu kayda bağlayın; video kaynağından kare alın. Kaynak dosya, zaman/sayfa ve SHA-256 kaydedilir. Raporda görünmesi için “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir.</p>
           <div class="visual-layout">
             <div class="visual-stage-col">
-              ${videoMats.length
-                ? `<label class="visual-source"><span>Video kaynağı</span><select data-visual-video-source="${esc(m.id)}">${videoMats.map((v) => `<option value="${esc(v.id)}"${v.id === selectedVideoId ? ' selected' : ''}>${esc(uiRecordName(v))} — ${esc(v.name || '')}</option>`).join('')}</select></label>` +
-                  `<video class="visual-video" id="visual-video-${esc(m.id)}" controls preload="metadata" aria-label="Delil videosu — kare almak için istediğiniz konuma gelin"></video>` +
-                  `<div class="evidence-actions visual-actions"><button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Seçili videonun geçerli anından kare al">Kare al</button><span class="paper-muted">Kare, bu kayda bağlanır.</span></div>`
-                : `<p class="paper-muted">Delil paketinde video dosyası yok. Video karesi almak için önce delil paketini yükleyin.</p>`}
+              ${isVideoMaterial(m)
+                ? `<div class="visual-stage-toolbar"><button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Videonun geçerli anından kare al">Kare al</button><span class="paper-muted">Videoyu istediğiniz ana getirin; kare bu kayda bağlanır.</span></div>` +
+                  `<div class="visual-stage"><video class="visual-video" id="visual-video-${esc(m.id)}" controls preload="metadata" aria-label="Bu kaydın videosu — kare almak için istediğiniz konuma gelin"></video></div>`
+                : `<p class="paper-muted">Bu kayıt ses dosyasıdır; video karesi alınamaz. Delil paketindeki resimleri bu kayda bağlayabilirsiniz.</p>`}
             </div>
             <div class="visual-side-col">
               <div id="visual-panel-${esc(m.id)}" class="visual-panel"></div>
@@ -7173,9 +7158,8 @@ async function renderMaterialDetail() {
   renderSpeakerSegmentTable(m);
   // v2.668 — Görsel bağlam: video kaynağı + görsel listesi.
   const visualVideo = card.querySelector(`#visual-video-${CSS.escape(m.id)}`);
-  const visualSrc = visualVideoMaterial(c, m);
-  if (visualVideo && visualSrc) {
-    const vurl = await attachObjectUrl(c, visualSrc);
+  if (visualVideo && isVideoMaterial(m)) {
+    const vurl = await attachObjectUrl(c, m);
     if (vurl) visualVideo.src = vurl;
   }
   await renderVisualPanel(m);
@@ -21438,6 +21422,7 @@ function renderReportSectionEditor(c) {
       `</div></details>`;
   } else if (key === 'visualContext') {
     const vs = reportVisualSize(c);
+    const vf = visualFields(c);
     contentSection =
       `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
       `<label class="field"><span>Görsel boyutu</span><select data-visual-size>` +
@@ -21445,7 +21430,12 @@ function renderReportSectionEditor(c) {
         (x) => `<option value="${x}"${vs === x ? ' selected' : ''}>${esc(REPORT_VISUAL_SIZE_LABEL[x] || x)}</option>`
       ).join('') +
       `</select></label>` +
-      `<p class="rse-note">En-boy oranı korunur; görsel kırpılmaz. <b>Tam sayfa</b> her kareyi ayrı sayfaya alır. Kaynak/zaman/SHA-256 künyesi her karede kalır.</p>` +
+      `<div class="rse-field"><span>Gösterilecek bilgiler</span><div class="rse-check-grid">` +
+      REPORT_VISUAL_FIELDS.map(
+        (f) => `<label><input type="checkbox" data-visual-field="${esc(f.key)}"${vf[f.key] ? ' checked' : ''}> ${esc(f.label)}</label>`
+      ).join('') +
+      `</div></div>` +
+      `<p class="rse-note">En-boy oranı korunur; görsel kırpılmaz. <b>Tam sayfa</b> her kareyi ayrı sayfaya alır. Kapatılan bilgi üç çıktıda da görünmez; veri silinmez.</p>` +
       `</div></details>`;
   } else if (key === 'readingText') {
     const r = c.report || {};
@@ -26507,27 +26497,36 @@ function visualContextGroups(c) {
     return ai - bi;
   });
 }
-function visualSourceLines(v) {
+function visualFields(c) {
+  return normalizeReportVisualFields(c && c.report && c.report.visualFields);
+}
+function visualSourceLines(c, v) {
+  const f = visualFields(c);
   const lines = [];
-  if (v.sourceFileName) lines.push(`${REPORT_TEXT.visualContextSourceLabel}: ${v.sourceFileName}`);
-  if (v.kind === 'video-frame') lines.push(`${REPORT_TEXT.visualContextTimeLabel}: ${timecode(v.atSec, reportTimeFormat())}`);
-  if (v.kind === 'document-page' && v.pageNo) lines.push(`${REPORT_TEXT.visualContextPageLabel}: ${v.pageNo}`);
-  if (v.method) lines.push(`${REPORT_TEXT.visualContextMethodLabel}: ${v.method}`);
-  if (v.sourceSha256) lines.push(`Kaynak ${REPORT_TEXT.visualContextHashLabel}: ${v.sourceSha256}`);
-  if (v.sha256) lines.push(`Görsel ${REPORT_TEXT.visualContextHashLabel}: ${v.sha256}`);
-  if (v.redacted) lines.push(REPORT_TEXT.visualContextRedactedNote + (v.redactionNote ? ' ' + v.redactionNote : ''));
+  if (f.source && v.sourceFileName) lines.push(`${REPORT_TEXT.visualContextSourceLabel}: ${v.sourceFileName}`);
+  if (f.time && v.kind === 'video-frame') lines.push(`${REPORT_TEXT.visualContextTimeLabel}: ${timecode(v.atSec, reportTimeFormat())}`);
+  if (f.time && v.kind === 'document-page' && v.pageNo) lines.push(`${REPORT_TEXT.visualContextPageLabel}: ${v.pageNo}`);
+  if (f.method && v.method) lines.push(`${REPORT_TEXT.visualContextMethodLabel}: ${v.method}`);
+  if (f.hashes && v.sourceSha256) lines.push(`Kaynak ${REPORT_TEXT.visualContextHashLabel}: ${v.sourceSha256}`);
+  if (f.hashes && v.sha256) lines.push(`Görsel ${REPORT_TEXT.visualContextHashLabel}: ${v.sha256}`);
+  if (f.redaction && v.redacted) lines.push(REPORT_TEXT.visualContextRedactedNote + (v.redactionNote ? ' ' + v.redactionNote : ''));
   return lines;
 }
 function visualFigureHtml(c, v) {
   const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
   const img = v.__img?.dataUrl
-    ? `<img class="paper-visual-img" src="${esc(v.__img.dataUrl)}" alt="${esc(alt)}" width="${Number(v.__img.width) || ''}" height="${Number(v.__img.height) || ''}">`
+    ? `<img class="paper-visual-img" src="${esc(v.__img.dataUrl)}" alt="${esc(alt)}">`
     : `<img class="paper-visual-img" data-visual-id="${esc(v.id)}" alt="${esc(alt)}">`;
-  const lines = visualSourceLines(v);
+  const lines = visualSourceLines(c, v);
+  const showCaption = visualFields(c).caption;
   return (
-    `<figure class="paper-figure">${img}<figcaption><b>${esc(alt)}</b>` +
-    (lines.length ? `<br>${lines.map(esc).join('<br>')}` : '') +
-    `</figcaption></figure>`
+    `<figure class="paper-figure"><span class="paper-visual-frame">${img}</span>` +
+    ((showCaption || lines.length)
+      ? `<figcaption>${showCaption ? `<b>${esc(alt)}</b>` : ''}` +
+        (lines.length ? `${showCaption ? '<br>' : ''}${lines.map(esc).join('<br>')}` : '') +
+        `</figcaption>`
+      : '') +
+    `</figure>`
   );
 }
 function reportVisualSize(c) {
@@ -26537,7 +26536,7 @@ function visualContextHtml(c, H) {
   const groups = visualContextGroups(c);
   if (!groups.length) return '';
   const size = reportVisualSize(c);
-  const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+  const cols = size === 'tiny' ? 4 : size === 'small' ? 3 : size === 'medium' ? 2 : 1;
   const groupHtml = groups
     .map((g) => {
       const head = `<h4>${esc(g.material ? reportRecordName(c, g.material) : REPORT_TEXT.visualContextGeneral)}</h4>`;
@@ -26561,10 +26560,10 @@ function visualContextHtml(c, H) {
 }
 function docxVisualCell(c, v, maxWidthTw) {
   const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
-  let out = wP(alt, { bold: true, size: 17, keep: true, after: 20 });
+  let out = visualFields(c).caption ? wP(alt, { bold: true, size: 17, keep: true, after: 20 }) : '';
   if (v.__img) out += docxImageParagraph(v.__img, alt, { maxWidthTw });
   else out += wP(REPORT_TEXT.visualContextNoHash, { color: '9A6B2D', size: 15, italic: true });
-  for (const line of visualSourceLines(v)) out += wP(line, { color: '74869A', size: 14, keepLines: true, after: 8 });
+  for (const line of visualSourceLines(c, v)) out += wP(line, { color: '74869A', size: 14, keepLines: true, after: 8 });
   return out;
 }
 function docxVisualGrid(c, visuals, cols, contentTw) {
@@ -26596,7 +26595,7 @@ function visualContextDocx(c, H) {
   const groups = visualContextGroups(c);
   if (!groups.length) return '';
   const size = reportVisualSize(c);
-  const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+  const cols = size === 'tiny' ? 4 : size === 'small' ? 3 : size === 'medium' ? 2 : 1;
   const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
   let out = headingXml(H('visualContext')) + wP(REPORT_TEXT.visualContextIntro, { size: 21, keepLines: true });
   for (const g of groups) {
@@ -29084,10 +29083,10 @@ async function udfDocument(opts = {}) {
       const groups = visualContextGroups(c);
       if (!groups.length) return;
       const size = reportVisualSize(c);
-      const cols = size === 'small' ? 3 : size === 'medium' ? 2 : 1;
+      const cols = size === 'tiny' ? 4 : size === 'small' ? 3 : size === 'medium' ? 2 : 1;
       const cellXml = (v, targetW) => {
         const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
-        const parts = [paragraph(alt, { size: 11, bold: true, after: 2 })];
+        const parts = visualFields(c).caption ? [paragraph(alt, { size: 11, bold: true, after: 2 })] : [];
         if (v.__img) {
           const k = Math.min(1, targetW / Math.max(1, Number(v.__img.width) || 1));
           parts.push(
@@ -29100,7 +29099,7 @@ async function udfDocument(opts = {}) {
         } else {
           parts.push(paragraph(REPORT_TEXT.visualContextNoHash, { size: 9, italic: true, color: 'muted', after: 2 }));
         }
-        for (const line of visualSourceLines(v)) parts.push(paragraph(line, { size: 8, color: 'muted', after: 1 }));
+        for (const line of visualSourceLines(c, v)) parts.push(paragraph(line, { size: 8, color: 'muted', after: 1 }));
         return parts.join('');
       };
       const visualTable = (visuals, count) => {
@@ -29113,7 +29112,7 @@ async function udfDocument(opts = {}) {
             const v = chunk[j];
             cells.push(
               `<cell colspan="1" align="top" fillColor="16777215" border="borderNone" borderSpec="0" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4">` +
-                (v ? cellXml(v, count === 3 ? 300 : count === 2 ? 460 : 900) : paragraph('', { size: 9 })) +
+                (v ? cellXml(v, count === 4 ? 220 : count === 3 ? 300 : count === 2 ? 460 : 900) : paragraph('', { size: 9 })) +
                 `</cell>`
             );
           }
@@ -33709,6 +33708,19 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     renderReport();
     return;
   }
+  const vf = e.target.closest('[data-visual-field]');
+  if (vf) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.visualFields = normalizeReportVisualFields({
+      ...visualFields(c),
+      [vf.dataset.visualField]: !!vf.checked
+    });
+    persist();
+    renderReport();
+    return;
+  }
   const rstyle = e.target.closest('[data-reading-style]');
   if (rstyle) {
     const c = currentCase();
@@ -35770,6 +35782,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.670': {
+    title: 'Görsel bağlam: daha iyi yerleşim ve künye denetimi',
+    body:
+      'Görsel bağlamda video kaynağı seçimi kaldırıldı; yalnız seçili kaydın kendi videosundan kare alınır. “Kare al” düğmesi videonun üstündedir; dikey video sayfayı taşırmaz. Sağdaki kare listesi kendi içinde kayar. Rapor boyutu seçenekleri: çok küçük dörtlü, küçük üçlü, orta ikili, büyük tek, tam sayfa. Açıklama, kaynak, zaman/sayfa, yöntem, SHA-256 ve maskeleme notu tek tek açılıp kapatılır. Görsellerin en-boy oranı korunur; kırpma ve bozulma yok.'
+  },
   '2.669': {
     title: 'Görsel bağlam: delil resimleri ve boyut seçimi',
     body:
