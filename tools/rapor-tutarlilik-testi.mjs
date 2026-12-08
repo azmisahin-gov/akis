@@ -4141,6 +4141,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('UDF görsel düğümü taşır', /<image imageData="[^"]+"/.test(ux));
   const dx = await docxRaw(c);
   check('DOCX görsel ilişkisi taşır', /graph\d+\.png/.test(dx));
+  // v2.684 — Belge kopyası JPEG ise DOCX medya uzantısı .jpg olur.
+  const jpgCase = mk({ __img: { dataUrl: 'data:image/jpeg;base64,' + png, base64: png, width: 100, height: 50, mimeType: 'image/jpeg' } });
+  check('DOCX JPEG görseli .jpg taşır', /graph\d+\.jpg/.test(await docxRaw(jpgCase)));
   check('bölüm kapalıyken görsel bağlam yok', !htmlText(mk({}, false)).includes(SEC_TITLE.visualContext));
   check('hash yoksa bölüm çizilmez', !htmlText(mk({ sha256: '', sourceSha256: '' })).includes(SEC_TITLE.visualContext));
   const annex = annexDocumentCase(c, { kind: 'sections', sections: ['visualContext'] });
@@ -4152,6 +4155,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`HTML görsel boyutu ${size}`, new RegExp(`paper-visual-grid is-${size}`).test(hr) && hr.includes(`repeat(${cols},minmax(0,1fr))`));
     const ur = await udfRaw(cs);
     check(`UDF görsel boyutu ${size}`, ur.includes(`columnCount="${cols}"`));
+    // v2.684 — Görsel, UDF hücresini aşmaz (genişlik ≤ sütun - pay).
+    const big = mk({ __img: { dataUrl: 'data:image/png;base64,' + png, base64: png, width: 1600, height: 900 } });
+    big.report.visualSize = size;
+    const bur = await udfRaw(big);
+    const iw = Number((bur.match(/<image [^>]*width="(\d+)"/) || [])[1] || 0);
+    check(`UDF görsel genişliği sütuna sığar ${size}`, iw > 0 && iw <= Math.floor(510 / cols) - 8, `${iw} ≤ ${Math.floor(510 / cols) - 8}`);
     const dr = await docxRaw(cs);
     check(`DOCX görsel boyutu ${size}`, (dr.match(/<w:gridCol /g) || []).length >= cols);
   }
@@ -4159,6 +4168,11 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   cf.report.visualSize = 'full';
   check('HTML tam sayfa görsel', htmlRaw(cf).includes('paper-visual-full'));
   check('UDF tam sayfa sayfa kırı', (await udfRaw(cf)).includes('<page-break/>'));
+  const cfBig = mk({ __img: { dataUrl: 'data:image/png;base64,' + png, base64: png, width: 1600, height: 900 } });
+  cfBig.report.visualSize = 'full';
+  const cfBigUdf = await udfRaw(cfBig);
+  const fullW = Number((cfBigUdf.match(/<image [^>]*width="(\d+)"/) || [])[1] || 0);
+  check('UDF tam sayfa görsel genişliği sayfaya sığar', fullW > 0 && fullW <= 500, String(fullW));
   check('DOCX tam sayfa sayfa kırı', (await docxRaw(cf)).includes('w:type="page"'));
   const cOff = mk();
   cOff.report.visualFields = { caption: false, source: false, time: false, method: false, hashes: false, redaction: false };

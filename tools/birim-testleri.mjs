@@ -96,7 +96,7 @@ const EXPOSE = [
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial', 'applyReadinessFilter',
-  'udfImageBlock',
+  'udfImageBlock', 'udfVisualTargetWidth', 'docImageScale',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
@@ -11629,6 +11629,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('hücre bitirici içerik', /<content [^>]*startOffset="7" length="1"/.test(cell.xml), true);
   eq('hücre girintisi', /LeftIndent="3.0" RightIndent="1.0"/.test(cell.xml), true);
   eq('hücre paragrafı Alignment taşır', /^<paragraph Alignment="0"/.test(cell.xml), true);
+  // v2.684 — UDF görsel hücresi: görsel genişliği hücreyi aşmaz.
+  eq('UDF 4 sütun hedef genişlik', T.udfVisualTargetWidth(4), 119);
+  eq('UDF 3 sütun hedef genişlik', T.udfVisualTargetWidth(3), 162);
+  eq('UDF 2 sütun hedef genişlik', T.udfVisualTargetWidth(2), 247);
+  eq('UDF 1 sütun hedef genişlik', T.udfVisualTargetWidth(1), 502);
+  eq('UDF görsel notu küçültmeyi söyler', /1600 piksel/.test(T.REPORT_TEXT.visualContextNote), true);
+  // v2.684 — Belge kopyası en çok 1600 piksele küçülür.
+  const big = T.docImageScale(4000, 3000);
+  eq('belge görseli en çok 1600 px', Math.max(big.width, big.height), 1600);
+  eq('belge görseli oranı korunur', `${big.width}x${big.height}`, '1600x1200');
+  const small = T.docImageScale(800, 600);
+  eq('küçük görsel büyütülmez', `${small.width}x${small.height}`, '800x600');
 }
 // [271] v2.676 — KAPAK SIRASI PANELDEN GELİR. Merci/başlık dahil tüm parçalar
 // tek sırada; satır ve bilirkişi alanları ayrı alt kümelerde de sıralıdır.

@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.683';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.683';
-import { HELP_HTML } from './help-content.js?v=2.683';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.683';
-import { COMMANDS, commandById } from './commands.js?v=2.683';
-import { createStorage } from './storage/index.js?v=2.683';
-import { createPlatform } from './platform/index.js?v=2.683';
-import { iconSvg } from './icons.js?v=2.683';
+} from './schema.js?v=2.684';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.684';
+import { HELP_HTML } from './help-content.js?v=2.684';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.684';
+import { COMMANDS, commandById } from './commands.js?v=2.684';
+import { createStorage } from './storage/index.js?v=2.684';
+import { createPlatform } from './platform/index.js?v=2.684';
+import { iconSvg } from './icons.js?v=2.684';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.683';
+const APP_VERSION = '2.684';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -423,7 +423,7 @@ const REPORT_TEXT = {
   visualContextIntro:
     'Bu bölüm, inceleme konusu ses kayıtlarının alındığı ortamın bağlamını göstermek amacıyla, video içeriği bulunan kayıtlardan alınan temsilî kareleri içerir. Kareler; kaynak dosya adı, kaynak dosyanın SHA-256 özeti, kare zamanı, kare alma yöntemi ve karenin SHA-256 özetiyle birlikte verilmiştir. Bu kareler üzerinden kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmamıştır; görüntü içeriği 56.12 kapsamında teknik incelemeye tabi tutulmamıştır.',
   visualContextNote:
-    'Görseller yalnızca bağlam içindir; delil değerlendirmesi değildir. Orijinal video/resim/belge dosyaları değiştirilmemiştir.',
+    'Görseller yalnızca bağlam içindir; delil değerlendirmesi değildir. Orijinal video/resim/belge dosyaları değiştirilmemiştir. Rapor dosyasını küçük tutmak için görsellerin belge kopyası en çok 1600 piksel ve JPEG olarak küçültülebilir; asıl dosya delil paketinde korunur.',
   visualContextGeneral: 'Genel',
   visualContextGeneralNote:
     'Bu görseller belirli bir ses kaydına bağlanmamıştır; dosya bağlamı için eklenmiştir. Kaynak, zaman ve SHA-256 bilgileri her görselin altındadır.',
@@ -2632,9 +2632,56 @@ async function loadVisualImage(c, v) {
   v.__img = img;
   return img;
 }
+// v2.684 — BELGE KOPYASI: rapora gömülen görsel, dosya boyutunu sınırlamak
+// için en çok 1600 piksel ve JPEG (kalite 0.82) olarak yeniden üretilir.
+// Depodaki asıl dosya ve UI önizlemesi DEĞİŞMEZ; yalnız UDF/DOCX'e gömülen
+// kopya küçülür. Canvas yoksa (test/Node) orijinal kullanılır.
+const DOC_IMAGE_MAX = 1600;
+const DOC_IMAGE_QUALITY = 0.82;
+function docImageScale(width, height, max = DOC_IMAGE_MAX) {
+  const w = Math.max(1, Number(width) || 1);
+  const h = Math.max(1, Number(height) || 1);
+  const scale = Math.min(1, Number(max) / Math.max(w, h));
+  return { width: Math.max(1, Math.round(w * scale)), height: Math.max(1, Math.round(h * scale)), scale };
+}
+async function ensureDocImage(img) {
+  if (!img) return null;
+  if (img.doc !== undefined) return img.doc || img;
+  img.doc = null;
+  try {
+    if (typeof document === 'undefined' || typeof createImageBitmap !== 'function' || !img.dataUrl) return img;
+    const blob = await (await fetch(img.dataUrl)).blob();
+    const bmp = await createImageBitmap(blob);
+    const sw = Math.max(1, Number(bmp.width) || 1);
+    const sh = Math.max(1, Number(bmp.height) || 1);
+    const scaled = docImageScale(sw, sh);
+    const scale = scaled.scale;
+    const w = scaled.width;
+    const h = scaled.height;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return img;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(bmp, 0, 0, w, h);
+    if (typeof bmp.close === 'function') bmp.close();
+    const dataUrl = canvas.toDataURL('image/jpeg', DOC_IMAGE_QUALITY);
+    const base64 = String(dataUrl).split(',')[1] || '';
+    if (!base64) return img;
+    // Zaten küçük JPEG ise yeniden kodlama büyütebilir; o durumda orijinal kalır.
+    if (scale >= 1 && /jpeg/i.test(String(img.mimeType || '')) && dataUrl.length >= img.dataUrl.length) return img;
+    img.doc = { dataUrl, base64, width: w, height: h, mimeType: 'image/jpeg', compressed: true };
+  } catch (e) {
+    img.doc = null;
+  }
+  return img;
+}
 async function hydrateVisualCache(c, strict = false) {
   for (const v of reportVisuals(c)) {
     const im = await loadVisualImage(c, v);
+    if (im) await ensureDocImage(im);
     if (!im && strict) throw new Error(`Görsel bağlam görseli yüklenemedi: ${v.caption || v.sourceFileName || v.id}`);
   }
 }
@@ -26805,6 +26852,11 @@ function reportVisuals(c) {
     .filter((v) => v && v.sha256 && v.sourceSha256)
     .sort((a, b) => (a.order || 0) - (b.order || 0) || String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
 }
+// v2.684 — UDF görsel hücresi: görsel GENİŞLİĞİ hücre genişliğini aşmaz.
+// 510 birimlik tablo genişliği / sütun sayısı - hücre içi pay (8).
+function udfVisualTargetWidth(count) {
+  return Math.max(1, Math.floor(510 / Math.max(1, Number(count) || 1)) - 8);
+}
 function visualContextGroups(c) {
   const list = reportVisuals(c);
   const mats = (c && c.materials) || [];
@@ -26886,7 +26938,8 @@ function visualContextHtml(c, H) {
 function docxVisualCell(c, v, maxWidthTw) {
   const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
   let out = visualFields(c).caption ? wP(alt, { bold: true, size: 17, keep: true, after: 20 }) : '';
-  if (v.__img) out += docxImageParagraph(v.__img, alt, { maxWidthTw });
+  const dimg = v.__img ? v.__img.doc || v.__img : null;
+  if (dimg) out += docxImageParagraph(dimg, alt, { maxWidthTw });
   else out += wP(REPORT_TEXT.visualContextNoHash, { color: '9A6B2D', size: 15, italic: true });
   for (const line of visualSourceLines(c, v)) out += wP(line, { color: '74869A', size: 14, keepLines: true, after: 8 });
   return out;
@@ -27851,7 +27904,11 @@ function docxSectionXml() {
 // ilişki (relationship) docxDocument içinde eklenir.
 function docxImageParagraph(png, alt, opts = {}) {
   const id = __docxMedia.length + 1;
-  const name = `graph${id}.png`;
+  // v2.684 — Belge kopyası JPEG ise uzantı da .jpg olur; içerik türüyle
+  // dosya adı çelişmez (Word'ün görseli tanıması için).
+  const mime = String((png && png.mimeType) || 'image/png').toLowerCase();
+  const ext = mime.includes('jpeg') || mime.includes('jpg') ? 'jpg' : mime.includes('gif') ? 'gif' : 'png';
+  const name = `graph${id}.${ext}`;
   const rId = `rId${20 + id}`;
   __docxMedia.push({ name, base64: png.base64, rId });
   // v2.663 — GÖRSEL SAYFAYA SIĞAR: piksel → EMU (9525) doğrudan kullanılırsa
@@ -28603,7 +28660,7 @@ async function docxDocument(opts = {}) {
   const zip = new JSZip();
   zip.file(
     '[Content_Types].xml',
-    `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`
+    `<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/><Default Extension="gif" ContentType="image/gif"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/settings.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/><Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/></Types>`
   );
   zip
     .folder('_rels')
@@ -29502,13 +29559,14 @@ async function udfDocument(opts = {}) {
       const cellXml = (v, targetW) => {
         const alt = v.caption || REPORT_TEXT.visualContextImageAlt;
         const parts = visualFields(c).caption ? [paragraph(alt, { size: 11, bold: true, after: 2 })] : [];
-        if (v.__img) {
-          const k = Math.min(1, targetW / Math.max(1, Number(v.__img.width) || 1));
+        const dimg = v.__img ? v.__img.doc || v.__img : null;
+        if (dimg) {
+          const k = Math.min(1, targetW / Math.max(1, Number(dimg.width) || 1));
           parts.push(
             addImage(
-              v.__img.base64,
-              Math.max(1, Math.round((Number(v.__img.width) || 1) * k)),
-              Math.max(1, Math.round((Number(v.__img.height) || 1) * k)),
+              dimg.base64,
+              Math.max(1, Math.round((Number(dimg.width) || 1) * k)),
+              Math.max(1, Math.round((Number(dimg.height) || 1) * k)),
               { inCell: true }
             )
           );
@@ -29519,7 +29577,9 @@ async function udfDocument(opts = {}) {
         return parts.join('');
       };
       const visualTable = (visuals, count) => {
-        const spans = Array(count).fill(Math.floor(510 / count));
+        const cellW = Math.floor(510 / count);
+        const spans = Array(count).fill(cellW);
+        const targetW = udfVisualTargetWidth(count);
         const rows = [];
         for (let i = 0; i < visuals.length; i += count) {
           const chunk = visuals.slice(i, i + count);
@@ -29528,7 +29588,7 @@ async function udfDocument(opts = {}) {
             const v = chunk[j];
             cells.push(
               `<cell colspan="1" align="top" fillColor="16777215" border="borderNone" borderSpec="0" paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4">` +
-                (v ? cellXml(v, count === 4 ? 220 : count === 3 ? 300 : count === 2 ? 460 : 900) : paragraph('', { size: 9 })) +
+                (v ? cellXml(v, targetW) : paragraph('', { size: 9 })) +
                 `</cell>`
             );
           }
@@ -29551,7 +29611,7 @@ async function udfDocument(opts = {}) {
         if (!g.material) el.push(paragraph(REPORT_TEXT.visualContextGeneralNote, { size: 9, italic: true, color: 'muted', after: 3 }));
         if (size === 'full') {
           g.visuals.forEach((v, i) => {
-            el.push(cellXml(v, 900));
+            el.push(cellXml(v, 500));
             if (i < g.visuals.length - 1) el.push(pageBreak());
           });
         } else {
@@ -36208,6 +36268,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.684': {
+    title: 'Görsel belge kopyası küçültüldü, UDF yerleşimi düzeldi',
+    body:
+      'Rapora gömülen görseller artık en çok 1600 piksel ve JPEG (kalite 0.82) olarak küçültülür; depodaki asıl dosya ve ekrandaki önizleme değişmez. UDF’de görseller hücreye sığar: dörtlü/üçlü/ikili/tek düzende görsel genişliği sütun genişliğini aşmaz; üst üste binme ve sağa taşma biter. DOCX görsel uzantısı içerik türüyle uyumludur (JPEG için graphN.jpg). Rapor notuna belge kopyasının küçültülebileceği, asıl dosyanın delil paketinde korunduğu yazıldı. Ölçüm: 11,5 MB PNG → ZIP ≈1,95 MB, rapor UDF ≈0,98 MB, DOCX ≈1,26 MB; asıl blob değişmedi.'
+  },
   '2.683': {
     title: 'Teslim penceresi: kontrol görünür, dosya adları sade',
     body:

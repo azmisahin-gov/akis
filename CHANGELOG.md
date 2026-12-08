@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.683.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.684.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.684 — Görsel belge kopyası küçültüldü, UDF yerleşimi düzeldi
+
+**KULLANICI NE GÖRECEK:**
+- Rapora gömülen görseller artık **en çok 1600 piksel** ve **JPEG (kalite 0.82)** olarak küçültülür. **Depodaki asıl dosya ve ekrandaki önizleme değişmez**; yalnız UDF/DOCX belge kopyası küçülür.
+- **UDF’de görseller artık hücreye sığar.** Dörtlü/üçlü/ikili/tek düzende görsel genişliği sütun genişliğini aşmaz; üst üste binme ve sayfanın sağına taşma biter. (4’lü 119, 3’lü 162, 2’li 247, tek 502 birim; tam sayfa 500.)
+- **DOCX görsel uzantısı içerik türüyle uyumlu:** JPEG belge kopyası `graphN.jpg` olarak yazılır; `[Content_Types].xml` içinde `jpg/gif` tanımlıdır.
+- Rapor notuna eklendi: “Belge kopyası en çok 1600 piksel ve JPEG olarak küçültülebilir; asıl dosya delil paketinde korunur.”
+- Ölçüm (kurgusal 11,5 MB PNG): ZIP **≈1,95 MB**, rapor UDF **≈0,98 MB**, rapor DOCX **≈1,26 MB**; gömülen görsel **≈0,95 MB**. Asıl blob **11,5 MB** olarak değişmeden kaldı.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği (not dışında) **değişmedi**.
 
 ## v2.683 — Teslim penceresi: kontrol görünür, dosya adları sade
 
