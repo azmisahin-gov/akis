@@ -471,6 +471,11 @@ async function run() {
     check('tek teslim düğmesi var', await ev("!!document.querySelector('#deliveryOpenBtn')"));
     await click('#deliveryOpenBtn');
     check('teslim penceresi açılır', await ev("!!document.querySelector('#deliveryDialog')?.open"));
+    check('teslim özeti kontrol sayısı taşır', /kontrol/.test(await ev("document.querySelector('#deliverySummary')?.textContent || ''")));
+    check(
+      'teslim kontrolü ekranda görünür',
+      await ev("(() => { const r=document.querySelector('.delivery-check')?.getBoundingClientRect(); return !!r && r.top>=0 && r.bottom<=innerHeight; })()")
+    );
     check(
       'teslim penceresi tek ZIP açıklaması taşır',
       /UDF \(UYAP\) ve DOCX \(Word kopyası\)/.test(await ev("document.querySelector('#deliveryDialog')?.textContent || ''"))

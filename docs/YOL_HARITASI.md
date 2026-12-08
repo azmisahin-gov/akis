@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.682.**
+yazılır. **Güncel sürüm: v2.683.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.683 Teslim penceresi + dosya adları** (2026-12-07):
+> Geniş iki sütun; teslim kontrolü sürekli görünür; özet sayıları; sade ZIP adı (`Bilirkisi_Belge_Seti_…`).
 
 > **v2.682 Tek çıktı** (2026-12-07):
 > “Belgeler ve Teslim” penceresi; seçili belgeler tek ZIP’te (UDF + DOCX + manifest). Bireysel çıktı düğmeleri kaldırıldı.

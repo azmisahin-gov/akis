@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.682';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.682';
-import { HELP_HTML } from './help-content.js?v=2.682';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.682';
-import { COMMANDS, commandById } from './commands.js?v=2.682';
-import { createStorage } from './storage/index.js?v=2.682';
-import { createPlatform } from './platform/index.js?v=2.682';
-import { iconSvg } from './icons.js?v=2.682';
+} from './schema.js?v=2.683';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.683';
+import { HELP_HTML } from './help-content.js?v=2.683';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.683';
+import { COMMANDS, commandById } from './commands.js?v=2.683';
+import { createStorage } from './storage/index.js?v=2.683';
+import { createPlatform } from './platform/index.js?v=2.683';
+import { iconSvg } from './icons.js?v=2.683';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.682';
+const APP_VERSION = '2.683';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25889,11 +25889,11 @@ function renderLetterFields(c) {
 // Tüm belgeler TEK ZIP'te: üst yazı + EK-1 rapor + belge ekleri + `belgeler.json`
 // manifesti (sıra, tür, ad, bayt, sha256). Üreticiler `udfDocument` — kopya yok.
 function documentsZipName(c) {
-  const t = new Date();
-  const p = (n) => String(n).padStart(2, '0');
-  return `UstYazi_Belgeler_${safeName((c && c.fileNo) || 'Dosya')}_${dateToday()}_${p(t.getHours())}-${p(
-    t.getMinutes()
-  )}-${p(t.getSeconds())}.zip`;
+  // v2.683 — Tek çıktı: sade, anlamlı ad. Saat yok; aynı gün ikinci indirmede
+  // tarayıcı "(1)" ekler. Dosya no + rapor no + tarih kimliği taşır.
+  const fileNo = safeName((c && c.fileNo) || 'Dosya');
+  const reportNo = safeName(reportNoFor(c) || '');
+  return `Bilirkisi_Belge_Seti_${fileNo}${reportNo ? `_${reportNo}` : ''}_${dateToday()}.zip`;
 }
 
 // TESLİM BELGE SETİ (v2.405): üst yazı + her belge eki. Anahtar, ZIP
@@ -31425,6 +31425,16 @@ function refreshDeliveryChecklist() {
   const host = $('#deliveryChecklist');
   if (!c || !host) return;
   const rows = deliveryChecklistRows(c);
+  const bad = rows.filter((r) => r[1] === REPORT_TEXT.deliveryCheckStateMissing).length;
+  const ok = rows.filter((r) => r[1] === REPORT_TEXT.deliveryCheckStateOk).length;
+  const info = rows.length - ok - bad;
+  const sum = $('#deliverySummary');
+  if (sum) {
+    sum.textContent = bad
+      ? `${rows.length} kontrol · ${bad} eksik · ${ok} tamam${info ? ` · ${info} bilgi` : ''}`
+      : `${rows.length} kontrol · tümü tamam${info ? ` · ${info} bilgi` : ''}`;
+    sum.classList.toggle('is-warn', bad > 0);
+  }
   host.innerHTML =
     `<p class="drawer-note">${esc(defaultTextFor('deliveryCheckNote'))}</p>` +
     `<table class="paper-table delivery-table"><thead><tr>${REPORT_TEXT.deliveryCheckHeaders.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
@@ -36198,6 +36208,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.683': {
+    title: 'Teslim penceresi: kontrol görünür, dosya adları sade',
+    body:
+      'Teslim penceresi genişledi ve iki sütun oldu: solda belge seti, UYAP alındısı ve imzalı UDF; sağda teslim kontrolü sürekli görünür. Üstte “18 kontrol · 2 eksik · 12 tamam · 4 bilgi” özeti var. Tek ZIP düğmesi pencerenin altında sabittir. Dar ekranda kontrol listesi önce gelir. Dosya adları sadeleşti: ZIP “Bilirkisi_Belge_Seti_<dosya no>_<rapor no>_<tarih>.zip”; rapor EK-01_Bilirkisi_Raporu_…; üst yazı UstYazi_…; ekler EK-02_… . Paket adı AKIS_Paket_<dosya no>_<tarih>_<saat>.akis olarak kapsam ve zamanı taşır. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.682': {
     title: 'Tek çıktı: Belgeler ve Teslim',
     body:

@@ -7576,7 +7576,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
     report: { date: '2026-11-15' }
   });
   const zn = T.documentsZipName(c);
-  eq('ZIP adı öneki', zn.startsWith('UstYazi_Belgeler_'), true);
+  eq('ZIP adı öneki', zn.startsWith('Bilirkisi_Belge_Seti_'), true);
   eq('ZIP adı uzantısı', /\.zip$/.test(zn), true);
   eq('ZIP adı dosya no taşır', zn.includes('2026_214_E'), true);
   eq('ZIP adında "Paket" YOK', /Paket/.test(zn), false);

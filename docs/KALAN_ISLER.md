@@ -1,10 +1,11 @@
 # Kalan İşler — v2.673 sonrası
 
-> **Durum:** Canlı sürüm **v2.682**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.683**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.683:** Teslim penceresi geniş/iki sütun; kontrol listesi sürekli görünür; özet sayıları; sade ZIP adı.
 - **v2.682:** Tek çıktı: “Belgeler ve Teslim” penceresi, tek ZIP; bireysel çıktı düğmeleri kaldırıldı.
 - **v2.681:** Rapor yerleşimi: bölüm listesi soldan çekmece, rapor tam genişlikte, önizleme çubuğu yapışkan, çıktı düğmesi sabit.
 - **v2.680:** Tek çıktı modeli: üst yazı ve rapor aynı “Çıktılar” penceresinde; üst yazıdaki 4 ayrı çıktı düğmesi kaldırıldı.

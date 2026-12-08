@@ -292,7 +292,7 @@ Ek:
 | EK-2 teknik bilgiler DOCX | `EK-02_Teknik_Bilgiler_2026-214-Esas.docx` |
 | EK-3 özel ek UDF | `EK-03_<KisaBaslik>_2026-214-Esas.udf` |
 | EK-3 özel ek DOCX | `EK-03_<KisaBaslik>_2026-214-Esas.docx` |
-| Arşiv ZIP | `UstYazi_Belgeler_2026-214-Esas_2026-11-26.zip` |
+| Arşiv ZIP | `Bilirkisi_Belge_Seti_2026-214-Esas_2026-11-26.zip` |
 | Manifest | `belgeler.json` |
 | Kontrol toplamları | `SHA256SUMS.txt` |
 

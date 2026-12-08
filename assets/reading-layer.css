@@ -5273,7 +5273,40 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 
 /* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
    tablo hücresi sarar; durum çipi metin + renk taşır. */
-.delivery-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
+/* v2.683 — Teslim penceresi GENİŞ ve İKİ SÜTUN: solda belge seti/UYAP,
+   sağda teslim kontrolü. Kontrol listesi ekranın altına itilmez. */
+.delivery-dialog { width: min(1040px, calc(100vw - 40px)); max-height: 92vh; }
+.delivery-dialog[open] { display: flex; flex-direction: column; }
+.delivery-dialog .dialog-body { max-height: none; overflow: hidden; padding: 14px 20px; flex: 1 1 auto; min-height: 0; }
+.delivery-body { display: flex; flex-direction: column; min-height: 0; }
+.delivery-summary {
+  flex: 0 0 auto; margin: 0 0 10px; padding: 8px 12px;
+  border: 1px solid var(--line); border-radius: var(--r-sm);
+  background: var(--surface-2); color: var(--ink-2);
+  font-size: var(--fs-sm); font-weight: 600;
+}
+.delivery-summary.is-warn { border-color: var(--gold); background: var(--gold-soft); color: var(--gold); }
+.delivery-grid {
+  display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 18px; min-height: 0; height: min(66vh, 600px);
+}
+.delivery-main, .delivery-check { min-height: 0; overflow-y: auto; padding-right: 4px; }
+.delivery-check { border-left: 1px solid var(--line); padding-left: 16px; }
+.delivery-footer {
+  flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+  padding: 12px 20px; border-top: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.delivery-footer .drawer-note { margin: 0; }
+@media (max-width: 900px) {
+  .delivery-dialog { width: calc(100vw - 20px); max-height: 94vh; }
+  .delivery-dialog .dialog-body { overflow-y: auto; }
+  .delivery-grid { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; }
+  .delivery-main, .delivery-check { overflow: visible; padding-right: 0; }
+  /* Dar ekranda kontrol listesi ÖNCE gelir; bilirkişi aşağı kaydırmak zorunda kalmaz. */
+  .delivery-check { order: -1; border-left: 0; border-bottom: 1px solid var(--line); padding: 0 0 12px; margin: 0 0 14px; }
+  .delivery-footer { padding: 10px 14px; }
+}
 .delivery-docs { display: grid; gap: 6px; margin: 6px 0 8px; }
 .delivery-doc {
   display: flex;

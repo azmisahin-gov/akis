@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.682.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.683.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.683 — Teslim penceresi: kontrol görünür, dosya adları sade
+
+**KULLANICI NE GÖRECEK:**
+- **Teslim penceresi genişledi (1040 px) ve iki sütun oldu.** Solda belge seti + UYAP alındısı + imzalı UDF; **sağda teslim kontrolü sürekli görünür** — artık ekranın altına kaydırmak gerekmez.
+- Pencerenin üstünde **özet** var: “18 kontrol · 2 eksik · 12 tamam · 4 bilgi”.
+- **Tek ZIP düğmesi pencerenin altında sabit**; hangi belgelerin paketleneceği ve neden kapalı olduğu görünür.
+- Dar ekranda **kontrol listesi önce gelir**; ZIP düğmesi yine altta sabittir.
+- **Dosya adları sadeleşti:**
+  - ZIP: `Bilirkisi_Belge_Seti_<dosya no>_<rapor no>_<tarih>.zip` (saat yok)
+  - Rapor: `EK-01_Bilirkisi_Raporu_<dosya no>_<rapor no>_<tarih>.udf/.docx`
+  - Üst yazı: `UstYazi_<dosya no>_<tarih>.udf/.docx`
+  - Ekler: `EK-02_<ek adı>_<dosya no>_<tarih>.udf/.docx`
+  - Paket (`.akis`): `AKIS_Paket_<dosya no>_<tarih>_<saat>.akis` (kapsam ve zaman adda)
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.682 — Tek çıktı: “Belgeler ve Teslim” penceresi
 

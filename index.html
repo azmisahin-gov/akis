@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.682'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.683'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.682">
-  <link rel="stylesheet" href="assets/app.css?v=2.682">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.683">
+  <link rel="stylesheet" href="assets/app.css?v=2.683">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.682">
+  <link rel="stylesheet" href="assets/shell.css?v=2.683">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.682">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.683">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.682"></script>
+  <script type="module" src="assets/app.js?v=2.683"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -644,29 +644,39 @@
   </dialog>
   <dialog id="deliveryDialog" class="help-dialog delivery-dialog">
     <div class="dialog-head"><div><div class="eyebrow">TESLİM</div><h2>Belgeler ve UYAP alındısı</h2></div><button id="closeDelivery" class="icon-button" aria-label="Kapat" type="button">×</button></div>
-    <div class="dialog-body" id="deliveryBody">
-      <h3>1) Belge seti</h3>
-      <p class="drawer-note">Paketlenecek belgeleri seçin. Her belge <b>UDF (UYAP) ve DOCX (Word kopyası)</b> olarak, <code>belgeler.json</code> + <code>SHA256SUMS.txt</code> ile <b>tek ZIP'te</b> indirilir.</p>
-      <div id="deliveryDocs" class="delivery-docs"></div>
-      <p class="drawer-note" id="deliveryReadyNote"></p>
-      <div class="evidence-actions"><button type="button" class="button button-primary" id="deliveryZipBtn">⤓ Seçili belgeleri ZIP indir</button></div>
-      <h3>2) UYAP alındısı</h3>
-      <p class="drawer-note">Uygulama portala göndermez; bu alanlar <b>beyandır</b>. Boş bırakılabilir.</p>
-      <div class="form-grid three">
-        <label class="field"><span>Alındı tarihi ve saati</span><input id="uyapAt" type="datetime-local"></label>
-        <label class="field"><span>Evrak türü</span><select id="uyapDocType"><option value="">— seçilmedi —</option><option value="Bilirkişi raporu">Bilirkişi raporu</option><option value="Üst yazı">Üst yazı</option><option value="Belge eki">Belge eki</option><option value="Diğer">Diğer</option></select></label>
-        <label class="field"><span>Portal işlem / alındı no</span><input id="uyapPortalNo" placeholder="Örn. 2026/…"></label>
+    <div class="dialog-body delivery-body" id="deliveryBody">
+      <div class="delivery-summary" id="deliverySummary" role="status"></div>
+      <div class="delivery-grid">
+        <div class="delivery-main">
+          <h3>1) Belge seti</h3>
+          <p class="drawer-note">Paketlenecek belgeleri seçin. Her belge <b>UDF (UYAP) ve DOCX (Word kopyası)</b> olarak, <code>belgeler.json</code> + <code>SHA256SUMS.txt</code> ile <b>tek ZIP'te</b> indirilir.</p>
+          <div id="deliveryDocs" class="delivery-docs"></div>
+          <p class="drawer-note" id="deliveryReadyNote"></p>
+          <h3>2) UYAP alındısı</h3>
+          <p class="drawer-note">Uygulama portala göndermez; bu alanlar <b>beyandır</b>. Boş bırakılabilir.</p>
+          <div class="form-grid three">
+            <label class="field"><span>Alındı tarihi ve saati</span><input id="uyapAt" type="datetime-local"></label>
+            <label class="field"><span>Evrak türü</span><select id="uyapDocType"><option value="">— seçilmedi —</option><option value="Bilirkişi raporu">Bilirkişi raporu</option><option value="Üst yazı">Üst yazı</option><option value="Belge eki">Belge eki</option><option value="Diğer">Diğer</option></select></label>
+            <label class="field"><span>Portal işlem / alındı no</span><input id="uyapPortalNo" placeholder="Örn. 2026/…"></label>
+          </div>
+          <div class="form-grid two">
+            <label class="field"><span>Gönderilen dosya</span><input id="uyapFileName" placeholder="Örn. EK-01_Bilirkisi_Raporu_….udf"></label>
+            <label class="field"><span>Not</span><input id="uyapNote" placeholder="Varsa"></label>
+          </div>
+          <h3>3) İmzalı UDF</h3>
+          <p class="drawer-note">İmza sonrası baytlar değiştiği için ayrı <b>SHA-256</b> tutulur. Dosyayı seçin; özet <b>bu cihazda</b> hesaplanır.</p>
+          <div class="evidence-actions"><label class="button button-light button-small upload-label">İmzalı UDF seç<input type="file" id="signedUdfFile" accept=".udf" hidden></label><button type="button" class="mini-button" id="signedUdfClear">Kaydı temizle</button></div>
+          <p class="drawer-note" id="signedUdfState"></p>
+        </div>
+        <aside class="delivery-check" aria-label="Teslim kontrolü">
+          <h3>4) Teslim kontrolü</h3>
+          <div id="deliveryChecklist"></div>
+        </aside>
       </div>
-      <div class="form-grid two">
-        <label class="field"><span>Gönderilen dosya</span><input id="uyapFileName" placeholder="Örn. EK-01_Bilirkisi_Raporu_….udf"></label>
-        <label class="field"><span>Not</span><input id="uyapNote" placeholder="Varsa"></label>
-      </div>
-      <h3>3) İmzalı UDF</h3>
-      <p class="drawer-note">İmza sonrası baytlar değiştiği için ayrı <b>SHA-256</b> tutulur. Dosyayı seçin; özet <b>bu cihazda</b> hesaplanır.</p>
-      <div class="evidence-actions"><label class="button button-light button-small upload-label">İmzalı UDF seç<input type="file" id="signedUdfFile" accept=".udf" hidden></label><button type="button" class="mini-button" id="signedUdfClear">Kaydı temizle</button></div>
-      <p class="drawer-note" id="signedUdfState"></p>
-      <h3>4) Teslim kontrolü</h3>
-      <div id="deliveryChecklist"></div>
+    </div>
+    <div class="delivery-footer">
+      <button type="button" class="button button-primary" id="deliveryZipBtn">⤓ Seçili belgeleri ZIP indir</button>
+      <span class="drawer-note">Tek ZIP: UDF + DOCX + <code>belgeler.json</code> + <code>SHA256SUMS.txt</code></span>
     </div>
   </dialog>
   <dialog id="helpDialog" class="help-dialog"></dialog>
