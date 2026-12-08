@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.679';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.679';
-import { HELP_HTML } from './help-content.js?v=2.679';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.679';
-import { COMMANDS, commandById } from './commands.js?v=2.679';
-import { createStorage } from './storage/index.js?v=2.679';
-import { createPlatform } from './platform/index.js?v=2.679';
-import { iconSvg } from './icons.js?v=2.679';
+} from './schema.js?v=2.680';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.680';
+import { HELP_HTML } from './help-content.js?v=2.680';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.680';
+import { COMMANDS, commandById } from './commands.js?v=2.680';
+import { createStorage } from './storage/index.js?v=2.680';
+import { createPlatform } from './platform/index.js?v=2.680';
+import { iconSvg } from './icons.js?v=2.680';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.679';
+const APP_VERSION = '2.680';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3137,7 +3137,7 @@ function exportGateInfo(c) {
 }
 function updateExportGate(c) {
   const info = exportGateInfo(c);
-  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2']) {
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#reportUdfBtn2', '#letterUdfBtn2', '#letterDocxBtn2', '#letterZipBtn2']) {
     const b = $(sel);
     if (!b) continue;
     if (b.dataset.gateTitle == null) b.dataset.gateTitle = b.title || '';
@@ -31496,7 +31496,7 @@ function closeOutputDialog() {
 function renderOutputDialog() {
   const c = currentCase();
   const info = exportGateInfo(c);
-  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn']) {
+  for (const sel of ['#downloadUdfBtn', '#downloadDocxBtn', '#letterUdfBtn2', '#letterDocxBtn2', '#letterZipBtn2']) {
     const b = $(sel);
     if (!b) continue;
     b.disabled = !info.allowed;
@@ -33700,12 +33700,14 @@ async function confirmLetterOnlyDownload() {
   ['#letterUdfBtn', '#letterUdfBtn2'].forEach((sel) =>
     $(sel)?.addEventListener('click', async () => {
       if (!(await confirmLetterOnlyDownload())) return;
+      closeOutputDialog();
       makeUdf({ letter: true }).catch((e) => showToast(e.message, true));
     })
   );
   ['#letterDocxBtn', '#letterDocxBtn2'].forEach((sel) =>
     $(sel)?.addEventListener('click', async () => {
       if (!(await confirmLetterOnlyDownload())) return;
+      closeOutputDialog();
       makeDocx({ letter: true }).catch((e) => showToast(e.message, true));
     })
   );
@@ -34099,6 +34101,7 @@ $('#reportSkeletonToggle')?.addEventListener('click', () => toggleReportSkeleton
 // açar. UDF birincil; Word/PDF yardımcı; tam rapor ve birleşik çıktı gelişmiş.
 $('#reportOutputBtn')?.addEventListener('click', () => openOutputDialog());
 $('#closeOutput')?.addEventListener('click', () => closeOutputDialog());
+$('#letterOutputBtn')?.addEventListener('click', () => openOutputDialog());
 // v2.368 — sağ çekmeceyi aç/kapat.
 // v2.679 — Açık satır menüsü dışarı tıklamada kapanır.
 document.addEventListener('click', (e) => {
@@ -36236,6 +36239,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.680': {
+    title: 'Tek çıktı modeli: üst yazı + rapor aynı pencerede',
+    body:
+      'Üst yazı ekranındaki 4 ayrı çıktı düğmesi kaldırıldı; orada da tek “Çıktılar” düğmesi var. Rapor ve üst yazı aynı çıktı penceresini kullanır: Teslim (Rapor UDF (EK-1), Üst yazı UDF, Belgeler / Teslim), Yardımcı (Rapor/Üst yazı Word, Rapor/Üst yazı PDF), Belge seti (Tüm belgeler ZIP) ve Gelişmiş (tam rapor, birleşik çıktı). Her çıktının ne işe yaradığı yanında yazar; aynı çıktı iki ekranda iki farklı düğme olarak tekrarlanmaz. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.679': {
     title: 'Rapor iskeleti sadeleşti',
     body:

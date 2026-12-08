@@ -1,10 +1,11 @@
 # Kalan İşler — v2.673 sonrası
 
-> **Durum:** Canlı sürüm **v2.679**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.680**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.680:** Tek çıktı modeli: üst yazı ve rapor aynı “Çıktılar” penceresinde; üst yazıdaki 4 ayrı çıktı düğmesi kaldırıldı.
 - **v2.679:** Rapor iskeleti sadeleşti: satır başına tek “⋯” menüsü, tek “Düzen” menüsü, tek “Kontrol” düğmesi; bölüm düzenleyici modal değil (rapor kaydırılabilir).
 - **v2.678:** Rapor ekranında tek çıktı yeri: “Çıktılar” penceresi. UDF birincil; Word/PDF yardımcı; tam rapor ve birleşik çıktı gelişmiş.
 - **v2.677:** Rapor ekranı teslim çıktısı netleşti — Rapor UDF (EK-1) + Üst yazı UDF birincil; DOCX yardımcı; tam rapor teslim dosyası değil.

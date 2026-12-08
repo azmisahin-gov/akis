@@ -567,6 +567,11 @@ async function run() {
     check('üst yazı: önizleme çubuğu görünür', await ev("(() => { const b=document.querySelector('.report-preview-bar'); return !!b && b.getBoundingClientRect().height>0; })()"));
     check('üst yazı: rapor görünüm anahtarı gizli', await ev("document.querySelector('.report-view-toggle')?.hidden === true"));
     check('üst yazı: sayfa sayısı üst yazıya ait', /≈\d+ sayfa/.test(await txt('#reportPageCount2')), await txt('#reportPageCount2'));
+    // v2.680 — Üst yazıda tek çıktı düğmesi; çıktılar raporla aynı pencerede.
+    check('üst yazı: tek çıktı düğmesi', await ev("!!document.querySelector('#letterOutputBtn') && !document.querySelector('#letterUdfBtn2')?.offsetParent"));
+    await click('#letterOutputBtn');
+    check('üst yazı çıktıları ortak pencerede', await ev("!!document.querySelector('#outputDialog')?.open && !!document.querySelector('#outputDialog #letterUdfBtn2')"));
+    await click('#closeOutput');
     const letterW0 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
     const letterPages0 = Number((await txt('#reportPageCount2')).replace(/\D+/g, ''));
     const letterWinSpan = await ev("(() => { const w=document.querySelector('#letterWindow'); const s=document.querySelector('.report-stage'); return { ww:w.clientWidth, sw:s.clientWidth }; })()");

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.679.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.680.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.680 — Tek çıktı modeli: üst yazı + rapor aynı pencerede
+
+**KULLANICI NE GÖRECEK:**
+- **Üst yazı ekranındaki 4 ayrı çıktı düğmesi kaldırıldı.** Artık orada da tek **“Çıktılar”** düğmesi var.
+- Rapor ve üst yazı **aynı çıktı penceresini** kullanır:
+  - **Teslim:** Rapor UDF (EK-1) · Üst yazı UDF · Belgeler / Teslim
+  - **Yardımcı:** Rapor Word · Üst yazı Word · Rapor PDF · Üst yazı PDF
+  - **Belge seti:** Tüm belgeler (ZIP; üst yazı + rapor + EK-2…)
+  - **Gelişmiş:** Tam rapor · Üst yazı + rapor (tek UDF/DOCX)
+- Her çıktının **ne işe yaradığı** satırın yanında yazar. Aynı çıktı iki ekranda iki farklı düğme olarak tekrarlanmaz.
+- Üst yazı hazır değilse üst yazı çıktıları yine eksikleri söyler; rapor engelleyen eksik taşıyorsa teslim çıktıları kapalıdır.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.679 — Rapor iskeleti sadeleşti
 
