@@ -142,7 +142,7 @@ check('kaynaklar sayfası diyalog açmaz', !/sourcesDialogClose/.test(app) && !/
 check('kaynak özeti paneli besler', /function renderSourceSummary\(\)[\s\S]{0,400}sourcesPanelSummary/.test(app));
 
 // 4e) Rapor araç çubuğu grupları (v2.505): Belge / Kontrol / Çıktı.
-const reportToolbarBlock = html.slice(html.indexOf('class="report-toolbar"'), html.indexOf('id="letterToolbarActions"'));
+const reportToolbarBlock = html.slice(html.indexOf('class="report-toolbar"'), html.indexOf('id="reportFullbar"'));
 check(
   'rapor araç çubuğu üç grup taşır',
   ['Belge', 'Kontrol', 'Çıktı'].every((label) => reportToolbarBlock.includes(`>${label}</span>`)) &&
@@ -175,8 +175,10 @@ check('pencere UYAP açıklaması taşır', /UYAP'a UDF yüklenir/.test(outputDi
 check('DOCX yardımcı kopya olarak yazılı', /DOCX yalnız yardımcı kopyadır/.test(outputDialog));
 check('üst yazı çıktısı rapor ekranında değil', !/letterUdfQuickBtn/.test(html));
 check(
-  'üst yazıda belge/çıktı grupları gizlenir',
-  /toggle\('#reportDocActions', !isLetter\)/.test(app) && /toggle\('#reportOutputGroup', !isLetter\)/.test(app)
+  'üst yazıda belge/kontrol gizlenir, çıktı kalır',
+  /toggle\('#reportDocActions', !isLetter\)/.test(app) &&
+    /toggle\('#reportControlGroup', !isLetter\)/.test(app) &&
+    !/toggle\('#reportOutputGroup', !isLetter\)/.test(app)
 );
 check('Rehber ray başlığı var', /rail-caption[^>]*>Rehber</.test(html) && /rail-caption/.test(app));
 check('Süreç rehber grubunda', /rail-caption[\s\S]{0,200}data-view="process"/.test(html));

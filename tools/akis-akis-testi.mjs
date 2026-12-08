@@ -437,22 +437,25 @@ async function run() {
     check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await ev("document.querySelector('[data-report-sade]')?.textContent || ''")));
     check('Kontrol düğmesi var', /Kontrol/.test(await txt('#reportModeBtn')));
     check('bölüm durum rozeti var', await ev("document.querySelectorAll('#reportSections .rsec-status').length > 0"));
-    // v2.628 — Sabit iskelet KENDİ İÇİNDE kayar; 28 bölümün tamamı erişilir.
+    // v2.681 — Bölüm listesi ÇEKMECE olarak açılır; liste kendi içinde kayar.
+    await click('#reportOutlineBtn');
+    check('bölüm çekmecesi açılır', await ev("document.querySelector('#reportSectionsBox')?.classList.contains('open')"));
     const sk = await ev(`(() => {
       const b=document.querySelector('#reportSectionsBox');
+      const list=document.querySelector('#reportSections');
       const rows=document.querySelectorAll('#reportSections .rsec-row');
       const last=rows[rows.length-1];
       const cs=getComputedStyle(b);
-      const bottom=b.getBoundingClientRect().bottom;
+      const bottom=list.getBoundingClientRect().bottom;
       const before=last?last.getBoundingClientRect().bottom:0;
-      b.scrollTop = b.scrollHeight;
+      list.scrollTop = list.scrollHeight;
       const after=last?last.getBoundingClientRect().bottom:0;
-      b.scrollTop = 0;
-      return { pos:cs.position, ch:b.clientHeight, sh:b.scrollHeight, rows:rows.length, before:Math.round(before), after:Math.round(after), bottom:Math.round(bottom), vh:innerHeight };
+      list.scrollTop = 0;
+      return { pos:cs.position, ch:list.clientHeight, sh:list.scrollHeight, rows:rows.length, before:Math.round(before), after:Math.round(after), bottom:Math.round(bottom), vh:innerHeight };
     })()`);
-    check('iskelet sabit kalır (sticky)', sk.pos === 'sticky', sk.pos);
-    check('iskelet görünür alana sığar', sk.ch > 200 && sk.ch <= sk.vh - 60, `${sk.ch} / ${sk.vh}`);
-    check('iskelet kendi içinde kayar', sk.sh > sk.ch + 2, `${sk.sh} > ${sk.ch}`);
+    check('bölüm listesi çekmece (fixed)', sk.pos === 'fixed', sk.pos);
+    check('bölüm listesi görünür alana sığar', sk.ch > 200 && sk.ch <= sk.vh, `${sk.ch} / ${sk.vh}`);
+    check('bölüm listesi kendi içinde kayar', sk.sh > sk.ch + 2, `${sk.sh} > ${sk.ch}`);
     check('kaydırmadan son bölüm ekran dışında', sk.before > sk.bottom, `${sk.before} > ${sk.bottom}`);
     check('son bölüm kaydırınca görünür', sk.rows >= 20 && sk.after <= sk.bottom, `${sk.rows} satır · ${sk.after} ≤ ${sk.bottom}`);
     const beforeOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
@@ -462,6 +465,8 @@ async function run() {
     const afterOpen = await ev("document.querySelectorAll('#reportSections input[data-report-section]:checked').length");
     check('tümünü kapat: yalnız imza açık', afterOpen === 1, `${beforeOpen} → ${afterOpen}`);
     await click('[data-report-sections-all="on"]');
+    await click('#reportSkeletonToggle');
+    check('bölüm çekmecesi kapanır', await ev("!document.querySelector('#reportSectionsBox')?.classList.contains('open')"));
     // v2.678 — Tek çıktı yeri: "Çıktılar" düğmesi tek pencere açar.
     check('tek çıktı düğmesi var', await ev("!!document.querySelector('#reportOutputBtn')"));
     await click('#reportOutputBtn');
@@ -508,12 +513,19 @@ async function run() {
     const paperH125 = await ev("Math.round(document.querySelector('#reportPreview').getBoundingClientRect().height)");
     check('yakınlaştır: yükseklik de büyür', paperH125 > paperH100 + 8, `${paperH100} → ${paperH125}`);
     check('yakınlaştır: CSS zoom uygulanır', (await ev("getComputedStyle(document.querySelector('#reportPreview')).zoom")) === '1.25');
+    // Tam genişlikte 125% sığabilir; yatay kaydırma 200%'de kanıtlanır.
+    await click('#reportZoomIn');
+    await click('#reportZoomIn');
+    await click('#reportZoomIn');
     check(
       'yakınlaştır: yatay kaydırılır (kırpma yok)',
       await ev("(() => { const w=document.querySelector('#reportPageWindow'); return w.scrollWidth > w.clientWidth + 2; })()")
     );
     check('yakınlaştır: sayfa sayısı DEĞİŞMEZ (yeniden sarılmaz)', Number((await txt('#reportPageCount2')).replace(/\D+/g, '')) === pages100, await txt('#reportPageCount2'));
     check('yakınlaştır: yatay kaydırma ipucu görünür', await ev("document.querySelector('#reportZoomHint')?.hidden === false"));
+    await click('#reportZoomOut');
+    await click('#reportZoomOut');
+    await click('#reportZoomOut');
     // Yazdırma ortamı ekran zoom'undan bağımsızdır (üç çıktı/print değişmez).
     await send('Emulation.setEmulatedMedia', { media: 'print' });
     const printZoom = await ev("getComputedStyle(document.querySelector('#reportPreview')).zoom");
@@ -568,8 +580,8 @@ async function run() {
     check('üst yazı: rapor görünüm anahtarı gizli', await ev("document.querySelector('.report-view-toggle')?.hidden === true"));
     check('üst yazı: sayfa sayısı üst yazıya ait', /≈\d+ sayfa/.test(await txt('#reportPageCount2')), await txt('#reportPageCount2'));
     // v2.680 — Üst yazıda tek çıktı düğmesi; çıktılar raporla aynı pencerede.
-    check('üst yazı: tek çıktı düğmesi', await ev("!!document.querySelector('#letterOutputBtn') && !document.querySelector('#letterUdfBtn2')?.offsetParent"));
-    await click('#letterOutputBtn');
+    check('üst yazı: çıktı düğmesi aynı yerde', await ev("!!document.querySelector('#reportOutputBtn')?.offsetParent && !document.querySelector('#letterOutputBtn')"));
+    await click('#reportOutputBtn');
     check('üst yazı çıktıları ortak pencerede', await ev("!!document.querySelector('#outputDialog')?.open && !!document.querySelector('#outputDialog #letterUdfBtn2')"));
     await click('#closeOutput');
     const letterW0 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
@@ -613,6 +625,7 @@ async function run() {
     check('bölüm satırı ⋯ menüsü taşır', await ev("document.querySelectorAll('#reportSections .rsec-more').length >= 20 && !document.querySelector('#reportSections .rsec-mv')"));
     check('tek kontrol düğmesi', await ev("!!document.querySelector('#reportModeBtn') && !document.querySelector('#reportModes') && !document.querySelector('#reportCheckChip')"));
     // v2.621 — Bölüm düzenleyici: Durum / İçerik / Tablolar.
+    await click('#reportOutlineBtn');
     await click('#reportSections [data-report-edit]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bölüm düzenleyici açılsın');
     // v2.679 — Düzenleyici MODAL DEĞİL: rapor kaydırılabilir kalır.
@@ -627,6 +640,7 @@ async function run() {
     await sleep(120);
     check('bölüm düzenleyici kapanır', await ev("!document.querySelector('#reportSectionEditor')?.classList.contains('open')"));
     // v2.622 — Belge araçları menüsü + kontrol modu kilidi.
+    await click('#reportOutlineBtn');
     check('belge araçları menüsü var', await ev("!!document.querySelector('#reportTools')"));
     await click('#reportTools > summary');
     check('belge araçları üç eylem', await ev("!!document.querySelector('#reportTools [data-report-drafts]') && !!document.querySelector('#reportTools [data-report-sade-inv]') && !!document.querySelector('#reportTools [data-report-review-copy]')"));

@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.680';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.680';
-import { HELP_HTML } from './help-content.js?v=2.680';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.680';
-import { COMMANDS, commandById } from './commands.js?v=2.680';
-import { createStorage } from './storage/index.js?v=2.680';
-import { createPlatform } from './platform/index.js?v=2.680';
-import { iconSvg } from './icons.js?v=2.680';
+} from './schema.js?v=2.681';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.681';
+import { HELP_HTML } from './help-content.js?v=2.681';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.681';
+import { COMMANDS, commandById } from './commands.js?v=2.681';
+import { createStorage } from './storage/index.js?v=2.681';
+import { createPlatform } from './platform/index.js?v=2.681';
+import { iconSvg } from './icons.js?v=2.681';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.680';
+const APP_VERSION = '2.681';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20882,12 +20882,14 @@ const DRAWER_BACKDROP = {
   notebookDrawer: 'drawerBackdrop',
   reportSide: 'reportDrawerBackdrop',
   reportSectionEditor: 'reportDrawerBackdrop',
+  reportSectionsBox: 'reportDrawerBackdrop',
   letterSide: 'letterDrawerBackdrop'
 };
 const DRAWER_CLOSERS = {
   settingsDrawer: () => setSettingsDrawer(false),
   notebookDrawer: () => setNotebookDrawer(false),
   reportSide: () => setReportSettings(false),
+  reportSectionsBox: () => setReportSkeletonDrawer(false),
   letterSide: () => setLetterSettings(false),
   reportSectionEditor: () => setReportEditor(false)
 };
@@ -21080,6 +21082,26 @@ function setReportSettings(open) {
       } catch (e) {}
       applyReportMode();
     }
+  }
+}
+// v2.681 — Bölüm listesi çekmecesi: sağdaki paneller gibi açar/kapatır.
+function setReportSkeletonDrawer(open) {
+  const d = $('#reportSectionsBox');
+  const b = $('#reportDrawerBackdrop');
+  if (!d) return;
+  const opener = document.activeElement;
+  if (open) {
+    setReportSettings(false);
+    setReportEditor(false);
+    d.classList.add('open');
+    d.setAttribute('aria-hidden', 'false');
+    if (b) b.hidden = false;
+    openDrawerLayer(d, opener);
+  } else {
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+    if (b) b.hidden = true;
+    closeDrawerLayer(d);
   }
 }
 function setReportMode(mode) {
@@ -22335,6 +22357,7 @@ function syncReportOutlineControls() {
 // görünmez (veri silinmez).
 function renderReportSections(c) {
   const host = $('#reportSections');
+  const footer = $('#reportSectionsFooter');
   if (!host) return;
   const layout = reportLayoutOf(c);
   const canDrag = !reportOutlineState.q && reportOutlineState.cat === 'all' && !reportOutlineState.onlyOpen;
@@ -22488,10 +22511,12 @@ function renderReportSections(c) {
     `<button type="button" class="mini-button" data-report-sade-inv="1" title="Dosya envanterinde yalnız ad/biçim/boyut/süre gösterir; SHA-256, kanal ve örnekleme hızını ana rapordan kaldırır. Veri silinmez.">Sade envanter</button>` +
     `<button type="button" class="mini-button" data-report-review-copy="1" title="Resmî rapordan ayrı, yapı ve dil incelemesi için nüsha açar. Kimlik, kayıt ve konuşmacı adları çıkarılır; TAM ANONİMLEŞTİRME DEĞİLDİR.">Bağımsız inceleme nüshası</button>` +
     `</div>`;
-  host.innerHTML =
-    (groups || `<div class="rsec-empty">Eşleşen bölüm yok. Arama veya kategori filtresini temizleyin.</div>`) +
-    `<details class="rsec-tools" id="reportTools"><summary class="mini-button" title="Düzen araçları: hazır düzen, profiller, arşiv, bölüm işlemleri ve belge araçları">Düzen ▾</summary><div class="rsec-tools-body">${toolsBody}</div></details>` +
-    `<span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler.</span>`;
+  host.innerHTML = groups || `<div class="rsec-empty">Eşleşen bölüm yok. Arama veya kategori filtresini temizleyin.</div>`;
+  // v2.681 — "Düzen" araçları listenin ALTINDA sabit durur; liste kendi içinde kayar.
+  if (footer)
+    footer.innerHTML =
+      `<details class="rsec-tools" id="reportTools"><summary class="mini-button" title="Düzen araçları: hazır düzen, profiller, arşiv, bölüm işlemleri ve belge araçları">Düzen ▾</summary><div class="rsec-tools-body">${toolsBody}</div></details>` +
+      `<span class="rsec-note">Kapalı bölüm rapora ve üç çıktıya da girmez. Çizilen her bölüm numara alır; veri yoksa “veri yok” rozeti nedenini söyler.</span>`;
 }
 // v2.556 — Alt bölüm ayarları (parça aç/kapat, gösterim, başlık).
 function setReportPartOn(parent, key, on) {
@@ -26697,10 +26722,10 @@ function setReportDoc(mode) {
   // İkisi aynı anda görünmez (karışıklık olmasın). v2.505 — belge eylemleri
   // ve çıktı grubu ayrı gruplarda; ikisi de üst yazıda gizlenir.
   toggle('#reportDocActions', !isLetter);
-  toggle('#reportOutputGroup', !isLetter);
-  // v2.679 — Kontrol paneli rapora aittir; üst yazıda gösterilmez.
+  // v2.681 — Çıktı düğmesi HER İKİ belgede aynı yerde kalır.
   toggle('#reportControlGroup', !isLetter);
   toggle('#letterToolbarActions', isLetter);
+  if (isLetter) setReportSkeletonDrawer(false);
   // Her belge KENDİ sayfa ayarını yazar (üst yazı: 15 mm, başlık/alt bilgi yok).
   if (isLetter) {
     applyLetterFormat();
@@ -34088,15 +34113,14 @@ $('#verificationSummary')?.addEventListener('click', (e) => {
 });
 // v2.366 — ≤900 px'te iskelet varsayılan gizli; "Bölümler" açar/kapatır.
 $('#reportOutlineBtn')?.addEventListener('click', () => {
-  const ws = $('#reportWorkspace');
-  if (!ws) return;
-  const on = !ws.classList.contains('outline-open');
-  ws.classList.toggle('outline-open', on);
+  const d = $('#reportSectionsBox');
+  const on = !(d && d.classList.contains('open'));
+  setReportSkeletonDrawer(on);
   const btn = $('#reportOutlineBtn');
   if (btn) btn.setAttribute('aria-expanded', String(on));
 });
-// v2.373 — sol iskelet daralt/genişlet (≥901px; tercih tarayıcıda).
-$('#reportSkeletonToggle')?.addEventListener('click', () => toggleReportSkeletonCollapsed());
+// v2.681 — Çekmeceyi kapat.
+$('#reportSkeletonToggle')?.addEventListener('click', () => setReportSkeletonDrawer(false));
 // v2.678 — TEK ÇIKTI YERİ: rapor ekranındaki "Çıktılar" düğmesi tek pencere
 // açar. UDF birincil; Word/PDF yardımcı; tam rapor ve birleşik çıktı gelişmiş.
 $('#reportOutputBtn')?.addEventListener('click', () => openOutputDialog());
@@ -34475,7 +34499,7 @@ $('#reportSections')?.addEventListener('change', (e) => {
 });
 // v2.622 — KONTROL MODU: iskelette yapı değiştiren eylemleri yakalama
 // aşamasında durdurur. Gezinme, arama, kategori ve çıktılar serbest kalır.
-$('#reportSections')?.addEventListener(
+$('#reportSectionsBox')?.addEventListener(
   'click',
   (e) => {
     if (reportModePref() !== 'check') return;
@@ -34489,7 +34513,7 @@ $('#reportSections')?.addEventListener(
   },
   true
 );
-$('#reportSections')?.addEventListener('click', (e) => {
+$('#reportSectionsBox')?.addEventListener('click', (e) => {
   // v2.679 — Satır "⋯" menüsü seçimde kapanır.
   const more = e.target.closest('.rsec-more');
   if (more && e.target.closest('.rsec-more-body button')) more.open = false;
@@ -34506,6 +34530,8 @@ $('#reportSections')?.addEventListener('click', (e) => {
   const go = e.target.closest('[data-report-goto]');
   if (go) {
     goToReportSection(go.dataset.reportGoto);
+    // v2.681 — Seçimden sonra liste kapanır; rapor ortada ve geniş kalır.
+    setReportSkeletonDrawer(false);
     return;
   }
   const ar = e.target.closest('[data-report-annex-return]');
@@ -36239,6 +36265,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.681': {
+    title: 'Rapor yerleşimi: çekmece, yapışkan önizleme, sabit çıktı',
+    body:
+      'Önizleme çubuğu (Sürekli/Sayfalı, yakınlaştırma, sayfa gezinme) artık kaydırırken kaybolmaz; araç çubuğunun altında yapışır. Bölüm listesi soldan açılan bir çekmece oldu: “Bölümler” düğmesiyle açılır, rapor tam genişlikte ve ortada kalır; liste kendi içinde kayar, altındaki “Düzen” araçları sabit durur, bölüm seçilince kapanır. “Çıktılar” düğmesi iki belgede de aynı yerde (araç çubuğunun sağında). Üst yazıda ayrı çıktı düğmesi yoktur; raporla aynı çıktı penceresi kullanılır. Rapor metni ve üç çıktı içeriği değişmedi.'
+  },
   '2.680': {
     title: 'Tek çıktı modeli: üst yazı + rapor aynı pencerede',
     body:

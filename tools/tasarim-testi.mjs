@@ -2565,7 +2565,8 @@ console.log('\n[2dc] Üst yazı sekmesi ve ayrı belge (v2.323)');
   check('belge ekleri paneli var', /id="letterSide"/.test(html) && /id="letterAnnexList"/.test(html));
   const letterBar = (html.match(/id="letterToolbarActions"[\s\S]*?<\/div>/) || [''])[0];
   const outDlgLetter = (html.match(/<dialog id="outputDialog"[\s\S]*?<\/dialog>/) || [''])[0];
-  check('üst yazıda tek çıktı düğmesi', /id="letterSettingsBtn"/.test(letterBar) && /id="letterOutputBtn"/.test(letterBar) && !/letterUdfBtn2/.test(letterBar));
+  check('üst yazıda ayrı çıktı düğmesi yok', /id="letterSettingsBtn"/.test(letterBar) && !/letterUdfBtn2/.test(letterBar) && !/letterOutputBtn/.test(letterBar));
+  check('çıktı düğmesi iki belgede ortak', /id="reportOutputBtn"/.test(html) && !/id="letterOutputBtn"/.test(html));
   check('üst yazı çıktıları ortak pencerede', /id="letterUdfBtn2"/.test(outDlgLetter) && /id="letterZipBtn2"/.test(outDlgLetter) && /id="letterPrintBtn2"/.test(outDlgLetter));
   check('üst yazı ayarları düğmesi', /id="letterSettingsBtn"/.test(html));
   check('rapor çıktı grubu kimlikli', /id="reportToolbarActions"/.test(html));
@@ -3128,7 +3129,7 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));
   check('sekme durumu saklanır', /akis\.reportSideTab/.test(app) && /function applyReportSideTab/.test(app));
   check('render sırasında sekme uygulanır', /applyReportSideTab\(reportSideTabPref\(\)\)/.test(app));
-  check('kâğıt 2 sütun (çekmece sütun değil)', /grid-template-columns: minmax\(232px, 300px\) minmax\(0, 1fr\);/.test(css));
+  check('kâğıt tek sütun (bölüm çekmecesi)', /grid-template-columns: minmax\(0, 1fr\);/.test(css));
   check('mod sütun değiştirmez', !/#reportWorkspace\[data-mode="edit"\]\s*\{[^}]*grid-template-columns/.test(css));
   check('düzenleyici çekmece (v2.368)', /#reportSectionEditor\.drawer/.test(css));
   check('sekme stili token kullanır', /\.rside-tab\.is-active \{[^}]*var\(--accent/.test(css));
@@ -3147,7 +3148,7 @@ console.log('\n[2ea] İskelet gezinme + dar ekranda katlanır iskelet (v2.366)')
   check('iskelet kaydırma mutlak', /function scrollSkeletonToKey\(key\)/.test(app));
   const nav = app.slice(app.indexOf('function scrollReportToKey'), app.indexOf('// ---- Rapor bölüm görünürlüğü'));
   check('gezinmede scrollIntoView yok', nav.length > 0 && !/scrollIntoView/.test(nav));
-  check('dar ekranda iskelet katlanır', /\.report-skeleton \{ display: none; \}/.test(css) && /#reportWorkspace\.outline-open \.report-skeleton \{/.test(css));
+  check('bölüm listesi her genişlikte çekmece', /#reportSectionsBox\.drawer \{[\s\S]{0,260}position: fixed/.test(css));
   check('Bölümler düğmesi HTML\'de', /id="reportOutlineBtn"/.test(html));
   check('düğme ≤900 görünür', /\.report-outline-btn \{ display: inline-flex; align-items: center; \}/.test(css));
   check('aç/kapa işleyicisi', /#reportOutlineBtn'\)\?\.addEventListener\('click'/.test(app));
@@ -3198,7 +3199,7 @@ console.log('\n[2ec] Sağ çekmece + stage bar kaldırıldı (v2.368)');
     'görünüm anahtarları Biçim sekmesinde',
     /id="reportViewBox"/.test(formatPanel) && /id="reportContinuousToggle"/.test(formatPanel) && /id="reportPageCount"/.test(formatPanel)
   );
-  check('grid 2 sütun', /grid-template-columns: minmax\(232px, 300px\) minmax\(0, 1fr\);/.test(css));
+  check('grid tek sütun', /grid-template-columns: minmax\(0, 1fr\);/.test(css));
   check(
     'çekmece sabit konum',
     /#reportSide\.drawer,[\s\S]{0,80}#reportSectionEditor\.drawer \{[\s\S]{0,260}position:\s*fixed/.test(css)

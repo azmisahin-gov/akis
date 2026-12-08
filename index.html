@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.680'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.681'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.680">
-  <link rel="stylesheet" href="assets/app.css?v=2.680">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.681">
+  <link rel="stylesheet" href="assets/app.css?v=2.681">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.680">
+  <link rel="stylesheet" href="assets/shell.css?v=2.681">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.680">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.681">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.680"></script>
+  <script type="module" src="assets/app.js?v=2.681"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -379,12 +379,14 @@
                 <span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span>
               </div>
             </div>
+          </div>
+          <div class="report-toolbar-right">
+            <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button></div>
             <div class="report-group" id="reportOutputGroup" role="group" aria-label="Çıktı">
               <span class="report-group-label">Çıktı</span>
               <div class="toolbar-actions report-group-items" id="reportToolbarActions"><button id="reportOutputBtn" class="button button-primary" title="Rapor çıktıları ve teslim: UDF, Word, belge seti, PDF" type="button">Çıktılar</button></div>
             </div>
           </div>
-          <div class="toolbar-actions" id="letterToolbarActions" hidden><button type="button" class="button button-light button-small" id="letterSettingsBtn" aria-label="Üst yazı bilgileri" title="Üst yazı bilgileri ve belge ekleri">⚙ Üst yazı</button><button type="button" class="button button-primary" id="letterOutputBtn" title="Üst yazı ve belge seti çıktıları">Çıktılar</button></div>
         </div>
         <div class="report-fullbar" id="reportFullbar" hidden>
           <button class="button button-light button-small" id="reportBackBtn" type="button">← Çalışmaya dön</button>
@@ -394,12 +396,13 @@
         </div>
         <div class="report-mode-note" id="reportModeNote" role="status" hidden>Kontrol paneli açıkken rapor yapısı kilitlidir. Düzenlemek için paneli kapatın.</div>
         <div class="report-workspace" id="reportWorkspace">
-          <aside class="report-skeleton" id="reportSectionsBox" aria-label="Rapor iskeleti">
-            <div class="rs-head"><b>Rapor iskeleti</b><small id="reportSkeletonCount"></small><button type="button" class="rs-collapse" id="reportSkeletonToggle" aria-label="İskeleti daralt" title="İskeleti daralt / genişlet" aria-expanded="true">‹</button></div>
+          <aside class="report-skeleton drawer" id="reportSectionsBox" role="dialog" aria-modal="true" aria-label="Rapor bölümleri" aria-hidden="true">
+            <div class="rs-head"><b>Rapor bölümleri</b><small id="reportSkeletonCount"></small><button type="button" class="rs-collapse drawer-close" id="reportSkeletonToggle" aria-label="Bölüm listesini kapat" title="Kapat (Esc)">×</button></div>
             <p class="rs-hint">Tüm parçalar tek listede. Bölümleri ↑↓ ile sıralayın; kapalı bölüm rapora girmez. Numaralar açık bölümlere göre yeniden verilir.</p>
             <div class="rs-tools"><input type="search" id="reportSectionSearch" class="rs-search" placeholder="Bölüm ara…" aria-label="Bölüm ara" autocomplete="off"><label class="rs-onlyopen" title="Yalnız rapora giren (açık) bölümleri göster"><input type="checkbox" id="reportOnlyOpen"> <span>Yalnız açık</span></label><label class="rs-onlyopen" title="Bölüm numaralandırma biçimi: 1, 2, 3… · A, B, C… · numarasız. Numarasız seçilirse başlıklara numara yazılmaz; istediğiniz numarayı bölüm metnine kendiniz yazabilirsiniz."><span>Numaralar</span><select id="reportNumberingToggle" aria-label="Bölüm numaralandırma biçimi"><option value="auto">1, 2, 3…</option><option value="letters">A, B, C…</option><option value="none">Numarasız</option></select></label></div>
             <div class="rsec-cats" id="reportSectionCats" role="group" aria-label="Bölüm kategorisi"><button type="button" class="rsec-cat" data-rsec-cat="all" aria-pressed="true">Tümü</button><button type="button" class="rsec-cat" data-rsec-cat="main" aria-pressed="false">Ana</button><button type="button" class="rsec-cat" data-rsec-cat="tech" aria-pressed="false">Teknik</button><button type="button" class="rsec-cat" data-rsec-cat="statement" aria-pressed="false">Beyan</button><button type="button" class="rsec-cat" data-rsec-cat="closing" aria-pressed="false">Kapanış</button></div>
             <div class="report-sections" id="reportSections"></div>
+            <div class="rs-footer" id="reportSectionsFooter"></div>
           </aside>
           
           <div class="report-stage">
