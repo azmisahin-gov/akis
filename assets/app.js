@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.688';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.688';
-import { HELP_HTML } from './help-content.js?v=2.688';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.688';
-import { COMMANDS, commandById } from './commands.js?v=2.688';
-import { createStorage } from './storage/index.js?v=2.688';
-import { createPlatform } from './platform/index.js?v=2.688';
-import { iconSvg } from './icons.js?v=2.688';
+} from './schema.js?v=2.689';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.689';
+import { HELP_HTML } from './help-content.js?v=2.689';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.689';
+import { COMMANDS, commandById } from './commands.js?v=2.689';
+import { createStorage } from './storage/index.js?v=2.689';
+import { createPlatform } from './platform/index.js?v=2.689';
+import { iconSvg } from './icons.js?v=2.689';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.688';
+const APP_VERSION = '2.689';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -311,6 +311,11 @@ async function detectDevice() {
 // UDF) previously repeated these strings, which let them drift apart. They now
 // read from here; only formatting (fonts, colours, XML/HTML shape) stays local.
 // Where the renderers disagreed, the 2-of-3 majority wording is kept.
+// v2.689 — Envanter girişi ve ağaç notu "Raporda kayıt adları" ayarına uyar.
+// Özgün ad seçiliyken "takma adla yazılır" cümlesi yanlış beyan olurdu.
+const RECORD_NAME_NOTE_ALIAS =
+  'Ses ve video dosyaları raporda takma adla (KAYIT-01…) yazılır; ses dışı dosyalar özgün adıyla kalır.';
+const RECORD_NAME_NOTE_ORIGINAL = 'Dosyalar raporda özgün adlarıyla yazılır.';
 const REPORT_TEXT = {
   synthetic: 'KURGUSAL TEST MATERYALİDİR · RESMÎ BELGE DEĞİLDİR',
   // RAPOR "OKUMA METNİ" (v2.202). Paragraf görünümüyle AYNI gruplama; rapora
@@ -355,13 +360,17 @@ const REPORT_TEXT = {
     'Zarf açma/sayım bilgisi ayrı zarf/ambalaj tutanağı bölümündedir.',
   inventoryTreeHeading: 'DİZİN VE DOSYA YAPISI',
   inventoryTreeNote:
-    'Ağaç, delil paketindeki kaynak dizin yapısını gösterir. Ses ve video dosyaları raporda takma adla (KAYIT-01…) yazılır; ses dışı dosyalar özgün adıyla kalır. Aynı adlı dosyalar ayrı envanter kayıtlarıdır ve #001 gibi benzersiz sıra numarasıyla ayırt edilir; ad benzerliği mükerrerlik kanıtı değildir, SHA-256 karşılaştırması ayrı bölümdedir. Tarihler dosya sisteminden okunur; kayıt zamanı değildir ve kopyalamayla değişebilir; saat dilimi ayrıca doğrulanmamıştır.',
+    'Ağaç, delil paketindeki kaynak dizin yapısını gösterir. ' +
+    RECORD_NAME_NOTE_ALIAS +
+    ' Aynı adlı dosyalar ayrı envanter kayıtlarıdır ve #001 gibi benzersiz sıra numarasıyla ayırt edilir; ad benzerliği mükerrerlik kanıtı değildir, SHA-256 karşılaştırması ayrı bölümdedir. Tarihler varsa dosya sisteminden okunur; kayıt zamanı değildir ve kopyalamayla değişebilir; saat dilimi ayrıca doğrulanmamıştır.',
   inventoryTreeLegend:
     'Açıklama: ■ dijital ortam (tür · model · dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · #001 envanter sıra no · [S] ses · [V] video · [R] resim · [D] diğer · Oluşturulma/Değiştirilme: dosya sisteminden okunan tarihler (kayıt zamanı değildir; kopyalamayla değişebilir).',
   inventoryTreeEmpty:
     'Dizin ağacı yok: kayıtlar delil paketi dışında (elle) eklendiği için kaynak dizin yapısı bulunmuyor.',
   fileInventoryIntro:
-    'İncelemeye sunulan dijital dosyaların özeti, dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Özet sayıları kaynak envanterindeki dosya listesinden hesaplanır; mükerrer dosya değerlendirmesi ayrı bölümde yapılır. Ses ve video dosyaları raporda takma adla yazılır; ses dışı dosyalar özgün adıyla kalır. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.',
+    'İncelemeye sunulan dijital dosyaların özeti, dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Özet sayıları kaynak envanterindeki dosya listesinden hesaplanır; mükerrer dosya değerlendirmesi ayrı bölümde yapılır. ' +
+    RECORD_NAME_NOTE_ALIAS +
+    ' Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   chronologyHeading: 'DELİL ZİNCİRİ KRONOLOJİSİ',
   chronologyIntro:
@@ -421,12 +430,12 @@ const REPORT_TEXT = {
   scopeImageNoteVisualSuffix:
     ' Bazı resimler yalnızca bağlam amacıyla gösterilmiştir; görsel içerik incelemesi yapılmamıştır.',
   visualContextIntro:
-    'Bu bölüm, inceleme konusu ses kayıtlarının alındığı ortamın bağlamını göstermek amacıyla, video içeriği bulunan kayıtlardan alınan temsilî kareleri içerir. Kareler; kaynak dosya adı, kaynak dosyanın SHA-256 özeti, kare zamanı, kare alma yöntemi ve karenin SHA-256 özetiyle birlikte verilmiştir. Bu kareler üzerinden kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmamıştır; görüntü içeriği 56.12 kapsamında teknik incelemeye tabi tutulmamıştır.',
+    'Bu bölüm, inceleme konusu ses kayıtlarının alındığı ortamın bağlamını göstermek amacıyla, video içeriği bulunan kayıtlardan alınan temsilî kareleri içerir. Kareler; kaynak dosya adı, kare zamanı, kare alma yöntemi ve SHA-256 özetleriyle birlikte verilmiştir. Bu kareler üzerinden kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmamıştır; görüntü içeriği 56.12 kapsamında teknik incelemeye tabi tutulmamıştır.',
   visualContextNote:
     'Görseller yalnızca bağlam içindir; delil değerlendirmesi değildir. Orijinal video/resim/belge dosyaları değiştirilmemiştir. Rapor dosyasını küçük tutmak için görsellerin belge kopyası en çok 1600 piksel ve JPEG olarak küçültülebilir; asıl dosya delil paketinde korunur.',
   visualContextGeneral: 'Genel',
   visualContextGeneralNote:
-    'Bu görseller belirli bir ses kaydına bağlanmamıştır; dosya bağlamı için eklenmiştir. Kaynak, zaman ve SHA-256 bilgileri her görselin altındadır.',
+    'Bu görseller belirli bir ses kaydına bağlanmamıştır; dosya bağlamı için eklenmiştir.',
   visualContextSourceLabel: 'Kaynak',
   visualContextTimeLabel: 'Zaman',
   visualContextPageLabel: 'Sayfa',
@@ -17527,7 +17536,7 @@ function duplicateReportModel(c) {
   const groupCount = list.length;
   const extraCopies = rows.length - groupCount;
   const summary = rows.length
-    ? `${groupCount} mükerrer grup · ${extraCopies} ek kopya dosya · ${contents.size} tekil içerik` +
+    ? `İnceleme sırasında tespit edilen ${groupCount} mükerrer grup · ${extraCopies} ek kopya dosya · ${contents.size} tekil içerik` +
       (noHash.length ? ` · ${noHash.length} dosyada SHA-256 yok` : '') +
       '.'
     : '';
@@ -19750,6 +19759,14 @@ function restoreAppDocumentTitle() {
 // yalnız paket manifestinde (`packageCaseEntry`) tutulur.
 function reportRecordAliases(c) {
   return !(c && c.report && c.report.anonRecords === false);
+}
+// v2.689 — Envanter metinleri "Raporda kayıt adları" ayarına uyar; tek kaynak
+// REPORT_TEXT. Özgün ad modunda rapor "takma adla yazılır" demez.
+function recordNameNote(c) {
+  return reportRecordAliases(c) ? RECORD_NAME_NOTE_ALIAS : RECORD_NAME_NOTE_ORIGINAL;
+}
+function withRecordNameNote(text, c) {
+  return String(text).replace(RECORD_NAME_NOTE_ALIAS, recordNameNote(c));
 }
 function reportRecordMap(c) {
   const map = new Map();
@@ -24378,7 +24395,7 @@ function recordTableCols(c, b) {
 }
 // v2.560 — ENVANTER PARÇALARI: sıra + alt başlık + parça bazlı sütunlar.
 function fileInventoryPartHtml(c, key) {
-  if (key === 'intro') return `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>`;
+  if (key === 'intro') return `<p>${esc(withRecordNameNote(REPORT_TEXT.fileInventoryIntro, c))}</p>`;
   if (key === 'summary') {
     const sum = inventorySummaryModel(c);
     if (!sum) return '';
@@ -24401,7 +24418,7 @@ function fileInventoryPartHtml(c, key) {
   if (key === 'tree') {
     const lines = caseInventoryTreeLines(c);
     return lines.length
-      ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(lines.join('\n'))}</pre><p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeNote)}</p>`
+      ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.inventoryTreeHeading)}</b></p><pre class="paper-tree">${esc(lines.join('\n'))}</pre><p class="paper-muted">${esc(withRecordNameNote(REPORT_TEXT.inventoryTreeNote, c))}</p>`
       : `<p class="paper-muted">${esc(REPORT_TEXT.inventoryTreeEmpty)}</p>`;
   }
   if (key === 'unexamined') {
@@ -24460,7 +24477,7 @@ function fileInventoryHtml(c, heading) {
   return `<div class="paper-section"><h3>${esc(heading)}</h3>${out.join('')}</div>`;
 }
 function fileInventoryPartXml(c, key) {
-  if (key === 'intro') return wP(REPORT_TEXT.fileInventoryIntro, { keep: true });
+  if (key === 'intro') return wP(withRecordNameNote(REPORT_TEXT.fileInventoryIntro, c), { keep: true });
   if (key === 'summary') {
     const sum = inventorySummaryModel(c);
     if (!sum) return '';
@@ -24487,7 +24504,7 @@ function fileInventoryPartXml(c, key) {
     return lines.length
       ? wP(REPORT_TEXT.inventoryTreeHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
           lines.map((line) => wP(line, { size: 16, keepLines: true, font: 'Courier New' })).join('') +
-          wP(REPORT_TEXT.inventoryTreeNote, { color: '74869A', size: 17, italic: true, keepLines: true })
+          wP(withRecordNameNote(REPORT_TEXT.inventoryTreeNote, c), { color: '74869A', size: 17, italic: true, keepLines: true })
       : wP(REPORT_TEXT.inventoryTreeEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
   }
   if (key === 'unexamined') {
@@ -24550,7 +24567,7 @@ function fileInventoryXml(c, heading) {
 function fileInventoryPartUdf(c, key, el, H) {
   const { paragraph, table } = H;
   if (key === 'intro') {
-    el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+    el.push(paragraph(withRecordNameNote(REPORT_TEXT.fileInventoryIntro, c), { size: 10 }));
     return;
   }
   if (key === 'summary') {
@@ -24577,7 +24594,7 @@ function fileInventoryPartUdf(c, key, el, H) {
     if (lines.length) {
       el.push(paragraph(REPORT_TEXT.inventoryTreeHeading, { size: 9, bold: true, after: 3 }));
       for (const line of lines) el.push(paragraph(line, { size: 8, after: 1, font: 'Courier New' }));
-      el.push(paragraph(REPORT_TEXT.inventoryTreeNote, { size: 9, italic: true, color: 'muted', after: 7 }));
+      el.push(paragraph(withRecordNameNote(REPORT_TEXT.inventoryTreeNote, c), { size: 9, italic: true, color: 'muted', after: 7 }));
     } else {
       el.push(paragraph(REPORT_TEXT.inventoryTreeEmpty, { size: 9, italic: true, color: 'muted', after: 7 }));
     }
@@ -25029,13 +25046,12 @@ function methodDefaultParagraphs(c) {
     paras[3] +=
       ' Aynı anda konuşulan aralıklarda iki konuşmacının bölümleri bilerek çakışabilir; bu, sınır hatası değil, birlikte duyulan konuşmanın gösterimidir.';
   const dup = duplicateReportModel(c);
-  const groups = dup.groups.length;
-  const copies = dup.rows.length - groups;
+  const copies = dup.rows.length - dup.groups.length;
   if (copies > 0) {
     paras.splice(
       3,
       0,
-      `Mükerrer kayıtlar: Aynı dijital özet değerini (SHA-256) taşıyan ${copies} dosya, ${groups} grupta toplanmıştır. Aynı içerik ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Hangi dosyanın birincil olduğu ve eşleşme dayanağı dosya envanterindeki mükerrer dosya tespiti bölümünde gösterilmiştir.`
+      `Mükerrer kayıtlar: Aynı dijital özet değerini (SHA-256) taşıyan dosyalar inceleme sırasında tespit edilmiştir. Aynı içerik ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Hangi dosyanın birincil olduğu ve eşleşme dayanağı, dosya envanterindeki mükerrer dosya tespiti bölümünde gösterilmiştir.`
     );
   }
   return paras;
@@ -25220,7 +25236,7 @@ function conclusionDraftText(c) {
   const dupCopies = dup.rows.length - dupGroups;
   if (dupCopies > 0)
     bits.push(
-      `Aynı dijital özet değerini (SHA-256) taşıyan ${dupCopies} dosya tek kayıt olarak değerlendirilmiş; aynı içerik iki kez sayılmamıştır.`
+      `Aynı dijital özet değerini (SHA-256) taşıyan ${dupCopies} ek kopya dosya tespit edilmiş; bunlar birincil kayıtlarıyla birlikte değerlendirilmiş ve aynı içerik iki kez sayılmamıştır.`
     );
   if (f.timeKinds && f.timeKinds.simultaneous)
     bits.push(
@@ -36601,6 +36617,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.689': {
+    title: 'Rapor metinleri: envanter ad kuralı ve mükerrer anlatımı',
+    body:
+      'Dosya teknik envanteri metni artık dosyanın ad ayarına uyar: “Raporda kayıt adları” KAYIT-01… iken metin “takma adla yazılır” der; “Özgün dosya adı” seçiliyken “Dosyalar raporda özgün adlarıyla yazılır” yazar. Dizin ağacı notunda “Tarihler varsa dosya sisteminden okunur” denir. Mükerrer dosya bölümünün özeti “İnceleme sırasında tespit edilen …” biçiminde başlar. Yöntemdeki mükerrer paragrafındaki sayı tekrarı kaldırıldı; sayılar mükerrer bölümünde kalır. Gerekçeli sonuç, aynı dijital özeti taşıyan dosyaları “ek kopya” olarak ve birincil kayıtlarıyla birlikte değerlendirildiğini yazar. Görsel bağlam girişi kısaldı. Veri, bölüm sırası ve üç çıktı eşitliği değişmedi.'
+  },
   '2.688': {
     title: 'Envanter özeti aç/kapat, mükerrer tablosu düzeldi',
     body:

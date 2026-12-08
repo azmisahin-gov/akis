@@ -3229,7 +3229,7 @@ console.log('\n[2el] Rapor sayfa akışı: İÇİNDEKİLER + başlık/giriş/tab
   const css = read('assets/reading-layer.css');
   // KULLANICI BULGUSU (DOCX): İÇİNDEKİLER özetle birleşip 3 madde sonraki
   // sayfaya taşıyordu; başlık+giriş bir sayfada, tablo sonrakinde kalıyordu.
-  check('DOCX: envanter girişi tabloyla kalır (keep)', /wP\(REPORT_TEXT\.fileInventoryIntro, \{ keep: true \}\)/.test(app));
+  check('DOCX: envanter girişi tabloyla kalır (keep)', /wP\(withRecordNameNote\(REPORT_TEXT\.fileInventoryIntro, c\), \{ keep: true \}\)/.test(app));
   check('DOCX: edinme girişi tabloyla kalır (keep)', /wP\(REPORT_TEXT\.acqIntro, \{ keep: true \}\)/.test(app));
   check('yazdırmada giriş+tablo birlikte', /\.report-paper \.paper-section > p:first-of-type \{ break-after: avoid;/.test(css));
   // Okuma metni kontrol durumu (v2.383): onaysız metin çıplak görünmez.

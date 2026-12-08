@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.688.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.689.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.689 — Rapor metinleri: envanter ad kuralı, mükerrer ve görsel bağlam
+
+**KULLANICI NE GÖRECEK:**
+- **Dosya teknik envanteri metni artık dosyanın ad ayarına uyar.** “Raporda kayıt adları” **KAYIT-01…** iken metin “takma adla yazılır” der; **“Özgün dosya adı”** seçiliyken “Dosyalar raporda özgün adlarıyla yazılır” yazar. Böylece açıklama, tabloda görünen adla çelişmez.
+- **Dizin ağacı notu:** “Tarihler **varsa** dosya sisteminden okunur” oldu; tarih yokken “okunur” denmez.
+- **Mükerrer dosya bölümü özeti** “İnceleme sırasında tespit edilen 2 mükerrer grup · 3 ek kopya dosya · 15 tekil içerik” biçiminde başlar.
+- **Yöntemdeki mükerrer paragrafı sadeleşti:** sayı ve grup dağılımı tekrarı kaldırıldı; yalnız tespit, birincil kayıt ve bölüme atıf yazar. Sayılar mükerrer bölümünde kalır.
+- **Gerekçeli sonuç:** “Aynı dijital özet değerini (SHA-256) taşıyan N ek kopya dosya tespit edilmiş; bunlar birincil kayıtlarıyla birlikte değerlendirilmiş…” denir. Birden çok grupta “tek kayıt” denmez.
+- **Görsel bağlam girişi kısaldı:** kareler kaynak dosya adı, kare zamanı, kare alma yöntemi ve SHA-256 özetleriyle birlikte verilir; “Genel” görseller notundaki gereksiz alt bilgi cümlesi kaldırıldı.
+- Veri, bölüm sırası, hesaplar ve üç çıktı (HTML/DOCX/UDF) eşitliği değişmedi.
 
 ## v2.688 — Envanter özeti aç/kapat, mükerrer tablosu düzeldi
 

@@ -204,7 +204,7 @@ const EXPOSE = [
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
-  'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'aliasPitchText', 'neutralDocumentTitle',
+  'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   // v2.356 — çalışma notları
@@ -9091,6 +9091,23 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ağaç tarih alanı gerçek adıyla', /Oluşturulma:/.test(tree) || /Değiştirilme:/.test(tree), true);
   eq('ağaç notu ad benzerliğini mükerrerlik saymaz', /ad benzerliği mükerrerlik kanıtı değildir/i.test(T.REPORT_TEXT.inventoryTreeNote), true);
   eq('ağaç notu takma adı açıklar', /takma adla/.test(T.REPORT_TEXT.inventoryTreeNote), true);
+}
+
+// [196c2] v2.689 — Envanter metinleri "Raporda kayıt adları" ayarına uyar.
+{
+  console.log('\n[196c2] Envanter ad kuralı metni (v2.689)');
+  const aliasCase = { id: 'name689a' };
+  const originalCase = { id: 'name689b', report: { anonRecords: false } };
+  const introAlias = T.withRecordNameNote(T.REPORT_TEXT.fileInventoryIntro, aliasCase);
+  const introOriginal = T.withRecordNameNote(T.REPORT_TEXT.fileInventoryIntro, originalCase);
+  const treeOriginal = T.withRecordNameNote(T.REPORT_TEXT.inventoryTreeNote, originalCase);
+  eq('envanter girişi varsayılan takma ad der', /takma adla/.test(introAlias), true);
+  eq('envanter girişi özgün ad modunda takma ad demez', /takma ad/.test(introOriginal), false);
+  eq('envanter girişi özgün ad modunda özgün ad der', /özgün adlarıyla yazılır/.test(introOriginal), true);
+  eq('ağaç notu özgün ad modunda takma ad demez', /takma ad/.test(treeOriginal), false);
+  eq('ağaç notu özgün ad modunda özgün ad der', /özgün adlarıyla yazılır/.test(treeOriginal), true);
+  eq('ağaç notu tarihi koşullu yazar', /Tarihler varsa dosya sisteminden okunur/.test(T.REPORT_TEXT.inventoryTreeNote), true);
+  eq('varsayılan giriş metni değişmez', introAlias, T.REPORT_TEXT.fileInventoryIntro);
 }
 
 // [196d] v2.467 — Kalem ↔ dijital ortam bağı: hazırlık ve iş akışı uyarısı.
