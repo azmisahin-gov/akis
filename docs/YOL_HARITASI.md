@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.689.**
+yazılır. **Güncel sürüm: v2.690.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.690 Rapor editörde düzenlenebilir** (2026-12-08):
+> Rapor ekranına **Editörde düzenle** düğmesi eklendi. Düğme, üretilen UDF'yi (asıl çıktı değişmeden) UDF-JS düzenleyicisine aktarır; UYAP öncesi son rötuş içindir. Taşıma tarayıcı içinde kalır: aynı kaynakta `localStorage` (`?importFile=`), farklı kaynakta URL parçası (`#udffile=`); ağ isteği yok. Belge büyükse veya açılır pencere engellenirse UDF indirilir ve neden bildirilir. Resmî belge için UDF indirme ve UYAP doğrulaması zorunlu kalır.
 > **v2.689 Rapor metinleri** (2026-12-08):
 > Envanter girişi ve ağaç notu “Raporda kayıt adları” ayarına uyar (özgün ad modunda “takma ad” demez); tarih cümlesi “varsa” ile koşullu; mükerrer özetine “İnceleme sırasında tespit edilen” eklendi; yöntemdeki mükerrer paragrafındaki sayı tekrarı kaldırıldı; gerekçeli sonuç “ek kopya” sayısını doğru yazar; görsel bağlam girişi kısaldı.
 
