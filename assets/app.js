@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.685';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.685';
-import { HELP_HTML } from './help-content.js?v=2.685';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.685';
-import { COMMANDS, commandById } from './commands.js?v=2.685';
-import { createStorage } from './storage/index.js?v=2.685';
-import { createPlatform } from './platform/index.js?v=2.685';
-import { iconSvg } from './icons.js?v=2.685';
+} from './schema.js?v=2.686';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.686';
+import { HELP_HTML } from './help-content.js?v=2.686';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.686';
+import { COMMANDS, commandById } from './commands.js?v=2.686';
+import { createStorage } from './storage/index.js?v=2.686';
+import { createPlatform } from './platform/index.js?v=2.686';
+import { iconSvg } from './icons.js?v=2.686';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.685';
+const APP_VERSION = '2.686';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -486,10 +486,16 @@ const REPORT_TEXT = {
     'DEĞİŞTİRİLME TARİHİ',
     'SHA-256'
   ],
-  duplicatesHeading: 'MÜKERRER / AYNI SHA-256 KAYITLARI',
-  duplicatesHeaders: ['GRUP', 'DOSYA', 'SHA-256', 'DAYANAK'],
+  duplicatesHeading: 'MÜKERRER DOSYA TESPİTİ VE SHA-256 KARŞILAŞTIRMASI',
+  duplicatesHeaders: ['ROL', 'DOSYA', 'SHA-256', 'DAYANAK'],
+  // v2.686 — Teknik açıklama üç paragraf: tespit, yöntem, sınır.
+  duplicatesTechnical: [
+    'Aynı mükerrer grup içerisinde bulunan dosyaların SHA-256 özet değerlerinin eşit olması, dosyaların bayt düzeyinde birebir aynı olduğunu gösterir.',
+    'Her mükerrer grup içerisinde bir dosya birincil kayıt olarak esas alınmış, aynı içeriğe sahip diğer dosyalar ek kopya olarak sınıflandırılmıştır. Ek kopyalar bağımsız içerikler olarak yeniden analiz edilmemiş; kaynak dosya adları ve varsa kendi kayıtları korunmuştur. Kendi deşifre bölümleri bulunan ek kopyaların kayıtları dosyaya bağlı kalır, ancak aynı içerik rapora ikinci kez yazılmaz.',
+    'Farklı SHA-256 değerine sahip dosyalar için otomatik içerik benzerliği veya eşdeğerliği sonucu çıkarılmamıştır. Hash değerlerinin farklı olması, dosyaların içerik bakımından tamamen farklı olduğunu tek başına göstermez.'
+  ],
   duplicatesNote:
-    'Aynı SHA-256 değeri dosyaların bayt düzeyinde birebir aynı olduğunu gösterir; konuşma içeriği benzerliği iddiası değildir. Farklı SHA-256 değerleri için otomatik benzerlik tespiti yapılmaz; böyle bir değerlendirme ancak uzman dinlemesiyle ve yöntemi yazılarak yapılabilir.',
+    'Bu bölüm yalnızca dosyaların bayt düzeyinde aynı olduğunu gösteren teknik tespittir; delillerin teslim alınma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz. Bu bilgiler ilgili bölümlerde ayrıca gösterilmiştir.',
   speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
@@ -16619,7 +16625,7 @@ function applyDuplicateCleanup(c) {
  *  Listede ve rapor durumunda aynı sayı görünsün diye tek kaynak. */
 function duplicateNoticeModel(c) {
   const model = duplicateReportModel(c);
-  const extras = model.rows.filter((r) => r[3] !== 'Birincil kayıt');
+  const extras = model.rows.filter((r) => r[0] !== 'Birincil kayıt');
   const matNames = new Set(((c && c.materials) || []).map((m) => String((m && (m.name || m.fileName)) || '').trim()).filter(Boolean));
   let sameSkipped = 0;
   for (const m of (c && c.materials) || []) {
@@ -17457,24 +17463,53 @@ function duplicateReportModel(c) {
     return 'Aynı SHA-256; yeni kayıt açılmadı';
   };
   const rows = [];
+  const groupsOut = [];
   list.forEach((g, gi) => {
     const tag = `G${gi + 1}`;
+    const title = `${tag} – Mükerrer Grup ${gi + 1}`;
     const primary = primaryOf(g.items);
     const rest = g.items
       .filter((m) => m !== primary)
       .sort((a, b) => (Number(a.aliasSeq) || 0) - (Number(b.aliasSeq) || 0));
-    for (const m of [primary, ...rest]) {
-      const isPrimary = m === primary;
-      const own = !isPrimary && (((m.segments || []).length > 0) || ((m.speakers || []).length > 0));
-      rows.push([
-        tag,
-        reportRecordName(c, m),
-        g.hash,
-        isPrimary ? 'Birincil kayıt' : `Birebir aynı dosya (SHA-256)${own ? ' · kendi bölümleri var' : ''}`
-      ]);
+    const entries = [
+      {
+        role: 'Birincil kayıt',
+        name: reportRecordName(c, primary),
+        sha256: g.hash,
+        basis: 'Esas alınan',
+        primary: true
+      }
+    ];
+    let copyNo = 0;
+    for (const m of rest) {
+      copyNo += 1;
+      const own = ((m.segments || []).length > 0) || ((m.speakers || []).length > 0);
+      entries.push({
+        role: `Ek kopya ${copyNo}`,
+        name: reportRecordName(c, m),
+        sha256: g.hash,
+        basis: `Birebir aynı${own ? ' · kendi bölümleri var (rapora tekrarlanmaz)' : ' · ayrı bölümü yok'}`
+      });
     }
     g.skipped.forEach((d, i) => {
-      rows.push([tag, dupLabel(d.name, primary, i + 1, g.skipped.length), d.sha256, basisForSkipped(d.source)]);
+      copyNo += 1;
+      entries.push({
+        role: `Ek kopya ${copyNo}`,
+        name: dupLabel(d.name, primary, i + 1, g.skipped.length),
+        sha256: d.sha256,
+        basis: basisForSkipped(d.source)
+      });
+    });
+    const tableRows = entries.map((e) => [e.role, e.name, e.sha256, e.basis]);
+    rows.push(...tableRows);
+    groupsOut.push({
+      tag,
+      title,
+      hash: g.hash,
+      primary: entries[0],
+      copies: entries.slice(1),
+      rows: tableRows,
+      count: entries.length
     });
   });
   const contents = new Set();
@@ -17482,9 +17517,10 @@ function duplicateReportModel(c) {
     const h = normalizeSha256(m && m.sha256);
     if (isSha256Hex(h)) contents.add(h);
   }
-  const dupFiles = rows.length - list.length;
+  const groupCount = list.length;
+  const extraCopies = rows.length - groupCount;
   const summary = rows.length
-    ? `${list.length} mükerrer grup · ${dupFiles} mükerrer dosya · ${contents.size} farklı içerik` +
+    ? `${groupCount} mükerrer grup · ${extraCopies} ek kopya dosya · ${contents.size} tekil içerik` +
       (noHash.length ? ` · ${noHash.length} dosyada SHA-256 yok` : '') +
       '.'
     : '';
@@ -17492,10 +17528,11 @@ function duplicateReportModel(c) {
     heading: REPORT_TEXT.duplicatesHeading,
     headers: REPORT_TEXT.duplicatesHeaders,
     rows,
-    widths: [8, 30, 46, 16],
-    groups: list,
+    widths: [16, 28, 40, 16],
+    groups: groupsOut,
     summary,
     noHashCount: noHash.length,
+    technical: REPORT_TEXT.duplicatesTechnical.slice(),
     note: REPORT_TEXT.duplicatesNote
   };
 }
@@ -24321,11 +24358,26 @@ function fileInventoryPartHtml(c, key) {
   if (key === 'duplicates') {
     const dup = duplicateReportModel(c);
     if (!dup.rows.length) return '';
-    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
+    const groupHtml = dup.groups
+      .map((g) => {
+        const t = reportTableColumns(c, 'duplicates', dup.headers, g.rows, dup.widths);
+        return (
+          `<h4>${esc(g.title)}</h4>` +
+          (t.empty
+            ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+            : paperTable(t, {
+                cls: 'paper-table dup-table',
+                cellClass: (i) => (t.keys[i] === 'sha256' ? 'dup-sha' : t.keys[i] === 'role' ? 'dup-role' : '')
+              }))
+        );
+      })
+      .join('');
     return (
       `<p class="paper-muted"><b>${esc(dup.heading)}</b></p>` +
       (dup.summary ? `<p class="paper-muted">${esc(dup.summary)}</p>` : '') +
-      (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t)) +
+      groupHtml +
+      `<p class="paper-muted"><b>Teknik açıklama</b></p>` +
+      dup.technical.map((p) => `<p class="paper-muted">${esc(p)}</p>`).join('') +
       `<p class="paper-muted">${esc(dup.note)}</p>`
     );
   }
@@ -24385,13 +24437,23 @@ function fileInventoryPartXml(c, key) {
   if (key === 'duplicates') {
     const dup = duplicateReportModel(c);
     if (!dup.rows.length) return '';
-    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
+    const groupXml = dup.groups
+      .map((g) => {
+        const t = reportTableColumns(c, 'duplicates', dup.headers, g.rows, dup.widths);
+        return (
+          wP(g.title, { bold: true, color: '385873', size: 17, before: 60, keep: true }) +
+          (t.empty
+            ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+            : wTable([t.headers, ...t.rows], { header: true, widths: t.widths }))
+        );
+      })
+      .join('');
     return (
       wP(dup.heading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
       (dup.summary ? wP(dup.summary, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
-      (t.empty
-        ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
-        : wTable([t.headers, ...t.rows], { header: true, widths: t.widths })) +
+      groupXml +
+      wP('Teknik açıklama', { bold: true, color: '385873', size: 17, before: 60, keep: true }) +
+      dup.technical.map((p) => wP(p, { color: '74869A', size: 17, italic: true, keepLines: true })).join('') +
       wP(dup.note, { color: '74869A', size: 17, italic: true, keepLines: true })
     );
   }
@@ -24457,11 +24519,16 @@ function fileInventoryPartUdf(c, key, el, H) {
   if (key === 'duplicates') {
     const dup = duplicateReportModel(c);
     if (!dup.rows.length) return;
-    const t = reportTableColumns(c, 'duplicates', dup.headers, dup.rows, dup.widths);
     el.push(paragraph(dup.heading, { size: 9, bold: true, color: 'mid', before: 5, after: 3 }));
     if (dup.summary) el.push(paragraph(dup.summary, { size: 9, italic: true, color: 'muted', after: 3 }));
-    if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
-    else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    for (const g of dup.groups) {
+      const t = reportTableColumns(c, 'duplicates', dup.headers, g.rows, dup.widths);
+      el.push(paragraph(g.title, { size: 9, bold: true, color: 'mid', before: 4, after: 2 }));
+      if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 3 }));
+      else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
+    }
+    el.push(paragraph('Teknik açıklama', { size: 9, bold: true, color: 'mid', before: 4, after: 2 }));
+    for (const p of dup.technical) el.push(paragraph(p, { size: 9, italic: true, color: 'muted', after: 3 }));
     el.push(paragraph(dup.note, { size: 9, italic: true, color: 'muted', after: 7 }));
   }
   if (key === 'notes')
@@ -24884,13 +24951,13 @@ function methodDefaultParagraphs(c) {
     paras[3] +=
       ' Aynı anda konuşulan aralıklarda iki konuşmacının bölümleri bilerek çakışabilir; bu, sınır hatası değil, birlikte duyulan konuşmanın gösterimidir.';
   const dup = duplicateReportModel(c);
-  const groups = new Set(dup.rows.map((r) => r[0])).size;
+  const groups = dup.groups.length;
   const copies = dup.rows.length - groups;
   if (copies > 0) {
     paras.splice(
       3,
       0,
-      `Mükerrer kayıtlar: Aynı dijital özet değerini (SHA-256) taşıyan ${copies} dosya, ${groups} grupta toplanmıştır. Aynı içerik ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Hangi dosyanın birincil olduğu ve eşleşme dayanağı dosya envanterindeki mükerrer kayıtlar tablosunda gösterilmiştir.`
+      `Mükerrer kayıtlar: Aynı dijital özet değerini (SHA-256) taşıyan ${copies} dosya, ${groups} grupta toplanmıştır. Aynı içerik ikinci kez incelenmemiş; her grup için birincil kayıt esas alınmıştır. Hangi dosyanın birincil olduğu ve eşleşme dayanağı dosya envanterindeki mükerrer dosya tespiti bölümünde gösterilmiştir.`
     );
   }
   return paras;
@@ -25071,7 +25138,7 @@ function conclusionDraftText(c) {
     );
   // Mükerrer kayıt YALNIZ varsa ve sayıyla yazılır.
   const dup = duplicateReportModel(c);
-  const dupGroups = new Set(dup.rows.map((r) => r[0])).size;
+  const dupGroups = dup.groups.length;
   const dupCopies = dup.rows.length - dupGroups;
   if (dupCopies > 0)
     bits.push(
@@ -36456,6 +36523,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.686': {
+    title: 'Mükerrer dosya tespiti grup bazlı ve gerekçeli',
+    body:
+      'Mükerrer dosya bölümü artık tek büyük tablo değil, grup bazlıdır: her grup kendi başlığı (“G1 – Mükerrer Grup 1”) ve tablosuyla gösterilir. Sütunlar ROL · DOSYA · SHA-256 · DAYANAK oldu; birincil kayıt “Esas alınan”, ek kopyalar “Birebir aynı” dayanağıyla ayrılır. Üstte gerçek dosya listesinden otomatik hesaplanan “N mükerrer grup · M ek kopya dosya · K tekil içerik” özeti vardır; SHA-256’sı olmayan dosya ayrıca söylenir. Bölüm sonunda üç paragraflık teknik açıklama ve delil zinciri sınırı yazılır: aynı SHA-256 bayt düzeyinde aynılık demektir; farklı SHA-256 tek başına “tamamen farklı içerik” demek değildir; bu bölüm teslim alma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz. SHA-256 tam ve kopyalanabilir. Mükerrer dosyalar silinmez; kendi bölümleri olan ek kopyaların kayıtları dosyaya bağlı kalır, aynı içerik rapora ikinci kez yazılmaz.'
+  },
   '2.685': {
     title: 'Zaman çakışması rapor çıktısını kilitler',
     body:

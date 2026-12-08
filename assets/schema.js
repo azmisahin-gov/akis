@@ -973,7 +973,7 @@ export const REPORT_COLUMN_TABLES = {
   diskSummary: ['medium', 'file', 'audio', 'size', 'record'],
   unexamined: ['file', 'type', 'status', 'reason'],
   // v2.570 — Mükerrer tablosu ayrı parça; sütunları seçilebilir.
-  duplicates: ['group', 'name', 'sha256', 'basis']
+  duplicates: ['role', 'name', 'sha256', 'basis']
 };
 // v2.557 — Bölüm → tablo eşlemesi: sağ liste ağacında o bölümün sütun çipleri
 // gösterilir. Yalnız gösterim; veri ve rapor metni değişmez.
@@ -1116,7 +1116,7 @@ export const REPORT_COLUMN_LABELS = {
   integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
   diskSummary: { medium: 'ORTAM', file: 'DOSYA', audio: 'SES', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
   unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' },
-  duplicates: { group: 'GRUP', name: 'DOSYA', sha256: 'SHA-256', basis: 'DAYANAK' }
+  duplicates: { role: 'ROL', name: 'DOSYA', sha256: 'SHA-256', basis: 'DAYANAK' }
 };
 // Kanıt tablosunda ZORUNLU sütunlar: gizlenemez (adli kayıt bütünlüğü).
 export const REPORT_COLUMN_LOCKED = { segments: ['time', 'text'], duplicates: ['sha256'] };
@@ -1140,7 +1140,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   integrity: 'Bütünlük tablosu',
   diskSummary: 'Dijital ortam özeti',
   unexamined: 'Kapsam dışı dosyalar tablosu',
-  duplicates: 'Mükerrer kayıtlar tablosu'
+  duplicates: 'Mükerrer dosya tespiti tablosu'
 };
 // v2.393 — SÜTUN GENİŞLİĞİ TEK MODEL. Ağırlıklar göreli sayılardır; her çıktı
 // bunları kendi birimine eşler (HTML yüzde, DOCX twip, UDF columnSpans).
@@ -1164,7 +1164,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
   fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
   integrity: { name: 14, sha256: 30, verify: 11, log: 13 },
-  duplicates: { group: 8, name: 30, sha256: 46, basis: 16 }
+  duplicates: { role: 16, name: 28, sha256: 40, basis: 16 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
 export function reportColumnWeights(table, keys) {
@@ -1328,6 +1328,12 @@ export function normalizeReportColumns(src) {
     if (table === 'segments' && typeof s.speaker === 'boolean') {
       s = { ...s, speakerCode: s.speaker, speakerLabel: s.speaker };
       delete s.speaker;
+    }
+    // v2.686 — Mükerrer tablosunda eski `group` sütunu artık `role`dur.
+    // Kullanıcının kapattığı sütun sessizce geri açılmasın.
+    if (table === 'duplicates' && typeof s.group === 'boolean') {
+      s = { ...s, role: s.group };
+      delete s.group;
     }
     out[table] = {};
     for (const key of REPORT_COLUMN_TABLES[table])
@@ -2007,7 +2013,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'tree', label: 'Dizin ve dosya ağacı', table: 'tree' },
     { key: 'unexamined', label: 'Kapsam dışı dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
-    { key: 'duplicates', label: 'Mükerrer kayıtlar', table: 'duplicates' },
+    { key: 'duplicates', label: 'Mükerrer dosya tespiti', table: 'duplicates' },
     { key: 'notes', label: 'Notlar' }
   ],
   // v2.561 — Bütünlük ve Seviye: giriş / tablo / notlar.

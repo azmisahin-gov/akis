@@ -322,11 +322,15 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   console.log('\n[Senaryo 1d] mükerrer kayıt');
   checkShared('mükerrer başlığı', REPORT_TEXT.duplicatesHeading, H, U, D);
-  checkShared('mükerrer dayanağı', 'Birebir aynı dosya (SHA-256)', H, U, D);
+  checkShared('mükerrer grup başlığı', 'G1 – Mükerrer Grup 1', H, U, D);
+  checkShared('mükerrer dayanağı', 'Birebir aynı · kendi bölümleri var (rapora tekrarlanmaz)', H, U, D);
   checkShared('mükerrer birincil kaydı', 'KAYIT-01', H, U, D);
-  checkShared('mükerrer grup sütunu', 'GRUP', H, U, D);
-  checkShared('mükerrer birincil dayanağı', 'Birincil kayıt', H, U, D);
-  checkShared('mükerrer özeti', '1 mükerrer grup · 1 mükerrer dosya · 1 farklı içerik', H, U, D);
+  checkShared('mükerrer rol sütunu', 'ROL', H, U, D);
+  checkShared('mükerrer birincil rolü', 'Birincil kayıt', H, U, D);
+  checkShared('mükerrer ek kopya rolü', 'Ek kopya 1', H, U, D);
+  checkShared('mükerrer özeti', '1 mükerrer grup · 1 ek kopya dosya · 1 tekil içerik', H, U, D);
+  checkShared('mükerrer teknik başlık', 'Teknik açıklama', H, U, D);
+  checkShared('mükerrer teknik açıklama', REPORT_TEXT.duplicatesTechnical[0], H, U, D);
   checkShared('mükerrer notu', REPORT_TEXT.duplicatesNote, H, U, D);
 }
 

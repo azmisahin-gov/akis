@@ -9774,16 +9774,21 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   m2.duplicateOf = 'm1';
   c.materials = [m1, m2];
   const d = T.duplicateReportModel(c);
-  eq('sütunlar GRUP/DOSYA/SHA-256/DAYANAK', d.headers.join('|'), 'GRUP|DOSYA|SHA-256|DAYANAK');
-  eq('grup numarası G1', d.rows[0][0], 'G1');
+  eq('sütunlar ROL/DOSYA/SHA-256/DAYANAK', d.headers.join('|'), 'ROL|DOSYA|SHA-256|DAYANAK');
+  eq('grup başlığı G1', d.groups[0].title, 'G1 – Mükerrer Grup 1');
+  eq('birincil rolü', d.rows[0][0], 'Birincil kayıt');
   eq('birincil satırı', d.rows[0][1], 'KAYIT-01');
-  eq('birincil dayanağı', d.rows[0][3], 'Birincil kayıt');
+  eq('birincil dayanağı', d.rows[0][3], 'Esas alınan');
+  eq('ek kopya rolü', d.rows[1][0], 'Ek kopya 1');
   eq('mükerrer satırı', d.rows[1][1], 'KAYIT-02');
-  eq('mükerrer dayanağı', d.rows[1][3], 'Birebir aynı dosya (SHA-256)');
+  eq('mükerrer dayanağı', d.rows[1][3], 'Birebir aynı · ayrı bölümü yok');
   eq('grup satırı (birincil dâhil)', d.rows.length, 2);
-  eq('özet mükerrer dosya', /1 mükerrer dosya/.test(d.summary), true);
-  eq('özet farklı içerik', /1 farklı içerik/.test(d.summary), true);
-  eq('mükerrer notu benzerlik iddiası reddeder', /benzerlik/i.test(d.note) && /değildir/i.test(d.note), true);
+  eq('özet mükerrer grup', /1 mükerrer grup/.test(d.summary), true);
+  eq('özet ek kopya dosya', /1 ek kopya dosya/.test(d.summary), true);
+  eq('özet tekil içerik', /1 tekil içerik/.test(d.summary), true);
+  eq('teknik açıklama üç paragraf', d.technical.length, 3);
+  eq('teknik açıklama hash farkı sınırını yazar', /tamamen farklı olduğunu tek başına göstermez/.test(d.technical[2]), true);
+  eq('not delil zinciri sınırını yazar', /delil zincirini/.test(d.note) && /teknik tespittir/.test(d.note), true);
 
   // 3+ dosya + elle/paket atlanan adlar: TEK grup, her dosya kendi satırında.
   const m3 = mk('m3', 'ornek3.mp4');
@@ -9796,11 +9801,30 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   const d3 = T.duplicateReportModel(c);
   eq('tek grup', d3.groups.length, 1);
   eq('grupta 5 satır (1 birincil + 2 kopya + 2 atlanan)', d3.rows.length, 5);
-  eq('tüm satırlar aynı grup', d3.rows.every((r) => r[0] === 'G1'), true);
+  eq('grup etiketi G1', d3.groups[0].tag, 'G1');
+  eq('birincil rolü tekil', d3.rows[0][0], 'Birincil kayıt');
+  eq('diğer satırlar ek kopya', d3.rows.slice(1).every((r) => /^Ek kopya \d+$/.test(r[0])), true);
   eq('atlanan kopyalar ayırt edilir', d3.rows.filter((r) => /\(kopya [12]\)$/.test(r[1])).length, 2);
   eq('elle dayanağı', d3.rows.some((r) => /yeniden eklendi/.test(r[3])), true);
   eq('paket dayanağı', d3.rows.some((r) => /Delil paketinde/.test(r[3])), true);
-  eq('özet 4 mükerrer dosya', /4 mükerrer dosya/.test(d3.summary), true);
+  eq('özet 4 ek kopya dosya', /4 ek kopya dosya/.test(d3.summary), true);
+
+  // v2.686 — Özet istatistikleri GERÇEK dosya listesinden üretilir.
+  const cg = T.emptyCaseForTest({ id: 'cg' });
+  const g1a = mk('g1a', 'a1.wav'); g1a.sha256 = 'a'.repeat(64);
+  const g1b = mk('g1b', 'a2.wav'); g1b.sha256 = 'a'.repeat(64); g1b.duplicateOf = 'g1a';
+  const g2a = mk('g2a', 'b1.wav'); g2a.sha256 = 'b'.repeat(64);
+  const g2b = mk('g2b', 'b2.wav'); g2b.sha256 = 'b'.repeat(64); g2b.duplicateOf = 'g2a';
+  const g2c = mk('g2c', 'b3.wav'); g2c.sha256 = 'b'.repeat(64); g2c.duplicateOf = 'g2a';
+  const uniq = mk('u', 'c1.wav'); uniq.sha256 = 'c'.repeat(64);
+  cg.materials = [g1a, g1b, g2a, g2b, g2c, uniq];
+  const dg = T.duplicateReportModel(cg);
+  eq('istatistik: 2 grup', dg.groups.length, 2);
+  eq('istatistik: 3 ek kopya', /3 ek kopya dosya/.test(dg.summary), true);
+  eq('istatistik: 3 tekil içerik', /3 tekil içerik/.test(dg.summary), true);
+  eq('grup başlıkları sıralı', dg.groups.map((g) => g.title).join('|'), 'G1 – Mükerrer Grup 1|G2 – Mükerrer Grup 2');
+  const mig = __schemaMod.normalizeReportColumns({ duplicates: { group: false } });
+  eq('göç: grup sütunu role taşınır', mig.duplicates.role, false);
 
   // v2.673 — Aynı AD + SHA-256 paket girdisi materyal olarak varsa TEKRAR satır açmaz.
   m1.duplicates.push({ name: 'ornek1.mp4', sha256: h, source: 'delil-paketi' });

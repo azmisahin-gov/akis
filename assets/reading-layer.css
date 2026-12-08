@@ -4170,6 +4170,19 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 @media print {
   .report-paper .paper-list { break-inside: avoid; }
 }
+/* v2.686 — Mükerrer dosya grupları: her grup kendi başlığı ve tablosuyla.
+   SHA-256 tam ve kopyalanabilir; birincil kayıt rolü kalın yazılır. */
+.report-paper .dup-table { margin: 6px 0 14px; }
+.report-paper .dup-table .dup-role { font-weight: 700; white-space: nowrap; }
+.report-paper .dup-table .dup-sha {
+  font-family: 'Courier New', monospace;
+  word-break: break-all;
+  user-select: all;
+  font-size: calc(9px * var(--paper-scale));
+}
+@media print {
+  .report-paper .dup-table { break-inside: avoid; }
+}
 /* v2.262 — Konuşmacı kodu SALT-OKUNUR rozet. Kod kimliktir; kullanıcı
    yanlışlıkla değiştiremez (görünen ad "Konuşmacı etiketi" alanındadır). */
 .spk-code {

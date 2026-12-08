@@ -1564,6 +1564,17 @@ console.log('\n[2ba] Rapor hazırlığı: zaman sayacı kayıt başına (v2.201)
   );
 }
 
+console.log('\n[2b-c] Mükerrer dosya tespiti grup bazlı (v2.686)');
+{
+  const appJs = read('assets/app.js');
+  const css = read('assets/reading-layer.css');
+  check('grup başlığı üretilir', /Mükerrer Grup \$\{gi \+ 1\}/.test(appJs));
+  check('rol sütunu ROL/DOSYA/SHA-256/DAYANAK', /duplicatesHeaders: \['ROL', 'DOSYA', 'SHA-256', 'DAYANAK'\]/.test(appJs));
+  check('teknik açıklama üç paragraf', /duplicatesTechnical: \[[\s\S]*?\]/.test(appJs));
+  check('özet ek kopya + tekil içerik', /ek kopya dosya · \$\{contents\.size\} tekil içerik/.test(appJs));
+  check('SHA hücresi kopyalanabilir', /\.dup-sha[\s\S]{0,200}user-select: all/.test(css));
+}
+
 console.log('\n[2bb] Raporda okuma metni (v2.202)');
 {
   const appJs = read('assets/app.js');
