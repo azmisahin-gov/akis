@@ -1570,9 +1570,12 @@ console.log('\n[2b-c] Mükerrer dosya tespiti grup bazlı (v2.686)');
   const css = read('assets/reading-layer.css');
   check('grup başlığı üretilir', /Mükerrer Grup \$\{gi \+ 1\}/.test(appJs));
   check('rol sütunu ROL/DOSYA/SHA-256/DAYANAK', /duplicatesHeaders: \['ROL', 'DOSYA', 'SHA-256', 'DAYANAK'\]/.test(appJs));
-  check('teknik açıklama üç paragraf', /duplicatesTechnical: \[[\s\S]*?\]/.test(appJs));
+  check('teknik açıklama kısa ve sade', /duplicatesTechnical: \[[\s\S]*?\]/.test(appJs));
   check('özet ek kopya + tekil içerik', /ek kopya dosya · \$\{contents\.size\} tekil içerik/.test(appJs));
   check('SHA hücresi kopyalanabilir', /\.dup-sha[\s\S]{0,200}user-select: all/.test(css));
+  check('mükerrer tablosu sabit düzen', /\.report-paper \.dup-table \{[^}]*table-layout: fixed/.test(css));
+  check('mükerrer hücresi satır kaydırır', /\.report-paper \.dup-table td \{[^}]*overflow-wrap: anywhere/.test(css));
+  check('envanter özeti ayrı parça', /key: 'summary', label: 'Envanter özeti'/.test(read('assets/schema.js')));
 }
 
 console.log('\n[2bb] Raporda okuma metni (v2.202)');
@@ -3362,7 +3365,7 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('şema: ağırlık → genişlik yardımcısı', /export function reportColumnWidths\(/.test(schema));
   check('şema: içerik uyarlamalı genişlik', /export function reportColumnWidthsFor\(/.test(schema) && /REPORT_TIME_COLUMNS/.test(schema));
   check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
-  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\] \? reportColumnWidthsFor\(table, keys, rows, 1000, fontKey\)/.test(app));
+  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, keys, (?:rows|orderedRows), 1000, fontKey\)/.test(app));
   check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));

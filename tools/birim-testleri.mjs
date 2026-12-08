@@ -4711,6 +4711,29 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('normalize: kapatma korunur', n.inventory.sha256, false);
   eq('normalize: eksik alan açık', n.inventory.name, true);
   eq('emptyReportColumns tümü açık', T.emptyReportColumns().inventory.sha256, true);
+
+  // v2.688 — Mükerrer tablosu: eski `group` sırası `role`e taşınır; sütun
+  // sırası/kapatma başka sütunu kaydırmaz.
+  const dupHeaders = ['ROL', 'DOSYA', 'SHA-256', 'DAYANAK'];
+  const dupRows = [
+    ['Birincil kayıt', 'KAYIT-01', 'a'.repeat(64), 'Esas alınan'],
+    ['Ek kopya 1', 'KAYIT-02', 'a'.repeat(64), 'Birebir aynı']
+  ];
+  const cd = T.emptyCaseForTest({ id: 'cDupCols' });
+  cd.report.columnOrder = { duplicates: ['group', 'name', 'sha256', 'basis'] };
+  const td = T.reportTableColumns(cd, 'duplicates', dupHeaders, dupRows, [14, 24, 34, 28]);
+  eq('mükerrer göç: rol sırası korunur', td.keys.join(','), 'role,name,sha256,basis');
+  eq('mükerrer göç: başlık rol', td.headers[0], 'ROL');
+  eq('mükerrer göç: satır rol', td.rows[0][0], 'Birincil kayıt');
+  cd.report.columnOrder = { duplicates: ['name', 'role', 'sha256', 'basis'] };
+  const td2 = T.reportTableColumns(cd, 'duplicates', dupHeaders, dupRows, [14, 24, 34, 28]);
+  eq('mükerrer sıra: anahtarlar', td2.keys.join(','), 'name,role,sha256,basis');
+  eq('mükerrer sıra: başlık eşleşir', td2.headers.join('|'), 'DOSYA|ROL|SHA-256|DAYANAK');
+  eq('mükerrer sıra: satır eşleşir', td2.rows[0].join('|'), `KAYIT-01|Birincil kayıt|${'a'.repeat(64)}|Esas alınan`);
+  cd.report.columns = { duplicates: { role: false } };
+  const td3 = T.reportTableColumns(cd, 'duplicates', dupHeaders, dupRows, [14, 24, 34, 28]);
+  eq('mükerrer rol kapatılınca doğru sütunlar', td3.headers.join('|'), 'DOSYA|SHA-256|DAYANAK');
+  eq('mükerrer rol kapatılınca doğru satır', td3.rows[0].join('|'), `KAYIT-01|${'a'.repeat(64)}|Esas alınan`);
 }
 
 // [91] Kanıt tablosu sütunları (v2.236) — zaman + metin zorunlu.
@@ -9836,8 +9859,8 @@ console.log('\n[226] Mükerrer kayıt raporu (v2.527/v2.629)');
   eq('özet mükerrer grup', /1 mükerrer grup/.test(d.summary), true);
   eq('özet ek kopya dosya', /1 ek kopya dosya/.test(d.summary), true);
   eq('özet tekil içerik', /1 tekil içerik/.test(d.summary), true);
-  eq('teknik açıklama üç paragraf', d.technical.length, 3);
-  eq('teknik açıklama hash farkı sınırını yazar', /tamamen farklı olduğunu tek başına göstermez/.test(d.technical[2]), true);
+  eq('teknik açıklama iki paragraf', d.technical.length, 2);
+  eq('teknik açıklama hash farkı sınırını yazar', /tamamen farklı olduğunu tek başına göstermez/.test(d.technical[1]), true);
   eq('not delil zinciri sınırını yazar', /delil zincirini/.test(d.note) && /teknik tespittir/.test(d.note), true);
 
   // 3+ dosya + elle/paket atlanan adlar: TEK grup, her dosya kendi satırında.
@@ -10891,7 +10914,7 @@ console.log('\n[239] Bölüm ayarları ve sütun çipleri (v2.557)');
 console.log('\n[240] Envanter parçaları (v2.559)');
 {
   const S = __schemaMod;
-  eq('envanter parça sayısı', S.REPORT_SECTION_PARTS.fileInventory.length, 7);
+  eq('envanter parça sayısı', S.REPORT_SECTION_PARTS.fileInventory.length, 8);
   const c = T.emptyCaseForTest({ id: 'inv559' });
   eq('envanter parçaları varsayılan açık', T.reportPartOn(c, 'fileInventory', 'tree'), true);
   c.report = { ...(c.report || {}), parts: { fileInventory: { tree: false } } };
@@ -10916,6 +10939,9 @@ console.log('\n[241] Parça sırası, sütun ve numara (v2.560)');
     partOrder: S.normalizeReportPartOrder({ fileInventory: ['notes', 'intro', 'disk', 'tree', 'unexamined', 'records'] })
   };
   eq('özel sıra notes', T.reportPartDefs(c, 'fileInventory')[0].key, 'notes');
+  const partOrder = c.report.partOrder.fileInventory;
+  eq('yeni envanter özeti girişten sonra', partOrder.indexOf('summary'), partOrder.indexOf('intro') + 1);
+  eq('mükerrer parçası kayıttan sonra', partOrder.indexOf('duplicates'), partOrder.indexOf('records') + 1);
   const panel = T.reportPartsEditorHtml(c, 'fileInventory');
   eq('disk sütunları', /data-col-table="diskSummary"/.test(panel), true);
   eq('incelenmeyen sütunları', /data-col-table="unexamined"/.test(panel), true);

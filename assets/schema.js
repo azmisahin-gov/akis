@@ -1164,7 +1164,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   embedded: { name: 12, recordingAt: 16, encodingAt: 14, releaseAt: 12, software: 18, source: 14 },
   fileTimes: { name: 16, createdAt: 28, modifiedAt: 28, accessedAt: 28 },
   integrity: { name: 14, sha256: 30, verify: 11, log: 13 },
-  duplicates: { role: 16, name: 28, sha256: 40, basis: 16 }
+  duplicates: { role: 14, name: 24, sha256: 30, basis: 32 }
 };
 /** Verilen sütun anahtarları için göreli ağırlıklar (yoksa 10). */
 export function reportColumnWeights(table, keys) {
@@ -1268,7 +1268,11 @@ export function normalizeReportColumnOrder(src) {
   if (!src || typeof src !== 'object') return out;
   for (const table of Object.keys(REPORT_COLUMN_TABLES)) {
     const base = REPORT_COLUMN_TABLES[table];
-    const raw = Array.isArray(src[table]) ? src[table] : [];
+    let raw = Array.isArray(src[table]) ? src[table] : [];
+    // v2.688 — Eski mükerrer tablosunda `group` sütunu `role` oldu. Kayıtlı
+    // sıra eski anahtarı taşıyorsa yeni anahtara taşınır; aksi hâlde `role`
+    // sıranın sonuna düşüp sütunlar karışık görünürdü.
+    if (table === 'duplicates') raw = raw.map((k) => (k === 'group' ? 'role' : k));
     const arr = raw.filter((k) => base.includes(k));
     for (const k of base) if (!arr.includes(k)) arr.push(k);
     out[table] = arr;
@@ -2009,11 +2013,12 @@ export const REPORT_SECTION_PARTS = {
   // v2.559 — Tablo bölümü örneği: envanterin iç parçaları ayrı açılıp kapanır.
   fileInventory: [
     { key: 'intro', label: 'Giriş' },
+    { key: 'summary', label: 'Envanter özeti', after: 'intro' },
     { key: 'disk', label: 'Dijital ortam bilgisi', table: 'diskSummary' },
     { key: 'tree', label: 'Dizin ve dosya ağacı', table: 'tree' },
     { key: 'unexamined', label: 'Kapsam dışı dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
-    { key: 'duplicates', label: 'Mükerrer dosya tespiti', table: 'duplicates' },
+    { key: 'duplicates', label: 'Mükerrer dosya tespiti', table: 'duplicates', after: 'records' },
     { key: 'notes', label: 'Notlar' }
   ],
   // v2.561 — Bütünlük ve Seviye: giriş / tablo / notlar.
@@ -2246,10 +2251,21 @@ export function normalizeReportPartOrder(src) {
   const base = emptyReportPartOrder();
   if (!src || typeof src !== 'object') return base;
   for (const parent of Object.keys(base)) {
+    const schema = base[parent];
+    const defs = REPORT_SECTION_PARTS[parent] || [];
     const arr = Array.isArray(src[parent]) ? src[parent] : [];
     const valid = [];
-    for (const k of arr) if (base[parent].includes(k) && !valid.includes(k)) valid.push(k);
-    for (const k of base[parent]) if (!valid.includes(k)) valid.push(k);
+    for (const k of arr) if (schema.includes(k) && !valid.includes(k)) valid.push(k);
+    // v2.688 — Yeni parça, tanımındaki `after` komşusundan hemen sonra
+    // eklenir (ör. "Envanter özeti" girişten sonra). `after` yoksa eski
+    // davranış korunur: sona eklenir. Kullanıcının sırası bozulmaz.
+    for (const k of schema) {
+      if (valid.includes(k)) continue;
+      const def = defs.find((d) => d.key === k);
+      const after = def && def.after;
+      if (after && valid.includes(after)) valid.splice(valid.indexOf(after) + 1, 0, k);
+      else valid.push(k);
+    }
     base[parent] = valid;
   }
   return base;

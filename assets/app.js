@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.687';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.687';
-import { HELP_HTML } from './help-content.js?v=2.687';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.687';
-import { COMMANDS, commandById } from './commands.js?v=2.687';
-import { createStorage } from './storage/index.js?v=2.687';
-import { createPlatform } from './platform/index.js?v=2.687';
-import { iconSvg } from './icons.js?v=2.687';
+} from './schema.js?v=2.688';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.688';
+import { HELP_HTML } from './help-content.js?v=2.688';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.688';
+import { COMMANDS, commandById } from './commands.js?v=2.688';
+import { createStorage } from './storage/index.js?v=2.688';
+import { createPlatform } from './platform/index.js?v=2.688';
+import { iconSvg } from './icons.js?v=2.688';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.687';
+const APP_VERSION = '2.688';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -488,14 +488,13 @@ const REPORT_TEXT = {
   ],
   duplicatesHeading: 'MÜKERRER DOSYA TESPİTİ VE SHA-256 KARŞILAŞTIRMASI',
   duplicatesHeaders: ['ROL', 'DOSYA', 'SHA-256', 'DAYANAK'],
-  // v2.686 — Teknik açıklama üç paragraf: tespit, yöntem, sınır.
+  // v2.686 — Teknik açıklama kısa ve sade: tespit + sınır.
   duplicatesTechnical: [
-    'Aynı mükerrer grup içerisinde bulunan dosyaların SHA-256 özet değerlerinin eşit olması, dosyaların bayt düzeyinde birebir aynı olduğunu gösterir.',
-    'Her mükerrer grup içerisinde bir dosya birincil kayıt olarak esas alınmış, aynı içeriğe sahip diğer dosyalar ek kopya olarak sınıflandırılmıştır. Ek kopyalar bağımsız içerikler olarak yeniden analiz edilmemiş; kaynak dosya adları ve varsa kendi kayıtları korunmuştur. Kendi deşifre bölümleri bulunan ek kopyaların kayıtları dosyaya bağlı kalır, ancak aynı içerik rapora ikinci kez yazılmaz.',
-    'Farklı SHA-256 değerine sahip dosyalar için otomatik içerik benzerliği veya eşdeğerliği sonucu çıkarılmamıştır. Hash değerlerinin farklı olması, dosyaların içerik bakımından tamamen farklı olduğunu tek başına göstermez.'
+    'Aynı SHA-256 değerine sahip dosyalar bayt düzeyinde birebir aynıdır. Her grupta bir dosya esas alınmış, diğerleri ek kopya sayılmıştır. Ek kopyalar ayrıca incelenmemiş; dosya adları ve varsa kendi kayıtları korunmuştur.',
+    'Farklı SHA-256 değeri, dosyaların içerik bakımından tamamen farklı olduğunu tek başına göstermez.'
   ],
   duplicatesNote:
-    'Bu bölüm yalnızca dosyaların bayt düzeyinde aynı olduğunu gösteren teknik tespittir; delillerin teslim alınma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz. Bu bilgiler ilgili bölümlerde ayrıca gösterilmiştir.',
+    'Bu bölüm yalnız dosyaların aynı olduğunu gösteren teknik tespittir. Delillerin teslim alınma biçimini, delil zincirini veya hash işleminin güvenilirliğini tek başına kanıtlamaz; bu bilgiler ilgili bölümlerde ayrıca yazılıdır.',
   speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
@@ -3512,7 +3511,15 @@ function reportPartOrderOf(c, parent) {
   const base = defs.map((d) => d.key);
   const raw = c && c.report && c.report.partOrder && c.report.partOrder[parent];
   const arr = Array.isArray(raw) ? raw.filter((k) => base.includes(k)) : [];
-  for (const k of base) if (!arr.includes(k)) arr.push(k);
+  // v2.688 — Yeni parça, tanımındaki `after` komşusundan hemen sonra
+  // eklenir (ör. "Envanter özeti" girişten sonra). `after` yoksa eski
+  // davranış korunur: sona eklenir. Kullanıcının sırası bozulmaz.
+  for (const d of defs) {
+    const k = d.key;
+    if (arr.includes(k)) continue;
+    if (d.after && arr.includes(d.after)) arr.splice(arr.indexOf(d.after) + 1, 0, k);
+    else arr.push(k);
+  }
   return arr;
 }
 // v2.651 — Parçaları kullanıcı sırasına göre dizer (paneldeki ↑/↓ çıktıya yansır).
@@ -17528,7 +17535,7 @@ function duplicateReportModel(c) {
     heading: REPORT_TEXT.duplicatesHeading,
     headers: REPORT_TEXT.duplicatesHeaders,
     rows,
-    widths: [16, 28, 40, 16],
+    widths: [14, 24, 30, 32],
     groups: groupsOut,
     summary,
     noHashCount: noHash.length,
@@ -20868,6 +20875,14 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
     const ib = order.indexOf(b);
     return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
   });
+  // v2.688 — Başlık, satır ve genişlikler KİMLİKLE eşlenir. Önceki kod
+  // sıralı konumu (i) kullanıyordu; sütun sırası değişince yanlış hücre
+  // gösterilebiliyordu. `basePos` her anahtarın gerçek veri konumudur.
+  const basePos = (k) => {
+    const i = baseKeys.indexOf(k);
+    return i < 0 ? -1 : i;
+  };
+  const orderedRows = (rows || []).map((r) => keys.map((k) => r[basePos(k)]));
   // MIGRATION READ-TIME: eski kayıtta `segments.speaker` varsa kod+etikete
   // çevrilir. `reportColumnOn` ham değeri okusaydı, kullanıcının kapattığı
   // sütun sessizce geri açılırdı (v2.281'de ölçüldü).
@@ -20882,11 +20897,13 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // v2.393 — TEK GENİŞLİK MODELİ: açık genişlik verilmediyse ağırlıklardan
   // türetilir (1000 birim). HTML yüzdeye, DOCX twip'e, UDF columnSpans'a
   // kendi tarafında ölçekler. Böylece aynı tablo üç çıktıda aynı oranı taşır.
-  const explicit = Array.isArray(widths) && idx.every((i) => Number(widths[i]) > 0);
+  const explicit = Array.isArray(widths) && idx.every((i) => Number(widths[basePos(keys[i])]) > 0);
   // v2.638/v2.639 — zaman sütunları (deşifre, konuşmacı, süre) seçili yazı
   // tipine göre içeriğe tam oturur; sabit model diğer tablolarda aynen kalır.
   const fontKey = (reportFormat(c) || {}).fontFamily || 'times';
-  const model = REPORT_COLUMN_WEIGHTS[table] ? reportColumnWidthsFor(table, keys, rows, 1000, fontKey) : null;
+  const model = REPORT_COLUMN_WEIGHTS[table]
+    ? reportColumnWidthsFor(table, keys, orderedRows, 1000, fontKey)
+    : null;
   // v2.650 — kullanıcı tanımlı genişlik (%) modele üstün gelir.
   const userW = normalizeReportColumnWidths(c && c.report && c.report.columnWidths)[table] || {};
   if (model) {
@@ -20899,17 +20916,18 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   const timeCols = timeKey ? idx.reduce((a, i, j) => (keys[i] === timeKey ? [...a, j] : a), []) : [];
   return {
     keys: idx.map((i) => keys[i]),
-    headers: idx.map((i) => tableLabels[keys[i]] || headers[i]),
-    rows: (rows || []).map((r) => idx.map((i) => r[i])),
-    widths: explicit ? idx.map((i) => widths[i]) : model ? idx.map((i) => model[i]) : null,
+    headers: idx.map((i) => tableLabels[keys[i]] || headers[basePos(keys[i])] || keys[i]),
+    rows: orderedRows.map((r) => idx.map((i) => r[i])),
+    widths: explicit ? idx.map((i) => widths[basePos(keys[i])]) : model ? idx.map((i) => model[i]) : null,
     timeCols,
     empty: idx.length === 0
   };
 }
 // v2.393 — HTML tablo: TEK genişlik modelini yüzdeye çevirir (colgroup).
 // `t.widths` 1000 ölçeğinde göreli ağırlıklardır; yüzdeye normalize edilir.
-// `table-layout` DEĞİŞTİRİLMEZ (auto): colgroup yalnız oran verir, metin
-// sarmaya devam eder (kırpma yok).
+// `table-layout` genel olarak auto kalır (colgroup yalnız oran verir, metin
+// sarar). Yalnız mükerrer tablosu `dup-table` sabit düzen kullanır; uzun
+// SHA-256 ve DAYANAK metni sayfadan taşmasın diye (v2.688).
 function paperTable(t, opts = {}) {
   const widths = Array.isArray(t.widths) && t.widths.length === t.headers.length ? t.widths : null;
   // v2.639 — zaman sütunu içeriğe TAM oturur: hücre `nowrap` + `width:1px`,
@@ -24360,15 +24378,14 @@ function recordTableCols(c, b) {
 }
 // v2.560 — ENVANTER PARÇALARI: sıra + alt başlık + parça bazlı sütunlar.
 function fileInventoryPartHtml(c, key) {
-  if (key === 'intro') {
+  if (key === 'intro') return `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>`;
+  if (key === 'summary') {
     const sum = inventorySummaryModel(c);
+    if (!sum) return '';
     return (
-      `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>` +
-      (sum
-        ? `<p class="paper-muted"><b>${esc(sum.heading)}</b></p>` +
-          paperTable({ headers: sum.headers, rows: sum.rows, widths: sum.widths }) +
-          `<p class="paper-muted">${esc(sum.note)}</p>`
-        : '')
+      `<p class="paper-muted"><b>${esc(sum.heading)}</b></p>` +
+      paperTable({ headers: sum.headers, rows: sum.rows, widths: sum.widths }) +
+      `<p class="paper-muted">${esc(sum.note)}</p>`
     );
   }
   if (key === 'disk') {
@@ -24443,15 +24460,14 @@ function fileInventoryHtml(c, heading) {
   return `<div class="paper-section"><h3>${esc(heading)}</h3>${out.join('')}</div>`;
 }
 function fileInventoryPartXml(c, key) {
-  if (key === 'intro') {
+  if (key === 'intro') return wP(REPORT_TEXT.fileInventoryIntro, { keep: true });
+  if (key === 'summary') {
     const sum = inventorySummaryModel(c);
+    if (!sum) return '';
     return (
-      wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
-      (sum
-        ? wP(sum.heading, { bold: true, color: '385873', size: 17, before: 60, keep: true }) +
-          wTable([sum.headers, ...sum.rows], { header: true, widths: sum.widths }) +
-          wP(sum.note, { color: '74869A', size: 17, italic: true, keepLines: true })
-        : '')
+      wP(sum.heading, { bold: true, color: '385873', size: 17, before: 60, keep: true }) +
+      wTable([sum.headers, ...sum.rows], { header: true, widths: sum.widths }) +
+      wP(sum.note, { color: '74869A', size: 17, italic: true, keepLines: true })
     );
   }
   if (key === 'disk') {
@@ -24535,6 +24551,9 @@ function fileInventoryPartUdf(c, key, el, H) {
   const { paragraph, table } = H;
   if (key === 'intro') {
     el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+    return;
+  }
+  if (key === 'summary') {
     const sum = inventorySummaryModel(c);
     if (sum) {
       el.push(paragraph(sum.heading, { size: 9, bold: true, color: 'mid', before: 4, after: 2 }));
@@ -36582,6 +36601,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.688': {
+    title: 'Envanter özeti aç/kapat, mükerrer tablosu düzeldi',
+    body:
+      'Envanter özeti artık ayrı bir parçadır: Rapor → Bölümler → Dosya teknik envanteri altında açılıp kapatılabilir ve sırası değiştirilebilir. Eski dosyalarda da girişten hemen sonra gelir. Mükerrer tablosunda ROL, DOSYA, SHA-256 ve DAYANAK sütunlarını tek tek açıp kapatınca artık doğru sütun gizlenir/görünür; sütun sırası değiştirilse bile başlık, hücre ve genişlik aynı sütuna bağlı kalır. Eski GRUP sütunu sırası ROL’e taşınır. SHA-256 sütunu biraz daraltıldı, DAYANAK sütununa daha çok yer verildi; tablo sabit düzen kullanır ve uzun değerler satır kaydırır. Teknik açıklama kısaldı: iki kısa paragraf ve kısa bir sınır notu var. Rapor metni ve üç çıktı içeriği bu düzeltmeler dışında değişmedi.'
+  },
   '2.687': {
     title: 'Dosya teknik envanteri özetli, numaralı ve kaynaklı',
     body:
@@ -36590,7 +36614,7 @@ const VERSION_NOTICES = {
   '2.686': {
     title: 'Mükerrer dosya tespiti grup bazlı ve gerekçeli',
     body:
-      'Mükerrer dosya bölümü artık tek büyük tablo değil, grup bazlıdır: her grup kendi başlığı (“G1 – Mükerrer Grup 1”) ve tablosuyla gösterilir. Sütunlar ROL · DOSYA · SHA-256 · DAYANAK oldu; birincil kayıt “Esas alınan”, ek kopyalar “Birebir aynı” dayanağıyla ayrılır. Üstte gerçek dosya listesinden otomatik hesaplanan “N mükerrer grup · M ek kopya dosya · K tekil içerik” özeti vardır; SHA-256’sı olmayan dosya ayrıca söylenir. Bölüm sonunda üç paragraflık teknik açıklama ve delil zinciri sınırı yazılır: aynı SHA-256 bayt düzeyinde aynılık demektir; farklı SHA-256 tek başına “tamamen farklı içerik” demek değildir; bu bölüm teslim alma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz. SHA-256 tam ve kopyalanabilir. Mükerrer dosyalar silinmez; kendi bölümleri olan ek kopyaların kayıtları dosyaya bağlı kalır, aynı içerik rapora ikinci kez yazılmaz.'
+      'Mükerrer dosya bölümü artık tek büyük tablo değil, grup bazlıdır: her grup kendi başlığı (“G1 – Mükerrer Grup 1”) ve tablosuyla gösterilir. Sütunlar ROL · DOSYA · SHA-256 · DAYANAK oldu; birincil kayıt “Esas alınan”, ek kopyalar “Birebir aynı” dayanağıyla ayrılır. Üstte gerçek dosya listesinden otomatik hesaplanan “N mükerrer grup · M ek kopya dosya · K tekil içerik” özeti vardır; SHA-256’sı olmayan dosya ayrıca söylenir. Bölüm sonunda kısa teknik açıklama ve delil zinciri sınırı yazılır: aynı SHA-256 bayt düzeyinde aynılık demektir; farklı SHA-256 tek başına “tamamen farklı içerik” demek değildir; bu bölüm teslim alma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz. SHA-256 tam ve kopyalanabilir. Mükerrer dosyalar silinmez; kendi bölümleri olan ek kopyaların kayıtları dosyaya bağlı kalır, aynı içerik rapora ikinci kez yazılmaz.'
   },
   '2.685': {
     title: 'Zaman çakışması rapor çıktısını kilitler',

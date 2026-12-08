@@ -394,6 +394,22 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('ağaç envanter numarası', '#001', H, U, D);
   checkShared('ağaç notu', REPORT_TEXT.inventoryTreeNote, H, U, D);
   check('maddi unsurlarda edinim tekrarı yok', !H.includes('→ edinim') && !U.includes('→ edinim') && !D.includes('→ edinim'), true);
+
+  const noSum = __schemaMod.normalizeCase({
+    ...c,
+    report: {
+      ...c.report,
+      parts: {
+        ...((c.report && c.report.parts) || {}),
+        fileInventory: {
+          ...(((c.report && c.report.parts) || {}).fileInventory || {}),
+          summary: false
+        }
+      }
+    }
+  });
+  const HS = htmlText(noSum), US = await udfText(noSum), DS = await docxText(noSum);
+  check('envanter özeti kapatılınca başlık yok', !(HS + US + DS).includes('Envanter özeti'), '');
 }
 
 // Senaryo 2: malzeme yok, soru yok, mahkeme adı boş

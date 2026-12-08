@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.687.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.688.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.688 — Envanter özeti aç/kapat, mükerrer tablosu düzeldi
+
+**KULLANICI NE GÖRECEK:**
+- **Envanter özeti artık ayrı parça.** Rapor → Bölümler → Dosya teknik envanteri altında **“Envanter özeti”** açılıp kapatılabilir, sırası değiştirilebilir. Eski dosyalarda da girişten hemen sonra gelir.
+- **Mükerrer tablosunda sütun karışması düzeldi.** ROL, DOSYA, SHA-256 ve DAYANAK sütunlarını tek tek açıp kapatınca artık **doğru sütun** gizlenir/görünür. Sütun sırası değiştirilse bile başlık, hücre ve genişlik aynı sütuna bağlı kalır.
+- **Eski `GRUP` sütunu sırası `ROL`e taşınır.** Daha önce kaydedilmiş sütun sırası yüzünden rollerin sona düşmesi biter.
+- **Mükerrer tablosu sayfadan taşmaz.** SHA-256 sütunu biraz daraltıldı, DAYANAK sütununa daha çok yer verildi; tablo sabit düzen kullanır ve uzun değerler satır kaydırır.
+- **Teknik açıklama kısaldı ve sadeleşti.** Üç uzun paragraf yerine iki kısa paragraf ve kısa bir sınır notu var: aynı SHA-256 = birebir aynı dosya; farklı SHA-256 tek başına “tamamen farklı içerik” demek değildir; bu bölüm delil zincirini veya hash işleminin güvenilirliğini tek başına kanıtlamaz.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği bu düzeltmeler dışında değişmedi.
 
 ## v2.687 — Dosya teknik envanteri özetli, numaralı ve kaynaklı
 
@@ -39,7 +49,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - Dosya envanterindeki mükerrer bölümü artık **tek büyük tablo değil, grup bazlı** yazılır: her grup kendi başlığı (“G1 – Mükerrer Grup 1”), kendi tablosu ve **tam SHA-256** değeriyle gösterilir.
 - Tablo sütunları **ROL · DOSYA · SHA-256 · DAYANAK** oldu. **Birincil kayıt** ve **Ek kopya 1, 2…** rolleri ayrı yazılır; birincil satır “Esas alınan”, ek kopyalar “Birebir aynı” dayanağıyla görünür.
 - Üstte **otomatik hesaplanan özet** var: “N mükerrer grup · M ek kopya dosya · K tekil içerik”. Sayılar yalnız gerçek dosya listesinden üretilir; SHA-256’sı olmayan dosya ayrıca söylenir.
-- Bölüm sonunda **üç paragraflık teknik açıklama** vardır: aynı SHA-256’nın bayt düzeyinde aynılık anlamı, birincil/ek kopya yöntemi ve farklı SHA-256’nın tek başına “tamamen farklı içerik” demek olmadığı.
+- Bölüm sonunda **kısa teknik açıklama** vardır: aynı SHA-256’nın bayt düzeyinde aynılık anlamı, birincil/ek kopya yöntemi ve farklı SHA-256’nın tek başına “tamamen farklı içerik” demek olmadığı.
 - Ayrıca **delil zinciri sınırı** yazılır: bu bölüm yalnız teknik tespittir; teslim alma biçimini, delil zincirini veya hash hesaplama aşamasının güvenilirliğini tek başına kanıtlamaz.
 - Ek kopyalardan kendi deşifre bölümleri bulunanların kayıtları dosyaya bağlı kalır; aynı içerik rapora ikinci kez yazılmaz. Mükerrer dosyalar rapordan silinmez.
 - SHA-256 hücresi **tam ve kopyalanabilir**; HTML’de tek satırda kırılmadan seçilebilir, DOCX/UDF’te tam metin olarak yazılır.
