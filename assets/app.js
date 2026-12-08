@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.686';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.686';
-import { HELP_HTML } from './help-content.js?v=2.686';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.686';
-import { COMMANDS, commandById } from './commands.js?v=2.686';
-import { createStorage } from './storage/index.js?v=2.686';
-import { createPlatform } from './platform/index.js?v=2.686';
-import { iconSvg } from './icons.js?v=2.686';
+} from './schema.js?v=2.687';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.687';
+import { HELP_HTML } from './help-content.js?v=2.687';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.687';
+import { COMMANDS, commandById } from './commands.js?v=2.687';
+import { createStorage } from './storage/index.js?v=2.687';
+import { createPlatform } from './platform/index.js?v=2.687';
+import { iconSvg } from './icons.js?v=2.687';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.686';
+const APP_VERSION = '2.687';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -347,21 +347,21 @@ const REPORT_TEXT = {
     'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır.',
   inventoryPointer:
     'Dijital ortamların içeriği, ilgili kayıtları, dizin ağacı ve dosyaların biçim, boyut, süre, kanal, örnekleme hızı ile SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
-  diskSummaryHeading: 'Dijital ortamlar',
-  diskSummaryHeaders: ['ORTAM', 'DOSYA', 'SES', 'BOYUT', 'İLGİLİ KAYIT'],
+  diskSummaryHeading: 'Dijital ortam bilgisi',
+  diskSummaryHeaders: ['ORTAM', 'TÜR', 'ÜRETİCİ / MODEL', 'SERİ NO', 'DOSYA', 'BOYUT', 'İLGİLİ KAYIT'],
   diskSummaryNote:
-    'Ortam fizikî bir kalemle eşleşiyorsa “fizikî kalem” numarası yazılır; cihazın etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir. İçerik ve kayıt bağı bu tabloda gösterilir.',
+    'Ortam türü ve üretici/model bilgisi edinim paketinin beyanıdır. Bazı cihazlar “VendorCo ProductCode” gibi yer tutucu ad bildirir; bu bilgi doğrulanmamıştır ve tek başına cihaz kimliği kanıtı değildir. Dosya sayısı ve toplam boyut kaynak envanterinden hesaplanır. Eşleşen fizikî kalemin etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir.',
   packagingPointer:
     'Zarf açma/sayım bilgisi ayrı zarf/ambalaj tutanağı bölümündedir.',
   inventoryTreeHeading: 'DİZİN VE DOSYA YAPISI',
   inventoryTreeNote:
-    'Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.',
+    'Ağaç, delil paketindeki kaynak dizin yapısını gösterir. Ses ve video dosyaları raporda takma adla (KAYIT-01…) yazılır; ses dışı dosyalar özgün adıyla kalır. Aynı adlı dosyalar ayrı envanter kayıtlarıdır ve #001 gibi benzersiz sıra numarasıyla ayırt edilir; ad benzerliği mükerrerlik kanıtı değildir, SHA-256 karşılaştırması ayrı bölümdedir. Tarihler dosya sisteminden okunur; kayıt zamanı değildir ve kopyalamayla değişebilir; saat dilimi ayrıca doğrulanmamıştır.',
   inventoryTreeLegend:
-    'Açıklama: ■ dijital ortam (dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · [S] ses · [V] video · [R] resim · [D] diğer · O:/D: oluşturulma/değiştirilme tarihi.',
+    'Açıklama: ■ dijital ortam (tür · model · dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · #001 envanter sıra no · [S] ses · [V] video · [R] resim · [D] diğer · Oluşturulma/Değiştirilme: dosya sisteminden okunan tarihler (kayıt zamanı değildir; kopyalamayla değişebilir).',
   inventoryTreeEmpty:
     'Dizin ağacı yok: kayıtlar delil paketi dışında (elle) eklendiği için kaynak dizin yapısı bulunmuyor.',
   fileInventoryIntro:
-    'İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.',
+    'İncelemeye sunulan dijital dosyaların özeti, dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Özet sayıları kaynak envanterindeki dosya listesinden hesaplanır; mükerrer dosya değerlendirmesi ayrı bölümde yapılır. Ses ve video dosyaları raporda takma adla yazılır; ses dışı dosyalar özgün adıyla kalır. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.',
   custodyLogIntro: 'Bu inceleme ortamında kaydedilen işlemlerin günlüğü aşağıdadır.',
   chronologyHeading: 'DELİL ZİNCİRİ KRONOLOJİSİ',
   chronologyIntro:
@@ -23491,6 +23491,24 @@ function treeTypeCounts(files) {
   for (const f of files || []) out[treeFileType(f)]++;
   return out;
 }
+// v2.687 — Dijital ortam türü YALNIZ paket beyanından okunur; bilinmeyen
+// kod tahmin edilmez, "Belirtilmedi" yazılır.
+const MEDIUM_SOURCE_LABEL = {
+  usb: 'USB',
+  disk: 'Disk',
+  hdd: 'Sabit disk',
+  ssd: 'SSD',
+  memory_card: 'Hafıza kartı',
+  sd: 'SD kart',
+  image: 'İmaj',
+  network: 'Ağ',
+  legacy: 'Eski paket',
+  other: 'Diğer'
+};
+function diskTypeText(d) {
+  const raw = String((d && d.source && d.source.type) || (d && d.device && d.device.type) || '').trim();
+  return MEDIUM_SOURCE_LABEL[raw] || 'Belirtilmedi';
+}
 // Sağa yaslı değer sütunu: ad ... boyut/tarih. Uzun adlarda tek boşluk.
 function treeValuesLine(namePart, values) {
   const val = (values || []).filter(Boolean).join(' · ');
@@ -23505,7 +23523,7 @@ function treeFileCount(node) {
   for (const d of (node && node.dirs) || []) n += treeFileCount(d);
   return n;
 }
-function inventoryTreeLines(node, depth, out, nameOf, prefixes, c) {
+function inventoryTreeLines(node, depth, out, nameOf, prefixes, c, state) {
   const label = typeof nameOf === 'function' ? nameOf : (f) => (f && f.base) || '';
   const showSize = !c || reportColumnOn(c, 'tree', 'size');
   const showCounts = !c || reportColumnOn(c, 'tree', 'counts');
@@ -23513,6 +23531,7 @@ function inventoryTreeLines(node, depth, out, nameOf, prefixes, c) {
   const showDuration = !!(c && reportColumnOn(c, 'tree', 'duration'));
   const showCreated = !!(c && reportColumnOn(c, 'tree', 'created'));
   const showModified = !!(c && reportColumnOn(c, 'tree', 'modified'));
+  const st = state || { n: 0 };
   // v2.484 — GERÇEK AĞAÇ: ├─ / └─ / │ bağlantıları. Düz girinti yerine
   // dallar görünür; okunaklı ve kopyalanabilir ASCII ağaç.
   const pre = (prefixes || []).join('');
@@ -23528,17 +23547,19 @@ function inventoryTreeLines(node, depth, out, nameOf, prefixes, c) {
     if (e.type === 'dir') {
       const cnt = showCounts ? ` (${treeFileCount(e.d)} dosya)` : '';
       out.push(`${pre}${branch}${e.d.name}/${cnt}`);
-      inventoryTreeLines(e.d, depth + 1, out, nameOf, nextPrefixes, c);
+      inventoryTreeLines(e.d, depth + 1, out, nameOf, nextPrefixes, c, st);
     } else {
       const size = Number(e.f && e.f.sizeBytes) || 0;
       const dur = Number((e.f && (e.f.duration ?? e.f.durationSec)) || 0);
       const tag = showTypes ? `[${TREE_TYPE_TAG[treeFileType(e.f)]}] ` : '';
+      st.n += 1;
+      const no = `#${String(st.n).padStart(3, '0')}`;
       const bits = [];
       if (showSize && size) bits.push(fmtSize(size));
-      if (showCreated && e.f && e.f.createdAt) bits.push(`O:${niceDateTime(e.f.createdAt)}`);
-      if (showModified && e.f && e.f.modifiedAt) bits.push(`D:${niceDateTime(e.f.modifiedAt)}`);
+      if (showCreated && e.f && e.f.createdAt) bits.push(`Oluşturulma: ${niceDateTime(e.f.createdAt)}`);
+      if (showModified && e.f && e.f.modifiedAt) bits.push(`Değiştirilme: ${niceDateTime(e.f.modifiedAt)}`);
       if (showDuration && dur > 0) bits.push(fmtTime(dur));
-      out.push(treeValuesLine(`${pre}${branch}${tag}${label(e.f)}`, bits));
+      out.push(treeValuesLine(`${pre}${branch}${no} ${tag}${label(e.f)}`, bits));
     }
   });
 }
@@ -23580,24 +23601,6 @@ function linkedDiskRecordNames(c, d) {
 // v2.466 — AYNI CİHAZ TEK KAYIT: fizikî kalem ile ona bağlı dijital ortam
 // (item.diskId) ayrı iki cihaz gibi gösterilmez; edinim, kalemin altında
 // yazılır. Ortam başka bir kalemle eşleşmiyorsa "Dijital ortam" bloğunda kalır.
-function diskMetaText(d) {
-  const dev = (d && d.device) || {};
-  const bits = [];
-  const usb = delilUsbIdText(dev);
-  if (dev.model) bits.push(dev.model);
-  if (usb) bits.push(usb);
-  if (dev.label) bits.push(dev.label);
-  if (dev.serial) bits.push(`seri ${dev.serial}`);
-  if (dev.sizeBytes) bits.push(fmtSize(dev.sizeBytes));
-  if (d && d.capturedAt) bits.push(`alınma ${niceDate(String(d.capturedAt).slice(0, 10))}`);
-  return bits.join(' · ');
-}
-function diskContentText(d) {
-  const files = Array.isArray(d && d.files) ? d.files : [];
-  if (!files.length) return '';
-  const counts = inventoryCounts(files);
-  return `${counts.total} dosya · ${counts.audio} ses · ${fmtSize(counts.bytes)}`;
-}
 function materialSummaryLines(c) {
   // v2.478 — Yalnız FİZİKÎ TESLİM: teslim anında dışarıdan gözlenebilen
   // dosya/kalem bilgisi. Dijital içerik ve kayıt bağı burada gösterilmez;
@@ -23631,6 +23634,29 @@ function materialSummaryLines(c) {
   }
   return out;
 }
+// v2.687 — DOSYA TEKNİK ENVANTERİ ÖZETİ. Sayılar yalnız kaynak envanterindeki
+// dosya listesinden hesaplanır; hiçbir değer tahmin edilmez.
+function inventorySummaryModel(c) {
+  const files = (Array.isArray(c && c.disks) ? c.disks : []).flatMap((d) => (d && d.files) || []);
+  if (!files.length) return null;
+  const counts = inventoryCounts(files);
+  const types = treeTypeCounts(files);
+  return {
+    heading: 'Envanter özeti',
+    headers: ['KAPSAM', 'DEĞER'],
+    rows: [
+      ['Toplam dosya', String(counts.total)],
+      ['Toplam boyut', fmtSize(counts.bytes)],
+      ['Ses dosyası', String(types.audio)],
+      ['Video dosyası', String(types.video)],
+      ['Resim dosyası', String(types.image)],
+      ['Diğer dosya', String(types.other)]
+    ],
+    widths: [70, 30],
+    note:
+      'Sayılar kaynak envanterindeki dosya listesinden hesaplanmıştır. Mükerrer dosya değerlendirmesi ayrı bölümde yapılır; bu özet tek başına mükerrerlik sonucu değildir.'
+  };
+}
 // Dijital ortam özeti (v2.478): içerik ve kayıt bağı YALNIZ Dosya teknik
 // envanteri bölümünde gösterilir. Fizikî kalemle eşleşen ortamda model/seri
 // tekrar edilmez; kaleme atıf verilir.
@@ -23638,19 +23664,23 @@ function digitalMediumRows(c) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const disks = Array.isArray(c && c.disks) ? c.disks : [];
   const itemIndex = new Map(pf.items.map((it, i) => [it.id, i]));
-  return disks.map((d) => {
+  return disks.map((d, di) => {
     const linked = pf.items.filter((it) => it && it.diskId === d.id);
     const ortam = linked.length
       ? linked.map((it) => `fizikî kalem ${(itemIndex.get(it.id) ?? 0) + 1}`).join(', ')
-      : diskMetaText(d) || 'Ortam bilgisi girilmedi';
+      : `Dijital ortam ${di + 1}`;
     const counts = inventoryCounts((d && d.files) || []);
+    const dev = (d && d.device) || {};
+    const linkedSerial = linked.map((it) => it && it.serial).find(Boolean) || '';
     const recs = linked.length
       ? [...new Set(linked.flatMap((it) => linkedRecordNames(c, it)))]
       : linkedDiskRecordNames(c, d);
     return [
       ortam,
+      diskTypeText(d),
+      dev.model || 'belirtilmedi',
+      dev.serial || linkedSerial || 'belirtilmedi',
       String(counts.total),
-      String(counts.audio),
       fmtSize(counts.bytes),
       recs.length ? recs.join(', ') : 'belirtilmedi'
     ];
@@ -23709,18 +23739,21 @@ function caseInventoryTreeLines(c) {
   const showLegend = reportColumnOn(c, 'tree', 'legend');
   if (showLegend && disks.some((d) => ((d && d.files) || []).length)) out.push(REPORT_TEXT.inventoryTreeLegend);
   let truncated = false;
+  const state = { n: 0 };
   for (let di = 0; di < disks.length; di++) {
     const d = disks[di];
     if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
     if (out.length && out[out.length - 1] !== REPORT_TEXT.inventoryTreeLegend) out.push('');
     const dev = (d && d.device) || {};
     const devLabel = dev.model || dev.label || 'Ortam';
+    const typeText = diskTypeText(d);
     const files = Array.isArray(d && d.files) ? d.files : [];
     const cnt = inventoryCounts(files);
     const rootBits = [];
     if (showCounts) rootBits.push(`${cnt.total} dosya`);
     if (showSize && cnt.bytes) rootBits.push(fmtSize(cnt.bytes));
-    out.push(`■ Dijital ortam ${di + 1} · ${devLabel}${rootBits.length ? ` · ${rootBits.join(' · ')}` : ''}`);
+    const headBits = [typeText !== 'Belirtilmedi' ? typeText : '', devLabel, ...rootBits].filter(Boolean);
+    out.push(`■ Dijital ortam ${di + 1} · ${headBits.join(' · ')}`);
     if (showTypes) {
       const tc = treeTypeCounts(files);
       const typeBits = TREE_TYPE_ORDER.filter((k) => tc[k]).map((k) => `${tc[k]} ${TREE_TYPE_LABEL[k]}`);
@@ -23731,7 +23764,7 @@ function caseInventoryTreeLines(c) {
       continue;
     }
     const sub = [];
-    inventoryTreeLines(inventoryTree(files), 1, sub, (f) => inventoryDisplayName(c, f), [], c);
+    inventoryTreeLines(inventoryTree(files), 1, sub, (f) => inventoryDisplayName(c, f), [], c, state);
     for (const line of sub) {
       if (out.length >= MATERIAL_TREE_MAX_LINES) { truncated = true; break; }
       out.push(line);
@@ -24327,11 +24360,21 @@ function recordTableCols(c, b) {
 }
 // v2.560 — ENVANTER PARÇALARI: sıra + alt başlık + parça bazlı sütunlar.
 function fileInventoryPartHtml(c, key) {
-  if (key === 'intro') return `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>`;
+  if (key === 'intro') {
+    const sum = inventorySummaryModel(c);
+    return (
+      `<p>${esc(REPORT_TEXT.fileInventoryIntro)}</p>` +
+      (sum
+        ? `<p class="paper-muted"><b>${esc(sum.heading)}</b></p>` +
+          paperTable({ headers: sum.headers, rows: sum.rows, widths: sum.widths }) +
+          `<p class="paper-muted">${esc(sum.note)}</p>`
+        : '')
+    );
+  }
   if (key === 'disk') {
     const rows = digitalMediumRows(c);
     if (!rows.length) return '';
-    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [16, 8, 18, 10, 7, 10, 18]);
     return (
       `<p class="paper-muted"><b>${esc(REPORT_TEXT.diskSummaryHeading)}</b></p>` +
       (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t)) +
@@ -24400,11 +24443,21 @@ function fileInventoryHtml(c, heading) {
   return `<div class="paper-section"><h3>${esc(heading)}</h3>${out.join('')}</div>`;
 }
 function fileInventoryPartXml(c, key) {
-  if (key === 'intro') return wP(REPORT_TEXT.fileInventoryIntro, { keep: true });
+  if (key === 'intro') {
+    const sum = inventorySummaryModel(c);
+    return (
+      wP(REPORT_TEXT.fileInventoryIntro, { keep: true }) +
+      (sum
+        ? wP(sum.heading, { bold: true, color: '385873', size: 17, before: 60, keep: true }) +
+          wTable([sum.headers, ...sum.rows], { header: true, widths: sum.widths }) +
+          wP(sum.note, { color: '74869A', size: 17, italic: true, keepLines: true })
+        : '')
+    );
+  }
   if (key === 'disk') {
     const rows = digitalMediumRows(c);
     if (!rows.length) return '';
-    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [16, 8, 18, 10, 7, 10, 18]);
     return (
       wP(REPORT_TEXT.diskSummaryHeading, { bold: true, color: '385873', size: 17, before: 80, keep: true }) +
       (t.empty
@@ -24482,12 +24535,18 @@ function fileInventoryPartUdf(c, key, el, H) {
   const { paragraph, table } = H;
   if (key === 'intro') {
     el.push(paragraph(REPORT_TEXT.fileInventoryIntro, { size: 10 }));
+    const sum = inventorySummaryModel(c);
+    if (sum) {
+      el.push(paragraph(sum.heading, { size: 9, bold: true, color: 'mid', before: 4, after: 2 }));
+      el.push(table([sum.headers, ...sum.rows], sum.widths, { header: true }));
+      el.push(paragraph(sum.note, { size: 9, italic: true, color: 'muted', after: 7 }));
+    }
     return;
   }
   if (key === 'disk') {
     const rows = digitalMediumRows(c);
     if (!rows.length) return;
-    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [18, 7, 6, 10, 22]);
+    const t = reportTableColumns(c, 'diskSummary', REPORT_TEXT.diskSummaryHeaders, rows, [16, 8, 18, 10, 7, 10, 18]);
     el.push(paragraph(REPORT_TEXT.diskSummaryHeading, { size: 9, bold: true, after: 3 }));
     if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
     else el.push(table([t.headers, ...t.rows], t.widths, { header: true }));
@@ -36523,6 +36582,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.687': {
+    title: 'Dosya teknik envanteri özetli, numaralı ve kaynaklı',
+    body:
+      'Dosya teknik envanteri bölümünün başında “Envanter özeti” var: toplam dosya, toplam boyut ve ses/video/resim/diğer dağılımı. Sayılar yalnız kaynak envanterindeki dosya listesinden hesaplanır; mükerrerlik değerlendirmesi ayrı bölümdedir. Dijital ortam bilgisi tablosu ORTAM · TÜR · ÜRETİCİ / MODEL · SERİ NO · DOSYA · BOYUT · İLGİLİ KAYIT sütunlarıyla genişledi; tür/model yalnız paket beyanından okunur, bilinmeyen değer “Belirtilmedi” yazılır. “VendorCo ProductCode” gibi yer tutucu adların doğrulanmış cihaz kimliği olmadığı notta yazar. Dizin ağacında her dosya #001 gibi benzersiz envanter numarası taşır; aynı adlı dosyalar böylece ayırt edilir. Dosya tarihleri “Oluşturulma:” ve “Değiştirilme:” adlarıyla yazılır; dosya sisteminden okunur, kayıt zamanı değildir, kopyalamayla değişebilir ve saat dilimi ayrıca doğrulanmamıştır. Ses/video dosyaları raporda KAYIT-xx takma adıyla yazılmaya devam eder; ses dışı dosyalar özgün adıyla kalır. Dosya adları kesilmez; mükerrer dosyalar silinmez ve otomatik birleştirilmez.'
+  },
   '2.686': {
     title: 'Mükerrer dosya tespiti grup bazlı ve gerekçeli',
     body:

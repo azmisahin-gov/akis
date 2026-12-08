@@ -199,7 +199,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
@@ -8878,10 +8878,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('maddi unsurlarda edinim/içerik/bağ yok', /→ edinim|→ içerik|→ ilgili kayıt|Dijital ortam/.test(joined), false);
   const diskRows = T.digitalMediumRows(c);
   eq('dijital ortam tablosu satırı', diskRows.length, 1);
-  eq('dijital ortam ortam bilgisi', /Kingston DataTraveler/.test(diskRows[0][0]), true);
-  eq('dijital ortam dosya sayısı', diskRows[0][1], '2');
-  eq('dijital ortam ses sayısı', diskRows[0][2], '1');
-  eq('dijital ortam kaydı', diskRows[0][4], 'belirtilmedi');
+  eq('dijital ortam ortam bilgisi', diskRows[0][0], 'Dijital ortam 1');
+  eq('dijital ortam türü belirtilmedi', diskRows[0][1], 'Belirtilmedi');
+  eq('dijital ortam üretici/model', /Kingston DataTraveler/.test(diskRows[0][2]), true);
+  eq('dijital ortam dosya sayısı', diskRows[0][4], '2');
+  eq('dijital ortam kaydı', diskRows[0][6], 'belirtilmedi');
 
   // 3) Dizin ağacı "Dosya teknik envanteri" bölümünde: tüm dosyalar + boyut.
   const inv = T.caseInventoryTreeLines(c);
@@ -8970,13 +8971,13 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const joined = T.materialSummaryLines(c).join('\n');
   eq('maddi unsurlar dijital bağ taşımaz', /→ ilgili kayıt|→ içerik|Dijital ortam/.test(joined), false);
   const rows = T.digitalMediumRows(c);
-  eq('dijital ortam içeriği', rows[0][1] + ' dosya · ' + rows[0][2] + ' ses', '2 dosya · 2 ses');
-  eq('dijital ortam kayıtları', rows[0][4], 'KAYIT-01, KAYIT-02');
+  eq('dijital ortam dosya sayısı', rows[0][4], '2');
+  eq('dijital ortam kayıtları', rows[0][6], 'KAYIT-01, KAYIT-02');
   // İlişkisiz hâl: uydurma ad yok; açıkça "belirtilmedi" yazar.
   c.disks[0].files = [{ name: 'a.wav', role: 'audio', sizeBytes: 500 }];
   const rowsUnlinked = T.digitalMediumRows(c);
-  eq('ilişkisiz ortam belirtilmedi', rowsUnlinked[0][4], 'belirtilmedi');
-  eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(rowsUnlinked[0][4]), false);
+  eq('ilişkisiz ortam belirtilmedi', rowsUnlinked[0][6], 'belirtilmedi');
+  eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(rowsUnlinked[0][6]), false);
 }
 
 // [196c] v2.466 — Aynı cihaz: fizikî kalem + edinim TEK kayıt olarak görünür.
@@ -9006,8 +9007,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('maddi unsurlarda edinim tekrarı yok', /→ edinim|→ içerik|→ ilgili kayıt|Dijital ortam/.test(joined), false);
   const rows = T.digitalMediumRows(c);
   eq('dijital ortam fizikî kaleme bağlanır', rows[0][0], 'fizikî kalem 1');
-  eq('dijital ortam içeriği', rows[0][1] + ' dosya · ' + rows[0][2] + ' ses', '2 dosya · 2 ses');
-  eq('dijital ortam kayıtları', rows[0][4], 'KAYIT-01, KAYIT-02');
+  eq('dijital ortam dosya sayısı', rows[0][4], '2');
+  eq('dijital ortam seri no', rows[0][3], 'DKS-9');
+  eq('dijital ortam kayıtları', rows[0][6], 'KAYIT-01, KAYIT-02');
   // Edinim yapılmamış kalem: uydurma yok; maddi unsurlar yalnız kalemi yazar.
   c.physicalFile.items.push({ id: 'pf2', type: 'memory_card', related: true });
   const u = T.materialSummaryLines(c).join('\n');
@@ -9018,6 +9020,54 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('envanter ağacı kısa kök', /■ Dijital ortam 1 · Kingston/.test(invJoined), true);
   const diskRows = T.digitalMediumRows(c);
   eq('envanter ortamı fizikî kaleme bağlanır', diskRows[0][0], 'fizikî kalem 1');
+}
+
+// [196c2] v2.687 — Dosya teknik envanteri özeti, tür dağılımı, benzersiz
+// envanter numarası ve tarih kaynağı.
+{
+  console.log('\n[196c2] Dosya teknik envanteri özeti (v2.687)');
+  const c = T.emptyCaseForTest({ id: 'inv687' });
+  c.report = { columns: { tree: { created: true, modified: true } } };
+  c.materials = [{ id: 'm1', name: 'ses.wav', fileName: 'ses.wav' }];
+  c.disks = [{
+    id: 'dk687',
+    source: { type: 'usb' },
+    device: { model: 'VendorCo ProductCode', serial: 'SN-687' },
+    files: [
+      { name: 'ses.wav', relPath: 'ses/ses.wav', role: 'audio', sizeBytes: 1000, materialId: 'm1', createdAt: '2026-11-02T11:54:58', modifiedAt: '2026-11-02T12:00:00' },
+      { name: 'video.mp4', relPath: 'vid/video.mp4', role: 'video', sizeBytes: 2000 },
+      { name: 'resim.jpg', relPath: 'img/resim.jpg', role: 'other', sizeBytes: 500 },
+      { name: 'ayni.mp4', relPath: 'vid/ayni.mp4', role: 'video', sizeBytes: 300 },
+      { name: 'ayni.mp4', relPath: 'vid/ayni.mp4', role: 'video', sizeBytes: 300 },
+      { name: 'ayni.mp4', relPath: 'vid/ayni.mp4', role: 'video', sizeBytes: 300 }
+    ]
+  }];
+  const sum = T.inventorySummaryModel(c);
+  eq('özet var', !!sum, true);
+  eq('özet toplam dosya', sum.rows[0][1], '6');
+  eq('özet toplam boyut', sum.rows[1][1], '4.3 KB');
+  eq('özet ses', sum.rows[2][1], '1');
+  eq('özet video', sum.rows[3][1], '4');
+  eq('özet resim', sum.rows[4][1], '1');
+  eq('özet diğer', sum.rows[5][1], '0');
+  eq('özet mükerrer bölümüne atıf', /ayrı bölümde/.test(sum.note), true);
+  const rows = T.digitalMediumRows(c);
+  eq('ortam türü USB', rows[0][1], 'USB');
+  eq('ortam modeli', rows[0][2], 'VendorCo ProductCode');
+  eq('ortam seri no', rows[0][3], 'SN-687');
+  eq('ortam dosya sayısı', rows[0][4], '6');
+  eq('ortam boyutu', rows[0][5], '4.3 KB');
+  const tree = T.caseInventoryTreeLines(c).join('\n');
+  eq('ağaç benzersiz sıra numarası taşır', /#001 /.test(tree) && /#006 /.test(tree), true);
+  const ayniLines = tree.split('\n').filter((l) => l.includes('ayni.mp4'));
+  eq(
+    'aynı adlı üç dosya ayrı numaralarla',
+    ayniLines.length === 3 && new Set(ayniLines.map((l) => (l.match(/#\d{3}/) || [])[0])).size === 3,
+    true
+  );
+  eq('ağaç tarih alanı gerçek adıyla', /Oluşturulma:/.test(tree) || /Değiştirilme:/.test(tree), true);
+  eq('ağaç notu ad benzerliğini mükerrerlik saymaz', /ad benzerliği mükerrerlik kanıtı değildir/i.test(T.REPORT_TEXT.inventoryTreeNote), true);
+  eq('ağaç notu takma adı açıklar', /takma adla/.test(T.REPORT_TEXT.inventoryTreeNote), true);
 }
 
 // [196d] v2.467 — Kalem ↔ dijital ortam bağı: hazırlık ve iş akışı uyarısı.
@@ -10003,8 +10053,8 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('ağaç kökünde seri tekrarı yok', /DKS|seri/.test(joined), false);
   eq('ağaç ilk dal', /├─ SES\//.test(joined), true);
   eq('ağaç son dal', /└─ VIDEO\//.test(joined), true);
-  eq('ağaç dosya dalı', /└─ \[D\] b\.txt\s+· /.test(joined), true);
-  eq('ağaç dikey bağ', /│  └─ \[S\] a\.wav|└─ \[S\] a\.wav/.test(joined), true);
+  eq('ağaç dosya dalı', /└─ #\d{3} \[D\] b\.txt\s+· /.test(joined), true);
+  eq('ağaç dikey bağ', /│  └─ #\d{3} \[S\] a\.wav|└─ #\d{3} \[S\] a\.wav/.test(joined), true);
 }
 // [212] v2.484 — Kapsam sınırları: düzey ölçümü destek verisi; hukuki dayanak.
 {
@@ -11510,8 +11560,8 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
     report: { columns: { tree: { created: true, modified: true } } }
   });
   const dt = T.caseInventoryTreeLines(dated).join('\n');
-  eq('oluşturulma tarihi açılır', /O:02\.11\.2026/.test(dt), true);
-  eq('değiştirilme tarihi açılır', /D:03\.11\.2026/.test(dt), true);
+  eq('oluşturulma tarihi açılır', /Oluşturulma:\s*02\.11\.2026/.test(dt), true);
+  eq('değiştirilme tarihi açılır', /Değiştirilme:\s*03\.11\.2026/.test(dt), true);
 
   const noTypes = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { types: false } } } });
   const nt = T.caseInventoryTreeLines(noTypes).join('\n');

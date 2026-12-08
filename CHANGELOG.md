@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.686.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.687.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.687 — Dosya teknik envanteri özetli, numaralı ve kaynaklı
+
+**KULLANICI NE GÖRECEK:**
+- **Dosya teknik envanteri** bölümünün başında **Envanter özeti** var: toplam dosya, toplam boyut, ses/video/resim/diğer dağılımı. Sayılar yalnız kaynak envanterindeki dosya listesinden hesaplanır; mükerrerlik değerlendirmesi ayrı bölümdedir.
+- **Dijital ortam bilgisi** tablosu genişledi: **ORTAM · TÜR · ÜRETİCİ / MODEL · SERİ NO · DOSYA · BOYUT · İLGİLİ KAYIT**. Tür ve model yalnız paket beyanından okunur; bilinmeyen değer “Belirtilmedi” yazılır. “VendorCo ProductCode” gibi yer tutucu adların doğrulanmış cihaz kimliği olmadığı notta açıkça yazar.
+- **Dizin ağacı** korundu; her dosya **#001** gibi benzersiz envanter numarası taşır. Aynı adlı dosyalar böylece birbirine karışmaz. Ağaç notu, ad benzerliğinin mükerrerlik kanıtı olmadığını ve SHA-256 karşılaştırmasının ayrı bölümde olduğunu söyler.
+- **Dosya tarihleri** artık **“Oluşturulma:”** ve **“Değiştirilme:”** adlarıyla yazılır. Notta tarihlerin dosya sisteminden okunduğu, kayıt zamanı olmadığı, kopyalamayla değişebileceği ve saat diliminin ayrıca doğrulanmadığı belirtilir. Tarih yoksa satır üretilmez.
+- **Ses/video dosyaları** raporda **KAYIT-xx takma adıyla** yazılmaya devam eder (gizlilik kuralı); ses dışı dosyalar özgün adıyla kalır. Bu ayrım ağaç notunda açıkça yazar.
+- Dosya adları **kesilmez**; dar ekran ve PDF’te satır kaydırılır. Mükerrer dosyalar silinmez, otomatik birleştirilmez.
 
 ## v2.686 — Mükerrer dosya tespiti grup bazlı ve gerekçeli
 

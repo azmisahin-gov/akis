@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.686 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.687 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -453,6 +453,16 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 
 > Dijital ortamların içeriği, ilgili kayıtları, dizin ağacı ve dosyaların biçim, boyut, süre, kanal, örnekleme hızı ile SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.
 
+**`diskSummaryHeaders`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> ORTAM · TÜR · ÜRETİCİ / MODEL · SERİ NO · DOSYA · BOYUT · İLGİLİ KAYIT
+
 **`diskSummaryNote`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
@@ -461,7 +471,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Ortam fizikî bir kalemle eşleşiyorsa “fizikî kalem” numarası yazılır; cihazın etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir. İçerik ve kayıt bağı bu tabloda gösterilir.
+> Ortam türü ve üretici/model bilgisi edinim paketinin beyanıdır. Bazı cihazlar “VendorCo ProductCode” gibi yer tutucu ad bildirir; bu bilgi doğrulanmamıştır ve tek başına cihaz kimliği kanıtı değildir. Dosya sayısı ve toplam boyut kaynak envanterinden hesaplanır. Eşleşen fizikî kalemin etiket, seri ve kapasite bilgileri Maddi unsurlar bölümündedir.
 
 **`packagingPointer`**
 
@@ -481,7 +491,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Ağaç, delil paketindeki kaynak dizin yapısını gösterir; ses dosyaları raporda takma adla yazılır. Teknik özellikler aşağıdaki tablodadır.
+> Ağaç, delil paketindeki kaynak dizin yapısını gösterir. Ses ve video dosyaları raporda takma adla (KAYIT-01…) yazılır; ses dışı dosyalar özgün adıyla kalır. Aynı adlı dosyalar ayrı envanter kayıtlarıdır ve #001 gibi benzersiz sıra numarasıyla ayırt edilir; ad benzerliği mükerrerlik kanıtı değildir, SHA-256 karşılaştırması ayrı bölümdedir. Tarihler dosya sisteminden okunur; kayıt zamanı değildir ve kopyalamayla değişebilir; saat dilimi ayrıca doğrulanmamıştır.
 
 **`inventoryTreeLegend`**
 
@@ -491,7 +501,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Açıklama: ■ dijital ortam (dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · [S] ses · [V] video · [R] resim · [D] diğer · O:/D: oluşturulma/değiştirilme tarihi.
+> Açıklama: ■ dijital ortam (tür · model · dosya sayısı · boyut) · ├─ klasör (dosya sayısı) · └─ dosya · #001 envanter sıra no · [S] ses · [V] video · [R] resim · [D] diğer · Oluşturulma/Değiştirilme: dosya sisteminden okunan tarihler (kayıt zamanı değildir; kopyalamayla değişebilir).
 
 **`inventoryTreeEmpty`**
 
@@ -511,7 +521,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> İncelemeye sunulan dijital dosyaların dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.
+> İncelemeye sunulan dijital dosyaların özeti, dizin ağacı ve teknik özellikleri aşağıda gösterilmiştir. Özet sayıları kaynak envanterindeki dosya listesinden hesaplanır; mükerrer dosya değerlendirmesi ayrı bölümde yapılır. Ses ve video dosyaları raporda takma adla yazılır; ses dışı dosyalar özgün adıyla kalır. Kısaca: bu tablo, hangi dosyanın ne kadar yer kapladığını ve teknik özelliklerini gösterir.
 
 **`custodyLogIntro`**
 
@@ -1249,32 +1259,32 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 25919 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
-| `letterDefaultBody` | 25923 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 26024 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 27248 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
-| `renderReport` | 27250 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
-| `renderReport` | 27256 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
-| `renderReport` | 27258 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
-| `renderReport` | 27263 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
-| `renderReport` | 27268 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
-| `renderReport` | 27280 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
-| `renderReport` | 27283 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 27294 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 27300 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 27303 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
-| `renderReport` | 27306 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 27326 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 27328 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 27336 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `docxLetterXml` | 28217 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
-| `udfDocument` | 29175 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 29178 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 29183 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 30063 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 30078 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 30080 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 30081 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 25978 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
+| `letterDefaultBody` | 25982 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 26083 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 27307 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
+| `renderReport` | 27309 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
+| `renderReport` | 27315 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
+| `renderReport` | 27317 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
+| `renderReport` | 27322 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
+| `renderReport` | 27327 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
+| `renderReport` | 27339 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
+| `renderReport` | 27342 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 27353 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 27359 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 27362 | parça (dinamik) | deşifre bölümü henüz uzman tarafından kontrol edilmedi. |
+| `renderReport` | 27365 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 27385 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 27387 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 27395 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `docxLetterXml` | 28276 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
+| `udfDocument` | 29234 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 29237 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 29242 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 30122 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 30137 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 30139 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 30140 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -1297,8 +1307,7 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `defaultExpert` | BİLİRKİŞİ |
 | `expertFieldHeading` | UZMANLIK ALANI |
 | `defaultTitle` | Bilirkişi |
-| `diskSummaryHeading` | Dijital ortamlar |
-| `diskSummaryHeaders` | ORTAM · DOSYA · SES · BOYUT · İLGİLİ KAYIT |
+| `diskSummaryHeading` | Dijital ortam bilgisi |
 | `inventoryTreeHeading` | DİZİN VE DOSYA YAPISI |
 | `chronologyHeading` | DELİL ZİNCİRİ KRONOLOJİSİ |
 | `chronologyHeaders` | ZAMAN · OLAY · YAPAN · KAYIT / BELGE · AYRINTI |

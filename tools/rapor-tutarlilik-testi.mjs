@@ -383,8 +383,16 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   console.log('\n[Senaryo 1d] dijital ortam özeti');
   checkShared('dijital ortam başlığı', REPORT_TEXT.diskSummaryHeading, H, U, D);
   checkShared('dijital ortam sütunu', REPORT_TEXT.diskSummaryHeaders[0], H, U, D);
+  checkShared('dijital ortam tür sütunu', 'TÜR', H, U, D);
+  checkShared('dijital ortam model sütunu', 'ÜRETİCİ / MODEL', H, U, D);
+  checkShared('dijital ortam seri sütunu', 'SERİ NO', H, U, D);
   checkShared('dijital ortam fizikî kalem bağı', 'fizikî kalem 1', H, U, D);
   checkShared('dijital ortam notu', REPORT_TEXT.diskSummaryNote, H, U, D);
+  checkShared('envanter özeti başlığı', 'Envanter özeti', H, U, D);
+  checkShared('envanter özeti toplam dosya', 'Toplam dosya', H, U, D);
+  checkShared('envanter özeti mükerrer atfı', 'Mükerrer dosya değerlendirmesi ayrı bölümde yapılır', H, U, D);
+  checkShared('ağaç envanter numarası', '#001', H, U, D);
+  checkShared('ağaç notu', REPORT_TEXT.inventoryTreeNote, H, U, D);
   check('maddi unsurlarda edinim tekrarı yok', !H.includes('→ edinim') && !U.includes('→ edinim') && !D.includes('→ edinim'), true);
 }
 

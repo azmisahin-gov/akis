@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.686.**
+yazılır. **Güncel sürüm: v2.687.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.687 Dosya teknik envanteri özetli ve numaralı** (2026-12-08):
+> Envanter özeti (toplam dosya/boyut/tür dağılımı); dijital ortam tür/model/seri sütunları; her dosyada #001 benzersiz sıra no; Oluşturulma/Değiştirilme adları ve kaynak sınırı; aynı adlı dosya uyarısı; mükerrerlik ayrı bölümde.
 
 > **v2.686 Mükerrer dosya tespiti grup bazlı** (2026-12-08):
 > Her mükerrer grup kendi başlığı ve tablosuyla; ROL/DOSYA/SHA-256/DAYANAK; birincil kayıt + ek kopya rolleri; otomatik grup/ek kopya/tekil içerik özeti; üç paragraflık teknik açıklama ve delil zinciri sınırı; tam/kopyalanabilir SHA-256.

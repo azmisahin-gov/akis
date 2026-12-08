@@ -970,7 +970,7 @@ export const REPORT_COLUMN_TABLES = {
   fileTimes: ['name', 'createdAt', 'modifiedAt', 'accessedAt'],
   integrity: ['name', 'sha256', 'verify', 'log'],
   // v2.560 — Envanterin alt tabloları: her parça kendi sütunlarını yönetir.
-  diskSummary: ['medium', 'file', 'audio', 'size', 'record'],
+  diskSummary: ['medium', 'type', 'model', 'serial', 'file', 'size', 'record'],
   unexamined: ['file', 'type', 'status', 'reason'],
   // v2.570 — Mükerrer tablosu ayrı parça; sütunları seçilebilir.
   duplicates: ['role', 'name', 'sha256', 'basis']
@@ -1114,7 +1114,7 @@ export const REPORT_COLUMN_LABELS = {
   },
   fileTimes: { name: 'KAYIT', createdAt: 'OLUŞTURULMA', modifiedAt: 'DEĞİŞTİRİLME', accessedAt: 'ERİŞİM' },
   integrity: { name: 'KAYIT', sha256: 'SHA-256', verify: 'DOĞRULAMA', log: 'DELİL GÜNLÜĞÜ' },
-  diskSummary: { medium: 'ORTAM', file: 'DOSYA', audio: 'SES', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
+  diskSummary: { medium: 'ORTAM', type: 'TÜR', model: 'ÜRETİCİ / MODEL', serial: 'SERİ NO', file: 'DOSYA', size: 'BOYUT', record: 'İLGİLİ KAYIT' },
   unexamined: { file: 'DOSYA', type: 'TÜR', status: 'DURUM', reason: 'GEREKÇE' },
   duplicates: { role: 'ROL', name: 'DOSYA', sha256: 'SHA-256', basis: 'DAYANAK' }
 };
@@ -1138,7 +1138,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   embedded: 'Gömülü bilgi tablosu',
   fileTimes: 'Dosya zamanları tablosu',
   integrity: 'Bütünlük tablosu',
-  diskSummary: 'Dijital ortam özeti',
+  diskSummary: 'Dijital ortam bilgisi',
   unexamined: 'Kapsam dışı dosyalar tablosu',
   duplicates: 'Mükerrer dosya tespiti tablosu'
 };
@@ -2009,7 +2009,7 @@ export const REPORT_SECTION_PARTS = {
   // v2.559 — Tablo bölümü örneği: envanterin iç parçaları ayrı açılıp kapanır.
   fileInventory: [
     { key: 'intro', label: 'Giriş' },
-    { key: 'disk', label: 'Dijital ortam özeti', table: 'diskSummary' },
+    { key: 'disk', label: 'Dijital ortam bilgisi', table: 'diskSummary' },
     { key: 'tree', label: 'Dizin ve dosya ağacı', table: 'tree' },
     { key: 'unexamined', label: 'Kapsam dışı dosyalar', table: 'unexamined' },
     { key: 'records', label: 'Dosya tablosu', table: 'inventory' },
