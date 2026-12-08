@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.681.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.682.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.682 — Tek çıktı: “Belgeler ve Teslim” penceresi
+
+**KULLANICI NE GÖRECEK:**
+- Rapor ekranındaki **bireysel çıktı düğmeleri kaldırıldı**: Rapor UDF, Üst yazı UDF, Word, PDF, tam rapor, birleşik çıktı, “Çıktılar” penceresi.
+- **Tek düğme: “Belgeler ve Teslim”.** Açılan pencerede:
+  - **Belge seti** (üst yazı + rapor + EK-2…; istediğinizi seçin),
+  - **UYAP alındısı** (tarih, evrak türü, portal no, dosya, not),
+  - **İmzalı UDF** kaydı ve **teslim kontrolü**,
+  - **tek bir “Seçili belgeleri ZIP indir”** düğmesi.
+- ZIP’in içinde her belge **UDF (UYAP) ve DOCX (Word kopyası)** olarak, `belgeler.json` manifesti ve `SHA256SUMS.txt` ile birlikte iner. **Tek indirme, tek arşiv.**
+- Rapor engelleyen eksik taşıyorsa veya üst yazı hazır değilse ZIP düğmesi **pasif** ve nedeni yazılı.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği **değişmedi**.
 
 ## v2.681 — Rapor yerleşimi: çekmece, yapışkan önizleme, sabit çıktı
 

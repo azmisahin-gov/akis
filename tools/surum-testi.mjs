@@ -402,8 +402,6 @@ const REQUIRED_IDS = [
   ['rapor alanları listesi', 'reportColumnsFields'],
   ['rapor ayar sekmeleri', 'reportSideTabs'],
   ['dar ekran iskelet düğmesi', 'reportOutlineBtn'],
-  ['rapor çıktı düğmesi', 'reportOutputBtn'],
-  ['rapor çıktı penceresi', 'outputDialog'],
   ['rapor ayarları düğmesi', 'reportSettingsBtn'],
   ['rapor ayarları kapatma', 'closeReportSettings'],
   ['rapor çekmece karartması', 'reportDrawerBackdrop'],

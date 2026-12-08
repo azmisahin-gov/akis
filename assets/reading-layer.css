@@ -5274,18 +5274,6 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
 /* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
    tablo hücresi sarar; durum çipi metin + renk taşır. */
 .delivery-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
-/* v2.678 — TEK ÇIKTI YERİ: rapor çıktıları tek pencerede. */
-.output-dialog .dialog-body { max-height: 82vh; overflow-y: auto; }
-.output-row { display: flex; align-items: flex-start; gap: 12px; padding: 5px 0; }
-.output-row > button { flex: 0 0 auto; min-width: 190px; text-align: left; }
-.output-row > span { font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.5; }
-.output-advanced { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-.output-advanced > summary { cursor: pointer; font-weight: 700; color: var(--navy); }
-.output-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
-@media (max-width: 560px) {
-  .output-row { flex-direction: column; gap: 3px; }
-  .output-row > button { width: 100%; }
-}
 .delivery-docs { display: grid; gap: 6px; margin: 6px 0 8px; }
 .delivery-doc {
   display: flex;

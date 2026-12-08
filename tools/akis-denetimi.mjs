@@ -222,11 +222,14 @@ async function run() {
     }
 
     await clickView('report');
+    await ev("document.querySelector('#deliveryOpenBtn')?.click()");
+    await sleep(300);
     const report = {
-      udfDisabled: await ev("!!document.querySelector('#downloadUdfBtn')?.disabled"),
-      docxDisabled: await ev("!!document.querySelector('#downloadDocxBtn')?.disabled"),
+      zipDisabled: await ev("!!document.querySelector('#deliveryZipBtn')?.disabled"),
+      zipTitle: await ev("document.querySelector('#deliveryZipBtn')?.title || ''"),
       preview: await txt('#reportPreview')
     };
+    await ev("document.querySelector('#closeDelivery')?.click()");
 
     await ev("document.querySelector('#settingsBtn').click()");
     await sleep(400);
@@ -323,9 +326,9 @@ function analyze(data) {
         (data.report.preview.match(/RAPOR NO:[^\n]{0,40}/i) || [''])[0],
         'Rapor no yalnız dosya/rapor verisi varken');
     }
-    if (!data.report.udfDisabled || !data.report.docxDisabled) {
-      add('s0-export', 'E', 'Çıktı', 'Sıfır veriyle UDF/DOCX indirilebiliyor',
-        `UDF disabled=${data.report.udfDisabled} · DOCX disabled=${data.report.docxDisabled}`,
+    if (!data.report.zipDisabled) {
+      add('s0-export', 'E', 'Çıktı', 'Sıfır veriyle tek ZIP indirilebiliyor',
+        `ZIP disabled=${data.report.zipDisabled} · ${data.report.zipTitle}`,
         'Hazırlık engeli > 0 ise çıktı kapalı veya “Taslak” onaylı');
     }
     // NOT: Ayarlar'ın genel/dosya ayrımı (toplu çözümleme, rapor metinleri)

@@ -467,22 +467,22 @@ async function run() {
     await click('[data-report-sections-all="on"]');
     await click('#reportSkeletonToggle');
     check('bölüm çekmecesi kapanır', await ev("!document.querySelector('#reportSectionsBox')?.classList.contains('open')"));
-    // v2.678 — Tek çıktı yeri: "Çıktılar" düğmesi tek pencere açar.
-    check('tek çıktı düğmesi var', await ev("!!document.querySelector('#reportOutputBtn')"));
-    await click('#reportOutputBtn');
-    check('çıktı penceresi açılır', await ev("!!document.querySelector('#outputDialog')?.open"));
+    // v2.682 — Tek çıktı: "Belgeler ve Teslim" penceresi; tek ZIP.
+    check('tek teslim düğmesi var', await ev("!!document.querySelector('#deliveryOpenBtn')"));
+    await click('#deliveryOpenBtn');
+    check('teslim penceresi açılır', await ev("!!document.querySelector('#deliveryDialog')?.open"));
     check(
-      'çıktı penceresi UYAP açıklaması taşır',
-      /UYAP'a UDF yüklenir/.test(await ev("document.querySelector('#outputDialog')?.textContent || ''"))
+      'teslim penceresi tek ZIP açıklaması taşır',
+      /UDF \(UYAP\) ve DOCX \(Word kopyası\)/.test(await ev("document.querySelector('#deliveryDialog')?.textContent || ''"))
     );
     check(
-      'çıktı penceresi teslim + yardımcı + gelişmiş taşır',
+      'teslim penceresi belge seti + alındı + kontrol taşır',
       await ev(
-        "!!document.querySelector('#outputDialog #downloadUdfBtn') && !!document.querySelector('#outputDialog #deliveryOpenBtn') && !!document.querySelector('#outputDialog #downloadDocxBtn') && !!document.querySelector('#outputDialog #downloadFullUdfBtn')"
+        "!!document.querySelector('#deliveryDialog #deliveryDocs') && !!document.querySelector('#deliveryDialog #deliveryZipBtn') && !!document.querySelector('#deliveryDialog #uyapAt') && !!document.querySelector('#deliveryDialog #deliveryChecklist')"
       )
     );
-    await click('#closeOutput');
-    check('çıktı penceresi kapanır', await ev("!document.querySelector('#outputDialog')?.open"));
+    await click('#closeDelivery');
+    check('teslim penceresi kapanır', await ev("!document.querySelector('#deliveryDialog')?.open"));
     // v2.620/v2.626 — Görünür önizleme çubuğu: Sürekli/Sayfalı + zoom + sayfa gezinme.
     check('önizleme çubuğu var', await ev("!!document.querySelector('.report-preview-bar')"));
     check('sığdır anahtarı kaldırıldı (v2.626)', await ev("!document.querySelector('#reportFitToggle2') && !document.querySelector('#reportFitToggle')"));
@@ -580,10 +580,10 @@ async function run() {
     check('üst yazı: rapor görünüm anahtarı gizli', await ev("document.querySelector('.report-view-toggle')?.hidden === true"));
     check('üst yazı: sayfa sayısı üst yazıya ait', /≈\d+ sayfa/.test(await txt('#reportPageCount2')), await txt('#reportPageCount2'));
     // v2.680 — Üst yazıda tek çıktı düğmesi; çıktılar raporla aynı pencerede.
-    check('üst yazı: çıktı düğmesi aynı yerde', await ev("!!document.querySelector('#reportOutputBtn')?.offsetParent && !document.querySelector('#letterOutputBtn')"));
-    await click('#reportOutputBtn');
-    check('üst yazı çıktıları ortak pencerede', await ev("!!document.querySelector('#outputDialog')?.open && !!document.querySelector('#outputDialog #letterUdfBtn2')"));
-    await click('#closeOutput');
+    check('üst yazı: teslim düğmesi aynı yerde', await ev("!!document.querySelector('#deliveryOpenBtn')?.offsetParent && !document.querySelector('#letterOutputBtn')"));
+    await click('#deliveryOpenBtn');
+    check('üst yazı: tek teslim penceresi', await ev("!!document.querySelector('#deliveryDialog')?.open"));
+    await click('#closeDelivery');
     const letterW0 = await ev("Math.round(document.querySelector('#letterPreview').getBoundingClientRect().width)");
     const letterPages0 = Number((await txt('#reportPageCount2')).replace(/\D+/g, ''));
     const letterWinSpan = await ev("(() => { const w=document.querySelector('#letterWindow'); const s=document.querySelector('.report-stage'); return { ww:w.clientWidth, sw:s.clientWidth }; })()");
@@ -680,9 +680,11 @@ async function run() {
     // ---- 5. Teslim hazırlığı ----------------------------------------------
     const due = await txt('#reportDueChip');
     check('Teslim çipi görünür', due.length > 0);
-    const udfDisabled = await ev("!!document.querySelector('#downloadUdfBtn')?.disabled");
-    const udfTitle = await ev("document.querySelector('#downloadUdfBtn')?.title || ''");
-    check('Çıktı kapalıysa nedeni yazılı', !udfDisabled || String(udfTitle).length > 0, `kapalı: ${udfDisabled}`);
+    await click('#deliveryOpenBtn');
+    const zipDisabled = await ev("!!document.querySelector('#deliveryZipBtn')?.disabled");
+    const zipTitle = await ev("document.querySelector('#deliveryZipBtn')?.title || ''");
+    check('Çıktı kapalıysa nedeni yazılı', !zipDisabled || String(zipTitle).length > 0, `kapalı: ${zipDisabled}`);
+    await click('#closeDelivery');
     await shot('07-teslim');
 
     // ---- Süreç haritası: "ŞİMDİ" kartı -------------------------------------

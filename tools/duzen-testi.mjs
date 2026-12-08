@@ -145,7 +145,7 @@ check('kaynak özeti paneli besler', /function renderSourceSummary\(\)[\s\S]{0,4
 const reportToolbarBlock = html.slice(html.indexOf('class="report-toolbar"'), html.indexOf('id="reportFullbar"'));
 check(
   'rapor araç çubuğu üç grup taşır',
-  ['Belge', 'Kontrol', 'Çıktı'].every((label) => reportToolbarBlock.includes(`>${label}</span>`)) &&
+  ['Belge', 'Kontrol', 'Teslim'].every((label) => reportToolbarBlock.includes(`>${label}</span>`)) &&
     (reportToolbarBlock.match(/class="report-group"/g) || []).length === 3
 );
 for (const id of [
@@ -155,24 +155,21 @@ for (const id of [
   'reportModeBtn',
   'reportStatus',
   'reportDueChip',
-  'reportOutputBtn'
+  'deliveryOpenBtn'
 ]) {
   check(`rapor düğmesi grupta: ${id}`, reportToolbarBlock.includes(`id="${id}"`));
 }
 check('belge eylemleri ayrı kapta', html.includes('id="reportDocActions"'));
 check('çıktı grubu ayrı kapta', html.includes('id="reportOutputGroup"'));
-// v2.678 — TEK ÇIKTI YERİ: araç çubuğunda tek "Çıktılar" düğmesi; tüm
-// çıktılar tek pencerede, kapsamlarıyla.
-const outputDialog = (html.match(/<dialog id="outputDialog"[\s\S]*?<\/dialog>/) || [''])[0];
+// v2.682 — TEK ÇIKTI: "Belgeler ve Teslim" penceresi; tek ZIP.
+const deliveryDialog = (html.match(/<dialog id="deliveryDialog"[\s\S]*?<\/dialog>/) || [''])[0];
 const outGroup = (reportToolbarBlock.match(/id="reportToolbarActions"[\s\S]*?<\/div>/) || [''])[0];
-check('çıktı grubu tek düğme', (outGroup.match(/<button/g) || []).length === 1 && /id="reportOutputBtn"/.test(outGroup));
-check('tek çıktı penceresi var', /id="outputDialog"/.test(html));
-check('UDF çıktısı pencerede', /id="downloadUdfBtn"/.test(outputDialog) && !/id="downloadUdfBtn"/.test(reportToolbarBlock));
-check('belge seti pencerede', /id="deliveryOpenBtn"/.test(outputDialog));
-check('yardımcı çıktılar pencerede', /id="downloadDocxBtn"/.test(outputDialog) && /id="reportPrintBtn2"/.test(outputDialog));
-check('gelişmiş çıktılar katlanır', /output-advanced/.test(outputDialog) && /id="downloadCombinedUdfBtn"/.test(outputDialog));
-check('pencere UYAP açıklaması taşır', /UYAP'a UDF yüklenir/.test(outputDialog));
-check('DOCX yardımcı kopya olarak yazılı', /DOCX yalnız yardımcı kopyadır/.test(outputDialog));
+check('teslim grubu tek düğme', (outGroup.match(/<button/g) || []).length === 1 && /id="deliveryOpenBtn"/.test(outGroup));
+check('tek teslim penceresi var', /id="deliveryDialog"/.test(html) && !/id="outputDialog"/.test(html));
+check('teslim penceresi belge seti + ZIP taşır', /id="deliveryDocs"/.test(deliveryDialog) && /id="deliveryZipBtn"/.test(deliveryDialog));
+check('teslim penceresi UYAP alındısı taşır', /id="uyapAt"/.test(deliveryDialog) && /id="deliveryChecklist"/.test(deliveryDialog));
+check('bireysel çıktı düğmesi kalmadı', !/id="downloadUdfBtn"/.test(html) && !/id="downloadDocxBtn"/.test(html) && !/id="reportPrintBtn2"/.test(html) && !/id="downloadCombinedUdfBtn"/.test(html));
+check('ZIP iki biçimi yazar', /UDF \(UYAP\) ve DOCX \(Word kopyası\)/.test(deliveryDialog));
 check('üst yazı çıktısı rapor ekranında değil', !/letterUdfQuickBtn/.test(html));
 check(
   'üst yazıda belge/kontrol gizlenir, çıktı kalır',
