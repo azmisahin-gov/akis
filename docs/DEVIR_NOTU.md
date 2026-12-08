@@ -69,7 +69,7 @@
 |---|---|
 | Sürüm | **v2.683** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4234 birim + 612 şema** + rapor/sürüm/duzen/tasarım **yeşil**; akış **196/196**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopya `v2/682` = `main` |
+| Git | `main` = `origin/main`; güvenli kopya `v2/683` = `main` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.683** (doğrulandı) |
 | Kapsam | **Web UI düzeni, kullanılabilirlik ve sağlamlaştırma**; rapor çıktısı değişmiyor |
 | Edinim | v0.2.2 native (Windows Tier 1); **saha testi geçti**; PowerShell 1.6 yedek |
