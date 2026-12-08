@@ -125,7 +125,9 @@ const SEC_TITLE = Object.fromEntries(__schemaMod.REPORT_SECTION_DEFS.map((d) => 
 // --- Çıktı metinlerini çıkar ----------------------------------------------
 function htmlText(c) {
   setCase(c); renderReport();
-  const html = els.get('#reportPreview').innerHTML;
+  // v2.685 — Ekran-only uyarılar (zaman çakışması balonu) HTML çıktısına
+  // GİRMEZ; yazdırmada gizlenir. Metin karşılaştırmasından da çıkarılır.
+  const html = els.get('#reportPreview').innerHTML.replace(/<p[^>]*screen-only[^>]*>[\s\S]*?<\/p>/g, '');
   return html.replace(/<[^>]+>/g, '\n')
     .replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
     .replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -1833,6 +1835,9 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   const c = __schemaMod.normalizeCase(
     baseCase({
       letter: { place: 'Antalya' },
+      // v2.685 — Rapor çıktısı kapısı en az bir onaylı bölüm ister; ZIP
+      // yapısını sınamak için geçerli bir kayıt verilir.
+      materials: withMaterial().materials,
       letterAnnexes: [
         { id: 'la1', kind: 'report' },
         { id: 'la2', kind: 'sections', sections: ['levels'], label: 'TEKNİK BİLGİLER' }
@@ -4272,6 +4277,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HI = htmlRaw(idC);
   const firstRow = (HI.match(/<table class="paper-table cover-fields"[^>]*><tbody><tr><td>([^<]+)<\/td>/) || [])[1] || '';
   check('künye görünümlü kapakta tablo sırası panelden', firstRow === 'RAPOR TARİHİ', firstRow);
+}
+
+// --- Senaryo 121: v2.685 zaman çakışması ekran uyarısı --------------------
+{
+  console.log('\n[Senaryo 121] Zaman çakışması ekran uyarısı çıktıya girmez (v2.685)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    materials: [{
+      id: 't685', name: 'zaman.wav', type: 'audio/wav', size: 1000, duration: 12.5,
+      sha256: 'd'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+      segments: [
+        { id: 't685a', start: '00:00:00.000', end: '00:00:06.000', text: 'birinci', review: 'approved', speaker: 'S1' },
+        { id: 't685b', start: '00:00:05.000', end: '00:00:11.000', text: 'ikinci', review: 'approved', speaker: 'S1' }
+      ],
+      log: []
+    }]
+  });
+  const raw = htmlRaw(c);
+  check('önizlemede ekran-only zaman uyarısı var', /paper-time-alert screen-only/.test(raw));
+  check('önizlemede çakışan bölüme git düğmesi var', /data-time-goto="t685\|0"/.test(raw));
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  check('zaman uyarısı HTML metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(H));
+  check('zaman uyarısı UDF metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(U));
+  check('zaman uyarısı DOCX metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(D));
+  checkShared('sınırlılık çakışma cümlesi üç çıktıda', 'aynı konuşmacının bölümleri zaman bakımından çakışmaktadır', H, U, D);
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

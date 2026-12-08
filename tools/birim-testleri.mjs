@@ -153,7 +153,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'timeConflictList', 'firstTimeConflictTarget', 'timeConflictPairText', 'timeConflictInlineHtml', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -2985,8 +2985,27 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const timeBad = T.reportReadiness(base({ materials: [mat({ segments: [seg(), seg({ id: 's2', start: '00:00:05.000', end: '00:00:12.000' })] })] }));
     const tItem = timeBad.items.find((x) => x.key === 'time');
     eq('zaman sorunu yakalanır', !!tItem, true);
-    eq('zaman sorunu iki tarafı sayar', tItem.count, 2);
+    eq('zaman çakışması sayısı yer bazında', tItem.count, 1);
     eq('zaman sorunu filtresi', tItem.filter, 'time');
+    eq('zaman sorunu eylemi', tItem.action, 'time');
+    eq('zaman sorunu engelleyici', tItem.severity, 'blocking');
+    const tcCase = base({ materials: [mat({ segments: [seg(), seg({ id: 's2', start: '00:00:05.000', end: '00:00:12.000' })] })] });
+    const tcList = T.timeConflictList(tcCase);
+    eq('çakışma listesi kaydı taşır', tcList[0] && tcList[0].materialName, 'KAYIT-01');
+    eq('çakışma listesi iki bölümü taşır', tcList[0] && tcList[0].no, 1);
+    eq('çakışma diğer bölümü taşır', tcList[0] && tcList[0].otherNo, 2);
+    eq('çakışma hedefi ilk bölüm', T.firstTimeConflictTarget(tcCase).index, 0);
+    eq('zaman satırı çakışmaya götürür', T.readinessRoute('audio', 'time').segmentPick, 'time');
+    const inline = T.timeConflictInlineHtml(tcCase);
+    eq('satır içi uyarı çakışmayı söyler', /zaman çakışması/.test(inline), true);
+    eq('satır içi uyarı ekran-only', /screen-only/.test(inline), true);
+    eq('satır içi uyarı git düğmesi taşır', /data-time-goto=/.test(inline), true);
+    eq('zaman çakışması ZIP kapısını kapatır', T.exportGateInfo(tcCase).allowed, false);
+    eq('rapor durumu engellendi der', T.reportRecordStatus(tcCase).code, 'blocked');
+    const simCase = base({
+      materials: [mat({ segments: [seg({ speaker: 'S1' }), seg({ id: 's2', start: '00:00:05.000', end: '00:00:12.000', speaker: 'S2' })] })]
+    });
+    eq('bilinçli üst üste konuşma kilitlemez', T.timeConflictList(simCase).length, 0);
 
     const noHash = T.reportReadiness(base({ materials: [mat({ sha256: '' })] }));
     eq('SHA-256 yok yakalanır', keys(noHash).includes('hash'), true);
@@ -3581,10 +3600,15 @@ console.log('\n== [73] Rapor hazırlığı: zaman sorunu kayıt başına (v2.201
   ];
   const r2 = T.reportReadiness(c);
   const t2 = r2.items.find((x) => x.key === 'time');
-  eq('gerçek çakışma iki tarafı da sayar', t2 && t2.count, 2);
-  eq('gerçek çakışma = kayıt başına toplam', t2 && t2.count, T.segCounts(c.materials[0]).time);
+  // v2.685 — Hazırlık sayacı artık "yer" (çakışma olayı) sayar; sınırlılık
+  // metnindeki "N yerde" ile aynı. Çiftin iki bölümü ayrıntıda görünür.
+  eq('gerçek çakışma bir yer sayar', t2 && t2.count, 1);
+  eq('gerçek çakışma = çakışma listesi', t2 && t2.count, T.timeConflictList(c).length);
+  const pair = T.timeConflictList(c)[0];
+  eq('çakışma çiftinin ilk bölümü', pair && pair.no, 1);
+  eq('çakışma çiftinin ikinci bölümü', pair && pair.otherNo, 2);
 
-  // KARIŞIK: geçerli m1 + çakışan m3 → yalnız gerçek çakışma (2).
+  // KARIŞIK: geçerli m1 + çakışan m3 → yalnız gerçek çakışma (1 yer).
   c.materials = [
     mat('m1', [seg({ id: 'a1', start: '00:00:00.000', end: '00:00:10.000', text: 'a', speaker: 'S1' })]),
     mat('m3', [
@@ -3594,7 +3618,7 @@ console.log('\n== [73] Rapor hazırlığı: zaman sorunu kayıt başına (v2.201
   ];
   const r3 = T.reportReadiness(c);
   const t3 = r3.items.find((x) => x.key === 'time');
-  eq('karışık dosyada yalnız gerçek çakışma', t3 && t3.count, 2);
+  eq('karışık dosyada yalnız gerçek çakışma', t3 && t3.count, 1);
 }
 
 console.log('\n== [74] Raporda okuma metni (v2.202)');

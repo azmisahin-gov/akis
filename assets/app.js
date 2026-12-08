@@ -211,21 +211,21 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.684';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.684';
-import { HELP_HTML } from './help-content.js?v=2.684';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.684';
-import { COMMANDS, commandById } from './commands.js?v=2.684';
-import { createStorage } from './storage/index.js?v=2.684';
-import { createPlatform } from './platform/index.js?v=2.684';
-import { iconSvg } from './icons.js?v=2.684';
+} from './schema.js?v=2.685';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.685';
+import { HELP_HTML } from './help-content.js?v=2.685';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.685';
+import { COMMANDS, commandById } from './commands.js?v=2.685';
+import { createStorage } from './storage/index.js?v=2.685';
+import { createPlatform } from './platform/index.js?v=2.685';
+import { iconSvg } from './icons.js?v=2.685';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.684';
+const APP_VERSION = '2.685';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -11000,6 +11000,68 @@ function segmentTimeIssueIndexes(segments, onlyConflicts) {
   }
   return set;
 }
+// v2.685 — RAPOR ÇIKTISINI KİLİTLEYEN ZAMAN ÇAKIŞMALARI.
+// Bilinçli üst üste konuşma (farklı konuşmacı) hariç; aynı konuşmacının
+// çakışması, aynı aralığın yinelenmesi ve geçersiz/ters/sıfır süre gerçek
+// sorundur. TEK KAYNAK: rapor hazırlığı, rapor önizleme uyarısı ve "git"
+// gezinmesi bu listeyi kullanır. Sayı "yer"dir (çakışma olayı), bölüm değil.
+function timeConflictList(c) {
+  const mats = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  const out = [];
+  for (const m of mats) {
+    const segs = (m && m.segments) || [];
+    for (const it of segmentTimeIssues(segs)) {
+      if (it.cls === 'simultaneous') continue;
+      // Çifti ERKEN bölümden yaz: "bölüm 1 ↔ bölüm 2" okunur; "git" ilk
+      // çakışan bölümü açar. Tek taraflı sorunlarda (geçersiz/ters/sıfır)
+      // çift yoktur.
+      const hasPair = it.j != null && it.j !== it.i;
+      const first = hasPair && it.j < it.i ? it.j : it.i;
+      const second = hasPair ? (first === it.i ? it.j : it.i) : it.i;
+      const a = segs[first] || {};
+      const b = segs[second] || {};
+      out.push({
+        materialId: m.id,
+        materialName: reportRecordName(c, m),
+        kind: it.kind,
+        label: segmentTimeIssueLabel(it.kind, it.cls),
+        index: first,
+        otherIndex: hasPair ? second : null,
+        no: first + 1,
+        otherNo: hasPair ? second + 1 : null,
+        start: String(a.start || ''),
+        end: String(a.end || ''),
+        otherStart: String(b.start || ''),
+        otherEnd: String(b.end || ''),
+        speaker: segSpeakerKey(a)
+      });
+    }
+  }
+  return out;
+}
+function firstTimeConflictTarget(c) {
+  const it = timeConflictList(c)[0];
+  return it ? { materialId: it.materialId, index: it.index } : null;
+}
+function timeConflictPairText(x) {
+  if (!x) return '';
+  const range = `${shortClock(x.start)}–${shortClock(x.end)}`;
+  const other = x.otherNo && x.otherNo !== x.no ? ` ↔ bölüm ${x.otherNo}` : '';
+  return `${x.materialName} · bölüm ${x.no}${other} · ${range}`;
+}
+function timeConflictInlineHtml(c) {
+  const list = timeConflictList(c);
+  if (!list.length) return '';
+  const first = list[0];
+  return (
+    `<p class="paper-time-alert screen-only" role="alert">` +
+    `<b>⚠ ${list.length} zaman çakışması</b> ` +
+    `${esc(timeConflictPairText(first))}. ` +
+    `Rapor çıktısı bu çakışmalar düzeltilene kadar kilitlidir. ` +
+    `<button type="button" class="paper-time-goto" data-time-goto="${esc(first.materialId)}|${first.index}">İlk çakışmaya git ›</button>` +
+    `</p>`
+  );
+}
 // KAPSAMA DENETİMİ (v2.149). "Sesin hiç bölüme girmemiş aralığı var mı?"
 // Kullanıcı: "bölerken/çözümlerken parça kaçabiliyor mu, listeden göremiyoruz."
 // Kapsanan süre BİRLEŞİM uzunluğudur: çakışan bölüm iki kez sayılmaz.
@@ -13750,6 +13812,30 @@ function goToSegment(m, idx, card) {
   renderSegDetail(m);
   const row = c?.querySelector(`.seg-item[data-seg-item="${idx}"]`);
   if (row && typeof focusSegmentRow === 'function') focusSegmentRow(row);
+}
+// v2.685 — "git" gerçekten çakışan KAYDA ve BÖLÜME gider. Önce kayıt seçilir,
+// zaman filtresi açılır, deşifre sekmesi açılır ve ilgili bölüm vurgulanır.
+function focusTimeConflictWhenReady(m, index, tries = 40) {
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  if (card) {
+    goToSegment(m, index, card);
+    return;
+  }
+  if (tries > 0) setTimeout(() => focusTimeConflictWhenReady(m, index, tries - 1), 50);
+}
+function openTimeConflict(materialId, index) {
+  const c = currentCase();
+  if (!c) return;
+  const m = (c.materials || []).find((x) => x && x.id === materialId);
+  if (!m) {
+    showToast('Çakışan kayıt bulunamadı; kayıt silinmiş olabilir.', true);
+    return;
+  }
+  c.activeMaterialId = m.id;
+  m.uiFilter = 'time';
+  persist();
+  switchView('audio');
+  focusTimeConflictWhenReady(m, index);
 }
 
 // Sıcak tuşla atama: aktif bölüme konuşmacıyı yazar, listeyi ve detayı
@@ -20052,7 +20138,8 @@ const READINESS_SEVERITY = {
   pending: 'blocking',
   ambiguous: 'expert',
   speaker: 'expert',
-  time: 'expert',
+  // v2.685 — Aynı konuşmacının gerçek zaman çakışması rapor çıktısını kilitler.
+  time: 'blocking',
   coverage: 'expert',
   hash: 'expert',
   origin: 'advisory',
@@ -20394,16 +20481,18 @@ function reportReadiness(c) {
   // AYRIDIR; tüm bölümleri tek çizgi gibi saymak, her kayıt 0'dan başladığında
   // olmayan "çakışma" üretiyordu (v2.200 ölçümü). Ses görünümündeki `time`
   // filtresi de kayıt başına sayar; iki araç AYNI gerçeği söylemeli.
-  const timeIssues = materials.reduce(
-    (n, m) => n + segmentTimeIssueIndexes((m && m.segments) || [], true).size,
-    0
-  );
+  // v2.685 — Sayı artık "yer"dir (çakışma olayı); sınırlılık metnindeki
+  // "N yerde" sayısıyla aynı kaynaktan gelir ve rapor çıktısını kilitler.
+  const timeConflictItems = timeConflictList(c);
   add(
     'time',
-    'Zaman sorunu olan bölüm',
-    timeIssues,
+    'Zaman çakışması (aynı konuşmacı)',
+    timeConflictItems.length,
     'audio',
-    'Aynı konuşmacının çakışan veya yinelenen aralıkları raporda da çelişkili görünür.',
+    timeConflictItems.length
+      ? `${timeConflictPairText(timeConflictItems[0])} — sınırları kontrol edin; rapor çıktısı kilitli.`
+      : '',
+    'time',
     'time'
   );
   // UZUN BÖLÜM (v2.200): standart 1–3 cümle veya 15–30 sn; üst sınır 45 sn.
@@ -20591,6 +20680,8 @@ function readinessRoute(target, action) {
     // v2.674 — Kayıt düzeyi maddeler bölüm filtresi değil KAYIT seçimi ister.
     if (a === 'levels') return { view: 'audio', materialPick: 'levels' };
     if (a === 'emptyFile') return { view: 'audio', materialPick: 'emptyFile' };
+    // v2.685 — Zaman satırı ilk gerçek çakışmanın kaydına ve bölümüne gider.
+    if (a === 'time') return { view: 'audio', segmentPick: 'time' };
     return { view: 'audio' };
   }
   if (t === 'report') {
@@ -20684,6 +20775,32 @@ function readinessRowsHtml(r) {
       `</div>`
     );
   }).join('');
+}
+// v2.685 — Rapor önizlemesinin ÜSTÜNDE, kâğıda girmeyen uyarı şeridi.
+// Kullanıcı çıktı almadan önce HANGİ kayıtta/bölümde çakışma olduğunu görür;
+// "git" doğrudan o kaydın o bölümünü açar. Yazdırmada gizlenir.
+function renderReportTimeBlocker(c) {
+  const el = $('#reportTimeBlocker');
+  if (!el) return;
+  const list = timeConflictList(c);
+  const show = reportDocMode !== 'letter' && list.length > 0;
+  el.hidden = !show;
+  if (!show) {
+    el.innerHTML = '';
+    return;
+  }
+  const rows = list
+    .map(
+      (x) =>
+        `<li><button type="button" class="rtb-goto" data-time-goto="${esc(x.materialId)}|${x.index}">` +
+        `<span class="rtb-txt">${esc(timeConflictPairText(x))}</span>` +
+        `<span class="rtb-go">git ›</span></button></li>`
+    )
+    .join('');
+  el.innerHTML =
+    `<div class="rtb-head"><b>⛔ Rapor çıktısı kilitli</b><span class="rtb-count">${list.length} zaman çakışması</span></div>` +
+    `<p class="rtb-note">Aynı konuşmacının bölümleri zaman bakımından çakışıyor. Bu çakışmalar giderilmeden rapor yazdırılamaz; UDF, DOCX ve ZIP üretilemez. Sınırlılıklar bölümünde de aynı uyarı görünür.</p>` +
+    `<ul class="rtb-list">${rows}</ul>`;
 }
 
 // ---- Tablo sütun görünürlüğü (v2.235) ------------------------------------
@@ -26034,6 +26151,10 @@ function reportFileNameBase(c) {
 // üretilemezse paket EKSİK indirilmez: hangi belge/biçim olduğu söylenip durulur.
 async function buildDocumentsZip(opts = {}) {
   const c = currentCase();
+  // v2.685 — Engelleyen eksik (zaman çakışması dâhil) varken belge paketi
+  // üretilmez. Düğme zaten kapalıdır; bu kapı doğrudan çağrıyı da durdurur.
+  const gate = exportGateInfo(c);
+  if (!gate.allowed) throw new Error(`Rapor çıktısı kilitli: ${gate.reason}`);
   const m = letterModel(c);
   if (!m.ready) {
     throw new Error(`Üst yazı hazır değil: ${letterMissingRows(m).map((r) => r.label).join(', ')} eksik.`);
@@ -26163,6 +26284,13 @@ async function exportLetterAnnex(id) {
   const a = letterAnnexNumbering(c.letterAnnexes).find((x) => x.id === id);
   if (!a) return;
   if (a.kind === 'report') {
+    // v2.685 — Rapor çıktısı engelleyen eksik (zaman çakışması dâhil) varken
+    // EK-1 tek başına da indirilemez.
+    const gate = exportGateInfo(c);
+    if (!gate.allowed) {
+      showToast(`Rapor çıktısı kilitli: ${gate.reason}`, true);
+      return;
+    }
     await makeUdf();
     return;
   }
@@ -26739,6 +26867,8 @@ function setReportDoc(mode) {
   setLetterSettings(false);
   toggle('#letterWindow', isLetter);
   toggle('#reportPageWindow', !isLetter);
+  // v2.685 — Zaman çakışması uyarısı yalnız rapor belgesinde görünür.
+  renderReportTimeBlocker(currentCase());
   // Rapor çıktı düğmeleri rapora, üst yazı düğmeleri üst yazıya aittir.
   // İkisi aynı anda görünmez (karışıklık olmasın). v2.505 — belge eylemleri
   // ve çıktı grubu ayrı gruplarda; ikisi de üst yazıda gizlenir.
@@ -27029,6 +27159,7 @@ function renderReport() {
   if (spkMethodToggle) spkMethodToggle.checked = !!(c.report && c.report.speakerMethod);
   // v2.659 — Okuma metni ayarları bölüm düzenleyicisindedir; Alanlar'da kontrol yok.
   renderReportReadiness(c);
+  renderReportTimeBlocker(c);
   // TESLİM (v2.312): araç çubuğunda HER İKİ modda da görünen tek çip.
   const dinfo = deliveryInfo(c);
   const dueChip = $('#reportDueChip');
@@ -27045,6 +27176,15 @@ function renderReport() {
   const allSegs = materials.flatMap((m) => m.segments || []);
   const checked = allSegs.filter((s) => isReviewed(s)).length;
   const warnings = [];
+  // v2.685 — Aynı konuşmacının zaman çakışması çıktıyı kilitler; hangi
+  // kayıt/bölüm olduğu yazılır, yalnız sayı verilmez.
+  const timeConf = timeConflictList(c);
+  if (timeConf.length)
+    warnings.push(
+      `${timeConf.length} yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor (${timeConflictPairText(
+        timeConf[0]
+      )}); sınırlar düzeltilmeden rapor çıktısı kilitlidir.`
+    );
   if (!c.court || !c.fileNo || !c.expertName) warnings.push(REPORT_TEXT.warnMissingFields);
   // v2.473 — hazırlık listesiyle aynı gerçek: görevlendirme bölümünün iki
   // parçası, sınırlılık yer tutucusu ve kapalı kritik bölümler de söylenir.
@@ -27510,6 +27650,7 @@ function renderReport() {
               .join('')}</ul></div>`
           : '') +
         (P('procedureNote') ? `<p class="paper-muted">${esc(REPORT_TEXT.procedureNote)}</p>` : '') +
+        timeConflictInlineHtml(c) +
         `</div>`
       );
     },
@@ -28881,6 +29022,7 @@ async function udfCombinedBlob(c) {
 async function makeCombinedUdf() {
   const c = currentCase();
   if (!c) return;
+  if (reportOutputBlocked(c)) return;
   if (!(await confirmFullReport(c, 'Üst yazı + tam rapor'))) return;
   const out = await udfCombinedBlob(c);
   const fileNo = safeName((c && c.fileNo) || 'Dosya');
@@ -28891,6 +29033,7 @@ async function makeCombinedUdf() {
 async function makeCombinedDocx() {
   const c = currentCase();
   if (!c) return;
+  if (reportOutputBlocked(c)) return;
   if (!(await confirmFullReport(c, 'Üst yazı + tam rapor'))) return;
   const fileNo = safeName((c && c.fileNo) || 'Dosya');
   const reportNo = safeName(reportNoFor(c) || '');
@@ -28919,6 +29062,7 @@ async function confirmFullReport(c, label) {
 async function makeFullReport(ext) {
   const c = currentCase();
   if (!c) return;
+  if (reportOutputBlocked(c)) return;
   if (!(await confirmFullReport(c, 'Tam rapor'))) return;
   const temp = fullReportCase(c);
   const name = fullReportFileName(c, ext);
@@ -31519,6 +31663,13 @@ function exportGateInfo(c) {
     return { allowed: false, reason: `Önce engelleyen ${r.blocking} eksik giderilmeli (Rapor → Kontrol).` };
   return { allowed: true, reason: '' };
 }
+// v2.685 — Rapor çıktısı kapısı tek yerden: engel varsa kullanıcıya nedenini
+// söyler ve true döner. Tüm rapor indirme yolları bu kapıyı kullanır.
+function reportOutputBlocked(c) {
+  const gate = exportGateInfo(c);
+  if (!gate.allowed) showToast(`Rapor çıktısı kilitli: ${gate.reason}`, true);
+  return !gate.allowed;
+}
 function renderDeliveryDialog() {
   const c = currentCase();
   if (!c) {
@@ -33990,6 +34141,15 @@ if (readyBox)
       }
     }
     const route = readinessRoute(target, action);
+    // v2.685 — Zaman satırı doğrudan ilk gerçek çakışmanın kaydına/bölümüne
+    // gider; yalnız ses görünümünü açıp kullanıcıyı aramaya bırakmaz.
+    if (route.segmentPick === 'time') {
+      const t = firstTimeConflictTarget(currentCase());
+      if (t) {
+        openTimeConflict(t.materialId, t.index);
+        return;
+      }
+    }
     applyReadinessRoute(route, filter);
     if (route.view === 'audio') {
       renderAudioList()
@@ -34150,6 +34310,16 @@ $('#reportDrawerBackdrop')?.addEventListener('click', () => {
 });
 // Belge odaklı bölüm düzenleme (v2.231): belgede bölüme tıkla → odaklı düzenleyici.
 $('#reportPreview')?.addEventListener('click', (e) => {
+  // v2.685 — Sınırlılıklar bölümündeki zaman uyarısının "git" düğmesi
+  // bölüm düzenleyicisini açmaz; doğrudan çakışan bölüme gider.
+  const tg = e.target.closest('[data-time-goto]');
+  if (tg) {
+    e.preventDefault();
+    e.stopPropagation();
+    const [materialId, idx] = String(tg.dataset.timeGoto || '').split('|');
+    openTimeConflict(materialId, Number(idx) || 0);
+    return;
+  }
   const b = e.target.closest('[data-report-key]');
   if (b) {
     if (reportModePref() === 'check') {
@@ -34160,6 +34330,13 @@ $('#reportPreview')?.addEventListener('click', (e) => {
     // v2.366 — seçilen bölüm iskelette görünür kalsın (mutlak kaydırma).
     requestAnimationFrame(() => scrollSkeletonToKey(b.dataset.reportKey));
   }
+});
+// v2.685 — Kâğıdın üstündeki zaman uyarısı şeridinin "git" düğmeleri.
+$('#reportTimeBlocker')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-time-goto]');
+  if (!b) return;
+  const [materialId, idx] = String(b.dataset.timeGoto || '').split('|');
+  openTimeConflict(materialId, Number(idx) || 0);
 });
 $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   const f = e.target.closest('[data-rse-field]');
@@ -35038,7 +35215,18 @@ window.addEventListener('resize', () => {
   }, 150);
 });
 $('#reportBackBtn').addEventListener('click', () => setReportFull(false));
-$('#reportPrintBtn').addEventListener('click', () => window.print());
+// v2.685 — Zaman çakışması varken rapor yazdırılamaz/PDF alınamaz.
+// Üst yazı ayrı belgedir; onun yazdırması bu kapıya takılmaz.
+$('#reportPrintBtn').addEventListener('click', () => {
+  if (reportDocMode !== 'letter') {
+    const gate = exportGateInfo(currentCase());
+    if (!gate.allowed) {
+      showToast(`Rapor çıktısı kilitli: ${gate.reason}`, true);
+      return;
+    }
+  }
+  window.print();
+});
 // v2.623 — Belge yapısı diyaloğu: üst yazı → EK-1 → EK-2… ve “Rapora al”.
 $('#reportStructureBtn')?.addEventListener('click', openReportStructure);
 $('#reportStructureDialog')?.addEventListener('click', (e) => {
@@ -36268,6 +36456,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.685': {
+    title: 'Zaman çakışması rapor çıktısını kilitler',
+    body:
+      'Aynı konuşmacının bölümleri zaman bakımından çakışıyorsa rapor çıktıya gönderilemez. Rapor ekranının üstünde “⛔ Rapor çıktısı kilitli” şeridi çıkar; hangi kayıtta (KAYIT-01…) hangi bölümlerin çakıştığı tek tek yazılır. “git ›” doğrudan o kaydın o bölümünü açar, zaman filtresini uygular ve deşifre sekmesinde bölümü vurgular. Aynı uyarı Sınırlılıklar bölümünde, metnin yazıldığı yerde satır içi bir balon olarak da görünür; balon yalnız ekrandadır, yazdırmaya/PDF’e/DOCX’e/UDF’e girmez. Çakışmalar giderilene kadar PDF/yazdırma, EK-1 rapor indirme, tam rapor, üst yazı + rapor ve belge ZIP’i kilitlidir. Kontrol panelindeki satır engelleyen eksik grubuna geçti ve sayı “yer” (çakışma olayı) sayar. Farklı konuşmacıların bilinçli üst üste konuşması kilitlenmez. Rapor metni, bölüm sırası ve üç çıktı içeriği değişmedi.'
+  },
   '2.684': {
     title: 'Görsel belge kopyası küçültüldü, UDF yerleşimi düzeldi',
     body:

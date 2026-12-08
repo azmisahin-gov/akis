@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.684.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.685.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,17 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.685 — Zaman çakışması rapor çıktısını kilitler
+
+**KULLANICI NE GÖRECEK:**
+- Aynı konuşmacının bölümleri zaman bakımından çakışıyorsa rapor **çıktıya gönderilemez**. Rapor ekranının üstünde **“⛔ Rapor çıktısı kilitli”** şeridi çıkar; hangi kayıtta (KAYIT-01…) hangi bölümlerin çakıştığı **tek tek yazılır**.
+- Şeritteki **git ›** doğrudan o kaydın o bölümünü açar; zaman filtresi uygulanır, deşifre sekmesi açılır ve bölüm vurgulanır. Kontrol panelindeki “Zaman çakışması” satırı da artık aynı yere gider.
+- Aynı uyarı **Sınırlılıklar bölümünde, metnin yazıldığı yerde** satır içi bir **balon** olarak görünür. Balon **yalnız ekrandadır**; yazdırmaya, PDF’e, DOCX’e ve UDF’e girmez.
+- Çakışmalar giderilene kadar **PDF/yazdırma**, **EK-1 rapor indirme**, **tam rapor**, **üst yazı + rapor** ve **belge ZIP’i** kilitlidir. ZIP düğmesi pasiftir ve nedeni yazılıdır.
+- Kontrol panelindeki satır **engelleyen eksik** grubuna geçti; sayı artık “yer” (çakışma olayı) sayar ve sınırlılık metnindeki “N yerde” ile aynı kaynaktan gelir.
+- **Farklı konuşmacıların bilinçli üst üste konuşması** kilitlenmez; o bir sınır hatası değildir.
+- Rapor metni, bölüm sırası ve üç çıktı içeriği değişmedi; eklenen uyarı çıktılara girmez.
 
 ## v2.684 — Görsel belge kopyası küçültüldü, UDF yerleşimi düzeldi
 

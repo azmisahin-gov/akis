@@ -1554,14 +1554,14 @@ console.log('\n[2ba] Rapor hazırlığı: zaman sayacı kayıt başına (v2.201)
     appJs.indexOf('function readinessRowsHtml')
   );
   // Kayıtların zaman çizgileri AYRIDIR; düzleştirilmiş sayım olmayan çakışma
-  // üretiyordu. Hazırlık sayacı, ses görünümündeki `time` filtresiyle aynı
-  // (kayıt başına) olmalı.
-  check(
-    'zaman sorunu kayıt başına toplanıyor',
-    /materials\.reduce\([\s\S]{0,220}segmentTimeIssueIndexes\(\(m && m\.segments\) \|\| \[\](?:, true)?\)/.test(fn)
-  );
+  // üretiyordu. v2.685 — Sayaç TEK KAYNAKTAN (`timeConflictList`) gelir ve
+  // "yer" sayar; aynı liste rapor uyarısını ve "git" gezinmesini besler.
+  check('zaman sorunu tek kaynaktan toplanıyor', /timeConflictList\(c\)/.test(fn) && /timeConflictItems\.length/.test(fn));
   check('düzleştirilmiş zaman sayımı kaldırıldı', !/segmentTimeIssueIndexes\(segs\)\.size/.test(fn));
-  check('hazırlık maddesi time filtresine götürür', /'Zaman sorunu olan bölüm'/.test(fn) && /'time'/.test(fn));
+  check(
+    'hazırlık maddesi time filtresine götürür',
+    /'Zaman çakışması \(aynı konuşmacı\)'/.test(fn) && /'time'/.test(fn) && /reportOutputBlocked|timeConflictList/.test(appJs)
+  );
 }
 
 console.log('\n[2bb] Raporda okuma metni (v2.202)');

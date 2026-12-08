@@ -3465,6 +3465,54 @@ input::placeholder, textarea::placeholder {
 /* v2.625 — Üst yazı aynı zoom'u paylaşır; belge ve biçim ayrı kalır. */
 #letterPreview { zoom: var(--report-zoom, 1); }
 .report-preview-count { margin-left: auto; color: var(--ink-3); white-space: nowrap; }
+/* ============================================================================
+   v2.685 — ZAMAN ÇAKIŞMASI RAPOR ÇIKTISINI KİLİTLER
+   ----------------------------------------------------------------------------
+   Uyarı kâğıdın ÜSTÜNDE (ekran-only) ve sınırlılıklar bölümünde satır içi
+   balon olarak görünür. İkisi de yazdırmaya/PDF'e girmez; UDF/DOCX üretimi
+   bu uyarıyı hiç taşımaz. "git" doğrudan çakışan kaydın bölümünü açar.
+   ========================================================================== */
+.report-time-blocker {
+  border: 1px solid var(--gold);
+  border-left: 4px solid var(--gold);
+  background: var(--gold-soft);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  font-size: var(--fs-2xs);
+  color: var(--ink);
+}
+.report-time-blocker[hidden] { display: none; }
+.rtb-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.rtb-head b { color: var(--gold); }
+.rtb-count { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.rtb-note { margin: 4px 0 6px; color: var(--ink-2); line-height: 1.45; }
+.rtb-list {
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 3px;
+  max-height: 240px; overflow-y: auto;
+}
+.rtb-goto {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  width: 100%; text-align: left; border: 1px solid var(--line);
+  background: var(--surface); border-radius: var(--r-sm);
+  padding: 4px 8px; font: inherit; font-size: var(--fs-2xs); color: var(--ink-2);
+  cursor: pointer;
+}
+.rtb-goto:hover { border-color: var(--accent); color: var(--ink); }
+.rtb-go { color: var(--accent); white-space: nowrap; }
+.report-paper .paper-time-alert {
+  margin: 8px 0 0; padding: 7px 9px; border: 1px solid var(--gold);
+  background: var(--gold-soft); border-radius: var(--r-sm);
+  font-size: calc(11px * var(--paper-scale));
+  text-indent: 0; text-align: left;
+}
+.paper-time-goto {
+  border: 1px solid var(--gold); background: var(--surface);
+  color: var(--gold); border-radius: var(--r-sm); padding: 2px 7px;
+  font: inherit; font-size: calc(11px * var(--paper-scale)); cursor: pointer;
+}
+@media print {
+  .screen-only, .report-time-blocker { display: none; }
+}
 .report-pagecount {
   margin-left: auto;
   font-size: var(--fs-2xs);
