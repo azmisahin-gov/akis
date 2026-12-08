@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.689.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.690.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.690 — Rapor editörde düzenlenebilir
+
+### Rapor → UDF-JS düzenleyici
+
+- Rapor ekranına **Editörde düzenle** düğmesi. Üretilen UDF (asıl çıktı) UDF-JS
+  düzenleyicisinde düzenlenebilir belge olarak açılır; amaç UYAP öncesi son rötuştur.
+- Taşıma cihazdan çıkmaz: aynı kaynakta `localStorage` (`?importFile=`), farklı
+  kaynakta URL parçası (`#udffile=`). Ağ isteği yok.
+- Belge çok büyükse, açılır pencere engellenirse veya aktarım başarısızsa UDF
+  indirilir ve neden bildirilir. Resmî belge akışı (UDF indir → UYAP Editörü)
+  değişmedi.
 
 ## v2.689 — Rapor metinleri: envanter ad kuralı, mükerrer ve görsel bağlam
 

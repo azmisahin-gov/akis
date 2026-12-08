@@ -211,21 +211,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.689';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.689';
-import { HELP_HTML } from './help-content.js?v=2.689';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.689';
-import { COMMANDS, commandById } from './commands.js?v=2.689';
-import { createStorage } from './storage/index.js?v=2.689';
-import { createPlatform } from './platform/index.js?v=2.689';
-import { iconSvg } from './icons.js?v=2.689';
+} from './schema.js?v=2.690';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.690';
+import { openInUdfEditor } from './udf-editor.js?v=2.690';
+import { HELP_HTML } from './help-content.js?v=2.690';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.690';
+import { COMMANDS, commandById } from './commands.js?v=2.690';
+import { createStorage } from './storage/index.js?v=2.690';
+import { createPlatform } from './platform/index.js?v=2.690';
+import { iconSvg } from './icons.js?v=2.690';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.689';
+const APP_VERSION = '2.690';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29235,6 +29236,40 @@ async function makeUdf(opts = {}) {
   downloadBlob(out.blob, out.name);
   showToast(out.message);
 }
+
+// v2.690 — RAPORU UDF-JS EDİTÖRÜNDE AÇ.
+// Asıl/resmî çıktı UDF indirmesidir; bu yol yalnızca UYAP öncesi son rötuş içindir.
+// Belge cihazdan çıkmaz: aynı kaynakta localStorage, farklı kaynakta URL parçası.
+async function openReportInUdfEditor() {
+  const c = currentCase();
+  if (!c) {
+    showToast('Önce bir dosya açın.');
+    return;
+  }
+  try {
+    showToast('Rapor hazırlanıyor…');
+    const out = await udfDocument({ case: c });
+    const bytes = new Uint8Array(await out.blob.arrayBuffer());
+    const sameOrigin = location.origin === 'https://azmisahin-gov.github.io';
+    const result = openInUdfEditor({ bytes, fileName: out.name, sameOrigin });
+    if (result.ok) {
+      showToast(
+        'Rapor UDF-JS düzenleyicide açıldı. Resmî belge için UDF indirmeyi kullanın; son hâli UYAP Editöründe doğrulayın.'
+      );
+      return;
+    }
+    downloadBlob(out.blob, out.name);
+    const why =
+      result.reason === 'popup-blocked'
+        ? 'Açılır pencere engellendi.'
+        : result.reason === 'too-large'
+          ? 'Belge editörde açılamayacak kadar büyük.'
+          : 'Editör aktarımı yapılamadı.';
+    showToast(`${why} UDF indirildi; editörde "Aç" ile yükleyebilirsiniz.`);
+  } catch (e) {
+    showToast('Editöre aktarılamadı: ' + ((e && e.message) || e));
+  }
+}
 // v2.675 — UYAP GÖRSEL DÜĞÜMÜ. UYAP metin havuzunda görsel yer tutucusu
 // U+FFFC değil `¸` (U+00B8) karakteridir; gövde görseli paragrafı Alignment
 // taşımaz. Hücre içi görselden önce bir `<space>` düğümü gelir ve paragraf/
@@ -35505,6 +35540,7 @@ window.addEventListener('afterprint', () => {
   applyReportPageView();
 });
 $('#deliveryOpenBtn')?.addEventListener('click', openDeliveryDialog);
+$('#reportEditorBtn')?.addEventListener('click', openReportInUdfEditor);
 $('#deliveryOpenBtn2')?.addEventListener('click', openDeliveryDialog);
 $('#closeDelivery')?.addEventListener('click', closeDeliveryDialog);
 $('#deliveryDialog')?.addEventListener('close', () => {});
@@ -36617,6 +36653,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.690': {
+    title: 'Rapor editörde düzenlenebilir',
+    body:
+      'Rapor ekranına “Editörde düzenle” düğmesi eklendi. Düğme, üretilen UDF belgesini UDF-JS düzenleyicisinde düzenlenebilir olarak açar; amaç UYAP Editörüne göndermeden önceki son rötuştur. Belge cihazdan çıkmaz: aynı adreste tarayıcı deposuyla, farklı adreste adres bağlantısıyla taşınır; ağ isteği yoktur. Belge çok büyükse veya açılır pencere engellenirse UDF indirilir ve nedeni yazılır. Resmî belge akışı değişmedi: UDF indirilir ve son hâli UYAP Editöründe doğrulanır.'
+  },
   '2.689': {
     title: 'Rapor metinleri: envanter ad kuralı ve mükerrer anlatımı',
     body:
