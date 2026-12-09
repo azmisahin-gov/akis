@@ -82,6 +82,15 @@ import {
   normalizeReportSections,
   REPORT_MAIN_KEYS,
   REPORT_NUMBERING,
+  REPORT_READING_SCHEMES,
+  REPORT_READING_SCHEME_LABEL,
+  REPORT_READING_ALIGNS,
+  REPORT_READING_ALIGN_LABEL,
+  REPORT_READING_DENSITIES,
+  REPORT_READING_DENSITY_LABEL,
+  normalizeReadingScheme,
+  normalizeReadingAlign,
+  normalizeReadingDensity,
   REPORT_BODY_ORDER,
   mapReportKey,
   emptyReportLayout,
@@ -217,22 +226,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.695';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.695';
-import { openInUdfEditor } from './udf-editor.js?v=2.695';
-import { HELP_HTML } from './help-content.js?v=2.695';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.695';
-import { COMMANDS, commandById } from './commands.js?v=2.695';
-import { createStorage } from './storage/index.js?v=2.695';
-import { createPlatform } from './platform/index.js?v=2.695';
-import { iconSvg } from './icons.js?v=2.695';
+} from './schema.js?v=2.696';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.696';
+import { openInUdfEditor } from './udf-editor.js?v=2.696';
+import { HELP_HTML } from './help-content.js?v=2.696';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.696';
+import { COMMANDS, commandById } from './commands.js?v=2.696';
+import { createStorage } from './storage/index.js?v=2.696';
+import { createPlatform } from './platform/index.js?v=2.696';
+import { iconSvg } from './icons.js?v=2.696';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.695';
+const APP_VERSION = '2.696';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16115,6 +16124,7 @@ function readingHead(c, g) {
     if (d.key === 'speakerCode' && code) bits.push(code);
     else if (d.key === 'speakerLabel' && label) bits.push(label);
     else if (d.key === 'tags' && Array.isArray(g.tags) && g.tags.length) bits.push(g.tags.map((t) => `[${t}]`).join(' '));
+    else if (d.key === 'segmentNo' && g.segmentNo) bits.push(`B${g.segmentNo}`);
     else if (d.key === 'time') bits.push(tcRange(g.start, g.end));
     else if (d.key === 'count' && Number(g.count) > 1) bits.push(`${g.count} bölüm`);
     else if (d.key === 'status' && g.status && g.status !== 'Onaylandı') bits.push(g.status);
@@ -16152,12 +16162,34 @@ function readingSpeakerDisplay(c, m, sp, mode) {
   if (mode === 'transcript') {
     return sp ? `${sp.code || 'S?'}${sp.name ? ' · ' + sp.name : ''}` : 'Konuşmacı belirtilmedi';
   }
+  if (mode === 'numbered') {
+    if (!sp) return 'Konuşmacı ?';
+    const person = casePersonForSpeaker(c, sp);
+    if (person) {
+      const idx = ((c && c.speakers) || []).findIndex((p) => p.id === person.id);
+      return `Konuşmacı ${idx + 1}`;
+    }
+    return `Konuşmacı ${sp.code || '?'}`;
+  }
   if (!sp) return '?';
   const person = casePersonForSpeaker(c, sp);
   if (!person) return sp.code || 'S?';
   const code = casePersonCourtCode(person) || '?';
   const match = normalizeSpeakerMatch(sp.match, sp.personId);
   return `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
+}
+function reportReadingScheme(c) {
+  return normalizeReadingScheme(c && c.report && c.report.readingScheme);
+}
+function reportReadingAlign(c) {
+  return normalizeReadingAlign(c && c.report && c.report.readingAlign);
+}
+function reportReadingDensity(c) {
+  return normalizeReadingDensity(c && c.report && c.report.readingDensity);
+}
+function readingSchemeMode(c) {
+  const s = reportReadingScheme(c);
+  return s === 'record' ? 'transcript' : s === 'numbered' ? 'numbered' : 'court';
 }
 const READING_OBS_SHORT = Object.fromEntries(OBS_DEFS.map((d) => [d.key, d.short || d.label || d.key]));
 const READING_OBS_KEYS = ['overlap', 'interruption', 'whisper', 'inaudible', 'phone', 'phoneRing', 'noise', 'music', 'noSpeech', 'echo', 'dropout', 'notAudible', 'distance', 'distortion', 'foreignLanguage'];
@@ -16176,7 +16208,8 @@ function readingScreenGroups(c, m, mode = readingScreenMode) {
   const segs = (m && m.segments) || [];
   const groups = [];
   let cur = null;
-  for (const seg of segs) {
+  for (let i = 0; i < segs.length; i += 1) {
+    const seg = segs[i];
     const sp = readingSpeakerForSegment(m, seg);
     const display = readingSpeakerDisplay(c, m, sp, mode);
     const status = readingStatusLabel(seg);
@@ -16187,7 +16220,7 @@ function readingScreenGroups(c, m, mode = readingScreenMode) {
       cur.items.push(seg);
       cur.end = seg.end;
     } else {
-      cur = { key, display, status, tags, sp, person, start: seg.start, end: seg.end, items: [seg] };
+      cur = { key, display, status, tags, sp, person, start: seg.start, end: seg.end, items: [seg], firstIndex: i };
       groups.push(cur);
     }
   }
@@ -16201,6 +16234,7 @@ function readingScreenGroups(c, m, mode = readingScreenMode) {
     tags: g.tags,
     start: g.start,
     end: g.end,
+    segmentNo: g.firstIndex + 1,
     count: g.items.length,
     text: g.items.map((s) => String(s.text || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
     speakerCode: g.sp ? g.sp.code || '' : '',
@@ -16268,10 +16302,10 @@ function readingScreenText(c, m, mode = readingScreenMode) {
 }
 // v2.694 — RAPOR OKUMA METNİ. Tek model; HTML/DOCX/UDF aynı metni üretir.
 // Mahkeme okuması A/B/C kullanır; dosya geneli anahtar bir kez yazılır.
-function reportReadingKeyRows(c) {
+function reportReadingKeyRows(c, scheme = 'court') {
   const rows = [];
   const persons = (c && c.speakers) || [];
-  for (const p of persons) {
+  persons.forEach((p, idx) => {
     const links = [];
     let uncertain = false;
     for (const m of (c && c.materials) || []) {
@@ -16281,13 +16315,19 @@ function reportReadingKeyRows(c) {
         if (normalizeSpeakerMatch(sp.match, sp.personId) === 'uncertain') uncertain = true;
       }
     }
-    if (links.length) rows.push({ code: casePersonCourtCode(p), label: p.label || '', links, uncertain });
-  }
+    if (links.length)
+      rows.push({
+        code: scheme === 'numbered' ? `Konuşmacı ${idx + 1}` : scheme === 'record' ? p.code || casePersonCourtCode(p) : casePersonCourtCode(p),
+        label: p.label || '',
+        links,
+        uncertain
+      });
+  });
   for (const m of (c && c.materials) || []) {
     for (const sp of m.speakers || []) {
       if (sp.personId && persons.some((p) => p.id === sp.personId)) continue;
       rows.push({
-        code: sp.code || 'S?',
+        code: scheme === 'numbered' ? `Konuşmacı ${sp.code || '?'}` : sp.code || 'S?',
         label: sp.name || 'Etiketsiz',
         links: [`${reportRecordName(c, m)} ${sp.code || ''}`.trim()],
         uncertain: false,
@@ -16298,7 +16338,7 @@ function reportReadingKeyRows(c) {
   return rows;
 }
 function reportReadingKeyText(c) {
-  const rows = reportReadingKeyRows(c);
+  const rows = reportReadingKeyRows(c, reportReadingScheme(c));
   if (!rows.length) return '';
   return `Bu dosyada ${rows
     .map(
@@ -16308,10 +16348,12 @@ function reportReadingKeyText(c) {
     .join('; ')}.`;
 }
 function reportReadingModel(c) {
+  const scheme = reportReadingScheme(c);
+  const mode = readingSchemeMode(c);
   const key = reportReadingKeyText(c);
   const materials = [];
   for (const m of (c && c.materials) || []) {
-    const groups = readingScreenGroups(c, m, 'court');
+    const groups = readingScreenGroups(c, m, mode);
     if (!groups.length) continue;
     materials.push({
       name: reportRecordName(c, m),
@@ -16319,7 +16361,7 @@ function reportReadingModel(c) {
       groups: groups.map((g) => ({ head: readingHead(c, g), text: g.text }))
     });
   }
-  return { key, materials };
+  return { key, materials, scheme, align: reportReadingAlign(c), density: reportReadingDensity(c) };
 }
 function renderParagraphView(m) {
   const dlg = $('#paragraphDialog');
@@ -22359,7 +22401,10 @@ function renderReportSectionEditor(c) {
     contentSection =
       `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
       `<label class="field"><span>Düzen</span><select data-reading-style>${opt('inline', 'Aynı satır (kompakt)', r.readingStyle || 'inline')}${opt('stacked', 'Alt alta (başlık + metin)', r.readingStyle || 'inline')}</select></label>` +
-      `<p class="rse-note">Konuşmacı kodu, etiketi, zaman aralığı, bölüm sayısı ve durum aşağıdaki <b>Tablolar · Bölüm ayarları</b>nda ayrı bloklardır; açıp kapatabilir, sırasını değiştirebilirsiniz. Yalnız okuma metnini etkiler; Bulgular tablosu değişmez.</p>` +
+      `<label class="field"><span>Etiket şeması</span><select data-reading-scheme>${REPORT_READING_SCHEMES.map((k) => opt(k, esc(REPORT_READING_SCHEME_LABEL[k] || k), reportReadingScheme(c))).join('')}</select></label>` +
+      `<label class="field"><span>Hizalama</span><select data-reading-align>${REPORT_READING_ALIGNS.map((k) => opt(k, esc(REPORT_READING_ALIGN_LABEL[k] || k), reportReadingAlign(c))).join('')}</select></label>` +
+      `<label class="field"><span>Yoğunluk</span><select data-reading-density>${REPORT_READING_DENSITIES.map((k) => opt(k, esc(REPORT_READING_DENSITY_LABEL[k] || k), reportReadingDensity(c))).join('')}</select></label>` +
+      `<p class="rse-note">Konuşmacı kodu, etiketi, bölüm no, zaman aralığı, bölüm sayısı ve durum aşağıdaki <b>Tablolar · Bölüm ayarları</b>nda ayrı bloklardır; açıp kapatabilir, sırasını değiştirebilirsiniz. Yalnız okuma metnini etkiler; Bulgular tablosu değişmez.</p>` +
       `</div></details>`;
   } else if (key === 'embeddedInfo') {
     contentSection =
@@ -23481,7 +23526,11 @@ function reportProfileCapture(c) {
     // v2.556 — Alt bölüm ayarları da profil düzenine girer.
     parts: normalizeReportParts(c.report.parts),
     partMode: normalizeReportPartMode(c.report.partMode),
-    partTitles: normalizeReportPartTitles(c.report.partTitles)
+    partTitles: normalizeReportPartTitles(c.report.partTitles),
+    // v2.696 — Okuma metni görünümü.
+    readingScheme: reportReadingScheme(c),
+    readingAlign: reportReadingAlign(c),
+    readingDensity: reportReadingDensity(c)
   };
 }
 function askProfileName(defaultName) {
@@ -23575,6 +23624,10 @@ async function applyReportProfile(id) {
   c.report.parts = normalizeReportParts(p.parts);
   c.report.partMode = normalizeReportPartMode(p.partMode);
   c.report.partTitles = normalizeReportPartTitles(p.partTitles);
+  // v2.696 — Okuma metni görünümü.
+  c.report.readingScheme = normalizeReadingScheme(p.readingScheme);
+  c.report.readingAlign = normalizeReadingAlign(p.readingAlign);
+  c.report.readingDensity = normalizeReadingDensity(p.readingDensity);
   persist();
   renderReport();
   showToast(`Profil uygulandı: ${p.name}. Ses/deşifre kanıtı değişmedi.`);
@@ -28255,7 +28308,8 @@ function renderReport() {
         }
       }
       if (!parts.length) return '';
-      return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
+      const cls = `paper-section${model.align === 'left' ? ' reading-align-left' : ''}${model.density === 'compact' ? ' reading-density-compact' : ''}`;
+      return `<div class="${cls}"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
     conclusion: () => `<div class="paper-section"><h3>${esc(H('conclusion'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
@@ -29186,17 +29240,19 @@ function docxXml(c) {
       const P = (k) => reportPartOn(c, 'readingText', k);
       const model = reportReadingModel(c);
       let out = '';
+      const align = model.align === 'left' ? 'left' : 'both';
+      const compact = model.density === 'compact';
       if (P('key') && model.key) out += wP(`Kişi anahtarı: ${model.key}`, { color: '6F8295', size: 17 });
       if (P('groups')) {
         for (const rec of model.materials) {
-          out += wP(rec.name, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+          out += wP(rec.name, { bold: true, color: '385873', size: 18, before: compact ? 40 : 60, after: compact ? 10 : 20, keep: true });
           if (rec.spkLine) out += wP(rec.spkLine, { color: '6F8295', size: 17 });
           for (const g of rec.groups) {
             if (readingLayout(c) === 'inline') {
-              out += `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="60" w:after="40" w:line="300" w:lineRule="auto"/></w:pPr>${g.head ? wRun(g.head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
+              out += `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${compact ? 30 : 60}" w:after="${compact ? 20 : 40}" w:line="${compact ? 260 : 300}" w:lineRule="auto"/></w:pPr>${g.head ? wRun(g.head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
             } else {
-              out += wP(g.head, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
-              out += wP(g.text);
+              out += wP(g.head, { bold: true, color: '385873', size: 18, before: compact ? 30 : 60, after: compact ? 10 : 20, keep: true });
+              out += wP(g.text, { align });
             }
           }
         }
@@ -30354,24 +30410,26 @@ async function udfDocument(opts = {}) {
       const P = (k) => reportPartOn(c, 'readingText', k);
       const model = reportReadingModel(c);
       if (!model.key && !model.materials.length) return;
+      const align = model.align === 'left' ? 0 : 3;
+      const compact = model.density === 'compact';
       el.push(h(H('readingText')));
       if (P('intro')) el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
       if (P('key') && model.key) el.push(paragraph(`Kişi anahtarı: ${model.key}`, { size: 9, color: 'muted', after: 4 }));
       if (!P('groups')) return;
       for (const rec of model.materials) {
-        el.push(paragraph(rec.name, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-        if (rec.spkLine) el.push(paragraph(rec.spkLine, { size: 9, color: 'muted', after: 2 }));
+        el.push(paragraph(rec.name, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
+        if (rec.spkLine) el.push(paragraph(rec.spkLine, { size: 9, color: 'muted', after: compact ? 1 : 2 }));
         for (const g of rec.groups) {
           if (readingLayout(c) === 'inline') {
             el.push(
               paragraphRuns(
                 [...(g.head ? [{ text: g.head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
-                { align: 3, before: 2, after: 3 }
+                { align, before: compact ? 1 : 2, after: compact ? 2 : 3 }
               )
             );
           } else {
-            el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-            el.push(paragraph(g.text, { justify: true }));
+            el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
+            el.push(paragraph(g.text, { justify: model.align !== 'left' }));
           }
         }
       }
@@ -34983,6 +35041,36 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     renderReport();
     return;
   }
+  const rscheme = e.target.closest('[data-reading-scheme]');
+  if (rscheme) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingScheme = normalizeReadingScheme(rscheme.value);
+    persist();
+    renderReport();
+    return;
+  }
+  const ralign = e.target.closest('[data-reading-align]');
+  if (ralign) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingAlign = normalizeReadingAlign(ralign.value);
+    persist();
+    renderReport();
+    return;
+  }
+  const rdensity = e.target.closest('[data-reading-density]');
+  if (rdensity) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.readingDensity = normalizeReadingDensity(rdensity.value);
+    persist();
+    renderReport();
+    return;
+  }
   const emb = e.target.closest('[data-embedded-include]');
   if (emb) {
     const c = currentCase();
@@ -37055,6 +37143,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.696': {
+    title: 'Okuma metni görünümü: şema, hizalama, yoğunluk',
+    body:
+      'Rapor → Bölümler → Okuma metni → Görünüm’de etiket şeması (A/B/C · S1/S2 · Konuşmacı 1/2), hizalama (iki yana/sola), yoğunluk (rahat/sıkı) ve bölüm no (B1…, varsayılan kapalı) seçilebilir. Ayarlar HTML, DOCX ve UDF çıktısında aynı uygulanır; yazdırma da aynı görünümü kullanır. Rapor profiline kaydedilir.'
+  },
   '2.695': {
     title: 'Zor etiketler: sözünü kesme + fısıltı',
     body:

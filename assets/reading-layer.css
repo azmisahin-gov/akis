@@ -5369,6 +5369,12 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   text-indent: 0;
 }
 .report-paper .paper-reading-line .paper-reading-text { margin: 0; text-indent: 0; }
+/* v2.696 — Okuma metni hizalama ve yoğunluk. */
+.report-paper .paper-section.reading-align-left .paper-reading-text,
+.report-paper .paper-section.reading-align-left .paper-reading-line { text-align: left; }
+.report-paper .paper-section.reading-density-compact .paper-reading-head { margin: 4px 0 1px; line-height: 1.25; }
+.report-paper .paper-section.reading-density-compact .paper-reading-text,
+.report-paper .paper-section.reading-density-compact .paper-reading-line { margin-bottom: 4px; line-height: 1.4; }
 @media print {
   .report-paper .paper-reading-head { break-after: avoid; }
   .report-paper .paper-reading-text { orphans: 3; widows: 3; }

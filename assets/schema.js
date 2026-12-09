@@ -829,6 +829,42 @@ export function mapReportKey(key) {
 // kullanıcı tarafından sıralanabilir; sıra `case.report.layout.order`'dadır.
 export const REPORT_FRONT_KEYS = [];
 export const REPORT_NUMBERING = ['auto', 'letters', 'none'];
+
+/** Okuma metni görünümü — TEK KAYNAK (v2.696). */
+export const REPORT_READING_SCHEME_DEFS = [
+  { key: 'court', label: 'A/B/C (mahkeme okuması)' },
+  { key: 'record', label: 'S1/S2 (resmî transcript)' },
+  { key: 'numbered', label: 'Konuşmacı 1/2' }
+];
+const REPORT_READING_SCHEME_OPT = defineOptions(REPORT_READING_SCHEME_DEFS);
+export const REPORT_READING_SCHEMES = REPORT_READING_SCHEME_OPT.keys;
+export const REPORT_READING_SCHEME_LABEL = REPORT_READING_SCHEME_OPT.label;
+export const REPORT_READING_ALIGN_DEFS = [
+  { key: 'both', label: 'İki yana yaslı' },
+  { key: 'left', label: 'Sola yaslı' }
+];
+const REPORT_READING_ALIGN_OPT = defineOptions(REPORT_READING_ALIGN_DEFS);
+export const REPORT_READING_ALIGNS = REPORT_READING_ALIGN_OPT.keys;
+export const REPORT_READING_ALIGN_LABEL = REPORT_READING_ALIGN_OPT.label;
+export const REPORT_READING_DENSITY_DEFS = [
+  { key: 'comfortable', label: 'Rahat' },
+  { key: 'compact', label: 'Sıkı' }
+];
+const REPORT_READING_DENSITY_OPT = defineOptions(REPORT_READING_DENSITY_DEFS);
+export const REPORT_READING_DENSITIES = REPORT_READING_DENSITY_OPT.keys;
+export const REPORT_READING_DENSITY_LABEL = REPORT_READING_DENSITY_OPT.label;
+export function normalizeReadingScheme(v) {
+  const s = str(v);
+  return REPORT_READING_SCHEMES.includes(s) ? s : 'court';
+}
+export function normalizeReadingAlign(v) {
+  const s = str(v);
+  return REPORT_READING_ALIGNS.includes(s) ? s : 'both';
+}
+export function normalizeReadingDensity(v) {
+  const s = str(v);
+  return REPORT_READING_DENSITIES.includes(s) ? s : 'comfortable';
+}
 // Geriye uyum: numara artık ÇİZİLEN her bölüme verilir (v2.289). Bu liste
 // yalnız eski çağrılar için tutulur.
 export const REPORT_MAIN_KEYS = ['assignment', 'questions', 'examinedItems', 'method', 'findings', 'conclusion'];
@@ -1550,7 +1586,11 @@ export function normalizeReportProfiles(src) {
       parts: normalizeReportParts(p.parts),
       partMode: normalizeReportPartMode(p.partMode),
       partTitles: normalizeReportPartTitles(p.partTitles),
-      partOrder: normalizeReportPartOrder(p.partOrder)
+      partOrder: normalizeReportPartOrder(p.partOrder),
+      // v2.696 — Okuma metni görünümü (etiket şeması, hizalama, yoğunluk).
+      readingScheme: normalizeReadingScheme(p.readingScheme),
+      readingAlign: normalizeReadingAlign(p.readingAlign),
+      readingDensity: normalizeReadingDensity(p.readingDensity)
     });
   }
   return out.slice(-20);
@@ -2226,6 +2266,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'speakerCode', label: 'Konuşmacı kodu' },
     { key: 'speakerLabel', label: 'Konuşmacı etiketi' },
     { key: 'tags', label: 'Gözlem / rol etiketleri' },
+    { key: 'segmentNo', label: 'Bölüm no (B1…)', defaultOff: true },
     { key: 'time', label: 'Zaman aralığı', defaultOff: true },
     { key: 'count', label: 'Bölüm sayısı' },
     { key: 'status', label: 'Durum' }

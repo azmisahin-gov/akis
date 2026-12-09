@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.695.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.696.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.696 — Okuma metni görünümü: şema, hizalama, yoğunluk, profil
+
+### KULLANICI NE GÖRECEK
+- Rapor → Bölümler → **Okuma metni** → Görünüm'de dört ayar:
+  - **Etiket şeması:** A/B/C · S1/S2 · Konuşmacı 1/2.
+  - **Hizalama:** iki yana yaslı / sola yaslı.
+  - **Yoğunluk:** rahat / sıkı.
+  - **Bölüm no:** B1, B2… (varsayılan kapalı).
+- Bu ayarlar **HTML, DOCX ve UDF** çıktısında aynı uygulanır; yazdırma
+  ekranı da aynı görünümü kullanır.
+- Rapor profiline kaydedilir; profil uygulanınca okuma görünümü de gelir.
+
+### TEKNİK
+- `c.report.readingScheme`, `readingAlign`, `readingDensity` eklendi.
+- `normalizeReadingScheme/Align/Density` şema normalizasyonu.
+- `reportReadingModel` şema/hizalama/yoğunluk taşır; üç çıktı tek model.
+- `readingText` parçalarına `segmentNo` eklendi (B1…; varsayılan kapalı).
+- Profil yakalama/uygulama ve `normalizeReportProfiles` yeni alanları taşır.
 
 ## v2.695 — Zor etiketler: kesme + fısıltı ve zor vaka testi
 

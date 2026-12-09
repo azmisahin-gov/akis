@@ -11062,7 +11062,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['answers', 2],
     ['limits', 5],
     ['tech', 3],
-    ['readingText', 9],
+    ['readingText', 10],
     ['handoverRecord', 4]
   ]) {
     eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
@@ -11985,6 +11985,58 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('anahtar A/B/C', key.slice(0, 3).map((r) => r.code).join(','), 'A,B,C');
   eq('anahtar bağsız S4', key.some((r) => r.code === 'S4' && r.recordOnly), true);
   eq('kesme ve fısıltı OBS_DEFS te', __schemaMod.OBS_KEYS.includes('interruption') && __schemaMod.OBS_KEYS.includes('whisper'), true);
+}
+// [276] v2.696 — OKUMA METNİ GÖRÜNÜMÜ: etiket şeması, hizalama, yoğunluk,
+// bölüm no ve rapor profili.
+{
+  console.log('\n[276] Okuma metni görünümü (v2.696)');
+  eq('şema varsayılan A/B/C', __schemaMod.normalizeReadingScheme(''), 'court');
+  eq('şema kayıt içi', __schemaMod.normalizeReadingScheme('record'), 'record');
+  eq('şema numaralı', __schemaMod.normalizeReadingScheme('numbered'), 'numbered');
+  eq('hizalama varsayılan iki yana', __schemaMod.normalizeReadingAlign(''), 'both');
+  eq('hizalama sola', __schemaMod.normalizeReadingAlign('left'), 'left');
+  eq('yoğunluk varsayılan rahat', __schemaMod.normalizeReadingDensity(''), 'comfortable');
+  eq('yoğunluk sıkı', __schemaMod.normalizeReadingDensity('compact'), 'compact');
+
+  const prof = __schemaMod.normalizeReportProfiles([
+    { id: 'p696', name: 'Mahkeme profili', readingScheme: 'numbered', readingAlign: 'left', readingDensity: 'compact' }
+  ])[0];
+  eq('profil şemayı taşır', prof.readingScheme, 'numbered');
+  eq('profil hizalamayı taşır', prof.readingAlign, 'left');
+  eq('profil yoğunluğu taşır', prof.readingDensity, 'compact');
+
+  const c = T.emptyCaseForTest({ id: 'view696' });
+  c.speakers = [
+    { id: 'p1', code: 'K1', courtCode: 'A', label: 'Kiracı' },
+    { id: 'p2', code: 'K2', courtCode: 'B', label: 'Ev sahibi' }
+  ];
+  const m = {
+    id: 'm1',
+    name: 'kayit.wav',
+    speakers: [
+      { id: 's1', code: 'S1', name: 'Kiracı', personId: 'p1', match: 'confirmed', roleTag: 'none' },
+      { id: 's2', code: 'S2', name: 'Ev sahibi', personId: 'p2', match: 'confirmed', roleTag: 'none' }
+    ],
+    segments: [
+      { id: 'g1', start: '00:00:01', end: '00:00:02', speakerId: 's1', speaker: 'Kiracı', text: 'bir', review: 'approved' },
+      { id: 'g2', start: '00:00:02', end: '00:00:03', speakerId: 's2', speaker: 'Ev sahibi', text: 'iki', review: 'approved' }
+    ]
+  };
+  c.materials = [m];
+  eq('şema A/B/C', T.reportReadingKeyRows(c, 'court').map((r) => r.code).join(','), 'A,B');
+  eq('şema S/K', T.reportReadingKeyRows(c, 'record').map((r) => r.code).join(','), 'K1,K2');
+  eq('şema numaralı', T.reportReadingKeyRows(c, 'numbered').map((r) => r.code).join(','), 'Konuşmacı 1,Konuşmacı 2');
+  c.report = { readingScheme: 'numbered', readingAlign: 'left', readingDensity: 'compact' };
+  const model = T.reportReadingModel(c);
+  eq('model şeması', model.scheme, 'numbered');
+  eq('model hizalaması', model.align, 'left');
+  eq('model yoğunluğu', model.density, 'compact');
+  eq('numaralı başlık', /^Konuşmacı 1/.test(model.materials[0].groups[0].head), true);
+  const g = { display: 'A', displayLabel: 'Kiracı', segmentNo: 3, count: 1, status: 'Onaylandı', start: '00:00:00', end: '00:00:01' };
+  eq('bölüm no açılınca B3', T.readingHead({ report: { parts: { readingText: { segmentNo: true } } } }, g), 'A · Kiracı · B3');
+  eq('bölüm no varsayılan kapalı', T.readingHead({ report: {} }, g), 'A · Kiracı');
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('okuma görünümü ayarları var', /data-reading-scheme/.test(jsSrc) && /data-reading-align/.test(jsSrc) && /data-reading-density/.test(jsSrc), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.695.**
+yazılır. **Güncel sürüm: v2.696.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.696 Okuma metni görünümü** (2026-12-09):
+> Etiket şeması (A/B/C · S1/S2 · Konuşmacı 1/2), hizalama (iki yana/sola), yoğunluk (rahat/sıkı) ve bölüm no (B1…, varsayılan kapalı) eklendi. Ayarlar HTML/DOCX/UDF ve yazdırmada aynı; rapor profiline kaydedilir. `reportReadingModel` tek model; `segmentNo` parçası eklendi.
 
 > **v2.695 Zor etiketler: kesme + fısıltı** (2026-12-09):
 > Gözlem menüsüne **sözünü kesme** ve **fısıltı** eklendi; üst üste, telefon, çocuk sesi, arka plan ve anlaşılmazlıkla birlikte okuma metninde görünür. `OBS_DEFS` 15 bayrak. Zor vaka (4 ses, aynı S1 farklı kişi) otomatik testle doğrulandı.
