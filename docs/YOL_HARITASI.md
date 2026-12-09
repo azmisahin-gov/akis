@@ -2,12 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.690.**
+yazılır. **Güncel sürüm: v2.691.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
+> **v2.691 Çift indirme düzeltmesi** (2026-12-08):
+> “Editörde düzenle” artık belgeyi açarken ayrıca UDF indirmiyor. Tarayıcı `noopener` ile açılan sekme için `null` döndürdüğü için kod bunu “engellendi” sayıp indirme yapıyordu; açma artık `noopener` olmadan yapılıp `opener` elle `null`'a çekiliyor. Düğme simgeyle belirginleştirildi; resmî çıktı akışı değişmedi.
 > **v2.690 Rapor editörde düzenlenebilir** (2026-12-08):
 > Rapor ekranına **Editörde düzenle** düğmesi eklendi. Düğme, üretilen UDF'yi (asıl çıktı değişmeden) UDF-JS düzenleyicisine aktarır; UYAP öncesi son rötuş içindir. Taşıma tarayıcı içinde kalır: aynı kaynakta `localStorage` (`?importFile=`), farklı kaynakta URL parçası (`#udffile=`); ağ isteği yok. Belge büyükse veya açılır pencere engellenirse UDF indirilir ve neden bildirilir. Resmî belge için UDF indirme ve UYAP doğrulaması zorunlu kalır.
 > **v2.689 Rapor metinleri** (2026-12-08):
