@@ -211,22 +211,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.691';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.691';
-import { openInUdfEditor } from './udf-editor.js?v=2.691';
-import { HELP_HTML } from './help-content.js?v=2.691';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.691';
-import { COMMANDS, commandById } from './commands.js?v=2.691';
-import { createStorage } from './storage/index.js?v=2.691';
-import { createPlatform } from './platform/index.js?v=2.691';
-import { iconSvg } from './icons.js?v=2.691';
+} from './schema.js?v=2.692';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.692';
+import { openInUdfEditor } from './udf-editor.js?v=2.692';
+import { HELP_HTML } from './help-content.js?v=2.692';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.692';
+import { COMMANDS, commandById } from './commands.js?v=2.692';
+import { createStorage } from './storage/index.js?v=2.692';
+import { createPlatform } from './platform/index.js?v=2.692';
+import { iconSvg } from './icons.js?v=2.692';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.691';
+const APP_VERSION = '2.692';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -700,8 +700,8 @@ Object.assign(REPORT_TEXT, {
     'Dizi pusulası teslim edilmediği kaydedilmiştir. Dosya içeriği tarafımca tek tek sayılmamıştır. Mahkemece ayrıca sayım yapılıp yapılmadığı bu kayıttan anlaşılamamaktadır.',
   physicalSignatureNote:
     'İmza, nüsha sayısı ve teslim yöntemi ilgili merciin yerleşik işleyişine ve somut işlem koşullarına göre belirlenir. Elektronik imza üretilmez; imzalı nüshanın taranmış kopyası dosyaya eklenebilir.',
-  physicalDocHeading: 'Fizikî dosya belgeleri (taranmış kopyalar)',
-  physicalDocKinds: { index: 'Dizi pusulası', handover: 'Teslim tutanağı', return: 'İade tutanağı', opening: 'Zarf açma tutanağı', other: 'Diğer' }
+  physicalDocHeading: 'Dosya belgeleri (taranmış / elektronik kopyalar)',
+  physicalDocKinds: { index: 'Dizi pusulası', handover: 'Teslim tutanağı', return: 'İade tutanağı', opening: 'Zarf açma tutanağı', uyap: 'UYAP / elektronik belge', other: 'Diğer' }
 });
 
 // HIZLI ETİKET SÖZLÜĞÜ (v2.316). Uzmanın elle yazmadan METNE etiket eklemesini
@@ -2744,10 +2744,11 @@ async function savePhysicalDoc(c, file, kind, note) {
   if (!c || !file) return null;
   const doc = {
     id: newId('pfd'),
-    kind: ['index', 'handover', 'return', 'other'].includes(kind) ? kind : 'other',
+    kind: ['index', 'handover', 'return', 'opening', 'uyap', 'other'].includes(kind) ? kind : 'other',
     name: String(file.name || 'belge'),
     at: new Date().toISOString(),
     size: Number(file.size) || 0,
+    sha256: await sha256(file),
     note: String(note || '')
   };
   const storedOk = await storeBlob(physicalDocKey(c, doc), file);
@@ -3049,7 +3050,7 @@ function switchView(name, opts = {}) {
     // değişiminde tazelenir, yazarken renderOverview bunu çağırmaz.
     populateCaseForm();
     const sec = CASE_SECTION_BY_SLUG[wantTab];
-    if (sec) showCaseSection(sec);
+    if (sec) showCaseSection(sec, { scroll: true });
   }
   if (name === 'report') {
     // Belge sekmesi durumu (rapor/üst yazı) görünüm değişiminde de uygulanır;
@@ -4297,7 +4298,7 @@ function physicalPanelHtml(c) {
     ? `<div class="pf-docs"><span class="pf-docs-title">${esc(REPORT_TEXT.physicalDocHeading)}</span><ul>${pf.documents
         .map(
           (d) =>
-            `<li><button type="button" class="mini-button tiny" data-pf-doc-open="${esc(d.id)}" title="Belgeyi indir">⤓</button> <b>${esc(d.name)}</b> <small>${esc(REPORT_TEXT.physicalDocKinds[d.kind] || d.kind)} · ${esc(niceDateTime(d.at))}</small></li>`
+            `<li><button type="button" class="mini-button tiny" data-pf-doc-open="${esc(d.id)}" title="Belgeyi indir">⤓</button> <b>${esc(d.name)}</b> <small>${esc(physicalDocMeta(d))}</small></li>`
         )
         .join('')}</ul></div>`
     : '';
@@ -4324,6 +4325,8 @@ function physicalPanelHtml(c) {
 // TEK düzenleyici burasıdır (form kimlikleri çoğaltılmaz). Her alan `data-pf*`
 // ile işaretlenir; işleyici `#caseDrawer` delegasyonundadır.
 let pfDelilItemId = '';
+// Son seçilen belge türü: form yeniden çizilince varsayılana dönmesin.
+let pfDocKindLast = 'index';
 function pfOpts(list, labelMap, sel) {
   return list
     .map((k) => `<option value="${esc(k)}" ${sel === k ? 'selected' : ''}>${esc(labelMap[k] || k)}</option>`)
@@ -4411,12 +4414,12 @@ function renderPhysicalForm() {
     ? `<ul class="pf-doc-list">${pf.documents
         .map(
           (d) =>
-            `<li><b>${esc(d.name)}</b> <small>${esc(REPORT_TEXT.physicalDocKinds[d.kind] || d.kind)} · ${esc(niceDateTime(d.at))}</small>` +
+            `<li><b>${esc(d.name)}</b> <small>${esc(physicalDocMeta(d))}</small>` +
             `<button type="button" class="mini-button tiny" data-pf-doc-open="${esc(d.id)}" title="Belgeyi indir">⤓</button>` +
             `<button type="button" class="mini-button tiny danger" data-pf-doc-remove="${esc(d.id)}" title="Belgeyi kaldır">×</button></li>`
         )
         .join('')}</ul>`
-    : '<p class="drawer-note">Dizi pusulası veya imzalı tutanak kopyası eklenmedi.</p>';
+    : '<p class="drawer-note">Dizi pusulası, imzalı tutanak veya dosyaya eklenen belge yok.</p>';
   host.innerHTML =
     `<div class="pf-form">` +
     `<input type="file" id="pfDelilInput" accept=".zip,application/zip" hidden>` +
@@ -4473,10 +4476,10 @@ function renderPhysicalForm() {
     field('Not', 'return', 'note', r.note, { wide: true, textarea: true }) +
     `</div>` +
     `<div class="form-divider"></div>` +
-    `<div class="form-section-title"><span>c</span><div><h3>Belge kopyaları</h3><p>Taranmış dizi pusulası ve imzalı tutanak kopyaları. Uygulama e-imza üretmez.</p></div></div>` +
+    `<div class="form-section-title"><span>c</span><div><h3>Belge / evrak kopyaları</h3><p>Taranmış dizi pusulası, imzalı tutanak ve dosyaya eklenen UYAP/elektronik belgeler (PDF, Word, Excel). Dosyalar olduğu gibi saklanır; içerikleri incelenmez. Uygulama e-imza üretmez.</p></div></div>` +
     docRows +
-    `<div class="form-grid two"><label class="field"><span>Belge türü</span><select id="pfDocKind">${pfOpts(['index', 'handover', 'return', 'other'], REPORT_TEXT.physicalDocKinds, 'index')}</select></label>` +
-    `<div class="field"><span>Dosya</span><div class="evidence-actions"><label class="button button-light button-small upload-label">Belge seç<input type="file" id="pfDocFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.doc,.docx,.udf" hidden></label></div></div></div>` +
+    `<div class="form-grid two"><label class="field"><span>Belge türü</span><select id="pfDocKind">${pfOpts(['index', 'handover', 'return', 'opening', 'uyap', 'other'], REPORT_TEXT.physicalDocKinds, pfDocKindLast)}</select></label>` +
+    `<div class="field"><span>Dosya</span><div class="evidence-actions"><label class="button button-light button-small upload-label">Belge seç<input type="file" id="pfDocFile" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff,.doc,.docx,.xls,.xlsx,.csv,.txt,.udf" hidden></label></div></div></div>` +
     `<div class="form-divider"></div>` +
     `<div class="evidence-actions">` +
     `<button type="button" class="mini-button" data-pf-tutanak="opening:udf">Zarf açma tutanağı (UDF)</button>` +
@@ -4490,9 +4493,9 @@ function renderPhysicalForm() {
     `</div>`;
 }
 
-// Fizikî dosya yazma yardımcıları: TEK KAPI. Her yazma normalize eder,
-// kaydeder ve açık Dosya sayfasını tazeler. Yapısal değişiklikte form yeniden
-// çizilir; serbest metin yazarken çizilmez (odak kaybı olmaz).
+// Fizikî dosya yazma yardımcıları: TEK KAPI. Her yazma normalize eder ve
+// kaydeder. Yapısal değişiklikte çağıran formu yeniden çizer; serbest metin
+// yazarken çizim yapılmaz (odak ve kaydırma korunur).
 function physicalMutate(fn) {
   const c = currentCase();
   if (!c) return null;
@@ -4500,7 +4503,9 @@ function physicalMutate(fn) {
   fn(pf);
   c.physicalFile = normalizePhysicalFile(pf);
   persist();
-  if (document.body && document.body.dataset && document.body.dataset.view === 'case') renderCasePage(c);
+  // Burada sayfa yeniden çizilmez (v2.692): her tuş vuruşunda bölüm
+  // kaydırılıyor ve odak kayboluyordu. Yapısal değişiklikte çağıran
+  // `renderPhysicalForm()` çizer; serbest metin yazarken çizim yapılmaz.
   return c.physicalFile;
 }
 // `physicalFile` üst düzey (zarf açma) alanları: beyaz liste — rastgele yazma yok.
@@ -4526,7 +4531,9 @@ function updatePhysicalItem(id, key, value) {
   });
 }
 function setPhysicalItemFlag(id, key, on) {
-  const structural = key === 'returned';
+  // `opened` kapatma alanlarını ve özet sayacını değiştirir; ikisi de yeniden
+  // çizim ister (v2.692). `related` yalnız okuma özetinde görünür.
+  const structural = key === 'returned' || key === 'opened';
   physicalMutate((pf) => {
     const it = pf.items.find((x) => x.id === id);
     if (it) it[key] = on === true;
@@ -4563,6 +4570,7 @@ async function attachPhysicalDoc(file) {
   if (!c || !file) return;
   const kindEl = $('#pfDocKind');
   const kind = kindEl ? kindEl.value : 'other';
+  pfDocKindLast = ['index', 'handover', 'return', 'opening', 'uyap', 'other'].includes(kind) ? kind : 'other';
   const doc = await savePhysicalDoc(c, file, kind, '');
   if (!doc) {
     showToast(
@@ -5504,7 +5512,7 @@ function initCaseSectionTabs() {
   }
   showCaseSection(caseActiveSection);
 }
-function showCaseSection(id) {
+function showCaseSection(id, opts = {}) {
   const form = document.getElementById('caseForm');
   if (!form) return;
   const target = form.querySelector(`[data-case-sec="${id}"]`);
@@ -5516,6 +5524,9 @@ function showCaseSection(id) {
     b.classList.toggle('is-on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  // Yeniden çizim kaydırmaz (v2.692): her tuş vuruşunda sayfa başa sıçrıyordu.
+  // Kaydırma yalnız kullanıcı bölüm değiştirdiğinde/odak istendiğinde yapılır.
+  if (opts.scroll !== true) return;
   const view = document.getElementById('view-case');
   if (view && view.scrollTo) view.scrollTo({ top: 0, behavior: 'smooth' });
 }
@@ -5536,7 +5547,7 @@ function focusCaseField(sel) {
     const el = $(sel);
     if (!el) return;
     const sec = caseSectionFor(el);
-    if (sec) showCaseSection(sec.dataset.caseSec || sec.id);
+    if (sec) showCaseSection(sec.dataset.caseSec || sec.id, { scroll: true });
     try {
       el.focus({ preventScroll: true });
     } catch (e) {
@@ -23504,6 +23515,13 @@ function physicalItemStateText(item) {
   if (st === 'changed') return REPORT_TEXT.physicalChanged;
   return REPORT_TEXT.physicalNotReturned;
 }
+// Belge kopyası özeti: tür · tarih · boyut · kısa SHA-256. Değer yoksa yazılmaz.
+function physicalDocMeta(d) {
+  const parts = [REPORT_TEXT.physicalDocKinds[d.kind] || d.kind, niceDateTime(d.at)];
+  if (d.size) parts.push(fmtSize(d.size));
+  if (d.sha256) parts.push(`SHA-256 ${String(d.sha256).slice(0, 12)}…`);
+  return parts.join(' · ');
+}
 // ---- MATERYAL AĞACI (v2.402) ---------------------------------------------
 // "Maddi unsurlar" bölümü DÜZ DOSYA LİSTESİ DEĞİLDİR: cihaz/ortam düzeyinde
 // metin ağacıdır. Kaynak yalnız GERÇEK kayıtlardır: `physicalFile` (ne teslim
@@ -32210,7 +32228,7 @@ function setupEvents() {
     if (!t || !t.closest) return;
     const secBtn = t.closest('[data-case-section]');
     if (secBtn) {
-      showCaseSection(secBtn.dataset.caseSection);
+      showCaseSection(secBtn.dataset.caseSection, { scroll: true });
       syncRoute();
       return;
     }
@@ -36653,6 +36671,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.692': {
+    title: 'Dosya formu yazarken kaymaz; belge kopyaları Excel alır',
+    body:
+      'Dosya → Fizikî dosya bölümünde tarih veya materyal alanına yazarken sayfa artık başa sıçramıyor; imleç ve kaydırma yerinde kalıyor. “Açıldı / incelendi” işaretlendiğinde kapatma alanları hemen görünür. “Belge / evrak kopyaları” artık PDF, Word ve Excel (xls/xlsx/csv) dosyalarını alır; “UYAP / elektronik belge” türü seçilebilir, dosya boyutu ve kısa SHA-256 listede görünür. Dosyalar olduğu gibi saklanır; içerikleri incelenmez.'
+  },
   '2.691': {
     title: 'Editörde düzenle: çift indirme düzeltildi',
     body:

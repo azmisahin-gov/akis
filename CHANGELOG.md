@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.691.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.692.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.692 — Dosya formu yazarken kaymaz; belge kopyaları Excel alır
+
+### KULLANICI NE GÖRECEK
+- Dosya → Fizikî dosya bölümünde tarih veya materyal alanı yazarken sayfa artık
+  başa sıçramıyor; imleç ve kaydırma yerinde kalıyor.
+- “Zarf açma / materyal sayımı” ve “Fizikî materyaller” alanlarına yazarken form
+  yeniden çizilmediği için tarih/saat ve metin girişi kesilmiyor.
+- “Açıldı / incelendi” işaretlendiğinde kapatma alanları hemen görünür.
+- “Belge / evrak kopyaları” artık PDF, Word ve Excel (xls/xlsx/csv) dosyalarını
+  alır. Belge türünde “UYAP / elektronik belge” seçilebilir; boyut ve kısa SHA-256
+  listede görünür. Dosyalar olduğu gibi saklanır; içerikleri incelenmez.
+
+### TEKNİK
+- `showCaseSection` kaydırmayı yalnız `{scroll:true}` ile yapar; yeniden çizim
+  (`initCaseSectionTabs`) kaydırmaz.
+- `physicalMutate` artık `renderCasePage` çağırmaz; serbest metin yazarken DOM
+  yeniden kurulmaz.
+- `setPhysicalItemFlag` `opened` için de formu tazeler.
+- `savePhysicalDoc` SHA-256 hesaplar; `physicalDocKinds` ve normalize listesine
+  `uyap` eklendi.
 
 ## v2.691 — Editörde düzenle: çift indirme düzeltildi
 

@@ -38,6 +38,7 @@ function makeEl(sel) {
 }
 const documentStub = {
   querySelector: (s) => { if (!els.has(s)) els.set(s, makeEl(s)); return els.get(s); },
+  getElementById: (id) => els.get('#' + id) || null,
   querySelectorAll: () => [], createElement: () => makeEl('new'),
   // createElement + appendChild ile kurulan öğeler kimlikleriyle erişilebilir
   // olmalı; aksi hâlde banner gibi çalışma zamanında üretilen düğümler testte
@@ -207,6 +208,7 @@ const EXPOSE = [
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
+  'showCaseSection', 'physicalDocMeta',
   // v2.356 — çalışma notları
   'normalizeNotebook', 'emptyNotebookEntry', 'caseWithoutNotebook', 'NOTEBOOK_TEXT_MAX', 'NOTEBOOK_MAX',
   'notebooksForSegment',
@@ -11819,6 +11821,29 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
 
   const off = T.normalizeCaseForTest({ ...c, report: { ...c.report, parts: { cover: { subject: false } } } });
   eq('kapalı kapak alanı sırada yok', T.coverOrderedParts(off).some((p) => p.key === 'subject'), false);
+}
+// [272] v2.692 — DOSYA BÖLÜMÜ YENİDEN ÇİZİMİ KAYDIRMAZ. Her tuş vuruşunda
+// sayfa başa sıçrıyordu; kaydırma yalnız açık `scroll:true` ile yapılır.
+{
+  console.log('\n[272] Dosya bölümü yeniden çizimi kaydırmaz (v2.692)');
+  const calls = [];
+  const target = { dataset: { caseSec: 'case-sec-1' } };
+  const groups = [{ hidden: false, style: {} }, { hidden: false, style: {} }];
+  const form = {
+    querySelector: (sel) => (sel === '[data-case-sec="case-sec-1"]' ? target : null),
+    querySelectorAll: (sel) => (sel === '.case-sec-group' ? groups : [])
+  };
+  els.set('#caseForm', form);
+  els.set('#view-case', { scrollTo: (o) => calls.push(o) });
+  T.showCaseSection('case-sec-1');
+  eq('yeniden çizim kaydırmaz', calls.length, 0);
+  T.showCaseSection('case-sec-1', { scroll: true });
+  eq('bölüme git kaydırır', calls.length, 1);
+  eq('kaydırma üstten başlar', calls[0] && calls[0].top, 0);
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const pm = jsSrc.slice(jsSrc.indexOf('function physicalMutate'), jsSrc.indexOf('// `physicalFile` üst düzey'));
+  eq('fizikî alan yazımı sayfayı yeniden çizmez', /renderCasePage/.test(pm), false);
+  eq('belge seçici Excel alır', /id="pfDocFile"[^>]*\.xlsx/.test(jsSrc), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

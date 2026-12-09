@@ -2856,7 +2856,7 @@ export function normalizePhysicalFile(src = {}) {
     .map((d) => ({
       ...d,
       id: str(d.id) || newId('pfd'),
-      kind: pick(d.kind, ['index', 'handover', 'return', 'other'], 'other'),
+      kind: pick(d.kind, ['index', 'handover', 'return', 'opening', 'uyap', 'other'], 'other'),
       name: str(d.name),
       at: str(d.at),
       size: num(d.size),

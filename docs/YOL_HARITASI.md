@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.691.**
+yazılır. **Güncel sürüm: v2.692.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.692 Dosya formu kaydırma düzeltmesi + belge kopyaları** (2026-12-09):
+> Fizikî dosya alanlarına yazarken sayfa artık başa sıçramıyor; `showCaseSection` kaydırmayı yalnız açık istekle yapar ve `physicalMutate` sayfayı yeniden çizmez. “Açıldı / incelendi” işareti kapatma alanlarını hemen açar. “Belge / evrak kopyaları” PDF, Word ve Excel (xls/xlsx/csv) alır; “UYAP / elektronik belge” türü, boyut ve kısa SHA-256 gösterilir. Dosyalar olduğu gibi saklanır, içerikleri incelenmez.
 
 > **v2.691 Çift indirme düzeltmesi** (2026-12-08):
 > “Editörde düzenle” artık belgeyi açarken ayrıca UDF indirmiyor. Tarayıcı `noopener` ile açılan sekme için `null` döndürdüğü için kod bunu “engellendi” sayıp indirme yapıyordu; açma artık `noopener` olmadan yapılıp `opener` elle `null`'a çekiliyor. Düğme simgeyle belirginleştirildi; resmî çıktı akışı değişmedi.
