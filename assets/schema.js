@@ -269,6 +269,19 @@ export const PHYSICAL_INDEX_LABEL = PHYSICAL_INDEX_OPT.label;
 export const OBS_DEFS = [
   { key: 'noise', label: 'arka plan gürültüsü', short: 'gürültü', hint: 'Arka plan gürültüsü' },
   { key: 'overlap', label: 'üst üste konuşma', short: 'üst üste', hint: 'Üst üste konuşma' },
+  // v2.695 — zor vaka etiketleri: kesme ve fısıltı üst üste konuşmadan AYRIDIR.
+  {
+    key: 'interruption',
+    label: 'sözünü kesme',
+    short: 'sözünü kesti',
+    hint: 'Konuşmacı konuşurken başka bir ses sözünü kesti. Üst üste konuşmadan farklıdır; kimin kestiği bu işaretten okunmaz.'
+  },
+  {
+    key: 'whisper',
+    label: 'fısıltı',
+    short: 'fısıltı',
+    hint: 'Konuşma fısıltıyla; anlaşılırlık düşük olabilir. Ölçüm değil, uzman gözlemidir.'
+  },
   { key: 'inaudible', label: 'anlaşılmaz bölüm', short: 'anlaşılmaz', hint: 'Anlaşılmayan bölüm' },
   {
     key: 'music',

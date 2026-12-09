@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.694 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.695 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -941,7 +941,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> noise: arka plan gürültüsü; overlap: üst üste konuşma; inaudible: anlaşılmaz bölüm; music: müzik/ses efekti; phone: telefon görüşmesi; phoneRing: telefon zili / çalma sesi; noSpeech: sessizlik (konuşma yok); echo: yankı / oda akustiği; dropout: kesinti / kopukluk; notAudible: duyulmuyor (ses yok/kısık); distance: uzaktan/zayıf konuşma; distortion: bozuk ses / artefakt; foreignLanguage: dil değişimi (farklı dil/lehçe)
+> noise: arka plan gürültüsü; overlap: üst üste konuşma; interruption: sözünü kesme; whisper: fısıltı; inaudible: anlaşılmaz bölüm; music: müzik/ses efekti; phone: telefon görüşmesi; phoneRing: telefon zili / çalma sesi; noSpeech: sessizlik (konuşma yok); echo: yankı / oda akustiği; dropout: kesinti / kopukluk; notAudible: duyulmuyor (ses yok/kısık); distance: uzaktan/zayıf konuşma; distortion: bozuk ses / artefakt; foreignLanguage: dil değişimi (farklı dil/lehçe)
 
 **`levelHeaders`**
 

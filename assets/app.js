@@ -217,22 +217,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.694';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.694';
-import { openInUdfEditor } from './udf-editor.js?v=2.694';
-import { HELP_HTML } from './help-content.js?v=2.694';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.694';
-import { COMMANDS, commandById } from './commands.js?v=2.694';
-import { createStorage } from './storage/index.js?v=2.694';
-import { createPlatform } from './platform/index.js?v=2.694';
-import { iconSvg } from './icons.js?v=2.694';
+} from './schema.js?v=2.695';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.695';
+import { openInUdfEditor } from './udf-editor.js?v=2.695';
+import { HELP_HTML } from './help-content.js?v=2.695';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.695';
+import { COMMANDS, commandById } from './commands.js?v=2.695';
+import { createStorage } from './storage/index.js?v=2.695';
+import { createPlatform } from './platform/index.js?v=2.695';
+import { iconSvg } from './icons.js?v=2.695';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.694';
+const APP_VERSION = '2.695';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16160,7 +16160,7 @@ function readingSpeakerDisplay(c, m, sp, mode) {
   return `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
 }
 const READING_OBS_SHORT = Object.fromEntries(OBS_DEFS.map((d) => [d.key, d.short || d.label || d.key]));
-const READING_OBS_KEYS = ['overlap', 'inaudible', 'phone', 'phoneRing', 'noise', 'music', 'noSpeech', 'echo', 'dropout', 'notAudible', 'distance', 'distortion', 'foreignLanguage'];
+const READING_OBS_KEYS = ['overlap', 'interruption', 'whisper', 'inaudible', 'phone', 'phoneRing', 'noise', 'music', 'noSpeech', 'echo', 'dropout', 'notAudible', 'distance', 'distortion', 'foreignLanguage'];
 const READING_OBS_TAGS = READING_OBS_KEYS.map((key) => [key, READING_OBS_SHORT[key] || key]);
 function readingTagsFor(sp, seg) {
   const tags = [];
@@ -37055,6 +37055,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.695': {
+    title: 'Zor etiketler: sözünü kesme + fısıltı',
+    body:
+      'Gözlem menüsüne “sözünü kesme” ve “fısıltı” eklendi. Üst üste konuşma, telefon, çocuk sesi, arka plan ve anlaşılmazlıkla birlikte okuma metninde görünür. Zor vaka (4 ses; aynı S1 farklı kişi) otomatik testle doğrulandı. Etiketler tek kaynaktan (OBS_DEFS) gelir.'
+  },
   '2.694': {
     title: 'Rapor okuma metni: A/B/C + kişi anahtarı',
     body:

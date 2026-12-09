@@ -1,10 +1,11 @@
-# Kalan İşler — v2.694 sonrası
+# Kalan İşler — v2.695 sonrası
 
-> **Durum:** Canlı sürüm **v2.694**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.695**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.695:** Zor etiketler: sözünü kesme + fısıltı; zor vaka testi (4 ses, aynı S1 farklı kişi).
 - **v2.694:** Rapor okuma metni mahkeme okumasına geçti: A/B/C, kişi anahtarı, rol/gözlem etiketleri; HTML/DOCX/UDF aynı. Ayrıntılı tablo Kanıt tablosu olarak korundu.
 - **v2.693:** Okuma metni + konuşmacı etiketleme dikey dilimi: A/B/C kişi bağı, `match`/`roleTag`, etiketleme sihirbazı, mahkeme okuması/resmî transcript ekranı ve dosya geneli anahtar. Rapor çıktısı değişmedi.
 - **v2.692:** Fizikî dosya formu yazarken sayfa kaymaz; belge kopyaları Excel alır.
@@ -32,7 +33,7 @@
 
 | Öncelik | İş | Durum | Not |
 |---|---|---|---|
-| **P0** | **Okuma metni + konuşmacı etiketleme** | v2.693–v2.694 tamamlandı | `docs/OKUMA_METNI_DEVIR.md`; sıradaki **v2.695** zor etiketler + zor vaka testleri. |
+| **P0** | **Okuma metni + konuşmacı etiketleme** | v2.693–v2.695 tamamlandı | `docs/OKUMA_METNI_DEVIR.md`; sıradaki **v2.696** profiller/özelleştirme/print. |
 | **P0** | **Gerçek cihaz doğrulaması** | Yapılmadı | iPhone/Android PWA, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu. Resmî sıradaki aday. |
 | **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. |

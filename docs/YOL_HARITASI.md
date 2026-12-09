@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.694.**
+yazılır. **Güncel sürüm: v2.695.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.695 Zor etiketler: kesme + fısıltı** (2026-12-09):
+> Gözlem menüsüne **sözünü kesme** ve **fısıltı** eklendi; üst üste, telefon, çocuk sesi, arka plan ve anlaşılmazlıkla birlikte okuma metninde görünür. `OBS_DEFS` 15 bayrak. Zor vaka (4 ses, aynı S1 farklı kişi) otomatik testle doğrulandı.
 
 > **v2.694 Rapor okuma metni: A/B/C + anahtar + üç çıktı** (2026-12-09):
 > Raporun Okuma metni bölümü mahkeme okumasına geçti: A/B/C kişileri, belirsiz eşleşmede `?`, rol/gözlem etiketleri ve “Bu dosyada A = …” anahtarı. Bağsız ses S1 olarak yazılır ve anahtarda “yalnız bu kayıt” denir. Ayrıntılı zaman damgalı tablo Kanıt tablosu olarak korunur. `reportReadingModel(c)` tek kaynak; HTML/DOCX/UDF aynı metni üretir. Okuma metni parçalarına “Kişi anahtarı” ve “Gözlem / rol etiketleri” eklendi.

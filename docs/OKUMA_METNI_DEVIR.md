@@ -1,6 +1,6 @@
 # Okuma Metni, Konuşmacı Etiketleme ve Rapor Sunumu — Devir
 
-> **Durum:** **v2.693–v2.694 uygulandı.** Şema (`match`, `roleTag`, `courtCode`), etiketleme sihirbazı, okuma metni ekranı ve **rapor okuma metni** (A/B/C + kişi anahtarı + rol/gözlem etiketleri; HTML/DOCX/UDF aynı) tamamlandı. Sıradaki adım **v2.695 — zor etiketler + zor vaka testleri**.
+> **Durum:** **v2.693–v2.695 uygulandı.** Şema (`match`, `roleTag`, `courtCode`), etiketleme sihirbazı, okuma metni ekranı ve **rapor okuma metni** (A/B/C + kişi anahtarı + rol/gözlem etiketleri; HTML/DOCX/UDF aynı) tamamlandı. Zor etiketler (sözünü kesme + fısıltı) ve zor vaka testi de tamamlandı. Sıradaki adım **v2.696 — profiller/özelleştirme/print**.
 
 ## 1. Kullanıcı hedefi ve kısıtları
 

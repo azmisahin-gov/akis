@@ -5649,7 +5649,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 // [118] v2.272 — Gözlem bayrakları: yankı ve kesinti (tek tanım noktası).
 {
   console.log('[118] Yeni gözlem bayrakları: yankı / kesinti (v2.272)');
-  eq('OBS_KEYS on üç bayrak', __schemaMod.OBS_KEYS.length, 13);
+  eq('OBS_KEYS on beş bayrak', __schemaMod.OBS_KEYS.length, 15);
   eq('yankı anahtarı var', __schemaMod.OBS_KEYS.includes('echo'), true);
   eq('kesinti anahtarı var', __schemaMod.OBS_KEYS.includes('dropout'), true);
   eq('yankı etiketi', __schemaMod.OBS_LABEL.echo, 'yankı / oda akustiği');
@@ -7272,7 +7272,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('etiket distortion', S.OBS_LABEL.distortion, 'bozuk ses / artefakt');
   eq('etiket foreignLanguage', S.OBS_LABEL.foreignLanguage, 'dil değişimi (farklı dil/lehçe)');
   const eo = S.emptyObs();
-  eq('emptyObs 13 anahtar', Object.keys(eo).length, 13);
+  eq('emptyObs 15 anahtar', Object.keys(eo).length, 15);
   eq('emptyObs yeni anahtarlar false', keys.every((k) => eo[k] === false), true);
   // Normalize: yeni bayrak korunur, bilinmeyen silinmez, eksik false olur.
   const seg = S.normalizeSegment({ obs: { notAudible: true, future: true } });
@@ -7406,14 +7406,14 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const quick = T.QUICK_TAGS || [];
   const obs = S.OBS_DEFS || [];
   eq('metin etiketi 31', quick.length, 31);
-  eq('gözlem işareti 13', obs.length, 13);
+  eq('gözlem işareti 15', obs.length, 15);
   eq('telefon zili gözlemi tanımlı', obs.some((d) => d.key === 'phoneRing'), true);
   eq('telefon zili metin etiketi tanımlı', quick.some((t) => t.text === '[telefon zili]'), true);
   const menu = T.quickMenuHtml(0);
   eq('menüde her metin etiketi seçilebilir', quick.every((t) => menu.includes(`data-quick-tag="0|${t.text}"`)), true);
   eq('etiket menüsü katman açıklaması taşır', menu.includes('Metin işareti deşifre metnine yazılır'), true);
   eq('gözlem paneli OBS_DEFS ten', /const obsAllBtns = OBS_DEFS\.map\(/.test(fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8')), true);
-  eq('REPORT_TEXT.obsLabels 13', Object.keys(T.REPORT_TEXT.obsLabels || {}).length, 13);
+  eq('REPORT_TEXT.obsLabels 15', Object.keys(T.REPORT_TEXT.obsLabels || {}).length, 15);
   eq(
     'segObsText tüm gözlemleri basar',
     T.segObsText({ obs: Object.fromEntries(S.OBS_KEYS.map((k) => [k, true])) }),
@@ -11938,6 +11938,53 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('üç rapor çıktısı tek model kullanır', (jsSrc.match(/reportReadingModel\(c\)/g) || []).length >= 3, true);
   eq('okuma metni anahtar parçası var', /label: 'Kişi anahtarı \(A\/B\/C\)'/.test(fs.readFileSync(path.join(ROOT, 'assets/schema.js'), 'utf8')), true);
+}
+// [275] v2.695 — ZOR VAKA: 4 ses, üst üste/kesme/fısıltı/telefon/çocuk/
+// arka plan/inaudible; aynı S1 farklı kayıtta farklı kişi.
+{
+  console.log('\n[275] Zor vaka etiketleri (v2.695)');
+  const c = T.emptyCaseForTest({ id: 'hard695' });
+  c.speakers = [
+    { id: 'pA', code: 'K1', courtCode: 'A', label: 'Yetişkin 1' },
+    { id: 'pB', code: 'K2', courtCode: 'B', label: 'Yetişkin 2' },
+    { id: 'pC', code: 'K3', courtCode: 'C', label: 'Çocuk' }
+  ];
+  const m1 = {
+    id: 'm1',
+    name: 'k1.wav',
+    speakers: [
+      { id: 's1', code: 'S1', name: 'Yetişkin 1', personId: 'pA', match: 'confirmed', roleTag: 'none' },
+      { id: 's2', code: 'S2', name: 'Yetişkin 2', personId: 'pB', match: 'uncertain', roleTag: 'phone' },
+      { id: 's3', code: 'S3', name: 'Çocuk', personId: 'pC', match: 'confirmed', roleTag: 'child' },
+      { id: 's4', code: 'S4', name: 'Arka plan', personId: '', match: 'none', roleTag: 'background' }
+    ],
+    segments: [
+      { id: 'a', start: '00:00:01', end: '00:00:02', speakerId: 's1', text: 'bir', review: 'approved', obs: { overlap: true } },
+      { id: 'b', start: '00:00:02', end: '00:00:03', speakerId: 's2', text: 'iki', review: 'approved', obs: { interruption: true } },
+      { id: 'c', start: '00:00:03', end: '00:00:04', speakerId: 's3', text: 'üç', review: 'approved', obs: { whisper: true } },
+      { id: 'd', start: '00:00:04', end: '00:00:05', speakerId: 's4', text: 'dört', review: 'inaudible', obs: { phone: true } }
+    ]
+  };
+  const m2 = {
+    id: 'm2',
+    name: 'k2.wav',
+    speakers: [{ id: 't1', code: 'S1', name: 'Yetişkin 2', personId: 'pB', match: 'confirmed', roleTag: 'none' }],
+    segments: [{ id: 'e', start: '00:00:01', end: '00:00:02', speakerId: 't1', text: 'beş', review: 'approved', obs: {} }]
+  };
+  c.materials = [m1, m2];
+  const g = T.readingScreenGroups(c, m1, 'court');
+  eq('zor vaka A/B/C/S4', g.map((x) => x.display).join(','), 'A,B?,C,S4');
+  eq('üst üste etiketi', g[0].tags.includes('üst üste'), true);
+  eq('sözünü kesme etiketi', g[1].tags.includes('sözünü kesti'), true);
+  eq('fısıltı etiketi', g[2].tags.includes('fısıltı'), true);
+  eq('telefon + arka plan', g[3].tags.includes('telefon') && g[3].tags.includes('arka plan'), true);
+  eq('anlaşılmaz durum', g[3].status, 'Anlaşılmadı');
+  const g2 = T.readingScreenGroups(c, m2, 'court');
+  eq('aynı S1 farklı kayıtta farklı kişi', g2[0].display, 'B');
+  const key = T.readingScreenKeyRows(c, m1);
+  eq('anahtar A/B/C', key.slice(0, 3).map((r) => r.code).join(','), 'A,B,C');
+  eq('anahtar bağsız S4', key.some((r) => r.code === 'S4' && r.recordOnly), true);
+  eq('kesme ve fısıltı OBS_DEFS te', __schemaMod.OBS_KEYS.includes('interruption') && __schemaMod.OBS_KEYS.includes('whisper'), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
