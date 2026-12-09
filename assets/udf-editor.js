@@ -47,11 +47,26 @@ export function planHandoff({ bytes, fileName, sameOrigin, editorUrl }) {
 /**
  * Belgeyi editörde açar. Döner: { ok, mode, reason? }
  * `openWindow` test için değiştirilebilir.
+ *
+ * NOT: `window.open(url, '_blank', 'noopener')` tarayıcıda **null** döndürür
+ * (window handle verilmez). Bu yüzden açmayı "noopener"sız yapıp `opener`ı elle
+ * null'a çekiyoruz; aksi halde açılan sekme "engellendi" sanılıp UDF indirilir.
  */
+function openBlank(url) {
+  const win = window.open(url, '_blank');
+  if (!win) return null;
+  try {
+    win.opener = null;
+  } catch (cause) {
+    /* çapraz kaynakta yazılamaz; sekme yine açılmıştır */
+  }
+  return win;
+}
+
 export function openInUdfEditor({ bytes, fileName, sameOrigin, editorUrl, openWindow, storage }) {
   const plan = planHandoff({ bytes, fileName, sameOrigin, editorUrl });
   if (plan.mode === 'too-large') return { ok: false, mode: plan.mode, reason: 'too-large' };
-  const win = openWindow || ((url) => window.open(url, '_blank', 'noopener'));
+  const win = openWindow || openBlank;
   try {
     if (plan.mode === 'storage') (storage || window.localStorage).setItem(plan.key, plan.payload);
   } catch (cause) {
