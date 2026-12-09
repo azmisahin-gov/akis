@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.692.**
+yazılır. **Güncel sürüm: v2.693.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.693 Okuma metni + konuşmacı etiketleme** (2026-12-09):
+> Konuşmacılar panelinde **Etiketleme sihirbazı**: sesleri dosya geneli A/B/C kişilerine bağlar; aynı/belirsiz/farklı ve çocuk/telefon/arka plan rol etiketini sorar. **Okuma metni** ekranı mahkeme okuması (A/B/C, belirsizde `?`) ve resmî transcript (S1/S2) görünümlerini, dosya geneli anahtarı ve gözlem/rol etiketlerini gösterir. Rapor çıktısı değişmedi. Şema: `match`, `roleTag`, `courtCode`; eski kayıtta `personId` varsa `match` belirsiz sayılır.
 
 > **v2.692 Dosya formu kaydırma düzeltmesi + belge kopyaları** (2026-12-09):
 > Fizikî dosya alanlarına yazarken sayfa artık başa sıçramıyor; `showCaseSection` kaydırmayı yalnız açık istekle yapar ve `physicalMutate` sayfayı yeniden çizmez. “Açıldı / incelendi” işareti kapatma alanlarını hemen açar. “Belge / evrak kopyaları” PDF, Word ve Excel (xls/xlsx/csv) alır; “UYAP / elektronik belge” türü, boyut ve kısa SHA-256 gösterilir. Dosyalar olduğu gibi saklanır, içerikleri incelenmez.

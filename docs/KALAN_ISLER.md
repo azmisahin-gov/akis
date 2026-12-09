@@ -1,10 +1,12 @@
-# Kalan İşler — v2.673 sonrası
+# Kalan İşler — v2.693 sonrası
 
-> **Durum:** Canlı sürüm **v2.684**. Bu belge yalnız **yapılmayan / doğrulanmayan /
-> karar bekleyen** işleri listeler. Kod değişikliği yapılmadı.
+> **Durum:** Canlı sürüm **v2.693**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.693:** Okuma metni + konuşmacı etiketleme dikey dilimi: A/B/C kişi bağı, `match`/`roleTag`, etiketleme sihirbazı, mahkeme okuması/resmî transcript ekranı ve dosya geneli anahtar. Rapor çıktısı değişmedi.
+- **v2.692:** Fizikî dosya formu yazarken sayfa kaymaz; belge kopyaları Excel alır.
 - **v2.684:** Görsel belge kopyası en çok 1600 px/JPEG; UDF görsel genişliği hücreye sığar (taşma/üst üste binme bitti).
 - **v2.683:** Teslim penceresi geniş/iki sütun; kontrol listesi sürekli görünür; özet sayıları; sade ZIP adı.
 - **v2.682:** Tek çıktı: “Belgeler ve Teslim” penceresi, tek ZIP; bireysel çıktı düğmeleri kaldırıldı.
@@ -29,7 +31,7 @@
 
 | Öncelik | İş | Durum | Not |
 |---|---|---|---|
-| **P0** | **Okuma metni + konuşmacı etiketleme** | Plan ve önizleme hazır; üretim yok | `docs/OKUMA_METNI_DEVIR.md`; v2.692 adayı (önce dikey dilim). |
+| **P0** | **Okuma metni + konuşmacı etiketleme** | v2.693 dikey dilim tamamlandı | `docs/OKUMA_METNI_DEVIR.md`; sıradaki **v2.694** rapor okuma metni + anahtar + üç çıktı. |
 | **P0** | **Gerçek cihaz doğrulaması** | Yapılmadı | iPhone/Android PWA, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu. Resmî sıradaki aday. |
 | **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. |

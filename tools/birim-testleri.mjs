@@ -209,6 +209,8 @@ const EXPOSE = [
   'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
   'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
   'showCaseSection', 'physicalDocMeta',
+  'readingScreenGroups', 'readingScreenKeyRows', 'readingScreenText', 'readingTagsFor',
+  'readingSpeakerDisplay', 'casePersonCourtCode', 'nextCourtCode',
   // v2.356 — çalışma notları
   'normalizeNotebook', 'emptyNotebookEntry', 'caseWithoutNotebook', 'NOTEBOOK_TEXT_MAX', 'NOTEBOOK_MAX',
   'notebooksForSegment',
@@ -11844,6 +11846,59 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const pm = jsSrc.slice(jsSrc.indexOf('function physicalMutate'), jsSrc.indexOf('// `physicalFile` üst düzey'));
   eq('fizikî alan yazımı sayfayı yeniden çizmez', /renderCasePage/.test(pm), false);
   eq('belge seçici Excel alır', /id="pfDocFile"[^>]*\.xlsx/.test(jsSrc), true);
+}
+// [273] v2.693 — OKUMA METNİ + ETİKETLEME. A/B/C dosya geneli kişilerden gelir;
+// belirsiz eşleşme `?` ile görünür; rol etiketi ve gözlem etiketleri yazılır.
+{
+  console.log('\n[273] Okuma metni ve etiketleme (v2.693)');
+  const spLoose = __schemaMod.normalizeSpeaker({ id: 'sp1', name: 'A', personId: 'p1' });
+  eq('eşleşme bilinmiyorsa belirsiz', spLoose.match, 'uncertain');
+  eq('rol etiketi varsayılan yok', spLoose.roleTag, 'none');
+  const spSet = __schemaMod.normalizeSpeaker({ id: 'sp2', match: 'confirmed', roleTag: 'child' });
+  eq('eşleşme korunur', spSet.match, 'confirmed');
+  eq('rol etiketi korunur', spSet.roleTag, 'child');
+  const pSet = __schemaMod.normalizeCaseSpeaker({ id: 'p1', courtCode: 'A', label: 'Kiracı' });
+  eq('mahkeme kodu korunur', pSet.courtCode, 'A');
+
+  const c = T.emptyCaseForTest({ id: 'read693' });
+  c.speakers = [
+    { id: 'p1', code: 'K1', courtCode: 'A', label: 'Kiracı' },
+    { id: 'p2', code: 'K2', courtCode: 'B', label: 'Ev sahibi' }
+  ];
+  const m = {
+    id: 'm1',
+    name: 'kayit.wav',
+    speakers: [
+      { id: 's1', code: 'S1', name: 'Kiracı', personId: 'p1', match: 'confirmed', roleTag: 'none' },
+      { id: 's2', code: 'S2', name: 'Ev sahibi', personId: 'p2', match: 'uncertain', roleTag: 'child' }
+    ],
+    segments: [
+      { id: 'g1', start: '00:00:01', end: '00:00:02', speakerId: 's1', speaker: 'Kiracı', text: 'merhaba', review: 'approved' },
+      { id: 'g2', start: '00:00:02', end: '00:00:03', speakerId: 's2', speaker: 'Ev sahibi', text: 'buyur', review: 'approved', obs: {} },
+      { id: 'g3', start: '00:00:03', end: '00:00:04', speakerId: 's2', speaker: 'Ev sahibi', text: 'gel', review: 'approved', obs: { overlap: true } }
+    ]
+  };
+  c.materials = [m];
+  const court = T.readingScreenGroups(c, m, 'court');
+  eq('mahkeme okuması A/B/C kullanır', court.map((g) => g.display).join(','), 'A,B?,B?');
+  eq('belirsiz eşleşme soru işaretli', court[1].display, 'B?');
+  eq('çocuk rol etiketi yazılır', court[1].tags.includes('çocuk sesi'), true);
+  eq('üst üste gözlemi yazılır', court[2].tags.includes('üst üste'), true);
+  eq('ardışık aynı kişi gruplanır', court[0].count, 1);
+  const transcript = T.readingScreenGroups(c, m, 'transcript');
+  eq('resmî transcript S1/S2 kullanır', transcript.map((g) => g.display).join(','), 'S1 · Kiracı,S2 · Ev sahibi,S2 · Ev sahibi');
+  const key = T.readingScreenKeyRows(c, m);
+  eq('anahtar A = Kiracı', key[0].code, 'A');
+  eq('anahtar B belirsiz', key[1].uncertain, true);
+  eq('anahtar kayıt bağını taşır', /KAYIT-01/.test(key[0].links.join(' ')), true);
+  eq('okuma metni kopyası A/B içerir', /A/.test(T.readingScreenText(c, m, 'court')), true);
+  eq('yeni mahkeme kodu C', T.nextCourtCode({ speakers: [{ courtCode: 'A' }, { courtCode: 'B' }] }), 'C');
+  eq('boş dosyada ilk mahkeme kodu A', T.nextCourtCode({ speakers: [] }), 'A');
+
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('etiketleme sihirbazı düğmesi var', /data-spk-wizard=/.test(jsSrc), true);
+  eq('okuma metni düğmesi var', /data-reading-screen=/.test(jsSrc), true);
+  eq('mahkeme/transcript görünümü var', /data-reading-mode="court"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

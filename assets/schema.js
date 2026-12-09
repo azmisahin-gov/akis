@@ -178,6 +178,28 @@ const SPEAKER_GENDER_OPT = defineOptions(SPEAKER_GENDER_DEFS);
 export const SPEAKER_GENDER = SPEAKER_GENDER_OPT.keys;
 export const SPEAKER_GENDER_LABEL = SPEAKER_GENDER_OPT.label;
 
+/** Kayıtlar arası konuşmacı eşleştirme güveni — TEK KAYNAK (v2.693). */
+export const SPEAKER_MATCH_DEFS = [
+  { key: 'none', label: 'Belirtilmedi' },
+  { key: 'confirmed', label: 'Aynı kişi (kesin)' },
+  { key: 'uncertain', label: 'Belirsiz' },
+  { key: 'different', label: 'Farklı kişi' }
+];
+const SPEAKER_MATCH_OPT = defineOptions(SPEAKER_MATCH_DEFS);
+export const SPEAKER_MATCH = SPEAKER_MATCH_OPT.keys;
+export const SPEAKER_MATCH_LABEL = SPEAKER_MATCH_OPT.label;
+
+/** Konuşmacı rol etiketi (kimlik değil, gözlem) — TEK KAYNAK (v2.693). */
+export const SPEAKER_ROLE_TAG_DEFS = [
+  { key: 'none', label: 'Yok' },
+  { key: 'child', label: 'Çocuk sesi' },
+  { key: 'phone', label: 'Telefon' },
+  { key: 'background', label: 'Arka plan' }
+];
+const SPEAKER_ROLE_TAG_OPT = defineOptions(SPEAKER_ROLE_TAG_DEFS);
+export const SPEAKER_ROLE_TAG = SPEAKER_ROLE_TAG_OPT.keys;
+export const SPEAKER_ROLE_TAG_LABEL = SPEAKER_ROLE_TAG_OPT.label;
+
 /** Kayıt kökeni ortam türü — TEK KAYNAK. */
 export const MEDIUM_TYPE_DEFS = [
   { key: 'unspecified', label: 'Belirtilmedi' },
@@ -459,6 +481,10 @@ export function emptySpeaker(over = {}) {
     // görünüyorsa uzman bu alanla `case.speakers[]` kaydına bağlar. Boşsa
     // konuşmacı yalnız bu kayda özgüdür (eski davranış).
     personId: '',
+    // Kayıtlar arası eşleştirme güveni (v2.693): none | confirmed | uncertain | different.
+    match: 'none',
+    // Rol etiketi (v2.693): none | child | phone | background. Kimlik değildir.
+    roleTag: 'none',
     // Ölçüm sonucu; ölçülmediyse null (0 değil — 0 Hz diye bir perde yok).
     pitchHz: null,
     pitchSamples: 0,
@@ -478,6 +504,8 @@ export function emptyCaseSpeaker(over = {}) {
     id: newId('ps'),
     // Dosya geneli kişi kodu: K1, K2… Kayıt içi S1/S2'den AYRIDIR.
     code: '',
+    // Mahkeme okumasındaki kısa kod (A, B, C…). Boşsa `code` kullanılır.
+    courtCode: '',
     label: '', // "Kiracı", "Ev sahibi"…
     role: 'unspecified',
     gender: 'unspecified',
@@ -3087,6 +3115,17 @@ export function normalizeSpeakerGender(v) {
   if (SPEAKER_GENDER.includes(s)) return s;
   return SPEAKER_GENDER_ALIASES[s] || 'unspecified';
 }
+// v2.693 — Eşleştirme güveni. Eski kayıtta `match` yoksa ve `personId` varsa
+// "belirsiz" sayılır; böylece göç eden veri kesin eşleşme gibi görünmez.
+export function normalizeSpeakerMatch(v, personId) {
+  const s = str(v).trim();
+  if (SPEAKER_MATCH.includes(s)) return s;
+  return str(personId) ? 'uncertain' : 'none';
+}
+export function normalizeSpeakerRoleTag(v) {
+  const s = str(v).trim();
+  return SPEAKER_ROLE_TAG.includes(s) ? s : 'none';
+}
 // Standart konuşmacı kodu: S1, S2, S3… Var olan kod KORUNUR (rapor tutarlılığı
 // için kod bir kez verilince değişmez); kodu olmayan konuşmacıya en küçük BOŞ
 // kod verilir. Böylece silinen bir konuşmacının kodu yeniden kullanılır ve
@@ -3597,6 +3636,10 @@ export function normalizeSpeaker(src = {}) {
     notes: str(s.notes),
     // Dosya geneli kişi bağı (v2.205). Boşsa kayda özgü konuşmacı.
     personId: str(s.personId),
+    // Kayıtlar arası eşleştirme güveni (v2.693). Eski kayıtta personId varsa
+    // eşleşme bilinmiyor sayılır; yoksa none.
+    match: normalizeSpeakerMatch(s.match, s.personId),
+    roleTag: normalizeSpeakerRoleTag(s.roleTag),
     pitchHz: Number.isFinite(Number(s.pitchHz ?? s.pitch)) ? Number(s.pitchHz ?? s.pitch) : null,
     pitchSamples: num(s.pitchSamples),
     measuredAt: s.measuredAt || s.pitchAt || null,
@@ -3627,6 +3670,7 @@ export function normalizeCaseSpeaker(src = {}) {
     ...s,
     id: s.id || newId('ps'),
     code: str(s.code),
+    courtCode: str(s.courtCode),
     label: str(s.label || s.name),
     role: normalizeSpeakerRole(s.role),
     gender: normalizeSpeakerGender(s.gender),

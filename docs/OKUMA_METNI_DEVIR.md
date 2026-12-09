@@ -1,8 +1,6 @@
 # Okuma Metni, Konuşmacı Etiketleme ve Rapor Sunumu — Devir
 
-> **Durum:** Bu oturumda **üretim kodu değişmedi**, sürüm artırılmadı. Yalnız önizleme, araştırma ve karar planı üretildi. Bu belge bir sonraki oturumun başlangıç noktasıdır.
->
-> **Sıradaki aday:** v2.692 — etiketleme sihirbazı + okuma metni ekranı (rapor çıktısı değişmeden). Doğrudan büyük uygulama önerilmez.
+> **Durum:** **v2.693 dikey dilimi uygulandı.** Şema (`match`, `roleTag`, `courtCode`), etiketleme sihirbazı ve okuma metni ekranı (mahkeme okuması A/B/C + resmî transcript S1/S2 + dosya geneli anahtar) tamamlandı. Rapor çıktısı değişmedi. Sıradaki adım **v2.694 — rapor okuma metni + anahtar + üç çıktı**.
 
 ## 1. Kullanıcı hedefi ve kısıtları
 

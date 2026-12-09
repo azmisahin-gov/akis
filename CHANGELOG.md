@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.692.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.693.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.693 — Okuma metni ve konuşmacı etiketleme (dikey dilim)
+
+### KULLANICI NE GÖRECEK
+- Konuşmacılar panelinde **Etiketleme sihirbazı** düğmesi var. Sesleri dosya
+  geneli **A/B/C** kişilerine bağlar; **Aynı kişi / Belirsiz / Farklı** ve
+  **çocuk sesi / telefon / arka plan** rol etiketini sorar. Yeni kişi tek
+  adımda oluşturulur. Bu bir kimlik tespiti değildir; ses ve metin değişmez.
+- **Okuma metni** ekranı iki görünüm sunar:
+  - **Mahkeme okuması (A/B/C)**: belirsiz eşleşme `?` ile görünür.
+  - **Resmî transcript (S1/S2)**: kayıt içi kod ve etiket.
+- Okuma metninin başında **“Bu dosyada A = …; KAYIT-01 S1, KAYIT-02 S1…”**
+  anahtarı vardır. Üst üste, anlaşılmıyor, telefon, çocuk sesi, arka plan gibi
+  etiketler satır başında görünür.
+- **Rapor çıktısı değişmedi**; bu ekran yalnız çalışma ve okuma içindir.
+
+### TEKNİK
+- `material.speakers[].match` (`none|confirmed|uncertain|different`) ve
+  `roleTag` (`none|child|phone|background`) eklendi; eski kayıtta `personId`
+  varsa `match` otomatik `uncertain` olur.
+- `case.speakers[].courtCode` (A/B/C) eklendi; boşsa `code` kullanılır.
+- `readingScreenGroups`, `readingScreenKeyRows`, `readingScreenText`,
+  `readingTagsFor` saf yardımcıları; rapor çıktısı aynı kaldı.
+- Etiketleme sihirbazı `personId` altyapısını kullanır; uygulama ve rol
+  etiketi delil günlüğüne yazılır.
 
 ## v2.692 — Dosya formu yazarken kaymaz; belge kopyaları Excel alır
 

@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.692'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.693'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,16 +115,16 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.692">
-  <link rel="stylesheet" href="assets/app.css?v=2.692">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.693">
+  <link rel="stylesheet" href="assets/app.css?v=2.693">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.692">
+  <link rel="stylesheet" href="assets/shell.css?v=2.693">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.692">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.693">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.692"></script>
+  <script type="module" src="assets/app.js?v=2.693"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -712,9 +712,14 @@
   <dialog id="confirmDialog" class="help-dialog"><div class="dialog-head"><h2 id="confirmTitle">Onay</h2><button id="closeConfirm" class="icon-button" type="button">×</button></div><div class="dialog-body"><p id="confirmText"></p><div class="dialog-actions"><button id="confirmCancel" class="button button-light" type="button">Vazgeç</button><button id="confirmOk" class="button button-primary" type="button">Devam et</button></div></div></dialog>
 
   <dialog id="paragraphDialog" class="help-dialog paragraph-dialog">
-    <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Paragraf görünümü</h2></div><button id="closeParagraph" class="icon-button" aria-label="Kapat" type="button">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Okuma metni</h2></div><button id="closeParagraph" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body">
+      <div class="reading-mode-bar" role="group" aria-label="Okuma metni görünümü">
+        <button type="button" class="mini-button is-on" data-reading-mode="court" aria-pressed="true">Mahkeme okuması (A/B/C)</button>
+        <button type="button" class="mini-button" data-reading-mode="transcript" aria-pressed="false">Resmî transcript (S1/S2)</button>
+      </div>
       <p class="paragraph-note" id="paragraphNote"></p>
+      <div id="paragraphKey"></div>
       <div id="paragraphBody"></div>
       <div class="dialog-actions"><button id="paragraphCopy" class="button button-light" type="button">Panoya kopyala</button><button id="paragraphClose" class="button button-primary" type="button">Kapat</button></div>
     </div>

@@ -3076,6 +3076,47 @@ input::placeholder, textarea::placeholder {
   color: var(--ink);
   white-space: pre-wrap;
 }
+/* v2.693 — Okuma metni görünümü ve etiketleme sihirbazı. */
+.reading-mode-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.reading-mode-bar .mini-button.is-on {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+.reading-key {
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-3);
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+.reading-key b { color: var(--ink); }
+.reading-key ul { margin: 4px 0 0; padding-left: 18px; }
+.reading-key li { margin: 2px 0; line-height: 1.5; }
+.reading-key small { color: var(--ink-3); }
+.spk-wizard-row {
+  margin-bottom: 10px;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+.spk-wizard-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+.spk-wizard-head b { font-size: var(--fs-xs); color: var(--ink); }
 
 /* ============================================================================
    v2.198 — Birleştirme adayı rozeti

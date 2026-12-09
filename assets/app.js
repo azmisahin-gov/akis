@@ -30,17 +30,23 @@ import {
   isHumanApprovedReview,
   SPEAKER_ROLE_LABEL,
   SPEAKER_GENDER_LABEL,
+  SPEAKER_MATCH_LABEL,
+  SPEAKER_ROLE_TAG_LABEL,
   MEDIUM_TYPE_LABEL,
   TEAM_ROLE_LABEL,
   TEAM_ROLE,
   SPEAKER_ROLE,
   SPEAKER_GENDER,
+  SPEAKER_MATCH,
+  SPEAKER_ROLE_TAG,
   MEDIUM_TYPE,
   OBS_DEFS,
   OBS_KEYS,
   OBS_LABEL,
   normalizeSpeakerRole,
   normalizeSpeakerGender,
+  normalizeSpeakerMatch,
+  normalizeSpeakerRoleTag,
   emptyCaseSpeaker,
   assignCaseSpeakerCodes,
   assignSpeakerCodes,
@@ -211,22 +217,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.692';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.692';
-import { openInUdfEditor } from './udf-editor.js?v=2.692';
-import { HELP_HTML } from './help-content.js?v=2.692';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.692';
-import { COMMANDS, commandById } from './commands.js?v=2.692';
-import { createStorage } from './storage/index.js?v=2.692';
-import { createPlatform } from './platform/index.js?v=2.692';
-import { iconSvg } from './icons.js?v=2.692';
+} from './schema.js?v=2.693';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.693';
+import { openInUdfEditor } from './udf-editor.js?v=2.693';
+import { HELP_HTML } from './help-content.js?v=2.693';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.693';
+import { COMMANDS, commandById } from './commands.js?v=2.693';
+import { createStorage } from './storage/index.js?v=2.693';
+import { createPlatform } from './platform/index.js?v=2.693';
+import { iconSvg } from './icons.js?v=2.693';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.692';
+const APP_VERSION = '2.693';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -10610,6 +10616,7 @@ function speakersPanelHtml(m) {
     })
     .join('');
   const codeNote = `<p class="spk-code-note"><b>S1, S2…</b> yalnız <b>BU kayıt</b> içinde geçerlidir; her kayıtta S1'den başlar. Aynı kişi birden çok kayıtta konuşuyorsa <b>K</b> koduyla (dosyalar arası kişi) bağlayın.</p>`;
+  const wizardBar = `<div class="spk-toolbar"><span>Etiketleme sihirbazı: sesleri A/B/C olarak eşleştirin; emin değilseniz “Belirsiz” deyin.</span><button class="mini-button primary" data-spk-wizard="${esc(m.id)}" title="Konuşmacıları dosya geneli A/B/C kişilerine bağlar; eşleşme güveni ve rol etiketi sorar. Kimlik tespiti değildir.">Etiketleme sihirbazı</button><button class="mini-button" data-reading-screen="${esc(m.id)}" title="Okuma metnini mahkeme okuması (A/B/C) veya resmî transcript (S1/S2) olarak gösterir. Rapor çıktısını değiştirmez.">Okuma metni</button></div>`;
   const personBlock = `<div class="person-panel">
     <div class="pane-title">Dosyalar arası kişiler (K)<span class="info-i" tabindex="0" data-tip="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur. Eşleştirme elle yapılır; uygulama kimlik tespiti yapmaz. Kayıt içi S1/S2 kodları ayrı kalır.">i</span></div>
     <p class="spk-person-note">Aynı kişi birden çok kayıtta görünüyorsa aşağıdaki kişiye bağlayın. Bu bir <b>elle eşleştirmedir</b>; otomatik kimlik tespiti değildir.</p>
@@ -10725,7 +10732,7 @@ function speakersPanelHtml(m) {
     })
     .join('');
   const embedBlock = voiceEmbedPanelHtml(m);
-  return `${codeNote}${voiceBlock}${embedBlock}${codeBar}${clearBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
+  return `${wizardBar}${codeNote}${voiceBlock}${embedBlock}${codeBar}${clearBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
 }
 // v2.279 — Gömme ölçümü paneli (Konuşmacılar bölümünde).
 // v2.292 — benzer grup ataması: ONAY + snapshot + günlük; otomatik değil.
@@ -16118,30 +16125,336 @@ function paragraphViewText(m) {
     .map((g) => `${g.head}\n${g.text}`)
     .join('\n\n');
 }
-function openParagraphView(m) {
-  const dlg = $('#paragraphDialog');
-  const body = $('#paragraphBody');
-  const note = $('#paragraphNote');
-  if (!dlg || !body) return;
-  const groups = paragraphGroups(m.segments || []);
-  if (note) {
-    const spkLine = materialSpeakerLine(m);
-    note.textContent =
-      'Salt okunur: bölümleri değiştirmez; raporda ayrıntılı (zaman damgalı) bölüm tablosu aynen kalır. ' +
-      'Önerilen bölüm uzunluğu: 1–3 cümle veya 15–30 sn.' +
-      (spkLine ? ' ' + spkLine : '');
+// ---- v2.693 — OKUMA METNİ EKRANI (mahkeme okuması / resmî transcript) ----
+// Rapor çıktısını DEĞİŞTİRMEZ; yalnız çalışma ekranıdır. A/B/C dosya geneli
+// kişilerden gelir; eşleşme belirsizse `?` yazılır. Kimlik tespiti yapılmaz.
+let readingScreenMode = 'court';
+
+function casePersonForSpeaker(c, sp) {
+  const pid = String((sp && sp.personId) || '');
+  if (!pid) return null;
+  return ((c && c.speakers) || []).find((p) => p && p.id === pid) || null;
+}
+function casePersonCourtCode(p) {
+  if (!p) return '';
+  return String(p.courtCode || p.code || p.label || '').trim();
+}
+function readingSpeakerForSegment(m, seg) {
+  const byId = seg && seg.speakerId ? ((m && m.speakers) || []).find((s) => s.id === seg.speakerId) : null;
+  return byId || (seg && seg.speaker ? speakerByName(m, seg.speaker) : null);
+}
+function readingSpeakerDisplay(c, m, sp, mode) {
+  if (mode === 'transcript') {
+    return sp ? `${sp.code || 'S?'}${sp.name ? ' · ' + sp.name : ''}` : 'Konuşmacı belirtilmedi';
   }
-  body.innerHTML = groups.length
+  if (!sp) return '?';
+  const person = casePersonForSpeaker(c, sp);
+  if (!person) return `${sp.code || 'S?'}?`;
+  const code = casePersonCourtCode(person) || '?';
+  const match = normalizeSpeakerMatch(sp.match, sp.personId);
+  return `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
+}
+const READING_OBS_SHORT = Object.fromEntries(OBS_DEFS.map((d) => [d.key, d.short || d.label || d.key]));
+const READING_OBS_KEYS = ['overlap', 'inaudible', 'phone', 'phoneRing', 'noise', 'music', 'noSpeech', 'echo', 'dropout', 'notAudible', 'distance', 'distortion', 'foreignLanguage'];
+const READING_OBS_TAGS = READING_OBS_KEYS.map((key) => [key, READING_OBS_SHORT[key] || key]);
+function readingTagsFor(sp, seg) {
+  const tags = [];
+  const roleTag = normalizeSpeakerRoleTag(sp && sp.roleTag);
+  if (roleTag === 'child') tags.push('çocuk sesi');
+  else if (roleTag === 'phone') tags.push('telefon');
+  else if (roleTag === 'background') tags.push('arka plan');
+  const obs = (seg && seg.obs) || {};
+  for (const [key, label] of READING_OBS_TAGS) if (obs[key] && !tags.includes(label)) tags.push(label);
+  return tags;
+}
+function readingScreenGroups(c, m, mode = readingScreenMode) {
+  const segs = (m && m.segments) || [];
+  const groups = [];
+  let cur = null;
+  for (const seg of segs) {
+    const sp = readingSpeakerForSegment(m, seg);
+    const display = readingSpeakerDisplay(c, m, sp, mode);
+    const status = readingStatusLabel(seg);
+    const tags = readingTagsFor(sp, seg);
+    const key = `${display}|${status}|${tags.join(',')}`;
+    if (cur && cur.key === key) {
+      cur.items.push(seg);
+      cur.end = seg.end;
+    } else {
+      cur = { key, display, status, tags, sp, start: seg.start, end: seg.end, items: [seg] };
+      groups.push(cur);
+    }
+  }
+  return groups.map((g) => ({
+    display: g.display,
+    status: g.status,
+    tags: g.tags,
+    start: g.start,
+    end: g.end,
+    count: g.items.length,
+    text: g.items.map((s) => String(s.text || '').trim()).filter(Boolean).join(' ').replace(/\s+/g, ' ').trim(),
+    speakerCode: g.sp ? g.sp.code || '' : '',
+    speakerName: g.sp ? g.sp.name || '' : '',
+    personId: g.sp ? String(g.sp.personId || '') : '',
+    match: g.sp ? normalizeSpeakerMatch(g.sp.match, g.sp.personId) : 'none'
+  }));
+}
+function readingScreenKeyRows(c, m) {
+  const rows = [];
+  const persons = (c && c.speakers) || [];
+  for (const p of persons) {
+    const links = [];
+    let uncertain = false;
+    for (const mm of (c && c.materials) || []) {
+      for (const sp of mm.speakers || []) {
+        if (String(sp.personId || '') !== p.id) continue;
+        links.push(`${reportRecordName(c, mm)} ${sp.code || ''}`.trim());
+        if (normalizeSpeakerMatch(sp.match, sp.personId) === 'uncertain') uncertain = true;
+      }
+    }
+    if (links.length) rows.push({ code: casePersonCourtCode(p), label: p.label || '', links, uncertain });
+  }
+  const linked = new Set(persons.map((p) => p.id));
+  for (const sp of (m && m.speakers) || []) {
+    if (sp.personId && linked.has(sp.personId)) continue;
+    rows.push({
+      code: `${sp.code || 'S?'}?`,
+      label: sp.name || 'Etiketsiz',
+      links: [`${reportRecordName(c, m)} ${sp.code || ''}`.trim()],
+      uncertain: true
+    });
+  }
+  return rows;
+}
+function readingScreenKeyHtml(c, m) {
+  const rows = readingScreenKeyRows(c, m);
+  if (!rows.length)
+    return '<p class="seg-empty-note">Dosya geneli kişi yok. Konuşmacılar panelindeki “Etiketleme sihirbazı” ile A/B/C bağlayın.</p>';
+  return `<div class="reading-key"><b>Bu dosyada</b><ul>${rows
+    .map(
+      (r) =>
+        `<li><b>${esc(r.code)}</b> = ${esc(r.label || 'Etiketsiz')}${r.uncertain ? ' <i>(belirsiz)</i>' : ''} <small>${esc(r.links.join(', '))}</small></li>`
+    )
+    .join('')}</ul></div>`;
+}
+function readingScreenGroupsHtml(c, m, mode) {
+  const groups = readingScreenGroups(c, m, mode);
+  return groups.length
     ? groups
         .map(
           (g) =>
-            `<div class="paragraph-item"><div class="paragraph-head"><b>${esc(paragraphSpeakerLabel(m, g.speaker))}</b><span>${esc(tcRange(g.start, g.end))} · ${g.count} bölüm · ${esc(g.status)}</span></div><p class="paragraph-text">${esc(g.text || '(metin yok)')}</p></div>`
+            `<div class="paragraph-item"><div class="paragraph-head"><b>${esc(g.display)}</b><span>${
+              g.tags.length ? esc(g.tags.map((t) => `[${t}]`).join(' ')) + ' · ' : ''
+            }${esc(tcRange(g.start, g.end))} · ${g.count} bölüm · ${esc(g.status)}</span></div><p class="paragraph-text">${esc(g.text || '(metin yok)')}</p></div>`
         )
         .join('')
     : '<p class="seg-empty-note">Görüntülenecek bölüm yok.</p>';
-  dlg.dataset.copyText = paragraphViewText(m);
-  if (typeof dlg.showModal === 'function') dlg.showModal();
-  else dlg.setAttribute('open', '');
+}
+function readingScreenText(c, m, mode = readingScreenMode) {
+  return readingScreenGroups(c, m, mode)
+    .map((g) => `${g.display}${g.tags.length ? ' ' + g.tags.map((t) => `[${t}]`).join(' ') : ''}\n${g.text || '(metin yok)'}`)
+    .join('\n\n');
+}
+function renderParagraphView(m) {
+  const dlg = $('#paragraphDialog');
+  const body = $('#paragraphBody');
+  const note = $('#paragraphNote');
+  const keyHost = $('#paragraphKey');
+  if (!dlg || !body || !m) return;
+  const c = currentCase();
+  const mode = readingScreenMode === 'transcript' ? 'transcript' : 'court';
+  if (note) {
+    const spkLine = materialSpeakerLine(m);
+    note.textContent =
+      'Salt okunur: bölümleri değiştirmez; rapor çıktısını değiştirmez. ' +
+      'Mahkeme okuması A/B/C kullanır; resmî transcript S1/S2. Önerilen bölüm uzunluğu: 1–3 cümle veya 15–30 sn.' +
+      (spkLine ? ' ' + spkLine : '');
+  }
+  if (keyHost) keyHost.innerHTML = readingScreenKeyHtml(c, m);
+  body.innerHTML = readingScreenGroupsHtml(c, m, mode);
+  dlg.dataset.copyText = readingScreenText(c, m, mode);
+  dlg.dataset.materialId = m.id;
+  dlg.querySelectorAll('[data-reading-mode]').forEach((b) => {
+    const on = b.dataset.readingMode === mode;
+    b.classList.toggle('is-on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function openParagraphView(m) {
+  const dlg = $('#paragraphDialog');
+  if (!dlg || !m) return;
+  renderParagraphView(m);
+  if (!dlg.open) {
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+  }
+}
+// ---- v2.693 — ETİKETLEME SİHİRBAZI (A/B/C eşleştirme + rol etiketi) ----
+// Mevcut `case.speakers[]` (K) ve `material.speakers[].personId` altyapısını
+// kullanır. Yeni alanlar: match (kesin/belirsiz/farklı) ve roleTag (çocuk/
+// telefon/arka plan). Kimlik tespiti yapılmaz; yalnız uzman eşleştirmesi.
+let spkWizardMaterialId = '';
+let spkWizardState = {};
+function nextCourtCode(c) {
+  const used = new Set(((c && c.speakers) || []).map((p) => String(p.courtCode || '').trim()).filter(Boolean));
+  for (let i = 0; i < 26; i += 1) {
+    const code = String.fromCharCode(65 + i);
+    if (!used.has(code)) return code;
+  }
+  return 'A';
+}
+function ensureSpkWizardDialog() {
+  let dlg = $('#spkWizardDialog');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'spkWizardDialog';
+  dlg.className = 'help-dialog spk-wizard-dialog';
+  dlg.innerHTML =
+    `<div class="dialog-head"><div><div class="eyebrow">KONUŞMACI EŞLEŞTİRME</div><h2>Etiketleme sihirbazı</h2></div><button id="closeSpkWizard" class="icon-button" aria-label="Kapat" type="button">×</button></div>` +
+    `<div class="dialog-body" id="spkWizardBody"></div>` +
+    `<div class="dialog-actions"><button id="spkWizardCancel" class="button button-light" type="button">Vazgeç</button><button id="spkWizardApply" class="button button-primary" type="button">Uygula</button></div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector('#closeSpkWizard')?.addEventListener('click', () => dlg.close());
+  dlg.querySelector('#spkWizardCancel')?.addEventListener('click', () => dlg.close());
+  dlg.querySelector('#spkWizardApply')?.addEventListener('click', applySpeakerWizard);
+  dlg.querySelector('#spkWizardBody')?.addEventListener('change', (e) => {
+    const el = e.target;
+    if (!el || !el.dataset) return;
+    const id = el.dataset.wizPerson || el.dataset.wizMatch || el.dataset.wizRole;
+    if (!id) return;
+    spkWizardState[id] = spkWizardState[id] || {};
+    if (el.dataset.wizPerson) spkWizardState[id].personId = el.value;
+    else if (el.dataset.wizMatch) spkWizardState[id].match = el.value;
+    else spkWizardState[id].roleTag = el.value;
+    renderSpkWizardBody();
+  });
+  dlg.querySelector('#spkWizardBody')?.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('[data-wiz-sample]') : null;
+    if (!btn) return;
+    const [mid, spid] = String(btn.dataset.wizSample).split('|');
+    const c = currentCase();
+    const m = c && (c.materials || []).find((x) => x.id === mid);
+    const sp = m && (m.speakers || []).find((x) => x.id === spid);
+    const card = document.querySelector(`[data-transcribe="${CSS.escape(mid)}"]`)?.closest('.audio-card');
+    if (!m || !sp || !card) {
+      showToast('Örnek dinlemek için kaydı İnceleme sayfasında açın.');
+      return;
+    }
+    const idxs = speakerQueueIndexes(m, sp);
+    if (!idxs.length) {
+      showToast('Bu konuşmacıya atanmış bölüm yok.');
+      return;
+    }
+    stopSpeakerQueue();
+    playSegmentRange(card, m, m.segments[idxs[0]], idxs[0], { restart: true, seconds: 3 });
+  });
+  return dlg;
+}
+function openSpeakerWizard(m) {
+  const c = currentCase();
+  if (!c || !m) return;
+  spkWizardMaterialId = m.id;
+  spkWizardState = {};
+  for (const sp of m.speakers || []) {
+    spkWizardState[sp.id] = {
+      personId: String(sp.personId || ''),
+      match: normalizeSpeakerMatch(sp.match, sp.personId),
+      roleTag: normalizeSpeakerRoleTag(sp.roleTag)
+    };
+  }
+  const dlg = ensureSpkWizardDialog();
+  renderSpkWizardBody();
+  if (!dlg.open) dlg.showModal();
+}
+function spkWizardPreviewHtml(c, m) {
+  const persons = (c && c.speakers) || [];
+  const lines = (m.speakers || []).map((sp) => {
+    const st = spkWizardState[sp.id] || {};
+    const code = sp.code || 'S?';
+    if (!st.personId) return `${code} → yalnız bu kayıt (?)`;
+    if (st.personId === '__new__') return `${code} → yeni kişi (${nextCourtCode(c)})`;
+    const p = persons.find((x) => x.id === st.personId);
+    return p
+      ? `${code} → ${casePersonCourtCode(p)} · ${p.label || 'Etiketsiz'}${st.match === 'uncertain' ? ' (belirsiz)' : ''}`
+      : `${code} → ?`;
+  });
+  return `<div class="reading-key"><b>Önizleme</b><ul>${lines.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+}
+function renderSpkWizardBody() {
+  const body = $('#spkWizardBody');
+  const c = currentCase();
+  const m = c && (c.materials || []).find((x) => x.id === spkWizardMaterialId);
+  if (!body || !m) return;
+  const persons = (c.speakers || []).filter((p) => p && p.id);
+  const rows = (m.speakers || [])
+    .map((sp) => {
+      const st = spkWizardState[sp.id] || {};
+      const personOpts = ['<option value="">— Bağlama (yalnız bu kayıt) —</option>']
+        .concat(
+          persons.map(
+            (p) =>
+              `<option value="${esc(p.id)}" ${st.personId === p.id ? 'selected' : ''}>${esc(casePersonCourtCode(p))} · ${esc(p.label || 'Etiketsiz')}</option>`
+          )
+        )
+        .concat([`<option value="__new__" ${st.personId === '__new__' ? 'selected' : ''}>＋ Yeni kişi (${esc(nextCourtCode(c))})</option>`])
+        .join('');
+      const matchOpts = SPEAKER_MATCH.map(
+        (k) => `<option value="${esc(k)}" ${st.match === k ? 'selected' : ''}>${esc(SPEAKER_MATCH_LABEL[k] || k)}</option>`
+      ).join('');
+      const roleOpts = SPEAKER_ROLE_TAG.map(
+        (k) => `<option value="${esc(k)}" ${st.roleTag === k ? 'selected' : ''}>${esc(SPEAKER_ROLE_TAG_LABEL[k] || k)}</option>`
+      ).join('');
+      return `<div class="spk-wizard-row"><div class="spk-wizard-head"><b>${esc(sp.code || 'S?')} · ${esc(sp.name || 'Etiketsiz')}</b><button type="button" class="mini-button" data-wiz-sample="${esc(m.id)}|${esc(sp.id)}" title="Bu konuşmacının ilk bölümünden en çok 3 saniye dinle">▶ Örnek dinle</button></div>
+        <div class="form-grid three">
+          <label class="field"><span>Dosya geneli kişi</span><select data-wiz-person="${esc(sp.id)}">${personOpts}</select></label>
+          <label class="field"><span>Eşleşme</span><select data-wiz-match="${esc(sp.id)}">${matchOpts}</select></label>
+          <label class="field"><span>Rol etiketi</span><select data-wiz-role="${esc(sp.id)}">${roleOpts}</select></label>
+        </div></div>`;
+    })
+    .join('');
+  body.innerHTML =
+    `<p class="drawer-note">S1/S2 yalnız bu kayıtta geçerlidir. Aynı kişiyi A/B/C olarak bağlayın; emin değilseniz “Belirsiz” seçin. Bu bir kimlik tespiti değildir; ses ve metin değişmez.</p>` +
+    (rows || '<p class="seg-empty-note">Bu kayıtta konuşmacı yok.</p>') +
+    spkWizardPreviewHtml(c, m);
+}
+function applySpeakerWizard() {
+  const c = currentCase();
+  const m = c && (c.materials || []).find((x) => x.id === spkWizardMaterialId);
+  if (!c || !m) return;
+  c.speakers = c.speakers || [];
+  // Mevcut kişilere önce mahkeme kodu ver (A/B/C); yeni kişiler sonra gelsin.
+  for (const sp of m.speakers || []) {
+    const st = spkWizardState[sp.id] || {};
+    if (!st.personId || st.personId === '__new__') continue;
+    const p = c.speakers.find((x) => x.id === st.personId);
+    if (p && !p.courtCode) p.courtCode = nextCourtCode(c);
+  }
+  let created = 0;
+  for (const sp of m.speakers || []) {
+    const st = spkWizardState[sp.id] || {};
+    let pid = String(st.personId || '');
+    if (pid === '__new__') {
+      const code = nextCourtCode(c);
+      const p = emptyCaseSpeaker({ courtCode: code, label: sp.name || `Kişi ${code}` });
+      c.speakers.push(p);
+      assignCaseSpeakerCodes(c.speakers);
+      pid = p.id;
+      created += 1;
+      sp.personId = pid;
+      sp.match = 'confirmed';
+    } else {
+      sp.personId = pid && pid !== '__new__' ? pid : '';
+      const match = sp.personId ? (st.match && st.match !== 'none' ? st.match : 'uncertain') : 'none';
+      sp.match = normalizeSpeakerMatch(match, sp.personId);
+    }
+    sp.roleTag = normalizeSpeakerRoleTag(st.roleTag);
+  }
+  logEvent(m, 'Etiketleme sihirbazı', `${m.speakers.length} konuşmacı işlendi${created ? ` · ${created} yeni kişi` : ''}`);
+  persist();
+  renderSpeakersPanel(m);
+  renderCasePersons();
+  showToast(`Etiketleme uygulandı${created ? ` · ${created} yeni kişi` : ''}.`);
+  $('#spkWizardDialog')?.close();
 }
 // Terim tutarlılığı panelini çizer. Bulunan kümeler listelenir; uzman bir
 // biçimi "esas al" seçerse diğer yazımlar o biçime çevrilir (yalnızca onayla).
@@ -33235,13 +33548,19 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       renderOverview();
       if ($('#view-report').classList.contains('active')) renderReport();
       showToast(`${unused.length} kullanılmayan konuşmacı temizlendi.`);
+    } else if (b.dataset.spkWizard !== undefined) {
+      const m = c.materials.find((x) => x.id === b.dataset.spkWizard);
+      if (m) openSpeakerWizard(m);
+    } else if (b.dataset.readingScreen !== undefined) {
+      const m = c.materials.find((x) => x.id === b.dataset.readingScreen);
+      if (m) openParagraphView(m);
     } else if (b.dataset.addPerson !== undefined) {
       // Dosya geneli kişi (v2.205): boş kayıt oluştur; bağlama konuşmacı
       // kartındaki "Aynı kişi" alanından yapılır.
       const m = c.materials.find((x) => x.id === b.dataset.addPerson);
       if (!m) return;
       c.speakers = c.speakers || [];
-      const p = emptyCaseSpeaker({ label: 'Yeni kişi' });
+      const p = emptyCaseSpeaker({ courtCode: nextCourtCode(c), label: 'Yeni kişi' });
       c.speakers.push(p);
       assignCaseSpeakerCodes(c.speakers);
       persist();
@@ -33970,6 +34289,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
             const pid = el.value;
             if (pid === '__new__') {
               const p = emptyCaseSpeaker({
+                courtCode: nextCourtCode(c),
                 label: rec.name || rec.label || 'Konuşmacı',
                 role: rec.role || 'unspecified',
                 gender: rec.gender || 'unspecified',
@@ -33980,9 +34300,11 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
               c.speakers.push(p);
               assignCaseSpeakerCodes(c.speakers);
               rec.personId = p.id;
+              rec.match = 'confirmed';
               showToast(`${p.code} · ${p.label} oluşturuldu ve bu konuşmacı bağlandı.`);
             } else {
               rec.personId = pid || '';
+              rec.match = pid ? 'confirmed' : 'none';
               if (pid) {
                 const p = (c.speakers || []).find((x) => x.id === pid);
                 if (p) {
@@ -35705,10 +36027,19 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     const text = paragraphDlg?.dataset?.copyText || '';
     try {
       await platform.clipboardWrite(text);
-      showToast('Paragraf metni panoya kopyalandı.');
+      showToast('Okuma metni panoya kopyalandı.');
     } catch (e) {
       showToast('Panoya kopyalanamadı; metni seçip elle kopyalayın.');
     }
+  });
+  // v2.693 — Okuma metni görünümü: mahkeme okuması (A/B/C) / resmî transcript (S1/S2).
+  paragraphDlg?.addEventListener('click', (e) => {
+    const btn = e.target.closest ? e.target.closest('[data-reading-mode]') : null;
+    if (!btn) return;
+    readingScreenMode = btn.dataset.readingMode === 'transcript' ? 'transcript' : 'court';
+    const c = currentCase();
+    const m = c && (c.materials || []).find((x) => x.id === paragraphDlg.dataset.materialId);
+    if (m) renderParagraphView(m);
   });
   // Sürüm etiketine tıklayınca geçmiş: hangi sürümde ne değişti (kullanıcı dili).
   const verBtn = $('#appVersion');
@@ -36671,6 +37002,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.693': {
+    title: 'Okuma metni ve konuşmacı etiketleme',
+    body:
+      'Konuşmacılar panelinde “Etiketleme sihirbazı” var: sesleri dosya geneli A/B/C kişilerine bağlar; aynı/belirsiz/farklı ve çocuk/telefon/arka plan rol etiketini sorar. “Okuma metni” ekranı mahkeme okuması (A/B/C, belirsizde ?) ve resmî transcript (S1/S2) görünümlerini, dosya geneli anahtarı ve gözlem etiketlerini gösterir. Rapor çıktısı değişmedi; bu ekran yalnız çalışma ve okuma içindir.'
+  },
   '2.692': {
     title: 'Dosya formu yazarken kaymaz; belge kopyaları Excel alır',
     body:

@@ -1391,7 +1391,9 @@ console.log('\n[12] Geri alma ve bölme netliği');
   // dokunmaz, geri alma kaydı GEREKTİRMEZ.
   ok(
     'paragraf görünümü salt okunur (segment değiştirmez)',
-    /function openParagraphView[\s\S]{0,1500}paragraphGroups\(m\.segments/.test(app) && !/paragraphize\(/.test(app)
+    /function openParagraphView[\s\S]{0,1500}renderParagraphView/.test(app) &&
+      /function renderParagraphView[\s\S]{0,1500}readingScreenGroups/.test(app) &&
+      !/paragraphize\(/.test(app)
   );
 
   // BİRLEŞTİRME: geri alma kaydı, yıkıcı `splice`'ten ÖNCE alınmalı.
