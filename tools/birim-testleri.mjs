@@ -211,6 +211,7 @@ const EXPOSE = [
   'showCaseSection', 'physicalDocMeta',
   'readingScreenGroups', 'readingScreenKeyRows', 'readingScreenText', 'readingTagsFor',
   'readingSpeakerDisplay', 'casePersonCourtCode', 'nextCourtCode',
+  'reportReadingKeyText', 'reportReadingKeyRows', 'reportReadingModel',
   // v2.356 — çalışma notları
   'normalizeNotebook', 'emptyNotebookEntry', 'caseWithoutNotebook', 'NOTEBOOK_TEXT_MAX', 'NOTEBOOK_MAX',
   'notebooksForSegment',
@@ -11061,7 +11062,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['answers', 2],
     ['limits', 5],
     ['tech', 3],
-    ['readingText', 7],
+    ['readingText', 9],
     ['handoverRecord', 4]
   ]) {
     eq(`parça sayısı ${k}`, S.REPORT_SECTION_PARTS[k].length, n);
@@ -11899,6 +11900,44 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('etiketleme sihirbazı düğmesi var', /data-spk-wizard=/.test(jsSrc), true);
   eq('okuma metni düğmesi var', /data-reading-screen=/.test(jsSrc), true);
   eq('mahkeme/transcript görünümü var', /data-reading-mode="court"/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')), true);
+}
+// [274] v2.694 — RAPOR OKUMA METNİ: A/B/C + anahtar + etiketler üç çıktıda.
+{
+  console.log('\n[274] Rapor okuma metni (v2.694)');
+  const c = T.emptyCaseForTest({ id: 'rep694' });
+  c.speakers = [
+    { id: 'p1', code: 'K1', courtCode: 'A', label: 'Kiracı' },
+    { id: 'p2', code: 'K2', courtCode: 'B', label: 'Ev sahibi' }
+  ];
+  const m = {
+    id: 'm1',
+    name: 'kayit.wav',
+    speakers: [
+      { id: 's1', code: 'S1', name: 'Kiracı', personId: 'p1', match: 'confirmed', roleTag: 'none' },
+      { id: 's2', code: 'S2', name: 'Ev sahibi', personId: 'p2', match: 'uncertain', roleTag: 'child' }
+    ],
+    segments: [
+      { id: 'g1', start: '00:00:01', end: '00:00:02', speakerId: 's1', speaker: 'Kiracı', text: 'merhaba', review: 'approved' },
+      { id: 'g2', start: '00:00:02', end: '00:00:03', speakerId: 's2', speaker: 'Ev sahibi', text: 'buyur', review: 'approved', obs: {} }
+    ]
+  };
+  c.materials = [m];
+  const key = T.reportReadingKeyText(c);
+  eq('rapor anahtarı A = Kiracı', /A = Kiracı/.test(key), true);
+  eq('rapor anahtarı B belirsiz', /B = Ev sahibi \(belirsiz\)/.test(key), true);
+  eq('rapor anahtarı kayıt bağını taşır', /KAYIT-01 S1/.test(key), true);
+  const model = T.reportReadingModel(c);
+  eq('rapor okuma kaydı var', model.materials.length, 1);
+  eq('rapor okuma başlığı A', /^A ·/.test(model.materials[0].groups[0].head), true);
+  eq('rapor okuma başlığı B?', /^B\? ·/.test(model.materials[0].groups[1].head), true);
+  eq('rapor okuma etiketi çocuk', /\[çocuk sesi\]/.test(model.materials[0].groups[1].head), true);
+  const g = { display: 'A', displayLabel: 'Kiracı', tags: ['çocuk sesi'], count: 2, status: 'Onaylandı', start: '00:00:00', end: '00:00:10' };
+  eq('mahkeme başlığı A + etiket', T.readingHead({ report: {} }, g), 'A · Kiracı · [çocuk sesi] · 2 bölüm');
+  eq('etiket parçası kapatılabilir', T.readingHead({ report: { parts: { readingText: { tags: false } } } }, g), 'A · Kiracı · 2 bölüm');
+
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('üç rapor çıktısı tek model kullanır', (jsSrc.match(/reportReadingModel\(c\)/g) || []).length >= 3, true);
+  eq('okuma metni anahtar parçası var', /label: 'Kişi anahtarı \(A\/B\/C\)'/.test(fs.readFileSync(path.join(ROOT, 'assets/schema.js'), 'utf8')), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

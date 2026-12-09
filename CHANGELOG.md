@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.693.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.694.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.694 — Rapor okuma metni: A/B/C + anahtar + üç çıktı
+
+### KULLANICI NE GÖRECEK
+- Raporun **Okuma metni** bölümü artık **mahkeme okuması** kullanır: A/B/C
+  kişileri, belirsiz eşleşmede `?`, çocuk/telefon/arka plan ve gözlem
+  etiketleri (`[üst üste]`, `[anlaşılmıyor]`…).
+- Bölümün başında **“Bu dosyada A = … (KAYIT-01 S1, KAYIT-02 S1)…”** kişi
+  anahtarı bir kez yazılır.
+- Bağlanmamış sesler **S1** olarak görünür ve anahtarda “yalnız bu kayıt”
+  diye işaretlenir; `?` yalnız **belirsiz eşleşme** için kullanılır.
+- Ayrıntılı zaman damgalı tablo **Kanıt tablosu** olarak Bulgular bölümünde
+  korunur.
+- **HTML, DOCX ve UDF aynı metni** üretir.
+
+### TEKNİK
+- `reportReadingModel(c)` tek kaynak: anahtar + kayıt/grup başlıkları + metin.
+  Üç çıktı bu modeli kullanır.
+- `readingText` parçalarına **Kişi anahtarı** ve **Gözlem / rol etiketleri**
+  eklendi (aç/kapat + sıra).
+- `readingHead` `display` (A/B/C) ve `displayLabel` alanlarını destekler;
+  eski `speakerCode`/`speakerName` grubu korunur.
+- Bağsız konuşmacı `S1` olarak yazılır; belirsiz bağ `A?` olur.
 
 ## v2.693 — Okuma metni ve konuşmacı etiketleme (dikey dilim)
 

@@ -2208,9 +2208,11 @@ export const REPORT_SECTION_PARTS = {
   // sıralanabilir. `time` varsayılan kapalı (ayrıntı Bulgular'da).
   readingText: [
     { key: 'intro', label: 'Giriş' },
+    { key: 'key', label: 'Kişi anahtarı (A/B/C)' },
     { key: 'groups', label: 'Okuma blokları' },
     { key: 'speakerCode', label: 'Konuşmacı kodu' },
     { key: 'speakerLabel', label: 'Konuşmacı etiketi' },
+    { key: 'tags', label: 'Gözlem / rol etiketleri' },
     { key: 'time', label: 'Zaman aralığı', defaultOff: true },
     { key: 'count', label: 'Bölüm sayısı' },
     { key: 'status', label: 'Durum' }

@@ -217,22 +217,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.693';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.693';
-import { openInUdfEditor } from './udf-editor.js?v=2.693';
-import { HELP_HTML } from './help-content.js?v=2.693';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.693';
-import { COMMANDS, commandById } from './commands.js?v=2.693';
-import { createStorage } from './storage/index.js?v=2.693';
-import { createPlatform } from './platform/index.js?v=2.693';
-import { iconSvg } from './icons.js?v=2.693';
+} from './schema.js?v=2.694';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.694';
+import { openInUdfEditor } from './udf-editor.js?v=2.694';
+import { HELP_HTML } from './help-content.js?v=2.694';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.694';
+import { COMMANDS, commandById } from './commands.js?v=2.694';
+import { createStorage } from './storage/index.js?v=2.694';
+import { createPlatform } from './platform/index.js?v=2.694';
+import { iconSvg } from './icons.js?v=2.694';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.693';
+const APP_VERSION = '2.694';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16105,11 +16105,16 @@ function readingGroupsFor(m) {
 // her satırda tekrarlanmaz. Ayrıntılı zaman/onay tablosu Bulgular bölümündedir.
 function readingHead(c, g) {
   // v2.659 — Başlık alanları PARÇA: aç/kapat ve sıra bölüm ayarlarından gelir.
+  // v2.694 — Mahkeme okuması `display` (A/B/C) ve `displayLabel` taşır;
+  // eski kayıt/transcript grubu `speakerCode`/`speakerName` ile çalışır.
   const bits = [];
+  const code = g.display || g.speakerCode;
+  const label = g.displayLabel || g.speakerName;
   for (const d of reportPartDefs(c, 'readingText')) {
     if (!reportPartOn(c, 'readingText', d.key)) continue;
-    if (d.key === 'speakerCode' && g.speakerCode) bits.push(g.speakerCode);
-    else if (d.key === 'speakerLabel' && g.speakerName) bits.push(g.speakerName);
+    if (d.key === 'speakerCode' && code) bits.push(code);
+    else if (d.key === 'speakerLabel' && label) bits.push(label);
+    else if (d.key === 'tags' && Array.isArray(g.tags) && g.tags.length) bits.push(g.tags.map((t) => `[${t}]`).join(' '));
     else if (d.key === 'time') bits.push(tcRange(g.start, g.end));
     else if (d.key === 'count' && Number(g.count) > 1) bits.push(`${g.count} bölüm`);
     else if (d.key === 'status' && g.status && g.status !== 'Onaylandı') bits.push(g.status);
@@ -16149,7 +16154,7 @@ function readingSpeakerDisplay(c, m, sp, mode) {
   }
   if (!sp) return '?';
   const person = casePersonForSpeaker(c, sp);
-  if (!person) return `${sp.code || 'S?'}?`;
+  if (!person) return sp.code || 'S?';
   const code = casePersonCourtCode(person) || '?';
   const match = normalizeSpeakerMatch(sp.match, sp.personId);
   return `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
@@ -16176,17 +16181,22 @@ function readingScreenGroups(c, m, mode = readingScreenMode) {
     const display = readingSpeakerDisplay(c, m, sp, mode);
     const status = readingStatusLabel(seg);
     const tags = readingTagsFor(sp, seg);
+    const person = sp ? casePersonForSpeaker(c, sp) : null;
     const key = `${display}|${status}|${tags.join(',')}`;
     if (cur && cur.key === key) {
       cur.items.push(seg);
       cur.end = seg.end;
     } else {
-      cur = { key, display, status, tags, sp, start: seg.start, end: seg.end, items: [seg] };
+      cur = { key, display, status, tags, sp, person, start: seg.start, end: seg.end, items: [seg] };
       groups.push(cur);
     }
   }
   return groups.map((g) => ({
     display: g.display,
+    displayLabel:
+      mode === 'transcript' ? (g.sp ? g.sp.name || '' : '') : g.person ? g.person.label || '' : g.sp ? g.sp.name || '' : '',
+    personCode: g.person ? casePersonCourtCode(g.person) : '',
+    personLabel: g.person ? g.person.label || '' : '',
     status: g.status,
     tags: g.tags,
     start: g.start,
@@ -16218,10 +16228,11 @@ function readingScreenKeyRows(c, m) {
   for (const sp of (m && m.speakers) || []) {
     if (sp.personId && linked.has(sp.personId)) continue;
     rows.push({
-      code: `${sp.code || 'S?'}?`,
+      code: sp.code || 'S?',
       label: sp.name || 'Etiketsiz',
       links: [`${reportRecordName(c, m)} ${sp.code || ''}`.trim()],
-      uncertain: true
+      uncertain: false,
+      recordOnly: true
     });
   }
   return rows;
@@ -16233,7 +16244,7 @@ function readingScreenKeyHtml(c, m) {
   return `<div class="reading-key"><b>Bu dosyada</b><ul>${rows
     .map(
       (r) =>
-        `<li><b>${esc(r.code)}</b> = ${esc(r.label || 'Etiketsiz')}${r.uncertain ? ' <i>(belirsiz)</i>' : ''} <small>${esc(r.links.join(', '))}</small></li>`
+        `<li><b>${esc(r.code)}</b> = ${esc(r.label || 'Etiketsiz')}${r.uncertain ? ' <i>(belirsiz)</i>' : ''}${r.recordOnly ? ' <i>(yalnız bu kayıt)</i>' : ''} <small>${esc(r.links.join(', '))}</small></li>`
     )
     .join('')}</ul></div>`;
 }
@@ -16254,6 +16265,61 @@ function readingScreenText(c, m, mode = readingScreenMode) {
   return readingScreenGroups(c, m, mode)
     .map((g) => `${g.display}${g.tags.length ? ' ' + g.tags.map((t) => `[${t}]`).join(' ') : ''}\n${g.text || '(metin yok)'}`)
     .join('\n\n');
+}
+// v2.694 — RAPOR OKUMA METNİ. Tek model; HTML/DOCX/UDF aynı metni üretir.
+// Mahkeme okuması A/B/C kullanır; dosya geneli anahtar bir kez yazılır.
+function reportReadingKeyRows(c) {
+  const rows = [];
+  const persons = (c && c.speakers) || [];
+  for (const p of persons) {
+    const links = [];
+    let uncertain = false;
+    for (const m of (c && c.materials) || []) {
+      for (const sp of m.speakers || []) {
+        if (String(sp.personId || '') !== p.id) continue;
+        links.push(`${reportRecordName(c, m)} ${sp.code || ''}`.trim());
+        if (normalizeSpeakerMatch(sp.match, sp.personId) === 'uncertain') uncertain = true;
+      }
+    }
+    if (links.length) rows.push({ code: casePersonCourtCode(p), label: p.label || '', links, uncertain });
+  }
+  for (const m of (c && c.materials) || []) {
+    for (const sp of m.speakers || []) {
+      if (sp.personId && persons.some((p) => p.id === sp.personId)) continue;
+      rows.push({
+        code: sp.code || 'S?',
+        label: sp.name || 'Etiketsiz',
+        links: [`${reportRecordName(c, m)} ${sp.code || ''}`.trim()],
+        uncertain: false,
+        recordOnly: true
+      });
+    }
+  }
+  return rows;
+}
+function reportReadingKeyText(c) {
+  const rows = reportReadingKeyRows(c);
+  if (!rows.length) return '';
+  return `Bu dosyada ${rows
+    .map(
+      (r) =>
+        `${r.code} = ${r.label || 'Etiketsiz'}${r.uncertain ? ' (belirsiz)' : ''}${r.recordOnly ? ' (yalnız bu kayıt)' : ''} (${r.links.join(', ')})`
+    )
+    .join('; ')}.`;
+}
+function reportReadingModel(c) {
+  const key = reportReadingKeyText(c);
+  const materials = [];
+  for (const m of (c && c.materials) || []) {
+    const groups = readingScreenGroups(c, m, 'court');
+    if (!groups.length) continue;
+    materials.push({
+      name: reportRecordName(c, m),
+      spkLine: materialSpeakerLine(m),
+      groups: groups.map((g) => ({ head: readingHead(c, g), text: g.text }))
+    });
+  }
+  return { key, materials };
 }
 function renderParagraphView(m) {
   const dlg = $('#paragraphDialog');
@@ -28173,26 +28239,21 @@ function renderReport() {
     // BAĞIMSIZ OKUMA METNİ (v2.234): s5 kapalı olsa da tek başına açılabilir.
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
+      const model = reportReadingModel(c);
       const parts = [];
-      if (P('groups'))
-        for (const m of c.materials || []) {
-          const groups = readingGroupsFor(m);
-          if (!groups.length) continue;
-          parts.push(`<h4>${esc(reportRecordName(c, m))}</h4>`);
-          {
-            // v2.268 — S kodları kayıt içidir; okuma metninde de kaydın
-            // konuşmacıları yazılır (bulgular bölümüyle aynı satır).
-            const spkLine = materialSpeakerLine(m);
-            if (spkLine) parts.push(`<p class="paper-muted">${esc(spkLine)}</p>`);
-          }
-          for (const g of groups) {
-            const head = readingHead(c, g);
+      if (P('key') && model.key) parts.push(`<p class="paper-muted"><b>Kişi anahtarı:</b> ${esc(model.key)}</p>`);
+      if (P('groups')) {
+        for (const rec of model.materials) {
+          parts.push(`<h4>${esc(rec.name)}</h4>`);
+          if (rec.spkLine) parts.push(`<p class="paper-muted">${esc(rec.spkLine)}</p>`);
+          for (const g of rec.groups) {
             if (readingLayout(c) === 'inline')
-              parts.push(`<p class="paper-reading-line">${head ? `<b>${esc(head)}</b>  ` : ''}<span class="paper-reading-text">${esc(g.text)}</span></p>`);
+              parts.push(`<p class="paper-reading-line">${g.head ? `<b>${esc(g.head)}</b>  ` : ''}<span class="paper-reading-text">${esc(g.text)}</span></p>`);
             else
-              parts.push(`<p class="paper-reading-head"><b>${esc(head)}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
+              parts.push(`<p class="paper-reading-head"><b>${esc(g.head)}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
           }
         }
+      }
       if (!parts.length) return '';
       return `<div class="paper-section"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
     },
@@ -29123,26 +29184,23 @@ function docxXml(c) {
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
+      const model = reportReadingModel(c);
       let out = '';
-      if (P('groups'))
-        for (const m of c.materials || []) {
-          const groups = readingGroupsFor(m);
-          if (!groups.length) continue;
-          out += wP(reportRecordName(c, m), { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
-          {
-            const spkLine = materialSpeakerLine(m);
-            if (spkLine) out += wP(spkLine, { color: '6F8295', size: 17 });
-          }
-          for (const g of groups) {
-            const head = readingHead(c, g);
+      if (P('key') && model.key) out += wP(`Kişi anahtarı: ${model.key}`, { color: '6F8295', size: 17 });
+      if (P('groups')) {
+        for (const rec of model.materials) {
+          out += wP(rec.name, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+          if (rec.spkLine) out += wP(rec.spkLine, { color: '6F8295', size: 17 });
+          for (const g of rec.groups) {
             if (readingLayout(c) === 'inline') {
-              out += `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="60" w:after="40" w:line="300" w:lineRule="auto"/></w:pPr>${head ? wRun(head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
+              out += `<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="60" w:after="40" w:line="300" w:lineRule="auto"/></w:pPr>${g.head ? wRun(g.head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
             } else {
-              out += wP(head, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
+              out += wP(g.head, { bold: true, color: '385873', size: 18, before: 60, after: 20, keep: true });
               out += wP(g.text);
             }
           }
         }
+      }
       if (!out) return '';
       return headingXml(H('readingText')) + (P('intro') ? wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) : '') + out;
     },
@@ -30294,30 +30352,25 @@ async function udfDocument(opts = {}) {
     // BAĞIMSIZ OKUMA METNİ (v2.234).
     readingText: () => {
       const P = (k) => reportPartOn(c, 'readingText', k);
-      const groupsByMat = (c.materials || [])
-        .map((m) => ({ m, groups: readingGroupsFor(m) }))
-        .filter((x) => x.groups.length);
-      if (!groupsByMat.length) return;
+      const model = reportReadingModel(c);
+      if (!model.key && !model.materials.length) return;
       el.push(h(H('readingText')));
       if (P('intro')) el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('key') && model.key) el.push(paragraph(`Kişi anahtarı: ${model.key}`, { size: 9, color: 'muted', after: 4 }));
       if (!P('groups')) return;
-      for (const { m, groups } of groupsByMat) {
-        el.push(paragraph(reportRecordName(c, m), { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
-        {
-          const spkLine = materialSpeakerLine(m);
-          if (spkLine) el.push(paragraph(spkLine, { size: 9, color: 'muted', after: 2 }));
-        }
-        for (const g of groups) {
-          const head = readingHead(c, g);
+      for (const rec of model.materials) {
+        el.push(paragraph(rec.name, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+        if (rec.spkLine) el.push(paragraph(rec.spkLine, { size: 9, color: 'muted', after: 2 }));
+        for (const g of rec.groups) {
           if (readingLayout(c) === 'inline') {
             el.push(
               paragraphRuns(
-                [...(head ? [{ text: head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
+                [...(g.head ? [{ text: g.head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
                 { align: 3, before: 2, after: 3 }
               )
             );
           } else {
-            el.push(paragraph(head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
+            el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: 4, after: 2 }));
             el.push(paragraph(g.text, { justify: true }));
           }
         }
@@ -37002,6 +37055,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.694': {
+    title: 'Rapor okuma metni: A/B/C + kişi anahtarı',
+    body:
+      'Raporun Okuma metni bölümü artık mahkeme okuması kullanıyor: A/B/C kişileri, belirsiz eşleşmede ?, çocuk/telefon/arka plan ve gözlem etiketleri. Bölüm başında “Bu dosyada A = … (KAYIT-01 S1, KAYIT-02 S1)…” anahtarı var. Bağlanmamış ses S1 olarak yazılır ve anahtarda “yalnız bu kayıt” denir. Ayrıntılı zaman damgalı tablo Kanıt tablosu olarak Bulgular’da korunur. HTML, DOCX ve UDF aynı metni üretir.'
+  },
   '2.693': {
     title: 'Okuma metni ve konuşmacı etiketleme',
     body:

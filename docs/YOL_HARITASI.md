@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.693.**
+yazılır. **Güncel sürüm: v2.694.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.694 Rapor okuma metni: A/B/C + anahtar + üç çıktı** (2026-12-09):
+> Raporun Okuma metni bölümü mahkeme okumasına geçti: A/B/C kişileri, belirsiz eşleşmede `?`, rol/gözlem etiketleri ve “Bu dosyada A = …” anahtarı. Bağsız ses S1 olarak yazılır ve anahtarda “yalnız bu kayıt” denir. Ayrıntılı zaman damgalı tablo Kanıt tablosu olarak korunur. `reportReadingModel(c)` tek kaynak; HTML/DOCX/UDF aynı metni üretir. Okuma metni parçalarına “Kişi anahtarı” ve “Gözlem / rol etiketleri” eklendi.
 
 > **v2.693 Okuma metni + konuşmacı etiketleme** (2026-12-09):
 > Konuşmacılar panelinde **Etiketleme sihirbazı**: sesleri dosya geneli A/B/C kişilerine bağlar; aynı/belirsiz/farklı ve çocuk/telefon/arka plan rol etiketini sorar. **Okuma metni** ekranı mahkeme okuması (A/B/C, belirsizde `?`) ve resmî transcript (S1/S2) görünümlerini, dosya geneli anahtarı ve gözlem/rol etiketlerini gösterir. Rapor çıktısı değişmedi. Şema: `match`, `roleTag`, `courtCode`; eski kayıtta `personId` varsa `match` belirsiz sayılır.

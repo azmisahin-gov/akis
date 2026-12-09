@@ -1590,9 +1590,10 @@ console.log('\n[2bb] Raporda okuma metni (v2.202)');
   check(
     'HTML raporu okuma metnini ekliyor',
     // v2.234: okuma metni ayrı `reading` bloğunda (s5 içinde değil).
-    /readingText:\s*\(\)\s*=>[\s\S]{0,600}readingGroupsFor\(m\)/.test(appJs)
+    // v2.694: üç çıktı tek `reportReadingModel(c)` modelini kullanır.
+    /readingText:\s*\(\)\s*=>[\s\S]{0,700}(reportReadingModel\(c\)|readingGroupsFor\(m\))/.test(appJs)
   );
-  const uses = (appJs.match(/readingGroupsFor\(m\)/g) || []).length;
+  const uses = (appJs.match(/reportReadingModel\(c\)/g) || []).length;
   check('üç çıktı da okuma metnini üretiyor', uses >= 3, String(uses));
   check('okuma metni salt okunur (paragraphize yok)', /function readingGroupsFor\(m\)[\s\S]{0,400}paragraphGroups/.test(appJs) && !/paragraphize\(/.test(appJs));
 }
@@ -2273,7 +2274,7 @@ console.log('\n[2cm] Rapor netliği: süre tablosu + üç anahtar tablosu (v2.26
   check('EK-5 üç tablo', /tables: \[/.test(js) && /Konuşmacı kodları/.test(js) && /Metin işaretleri/.test(js) && /Gözlem işaretleri/.test(js));
   check('gözlem tablosu OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => \[d\.label, d\.reportHint \|\| d\.hint\]\)/.test(js));
   check('üç çıktı tables destekler', (js.match(/b\.kind === 'tables'/g) || []).length >= 3);
-  check('okuma metninde kayıt satırı', (js.match(/materialSpeakerLine\(m\)/g) || []).length >= 5);
+  check('okuma metninde kayıt satırı', /spkLine:\s*materialSpeakerLine\(m\)/.test(js) && (js.match(/rec\.spkLine/g) || []).length >= 3);
 }
 
 
