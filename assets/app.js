@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.700';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.700';
-import { openInUdfEditor } from './udf-editor.js?v=2.700';
-import { HELP_HTML } from './help-content.js?v=2.700';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.700';
-import { COMMANDS, commandById } from './commands.js?v=2.700';
-import { createStorage } from './storage/index.js?v=2.700';
-import { createPlatform } from './platform/index.js?v=2.700';
-import { iconSvg } from './icons.js?v=2.700';
+} from './schema.js?v=2.701';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.701';
+import { openInUdfEditor } from './udf-editor.js?v=2.701';
+import { HELP_HTML } from './help-content.js?v=2.701';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.701';
+import { COMMANDS, commandById } from './commands.js?v=2.701';
+import { createStorage } from './storage/index.js?v=2.701';
+import { createPlatform } from './platform/index.js?v=2.701';
+import { iconSvg } from './icons.js?v=2.701';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.700';
+const APP_VERSION = '2.701';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7468,6 +7468,7 @@ async function renderMaterialDetail() {
   if (c2 && typeof c2.followMode === 'boolean') {
     followState.on = c2.followMode;
     document.body.classList.toggle('follow-on', followState.on);
+    document.body.classList.toggle('auto-follow', !!followState.autoAdvance);
   }
   refreshFollowButtons();
 }
@@ -12278,7 +12279,6 @@ function activeObsChipsHtml(i, s) {
 // "Zaman / dalga" düğmesi burada; dalga/spektrogram paneli varsayılan kapalı.
 function editorTopHtml(m, s, i) {
   return `<span class="sd-editor-label">Deşifre metni</span>
-    <span class="sd-time-inline" title="Bölüm zamanı">${esc(s.start || '')}–${esc(s.end || '')}</span>
     <span class="sd-editor-tools"><button type="button" class="sd-mini" data-tech-toggle="1" title="Dalga, spektrogram ve hassas sınırı aç/kapat">Zaman / dalga</button>${asrPopoverHtml(m, s, i)}</span>`;
 }
 function segDetailHtml(m) {
@@ -12357,6 +12357,15 @@ function segDetailHtml(m) {
 
   ${proposalBandHtml(s, i)}
 
+  <!-- v2.701 — KOMPAKT ZAMAN: teknik panel kapalıyken de görünür. Tek kaynak;
+       dalga üstündeki ikinci şerit kaldırıldı. Hassas sınır "Zaman / dalga"
+       altında kalır (Gelişmiş). -->
+  <div class="sd-times sd-times-compact" role="group" aria-label="Bölüm zamanları">
+    <label class="sd-time"><span>Başlangıç</span><input class="time-input" data-seg="${i}" data-key="start" aria-label="Başlangıç zamanı" title="Başlangıç zamanı (SS:DD:ss.mmm)" value="${esc(s.start || '')}"></label>
+    <label class="sd-time sd-time-dur"><span>Süre</span><output class="sd-dur">${esc(fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))))}</output></label>
+    <label class="sd-time"><span>Bitiş</span><input class="time-input" data-seg="${i}" data-key="end" aria-label="Bitiş zamanı" title="Bitiş zamanı (SS:DD:ss.mmm)" value="${esc(s.end || '')}"></label>
+  </div>
+
   <div class="sd-body">
     <div class="sd-left sd-tech">
       <!-- v2.282 — SADE DALGA ÇUBUĞU: ipucu artık TITLE'da; imleç zamanı,
@@ -12391,15 +12400,6 @@ function segDetailHtml(m) {
           <canvas class="sd-spec-canvas" id="sdspec-${esc(m.id)}" width="900" height="112" aria-label="Bölüm spektrogramı — tıkla: konuma git, sürükle: A–B seç, Alt+tıkla: sınırı taşı" hidden></canvas>
           <canvas class="sd-spec-overlay" id="sdspecov-${esc(m.id)}" aria-hidden="true" hidden></canvas>
           <span class="sd-spec-readout" id="sdspecread-${esc(m.id)}" hidden></span>
-          <!-- ZAMANLAR DALGANIN ÜSTÜNDE (v2.189): ayrı satır yer kaplamasın.
-               Yarı saydam şerit: solda Başlangıç, ortada Süre, sağda Bitiş.
-               Şerit tıklamayı geçirir (pointer-events:none); yalnız kutular
-               tıklamayı yakalar, dalga sürükleme bozulmaz. -->
-          <div class="sd-times sd-times-overlay">
-            <label class="sd-time"><span>Başlangıç</span><input class="time-input" data-seg="${i}" data-key="start" aria-label="Başlangıç zamanı" title="Başlangıç zamanı (SS:DD:ss.mmm)" value="${esc(s.start || '')}"></label>
-            <label class="sd-time sd-time-dur"><span>Süre</span><output class="sd-dur">${esc(fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))))}</output></label>
-            <label class="sd-time"><span>Bitiş</span><input class="time-input" data-seg="${i}" data-key="end" aria-label="Bitiş zamanı" title="Bitiş zamanı (SS:DD:ss.mmm)" value="${esc(s.end || '')}"></label>
-          </div>
         </div>
       </div>
       <div class="sd-nudge-row" role="group" aria-label="Hassas sınır ayarı">
@@ -15096,6 +15096,7 @@ function setFollow(on, mode) {
   }
   followState.on = !!(followState.autoAdvance || followState.liveHighlight);
   document.body.classList.toggle('follow-on', followState.on);
+  document.body.classList.toggle('auto-follow', followState.autoAdvance);
   const c = currentCase();
   if (c) {
     c.followMode = followState.on;
@@ -15126,6 +15127,7 @@ function refreshFollowButtons() {
     b.textContent = (on ? '⏸ ' : '') + base;
   });
   document.body.classList.toggle('follow-on', !!(followState.autoAdvance || followState.liveHighlight));
+  document.body.classList.toggle('auto-follow', followState.autoAdvance);
 }
 function startFollow() {
   stopFollow();
@@ -15674,7 +15676,6 @@ function syncSegDetailInPlace(m, idx) {
   if (times[0] && times[0].value !== (s.start || '')) times[0].value = s.start || '';
   if (times[1] && times[1].value !== (s.end || '')) times[1].value = s.end || '';
   setTxt('.sd-times .sd-dur', fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))));
-  setTxt('.sd-time-inline', `${s.start || ''}–${s.end || ''}`);
   const meta = detail.querySelectorAll('.sd-meta .sd-field');
   const spkSel = meta[0]?.querySelector('select');
   if (spkSel) {
@@ -37507,6 +37508,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.701': {
+    title: 'Aktif satırda kompakt zaman; sade takip',
+    body:
+      'Başlangıç, Süre ve Bitiş alanları artık aktif satırda her zaman görünür; “Zaman / dalga” panelini açmak gerekmez. Hassas sınır ve dalga/spektrogram “Zaman / dalga” altında kalır. Otomatik bölüm geçişi açıkken araç çubuğu soluklaşır ve aktif satır sadeleşir; canlı kelime vurgusu tek başına açıkken bu soluklaşma olmaz. Rapor, kanıt ve onay verisi değişmez.'
+  },
   '2.700': {
     title: 'Tek zaman ekseni: Dalga · Spek · Konuşmacı',
     body:

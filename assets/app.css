@@ -829,10 +829,7 @@ body.ws-mode .statusbar{height:26px;font-size:12px}
 #view-audio .karaoke .kk-rest{color:#b3bfcb}
 #view-audio .karaoke span.done{color:#2c4055}
 #view-audio .karaoke span.on{background:var(--gold-soft);color:var(--gold);font-weight:700}
-/* Takip açıkken liste ve metin alanı sade; dikkat dağıtacak şey yok. */
-body.follow-on #view-audio .transcript-toolbar{opacity:.55}
-
-body.follow-on #view-audio .seg-item.is-active{background:var(--surface-2)}
+/* Takip açıkken liste ve metin alanı sade; v2.701: yalnız OTOMATİK geçişte. */
 
 /* ============================================================================
    v2.40 — Segment listesi genişledi + sayfa sabitliği
@@ -1099,7 +1096,6 @@ body.ws-mode #view-audio .listen-strip .wave-canvas{height:52px}
    Aktif bölüm vurgusu net; geçiş yumuşak. */
 
 #view-audio .seg-item.is-active .seg-no{font-weight:800}
-body.follow-on #view-audio .seg-item.is-active{box-shadow:inset 0 0 0 1px #cfdfef}
 
 /* ============================================================================
    v2.47 — Takip sırasında sağ panel kıpırdamasın; son satır görünsün

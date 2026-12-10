@@ -2893,64 +2893,6 @@ input::placeholder, textarea::placeholder {
    temada da okunur. Ham renk yazılmaz. Şerit KIRPILMAZ: üç öğe sığmazsa
    sarar (canvas 160 px sabit kalır).
    ============================================================================ */
-#view-audio .sd-canvas-wrap .sd-times-overlay {
-  position: absolute;
-  left: 6px;
-  right: 6px;
-  bottom: 6px;
-  z-index: 3;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 4px 8px;
-  padding: 3px 8px;
-  border: 1px solid color-mix(in srgb, var(--line-2) 55%, transparent);
-  border-radius: var(--r-sm);
-  background: color-mix(in srgb, var(--surface) 76%, transparent);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
-  pointer-events: none;
-}
-#view-audio .sd-canvas-wrap .sd-times-overlay .sd-time {
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 1px;
-  min-width: 0;
-  pointer-events: none;
-}
-#view-audio .sd-canvas-wrap .sd-times-overlay .sd-time > span {
-  font-size: var(--fs-2xs);
-  line-height: 1.2;
-  color: var(--ink-3);
-  font-weight: 600;
-  white-space: nowrap;
-  pointer-events: none;
-}
-#view-audio .sd-canvas-wrap .sd-times-overlay .sd-time input {
-  width: 96px;
-  min-width: 0;
-  flex: 0 0 auto;
-  height: 24px;
-  min-height: 24px;
-  padding: 1px 5px;
-  font-size: var(--fs-2xs);
-  line-height: 1.2;
-  text-align: center;
-  pointer-events: auto;
-}
-#view-audio .sd-canvas-wrap .sd-times-overlay .sd-time-dur {
-  flex-direction: column;
-  align-items: stretch;
-}
-#view-audio .sd-canvas-wrap .sd-times-overlay .sd-dur {
-  padding: 0;
-  text-align: center;
-  min-width: 48px;
-  font-size: var(--fs-2xs);
-}
-
 /* v2.615 — Hassas sınır ayarı: 0,01 sn'ye kadar adım.
    Sınır sürüklemek kaba kalıyordu; bu satır seçilen adımla başlangıç/bitişi
    kaydırır. Yalnız oturumluktur; kayda ve şemaya yazılmaz. */
@@ -6198,7 +6140,7 @@ input[type="radio"] {
   #view-audio .sd-head .sd-spk-pick select { font-size: var(--fs-input); min-height: 44px; }
   /* En yüksek özgüllüklü metin/zaman kuralları: aynı seçici, sonra gelen kazanır. */
   #view-audio .seg-detail .sd-text .sd-editor .sd-ta-wrap textarea,
-  #view-audio .sd-canvas-wrap .sd-times-overlay .sd-time input { font-size: var(--fs-input); }
+  #view-audio .sd-times-compact .sd-time input { font-size: var(--fs-input); }
 }
 
 /* Alt menü ikonları görünür.
@@ -6532,9 +6474,6 @@ body.detail-focus #view-audio .audio-status-zone:empty { display: none; }
 #view-audio .seg-detail:not(.tech-open) .sd-left { display: none; }
 #view-audio .seg-detail:not(.tech-open) .sd-body { grid-template-columns: 1fr; }
 #view-audio .seg-detail .sd-editor-tools { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-#view-audio .seg-detail .sd-time-inline {
-  font: 600 11px var(--mono); color: var(--ink-2); white-space: nowrap;
-}
 /* Yapışkan dinleme şeridi: metin kayarken oynatıcı görünür kalsın. */
 #view-audio .listen-strip { position: sticky; top: 0; z-index: 12; background: var(--surface); }
 
@@ -6652,3 +6591,22 @@ body.review-focus #view-audio .audio-inspector .card-tabs { display: flex; }
 #view-audio .listen-strip .wave-canvas[hidden],
 #view-audio .listen-strip .spk-timeline[hidden],
 #view-audio .listen-strip .strip-spec-canvas[hidden] { display: none; }
+
+/* ============================================================================
+   v2.701 — KOMPAKT ZAMAN + `auto-follow` AYRIMI
+   Başlangıç/Süre/Bitiş aktif satırda, teknik panel kapalıyken de görünür.
+   Hassas sınır "Zaman / dalga" (Gelişmiş) altında kalır. `auto-follow` yalnız
+   otomatik bölüm geçişinde eklenir; canlı vurgu araç çubuğunu soluklaştırmaz.
+   ========================================================================== */
+#view-audio .sd-times.sd-times-compact {
+  display: flex; flex-wrap: wrap; align-items: flex-end;
+  gap: 4px 14px; padding: 4px 2px 6px;
+}
+#view-audio .sd-times-compact .sd-time { flex: 0 1 150px; }
+#view-audio .sd-times-compact .sd-time-dur { flex: 0 0 auto; }
+#view-audio .sd-times-compact .sd-time input {
+  height: 30px; min-height: 30px;
+}
+#view-audio .sd-times-compact .sd-dur { padding: 0 4px; text-align: left; }
+body.auto-follow #view-audio .transcript-toolbar { opacity: .55; }
+body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }

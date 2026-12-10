@@ -468,12 +468,13 @@ console.log('\n[2u] Detay paneli sıkıştırma (v2.153)');
   // v2.180: konuşmacı/kontrol başlığın altına taşındı; yerleşim grid değil
   // FLEX satır (niyet aynı: tek satır, sığmazsa sarar).
   check('konuşmacı/kontrol tek satır (flex)', /#view-audio \.sd-meta\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap/.test(rl));
-  // v2.189: zaman alanları dalga kutusunun ÜSTÜNDE yarı saydam şeritte.
-  const iCanvas = js.indexOf('class="sd-canvas-wrap');
-  const iTimes = js.indexOf('class="sd-times sd-times-overlay"');
-  check('zaman şeridi dalga kutusunun içinde', iCanvas > 0 && iTimes > iCanvas, `canvas=${iCanvas} times=${iTimes}`);
-  check('zaman şeridi yarı saydam', /\.sd-times-overlay\s*\{[^}]*color-mix\(/.test(rl));
-  check('zaman şeridi tıklamayı geçirir', /\.sd-times-overlay\s*\{[^}]*pointer-events:\s*none/.test(rl));
+  // v2.701: zaman alanları aktif satırda KOMPAKT satır; teknik panel kapalıyken
+  // de görünür. Dalga üstündeki ikinci şerit kaldırıldı.
+  const iBody = js.indexOf('<div class="sd-body">');
+  const iTimes = js.indexOf('class="sd-times sd-times-compact"');
+  check('kompakt zaman gövdeden önce', iBody > 0 && iTimes > 0 && iTimes < iBody, `times=${iTimes} body=${iBody}`);
+  check('kompakt zaman sarar', /\.sd-times\.sd-times-compact\s*\{[^}]*flex-wrap:\s*wrap/.test(rl));
+  check('dalga üstü ikinci zaman şeridi kaldırıldı', !/sd-times-overlay/.test(js) && !/sd-times-overlay/.test(rl));
   check('sıra: başlangıç → süre → bitiş', (() => {
     const b = js.slice(iTimes, iTimes + 1200);
     const a = b.indexOf('data-key="start"');

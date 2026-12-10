@@ -12196,5 +12196,25 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('katman çubuğu sarar', /\.time-layers\s*\{[^}]*flex-wrap:\s*wrap/.test(css), true);
   eq('şerit spek tuvali dalga ile aynı yükseklik', /\.strip-spec-canvas\s*\{[^}]*height:\s*72px/.test(css), true);
 }
+// [283] v2.701 — AKTİF SATIR KOMPAKT ZAMAN + `auto-follow` AYRIMI.
+{
+  console.log('\n[283] Kompakt zaman alanları ve follow sınıfı (v2.701)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('kompakt zaman satırı', /class="sd-times sd-times-compact"/.test(js), true);
+  eq('eski dalga üstü zaman şeridi kaldırıldı', !/sd-times-overlay/.test(js), true);
+  const iBody = js.indexOf('<div class="sd-body">');
+  const iCompact = js.indexOf('class="sd-times sd-times-compact"');
+  eq('kompakt zaman gövdeden önce', iCompact > 0 && iCompact < iBody, true);
+  const block = js.slice(iCompact, iCompact + 900);
+  eq('kompakt satırda başlangıç', block.includes('data-key="start"'), true);
+  eq('kompakt satırda bitiş', block.includes('data-key="end"'), true);
+  eq('kompakt satırda süre', /class="sd-dur"/.test(block), true);
+  eq('follow sınıfı yalnız otomatik geçişte', /classList\.toggle\('auto-follow', followState\.autoAdvance\)/.test(js), true);
+  eq('araç çubuğu auto-follow ile soluklaşır', /body\.auto-follow #view-audio \.transcript-toolbar\s*\{[^}]*opacity/.test(css), true);
+  eq('aktif satır auto-follow ile değişir', /body\.auto-follow #view-audio \.seg-item\.is-active\s*\{[^}]*background/.test(css), true);
+  eq('canlı vurgu araç çubuğunu soluklaştırmaz', !/body\.follow-on #view-audio \.transcript-toolbar\s*\{[^}]*opacity/.test(css), true);
+  eq('kompakt zaman satırı esner', /\.sd-times\.sd-times-compact\s*\{[^}]*display:\s*flex/.test(css), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

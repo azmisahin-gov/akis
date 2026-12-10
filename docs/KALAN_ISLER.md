@@ -1,10 +1,11 @@
-# Kalan İşler — v2.700 sonrası
+# Kalan İşler — v2.701 sonrası
 
-> **Durum:** Canlı sürüm **v2.700**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.701**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.701:** Aktif satırda kompakt zaman (Başlangıç/Süre/Bitiş); hassas sınır “Zaman / dalga” altında; `auto-follow` yalnız otomatik geçişte.
 - **v2.700:** Tek zaman ekseni: Dalga/Spek/Konuşmacı katmanları aynı eksende; spek varsayılan kapalı ve talep üzerine; Ölçümler’deki ikinci spektrogram kaldırıldı; dalga masaüstünde görünür.
 - **v2.699:** Inspector çekmecesi: Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri üst sekmelerden çıkıp sağdan açılan çekmeceye taşındı. Varsayılan kapalı; düğme/I açar, Esc kapatır, Tab çekmecede döner; metin daralmaz; 760 px altında alt sayfa.
 - **v2.696:** Okuma metni görünümü: etiket şeması, hizalama, yoğunluk, bölüm no ve rapor profili; HTML/DOCX/UDF aynı.

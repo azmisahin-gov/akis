@@ -398,6 +398,33 @@ async function run() {
     check('Spek kapatılır', await ev("document.querySelector('#audioDetail canvas.strip-spec-canvas').hidden"));
     check('Ölçümlerde spektrogram tekrarı yok', await ev("!document.querySelector('#audioDetail [data-spec]') && !document.querySelector('#audioDetail .spec-wrap')"));
 
+    // v2.701 — Kompakt zaman alanları teknik panel kapalıyken görünür;
+    // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.
+    await click('.seg-item.is-active [data-tech-toggle]');
+    await sleep(200);
+    check(
+      'kompakt zaman teknik panel kapalıyken görünür',
+      await ev("(()=>{const e=document.querySelector('.seg-item.is-active .sd-times-compact');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})()")
+    );
+    check(
+      'başlangıç/bitiş alanları kompakt satırda',
+      await ev("!!document.querySelector('.seg-item.is-active .sd-times-compact [data-key=\"start\"]') && !!document.querySelector('.seg-item.is-active .sd-times-compact [data-key=\"end\"]')")
+    );
+    check(
+      'hassas sınır teknik panel kapalıyken gizli',
+      await ev("(()=>{const e=document.querySelector('.seg-item.is-active .sd-nudge-row');return !e || e.getBoundingClientRect().height===0;})()")
+    );
+    check(
+      'canlı vurgu araç çubuğunu soluklaştırmaz',
+      await ev("document.body.classList.contains('follow-on') && !document.body.classList.contains('auto-follow')")
+    );
+    await click('#audioDetail [data-follow-mode="autoAdvance"]');
+    check('otomatik geçiş auto-follow ekler', await ev("document.body.classList.contains('auto-follow')"));
+    await click('#audioDetail [data-follow-mode="autoAdvance"]');
+    check('otomatik geçiş kapanınca auto-follow kalkar', await ev("!document.body.classList.contains('auto-follow')"));
+    await click('.seg-item.is-active [data-tech-toggle]');
+    await sleep(200);
+
     // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
     // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
     const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);

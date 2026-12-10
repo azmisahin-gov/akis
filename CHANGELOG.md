@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.700.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.701.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.701 — Aktif satırda kompakt zaman; sade takip
+
+### KULLANICI NE GÖRECEK
+- **Başlangıç / Süre / Bitiş** aktif satırda her zaman görünür; “Zaman / dalga”
+  panelini açmak gerekmez. Tek kaynak; dalga üstündeki ikinci zaman şeridi
+  kaldırıldı.
+- **Hassas sınır** ve dalga/spektrogram “Zaman / dalga” altında kalır.
+- **Otomatik bölüm geçişi** açıkken araç çubuğu soluklaşır ve aktif satır
+  sadeleşir. **Canlı kelime vurgusu** tek başına açıkken bu soluklaşma olmaz.
+- Rapor, kanıt, deşifre metni ve onay verisi değişmez.
+
+### TEKNİK
+- `.sd-times.sd-times-compact` gövdeden önce; `.sd-times-overlay` kaldırıldı.
+- `editorTopHtml` zaman özeti kaldırıldı; zaman tek yerde.
+- `body.auto-follow` yalnız `followState.autoAdvance` ile eklenir; eski
+  `body.follow-on` soluklaştırma kuralları kaldırıldı.
+- Test: birim [283], akışta kompakt zaman görünürlüğü, hassas sınırın kapalı
+  panelde gizli kalması ve auto-follow sınıfı. Birim 4445, akış 236/236, UI 0,
+  CSS 0.
 
 ## v2.700 — Tek zaman ekseni: Dalga · Spek · Konuşmacı
 

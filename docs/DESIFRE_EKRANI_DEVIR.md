@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.700 sonrası
+# Deşifre Ekranı Devir Notu — v2.701 sonrası
 
-> **Durum:** v2.700 canlıda. Deşifre ekranı **1. aşama**, **2A Inspector** ve **2B tek zaman ekseni** tamamlandı.
-> **Sıradaki:** 2C — **aktif satır kompakt zaman alanları + `follow-on` polish**.
+> **Durum:** v2.701 canlıda. Deşifre ekranı **1. aşama** ve **2. aşama (2A+2B+2C)** tamamlandı.
+> **Sıradaki:** 3. aşama — **uzun transkript/sanallaştırma, klavye modları, mobil alt sayfa, erişilebilirlik**.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.700** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.700** |
+| Sürüm | **v2.701** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.701** |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.700` |
-| Test | `bash tools/test.sh` → **4434 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **230/230** |
+| Güvenlik kopyası | `v2/2.701` |
+| Test | `bash tools/test.sh` → **4445 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **236/236** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.700.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.701.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -140,7 +140,13 @@ Teknik not: Mevcut `attachWave` üst dalgayı, `attachSegWave` detay dalgasını
 canvas + katman bayrakları daha az karmaşık olabilir. `analysisMode` zaten
 `wave|spec|both` destekliyor.
 
-### 3.3 2C — Aktif satır deneyimi (öncelik: orta)
+### 3.3 2C — Aktif satır deneyimi (TAMAMLANDI — v2.701)
+
+Yapılanlar: Başlangıç/Süre/Bitiş aktif satırda her zaman görünür; hassas
+sınır ve dalga/spek “Zaman / dalga” altında; `auto-follow` yalnız otomatik
+geçişte (canlı vurgu araç çubuğunu soluklaştırmaz). Akış 236/236, UI 0.
+
+### 3.3b 2C — kabul ölçütleri (tarihsel)
 - Zaman girişleri şu an “Zaman / dalga” panelinin içinde. Önizlemede olduğu
   gibi aktif editörün altında **kompakt Başlangıç/Bitiş** alanları görünmeli;
   hassas sınır/nudge “Gelişmiş” altında kalmalı.
@@ -255,7 +261,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.701**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.702**.
 
 ## 7. Riskler ve tuzaklar
 
