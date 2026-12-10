@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.703.**
+yazılır. **Güncel sürüm: v2.704.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.704 Yardım + erişilebilirlik** (2026-12-10):
+> Yardımda Inspector/Esc/modlar/katmanlar; `aria-keyshortcuts` I/Esc/F/G; spek `role="img"`; `docs/ERISILEBILIRLIK.md` denetim kaydı ve gerçek cihaz listesi. Birim 4468, akış 247/247, UI 0, CSS 0.
 
 > **v2.703 Mobil mini oynatıcı** (2026-12-10):
 > Dar ekranda sabit çubukta süre + ince ilerleme; çubuk sarar, seçici sıkışmaz. Konuşmacı şeridi `aria-valuetext`; hareket azaltmada geçiş yok. Birim 4461, akış 244/244, UI 0, CSS 0.

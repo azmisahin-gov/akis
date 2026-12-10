@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.703';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.703';
-import { openInUdfEditor } from './udf-editor.js?v=2.703';
-import { HELP_HTML } from './help-content.js?v=2.703';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.703';
-import { COMMANDS, commandById } from './commands.js?v=2.703';
-import { createStorage } from './storage/index.js?v=2.703';
-import { createPlatform } from './platform/index.js?v=2.703';
-import { iconSvg } from './icons.js?v=2.703';
+} from './schema.js?v=2.704';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.704';
+import { openInUdfEditor } from './udf-editor.js?v=2.704';
+import { HELP_HTML } from './help-content.js?v=2.704';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.704';
+import { COMMANDS, commandById } from './commands.js?v=2.704';
+import { createStorage } from './storage/index.js?v=2.704';
+import { createPlatform } from './platform/index.js?v=2.704';
+import { iconSvg } from './icons.js?v=2.704';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.703';
+const APP_VERSION = '2.704';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7054,7 +7054,7 @@ function materialCardHtml(m) {
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
     <div class="work-toolbar">
       <span class="work-toolbar-title">Deşifre</span>
-      <button type="button" class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button>
+      <button type="button" class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-keyshortcuts="I" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button>
     </div>
     <div class="audio-content-zone">
       <div class="card-pane on" data-pane="transcript" role="tabpanel">
@@ -7062,8 +7062,8 @@ function materialCardHtml(m) {
           <div class="listen-row">
             <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk)">${iconSvg('play')}</button>
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
-            <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
-            <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
+            <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
+            <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <div class="time-layers" data-time-layers="${esc(m.id)}" role="group" aria-label="Zaman ekseni katmanları">
@@ -7076,7 +7076,7 @@ function materialCardHtml(m) {
           </div>
           <div class="wave-stack">
             <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
-            <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
+            <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
           </div>
           <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
@@ -7096,7 +7096,7 @@ function materialCardHtml(m) {
         <div class="inspector-head">
           <b id="inspector-title-${esc(m.id)}">Inspector</b>
           <span class="inspector-note">Kayıt araçları</span>
-          <button type="button" class="icon-button inspector-close" data-inspector-close="${esc(m.id)}" aria-label="Inspector'ı kapat (Esc)" title="Kapat (Esc)">${iconSvg('close')}</button>
+          <button type="button" class="icon-button inspector-close" data-inspector-close="${esc(m.id)}" aria-keyshortcuts="Escape" aria-label="Inspector'ı kapat (Esc)" title="Kapat (Esc)">${iconSvg('close')}</button>
         </div>
         <div class="card-tabs inspector-tabs" role="tablist" aria-label="Kayıt çalışma alanı">
           ${tabBtn('speakers', 'Konuşmacılar', ` <span class="tab-n">${(m.speakers || []).length}</span>`)}
@@ -37587,6 +37587,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.704': {
+    title: 'Yardım ve erişilebilirlik cilası',
+    body:
+      'Yardım penceresi Inspector (I), Esc, klavye modları ve zaman katmanlarını anlatır. Inspector ve takip düğmeleri kısayollarını ekran okuyucuya bildirir (aria-keyshortcuts); spektrogram görsel olarak işaretlendi. Erişilebilirlik denetim kaydı docs/ERISILEBILIRLIK.md dosyasındadır; gerçek cihaz kontrol listesi kullanıcı doğrulaması bekler. Rapor ve onay verisi değişmez.'
+  },
   '2.703': {
     title: 'Mobil mini oynatıcı: süre ve ilerleme',
     body:

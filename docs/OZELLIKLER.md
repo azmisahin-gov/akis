@@ -1,10 +1,16 @@
-# Özellikler (v2.703 — mevcut durum)
+# Özellikler (v2.704 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yardım ve erişilebilirlik (v2.704)
+
+- Yardım; Inspector (I), Esc, klavye modları ve zaman katmanlarını anlatır.
+- Inspector/takip düğmeleri `aria-keyshortcuts` bildirir; spek `role="img"`.
+- Denetim kaydı ve gerçek cihaz listesi: `docs/ERISILEBILIRLIK.md`.
 
 ## Mobil mini oynatıcı (v2.703)
 

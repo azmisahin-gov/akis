@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.703 sonrası
+# Deşifre Ekranı Devir Notu — v2.704 sonrası
 
-> **Durum:** v2.703 canlıda. Deşifre ekranı **1. ve 2. aşama** ile **3A (klavye modları + ölçüm)** ve **3B (mobil mini oynatıcı)** tamamlandı.
-> **Sıradaki:** 3C — **erişilebilirlik denetimi + gerçek cihaz doğrulaması**.
+> **Durum:** v2.704 canlıda. Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** tamamlandı.
+> **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.703** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.703** |
+| Sürüm | **v2.704** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.704** |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.703` |
-| Test | `bash tools/test.sh` → **4461 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **244/244** |
+| Güvenlik kopyası | `v2/2.704` |
+| Test | `bash tools/test.sh` → **4468 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **247/247** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.703.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.704.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -170,6 +170,11 @@ Sabit çubukta geçen/toplam süre + ince ilerleme; çubuk sarar, kontrol seçic
 sıkışmaz; konuşmacı şeridi `aria-valuetext`; hareket azaltmada geçiş kapalı.
 Akış 244/244, UI 0.
 
+### 3.4d 3C — Yardım + erişilebilirlik (TAMAMLANDI — v2.704)
+
+Yardım güncel; `aria-keyshortcuts` I/Esc/F/G; spek `role="img"`; denetim
+kaydı `docs/ERISILEBILIRLIK.md`. Kalan: gerçek cihaz kontrol listesi (§4).
+
 ### 3.4b 3. aşama — Uzun transkript ve mobil (kalan)
 - 400+ bölümde yalnız görünen/aktif satırı düzenleme veya sanallaştırma.
 - Klavye modları: Oku / Düzenle / Zaman / İncele.
@@ -274,7 +279,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.704**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.705**.
 
 ## 7. Riskler ve tuzaklar
 

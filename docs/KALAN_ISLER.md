@@ -1,10 +1,11 @@
-# Kalan İşler — v2.703 sonrası
+# Kalan İşler — v2.704 sonrası
 
-> **Durum:** Canlı sürüm **v2.703**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.704**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.704:** Yardım + erişilebilirlik: Inspector/Esc/modlar/katmanlar, aria-keyshortcuts, spek role=img, `docs/ERISILEBILIRLIK.md`.
 - **v2.703:** Mobil mini oynatıcı: süre + ince ilerleme; çubuk sarar; `aria-valuetext`; hareket azaltmada geçiş kapalı.
 - **v2.702:** Klavye modları (Serbest/Oku/Düzenle/Zaman/İncele) + 500 bölüm performans ölçümü; tam sanallaştırma gerekmedi.
 - **v2.701:** Aktif satırda kompakt zaman (Başlangıç/Süre/Bitiş); hassas sınır “Zaman / dalga” altında; `auto-follow` yalnız otomatik geçişte.

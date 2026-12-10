@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.703.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.704.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.704 — Yardım ve erişilebilirlik cilası
+
+### KULLANICI NE GÖRECEK
+- **Yardım penceresi güncel:** Inspector (**I**), **Esc**, klavye modları
+  (Serbest/Oku/Düzenle/Zaman/İncele) ve zaman katmanları (Dalga/Spek/Konuşmacı)
+  tek yerde anlatılır.
+- **Ekran okuyucu kısayolları:** Inspector `I`, kapatma `Escape`, takip
+  düğmeleri `F`/`G` olarak bildirilir; spektrogram “görsel” olarak işaretlendi.
+- **Erişilebilirlik denetim kaydı:** `docs/ERISILEBILIRLIK.md` — otomatik
+  kapılar, karşılanan ölçütler, bilinçli sınırlar ve gerçek cihaz kontrol
+  listesi. Rapor ve onay verisi değişmez.
+
+### TEKNİK
+- `help-content.js` kısayol paragrafı güncellendi.
+- `aria-keyshortcuts` (I/Escape/F/G) ve spek tuvalinde `role="img"`.
+- Test: birim [286], akışta yardım penceresi içeriği. Birim 4468,
+  akış 247/247, UI 0, CSS 0.
 
 ## v2.703 — Mobil mini oynatıcı: süre ve ilerleme
 

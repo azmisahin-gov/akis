@@ -12243,5 +12243,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('ilerleme çubuğu ince', /\.narrow-progress\s*\{[^}]*height:\s*3px/.test(css), true);
   eq('hareket azaltmada geçiş yok', /prefers-reduced-motion[^{]*\{[\s\S]{0,200}\.narrow-progress/.test(css), true);
 }
+// [286] v2.704 — YARDIM + ERİŞİLEBİLİRLİK CİLASI.
+{
+  console.log('\n[286] Yardım ve erişilebilirlik (v2.704)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const help = fs.readFileSync(path.join(ROOT, 'assets/help-content.js'), 'utf8');
+  eq('yardımda Inspector kısayolu', /<b>I<\/b>/.test(help) && /Inspector/.test(help), true);
+  eq('yardımda klavye modları', /Serbest/.test(help) && /Oku/.test(help) && /Düzenle/.test(help) && /Zaman/.test(help) && /İncele/.test(help), true);
+  eq('yardımda zaman katmanları', /Dalga/.test(help) && /Spek/.test(help) && /Konuşmacı/.test(help), true);
+  eq('Inspector düğmesi kısayol bildirir', /data-inspector-toggle[\s\S]{0,300}aria-keyshortcuts="I"/.test(js), true);
+  eq('Inspector kapatma Esc bildirir', /data-inspector-close[\s\S]{0,300}aria-keyshortcuts="Escape"/.test(js), true);
+  eq('takip düğmeleri F/G bildirir', /data-follow-mode="autoAdvance"[\s\S]{0,200}aria-keyshortcuts="F"/.test(js) && /data-follow-mode="liveHighlight"[\s\S]{0,200}aria-keyshortcuts="G"/.test(js), true);
+  eq('spektrogram görsel olarak işaretli', /class="strip-spec-canvas"[^>]*role="img"/.test(js), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

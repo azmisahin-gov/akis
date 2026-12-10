@@ -842,6 +842,15 @@ async function run() {
     check('süreç kartı hedef görünüm taşır', await ev("!!document.querySelector('#processHero [data-next-view]')"));
     check('sayfa başlığı kartı hiçbir görünümde yok', (await ev("document.querySelectorAll('.next-step, .next-step-host').length")) === 0);
     await shot('08-surec');
+    // v2.704 — Yardım güncel kısayolları ve modları anlatır.
+    await click('#helpBtn');
+    await waitFor("document.querySelector('#helpDialog')?.open === true", 4000, 'yardım penceresi');
+    const helpText = await txt('#helpDialog');
+    check('yardımda Inspector kısayolu', /Inspector/.test(helpText) && /<b>I<\/b>/.test(await ev("document.querySelector('#helpDialog').innerHTML")));
+    check('yardımda klavye modları', /Klavye modu/.test(helpText) && /Oku/.test(helpText) && /İncele/.test(helpText));
+    check('yardımda zaman katmanları', /Spek/.test(helpText) && /Konuşmacı/.test(helpText));
+    await ev("document.querySelector('#helpDialog')?.close()");
+    await sleep(150);
 
     // v2.528 — Bakanlık yazıları diyaloğu açılır ve dört sekmeyi taşır.
     await click('[data-view="case"]');
