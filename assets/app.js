@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.704';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.704';
-import { openInUdfEditor } from './udf-editor.js?v=2.704';
-import { HELP_HTML } from './help-content.js?v=2.704';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.704';
-import { COMMANDS, commandById } from './commands.js?v=2.704';
-import { createStorage } from './storage/index.js?v=2.704';
-import { createPlatform } from './platform/index.js?v=2.704';
-import { iconSvg } from './icons.js?v=2.704';
+} from './schema.js?v=2.705';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.705';
+import { openInUdfEditor } from './udf-editor.js?v=2.705';
+import { HELP_HTML } from './help-content.js?v=2.705';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.705';
+import { COMMANDS, commandById } from './commands.js?v=2.705';
+import { createStorage } from './storage/index.js?v=2.705';
+import { createPlatform } from './platform/index.js?v=2.705';
+import { iconSvg } from './icons.js?v=2.705';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.704';
+const APP_VERSION = '2.705';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12442,10 +12442,6 @@ function segDetailHtml(m) {
              menüsü durur. Hepsi kutunun içinde; metnin üzerine binmez. -->
         <div class="sd-editor">
           <div class="sd-editor-top">${editorTopHtml(m, s, i)}</div>
-          <div class="sd-ta-wrap">
-            <div class="sd-hl" aria-hidden="true"></div>
-            <textarea data-seg="${i}" data-key="text" placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
-          </div>
           <div class="sd-editor-bottom">
             <!-- SIRA (v2.316): solda ETİKET (metne ekler), sağda GÖZLEM (rapora işaretler).
                  Rapor tablosunda GÖZLEM sağdaki sütundur; düğme de sağdadır.
@@ -12459,6 +12455,10 @@ function segDetailHtml(m) {
               <summary class="sd-mini" title="Gözlem işaretle — raporun GÖZLEM sütununa işaret ekler; metni değiştirmez." aria-label="Gözlem işaretle">Gözlem işaretle${activeObsCount ? ` (${activeObsCount})` : ''}</summary>
               <div class="sd-obs" role="group" aria-label="Gözlem işaretleri (tümü)"><div class="qt-head"><div class="qt-head-row"><b>Gözlem işaretle</b><button type="button" class="mini-button" data-obs-close="1" aria-label="Kapat" title="Paneli kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Gözlem işareti raporun GÖZLEM sütununa yazılır; metni değiştirmez. GÖZLEM sütunu kapalıysa raporda görünmez.</div></div>${obsAllBtns}</div>
             </details>
+          </div>
+          <div class="sd-ta-wrap">
+            <div class="sd-hl" aria-hidden="true"></div>
+            <textarea data-seg="${i}" data-key="text" placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
           </div>
         </div>
       </div>
@@ -37587,6 +37587,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.705': {
+    title: 'İnceleme çalışma alanı: profesyonel düzen',
+    body:
+      'Deşifre artık tek ve tam genişlikte metin yüzeyidir; aktif bölümün düzenleyicisi dar liste sütunundan taşmaz. Oyuncu tek kartta toplandı: büyük oynat, okunur süre, etiketli takip düğmeleri, dinleme yardımcısı ve kanal seçimi. Dalga ve konuşmacı şeridi aynı zaman ekseninde. Bölüm satırları numara, zaman, rozet ve metin önizlemesiyle dizin gibi; aktif bölüm ayrı düzenleme kartı olur. Hız, filtre, klavye, ilerleme ve araçlar gruplandı; gereksiz başlık tekrarı kaldırıldı. Veri, ölçüm, onay ve üç çıktı (HTML/DOCX/UDF) değişmez.'
+  },
   '2.704': {
     title: 'Yardım ve erişilebilirlik cilası',
     body:

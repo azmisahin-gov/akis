@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.704.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.705.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.705 — İnceleme çalışma alanı: profesyonel düzen
+
+### KULLANICI NE GÖRECEK
+- **Deşifre artık tek ve tam genişlikte bir metin yüzeyi.** Aktif bölümün
+  düzenleyicisi 320 px'lik liste sütunundan taşıp sağdaki boş sütunun üzerine
+  biniyordu; bu düzen hatası giderildi. Metin, zaman ve karar alanları aynı
+  kartta, okunur genişlikte.
+- **Oyuncu tek kart:** büyük oynat düğmesi, belirgin süre, etiketli takip
+  düğmeleri (Otomatik geçiş / Canlı vurgu), dinleme yardımcısı ve kanal seçimi
+  aynı satırda. Dalga ve konuşmacı şeridi aynı zaman ekseninde.
+- **Bölüm satırları dizin gibi:** numara, zaman, konuşmacı/durum rozetleri ve
+  metin önizlemesi. Aktif bölüm ayrı bir düzenleme kartı olur; altındaki
+  bölümler kaydırmadan görünür.
+- **Araç çubuğu gruplandı:** Hız, Filtre, Klavye, ilerleme ve araçlar ayrı
+  kümelerde. Gizli ikon sayaçları yerine "Filtre" etiketi ve okunur düğmeler.
+- **Gereksiz başlık tekrarı kaldırıldı:** Sayfa başlığı üst çubukta kalır;
+  içeride "İNCELEME", "Deşifre" ve "Deşifre ve kontrol" başlıkları üst üste
+  yazılmaz. Kayıt başlığı, durum ve eylemler tek satırda.
+- **Dar ekranda korunur:** mobil mini oynatıcı, odak modu, Inspector çekmecesi
+  ve 44 px dokunma hedefleri değişmez. Yeni katman yalnız yerleşim/tipografi
+  getirir; veri, ölçüm ve üç çıktı (HTML/DOCX/UDF) aynı kalır.
+
+### TEKNİK
+- Yeni `assets/review-layer.css` yalnız `#view-audio` kapsamında çalışır ve
+  `reading-layer.css`ten sonra yüklenir. Diğer sayfaların görünümü değişmez.
+- CSS borcu kapısı yeni katmanı yükleme sırasına aldı; kanıtla temizlenen
+  39 ölü bildirim `app.css`ten çıkarıldı (kalan ölü bildirim 0).
+- `service-worker.js` çevrimdışı kabuğuna `review-layer.css` eklendi.
+- Test: 4468 birim + 612 şema; akış 247/247; UI denetimi 0 bulgu; CSS borcu 0.
 
 ## v2.704 — Yardım ve erişilebilirlik cilası
 

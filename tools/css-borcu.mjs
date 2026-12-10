@@ -36,7 +36,7 @@ const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const write = (p, s) => fs.writeFileSync(path.join(ROOT, p), s);
 
 // Yükleme sırası: sonraki dosya öncekini ezer (index.html ile aynı).
-export const LOAD_ORDER = ['assets/tokens.css', 'assets/app.css', 'assets/shell.css', 'assets/reading-layer.css'];
+export const LOAD_ORDER = ['assets/tokens.css', 'assets/app.css', 'assets/shell.css', 'assets/reading-layer.css', 'assets/review-layer.css'];
 
 
 function skipString(css, i) {
@@ -453,14 +453,14 @@ function main() {
   const appAfter = cleanCss(files['assets/app.css'], appDead);
   const appParsedAfter = parseCss(appAfter, 'assets/app.css');
   const appSeqBefore = sequence;
-  const appSeqAfter = [sequence[0], appParsedAfter.rules, sequence[2], sequence[3]];
+  const appSeqAfter = [sequence[0], appParsedAfter.rules, ...sequence.slice(2)];
   const appProof = prove(appSeqBefore, appSeqAfter);
 
   // 2) reading-layer temizliği + kanıt (temiz app ile birlikte).
   const layerDead = report.files['assets/reading-layer.css'].dead;
   const layerAfter = cleanCss(files['assets/reading-layer.css'], layerDead);
   const layerParsedAfter = parseCss(layerAfter, 'assets/reading-layer.css');
-  const layerSeqAfter = [sequence[0], appParsedAfter.rules, sequence[2], layerParsedAfter.rules];
+  const layerSeqAfter = [sequence[0], appParsedAfter.rules, sequence[2], layerParsedAfter.rules, ...sequence.slice(4)];
   const layerProof = prove(appSeqAfter, layerSeqAfter);
 
   const ok = appProof.ok && layerProof.ok;
@@ -474,7 +474,7 @@ function main() {
   write('assets/app.css', appAfter);
   write('assets/reading-layer.css', layerAfter);
   console.log(`\nYazıldı: app.css ${files['assets/app.css'].length} → ${appAfter.length} bayt · reading-layer.css ${files['assets/reading-layer.css'].length} → ${layerAfter.length} bayt`);
-  const finalSeq = [sequence[0], appParsedAfter.rules, sequence[2], layerParsedAfter.rules];
+  const finalSeq = [sequence[0], appParsedAfter.rules, sequence[2], layerParsedAfter.rules, ...sequence.slice(4)];
   const remaining =
     deadDeclarations(finalSeq.flat(), { onlyFile: 'assets/app.css' }).length +
     deadDeclarations(layerParsedAfter.rules).length;

@@ -580,7 +580,7 @@ html,body{height:100%;overflow:hidden}
 /* Deşifre alanı görünür kalsın: kart üst bilgisi sıkıştırıldı. */
 
 
-#view-audio .wave-canvas{height:40px}
+
 #view-audio .wave-wrap{margin-top:6px}
 #view-audio .audio-player{margin-top:6px;height:30px}
 #view-audio .transcript-editor{margin-top:8px;padding-top:8px}
@@ -804,14 +804,14 @@ body.ws-mode .statusbar{height:26px;font-size:12px}
    yapmayayım".
    ============================================================================ */
 /* Durum şeridi: TEK satır, ölü alan yok. */
-#view-audio .audio-card-top{display:flex;align-items:center;flex-wrap:nowrap}
+
 .head-state{font:600 12px 'Segoe UI';color:var(--ink-3);white-space:nowrap;padding:2px 7px;
   border-radius:10px;background:var(--surface-2);flex:none}
 .head-state.good{background:var(--green-soft);}
 .head-state.bad{background:#fdeeee;}
 .head-check{font:700 12px 'Segoe UI';color:var(--accent);white-space:nowrap;flex:none}
 .head-model{font:600 12px 'Segoe UI';color:#2c6b4f;white-space:nowrap;flex:none;margin-left:auto}
-#view-audio .audio-actions{margin-left:auto;flex:none}
+#view-audio .audio-actions{flex:none}
 #view-audio .head-model+.audio-actions{margin-left:6px}
 .synthetic-flag{font:700 12px 'Segoe UI';letter-spacing:.4px;
   padding:2px 6px;
@@ -836,10 +836,10 @@ body.ws-mode .statusbar{height:26px;font-size:12px}
    Kullanıcı: "segment listesi çok dar" ve "sayfa bir hareket etmese".
    ============================================================================ */
 /* Liste: 320px -> 40% (esnek). Uzun Türkçe cümleler okunabilsin. */
-#view-audio .seg-workspace{grid-template-columns:1fr;gap:10px}
+#view-audio .seg-workspace{grid-template-columns:1fr;}
 body.ws-mode #view-audio .seg-workspace{grid-template-columns:1fr}
 /* Satır: numara + zaman + metin + rozet. Zaman sütunu ms için genişledi. */
-#view-audio .seg-item{padding:7px 8px}
+
 #view-audio .seg-time{font:600 11px 'Consolas','Segoe UI',monospace;color:var(--ink-3);
   letter-spacing:-.2px}
 
@@ -930,7 +930,7 @@ body.ws-mode #workspaceBar .ws-list-btn{display:inline-flex}
   overflow-y:auto;overscroll-behavior:contain}
 /* Dinleme şeridi: üstte ince sabit. */
 #view-audio .listen-strip{flex:0 0 auto;
-  border-bottom:1px solid #eef2f6}
+  }
 
 #view-audio .listen-strip .audio-player{height:32px}
 
@@ -959,18 +959,18 @@ body.ws-mode #view-audio .listen-strip .audio-player{height:36px}
 #view-audio .compact-bar .group{flex:none}
 #view-audio .compact-bar .group>span{display:none}
 #view-audio .compact-bar .speed-tool{min-width:30px;padding:4px 6px;font-size:12px}
-#view-audio .tb-sep{width:1px;height:16px;background:#dde6ee;flex:none}
-#view-audio .tb-filters{display:flex;gap:4px;
+#view-audio .tb-sep{height:16px;flex:none}
+#view-audio .tb-filters{
   min-width:0;scrollbar-width:none}
 #view-audio .tb-filters::-webkit-scrollbar{display:none}
 #view-audio .tb-filters .filter-chip{padding:3px 8px;font-size:12px;white-space:nowrap;flex:none}
 #view-audio .tb-spacer{display:none}
-#view-audio .tb-progress{display:flex;align-items:center;gap:5px;flex:none}
-#view-audio .tb-progress .bar{width:52px;height:5px;background:var(--bg);border-radius:20px;
-  overflow:hidden}
-#view-audio .tb-progress .bar span{display:block;height:100%;background:#2c8062;
+#view-audio .tb-progress{flex:none}
+#view-audio .tb-progress .bar{width:52px;
+  }
+#view-audio .tb-progress .bar span{
   transition:width .25s ease}
-#view-audio .tb-progress small{font:700 12px 'Segoe UI';color:var(--green)}
+
 #view-audio .tb-more{flex:none}
 #view-audio .tb-more .seg-tool{padding:4px 7px;font-size:12px}
 
@@ -1064,27 +1064,27 @@ body.ws-mode #view-audio .zoom-wave{height:64px}
    ============================================================================ */
 /* 1) Ana kontrol şeridi: Çal + oynatıcı + Takip TEK satır, dalganın üstünde.
    Böylece en önemli kontrol en üstte; transcript-editor yukarı çıkar. */
-#view-audio .listen-strip{display:flex;flex-direction:column;gap:5px;
+#view-audio .listen-strip{flex-direction:column;
   padding-bottom:6px;margin-bottom:5px}
-#view-audio .listen-row{display:flex;align-items:center;gap:7px}
+
 .main-play{flex:none;border:0;border-radius:8px;background:var(--accent);color:var(--accent-ink);
   font:700 12px 'Segoe UI';padding:8px 16px;cursor:pointer;min-width:104px;
   box-shadow:0 3px 10px rgba(20,44,77,.25)}
 .main-play:hover{background:var(--accent);filter:brightness(1.08)}
 .main-play.on{background:var(--accent)}
 #view-audio .listen-row .audio-player{flex:1;min-width:0;height:34px}
-#view-audio .follow-btn{flex:none;padding:7px 10px;}
-#view-audio .follow-btn.on{background:var(--accent-soft);border-color:var(--accent);
-  color:var(--accent);font-weight:700}
+#view-audio .follow-btn{flex:none;}
+#view-audio .follow-btn.on{
+  font-weight:700}
 #view-audio .listen-strip .wave-canvas{height:44px}
 body.ws-mode #view-audio .listen-strip .wave-canvas{height:52px}
 
 /* 2) transcript-editor daha yukarı: kart başlık ve sekme boşlukları azaltıldı. */
-#view-audio .audio-card{padding:8px 10px}
-#view-audio .audio-card-top{gap:6px;padding-bottom:0}
-#view-audio .audio-file-icon{width:26px;height:26px;font-size:13px}
+
+#view-audio .audio-card-top{padding-bottom:0}
+
 #view-audio .audio-file-main b{font-size:12px}
-#view-audio .audio-file-main small{font-size:12px;margin-top:1px}
+#view-audio .audio-file-main small{margin-top:1px}
 #view-audio .audio-meta{padding-top:4px;margin-top:4px}
 #view-audio .card-tabs{margin:4px 0 6px}
 #view-audio .card-tab{padding:6px 11px;font-size:12px}

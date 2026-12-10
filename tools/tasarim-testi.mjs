@@ -616,7 +616,7 @@ console.log('\n[2z] Tema tam uygulama (v2.162)');
 // eylem accent. Durum rengi ham hex olamaz.
 console.log('\n[2aa] Durum renkleri tek anlam (v2.163)');
 {
-  const ac = read('assets/app.css');
+  const ac = read('assets/app.css') + '\n' + read('assets/review-layer.css');
   const rl = read('assets/reading-layer.css');
   const rules = [...(ac + '\n' + rl).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map((m) => ({ sel: m[1].replace(/\s+/g, ' ').trim(), body: m[2] }))
@@ -625,8 +625,8 @@ console.log('\n[2aa] Durum renkleri tek anlam (v2.163)');
   check('açık durumda altın zemin yok', goldBg.length === 0, goldBg.slice(0, 2).map((r) => r.sel).join(' | '));
   const hexBg = rules.filter((r) => /background[^;]*#[0-9a-fA-F]{3,6}/.test(r.body));
   check('açık durumda ham hex zemin yok', hexBg.length === 0, hexBg.slice(0, 2).map((r) => r.sel).join(' | '));
-  check('takip düğmesi açıkken accent-soft', /#view-audio \.follow-btn\.on\{[^}]*background:var\(--accent-soft\)/.test(ac));
-  check('dinle düğmesi çalarken yeşil', /#view-audio \.play-main\.on\{[^}]*background:var\(--green\)/.test(ac));
+  check('takip düğmesi açıkken accent-soft', /#view-audio \.follow-btn\.on\s*\{[^}]*background:\s*var\(--accent-soft\)/.test(ac));
+  check('dinle düğmesi çalarken yeşil', /#view-audio \.play-main\.on\s*\{[^}]*background:\s*var\(--green\)/.test(ac));
   check('seg-tool açıkken accent-soft', /\.seg-tool\.on[^{]*\{[^}]*background: var\(--accent-soft\)/.test(rl));
   check('birincil mini-button dolu accent', /\.mini-button\.primary \{[^}]*background: var\(--accent\)/.test(rl));
 }
@@ -829,10 +829,13 @@ console.log('\n[4] Stil yükleme sırası');
 const iTokens = html.indexOf('tokens.css');
 const iApp = html.indexOf('app.css');
 const iLayer = html.indexOf('reading-layer.css');
+const iReview = html.indexOf('review-layer.css');
 check('tokens.css bağlı', iTokens > -1);
 check('reading-layer.css bağlı', iLayer > -1);
 check('tokens.css app.css ten önce', iTokens > -1 && iApp > -1 && iTokens < iApp);
 check('okuma katmanı en sonda (yamaları ezer)', iLayer > iApp);
+check('review-layer.css bağlı', iReview > -1);
+check('inceleme katmanı okuma katmanından sonra', iReview > iLayer);
 
 // --- 4b. Simge (favicon) -------------------------------------------------
 // Denetim (v2.135): tarayıcı /favicon.ico istiyor, 404 dönüyordu. Simge

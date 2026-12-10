@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.704.**
+yazılır. **Güncel sürüm: v2.705.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.705 İnceleme çalışma alanı: profesyonel düzen** (2026-12-10):
+> Deşifre tek ve tam genişlikte metin yüzeyi; 320 px liste sütunundan taşan satır içi editör düzeltildi. Oyuncu tek kart (büyük oynat, okunur süre, etiketli takip, filtre/kanal), dalga + konuşmacı şeridi aynı eksende. Bölüm dizini + aktif bölüm kartı; hız/filtre/klavye/ilerleme/araçlar gruplandı; gereksiz başlık tekrarı kaldırıldı. Yeni `assets/review-layer.css` yalnız `#view-audio` kapsamında; veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 247/247, UI 0, CSS borcu 0.
 
 > **v2.704 Yardım + erişilebilirlik** (2026-12-10):
 > Yardımda Inspector/Esc/modlar/katmanlar; `aria-keyshortcuts` I/Esc/F/G; spek `role="img"`; `docs/ERISILEBILIRLIK.md` denetim kaydı ve gerçek cihaz listesi. Birim 4468, akış 247/247, UI 0, CSS 0.
