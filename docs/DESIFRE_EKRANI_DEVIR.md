@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.701 sonrası
+# Deşifre Ekranı Devir Notu — v2.702 sonrası
 
-> **Durum:** v2.701 canlıda. Deşifre ekranı **1. aşama** ve **2. aşama (2A+2B+2C)** tamamlandı.
-> **Sıradaki:** 3. aşama — **uzun transkript/sanallaştırma, klavye modları, mobil alt sayfa, erişilebilirlik**.
+> **Durum:** v2.702 canlıda. Deşifre ekranı **1. ve 2. aşama** ile **3A (klavye modları + 500 bölüm ölçümü)** tamamlandı.
+> **Sıradaki:** 3B — **mobil mini oynatıcı + erişilebilirlik cilası**.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.701** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.701** |
+| Sürüm | **v2.702** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.702** |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.701` |
-| Test | `bash tools/test.sh` → **4445 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **236/236** |
+| Güvenlik kopyası | `v2/2.702` |
+| Test | `bash tools/test.sh` → **4453 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **240/240** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.701.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.702.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -157,7 +157,14 @@ geçişte (canlı vurgu araç çubuğunu soluklaştırmaz). Akış 236/236, UI 0
   soluklaştırıyor ve aktif satır arka planını değiştiriyor. Küçük polish:
   `follow-on` yalnız `autoAdvance` için eklenmeli veya CSS ayrılmalı.
 
-### 3.4 3. aşama — Uzun transkript ve mobil
+### 3.4 3A — Klavye modları + ölçüm (TAMAMLANDI — v2.702)
+
+Klavye modları: Serbest (mevcut), Oku, Düzenle, Zaman, İncele. Oku karar ve
+bozma tuşlarını kapatır; Düzenle metne odaklanır; Zaman A/B/bölme/birleştirme;
+İncele 1–4 + Enter. 500 bölüm ölçümü `docs/PERFORMANS.md`: açılış 616 ms,
+tuş 0,0 ms, DOM 26 987; tam sanallaştırma gerekmedi. Akış 240/240, UI 0.
+
+### 3.4b 3. aşama — Uzun transkript ve mobil (kalan)
 - 400+ bölümde yalnız görünen/aktif satırı düzenleme veya sanallaştırma.
 - Klavye modları: Oku / Düzenle / Zaman / İncele.
 - Mobil: yapışkan mini oynatıcı + bottom sheet Inspector.
@@ -261,7 +268,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.702**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.703**.
 
 ## 7. Riskler ve tuzaklar
 

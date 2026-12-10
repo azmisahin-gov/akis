@@ -1,10 +1,16 @@
-# Özellikler (v2.701 — mevcut durum)
+# Özellikler (v2.702 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Klavye modları (v2.702)
+
+- **Serbest** (varsayılan, mevcut davranış), **Oku**, **Düzenle**, **Zaman**, **İncele**.
+- **Oku** karar/bozma tuşlarını kapatır; **Düzenle** metne odaklanır; **Zaman** A/B/bölme/birleştirme; **İncele** 1–4 + Enter.
+- Seçim oturumluktur; dosyaya yazılmaz.
 
 ## Aktif satırda kompakt zaman (v2.701)
 

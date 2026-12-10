@@ -12216,5 +12216,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('canlı vurgu araç çubuğunu soluklaştırmaz', !/body\.follow-on #view-audio \.transcript-toolbar\s*\{[^}]*opacity/.test(css), true);
   eq('kompakt zaman satırı esner', /\.sd-times\.sd-times-compact\s*\{[^}]*display:\s*flex/.test(css), true);
 }
+// [284] v2.702 — KLAVYE MODLARI: SERBEST · OKU · DÜZENLE · ZAMAN · İNCELE.
+{
+  console.log('\n[284] Klavye modları (v2.702)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('mod listesi tek kaynak', /const KB_MODES = \['free', 'read', 'edit', 'time', 'review'\]/.test(js), true);
+  eq('mod seçicisi var', /data-kb-mode/.test(js), true);
+  eq('varsayılan serbest', /let kbMode = 'free'/.test(js), true);
+  eq('Oku modu mutasyon tuşlarını kapatır', /if \(mode === 'read'\) return \['o', 'O', 's', 'S', 'm', 'M', '1', '2', '3', '4', 'Enter'\]/.test(js), true);
+  eq('Düzenle modu metne odaklanır', /function focusActiveTextarea/.test(js) && /kbMode === 'edit'/.test(js), true);
+  eq('Zaman modu yalnız zaman tuşları', /if \(mode === 'time'\) return \['o', 'O', '1', '2', '3', '4', 'Enter'\]/.test(js), true);
+  eq('İncele modu karar tuşları', /if \(mode === 'review'\) return \['o', 'O', 's', 'S', 'm', 'M'\]/.test(js), true);
+  eq('mod değişince kısa bilgi', /function setKbMode/.test(js), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

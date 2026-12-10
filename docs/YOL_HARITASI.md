@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.701.**
+yazılır. **Güncel sürüm: v2.702.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.702 Klavye modları** (2026-12-10):
+> Serbest/Oku/Düzenle/Zaman/İncele seçicisi; Oku karar ve bozma tuşlarını kapatır, Düzenle metne odaklanır. 500 bölüm ölçümü kayda geçti (616 ms açılış, 0,0 ms tuş, 26 987 DOM); tam sanallaştırma gerekmedi. Birim 4453, akış 240/240, UI 0, CSS 0.
 
 > **v2.701 Kompakt zaman + sade takip** (2026-12-10):
 > Başlangıç/Süre/Bitiş aktif satırda her zaman görünür; hassas sınır ve dalga/spek “Zaman / dalga” altında. Otomatik geçiş açıkken araç çubuğu soluklaşır; canlı vurgu tek başına soluklaştırmaz. Birim 4445, akış 236/236, UI 0, CSS 0.

@@ -425,6 +425,28 @@ async function run() {
     await click('.seg-item.is-active [data-tech-toggle]');
     await sleep(200);
 
+    // v2.702 — Klavye modları: Oku mutasyon tuşlarını kapatır; İncele karar
+    // tuşlarını açar; Düzenle metne odaklanır.
+    check('klavye modu varsayılan Serbest', await ev("document.querySelector('#audioDetail [data-kb-mode]')?.value === 'free'"));
+    await fill('#audioDetail [data-kb-mode]', 'read');
+    await ev("document.querySelector('.seg-item.is-active').focus()");
+    const revBeforeKey = await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value");
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49, key: '1', code: 'Digit1', text: '1' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49, key: '1', code: 'Digit1' });
+    await sleep(250);
+    check('Oku modunda karar tuşu çalışmaz', (await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value")) === revBeforeKey);
+    await fill('#audioDetail [data-kb-mode]', 'review');
+    await ev("document.querySelector('.seg-item.is-active').focus()");
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 50, nativeVirtualKeyCode: 50, key: '2', code: 'Digit2', text: '2' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 50, nativeVirtualKeyCode: 50, key: '2', code: 'Digit2' });
+    await sleep(300);
+    check('İncele modunda karar tuşu çalışır', (await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value")) === 'inaudible');
+    await fill('#audioDetail select[data-key="review"]', 'approved');
+    await sleep(200);
+    await fill('#audioDetail [data-kb-mode]', 'edit');
+    check('Düzenle modu metne odaklanır', await ev("document.activeElement?.tagName === 'TEXTAREA'"));
+    await fill('#audioDetail [data-kb-mode]', 'free');
+
     // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
     // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
     const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);

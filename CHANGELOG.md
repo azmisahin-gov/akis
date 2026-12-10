@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.701.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.702.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.702 — Klavye modları: Serbest · Oku · Düzenle · Zaman · İncele
+
+### KULLANICI NE GÖRECEK
+- **Klavye modu seçicisi** deşifre araç çubuğunda. Serbest mevcut davranıştır;
+  hiçbir kısayol kapanmaz.
+- **Oku:** yalnız gezinme ve dinleme. Bölme, birleştirme, üst üste ve 1–4
+  karar tuşları kapalı; okurken yanlışlıkla veri değişmez.
+- **Düzenle:** metin alanına odaklanır; harfler metne gider.
+- **Zaman:** A/B, bölme, birleştirme, hız ve 5 sn gezinme açık.
+- **İncele:** 1–4 karar ve Enter onay açık.
+- Seçim oturumluktur; dosyaya yazılmaz. Rapor ve onay verisi değişmez.
+- **400+ bölüm ölçümü kayda geçti:** 500 bölümde liste açılışı 616 ms, tuş
+  başına 0,0 ms, DOM 26 987 düğüm. Tam sanallaştırma gerekmedi.
+
+### TEKNİK
+- `KB_MODES`, `KB_MODE_LABELS`, `kbBlockedKeys`, `setKbMode`,
+  `focusActiveTextarea` tek kaynak; `handleSegKey` mod kapısıyla korunur.
+- `data-kb-mode` seçicisi `renderSegments` araç çubuğunda; değişiklik
+  oturumluk `kbMode` değişkenine yazılır.
+- Test: birim [284], akışta Oku/İncele/Düzenle davranışı. Birim 4453,
+  akış 240/240, UI 0, CSS 0.
 
 ## v2.701 — Aktif satırda kompakt zaman; sade takip
 

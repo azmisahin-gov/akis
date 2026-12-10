@@ -6610,3 +6610,17 @@ body.review-focus #view-audio .audio-inspector .card-tabs { display: flex; }
 #view-audio .sd-times-compact .sd-dur { padding: 0 4px; text-align: left; }
 body.auto-follow #view-audio .transcript-toolbar { opacity: .55; }
 body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+/* ============================================================================
+   v2.702 — KLAVYE MODU SEÇİCİSİ
+   Aynı tuşlar her işte etkin olmasın: Serbest (mevcut), Oku, Düzenle, Zaman,
+   İncele. Seçim oturumluktur; veriye yazılmaz.
+   ========================================================================== */
+.tb-kbmode {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--fs-2xs); color: var(--ink-3); white-space: nowrap;
+}
+.tb-kbmode select { font-size: var(--fs-2xs); min-height: 26px; max-width: 112px; }
+@media (max-width: 640px) {
+  .tb-kbmode select { font-size: var(--fs-input); min-height: 44px; }
+}

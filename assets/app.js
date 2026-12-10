@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.701';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.701';
-import { openInUdfEditor } from './udf-editor.js?v=2.701';
-import { HELP_HTML } from './help-content.js?v=2.701';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.701';
-import { COMMANDS, commandById } from './commands.js?v=2.701';
-import { createStorage } from './storage/index.js?v=2.701';
-import { createPlatform } from './platform/index.js?v=2.701';
-import { iconSvg } from './icons.js?v=2.701';
+} from './schema.js?v=2.702';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.702';
+import { openInUdfEditor } from './udf-editor.js?v=2.702';
+import { HELP_HTML } from './help-content.js?v=2.702';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.702';
+import { COMMANDS, commandById } from './commands.js?v=2.702';
+import { createStorage } from './storage/index.js?v=2.702';
+import { createPlatform } from './platform/index.js?v=2.702';
+import { iconSvg } from './icons.js?v=2.702';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.701';
+const APP_VERSION = '2.702';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8333,6 +8333,12 @@ document.addEventListener('change', (e) => {
   card?.querySelectorAll('[data-chan]').forEach((x) => x.classList.toggle('on', x.dataset.chan.endsWith('|' + sel.value)));
   showToast(CHANNEL_MODES.find(([k]) => k === sel.value)?.[1] || sel.value);
 });
+// v2.702 — Klavye modu seçicisi.
+document.addEventListener('change', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('[data-kb-mode]') : null;
+  if (!sel) return;
+  setKbMode(sel.value, activeMaterial());
+});
 // v2.586 — spektrogram kanalı değişince önbelleği at ve yeniden çiz.
 document.addEventListener('change', (e) => {
   const sel = e.target && e.target.closest ? e.target.closest('[data-strip-spec-channel]') : null;
@@ -13386,6 +13392,7 @@ function renderSegments(m, card) {
       <div class="group"><span>Hız</span>${PLAYBACK_SPEEDS.map((sp) => `<button class="seg-tool speed-tool ${(m.playbackRate || 1) === sp ? 'on' : ''}" data-seg-speed="${sp}">${sp}×</button>`).join('')}</div>
       <div class="tb-sep"></div>
       <div class="tb-filters">${chips}</div>
+      <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
       <div class="tb-spacer"></div>
       <div class="tb-progress" title="${reviewed}/${segs.length} denetlendi"><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button>${coverageButtonHtml(m)}${quickBulkBtn(counts, isSecondEyesEditor())}</div>
@@ -13397,7 +13404,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>B</kbd> böl · <kbd>M</kbd> birleştir · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>B</kbd> böl · <kbd>M</kbd> birleştir · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -14149,6 +14156,46 @@ function toggleOverlapHotkey(m, card) {
   );
   return true;
 }
+// v2.702 — KLAVYE MODLARI: aynı tuşlar her işte etkin olmasın. "Serbest"
+// mevcut davranıştır (geriye dönük uyum); diğer modlar yalnız ilgili tuşları
+// açar. Böylece 400+ bölümlü dosyada okurken yanlışlıkla bölme/onay olmaz.
+const KB_MODES = ['free', 'read', 'edit', 'time', 'review'];
+const KB_MODE_LABELS = { free: 'Serbest', read: 'Oku', edit: 'Düzenle', time: 'Zaman', review: 'İncele' };
+const KB_MODE_HINTS = {
+  free: 'Tüm kısayollar açık.',
+  read: 'Yalnız gezinme ve dinleme; karar/bozma tuşları kapalı.',
+  edit: 'Yazma odaklı; metin alanındasınız.',
+  time: 'A/B, bölme, birleştirme ve 5 sn gezinme açık.',
+  review: '1–4 karar ve Enter onay açık.'
+};
+let kbMode = 'free';
+function focusActiveTextarea(m) {
+  if (!m) return false;
+  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const ta = document.querySelector(
+    `#segments-${CSS.escape(m.id)} .seg-item[data-seg-item="${idx}"] textarea[data-key="text"]`
+  );
+  if (!ta) return false;
+  ta.focus({ preventScroll: true });
+  return true;
+}
+function setKbMode(mode, m) {
+  const next = KB_MODES.includes(mode) ? mode : 'free';
+  kbMode = next;
+  const card = m ? inspectorCard(m) : null;
+  card?.querySelectorAll('[data-kb-mode]').forEach((sel) => {
+    sel.value = next;
+  });
+  if (next === 'edit') focusActiveTextarea(m);
+  showToast(`Klavye modu: ${KB_MODE_LABELS[next]}. ${KB_MODE_HINTS[next]}`);
+}
+// Moda göre kapalı tuşlar. Boş liste = kısıt yok. `edit` ayrı ele alınır.
+function kbBlockedKeys(mode) {
+  if (mode === 'read') return ['o', 'O', 's', 'S', 'm', 'M', '1', '2', '3', '4', 'Enter'];
+  if (mode === 'time') return ['o', 'O', '1', '2', '3', '4', 'Enter'];
+  if (mode === 'review') return ['o', 'O', 's', 'S', 'm', 'M'];
+  return [];
+}
 function handleSegKey(e, card, m) {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
@@ -14159,6 +14206,19 @@ function handleSegKey(e, card, m) {
     e.preventDefault();
     undoLast();
     return true;
+  }
+  // v2.702 — KLAVYE MODU KAPISI. "Serbest" hiçbir şeyi kısıtlamaz.
+  // Düzenle: metin dışındayken tuşlar metne götürür; bozma/karar çalışmaz.
+  if (kbMode === 'edit' && !typing) {
+    if (e.key !== 'Escape' && e.key !== 'Tab') {
+      e.preventDefault();
+      focusActiveTextarea(m);
+      return true;
+    }
+  }
+  if (kbMode !== 'free' && !typing) {
+    if (e.altKey) return false;
+    if (kbBlockedKeys(kbMode).includes(e.key)) return false;
   }
   // Alt+1…9 — aktif bölüme o sıradaki konuşmacıyı ata (v2.263). Karar
   // tuşlarından (1…5) AYRIDIR: Alt basılıyken metin alanında da çalışmaz.
@@ -37508,6 +37568,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.702': {
+    title: 'Klavye modları: Serbest · Oku · Düzenle · Zaman · İncele',
+    body:
+      'Deşifre araç çubuğuna Klavye modu seçicisi eklendi. Serbest mevcut davranıştır. Oku yalnız gezinme ve dinlemeyi açar; karar ve bozma tuşları kapalıdır. Düzenle metin alanına odaklanır. Zaman A/B, bölme, birleştirme ve 5 sn gezinmeyi açar. İncele 1–4 karar ve Enter onayı açar. 400+ bölümlü dosyada okurken yanlışlıkla bölme/onay olmaz. Seçim oturumluktur; dosyaya yazılmaz.'
+  },
   '2.701': {
     title: 'Aktif satırda kompakt zaman; sade takip',
     body:

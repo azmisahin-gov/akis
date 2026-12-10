@@ -1,6 +1,6 @@
-# Yeni Oturum Talimatı — v2.701
+# Yeni Oturum Talimatı — v2.702
 
-> **Durum (v2.701):** Deşifre ekranı 1. aşama ve **2. aşama (2A Inspector, 2B tek zaman ekseni, 2C kompakt zaman + auto-follow)** tamamlandı. Sıradaki: **3. aşama — uzun transkript, klavye modları, mobil alt sayfa, erişilebilirlik**; ayrıntı [`DESIFRE_EKRANI_DEVIR.md`](DESIFRE_EKRANI_DEVIR.md).
+> **Durum (v2.702):** Deşifre 1. ve 2. aşama ile **3A klavye modları + 500 bölüm ölçümü** tamamlandı. Sıradaki: **3B mobil mini oynatıcı + erişilebilirlik cilası**; ayrıntı [`DESIFRE_EKRANI_DEVIR.md`](DESIFRE_EKRANI_DEVIR.md).
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
 > **Durum (2026-12-10):** v2.517–v2.698 tamamlandı. **v2.698 deşifre ekranı tek metin yüzeyi.** **v2.697 fizikî dosya kapatma + tarih + iki USB + mükerrer bildirimi.** **v2.684 görsel belge kopyası + UDF yerleşimi.** **v2.673 kapak/künye ortak alanlar + hizalama; mükerrer tablo sadeleşmesi.** Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) üst yazıda da yakınlaştırma (v2.625) gerçek yakınlaştırma (v2.626) üst yazının sahaya yayılması (v2.627) iskelet listesinin kaydırılması (v2.628) mükerrer kayıt bütünlüğü (v2.629) mükerrerlerin inceleme dışı sayılması (v2.630) kontrolden tamamen çıkarılması (v2.631) GÖZLEM kapalı notunun kaldırılması (v2.632) sınırlılık metinlerinin sadeleştirilmesi (v2.633) 56.12 kapsam tekrarının kaldırılması (v2.634) tam adın tek yere indirilmesi (v2.635) eski dosya parça göçü (v2.636) ve kapsam paragrafının kodu tekrarlamaması (v2.637) eklendi. Sıradaki **aday**: **okuma metni + konuşmacı etiketleme** (v2.692); ayrıntı [`OKUMA_METNI_DEVIR.md`](OKUMA_METNI_DEVIR.md). Gerçek cihaz doğrulaması ayrı ve sonraki adaydır.
@@ -31,12 +31,13 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **4445 birim + 612 şema** yeşil; akış **236/236**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.701**.
+Beklenen: **4453 birim + 612 şema** yeşil; akış **240/240**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.702**.
 
 ## 3. Sıradaki iş (onaya tabi)
 
 > Güncel kalan işler listesi: [`KALAN_ISLER.md`](KALAN_ISLER.md).
 
+- **Klavye modları (v2.702):** Serbest/Oku/Düzenle/Zaman/İncele; Oku karar ve bozma tuşlarını kapatır; 500 bölüm ölçümü kayda geçti.
 - **Kompakt zaman (v2.701):** Başlangıç/Süre/Bitiş aktif satırda; hassas sınır “Zaman / dalga” altında; auto-follow yalnız otomatik geçişte.
 - **Tek zaman ekseni (v2.700):** Dalga/Spek/Konuşmacı katmanları aynı eksende; spek varsayılan kapalı; Ölçümler’de tekrar yok; dalga masaüstünde görünür.
 - **Inspector çekmecesi (v2.699):** Konuşmacılar/Ölçümler/Görsel bağlam/Kayıt bilgileri sağdan biner; varsayılan kapalı; I/Esc/Tab; metin daralmaz; mobil alt sayfa.
@@ -188,7 +189,7 @@ Beklenen: **4445 birim + 612 şema** yeşil; akış **236/236**; `akis-denetimi 
 
 ```bash
 bash tools/test.sh                       # yeşil
-node tools/akis-akis-testi.mjs           # 236/236
+node tools/akis-akis-testi.mjs           # 240/240
 node tools/akis-denetimi.mjs --kati      # 0 bulgu
 node tools/ui-denetim.mjs --kati         # 96 hücre 0
 node tools/ui-denetim.mjs --ekran        # ekran görüntüleri

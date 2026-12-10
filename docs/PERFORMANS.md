@@ -79,3 +79,22 @@ belgenin kurulumunda geçtiğini gösterir. Bu bir kerelik görünüm geçişidi
 tuş başına akıcılığı etkilemez. Daha ileri iyileştirme, sayfa kılavuzlarını
 çizimden sonraki boşta zamana taşımayı ve rapor bloklarını parçalı çizmeyi
 gerektirir; bu turun kapsamı dışındadır.
+
+## 400+ bölüm ölçümü (v2.702)
+
+Deşifre 3. aşaması “önce ölç” kuralı gereği 500 bölümlü kurgusal dosyada
+yeniden ölçüldü (1440×900, gerçek Chromium):
+
+| Ölçüm | Sonuç |
+|---|---:|
+| İnceleme listesi açılışı | 616 ms |
+| Deşifre tuş başına medyan / p95 | 0,00 / 0,20 ms |
+| Kaydırma 200 olay toplam | 0,90 ms |
+| Kaydırma toplam + kare | 82,30 ms |
+| Rapor ilk / ikinci çizim | 756 / 676 ms |
+| DOM düğümü | 26 987 |
+
+**Karar:** Açılış 616 ms tek seferliktir; tuş ve kaydırma bütçesi uygundur.
+Tam sanallaştırma **gerekmedi**. Uzun listede yanlış tuş riski klavye modlarıyla
+(v2.702) azaltıldı. Sayılar makineye bağlıdır; karşılaştırma için
+`node tools/performans-testi.mjs --karsilastir` kullanılır.
