@@ -54,22 +54,28 @@
           <input type="search" placeholder="Kayıt ara…" aria-label="Kayıt ara">
         </div>
         <div class="record-list">
-          <button class="record-card is-on" type="button">
-            <span class="record-top"><span class="record-no">1</span><b>KAYIT-01</b></span>
+          <button class="record-card is-on" data-record="1" type="button">
+            <span class="record-top"><span class="record-no">1</span><b>KAYIT-01</b><span class="kind-badge">SES</span></span>
             <span class="record-sub">ses_01_kira_gorusmesi.wav</span>
             <span class="record-meta"><span>00:47</span><span class="state ok">Kontrol sürüyor</span><span class="pct">%71</span></span>
             <span class="record-bar"><i style="width:71%"></i></span>
           </button>
-          <button class="record-card" type="button">
-            <span class="record-top"><span class="record-no">2</span><b>KAYIT-02</b></span>
+          <button class="record-card" data-record="2" type="button">
+            <span class="record-top"><span class="record-no">2</span><b>KAYIT-02</b><span class="kind-badge">SES</span></span>
             <span class="record-sub">ses_02_teslim_kaydi.wav</span>
             <span class="record-meta"><span>00:38</span><span class="state done">Kontrol tamam</span><span class="pct">%100</span></span>
             <span class="record-bar"><i style="width:100%"></i></span>
           </button>
-          <button class="record-card" type="button">
-            <span class="record-top"><span class="record-no">3</span><b>KAYIT-03</b></span>
+          <button class="record-card" data-record="3" type="button">
+            <span class="record-top"><span class="record-no">3</span><b>KAYIT-03</b><span class="kind-badge">SES</span></span>
             <span class="record-sub">ses_03_odeme_mesaji.wav</span>
             <span class="record-meta"><span>00:36</span><span class="state">İnceleme bekliyor</span><span class="pct">%0</span></span>
+            <span class="record-bar"><i style="width:0%"></i></span>
+          </button>
+          <button class="record-card" data-record="4" type="button">
+            <span class="record-top"><span class="record-no">4</span><b>KAYIT-04</b><span class="kind-badge video">VİDEO</span></span>
+            <span class="record-sub">ses_04_kavsak_gorusmesi.mp4</span>
+            <span class="record-meta"><span>00:47</span><span class="state warn">Video · ses incelemesi</span><span class="pct">%0</span></span>
             <span class="record-bar"><i style="width:0%"></i></span>
           </button>
         </div>
@@ -83,21 +89,21 @@
       <section class="center" aria-label="Deşifre çalışma alanı">
         <div class="record-head">
           <div class="record-title">
-            <span class="file-icon">♫</span>
+            <span class="file-icon" id="fileIcon">♫</span>
             <div>
-              <h1>KAYIT-01 <span class="synthetic">Kurgusal sentetik kayıt</span></h1>
-              <p>audio/wav · 2.01 MB · 00:47 · Kaynak: USB flaş bellek</p>
+              <h1><span id="recordTitle">KAYIT-01</span> <span class="synthetic" id="recordBadge">Kurgusal sentetik kayıt</span></h1>
+              <p id="recordMeta">audio/wav · 2.01 MB · 00:47 · Kaynak: USB flaş bellek</p>
             </div>
           </div>
           <div class="record-actions">
-            <span class="state ok">Kontrol sürüyor</span>
-            <span class="counter">5/7</span>
+            <span class="state ok" id="recordState">Kontrol sürüyor</span>
+            <span class="counter" id="recordCounter">5/7</span>
             <button class="btn btn-primary" type="button">Yeniden çözümle</button>
             <button class="btn btn-light" type="button">＋ Bölüm</button>
           </div>
         </div>
 
-        <div class="player-card">
+        <div class="player-card" id="playerCard">
           <div class="player-row">
             <button id="playBtn" class="play-btn" type="button" aria-label="Oynat / duraklat">
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
@@ -122,10 +128,26 @@
             </div>
           </div>
 
-          <div class="timeline-wrap">
-            <canvas id="wave" width="1200" height="96" aria-label="Ses dalga formu"></canvas>
-            <canvas id="lanes" width="1200" height="48" aria-label="Konuşmacı şeritleri"></canvas>
-            <div class="ruler" id="ruler" aria-hidden="true"></div>
+          <div class="player-body" id="playerBody">
+            <div class="video-stage" id="videoStage" hidden>
+              <div class="video-frame" aria-label="Video önizleme">
+                <span class="video-tag">VİDEO ÖNİZLEME</span>
+                <span class="video-time" id="videoTime">00:07</span>
+                <span class="video-play">▶</span>
+                <span class="video-source">Kavşak kamerası · kare 000148</span>
+              </div>
+              <div class="video-bar">
+                <button class="btn btn-light" id="captureFrame" type="button">Kare al</button>
+                <span>Kare, geçerli ana bağlanır; SHA-256 ile saklanır.</span>
+              </div>
+              <p class="video-note">Video dosyasında <b>yalnız ses</b> çözümlenir. Görüntü içeriği incelenmez; kare yalnız bağlam ve delil kaydı içindir.</p>
+            </div>
+
+            <div class="timeline-wrap">
+              <canvas id="wave" width="1200" height="96" aria-label="Ses dalga formu"></canvas>
+              <canvas id="lanes" width="1200" height="48" aria-label="Konuşmacı şeritleri"></canvas>
+              <div class="ruler" id="ruler" aria-hidden="true"></div>
+            </div>
           </div>
 
           <div class="player-foot">
@@ -220,6 +242,12 @@
               <button class="tag" type="button">[kesik]</button>
               <button class="tag" type="button">[rakam belirsiz]</button>
             </div>
+          </section>
+
+          <section class="field-block" id="visualBlock">
+            <label class="field-label">Görsel bağlam</label>
+            <p class="hint" id="visualHint">Bu kayıt ses dosyasıdır; video karesi alınamaz. Görsel bağlam yalnız video kayıtlarında kullanılır.</p>
+            <div class="frame-list" id="frameList"></div>
           </section>
 
           <section class="field-block">

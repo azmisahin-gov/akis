@@ -22,7 +22,32 @@ const segments = [
   { id: 7, start: 37.5, end: 47.0, speaker: 'S1', status: 'approved', text: 'Faturayı ve hangi kalem için kesildiğini görmek istiyorum. Kalan tutarın da hesabıma iade edilmesini bekliyorum.' },
 ];
 
+const RECORDS = {
+  1: {
+    title: 'KAYIT-01', kind: 'audio', icon: '♫',
+    meta: 'audio/wav · 2.01 MB · 00:47 · Kaynak: USB flaş bellek',
+    state: 'Kontrol sürüyor', stateCls: 'ok', counter: '5/7', badge: 'Kurgusal sentetik kayıt',
+  },
+  2: {
+    title: 'KAYIT-02', kind: 'audio', icon: '♫',
+    meta: 'audio/wav · 1.64 MB · 00:38 · Kaynak: USB flaş bellek',
+    state: 'Kontrol tamam', stateCls: 'done', counter: '7/7', badge: 'Kurgusal sentetik kayıt',
+  },
+  3: {
+    title: 'KAYIT-03', kind: 'audio', icon: '♫',
+    meta: 'audio/wav · 1.55 MB · 00:36 · Kaynak: USB flaş bellek',
+    state: 'İnceleme bekliyor', stateCls: '', counter: '0/7', badge: 'Kurgusal sentetik kayıt',
+  },
+  4: {
+    title: 'KAYIT-04', kind: 'video', icon: '▣',
+    meta: 'video/mp4 · 18.4 MB · 00:47 · Kaynak: USB flaş bellek',
+    state: 'Video · ses incelemesi', stateCls: 'warn', counter: '3/7', badge: 'Video dosyası',
+  },
+};
+const framesByRecord = { 1: [], 2: [], 3: [], 4: [] };
+
 const state = {
+  record: 1,
   selectedId: 2,
   filter: 'all',
   search: '',
@@ -110,6 +135,55 @@ function renderInspector() {
   $('#charCount').textContent = `${s.text.length} karakter`;
   $$('#statusGrid .status-btn').forEach((b) => b.classList.toggle('on', b.dataset.status === s.status));
   $$('#speakerPick .speaker-btn').forEach((b) => b.classList.toggle('on', b.dataset.speaker === s.speaker));
+}
+function currentRecord() {
+  return RECORDS[state.record] || RECORDS[1];
+}
+function renderRecord() {
+  const r = currentRecord();
+  $('#recordTitle').textContent = r.title;
+  $('#recordMeta').textContent = r.meta;
+  const st = $('#recordState');
+  st.textContent = r.state;
+  st.className = `state ${r.stateCls}`;
+  $('#recordCounter').textContent = r.counter;
+  $('#recordBadge').textContent = r.badge;
+  $('#fileIcon').textContent = r.icon;
+  const isVideo = r.kind === 'video';
+  $('#playerCard').classList.toggle('video-mode', isVideo);
+  $('#videoStage').hidden = !isVideo;
+  $$('.record-card').forEach((c) => c.classList.toggle('is-on', Number(c.dataset.record) === state.record));
+  $('#visualHint').textContent = isVideo
+    ? 'Video karesi alınabilir. Görüntü içeriği incelenmez; kare yalnız bağlam ve delil kaydı içindir.'
+    : 'Bu kayıt ses dosyasıdır; video karesi alınamaz. Görsel bağlam yalnız video kayıtlarında kullanılır.';
+  renderFrames();
+  requestAnimationFrame(() => { drawWave(); drawLanes(); });
+}
+function renderFrames() {
+  const host = $('#frameList');
+  const r = currentRecord();
+  if (r.kind !== 'video') { host.innerHTML = ''; return; }
+  const frames = framesByRecord[state.record] || [];
+  if (!frames.length) {
+    host.innerHTML = '<p class="hint">Henüz kare alınmadı. Kaydı istediğiniz ana getirin ve “Kare al”a basın.</p>';
+    return;
+  }
+  host.innerHTML = frames
+    .map((f, i) => `<div class="frame-card">
+      <span class="frame-thumb" aria-hidden="true"></span>
+      <span class="frame-meta"><b>${esc(f.time)}</b><small>Kare ${i + 1} · SHA-256 hesaplandı</small></span>
+      <label><input type="checkbox" data-frame="${i}" ${f.include ? 'checked' : ''}> Rapora ekle</label>
+    </div>`)
+    .join('');
+  $$('#frameList input[data-frame]').forEach((cb) => cb.addEventListener('change', (e) => {
+    framesByRecord[state.record][Number(e.target.dataset.frame)].include = e.target.checked;
+  }));
+}
+function selectRecord(id) {
+  state.record = id;
+  state.position = 0;
+  renderRecord();
+  updatePlayhead();
 }
 function timecode(sec) {
   const ms = Math.round(sec * 1000);
@@ -236,6 +310,8 @@ function updatePlayhead() {
   drawWave();
   const s = segments.find((x) => state.position >= x.start && state.position < x.end) || segments[segments.length - 1];
   $('#curTime').textContent = fmt(state.position);
+  const vt = $('#videoTime');
+  if (vt) vt.textContent = fmt(state.position);
   if (s) {
     $('#liveSpk').textContent = s.speaker;
     $('#liveText').textContent = `${SPEAKERS[s.speaker]?.name || 'Konuşmacı'} konuşuyor`;
@@ -307,7 +383,15 @@ function init() {
   drawLanes();
   renderSegments();
   renderInspector();
+  renderRecord();
   updateCounts();
+
+  $$('.record-card').forEach((c) => c.addEventListener('click', () => selectRecord(Number(c.dataset.record))));
+  $('#captureFrame').addEventListener('click', () => {
+    if (currentRecord().kind !== 'video') return;
+    framesByRecord[state.record].push({ time: fmt(state.position), include: true });
+    renderFrames();
+  });
 
   $('#playBtn').addEventListener('click', togglePlay);
   $('#speedSel').addEventListener('change', (e) => {
