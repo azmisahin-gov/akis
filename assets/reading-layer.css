@@ -6550,3 +6550,74 @@ body.review-focus #view-audio .seg-item:not(.is-active) { display: none; }
 @media (max-width: 560px) {
   #view-audio .seg-detail .sd-editor-tools { margin-left: 0; width: 100%; }
 }
+
+/* ============================================================================
+   v2.699 — INSPECTOR ÇEKMECESİ: PANELLER SAĞDAN BİNER, TRANSKRİPT DARALMAZ
+   Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri artık kalıcı üst
+   sekme değil; isteğe bağlı çekmece. Varsayılan kapalı. Açıkken Tab çekmecede
+   döner, Esc kapatır; metin yüzeyinin genişliği değişmez.
+   ========================================================================== */
+.work-toolbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; padding: 2px 0 6px; flex: 0 0 auto;
+}
+.work-toolbar-title {
+  font: 700 var(--fs-2xs) Manrope; letter-spacing: 1.1px;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.inspector-open-btn { display: inline-flex; align-items: center; gap: 6px; }
+.inspector-open-btn .icon { width: 14px; height: 14px; }
+.inspector-backdrop {
+  position: fixed; inset: 0; z-index: 99;
+  background: rgba(16, 35, 58, 0.28);
+}
+.inspector-backdrop[hidden] { display: none; }
+.audio-inspector {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 100;
+  width: min(460px, 92vw);
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--surface); color: var(--ink);
+  border-left: 1px solid var(--line);
+  box-shadow: -18px 0 48px rgba(16, 35, 58, 0.18);
+  padding: 0;
+}
+.audio-inspector[hidden] { display: none; }
+.inspector-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 12px 14px; border-bottom: 1px solid var(--line); flex: 0 0 auto;
+}
+.inspector-head b { font: 700 var(--fs-sm) Manrope; }
+.inspector-note { color: var(--ink-3); font-size: var(--fs-2xs); margin-right: auto; }
+.inspector-close { flex: none; }
+#view-audio .audio-inspector .inspector-tabs {
+  display: flex; flex-wrap: wrap; gap: 0;
+  margin: 0; padding: 6px 10px 0; border-bottom: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+#view-audio .audio-inspector .inspector-tabs .card-tab { padding: 8px 7px; }
+.audio-inspector .inspector-close {
+  background: var(--surface-2); border-color: var(--line); color: var(--ink-2);
+}
+#view-audio .audio-inspector .inspector-body {
+  flex: 1 1 auto; min-height: 0; overflow-y: auto;
+  overscroll-behavior: contain; padding: 12px 14px 20px;
+}
+#view-audio .audio-inspector .card-pane { display: none; }
+#view-audio .audio-inspector .card-pane.on {
+  display: block; flex: 0 0 auto; min-height: 0;
+  max-height: none; overflow: visible;
+}
+#view-audio .audio-inspector :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* Odak modu yalnız metni kısıtlar; Inspector kendi içinde kullanılabilir kalır. */
+body.review-focus #view-audio .audio-inspector .card-tabs { display: flex; }
+/* Dar ekran: çekmece alt sayfa olur; tam genişlik, yukarıdan sınırlı yükseklik. */
+@media (max-width: 760px) {
+  .audio-inspector {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: auto; height: 84vh; max-height: 84vh;
+    border-left: 0; border-top: 1px solid var(--line);
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -18px 48px rgba(16, 35, 58, 0.22);
+  }
+  .inspector-head { padding-top: 10px; }
+}

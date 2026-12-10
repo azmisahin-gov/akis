@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.698.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.699.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.699 — Inspector çekmecesi: metin tam genişlikte
+
+### KULLANICI NE GÖRECEK
+- **Deşifre üstündeki dört sekme kalktı.** Konuşmacılar, Ölçümler, Görsel
+  bağlam ve Kayıt bilgileri artık sağdan açılan **Inspector** çekmecesinde.
+- **Metin yüzeyi daralmıyor.** Çekmece açılırken deşifre listesi aynı genişlikte
+  kalır; çekmece sağın üzerine biner.
+- **Varsayılan kapalı.** “Inspector” düğmesi veya **I** tuşu açar; **Esc**
+  kapatır; Tab çekmece içinde döner; kapatınca odak düğmeye döner.
+- **Dar ekranda alt sayfa** olur; yatay taşma yok.
+- **Son sekme hatırlanır.** Çekmece kapatılıp açıldığında son kullanılan panel
+  gelir. Rapor, kanıt, deşifre metni ve onay verisi değişmez.
+
+### TEKNİK
+- `materialCardHtml` üst sekme çubuğu yerine `work-toolbar` + `audio-inspector`
+  çekmecesi üretir; dört `card-pane` çekmece içinde kalır.
+- `setInspectorOpen`, `closeInspector`, `applyCardTab` ve
+  `trapInspectorFocus` tek davranış kaynağıdır; `uiTab` son paneli taşır.
+- `goToSegment` çekmeceyi kapatıp metne döner; çekmece durumu yeniden çizimde
+  korunur.
+- CSS: sağ overlay (z-index 100), arka plan katmanı, 760 px altında alt sayfa;
+  odak modunda çekmece kullanılabilir kalır.
+- Test: birim [281], akışta aç/kapat, genişlik korunumu, Tab tuzağı, I/Esc ve
+  360 px alt sayfa ölçümü. Birim 4423, akış 223/223, UI denetimi 0 bulgu.
 
 ## v2.698 — Deşifre ekranı 1. aşama: tek metin yüzeyi
 

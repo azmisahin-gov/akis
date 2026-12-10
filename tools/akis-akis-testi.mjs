@@ -343,6 +343,46 @@ async function run() {
     const nudgeBack = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
     check('hassas + eski değere döndürür', nudgeBack === nudgeBefore, `${nudgeAfter} → ${nudgeBack}`);
 
+    // v2.699 — Inspector çekmecesi: varsayılan kapalı, transkript daralmaz,
+    // dört panel sağdan biner; I açar, Esc kapatır, Tab çekmecede kalır.
+    const transcriptWidth = () =>
+      ev("document.querySelector('#audioDetail .card-pane[data-pane=\"transcript\"]').getBoundingClientRect().width");
+    check('Inspector varsayılan kapalı', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
+    const twBefore = await transcriptWidth();
+    await click('#audioDetail [data-inspector-toggle]');
+    await waitFor("!!document.querySelector('#audioDetail .audio-inspector:not([hidden])')", 4000, 'Inspector açılsın');
+    check('Inspector açılır', true);
+    const twAfter = await transcriptWidth();
+    check('transkript genişliği korunur', Math.abs(twAfter - twBefore) <= 1, `${twBefore} → ${twAfter}`);
+    await shot('04c-inspector');
+    check(
+      'Inspector dört panel taşır',
+      (await ev("document.querySelectorAll('#audioDetail .audio-inspector [data-card-tab]').length")) === 4
+    );
+    check('açılınca odak çekmecede', await ev("!!document.activeElement.closest('.audio-inspector')"));
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, key: 'Tab', code: 'Tab' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 9, nativeVirtualKeyCode: 9, key: 'Tab', code: 'Tab' });
+    await sleep(120);
+    check('Tab çekmecede kalır', await ev("!!document.activeElement.closest('.audio-inspector')"));
+    await click('#audioDetail .audio-inspector [data-card-tab$="|visual"]');
+    check(
+      'Görsel bağlam paneli çekmecede açılır',
+      await ev("!!document.querySelector('#audioDetail .audio-inspector .card-pane[data-pane=\"visual\"].on')")
+    );
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await sleep(250);
+    check('Esc çekmeceyi kapatır', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
+    check('odak Inspector düğmesine döner', await ev("document.activeElement?.dataset?.inspectorToggle !== undefined"));
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 73, nativeVirtualKeyCode: 73, key: 'i', code: 'KeyI', text: 'i' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 73, nativeVirtualKeyCode: 73, key: 'i', code: 'KeyI' });
+    await sleep(250);
+    check('I kısayolu Inspector açar', await ev("!!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await sleep(200);
+    check('Inspector sonra kapalı', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
+
     // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
     // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
     const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);
@@ -691,6 +731,23 @@ async function run() {
     check('360 px: kâğıt sahaya sığar', fitNarrow.pw <= fitNarrow.sw + 1, JSON.stringify(fitNarrow));
     check('360 px: kâğıt içi yatay taşma yok', fitNarrow.ps <= fitNarrow.pc + 2, JSON.stringify(fitNarrow));
     await shot('06b-rapor-360');
+    // v2.699 — Dar ekranda Inspector alt sayfa olur; yatay taşma olmaz.
+    await click('[data-view="review"]');
+    await waitFor("document.body.dataset.view==='review'", 6000, 'İnceleme görünümü');
+    await click('#audioDetail [data-inspector-toggle]');
+    await waitFor("!!document.querySelector('#audioDetail .audio-inspector:not([hidden])')", 4000, 'mobil Inspector');
+    const mobInsp = await ev("(()=>{const d=document.querySelector('#audioDetail .audio-inspector');const r=d.getBoundingClientRect();return {left:Math.round(r.left),right:Math.round(r.right),bottom:Math.round(r.bottom),w:Math.round(r.width),h:Math.round(r.height),iw:innerWidth,ih:innerHeight,sw:d.scrollWidth,cw:d.clientWidth};})()");
+    check(
+      '360 px: Inspector alt sayfa',
+      Math.abs(mobInsp.left) <= 1 && Math.abs(mobInsp.right - mobInsp.iw) <= 1 && Math.abs(mobInsp.bottom - mobInsp.ih) <= 1,
+      JSON.stringify(mobInsp)
+    );
+    check('360 px: Inspector yatay taşmaz', mobInsp.sw <= mobInsp.cw + 2, JSON.stringify(mobInsp));
+    await shot('06c-inspector-360');
+    await send('Input.dispatchKeyEvent', { type: 'rawKeyDown', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
+    await sleep(200);
+    check('360 px: Inspector kapanır', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
 

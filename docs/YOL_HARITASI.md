@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.698.**
+yazılır. **Güncel sürüm: v2.699.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.699 Inspector çekmecesi** (2026-12-10):
+> Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri üst sekmelerden çıkıp sağdan açılan çekmeceye taşındı. Varsayılan kapalı; Inspector düğmesi veya I açar, Esc kapatır, Tab çekmecede döner. Deşifre metni daralmaz; 760 px altında alt sayfa olur. Birim 4423, akış 223/223, UI denetimi 0 bulgu.
 
 > **v2.698 Deşifre ekranı: tek metin yüzeyi** (2026-12-10):
 > Sağdaki kalıcı düzenleme paneli kaldırıldı; metin tam genişlikte, aktif satır yerinde açılır. Dalga/spektrogram/hassas sınır “Zaman / dalga” altında varsayılan kapalı. Canlı kelime vurgusu varsayılan açık; metinde kelimeye tıkla → o ana git. Odak modu yalnız aktif satırı gösterir. Dar ekranda düğme sarar. Birim 4405, akış 209/209, UI denetimi 0 bulgu.

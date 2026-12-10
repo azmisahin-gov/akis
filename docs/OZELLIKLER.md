@@ -1,10 +1,17 @@
-# Özellikler (v2.698 — mevcut durum)
+# Özellikler (v2.699 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Inspector çekmecesi (v2.699)
+
+- **Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri** üst sekmelerden çıktı; sağdan açılan çekmecede.
+- **Varsayılan kapalı**; “Inspector” düğmesi veya **I** açar, **Esc** kapatır.
+- **Metin daralmaz**; çekmece sağın üzerine biner. Tab çekmecede döner; odak kapanınca düğmeye döner.
+- **Dar ekranda alt sayfa**; son panel hatırlanır. Rapor ve onay verisi değişmez.
 
 ## Deşifre ekranı: tek metin yüzeyi (v2.698)
 

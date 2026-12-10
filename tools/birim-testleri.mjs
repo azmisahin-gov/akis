@@ -6109,7 +6109,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('numaralandırma anahtarı arayüzde', /reportNumberingToggle/.test(js), true);
   eq('Git sekme geçişi tek kapı', /function goToSegment\(/.test(js) && (js.match(/goToSegment\(/g) || []).length >= 3, true);
-  eq('Git önce Deşifre sekmesine geçer', /function goToSegment[\s\S]{0,600}\|transcript/.test(js), true);
+  eq('Git çekmeceyi kapatıp metne döner', /function goToSegment[\s\S]{0,600}closeInspector/.test(js), true);
   eq('kayıt altı konuşmacı etiketi var', /recordSpeakersHeading/.test(js), true);
   eq('kayıt altı deşifre etiketi var', /recordTranscriptHeading/.test(js), true);
   eq('s5 girişi bir kez (üç çıktı)', (js.match(/REPORT_TEXT\.s5Intro/g) || []).length >= 3, true);
@@ -12142,6 +12142,42 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('teknik panel düğmesi var', /data-tech-toggle/.test(jsSrc), true);
   eq('aktif satır detayı satır içinde', /i === activeIdx \? .*seg-detail/.test(jsSrc), true);
   eq('kalıcı sağ detay kaldırıldı', /seg-workspace[\s\S]{0,160}seg-list[\s\S]{0,80}<\/div>\s*<\/div>/.test(jsSrc), true);
+}
+// [281] v2.699 — INSPECTOR ÇEKMECESİ: TEK METİN YÜZEYİ, PANELLER SAĞDA.
+{
+  console.log('\n[281] Inspector çekmecesi (v2.699)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('Inspector düğmesi var', /data-inspector-toggle/.test(js), true);
+  eq('çekmece kapsayıcısı', /class="audio-inspector"/.test(js), true);
+  eq('çekmece kapalı başlar', /class="audio-inspector"[^>]*\bhidden\b/.test(js), true);
+  eq('çekmece diyalog', /class="audio-inspector"[^>]*role="dialog"/.test(js), true);
+  eq('çekmece modal', /class="audio-inspector"[^>]*aria-modal="true"/.test(js), true);
+  eq('çekmece adı bağlı', /aria-labelledby="inspector-title-/.test(js), true);
+  eq('üst sekme çubuğu kaldırıldı', !/tabBtn\('transcript'/.test(js), true);
+  eq(
+    'dört panel çekmecede',
+    (js.match(/tabBtn\('(speakers|listen|visual|record)'/g) || []).length === 4,
+    true
+  );
+  eq('Inspector kısayolu I', /e\.key === 'i' \|\| e\.key === 'I'/.test(js), true);
+  eq('Esc çekmeceyi kapatır', /function setInspectorOpen[\s\S]{0,900}drawer\.hidden = !open/.test(js), true);
+  eq('odak tuzağı var', /function trapInspectorFocus/.test(js), true);
+  eq('Tab tuzağı bağlı', /trapInspectorFocus\(e, drawer\)/.test(js), true);
+  eq(
+    'goToSegment çekmeceyi kapatır',
+    /function goToSegment[\s\S]{0,600}(setInspectorOpen|closeInspector)/.test(js),
+    true
+  );
+  eq('çekmece sabit katman', /\.audio-inspector\s*\{[^}]*position:\s*fixed/.test(css), true);
+  eq('çekmece sağdan biner', /\.audio-inspector\s*\{[^}]*right:\s*0/.test(css), true);
+  eq(
+    'mobilde alt sayfa',
+    /@media[^{]*max-width:\s*760px[^{]*\{[\s\S]{0,3000}\.audio-inspector\s*\{[^}]*bottom:\s*0/.test(css),
+    true
+  );
+  eq('arka plan katmanı', /\.inspector-backdrop/.test(css) && /data-inspector-backdrop/.test(js), true);
+  eq('transkript paneli her zaman açık', /data-pane="transcript" role="tabpanel"/.test(js), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

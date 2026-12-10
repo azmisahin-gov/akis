@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.698';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.698';
-import { openInUdfEditor } from './udf-editor.js?v=2.698';
-import { HELP_HTML } from './help-content.js?v=2.698';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.698';
-import { COMMANDS, commandById } from './commands.js?v=2.698';
-import { createStorage } from './storage/index.js?v=2.698';
-import { createPlatform } from './platform/index.js?v=2.698';
-import { iconSvg } from './icons.js?v=2.698';
+} from './schema.js?v=2.699';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.699';
+import { openInUdfEditor } from './udf-editor.js?v=2.699';
+import { HELP_HTML } from './help-content.js?v=2.699';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.699';
+import { COMMANDS, commandById } from './commands.js?v=2.699';
+import { createStorage } from './storage/index.js?v=2.699';
+import { createPlatform } from './platform/index.js?v=2.699';
+import { iconSvg } from './icons.js?v=2.699';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.698';
+const APP_VERSION = '2.699';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7041,27 +7041,21 @@ function bindVisualContextEvents() {
 }
 function materialCardHtml(m) {
   const segs = m.segments || [];
-  // Kart iki ana işe göre düzenlenir:
-  //  - DEŞİFRE (varsayılan): dinleme çubuğu (dalga formu + oynatıcı) ÜSTTE,
-  //    bölüm listesi + metin ALTTA. Böylece dinlerken metni aynı anda görür.
-  //  - ANALİZ: spektrogram, seviye ölçümü, köken, konuşmacılar. Bunlar
-  //    deşifre sırasında nadiren gerekir. Dinleme yardımcısı ve kanal seçimi
-  //    ise her zaman görünür olmaları gerektiği için dinleme şeridindedir.
+  // Deşifre tek ana yüzeydir: dinleme çubuğu (dalga + oynatıcı) üstte,
+  // bölüm listesi ve metin altta. Analiz panelleri (konuşmacılar, ölçümler,
+  // görsel bağlam, kayıt bilgileri) isteğe bağlı Inspector çekmecesindedir.
   // Tüm id/data-* işaretleri korunur.
-  const tab = ['record', 'listen', 'speakers', 'visual'].includes(m.uiTab) ? m.uiTab : 'transcript';
+  const tab = ['record', 'listen', 'speakers', 'visual'].includes(m.uiTab) ? m.uiTab : 'speakers';
   const visualCount = visualsForMaterial(m).length;
   const tabBtn = (k, label, extra = '') =>
     `<button class="card-tab ${tab === k ? 'on' : ''}" data-card-tab="${esc(m.id)}|${k}" role="tab" aria-selected="${tab === k}">${label}${extra}</button>`;
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
-    <div class="card-tabs" role="tablist" aria-label="Kayıt çalışma alanı">
-      ${tabBtn('transcript', 'Deşifre', ` <span class="tab-n">${segs.length}</span>`)}
-      ${tabBtn('speakers', 'Konuşmacılar', ` <span class="tab-n">${(m.speakers || []).length}</span>`)}
-      ${tabBtn('listen', 'Ölçümler')}
-      ${tabBtn('visual', 'Görsel bağlam', visualCount ? ` <span class="tab-n">${visualCount}</span>` : '')}
-      ${tabBtn('record', 'Kayıt bilgileri')}
+    <div class="work-toolbar">
+      <span class="work-toolbar-title">Deşifre</span>
+      <button type="button" class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button>
     </div>
     <div class="audio-content-zone">
-      <div class="card-pane ${tab === 'transcript' ? 'on' : ''}" data-pane="transcript" role="tabpanel">
+      <div class="card-pane on" data-pane="transcript" role="tabpanel">
         <div class="listen-strip">
           <div class="listen-row">
             <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk)">${iconSvg('play')}</button>
@@ -7084,6 +7078,20 @@ function materialCardHtml(m) {
           ${m.referenceSegments?.length ? `<details class="reference-box"><summary>Bu test kaydı için referans metni görüntüle</summary><div>${m.referenceSegments.map((x) => `<p><b>${timecode(x.start)}–${timecode(x.end)} · ${esc(x.speaker)}</b><br>${esc(x.text)}</p>`).join('')}</div></details>` : ''}
         </div>
       </div>
+      <div class="inspector-backdrop" data-inspector-backdrop="${esc(m.id)}" hidden aria-hidden="true"></div>
+      <aside class="audio-inspector" id="inspector-${esc(m.id)}" data-inspector="${esc(m.id)}" role="dialog" aria-modal="true" aria-labelledby="inspector-title-${esc(m.id)}" tabindex="-1" hidden>
+        <div class="inspector-head">
+          <b id="inspector-title-${esc(m.id)}">Inspector</b>
+          <span class="inspector-note">Kayıt araçları</span>
+          <button type="button" class="icon-button inspector-close" data-inspector-close="${esc(m.id)}" aria-label="Inspector'ı kapat (Esc)" title="Kapat (Esc)">${iconSvg('close')}</button>
+        </div>
+        <div class="card-tabs inspector-tabs" role="tablist" aria-label="Kayıt çalışma alanı">
+          ${tabBtn('speakers', 'Konuşmacılar', ` <span class="tab-n">${(m.speakers || []).length}</span>`)}
+          ${tabBtn('listen', 'Ölçümler')}
+          ${tabBtn('visual', 'Görsel bağlam', visualCount ? ` <span class="tab-n">${visualCount}</span>` : '')}
+          ${tabBtn('record', 'Kayıt bilgileri')}
+        </div>
+        <div class="inspector-body">
       <div class="card-pane ${tab === 'speakers' ? 'on' : ''}" data-pane="speakers" role="tabpanel">
         <div class="pane-section"><div class="pane-title">Konuşmacılar ve ses özellikleri<span class="info-i" tabindex="0" data-tip="Etiketleri uzman girer; uygulama kimlik tespiti yapmaz. Perde ölçümü otokorelasyonla hesaplanan bir tahmindir, kayıt koşullarına bağlıdır.">i</span></div><div id="spk-panel-${esc(m.id)}"></div><div class="evidence-actions"><button class="mini-button" data-measure-pitch="${esc(m.id)}" title="Her konuşmacı için ortanca perde (f0) tahmini. Kimlik tespiti değildir.">Konuşmacı perdesini ölç</button><button class="mini-button" data-voice-check="${esc(m.id)}" title="Bölüm bazında perde ölçüp atandığı konuşmacının profiliyle karşılaştırır. 'Bu bölüm başka konuşmacıya ait olabilir' ve 'burada konuşmacı değişmiş olabilir' işaretleri üretir. Karar sizindir; hiçbir atama otomatik değiştirilmez.">Ses tutarlılığını ölç</button></div></div>
         <div class="pane-section"><div class="pane-title">Bölüm ↔ konuşmacı<span class="info-i" tabindex="0" data-tip="Her bölümün konuşmacısını tek listede gözden geçirip düzeltin. ≈ = otomatik ön-atama (anonim ses benzerliği; kimlik tespiti değildir). Değişiklik Deşifre sekmesine de yansır.">i</span></div>
@@ -7118,8 +7126,92 @@ function materialCardHtml(m) {
         <div class="pane-section"><div class="pane-title">Kayıt kökeni ve teslim zinciri (beyan)<span class="info-i" tabindex="0" data-tip="Kaydın hangi ortamdan geldiğini ve nasıl teslim edildiğini belgeler. Uzman beyanına dayanır; uygulama ortamı kendiliğinden tespit etmez. Bu alanlar bir ölçüm değildir.">i</span></div><div id="origin-panel-${esc(m.id)}">${originPanelHtml(m)}</div></div>
         <div class="pane-section"><div class="pane-title">Delil edinme (paket beyanı)<span class="info-i" tabindex="0" data-tip="Delil paketinden (delil.json/disk.json) okunan edinme bilgisidir: kaynak ortam, kopya türü, araç, operatör, alınma zamanı, paket doğrulaması ve gözlenen dosya zamanları. Cihaz bu ortamda okunmaz; beyandır.">i</span></div><div id="acq-panel-${esc(m.id)}">${acquisitionPanelHtml(m)}</div></div>
       </div>
+        </div>
+      </aside>
     </div>
     ${narrowBarHtml(m)}`;
+}
+// v2.699 — INSPECTOR: konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri
+// kalıcı üst sekmeler değil, isteğe bağlı sağ çekmecedir. Transkript tam
+// genişlikte kalır; çekmece açıkken Tab içinde döner, Esc kapatır.
+const INSPECTOR_TABS = ['speakers', 'listen', 'visual', 'record'];
+const inspectorOpenState = new Map();
+function inspectorTabOf(m) {
+  return INSPECTOR_TABS.includes(m && m.uiTab) ? m.uiTab : 'speakers';
+}
+function inspectorCard(m) {
+  return (
+    $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
+    $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card') ||
+    null
+  );
+}
+function applyCardTab(card, m, tab) {
+  if (!card || !m) return;
+  card.querySelectorAll('[data-card-tab]').forEach((x) => {
+    const on = x.dataset.cardTab === `${m.id}|${tab}`;
+    x.classList.toggle('on', on);
+    x.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  card.querySelectorAll('.audio-inspector [data-pane]').forEach((x) => {
+    x.classList.toggle('on', x.dataset.pane === tab);
+  });
+  const tp = card.querySelector('.card-pane[data-pane="transcript"]');
+  if (tp) tp.classList.add('on');
+  const cv = card.querySelector('canvas.wave-canvas');
+  const pk = peakCache.get(m.id);
+  if (cv && pk) requestAnimationFrame(() => drawWave(cv, pk, m));
+}
+function setInspectorOpen(m, open, opts = {}) {
+  if (!m) return;
+  const card = opts.card || inspectorCard(m);
+  if (!card) return;
+  const drawer = card.querySelector('.audio-inspector');
+  const backdrop = card.querySelector('.inspector-backdrop');
+  const btn = card.querySelector('[data-inspector-toggle]');
+  if (!drawer) return;
+  drawer.hidden = !open;
+  if (backdrop) backdrop.hidden = !open;
+  card.classList.toggle('inspector-open', open);
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  inspectorOpenState.set(m.id, !!open);
+  if (open) {
+    m.uiTab = inspectorTabOf(m);
+    applyCardTab(card, m, m.uiTab);
+    if (opts.focus !== false) {
+      const target =
+        drawer.querySelector('.inspector-tabs .card-tab.on') ||
+        drawer.querySelector('.inspector-close') ||
+        drawer;
+      target.focus({ preventScroll: true });
+    }
+  } else if (opts.restoreFocus !== false) {
+    if (btn) btn.focus({ preventScroll: true });
+  }
+}
+function closeInspector(m, opts = {}) {
+  setInspectorOpen(m, false, opts);
+}
+function trapInspectorFocus(e, drawer) {
+  const f = [
+    ...drawer.querySelectorAll(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    )
+  ].filter((el) => !el.disabled && el.offsetParent !== null);
+  if (!f.length) {
+    e.preventDefault();
+    return;
+  }
+  const first = f[0];
+  const last = f[f.length - 1];
+  const active = document.activeElement;
+  if (e.shiftKey && (active === first || active === drawer)) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && active === last) {
+    e.preventDefault();
+    first.focus();
+  }
 }
 // Ondalık ayırıcı Türkçe biçimdedir; rapor ve arayüz aynı yardımcıyı kullanır.
 function fmtDb(x) {
@@ -7294,6 +7386,8 @@ async function renderMaterialDetail() {
   card.innerHTML = materialCardHtml(m);
   wrap.innerHTML = '';
   wrap.appendChild(card);
+  // v2.699 — Çekmece açıksa yeniden çizimde durumu koru; odak çalınmaz.
+  if (inspectorOpenState.get(m.id)) setInspectorOpen(m, true, { card, focus: false });
   // v2.631 — Mükerrer kayıt açıksa NE OLDUĞUNU söyle: bölümleri rapora girmez.
   if (m.duplicateOf) {
     const prim = (c.materials || []).find((x) => x && x.id === m.duplicateOf);
@@ -13906,10 +14000,8 @@ function focusSegmentRow(el) {
 function goToSegment(m, idx, card) {
   if (!m) return;
   const c = card || $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-  const tab = [...(c ? c.querySelectorAll('[data-card-tab]') : [])].find(
-    (x) => x.dataset.cardTab === `${m.id}|transcript`
-  );
-  if (tab) tab.click();
+  // v2.699 — Deşifre her zaman ana yüzey; çekmece açıksa kapanır.
+  if (c) closeInspector(m, { card: c, restoreFocus: false });
   m.activeSeg = idx;
   persist();
   renderSegments(m, c);
@@ -14012,6 +14104,22 @@ function handleSegKey(e, card, m) {
     toggleOverlapHotkey(m, card);
     e.preventDefault();
     return true;
+  }
+  // v2.699 — I: Inspector çekmecesini aç/kapat (metin alanında yazmayı engellemez).
+  if ((e.key === 'i' || e.key === 'I') && !typing) {
+    const drawer = card.querySelector('.audio-inspector');
+    setInspectorOpen(m, drawer?.hidden !== false, { card });
+    e.preventDefault();
+    return true;
+  }
+  // v2.699 — Esc: açık Inspector çekmecesini kapatır.
+  if (e.key === 'Escape' && !typing) {
+    const drawer = card.querySelector('.audio-inspector');
+    if (drawer && !drawer.hidden) {
+      closeInspector(m, { card });
+      e.preventDefault();
+      return true;
+    }
   }
   if (e.key === 'Escape' && typing) {
     e.preventDefault();
@@ -33300,8 +33408,15 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       focusSegmentRow(item);
     }
     const b = e.target.closest('button');
-    if (!b) return;
     const c = currentCase();
+    // v2.699 — Inspector arka planına tıklamak çekmeceyi kapatır.
+    const ibd = e.target.closest('[data-inspector-backdrop]');
+    if (ibd) {
+      const mm = c.materials.find((x) => x.id === ibd.dataset.inspectorBackdrop);
+      if (mm) closeInspector(mm, { card: ibd.closest('.audio-card') });
+      return;
+    }
+    if (!b) return;
     // v2.698 — Teknik panel (dalga/spektrogram/hassas sınır) aç/kapat.
     if (b.dataset.techToggle !== undefined) {
       const detail = b.closest('.seg-detail');
@@ -33600,6 +33715,13 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       setFollow(!followState[mode], mode);
       const label = mode === 'autoAdvance' ? 'Otomatik bölüm geçişi' : 'Canlı metin vurgusu';
       showToast(followState[mode] ? `${label} açık.` : `${label} kapalı.`);
+    } else if (b.dataset.inspectorToggle !== undefined) {
+      const mm = c.materials.find((x) => x.id === b.dataset.inspectorToggle);
+      const card = b.closest('.audio-card');
+      if (mm) setInspectorOpen(mm, card?.querySelector('.audio-inspector')?.hidden !== false, { card });
+    } else if (b.dataset.inspectorClose !== undefined) {
+      const mm = c.materials.find((x) => x.id === b.dataset.inspectorClose);
+      if (mm) closeInspector(mm, { card: b.closest('.audio-card') });
     } else if (b.dataset.cardTab !== undefined) {
       // Sekme değiştir: DOM yeniden çizilmez, yalnız görünürlük değişir.
       const [id, tab] = b.dataset.cardTab.split('|');
@@ -33607,21 +33729,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       if (m) {
         m.uiTab = tab;
         persist();
-        const card = b.closest('.audio-card');
-        if (card) {
-          card.querySelectorAll('[data-card-tab]').forEach((x) => {
-            const on = x.dataset.cardTab === b.dataset.cardTab;
-            x.classList.toggle('on', on);
-            x.setAttribute('aria-selected', on ? 'true' : 'false');
-          });
-          card.querySelectorAll('[data-pane]').forEach((x) => x.classList.toggle('on', x.dataset.pane === tab));
-          // Gizliyken çizilen canvas 0 genişlikte olur; sekme açılınca
-          // dalga formunu yeniden çiz ki doğru boyutta görünsün. Dalga formu
-          // artık Deşifre sekmesinde (dinlerken metni görmek için).
-          const cv = card.querySelector('canvas.wave-canvas');
-          const pk = peakCache.get(m.id);
-          if (cv && pk) requestAnimationFrame(() => drawWave(cv, pk, m));
-        }
+        applyCardTab(b.closest('.audio-card'), m, tab);
       }
     } else if (b.dataset.techToggle !== undefined) {
       const id = b.dataset.techToggle;
@@ -34201,6 +34309,19 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!search) return;
     filterQuickMenu(search.closest('.sd-quick-menu'), search.value);
   });
+  // v2.699 — Inspector odak tuzağı: Tab çekmecede döner, Esc kapatır.
+  $('#view-audio').addEventListener('keydown', (e) => {
+    const drawer = e.target && e.target.closest ? e.target.closest('.audio-inspector') : null;
+    if (!drawer) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      const mm = (currentCase()?.materials || []).find((x) => x.id === drawer.dataset.inspector);
+      if (mm) closeInspector(mm, { card: drawer.closest('.audio-card') });
+      return;
+    }
+    if (e.key === 'Tab') trapInspectorFocus(e, drawer);
+  }, true);
   $('#view-audio').addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
     const menu = e.target && e.target.closest ? e.target.closest('.sd-quick-menu') : null;
@@ -37317,6 +37438,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.699': {
+    title: 'Inspector çekmecesi: metin tam genişlikte',
+    body:
+      'İnceleme ekranındaki Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri sekmeleri üstten kaldırıldı; sağdan açılan Inspector çekmecesine taşındı. Çekmece varsayılan kapalıdır ve deşifre metnini daraltmaz. “Inspector” düğmesi veya I tuşu açar; Esc kapatır; Tab çekmece içinde döner. Dar ekranda çekmece alt sayfa olur. Rapor, kanıt, deşifre ve onay verisi değişmez.'
+  },
   '2.698': {
     title: 'Deşifre ekranı: tek metin yüzeyi',
     body:

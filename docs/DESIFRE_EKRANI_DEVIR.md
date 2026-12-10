@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.698 sonrası
+# Deşifre Ekranı Devir Notu — v2.699 sonrası
 
-> **Durum:** v2.698 canlıda. Deşifre ekranı **1. aşama** tamamlandı.
-> **Sıradaki:** 2. aşama — **Inspector çekmecesi + tek zaman ekseni katmanları**.
+> **Durum:** v2.699 canlıda. Deşifre ekranı **1. aşama** ve **2A Inspector çekmecesi** tamamlandı.
+> **Sıradaki:** 2B — **tek zaman ekseni katmanları** (üst şeritte Dalga/Spek; Ölçümler’deki spektrogram tekrarı kalkar).
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.698** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.698** |
-| Commit | `6438927` (`main`) |
-| Güvenlik kopyası | `v2/2.698` |
-| Test | `bash tools/test.sh` → **4405 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **209/209** |
+| Sürüm | **v2.699** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.699** |
+| Commit | `0f5b758`+ (v2.699, `main`) |
+| Güvenlik kopyası | `v2/2.699` |
+| Test | `bash tools/test.sh` → **4423 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **223/223** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.698.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.699.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -80,7 +80,14 @@ GitHub Pages derlemesi `built`; canlı `version.json` 2.698.
 
 ## 3. Kalan işler
 
-### 3.1 2A — Inspector çekmecesi (öncelik: yüksek)
+### 3.1 2A — Inspector çekmecesi (TAMAMLANDI — v2.699)
+
+Yapılanlar: dört panel sağdan açılan overlay çekmecede; varsayılan kapalı;
+düğme/`I` açar, `Esc` kapatır, Tab tuzağı; transkript genişliği korunur;
+760 px altında alt sayfa; son panel hatırlanır. Kabul ölçütleri karşılandı
+(akış 223/223, UI denetimi 0 bulgu).
+
+### 3.1b 2A — kabul ölçütleri (tarihsel)
 Amaç: Deşifre dışındaki sekmeleri (Görsel bağlam, Ölçümler, Konuşmacılar,
 Kayıt bilgileri) **kalıcı üst sekmeler** olmaktan çıkarıp isteğe bağlı sağ
 çekmeceye taşımak.
@@ -242,7 +249,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.699**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.700**.
 
 ## 7. Riskler ve tuzaklar
 

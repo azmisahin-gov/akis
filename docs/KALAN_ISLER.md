@@ -1,10 +1,11 @@
-# Kalan İşler — v2.696 sonrası
+# Kalan İşler — v2.699 sonrası
 
-> **Durum:** Canlı sürüm **v2.696**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.699**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.699:** Inspector çekmecesi: Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri üst sekmelerden çıkıp sağdan açılan çekmeceye taşındı. Varsayılan kapalı; düğme/I açar, Esc kapatır, Tab çekmecede döner; metin daralmaz; 760 px altında alt sayfa.
 - **v2.696:** Okuma metni görünümü: etiket şeması, hizalama, yoğunluk, bölüm no ve rapor profili; HTML/DOCX/UDF aynı.
 - **v2.695:** Zor etiketler: sözünü kesme + fısıltı; zor vaka testi (4 ses, aynı S1 farklı kişi).
 - **v2.694:** Rapor okuma metni mahkeme okumasına geçti: A/B/C, kişi anahtarı, rol/gözlem etiketleri; HTML/DOCX/UDF aynı. Ayrıntılı tablo Kanıt tablosu olarak korundu.
