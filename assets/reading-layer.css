@@ -6512,3 +6512,6 @@ body.detail-focus #view-audio .audio-status-zone:empty { display: none; }
 /* v2.630 — Mükerrer listesi eylem satırı (göster anahtarı + birleştir). */
 .dup-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 6px; }
 .dup-show { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-2xs); color: var(--ink-2); }
+/* v2.697 — Paket içinde atlanan dosya için tam kutu değil, tek satırlık not. */
+.dup-compact { padding-top: 6px; padding-bottom: 6px; }
+.dup-compact p { margin: 2px 0 0; }

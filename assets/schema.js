@@ -2773,6 +2773,39 @@ export function emptyCase(over = {}) {
 const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const pick = (v, allowed, fallback) => (allowed.includes(v) ? v : fallback);
 const str = (v) => (typeof v === 'string' ? v : v == null ? '' : String(v));
+
+/** Geçerli bir yıl/ay/gün mü? Takvim taşmasını (31 Şubat gibi) reddeder. */
+function validYmd(y, mo, da) {
+  if (!(y >= 1900 && y <= 2200 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return false;
+  const d = new Date(Date.UTC(y, mo - 1, da));
+  return d.getUTCFullYear() === y && d.getUTCMonth() === mo - 1 && d.getUTCDate() === da;
+}
+
+/**
+ * Tarih metnini YYYY-MM-DD'ye çevirir; çözemezse boş döner.
+ * Kabul: 2026-11-10, 2026-11-10T09:30:00+03:00, 10.11.2026, 10/11/2026.
+ * Uydurma yok: geçersiz tarih boş kalır, ham değer çağıran tarafta korunur.
+ */
+export function dateOnlyFromAny(v) {
+  const s = str(v).trim();
+  if (!s) return '';
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/);
+  if (m) {
+    const y = Number(m[1]);
+    const mo = Number(m[2]);
+    const da = Number(m[3]);
+    return validYmd(y, mo, da) ? `${y}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}` : '';
+  }
+  m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})(?:\s+.*)?$/);
+  if (m) {
+    const da = Number(m[1]);
+    const mo = Number(m[2]);
+    const y = Number(m[3]);
+    return validYmd(y, mo, da) ? `${y}-${String(mo).padStart(2, '0')}-${String(da).padStart(2, '0')}` : '';
+  }
+  return '';
+}
+
 /** SHA-256 TEK BİÇİM (v2.629): boşluk atılır, KÜÇÜK harfe çevrilir.
  *  Bazı edinim araçları büyük harf yazar; doğrulama, mükerrer tespiti ve
  *  gruplama aynı biçimi görmelidir (aksi hâlde aynı dosya "farklı" görünür). */
@@ -3875,7 +3908,10 @@ export function normalizeMaterial(src = {}) {
       deliveredBy: str(origin.deliveredBy),
       // v2.212: beyaz liste; buraya yazılmayan alan ilk kaydetmede silinir.
       deliveredByRegistry: str(origin.deliveredByRegistry),
-      deliveredAt: str(origin.deliveredAt),
+      // v2.697 — eski/paket kayıtları tam ISO veya DD.MM.YYYY taşıyabilir;
+      // tarih alanı ve rapor aynı gün biçimini görsün. Çözülemeyen ham değer
+      // korunur (sessiz veri kaybı yok).
+      deliveredAt: dateOnlyFromAny(origin.deliveredAt) || str(origin.deliveredAt),
       deliveryPlace: str(origin.deliveryPlace),
       // Göç (v2.213): eski tek `deviceInfo` alanı GERÇEK cihaz metniyse yeni
       // `recordingDevice` alanına taşınır. v2.208–v2.212'de buraya edinme
@@ -3885,7 +3921,7 @@ export function normalizeMaterial(src = {}) {
         (str(origin.deviceInfo) && !/Mantıksal|write-blocker|PowerShell|Edinim|edinme\.ps1/i.test(str(origin.deviceInfo))
           ? str(origin.deviceInfo)
           : ''),
-      recordingAt: str(origin.recordingAt),
+      recordingAt: dateOnlyFromAny(origin.recordingAt) || str(origin.recordingAt),
       fileTimes: {
         createdAt: str(isObj(origin.fileTimes) ? origin.fileTimes.createdAt : ''),
         modifiedAt: str(isObj(origin.fileTimes) ? origin.fileTimes.modifiedAt : ''),

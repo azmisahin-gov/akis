@@ -1,10 +1,18 @@
-# Özellikler (v2.696 — mevcut durum)
+# Özellikler (v2.697 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Fizikî dosya kapatma, tarih ve iki USB (v2.697)
+
+- **Zarf açma/kapatma:** Kapatıldığı tarih/saat, kapatan, tanık, yeni mühür ve kapatma notu kaydedilir.
+- **Tarih gösterimi:** Tam ISO veya `10.11.2026` biçimi `Invalid Date` üretmez; tarih alanı ve rapor aynı günü gösterir.
+- **İki USB:** Aynı marka/model ve boş seri taşıyan paketler farklı dosya içeriyorsa ayrı dijital ortam kalır; aynı paket yeniden yüklenince çoğalmaz.
+- **Kontrol uyarısı:** İki fizikî kalem aynı dijital ortama bağlıysa Dosya → Fizikî dosya panelinde uyarı çıkar.
+- **Mükerrer bildirimi:** Paket içinde atlanan dosya için boşuna göster/birleştir düğmesi çıkmaz; ayrıntı Rapor → Mükerrer dosya tespiti bölümündedir.
 
 ## Kapak ve künye ortak alanlar (v2.673)
 

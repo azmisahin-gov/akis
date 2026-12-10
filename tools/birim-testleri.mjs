@@ -156,7 +156,7 @@ const EXPOSE = [
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
   'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'timeConflictList', 'firstTimeConflictTarget', 'timeConflictPairText', 'timeConflictInlineHtml', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
-  'delilFileState', 'delilOriginFromPack', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
+  'delilFileState', 'delilOriginFromPack', 'delilPackKey', 'diskPackKey', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
   'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'legalEvaluationHits', 'scopeParagraphs', 'unexaminedTableModel',
@@ -200,14 +200,14 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
-  'physicalItemStateText', 'physicalStatusChip', 'niceDateTime', 'matchPhysicalDocEntries',
-  'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'physicalMutate',
+  'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
+  'physicalDocKey', 'PHYSICAL_ITEM_DEFS', 'PHYSICAL_INDEX_DEFS', 'PHYSICAL_ROOT_KEYS', 'updatePhysicalField', 'physicalMutate',
   'showCaseSection', 'physicalDocMeta',
   'readingScreenGroups', 'readingScreenKeyRows', 'readingScreenText', 'readingTagsFor',
   'readingSpeakerDisplay', 'casePersonCourtCode', 'nextCourtCode',
@@ -12037,6 +12037,95 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bölüm no varsayılan kapalı', T.readingHead({ report: {} }, g), 'A · Kiracı');
   const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('okuma görünümü ayarları var', /data-reading-scheme/.test(jsSrc) && /data-reading-align/.test(jsSrc) && /data-reading-density/.test(jsSrc), true);
+}
+// [277] v2.697 — ZARF KAPATMA ALANLARI + TARİH GÖSTERİMİ.
+// Kapatma alanları `data-pf="root"` ile yazılıyordu ama beyaz listede yoktu;
+// kullanıcı "Kapatıldığı tarih/saat" değiştirse de kayıt değişmiyordu.
+{
+  console.log('\n[277] Zarf kapatma alanları ve tarih gösterimi (v2.697)');
+  eq('kapatma tarihi beyaz listede', T.PHYSICAL_ROOT_KEYS.includes('closedAt'), true);
+  eq('kapatan beyaz listede', T.PHYSICAL_ROOT_KEYS.includes('closedBy'), true);
+  eq('yeni mühür beyaz listede', T.PHYSICAL_ROOT_KEYS.includes('newSeal'), true);
+  const c = T.emptyCaseForTest({ id: 'pf697' });
+  T.setAppState({ cases: [c], activeCaseId: 'pf697' });
+  T.updatePhysicalField('root', 'closedAt', '2026-12-10T15:30');
+  T.updatePhysicalField('root', 'closedBy', 'Uzman');
+  T.updatePhysicalField('root', 'newSeal', 'M-02');
+  T.updatePhysicalField('root', 'closingNote', 'Yeniden kapatıldı');
+  eq('kapatma tarihi yazıldı', c.physicalFile.closedAt, '2026-12-10T15:30');
+  eq('kapatan yazıldı', c.physicalFile.closedBy, 'Uzman');
+  eq('yeni mühür yazıldı', c.physicalFile.newSeal, 'M-02');
+  eq('kapatma notu yazıldı', c.physicalFile.closingNote, 'Yeniden kapatıldı');
+
+  eq('ISO tam zaman → gün', T.niceDate('2026-11-10T09:30:00+03:00'), '10.11.2026');
+  eq('Türkçe tarih → gün', T.niceDate('10.11.2026'), '10.11.2026');
+  eq('boş tarih tire', T.niceDate(''), '—');
+  eq('çözülemeyen tarih ham kalır', T.niceDate('abc'), 'abc');
+  eq('Invalid Date yazmaz', /Invalid Date/.test(T.niceDate('2026-11-10T09:30:00+03:00')), false);
+  eq('şema ISO tarih', __schemaMod.dateOnlyFromAny('2026-11-10T09:30:00+03:00'), '2026-11-10');
+  eq('şema Türkçe tarih', __schemaMod.dateOnlyFromAny('10.11.2026'), '2026-11-10');
+  eq('şema geçersiz tarih boş', __schemaMod.dateOnlyFromAny('2026-13-40'), '');
+  const nm = __schemaMod.normalizeMaterial({
+    id: 'm697',
+    name: 'a.wav',
+    origin: { deliveredAt: '10.11.2026', recordingAt: '2026-11-10T09:30:00+03:00' }
+  });
+  eq('normalize teslim tarihi', nm.origin.deliveredAt, '2026-11-10');
+  eq('normalize kayıt tarihi', nm.origin.recordingAt, '2026-11-10');
+  const dOrigin = T.delilOriginFromPack({
+    schema: 'akis.delil.v1',
+    acquiredAt: '2026-11-10T09:30:00+03:00',
+    device: { model: 'SanDisk' },
+    method: { copyType: 'logical-file-copy' },
+    delivery: { deliveredAt: '10.11.2026' },
+    files: [{ name: 'a.wav', relPath: 'a.wav' }]
+  });
+  eq('paket Türkçe tarih normalize', dOrigin.deliveredAt, '2026-11-10');
+}
+
+// [278] v2.697 — İKİ USB PAKETİ AYRI DİJİTAL ORTAM KALIR.
+// Eski anahtar `capturedAt + serial` idi; aynı marka/model ve boş seri iki USB
+// birleşiyordu. Yeni anahtar cihaz künyesi + dosya listesini taşır.
+{
+  console.log('\n[278] İki USB paketi ayrı dijital ortam (v2.697)');
+  const base = {
+    schema: 'akis.delil.v1',
+    acquiredAt: '2026-11-10T09:30:00+03:00',
+    device: { model: 'SanDisk Cruzer Glide 3.0', serial: '', label: 'FLASH-01', sizeBytes: 16000000000 },
+    files: [{ name: 'a.wav', sha256: 'a'.repeat(64), sizeBytes: 10 }]
+  };
+  const other = { ...base, files: [{ name: 'b.wav', sha256: 'b'.repeat(64), sizeBytes: 20 }] };
+  eq('aynı paket anahtarı aynı', T.delilPackKey(base), T.delilPackKey({ ...base }));
+  eq('farklı dosya listesi farklı anahtar', T.delilPackKey(base) !== T.delilPackKey(other), true);
+  const disk = { capturedAt: base.acquiredAt, device: base.device, files: base.files };
+  eq('paket ve disk anahtarı eşleşir', T.delilPackKey(base), T.diskPackKey(disk));
+  const diskOther = { capturedAt: base.acquiredAt, device: base.device, files: other.files };
+  eq('farklı disk anahtarı farklı', T.diskPackKey(disk) !== T.diskPackKey(diskOther), true);
+  // disk.json cihazı delil.json'dan farklıysa kayda yazılan ETKİN cihaz esastır.
+  const docDev = { ...base.device, serial: 'SN-01' };
+  const diskDoc = { capturedAt: base.acquiredAt, device: docDev, files: base.files };
+  eq(
+    'etkin cihaz anahtarı eşleşir',
+    T.delilPackKey({ ...base, device: docDev }, base.acquiredAt),
+    T.diskPackKey(diskDoc)
+  );
+}
+
+// [279] v2.697 — MÜKERRER BİLDİRİMİ: AYRI KAYIT ≠ ATLANAN DOSYA.
+{
+  console.log('\n[279] Mükerrer bildirimi ayrımı (v2.697)');
+  const c = T.emptyCaseForTest({ id: 'dup697' });
+  const m1 = T.emptyMaterialForTest({ id: 'm1', fileName: 'a.wav', sha256: 'a'.repeat(64) });
+  m1.duplicates = [{ name: 'a (kopya).wav', sha256: 'a'.repeat(64), source: 'delil-paketi' }];
+  c.materials = [m1];
+  const d1 = T.duplicateNoticeModel(c);
+  eq('atlanan dosya ayrı kayıt değil', d1.separateRecords, 0);
+  eq('atlanan dosya sayılır', d1.count > 0, true);
+  const m2 = T.emptyMaterialForTest({ id: 'm2', fileName: 'b.wav', sha256: 'a'.repeat(64) });
+  m2.duplicateOf = 'm1';
+  c.materials.push(m2);
+  const d2 = T.duplicateNoticeModel(c);
+  eq('ayrı mükerrer kayıt sayılır', d2.separateRecords, 1);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

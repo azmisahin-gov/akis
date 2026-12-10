@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.696.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.697.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.697 — Fizikî dosya kapatma, tarih gösterimi ve iki USB ayrımı
+
+### KULLANICI NE GÖRECEK
+- **Zarf açma/kapatma:** “Kapatıldığı tarih/saat”, kapatan, tanık, yeni mühür
+  ve kapatma notu artık yazıldığı gibi kaydedilir. Önce bu alanlar formda
+  görünüyor ama kayda geçmiyordu.
+- **Tarihler:** Teslim/kayıt tarihi tam ISO (`2026-11-10T09:30:00+03:00`) veya
+  `10.11.2026` gelse de rapor “Invalid Date” yazmaz; tarih alanı ve rapor aynı
+  günü gösterir. Eski kayıtlar açılırken tarih `YYYY-MM-DD`ye normalize edilir.
+- **İki USB:** Aynı marka/model ve boş seri taşıyan iki USB paketi, farklı
+  dosyalar içeriyorsa artık ayrı dijital ortam olarak kalır. Aynı paket yeniden
+  yüklenince kayıt çoğalmaz.
+- **Uyarı:** İki fizikî kalem aynı dijital ortama bağlıysa Dosya → Fizikî dosya
+  panelinde kontrol uyarısı çıkar; iki ayrı USB bekleniyorsa paketlerin
+  birleşmiş olabileceğini söyler.
+- **Mükerrer bildirimi:** Paket içinde atlanan mükerrer dosya için liste artık
+  boşuna “Mükerrerleri göster / birleştir” düğmesi göstermez; kısa not ve
+  Rapor → “Mükerrer dosya tespiti” yönlendirmesi vardır. Ayrı mükerrer kayıt
+  varsa düğmeler görünür.
+
+### TEKNİK
+- `PHYSICAL_ROOT_KEYS` kapatma alanlarını da kapsar.
+- `dateOnlyFromAny` (schema) ve `niceDate` ISO/tam zaman/DD.MM.YYYY kabul eder;
+  çözülemeyen değer ham kalır, `Invalid Date` üretilmez.
+- `delilPackKey` / `diskPackKey`: paket eşleştirme anahtarı cihaz künyesi +
+  dosya listesini (ad, SHA-256, boyut) taşır. Eski `capturedAt + serial`
+  anahtarı iki USB'yi birleştirebiliyordu.
+- `duplicateNoticeModel.separateRecords` ayrı mükerrer kayıt ile atlanan dosyayı
+  ayırır.
+- Birim testleri: 4398 geçti (v2.697 için 25 yeni kontrol).
 
 ## v2.696 — Okuma metni görünümü: şema, hizalama, yoğunluk, profil
 

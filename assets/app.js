@@ -6,6 +6,7 @@ import {
   newId,
   normalizeCase,
   normalizeMaterial,
+  dateOnlyFromAny,
   emptyVisual,
   normalizeVisual,
   validateCase,
@@ -226,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.696';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.696';
-import { openInUdfEditor } from './udf-editor.js?v=2.696';
-import { HELP_HTML } from './help-content.js?v=2.696';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.696';
-import { COMMANDS, commandById } from './commands.js?v=2.696';
-import { createStorage } from './storage/index.js?v=2.696';
-import { createPlatform } from './platform/index.js?v=2.696';
-import { iconSvg } from './icons.js?v=2.696';
+} from './schema.js?v=2.697';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.697';
+import { openInUdfEditor } from './udf-editor.js?v=2.697';
+import { HELP_HTML } from './help-content.js?v=2.697';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.697';
+import { COMMANDS, commandById } from './commands.js?v=2.697';
+import { createStorage } from './storage/index.js?v=2.697';
+import { createPlatform } from './platform/index.js?v=2.697';
+import { iconSvg } from './icons.js?v=2.697';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.696';
+const APP_VERSION = '2.697';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4305,6 +4306,14 @@ function physicalPanelHtml(c) {
         .join('')}</tbody></table>`
     : `<p class="dl-note-ok">${esc(REPORT_TEXT.physicalNoItems)}</p>`;
   const warnings = [];
+  // v2.697 — İki ayrı USB paketi yanlışlıkla tek dijital ortama bağlanmış
+  // olabilir. Aynı `diskId` iki fizikî kalemde görünüyorsa kullanıcı görsün;
+  // bu bir ölçüm değil, kontrol çağrısıdır (rapora girmez).
+  const diskUse = new Map();
+  for (const it of items) if (it && it.diskId) diskUse.set(it.diskId, (diskUse.get(it.diskId) || 0) + 1);
+  if ([...diskUse.values()].some((n) => n > 1)) {
+    warnings.push('Birden çok fizikî kalem aynı dijital ortama bağlı. İki ayrı USB bekliyorsanız paketler birleşmiş olabilir; her kalemin “İlgili dijital ortam” alanını kontrol edin.');
+  }
   if (counts.missing) warnings.push(`${counts.missing} materyal İADE EDİLMEDİ. İade işlemi tamamlanmış sayılmaz.`);
   if (!physicalHandoverComplete(pf)) warnings.push('Teslim tarihi/saati girilmedi; tutanakta bu alan boş görünür.');
   if (h.indexDelivered === 'no') warnings.push('Dizi pusulası verilmedi; dosya içeriği mahkemece sayılarak teslim edilmemiştir.');
@@ -4523,8 +4532,20 @@ function physicalMutate(fn) {
   // `renderPhysicalForm()` çizer; serbest metin yazarken çizim yapılmaz.
   return c.physicalFile;
 }
-// `physicalFile` üst düzey (zarf açma) alanları: beyaz liste — rastgele yazma yok.
-const PHYSICAL_ROOT_KEYS = ['openedAt', 'openedBy', 'witness', 'openingNote'];
+// `physicalFile` üst düzey (zarf açma/kapatma) alanları: beyaz liste — rastgele
+// yazma yok. v2.697 — kapatma alanları da burada olmalı; yoksa formdaki
+// "Kapatıldığı tarih/saat" ve yeni mühür alanları yazılmadan sessizce kaybolur.
+const PHYSICAL_ROOT_KEYS = [
+  'openedAt',
+  'openedBy',
+  'witness',
+  'openingNote',
+  'closedAt',
+  'closedBy',
+  'closedWitness',
+  'newSeal',
+  'closingNote'
+];
 function updatePhysicalField(group, siteKey, value) {
   const structural = (group === 'handover' && siteKey === 'delivered') || (group === 'return' && siteKey === 'returned');
   physicalMutate((pf) => {
@@ -6561,15 +6582,23 @@ function renderMaterialList() {
     return;
   }
   activeMaterial();
+  // v2.697 — Ayrı mükerrer KAYIT varsa göster/ birleştir düğmeleri anlamlıdır.
+  // Paket içinde ATLANAN dosya için düğme boşuna durmaz; kullanıcı raporun
+  // "Mükerrer dosya tespiti" bölümüne yönlendirilir. Hiçbir dosya silinmez.
+  const hasSeparateDup = dupNotice.separateRecords > 0;
   const notice = dupNotice.count
-    ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>` +
-      (dupNotice.groups
-        ? `${dupNotice.groups} mükerrer grup · ${dupNotice.extraFiles} mükerrer dosya.`
-        : 'Pakette aynı SHA-256 taşıyan dosya görüldü; yeni kayıt açılmadı.') +
-      (dupNotice.sameSkipped ? ` ${dupNotice.sameSkipped} paket kopyası raporda ayrı satır açmaz.` : '') +
-      ` Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez. Hiçbir kayıt otomatik silinmez.</p>` +
-      `<div class="dup-actions"><label class="dup-show"><input type="checkbox" id="showDuplicatesToggle"${showDuplicateMaterials ? ' checked' : ''}> Mükerrerleri göster</label>` +
-      `<button type="button" class="mini-button" data-dup-merge title="Boş mükerrer kayıtları birincile katar; bölümü olan kopyaları KORUR.">Mükerrerleri birleştir</button></div></div>`
+    ? hasSeparateDup
+      ? `<div class="notice-box dup-notice"><b>Aynı SHA-256 taşıyan dosya</b><p>` +
+        (dupNotice.groups
+          ? `${dupNotice.groups} mükerrer grup · ${dupNotice.extraFiles} mükerrer dosya.`
+          : 'Pakette aynı SHA-256 taşıyan dosya görüldü; yeni kayıt açılmadı.') +
+        (dupNotice.sameSkipped ? ` ${dupNotice.sameSkipped} paket kopyası raporda ayrı satır açmaz.` : '') +
+        ` Bunlar birebir aynı dosyadır; ayrı inceleme gerekmez. Hiçbir kayıt otomatik silinmez.</p>` +
+        `<div class="dup-actions"><label class="dup-show"><input type="checkbox" id="showDuplicatesToggle"${showDuplicateMaterials ? ' checked' : ''}> Mükerrer kayıtları göster</label>` +
+        `<button type="button" class="mini-button" data-dup-merge title="Boş mükerrer kayıtları birincile katar; bölümü olan kopyaları KORUR.">Mükerrerleri birleştir</button></div></div>`
+      : `<div class="notice-box dup-notice dup-compact"><b>Aynı SHA-256 taşıyan dosya</b><p>` +
+        `${dupNotice.extraFiles || dupNotice.count} dosya pakette atlandı; ayrı kayıt açılmadı. ` +
+        `Ayrıntı: Rapor → “Mükerrer dosya tespiti”. Hiçbir dosya silinmez.</p></div>`
     : '';
   root.innerHTML = notice + visibleMats.map((m) => materialRowHtml(m, allMats.indexOf(m))).join('');
   root.querySelector('#showDuplicatesToggle')?.addEventListener('change', (e) => {
@@ -17082,7 +17111,18 @@ function duplicateNoticeModel(c) {
       if (matNames.has(String((d && d.name) || '').trim())) sameSkipped++;
     }
   }
-  return { groups: model.groups.length, extraFiles: extras.length, sameSkipped, count: extras.length || (sameSkipped ? 1 : 0) };
+  // v2.697 — Ayrı mükerrer KAYIT ile pakette ATLANAN dosya farklıdır.
+  // `separateRecords` yoksa "Mükerrerleri göster" düğmesi boşuna durmasın;
+  // atlanan dosya için kullanıcı raporun mükerrer bölümüne yönlendirilir.
+  const all = ((c && c.materials) || []).length;
+  const primaries = ((c && c.materials) || []).filter((m) => !(m && m.duplicateOf)).length;
+  return {
+    groups: model.groups.length,
+    extraFiles: extras.length,
+    sameSkipped,
+    separateRecords: Math.max(0, all - primaries),
+    count: extras.length || (sameSkipped ? 1 : 0)
+  };
 }
 function duplicateFileNameList(c) {
   const out = [];
@@ -17150,8 +17190,9 @@ function delilOriginFromPack(pack) {
     deliveredBy: String(del.deliveredBy || '').trim(),
     deliveredByRegistry: String(del.registry || '').trim(),
     // Teslim tarihi kayıtta GÜN olarak tutulur (giriş alanı tarih); tam zaman
-    // damgası teknik izde (`acquisition.delivery`) korunur.
-    deliveredAt: String(del.deliveredAt || '').slice(0, 10),
+    // damgası teknik izde (`acquisition.delivery`) korunur. v2.697 — paket
+    // tarihi tam ISO veya DD.MM.YYYY gelebilir; ikisi de YYYY-MM-DD'ye çevrilir.
+    deliveredAt: dateOnlyFromAny(del.deliveredAt) || String(del.deliveredAt || '').trim(),
     deliveryPlace: String(del.place || '').trim(),
     // KAYIT CİHAZI / KAYIT TARİHİ: edinme yöntemi buraya YAZILMAZ (v2.213).
     // Ses dosyasının metadata'sından güvenilir cihaz bilgisi okunamaz; uzman
@@ -17170,6 +17211,47 @@ function delilOriginFromPack(pack) {
       notes: (pack && pack.notes) || ''
     }
   };
+}
+// v2.697 — PAKET/DİSK KİMLİĞİ. Eski anahtar yalnız `capturedAt + serial` idi;
+// iki aynı marka/model USB'de seri boş ve alınma zamanı aynı/boşsa ikinci paket
+// birinci USB'nin diskiyle birleşiyordu. Anahtara cihaz künyesi ve dosya listesi
+// (ad + SHA-256 + boyut) girer; farklı içerik artık birleşmez. Aynı paket
+// yeniden yüklenince anahtar aynı kalır, kayıt çoğalmaz.
+function delilPackKey(pack, capturedAt) {
+  const p = pack || {};
+  const d = p.device || {};
+  const files = (Array.isArray(p.files) ? p.files : [])
+    .map((f) => `${(f && f.name) || ''}|${normalizeSha256(f && f.sha256)}|${Number(f && f.sizeBytes) || 0}`)
+    .sort()
+    .join(';');
+  return [
+    capturedAt || p.acquiredAt || '',
+    d.model || '',
+    d.serial || '',
+    d.label || '',
+    d.vid || '',
+    d.pid || '',
+    Number(d.sizeBytes) || 0,
+    files
+  ].join('|');
+}
+function diskPackKey(disk) {
+  const d = disk || {};
+  const dev = d.device || {};
+  const files = (Array.isArray(d.files) ? d.files : [])
+    .map((f) => `${(f && f.name) || ''}|${normalizeSha256(f && f.sha256)}|${Number(f && f.sizeBytes) || 0}`)
+    .sort()
+    .join(';');
+  return [
+    d.capturedAt || '',
+    dev.model || '',
+    dev.serial || '',
+    dev.label || '',
+    dev.vid || '',
+    dev.pid || '',
+    Number(dev.sizeBytes) || 0,
+    files
+  ].join('|');
 }
 function delilSummary(results) {
   const out = { total: 0, verified: 0, mismatch: 0, unavailable: 0, missing: 0, duplicate: 0, skipped: 0, images: 0, imageFailed: 0 };
@@ -18325,9 +18407,13 @@ async function importDelilPackRun(file, opts = {}) {
     c.disks = Array.isArray(c.disks) ? c.disks : [];
     const capturedAt = (diskDoc && diskDoc.capturedAt) || pack.acquiredAt || '';
     const dev = (diskDoc && diskDoc.device) || pack.device || {};
-    const serial = (dev && dev.serial) || '';
+    // v2.697 — Eski `capturedAt + serial` anahtarı iki aynı USB'yi birleştirebiliyordu.
+    // Artık cihaz künyesi + dosya listesi de anahtara girer; farklı paket ayrı kalır.
+    // Anahtar, kayda yazılan ETKİN cihazla (`dev`) hesaplanır; disk.json cihazı
+    // delil.json'dan farklıysa aynı paket yeniden yüklenince çoğalmaz.
+    const packKey = delilPackKey({ ...pack, device: dev }, capturedAt);
     const same = c.disks.find(
-      (d) => (d.capturedAt || '') === capturedAt && ((d.device && d.device.serial) || '') === serial
+      (d) => (d.packKey && d.packKey === packKey) || (!d.packKey && diskPackKey(d) === packKey)
     );
     if (same) {
       invRec = same;
@@ -18336,6 +18422,7 @@ async function importDelilPackRun(file, opts = {}) {
       invRec = {
         id: uid(),
         packName: file.name,
+        packKey,
         capturedAt,
         source: (diskDoc && diskDoc.source) || { type: 'legacy' },
         device: dev,
@@ -19917,12 +20004,15 @@ function addManualSegment(id) {
   renderOverview();
 }
 function niceDate(d) {
-  if (!d) return '—';
-  try {
-    return new Date(`${d}T00:00:00`).toLocaleDateString('tr-TR');
-  } catch (e) {
-    return d;
-  }
+  const s = String(d == null ? '' : d).trim();
+  if (!s) return '—';
+  // v2.697 — Tarih yalnız YYYY-MM-DD olmayabilir: paket tam ISO, eski kayıt
+  // DD.MM.YYYY taşıyabilir. Çözülemeyen değer "Invalid Date" yazmaz; ham
+  // değer görünür ki kullanıcı neyi düzelteceğini bilsin.
+  const day = dateOnlyFromAny(s);
+  if (!day) return s;
+  const m = day.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return m ? `${m[3]}.${m[2]}.${m[1]}` : day;
 }
 // Court type drives the cover-field terminology and the report heading. The
 // Ministry publishes a separate template per jurisdiction, so a criminal file
@@ -37143,6 +37233,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.697': {
+    title: 'Zarf kapatma kaydı, tarih gösterimi ve iki USB ayrımı',
+    body:
+      'Fizikî dosya → Zarf açma/kapatma bölümündeki “Kapatıldığı tarih/saat”, kapatan, tanık, yeni mühür ve kapatma notu artık gerçekten kaydediliyor. Teslim/kayıt tarihleri tam ISO veya 10.11.2026 biçiminde gelse de “Invalid Date” yazmaz; tarih alanı ve rapor aynı günü gösterir. İki USB paketi aynı marka/model ve boş seri taşısa bile farklı dosya içerikleri ayrı dijital ortam olarak kalır; aynı paket yeniden yüklenince çoğalmaz. Paket içinde atlanan mükerrer dosya için liste boşuna “göster/birleştir” düğmesi göstermez; ayrıntı Rapor → Mükerrer dosya tespiti bölümündedir.'
+  },
   '2.696': {
     title: 'Okuma metni görünümü: şema, hizalama, yoğunluk',
     body:
