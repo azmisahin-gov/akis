@@ -151,6 +151,7 @@ function renderRecord() {
   $('#recordBadge').textContent = r.badge;
   $('#fileIcon').textContent = r.icon;
   const isVideo = r.kind === 'video';
+  if (!isVideo) $('#videoModal').hidden = true;
   $$('.record-card').forEach((c) => c.classList.toggle('is-on', Number(c.dataset.record) === state.record));
   $('#visualHint').textContent = isVideo
     ? 'Video karesi alınabilir. Görüntü içeriği incelenmez; kare yalnız bağlam ve delil kaydı içindir.'
@@ -317,18 +318,13 @@ function drawSpec() {
     ctx.fillRect(x, h - bh, step - 1, bh);
   }
 }
-function drawVideoFrame() {
-  const canvas = $('#videoCanvas');
-  const stage = $('#videoStage');
-  if (!canvas || stage.hidden) return;
-  const { ctx, w, h } = setupCanvas(canvas, 132);
+function paintVideoFrame(ctx, w, h) {
   const sky = ctx.createLinearGradient(0, 0, 0, h);
   sky.addColorStop(0, '#24394e');
   sky.addColorStop(.55, '#31495f');
   sky.addColorStop(1, '#1b2c3c');
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, w, h);
-  // binalar
   const buildings = [
     [0.03, .30, .16, .48], [0.20, .42, .12, .36], [0.34, .24, .18, .54],
     [0.55, .36, .13, .42], [0.70, .20, .20, .58], [0.92, .34, .12, .44],
@@ -337,34 +333,55 @@ function drawVideoFrame() {
   for (const [bx, by, bw, bh] of buildings) {
     ctx.fillRect(bx * w, by * h, bw * w, bh * h);
     ctx.fillStyle = 'rgba(255,255,255,.06)';
-    for (let yy = by * h + 6; yy < (by + bh) * h - 6; yy += 8) {
-      ctx.fillRect(bx * w + 4, yy, bw * w - 8, 1);
+    for (let yy = by * h + 6; yy < (by + bh) * h - 6; yy += Math.max(6, h * 0.06)) {
+      ctx.fillRect(bx * w + 4, yy, Math.max(1, bw * w - 8), 1);
     }
     ctx.fillStyle = '#3a5268';
   }
-  // yol
   ctx.fillStyle = '#28333e';
   ctx.fillRect(0, h * 0.72, w, h * 0.28);
   ctx.fillStyle = '#c9b15b';
-  ctx.fillRect(0, h * 0.72, w, 2);
-  // hareketli araç — ses zamanıyla senkron
+  ctx.fillRect(0, h * 0.72, w, Math.max(1, h * 0.015));
   const t = state.position / DURATION;
-  const carX = 30 + t * (w - 90);
+  const carW = Math.max(18, w * 0.1);
+  const carH = Math.max(10, h * 0.11);
+  const carX = w * 0.08 + t * (w - w * 0.08 - carW - w * 0.05);
   ctx.fillStyle = 'rgba(0,0,0,.28)';
   ctx.beginPath();
-  ctx.ellipse(carX + 18, h * 0.88, 22, 5, 0, 0, Math.PI * 2);
+  ctx.ellipse(carX + carW / 2, h * 0.88, carW * 0.55, Math.max(2, h * 0.03), 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.fillStyle = '#d9a441';
-  roundRect(ctx, carX, h * 0.80, 38, 15, 4);
+  roundRect(ctx, carX, h * 0.80, carW, carH, Math.max(2, h * 0.025));
   ctx.fill();
   ctx.fillStyle = '#1b2c3c';
-  ctx.fillRect(carX + 7, h * 0.80 - 5, 24, 6);
-  // zaman damgası
+  ctx.fillRect(carX + carW * 0.18, h * 0.80 - carH * 0.35, carW * 0.62, carH * 0.4);
   ctx.fillStyle = 'rgba(255,255,255,.9)';
-  ctx.font = '600 10px "Cascadia Mono", Consolas, monospace';
-  ctx.fillText(`KAMERA 04 · ${fmt(state.position)}`, 12, h - 12);
-  const src = $('.video-source');
-  if (src) src.textContent = `Kavşak kamerası · kare ${String(Math.floor(state.position * 30)).padStart(6, '0')}`;
+  ctx.font = `600 ${Math.min(16, Math.max(9, h * 0.06))}px "Cascadia Mono", Consolas, monospace`;
+  ctx.fillText(`KAMERA 04 · ${fmt(state.position)}`, Math.max(8, w * 0.035), h - Math.max(8, h * 0.07));
+}
+function drawFrameCanvas(canvas) {
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  if (!rect.width || !rect.height) return;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  canvas.width = Math.floor(rect.width * dpr);
+  canvas.height = Math.floor(rect.height * dpr);
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  paintVideoFrame(ctx, rect.width, rect.height);
+}
+function drawVideoFrame() {
+  const stage = $('#videoStage');
+  const modal = $('#videoModal');
+  const smallVisible = stage && !stage.hidden;
+  const modalVisible = modal && !modal.hidden;
+  if (!smallVisible && !modalVisible) return;
+  if (smallVisible) drawFrameCanvas($('#videoCanvas'));
+  if (modalVisible) {
+    drawFrameCanvas($('#videoBig'));
+    const mt = $('#modalTime');
+    if (mt) mt.textContent = fmt(state.position);
+  }
 }
 function applyLayers() {
   const isVideo = currentRecord().kind === 'video';
@@ -377,6 +394,7 @@ function applyLayers() {
   lanes.hidden = !state.layers.speakers;
   spec.hidden = !state.layers.spek;
   stage.hidden = !(isVideo && state.layers.video);
+  if (stage.hidden) $('#videoModal').hidden = true;
   videoBtn.disabled = !isVideo;
   videoBtn.classList.toggle('is-on', isVideo && state.layers.video);
   $$('.layer-btn[data-layer]').forEach((b) => {
@@ -489,10 +507,21 @@ function init() {
     state.layers[key] = !state.layers[key];
     applyLayers();
   }));
-  $('#captureFrame').addEventListener('click', () => {
+  const captureFrame = () => {
     if (currentRecord().kind !== 'video') return;
     framesByRecord[state.record].push({ time: fmt(state.position), include: true });
     renderFrames();
+  };
+  $('#captureFrame').addEventListener('click', captureFrame);
+  $('#captureFrame2').addEventListener('click', captureFrame);
+  $('#expandVideo').addEventListener('click', () => {
+    if (currentRecord().kind !== 'video') return;
+    $('#videoModal').hidden = false;
+    drawVideoFrame();
+  });
+  $('#closeVideoModal').addEventListener('click', () => { $('#videoModal').hidden = true; });
+  $('#videoModal').addEventListener('click', (e) => {
+    if (e.target === $('#videoModal')) $('#videoModal').hidden = true;
   });
 
   $('#playBtn').addEventListener('click', togglePlay);

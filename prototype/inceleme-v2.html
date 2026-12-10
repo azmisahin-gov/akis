@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AKİS · İnceleme 2.0 · Prototip</title>
-<link rel="stylesheet" href="inceleme-v2.css?v=4">
+<link rel="stylesheet" href="inceleme-v2.css?v=6">
 </head>
 <body>
 <div class="proto-banner" role="status">
@@ -140,18 +140,23 @@
           <div class="player-body" id="playerBody">
             <div class="timeline-wrap">
               <div class="ruler" id="ruler" aria-hidden="true"></div>
-              <div class="video-layer" id="videoStage" hidden>
-                <canvas id="videoCanvas" width="1200" height="120" aria-label="Video katmanı — aynı zaman ekseninde"></canvas>
-                <div class="video-layer-meta">
-                  <span class="video-tag">VİDEO KATMANI</span>
-                  <span class="video-time" id="videoTime">00:00</span>
-                  <span class="video-source">Kavşak kamerası · kare 000148</span>
-                  <button class="btn btn-light btn-small" id="captureFrame" type="button">Kare al</button>
-                </div>
-              </div>
               <canvas id="spec" width="1200" height="60" aria-label="Spektrogram katmanı" hidden></canvas>
               <canvas id="wave" width="1200" height="96" aria-label="Ses dalga formu"></canvas>
               <canvas id="lanes" width="1200" height="48" aria-label="Konuşmacı şeritleri"></canvas>
+
+              <!-- Video bir oynatıcı değil, aynı zaman eksenine bağlı sabit
+                   boyutlu kare önizlemesidir. Yerleşimi kaydırmaz. -->
+              <div class="video-monitor" id="videoStage" hidden>
+                <canvas id="videoCanvas" width="400" height="225" aria-label="Video karesi — ses zamanıyla senkron"></canvas>
+                <div class="video-monitor-meta">
+                  <span class="video-tag">VİDEO</span>
+                  <span class="video-time" id="videoTime">00:00</span>
+                </div>
+                <div class="video-monitor-actions">
+                  <button class="btn btn-light btn-small" id="captureFrame" type="button">Kare al</button>
+                  <button class="btn btn-light btn-small" id="expandVideo" type="button">Büyüt</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -275,6 +280,21 @@
   </div>
 </div>
 
-<script src="inceleme-v2.js?v=4"></script>
+<div class="video-modal" id="videoModal" hidden>
+  <div class="video-modal-card" role="dialog" aria-modal="true" aria-label="Video karesi">
+    <div class="video-modal-head">
+      <b>Video karesi</b>
+      <span class="video-modal-time" id="modalTime">00:00</span>
+      <button class="icon-btn" id="closeVideoModal" type="button" aria-label="Kapat">×</button>
+    </div>
+    <canvas id="videoBig" width="960" height="540" aria-label="Büyütülmüş video karesi"></canvas>
+    <div class="video-modal-foot">
+      <span>Görüntü yalnız bağlam içindir; içerik incelenmez.</span>
+      <button class="btn btn-light btn-small" id="captureFrame2" type="button">Kare al</button>
+    </div>
+  </div>
+</div>
+
+<script src="inceleme-v2.js?v=6"></script>
 </body>
 </html>
