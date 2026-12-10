@@ -13,6 +13,7 @@
 1. `AGENTS.md` — depo kuralları, sürüm ve değişmez çalışma disiplini (otomatik yüklenir).
 2. `docs/AGENT_2_DEVIR.md` — Agent 2'nin kapsamı, önceki incelemesi, çalışma yetenekleri ve açık sınırları.
 3. `docs/DEVIR_NOTU.md` — son ürün durumu, tamamlanan işler ve devir bağlamı.
+3b. `docs/DESIFRE_EKRANI_DEVIR.md` — deşifre ekranı 2. aşama devri: Inspector, tek zaman ekseni, kabul ölçütleri, riskler.
 4. `docs/BAKANLIK_UYUM_MATRISI.md` — 32 ilke; kalan 2 kısmi ve 6 uygulama dışı madde.
 5. `docs/BELGE_TASARIM_STANDARDI.md` §8 — UDF aralık/punto.
 6. `docs/UI_DENETIMI.md` §17 ve `docs/REGRESYON_KAPISI.md` §0.
