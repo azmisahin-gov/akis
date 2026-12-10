@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.706'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.705'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.706">
-  <link rel="stylesheet" href="assets/app.css?v=2.706">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.705">
+  <link rel="stylesheet" href="assets/app.css?v=2.705">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.706">
+  <link rel="stylesheet" href="assets/shell.css?v=2.705">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.706">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.706">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.705">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.705">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.706"></script>
+  <script type="module" src="assets/app.js?v=2.705"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -329,13 +329,6 @@
         </div>
         <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span><div class="landing-actions"><button type="button" class="button button-primary button-small" data-next-view="evidence">Delillere git</button></div></div></div><details class="queue-panel" id="queuePanel"><summary class="queue-summary"><span class="eyebrow">TOPLU ÇÖZÜMLEME</span><b>İşlem kuyruğu</b><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></summary><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></details></div>
         <div class="panel detail-panel" id="reviewDetailPanel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
-        <div class="panel segment-panel" id="reviewSegmentPanel">
-          <div class="segment-panel-head">
-            <div><div class="eyebrow">BÖLÜM DÜZENLE</div><h3 id="segmentPanelTitle">Bölüm</h3></div>
-            <span class="subtle-pill" id="segmentPanelBadge">—</span>
-          </div>
-          <div class="segment-panel-body" id="segmentPanelBody"></div>
-        </div>
         <div class="review-questions" data-review-pane="questions" role="tabpanel" aria-label="Sorular" hidden>
 <div class="split-workspace">
           <nav class="split-nav" role="tablist" aria-label="İnceleme bölümleri">

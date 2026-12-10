@@ -1,18 +1,10 @@
-# Özellikler (v2.706 — mevcut durum)
+# Özellikler (v2.705 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
-
-## İnceleme 3 sütun ve video katmanı (v2.706)
-
-- Solda kayıtlar, ortada oyuncu + deşifre listesi, sağda seçili bölümün düzenleyicisi.
-- Aktif bölüm satır içinde açılmaz; metin/zaman/kontrol/konuşmacı sağda tam genişlikte.
-- Video ayrı oynatıcı değildir; sesle aynı zaman ekseninde sabit kare monitörüdür.
-- Video katmanı kapatılabilir; kare alma Görsel bağlam listesine ekler.
-- Görüntü içeriği incelenmez; yalnız bağlam ve kare delili içindir.
 
 ## Yardım ve erişilebilirlik (v2.704)
 

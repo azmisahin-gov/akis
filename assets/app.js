@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.706';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.706';
-import { openInUdfEditor } from './udf-editor.js?v=2.706';
-import { HELP_HTML } from './help-content.js?v=2.706';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.706';
-import { COMMANDS, commandById } from './commands.js?v=2.706';
-import { createStorage } from './storage/index.js?v=2.706';
-import { createPlatform } from './platform/index.js?v=2.706';
-import { iconSvg } from './icons.js?v=2.706';
+} from './schema.js?v=2.705';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.705';
+import { openInUdfEditor } from './udf-editor.js?v=2.705';
+import { HELP_HTML } from './help-content.js?v=2.705';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.705';
+import { COMMANDS, commandById } from './commands.js?v=2.705';
+import { createStorage } from './storage/index.js?v=2.705';
+import { createPlatform } from './platform/index.js?v=2.705';
+import { iconSvg } from './icons.js?v=2.705';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.706';
+const APP_VERSION = '2.705';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2943,13 +2943,8 @@ function setReviewTab(tab) {
   const hidden = reviewTab === 'questions' ? 'true' : 'false';
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
-  const segPanel = $('#reviewSegmentPanel');
   if (records) records.setAttribute('aria-hidden', hidden);
   if (detail) detail.setAttribute('aria-hidden', hidden);
-  if (segPanel) {
-    segPanel.hidden = reviewTab === 'questions';
-    segPanel.setAttribute('aria-hidden', hidden);
-  }
 }
 function renderEvidencePage() {
   const c = currentCase();
@@ -2981,7 +2976,6 @@ function renderReviewPage(tab) {
   const tabs = $('#view-audio > .review-tabs');
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
-  const segPanel = $('#reviewSegmentPanel');
   const questions = $('#view-audio > .review-questions');
   if (host) {
     setHidden(host, gate.allowed);
@@ -2996,12 +2990,11 @@ function renderReviewPage(tab) {
         );
   }
   if (!gate.allowed) {
-    for (const el of [tabs, records, detail, segPanel, questions]) setHidden(el, true);
+    for (const el of [tabs, records, detail, questions]) setHidden(el, true);
     return;
   }
   setHidden(records, false);
   setHidden(detail, false);
-  setHidden(segPanel, false);
   setHidden(tabs, false);
   setReviewTab(tab || reviewTab);
   populateQuestionsForm();
@@ -6680,14 +6673,8 @@ function syncNarrowBarHeight(bar) {
 function refreshNarrowBar(m, card) {
   const host = card || document.querySelector('.audio-card');
   if (!host) return;
-  let cardEl = host.classList?.contains('audio-card') ? host : host.querySelector('.audio-card');
+  const cardEl = host.classList?.contains('audio-card') ? host : host.querySelector('.audio-card');
   if (!cardEl) return;
-  // Sağ bölüm paneli de .audio-card sarmalayıcısı taşır; dar ekran çubuğu
-  // merkezdeki gerçek kartta yaşar. Çubuk yoksa merkez karta düş.
-  if (!cardEl.querySelector(`[data-narrow-bar="${CSS.escape(m.id)}"]`)) {
-    const mainCard = document.querySelector(`#audioDetail .audio-card`);
-    if (mainCard) cardEl = mainCard;
-  }
   const html = narrowBarHtml(m);
   const bar = cardEl.querySelector(`[data-narrow-bar="${CSS.escape(m.id)}"]`);
   // Bölüm yokken çubuk çizilmez; sonradan bölüm eklenirse (elle veya
@@ -6866,9 +6853,7 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
 async function captureVideoFrame(c, m) {
-  const video =
-    document.querySelector(`#visual-video-${CSS.escape(m.id)}`) ||
-    document.querySelector(`#review-video-${CSS.escape(m.id)}`);
+  const video = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
   if (!isVideoMaterial(m) || !video || !video.videoWidth) {
     showToast('Bu kayıt video değil veya video hazır değil; önce videoyu oynatın.');
     return;
@@ -7086,17 +7071,12 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
           </div>
           <div class="wave-stack">
             <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
             <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
-            ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
-              <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
-              <button type="button" class="mini-button review-video-capture" data-capture-frame="${esc(m.id)}" title="Geçerli video karesini al">Kare al</button>
-            </div>` : ''}
           </div>
           <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
@@ -7458,25 +7438,6 @@ async function renderMaterialDetail() {
       refreshPlayButtons();
     });
     if (m.tech?.channels === 2 && channelMode(m) !== 'both') ensureAudioGraph(m, player);
-  }
-  // Video kaydında görüntü, SES OYNATICIYLA AYNI ZAMAN EKSENİNDE tutulur.
-  // Ayrı play/pause yoktur; tek transport sesi yönetir, video onu izler.
-  const reviewVideo = card.querySelector(`#review-video-${CSS.escape(m.id)}`);
-  if (reviewVideo && player && isVideoMaterial(m) && url) {
-    reviewVideo.src = url;
-    reviewVideo.muted = true;
-    const syncVideo = (hard) => {
-      if (reviewVideo.readyState < 1) return;
-      const t = Number(player.currentTime) || 0;
-      if (hard || Math.abs((reviewVideo.currentTime || 0) - t) > 0.5) reviewVideo.currentTime = t;
-      reviewVideo.playbackRate = player.playbackRate || 1;
-    };
-    player.addEventListener('play', () => { syncVideo(true); reviewVideo.play().catch(() => {}); });
-    player.addEventListener('pause', () => reviewVideo.pause());
-    player.addEventListener('seeked', () => syncVideo(true));
-    player.addEventListener('timeupdate', () => syncVideo(false));
-    player.addEventListener('ratechange', () => { reviewVideo.playbackRate = player.playbackRate || 1; });
-    player.addEventListener('ended', () => reviewVideo.pause());
   }
   // Kalıcı dinleme filtresi yeniden uygulanır. Kart her çizimde yeni bir
   // <audio> düğümü kurduğu için eski grafik oynatıcıya bağlı kalır; filtre
@@ -8291,19 +8252,6 @@ function setTimeLayer(m, layer, on, card) {
     const ch = c.querySelector('[data-strip-spec-channel]');
     if (ch) ch.hidden = !on;
     toggleSpectrogram(m, on, c);
-  } else if (layer === 'video') {
-    const wrap = c.querySelector(`[data-review-video="${CSS.escape(m.id)}"]`);
-    const v = c.querySelector('video.review-video-monitor');
-    const p = c.querySelector('audio.audio-player');
-    if (wrap) wrap.hidden = !on;
-    if (v) {
-      if (on) {
-        if (p && v.readyState >= 1) v.currentTime = p.currentTime || 0;
-        if (p && !p.paused) v.play().catch(() => {});
-      } else {
-        v.pause();
-      }
-    }
   }
 }
 // Spektrogramı şerit tuvaline çizer. Talep üzerine hesaplanır; sonuç kayda
@@ -12060,11 +12008,14 @@ function segItemHtml(m, s, i, prev, issue) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
+  const activeIdx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const detail = i === activeIdx ? `<div class="seg-detail" id="seg-detail-${esc(m.id)}">${segDetailHtml(m)}</div>` : '';
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}" data-seg-item="${i}" role="button" tabindex="0" title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
     <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${esc(preview || '—')}</span>
+    ${detail}
   </div>`;
 }
 function segListHtml(m) {
@@ -12108,9 +12059,15 @@ function updateSegListItem(m, i) {
   // v2.698 — Aktif satırda satır içi editör var. Satır tazelenirken editör
   // DOM'unu koru; aksi hâlde her tuş vuruşunda metin alanı yeniden kurulur ve
   // odak/imleç kaybolur.
+  const oldDetail = item.querySelector('.seg-detail');
   const tmp = document.createElement('div');
   tmp.innerHTML = segItemHtml(m, s, i, m.segments[i - 1], issue);
   const fresh = tmp.firstElementChild;
+  if (oldDetail) {
+    const freshDetail = fresh.querySelector('.seg-detail');
+    if (freshDetail) freshDetail.replaceWith(oldDetail);
+    else fresh.appendChild(oldDetail);
+  }
   fresh.classList.toggle('is-active', item.classList.contains('is-active'));
   item.replaceWith(fresh);
 }
@@ -13424,27 +13381,6 @@ function renderSegDetail(m) {
   // eklendikten sonra "Etiket ekle"ye basınca menü açılmıyordu).
   syncFloatingBackdrop();
 }
-function renderReviewSegmentPanel(m) {
-  const host = $('#segmentPanelBody');
-  const panel = $('#reviewSegmentPanel');
-  if (!host || !panel) return;
-  const segs = (m && m.segments) || [];
-  const title = $('#segmentPanelTitle');
-  const badge = $('#segmentPanelBadge');
-  if (!m || !segs.length) {
-    host.innerHTML = '<div class="seg-detail-empty">Bölüm seçmek için listeden bir kayıt çözümleyin veya bölüm ekleyin.</div>';
-    if (title) title.textContent = 'Bölüm';
-    if (badge) badge.textContent = '—';
-    return;
-  }
-  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
-  if (title) title.textContent = `Bölüm ${idx + 1} / ${segs.length}`;
-  if (badge) badge.textContent = `${segs.length} bölüm`;
-  // .audio-card sarmalayıcısı: mevcut olay işleyicileri kaydı
-  // `el.closest('.audio-card')` ile buluyor. Sağ panelde de aynı bağ kurulsun.
-  host.innerHTML = `<div class="audio-card segment-panel-card"><span data-transcribe="${esc(m.id)}" hidden></span><div class="seg-detail" id="seg-detail-${esc(m.id)}"></div></div>`;
-  renderSegDetail(m);
-}
 function renderSegments(m, card) {
   const root = $(`#segments-${CSS.escape(m.id)}`, card || document);
   if (!root) return;
@@ -13484,7 +13420,15 @@ function renderSegments(m, card) {
   // kuruluyor; refreshAudioState çağrılmazsa uyarı ilk açılışta boş kalıyor
   // ve ancak bir sonraki çizimde (bölüm/Teknik) görünüyordu.
   refreshAudioState(m);
-  renderReviewSegmentPanel(m);
+  // METİN KUTUSU İLK ÇİZİMDE DE İÇERİĞİ KADAR BÜYÜR (v2.188). Burada
+  // çağrılmazsa uzun metin 240 px'lik alanda gizli kalır ve vurgu katmanı
+  // yalnız görünen kısmı kaplar.
+  const ta0 = root.querySelector('.sd-text textarea');
+  const wrap0 = ta0?.closest('.sd-ta-wrap');
+  if (wrap0) bindHighlightLayer(wrap0);
+  bindTextClickSeek(m, ta0);
+  syncTextEditor(ta0);
+  refreshNarrowBar(m, card || root.closest('.audio-card'));
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
 }
 // Aktif bölümü değiştirir. Liste DOM'u yeniden kurulmaz; yalnızca sınıf taşınır
@@ -13562,9 +13506,13 @@ function setActiveSegment(m, index, { scroll = true } = {}) {
     root
       .querySelectorAll('.seg-item')
       .forEach((el) => el.classList.toggle('is-active', Number(el.dataset.segItem) === m.activeSeg));
+    // v2.698 — Detay artık aktif satırın içinde yaşar; bölüm değişince taşınır.
+    const detail = root.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
+    const activeRow = root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`);
+    if (detail && activeRow && detail.parentElement !== activeRow) activeRow.appendChild(detail);
     if (scroll) scrollListToItem(root.querySelector('.seg-list'), root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`));
   }
-  renderReviewSegmentPanel(m);
+  renderSegDetail(m);
 }
 function navSegment(m, dir) {
   const segs = m.segments || [];
@@ -14231,7 +14179,7 @@ function focusActiveTextarea(m) {
   if (!m) return false;
   const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   const ta = document.querySelector(
-    `#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`
+    `#segments-${CSS.escape(m.id)} .seg-item[data-seg-item="${idx}"] textarea[data-key="text"]`
   );
   if (!ta) return false;
   ta.focus({ preventScroll: true });
@@ -14524,8 +14472,11 @@ function nudgeBoundary(m, index, field, deltaSec) {
   persist();
   syncSegStopTarget(m, index);
   // Girdi alanını yerinde güncelle; tam panel yeniden çizilmez.
-  const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
-  if (inp) inp.value = s[field];
+  const root = $(`#segments-${CSS.escape(m.id)}`);
+  if (root) {
+    const inp = root.querySelector(`.seg-detail [data-seg="${index}"][data-key="${field}"]`);
+    if (inp) inp.value = s[field];
+  }
   updateSegListItem(m, index);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
@@ -14650,8 +14601,11 @@ function attachZoomWave(m, index) {
   };
   let drag = null;
   const syncInputs = (field) => {
-    const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
-    if (inp) inp.value = s[field];
+    const root = $(`#segments-${CSS.escape(m.id)}`);
+    if (root) {
+      const inp = root.querySelector(`.seg-detail [data-seg="${index}"][data-key="${field}"]`);
+      if (inp) inp.value = s[field];
+    }
   };
   canvas.addEventListener('pointerdown', (ev) => {
     const { t } = hit(ev);
@@ -34537,9 +34491,6 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!summary) return;
     const details = summary.parentElement;
     requestAnimationFrame(() => {
-      // Kapanınca backdrop da kalkmalı; aksi hâlde görünmez katman
-      // zaman çizelgesi/dalga tıklamalarını yutuyordu.
-      syncFloatingBackdrop();
       if (!details.open) return;
       const panel = details.querySelector('.sd-obs');
       closeFloatingMenus(panel);
@@ -37636,11 +37587,6 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
-  '2.706': {
-    title: 'İnceleme çalışma alanı: 3 sütun, sağda bölüm düzenleme',
-    body:
-      'İnceleme ekranı üç sütuna ayrıldı: solda kayıtlar, ortada oyuncu ve deşifre listesi, sağda seçili bölümün düzenleyicisi. Aktif bölüm artık satırın içinde açılmıyor; metin, zaman, kontrol ve konuşmacı alanları sağda sabit duruyor. Böylece bölüm değişse de sayfa yerleşimi kaymıyor. Video kayıtlarında görüntü ayrı oynatıcı değil; sesle aynı zaman ekseninde sabit boyutlu bir kare monitörüdür. Tek oynat/durdur sesi ve videoyu birlikte yönetir. Video katmanı kapatılabilir; görüntü içeriği incelenmez, yalnız bağlam ve kare delili içindir. Veri, ölçüm, onay ve üç çıktı değişmez.'
-  },
   '2.705': {
     title: 'İnceleme çalışma alanı: profesyonel düzen',
     body:

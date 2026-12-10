@@ -2,14 +2,11 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.706.**
+yazılır. **Güncel sürüm: v2.705.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
-
-> **v2.706 İnceleme 3 sütun + video katmanı** (2026-12-10):
-> Solda kayıtlar, ortada oyuncu + deşifre listesi, sağda bölüm düzenleme. Aktif bölüm satır içinde açılmıyor; metin/zaman/kontrol/konuşmacı sağda. Video ayrı oynatıcı değil; sesle aynı zaman ekseninde sabit kare monitörü, tek transport, kapatılabilir katman. Kare al → Görsel bağlam. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 247/247, UI 0, CSS 0.
 
 > **v2.705 İnceleme çalışma alanı: profesyonel düzen** (2026-12-10):
 > Deşifre tek ve tam genişlikte metin yüzeyi; 320 px liste sütunundan taşan satır içi editör düzeltildi. Oyuncu tek kart (büyük oynat, okunur süre, etiketli takip, filtre/kanal), dalga + konuşmacı şeridi aynı eksende. Bölüm dizini + aktif bölüm kartı; hız/filtre/klavye/ilerleme/araçlar gruplandı; gereksiz başlık tekrarı kaldırıldı. Yeni `assets/review-layer.css` yalnız `#view-audio` kapsamında; veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 247/247, UI 0, CSS borcu 0.
