@@ -56,6 +56,7 @@ const state = {
   speed: 1,
   zoom: 1,
   loop: false,
+  layers: { wave: true, spek: false, speakers: true, video: true },
 };
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -150,14 +151,15 @@ function renderRecord() {
   $('#recordBadge').textContent = r.badge;
   $('#fileIcon').textContent = r.icon;
   const isVideo = r.kind === 'video';
-  $('#playerCard').classList.toggle('video-mode', isVideo);
-  $('#videoStage').hidden = !isVideo;
   $$('.record-card').forEach((c) => c.classList.toggle('is-on', Number(c.dataset.record) === state.record));
   $('#visualHint').textContent = isVideo
     ? 'Video karesi alınabilir. Görüntü içeriği incelenmez; kare yalnız bağlam ve delil kaydı içindir.'
     : 'Bu kayıt ses dosyasıdır; video karesi alınamaz. Görsel bağlam yalnız video kayıtlarında kullanılır.';
+  $('#layerNote').textContent = isVideo
+    ? 'Video görüntü katmanı; içerik incelenmez.'
+    : 'Video katmanı yalnız video kayıtlarında açılır.';
+  applyLayers();
   renderFrames();
-  requestAnimationFrame(() => { drawWave(); drawLanes(); });
 }
 function renderFrames() {
   const host = $('#frameList');
@@ -227,6 +229,7 @@ function setupCanvas(canvas, cssHeight) {
 }
 function drawWave() {
   const canvas = $('#wave');
+  if (canvas.hidden) return;
   const { ctx, w, h } = setupCanvas(canvas, 92);
   ctx.clearRect(0, 0, w, h);
   // yatay kılavuz
@@ -256,6 +259,7 @@ function drawWave() {
 }
 function drawLanes() {
   const canvas = $('#lanes');
+  if (canvas.hidden) return;
   const { ctx, w, h } = setupCanvas(canvas, 46);
   ctx.clearRect(0, 0, w, h);
   ctx.font = '600 9px "Cascadia Mono", Consolas, monospace';
@@ -296,6 +300,97 @@ function roundRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y, x + w, y, rr);
   ctx.closePath();
 }
+
+function drawSpec() {
+  const canvas = $('#spec');
+  if (canvas.hidden) return;
+  const { ctx, w, h } = setupCanvas(canvas, 60);
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#14283f';
+  ctx.fillRect(0, 0, w, h);
+  const step = 3;
+  for (let x = 0; x < w; x += step) {
+    const v = Math.abs(Math.sin(x * 0.07) * 0.45 + Math.sin(x * 0.19 + 1) * 0.3 + Math.sin(x * 0.41) * 0.2);
+    const bh = 4 + v * (h - 8);
+    const hue = 190 + Math.sin(x * 0.05) * 40;
+    ctx.fillStyle = `hsla(${hue}, 70%, ${35 + v * 30}%, .9)`;
+    ctx.fillRect(x, h - bh, step - 1, bh);
+  }
+}
+function drawVideoFrame() {
+  const canvas = $('#videoCanvas');
+  const stage = $('#videoStage');
+  if (!canvas || stage.hidden) return;
+  const { ctx, w, h } = setupCanvas(canvas, 132);
+  const sky = ctx.createLinearGradient(0, 0, 0, h);
+  sky.addColorStop(0, '#24394e');
+  sky.addColorStop(.55, '#31495f');
+  sky.addColorStop(1, '#1b2c3c');
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, w, h);
+  // binalar
+  const buildings = [
+    [0.03, .30, .16, .48], [0.20, .42, .12, .36], [0.34, .24, .18, .54],
+    [0.55, .36, .13, .42], [0.70, .20, .20, .58], [0.92, .34, .12, .44],
+  ];
+  ctx.fillStyle = '#3a5268';
+  for (const [bx, by, bw, bh] of buildings) {
+    ctx.fillRect(bx * w, by * h, bw * w, bh * h);
+    ctx.fillStyle = 'rgba(255,255,255,.06)';
+    for (let yy = by * h + 6; yy < (by + bh) * h - 6; yy += 8) {
+      ctx.fillRect(bx * w + 4, yy, bw * w - 8, 1);
+    }
+    ctx.fillStyle = '#3a5268';
+  }
+  // yol
+  ctx.fillStyle = '#28333e';
+  ctx.fillRect(0, h * 0.72, w, h * 0.28);
+  ctx.fillStyle = '#c9b15b';
+  ctx.fillRect(0, h * 0.72, w, 2);
+  // hareketli araç — ses zamanıyla senkron
+  const t = state.position / DURATION;
+  const carX = 30 + t * (w - 90);
+  ctx.fillStyle = 'rgba(0,0,0,.28)';
+  ctx.beginPath();
+  ctx.ellipse(carX + 18, h * 0.88, 22, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d9a441';
+  roundRect(ctx, carX, h * 0.80, 38, 15, 4);
+  ctx.fill();
+  ctx.fillStyle = '#1b2c3c';
+  ctx.fillRect(carX + 7, h * 0.80 - 5, 24, 6);
+  // zaman damgası
+  ctx.fillStyle = 'rgba(255,255,255,.9)';
+  ctx.font = '600 10px "Cascadia Mono", Consolas, monospace';
+  ctx.fillText(`KAMERA 04 · ${fmt(state.position)}`, 12, h - 12);
+  const src = $('.video-source');
+  if (src) src.textContent = `Kavşak kamerası · kare ${String(Math.floor(state.position * 30)).padStart(6, '0')}`;
+}
+function applyLayers() {
+  const isVideo = currentRecord().kind === 'video';
+  const wave = $('#wave');
+  const lanes = $('#lanes');
+  const spec = $('#spec');
+  const stage = $('#videoStage');
+  const videoBtn = $('#videoLayerBtn');
+  wave.hidden = !state.layers.wave;
+  lanes.hidden = !state.layers.speakers;
+  spec.hidden = !state.layers.spek;
+  stage.hidden = !(isVideo && state.layers.video);
+  videoBtn.disabled = !isVideo;
+  videoBtn.classList.toggle('is-on', isVideo && state.layers.video);
+  $$('.layer-btn[data-layer]').forEach((b) => {
+    const key = b.dataset.layer;
+    if (key === 'video') return;
+    b.classList.toggle('is-on', !!state.layers[key]);
+  });
+  requestAnimationFrame(() => {
+    if (!wave.hidden) drawWave();
+    if (!lanes.hidden) drawLanes();
+    if (!spec.hidden) drawSpec();
+    if (!stage.hidden) drawVideoFrame();
+  });
+}
 function buildRuler() {
   const host = $('#ruler');
   host.innerHTML = '';
@@ -312,6 +407,7 @@ function updatePlayhead() {
   $('#curTime').textContent = fmt(state.position);
   const vt = $('#videoTime');
   if (vt) vt.textContent = fmt(state.position);
+  drawVideoFrame();
   if (s) {
     $('#liveSpk').textContent = s.speaker;
     $('#liveText').textContent = `${SPEAKERS[s.speaker]?.name || 'Konuşmacı'} konuşuyor`;
@@ -387,6 +483,12 @@ function init() {
   updateCounts();
 
   $$('.record-card').forEach((c) => c.addEventListener('click', () => selectRecord(Number(c.dataset.record))));
+  $$('.layer-btn[data-layer]').forEach((b) => b.addEventListener('click', () => {
+    const key = b.dataset.layer;
+    if (key === 'video' && currentRecord().kind !== 'video') return;
+    state.layers[key] = !state.layers[key];
+    applyLayers();
+  }));
   $('#captureFrame').addEventListener('click', () => {
     if (currentRecord().kind !== 'video') return;
     framesByRecord[state.record].push({ time: fmt(state.position), include: true });
@@ -466,7 +568,7 @@ function init() {
     $('.proto-banner').hidden = true;
     document.querySelector('.app').style.height = '100dvh';
   });
-  window.addEventListener('resize', () => { drawWave(); drawLanes(); });
+  window.addEventListener('resize', () => { drawWave(); drawLanes(); drawSpec(); drawVideoFrame(); });
 }
 
 document.addEventListener('DOMContentLoaded', init);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AKİS · İnceleme 2.0 · Prototip</title>
-<link rel="stylesheet" href="inceleme-v2.css?v=3">
+<link rel="stylesheet" href="inceleme-v2.css?v=4">
 </head>
 <body>
 <div class="proto-banner" role="status">
@@ -128,25 +128,30 @@
             </div>
           </div>
 
-          <div class="player-body" id="playerBody">
-            <div class="video-stage" id="videoStage" hidden>
-              <div class="video-frame" aria-label="Video önizleme">
-                <span class="video-tag">VİDEO ÖNİZLEME</span>
-                <span class="video-time" id="videoTime">00:07</span>
-                <span class="video-play">▶</span>
-                <span class="video-source">Kavşak kamerası · kare 000148</span>
-              </div>
-              <div class="video-bar">
-                <button class="btn btn-light" id="captureFrame" type="button">Kare al</button>
-                <span>Kare, geçerli ana bağlanır; SHA-256 ile saklanır.</span>
-              </div>
-              <p class="video-note">Video dosyasında <b>yalnız ses</b> çözümlenir. Görüntü içeriği incelenmez; kare yalnız bağlam ve delil kaydı içindir.</p>
-            </div>
+          <div class="layer-row" role="group" aria-label="Zaman ekseni katmanları">
+            <span class="layer-label">KATMAN</span>
+            <button class="layer-btn is-on" data-layer="wave" type="button">Dalga</button>
+            <button class="layer-btn" data-layer="spek" type="button">Spek</button>
+            <button class="layer-btn is-on" data-layer="speakers" type="button">Konuşmacı</button>
+            <button class="layer-btn" data-layer="video" id="videoLayerBtn" type="button" disabled>Video</button>
+            <span class="layer-note" id="layerNote">Video dosyasında görüntü katmanı açılır; içerik incelenmez.</span>
+          </div>
 
+          <div class="player-body" id="playerBody">
             <div class="timeline-wrap">
+              <div class="ruler" id="ruler" aria-hidden="true"></div>
+              <div class="video-layer" id="videoStage" hidden>
+                <canvas id="videoCanvas" width="1200" height="120" aria-label="Video katmanı — aynı zaman ekseninde"></canvas>
+                <div class="video-layer-meta">
+                  <span class="video-tag">VİDEO KATMANI</span>
+                  <span class="video-time" id="videoTime">00:00</span>
+                  <span class="video-source">Kavşak kamerası · kare 000148</span>
+                  <button class="btn btn-light btn-small" id="captureFrame" type="button">Kare al</button>
+                </div>
+              </div>
+              <canvas id="spec" width="1200" height="60" aria-label="Spektrogram katmanı" hidden></canvas>
               <canvas id="wave" width="1200" height="96" aria-label="Ses dalga formu"></canvas>
               <canvas id="lanes" width="1200" height="48" aria-label="Konuşmacı şeritleri"></canvas>
-              <div class="ruler" id="ruler" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -270,6 +275,6 @@
   </div>
 </div>
 
-<script src="inceleme-v2.js?v=3"></script>
+<script src="inceleme-v2.js?v=4"></script>
 </body>
 </html>
