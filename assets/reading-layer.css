@@ -205,10 +205,6 @@ input::placeholder, textarea::placeholder {
 #view-audio .seg-item .seg-text-preview,
 #view-audio .seg-item .seg-preview { font-size: var(--fs-xs); color: var(--ink-2); }
 #view-audio .seg-no { font-size: var(--fs-2xs); font-weight: 700; }
-#view-audio .seg-item.is-active {
-  background: var(--accent-soft);
-  border-left-color: var(--gold);
-}
 #view-audio .seg-item.is-active .seg-no { color: var(--accent); }
 
 /* --- G. Kabuk: ray, üst bar, durum çubuğu -------------------------------- */
@@ -2670,9 +2666,10 @@ input::placeholder, textarea::placeholder {
 }
 #view-audio .sd-editor-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px 8px;
   min-height: 26px;
   padding: 2px 6px;
   border-bottom: 1px solid var(--line);
@@ -6330,8 +6327,7 @@ input[type="radio"] {
   body.review-focus #view-audio .audio-card-top,
   body.review-focus #view-audio .card-tabs,
   body.review-focus #view-audio .listen-strip,
-  body.review-focus #view-audio .transcript-toolbar,
-  body.review-focus #view-audio .seg-list { display: none; }
+  body.review-focus #view-audio .transcript-toolbar { display: none; }
 }
 
 /* v2.543 — Odak modunda yinelenen bölüm gezinmesi/kontrol seçicisi gizlenir;
@@ -6515,3 +6511,42 @@ body.detail-focus #view-audio .audio-status-zone:empty { display: none; }
 /* v2.697 — Paket içinde atlanan dosya için tam kutu değil, tek satırlık not. */
 .dup-compact { padding-top: 6px; padding-bottom: 6px; }
 .dup-compact p { margin: 2px 0 0; }
+
+/* ============================================================================
+   v2.698 — DEŞİFRE EKRANI 1. AŞAMA: TEK METİN YÜZEYİ
+   Aktif bölüm satırın ALTINDA açılır; sağdaki kalıcı detay sütunu kaldırıldı.
+   Böylece aynı metin iki kez görünmez, liste tam genişlik kullanır.
+   ============================================================================ */
+#view-audio .seg-item.is-active {
+  display: block; padding: 0; margin: 6px 0;
+  border: 1px solid var(--line-2); border-radius: 10px; background: var(--accent-soft);
+  box-shadow: 0 4px 14px rgba(28, 43, 58, .05); cursor: default;
+}
+#view-audio .seg-item.is-active > .seg-no,
+#view-audio .seg-item.is-active > .seg-time,
+#view-audio .seg-item.is-active > .seg-badges,
+#view-audio .seg-item.is-active > .seg-text-preview { display: none; }
+#view-audio .seg-item.is-active > .seg-detail {
+  border: 0; border-radius: 0; background: transparent; padding: 10px; box-shadow: none;
+}
+/* Teknik panel (dalga/spektrogram/hassas sınır) varsayılan KAPALI; açınca gelir. */
+#view-audio .seg-detail:not(.tech-open) .sd-left { display: none; }
+#view-audio .seg-detail:not(.tech-open) .sd-body { grid-template-columns: 1fr; }
+#view-audio .seg-detail .sd-editor-tools { margin-left: auto; display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+#view-audio .seg-detail .sd-time-inline {
+  font: 600 11px var(--mono); color: var(--ink-2); white-space: nowrap;
+}
+/* Yapışkan dinleme şeridi: metin kayarken oynatıcı görünür kalsın. */
+#view-audio .listen-strip { position: sticky; top: 0; z-index: 12; background: var(--surface); }
+
+/* v2.698 — Odak modu: liste gizlenince satır içi editör de gizleniyordu.
+   Artık yalnız AKTİF satır gösterilir; editör onun içinde. */
+body.review-focus #view-audio .seg-list { display: block; max-height: none; height: auto; border: 0; }
+body.review-focus #view-audio .seg-item:not(.is-active) { display: none; }
+#view-audio .seg-item.is-active .sd-text textarea { min-height: 120px; }
+
+/* v2.698 — Dar ekranda metin üst şeridi sarar; "Zaman / dalga" düğmesi
+   ekran dışına taşmaz. */
+@media (max-width: 560px) {
+  #view-audio .seg-detail .sd-editor-tools { margin-left: 0; width: 100%; }
+}

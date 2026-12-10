@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.697.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.698.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.698 — Deşifre ekranı 1. aşama: tek metin yüzeyi
+
+### KULLANICI NE GÖRECEK
+- **Sağdaki kalıcı düzenleme paneli kaldırıldı.** Metin artık tam genişlikte;
+  bir satıra tıklayınca yalnız o satır **yerinde** açılır. Diğer satırlar ince
+  dizin olarak kalır.
+- **Aynı metin iki kez görünmez.** Aktif satırın başlığı gizlenir; bölüm no,
+  zaman, konuşmacı, kontrol ve metin tek kartta toplanır.
+- **Dalga / spektrogram / hassas sınır** varsayılan kapalıdır; metin kutusunun
+  sağ üstündeki **“Zaman / dalga”** düğmesiyle açılır. Üstteki genel dalga ve
+  konuşmacı şeridi her zaman görünür.
+- **Canlı kelime vurgusu varsayılan açık.** Oynatırken okunan kelime metnin
+  içinde vurgulanır; metinde bir kelimeye tıklayınca oynatma o ana gider.
+- **Odak modu** yalnız aktif satırı gösterir; satır içi editör kaybolmaz.
+- **Dar ekranda** “Zaman / dalga” düğmesi alt satıra sarar; ekran dışına taşmaz.
+
+### TEKNİK
+- `segItemHtml` aktif satırın `seg-detail` içeriğini satırın içine yerleştirir;
+  `renderSegments` kalıcı sağ sütunu üretmez.
+- `setActiveSegment` detay DOM'unu yeni aktif satıra taşır; `updateSegListItem`
+  satır tazelenirken editör DOM'unu korur (odak/imleç kaybolmaz).
+- `editorTopHtml` tek kaynak: zaman özeti + “Zaman / dalga” + ASR düğmesi.
+- `renderSegDetail` dalga/spek çizimini yalnız `tech-open` iken yapar.
+- `karaokeWordAtChar` + `bindTextClickSeek`: metinde tıklanan kelimenin
+  başlangıç saniyesine gider.
+- `followState.liveHighlight` varsayılan `true`.
+- `body.review-focus` yalnız aktif satırı gösterir; liste tamamen gizlenmez.
+- Birim testleri: **4405**; akış testi: **209/209**; `ui-denetim --kati` 0 bulgu.
 
 ## v2.697 — Fizikî dosya kapatma, tarih gösterimi ve iki USB ayrımı
 

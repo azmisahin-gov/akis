@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.697';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.697';
-import { openInUdfEditor } from './udf-editor.js?v=2.697';
-import { HELP_HTML } from './help-content.js?v=2.697';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.697';
-import { COMMANDS, commandById } from './commands.js?v=2.697';
-import { createStorage } from './storage/index.js?v=2.697';
-import { createPlatform } from './platform/index.js?v=2.697';
-import { iconSvg } from './icons.js?v=2.697';
+} from './schema.js?v=2.698';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.698';
+import { openInUdfEditor } from './udf-editor.js?v=2.698';
+import { HELP_HTML } from './help-content.js?v=2.698';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.698';
+import { COMMANDS, commandById } from './commands.js?v=2.698';
+import { createStorage } from './storage/index.js?v=2.698';
+import { createPlatform } from './platform/index.js?v=2.698';
+import { iconSvg } from './icons.js?v=2.698';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.697';
+const APP_VERSION = '2.698';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -11831,11 +11831,16 @@ function segItemHtml(m, s, i, prev, issue) {
   // LİSTE = DİZİN + TEK SATIR ÖNİZLEME (v2.193): satırda metnin KISA hâli
   // görünür; tam metin editörde ve satır ipucunda. Amaç birleştirme/bölme
   // sırasında satırları ayırt edebilmek.
+  // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
+  // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
+  const activeIdx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const detail = i === activeIdx ? `<div class="seg-detail" id="seg-detail-${esc(m.id)}">${segDetailHtml(m)}</div>` : '';
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}" data-seg-item="${i}" role="button" tabindex="0" title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
     <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${esc(preview || '—')}</span>
+    ${detail}
   </div>`;
 }
 function segListHtml(m) {
@@ -11876,9 +11881,18 @@ function updateSegListItem(m, i) {
   // Zaman sorunu rozeti de tazelenir (v2.146): yalnız metin değil, süre
   // düzenlemesi de satırı değiştirir. Aksi hâlde ⚠ yenilemeden görünmüyordu.
   const issue = segmentTimeIssueAt(m.segments, i);
+  // v2.698 — Aktif satırda satır içi editör var. Satır tazelenirken editör
+  // DOM'unu koru; aksi hâlde her tuş vuruşunda metin alanı yeniden kurulur ve
+  // odak/imleç kaybolur.
+  const oldDetail = item.querySelector('.seg-detail');
   const tmp = document.createElement('div');
   tmp.innerHTML = segItemHtml(m, s, i, m.segments[i - 1], issue);
   const fresh = tmp.firstElementChild;
+  if (oldDetail) {
+    const freshDetail = fresh.querySelector('.seg-detail');
+    if (freshDetail) freshDetail.replaceWith(oldDetail);
+    else fresh.appendChild(oldDetail);
+  }
   fresh.classList.toggle('is-active', item.classList.contains('is-active'));
   item.replaceWith(fresh);
 }
@@ -12098,6 +12112,13 @@ function activeObsChipsHtml(i, s) {
     )
     .join('');
 }
+// v2.698 — Metin kutusunun üst şeridi TEK KAYNAK. Zaman özeti ve
+// "Zaman / dalga" düğmesi burada; dalga/spektrogram paneli varsayılan kapalı.
+function editorTopHtml(m, s, i) {
+  return `<span class="sd-editor-label">Deşifre metni</span>
+    <span class="sd-time-inline" title="Bölüm zamanı">${esc(s.start || '')}–${esc(s.end || '')}</span>
+    <span class="sd-editor-tools"><button type="button" class="sd-mini" data-tech-toggle="1" title="Dalga, spektrogram ve hassas sınırı aç/kapat">Zaman / dalga</button>${asrPopoverHtml(m, s, i)}</span>`;
+}
 function segDetailHtml(m) {
   const segs = m.segments || [];
   if (!segs.length)
@@ -12246,10 +12267,7 @@ function segDetailHtml(m) {
              çıktısı düğmesi, alt solda gözlem işaretleri, alt sağda hızlı ekle
              menüsü durur. Hepsi kutunun içinde; metnin üzerine binmez. -->
         <div class="sd-editor">
-          <div class="sd-editor-top">
-            <span class="sd-editor-label">Deşifre metni</span>
-            ${asrPopoverHtml(m, s, i)}
-          </div>
+          <div class="sd-editor-top">${editorTopHtml(m, s, i)}</div>
           <div class="sd-ta-wrap">
             <div class="sd-hl" aria-hidden="true"></div>
             <textarea data-seg="${i}" data-key="text" placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
@@ -13170,6 +13188,7 @@ function renderSegDetail(m) {
   root.innerHTML = segDetailHtml(m);
   root.scrollTop = keepScroll;
   syncTextEditor(root.querySelector('.sd-text textarea'));
+  bindTextClickSeek(m, root.querySelector('.sd-text textarea'));
   // Sağ panel çizildikten sonra yakınlaştırılmış dalga formunu bağla. Panel
   // yalnızca bölüm değişince çizildiği için bu maliyet düşüktür.
   const idx = activeSegIndex(m);
@@ -13177,9 +13196,11 @@ function renderSegDetail(m) {
   // TEKNİK BÖLÜM KAPALIYKEN çizim bağlanmaz (v2.154): gizli tuvalin genişliği
   // 0'dır; burada çizmek ölçeği bozar ve spektrogram hesabı boşa gider.
   refreshAudioState(m);
-  // Teknik bölüm artık HER ZAMAN görünür (v2.186): çizim koşulsuz yapılır.
-  attachSegWave(m, idx);
-  setAnalysisMode(m, analysisMode);
+  // v2.698 — Teknik panel varsayılan KAPALI; yalnız açıkken dalga/spek çiz.
+  if (root.classList.contains('tech-open')) {
+    attachSegWave(m, idx);
+    setAnalysisMode(m, analysisMode);
+  }
   refreshNarrowBar(m, root.closest('.audio-card'));
   // Yeniden çizim menüyü DOM'dan silip yerine KAPALI bir kopya koyar; backdrop
   // görünür kalırsa sonraki tıklamayı yutuyordu (v2.322'de ölçüldü: etiket
@@ -13213,7 +13234,6 @@ function renderSegments(m, card) {
     <datalist id="spk-options-${esc(m.id)}">${spkOptions.map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
-      <div class="seg-detail" id="seg-detail-${esc(m.id)}">${segDetailHtml(m)}</div>
     </div>
     <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>B</kbd> böl · <kbd>M</kbd> birleştir · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
@@ -13231,6 +13251,7 @@ function renderSegments(m, card) {
   const ta0 = root.querySelector('.sd-text textarea');
   const wrap0 = ta0?.closest('.sd-ta-wrap');
   if (wrap0) bindHighlightLayer(wrap0);
+  bindTextClickSeek(m, ta0);
   syncTextEditor(ta0);
   refreshNarrowBar(m, card || root.closest('.audio-card'));
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
@@ -13310,6 +13331,10 @@ function setActiveSegment(m, index, { scroll = true } = {}) {
     root
       .querySelectorAll('.seg-item')
       .forEach((el) => el.classList.toggle('is-active', Number(el.dataset.segItem) === m.activeSeg));
+    // v2.698 — Detay artık aktif satırın içinde yaşar; bölüm değişince taşınır.
+    const detail = root.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
+    const activeRow = root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`);
+    if (detail && activeRow && detail.parentElement !== activeRow) activeRow.appendChild(detail);
     if (scroll) scrollListToItem(root.querySelector('.seg-list'), root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`));
   }
   renderSegDetail(m);
@@ -14880,7 +14905,10 @@ function followShouldAutoStart(pref) {
   return !!(pref && pref.autoFollow === true);
 }
 // Takip modu durumu (dosya bazlı saklanır: case.followMode).
-const followState = { on: false, autoAdvance: false, liveHighlight: false };
+// v2.698 — Canlı kelime vurgusu varsayılan AÇIK: aktif satır artık ana
+// yüzey; kullanıcı dinlerken okunan kelimeyi aynı yerde görür. Otomatik
+// bölüm geçişi ayrı ve varsayılan kapalı kalır.
+const followState = { on: false, autoAdvance: false, liveHighlight: true };
 // `setFollow(on, mode)` — v2.119: iki bağımsız mod.
 // mode verilmezse eski davranış (ikisi birden) korunur (geriye dönük).
 function setFollow(on, mode) {
@@ -15470,6 +15498,7 @@ function syncSegDetailInPlace(m, idx) {
   if (times[0] && times[0].value !== (s.start || '')) times[0].value = s.start || '';
   if (times[1] && times[1].value !== (s.end || '')) times[1].value = s.end || '';
   setTxt('.sd-times .sd-dur', fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))));
+  setTxt('.sd-time-inline', `${s.start || ''}–${s.end || ''}`);
   const meta = detail.querySelectorAll('.sd-meta .sd-field');
   const spkSel = meta[0]?.querySelector('select');
   if (spkSel) {
@@ -15497,7 +15526,7 @@ function syncSegDetailInPlace(m, idx) {
   const statusEl = q('.sd-status');
   if (statusEl) statusEl.outerHTML = statusRowHtml(m, s, idx);
   const topEl = q('.sd-editor-top');
-  if (topEl) topEl.innerHTML = `<span class="sd-editor-label">Deşifre metni</span>${asrPopoverHtml(m, s, idx)}`;
+  if (topEl) topEl.innerHTML = editorTopHtml(m, s, idx);
   const sel = meta[1]?.querySelector('select');
   if (sel) {
     const rev = segReview(s);
@@ -15657,6 +15686,43 @@ function karaokeCharSpans(text, segs) {
     pos = at + w.length;
   }
   return spans;
+}
+// v2.698 — Metinde tıklanan karakterin hangi kelimeye/bölüme denk geldiği.
+// SAF: DOM'a dokunmaz; tıkla-git için kelime başlangıç saniyesini verir.
+function karaokeWordAtChar(text, segs, pos) {
+  const spans = karaokeCharSpans(text, segs);
+  const p = Number(pos);
+  if (!Number.isFinite(p)) return null;
+  for (let i = 0; i < spans.length; i++) {
+    const sp = spans[i];
+    if (sp && p >= sp[0] && p < sp[1]) return { index: i, start: segs[i].s, end: segs[i].e };
+  }
+  return null;
+}
+// v2.698 — Metin kutusunda kelimeye tıkla → o ana git. Textarea'da tıklama
+// olayı hedef kelime vermez; caret konumundan kelimeyi buluruz.
+function bindTextClickSeek(m, ta) {
+  if (!ta || ta.__seekBound) return;
+  ta.__seekBound = true;
+  ta.addEventListener('click', () => {
+    const s = (m.segments || [])[activeSegIndex(m)];
+    if (!s) return;
+    const segs = karaokeSegments(s);
+    if (!segs.length) return;
+    const hit = karaokeWordAtChar(s.text || '', segs, ta.selectionStart);
+    if (!hit || !Number.isFinite(hit.start)) return;
+    const card = ta.closest('.audio-card');
+    const player = card?.querySelector('audio');
+    if (!player) return;
+    try {
+      player.currentTime = hit.start;
+    } catch (e) {
+      return;
+    }
+    m.__playheadSec = hit.start;
+    syncPlaybackPosition(m, hit.start);
+    if (m.__paintWave) m.__paintWave();
+  });
 }
 // Vurgu katmanını textarea'nın görünür alanına hizala (kaydırma/ölçü değişimi).
 // Genişlik textarea'nın clientWidth'idir: böylece metin HER İKİ katmanda aynı
@@ -33229,12 +33295,30 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       return;
     }
     const item = e.target.closest('.seg-item');
-    if (item) {
+    // v2.698 — Satır içi editördeki alanlara tıklamak satırı yeniden açmasın.
+    if (item && !e.target.closest('.seg-detail')) {
       focusSegmentRow(item);
     }
     const b = e.target.closest('button');
     if (!b) return;
     const c = currentCase();
+    // v2.698 — Teknik panel (dalga/spektrogram/hassas sınır) aç/kapat.
+    if (b.dataset.techToggle !== undefined) {
+      const detail = b.closest('.seg-detail');
+      if (detail) {
+        detail.classList.toggle('tech-open');
+        if (detail.classList.contains('tech-open')) {
+          const card = b.closest('.audio-card');
+          const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+          const mm = c?.materials.find((x) => x.id === id);
+          if (mm) {
+            attachSegWave(mm, activeSegIndex(mm));
+            setAnalysisMode(mm, analysisMode);
+          }
+        }
+      }
+      return;
+    }
     if (b.dataset.transcribe) {
       await transcribe(b.dataset.transcribe);
     } else if (b.dataset.cancel) {
@@ -33964,7 +34048,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   // sağ tık fare alışkanlığı için aynı menüyü açar (tek kaynak: openSegMenu).
   $('#view-audio').addEventListener('contextmenu', (e) => {
     const item = e.target.closest('.seg-item');
-    if (!item) return;
+    if (!item || e.target.closest('.seg-detail')) return;
     e.preventDefault();
     const card = item.closest('.audio-card');
     const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
@@ -37233,6 +37317,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.698': {
+    title: 'Deşifre ekranı: tek metin yüzeyi',
+    body:
+      'İnceleme ekranında sağdaki kalıcı düzenleme paneli kaldırıldı. Metin artık tam genişlikte; bir satıra tıklayınca yalnız o satır yerinde açılır ve düzenlenir. Dalga/spektrogram/hassas sınır “Zaman / dalga” düğmesinin altında, varsayılan kapalı. Canlı kelime vurgusu varsayılan açık; metinde bir kelimeye tıklayınca oynatma o ana gider. Odak modu yalnız aktif satırı gösterir. Rapor, kanıt, deşifre ve onay verisi değişmez.'
+  },
   '2.697': {
     title: 'Zarf kapatma kaydı, tarih gösterimi ve iki USB ayrımı',
     body:

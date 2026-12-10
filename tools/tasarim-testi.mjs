@@ -509,9 +509,10 @@ console.log('\n[2v] Tek panel, iki bölge (v2.154)');
   check('metin kutusu kalan yüksekliği alır (flex:1)', /#view-audio \.seg-detail \.sd-text \.sd-editor\s*\{[^}]*flex:\s*1 1 auto/.test(rl));
   check('metin alanı kalan yüksekliği alır (flex:1)', /#view-audio \.seg-detail \.sd-text \.sd-editor \.sd-ta-wrap textarea\s*\{[^}]*flex:\s*1 1 auto/.test(rl));
   // v2.186: TEKNİK DÜĞMESİ KALDIRILDI — bölüm her zaman görünür, çizim koşulsuz.
-  check('teknik düğmesi yok', !/data-tech-toggle/.test(js));
-  check('teknik bölüm her zaman görünür (hidden koşulu yok)', /class="sd-left sd-tech">/.test(js));
-  check('analiz çizimi koşulsuz', /attachSegWave\(m, idx\);\s*\n\s*setAnalysisMode\(m, analysisMode\);/.test(js));
+  check('teknik panel aç/kapat düğmesi var', /data-tech-toggle/.test(js));
+  check('teknik panel varsayılan kapalı', /seg-detail:not\(\.tech-open\) \.sd-left/.test(rl));
+  check('teknik bölüm DOM\'da korunur', /class="sd-left sd-tech">/.test(js));
+  check('analiz çizimi teknik panel açıkken', /if \(root\.classList\.contains\('tech-open'\)\) \{[\s\S]{0,160}attachSegWave\(m, idx\);[\s\S]{0,160}setAnalysisMode\(m, analysisMode\);/.test(js));
 }
 
 // --- 2w. Dar ekranda yinelenen başlık gizlenir (v2.159) -------------------
@@ -1160,12 +1161,14 @@ console.log("\n[2an] ASR kökeni metin kutusunun sağ üstünde (v2.188)");
   // köşeye koy; basınca bir kutu açılsın." Eski katlanır blok kaldırıldı.
   const js9 = read('assets/app.js');
   const rl9 = read('assets/reading-layer.css');
-  const i0 = js9.indexOf('function segDetailHtml');
-  const i1 = js9.indexOf('\nfunction ', i0 + 10);
-  const body9 = js9.slice(i0, i1 > 0 ? i1 : i0 + 30000);
-  const iEditorTop = body9.indexOf('class="sd-editor-top"');
-  const iAsrCall = body9.indexOf('${asrPopoverHtml(m, s, i)}');
-  check('ASR düğmesi üst şeritte', iEditorTop > 0 && iAsrCall > iEditorTop, `asr=${iAsrCall} top=${iEditorTop}`);
+  const iTopFn = js9.indexOf('function editorTopHtml');
+  const iTopEnd = js9.indexOf('\nfunction ', iTopFn + 10);
+  const topFn9 = js9.slice(iTopFn, iTopEnd > 0 ? iTopEnd : iTopFn + 3000);
+  check(
+    'ASR düğmesi üst şeritte (tek kaynak)',
+    iTopFn > 0 && /sd-editor-tools/.test(topFn9) && /\$\{asrPopoverHtml\(m, s, i\)\}/.test(topFn9),
+    `top=${iTopFn}`
+  );
   check('ASR kutusu gizli başlar', /class="sd-asr-pop"[^>]*hidden/.test(js9));
   check('ASR kutusu açılır/kapanır', /dataset\.asrToggle[\s\S]{0,300}hidden = !pop\.hidden/.test(js9));
   check('eski katlanır blok kaldırıldı', !/class="asr-compare"/.test(js9) && !/\.asr-compare\s*\{/.test(rl9));

@@ -322,6 +322,16 @@ async function run() {
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
 
+    // v2.698 — Satır içi editör: kalıcı sağ panel yok; detay aktif satırda.
+    check('kalıcı sağ detay yok', await ev("document.querySelectorAll('.seg-workspace > .seg-detail').length === 0"));
+    check('aktif satırda satır içi detay', await ev("!!document.querySelector('.seg-item.is-active > .seg-detail')"));
+    check('teknik panel varsayılan kapalı', await ev("!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')"));
+    check('canlı vurgu varsayılan açık', await ev("document.querySelector('[data-follow-mode=\"liveHighlight\"]')?.classList.contains('on') === true"));
+    await click('.seg-item.is-active [data-tech-toggle]');
+    await sleep(200);
+    check('zaman/dalga paneli açılır', await ev("!!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')"));
+    check('bölüm dalga tuvali görünür', await ev("(() => { const e=document.querySelector('.seg-item.is-active .sd-wave-canvas'); return !!e && e.getBoundingClientRect().height > 0; })()"));
+
     // v2.615 — Hassas sınır satırı: 0,01 sn adımla başlangıç/bitiş kaydırma.
     check('hassas sınır satırı var', await ev("!!document.querySelector('#audioDetail .sd-nudge-row')"));
     check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#audioDetail [data-nudge-step]')?.value === '0.01'"));
@@ -404,6 +414,11 @@ async function run() {
       await sleep(700);
       check('zaman çizelgesi tıklaması konum değiştirir', await ev("document.querySelector('#view-audio .audio-card audio').currentTime>0"));
       await ev("document.querySelector('#view-audio .audio-card audio').pause()");
+    }
+    // Varsayılan görünüm (teknik panel kapalı) ekran görüntüsüne girsin.
+    if (await ev("!!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')")) {
+      await click('.seg-item.is-active [data-tech-toggle]');
+      await sleep(200);
     }
     await shot('05-inceleme-onay');
 

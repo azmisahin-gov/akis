@@ -138,7 +138,7 @@ const EXPOSE = [
   'deliveryChecklistRows',
   'deliveryToneClass', 'applyAutoDueDate', 'deliveryPanelHtml', 'caseIdentityRows', 'caseMissingItems',
   'AMBIGUOUS_REVIEW', 'ambiguousReadings', 'ambiguousReportText',
-  'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans',
+  'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
   'specTimeAt', 'specHzAt', 'specNearestBoundary',
@@ -12126,6 +12126,22 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   c.materials.push(m2);
   const d2 = T.duplicateNoticeModel(c);
   eq('ayrı mükerrer kayıt sayılır', d2.separateRecords, 1);
+}
+// [280] v2.698 — SATIR İÇİ EDİTÖR + KELİMEYE TIKLA-GİT.
+{
+  console.log('\n[280] Satır içi editör ve kelimeye tıkla-git (v2.698)');
+  const segs = [
+    { w: 'Merhaba', s: 0, e: 1 },
+    { w: 'dünya', s: 1, e: 2 }
+  ];
+  eq('ilk kelime başlangıcı', T.karaokeWordAtChar('Merhaba dünya', segs, 2)?.start, 0);
+  eq('ikinci kelime başlangıcı', T.karaokeWordAtChar('Merhaba dünya', segs, 9)?.start, 1);
+  eq('boşlukta kelime yok', T.karaokeWordAtChar('Merhaba dünya', segs, 7), null);
+  eq('geçersiz konum null', T.karaokeWordAtChar('Merhaba', segs, NaN), null);
+  const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('teknik panel düğmesi var', /data-tech-toggle/.test(jsSrc), true);
+  eq('aktif satır detayı satır içinde', /i === activeIdx \? .*seg-detail/.test(jsSrc), true);
+  eq('kalıcı sağ detay kaldırıldı', /seg-workspace[\s\S]{0,160}seg-list[\s\S]{0,80}<\/div>\s*<\/div>/.test(jsSrc), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

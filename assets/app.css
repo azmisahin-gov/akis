@@ -133,7 +133,7 @@
 .seg-progress small{color:var(--ink-3);white-space:nowrap}
 
 /* İki panelli gövde */
-.seg-workspace{display:grid;grid-template-columns:minmax(240px,300px) minmax(0,1fr);gap:12px;align-items:start}
+.seg-workspace{display:grid;grid-template-columns:1fr;gap:12px;align-items:start}
 @media(max-width:1080px){.seg-workspace{grid-template-columns:1fr}}
 .seg-list{max-height:520px;overflow:auto;border:1px solid #e6ecf2;border-radius:9px;background:var(--surface)}
 .seg-item{display:grid;grid-template-columns:22px 58px 1fr auto;gap:8px;align-items:center;padding:8px 9px;border-bottom:1px solid #eef2f6;cursor:pointer;border-left:3px solid transparent}
@@ -196,7 +196,7 @@
 
 body.focus-mode .sidebar{display:none}
 
-body.focus-mode .transcript-editor .seg-workspace{grid-template-columns:minmax(200px,260px) minmax(0,1fr)}
+body.focus-mode .transcript-editor .seg-workspace{grid-template-columns:1fr}
 /* Odak modunda bölüm detayındaki metin alanı daha büyük olur. */
 body.focus-mode .seg-detail textarea{min-height:180px;font-size:15px}
 
@@ -839,8 +839,8 @@ body.follow-on #view-audio .seg-item.is-active{background:var(--surface-2)}
    Kullanıcı: "segment listesi çok dar" ve "sayfa bir hareket etmese".
    ============================================================================ */
 /* Liste: 320px -> 40% (esnek). Uzun Türkçe cümleler okunabilsin. */
-#view-audio .seg-workspace{grid-template-columns:minmax(300px,40%) minmax(0,1fr);gap:10px}
-body.ws-mode #view-audio .seg-workspace{grid-template-columns:minmax(320px,38%) minmax(0,1fr)}
+#view-audio .seg-workspace{grid-template-columns:1fr;gap:10px}
+body.ws-mode #view-audio .seg-workspace{grid-template-columns:1fr}
 /* Satır: numara + zaman + metin + rozet. Zaman sütunu ms için genişledi. */
 #view-audio .seg-item{padding:7px 8px}
 #view-audio .seg-time{font:600 11px 'Consolas','Segoe UI',monospace;color:var(--ink-3);
@@ -923,7 +923,7 @@ body.ws-mode #workspaceBar .ws-list-btn{display:inline-flex}
 /* Yalnız çalışma alanı esner ve tam yüksekliği alır. */
 #view-audio .segments-root>.seg-workspace{
   flex:1 1 auto;min-height:0;height:auto!important;
-  display:grid;grid-template-columns:minmax(300px,38%) minmax(0,1fr);
+  display:grid;grid-template-columns:1fr;
   gap:10px;align-items:stretch;overflow:hidden}
 
 

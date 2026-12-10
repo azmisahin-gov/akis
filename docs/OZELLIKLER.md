@@ -1,10 +1,20 @@
-# Özellikler (v2.697 — mevcut durum)
+# Özellikler (v2.698 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre ekranı: tek metin yüzeyi (v2.698)
+
+- **Sağdaki kalıcı düzenleme paneli kaldırıldı**; metin tam genişlikte.
+- **Aktif satır yerinde açılır**; diğer satırlar ince dizin kalır. Aynı metin iki kez görünmez.
+- **Zaman / dalga** düğmesi dalga, spektrogram ve hassas sınırı açar; varsayılan kapalı.
+- **Canlı kelime vurgusu varsayılan açık**; metinde kelimeye tıkla → o ana git.
+- **Odak modu** yalnız aktif satırı gösterir; satır içi editör kaybolmaz.
+- **Dar ekranda** metin üst şeridi sarar; “Zaman / dalga” ekran dışına taşmaz.
+- Rapor, kanıt, deşifre metni ve onay verisi değişmez; yalnız çalışma yüzeyi sadeleşir.
 
 ## Fizikî dosya kapatma, tarih ve iki USB (v2.697)
 

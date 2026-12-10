@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.697.**
+yazılır. **Güncel sürüm: v2.698.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.698 Deşifre ekranı: tek metin yüzeyi** (2026-12-10):
+> Sağdaki kalıcı düzenleme paneli kaldırıldı; metin tam genişlikte, aktif satır yerinde açılır. Dalga/spektrogram/hassas sınır “Zaman / dalga” altında varsayılan kapalı. Canlı kelime vurgusu varsayılan açık; metinde kelimeye tıkla → o ana git. Odak modu yalnız aktif satırı gösterir. Dar ekranda düğme sarar. Birim 4405, akış 209/209, UI denetimi 0 bulgu.
 
 > **v2.697 Fizikî dosya kapatma + tarih + iki USB** (2026-12-10):
 > Zarf açma/kapatma alanları (kapatma tarihi, kapatan, tanık, yeni mühür, not) artık kaydedilir. Teslim/kayıt tarihleri tam ISO veya `10.11.2026` gelse de “Invalid Date” yazmaz; tarih alanı ve rapor aynı günü gösterir. Aynı marka/model ve boş seri taşıyan iki USB paketi, farklı dosyalar içeriyorsa ayrı dijital ortam kalır; aynı paket yeniden yüklenince çoğalmaz. İki fizikî kalem aynı dijital ortama bağlıysa Dosya panelinde kontrol uyarısı çıkar. Paket içinde atlanan mükerrer dosya için liste boşuna göster/birleştir düğmesi göstermez; ayrıntı Rapor → Mükerrer dosya tespiti bölümündedir. Birim testleri 4398.
