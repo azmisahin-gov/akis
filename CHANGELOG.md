@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.705.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.706.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.706 — İnceleme çalışma alanı: 3 sütun + sağda bölüm düzenleme
+
+### KULLANICI NE GÖRECEK
+- **İnceleme ekranı üç sütun:** solda kayıtlar, ortada tek oynatıcı + deşifre
+  listesi, sağda seçili bölümün düzenleyicisi. Aktif bölüm artık satırın içinde
+  açılmıyor; metin, zaman, kontrol ve konuşmacı alanları sağda sabit duruyor.
+  Bölüm değiştirince sayfa yerleşimi kaymıyor.
+- **Sağ panelde düzenleme:** Kontrol, Konuşmacı, Başlangıç/Süre/Bitiş, deşifre
+  metni, etiket ve gözlem araçları tek sütunda; her alan tam genişlikte.
+- **Video ayrı oynatıcı değil:** video kaydında görüntü, sesle aynı zaman
+  ekseninde sabit boyutlu bir kare monitörüdür. Tek oynat/durdur sesi ve videoyu
+  birlikte yönetir. Video katmanı kapatılabilir; sayfa yerleşimi değişmez.
+- **Kare al** video monitöründen çalışır; kare sağdaki **Görsel bağlam**
+  listesine zaman damgasıyla eklenir. Görüntü içeriği incelenmez.
+- Kayıt listesi, toplu çözümleme, Inspector, Sorular, rapor ve üç çıktı
+  (HTML/DOCX/UDF) korunur. Veri ve ölçüm değişmez.
+
+### TEKNİK
+- `#reviewSegmentPanel` üçüncü sütun olarak eklendi; `segDetailHtml` artık
+  satır içinde değil, `#segmentPanelBody` içinde çizilir. Aktif satır normal
+  dizin satırı olarak kalır.
+- Video katmanı: `data-time-layer="video"`, `#review-video-<id>` ve
+  `data-time-layer` işleyicisi; ses `timeupdate/seeked/play/pause` olayları
+  videoyu senkronlar. Kare alma mevcut `captureVideoFrame` akışını kullanır.
+- Test: 4468 birim + 612 şema; akış 247/247; UI 0; CSS borcu 0.
 
 ## v2.705 — İnceleme çalışma alanı: profesyonel düzen
 

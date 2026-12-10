@@ -618,7 +618,7 @@ console.log('\n[11] Terim tutarlılığı (paket / dosya / birleştir / arşiv)'
     'AGENTS.md', 'CHANGELOG.md', 'README.md',
     'START.bat', 'favicon.ico', 'index.html', 'run.ps1', 'version.json',
     'manifest.json', 'service-worker.js',
-    'assets', 'docs', 'sample_data', 'templates', 'tools'
+    'assets', 'docs', 'sample_data', 'templates', 'tools', 'prototype'
   ]);
   // YAYINLANAN = git'e İZLENEN. Yerelde kalan ama `.gitignore`da olan dosya
   // (ör. kullanıcı raporu) yayınlanmaz; onu suçlamak yanlış pozitif olur.

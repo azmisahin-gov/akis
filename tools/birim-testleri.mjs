@@ -12140,7 +12140,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('geçersiz konum null', T.karaokeWordAtChar('Merhaba', segs, NaN), null);
   const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('teknik panel düğmesi var', /data-tech-toggle/.test(jsSrc), true);
-  eq('aktif satır detayı satır içinde', /i === activeIdx \? .*seg-detail/.test(jsSrc), true);
+  eq('aktif bölüm detayı sağ panelde', /function renderReviewSegmentPanel/.test(jsSrc) && /segmentPanelBody/.test(jsSrc), true);
   eq('kalıcı sağ detay kaldırıldı', /seg-workspace[\s\S]{0,160}seg-list[\s\S]{0,80}<\/div>\s*<\/div>/.test(jsSrc), true);
 }
 // [281] v2.699 — INSPECTOR ÇEKMECESİ: TEK METİN YÜZEYİ, PANELLER SAĞDA.

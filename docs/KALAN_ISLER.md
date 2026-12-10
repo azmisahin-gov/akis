@@ -1,6 +1,6 @@
-# Kalan İşler — v2.705 sonrası
+# Kalan İşler — v2.706 sonrası
 
-> **Durum:** Canlı sürüm **v2.705**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Çalışma sürümü **v2.706** (yayın bekliyor; canlı 2.705). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
