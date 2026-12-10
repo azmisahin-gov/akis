@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.699.**
+yazılır. **Güncel sürüm: v2.700.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.700 Tek zaman ekseni katmanları** (2026-12-10):
+> Dinleme şeridinde Dalga/Spek/Konuşmacı katmanları aynı eksende; spek varsayılan kapalı ve talep üzerine hesaplanır. Ölçümler’deki ikinci spektrogram kaldırıldı; dalga masaüstünde de görünür. Birim 4434, akış 230/230, UI denetimi 0, CSS borcu 0.
 
 > **v2.699 Inspector çekmecesi** (2026-12-10):
 > Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri üst sekmelerden çıkıp sağdan açılan çekmeceye taşındı. Varsayılan kapalı; Inspector düğmesi veya I açar, Esc kapatır, Tab çekmecede döner. Deşifre metni daralmaz; 760 px altında alt sayfa olur. Birim 4423, akış 223/223, UI denetimi 0 bulgu.

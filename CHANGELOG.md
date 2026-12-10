@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.699.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.700.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.700 — Tek zaman ekseni: Dalga · Spek · Konuşmacı
+
+### KULLANICI NE GÖRECEK
+- **Dinleme şeridinde katman düğmeleri:** Dalga, Spek, Konuşmacı. Üçü aynı
+  zaman ekseninde alt alta hizalanır; her biri ayrı aç/kapat edilir.
+- **Spektrogram varsayılan kapalı.** Açınca yalnız o kayıt için hesaplanır;
+  aynı eksende dalganın altında görünür. Kanal seçimi (stereo) katman
+  çubuğundadır.
+- **Ölçümler panelindeki ikinci spektrogram kaldırıldı.** Aynı veri iki yerde
+  çizilmez; Ölçümler yalnız seviye ve ölçüm panellerini taşır.
+- **Dalga masaüstünde de görünür** (önceden gizleniyordu); katman düğmesiyle
+  kapatılabilir. Rapor, kanıt, deşifre ve onay verisi değişmez.
+
+### TEKNİK
+- `materialCardHtml`: `time-layers` çubuğu + `wave-stack` (dalga ve şerit
+  spektrogramı) aynı genişlikte; konuşmacı şeridi altta.
+- `setTimeLayer` tek aç/kapat kaynağı; `toggleSpectrogram` şerit tuvaline çizer
+  ve `__specData` önbelleğini paylaşır.
+- `markSpectrogramReviewed` beyanı yalnız ilk açılışta günlüğe yazar; aç/kapat
+  günlüğü çoğaltmaz.
+- Ölçümler’deki `data-spec` / `spec-wrap` / `spec-canvas` kaldırıldı; kanal
+  seçici `data-strip-spec-channel` oldu.
+- Test: birim [282], akışta katman varsayılanları, spek aç/kapat, aynı eksen
+  hizası ve Ölçümler’de tekrar olmaması. Birim 4434, akış 230/230, UI 0, CSS 0.
 
 ## v2.699 — Inspector çekmecesi: metin tam genişlikte
 

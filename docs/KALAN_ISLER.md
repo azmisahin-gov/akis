@@ -1,10 +1,11 @@
-# Kalan İşler — v2.699 sonrası
+# Kalan İşler — v2.700 sonrası
 
-> **Durum:** Canlı sürüm **v2.699**. Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Canlı sürüm **v2.700**. Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.700:** Tek zaman ekseni: Dalga/Spek/Konuşmacı katmanları aynı eksende; spek varsayılan kapalı ve talep üzerine; Ölçümler’deki ikinci spektrogram kaldırıldı; dalga masaüstünde görünür.
 - **v2.699:** Inspector çekmecesi: Konuşmacılar, Ölçümler, Görsel bağlam ve Kayıt bilgileri üst sekmelerden çıkıp sağdan açılan çekmeceye taşındı. Varsayılan kapalı; düğme/I açar, Esc kapatır, Tab çekmecede döner; metin daralmaz; 760 px altında alt sayfa.
 - **v2.696:** Okuma metni görünümü: etiket şeması, hizalama, yoğunluk, bölüm no ve rapor profili; HTML/DOCX/UDF aynı.
 - **v2.695:** Zor etiketler: sözünü kesme + fısıltı; zor vaka testi (4 ses, aynı S1 farklı kişi).

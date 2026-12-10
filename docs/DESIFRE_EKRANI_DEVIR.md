@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.699 sonrası
+# Deşifre Ekranı Devir Notu — v2.700 sonrası
 
-> **Durum:** v2.699 canlıda. Deşifre ekranı **1. aşama** ve **2A Inspector çekmecesi** tamamlandı.
-> **Sıradaki:** 2B — **tek zaman ekseni katmanları** (üst şeritte Dalga/Spek; Ölçümler’deki spektrogram tekrarı kalkar).
+> **Durum:** v2.700 canlıda. Deşifre ekranı **1. aşama**, **2A Inspector** ve **2B tek zaman ekseni** tamamlandı.
+> **Sıradaki:** 2C — **aktif satır kompakt zaman alanları + `follow-on` polish**.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.699** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.699** |
+| Sürüm | **v2.700** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.700** |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.699` |
-| Test | `bash tools/test.sh` → **4423 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **223/223** |
+| Güvenlik kopyası | `v2/2.700` |
+| Test | `bash tools/test.sh` → **4434 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **230/230** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.699.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.700.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -112,7 +112,13 @@ yapısı bugün tüm panelleri taşıyor. Çekmece için iki yol var:
 
 Öneri: Önce 1. yol (daha az handler değişikliği), testler geçerse 2. yol.
 
-### 3.2 2B — Tek zaman ekseni katmanları (öncelik: yüksek)
+### 3.2 2B — Tek zaman ekseni katmanları (TAMAMLANDI — v2.700)
+
+Yapılanlar: üst şeritte Dalga/Spek/Konuşmacı katman düğmeleri; spek aynı
+eksende, varsayılan kapalı ve talep üzerine hesaplanır; Ölçümler’deki ikinci
+spektrogram kaldırıldı; dalga masaüstünde görünür. Akış 230/230, UI 0 bulgu.
+
+### 3.2b 2B — kabul ölçütleri (tarihsel)
 Amaç: Üstteki dinleme şeridinde dalga + spektrogram + konuşmacı şeritlerini
 **aynı zaman ekseninde** katman olarak göstermek; “Ölçümler” sekmesindeki
 ikinci spektrogramı kaldırmak.
@@ -249,7 +255,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.700**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.701**.
 
 ## 7. Riskler ve tuzaklar
 

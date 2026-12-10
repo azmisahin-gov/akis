@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.699';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.699';
-import { openInUdfEditor } from './udf-editor.js?v=2.699';
-import { HELP_HTML } from './help-content.js?v=2.699';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.699';
-import { COMMANDS, commandById } from './commands.js?v=2.699';
-import { createStorage } from './storage/index.js?v=2.699';
-import { createPlatform } from './platform/index.js?v=2.699';
-import { iconSvg } from './icons.js?v=2.699';
+} from './schema.js?v=2.700';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.700';
+import { openInUdfEditor } from './udf-editor.js?v=2.700';
+import { HELP_HTML } from './help-content.js?v=2.700';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.700';
+import { COMMANDS, commandById } from './commands.js?v=2.700';
+import { createStorage } from './storage/index.js?v=2.700';
+import { createPlatform } from './platform/index.js?v=2.700';
+import { iconSvg } from './icons.js?v=2.700';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.699';
+const APP_VERSION = '2.700';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7064,7 +7064,18 @@ function materialCardHtml(m) {
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
-          <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
+          <div class="time-layers" data-time-layers="${esc(m.id)}" role="group" aria-label="Zaman ekseni katmanları">
+            <span class="tl-title">Katman</span>
+            <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
+            <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
+            <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
+            ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
+            <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
+          </div>
+          <div class="wave-stack">
+            <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
+            <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
+          </div>
           <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
             <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">0:00</span>
@@ -7101,7 +7112,6 @@ function materialCardHtml(m) {
       </div>
       <div class="card-pane ${tab === 'listen' ? 'on' : ''}" data-pane="listen" role="tabpanel">
         <div id="measure-panel-${esc(m.id)}">${measurementPanelHtml(m)}</div>
-        <div class="pane-section"><div class="pane-title">Spektrogram<span class="info-i" tabindex="0" data-tip="Log frekans ekseni 20 Hz – 8 kHz. Sarı çizgiler bölüm sınırlarını gösterir. Talep üzerine hesaplanır.">i</span></div><div class="evidence-actions"><button class="mini-button" data-spec="${esc(m.id)}">Spektrogramı göster ${m.spectrogramReviewed ? '✓' : ''}</button></div><div class="spec-wrap" id="spec-wrap-${esc(m.id)}" hidden><div class="zw-head"><span>20 Hz – 8 kHz · sarı çizgiler bölüm sınırları</span>${m.tech?.channels === 2 ? `<select class="spec-channel" data-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır."><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}<span>FFT 512</span></div><canvas class="spec-canvas" id="spec-${esc(m.id)}" width="900" height="160" aria-label="Spektrogram"></canvas></div></div>
         <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz.">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
       </div>
       <div class="card-pane ${tab === 'visual' ? 'on' : ''}" data-pane="visual" role="tabpanel">
@@ -8207,48 +8217,104 @@ function drawSpectrogram(canvas, spec, m) {
     }
   }
 }
-// Spektrogram panelini kurar. Talep üzerine hesaplanır; sonuç kayda bağlı
-// saklanır (yeniden hesaplanmasın).
-async function toggleSpectrogram(m) {
-  const wrap = $(`#spec-wrap-${CSS.escape(m.id)}`);
-  const canvas = $(`#spec-${CSS.escape(m.id)}`);
-  if (!wrap || !canvas) return;
-  if (wrap.hidden) {
-    wrap.hidden = false;
+// v2.700 — TEK ZAMAN EKSENİ: Dalga, Spek ve Konuşmacı aynı eksende katman.
+// Dalga ve konuşmacı varsayılan açık; spektrogram talep üzerine hesaplanır.
+function stripSpecCanvas(m, card) {
+  const c =
+    card ||
+    $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
+    $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card');
+  return c ? c.querySelector('canvas.strip-spec-canvas') : null;
+}
+function setTimeLayer(m, layer, on, card) {
+  const c =
+    card ||
+    $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
+    $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card');
+  if (!c) return;
+  const btn = c.querySelector(`[data-time-layer="${layer}"]`);
+  if (btn) {
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   }
-  const channelSel = document.querySelector(`[data-spec-channel="${CSS.escape(m.id)}"]`);
+  if (layer === 'wave') {
+    const w = c.querySelector('canvas.wave-canvas');
+    if (w) w.hidden = !on;
+    if (on && m.__paintWave) m.__paintWave();
+  } else if (layer === 'speakers') {
+    const tl = c.querySelector('canvas.spk-timeline');
+    if (tl) tl.hidden = !on;
+    if (on && m.__paintSpeakers) m.__paintSpeakers();
+  } else if (layer === 'spec') {
+    const ch = c.querySelector('[data-strip-spec-channel]');
+    if (ch) ch.hidden = !on;
+    toggleSpectrogram(m, on, c);
+  }
+}
+// Spektrogramı şerit tuvaline çizer. Talep üzerine hesaplanır; sonuç kayda
+// bağlı saklanır (yeniden hesaplanmasın).
+async function toggleSpectrogram(m, on = true, card = null) {
+  const c =
+    card ||
+    $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
+    $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card');
+  const canvas = stripSpecCanvas(m, c);
+  if (!canvas) return;
+  const status = c?.querySelector('[data-strip-spec-status]');
+  canvas.hidden = !on;
+  if (!on) {
+    if (status) status.hidden = true;
+    return;
+  }
+  const channelSel = c?.querySelector('[data-strip-spec-channel]');
   const wantedChannel = channelSel ? channelSel.value : 'mix';
+  fitCanvas(canvas);
   if (m.__specData && (m.__specData.channel || 'mix') === wantedChannel) {
     drawSpectrogram(canvas, m.__specData, m);
+    markSpectrogramReviewed(m, m.__specData);
+    if (status) status.hidden = true;
     return;
   }
   if (m.__specData && (m.__specData.channel || 'mix') !== wantedChannel) m.__specData = null;
-  canvas.width = canvas.clientWidth || 900;
+  if (status) {
+    status.hidden = false;
+    status.textContent = 'Spektrogram hesaplanıyor…';
+  }
   showToast('Spektrogram hesaplanıyor…');
-  const c = currentCase();
-  const blob = await getAudioBlob(c, m);
+  const blob = await getAudioBlob(currentCase(), m);
   if (!blob) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = 'Ses dosyası bulunamadı.';
+    }
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const sel = document.querySelector(`[data-spec-channel="${CSS.escape(m.id)}"]`);
-  const channel = sel ? sel.value : 'mix';
-  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel });
+  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel: wantedChannel });
+  if (canvas.hidden) return;
   if (!spec) {
+    if (status) {
+      status.hidden = false;
+      status.textContent = 'Spektrogram hesaplanamadı.';
+    }
     showToast('Spektrogram hesaplanamadı.');
     return;
   }
   m.__specData = spec;
   drawSpectrogram(canvas, spec, m);
-  // Spektrogram incelendiği rapora yansıtılır (YALNIZ bu açık düğmeyle).
-  // v2.269: durum çipi de yerinde tazelenir; aksi hâlde beyan verildiği hâlde
-  // çip "yapılmadı" gösteriyordu.
+  markSpectrogramReviewed(m, spec);
+  if (status) status.hidden = true;
+  showToast('Spektrogram hazır.');
+}
+// Spektrogram incelemesi bir beyandır (ölçüm değil); ilk açılışta günlüğe
+// yazılır, tekrar aç/kapat günlüğü çoğaltmaz.
+function markSpectrogramReviewed(m, spec) {
+  if (m.spectrogramReviewed) return;
   m.spectrogramReviewed = { at: new Date().toISOString() };
   logEvent(m, 'Spektrogram incelendi', `${spec.cols} zaman sütunu, ${spec.bins} frekans kutusu, FFT ${spec.fftSize}`);
   persist();
   refreshMeasurementPanel(m);
   renderOverview();
-  showToast('Spektrogram hazır.');
 }
 
 // v2.588 — dar ekranda kanal açılır listesi; geniş ekranda düğmeler.
@@ -8268,12 +8334,14 @@ document.addEventListener('change', (e) => {
 });
 // v2.586 — spektrogram kanalı değişince önbelleği at ve yeniden çiz.
 document.addEventListener('change', (e) => {
-  const sel = e.target && e.target.closest ? e.target.closest('[data-spec-channel]') : null;
+  const sel = e.target && e.target.closest ? e.target.closest('[data-strip-spec-channel]') : null;
   if (!sel) return;
-  const m = (currentCase() && currentCase().materials || []).find((x) => x.id === sel.dataset.specChannel);
+  const m = (currentCase() && currentCase().materials || []).find((x) => x.id === sel.dataset.stripSpecChannel);
   if (!m) return;
   m.__specData = null;
-  toggleSpectrogram(m);
+  const card = sel.closest('.audio-card');
+  const canvas = stripSpecCanvas(m, card);
+  if (canvas && !canvas.hidden) toggleSpectrogram(m, true, card);
 });
 const peakCache = new Map();
 // v2.541 — Dalga formu hesaplanamayan (uzun/desteklenmeyen) kayıtlar.
@@ -33989,9 +34057,10 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       renderOverview();
       if ($('#view-report').classList.contains('active')) renderReport();
       showToast(`${p.code || p.label || 'Kişi'} silindi; eşleştirme kaldırıldı. Ses ve metin korundu.`);
-    } else if (b.dataset.spec !== undefined) {
-      const mm = c.materials.find((x) => x.id === b.dataset.spec);
-      if (mm) toggleSpectrogram(mm);
+    } else if (b.dataset.timeLayer !== undefined) {
+      // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
+      const mm = c.materials.find((x) => x.id === (b.closest('.audio-card')?.querySelector('[data-transcribe]')?.dataset.transcribe));
+      if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card'));
     } else if (b.dataset.voiceGoto !== undefined) {
       // v2.265 — işaretli bölüme git (atama DEĞİŞMEZ; yalnız odak).
       const idx = Number(b.dataset.voiceGoto);
@@ -37438,6 +37507,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.700': {
+    title: 'Tek zaman ekseni: Dalga · Spek · Konuşmacı',
+    body:
+      'Dinleme şeridinde Dalga, Spek ve Konuşmacı katmanları aynı zaman ekseninde alt alta gelir; her katman ayrı aç/kapat edilir. Spektrogram varsayılan kapalıdır ve yalnız açılınca hesaplanır. Ölçümler panelindeki ikinci spektrogram kaldırıldı; tekrar yok. Dalga artık masaüstünde de görünür. Rapor, kanıt, deşifre ve onay verisi değişmez.'
+  },
   '2.699': {
     title: 'Inspector çekmecesi: metin tam genişlikte',
     body:

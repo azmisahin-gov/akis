@@ -1,10 +1,17 @@
-# Özellikler (v2.699 — mevcut durum)
+# Özellikler (v2.700 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Tek zaman ekseni katmanları (v2.700)
+
+- **Dalga · Spek · Konuşmacı** aynı zaman ekseninde alt alta; her katman ayrı aç/kapat.
+- **Spektrogram varsayılan kapalı**; açılınca talep üzerine hesaplanır, aynı eksende dalganın altında çizilir.
+- **Ölçümler’de ikinci spektrogram yok**; yalnız seviye ve ölçüm panelleri kalır.
+- **Dalga masaüstünde de görünür**; katman düğmesiyle kapatılabilir.
 
 ## Inspector çekmecesi (v2.699)
 

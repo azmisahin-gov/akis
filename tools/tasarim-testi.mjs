@@ -366,7 +366,7 @@ console.log('\n[2o] Masaüstü kabuğu: sabit çerçeve, paneller kendi kaydır�
     'düzenleme paneli kendi içinde kayar (yapışkan değil)',
     /#view-audio \.seg-detail\s*\{[^}]*position:\s*static[^}]*overflow-y:\s*auto/.test(block)
   );
-  check('oynatıcı şeridi korunur (dalga gizlenir)', /#view-audio \.listen-strip \.wave-canvas\s*\{[^}]*display:\s*none/.test(block));
+  check('oynatıcı şeridinde dalga gizlenmez (v2.700 katman)', !/#view-audio \.listen-strip \.wave-canvas\s*\{[^}]*display:\s*none/.test(block));
 }
 
 // --- 2p. Çalışma modu TAMAMEN kaldırıldı (v2.142) --------------------------

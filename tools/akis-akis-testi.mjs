@@ -383,6 +383,21 @@ async function run() {
     await sleep(200);
     check('Inspector sonra kapalı', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
 
+    // v2.700 — Tek zaman ekseni: Dalga/Spek/Konuşmacı katmanları aynı eksende.
+    check('Dalga katmanı varsayılan açık', await ev("(()=>{const b=document.querySelector('#audioDetail [data-time-layer=\"wave\"]');return !!b&&b.getAttribute('aria-pressed')==='true'&&!document.querySelector('#audioDetail canvas.wave-canvas').hidden})()"));
+    check('Spek katmanı varsayılan kapalı', await ev("(()=>{const c=document.querySelector('#audioDetail canvas.strip-spec-canvas');return !!c&&c.hidden})()"));
+    check('Konuşmacı katmanı varsayılan açık', await ev("(()=>{const b=document.querySelector('#audioDetail [data-time-layer=\"speakers\"]');return !!b&&b.getAttribute('aria-pressed')==='true'})()"));
+    await click('#audioDetail [data-time-layer="spec"]');
+    await waitFor("(()=>{const c=document.querySelector('#audioDetail canvas.strip-spec-canvas');return !!c&&!c.hidden&&c.width>0})()", 15000, 'şerit spektrogram çizilsin');
+    const layerBox = await ev("(()=>{const w=document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect();const s=document.querySelector('#audioDetail canvas.strip-spec-canvas').getBoundingClientRect();return {wl:Math.round(w.left),ww:Math.round(w.width),sl:Math.round(s.left),sw:Math.round(s.width),sh:Math.round(s.height)};})()");
+    check('spek dalga ile aynı zaman ekseninde', Math.abs(layerBox.wl - layerBox.sl) <= 1 && Math.abs(layerBox.ww - layerBox.sw) <= 1, JSON.stringify(layerBox));
+    await shot('04d-katmanlar');
+    check('spek katmanı görünür', await ev("document.querySelector('#audioDetail [data-time-layer=\"spec\"]').getAttribute('aria-pressed')==='true'"));
+    await click('#audioDetail [data-time-layer="spec"]');
+    await sleep(200);
+    check('Spek kapatılır', await ev("document.querySelector('#audioDetail canvas.strip-spec-canvas').hidden"));
+    check('Ölçümlerde spektrogram tekrarı yok', await ev("!document.querySelector('#audioDetail [data-spec]') && !document.querySelector('#audioDetail .spec-wrap')"));
+
     // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
     // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
     const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);

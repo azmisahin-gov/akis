@@ -5554,7 +5554,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // "incelendi" işareti KONMAZ; beyan yalnız açık düğmeyle verilir.
   const autoMark = /refreshSegmentSpectrogram[\s\S]{0,1200}spectrogramReviewed = \{/.test(js);
   eq('spektrogram otomatik işaretlenmez', autoMark, false);
-  eq('açık düğme işaretler', /Spektrogram incelendiği rapora yansıtılır/.test(js), true);
+  eq('açık katman işaretler', /function markSpectrogramReviewed[\s\S]{0,400}logEvent\(m, 'Spektrogram incelendi'/.test(js), true);
   eq('beyandan sonra çip tazelenir', /spectrogramReviewed = \{ at[\s\S]{0,400}refreshMeasurementPanel\(m\)/.test(js), true);
   eq('perde bulunamadı ayrımı', /perde ölçülemedi \(ölçüm yapıldı\)/.test(js), true);
 }
@@ -12178,6 +12178,23 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   );
   eq('arka plan katmanı', /\.inspector-backdrop/.test(css) && /data-inspector-backdrop/.test(js), true);
   eq('transkript paneli her zaman açık', /data-pane="transcript" role="tabpanel"/.test(js), true);
+}
+// [282] v2.700 — TEK ZAMAN EKSENİ KATMANLARI.
+{
+  console.log('\n[282] Tek zaman ekseni katmanları (v2.700)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('Dalga katman düğmesi', /data-time-layer="wave"/.test(js), true);
+  eq('Spek katman düğmesi', /data-time-layer="spec"/.test(js), true);
+  eq('Konuşmacı katman düğmesi', /data-time-layer="speakers"/.test(js), true);
+  eq('spek varsayılan kapalı', /class="strip-spec-canvas"[^>]*hidden/.test(js), true);
+  eq('tek zaman ekseni kapsayıcısı', /class="wave-stack"/.test(js), true);
+  eq('setTimeLayer tek kaynak', /function setTimeLayer\(/.test(js), true);
+  eq('spek katmanı mevcut spektrogramı çizer', /strip-spec-canvas/.test(js) && /drawSpectrogram\(canvas, m\.__specData, m\)/.test(js), true);
+  eq('Ölçümlerde spektrogram düğmesi kalmadı', !/data-spec="/.test(js), true);
+  eq('eski spektrogram paneli kalmadı', !/spec-wrap/.test(js) && !/class="spec-canvas"/.test(js), true);
+  eq('katman çubuğu sarar', /\.time-layers\s*\{[^}]*flex-wrap:\s*wrap/.test(css), true);
+  eq('şerit spek tuvali dalga ile aynı yükseklik', /\.strip-spec-canvas\s*\{[^}]*height:\s*72px/.test(css), true);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

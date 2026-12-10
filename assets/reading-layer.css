@@ -1516,12 +1516,11 @@ input::placeholder, textarea::placeholder {
        içinde kaymalı, yoksa alt içerik (sd-meta, gözlem) kırpılır. */
     overflow-y: auto !important;
   }
-  /* Kayıt başlığı kompakt: yer panellere kalsın. Oynatıcı KORUNUR, dalga gizlenir. */
+  /* Kayıt başlığı kompakt: yer panellere kalsın. Oynatıcı ve dalga korunur. */
   #view-audio .audio-file-main { padding: 2px 0; }
   #view-audio .audio-file-main small { display: none; }
   #view-audio .card-tabs { margin: 2px 0; padding: 0; }
   #view-audio .listen-strip { padding: 0; gap: 4px; }
-  #view-audio .listen-strip .wave-canvas { display: none; }
   #view-audio .transcript-toolbar { padding: 2px 0; margin: 0; }
   /* Liste paneli dar: satır iki satır (metin + durum rozeti). */
   #view-audio .seg-badges { grid-column: 3; justify-content: flex-end; }
@@ -6621,3 +6620,35 @@ body.review-focus #view-audio .audio-inspector .card-tabs { display: flex; }
   }
   .inspector-head { padding-top: 10px; }
 }
+
+/* ============================================================================
+   v2.700 — TEK ZAMAN EKSENİ KATMANLARI
+   Dalga, spektrogram ve konuşmacı şeritleri aynı zaman ekseninde alt alta
+   katmanlardır; her katman ayrı aç/kapat edilir. Spektrogram varsayılan kapalı.
+   Ölçümler sekmesindeki ikinci spektrogram kaldırıldı.
+   ========================================================================== */
+.time-layers {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 4px 6px; padding: 4px 0 2px;
+}
+.tl-title {
+  font: 700 var(--fs-2xs) Manrope; letter-spacing: 1px;
+  text-transform: uppercase; color: var(--ink-3);
+}
+.tl-btn { padding: 4px 9px; font-size: var(--fs-2xs); }
+.tl-btn.on {
+  background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
+}
+.tl-channel { max-width: 120px; font-size: var(--fs-2xs); min-height: 24px; }
+.tl-note { font-size: var(--fs-2xs); color: var(--ink-3); }
+.wave-stack { display: block; }
+.strip-spec-canvas {
+  display: block; width: 100%; height: 72px; margin-top: 4px;
+  background: var(--navy); border: 1px solid var(--line); border-radius: 7px;
+}
+.strip-spec-canvas[hidden] { display: none; }
+/* v2.700 — Dalga katmanı masaüstünde de görünür; katman düğmesi kapatabilir.
+   [hidden] kuralı, `hidden` özniteliğini görünür kılan display:block'u yener. */
+#view-audio .listen-strip .wave-canvas[hidden],
+#view-audio .listen-strip .spk-timeline[hidden],
+#view-audio .listen-strip .strip-spec-canvas[hidden] { display: none; }
