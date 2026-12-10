@@ -812,6 +812,14 @@ async function run() {
     await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27, key: 'Escape', code: 'Escape' });
     await sleep(200);
     check('360 px: Inspector kapanır', await ev("!document.querySelector('#audioDetail .audio-inspector:not([hidden])')"));
+    // v2.703 — Mobil mini oynatıcı: zaman ve ilerleme görünür.
+    const mini = await ev("(()=>{const b=document.querySelector('#audioDetail [data-narrow-bar]');const t=b?.querySelector('[data-narrow-time]');const p=b?.querySelector('[data-narrow-progress]');const r=b?.getBoundingClientRect();return {shown:!!b&&r.height>0,time:t?.textContent||'',pw:p?p.style.width:''};})()");
+    check('360 px: mini oynatıcı görünür', mini.shown, JSON.stringify(mini));
+    check('360 px: mini oynatıcı zamanı', /^\d+:\d\d \/ \d+:\d\d$/.test(mini.time), mini.time);
+    await ev("(()=>{const a=document.querySelector('#view-audio .audio-card audio');if(!a)return false;a.currentTime=Math.min(1,(a.duration||2)/2);a.dispatchEvent(new Event('timeupdate'));return true;})()");
+    await sleep(200);
+    check('360 px: mini ilerleme dolar', parseFloat((await ev("document.querySelector('#audioDetail [data-narrow-progress]')?.style.width")) || '0') > 0);
+    await shot('06d-mini-360');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(250);
 
@@ -987,8 +995,9 @@ async function run() {
     await ev("location.hash = '#/inceleme'");
     await waitFor("document.body.dataset.view==='review'", 6000, 'mobil inceleme');
     await sleep(700);
-    const barH = await ev("Math.round(document.querySelector('.narrow-bar')?.getBoundingClientRect().height || 0)");
-    check('mobil inceleme: eylem çubuğu tek satır', barH > 0 && barH <= 64, String(barH));
+    const barBox = await ev("(()=>{const b=document.querySelector('.narrow-bar');const s=b?.querySelector('.narrow-review select');const r=b?.getBoundingClientRect();const sr=s?.getBoundingClientRect();return {h:Math.round(r?.height||0),sw:Math.round(sr?.width||0),sh:Math.round(sr?.height||0)};})()");
+    check('mobil inceleme: eylem çubuğu kırpılmaz', barBox.h > 0 && barBox.h <= 110, JSON.stringify(barBox));
+    check('mobil inceleme: kontrol seçici kullanılabilir', barBox.sw >= 120 && barBox.sh >= 24, JSON.stringify(barBox));
     check('mobil inceleme: ayrıntı oynat gizli', await ev("(() => { const b=document.querySelector('#view-audio .sd-head [data-play-active]'); return !b || b.getBoundingClientRect().height === 0; })()"));
     check('mobil inceleme: odak düğmesi görünür', await ev("(() => { const b=document.querySelector('#reviewFocusBtn'); return !!b && b.getBoundingClientRect().width > 0; })()"));
     await click('#reviewFocusBtn');

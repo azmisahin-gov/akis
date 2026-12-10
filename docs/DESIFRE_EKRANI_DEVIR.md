@@ -1,7 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.702 sonrası
+# Deşifre Ekranı Devir Notu — v2.703 sonrası
 
-> **Durum:** v2.702 canlıda. Deşifre ekranı **1. ve 2. aşama** ile **3A (klavye modları + 500 bölüm ölçümü)** tamamlandı.
-> **Sıradaki:** 3B — **mobil mini oynatıcı + erişilebilirlik cilası**.
+> **Durum:** v2.703 canlıda. Deşifre ekranı **1. ve 2. aşama** ile **3A (klavye modları + ölçüm)** ve **3B (mobil mini oynatıcı)** tamamlandı.
+> **Sıradaki:** 3C — **erişilebilirlik denetimi + gerçek cihaz doğrulaması**.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
 
@@ -26,17 +26,17 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.702** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.702** |
+| Sürüm | **v2.703** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.703** |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.702` |
-| Test | `bash tools/test.sh` → **4453 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **240/240** |
+| Güvenlik kopyası | `v2/2.703` |
+| Test | `bash tools/test.sh` → **4461 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **244/244** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 
 Push doğrulaması: `git ls-remote origin refs/heads/main` = yerel `HEAD`;
-GitHub Pages derlemesi `built`; canlı `version.json` 2.702.
+GitHub Pages derlemesi `built`; canlı `version.json` 2.703.
 
 ## 2. v2.698'de ne yapıldı (1. aşama)
 
@@ -164,6 +164,12 @@ bozma tuşlarını kapatır; Düzenle metne odaklanır; Zaman A/B/bölme/birleş
 İncele 1–4 + Enter. 500 bölüm ölçümü `docs/PERFORMANS.md`: açılış 616 ms,
 tuş 0,0 ms, DOM 26 987; tam sanallaştırma gerekmedi. Akış 240/240, UI 0.
 
+### 3.4c 3B — Mobil mini oynatıcı (TAMAMLANDI — v2.703)
+
+Sabit çubukta geçen/toplam süre + ince ilerleme; çubuk sarar, kontrol seçici
+sıkışmaz; konuşmacı şeridi `aria-valuetext`; hareket azaltmada geçiş kapalı.
+Akış 244/244, UI 0.
+
 ### 3.4b 3. aşama — Uzun transkript ve mobil (kalan)
 - 400+ bölümde yalnız görünen/aktif satırı düzenleme veya sanallaştırma.
 - Klavye modları: Oku / Düzenle / Zaman / İncele.
@@ -268,7 +274,7 @@ Her sürümde birlikte:
 13. Commit (Türkçe) + `main` push + `v2/<sürüm>` güvenlik dalı
 14. `git ls-remote`, Pages `built`, canlı `version.json`
 
-Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.703**.
+Sürüm biçimi `MAJOR.MINOR`; sıradaki **v2.704**.
 
 ## 7. Riskler ve tuzaklar
 

@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.702';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.702';
-import { openInUdfEditor } from './udf-editor.js?v=2.702';
-import { HELP_HTML } from './help-content.js?v=2.702';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.702';
-import { COMMANDS, commandById } from './commands.js?v=2.702';
-import { createStorage } from './storage/index.js?v=2.702';
-import { createPlatform } from './platform/index.js?v=2.702';
-import { iconSvg } from './icons.js?v=2.702';
+} from './schema.js?v=2.703';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.703';
+import { openInUdfEditor } from './udf-editor.js?v=2.703';
+import { HELP_HTML } from './help-content.js?v=2.703';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.703';
+import { COMMANDS, commandById } from './commands.js?v=2.703';
+import { createStorage } from './storage/index.js?v=2.703';
+import { createPlatform } from './platform/index.js?v=2.703';
+import { iconSvg } from './icons.js?v=2.703';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.702';
+const APP_VERSION = '2.703';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6643,6 +6643,8 @@ function narrowBarHtml(m) {
     <button class="narrow-btn" data-seg-nav="next" title="Sonraki bölüm (↓)" aria-label="Sonraki bölüm">↓</button>
     <button class="narrow-btn narrow-approve" data-approve-seg="${i}" title="Aktif bölümü onayla (Enter)" aria-label="Aktif bölümü onayla">✓</button>
     <span class="narrow-pos" title="Aktif bölüm / toplam">${i + 1}/${segs.length}</span>
+    <span class="narrow-time" data-narrow-time="${esc(m.id)}" aria-label="Kayıt zamanı">0:00 / ${fmtShort(Number(m.duration) || 0)}</span>
+    <span class="narrow-progress" aria-hidden="true"><span data-narrow-progress="${esc(m.id)}"></span></span>
   </div>`;
 }
 // Dar ekran çubuğu KENDİ mantığını taşımaz: düğmeler, kart içindeki mevcut
@@ -8692,9 +8694,13 @@ function attachWave(card, m, url) {
     // bilgisi burada yazılır.
     const pt = card.querySelector(`#ptime-${CSS.escape(m.id)}`);
     if (pt) pt.textContent = `${fmtShort(player.currentTime)} / ${fmtShort(dur)}`;
+    updateNarrowPlayback(m, player.currentTime);
     if (!(dur > 0)) return;
     m.__playheadSec = player.currentTime;
-    if (tl) tl.setAttribute('aria-valuenow', String(Math.round(player.currentTime)));
+    if (tl) {
+      tl.setAttribute('aria-valuenow', String(Math.round(player.currentTime)));
+      tl.setAttribute('aria-valuetext', `${timecode(player.currentTime)} / ${timecode(dur)}`);
+    }
     paint();
     if (!player.paused || player.currentTime > 0) refreshLiveStrip(m, player.currentTime);
     const x = Math.floor((player.currentTime / dur) * canvas.width);
@@ -15665,6 +15671,18 @@ function speakerGraphDocx(m) {
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
 // sürükleme sonrası sol liste, detay paneli, konuşmacı şeridi ve süre aynı
 // anda güncellenir. Takip modu açık olmasa da çalışır (yalnız görünüm).
+// v2.703 — Mobil mini oynatıcı: zaman ve ince ilerleme. Tek kaynak; hem
+// oynatma senkronundan hem dalga imlecinden beslenir.
+function updateNarrowPlayback(m, t) {
+  if (!m) return;
+  const bar = document.querySelector(`[data-narrow-bar="${CSS.escape(m.id)}"]`);
+  if (!bar) return;
+  const dur = Number(m.duration) || 0;
+  const time = bar.querySelector('[data-narrow-time]');
+  if (time) time.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
+  const pr = bar.querySelector('[data-narrow-progress]');
+  if (pr) pr.style.width = dur > 0 ? `${Math.max(0, Math.min(100, (t / dur) * 100)).toFixed(2)}%` : '0%';
+}
 function syncPlaybackPosition(m, t) {
   if (!m) return;
   const segs = m.segments || [];
@@ -15681,6 +15699,7 @@ function syncPlaybackPosition(m, t) {
   const pt = document.querySelector(`#ptime-${CSS.escape(m.id)}`);
   const dur = Number(m.duration) || 0;
   if (pt && dur > 0) pt.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
+  updateNarrowPlayback(m, t);
 }
 function followTick() {
   // Yalnız "otomatik bölüm geçişi" modu bu zamanlayıcıyı kullanır (v2.119).
@@ -37568,6 +37587,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.703': {
+    title: 'Mobil mini oynatıcı: süre ve ilerleme',
+    body:
+      'Dar ekranda sabit eylem çubuğunda geçen/toplam süre ve kaydın ince ilerleme çizgisi görünür. Çubuk artık sarar; kontrol seçici sıkışmaz, düğmeler 24 px altına inmez. Konuşmacı zaman çizelgesi ekran okuyucuya zaman metni de bildirir. Hareket azaltma tercihinde ilerleme geçişi kapanır. Rapor ve onay verisi değişmez.'
+  },
   '2.702': {
     title: 'Klavye modları: Serbest · Oku · Düzenle · Zaman · İncele',
     body:

@@ -12229,5 +12229,19 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('İncele modu karar tuşları', /if \(mode === 'review'\) return \['o', 'O', 's', 'S', 'm', 'M'\]/.test(js), true);
   eq('mod değişince kısa bilgi', /function setKbMode/.test(js), true);
 }
+// [285] v2.703 — MOBİL MİNİ OYNATICI: ZAMAN + İLERLEME.
+{
+  console.log('\n[285] Mobil mini oynatıcı (v2.703)');
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
+  eq('çubukta zaman alanı', /data-narrow-time=/.test(js), true);
+  eq('çubukta ilerleme çubuğu', /data-narrow-progress=/.test(js), true);
+  eq('zaman güncelleyici tek kaynak', /function updateNarrowPlayback/.test(js), true);
+  eq('oynatma senkronunda çağrılır', /function syncPlaybackPosition[\s\S]{0,900}updateNarrowPlayback\(m, t\)/.test(js), true);
+  eq('dalga imlecinde çağrılır', /updateNarrowPlayback\(m, player\.currentTime\)/.test(js), true);
+  eq('konuşmacı şeridi değeri okunur', /setAttribute\('aria-valuetext'/.test(js), true);
+  eq('ilerleme çubuğu ince', /\.narrow-progress\s*\{[^}]*height:\s*3px/.test(css), true);
+  eq('hareket azaltmada geçiş yok', /prefers-reduced-motion[^{]*\{[\s\S]{0,200}\.narrow-progress/.test(css), true);
+}
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

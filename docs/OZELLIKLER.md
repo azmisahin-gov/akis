@@ -1,10 +1,16 @@
-# Özellikler (v2.702 — mevcut durum)
+# Özellikler (v2.703 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Mobil mini oynatıcı (v2.703)
+
+- Dar ekranda sabit çubukta **geçen/toplam süre** ve **ince ilerleme** görünür.
+- Çubuk sarar; kontrol seçici ve düğmeler sıkışmaz.
+- Konuşmacı şeridi ekran okuyucuya zaman metni bildirir; hareket azaltmada geçiş kapalı.
 
 ## Klavye modları (v2.702)
 

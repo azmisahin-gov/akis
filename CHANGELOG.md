@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.702.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.703.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.703 — Mobil mini oynatıcı: süre ve ilerleme
+
+### KULLANICI NE GÖRECEK
+- Dar ekrandaki sabit eylem çubuğunda **geçen / toplam süre** ve **ince
+  ilerleme çizgisi** görünür.
+- Çubuk artık **sarar**: kontrol seçici sıkışmaz, düğmeler 24 px altına inmez.
+- Konuşmacı zaman çizelgesi ekran okuyucuya **zaman metni** de bildirir
+  (`aria-valuetext`).
+- Hareket azaltma tercihinde ilerleme geçişi kapanır. Rapor ve onay verisi
+  değişmez.
+
+### TEKNİK
+- `updateNarrowPlayback(m, t)` tek kaynak; `syncPlaybackPosition` ve dalga
+  imleci (`ph`) besler.
+- `narrowBarHtml` zaman + ilerleme düğümleri; dar ekranda `flex-wrap`.
+- Test: birim [285], akışta 360 px mini oynatıcı zamanı/ilerlemesi ve çubuk
+  kırpılmaması. Birim 4461, akış 244/244, UI 0, CSS 0.
 
 ## v2.702 — Klavye modları: Serbest · Oku · Düzenle · Zaman · İncele
 

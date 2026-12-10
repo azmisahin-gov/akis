@@ -6233,11 +6233,11 @@ input[type="radio"] {
    Düğme etiketleri: "Tüm kayıt" (ana), "Bölümü dinle" (ayrıntı), ikon (çubuk).
    ============================================================================ */
 @media (max-width: 640px) {
-  #view-audio .narrow-bar { flex-wrap: nowrap; gap: 3px; padding: 4px 6px; }
+  #view-audio .narrow-bar { flex-wrap: wrap; gap: 3px; padding: 4px 6px; }
   #view-audio .narrow-btn { flex: 0 0 40px; padding: 0; font-size: var(--fs-sm); }
-  #view-audio .narrow-review { flex: 1 1 auto; min-width: 0; }
+  #view-audio .narrow-review { flex: 1 1 150px; min-width: 0; }
   #view-audio .narrow-review > span { display: none; }
-  #view-audio .narrow-review select { width: 100%; min-width: 0; }
+  #view-audio .narrow-review select { width: 100%; min-width: 140px; }
   #view-audio .narrow-pos { flex: 0 0 auto; }
   #view-audio .sd-head [data-play-active],
   #view-audio .sd-head [data-stop-active] { display: none; }
@@ -6623,4 +6623,25 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 .tb-kbmode select { font-size: var(--fs-2xs); min-height: 26px; max-width: 112px; }
 @media (max-width: 640px) {
   .tb-kbmode select { font-size: var(--fs-input); min-height: 44px; }
+}
+
+/* ============================================================================
+   v2.703 — MOBİL MİNİ OYNATICI: ZAMAN + İNCE İLERLEME
+   Sabit alt çubukta geçen/toplam süre ve kaydın ilerlemesi görünür. İlerleme
+   yalnız göstergedir; tıklanabilir bir hedef değildir.
+   ========================================================================== */
+.narrow-time {
+  font: 600 var(--fs-2xs) var(--mono); color: var(--ink-2);
+  white-space: nowrap; margin-left: auto;
+}
+.narrow-progress {
+  flex: 1 1 100%; height: 3px; border-radius: 2px;
+  background: var(--surface-3); overflow: hidden;
+}
+.narrow-progress > span {
+  display: block; height: 100%; width: 0;
+  background: var(--accent); transition: width .2s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .narrow-progress > span { transition: none; }
 }
