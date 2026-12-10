@@ -47,6 +47,20 @@
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
 
+## 1b. Araştırma — rapor anlaşılabilirliği (2026-12-09)
+
+Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIRLIK.md)
+
+- **Hâkim özeti (P1 aday):** 1 sayfa, veriden üretilen, yeni iddia eklemeyen
+  özet; “bu rapor neyi kapsar / neyi kapsamaz”.
+- **Bulgular’a ROL sütunu veya metin işareti (P1 aday):** `[Ç]`, `[T]`, `[A]`
+  gibi; renk/ikon değil.
+- **Transkripsiyon işaretleri anahtarı (P1/P2):** üst üste, kesme, fısıltı,
+  telefon, çocuk, arka plan, anlaşılmıyor.
+- **Gri tonlama / siyah-beyaz testi (P2):** renk tek başına anlam taşımasın.
+- **Ses gömme kararı:** UDF’ye ses gömülmez; PDF/A-3 yalnız özel talep ve
+  mahkeme doğrulaması varsa. Varsayılan: ses ayrı delil + SHA-256 + zincir.
+
 ## 2. Doğrulama bekleyenler
 
 - **Gerçek delil paketiyle uçtan uca test:** 18 video + 8 resimli pakette

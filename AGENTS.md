@@ -125,6 +125,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Özellik envanteri | `docs/OZELLIKLER.md` |
 | Mimari | `docs/MIMARI.md` |
 | Rapor metinleri envanteri | `docs/METIN_ENVANTERI.md` |
+| Rapor anlaşılabilirliği / ses gömme araştırması | `docs/ARASTIRMA_RAPOR_ANLASILABILIRLIK.md` |
 | Çalışma standartları | `docs/STANDARTLAR.md` |
 | Alan sistemi | `docs/ALAN_SISTEMI.md` |
 | Bilirkişilik çerçevesi | `docs/BILIRKISILIK_CERCEVESI.md` |
