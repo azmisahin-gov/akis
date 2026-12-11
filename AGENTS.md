@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.711** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.711** (yayın sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.711** (doğrulandı: 2026-12-11) |
 | Açık konu | **v2.711 kullanım: konuşmacı değişikliği anında; satıra tıkla → oynatıcı bölüm başına, ▶ oradan; ↑/↓ aynı; dalga altında numaralı bölüm şeridi (tıkla → bölüme); HIZ seçicisi oynatıcıda; Boşluk her yerde oynat/durdur; üst üste konuşma O ile işaretlenir (kırmızı çerçeve/bant), Sınır ile düzeltilir.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
