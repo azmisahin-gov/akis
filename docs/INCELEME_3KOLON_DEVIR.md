@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.711 ek:** Konuşmacı değişikliği anında; satıra tıkla → bölüm başına; numaralı bölüm şeridi; HIZ seçicisi; Boşluk her yerde oynat/durdur; üst üste konuşma O + Sınır.
+>
 > **v2.710 ek:** Bölme netliği (✂ Böl / S / menü = imleçteki bölüm), B = A–B döngü bitişi, Sınır düğmesi hassas sınır düzenleyicisi, spek açıkken konuşmacı şeridi açık zemin, dar ekranda liste 60vh.
 >
 > **v2.709 ek:** Zaman ekseni kaydırma (“↔”/Shift/sürükle, yatay tekerlek), Ctrl/Cmd+tekerlek zoom; tıklama oynatmaz; deşifre metni tam genişlikte; spektrogram açıklaması; dalga-spek-şerit aynı genişlik.

@@ -4795,7 +4795,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   const speedCode = speedBranch.replace(/\/\/[^\n]*/g, '');
   eq('hız dalı bulundu', speedBranch.length > 0, true);
   eq('hız dalı renderSegments() ÇAĞIRMAZ', /renderSegments\s*\(/.test(speedCode), false);
-  eq('hız dalı hız göstergesini günceller', /data-seg-speed/.test(speedCode), true);
+  eq('hız dalı hız göstergesini günceller', /syncSpeedControls\(m, card\)/.test(speedCode), true);
 }
 
 // [93] v2.238 — Rapor biçimi şeması (font · punto · marj · yön).

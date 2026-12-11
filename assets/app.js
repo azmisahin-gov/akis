@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.710';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.710';
-import { openInUdfEditor } from './udf-editor.js?v=2.710';
-import { HELP_HTML } from './help-content.js?v=2.710';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.710';
-import { COMMANDS, commandById } from './commands.js?v=2.710';
-import { createStorage } from './storage/index.js?v=2.710';
-import { createPlatform } from './platform/index.js?v=2.710';
-import { iconSvg } from './icons.js?v=2.710';
+} from './schema.js?v=2.711';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.711';
+import { openInUdfEditor } from './udf-editor.js?v=2.711';
+import { HELP_HTML } from './help-content.js?v=2.711';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.711';
+import { COMMANDS, commandById } from './commands.js?v=2.711';
+import { createStorage } from './storage/index.js?v=2.711';
+import { createPlatform } from './platform/index.js?v=2.711';
+import { iconSvg } from './icons.js?v=2.711';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.710';
+const APP_VERSION = '2.711';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7234,6 +7234,7 @@ function materialCardHtml(m) {
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
+            <label class="listen-speed" title="Oynatma hızı — yalnız dinlemeyi hızlandırır/yavaşlatır; kaydı değiştirmez"><span>Hız</span><select data-listen-speed="${esc(m.id)}" aria-label="Oynatma hızı">${PLAYBACK_SPEEDS.map((sp) => `<option value="${sp}"${(m.playbackRate || 1) === sp ? ' selected' : ''}>${sp}×</option>`).join('')}</select></label>
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <div class="time-layers" data-time-layers="${esc(m.id)}" role="group" aria-label="Zaman ekseni katmanları">
             <span class="tl-title">Katman</span>
@@ -7252,6 +7253,7 @@ function materialCardHtml(m) {
                 <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — yatay zaman, dikey frekans 20 Hz–4 kHz; parlak renk o frekansta ses olduğunu gösterir" hidden></canvas>
                 <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
               </div>
+              <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
               <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). Parlak renk = o frekansta ses var. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas.</p>
             </div>
@@ -8132,6 +8134,64 @@ function drawWaveSplit(canvas, chPeaks, m, view) {
 // otomatik kimlik tespiti değildir. Üst üste konuşma işaretli bölüm kırmızı
 // çerçeveyle gösterilir.
 const SPEAKER_TIMELINE_COLORS = ['#4a7bab', '#3f9c74', '#c9903f', '#8e6bbf', '#c05a5a', '#4aa3a3', '#b07a3f', '#6b7f95'];
+// v2.711 — BÖLÜM SINIRI ŞERİDİ. Numaralı bloklar: hangi bölüm nerede
+// başlıyor/bitiyor üstte görünür. Tıklayınca bölüme ve başlangıcına gider.
+function drawSegStrip(canvas, m, view) {
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
+  ctx.fillRect(0, 0, w, h);
+  const segs = (m && m.segments) || [];
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (!segs.length || !(dur > 0)) return;
+  const v = view || timelineView(m);
+  const span = Math.max(0.001, v.b - v.a);
+  const xOf = (t) => Math.round(((t - v.a) / span) * w);
+  const cur = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const dark = document.documentElement.dataset.theme === 'dark';
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    const a = secondsFromTimecode(s.start);
+    const b = secondsFromTimecode(s.end);
+    if (!(b > a) || b <= v.a || a >= v.b) continue;
+    const x0 = Math.max(0, xOf(a));
+    const x1 = Math.min(w, xOf(b));
+    const bw = Math.max(1, x1 - x0);
+    ctx.fillStyle =
+      i === cur
+        ? themeVar('--accent-soft', '#e8eff8')
+        : i % 2
+          ? dark
+            ? 'rgba(255,255,255,.06)'
+            : 'rgba(21,44,74,.05)'
+          : 'transparent';
+    ctx.fillRect(x0, 0, bw, h);
+    ctx.strokeStyle = s.obs && s.obs.overlap ? '#c0392b' : themeVar('--line', '#dce4eb');
+    ctx.lineWidth = s.obs && s.obs.overlap ? 1.6 : 1;
+    ctx.strokeRect(x0 + 0.5, 0.5, Math.max(1, bw - 1), h - 1);
+    if (bw >= 16) {
+      ctx.fillStyle = i === cur ? themeVar('--accent', '#1d4a78') : themeVar('--ink-3', '#52667a');
+      ctx.font = 'bold 10px Segoe UI';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(i + 1), x0 + bw / 2, h / 2 + 3);
+      ctx.textAlign = 'start';
+    }
+  }
+  // Oynatma imleci.
+  const ph = Number(m.__playheadSec);
+  if (Number.isFinite(ph) && ph >= v.a && ph <= v.b) {
+    const x = xOf(ph);
+    ctx.strokeStyle = themeVar('--gold', '#b88645');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+}
 function drawSpeakerTimeline(canvas, m) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
@@ -8755,6 +8815,20 @@ document.addEventListener('change', (e) => {
   card?.querySelectorAll('[data-chan]').forEach((x) => x.classList.toggle('on', x.dataset.chan.endsWith('|' + sel.value)));
   showToast(CHANNEL_MODES.find(([k]) => k === sel.value)?.[1] || sel.value);
 });
+// v2.711 — Oynatma hızı seçicisi (oynatıcı satırında görünür).
+document.addEventListener('change', (e) => {
+  const sel = e.target && e.target.closest ? e.target.closest('[data-listen-speed]') : null;
+  if (!sel) return;
+  const m = (currentCase() && currentCase().materials || []).find((x) => x.id === sel.dataset.listenSpeed);
+  if (!m) return;
+  m.playbackRate = Number(sel.value) || 1;
+  const card = sel.closest('.audio-card') || audioCardEl();
+  const pl = card && card.querySelector('audio');
+  if (pl) pl.playbackRate = m.playbackRate;
+  syncSpeedControls(m, card);
+  persist();
+  showToast(`Oynatma hızı: ${m.playbackRate}×`);
+});
 // v2.702 — Klavye modu seçicisi.
 document.addEventListener('change', (e) => {
   const sel = e.target && e.target.closest ? e.target.closest('[data-kb-mode]') : null;
@@ -9071,10 +9145,12 @@ function attachWave(card, m, url) {
     });
   }
   const paintRuler = () => paintWaveRuler(card, m);
+  const strip = card.querySelector('canvas.seg-strip');
   const paint = () => {
     const view = timelineView(m);
     if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m, view);
     else drawWave(canvas, peakCache.get(m.id), m, view);
+    if (strip) drawSegStrip(strip, m, view);
     if (m.__paintSpeakers) m.__paintSpeakers();
     paintRuler();
     const zw = card.querySelector('canvas.zoom-wave');
@@ -9093,6 +9169,10 @@ function attachWave(card, m, url) {
       fitCanvas(tl);
       // Zaman ekseni birebir aynı genişlikte çizilsin (1 px kayma olmasın).
       if (tl.width !== canvas.width) tl.width = canvas.width;
+    }
+    if (strip) {
+      fitCanvas(strip);
+      if (strip.width !== canvas.width) strip.width = canvas.width;
     }
   };
   fitWave();
@@ -9135,6 +9215,33 @@ function attachWave(card, m, url) {
     player.currentTime = Math.min(dur, Math.max(0, t));
     syncPlaybackPosition(m, player.currentTime);
   };
+  if (strip) {
+    strip.addEventListener('pointerdown', (e) => {
+      const rect = strip.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const v = timelineView(m);
+      const t = v.a + ratio * Math.max(0.001, v.b - v.a);
+      const segs = m.segments || [];
+      let idx = segs.findIndex((s) => {
+        const a = secondsFromTimecode(s.start);
+        const b = secondsFromTimecode(s.end);
+        return t >= a && t < b;
+      });
+      if (idx < 0 && segs.length) {
+        idx = segs.reduce((best, s, i) => {
+          const d = Math.abs(secondsFromTimecode(s.start) - t);
+          const bd = Math.abs(secondsFromTimecode(segs[best].start) - t);
+          return d < bd ? i : best;
+        }, 0);
+      }
+      if (idx >= 0) {
+        setActiveSegment(m, idx);
+        seekToSegmentStart(m, idx);
+      }
+      e.preventDefault();
+    });
+  }
   hit.addEventListener('pointerdown', (e) => {
     const dur = Number(m.duration) || player.duration || 0;
     if (!(dur > 0)) return;
@@ -14044,10 +14151,12 @@ function navSegment(m, dir) {
   let pos = list.indexOf(cur);
   if (pos < 0) {
     setActiveSegment(m, list[0]);
+    seekToSegmentStart(m, list[0]);
     return;
   }
   pos = Math.max(0, Math.min(list.length - 1, pos + dir));
   setActiveSegment(m, list[pos]);
+  seekToSegmentStart(m, list[pos]);
   revealSegDetail(m);
 }
 // En yüksek inceleme önceliğini taşıyan ve henüz onaylanmamış bölüme atlar.
@@ -14160,6 +14269,15 @@ function playWholeRecording(m) {
   armSegStop(player);
   refreshPlayButtons();
 }
+function syncSpeedControls(m, card) {
+  const c = card || audioCardEl();
+  if (!c) return;
+  c.querySelectorAll('[data-seg-speed]').forEach((b) => {
+    b.classList.toggle('on', Number(b.dataset.segSpeed) === (m.playbackRate || 1));
+  });
+  const sel = c.querySelector('[data-listen-speed]');
+  if (sel) sel.value = String(m.playbackRate || 1);
+}
 function cycleSpeed(m, delta) {
   const cur = m.playbackRate || 1;
   let i = PLAYBACK_SPEEDS.indexOf(cur);
@@ -14169,9 +14287,7 @@ function cycleSpeed(m, delta) {
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   const player = card?.querySelector('audio');
   if (player) player.playbackRate = m.playbackRate;
-  card
-    ?.querySelectorAll('[data-seg-speed]')
-    .forEach((b) => b.classList.toggle('on', Number(b.dataset.segSpeed) === m.playbackRate));
+  syncSpeedControls(m, card);
   persist();
   showToast(`Oynatma hızı: ${m.playbackRate}×`);
 }
@@ -14584,13 +14700,37 @@ function revealSegDetail(m) {
   if (!detail) return;
   detail.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
+// v2.711 — SEÇİLEN BÖLÜMÜN BAŞINA GİT. Satıra tıklayınca oynatıcı bölümün
+// başlangıcına konumlanır; ▶ ile oradan oynar. Oynarken tıklanırsa oynamayı
+// sürdürür (durunca baştan başlamak gerekmez).
+function seekToSegmentStart(m, idx) {
+  const s = (m && m.segments) || [];
+  const seg = s[idx];
+  const card = audioCardEl();
+  const player = card && card.querySelector('audio');
+  if (!seg || !player) return;
+  const t = secondsFromTimecode(seg.start);
+  if (!(t >= 0)) return;
+  const dur = Number(m.duration) || player.duration || 0;
+  const target = Math.max(0, dur > 0 ? Math.min(dur, t) : t);
+  try {
+    player.currentTime = target;
+  } catch (e) {
+    return;
+  }
+  m.__playheadSec = target;
+  if (m.__paintWave) m.__paintWave();
+  if (m.__paintSpeakers) m.__paintSpeakers();
+}
 function focusSegmentRow(el) {
   const card = el.closest('.audio-card') || audioCardEl();
   if (!card) return;
   const id = materialIdFromEl(el);
   const m = currentCase().materials.find((x) => x.id === id);
   if (!m) return;
-  setActiveSegment(m, Number(el.dataset.segItem), { scroll: false });
+  const idx = Number(el.dataset.segItem);
+  setActiveSegment(m, idx, { scroll: false });
+  seekToSegmentStart(m, idx);
   revealSegDetail(m);
 }
 // GİT: panel hangi sekmede olursa olsun Deşifre sekmesine geçip bölümü açar
@@ -14793,9 +14933,13 @@ function handleSegKey(e, card, m) {
     e.preventDefault();
     return true;
   }
-  if (e.key === ' ' && !typing && !onButton) {
-    // Boşluk = ana oynat: kaydın tamamı + takip. Tek bölüm için Y veya
-    // bölüm başlığındaki "▶ Dinle".
+  if (e.key === ' ' && !typing) {
+    // v2.711 — BOŞLUK HER YERDE oynat/durdur. Odak bir araç düğmesinde
+    // kaldığında (zoom, katman…) tarayıcı boşluğu o düğmeye basıyordu;
+    // kullanıcı "boşluk artık oynatmıyor" diyordu. Menü/diyalog içinde
+    // düğme etkinleştirmesi korunur.
+    const inMenu = e.target.closest && e.target.closest('dialog[open], [role="menu"], .seg-menu, .sd-quick-menu, .sd-obs-menu');
+    if (inMenu) return false;
     playWholeRecording(m);
     e.preventDefault();
     return true;
@@ -34268,9 +34412,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         // kayboluyordu (kullanıcı: "hız değiştirince liste başa atıyor, dinlediğim
         // yeri kaybediyorum"). Artık yalnız hız göstergelerinin `on` sınıfı
         // güncellenir — `cycleSpeed` ile aynı davranış, kaydırma korunur.
-        card
-          .querySelectorAll('[data-seg-speed]')
-          .forEach((x) => x.classList.toggle('on', Number(x.dataset.segSpeed) === m.playbackRate));
+        syncSpeedControls(m, card);
         persist();
       }
     } else if (b.dataset.segApprove !== undefined) {
@@ -34738,6 +34880,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card') || audioCardEl());
+      b.blur();
     } else if (b.dataset.tlPan !== undefined) {
       // v2.708 — Kaydırma modu: sürükle = ekseni kaydır; tıkla = konuma git.
       const on = b.getAttribute('aria-pressed') !== 'true';
@@ -34746,12 +34889,15 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const layers = (b.closest('.audio-card') || audioCardEl())?.querySelector('.wave-layers');
       if (layers) layers.classList.toggle('pan-mode', on);
       showToast(on ? 'Kaydırma modu açık: sürükleyerek ekseni sağa/sola kaydırın. Tıklama yine konuma gider.' : 'Kaydırma modu kapalı: sürükleme konumu tarar.');
+      b.blur();
     } else if (b.dataset.splitNow !== undefined) {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) splitAtPlayhead(mm);
+      b.blur();
     } else if (b.dataset.openBoundary !== undefined) {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) openActiveBoundary(mm);
+      b.blur();
     } else if (b.dataset.tlZoom !== undefined) {
       // v2.708 — Zaman ekseni yakınlaştırma: dalga + spek + şerit birlikte.
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -34760,6 +34906,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         if (!dir) zoomTimeline(mm, 0);
         else zoomTimeline(mm, dir, Number(mm.__playheadSec));
       }
+      b.blur();
     } else if (b.dataset.voiceGoto !== undefined) {
       // v2.265 — işaretli bölüme git (atama DEĞİŞMEZ; yalnız odak).
       const idx = Number(b.dataset.voiceGoto);
@@ -35315,6 +35462,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       setSegmentSpeakerByName(m, s, el.value);
       // v2.301 — uzman atamayı elle değiştirdi: "otomatik ön-atama" işareti kalkar.
       s.speakerAuto = false;
+      // v2.711 — DEĞİŞİKLİK ANINDA YANSIR: satır rozeti, konuşmacı şeridi,
+      // lejant ve bölüm tablosu hemen tazelenir; 250 ms beklenmez.
+      updateSegListItem(m, Number(el.dataset.seg));
+      syncSegDetailInPlace(m);
+      if (m.__paintSpeakers) m.__paintSpeakers();
+      refreshSpeakerLegend(m);
       // v2.305 — Konuşmacılar sekmesindeki bölüm tablosunu da tazele.
       renderSpeakerSegmentTable(m);
     }
@@ -38210,6 +38363,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.711': {
+    title: 'Konuşmacı anında, bölüm başına git, hız seçici, bölüm şeridi',
+    body:
+      'Konuşmacıyı değiştirdiğinizde satır rozeti, konuşmacı şeridi ve lejant ANINDA değişir; 250 ms beklemez. Listede bir bölüme tıklayınca oynatıcı o bölümün başına gelir; ▶ ile oradan oynar. ↑/↓ de önceki/sonraki bölümün başına konumlanır. Dalganın altında numaralı BÖLÜM ŞERİDİ var: hangi bölüm nerede başlayıp bitiyor görünür; bloğa tıklayınca o bölüme ve başına gider. Oynatıcıda HIZ seçicisi (0,25×–2×) geri geldi; hız yalnız dinlemeyi değiştirir. Boşluk artık her yerde oynat/durdur; zoom/katman düğmesine bastıktan sonra da boşluk oynatır (düğme odağı bırakır). Üst üste konuşma için O ile işaretleyin; bölüm şeridinde ve konuşmacı şeridinde kırmızı çerçeve/bant görünür, sınırları Sınır ile düzeltin. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.710': {
     title: 'Bölme netleşti, spektrogram konuşmacı şeridi, liste yüksekliği',
     body:

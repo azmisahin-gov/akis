@@ -1,10 +1,19 @@
-# Özellikler (v2.710 — mevcut durum)
+# Özellikler (v2.711 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bölüm seçme ve zaman şeridi (v2.711)
+
+- Konuşmacı değişikliği satır rozeti, konuşmacı şeridi ve lejantta anında.
+- Satıra tıkla → oynatıcı bölüm başına; ▶ oradan oynar; ↑/↓ aynı.
+- Dalga altında numaralı bölüm şeridi; tıkla → bölüme. Üst üste konuşma
+  kırmızı çerçeve.
+- Oynatıcıda HIZ seçicisi 0,25×–2×; hız kaydı değiştirmez.
+- Boşluk her yerde oynat/durdur; zoom/katman düğmeleri odağı bırakır.
 
 ## Bölme ve sınır düzenleme (v2.710)
 

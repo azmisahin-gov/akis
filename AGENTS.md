@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.710** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.711** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.710** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.710 bölme netliği: oynatıcıda “✂ Böl” (imleçteki bölümü böler), S ve menü aynı yol; B = A–B döngü bitişi (mesaj/yardım düzeltildi); “Sınır” sağdaki hassas sınır düzenleyicisini açar; spek açıkken konuşmacı şeridi kapkara değil; dar ekranda liste en çok 60vh kendi içinde kayar; oynatıcı grupları çizgiyle ayrıldı.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.711** (yayın sonrası doğrulanır) |
+| Açık konu | **v2.711 kullanım: konuşmacı değişikliği anında; satıra tıkla → oynatıcı bölüm başına, ▶ oradan; ↑/↓ aynı; dalga altında numaralı bölüm şeridi (tıkla → bölüme); HIZ seçicisi oynatıcıda; Boşluk her yerde oynat/durdur; üst üste konuşma O ile işaretlenir (kırmızı çerçeve/bant), Sınır ile düzeltilir.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.710.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.711.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

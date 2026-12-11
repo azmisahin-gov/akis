@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.710.**
+yazılır. **Güncel sürüm: v2.711.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.711 Konuşmacı anında + bölüm şeridi + hız** (2026-12-11):
+> Konuşmacı değişikliği satır/şerit/lejantta anında; satıra tıkla → oynatıcı bölüm başına, ▶ oradan; ↑/↓ aynı. Dalga altında numaralı bölüm şeridi (tıkla → bölüme). HIZ seçicisi oynatıcıda (0,25×–2×). Boşluk her yerde oynat/durdur; zoom/katman düğmeleri odağı bırakır. Üst üste konuşma O ile işaretlenir; kırmızı çerçeve/bant; Sınır ile düzeltilir. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.710 Bölme netleşti** (2026-12-11):
 > Oynatıcıda “✂ Böl” (imleçteki bölümü böler); S ve menü aynı yol. B = A–B döngü bitişi (mesaj ve klavye yardımı düzeltildi). “Sınır” sağdaki hassas sınır düzenleyicisini açar. Spek açıkken konuşmacı şeridi kapkara değil. Dar ekranda liste en çok 60vh, kendi içinde kayar. Oynatıcı grupları çizgiyle ayrıldı. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

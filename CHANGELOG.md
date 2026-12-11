@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.710.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.711.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,44 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.711 — Konuşmacı anında, bölüm başına git, hız seçici, bölüm şeridi
+
+### KULLANICI NE GÖRECEK
+- **Konuşmacı değişikliği anında yansır:** sağ panelde konuşmacıyı değiştirince
+  satır rozeti (S1/S2), konuşmacı şeridi ve lejant aynı anda güncellenir.
+- **Bölüme tıkla → başına git:** listede bir satıra tıklayınca oynatıcı o
+  bölümün başına konumlanır; ▶ ile oradan oynar. ↑/↓ de önceki/sonraki bölümün
+  başına gider.
+- **Bölüm şeridi:** dalganın altında numaralı bloklar (1, 2, 3…). Hangi bölüm
+  nerede başlayıp bitiyor görünür; bloğa tıklayınca o bölüme ve başına gider.
+  Üst üste konuşma işaretli bölüm kırmızı çerçeveyle görünür.
+- **HIZ seçicisi geri geldi:** oynatıcı satırında 0,25×–2×. Hız yalnız dinlemeyi
+  değiştirir; kaydı değiştirmez.
+- **Boşluk her yerde oynat/durdur:** zoom/katman düğmesine bastıktan sonra da
+  boşluk oynatır; düğme odağı bırakır, tekrar zoom yapmaz.
+- **Üst üste konuşma:** ilgili bölümde O ile işaretleyin; bölüm şeridinde ve
+  konuşmacı şeridinde kırmızı çerçeve/bant görünür. Sınırları Sınır ile düzeltin;
+  farklı konuşmacıların bilinçli üst üste konuşması zaman hatası sayılmaz.
+- Veri, ölçüm, onay ve üç çıktı değişmedi.
+
+### TEKNİK
+- `seekToSegmentStart(m, idx)`: satır tıklaması, ↑/↓ ve bölüm şeridi tıklaması
+  oynatıcıyı bölüm başına konumlar; oynarken oynatmayı sürdürür.
+- `drawSegStrip`: numaralı bölüm blokları; aktif bölüm vurgusu, `obs.overlap`
+  kırmızı çerçeve; oynatma imleci. Tuvaller aynı genişliğe eşitlenir.
+- Konuşmacı `input` işleyicisi: `updateSegListItem`, `syncSegDetailInPlace`,
+  `__paintSpeakers`, `refreshSpeakerLegend`, `renderSpeakerSegmentTable` anında.
+- `syncSpeedControls`: oynatıcı HIZ seçicisi + araç çubuğu hız düğmeleri tek
+  kaynaktan senkron; `cycleSpeed` ve `data-seg-speed` de seçiciyi günceller.
+- Boşluk: `typing` dışında her yerde oynat/durdur (menü/diyalog hariç);
+  zoom/pan/katman/Böl/Sınır düğmeleri işlem sonrası `blur()`.
+- Yardım: “Oynatıcı ve zaman ekseni” bölümü (hız, bölüm şeridi, bölme, zoom,
+  spek, üst üste konuşma).
+- Test: 4468 birim + 612 şema; akış 246/246; UI 0; CSS 0. Chromium’da hız 1.5×,
+  satır tıklaması (6. sn), ▶ ile 6.77’den oynatma, konuşmacı S2→S1 anında,
+  bölüm şeridi 669×18 ve tıklama (34. sn), zoom sonrası Boşluk (oynatır,
+  zoom 2× kaldı) doğrulandı.
 
 ## v2.710 — Bölme netleşti, spektrogram konuşmacı şeridi, liste yüksekliği
 
