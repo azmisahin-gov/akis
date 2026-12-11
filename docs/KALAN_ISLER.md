@@ -1,6 +1,6 @@
 # Kalan İşler — v2.710 sonrası
 
-> **Durum:** Sürüm **v2.710** (yayın sonrası doğrulanır). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.710** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
