@@ -35,8 +35,11 @@
   `title` tam adı taşır.
 - **İmleç zamanı (v2.716):** Ana dalgadaki zaman etiketi `aria-hidden`'dır
   (sürekli okunmaz); aynı bilgi konuşmacı zaman çizelgesinin `aria-valuetext`
-  değerinde ve oynatıcı süresinde erişilebilir. “Başlangıç/Bitiş = imleç” ve
-  “Üst üste kopya” düğmeleri 28 px (≥24 px hedef) ve klavyeyle çalışır.
+  değerinde ve oynatıcı süresinde erişilebilir. “Çoğalt (üst üste)” menü öğesi
+  klavyeyle çalışır.
+- **Sınır sürükleme (v2.717):** Ana dalgada aktif bölümün başlangıç/bitiş
+  tutamacı fareyle sürüklenir; sınır 0,1 sn'den kısa olamaz. Alternatif klavye
+  yolu korunur: hassas sınır düğmeleri ve Alt+tıkla.
 
 ## 3. Bilinçli sınırlar
 

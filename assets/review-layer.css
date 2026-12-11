@@ -727,18 +727,6 @@
   padding: 2px 8px;
 }
 #view-audio .sd-times-compact .sd-time input { width: 100%; font-family: var(--font-mono); }
-/* v2.716 — İmleçten sınır + üst üste kopya: elle zaman yazmayı azaltır. */
-#view-audio .sd-time-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 6px 0 2px;
-}
-#view-audio .sd-time-actions .mini-button {
-  height: 28px;
-  padding: 0 10px;
-  font-size: var(--fs-2xs);
-}
 #view-audio .sd-times-compact .sd-dur {
   display: inline-flex;
   align-items: center;

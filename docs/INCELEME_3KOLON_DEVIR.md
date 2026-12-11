@@ -5,7 +5,9 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
-> **v2.716 ek:** Ana dalgada imleç zamanı; aktif bölümde “Başlangıç/Bitiş = imleç”; “Üst üste kopya” (boş metin, geri alınabilir).
+> **v2.717 ek:** Fazladan sınır düğmeleri kaldırıldı; ana dalgada sınır sürükleme (canlı); “⋮ → Çoğalt (üst üste)”.
+>
+> **v2.716 ek:** Ana dalgada imleç zamanı.
 >
 > **v2.715 ek:** Satırdaki konuşmacı adı tıklanabilir süzgeç; filtre çipleri ikon + kısa ad + sayı (`aria-pressed`); “⋯” menüsündeki hız tekrarı kaldırıldı; yardım penceresi kaydırılan gövdeye alındı (820 px).
 >

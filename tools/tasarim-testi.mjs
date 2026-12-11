@@ -3715,7 +3715,7 @@ console.log('\n[2dt] İnceleme araç çubuğu ve yardım penceresi (v2.715)');
   );
 }
 
-console.log('\n[2du] Üst üste konuşma araçları (v2.716)');
+console.log('\n[2du] Üst üste konuşma: sürükle + menüden çoğalt (v2.717)');
 {
   const appJs = read('assets/app.js');
   const layerCss = read('assets/review-layer.css');
@@ -3724,13 +3724,19 @@ console.log('\n[2du] Üst üste konuşma araçları (v2.716)');
     'imleç zamanı görünüm penceresine göre hesaplanır',
     /showHoverTime[\s\S]{0,700}timelineView\(m\)/.test(appJs)
   );
-  check('imleçten başlangıç/bitiş düğmeleri var', /data-boundary-now=/.test(appJs));
-  check('üst üste kopya düğmesi var', /data-overlap-copy=/.test(appJs));
+  // Fazladan düğmeler kaldırıldı; çoğaltma bölüm menüsünde.
+  check('eski “imleçten sınır” düğmeleri kaldırıldı', !/data-boundary-now/.test(appJs));
+  check('eski “üst üste kopya” düğmesi kaldırıldı', !/data-overlap-copy/.test(appJs));
+  check('bölüm menüsünde çoğalt var', /data-duplicate-seg=/.test(appJs));
   check(
-    'üst üste kopya boş metinle eklenir',
-    /emptySegment\(\{\s*start:\s*timecode\(t\),\s*end:\s*s\.end,\s*text:\s*''/.test(appJs)
+    'çoğalt aynı aralığı boş metinle kopyalar',
+    /emptySegment\(\{\s*start:\s*s\.start,\s*end:\s*s\.end,\s*text:\s*''/.test(appJs)
   );
-  check('üst üste kopya geri alınabilir', /snapshotForUndo\('üst üste bölüm eklendi'\)/.test(appJs));
+  check('çoğalt geri alınabilir', /snapshotForUndo\('bölüm çoğaltıldı'\)/.test(appJs));
+  // Ana dalgada sınır sürükleme.
+  check('aktif sınır yakalama var', /activeBoundaryAt/.test(appJs) && /wBoundary/.test(appJs));
+  check('sınır sürüklemesi canlı uygulanır', /applyBoundaryDrag[\s\S]{0,900}timecode\(t\)/.test(appJs));
+  check('aktif sınır tutamaçları çizilir', /ctx\.arc\(x, h \/ 2, 4\.5/.test(appJs));
   check('imleç zamanı üst katmanda', /\.wave-hover\s*\{[^}]*position:\s*absolute/.test(layerCss));
 }
 

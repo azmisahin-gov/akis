@@ -1,4 +1,4 @@
-# Özellikler (v2.716 — mevcut durum)
+# Özellikler (v2.717 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,15 +6,19 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Üst üste konuşma: sınır sürükle + menüden çoğalt (v2.717)
+
+- Ana dalgada aktif bölümün başlangıç/bitiş tutamacı fareyle sürüklenir; sınır ve
+  süre anında güncellenir. Uzakta tıklama yalnız konuma gider.
+- Bölüm zaman satırındaki fazladan düğmeler kaldırıldı.
+- Satırın “⋮” menüsünde “Çoğalt (üst üste)”: aynı aralıkta boş metinli,
+  “Kontrol bekliyor” kopya; geri alınabilir.
+
 ## Üst üste konuşma hazırlığı (v2.716)
 
 - Ana dalgada fare imlecinin zamanı küçük etikette görünür; tıklama yine yalnız
-  konuma gider.
-- Aktif bölümün zaman satırında “Başlangıç = imleç” ve “Bitiş = imleç”; elle saat
-  yazmadan sınır alınır.
-- “Üst üste kopya”: aktif bölümü imleçten itibaren ikinci konuşmacı için kopyalar;
-  iki bölüm üst üste biner, asıl bölüm bozulmaz. Kopya boş metin + “Kontrol
-  bekliyor”; geri alınabilir.
+  konuma gider. (v2.716'daki tek tık sınır düğmeleri v2.717'de kaldırıldı;
+  yerine ana dalgada sürükleme geldi.)
 
 ## Konuşmacı süzgeci ve okunur filtreler (v2.715)
 

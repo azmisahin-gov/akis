@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.716** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.717** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` ve `v2/2.716` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.716** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.716 yayınlandı:** ana dalgada imleç zamanı, “Başlangıç/Bitiş = imleç”, “Üst üste kopya”; v2.715 konuşmacı süzgeci + okunur filtreler + yardım penceresi. **Sıradaki (onaylandı):** yardım içeriğinin tam yeniden düzenlenmesi (içindekiler + arama + çizimler) ve “Sorular → Dosya”, “Yöntem” bölümü, üst düğmeler bilgi mimarisi. **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
+| Git | `main` = `origin/main` (v2.717 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.716** (v2.717 henüz yayınlanmadı) |
+| Açık konu | **v2.717 üst üste konuşma:** fazladan düğmeler kaldırıldı; ana dalgada sınır sürükleme; “⋮ → Çoğalt (üst üste)”. **Sıradaki: v2.717 push/Pages; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular → Dosya”, “Yöntem”, üst düğmeler bilgi mimarisi (onaylandı).** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.716.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.717.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

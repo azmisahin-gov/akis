@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.716';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.716';
-import { openInUdfEditor } from './udf-editor.js?v=2.716';
-import { HELP_HTML } from './help-content.js?v=2.716';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.716';
-import { COMMANDS, commandById } from './commands.js?v=2.716';
-import { createStorage } from './storage/index.js?v=2.716';
-import { createPlatform } from './platform/index.js?v=2.716';
-import { iconSvg } from './icons.js?v=2.716';
+} from './schema.js?v=2.717';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.717';
+import { openInUdfEditor } from './udf-editor.js?v=2.717';
+import { HELP_HTML } from './help-content.js?v=2.717';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.717';
+import { COMMANDS, commandById } from './commands.js?v=2.717';
+import { createStorage } from './storage/index.js?v=2.717';
+import { createPlatform } from './platform/index.js?v=2.717';
+import { iconSvg } from './icons.js?v=2.717';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.716';
+const APP_VERSION = '2.717';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7252,7 +7252,7 @@ function materialCardHtml(m) {
               <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
               <div class="wave-layers">
                 <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — yatay zaman, dikey frekans 20 Hz–4 kHz; parlak renk o frekansta ses olduğunu gösterir" hidden></canvas>
-                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
+                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
                 <span class="wave-hover" hidden aria-hidden="true"><i class="wave-hover-line"></i><b class="wave-hover-time">0:00.000</b></span>
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
@@ -8459,6 +8459,30 @@ function drawWave(canvas, peaks, m, view) {
       ctx.stroke();
     }
   }
+  // v2.717 — AKTİF BÖLÜMÜN SINIR TUTAMAÇLARI: ana dalgada fareyle sürüklenir.
+  // Kalın çizgi + tutamaç noktası, sınırın yakalanabilir olduğunu gösterir.
+  if (dur > 0) {
+    const activeIdx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+    const act = segs[activeIdx];
+    if (act) {
+      for (const field of ['start', 'end']) {
+        const tt = secondsFromTimecode(act[field]);
+        if (!(tt >= v.a && tt <= v.b)) continue;
+        const x = Math.round(((tt - v.a) / span) * w);
+        ctx.strokeStyle = themeVar('--accent', '#315f91');
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+        ctx.stroke();
+        ctx.fillStyle = themeVar('--accent', '#315f91');
+        ctx.beginPath();
+        ctx.arc(x, h / 2, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.lineWidth = 1;
+    }
+  }
   // Oynatma imleci (dalga katmanı görünürken).
   const ph = Number(m.__playheadSec);
   if (Number.isFinite(ph) && ph >= v.a && ph <= v.b) {
@@ -9208,6 +9232,9 @@ function attachWave(card, m, url) {
   let wStartX = 0;
   let wPanning = false;
   let wPanView = null;
+  // v2.717 — Aktif bölümün sınırını fareyle sürükleme (resize).
+  let wBoundary = null;
+  let wBoundaryIndex = -1;
   // Tıklama/sürükleme GÖRÜNÜM penceresine göre; dalga gizliyken de çalışır.
   const hit = card.querySelector('.wave-layers') || canvas;
   const seekWave = (clientX) => {
@@ -9245,6 +9272,58 @@ function attachWave(card, m, url) {
   const hideHoverTime = () => {
     if (hoverEl) hoverEl.hidden = true;
   };
+  // v2.717 — Aktif bölümün başlangıç/bitiş çizgisine 10 px yakınsa sürükleme
+  // moduna geçilir; uzakta tıklama eskisi gibi yalnız konuma gider.
+  const activeSegRef = () => (m.segments || [])[Number.isInteger(m.activeSeg) ? m.activeSeg : 0];
+  const activeBoundaryAt = (clientX) => {
+    const s = activeSegRef();
+    const rect = hit.getBoundingClientRect();
+    const dur = Number(m.duration) || player.duration || 0;
+    if (!s || !rect.width || !(dur > 0)) return null;
+    const v = timelineView(m);
+    const span = Math.max(0.001, v.b - v.a);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const t = v.a + ratio * span;
+    const st = secondsFromTimecode(s.start);
+    const en = secondsFromTimecode(s.end);
+    const tol = (10 / rect.width) * span;
+    if (Math.abs(t - st) <= tol) return 'start';
+    if (Math.abs(t - en) <= tol) return 'end';
+    return null;
+  };
+  const applyBoundaryDrag = (clientX) => {
+    const s = (m.segments || [])[wBoundaryIndex];
+    const rect = hit.getBoundingClientRect();
+    const dur = Number(m.duration) || player.duration || 0;
+    if (!s || !rect.width || !(dur > 0)) return;
+    const v = timelineView(m);
+    const span = Math.max(0.001, v.b - v.a);
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    let t = Math.min(dur, Math.max(0, v.a + ratio * span));
+    const st = secondsFromTimecode(s.start);
+    const en = secondsFromTimecode(s.end);
+    if (wBoundary === 'start') t = Math.min(t, en - 0.1);
+    else t = Math.max(t, st + 0.1);
+    t = Math.max(0, Math.min(dur, t));
+    s[wBoundary] = timecode(t);
+    // Açık satırın alanlarını YERİNDE güncelle (satırı yeniden kurmak
+    // düzenleyiciyi kapatırdı; sürükleme sırasında odak kaybolmamalı).
+    const root = $(`#seg-detail-${CSS.escape(m.id)}`);
+    if (root) {
+      const inp = root.querySelector(`[data-seg="${wBoundaryIndex}"][data-key="${wBoundary}"]`);
+      if (inp) inp.value = s[wBoundary];
+      const d = root.querySelector('.sd-dur');
+      if (d) d.textContent = fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start)));
+    }
+    const item = card.querySelector(`.seg-item[data-seg-item="${wBoundaryIndex}"]`);
+    if (item) {
+      const a = item.querySelector('.seg-start');
+      const b = item.querySelector('.seg-end');
+      if (a) a.textContent = shortClock(s.start);
+      if (b) b.textContent = shortClock(s.end);
+    }
+    paint();
+  };
   if (strip) {
     strip.addEventListener('pointerdown', (e) => {
       const rect = strip.getBoundingClientRect();
@@ -9275,6 +9354,17 @@ function attachWave(card, m, url) {
   hit.addEventListener('pointerdown', (e) => {
     const dur = Number(m.duration) || player.duration || 0;
     if (!(dur > 0)) return;
+    // v2.717 — Aktif bölümün sınırına yakın basınca SINIRI SÜRÜKLE.
+    const field = activeBoundaryAt(e.clientX);
+    if (field) {
+      wBoundary = field;
+      wBoundaryIndex = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+      if (!player.paused) player.pause();
+      try { hit.setPointerCapture(e.pointerId); } catch (err) {}
+      hit.style.cursor = 'ew-resize';
+      e.preventDefault();
+      return;
+    }
     wDrag = true;
     wMoved = false;
     wStartX = e.clientX;
@@ -9288,14 +9378,40 @@ function attachWave(card, m, url) {
   });
   hit.addEventListener('pointermove', (e) => {
     showHoverTime(e.clientX);
-    if (!wDrag) return;
+    if (wBoundary) {
+      applyBoundaryDrag(e.clientX);
+      e.preventDefault();
+      return;
+    }
+    if (!wDrag) {
+      hit.style.cursor = activeBoundaryAt(e.clientX) ? 'ew-resize' : '';
+      return;
+    }
     if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
     if (wPanning) panTo(e.clientX, wStartX, wPanView, hit.getBoundingClientRect());
     else seekWave(e.clientX);
     e.preventDefault();
   });
-  hit.addEventListener('pointerleave', hideHoverTime);
+  hit.addEventListener('pointerleave', () => {
+    hideHoverTime();
+    if (!wDrag && !wBoundary) hit.style.cursor = '';
+  });
   const endWaveDrag = (e) => {
+    if (wBoundary) {
+      const s = (m.segments || [])[wBoundaryIndex];
+      const field = wBoundary;
+      wBoundary = null;
+      hit.style.cursor = '';
+      try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
+      if (s) {
+        invalidateSegmentSilence(s);
+        invalidateSpeakerPitchForSegment(m, s);
+        persist();
+        syncSegStopTarget(m, wBoundaryIndex);
+        showToast(`${wBoundaryIndex + 1}. bölüm · ${field === 'start' ? 'başlangıç' : 'bitiş'}: ${s[field]}`);
+      }
+      return;
+    }
     if (!wDrag) return;
     wDrag = false;
     try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
@@ -12467,6 +12583,7 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-approve-seg="${index}">✓ Onayla (sonrakine geç)</button>` +
     `<button role="menuitem" data-merge-next="${index}">Sonrakine ekle (birleştir)</button>` +
     `<button role="menuitem" data-split-seg="${index}">Oynatıcı konumundan böl</button>` +
+    `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
     `<button role="menuitem" data-retranscribe-seg="${index}">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
     `<label class="seg-menu-spk"><span>Konuşmacı</span><select data-seg="${index}" data-key="speaker" aria-label="Konuşmacı ata">${spkSelectOptions(m, s.speaker)}</select></label>` +
@@ -12966,13 +13083,6 @@ function segDetailHtml(m) {
     <label class="sd-time"><span>Başlangıç</span><input class="time-input" data-seg="${i}" data-key="start" aria-label="Başlangıç zamanı" title="Başlangıç zamanı (SS:DD:ss.mmm)" value="${esc(s.start || '')}"></label>
     <label class="sd-time sd-time-dur"><span>Süre</span><output class="sd-dur">${esc(fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))))}</output></label>
     <label class="sd-time"><span>Bitiş</span><input class="time-input" data-seg="${i}" data-key="end" aria-label="Bitiş zamanı" title="Bitiş zamanı (SS:DD:ss.mmm)" value="${esc(s.end || '')}"></label>
-  </div>
-  <!-- v2.716 — ÜST ÜSTE KONUŞMA PRATİKLEŞTİ: sınırı elle yazmak yerine
-       oynatma imlecinden tek tıkla al; ikinci konuşmacı için üst üste kopya üret. -->
-  <div class="sd-time-actions" role="group" aria-label="İmleçten sınır ve üst üste kopya">
-    <button type="button" class="mini-button" data-boundary-now="${i}|start" title="Aktif bölümün başlangıcını oynatma imlecine al (elle yazmadan)">Başlangıç = imleç</button>
-    <button type="button" class="mini-button" data-boundary-now="${i}|end" title="Aktif bölümün bitişini oynatma imlecine al (elle yazmadan)">Bitiş = imleç</button>
-    <button type="button" class="mini-button" data-overlap-copy="${i}" title="Aktif bölümü imleçten itibaren ikinci konuşmacı için kopyala; iki bölüm zaman bakımından üst üste biner. Metin boş gelir; 'Yeniden çözümle' ile alın.">Üst üste kopya</button>
   </div>
 
   <div class="sd-body">
@@ -15271,73 +15381,24 @@ function nudgeBoundary(m, index, field, deltaSec) {
   updateSegListItem(m, index);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
-// v2.716 — ÜST ÜSTE KONUŞMA: uzman dalgada dinleyip bulduğu anı elle yazmaz.
-// İmleçteki zaman tek tıkla başlangıç/bitiş olur; ikinci konuşmacı için
-// üst üste binen bir kopya üretilir (asıl bölüm bozulmaz).
-function setBoundaryToPlayhead(m, index, field) {
+// v2.717 — ÜST ÜSTE KONUŞMA: aynı zaman aralığında ikinci bir bölüm çoğaltılır.
+// İki konuşmacı ayrı bölümlerde tutulur; sınırlar ana dalgada fareyle sürüklenir.
+// Kopya BOŞ metinle ve "Kontrol bekliyor" olarak gelir; ikinci konuşmacının sözü
+// ayrı çözümlenmelidir (otomatik kopyalama onay yanılgısı üretirdi).
+function duplicateSegment(m, index) {
   const s = (m.segments || [])[index];
-  if (!s) {
-    showToast('Önce bir bölüm seçin.', true);
-    return;
-  }
-  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-  const player = card ? card.querySelector('audio') : null;
-  const t = Number.isFinite(m.__playheadSec) ? m.__playheadSec : player ? player.currentTime : NaN;
-  if (!Number.isFinite(t)) {
-    showToast('Oynatma imleci okunamadı.', true);
-    return;
-  }
-  const st = secondsFromTimecode(s.start);
-  const en = secondsFromTimecode(s.end);
-  if (field === 'start') {
-    if (!(t < en - 0.1)) {
-      showToast('İmleç bitişe çok yakın; önce bitişi ileri alın.', true);
-      return;
-    }
-    s.start = timecode(t);
-  } else {
-    if (!(t > st + 0.1)) {
-      showToast('İmleç başlangıca çok yakın; önce başlangıcı geri alın.', true);
-      return;
-    }
-    s.end = timecode(t);
-  }
-  invalidateSegmentSilence(s);
-  invalidateSpeakerPitchForSegment(m, s);
-  persist();
-  syncSegStopTarget(m, index);
-  const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
-  if (inp) inp.value = s[field];
-  updateSegListItem(m, index);
-  if (m.__paintWave) m.__paintWave();
-  showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]} (imleçten)`);
-}
-function addOverlapSegment(m, index) {
-  const s = (m.segments || [])[index];
-  if (!s) {
-    showToast('Önce bir bölüm seçin.', true);
-    return;
-  }
-  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-  const player = card ? card.querySelector('audio') : null;
-  const t = Number.isFinite(m.__playheadSec) ? m.__playheadSec : player ? player.currentTime : NaN;
-  const st = secondsFromTimecode(s.start);
-  const en = secondsFromTimecode(s.end);
-  if (!Number.isFinite(t) || !(t > st + 0.1) || !(t < en - 0.1)) {
-    showToast('İmleci aktif bölümün içine getirin (başlangıç ve bitişten en az 0,1 sn içeride).', true);
-    return;
-  }
-  snapshotForUndo('üst üste bölüm eklendi');
-  // Kopya BOŞ metinle gelir: ikinci konuşmacının sözü ayrı çözümlenmelidir.
-  const copy = emptySegment({ start: timecode(t), end: s.end, text: '', review: 'pending' });
+  if (!s) return;
+  snapshotForUndo('bölüm çoğaltıldı');
+  const copy = emptySegment({ start: s.start, end: s.end, text: '', review: 'pending' });
   m.segments.splice(index + 1, 0, copy);
   m.activeSeg = index + 1;
   persist();
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   if (card) renderSegments(m, card);
   renderOverview();
-  logEvent(m, 'Üst üste bölüm eklendi', `${timecode(t)} – ${s.end}`);
+  logEvent(m, 'Bölüm çoğaltıldı', `${s.start} – ${s.end} (ikinci konuşmacı için)`);
   showToast(
-    `Üst üste bölüm eklendi: ${timecode(t)} – ${s.end}. İkinci konuşmacıyı seçin; metni “Yeniden çözümle” ile alın.`
+    'Bölüm çoğaltıldı (aynı zaman aralığı). Yeni kopyanın konuşmacısını seçin; sınırları ana dalgada sürükleyin; metni “Yeniden çözümle” ile alın.'
   );
 }
 // Yakınlaştırılmış dalga formunun görünüm penceresi. Varsayılan olarak bölümün
@@ -34522,18 +34583,6 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       }
       return;
     }
-    // v2.716 — İmleçten sınır ve üst üste kopya (aktif satırın zaman araçları).
-    if (b && b.dataset.boundaryNow !== undefined) {
-      const [ix, field] = String(b.dataset.boundaryNow).split('|');
-      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
-      if (m) setBoundaryToPlayhead(m, Number(ix), field);
-      return;
-    }
-    if (b && b.dataset.overlapCopy !== undefined) {
-      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
-      if (m) addOverlapSegment(m, Number(b.dataset.overlapCopy));
-      return;
-    }
     // v2.699 — Inspector arka planına tıklamak çekmeceyi kapatır.
     const ibd = e.target.closest('[data-inspector-backdrop]');
     if (ibd) {
@@ -34923,6 +34972,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) mergeSegmentWithNext(m, Number(b.dataset.mergeNext));
+    } else if (b.dataset.duplicateSeg !== undefined) {
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) duplicateSegment(m, Number(b.dataset.duplicateSeg));
     } else if (b.dataset.addSpk !== undefined) {
       // Yeni konuşmacı: sıradaki standart kod verilir (S1, S2…). Uzman etiketi
       // sonra yazar; kayıt anında kod hazır olur, rapor tutarlı kalır.
@@ -38601,6 +38653,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.717': {
+    title: 'Üst üste konuşma: sınırı sürükle, menüden çoğalt',
+    body:
+      'Bölüm zaman satırına eklenen fazladan düğmeler (“Başlangıç = imleç”, “Bitiş = imleç”, “Üst üste kopya”) kaldırıldı. Artık ana dalgada aktif bölümün başlangıç/bitiş çizgisinde tutamaçlar var: çizgiye yaklaşınca imleç değişir, sürükledikçe bölümün başı/sonu anında değişir; süre ve satır canlı güncellenir. Uzakta tıklama eskisi gibi yalnız konuma gider. Üst üste konuşma için satırın “⋮” menüsünde “Çoğalt (üst üste)” var: aynı zaman aralığında ikinci bir bölüm oluşur; konuşmacısını seçip sınırları sürüklersiniz. Kopya boş metinle ve “Kontrol bekliyor” olarak gelir; işlem geri alınabilir. Ana dalgadaki imleç zamanı görünmeye devam eder. Veri, ölçüm, onay, rapor metni ve üç çıktı değişmez.'
+  },
   '2.716': {
     title: 'Üst üste konuşma hazırlığı pratikleşti',
     body:
