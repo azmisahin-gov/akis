@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.720** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4473 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.720 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.719** (v2.720 henüz yayınlanmadı) |
-| Açık konu | **v2.720 yardım sayfası:** içindekiler + arama + üç çizim; pencere 1080 px; dar ekranda içindekiler gizli. **Sıradaki: v2.720 push/Pages.** **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.720` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.720** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.720 yayınlandı:** yardım sayfası içindekiler + arama + üç çizim; v2.719 Sorular Dosya → 10. **Sıradaki:** gerçek cihaz (iPhone/Android PWA, VoiceOver/TalkBack) ve tam 30 dk ASR doğrulaması; kullanıcı denedi, sonuç bekleniyor. |
 
 ## Hızlı doğrulama (her oturum başı)
 
