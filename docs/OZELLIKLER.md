@@ -1,10 +1,19 @@
-# Özellikler (v2.718 — mevcut durum)
+# Özellikler (v2.719 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bilgi mimarisi: Sorular → Dosya (v2.719)
+
+- Mahkemenin cevaplanacak soruları **Dosya → 10 · Cevaplanacak sorular** bölümünde
+  yazılır; cevaplar raporda verilir.
+- İnceleme'de “Sorular” sekmesi ve “Yöntem ve değerlendirme” alt sekmesi yoktur;
+  İnceleme tek çalışma alanıdır (mobilde “Odak”).
+- Yöntem, sınırlılık ve sonuç metinleri yalnız Rapor görünümünde düzenlenir.
+- Eski `#/inceleme/sorular` ve `#/questions` bağlantıları `#/dosya/sorular`a gider.
 
 ## Kapsam ↔ kontrol ayrımı ve boşluk beyanı (v2.718)
 

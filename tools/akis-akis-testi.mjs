@@ -931,10 +931,14 @@ async function run() {
       caseSec: [...document.querySelectorAll('.case-sec-group')].find((g) => !g.hidden)?.dataset.caseSec || ''
     }))()`);
     await ev("location.hash = '#/inceleme/sorular'");
-    await waitFor("document.body.dataset.view==='review' && document.querySelector('#view-audio')?.dataset.reviewTab==='questions'", 6000, 'rota: inceleme/sorular');
+    await waitFor(
+      "document.body.dataset.view==='case' && [...document.querySelectorAll('.case-sec-group')].some((g) => !g.hidden && g.dataset.caseSec==='case-sec-10')",
+      6000,
+      'rota: inceleme/sorular → dosya/sorular'
+    );
     let rs = await routeState();
-    check('rota: #/inceleme/sorular açılır', rs.view === 'review' && rs.reviewTab === 'questions', JSON.stringify(rs));
-    check('rota: inceleme hash korunur', rs.hash === '#/inceleme/sorular', rs.hash);
+    check('rota: #/inceleme/sorular Dosya/Sorular bölümüne gider', rs.view === 'case' && rs.caseSec === 'case-sec-10', JSON.stringify(rs));
+    check('rota: hash dosya/sorulara çevrilir', rs.hash === '#/dosya/sorular', rs.hash);
 
     await ev("location.hash = '#/dosya/gorev'");
     await waitFor("document.body.dataset.view==='case'", 6000, 'rota: dosya/gorev');

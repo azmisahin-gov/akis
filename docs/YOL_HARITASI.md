@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.718.**
+yazılır. **Güncel sürüm: v2.719.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.719 Bilgi mimarisi: Sorular → Dosya** (2026-12-11):
+> İnceleme'deki “Sorular” sekmesi ve “Yöntem ve değerlendirme” alt sekmesi kaldırıldı. Sorular Dosya → 10 · Cevaplanacak sorular bölümünde; yöntem/sınırlılık/sonuç yalnız Rapor görünümünde. İnceleme tek çalışma alanı; mobilde “Odak”. `#/inceleme/sorular` ve `#/questions` → `#/dosya/sorular`. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.718 Kapsam ↔ kontrol ayrımı + boşluk beyanı** (2026-12-11):
 > Araç çubuğunda “Kontrol %X” (bölümlerin onay oranı) ile “Kapsam %X · N boşluk” (kaydın bölüm içinde kalan süresi) ayrıldı; kapsam %100 zorunlu değil. Kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı; işaretlenirse rapor “dinlenmiş, konuşma bulunmadı”, işaretlenmezse “ayrıca değerlendirilmelidir” der. Beyan otomatik değil, imzaya bağlı ve geri alınabilir. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.

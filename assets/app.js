@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.718';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.718';
-import { openInUdfEditor } from './udf-editor.js?v=2.718';
-import { HELP_HTML } from './help-content.js?v=2.718';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.718';
-import { COMMANDS, commandById } from './commands.js?v=2.718';
-import { createStorage } from './storage/index.js?v=2.718';
-import { createPlatform } from './platform/index.js?v=2.718';
-import { iconSvg } from './icons.js?v=2.718';
+} from './schema.js?v=2.719';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.719';
+import { openInUdfEditor } from './udf-editor.js?v=2.719';
+import { HELP_HTML } from './help-content.js?v=2.719';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.719';
+import { COMMANDS, commandById } from './commands.js?v=2.719';
+import { createStorage } from './storage/index.js?v=2.719';
+import { createPlatform } from './platform/index.js?v=2.719';
+import { iconSvg } from './icons.js?v=2.719';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.718';
+const APP_VERSION = '2.719';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2910,14 +2910,14 @@ function toggleFileMenu(force) {
     if (first) first.focus();
   }
 }
-// v2.504 — İnceleme sayfasının iki sekmesi: deşifre çalışma alanı ve sorular.
-// Sekme durumu oturumluktur; kayda yazılmaz.
+// v2.719 — İnceleme tek çalışma alanıdır; sorular Dosya sayfasına taşındı.
+// Sekme durumu geriye uyum için tutulur ama yalnız 'transcript' geçerlidir.
 let reviewTab = 'transcript';
 // v2.543 — Deşifre odak modu: telefonda listeyi katlar, metne yer açar.
 let reviewFocus = false;
 // v2.537 — Sekme adresleri: hash rotasında okunur/yazılır.
-const REVIEW_TAB_SLUGS = Object.freeze({ transcript: 'desifre', questions: 'sorular' });
-const REVIEW_TAB_BY_SLUG = Object.freeze({ desifre: 'transcript', transcript: 'transcript', sorular: 'questions', questions: 'questions' });
+const REVIEW_TAB_SLUGS = Object.freeze({ transcript: 'desifre' });
+const REVIEW_TAB_BY_SLUG = Object.freeze({ desifre: 'transcript', transcript: 'transcript' });
 function setReviewFocus(on) {
   reviewFocus = !!on;
   if (reviewFocus) {
@@ -2936,26 +2936,17 @@ function setReviewFocus(on) {
     sessionStorage.setItem('akis.reviewFocus', reviewFocus ? '1' : '0');
   } catch (e) {}
 }
-function setReviewTab(tab) {
-  reviewTab = tab === 'questions' ? 'questions' : 'transcript';
+function setReviewTab() {
+  reviewTab = 'transcript';
   const view = $('#view-audio');
-  if (view) view.dataset.reviewTab = reviewTab;
-  $$('#view-audio > .review-tabs [data-review-tab]').forEach((b) => {
-    const on = b.dataset.reviewTab === reviewTab;
-    b.classList.toggle('is-on', on);
-    b.setAttribute('aria-selected', on ? 'true' : 'false');
-  });
-  const qPane = $('#view-audio > .review-questions');
-  if (qPane) qPane.hidden = reviewTab !== 'questions';
-  const hidden = reviewTab === 'questions' ? 'true' : 'false';
+  if (view) view.dataset.reviewTab = 'transcript';
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
   const segPanel = $('#reviewSegmentPanel');
-  if (records) records.setAttribute('aria-hidden', hidden);
-  if (detail) detail.setAttribute('aria-hidden', hidden);
-  if (segPanel) {
-    segPanel.hidden = reviewTab === 'questions';
-    segPanel.setAttribute('aria-hidden', hidden);
+  for (const el of [records, detail, segPanel]) {
+    if (!el) continue;
+    el.hidden = false;
+    el.removeAttribute('aria-hidden');
   }
 }
 function renderEvidencePage() {
@@ -2981,15 +2972,13 @@ function renderEvidencePage() {
   renderDelilInventory();
   renderVisualManager().catch(() => {});
 }
-function renderReviewPage(tab) {
+function renderReviewPage() {
   const c = currentCase();
   const gate = caseGate('review', c);
   const host = $('#reviewGate');
-  const tabs = $('#view-audio > .review-tabs');
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
   const segPanel = $('#reviewSegmentPanel');
-  const questions = $('#view-audio > .review-questions');
   if (host) {
     setHidden(host, gate.allowed);
     host.innerHTML = gate.allowed
@@ -3003,15 +2992,13 @@ function renderReviewPage(tab) {
         );
   }
   if (!gate.allowed) {
-    for (const el of [tabs, records, detail, segPanel, questions]) setHidden(el, true);
+    for (const el of [records, detail, segPanel]) setHidden(el, true);
     return;
   }
   setHidden(records, false);
   setHidden(detail, false);
   setHidden(segPanel, false);
-  setHidden(tabs, false);
-  setReviewTab(tab || reviewTab);
-  populateQuestionsForm();
+  setReviewTab();
   // Gizli görünümde çizilen tuvalin genişliği 0'dır; görünür olduktan sonra
   // gerçek genişlikle bir kez daha çizilir (v2.154).
   return renderAudioList()
@@ -3028,19 +3015,15 @@ function switchView(name, opts = {}) {
   const fromRoute = !!opts.fromRoute;
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
-  if (name !== 'review' && name !== 'audio' && name !== 'questions') setDetailFocus(false);
-  // v2.504 — eski adlar korunur: `audio` deşifre çalışma alanı, `questions`
-  // o alanın sorular sekmesidir. Böylece kayıtlı bağlantılar ve hazırlık
-  // satırları kırılmaz.
+  if (name !== 'review' && name !== 'audio') setDetailFocus(false);
+  // v2.719 — Eski `questions` çağrıları artık Dosya → Sorular bölümünü açar.
   let wantTab = opts.tab ? String(opts.tab) : '';
   if (name === 'audio') {
-    // Eski `audio` çağrıları deşifre çalışma alanını açar (rapor hazırlığı,
-    // çözümleme sonrası, not bağlantısı); sekme son durumdan bağımsız Deşifre.
     name = 'review';
     wantTab = 'transcript';
   } else if (name === 'questions') {
-    name = 'review';
-    wantTab = 'questions';
+    name = 'case';
+    wantTab = 'sorular';
   }
   // v2.517 — GÖRÜNÜM KAPISI tek yerden okunur. Kapalı görünüm açılmaz;
   // neden söylenir ve Özet'e dönülür.
@@ -3079,6 +3062,7 @@ function switchView(name, opts = {}) {
     // Form yeni yerleştirildiyse alanları dosyadan doldur; her görünüm
     // değişiminde tazelenir, yazarken renderOverview bunu çağırmaz.
     populateCaseForm();
+    populateQuestionsForm();
     const sec = CASE_SECTION_BY_SLUG[wantTab];
     if (sec) showCaseSection(sec, { scroll: true });
   }
@@ -3092,7 +3076,7 @@ function switchView(name, opts = {}) {
     else setReportDoc(reportDocMode);
   }
   if (name === 'evidence') renderEvidencePage();
-  if (name === 'review') renderReviewPage(REVIEW_TAB_BY_SLUG[wantTab] || wantTab);
+  if (name === 'review') renderReviewPage();
   // v2.537 — Kullanıcı gezinmesi adres çubuğuna yazılır; rota kaynaklı
   // çağrı yazmaz (geri/ileri döngüsü olmaz).
   if (!fromRoute) syncRoute();
@@ -3152,9 +3136,11 @@ function parseRoute(hash = location.hash) {
   if (!raw) return null;
   const parts = raw.split('/').filter(Boolean).map((p) => decodeURIComponent(p).toLowerCase());
   const head = parts[0];
-  // Eski adlar: #/audio → inceleme/deşifre, #/questions → inceleme/sorular.
+  // Eski adlar: #/audio → inceleme/deşifre, #/questions ve
+  // #/inceleme/sorular → dosya/sorular (v2.719: sorular dosya düzeyindedir).
   if (head === 'audio') return { view: 'review', tab: 'desifre', raw };
-  if (head === 'questions') return { view: 'review', tab: 'sorular', raw };
+  if (head === 'questions') return { view: 'case', tab: 'sorular', raw };
+  if (head === 'inceleme' && parts[1] === 'sorular') return { view: 'case', tab: 'sorular', raw };
   const view = ROUTE_VIEW_BY_SLUG[head];
   if (!view) return { unknown: raw };
   return { view, tab: canonicalRoute(view, parts[1] || ''), raw };
@@ -5508,7 +5494,8 @@ const CASE_SECTIONS = [
   ['case-sec-6', 'Kişiler'],
   ['case-sec-7', 'Kapsam'],
   ['case-sec-8', 'Fizikî dosya'],
-  ['case-sec-9', 'Arşiv']
+  ['case-sec-9', 'Arşiv'],
+  ['case-sec-10', 'Sorular']
 ];
 // v2.537 — Dosya bölümlerinin hash adları.
 const CASE_SECTION_SLUGS = Object.freeze({
@@ -5520,15 +5507,18 @@ const CASE_SECTION_SLUGS = Object.freeze({
   'case-sec-6': 'kisiler',
   'case-sec-7': 'kapsam',
   'case-sec-8': 'fiziki',
-  'case-sec-9': 'arsiv'
+  'case-sec-9': 'arsiv',
+  'case-sec-10': 'sorular'
 });
 const CASE_SECTION_BY_SLUG = Object.freeze({
   kunye: 'case-sec-1', gorev: 'case-sec-2', taraflar: 'case-sec-3',
   bilirkisi: 'case-sec-4', ekip: 'case-sec-5', kisiler: 'case-sec-6',
   kapsam: 'case-sec-7', fiziki: 'case-sec-8', arsiv: 'case-sec-9',
+  sorular: 'case-sec-10',
   'case-sec-1': 'case-sec-1', 'case-sec-2': 'case-sec-2', 'case-sec-3': 'case-sec-3',
   'case-sec-4': 'case-sec-4', 'case-sec-5': 'case-sec-5', 'case-sec-6': 'case-sec-6',
-  'case-sec-7': 'case-sec-7', 'case-sec-8': 'case-sec-8', 'case-sec-9': 'case-sec-9'
+  'case-sec-7': 'case-sec-7', 'case-sec-8': 'case-sec-8', 'case-sec-9': 'case-sec-9',
+  'case-sec-10': 'case-sec-10'
 });
 function caseSectionNavHtml() {
   return (
@@ -5647,6 +5637,8 @@ function renderCasePage(c) {
   const scopeGroup = host.querySelector('[data-case-sec="case-sec-7"]');
   if (scopeGroup && scope.parentElement !== scopeGroup) scopeGroup.appendChild(scope);
   scope.innerHTML = `<div class="panel scope-panel" aria-label="Kapsam ve sınırlar">${scopePanelHtml(c)}</div>`;
+  // v2.719 — Sorular artık Dosya sayfasında; form yerleştirildikten sonra doldur.
+  populateQuestionsForm();
 }
 
 // v2.486 — Bilirkişi süreç haritası. Aşama numaraları `flowSteps` ile aynıdır;
@@ -6292,6 +6284,7 @@ function renderQuestions() {
     }
   } catch (e) {}
   const root = $('#questionsList');
+  if (!root) return;
   // v2.580 — ODAK KORUMA: liste yeniden çizilirse (bir düğme/otomasyon
   // tetiklediyse) yazılan alan ve imleç konumu kaybolmaz. Kullanıcı soruya
   // tıklayıp yazarken alanın "deaktif" olması bu yüzden engellenir.
@@ -34339,7 +34332,8 @@ function setupEvents() {
       else if (b.dataset.fontscale) setFontscale(b.dataset.fontscale);
     });
   }
-  $('#view-audio .review-questions')?.addEventListener('input', (e) => {
+  $('#casePageBody')?.addEventListener('input', (e) => {
+    if (!e.target.closest || !e.target.closest('.case-questions')) return;
     const t = e.target;
     if (t.dataset.q !== undefined) {
       const c = currentCase(),
@@ -34355,16 +34349,9 @@ function setupEvents() {
       persist();
     } else readQuestionsForm();
   });
-  $('#view-audio .review-questions')?.addEventListener('change', (e) => {
+  $('#casePageBody')?.addEventListener('change', (e) => {
+    if (!e.target.closest || !e.target.closest('.case-questions')) return;
     if (e.target.dataset.q === undefined) readQuestionsForm();
-  });
-  // v2.504 — İnceleme sekmeleri: Deşifre çalışma alanı / Sorular.
-  $('#view-audio')?.addEventListener('click', (e) => {
-    const tab = e.target && e.target.closest ? e.target.closest('[data-review-tab]') : null;
-    if (!tab) return;
-    setReviewTab(tab.dataset.reviewTab);
-    if (reviewTab === 'questions') populateQuestionsForm();
-    syncRoute();
   });
   $('#reviewFocusBtn')?.addEventListener('click', () => {
     const m = activeMaterial();
@@ -34386,23 +34373,12 @@ document.addEventListener('click', (e) => {
   setReportEditSection(key);
 });
 
-$('#addQuestionBtn').addEventListener('click', addQuestion);
-  // İnceleme bölüm menüsü: yalnız görünürlük değişir, DOM yeniden çizilmez.
-  $$('.split-item[data-qtab]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.qtab;
-      $$('.split-item[data-qtab]').forEach((x) => {
-        const on = x.dataset.qtab === tab;
-        x.classList.toggle('on', on);
-        x.setAttribute('aria-selected', on ? 'true' : 'false');
-      });
-      $$('.split-pane[data-qpane]').forEach((x) => x.classList.toggle('on', x.dataset.qpane === tab));
-      try {
-        localStorage.setItem('akis.qTab', tab);
-      } catch (e) {}
-    });
-  });
-  $('#questionsList').addEventListener('click', (e) => {
+$('#addQuestionBtn')?.addEventListener('click', addQuestion);
+document.addEventListener('click', (e) => {
+  if (e.target.closest && e.target.closest('#addQuestionBtn')) addQuestion();
+});
+document.addEventListener('click', (e) => {
+    if (!e.target.closest || !e.target.closest('#questionsList')) return;
     // v2.580 — Yazı alanına tıklama düğme işlemi değildir; hiçbir dal
     // çalışmasın. Aksi hâlde gelecekteki bir dal odağı bozabilir.
     if (e.target.closest('textarea,input,select')) return;
@@ -38731,6 +38707,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.719': {
+    title: 'Sorular Dosya’ya taşındı; İnceleme sadeleşti',
+    body:
+      'Mahkemenin cevaplanacak soruları artık Dosya sayfasının 10. bölümünde (“Cevaplanacak sorular”). İnceleme’nin üstündeki “Sorular” sekmesi ve “Yöntem ve değerlendirme” alt sekmesi kaldırıldı; İnceleme tek çalışma alanıdır. Yöntem, sınırlılık ve sonuç metinleri yalnız Rapor görünümünde düzenlenir. Eski #/inceleme/sorular ve #/questions bağlantıları otomatik olarak #/dosya/sorular’a gider. Mobilde “Odak” düğmesi başlık eylemlerindedir. Veri, deşifre, onay, rapor metni ve üç çıktı değişmez.'
+  },
   '2.718': {
     title: 'Kapsam ile kontrol yüzdesi ayrıldı; boşluk beyanı',
     body:

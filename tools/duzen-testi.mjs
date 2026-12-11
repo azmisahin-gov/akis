@@ -124,10 +124,14 @@ check(
   'İnceleme kayıt listesi + deşifre taşır',
   reviewBlock.length > 0 && /id="audioList"/.test(reviewBlock) && /id="audioDetail"/.test(reviewBlock)
 );
-check('İnceleme soruları taşır', /id="questionsList"/.test(reviewBlock));
+check('İnceleme soruları taşımaz (v2.719: Dosya → Sorular)', !/id="questionsList"/.test(reviewBlock));
 check(
-  'İnceleme deşifre/sorular sekmeleri var',
-  /data-review-tab="transcript"/.test(reviewBlock) && /data-review-tab="questions"/.test(reviewBlock)
+  'Dosya formu soruları taşır',
+  /id="caseFormTemplate"[\s\S]*id="questionsList"/.test(html) && /id="case-sec-10"/.test(html)
+);
+check(
+  'İnceleme tek çalışma alanıdır (sekme yok)',
+  !/class="review-tabs"/.test(reviewBlock) && !/data-review-tab="questions"/.test(reviewBlock) && /id="reviewFocusBtn"/.test(reviewBlock)
 );
 check(
   'kaynak kartları sayfada',

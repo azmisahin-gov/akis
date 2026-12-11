@@ -44,6 +44,9 @@
   yok” normal bir düğmedir (klavye ve ekran okuyucu ile çalışır). Beyan
   işaretlenmezse rapor “ayrıca değerlendirilmelidir” der; otomatik “dinlendi”
   iddiası üretilmez.
+- **Sorular Dosya'da (v2.719):** Soru formu Dosya formunun 10. bölümündedir;
+  `#/dosya/sorular` ile doğrudan açılır. İnceleme'de sekme olmadığı için klavye
+  sırası kısalır; mobilde “Odak” düğmesi başlık eylemlerindedir.
 
 ## 3. Bilinçli sınırlar
 

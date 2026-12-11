@@ -2979,11 +2979,11 @@ console.log('\n[2dn] Tek düzenleme yeri: yöntem/sınırlılık/sonuç (v2.345)
   check('İnceleme görünümünde sınırlılık alanı yok', !/id="limitationsText"/.test(html));
   check('İnceleme görünümünde sonuç alanı yok', !/id="conclusionText"/.test(html));
   check('eski form okuyucusu bu alanları yazmıyor', !/\$\('#methodText'\)/.test(app) && !/c\.conclusionText = \$\('#conclusionText'\)/.test(app));
-  // 2) Yönlendirme: kullanıcı kaybolmaz — Rapor görünümüne götürür ve bölümü seçer.
-  check('yönlendirme düğmeleri var', (html.match(/data-open-report-section=/g) || []).length >= 3);
+  // 2) Yönlendirme (v2.719): Yöntem alt sekmesi kaldırıldı; metinler yalnız
+  // Rapor görünümünde düzenlenir. Dosya → Sorular bölümü bunu açıkça söyler.
+  check('Yöntem alt sekmesi kaldırıldı', !/data-qtab="method"/.test(html) && !/data-qpane="method"/.test(html));
+  check('Dosya/Sorular notu yöntemin yerini söyler', /Yöntem, sınırlılık ve sonuç metinleri Rapor görünümünde düzenlenir/.test(html));
   check('yönlendirme rapor görünümünü açar', /data-open-report-section[\s\S]{0,400}switchView\('report'\)[\s\S]{0,200}setReportEditSection/.test(app));
-  check('sekme ipucu yerini söyler', /Rapor görünümünde düzenlenir/.test(html));
-  check('yönlendirme notu biçimli', /\.single-home-note\s*\{[^}]*display:\s*flex/.test(css) && /\.single-home-actions\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
   // 3) Tek yazma yolu: rapor düzenleyicisi (mevcut testler de bunu korur).
   check('rapor düzenleyicisi tek yol', /data-rse-field/.test(app));
 }

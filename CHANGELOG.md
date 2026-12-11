@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.718.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.719.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.719 — Bilgi mimarisi: Sorular Dosya'ya, Yöntem kaldırıldı, üst sekmeler sadeleşti
+
+### KULLANICI NE GÖRECEK
+- **Sorular artık Dosya'da:** Mahkemenin cevaplanacak soruları dosya düzeyindedir;
+  İnceleme'nin üstündeki “Sorular” sekmesi kaldırıldı. Sorular **Dosya → 10 ·
+  Cevaplanacak sorular** bölümünde yazılır; cevaplar raporda verilir.
+- **“Yöntem ve değerlendirme” alt sekmesi kaldırıldı:** Yöntem, sınırlılık ve
+  sonuç metinleri yalnız Rapor görünümünde düzenlenir; ikinci kopya yok.
+- **Üst düğmeler sadeleşti:** İnceleme'de “Deşifre / Sorular” sekmeleri yok;
+  yalnız tek çalışma alanı ve mobilde “Odak” düğmesi var.
+- Eski bağlantılar kırılmaz: `#/inceleme/sorular` ve `#/questions` otomatik
+  olarak `#/dosya/sorular`a gider.
+- Veri, deşifre, onay, rapor metni ve üç çıktı değişmedi.
+
+### TEKNİK
+- Dosya formuna `case-sec-10` (Sorular) eklendi; `CASE_SECTIONS`, slug ve rota
+  eşlemeleri güncellendi.
+- İnceleme `review-tabs` ve `review-questions` DOM'u kaldırıldı; `setReviewTab`
+  tek çalışma alanına indirildi.
+- Soru girişleri `#casePageBody .case-questions` üzerinden delege edilir;
+  `renderQuestions` kök yoksa sessizce çıkar.
+- Test: 4473 birim + 612 şema; akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.718 — Kapsam ile kontrol yüzdesi ayrıldı; boşluk beyanı
 

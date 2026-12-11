@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.718'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.719'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.718">
-  <link rel="stylesheet" href="assets/app.css?v=2.718">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.719">
+  <link rel="stylesheet" href="assets/app.css?v=2.719">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.718">
+  <link rel="stylesheet" href="assets/shell.css?v=2.719">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.718">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.718">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.719">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.719">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.718"></script>
+  <script type="module" src="assets/app.js?v=2.719"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -260,7 +260,7 @@
           <div>
             <div class="eyebrow">DELİLLER</div>
             <h2>Delil kaynakları ve envanter</h2>
-            <p>Kaynakları buradan ekleyin. Kaydı dinlemek, deşifreyi kontrol etmek ve soruları yanıtlamak için İnceleme sayfasına geçin.</p>
+            <p>Kaynakları buradan ekleyin. Kaydı dinlemek ve deşifreyi kontrol etmek için İnceleme sayfasına; görevlendirme soruları için Dosya sayfasına geçin.</p>
           </div>
           <span class="panel-head-actions">
             <span class="subtle-pill">Kaynak / envanter</span>
@@ -314,19 +314,15 @@
           <div>
             <div class="eyebrow">İNCELEME</div>
             <h2>İnceleme ve deşifre</h2>
-            <p>Kaydı dinleyin, deşifreyi kontrol edin, konuşmacı ve ölçümleri yönetin; görevlendirme sorularını yanıtlayın.</p>
+            <p>Kaydı dinleyin, deşifreyi kontrol edin, konuşmacı ve ölçümleri yönetin.</p>
           </div>
           <span class="panel-head-actions">
             <span class="subtle-pill" id="reviewStatus">—</span>
+            <button type="button" class="button button-light button-small review-focus-btn" id="reviewFocusBtn" aria-pressed="false" title="Deşifre odak modu — listeyi katla, metne yer aç"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span class="rf-label">Odak</span></button>
             <button type="button" class="button button-light button-small" id="reviewGoEvidence">Deliller ve kaynaklar →</button>
           </span>
         </div>
         <div id="reviewGate" class="view-gate-host" hidden></div>
-        <div class="review-tabs" role="tablist" aria-label="İnceleme bölümleri">
-          <button type="button" class="review-tab is-on" data-review-tab="transcript" role="tab" aria-selected="true">Deşifre</button>
-          <button type="button" class="review-tab" data-review-tab="questions" role="tab" aria-selected="false">Sorular <span class="review-tab-n" id="reviewQuestionCount">0</span></button>
-          <button type="button" class="review-tab review-focus-btn" id="reviewFocusBtn" role="button" aria-pressed="false" title="Deşifre odak modu — listeyi katla, metne yer aç"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg><span class="rf-label">Odak</span></button>
-        </div>
         <div class="panel" id="reviewRecordsPanel"><div class="panel-heading"><div><div class="eyebrow">KAYITLAR</div><h3>Kayıtlar (ses ve video)<span class="info-i" tabindex="0" data-tip="Satıra tıklayınca kayıt sağdaki panelde açılır. Liste kendi sütununda kayar; 100 kayıtta da sayfa uzamaz.">i</span></h3></div><span class="panel-head-actions"><span class="subtle-pill" id="audioListLabel">0 kayıt</span></span></div><div id="audioList" class="audio-list empty-list"><div class="empty-state"><div class="empty-symbol">♫</div><b>Henüz kayıt eklenmedi</b><span>Deliller sayfasından fizikî paket, UYAP veya elle ses/video kaydı ekleyin.</span><div class="landing-actions"><button type="button" class="button button-primary button-small" data-next-view="evidence">Delillere git</button></div></div></div><details class="queue-panel" id="queuePanel"><summary class="queue-summary"><span class="eyebrow">TOPLU ÇÖZÜMLEME</span><b>İşlem kuyruğu</b><span class="subtle-pill" id="queueLabel">Kuyruk boş</span></summary><p class="queue-copy">Birden fazla kaydı sırayla çözümleyin. Kayıtlar tek tek işlenir; işlem sırasında ilerleme ve tahmini kalan süre gösterilir. İstediğiniz an durdurabilir, hatalı dosyayı tekrar çalıştırabilirsiniz.</p><div id="queueProgressWrap" class="queue-progress-wrap" hidden><div class="progress-bar"><span id="queueProgressBar" style="width:0%"></span></div><div class="queue-progress-meta"><small id="queueProgressText">Hazır</small><small id="queueEtaText"></small></div></div><div class="queue-actions"><button id="startQueueBtn" class="button button-primary button-small" type="button">Tüm kayıtları çözümle</button><button id="cancelQueueBtn" class="button button-light button-small" disabled type="button">Kuyruğu durdur</button><button id="retryFailedBtn" class="button button-light button-small" hidden type="button">Hatalıları tekrar dene</button></div><div id="queueList" class="queue-list"></div></details></div>
         <div class="panel detail-panel" id="reviewDetailPanel"><div class="panel-heading"><div><div class="eyebrow">SEÇİLİ KAYIT</div><h3 id="audioDetailTitle">Kayıt detayı</h3></div><span class="detail-head-actions"><span class="subtle-pill">Dinleme ve deşifre araçları</span></span></div><div id="audioDetail" class="audio-detail"></div></div>
         <div class="panel segment-panel" id="reviewSegmentPanel">
@@ -335,35 +331,6 @@
             <span class="subtle-pill" id="segmentPanelBadge">—</span>
           </div>
           <div class="segment-panel-body" id="segmentPanelBody"></div>
-        </div>
-        <div class="review-questions" data-review-pane="questions" role="tabpanel" aria-label="Sorular" hidden>
-<div class="split-workspace">
-          <nav class="split-nav" role="tablist" aria-label="İnceleme bölümleri">
-            <button class="split-item on" data-qtab="questions" role="tab" aria-selected="true" type="button"><span class="split-no">01</span><span><b>Cevaplanacak sorular</b><small>Teknik cevaplar</small></span><span class="split-n" id="qCount">0</span></button>
-            <button class="split-item" data-qtab="method" role="tab" aria-selected="false" type="button"><span class="split-no">02</span><span><b>Yöntem ve değerlendirme</b><small>Rapor görünümünde düzenlenir</small></span></button>
-          </nav>
-          <div class="split-body">
-            <div class="split-pane on" data-qpane="questions" role="tabpanel">
-              <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small" type="button">＋ Soru ekle</button></div>
-              <div id="questionsList" class="questions-list"></div>
-            </div>
-            <div class="split-pane" data-qpane="method" role="tabpanel">
-              <!-- TEK DÜZENLEME YERİ (v2.345): bu metinler Rapor görünümünde düzenlenir. -->
-              <div class="single-home-note">
-                <p><b>Yöntem, teknik sınırlılıklar ve sonuç metinleri tek yerde düzenlenir: Rapor görünümü.</b></p>
-                <p>Rapor görünümünde belgede ilgili bölüme tıklayın; sağdaki <b>Bölüm düzenle</b> panelinde yazın.
-                   Yeni dosyada hangi metnin geleceğini <b>Ayarlar → Kendi varsayılan metinlerim</b> belirler.
-                   Burada ikinci bir kopya yoktur; aynı alanı iki yerden düzenlemek kafa karıştırıyordu.</p>
-                <div class="single-home-actions">
-                  <button type="button" class="button button-primary button-small" data-open-report-section="s4">İnceleme yöntemini aç ›</button>
-                  <button type="button" class="button button-light button-small" data-open-report-section="limits">Sınırlılıkları aç ›</button>
-                  <button type="button" class="button button-light button-small" data-open-report-section="s6">Sonucu aç ›</button>
-                </div>
-              </div>
-              <div class="notice-box"><b>Mesleki sınır</b><p>Uygulama hukuki değerlendirme veya kendiliğinden bilirkişi kanaati üretmez. Ses çözümleme çıktıları kontrol edilmeden kesin bulgu olarak rapora aktarılmamalıdır.</p></div>
-            </div>
-          </div>
-        </div>
         </div>
       </section>
 
@@ -640,6 +607,12 @@
           <div class="form-section-title" id="case-sec-9"><span>09</span><div><h3>Bu dosyayı arşivle</h3><p>Arşivlenen dosya listeden gizlenir; <b>verisi ve ses kayıtları SİLİNMEZ</b>. Arşivden istediğiniz zaman geri alabilirsiniz.</p></div></div>
           <div class="evidence-actions">
             <button class="mini-button" id="archiveCaseBtn" type="button">▣ Bu dosyayı arşivle</button>
+          </div>
+          <div class="form-divider"></div>
+          <div class="form-section-title" id="case-sec-10"><span>10</span><div><h3>Cevaplanacak sorular</h3><p>Mahkemenin soruları <b>dosya düzeyindedir</b>; burada yazılır. Cevaplar raporun “Soru ve cevaplar” bölümünde, dayanak bölümlerine bağlanarak verilir. Yöntem, sınırlılık ve sonuç metinleri Rapor görünümünde düzenlenir.</p></div></div>
+          <div class="case-questions">
+            <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small" type="button">＋ Soru ekle</button></div>
+            <div id="questionsList" class="questions-list"></div>
           </div>
           <p class="drawer-note">Ekip bilgisi yalnız bu çalışma dosyasında saklanır; rapora ve UDF/DOCX çıktısına girmez.</p>
     </div>

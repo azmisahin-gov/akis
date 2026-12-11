@@ -239,17 +239,6 @@
   font-weight: 700;
 }
 
-#view-audio > .review-questions {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-#view-audio > .review-questions[hidden] {
-  display: none !important;
-}
-
 #view-audio[data-review-tab="questions"] > #reviewRecordsPanel,
 #view-audio[data-review-tab="questions"] > #reviewDetailPanel {
   display: none !important;
