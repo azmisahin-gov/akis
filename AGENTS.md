@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.709** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.709** (yayın sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.709** (doğrulandı: 2026-12-11) |
 | Açık konu | **v2.709 zaman ekseni kullanımı: zoom sonrası “↔”/Shift+sürükle/yatay tekerlek ile kaydırma, Ctrl/Cmd+tekerlek zoom; tıklama yalnız konuma gider (oynatmaz); deşifre metni tam genişlikte (rozetler üst/alt satır); spektrogram açıklaması (20 Hz–4 kHz; 4k/1k/20); dalga-spek-şerit aynı tuval genişliği.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
