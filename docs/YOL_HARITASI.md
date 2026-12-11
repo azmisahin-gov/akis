@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.708.**
+yazılır. **Güncel sürüm: v2.709.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.709 Zaman ekseni kullanımı** (2026-12-11):
+> Zoom sonrası “↔” kaydırma modu / Shift+sürükle / yatay tekerlek ile eksen kayar; Ctrl/Cmd+tekerlek imleçte yakınlaştırır. Tıklama yalnız konuma gider, oynatmaz (oynat/durdur: ▶ veya Boşluk). Deşifre metni tam genişlikte (üstte numara·zaman·rozet, altta metin); dar ekranda rozetler alt satırda. Spektrogram açıklaması panelde (20 Hz–4 kHz; 4k tiz, 1k konuşma, 20 bas). Dalga/spek/şerit aynı tuval genişliği ve yuvarlama. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.708 Uzun kayıt OOM + katman yakınlaştırma + video monitörü** (2026-12-11):
 > Çözümlenmiş uzun kayda tıklarken OOM giderildi: spek açılışta hesaplanmıyor; dalga/kanal/spek tek 8 kHz çözümlemeyi paylaşıyor; 30 dk stereo RSS ~3,9 GB → ~1,5 GB. Ölçümler uzun kayıtta 16 kHz (panelde yazar), kısa kayıtta dosya hızı. Dalga + spek aynı alanda üst üste; 1×/2×/4× yakınlaştırma; 4k/1k/20 Hz etiketleri; tek panelde konuşmacı şeridi. Video monitörü oyuncunun sağında, büyük, akışta; sürükle/boyutlandır/sabitle; kare al. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0. Gerçek 30 dk stereo MP3 + WAV + 2 dk MP4 + WebM ile doğrulandı.

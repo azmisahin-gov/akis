@@ -1203,45 +1203,36 @@ body.detail-focus #view-audio > .panel.segment-panel {
   #view-audio .spk-timeline { height: 42px; }
 }
 
-/* --- 4. DEŞİFRE SATIRI: METNİN SOL KENARI SABİT ------------------------- */
-/* Rozet sütunu SABİT genişlik: durum/konuşmacı rozeti uzayınca metin
-   sütununun başlangıcı değişmez. Aktif satır da aynı ızgarayı kullanır. */
+/* --- 4. DEŞİFRE SATIRI: METİN TAM GENİŞLİK, SOL KENAR SABİT ------------- */
+/* v2.708 — İki satır: üstte numara · zaman · rozetler, altta TAM GENİŞLİK
+   metin. Böylece metin sütunu rozetler yüzünden daralmıyor ve sağda boşluk
+   kalmıyor. Metnin sol kenarı her satırda aynıdır. */
 #view-audio .seg-item,
 #view-audio .seg-item.is-active {
   display: grid !important;
-  grid-template-columns: 28px 132px minmax(0, 1fr) 148px;
-  grid-template-areas: "no time text badges";
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "no time badges"
+    "text text text";
   align-items: center;
   gap: 4px 8px;
-  padding: 10px 12px;
+  padding: 9px 10px;
   margin: 0;
   text-align: left;
 }
 #view-audio .seg-item .seg-text-preview {
+  grid-area: text;
   font-size: var(--fs-sm);
   line-height: 1.6;
   text-align: left;
+  padding-top: 2px;
 }
 #view-audio .seg-item .seg-badges {
+  grid-area: badges;
   justify-content: flex-end;
   align-content: center;
 }
 #view-audio .seg-item + .seg-item { margin-top: 2px; }
-@media (max-width: 1279px) {
-  /* Dar masaüstünde metin sütunu 34 px'e iniyordu; rozetler ALT SATIRA
-     alınır, metin tam genişliği kullanır. Sol kenar yine sabittir. */
-  #view-audio .seg-item,
-  #view-audio .seg-item.is-active {
-    grid-template-columns: 28px minmax(0, 1fr);
-    grid-template-areas:
-      "no time"
-      "text text"
-      "badges badges";
-    row-gap: 4px;
-    padding: 9px 10px;
-  }
-  #view-audio .seg-item .seg-badges { justify-content: flex-start; }
-}
 @media (max-width: 640px) {
   #view-audio .seg-item,
   #view-audio .seg-item.is-active {
@@ -1669,4 +1660,42 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
 @media (min-width: 901px) and (max-height: 980px) {
   #view-audio .wave-layers { height: 64px; }
   #view-audio .spk-timeline { height: 34px; }
+}
+/* Kaydırma modu + spektrogram açıklaması (v2.708). */
+#view-audio .tl-pan-btn { min-width: 30px; }
+#view-audio .tl-pan-btn.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+#view-audio .wave-layers.pan-mode { cursor: grab; }
+#view-audio .wave-layers.pan-mode:active { cursor: grabbing; }
+#view-audio .tl-help {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  border-top: 1px dashed var(--rv-border);
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  line-height: 1.5;
+}
+#view-audio .tl-help b { color: var(--ink-2); }
+/* Dar masaüstü: rozetler ALT SATIRA; üst satırda numara + zaman kalır.
+   Böylece rozetler sıkışıp kaybolmaz, metin yine tam genişliktedir. */
+@media (max-width: 1279px) {
+  #view-audio .seg-item,
+  #view-audio .seg-item.is-active {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas:
+      "no time"
+      "text text"
+      "badges badges";
+  }
+  #view-audio .seg-item .seg-badges { justify-content: flex-start; }
+}
+/* v2.708 — İki satırlı düzende rozet satırı tam genişliktedir; eski "dar
+   listede gizle" kuralı artık gereksiz. Konuşmacı, ⋮ ve tutamak geri gelir. */
+@media (max-width: 1279px) {
+  #view-audio .seg-item .badge.spk,
+  #view-audio .seg-item .seg-menu-btn,
+  #view-audio .seg-item .seg-drag { display: inline-flex; }
 }

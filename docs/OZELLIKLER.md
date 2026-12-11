@@ -1,10 +1,21 @@
-# Özellikler (v2.708 — mevcut durum)
+# Özellikler (v2.709 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman ekseni kullanımı (v2.709)
+
+- Yakınlaştırma: 1×/2×/4×…; “↔” kaydırma modu, Shift+sürükle, yatay tekerlek.
+  Ctrl/Cmd+tekerlek imlecin olduğu yerde yakınlaştırır. “1×” tüm kayıt.
+- Dalga/şeride tıklama yalnız konuma gider, oynatmaz. Oynat/durdur: ▶ veya Boşluk.
+- Deşifre satırı: üstte numara·zaman·rozetler, altta tam genişlik metin; dar
+  ekranda rozetler alt satırda. Metnin sol kenarı sabit.
+- Spektrogram açıklaması panelde: yatay zaman, dikey frekans (20 Hz–4 kHz);
+  4k tiz, 1k konuşma, 20 bas; parlak = o frekansta ses var.
+- Dalga, spek ve konuşmacı şeridi aynı tuval genişliğinde ve yuvarlamada.
 
 ## Uzun kayıt belleği, katman yakınlaştırma, video monitörü (v2.708)
 

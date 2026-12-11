@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.709 ek:** Zaman ekseni kaydırma (“↔”/Shift/sürükle, yatay tekerlek), Ctrl/Cmd+tekerlek zoom; tıklama oynatmaz; deşifre metni tam genişlikte; spektrogram açıklaması; dalga-spek-şerit aynı genişlik.
+>
 > **v2.708 ek (2026-12-11):** Uzun kayıt OOM giderildi. Spektrogram kayıt
 > açılırken otomatik hesaplanmaz; dalga, kanal dalgası ve spek tek 8 kHz
 > çözümlemeyi paylaşır (30 dk stereo RSS ~3,9 GB → ~1,5 GB). Ölçümler uzun

@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.708** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.709** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.708** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.708 uzun kayıt OOM düzeltmesi (spek açılışta hesaplanmaz; dalga/kanal/spek tek 8 kHz çözümlemeyi paylaşır; ölçümler uzun kayıtta 16 kHz, panelde yazar; 30 dk stereo RSS ~1,5 GB), dalga+spek üst üste + 1×/2×/4× yakınlaştırma + frekans etiketleri, video monitörü oyuncunun sağında büyük/akışta + sürükle/boyutlandır/sabitle.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.709** (yayın sonrası doğrulanır) |
+| Açık konu | **v2.709 zaman ekseni kullanımı: zoom sonrası “↔”/Shift+sürükle/yatay tekerlek ile kaydırma, Ctrl/Cmd+tekerlek zoom; tıklama yalnız konuma gider (oynatmaz); deşifre metni tam genişlikte (rozetler üst/alt satır); spektrogram açıklaması (20 Hz–4 kHz; 4k/1k/20); dalga-spek-şerit aynı tuval genişliği.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.708.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.709.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

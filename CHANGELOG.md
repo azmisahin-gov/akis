@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.708.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.709.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,42 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.709 — Zaman ekseni kullanımı: kaydırma, tam genişlik metin, tıklama
+
+### KULLANICI NE GÖRECEK
+- **Yakınlaştırdıktan sonra kaydırma:** “↔” düğmesi kaydırma modunu açar;
+  sürükleyince zaman ekseni sağa/sola kayar. Shift basılı tutup sürüklemek her
+  zaman kaydırır. Ctrl/Cmd + tekerlek imlecin olduğu yerde yakınlaştırır;
+  yatay tekerlek kaydırır. “1×” tüm kaydı gösterir.
+- **Tıklama artık oynatmıyor:** dalgaya/konuşmacı şeridine tıklamak yalnız
+  konuma gider. Oynat/durdur: ▶ düğmesi veya Boşluk. Oynarken tıklama oynamayı
+  sürdürür; duraklatılmışken tıklama duraklatılmış kalır.
+- **Deşifre metni tam genişlikte:** her satırda üstte numara · zaman · rozetler,
+  altta tam genişlik metin. Sağda boşluk kalmaz; metnin sol kenarı sabittir.
+  Dar ekranda rozetler alt satıra iner; konuşmacı/⋮/tutamak geri gelir.
+- **Spektrogram açıklaması:** panelin altında “yatay = zaman, dikey = frekans
+  (20 Hz–4 kHz); parlak renk = o frekansta ses var; 4k tiz, 1k konuşma, 20 bas”
+  yazar. Spek açıkken görünür.
+- **Hizalama:** dalga, spek ve konuşmacı şeridi aynı tuval genişliğinde ve aynı
+  yuvarlamayla çizilir; bölüm sınırları birebir hizalıdır.
+- Veri, ölçüm, onay ve üç çıktı değişmedi.
+
+### TEKNİK
+- `m.__tlView {a,b}` görünümü; `panTo`, `zoomTimeline`, `setTimelineView`.
+  Sürükleme 4 px eşiğinden sonra kaydırma/tarama olarak ayrılır.
+- `data-tl-pan` düğmesi + `wave-layers.pan-mode`; Shift+sürükle her zaman
+  kaydırır. Ctrl/Cmd+wheel zoom, yatay wheel pan (`passive:false`).
+- Tıklama/sürükleme: `if (wasPlaying) play()` — tıklama oynatmayı başlatmaz.
+- `drawWave`, `drawWaveSplit`, `drawSpeakerTimeline`: aynı `Math.round` x
+  eşlemesi; `fitWave` konuşmacı tuvalinin genişliğini dalga tuvaline eşitler.
+- Segment satırı: `grid-template-areas "no time badges" / "text text text"`;
+  ≤1279 “no time / text text / badges badges”; eski “dar listede rozet gizle”
+  kuralı geri alındı.
+- `.tl-help` yalnız spek açıkken görünür; spek canvas `aria-label` açıklayıcı.
+- Test: 4468 birim + 612 şema; akış 246/246; `ui-denetim --kati` 0; CSS 0.
+  Tıklama-durumu, 4× zoom + pan (ruler 00:11 → 00:13), tam genişlik metin
+  (635/657 px), dalga-şerit genişliği (669/669) gerçek Chromium’da doğrulandı.
 
 ## v2.708 — Uzun kayıt OOM düzeltmesi, katman yakınlaştırma, video monitörü
 

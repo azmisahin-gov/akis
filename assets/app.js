@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.708';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.708';
-import { openInUdfEditor } from './udf-editor.js?v=2.708';
-import { HELP_HTML } from './help-content.js?v=2.708';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.708';
-import { COMMANDS, commandById } from './commands.js?v=2.708';
-import { createStorage } from './storage/index.js?v=2.708';
-import { createPlatform } from './platform/index.js?v=2.708';
-import { iconSvg } from './icons.js?v=2.708';
+} from './schema.js?v=2.709';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.709';
+import { openInUdfEditor } from './udf-editor.js?v=2.709';
+import { HELP_HTML } from './help-content.js?v=2.709';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.709';
+import { COMMANDS, commandById } from './commands.js?v=2.709';
+import { createStorage } from './storage/index.js?v=2.709';
+import { createPlatform } from './platform/index.js?v=2.709';
+import { iconSvg } from './icons.js?v=2.709';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.708';
+const APP_VERSION = '2.709';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7240,7 +7240,7 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
@@ -7249,10 +7249,11 @@ function materialCardHtml(m) {
             <div class="timeline-main">
               <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
               <div class="wave-layers">
-                <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
-                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
+                <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — yatay zaman, dikey frekans 20 Hz–4 kHz; parlak renk o frekansta ses olduğunu gösterir" hidden></canvas>
+                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
               </div>
-              <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
+              <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). Parlak renk = o frekansta ses var. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas.</p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -8380,8 +8381,8 @@ function drawWave(canvas, peaks, m, view) {
       const st = secondsFromTimecode(sg.start);
       const en = secondsFromTimecode(sg.end);
       if (!(en > st) || en <= v.a || st >= v.b) continue;
-      const x0 = Math.max(0, Math.floor(((st - v.a) / span) * w));
-      const x1 = Math.min(w, Math.ceil(((en - v.a) / span) * w));
+      const x0 = Math.max(0, Math.round(((st - v.a) / span) * w));
+      const x1 = Math.min(w, Math.round(((en - v.a) / span) * w));
       ctx.fillStyle = specOn ? 'rgba(255,255,255,0.10)' : 'rgba(49,95,145,0.10)';
       ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
       ctx.strokeStyle = specOn ? 'rgba(255,214,121,.95)' : '#315f91';
@@ -8678,6 +8679,8 @@ async function toggleSpectrogram(m, on = true, card = null) {
   const status = c?.querySelector('[data-strip-spec-status]');
   canvas.hidden = !on;
   m.__stripSpecOn = !!on;
+  const help = c?.querySelector('.tl-help');
+  if (help) help.hidden = !on;
   if (!on) {
     if (status) status.hidden = true;
     if (m.__paintWave) m.__paintWave();
@@ -8986,8 +8989,22 @@ function attachWave(card, m, url) {
   if (!player) return;
   const tl = card.querySelector('canvas.spk-timeline');
   m.__paintSpeakers = () => tl && drawSpeakerTimeline(tl, m);
+  // v2.708 — Kaydırma yardımcıları: Shift+sürükle veya "↔" modu ekseni kaydırır.
+  const panModeOn = () => {
+    const b = card.querySelector('[data-tl-pan]');
+    return !!(b && b.getAttribute('aria-pressed') === 'true');
+  };
+  const panTo = (clientX, startX, view, rect) => {
+    const dur = Number(m.duration) || 0;
+    if (!(dur > 0) || !rect || !rect.width) return;
+    const span = Math.max(0.001, view.b - view.a);
+    const dx = clientX - startX;
+    let a = view.a - (dx / Math.max(1, rect.width)) * span;
+    a = Math.max(0, Math.min(dur - span, a));
+    setTimelineView(m, a, a + span, { spec: false });
+  };
   // v2.612 — Konuşmacı zaman çizelgesinde tıkla/sürükle ile konum.
-  // Dalga formuyla aynı davranış: tıkla → konum + oynat; sürükle → tara.
+  // v2.708 — Tıkla: konuma git (OYNATMAZ). Sürükle: tara. Shift/mod: kaydır.
   if (tl) {
     const durOf = () => Number(m.duration) || player.duration || 0;
     const seekTo = (clientX) => {
@@ -9005,28 +9022,38 @@ function attachWave(card, m, url) {
     let moved = false;
     let wasPlaying = false;
     let startX = 0;
+    let panning = false;
+    let panView = null;
     tl.addEventListener('pointerdown', (e) => {
       if (!(durOf() > 0)) return;
       dragging = true;
       moved = false;
       startX = e.clientX;
       wasPlaying = !player.paused;
+      panning = e.shiftKey || panModeOn();
+      if (panning) panView = timelineView(m);
       if (wasPlaying) player.pause();
       try { tl.setPointerCapture(e.pointerId); } catch (err) {}
-      seekTo(e.clientX);
+      if (!panning) seekTo(e.clientX);
       e.preventDefault();
     });
     tl.addEventListener('pointermove', (e) => {
       if (!dragging) return;
       if (Math.abs(e.clientX - startX) > 3) moved = true;
-      seekTo(e.clientX);
+      if (panning) panTo(e.clientX, startX, panView, tl.getBoundingClientRect());
+      else seekTo(e.clientX);
       e.preventDefault();
     });
     const endDrag = (e) => {
       if (!dragging) return;
       dragging = false;
       try { tl.releasePointerCapture(e.pointerId); } catch (err) {}
-      if (wasPlaying || !moved) player.play().catch(() => {});
+      if (panning) {
+        panning = false;
+        if (!moved) seekTo(e.clientX);
+        if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+      }
+      if (wasPlaying) player.play().catch(() => {});
     };
     tl.addEventListener('pointerup', endDrag);
     tl.addEventListener('pointercancel', endDrag);
@@ -9063,7 +9090,11 @@ function attachWave(card, m, url) {
   // kayabiliyordu. Artık çizim koordinatı = görünen piksel.
   const fitWave = () => {
     fitCanvas(canvas);
-    if (tl) fitCanvas(tl);
+    if (tl) {
+      fitCanvas(tl);
+      // Zaman ekseni birebir aynı genişlikte çizilsin (1 px kayma olmasın).
+      if (tl.width !== canvas.width) tl.width = canvas.width;
+    }
   };
   fitWave();
   if (activeWaveRO) activeWaveRO.disconnect();
@@ -9090,6 +9121,8 @@ function attachWave(card, m, url) {
   let wMoved = false;
   let wWasPlaying = false;
   let wStartX = 0;
+  let wPanning = false;
+  let wPanView = null;
   // Tıklama/sürükleme GÖRÜNÜM penceresine göre; dalga gizliyken de çalışır.
   const hit = card.querySelector('.wave-layers') || canvas;
   const seekWave = (clientX) => {
@@ -9110,25 +9143,58 @@ function attachWave(card, m, url) {
     wMoved = false;
     wStartX = e.clientX;
     wWasPlaying = !player.paused;
+    wPanning = e.shiftKey || panModeOn();
+    if (wPanning) wPanView = timelineView(m);
     if (wWasPlaying) player.pause();
     try { hit.setPointerCapture(e.pointerId); } catch (err) {}
-    seekWave(e.clientX);
+    if (!wPanning) seekWave(e.clientX);
     e.preventDefault();
   });
   hit.addEventListener('pointermove', (e) => {
     if (!wDrag) return;
     if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
-    seekWave(e.clientX);
+    if (wPanning) panTo(e.clientX, wStartX, wPanView, hit.getBoundingClientRect());
+    else seekWave(e.clientX);
     e.preventDefault();
   });
   const endWaveDrag = (e) => {
     if (!wDrag) return;
     wDrag = false;
     try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
-    if (wWasPlaying || !wMoved) player.play().catch(() => {});
+    if (wPanning) {
+      wPanning = false;
+      if (!wMoved) seekWave(e.clientX);
+      if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+    }
+    // Tıklama OYNATMAZ; yalnız konuma gider. Oynat/durdur: ▶ düğmesi veya Boşluk.
+    if (wWasPlaying) player.play().catch(() => {});
   };
   hit.addEventListener('pointerup', endWaveDrag);
   hit.addEventListener('pointercancel', endWaveDrag);
+  // Ctrl/Cmd + tekerlek: imlecin olduğu yerde yakınlaştır. Yatay tekerlek: kaydır.
+  hit.addEventListener(
+    'wheel',
+    (e) => {
+      const dur = Number(m.duration) || 0;
+      if (!(dur > 0)) return;
+      const rect = hit.getBoundingClientRect();
+      if (!rect.width) return;
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const v = timelineView(m);
+      const anchor = v.a + ratio * Math.max(0.001, v.b - v.a);
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        zoomTimeline(m, e.deltaY < 0 ? 1 : -1, anchor);
+      } else if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+        e.preventDefault();
+        const span = Math.max(0.001, v.b - v.a);
+        let a = v.a + (e.deltaX / rect.width) * span;
+        a = Math.max(0, Math.min(dur - span, a));
+        setTimelineView(m, a, a + span, { spec: false });
+      }
+    },
+    { passive: false }
+  );
   const ph = () => {
     const dur = Number(m.duration) || player.duration || 0;
     // Süre göstergesi: yerleşik <audio> denetimi gizli olduğu için zaman
@@ -34650,6 +34716,14 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card') || audioCardEl());
+    } else if (b.dataset.tlPan !== undefined) {
+      // v2.708 — Kaydırma modu: sürükle = ekseni kaydır; tıkla = konuma git.
+      const on = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('on', on);
+      const layers = (b.closest('.audio-card') || audioCardEl())?.querySelector('.wave-layers');
+      if (layers) layers.classList.toggle('pan-mode', on);
+      showToast(on ? 'Kaydırma modu açık: sürükleyerek ekseni sağa/sola kaydırın. Tıklama yine konuma gider.' : 'Kaydırma modu kapalı: sürükleme konumu tarar.');
     } else if (b.dataset.tlZoom !== undefined) {
       // v2.708 — Zaman ekseni yakınlaştırma: dalga + spek + şerit birlikte.
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -38108,6 +38182,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.709': {
+    title: 'Zaman ekseni kullanımı: kaydırma, tam genişlik metin, tıklama',
+    body:
+      'Zaman ekseni artık rahat kullanılır. Yakınlaştırdıktan sonra “↔” düğmesiyle kaydırma modunu açın ve sürükleyin; eksen sağa/sola kayar. Shift basılı tutup sürüklemek her zaman kaydırır. Ctrl/Cmd + tekerlek imlecin olduğu yerde yakınlaştırır; yatay tekerlek kaydırır. Dalgaya/şeride tıklamak yalnız konuma gider, OYNATMAZ; oynat/durdur için ▶ düğmesi veya Boşluk kullanılır. Spektrogramın ne olduğu panelin altında yazıyor: yatay zaman, dikey frekans (20 Hz–4 kHz), parlak renk o frekansta ses olduğunu gösterir; soldaki 4k tiz, 1k konuşma, 20 bas. Deşifre satırlarında metin artık TAM GENİŞLİKTE ve kendi satırında; rozetler üst satırda. Dalga, spek ve konuşmacı şeridi aynı genişlikte çizilir. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.708': {
     title: 'Uzun kayıt belleği, katman yakınlaştırma, video monitörü',
     body:
