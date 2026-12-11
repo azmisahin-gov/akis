@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.716** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.716 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.714** (v2.715/v2.716 henüz yayınlanmadı) |
-| Açık konu | **v2.716 üst üste konuşma hazırlığı:** ana dalgada imleç zamanı, “Başlangıç/Bitiş = imleç”, “Üst üste kopya”. **Sıradaki: v2.715 + v2.716 push/Pages doğrulaması; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular/Yöntem/üst düğmeler” bilgi mimarisi (onaylandı, sırada).** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` ve `v2/2.716` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.716** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.716 yayınlandı:** ana dalgada imleç zamanı, “Başlangıç/Bitiş = imleç”, “Üst üste kopya”; v2.715 konuşmacı süzgeci + okunur filtreler + yardım penceresi. **Sıradaki (onaylandı):** yardım içeriğinin tam yeniden düzenlenmesi (içindekiler + arama + çizimler) ve “Sorular → Dosya”, “Yöntem” bölümü, üst düğmeler bilgi mimarisi. **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
