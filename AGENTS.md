@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.719** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4473 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.719 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.718** (v2.719 henüz yayınlanmadı) |
-| Açık konu | **v2.719 bilgi mimarisi:** Sorular Dosya → 10; İnceleme'de Sorular/Yöntem sekmeleri kaldırıldı; üst düğmeler sadeleşti; eski rotalar `#/dosya/sorular`a yönlenir. **Sıradaki: v2.719 push/Pages; yardım sayfasının tam yeniden düzenlenmesi (içindekiler + arama + çizimler).** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.719` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.719** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.719 yayınlandı:** Sorular Dosya → 10; İnceleme'de Sorular/Yöntem sekmeleri kaldırıldı; üst düğmeler sadeleşti; eski rotalar `#/dosya/sorular`a yönlenir. **Sıradaki:** yardım sayfasının tam yeniden düzenlenmesi (içindekiler + arama + çizimler). **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
