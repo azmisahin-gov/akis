@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.720.**
+yazılır. **Güncel sürüm: v2.721.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.721 Rapor kapak/künye varsayılanları + erken teslim** (2026-12-11):
+> Kapakta yalnız başlık, ilgi, görevlendirme/inceleme/rapor tarihi, rapor no, bilirkişi adı/sicil açık. Künyede mahkeme, dosya no, konu, dava tarihi, taraflar/vekiller, görevlendirme tarihi, verilen süre ve “Erken teslim (rapor tarihine göre)” açık. Erken teslim son teslim − rapor tarihi; tarih yoksa satır yok. Yardım paragraf genişliği 72ch sınırı kaldırıldı. Birim 4481, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.720 Yardım sayfası: içindekiler + arama + çizimler** (2026-12-11):
 > Yardım iki panelli: solda h3 başlıklarından üretilen içindekiler, sağda içerik; arama eşleşen bölümleri süzer ve “N bölüm” yazar. Üç erişilebilir SVG çizim: inceleme üç sütunu, zaman ekseni katmanları, rapor akışı. Pencere 1080 px; dar ekranda içindekiler gizlenir. Kaydırma mutlak hesaplanır (scrollIntoView yok). Boyut sınırı 70→100 KB, bölüm 50→55. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.

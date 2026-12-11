@@ -1,10 +1,20 @@
-# Özellikler (v2.720 — mevcut durum)
+# Özellikler (v2.721 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor kapak/künye varsayılanları + erken teslim (v2.721)
+
+- Kapak varsayılanı: rapor başlığı, ilgi, görevlendirme/inceleme/rapor tarihi,
+  rapor no, bilirkişi adı ve sicil açık; diğerleri kapalı.
+- Künye varsayılanı: mahkeme/merci, dosya no, konu, dava tarihi, taraflar/vekiller,
+  görevlendirme tarihi, verilen süre ve **erken teslim** açık; diğerleri kapalı.
+- Erken teslim = son teslim − rapor tarihi. Satır “Erken teslim (rapor tarihine
+  göre)” etiketiyle yazılır; tarih yoksa satır yok, değer uydurulmaz.
+- Yardım paragraflarındaki 72 karakter sınırı kaldırıldı.
 
 ## Yardım sayfası: içindekiler + arama + çizimler (v2.720)
 

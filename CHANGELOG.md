@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.720.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.721.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.721 — Rapor kapak/künye varsayılanları + erken teslim; yardım genişliği
+
+### KULLANICI NE GÖRECEK
+- **Kapak varsayılanı:** Yalnız **Rapor başlığı, İlgi, Görevlendirme Tarihi,
+  İnceleme Tarihi, Rapor Tarihi, Rapor No, Bilirkişi Adı ve Sicil** açık; diğer
+  alanlar kapalı. İstediğiniz an Bölüm ayarlarından açılır.
+- **Künye varsayılanı:** **Mahkeme/Merci, Dosya No, Dava Konusu, Dava Tarihi,
+  Davacı/Davacı Vekili, Davalı/Davalı Vekili, Görevlendirme Tarihi, Verilen Süre**
+  ve **Erken Teslim** açık; diğerleri kapalı.
+- **Erken teslim:** Son teslim ve rapor tarihi biliniyorsa künyede
+  “Erken teslim (rapor tarihine göre): 10 gün erken / Süresinde / X gün
+  gecikmeli” satırı yazılır. Tarih yoksa satır yazılmaz; değer uydurulmaz.
+- **Yardım genişliği:** Paragraflardaki 72 karakter sınırı kaldırıldı; metin
+  çizimlerle aynı genişlikte.
+- Veri, ölçüm, onay ve üç çıktı aynı metni üretir.
+
+### TEKNİK
+- `REPORT_SECTION_PARTS.cover/identity` varsayılanları `defaultOff` ile
+  güncellendi; `earlyDelivery` parçası eklendi.
+- `reportIdentityParts` erken teslimi `deliveryInfo` (son teslim − rapor tarihi)
+  ile hesaplar; etiket “rapor tarihine göre”.
+- Yardım `#helpDialog .help-body p { max-width: none; }`.
+- Test: 4481 birim + 612 şema; akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.720 — Yardım sayfası yeniden düzenlendi: içindekiler + arama + çizimler
 

@@ -2173,26 +2173,29 @@ export const REPORT_SECTION_PARTS = {
     { key: 'unanalyzed', label: 'İncelenemeyen kayıtlar', hint: 'Boş veya okunamayan kayıtların tablosu.' }
   ],
   // v2.565 — Kalan bölümler.
+  // v2.721 — Kapak varsayılanı: yalnız başlık, ilgi, görevlendirme/inceleme/
+  // rapor tarihi, rapor no, bilirkişi adı ve sicil açık. Künye bilgileri
+  // (mahkeme, dosya no, taraflar) kapakta tekrarlanmaz; künye bölümündedir.
   cover: [
-    { key: 'court', label: 'Mahkeme / merci adı' },
+    { key: 'court', label: 'Mahkeme / merci adı', defaultOff: true },
     { key: 'heading', label: 'Rapor başlığı' },
-    { key: 'fileNo', label: 'Dosya no' },
+    { key: 'fileNo', label: 'Dosya no', defaultOff: true },
     { key: 'reportNo', label: 'Rapor no' },
-    { key: 'subject', label: 'Konu' },
-    { key: 'date', label: 'Tarih' },
-    { key: 'plaintiff', label: 'Taraf' },
-    { key: 'plaintiffCounsel', label: 'Vekil' },
-    { key: 'defendant', label: 'Karşı taraf' },
-    { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
+    { key: 'subject', label: 'Konu', defaultOff: true },
+    { key: 'date', label: 'Tarih', defaultOff: true },
+    { key: 'plaintiff', label: 'Taraf', defaultOff: true },
+    { key: 'plaintiffCounsel', label: 'Vekil', defaultOff: true },
+    { key: 'defendant', label: 'Karşı taraf', defaultOff: true },
+    { key: 'defendantCounsel', label: 'Karşı taraf vekili', defaultOff: true },
     { key: 'assignment', label: 'İlgi (görevlendirme)' },
     { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
-    { key: 'assignmentDuration', label: 'Verilen süre' },
+    { key: 'assignmentDuration', label: 'Verilen süre', defaultOff: true },
     { key: 'inspectionDate', label: 'İnceleme tarihi' },
     { key: 'reportDate', label: 'Rapor tarihi' },
     { key: 'expertName', label: 'Bilirkişi adı' },
-    { key: 'expertTitle', label: 'Bilirkişi unvanı' },
+    { key: 'expertTitle', label: 'Bilirkişi unvanı', defaultOff: true },
     { key: 'registryNo', label: 'Sicil no' },
-    { key: 'expertField', label: 'Uzmanlık alanı' }
+    { key: 'expertField', label: 'Uzmanlık alanı', defaultOff: true }
   ],
   // v2.641 — İmza bloğundaki her alan tek tek açılıp kapatılabilir ve sırası
   // taşınabilir. Varsayılan: hepsi AÇIK (mevcut görünüm değişmez).
@@ -2207,10 +2210,13 @@ export const REPORT_SECTION_PARTS = {
   ],
   // v2.651 — ÖNERİLEN KÜNYE SIRASI: merci → dosya no → rapor no → konu →
   // tarih → taraflar → görevlendirme/süre → inceleme/rapor tarihi → notlar.
+  // v2.721 — Künye varsayılanı: mahkeme, dosya no, konu, dava tarihi, taraflar,
+  // görevlendirme tarihi, verilen süre ve erken teslim açık; rapor no, rapor/
+  // inceleme tarihi ve bilirkişi alanları kapakta olduğu için künyede kapalı.
   identity: [
     { key: 'merci', label: 'Mahkeme / merci' },
     { key: 'fileNo', label: 'Dosya no' },
-    { key: 'reportNo', label: 'Rapor no' },
+    { key: 'reportNo', label: 'Rapor no', defaultOff: true },
     { key: 'subject', label: 'Konu' },
     { key: 'date', label: 'Tarih' },
     { key: 'plaintiff', label: 'Taraf' },
@@ -2219,13 +2225,14 @@ export const REPORT_SECTION_PARTS = {
     { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
     { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
     { key: 'assignmentDuration', label: 'Verilen süre' },
-    { key: 'inspectionDate', label: 'İnceleme tarihi' },
-    { key: 'reportDate', label: 'Rapor tarihi' },
-    { key: 'expertName', label: 'Bilirkişi adı' },
-    { key: 'expertTitle', label: 'Unvan' },
-    { key: 'registryNo', label: 'Sicil no' },
-    { key: 'expertField', label: 'Uzmanlık alanı' },
-    { key: 'notes', label: 'Uyarı ve notlar' }
+    { key: 'earlyDelivery', label: 'Erken teslim (rapor tarihine göre)' },
+    { key: 'inspectionDate', label: 'İnceleme tarihi', defaultOff: true },
+    { key: 'reportDate', label: 'Rapor tarihi', defaultOff: true },
+    { key: 'expertName', label: 'Bilirkişi adı', defaultOff: true },
+    { key: 'expertTitle', label: 'Unvan', defaultOff: true },
+    { key: 'registryNo', label: 'Sicil no', defaultOff: true },
+    { key: 'expertField', label: 'Uzmanlık alanı', defaultOff: true },
+    { key: 'notes', label: 'Uyarı ve notlar', defaultOff: true }
   ],
   // v2.649 — Yöntem üç alt parça: her biri ayrı aç/kapat ve sıralanabilir.
   method: [

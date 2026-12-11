@@ -217,6 +217,20 @@ async function docxText(c) {
 }
 
 // --- Test verisi -----------------------------------------------------------
+const FRONT_PARTS_ALL_ON = {
+  cover: {
+    court: true, heading: true, fileNo: true, reportNo: true, subject: true, date: true,
+    plaintiff: true, plaintiffCounsel: true, defendant: true, defendantCounsel: true,
+    assignment: true, assignmentDate: true, assignmentDuration: true, inspectionDate: true,
+    reportDate: true, expertName: true, expertTitle: true, registryNo: true, expertField: true
+  },
+  identity: {
+    merci: true, fileNo: true, reportNo: true, subject: true, date: true, plaintiff: true,
+    plaintiffCounsel: true, defendant: true, defendantCounsel: true, assignmentDate: true,
+    assignmentDuration: true, earlyDelivery: true, inspectionDate: true, reportDate: true,
+    expertName: true, expertTitle: true, registryNo: true, expertField: true, notes: true
+  }
+};
 function baseCase(overrides = {}) {
   return {
     id: 'c1', name: 'test', reportType: 'hukuk',
@@ -226,6 +240,9 @@ function baseCase(overrides = {}) {
     defendantCounsel: '', subject: 'Depozito uyuşmazlığı', caseDate: '2025-12-01',
     inspectionDate: '2026-01-05', expertName: 'Örnek Bilirkişi', registryNo: 'R-1',
     expertField: '56.12', reportDate: '2026-02-10', assignmentScope: 'Kapsam',
+    // İçerik testleri varsayılan kapak/künye seçimine bağlı kalmasın: fixture
+    // tüm ön alanları AÇIK tutar. Varsayılanlar ayrı testte sınanır.
+    report: { parts: { cover: { ...FRONT_PARTS_ALL_ON.cover }, identity: { ...FRONT_PARTS_ALL_ON.identity } } },
     questions: [], methodText: '', limitationsText: '', conclusionText: '',
     materials: [], synthetic: false, ...overrides,
   };
@@ -2777,7 +2794,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('kapak varsayılan KAPALI (U)', !U0.includes('İLGİ:'), '');
   check('kapak varsayılan KAPALI (D)', !D0.includes('İLGİ:'), '');
 
-  const on = S.normalizeCase({ ...baseCase(), report: { sections: { cover: true } } });
+  const b = baseCase();
+  const on = S.normalizeCase({ ...b, report: { ...b.report, sections: { ...b.report.sections, cover: true } } });
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   checkShared('kapak ilgi satırı', 'İLGİ: 01.01.2026 tarihli görevlendirme yazısı', H, U, D);
   checkShared('kapak merci (büyük harf)', 'ANTALYA 4. ASLİYE HUKUK MAHKEMESİ', H, U, D);
@@ -4225,6 +4243,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const c = S.normalizeCase({
     ...baseCase(),
     report: {
+      parts: baseCase().report.parts,
       sections: { cover: true, identity: true },
       coverAlign: { heading: 'right', body: 'left' },
       identityAlign: { heading: 'center', body: 'right' }

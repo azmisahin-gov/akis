@@ -51,6 +51,9 @@
   `aria-label` ve canlı “N bölüm” bildirimi taşır. Çizimler `role="img"` ve
   `<title>` ile adlandırılır; figcaption metni de vardır. Dar ekranda içindekiler
   gizlenir, arama kalır.
+- **Erken teslim (v2.721):** Değer yalnız son teslim ve rapor tarihi varsa
+  hesaplanır; etiket “(rapor tarihine göre)” der. Tarih yoksa satır yazılmaz;
+  uydurma gün sayısı üretilmez.
 
 ## 3. Bilinçli sınırlar
 

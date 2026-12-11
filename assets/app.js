@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.720';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.720';
-import { openInUdfEditor } from './udf-editor.js?v=2.720';
-import { HELP_HTML } from './help-content.js?v=2.720';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.720';
-import { COMMANDS, commandById } from './commands.js?v=2.720';
-import { createStorage } from './storage/index.js?v=2.720';
-import { createPlatform } from './platform/index.js?v=2.720';
-import { iconSvg } from './icons.js?v=2.720';
+} from './schema.js?v=2.721';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.721';
+import { openInUdfEditor } from './udf-editor.js?v=2.721';
+import { HELP_HTML } from './help-content.js?v=2.721';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.721';
+import { COMMANDS, commandById } from './commands.js?v=2.721';
+import { createStorage } from './storage/index.js?v=2.721';
+import { createPlatform } from './platform/index.js?v=2.721';
+import { iconSvg } from './icons.js?v=2.721';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.720';
+const APP_VERSION = '2.721';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3735,6 +3735,18 @@ function reportIdentityParts(c) {
   add('assignmentDate', 'Görevlendirme tarihi', c && c.assignmentDate ? niceDate(c.assignmentDate) : '');
   const aDur = String((c && c.assignmentDurationDays) || '').trim();
   add('assignmentDuration', 'Verilen süre', aDur ? `${aDur} gün` : '');
+  // v2.721 — ERKEN TESLİM: yalnız son teslim ve rapor tarihi BİLİNİYORSA
+  // hesaplanır. Rapor tarihi, teslim tarihi yerine kullanılır; etiket bunu
+  // açıkça söyler. Değer uydurulmaz, tarih yoksa satır yazılmaz.
+  const dinfo = deliveryInfo(c);
+  if (dinfo.dueDate && dinfo.reportDate && dinfo.reportLeft != null) {
+    const n = dinfo.reportLeft;
+    add(
+      'earlyDelivery',
+      'Erken teslim (rapor tarihine göre)',
+      n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`
+    );
+  }
   add(
     'reportDate',
     'Rapor tarihi',
@@ -38713,6 +38725,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.721': {
+    title: 'Rapor kapak/künye varsayılanları + erken teslim',
+    body:
+      'Kapakta artık yalnız rapor başlığı, ilgi, görevlendirme/inceleme/rapor tarihi, rapor no, bilirkişi adı ve sicil açık; mahkeme, dosya no ve taraflar künyede. Künyede mahkeme/merci, dosya no, konu, dava tarihi, taraflar/vekiller, görevlendirme tarihi, verilen süre ve “Erken teslim (rapor tarihine göre)” açık. Erken teslim, son teslim tarihi ile rapor tarihi arasındaki gün farkıdır; tarih yoksa satır yazılmaz, değer uydurulmaz. Yardım sayfasında paragraf genişliği artık tam (72 karakter sınırı kaldırıldı).'
+  },
   '2.720': {
     title: 'Yardım sayfası: içindekiler, arama, çizimler',
     body:

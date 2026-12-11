@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.720** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4473 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.720` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.720** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.720 yayınlandı:** yardım sayfası içindekiler + arama + üç çizim; v2.719 Sorular Dosya → 10. **Sıradaki:** gerçek cihaz (iPhone/Android PWA, VoiceOver/TalkBack) ve tam 30 dk ASR doğrulaması; kullanıcı denedi, sonuç bekleniyor. |
+| Sürüm | **v2.721** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4481 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main` (v2.721 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.720** (v2.721 henüz yayınlanmadı) |
+| Açık konu | **v2.721 rapor kapak/künye varsayılanları + erken teslim:** kapakta 8 alan, künyede mahkeme/dosya/konu/dava tarihi/taraflar/görevlendirme/süre/erken teslim açık. Yardım paragraf genişliği tam. **Sıradaki: v2.721 push/Pages; gerçek cihaz ve tam 30 dk ASR doğrulaması.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.720.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.721.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

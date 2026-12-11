@@ -11070,7 +11070,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
   const S = __schemaMod;
   for (const [k, n] of [
     ['cover', 19],
-    ['identity', 18],
+    ['identity', 19],
     ['questions', 1],
     ['answers', 2],
     ['limits', 5],
@@ -11812,21 +11812,55 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     subject: 'Konu', caseDate: '2026-01-05', expertName: 'A. Bilirkişi', expertTitle: 'Bilirkişi',
     registryNo: '123', expertField: '56.12',
     parties: { plaintiff: 'Davacı', defendant: 'Davalı' },
-    assignmentDate: '2026-01-02', reportDate: '2026-02-01'
+    assignmentDate: '2026-01-02', dueDate: '2026-02-01', reportDate: '2026-02-01'
   });
   const def = T.coverOrderedParts(c).map((p) => p.key);
-  eq('varsayılan kapak sırası merci ile başlar', def[0], 'court');
-  eq('varsayılan kapak başlığı ikinci', def[1], 'heading');
-  eq('varsayılan kapakta dosya no var', def.includes('fileNo'), true);
+  // v2.721 — Yeni kapak varsayılanı: başlık, ilgi, tarihler, rapor no,
+  // bilirkişi adı/sicil açık; mahkeme/dosya no/taraflar kapakta kapalı.
+  eq('varsayılan kapak başlıkla başlar', def[0], 'heading');
+  eq('varsayılan kapakta rapor no var', def.includes('reportNo'), true);
+  eq('varsayılan kapakta bilirkişi adı/sicil var', def.includes('expertName') && def.includes('registryNo'), true);
+  eq('varsayılan kapakta mahkeme/dosya no yok', !def.includes('court') && !def.includes('fileNo'), true);
+  eq('varsayılan kapakta taraf yok', !def.includes('plaintiff'), true);
+  // Künye varsayılanı: merci/dosya no/taraflar açık; rapor no ve bilirkişi
+  // alanları kapakta olduğu için künyede kapalı; erken teslim açık.
+  eq('künye varsayılan merci açık', T.reportPartOn(c, 'identity', 'merci'), true);
+  eq('künye varsayılan rapor no kapalı', T.reportPartOn(c, 'identity', 'reportNo'), false);
+  eq('künye varsayılan erken teslim açık', T.reportPartOn(c, 'identity', 'earlyDelivery'), true);
+  eq('künye varsayılan bilirkişi kapalı', T.reportPartOn(c, 'identity', 'expertName'), false);
+  // Erken teslim: son teslim 2026-02-01, rapor 2026-01-22 → 10 gün erken.
+  const early = T.reportIdentityParts({
+    ...c,
+    reportDate: '2026-01-22',
+    report: { ...c.report, date: '2026-01-22' }
+  }).find((p) => p.key === 'earlyDelivery');
+  eq('erken teslim hesaplanır', early && early.value, '10 gün erken');
+  const noDate = T.reportIdentityParts({
+    ...c,
+    reportDate: '',
+    report: { ...c.report, date: '' }
+  }).find((p) => p.key === 'earlyDelivery');
+  eq('tarih yoksa erken teslim satırı yok', noDate, undefined);
 
   const rev = [
     'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',
     'assignmentDuration', 'assignmentDate', 'assignment', 'defendantCounsel', 'defendant',
     'plaintiffCounsel', 'plaintiff', 'date', 'subject', 'reportNo', 'fileNo', 'heading', 'court'
   ];
+  const allCoverOn = {
+    court: true, heading: true, fileNo: true, reportNo: true, subject: true, date: true,
+    plaintiff: true, plaintiffCounsel: true, defendant: true, defendantCounsel: true,
+    assignment: true, assignmentDate: true, assignmentDuration: true, inspectionDate: true,
+    reportDate: true, expertName: true, expertTitle: true, registryNo: true, expertField: true
+  };
   const c2 = T.normalizeCaseForTest({
     ...c,
-    report: { ...c.report, sections: { ...(c.report.sections || {}), cover: true }, partOrder: { ...(c.report.partOrder || {}), cover: rev } }
+    report: {
+      ...c.report,
+      parts: { cover: allCoverOn },
+      sections: { ...(c.report.sections || {}), cover: true },
+      partOrder: { ...(c.report.partOrder || {}), cover: rev }
+    }
   });
   const parts = T.coverOrderedParts(c2);
   eq('kapak sırası panelden gelir', parts[0].key, 'expertField');
