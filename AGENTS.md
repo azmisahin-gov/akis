@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.712** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.712** (yayın sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.712** (doğrulandı: 2026-12-11) |
 | Açık konu | **v2.712 seçili/çalınan bölüm ayrımı (mavi seçim, altın çalınan + renk anahtarı) ve kapsam boşluğunu komşuya ekleme (Öncekine/Sonrakine; metin/onay/ölçüm değişmez, otomatik bölünmez). Arayüzde “bölüm” terimi.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
