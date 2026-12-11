@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.717** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.717 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.716** (v2.717 henüz yayınlanmadı) |
-| Açık konu | **v2.717 üst üste konuşma:** fazladan düğmeler kaldırıldı; ana dalgada sınır sürükleme; “⋮ → Çoğalt (üst üste)”. **Sıradaki: v2.717 push/Pages; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular → Dosya”, “Yöntem”, üst düğmeler bilgi mimarisi (onaylandı).** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715`, `v2/2.716`, `v2/2.717` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.717** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.717 yayınlandı:** üst üste konuşmada fazladan düğmeler kaldırıldı; ana dalgada sınır sürükleme; “⋮ → Çoğalt (üst üste)”. **Sıradaki (onaylandı):** yardım içeriğinin tam yeniden düzenlenmesi (içindekiler + arama + çizimler) ve “Sorular → Dosya”, “Yöntem”, üst düğmeler bilgi mimarisi. **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
