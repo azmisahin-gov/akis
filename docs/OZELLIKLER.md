@@ -1,10 +1,18 @@
-# Özellikler (v2.712 — mevcut durum)
+# Özellikler (v2.713 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı renkleri ve görünür kapsam (v2.713)
+
+- Bölüm rozeti “S1 · Kiracı” + konuşmacı şeridiyle aynı renk noktası; lejant
+  renkleri aynı.
+- Kapsam düğmesi araç çubuğunda görünür; boşluk listesi ve ekleme araçları.
+- Otomatik geçişte seçili+çalınan satır mavi çerçeve + altın zemin.
+- Rapor boşluğu “bölümlenmemiş aralık” olarak yazar; sessizlik demek değildir.
 
 ## Seçili/çalınan bölüm ve kapsam boşluğu (v2.712)
 

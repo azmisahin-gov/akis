@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.713 ek:** Konuşmacı renkleri (rozet + lejant), görünür Kapsam, otomatik geçişte mavi+altın; rapor boşluğu “bölümlenmemiş aralık”.
+>
 > **v2.712 ek:** Seçili bölüm mavi çerçeve, çalınan bölüm altın sol çizgi (renk anahtarı); kapsam boşluğu Öncekine/Sonrakine ekle; metin/onay/ölçüm değişmez; arayüzde “bölüm”.
 >
 > **v2.711 ek:** Konuşmacı değişikliği anında; satıra tıkla → bölüm başına; numaralı bölüm şeridi; HIZ seçicisi; Boşluk her yerde oynat/durdur; üst üste konuşma O + Sınır.

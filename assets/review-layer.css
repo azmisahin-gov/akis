@@ -1840,3 +1840,40 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
 @media (max-width: 640px) {
   #view-audio .seg-legend { display: none; }
 }
+
+/* v2.713 — Konuşmacı rengi satırda ve lejantta aynı; etiket kod + ad. */
+#view-audio .badge.spk {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+#view-audio .spk-dot,
+#view-audio .spk-legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .16);
+}
+#view-audio .spk-legend-dot { margin-right: 4px; }
+#view-audio .spk-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+/* Otomatik geçiş açıkken seçili satır çalınıyorsa: mavi çerçeve + altın bar. */
+#view-audio .seg-item.is-live.is-active {
+  background: var(--gold-soft);
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+/* Kapsam düğmesi görünür araç çubuğunda; ilerleme biraz daralır. */
+#view-audio .transcript-toolbar .tb-progress { min-width: 120px; }
+/* Eski altın sol kenar seçim çerçevesini eziyordu; seçim MAVİ kalır.
+   Otomatik geçişte seçili satır canlıysa altın zemin + mavi çerçeve. */
+#view-audio .seg-item.is-active { border-left-color: var(--accent) !important; }
+body.auto-follow #view-audio .seg-item.is-active:not(.is-live) {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+body.auto-follow #view-audio .seg-item.is-live.is-active {
+  background: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold);
+}

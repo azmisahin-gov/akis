@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.712';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.712';
-import { openInUdfEditor } from './udf-editor.js?v=2.712';
-import { HELP_HTML } from './help-content.js?v=2.712';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.712';
-import { COMMANDS, commandById } from './commands.js?v=2.712';
-import { createStorage } from './storage/index.js?v=2.712';
-import { createPlatform } from './platform/index.js?v=2.712';
-import { iconSvg } from './icons.js?v=2.712';
+} from './schema.js?v=2.713';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.713';
+import { openInUdfEditor } from './udf-editor.js?v=2.713';
+import { HELP_HTML } from './help-content.js?v=2.713';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.713';
+import { COMMANDS, commandById } from './commands.js?v=2.713';
+import { createStorage } from './storage/index.js?v=2.713';
+import { createPlatform } from './platform/index.js?v=2.713';
+import { iconSvg } from './icons.js?v=2.713';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.712';
+const APP_VERSION = '2.713';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9967,7 +9967,7 @@ function speakerLegendHtml(m) {
   return (
     `<b>Bu kaydın konuşmacıları:</b> ` +
     items
-      .map((x) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git">${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
+      .map((x, i) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git"><i class="spk-legend-dot" style="background:${SPEAKER_TIMELINE_COLORS[i % SPEAKER_TIMELINE_COLORS.length]}"></i>${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
       .join('')
   );
 }
@@ -12484,9 +12484,15 @@ function segItemHtml(m, s, i, prev, issue) {
   const rev = segReview(s);
   const halluc = isHallucination(s.text);
   const spkRec = s.speaker ? speakerByName(m, s.speaker) : null;
+  const spkList = speakerIndexList(m);
+  const spkIdx = s.speakerId
+    ? spkList.findIndex((x) => x.id === s.speakerId)
+    : spkList.findIndex((x) => x.name === s.speaker);
+  const spkColor = spkIdx >= 0 ? SPEAKER_TIMELINE_COLORS[spkIdx % SPEAKER_TIMELINE_COLORS.length] : 'var(--ink-3)';
+  const spkLabel = spkRec?.code ? `${spkRec.code} · ${s.speaker}` : s.speaker;
   const spk =
     s.speaker && s.speaker !== 'Belirtilmedi'
-      ? `<span class="badge spk" title="Konuşmacı: ${esc(spkRec?.code ? spkRec.code + ' · ' : '')}${esc(s.speaker)} — bu kayda özgü kod">${esc(spkRec?.code ? spkRec.code : s.speaker)}</span>`
+      ? `<span class="badge spk" title="Konuşmacı: ${esc(spkRec?.code ? spkRec.code + ' · ' : '')}${esc(s.speaker)} — bu kayda özgü kod; renk konuşmacı şeridiyle aynıdır"><i class="spk-dot" style="background:${spkColor}"></i>${esc(spkLabel)}</span>`
       : '';
   // KISA etiket + İPUCU (v2.106). Liste sade kalmalı: uzun açıklama rozetin
   // içine değil `title` ipucuna yazılır. `machine` = otomatik çözümlendi,
@@ -14030,12 +14036,13 @@ function renderSegments(m, card) {
       <div class="tb-filters">${chips}</div>
       <div class="tb-spacer"></div>
       <div class="tb-progress" title="${reviewed}/${segs.length} denetlendi"><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
+      ${coverageButtonHtml(m)}
       <details class="tb-tools" title="Hız, klavye modu ve ek araçlar">
         <summary aria-label="Ek araçlar: hız, klavye modu, paragraf, terimler, kapsam" title="Ek araçlar">⋯</summary>
         <div class="tb-tools-body">
           <div class="group"><span>Hız</span>${PLAYBACK_SPEEDS.map((sp) => `<button class="seg-tool speed-tool ${(m.playbackRate || 1) === sp ? 'on' : ''}" data-seg-speed="${sp}">${sp}×</button>`).join('')}</div>
           <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
-          <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button>${coverageButtonHtml(m)}</div>
+          <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
         </div>
       </details>
       ${quickBulkBtn(counts, isSecondEyesEditor())}
@@ -26792,7 +26799,7 @@ function limitsMeasuredLines(c) {
   }
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
   if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
-  if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var.`);
+  if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var (bölümlenmemiş aralık; konuşma yok anlamına gelmez).`);
   if (f.long) lines.push(`${f.long} bölüm 45 saniyeden uzun; bölünmesi önerilir.`);
   // ZAMAN BULGULARI AYRI AYRI yazılır (v2.661):
   //  • farklı konuşmacıların bilinçli üst üste konuşması → sınır hatası DEĞİL
@@ -38412,6 +38419,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.713': {
+    title: 'Konuşmacı renkleri, görünür Kapsam, seçili+çalınan',
+    body:
+      'Bölüm satırlarında konuşmacı artık yalnız kod değil “S1 · Kiracı” olarak yazıyor; yanındaki renk noktası konuşmacı şeridindeki renkle aynı. Konuşmacı lejantına da aynı renk noktaları geldi. “Kapsam” düğmesi artık gizli “⋯” menüsünde değil, deşifre araç çubuğunda görünür (“Kapsam %95 · 1 boşluk”). Otomatik bölüm geçişi açıkken seçili satır çalınıyorsa mavi çerçeve + altın zemin/çubuk birlikte görünür; seçim mavi, çalınan altın kalır. Raporda boşluk artık “bölümlenmemiş aralık” olarak yazılır ve “konuşma yok anlamına gelmez” notu taşır; böylece doğal duraklama ile eksik bölümleme karıştırılmaz. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.712': {
     title: 'Seçili ve çalınan bölüm ayrı; kapsam boşluğunu kapat',
     body:

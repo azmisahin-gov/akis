@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.712.**
+yazılır. **Güncel sürüm: v2.713.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.713 Konuşmacı renkleri + görünür Kapsam** (2026-12-11):
+> Satır rozeti “S1 · Kiracı” + şeritle aynı renk noktası; lejant renkleri. Kapsam düğmesi araç çubuğunda görünür. Otomatik geçişte seçili+çalınan satır mavi çerçeve + altın zemin. Rapor boşluğu “bölümlenmemiş aralık (konuşma yok anlamına gelmez)”. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.712 Seçili/çalınan bölüm + kapsam boşluğu** (2026-12-11):
 > Mavi çerçeve seçili bölüm; altın sol çizgi çalınan bölüm (renk anahtarı). Kapsam panelinde boşluk için Dinle/Git/Bölüm ekle + Öncekine/Sonrakine ekle; metin/onay/ölçüm değişmez, otomatik bölünmez. Arayüzde “bölüm” terimi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

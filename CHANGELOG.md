@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.712.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.713.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.713 — Konuşmacı renkleri, görünür Kapsam, seçili+çalınan
+
+### KULLANICI NE GÖRECEK
+- **Konuşmacı satırda okunur:** rozet artık “S1 · Kiracı”; yanındaki renk
+  noktası konuşmacı şeridindeki renkle aynı. Lejantta da aynı renk noktaları var.
+- **Kapsam bulunur:** “Kapsam %95 · 1 boşluk” düğmesi gizli “⋯” menüsünden çıktı,
+  deşifre araç çubuğunda görünür. Boşluk listesi, Dinle/Git/Bölüm ekle ve
+  Öncekine/Sonrakine ekle buradadır.
+- **Seçili + çalınan:** otomatik geçiş açıkken seçili satır çalınıyorsa mavi
+  çerçeve + altın zemin/çubuk birlikte görünür. Seçim mavi, çalınan altın kalır.
+- **Raporda boşluk dili:** “Sesin %X’i bölümlendi; N yerde bölümlenmemiş aralık
+  var (konuşma yok anlamına gelmez).” Doğal duraklama ile eksik bölümleme
+  karıştırılmaz.
+- Veri, ölçüm, onay ve üç çıktı değişmedi.
+
+### TEKNİK
+- `segItemHtml`: konuşmacı rengi `SPEAKER_TIMELINE_COLORS` sırasından; rozet
+  `kod · ad` + `.spk-dot`. `speakerLegendHtml` aynı renk noktalarını taşır.
+- `coverageButtonHtml` `.tb-more` içinden çıkarıldı; araç çubuğunda görünür.
+- `.seg-item.is-live.is-active` altın zemin + mavi çerçeve; eski altın
+  `border-left` !important eklendi; `body.auto-follow` seçim görünümü düzeltildi.
+- Rapor kapsam satırı “bölümlenmemiş aralık” + “konuşma yok anlamına gelmez”.
+- Test: 4468 birim + 612 şema; akış 246/246; UI 0; CSS 0. Chromium’da rozet
+  “S1 · Kiracı” + renk noktası, lejant renkleri, görünür Kapsam düğmesi ve
+  otomatik geçişte mavi+altın satır doğrulandı.
 
 ## v2.712 — Seçili ve çalınan bölüm ayrı; kapsam boşluğunu kapat
 
