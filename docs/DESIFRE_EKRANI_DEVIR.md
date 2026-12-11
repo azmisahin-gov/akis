@@ -27,7 +27,7 @@ sadeleşti.
 | | |
 |---|---|
 | Sürüm | **v2.707** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.707** (yayın sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.707** (doğrulandı: 2026-12-10) |
 | Commit | `0f5b758`+ (v2.699, `main`) |
 | Güvenlik kopyası | `v2/2.707` |
 | Test | `bash tools/test.sh` → **4468 birim + 612 şema** |

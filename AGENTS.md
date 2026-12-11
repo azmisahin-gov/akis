@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.707** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.707** (yayın sonrası doğrulanır) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.707** (doğrulandı: 2026-12-10) |
 | Açık konu | **v2.707 İnceleme çalışma masası düzeltmeleri (v2.706 regresyonları giderildi): sağ paneldeki sahte `.audio-card` kaldırıldı; oynatıcı tek satır + yuvarlak 48 px oynat; dalga + saniye cetveli + konuşmacı şeridi aynı zaman ekseninde; bölüm metni sol kenarı sabit; sağ panelde durum değişince alanlar zıplamaz; 30–60 dk sıkıştırılmış kayıtta dalga çizilir ve çözümleme belleği düşük; video monitörü taşınır/boyutlanır; sol liste tek kaydırma; araç çubuğu tek satır + “⋯”.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
