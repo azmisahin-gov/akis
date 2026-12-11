@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.721** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4481 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.721 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.720** (v2.721 henüz yayınlanmadı) |
-| Açık konu | **v2.721 rapor kapak/künye varsayılanları + erken teslim:** kapakta 8 alan, künyede mahkeme/dosya/konu/dava tarihi/taraflar/görevlendirme/süre/erken teslim açık. Yardım paragraf genişliği tam. **Sıradaki: v2.721 push/Pages; gerçek cihaz ve tam 30 dk ASR doğrulaması.** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.721` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.721** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.721 yayınlandı:** kapak/künye varsayılanları (kapakta 8 alan; künyede mahkeme/dosya/konu/dava tarihi/taraflar/görevlendirme/süre/erken teslim); erken teslim “rapor tarihine göre”; yardım paragraf genişliği tam. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması; istenirse ayrı “teslim tarihi” alanı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
