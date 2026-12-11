@@ -47,6 +47,10 @@
 - **Sorular Dosya'da (v2.719):** Soru formu Dosya formunun 10. bölümündedir;
   `#/dosya/sorular` ile doğrudan açılır. İnceleme'de sekme olmadığı için klavye
   sırası kısalır; mobilde “Odak” düğmesi başlık eylemlerindedir.
+- **Yardım gezinmesi (v2.720):** İçindekiler `nav` + bağlantılardır; arama
+  `aria-label` ve canlı “N bölüm” bildirimi taşır. Çizimler `role="img"` ve
+  `<title>` ile adlandırılır; figcaption metni de vardır. Dar ekranda içindekiler
+  gizlenir, arama kalır.
 
 ## 3. Bilinçli sınırlar
 

@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.719';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.719';
-import { openInUdfEditor } from './udf-editor.js?v=2.719';
-import { HELP_HTML } from './help-content.js?v=2.719';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.719';
-import { COMMANDS, commandById } from './commands.js?v=2.719';
-import { createStorage } from './storage/index.js?v=2.719';
-import { createPlatform } from './platform/index.js?v=2.719';
-import { iconSvg } from './icons.js?v=2.719';
+} from './schema.js?v=2.720';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.720';
+import { openInUdfEditor } from './udf-editor.js?v=2.720';
+import { HELP_HTML } from './help-content.js?v=2.720';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.720';
+import { COMMANDS, commandById } from './commands.js?v=2.720';
+import { createStorage } from './storage/index.js?v=2.720';
+import { createPlatform } from './platform/index.js?v=2.720';
+import { iconSvg } from './icons.js?v=2.720';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.719';
+const APP_VERSION = '2.720';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -37717,7 +37717,13 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     }
     if (document.body.classList.contains('focus-mode')) setFocusMode(false);
   });
-  $('#helpBtn').addEventListener('click', () => $('#helpDialog').showModal());
+  $('#helpBtn').addEventListener('click', () => {
+    setupHelpDialog();
+    const dlg = $('#helpDialog');
+    dlg.showModal();
+    const body = dlg.querySelector('.help-body');
+    if (body) body.scrollTop = 0;
+  });
   $('#closeHelp').addEventListener('click', () => $('#helpDialog').close());
   // PARAGRAF GÖRÜNÜMÜ (v2.195): salt okunur; veriyi değiştirmez.
   const paragraphDlg = $('#paragraphDialog');
@@ -38707,6 +38713,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.720': {
+    title: 'Yardım sayfası: içindekiler, arama, çizimler',
+    body:
+      'Yardım penceresi artık iki panelli: solda içindekiler, sağda içerik. Bir başlığa tıklayınca o bölüme gider. Arama kutusu yazdıkça yalnız eşleşen bölümler kalır ve “N bölüm” yazar. Üç çizim eklendi: inceleme üç sütunu, zaman ekseni katmanları, rapor akışı (UDF/DOCX). Pencere genişletildi; dar ekranda içindekiler gizlenir, arama kalır. İçerik metni değişmedi; yalnız “Hızlı bakış” bölümü eklendi.'
+  },
   '2.719': {
     title: 'Sorular Dosya’ya taşındı; İnceleme sadeleşti',
     body:
@@ -40421,10 +40432,87 @@ function maybeShowVersionNotice() {
   return true;
 }
 
+// v2.720 — Yardım penceresi: içindekiler + arama. İçerik `help-content.js`te
+// tek kaynaktır; burada yalnız gezinme kabuğu kurulur (DOM yeniden yazılmaz).
+let helpReady = false;
+function setupHelpDialog() {
+  const dlg = $('#helpDialog');
+  if (!dlg) return;
+  if (!dlg.firstElementChild) dlg.innerHTML = HELP_HTML;
+  if (helpReady) return;
+  const body = dlg.querySelector('.help-body');
+  if (!body) return;
+  const heads = [...body.querySelectorAll('h3')];
+  const toc = document.createElement('nav');
+  toc.className = 'help-toc';
+  toc.setAttribute('aria-label', 'Yardım içindekiler');
+  heads.forEach((h, i) => {
+    const id = `help-sec-${i + 1}`;
+    h.id = id;
+    const a = document.createElement('a');
+    a.href = `#${id}`;
+    a.dataset.helpTarget = id;
+    a.textContent = h.textContent.trim();
+    toc.appendChild(a);
+  });
+  const shell = document.createElement('div');
+  shell.className = 'help-shell';
+  body.parentNode.insertBefore(shell, body);
+  shell.appendChild(toc);
+  shell.appendChild(body);
+  const searchWrap = document.createElement('div');
+  searchWrap.className = 'help-search';
+  searchWrap.innerHTML =
+    '<input type="search" id="helpSearch" placeholder="Yardımda ara… (ör. kapsam, bölme, konuşmacı)" aria-label="Yardımda ara" autocomplete="off">' +
+    '<span id="helpSearchCount" class="help-search-count" aria-live="polite"></span>';
+  shell.parentNode.insertBefore(searchWrap, shell);
+  const search = searchWrap.querySelector('#helpSearch');
+  const count = searchWrap.querySelector('#helpSearchCount');
+  const sections = [];
+  let cur = null;
+  for (const node of [...body.children]) {
+    if (node.tagName === 'H3') {
+      cur = { h: node, nodes: [node] };
+      sections.push(cur);
+    } else if (cur) {
+      cur.nodes.push(node);
+    }
+  }
+  const applySearch = () => {
+    const q = trLowerCase(search.value.trim());
+    let shown = 0;
+    for (const sec of sections) {
+      const text = trLowerCase(sec.nodes.map((n) => n.textContent).join(' '));
+      const show = !q || text.includes(q);
+      for (const n of sec.nodes) n.hidden = !show;
+      const link = toc.querySelector(`a[data-help-target="${sec.h.id}"]`);
+      if (link) link.hidden = !show;
+      if (show) shown++;
+    }
+    count.textContent = q ? `${shown} bölüm` : '';
+  };
+  search.addEventListener('input', applySearch);
+  toc.addEventListener('click', (e) => {
+    const a = e.target.closest ? e.target.closest('a[data-help-target]') : null;
+    if (!a) return;
+    e.preventDefault();
+    const target = body.querySelector(`#${a.dataset.helpTarget}`);
+    if (!target) return;
+    const top = target.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8;
+    body.scrollTop = Math.max(0, top);
+    toc.querySelectorAll('a').forEach((x) => x.classList.toggle('on', x === a));
+  });
+  dlg.addEventListener('close', () => {
+    search.value = '';
+    applySearch();
+  });
+  helpReady = true;
+}
 async function init() {
   // Yardım içeriği ayrı modüldedir (v2.408); pencere boş kabuk olarak gelir.
   const helpDialog = $('#helpDialog');
   if (helpDialog && !helpDialog.firstElementChild) helpDialog.innerHTML = HELP_HTML;
+  setupHelpDialog();
   // Sürüm etiketi: YALNIZ sürüm numarası, okunaklı punto (v2.104).
   // Neden: eski etiket "AKİS • v2.103 • Yerel sürüm" idi ve 7px puntoyla
   // çiziliyordu; bilirkişi okuyamıyordu. Ayrıntı ve geçmiş artık tıklamada.

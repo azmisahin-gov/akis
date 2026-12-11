@@ -417,13 +417,63 @@
 #helpDialog .help-sample-btn b { display: block; font-size: var(--fs-sm); }
 #helpDialog .help-sample-btn small { display: block; color: var(--ink-3); margin-top: 2px; }
 
-/* v2.715 — Yardım penceresi: başlık sabit, gövde tek kaydırılan kap.
-   Önceden içerik .dialog-body'ye sarılmadığı için 50 bölüm taşıyordu. */
-#helpDialog { width: min(820px, calc(100vw - 24px)); max-height: 88vh; }
+/* v2.715/v2.720 — Yardım penceresi: başlık sabit, içindekiler + arama,
+   gövde tek kaydırılan kap. İçerik `.help-body` içinde kalır. */
+#helpDialog { width: min(1080px, calc(100vw - 24px)); max-height: 90vh; }
 #helpDialog[open] { display: flex; flex-direction: column; }
 #helpDialog > .dialog-head { flex: none; }
-#helpDialog .help-body {
+#helpDialog .help-search {
+  flex: none;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+#helpDialog .help-search input {
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 8px;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+}
+#helpDialog .help-search-count {
+  display: block;
+  min-height: 14px;
+  margin-top: 3px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+#helpDialog .help-shell {
   flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+}
+#helpDialog .help-toc {
+  overflow: auto;
+  padding: 10px 8px;
+  border-right: 1px solid var(--line);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  overscroll-behavior: contain;
+}
+#helpDialog .help-toc a {
+  display: block;
+  padding: 6px 8px;
+  border-radius: 6px;
+  color: var(--ink-2);
+  text-decoration: none;
+  font-size: var(--fs-2xs);
+  line-height: 1.35;
+}
+#helpDialog .help-toc a:hover { background: var(--surface-3); color: var(--ink); }
+#helpDialog .help-toc a.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+#helpDialog .help-toc a[hidden] { display: none; }
+#helpDialog .help-body {
   min-height: 0;
   max-height: none;
   overflow: auto;
@@ -437,6 +487,28 @@
 }
 #helpDialog .help-body h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 #helpDialog .help-body p { max-width: 72ch; }
+/* Çizimler: yatay kaydırılabilir; yazı 12 px altına inmez. */
+#helpDialog .help-diagrams { display: grid; gap: 12px; margin: 8px 0 4px; overflow-x: auto; }
+#helpDialog .help-fig { margin: 0; }
+#helpDialog .help-diagram {
+  width: 100%;
+  min-width: 700px;
+  height: auto;
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+#helpDialog .help-diagram .box { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.5; }
+#helpDialog .help-diagram .accent { fill: var(--accent-soft); stroke: var(--accent); }
+#helpDialog .help-diagram .arrow { stroke: var(--accent); stroke-width: 2; fill: none; }
+#helpDialog .help-diagram text { fill: var(--ink); font: 600 16px var(--font-ui); }
+#helpDialog .help-diagram .small { fill: var(--ink-3); font: 500 13px var(--font-ui); }
+#helpDialog .help-fig figcaption { margin-top: 4px; color: var(--ink-3); font-size: var(--fs-2xs); }
+@media (max-width: 760px) {
+  #helpDialog .help-shell { grid-template-columns: 1fr; }
+  #helpDialog .help-toc { display: none; }
+}
 @media (max-width: 640px) {
   #helpDialog { width: calc(100vw - 12px); max-height: 92vh; }
   #helpDialog .help-body { padding: 12px 14px 20px; }

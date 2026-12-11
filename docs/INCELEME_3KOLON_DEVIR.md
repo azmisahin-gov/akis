@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.720 ek:** Yardım sayfası içindekiler + arama + üç çizim; pencere 1080 px; dar ekranda içindekiler gizli.
+>
 > **v2.719 ek:** Sorular Dosya → 10; İnceleme'de Sorular/Yöntem sekmeleri kaldırıldı; üst düğmeler sadeleşti; eski rotalar `#/dosya/sorular`a yönlenir.
 >
 > **v2.718 ek:** “Kontrol %” ve “Kapsam %” ayrıldı; kapsam panelinde boşluk beyanı; rapor dinlenmiş/dinlenmemiş ayrımını yazar.

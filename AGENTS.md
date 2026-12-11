@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.719** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.720** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4473 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.719` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.719** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.719 yayınlandı:** Sorular Dosya → 10; İnceleme'de Sorular/Yöntem sekmeleri kaldırıldı; üst düğmeler sadeleşti; eski rotalar `#/dosya/sorular`a yönlenir. **Sıradaki:** yardım sayfasının tam yeniden düzenlenmesi (içindekiler + arama + çizimler). **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
+| Git | `main` = `origin/main` (v2.720 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.719** (v2.720 henüz yayınlanmadı) |
+| Açık konu | **v2.720 yardım sayfası:** içindekiler + arama + üç çizim; pencere 1080 px; dar ekranda içindekiler gizli. **Sıradaki: v2.720 push/Pages.** **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.719.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.720.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

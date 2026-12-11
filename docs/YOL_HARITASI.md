@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.719.**
+yazılır. **Güncel sürüm: v2.720.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.720 Yardım sayfası: içindekiler + arama + çizimler** (2026-12-11):
+> Yardım iki panelli: solda h3 başlıklarından üretilen içindekiler, sağda içerik; arama eşleşen bölümleri süzer ve “N bölüm” yazar. Üç erişilebilir SVG çizim: inceleme üç sütunu, zaman ekseni katmanları, rapor akışı. Pencere 1080 px; dar ekranda içindekiler gizlenir. Kaydırma mutlak hesaplanır (scrollIntoView yok). Boyut sınırı 70→100 KB, bölüm 50→55. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.719 Bilgi mimarisi: Sorular → Dosya** (2026-12-11):
 > İnceleme'deki “Sorular” sekmesi ve “Yöntem ve değerlendirme” alt sekmesi kaldırıldı. Sorular Dosya → 10 · Cevaplanacak sorular bölümünde; yöntem/sınırlılık/sonuç yalnız Rapor görünümünde. İnceleme tek çalışma alanı; mobilde “Odak”. `#/inceleme/sorular` ve `#/questions` → `#/dosya/sorular`. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.

@@ -3710,7 +3710,7 @@ console.log('\n[2dt] İnceleme araç çubuğu ve yardım penceresi (v2.715)');
   check('yardım gövdesi kaydırılan kapta', /<div class="dialog-body help-body">/.test(help));
   check(
     'yardım penceresi geniş ve kaydırılır',
-    /#helpDialog\s*\{[^}]*width:\s*min\(820px/.test(shell) &&
+    /#helpDialog\s*\{[^}]*width:\s*min\(1080px/.test(shell) &&
       /#helpDialog \.help-body\s*\{[^}]*overflow:\s*auto/.test(shell)
   );
 }
@@ -3753,6 +3753,22 @@ console.log('\n[2dv] Kapsam ve kontrol yüzdeleri ayrı (v2.718)');
   check('boşluk beyanını geri alma var', /data-gap-review-clear=/.test(appJs));
   check('boşluk beyanı imzaya bağlı', /coverageGapSignature/.test(appJs) && /gapReviewState/.test(appJs));
   check('gapReview şemada tanımlı', /gapReview/.test(schema));
+}
+
+console.log('\n[2dw] Yardım sayfası: içindekiler + arama + çizimler (v2.720)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  const shell = read('assets/shell.css');
+  check('içindekiler kabuğu kurulur', /function setupHelpDialog\(/.test(appJs) && /help-toc/.test(appJs));
+  check('içindekiler h3 başlıklarından üretilir', /querySelectorAll\('h3'\)/.test(appJs) && /helpTarget/.test(appJs));
+  check('yardım araması var', /id="helpSearch"/.test(appJs) && /applySearch/.test(appJs));
+  check('bölüm sayısı canlı bildirilir', /helpSearchCount/.test(appJs) && /aria-live="polite"/.test(appJs));
+  check('içindekiler kaydırması mutlak hesaplanır', /body\.scrollTop = Math\.max\(0, top\)/.test(appJs));
+  check('yardımda scrollIntoView kullanılmaz', !/setupHelpDialog[\s\S]{0,4000}scrollIntoView/.test(appJs));
+  check('çizimler erişilebilir SVG', (help.match(/class="help-diagram"[^>]*role="img"/g) || []).length >= 3 && /<title id="hfd1"/.test(help));
+  check('içindekiler ve çizim stilleri var', /#helpDialog \.help-toc\s*\{/.test(shell) && /#helpDialog \.help-diagram\s*\{/.test(shell));
+  check('dar ekranda içindekiler gizlenir', /@media \(max-width: 760px\)[\s\S]{0,200}\.help-toc\s*\{\s*display:\s*none/.test(shell));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);

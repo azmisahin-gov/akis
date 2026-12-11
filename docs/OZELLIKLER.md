@@ -1,10 +1,18 @@
-# Özellikler (v2.719 — mevcut durum)
+# Özellikler (v2.720 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yardım sayfası: içindekiler + arama + çizimler (v2.720)
+
+- Yardım iki panelli: solda h3 başlıklarından üretilen içindekiler, sağda içerik.
+- Arama kutusu eşleşen bölümleri süzer; “N bölüm” sayısı canlı yazılır.
+- Üç erişilebilir SVG çizim: inceleme üç sütunu, zaman ekseni katmanları, rapor akışı.
+- Pencere 1080 px; dar ekranda içindekiler gizlenir, arama kalır. Kaydırma
+  `scrollIntoView` olmadan mutlak hesaplanır.
 
 ## Bilgi mimarisi: Sorular → Dosya (v2.719)
 

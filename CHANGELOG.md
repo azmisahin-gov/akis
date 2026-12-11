@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.719.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.720.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.720 — Yardım sayfası yeniden düzenlendi: içindekiler + arama + çizimler
+
+### KULLANICI NE GÖRECEK
+- Yardım penceresi artık **iki panelli**: solda **içindekiler**, sağda içerik.
+  Bir başlığa tıklayınca o bölüme gider.
+- **Arama** kutusu: yazdıkça yalnız eşleşen bölümler kalır; “N bölüm” sayısı
+  görünür.
+- **Üç çizim:** inceleme üç sütunu, zaman ekseni katmanları, rapor akışı
+  (UDF/DOCX).
+- Pencere genişletildi (1080 px); başlık sabit, gövde kaydırılır. Dar ekranda
+  içindekiler gizlenir, arama kalır.
+- İçerik metni değişmedi; yalnız yeni “Hızlı bakış” bölümü eklendi.
+
+### TEKNİK
+- `setupHelpDialog`: h3 başlıklarından içindekiler, arama, **mutlak kaydırma**
+  (`scrollIntoView` kullanılmaz).
+- `HELP_HTML` içine 3 erişilebilir SVG (`role="img"` + `<title>`).
+- Yardım boyut sınırı 70 KB → 100 KB, bölüm sınırı 50 → 55.
+- Test: 4473 birim + 612 şema; akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.719 — Bilgi mimarisi: Sorular Dosya'ya, Yöntem kaldırıldı, üst sekmeler sadeleşti
 

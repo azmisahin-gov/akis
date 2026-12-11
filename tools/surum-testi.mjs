@@ -366,8 +366,8 @@ for (const [label, rx] of HELP_TOPICS) {
 // Yardım ekranı nöbetçisi (v2.408): tarihçe geri sızmasın, dosya şişmesin.
 check('yardım ekranı "Son değişiklikler" taşımaz', !/Son değişiklikler/.test(helpHtml));
 check('yardım ekranı sürüm etiketi taşımaz', !/\(v2\.\d+\)/.test(helpHtml));
-check('yardım ekranı bölüm sayısı sınırlı (<=50)', (helpHtml.match(/<h3/g) || []).length <= 50, String((helpHtml.match(/<h3/g) || []).length));
-check('yardım ekranı boyutu sınırlı (<=70 KB)', Buffer.byteLength(helpHtml, 'utf8') <= 70000, String(Buffer.byteLength(helpHtml, 'utf8')));
+check('yardım ekranı bölüm sayısı sınırlı (<=55)', (helpHtml.match(/<h3/g) || []).length <= 55, String((helpHtml.match(/<h3/g) || []).length));
+check('yardım ekranı boyutu sınırlı (<=100 KB)', Buffer.byteLength(helpHtml, 'utf8') <= 100000, String(Buffer.byteLength(helpHtml, 'utf8')));
 // v2.714 — Yardım metninde yinelenen uzun cümle olmaz. Metin kısaltılırken
 // bir paragraf iki kez yapıştırılmıştı ("Önerilen sıra…" / "Otomatik geçiş…").
 const helpSentences = helpHtml
