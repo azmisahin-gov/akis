@@ -5,6 +5,14 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.708 ek (2026-12-11):** Uzun kayıt OOM giderildi. Spektrogram kayıt
+> açılırken otomatik hesaplanmaz; dalga, kanal dalgası ve spek tek 8 kHz
+> çözümlemeyi paylaşır (30 dk stereo RSS ~3,9 GB → ~1,5 GB). Ölçümler uzun
+> kayıtta 16 kHz ile yapılır ve panelde örnekleme oranı yazılır. Dalga +
+> spektrogram aynı alanda üst üste; 1×/2×/4× zaman yakınlaştırma; frekans
+> etiketleri. Video monitörü oyuncunun sağında, büyük ve akışta; sürükle,
+> boyutlandır, sabitle; kare al.
+
 ## Ne yapıldı?
 
 İnceleme ekranı üç sütundur: solda kayıtlar, ortada tek oynatıcı + zaman

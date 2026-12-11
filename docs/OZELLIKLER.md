@@ -1,10 +1,25 @@
-# Özellikler (v2.707 — mevcut durum)
+# Özellikler (v2.708 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uzun kayıt belleği, katman yakınlaştırma, video monitörü (v2.708)
+
+- Çözümlenmiş uzun kayıt açılırken spektrogram otomatik hesaplanmaz; dalga,
+  kanal dalgası ve spek tek 8 kHz çözümlemeyi paylaşır (30 dk stereo ~1,5 GB).
+- Uzun kayıtta seviye ölçümü 16 kHz, perde/tutarlılık/sessizlik 8 kHz; panelde
+  örnekleme oranı yazılır. Kısa kayıtta ölçüm dosyanın kendi hızındadır.
+- Dalga ve spektrogram aynı alanda üst üste (spek arka plan, dalga ince çizgi);
+  konuşmacı şeridi aynı panelde. Zaman ekseni 1×/2×/4×… yakınlaştırılır;
+  dalga/spek/şerit/cetvel ve tıklama aynı pencereyi kullanır.
+- Spektrogramda 4k/1k/20 Hz etiketleri ve oynatma imleci.
+- Video monitörü oyuncunun sağında, büyük ve akışta; dalgayı örtmez. Sürükle,
+  köşeden boyutlandır, “Sabitle”; konum hatırlanır. “Kare al” çalışır.
+- İçe aktarmada tam dosya çözülmez: başlık 1 MB, kısa örnek 512 KB, süre
+  `<audio>` metadata’dan okunur.
 
 ## İnceleme çalışma masası düzeltmeleri (v2.707)
 

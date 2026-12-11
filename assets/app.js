@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.707';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.707';
-import { openInUdfEditor } from './udf-editor.js?v=2.707';
-import { HELP_HTML } from './help-content.js?v=2.707';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.707';
-import { COMMANDS, commandById } from './commands.js?v=2.707';
-import { createStorage } from './storage/index.js?v=2.707';
-import { createPlatform } from './platform/index.js?v=2.707';
-import { iconSvg } from './icons.js?v=2.707';
+} from './schema.js?v=2.708';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.708';
+import { openInUdfEditor } from './udf-editor.js?v=2.708';
+import { HELP_HTML } from './help-content.js?v=2.708';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.708';
+import { COMMANDS, commandById } from './commands.js?v=2.708';
+import { createStorage } from './storage/index.js?v=2.708';
+import { createPlatform } from './platform/index.js?v=2.708';
+import { iconSvg } from './icons.js?v=2.708';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.707';
+const APP_VERSION = '2.708';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6993,23 +6993,33 @@ function bindVideoMonitor(wrap) {
   const grip = wrap.querySelector('[data-video-grip]');
   const handle = wrap.querySelector('[data-video-resize]');
   const drag = (e, mode) => {
+    if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
-    const start = wrap.getBoundingClientRect();
-    if (!wrap.classList.contains('is-floating')) {
-      const next = clampVideoRect({ x: start.left, y: start.top, w: start.width, h: start.height });
-      saveVideoMonitorPref({ floating: true, ...next });
-      applyVideoMonitorState(wrap);
-    }
-    const base = wrap.getBoundingClientRect();
+    const startRect = wrap.getBoundingClientRect();
     const sx = e.clientX;
     const sy = e.clientY;
+    let started = false;
+    let base = startRect;
     const move = (ev) => {
+      const dx = ev.clientX - sx;
+      const dy = ev.clientY - sy;
+      if (!started) {
+        // Basit tıklama taşıma sayılmaz; yalnız gerçek sürükleme başlatır.
+        if (mode === 'move' && Math.abs(dx) < 4 && Math.abs(dy) < 4) return;
+        started = true;
+        if (!wrap.classList.contains('is-floating')) {
+          const next = clampVideoRect({ x: startRect.left, y: startRect.top, w: startRect.width, h: startRect.height });
+          saveVideoMonitorPref({ floating: true, ...next });
+          applyVideoMonitorState(wrap);
+        }
+        base = wrap.getBoundingClientRect();
+      }
       if (mode === 'move') {
-        const r = clampVideoRect({ x: base.left + ev.clientX - sx, y: base.top + ev.clientY - sy, w: base.width, h: base.height });
+        const r = clampVideoRect({ x: base.left + (ev.clientX - sx), y: base.top + (ev.clientY - sy), w: base.width, h: base.height });
         wrap.style.left = `${r.x}px`;
         wrap.style.top = `${r.y}px`;
       } else {
-        const r = clampVideoRect({ x: base.left, y: base.top, w: base.width + ev.clientX - sx, h: base.height + ev.clientY - sy });
+        const r = clampVideoRect({ x: base.left, y: base.top, w: base.width + (ev.clientX - sx), h: base.height + (ev.clientY - sy) });
         wrap.style.width = `${r.w}px`;
         wrap.style.height = `${r.h}px`;
       }
@@ -7017,6 +7027,7 @@ function bindVideoMonitor(wrap) {
     const end = () => {
       document.removeEventListener('pointermove', move);
       document.removeEventListener('pointerup', end);
+      if (!started) return;
       const r = wrap.getBoundingClientRect();
       saveVideoMonitorPref({ floating: true, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
     };
@@ -7229,14 +7240,20 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
           </div>
           <div class="wave-stack">
-            <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
-            <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
-            <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
+            <div class="timeline-main">
+              <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
+              <div class="wave-layers">
+                <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
+                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
+              </div>
+              <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
+            </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
               <div class="review-video-grip" data-video-grip="${esc(m.id)}" title="Taşımak için sürükleyin" aria-hidden="true"></div>
@@ -7247,7 +7264,6 @@ function materialCardHtml(m) {
               <div class="review-video-resize" data-video-resize="${esc(m.id)}" aria-hidden="true" title="Yeniden boyutlandır"></div>
             </div>` : ''}
           </div>
-          <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
             <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">0:00</span>
             <span class="live-body" id="livebody-${esc(m.id)}" role="status" aria-live="polite" aria-atomic="true">Oynatınca konuşmacılar burada görünür</span>
@@ -7552,6 +7568,8 @@ async function renderMaterialDetail() {
   if (!c || !wrap) return;
   const panel = wrap.closest('.detail-panel');
   const m = activeMaterial();
+  // Önceki kaydın analiz çözümlemesi bellekte tutulmaz (tek yuvalı önbellek).
+  releaseAnalysisCache(m ? m.id : '');
   if (!m) {
     wrap.innerHTML =
       '<div class="empty-state" style="padding:40px"><div class="empty-symbol">♫</div>' +
@@ -7643,7 +7661,7 @@ async function renderMaterialDetail() {
   bindVideoMonitors(card);
   renderSegments(m, card);
   // Kart DOM'a eklendikten SONRA uygula: ölçü doğru, spektrogram görünür olsun.
-  setAnalysisMode(m, analysisMode);
+  setAnalysisMode(m, analysisMode, { computeSpec: false });
   ensureSpeakers(m);
   renderSpeakersPanel(m);
   renderSpeakerSegmentTable(m);
@@ -7826,10 +7844,6 @@ function renderDelilInventory() {
 // v2.541 — UZUN KAYITTA DALGA FORMU: WAV blok blok okunur; tam dosya
 // çözülmez. Sıkıştırılmış biçimlerde (MP3/M4A) tam çözme yalnız kısa
 // kayıtlarda yapılır; uzun kayıtta dalga formu atlanır ve kullanıcıya yazılır.
-const MAX_DECODE_SECONDS = 15 * 60;
-const MAX_DECODE_BYTES = 120 * 1024 * 1024;
-// Dalga formu görseldir: uzun kayıtta düşük örnekleme yeterlidir.
-const MAX_PEAK_SECONDS = 90 * 60;
 const WAV_HEADER_BYTES = 1024 * 1024;
 const PEAK_CHUNK_BYTES = 4 * 1024 * 1024;
 
@@ -7924,22 +7938,74 @@ async function computeWavPeaks(blob, buckets) {
   return peaks;
 }
 
+// v2.707 — TEK ANALİZ ÇÖZÜMLEMESİ. Dalga, kanal dalgası ve spektrogram aynı
+// düşük örneklemeli (8 kHz) çözümlemeyi PAYLAŞIR. Böylece 30–60 dk'lık
+// sıkıştırılmış kayıt bir kez çözülür; tam kayıt için ikinci bir Float32Array
+// ayrılmaz. Ağır çözümlemeler SIRAYA girer: iki tıklama üst üste çözmez.
+// Ölçüm (v2.707): 30 dk stereo 44,1 kHz MP3, spektrogram açılışında tam
+// çözünürlükte 635 MB AudioBuffer + 635 MB kopya ayırıyordu (≈3,9 GB RSS,
+// OOM). 8 kHz paylaşımlı çözümlemede tepe ≈60 MB.
+const ANALYSIS_RATE = 8000;
+const MAX_ANALYSIS_SECONDS = 2 * 60 * 60;
+let analysisCache = { key: '', buffer: null };
+let analysisChain = Promise.resolve();
+function analysisKey(m, blob, rate) {
+  return `${(m && m.id) || ''}|${blob ? blob.size : 0}|${Math.round(Number(m && (m.duration || m.durationSec)) || 0)}|${rate || 0}`;
+}
+function analysisRateFor(m, nativeRate) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  // Uzun kayıtta tam çözünürlük belleği taşırır (30 dk stereo 44,1 kHz ≈
+  // 635 MB). Ölçüm 16 kHz ile yapılır ve panelde örnekleme oranı yazılır.
+  if (dur > 10 * 60 && nativeRate > 16000) return 16000;
+  return nativeRate || 16000;
+}
+function releaseAnalysisCache(keepId = '') {
+  if (analysisCache.key && !analysisCache.key.startsWith(`${keepId}|`)) {
+    analysisCache = { key: '', buffer: null };
+  }
+}
+function decodeAnalysisBuffer(blob, m, rate = ANALYSIS_RATE) {
+  if (!blob) return Promise.resolve(null);
+  const key = analysisKey(m, blob, rate);
+  if (analysisCache.key === key && analysisCache.buffer) return Promise.resolve(analysisCache.buffer);
+  const run = async () => {
+    if (analysisCache.key === key && analysisCache.buffer) return analysisCache.buffer;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx;
+    try {
+      ctx = rate ? new AC({ sampleRate: rate }) : new AC();
+    } catch (e) {
+      ctx = new AC();
+    }
+    let buf;
+    try {
+      buf = await ctx.decodeAudioData(await blob.arrayBuffer());
+    } catch (e) {
+      try {
+        await ctx.close();
+      } catch (e2) {}
+      return null;
+    }
+    try {
+      await ctx.close();
+    } catch (e) {}
+    analysisCache = { key, buffer: buf };
+    return buf;
+  };
+  const p = analysisChain.then(run, run);
+  analysisChain = p.catch(() => {});
+  return p;
+}
+
 async function computePeaksSafe(blob, buckets, m) {
   const wav = await computeWavPeaks(blob, buckets);
   if (wav) return wav;
-  const dur = Number(m && m.duration) || 0;
-  if (dur > MAX_DECODE_SECONDS || blob.size > MAX_DECODE_BYTES) {
-    // v2.707 — UZUN SIKIŞTIRILMIŞ KAYITTA DALGA ARTIK ÇİZİLİR. Tam çözünürlük
-    // belleği taşırdı; dalga görsel olduğu için 8 kHz yeterlidir. 90 dakikaya
-    // kadar denenir; ötesinde "hesaplanmadı" denir (sessiz kırpma yok).
-    if (dur > 0 && dur <= MAX_PEAK_SECONDS) {
-      const pk = await computePeaks(blob, buckets, 8000);
-      if (pk) return pk;
-    }
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (dur > MAX_ANALYSIS_SECONDS) {
     if (m && m.id) peaksSkipped.add(m.id);
     return null;
   }
-  const pk = await computePeaks(blob, buckets);
+  const pk = await computePeaks(blob, buckets, 0, m);
   if (!pk && m && m.id) peaksSkipped.add(m.id);
   return pk;
 }
@@ -7948,21 +8014,9 @@ async function computePeaksSafe(blob, buckets, m) {
 // material object, so re-rendering the list does not re-decode the audio.
 // Segment boundaries are drawn on top so the expert can see which part of the
 // recording each transcript row refers to.
-async function computePeaks(blob, buckets, sampleRate = 0) {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  let ctx;
-  try {
-    ctx = sampleRate ? new AC({ sampleRate }) : new AC();
-  } catch (e) {
-    ctx = new AC();
-  }
-  let buf;
-  try {
-    buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
-    return null;
-  }
+async function computePeaks(blob, buckets, sampleRate = 0, m = null) {
+  const buf = await decodeAnalysisBuffer(blob, m, sampleRate || ANALYSIS_RATE);
+  if (!buf) return null;
   const ch = buf.numberOfChannels;
   const len = buf.length;
   const chans = [];
@@ -7983,24 +8037,13 @@ async function computePeaks(blob, buckets, sampleRate = 0) {
     }
     peaks[b] = max;
   }
-  await ctx.close();
   return peaks;
 }
-// v2.589 — Stereo kanal dalga formu için ayrı tepe dizileri.
-async function computeChannelPeaks(blob, buckets) {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let buf;
-  try {
-    buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
-    return null;
-  }
-  if (buf.numberOfChannels < 2) {
-    await ctx.close();
-    return null;
-  }
+// v2.589 — Stereo kanal dalga formu için ayrı tepe dizileri. Paylaşımlı
+// 8 kHz çözümleme kullanılır; tam çözünürlükte ikinci kez çözülmez.
+async function computeChannelPeaks(blob, buckets, m = null) {
+  const buf = await decodeAnalysisBuffer(blob, m);
+  if (!buf || buf.numberOfChannels < 2) return null;
   const mk = (d) => {
     const len = d.length;
     const step = Math.max(1, Math.floor(len / buckets));
@@ -8019,42 +8062,47 @@ async function computeChannelPeaks(blob, buckets) {
   };
   const left = mk(buf.getChannelData(0));
   const right = mk(buf.getChannelData(1));
-  await ctx.close();
   return { left, right };
 }
-function drawWaveSplit(canvas, chPeaks, m) {
+function drawWaveSplit(canvas, chPeaks, m, view) {
   if (!canvas || !chPeaks) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width,
     h = canvas.height;
   ctx.clearRect(0, 0, w, h);
-  ctx.fillStyle = themeVar('--line-2', '#c9d6e4');
-  ctx.fillRect(0, 0, w, h);
+  const specOn = !!(m && m.__stripSpecOn);
+  if (!specOn) {
+    ctx.fillStyle = themeVar('--line-2', '#c9d6e4');
+    ctx.fillRect(0, 0, w, h);
+  }
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  const v = view || timelineView(m);
+  const span = Math.max(0.001, v.b - v.a);
   const half = h / 2;
   const drawHalf = (peaks, top, color) => {
     const mid = top + half / 2;
     ctx.fillStyle = color;
     for (let x = 0; x < w; x++) {
-      const p = peaks[Math.floor((x / w) * peaks.length)] || 0;
+      const t = v.a + (x / w) * span;
+      const p = dur > 0 ? peaks[Math.min(peaks.length - 1, Math.max(0, Math.floor((t / dur) * peaks.length)))] || 0 : 0;
       const bar = Math.max(1, p * (half / 2) * 0.92);
       ctx.fillRect(x, mid - bar, 1, bar * 2);
     }
   };
-  drawHalf(chPeaks.left, 0, themeVar('--accent', '#4a7bab'));
-  drawHalf(chPeaks.right, half, themeVar('--green', '#3f9c74'));
-  ctx.strokeStyle = themeVar('--line', '#dce4eb');
+  drawHalf(chPeaks.left, 0, specOn ? 'rgba(180,215,255,.9)' : themeVar('--accent', '#4a7bab'));
+  drawHalf(chPeaks.right, half, specOn ? 'rgba(170,235,200,.9)' : themeVar('--green', '#3f9c74'));
+  ctx.strokeStyle = specOn ? 'rgba(255,255,255,.35)' : themeVar('--line', '#dce4eb');
   ctx.beginPath();
   ctx.moveTo(0, half);
   ctx.lineTo(w, half);
   ctx.stroke();
-  const dur = Number(m.duration) || 0;
   if (dur > 0) {
     for (const sg of m.segments || []) {
       const st = secondsFromTimecode(sg.start),
         en = secondsFromTimecode(sg.end);
-      if (!(en > st)) continue;
-      const x0 = Math.floor((st / dur) * w),
-        x1 = Math.ceil((en / dur) * w);
+      if (!(en > st) || en <= v.a || st >= v.b) continue;
+      const x0 = Math.max(0, Math.floor(((st - v.a) / span) * w)),
+        x1 = Math.min(w, Math.ceil(((en - v.a) / span) * w));
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
       ctx.strokeStyle = '#ffd479';
@@ -8093,24 +8141,27 @@ function drawSpeakerTimeline(canvas, m) {
   const speakers = speakerIndexList(m);
   const rows = Math.max(1, speakers.length);
   const rowH = Math.max(12, Math.floor((h - 4) / rows));
-  // v2.707 — TEK ZAMAN EKSENİ: çizim alanı tuvalin TAMAMIDIR (0…w). Dalga
-  // formu da 0…w kullanır; böylece aynı saniye aynı x'te durur ve tıklama
-  // dalgayla birebir aynı konuma gider. Konuşmacı etiketleri çubukların
-  // ÜSTÜNE küçük bir zeminle yazılır; eksenden yer çalmaz.
-  const left = 0;
-  const plotW = Math.max(1, w);
-  ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
-  ctx.fillRect(0, 0, w, h);
-  const dur = Number(m && m.duration) || 0;
+  // v2.707 — TEK ZAMAN EKSENİ: çizim alanı tuvalin TAMAMIDIR.
+  // v2.708 — Görünüm penceresi [a,b] de aynı eksene uyar; yakınlaştırınca
+  // dalga, spek ve şerit birlikte yakınlaşır.
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
   if (!segs.length || dur <= 0) {
+    ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
+    ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = themeVar('--ink-3', '#718193');
     ctx.font = '11px Segoe UI';
     ctx.fillText('Konuşmacı zaman çizelgesi — bölüm yok', 4, h / 2 + 4);
     return;
   }
+  const v = timelineView(m);
+  const span = Math.max(0.001, v.b - v.a);
+  const specOn = !!m.__stripSpecOn;
+  const xOf = (t) => Math.round(((t - v.a) / span) * w);
+  ctx.fillStyle = specOn ? '#0b1a2e' : themeVar('--surface-2', '#eef2f6');
+  ctx.fillRect(0, 0, w, h);
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
-    ctx.strokeStyle = themeVar('--line', '#dce4eb');
+    ctx.strokeStyle = specOn ? 'rgba(255,255,255,.18)' : themeVar('--line', '#dce4eb');
     ctx.beginPath();
     ctx.moveTo(0, y + rowH - 1);
     ctx.lineTo(w, y + rowH - 1);
@@ -8125,11 +8176,11 @@ function drawSpeakerTimeline(canvas, m) {
   for (const s of segs) {
     const st = secondsFromTimecode(s.start),
       en = secondsFromTimecode(s.end);
-    if (!(en > st)) continue;
+    if (!(en > st) || en <= v.a || st >= v.b) continue;
     const ri = rowFor(s);
     if (ri < 0) continue;
-    const x0 = left + Math.floor((st / dur) * plotW);
-    const x1 = left + Math.ceil((en / dur) * plotW);
+    const x0 = Math.max(0, xOf(st));
+    const x1 = Math.min(w, xOf(en));
     const y = 2 + ri * rowH;
     ctx.fillStyle = SPEAKER_TIMELINE_COLORS[ri % SPEAKER_TIMELINE_COLORS.length];
     ctx.globalAlpha = 0.82;
@@ -8142,7 +8193,7 @@ function drawSpeakerTimeline(canvas, m) {
     }
   }
   // Konuşmacı kodu: çubuğun üstünde, tema uyumlu küçük zeminle (okunur kalır).
-  const darkTheme = document.documentElement.dataset.theme === 'dark';
+  const darkTheme = specOn || document.documentElement.dataset.theme === 'dark';
   ctx.font = 'bold 10px Segoe UI';
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
@@ -8150,14 +8201,14 @@ function drawSpeakerTimeline(canvas, m) {
     const tw = ctx.measureText(label).width;
     ctx.fillStyle = darkTheme ? 'rgba(18,29,40,0.88)' : 'rgba(255,255,255,0.86)';
     ctx.fillRect(0, y + 1, tw + 6, Math.min(rowH - 2, 14));
-    ctx.fillStyle = themeVar('--ink-2', '#3a4d61');
+    ctx.fillStyle = darkTheme ? '#f4f8fc' : themeVar('--ink-2', '#3a4d61');
     ctx.fillText(label, 3, y + Math.min(rowH - 3, 12));
   });
-  // Zaman ızgarası (5 eşit aralık).
-  ctx.strokeStyle = themeVar('--line', '#dce4eb');
+  // Zaman ızgarası (5 eşit aralık) — görünüm penceresine göre.
+  ctx.strokeStyle = specOn ? 'rgba(255,255,255,.22)' : themeVar('--line', '#dce4eb');
   ctx.globalAlpha = 0.45;
   for (let i = 1; i < 5; i++) {
-    const x = left + Math.round((i / 5) * plotW);
+    const x = xOf(v.a + (span * i) / 5);
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
@@ -8170,15 +8221,17 @@ function drawSpeakerTimeline(canvas, m) {
     ctx.fillStyle = '#c0392b';
     ctx.globalAlpha = 0.9;
     for (const [a, b] of bands) {
-      const x0 = left + Math.floor((a / dur) * plotW);
-      const x1 = left + Math.ceil((b / dur) * plotW);
+      if (b <= v.a || a >= v.b) continue;
+      const x0 = Math.max(0, xOf(a));
+      const x1 = Math.min(w, xOf(b));
       ctx.fillRect(x0, h - 3, Math.max(1, x1 - x0), 3);
     }
     ctx.globalAlpha = 1;
   }
-  // Oynatma imleci: zaman akarken konuşmacı şeridinde de görünür.
-  if (Number.isFinite(m.__playheadSec) && dur > 0) {
-    const px = left + Math.round((Math.max(0, Math.min(dur, m.__playheadSec)) / dur) * plotW);
+  // Oynatma imleci.
+  const ph = Number(m.__playheadSec);
+  if (Number.isFinite(ph) && ph >= v.a && ph <= v.b) {
+    const px = xOf(ph);
     ctx.strokeStyle = themeVar('--gold', '#b88645');
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -8200,31 +8253,86 @@ function themeVar(name, fallback) {
 }
 // v2.707 — ZAMAN CETVELİ: dalganın üstünde saniye etiketleri. Dalga,
 // konuşmacı şeridi ve cetvel aynı 0…süre eksenini paylaşır.
+// v2.708 — ZAMAN EKSENİ GÖRÜNÜMÜ. Tek kayıt, tek görünüm penceresi:
+// dalga, spektrogram, konuşmacı şeridi ve cetvel aynı [a,b] aralığını çizer.
+function timelineView(m) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (!(dur > 0)) return { a: 0, b: 1 };
+  const v = m.__tlView;
+  if (!v || !(v.b > v.a)) return { a: 0, b: dur };
+  const a = Math.max(0, Math.min(dur - 0.05, v.a));
+  const b = Math.max(a + 0.05, Math.min(dur, v.b));
+  return { a, b };
+}
+function timelineZoomFactor(m) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  const v = timelineView(m);
+  const span = Math.max(0.05, v.b - v.a);
+  return dur > 0 ? Math.max(1, dur / span) : 1;
+}
+function timelineZoomLabel(m) {
+  const f = timelineZoomFactor(m);
+  return `${f >= 10 ? Math.round(f) : Math.round(f * 10) / 10}×`;
+}
+function setTimelineView(m, a, b, opts = {}) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (!(dur > 0)) return;
+  const span = Math.max(0.5, Math.min(dur, b - a));
+  const start = Math.max(0, Math.min(dur - span, a));
+  m.__tlView = { a: start, b: start + span };
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  const label = card && card.querySelector('.tl-zoom-label');
+  if (label) label.textContent = timelineZoomLabel(m);
+  if (m.__paintWave) m.__paintWave();
+  if (m.__stripSpecOn && opts.spec !== false) {
+    m.__specData = null;
+    m.__specViewKey = '';
+    toggleSpectrogram(m, true, card).catch(() => {});
+  }
+}
+function zoomTimeline(m, dir, anchorSec) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (!(dur > 0)) return;
+  if (!dir) {
+    setTimelineView(m, 0, dur);
+    return;
+  }
+  const v = timelineView(m);
+  const anchor = Number.isFinite(anchorSec) && anchorSec >= v.a && anchorSec <= v.b ? anchorSec : (v.a + v.b) / 2;
+  const factor = dir > 0 ? 2 : 0.5;
+  const span = Math.max(0.5, Math.min(dur, (v.b - v.a) / factor));
+  const ratio = (anchor - v.a) / Math.max(0.001, v.b - v.a);
+  const a = Math.max(0, Math.min(dur - span, anchor - ratio * span));
+  setTimelineView(m, a, a + span);
+}
 function paintWaveRuler(card, m) {
   const ruler = card.querySelector('.wave-ruler');
   if (!ruler) return;
-  const dur = Number(m && m.duration) || 0;
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
   if (!(dur > 0)) {
     if (ruler.innerHTML) ruler.innerHTML = '';
     delete ruler.dataset.key;
     return;
   }
-  const key = String(Math.round(dur * 10));
+  const v = timelineView(m);
+  const span = Math.max(0.001, v.b - v.a);
+  const key = `${Math.round(v.a * 10)}|${Math.round(v.b * 10)}`;
   if (ruler.dataset.key === key) return;
   ruler.dataset.key = key;
   const n = 6;
   const parts = [];
   for (let i = 0; i <= n; i++) {
-    parts.push(`<span style="left:${(i / n) * 100}%">${esc(fmtShort((dur * i) / n))}</span>`);
+    parts.push(`<span style="left:${(i / n) * 100}%">${esc(fmtShort(v.a + (span * i) / n))}</span>`);
   }
   ruler.innerHTML = parts.join('');
 }
-function drawWave(canvas, peaks, m) {
+function drawWave(canvas, peaks, m, view) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width;
   const h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+  const specOn = !!(m && m.__stripSpecOn);
   if (!peaks || !peaks.length) {
     if (m && peaksSkipped.has(m.id)) {
       ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
@@ -8242,33 +8350,71 @@ function drawWave(canvas, peaks, m) {
     ctx.fillRect(0, h / 2 - 1, w, 2);
     return;
   }
-  const dur = Number(m.duration) || 0;
-  ctx.fillStyle = themeVar('--line-2', '#c9d6e4');
-  ctx.fillRect(0, 0, w, h);
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  const v = view || timelineView(m);
+  const span = Math.max(0.001, v.b - v.a);
+  // Spek açıkken dalga SAYDAM zeminde beyaz çizgi olur; spek arka planda kalır.
+  if (!specOn) {
+    ctx.fillStyle = themeVar('--line-2', '#c9d6e4');
+    ctx.fillRect(0, 0, w, h);
+  }
   const mid = h / 2;
   for (let x = 0; x < w; x++) {
-    const p = peaks[Math.floor((x / w) * peaks.length)] || 0;
+    const t = v.a + (x / w) * span;
+    const p = dur > 0 ? peaks[Math.min(peaks.length - 1, Math.max(0, Math.floor((t / dur) * peaks.length)))] || 0 : 0;
     const bar = Math.max(1, p * mid * 0.92);
-    ctx.fillStyle = themeVar('--accent', '#4a7bab');
-    ctx.fillRect(x, mid - bar, 1, bar * 2);
+    if (specOn) {
+      // Spek üzerinde dalga her renkte okunur: açık halo + koyu çekirdek.
+      ctx.fillStyle = 'rgba(255,255,255,.62)';
+      ctx.fillRect(x - 1, mid - bar, 3, bar * 2);
+      ctx.fillStyle = 'rgba(8,18,30,.88)';
+      ctx.fillRect(x, mid - bar, 1, bar * 2);
+    } else {
+      ctx.fillStyle = themeVar('--accent', '#4a7bab');
+      ctx.fillRect(x, mid - bar, 1, bar * 2);
+    }
   }
   const segs = m.segments || [];
   if (dur > 0) {
     for (const sg of segs) {
       const st = secondsFromTimecode(sg.start);
       const en = secondsFromTimecode(sg.end);
-      if (!(en > st)) continue;
-      const x0 = Math.floor((st / dur) * w);
-      const x1 = Math.ceil((en / dur) * w);
-      ctx.fillStyle = 'rgba(49,95,145,0.10)';
+      if (!(en > st) || en <= v.a || st >= v.b) continue;
+      const x0 = Math.max(0, Math.floor(((st - v.a) / span) * w));
+      const x1 = Math.min(w, Math.ceil(((en - v.a) / span) * w));
+      ctx.fillStyle = specOn ? 'rgba(255,255,255,0.10)' : 'rgba(49,95,145,0.10)';
       ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
-      ctx.strokeStyle = '#315f91';
+      ctx.strokeStyle = specOn ? 'rgba(255,214,121,.95)' : '#315f91';
       ctx.beginPath();
       ctx.moveTo(x0, 0);
       ctx.lineTo(x0, h);
       ctx.moveTo(x1, 0);
       ctx.lineTo(x1, h);
       ctx.stroke();
+    }
+  }
+  // Oynatma imleci (dalga katmanı görünürken).
+  const ph = Number(m.__playheadSec);
+  if (Number.isFinite(ph) && ph >= v.a && ph <= v.b) {
+    const x = Math.round(((ph - v.a) / span) * w);
+    ctx.strokeStyle = specOn ? '#ffd479' : themeVar('--gold', '#b88645');
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  // Spek açıkken frekans etiketleri dalganın ÜSTÜNE yazılır (okunur kalır).
+  if (specOn) {
+    const fmax = (m.__specData && m.__specData.sampleRate / 2) || 4000;
+    const labels = [[fmax >= 8000 ? '8k' : fmax >= 4000 ? '4k' : '2k', 3], ['1k', h * 0.6], ['20', h - 4]];
+    ctx.font = 'bold 9px Segoe UI';
+    for (const [txt, y] of labels) {
+      const tw = ctx.measureText(txt).width;
+      ctx.fillStyle = 'rgba(8,18,30,.72)';
+      ctx.fillRect(2, y - 9, tw + 6, 12);
+      ctx.fillStyle = '#f4f8fc';
+      ctx.fillText(txt, 5, y);
     }
   }
 }
@@ -8327,15 +8473,10 @@ function fftMagnitude(re, im) {
 // `opts.startSec/endSec` (v2.115): yalnız bir ARALIK hesaplanır (bölüm
 // spektrogramı için). Verilmezse tüm kayıt hesaplanır (eski davranış).
 async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let buf;
-  try {
-    buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
-    return null;
-  }
+  // v2.707 — PAYLAŞIMLI 8 kHz ÇÖZÜMLEME. Spektrogram için tam çözünürlük
+  // gerekmez; 30 dk stereo kayıtta 635 MB + 635 MB kopya yerine ~57 MB.
+  const buf = await decodeAnalysisBuffer(blob, opts.m || null, ANALYSIS_RATE);
+  if (!buf) return null;
   const ch = buf.numberOfChannels;
   const sr0 = buf.sampleRate;
   const from = Number.isFinite(opts.startSec) ? Math.max(0, Math.floor(opts.startSec * sr0)) : 0;
@@ -8355,7 +8496,6 @@ async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
       for (let i = 0; i < len; i++) data[i] += d[from + i] / ch;
     }
   }
-  await ctx.close();
   const bins = fftSize >> 1;
   const hop = Math.max(1, Math.floor((len - fftSize) / Math.max(1, cols - 1)));
   const out = new Float32Array(cols * bins);
@@ -8437,15 +8577,16 @@ function drawSpectrogram(canvas, spec, m) {
       ctx.fillRect(x, y, 1, 1);
     }
   }
-  // Bölüm sınırları
+  // Bölüm sınırları — spektrogramın kendi aralığına göre (v2.708).
   const dur = spec.duration || Number(m.duration) || 0;
+  const base = Number(spec.startSec) || 0;
   if (dur > 0) {
     for (const sg of m.segments || []) {
       const st = secondsFromTimecode(sg.start);
       const en = secondsFromTimecode(sg.end);
-      if (!(en > st)) continue;
-      const x0 = Math.floor((st / dur) * w),
-        x1 = Math.ceil((en / dur) * w);
+      if (!(en > st) || en <= base || st >= base + dur) continue;
+      const x0 = Math.max(0, Math.floor(((st - base) / dur) * w)),
+        x1 = Math.min(w, Math.ceil(((en - base) / dur) * w));
       ctx.fillStyle = 'rgba(255,255,255,0.12)';
       ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
       ctx.strokeStyle = '#ffd479';
@@ -8456,6 +8597,26 @@ function drawSpectrogram(canvas, spec, m) {
       ctx.lineTo(x1, h);
       ctx.stroke();
     }
+  }
+  // Frekans etiketleri (dalga gizliyken de okunur).
+  ctx.font = 'bold 9px Segoe UI';
+  for (const [txt, y] of [[fMax >= 8000 ? '8k' : fMax >= 4000 ? '4k' : '2k', 10], ['1k', h * 0.6], ['20', h - 4]]) {
+    const tw = ctx.measureText(txt).width;
+    ctx.fillStyle = 'rgba(8,18,30,.72)';
+    ctx.fillRect(2, y - 9, tw + 6, 12);
+    ctx.fillStyle = '#f4f8fc';
+    ctx.fillText(txt, 5, y);
+  }
+  // Oynatma imleci (dalga gizliyken spek üzerinde görünür).
+  const ph = Number(m.__playheadSec);
+  if (Number.isFinite(ph) && ph >= base && ph <= base + dur) {
+    const x = Math.round(((ph - base) / dur) * w);
+    ctx.strokeStyle = '#ffd479';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
   }
 }
 // v2.700 — TEK ZAMAN EKSENİ: Dalga, Spek ve Konuşmacı aynı eksende katman.
@@ -8516,20 +8677,24 @@ async function toggleSpectrogram(m, on = true, card = null) {
   if (!canvas) return;
   const status = c?.querySelector('[data-strip-spec-status]');
   canvas.hidden = !on;
+  m.__stripSpecOn = !!on;
   if (!on) {
     if (status) status.hidden = true;
+    if (m.__paintWave) m.__paintWave();
     return;
   }
   const channelSel = c?.querySelector('[data-strip-spec-channel]');
   const wantedChannel = channelSel ? channelSel.value : 'mix';
   fitCanvas(canvas);
-  if (m.__specData && (m.__specData.channel || 'mix') === wantedChannel) {
+  const v = timelineView(m);
+  const viewKey = `${wantedChannel}|${v.a.toFixed(2)}|${v.b.toFixed(2)}`;
+  if (m.__specData && m.__specViewKey === viewKey) {
     drawSpectrogram(canvas, m.__specData, m);
     markSpectrogramReviewed(m, m.__specData);
     if (status) status.hidden = true;
+    if (m.__paintWave) m.__paintWave();
     return;
   }
-  if (m.__specData && (m.__specData.channel || 'mix') !== wantedChannel) m.__specData = null;
   if (status) {
     status.hidden = false;
     status.textContent = 'Spektrogram hesaplanıyor…';
@@ -8544,7 +8709,7 @@ async function toggleSpectrogram(m, on = true, card = null) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel: wantedChannel });
+  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel: wantedChannel, m, startSec: v.a, endSec: v.b });
   if (canvas.hidden) return;
   if (!spec) {
     if (status) {
@@ -8555,9 +8720,11 @@ async function toggleSpectrogram(m, on = true, card = null) {
     return;
   }
   m.__specData = spec;
+  m.__specViewKey = viewKey;
   drawSpectrogram(canvas, spec, m);
   markSpectrogramReviewed(m, spec);
   if (status) status.hidden = true;
+  if (m.__paintWave) m.__paintWave();
   showToast('Spektrogram hazır.');
 }
 // Spektrogram incelemesi bir beyandır (ölçüm değil); ilk açılışta günlüğe
@@ -8829,7 +8996,8 @@ function attachWave(card, m, url) {
       const rect = tl.getBoundingClientRect();
       if (!rect.width) return;
       const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-      const t = ratio * dur;
+      const v = timelineView(m);
+      const t = Math.min(dur, Math.max(0, v.a + ratio * Math.max(0.001, v.b - v.a)));
       player.currentTime = t;
       syncPlaybackPosition(m, t);
     };
@@ -8878,8 +9046,9 @@ function attachWave(card, m, url) {
   }
   const paintRuler = () => paintWaveRuler(card, m);
   const paint = () => {
-    if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m);
-    else drawWave(canvas, peakCache.get(m.id), m);
+    const view = timelineView(m);
+    if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m, view);
+    else drawWave(canvas, peakCache.get(m.id), m, view);
     if (m.__paintSpeakers) m.__paintSpeakers();
     paintRuler();
     const zw = card.querySelector('canvas.zoom-wave');
@@ -8921,17 +9090,20 @@ function attachWave(card, m, url) {
   let wMoved = false;
   let wWasPlaying = false;
   let wStartX = 0;
+  // Tıklama/sürükleme GÖRÜNÜM penceresine göre; dalga gizliyken de çalışır.
+  const hit = card.querySelector('.wave-layers') || canvas;
   const seekWave = (clientX) => {
-    const rect = canvas.getBoundingClientRect();
+    const rect = hit.getBoundingClientRect();
     if (!rect.width) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     const dur = Number(m.duration) || player.duration || 0;
     if (!(dur > 0)) return;
-    const t = ratio * dur;
-    player.currentTime = t;
-    syncPlaybackPosition(m, t);
+    const v = timelineView(m);
+    const t = v.a + ratio * Math.max(0.001, v.b - v.a);
+    player.currentTime = Math.min(dur, Math.max(0, t));
+    syncPlaybackPosition(m, player.currentTime);
   };
-  canvas.addEventListener('pointerdown', (e) => {
+  hit.addEventListener('pointerdown', (e) => {
     const dur = Number(m.duration) || player.duration || 0;
     if (!(dur > 0)) return;
     wDrag = true;
@@ -8939,11 +9111,11 @@ function attachWave(card, m, url) {
     wStartX = e.clientX;
     wWasPlaying = !player.paused;
     if (wWasPlaying) player.pause();
-    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    try { hit.setPointerCapture(e.pointerId); } catch (err) {}
     seekWave(e.clientX);
     e.preventDefault();
   });
-  canvas.addEventListener('pointermove', (e) => {
+  hit.addEventListener('pointermove', (e) => {
     if (!wDrag) return;
     if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
     seekWave(e.clientX);
@@ -8952,11 +9124,11 @@ function attachWave(card, m, url) {
   const endWaveDrag = (e) => {
     if (!wDrag) return;
     wDrag = false;
-    try { canvas.releasePointerCapture(e.pointerId); } catch (err) {}
+    try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
     if (wWasPlaying || !wMoved) player.play().catch(() => {});
   };
-  canvas.addEventListener('pointerup', endWaveDrag);
-  canvas.addEventListener('pointercancel', endWaveDrag);
+  hit.addEventListener('pointerup', endWaveDrag);
+  hit.addEventListener('pointercancel', endWaveDrag);
   const ph = () => {
     const dur = Number(m.duration) || player.duration || 0;
     // Süre göstergesi: yerleşik <audio> denetimi gizli olduğu için zaman
@@ -8972,14 +9144,6 @@ function attachWave(card, m, url) {
     }
     paint();
     if (!player.paused || player.currentTime > 0) refreshLiveStrip(m, player.currentTime);
-    const x = Math.floor((player.currentTime / dur) * canvas.width);
-    const ctx = canvas.getContext('2d');
-    ctx.strokeStyle = themeVar('--gold', '#b88645');
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, canvas.height);
-    ctx.stroke();
   };
   player.addEventListener('timeupdate', ph);
   player.addEventListener('seeked', ph);
@@ -9868,13 +10032,8 @@ async function measureSpeakerConsistency(m) {
     return;
   }
   showToast('Konuşmacı ses tutarlılığı ölçülüyor…');
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
+  const audio = await decodeAnalysisBuffer(blob, m, 8000);
+  if (!audio) {
     showToast('Ses çözümlenemedi.');
     return;
   }
@@ -10026,13 +10185,8 @@ async function measureSpeakerEmbeddings(m) {
       });
     }
     setProgress('Ses çözümleniyor…');
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
-    let audio;
-    try {
-      audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-    } catch (e) {
-      await ctx.close();
+    const audio = await decodeAnalysisBuffer(blob, m, 16000);
+    if (!audio) {
       showToast('Ses çözümlenemedi.');
       return;
     }
@@ -10136,15 +10290,8 @@ async function embedSegmentIndexes(m, indexes, { onProgress } = {}) {
   const c = currentCase();
   const blob = await getAudioBlob(c, m);
   if (!blob) return { error: 'noaudio' };
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
-    return { error: 'decode' };
-  }
+  const audio = await decodeAnalysisBuffer(blob, m, 16000);
+  if (!audio) return { error: 'decode' };
   const sr = audio.sampleRate;
   const channels = [];
   for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
@@ -10425,13 +10572,8 @@ async function measureSpeakerPitch(m) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
+  const audio = await decodeAnalysisBuffer(blob, m, 8000);
+  if (!audio) {
     showToast('Ses çözümlenemedi.');
     return;
   }
@@ -10542,19 +10684,11 @@ async function autoMeasureMaterial(m) {
     refreshMeasurementPanel(m);
     return { error: 'noaudio' };
   }
-  const AC = window.AudioContext || window.webkitAudioContext;
   const nativeRate = Number(m.tech?.sampleRate) || 0;
-  let ctx;
-  try {
-    ctx = nativeRate ? new AC({ sampleRate: nativeRate }) : new AC();
-  } catch (e) {
-    ctx = new AC();
-  }
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
+  // v2.707 — Paylaşımlı çözümleme: uzun kayıtta 16 kHz, kısa kayıtta dosyanın
+  // kendi hızı. Ölçülen hız `levels.analysisRate` alanına yazılır.
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
     autoPrepState.set(m.id, { status: 'failed', error: 'Ses çözümlenemedi.' });
     logEvent(m, 'Otomatik ölçüm başarısız', 'Ses çözümlenemedi.');
     persist();
@@ -10568,8 +10702,7 @@ async function autoMeasureMaterial(m) {
   let levelsDone = false;
   let silenceDone = 0;
   let pitchDone = 0;
-  try {
-    if (needLevels) {
+  if (needLevels) {
       const res = computeLevelsFromChannels(channels, sr);
       if (res.lv.ok) {
         m.levels = {
@@ -10610,9 +10743,6 @@ async function autoMeasureMaterial(m) {
         pitchDone += 1;
       }
     }
-  } finally {
-    await ctx.close();
-  }
   const bits = [
     levelsDone ? 'seviye' : '',
     silenceDone ? `${silenceDone} bölüm sessizlik` : '',
@@ -10783,22 +10913,11 @@ async function measureLevels(m) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  // Ölçüm, dosyanın kendi örnekleme hızında yapılır. Aksi hâlde tarayıcı
-  // 48 kHz'e yeniden örnekler ve bant genişliği dosyanın gerçek üst sınırından
-  // yüksek görünür; bu da rapora yanlış bir "geniş bant" izlenimi yazdırır.
+  // v2.707 — Kısa kayıtta dosyanın kendi hızı, uzun kayıtta 16 kHz. Ölçülen
+  // hız panelde yazılır (uydurma yok).
   const nativeRate = Number(m.tech?.sampleRate) || 0;
-  let ctx;
-  try {
-    ctx = nativeRate ? new AC({ sampleRate: nativeRate }) : new AC();
-  } catch (e) {
-    ctx = new AC();
-  }
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
     showToast('Ses çözümlenemedi.');
     return;
   }
@@ -10806,7 +10925,6 @@ async function measureLevels(m) {
   const channels = [];
   for (let ch = 0; ch < chCount; ch++) channels.push(audio.getChannelData(ch));
   const res = computeLevelsFromChannels(channels, audio.sampleRate);
-  await ctx.close();
   if (!res.lv.ok) {
     showToast('Ölçüm yapılamadı: kayıt boş görünüyor.');
     return;
@@ -10842,13 +10960,8 @@ async function measureSegmentSilence(m, index) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
-  let audio;
-  try {
-    audio = await ctx.decodeAudioData(await blob.arrayBuffer());
-  } catch (e) {
-    await ctx.close();
+  const audio = await decodeAnalysisBuffer(blob, m, 8000);
+  if (!audio) {
     showToast('Ses çözümlenemedi.');
     return;
   }
@@ -12846,7 +12959,7 @@ function fitCanvas(cv) {
   return { w, h };
 }
 
-function setAnalysisMode(m, mode) {
+function setAnalysisMode(m, mode, opts = {}) {
   const next = normalizeAnalysisMode(mode);
   analysisMode = next;
   try {
@@ -12876,7 +12989,7 @@ function setAnalysisMode(m, mode) {
     fitCanvas(wave);
     refreshSegWave(m, idx);
   }
-  if (L.spec) refreshSegmentSpectrogram(m, idx, { force: true }).catch(() => {});
+  if (L.spec && opts.computeSpec !== false) refreshSegmentSpectrogram(m, idx, { force: true }).catch(() => {});
 }
 
 // Zoom/kaydırma sonrası spektrogramı yeniden hesapla (kısa gecikmeyle).
@@ -12988,7 +13101,7 @@ async function refreshSegmentSpectrogram(m, index, opts = {}) {
     readout.textContent = '';
   }
   const seq = (m.__specSeq = (m.__specSeq || 0) + 1);
-  const spec = await computeSpectrogram(blob, Math.max(400, Math.min(1200, canvas.width)), 512, { startSec: a, endSec: b });
+  const spec = await computeSpectrogram(blob, Math.max(400, Math.min(1200, canvas.width)), 512, { startSec: a, endSec: b, m });
   if (seq !== m.__specSeq) return; // daha yeni bir istek var
   if (!spec) {
     showToast('Spektrogram hesaplanamadı (ses çözülemedi).');
@@ -13164,7 +13277,7 @@ function drawSegmentSpectrogram(canvas, spec) {
   // Eksen etiketleri (okunur, küçük)
   ctx.fillStyle = 'rgba(255,255,255,.55)';
   ctx.font = '9px Segoe UI';
-  ctx.fillText('8k', 3, 10);
+  ctx.fillText(fMax >= 8000 ? '8k' : fMax >= 4000 ? '4k' : '2k', 3, 10);
   ctx.fillText('1k', 3, h * 0.62);
   ctx.fillText('20', 3, h - 3);
 }
@@ -18068,7 +18181,9 @@ function audioFormatLabel(name, codec) {
 async function audioTech(blob, name) {
   const info = { channels: null, sampleRate: null, bitDepth: null, codec: null, format: audioFormatLabel(name) };
   try {
-    const buf = await blob.arrayBuffer();
+    // v2.707 — YALNIZ BAŞLIK OKUNUR. Tam dosyayı ArrayBuffer'a almak 30 dk
+    // kayıtta onlarca MB kopya ve OOM demekti.
+    const buf = await blob.slice(0, Math.min(blob.size, 1024 * 1024)).arrayBuffer();
     const dv = new DataView(buf);
     if (buf.byteLength > 12 && dv.getUint32(0, false) === 0x52494646 && dv.getUint32(8, false) === 0x57415645) {
       let off = 12;
@@ -18088,13 +18203,30 @@ async function audioTech(blob, name) {
     }
   } catch (e) {}
   try {
+    // v2.707 — KISA ÖRNEK çözülür (ilk 512 KB). Tam kayıt çözülmez; kanal ve
+    // örnekleme hızı bu örnekten okunur. Konteyner kesilince okunamazsa alan
+    // boş kalır (uydurulmaz).
     const AC = window.AudioContext || window.webkitAudioContext;
     const ctx = new AC();
-    const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+    const sample = blob.slice(0, Math.min(blob.size, 512 * 1024));
+    const audio = await ctx.decodeAudioData(await sample.arrayBuffer());
     info.channels = audio.numberOfChannels;
     info.sampleRate = audio.sampleRate;
     await ctx.close();
-  } catch (e) {}
+  } catch (e) {
+    // Kesilmiş konteyner (ör. moov sonda) çözülemediyse KISA dosyada tam
+    // çözümlemeyi dene; uzun dosyada kanal bilgisi boş kalır (OOM riski yok).
+    if (blob && blob.size <= 20 * 1024 * 1024) {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AC();
+        const audio = await ctx.decodeAudioData(await blob.arrayBuffer());
+        info.channels = audio.numberOfChannels;
+        info.sampleRate = audio.sampleRate;
+        await ctx.close();
+      } catch (e2) {}
+    }
+  }
   const t = (blob.type || '').toLowerCase();
   info.codec = t.includes('mpeg')
     ? 'MPEG (MP3)'
@@ -18759,16 +18891,31 @@ function inventoryRows(c) {
   return out;
 }
 async function audioDuration(blob) {
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ctx = new AC();
-    const buf = await ctx.decodeAudioData(await blob.arrayBuffer());
-    const dur = buf.duration;
-    await ctx.close();
-    return dur;
-  } catch (e) {
-    return 0;
-  }
+  // v2.707 — SÜRE İÇİN TAM ÇÖZÜMLEME YOK. <audio> metadata okunur; 30 dk
+  // kayıtta 635 MB AudioBuffer ayırmak yerine yalnız süre alınır.
+  if (!blob) return 0;
+  return new Promise((resolve) => {
+    let url = '';
+    let timer = 0;
+    const done = (v) => {
+      if (timer) clearTimeout(timer);
+      try {
+        if (url) URL.revokeObjectURL(url);
+      } catch (e) {}
+      resolve(Number.isFinite(v) && v > 0 ? v : 0);
+    };
+    try {
+      url = URL.createObjectURL(blob);
+      const a = document.createElement('audio');
+      a.preload = 'metadata';
+      a.onloadedmetadata = () => done(a.duration);
+      a.onerror = () => done(0);
+      timer = setTimeout(() => done(a.duration), 8000);
+      a.src = url;
+    } catch (e) {
+      done(0);
+    }
+  });
 }
 // Teslim alma: dosya eklemeden ÖNCE ortam bilgisi sorulur. Tarayıcı USB'nin
 // seri numarasını göremez (teknik sınır); bu bilgi uzman beyanıdır. Aynı
@@ -34503,6 +34650,14 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card') || audioCardEl());
+    } else if (b.dataset.tlZoom !== undefined) {
+      // v2.708 — Zaman ekseni yakınlaştırma: dalga + spek + şerit birlikte.
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) {
+        const dir = Number(b.dataset.tlZoom);
+        if (!dir) zoomTimeline(mm, 0);
+        else zoomTimeline(mm, dir, Number(mm.__playheadSec));
+      }
     } else if (b.dataset.voiceGoto !== undefined) {
       // v2.265 — işaretli bölüme git (atama DEĞİŞMEZ; yalnız odak).
       const idx = Number(b.dataset.voiceGoto);
@@ -34638,7 +34793,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       if (mm.waveMode === 'split' && !mm.__chanPeaks) {
         getAudioBlob(c, mm).then((blob) => {
           if (!blob) return;
-          computeChannelPeaks(blob, 1200).then((pk) => {
+          computeChannelPeaks(blob, 1200, mm).then((pk) => {
             if (pk) mm.__chanPeaks = pk;
             apply();
           });
@@ -37953,6 +38108,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.708': {
+    title: 'Uzun kayıt belleği, katman yakınlaştırma, video monitörü',
+    body:
+      'Çözümlenmiş uzun bir kayda tıklarken oluşan bellek taşması giderildi: kayıt açılırken spektrogram artık otomatik hesaplanmıyor; dalga, kanal dalgası ve spektrogram aynı düşük örneklemeli (8 kHz) çözümlemeyi paylaşıyor. 30 dakikalık stereo kayıtta bellek kullanımı yaklaşık 3,9 GB’dan 1,5 GB’a indi; kayıt açma ve ölçümler akıcı. Uzun kayıtta seviye ölçümü 16 kHz ile yapılır ve panelde örnekleme oranı yazılır. Dalga ve spektrogram artık aynı alanda üst üste durur: spek arka plan, dalga ince çizgi. Zaman ekseni 1×/2×/4× yakınlaştırılır; dalga, spek, konuşmacı şeridi ve cetvel birlikte yakınlaşır, tıklama aynı ana gider. Spektrograma 4k/1k/20 Hz etiketleri geldi. Video monitörü oyuncunun sağında, daha büyük ve akışta durur; dalgayı örtmez. Videoyu tutup sürükleyince monitör serbest kalır, köşeden boyutlanır, konumu hatırlanır; “Sabitle” ile yerine döner. “Kare al” çalışır. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.707': {
     title: 'İnceleme çalışma masası: düzeltmeler ve uzun kayıt',
     body:

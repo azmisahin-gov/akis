@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.707.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.708.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,52 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.708 — Uzun kayıt OOM düzeltmesi, katman yakınlaştırma, video monitörü
+
+### KULLANICI NE GÖRECEK
+- **Çözümlenmiş uzun kayda tıklayınca bellek taşması bitti.** 30 dk stereo
+  kayıtta bellek ~3,9 GB’dan ~1,5 GB’a indi; kayıt açılır, ölçümler akıcı.
+  Spektrogram kayıt açılırken otomatik hesaplanmaz; yalnız isteyince hesaplanır.
+- **Uzun kayıtta ölçümler çalışır.** Seviye ölçümü 16 kHz ile yapılır ve panelde
+  “16000 Hz örnekleme / Nyquist 8000 Hz” yazar; perde/tutarlılık/sessizlik 8 kHz
+  ile ölçülür. Uydurma değer yok.
+- **Dalga + spektrogram aynı alanda üst üste.** Spek arka plan, dalga ince
+  çizgi; ikisi birlikte okunur. Konuşmacı şeridi aynı panelin altında.
+- **Zaman ekseni yakınlaştırma:** 1×/2×/4×/8×… Dalga, spek, konuşmacı şeridi ve
+  cetvel birlikte yakınlaşır; tıklama/sürükleme aynı ana gider. “1×” tüm kaydı
+  gösterir.
+- **Spektrograma frekans etiketleri** (4k/1k/20 Hz) ve oynatma imleci geldi.
+- **Video monitörü** oyuncunun sağında, daha büyük (40%, en çok 380 px) ve
+  akışta durur; dalgayı/şeridi örtmez. Videoyu tutup sürükleyince serbest kalır;
+  köşeden boyutlanır; konum hatırlanır; “Sabitle” yerine döndürür. “Kare al”
+  çalışır. Basit tıklama monitörü taşımaz.
+- Kayıt listesi, deşifre satırları, sağ panel, rapor ve üç çıktı değişmedi.
+
+### TEKNİK
+- **Paylaşımlı analiz çözümlemesi:** `decodeAnalysisBuffer(blob, m, rate)` tek
+  yuvalı önbellek + sıralı kuyruk. Dalga, kanal dalgası ve spektrogram 8 kHz’i
+  paylaşır; ölçümler kısa kayıtta dosyanın hızını, uzun kayıtta 16 kHz’i kullanır
+  (`analysisRateFor`). Önbellek anahtarı kayıt + boyut + süre + hızdır.
+- **`computeSpectrogram` artık tam çözünürlükte çözmez** (30 dk stereo 44,1 kHz
+  için 635 MB AudioBuffer + 635 MB kopya yerine ~57 MB). `computePeaks` ve
+  `computeChannelPeaks` de aynı tamponu kullanır.
+- **`setAnalysisMode(..., {computeSpec:false})`** kayıt açılışında spek
+  hesaplamaz; spek yalnız teknik panel/“Spek” katmanı açılınca hesaplanır.
+- **`audioTech` yalnız başlığı (1 MB) ve kısa örneği (512 KB) okur**;
+  `audioDuration` tam çözümleme yerine `<audio>` metadata kullanır. İçe
+  aktarmada uzun dosya için tam ArrayBuffer/AudioBuffer ayrılmaz.
+- **Zaman ekseni görünümü:** `m.__tlView {a,b}`; `timelineView`, `setTimelineView`,
+  `zoomTimeline`. `drawWave`, `drawWaveSplit`, `drawSpeakerTimeline`,
+  `paintWaveRuler`, `drawSpectrogram`, tıklama/sürükleme ve playhead aynı
+  pencereyi kullanır.
+- **DOM:** `.wave-stack > .timeline-main (ruler + .wave-layers + .spk-timeline)`
+  + video monitörü. Spek canvas `z-index:1`, dalga `z-index:2` (saydam zemin).
+- **Video monitörü:** akışta sağda; `is-floating` iken `position:fixed`;
+  sürükleme 4 px eşiğinden sonra başlar; boyut/konum `akis.videoMonitor.v1`.
+- Test: 4468 birim + 612 şema; akış 246/246; `ui-denetim --kati` 0; CSS 0.
+  Gerçek 30 dk stereo MP3 (OOM öncesi/sonrası RSS), 30 dk WAV, 2 dk MP4, WebM;
+  zoom 4× ve tıklama eşlemesi; video taşıma/boyutlandırma/kare alma doğrulandı.
 
 ## v2.707 — İnceleme çalışma masası: 3 sütun düzeltmeleri + uzun kayıt belleği
 

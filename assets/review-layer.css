@@ -1537,3 +1537,136 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
 /* Durum satırı iki satıra çıkabileceği için yeri ÖNCEDEN ayrılır; etiket
    değişince altındaki alanlar zıplamaz. */
 #segmentPanelBody .sd-status { min-height: 52px; align-content: flex-start; }
+
+/* ============================================================================
+   v2.708 — ZAMAN EKSENİ: TEK PANEL, ÜST ÜSTE KATMAN, YAKINLAŞTIRMA
+   ----------------------------------------------------------------------------
+   Dalga + spektrogram AYNI alanda üst üste durur: spek arka plan, dalga ön
+   katman (saydam zemin + beyaz çizgi). Konuşmacı şeridi aynı panelin altında.
+   Böylece üç ayrı kutu yerine tek zaman ekseni olur; dikey yer kazanılır.
+   Video monitörü panelin SAĞINDA, akışta durur (dalgayı örtmez).
+   ========================================================================== */
+#view-audio .listen-strip {
+  grid-template-areas:
+    "controls"
+    "layers"
+    "wave"
+    "live";
+}
+#view-audio .spk-timeline { grid-area: auto; }
+#view-audio .wave-stack {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  overflow: hidden;
+}
+#view-audio .timeline-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+#view-audio .wave-layers {
+  position: relative;
+  width: 100%;
+  height: 84px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+#view-audio .wave-layers .wave-canvas,
+#view-audio .wave-layers .strip-spec-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#view-audio .wave-layers .strip-spec-canvas { z-index: 1; }
+#view-audio .wave-layers .wave-canvas { z-index: 2; background: transparent; }
+#view-audio .wave-layers .strip-spec-canvas[hidden] { display: none; }
+#view-audio .wave-layers .wave-canvas[hidden] { display: none; }
+#view-audio .spk-timeline {
+  width: 100%;
+  height: 44px;
+  border: 0;
+  border-top: 1px solid var(--rv-border);
+  border-radius: 0;
+  margin: 0;
+}
+/* Yakınlaştırma düğmeleri katman satırında. */
+#view-audio .tl-zoom {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-left: 4px;
+}
+#view-audio .tl-zoom .tl-btn {
+  border-radius: 0;
+  margin-left: -1px;
+  min-width: 28px;
+  padding: 0 7px;
+}
+#view-audio .tl-zoom .tl-btn:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
+#view-audio .tl-zoom .tl-btn:last-child { border-radius: 0 7px 7px 0; }
+#view-audio .tl-zoom .tl-zoom-label {
+  min-width: 44px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+}
+/* Video monitörü: panelin sağında, akışta; dalgayı örtmez. */
+#view-audio .review-video-monitor-wrap {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(200px, 40%, 380px);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  align-self: flex-start;
+  margin: 0;
+  border-radius: var(--rv-radius-sm);
+  overflow: hidden;
+  background: #0f1b28;
+  border: 1px solid var(--rv-border);
+  box-shadow: var(--shadow-sm);
+}
+#view-audio .review-video-monitor-wrap.is-floating {
+  position: fixed;
+  z-index: 1180;
+  max-width: none;
+  aspect-ratio: auto;
+  box-shadow: 0 14px 40px rgba(10, 22, 36, .38);
+}
+#view-audio .review-video-monitor-wrap .review-video-monitor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0f1b28;
+}
+/* Tutamak: videonun üst şeridi; monitörün her yeri de sürüklenebilir. */
+#view-audio .review-video-grip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 100%;
+  cursor: move;
+  background: transparent;
+  touch-action: none;
+}
+#view-audio .review-video-tools { z-index: 3; }
+#view-audio .review-video-resize { z-index: 3; }
+@media (max-width: 1279px) and (min-width: 901px) {
+  #view-audio .wave-layers { height: 56px; }
+  #view-audio .spk-timeline { height: 30px; }
+}
+@media (max-width: 900px) {
+  #view-audio .wave-stack { flex-direction: column; }
+  #view-audio .wave-layers { height: 72px; }
+  #view-audio .spk-timeline { height: 42px; }
+  #view-audio .review-video-monitor-wrap { width: 100%; max-width: 360px; }
+}
+@media (min-width: 901px) and (max-height: 980px) {
+  #view-audio .wave-layers { height: 64px; }
+  #view-audio .spk-timeline { height: 34px; }
+}
