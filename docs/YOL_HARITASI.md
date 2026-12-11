@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.715.**
+yazılır. **Güncel sürüm: v2.716.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.716 Üst üste konuşma hazırlığı** (2026-12-11):
+> Ana dalgada fare imlecinin zamanı küçük etikette görünür (bölüm düzenlemeye gitmeden). Aktif bölümün zaman satırında “Başlangıç = imleç” ve “Bitiş = imleç”; “Üst üste kopya” imleçten itibaren ikinci konuşmacı için boş metinli, geri alınabilir üst üste bölüm üretir. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.715 Konuşmacı seçilir + filtreler okunur + yardım penceresi** (2026-12-11):
 > Satırdaki renkli konuşmacı adı tıklanabilir süzgeç (`m.uiSpkFilter`); “Konuşmacı: … ×” ile kalkar. Filtre çiplerinde ikon + kısa ad + sayı ve `aria-pressed` (901–1279 px'te yer için yalnız ikon+sayı, kontrast güçlü). “⋯” menüsündeki hız tekrarı kaldırıldı; hız yalnız oynatıcıda. Yardım gövdesi `.dialog-body.help-body` içinde kaydırılır, pencere 820 px. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

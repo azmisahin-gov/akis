@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.715** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.716** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.715 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.714** (v2.715 henüz yayınlanmadı) |
-| Açık konu | **v2.715 konuşmacı süzgeci (satırdaki renkli ada tıkla), okunur filtre çipleri, “⋯” menüsündeki hız tekrarının kaldırılması, yardım penceresinin kaydırılan gövdeye alınması.** **Sıradaki: v2.715 push + Pages doğrulaması; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular/Yöntem” bilgi mimarisi (onay bekliyor).** |
+| Git | `main` = `origin/main` (v2.716 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.714** (v2.715/v2.716 henüz yayınlanmadı) |
+| Açık konu | **v2.716 üst üste konuşma hazırlığı:** ana dalgada imleç zamanı, “Başlangıç/Bitiş = imleç”, “Üst üste kopya”. **Sıradaki: v2.715 + v2.716 push/Pages doğrulaması; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular/Yöntem/üst düğmeler” bilgi mimarisi (onaylandı, sırada).** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.715.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.716.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

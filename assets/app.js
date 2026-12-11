@@ -226,23 +226,24 @@ import {
   normalizeCompliance,
   complianceHasData,
   normalizeMinistryChecklist,
-  ministryChecklistHasData
-} from './schema.js?v=2.715';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.715';
-import { openInUdfEditor } from './udf-editor.js?v=2.715';
-import { HELP_HTML } from './help-content.js?v=2.715';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.715';
-import { COMMANDS, commandById } from './commands.js?v=2.715';
-import { createStorage } from './storage/index.js?v=2.715';
-import { createPlatform } from './platform/index.js?v=2.715';
-import { iconSvg } from './icons.js?v=2.715';
+  ministryChecklistHasData,
+  emptySegment
+} from './schema.js?v=2.716';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.716';
+import { openInUdfEditor } from './udf-editor.js?v=2.716';
+import { HELP_HTML } from './help-content.js?v=2.716';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.716';
+import { COMMANDS, commandById } from './commands.js?v=2.716';
+import { createStorage } from './storage/index.js?v=2.716';
+import { createPlatform } from './platform/index.js?v=2.716';
+import { iconSvg } from './icons.js?v=2.716';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.715';
+const APP_VERSION = '2.716';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7252,6 +7253,7 @@ function materialCardHtml(m) {
               <div class="wave-layers">
                 <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — yatay zaman, dikey frekans 20 Hz–4 kHz; parlak renk o frekansta ses olduğunu gösterir" hidden></canvas>
                 <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
+                <span class="wave-hover" hidden aria-hidden="true"><i class="wave-hover-line"></i><b class="wave-hover-time">0:00.000</b></span>
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
@@ -9219,6 +9221,30 @@ function attachWave(card, m, url) {
     player.currentTime = Math.min(dur, Math.max(0, t));
     syncPlaybackPosition(m, player.currentTime);
   };
+  // v2.716 — İMLEÇ ZAMANI ANA DALGADA: uzman, bölüm düzenlemeye gidip geri
+  // dönmeden dalga üzerinde zamanı okur. Yalnız gösterim; tıklama konuma gider.
+  const hoverEl = card.querySelector('.wave-hover');
+  const hoverLine = hoverEl ? hoverEl.querySelector('.wave-hover-line') : null;
+  const hoverTime = hoverEl ? hoverEl.querySelector('.wave-hover-time') : null;
+  const showHoverTime = (clientX) => {
+    if (!hoverEl) return;
+    const rect = hit.getBoundingClientRect();
+    const dur = Number(m.duration) || player.duration || 0;
+    if (!rect.width || !(dur > 0)) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const v = timelineView(m);
+    const t = Math.min(dur, Math.max(0, v.a + ratio * Math.max(0.001, v.b - v.a)));
+    const x = Math.round(ratio * rect.width);
+    hoverEl.hidden = false;
+    if (hoverLine) hoverLine.style.left = `${x}px`;
+    if (hoverTime) {
+      hoverTime.style.left = `${x}px`;
+      hoverTime.textContent = timecode(t);
+    }
+  };
+  const hideHoverTime = () => {
+    if (hoverEl) hoverEl.hidden = true;
+  };
   if (strip) {
     strip.addEventListener('pointerdown', (e) => {
       const rect = strip.getBoundingClientRect();
@@ -9261,12 +9287,14 @@ function attachWave(card, m, url) {
     e.preventDefault();
   });
   hit.addEventListener('pointermove', (e) => {
+    showHoverTime(e.clientX);
     if (!wDrag) return;
     if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
     if (wPanning) panTo(e.clientX, wStartX, wPanView, hit.getBoundingClientRect());
     else seekWave(e.clientX);
     e.preventDefault();
   });
+  hit.addEventListener('pointerleave', hideHoverTime);
   const endWaveDrag = (e) => {
     if (!wDrag) return;
     wDrag = false;
@@ -12939,6 +12967,13 @@ function segDetailHtml(m) {
     <label class="sd-time sd-time-dur"><span>Süre</span><output class="sd-dur">${esc(fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))))}</output></label>
     <label class="sd-time"><span>Bitiş</span><input class="time-input" data-seg="${i}" data-key="end" aria-label="Bitiş zamanı" title="Bitiş zamanı (SS:DD:ss.mmm)" value="${esc(s.end || '')}"></label>
   </div>
+  <!-- v2.716 — ÜST ÜSTE KONUŞMA PRATİKLEŞTİ: sınırı elle yazmak yerine
+       oynatma imlecinden tek tıkla al; ikinci konuşmacı için üst üste kopya üret. -->
+  <div class="sd-time-actions" role="group" aria-label="İmleçten sınır ve üst üste kopya">
+    <button type="button" class="mini-button" data-boundary-now="${i}|start" title="Aktif bölümün başlangıcını oynatma imlecine al (elle yazmadan)">Başlangıç = imleç</button>
+    <button type="button" class="mini-button" data-boundary-now="${i}|end" title="Aktif bölümün bitişini oynatma imlecine al (elle yazmadan)">Bitiş = imleç</button>
+    <button type="button" class="mini-button" data-overlap-copy="${i}" title="Aktif bölümü imleçten itibaren ikinci konuşmacı için kopyala; iki bölüm zaman bakımından üst üste biner. Metin boş gelir; 'Yeniden çözümle' ile alın.">Üst üste kopya</button>
+  </div>
 
   <div class="sd-body">
     <div class="sd-left sd-tech">
@@ -15235,6 +15270,75 @@ function nudgeBoundary(m, index, field, deltaSec) {
   if (inp) inp.value = s[field];
   updateSegListItem(m, index);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
+}
+// v2.716 — ÜST ÜSTE KONUŞMA: uzman dalgada dinleyip bulduğu anı elle yazmaz.
+// İmleçteki zaman tek tıkla başlangıç/bitiş olur; ikinci konuşmacı için
+// üst üste binen bir kopya üretilir (asıl bölüm bozulmaz).
+function setBoundaryToPlayhead(m, index, field) {
+  const s = (m.segments || [])[index];
+  if (!s) {
+    showToast('Önce bir bölüm seçin.', true);
+    return;
+  }
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  const player = card ? card.querySelector('audio') : null;
+  const t = Number.isFinite(m.__playheadSec) ? m.__playheadSec : player ? player.currentTime : NaN;
+  if (!Number.isFinite(t)) {
+    showToast('Oynatma imleci okunamadı.', true);
+    return;
+  }
+  const st = secondsFromTimecode(s.start);
+  const en = secondsFromTimecode(s.end);
+  if (field === 'start') {
+    if (!(t < en - 0.1)) {
+      showToast('İmleç bitişe çok yakın; önce bitişi ileri alın.', true);
+      return;
+    }
+    s.start = timecode(t);
+  } else {
+    if (!(t > st + 0.1)) {
+      showToast('İmleç başlangıca çok yakın; önce başlangıcı geri alın.', true);
+      return;
+    }
+    s.end = timecode(t);
+  }
+  invalidateSegmentSilence(s);
+  invalidateSpeakerPitchForSegment(m, s);
+  persist();
+  syncSegStopTarget(m, index);
+  const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
+  if (inp) inp.value = s[field];
+  updateSegListItem(m, index);
+  if (m.__paintWave) m.__paintWave();
+  showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]} (imleçten)`);
+}
+function addOverlapSegment(m, index) {
+  const s = (m.segments || [])[index];
+  if (!s) {
+    showToast('Önce bir bölüm seçin.', true);
+    return;
+  }
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  const player = card ? card.querySelector('audio') : null;
+  const t = Number.isFinite(m.__playheadSec) ? m.__playheadSec : player ? player.currentTime : NaN;
+  const st = secondsFromTimecode(s.start);
+  const en = secondsFromTimecode(s.end);
+  if (!Number.isFinite(t) || !(t > st + 0.1) || !(t < en - 0.1)) {
+    showToast('İmleci aktif bölümün içine getirin (başlangıç ve bitişten en az 0,1 sn içeride).', true);
+    return;
+  }
+  snapshotForUndo('üst üste bölüm eklendi');
+  // Kopya BOŞ metinle gelir: ikinci konuşmacının sözü ayrı çözümlenmelidir.
+  const copy = emptySegment({ start: timecode(t), end: s.end, text: '', review: 'pending' });
+  m.segments.splice(index + 1, 0, copy);
+  m.activeSeg = index + 1;
+  persist();
+  if (card) renderSegments(m, card);
+  renderOverview();
+  logEvent(m, 'Üst üste bölüm eklendi', `${timecode(t)} – ${s.end}`);
+  showToast(
+    `Üst üste bölüm eklendi: ${timecode(t)} – ${s.end}. İkinci konuşmacıyı seçin; metni “Yeniden çözümle” ile alın.`
+  );
 }
 // Yakınlaştırılmış dalga formunun görünüm penceresi. Varsayılan olarak bölümün
 // ±0,5 sn'si gösterilir; kullanıcı tekerlekle veya düğmelerle daraltıp
@@ -34418,6 +34522,18 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       }
       return;
     }
+    // v2.716 — İmleçten sınır ve üst üste kopya (aktif satırın zaman araçları).
+    if (b && b.dataset.boundaryNow !== undefined) {
+      const [ix, field] = String(b.dataset.boundaryNow).split('|');
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) setBoundaryToPlayhead(m, Number(ix), field);
+      return;
+    }
+    if (b && b.dataset.overlapCopy !== undefined) {
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) addOverlapSegment(m, Number(b.dataset.overlapCopy));
+      return;
+    }
     // v2.699 — Inspector arka planına tıklamak çekmeceyi kapatır.
     const ibd = e.target.closest('[data-inspector-backdrop]');
     if (ibd) {
@@ -38485,6 +38601,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.716': {
+    title: 'Üst üste konuşma hazırlığı pratikleşti',
+    body:
+      'Ana dalganın üzerinde fareyi gezdirince o noktanın zamanı küçük bir etikette görünür; bölüm düzenlemeye gidip geri dönmeden zamanı okursunuz. Aktif bölümün zaman satırında “Başlangıç = imleç” ve “Bitiş = imleç” düğmeleri var: dalgada dinleyip imleci doğru ana getirin, düğmeye basın; elle saat yazmazsınız. “Üst üste kopya” aktif bölümü imleçten itibaren ikinci konuşmacı için kopyalar; iki bölüm zaman bakımından üst üste biner, asıl bölüm bozulmaz. Kopya boş metinle ve “Kontrol bekliyor” olarak gelir; konuşmacıyı seçip “Yeniden çözümle” ile metni alırsınız ve işlem geri alınabilir. Veri, ölçüm, onay, rapor metni ve üç çıktı değişmez.'
+  },
   '2.715': {
     title: 'Konuşmacı seçilir, filtreler okunur, yardım penceresi düzeldi',
     body:

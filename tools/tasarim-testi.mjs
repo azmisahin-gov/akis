@@ -3715,5 +3715,24 @@ console.log('\n[2dt] İnceleme araç çubuğu ve yardım penceresi (v2.715)');
   );
 }
 
+console.log('\n[2du] Üst üste konuşma araçları (v2.716)');
+{
+  const appJs = read('assets/app.js');
+  const layerCss = read('assets/review-layer.css');
+  check('ana dalgada imleç zamanı var', /class="wave-hover"/.test(appJs) && /wave-hover-time/.test(appJs));
+  check(
+    'imleç zamanı görünüm penceresine göre hesaplanır',
+    /showHoverTime[\s\S]{0,700}timelineView\(m\)/.test(appJs)
+  );
+  check('imleçten başlangıç/bitiş düğmeleri var', /data-boundary-now=/.test(appJs));
+  check('üst üste kopya düğmesi var', /data-overlap-copy=/.test(appJs));
+  check(
+    'üst üste kopya boş metinle eklenir',
+    /emptySegment\(\{\s*start:\s*timecode\(t\),\s*end:\s*s\.end,\s*text:\s*''/.test(appJs)
+  );
+  check('üst üste kopya geri alınabilir', /snapshotForUndo\('üst üste bölüm eklendi'\)/.test(appJs));
+  check('imleç zamanı üst katmanda', /\.wave-hover\s*\{[^}]*position:\s*absolute/.test(layerCss));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

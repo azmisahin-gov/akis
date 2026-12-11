@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.715.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.716.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.716 — Üst üste konuşma hazırlığı pratikleşti
+
+### KULLANICI NE GÖRECEK
+- **İmleç zamanı ana dalgada:** Fareyi ana dalganın üzerinde gezdirince o
+  noktanın zamanı (ör. `00:12.345`) küçük bir etikette görünür; bölüm
+  düzenlemeye gidip geri dönmeniz gerekmez.
+- **Tek tıkla sınır:** Aktif bölümün zaman satırında **“Başlangıç = imleç”** ve
+  **“Bitiş = imleç”** düğmeleri var. Dalgada dinleyip imleci doğru ana getirin,
+  düğmeye basın; elle saat yazmazsınız.
+- **Üst üste kopya:** **“Üst üste kopya”** aktif bölümü imleçten itibaren ikinci
+  konuşmacı için kopyalar. İki bölüm zaman bakımından üst üste biner; asıl bölüm
+  bozulmaz. Kopya boş metinle ve “Kontrol bekliyor” olarak gelir; konuşmacıyı
+  seçip “Yeniden çözümle” ile metni alırsınız. Geri alınabilir.
+- Veri, ölçüm, onay, rapor metni ve üç çıktı değişmedi.
+
+### TEKNİK
+- `wave-hover` katmanı ana dalgada imleç zamanını görünüm penceresine göre
+  gösterir; tıklama davranışı değişmez (yalnız konuma gider).
+- `setBoundaryToPlayhead` + `addOverlapSegment`; `data-boundary-now`,
+  `data-overlap-copy`; kopya `emptySegment` ile üretilir.
+- Yeni düğmeler `nudgeBoundary` ile aynı 0,1 sn sınır kuralını uygular; sessizlik
+  ve perde önbellekleri geçersizleştirilir.
+- Test: tasarım testine v2.716 kapıları; 4468 birim + 612 şema; akış 246/246;
+  UI 96 hücre 0; CSS 0.
 
 ## v2.715 — Konuşmacı seçilir, filtreler okunur, yardım penceresi düzeldi
 

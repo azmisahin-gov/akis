@@ -33,6 +33,10 @@
   (`aria-pressed`); yalnız o konuşmacının bölümlerini süzer. Filtre çipleri
   `aria-pressed` bildirir; dar masaüstünde metin gizlense de `aria-label` ve
   `title` tam adı taşır.
+- **İmleç zamanı (v2.716):** Ana dalgadaki zaman etiketi `aria-hidden`'dır
+  (sürekli okunmaz); aynı bilgi konuşmacı zaman çizelgesinin `aria-valuetext`
+  değerinde ve oynatıcı süresinde erişilebilir. “Başlangıç/Bitiş = imleç” ve
+  “Üst üste kopya” düğmeleri 28 px (≥24 px hedef) ve klavyeyle çalışır.
 
 ## 3. Bilinçli sınırlar
 
