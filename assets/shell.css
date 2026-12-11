@@ -427,3 +427,28 @@
 #helpDialog .help-sample-btn > span:nth-child(2) { flex: 1; min-width: 0; }
 #helpDialog .help-sample-btn b { display: block; font-size: var(--fs-sm); }
 #helpDialog .help-sample-btn small { display: block; color: var(--ink-3); margin-top: 2px; }
+
+/* v2.715 — Yardım penceresi: başlık sabit, gövde tek kaydırılan kap.
+   Önceden içerik .dialog-body'ye sarılmadığı için 50 bölüm taşıyordu. */
+#helpDialog { width: min(820px, calc(100vw - 24px)); max-height: 88vh; }
+#helpDialog[open] { display: flex; flex-direction: column; }
+#helpDialog > .dialog-head { flex: none; }
+#helpDialog .help-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow: auto;
+  padding: 16px 22px 26px;
+  overscroll-behavior: contain;
+}
+#helpDialog .help-body h3 {
+  margin: 20px 0 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+#helpDialog .help-body h3:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+#helpDialog .help-body p { max-width: 72ch; }
+@media (max-width: 640px) {
+  #helpDialog { width: calc(100vw - 12px); max-height: 92vh; }
+  #helpDialog .help-body { padding: 12px 14px 20px; }
+}

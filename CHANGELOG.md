@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.714.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.715.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.715 — Konuşmacı seçilir, filtreler okunur, yardım penceresi düzeldi
+
+### KULLANICI NE GÖRECEK
+- **Konuşmacı seçilir:** Bölüm satırındaki renkli konuşmacı adına tıklayınca liste
+  yalnız o konuşmacının bölümlerini gösterir. Aynı ada tekrar tıklayınca veya
+  “Konuşmacı: … ×” çipinden süzgeç kalkar. Renk, zaman şeridindeki renkle aynı.
+- **Filtreler okunur:** Geniş ekranda ve telefonda her filtre çipinde ikon + kısa
+  ad + sayı görünür (Tümü, Bekleyen, Onaylı…). Dar masaüstünde (901–1279 px) yer
+  kalsın diye yalnız ikon + sayı kalır; renk ve kenarlık belirginleşti, seçili çip
+  mavidir.
+- **“Ek araçlar” tekrarı bitti:** Hız yalnız oynatıcıdaki seçicide; “⋯”
+  menüsünden kaldırıldı. Menüde klavye modu, öncelik, paragraf ve terimler kalır.
+- **Yardım penceresi düzeldi:** Başlık sabit, gövde tek kaydırılan alan; pencere
+  820 px genişlikte ve bölümler çizgiyle ayrılır. Artık taşmıyor.
+- Veri, ölçüm, onay, rapor metni ve üç çıktı değişmedi.
+
+### TEKNİK
+- `segItemHtml`: konuşmacı rozeti `button[data-spk-pick]`; `m.uiSpkFilter`
+  oturumluk süzgeç; `spkFilterChipHtml` kaldırma çipi; rozet tıklaması satırı açmaz.
+- `segFilterChipsHtml`: `SEG_FILTER_SHORT` + `.lbl` + `aria-pressed`.
+- `HELP_HTML`: gövde `.dialog-body.help-body` içine alındı; `#helpDialog`
+  genişletildi ve `overflow:auto` ile kaydırılır.
+- Araç menüsünden `data-seg-speed` düğmeleri kaldırıldı; hız `data-listen-speed`.
+- Test: tasarım testine v2.715 kapıları eklendi; 4468 birim + 612 şema;
+  akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.714 — Konuşmacı renkleri okunur; yardım metni tekrarı bitti
 

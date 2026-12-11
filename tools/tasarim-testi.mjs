@@ -3685,5 +3685,35 @@ console.log('\n[2dr] Katman kaydırma kilidi (v2.512)');
   check('gövde katman kilidi', /body\.layer-open\s*\{[^}]*overflow:\s*hidden/.test(layer));
 }
 
+console.log('\n[2dt] İnceleme araç çubuğu ve yardım penceresi (v2.715)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  const shell = read('assets/shell.css');
+  const layerCss = read('assets/review-layer.css');
+  // Hız yalnız oynatıcıda: "⋯" menüsündeki tekrar kaldırıldı.
+  check('araç menüsünde hız düğmesi yok (tekrar kaldırıldı)', !/data-seg-speed=/.test(appJs));
+  check('oynatıcıda tek hız seçicisi var', /data-listen-speed/.test(appJs));
+  // Filtre çipleri: ikon + kısa metin + sayı; durum aria-pressed ile bildirilir.
+  check('filtre çiplerinde kısa metin var', /SEG_FILTER_SHORT/.test(appJs) && /class="lbl"/.test(appJs));
+  check('filtre çipi aria-pressed bildirir', /data-seg-filter="\$\{k\}"[^>]*aria-pressed=/.test(appJs));
+  check(
+    'filtre çipi metni ikincil renkte (AA)',
+    /#view-audio \.filter-chip\.icon-chip \{[^}]*color:\s*var\(--ink-2\)/.test(layerCss)
+  );
+  // Konuşmacı rozeti tıklanabilir süzgeçtir.
+  check('konuşmacı rozeti süzgeç düğmesi', /data-spk-pick=/.test(appJs) && /uiSpkFilter/.test(appJs));
+  check('konuşmacı süzgeci listeyi süzer', /!segSpkFilter\(m\)/.test(appJs));
+  check('konuşmacı süzgecini kaldırma çipi var', /data-spk-clear/.test(appJs));
+  check('konuşmacı rozeti satırı açmaz', /!spkPickEl/.test(appJs));
+  // Yardım penceresi: gövde tek kaydırılan kapta; başlık sabit.
+  check('yardım gövdesi kaydırılan kapta', /<div class="dialog-body help-body">/.test(help));
+  check(
+    'yardım penceresi geniş ve kaydırılır',
+    /#helpDialog\s*\{[^}]*width:\s*min\(820px/.test(shell) &&
+      /#helpDialog \.help-body\s*\{[^}]*overflow:\s*auto/.test(shell)
+  );
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

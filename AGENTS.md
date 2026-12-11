@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.714** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.715** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopya `v2/2.714` = `main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.714** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.714 yayınlandı:** konuşmacı renk noktaları üç temada ≥3:1 (S3/S6 artık görünür), şerit çubukları tam opak, sepya ikincil metin AA, yardım “Hızlı çalışma ritmi” yinelenen paragrafı kaldırıldı; kontrast matrisi + yinelenen cümle test kapıları. **Sıradaki:** kullanıcı gerçek cihaz / tam 30 dk ASR denedi — sonucu `docs/ERISILEBILIRLIK.md` ve sürüm notuna yaz; gerçek video ve kullanıcının gerçek dosyaları. |
+| Git | `main` = `origin/main` (v2.715 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.714** (v2.715 henüz yayınlanmadı) |
+| Açık konu | **v2.715 konuşmacı süzgeci (satırdaki renkli ada tıkla), okunur filtre çipleri, “⋯” menüsündeki hız tekrarının kaldırılması, yardım penceresinin kaydırılan gövdeye alınması.** **Sıradaki: v2.715 push + Pages doğrulaması; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular/Yöntem” bilgi mimarisi (onay bekliyor).** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.714.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.715.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

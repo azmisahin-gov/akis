@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.714';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.714';
-import { openInUdfEditor } from './udf-editor.js?v=2.714';
-import { HELP_HTML } from './help-content.js?v=2.714';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.714';
-import { COMMANDS, commandById } from './commands.js?v=2.714';
-import { createStorage } from './storage/index.js?v=2.714';
-import { createPlatform } from './platform/index.js?v=2.714';
-import { iconSvg } from './icons.js?v=2.714';
+} from './schema.js?v=2.715';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.715';
+import { openInUdfEditor } from './udf-editor.js?v=2.715';
+import { HELP_HTML } from './help-content.js?v=2.715';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.715';
+import { COMMANDS, commandById } from './commands.js?v=2.715';
+import { createStorage } from './storage/index.js?v=2.715';
+import { createPlatform } from './platform/index.js?v=2.715';
+import { iconSvg } from './icons.js?v=2.715';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.714';
+const APP_VERSION = '2.715';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9969,7 +9969,7 @@ function speakerLegendHtml(m) {
   const items = speakerLegendItems(m);
   if (!items.length) return '';
   return (
-    `<b>Bu kaydın konuşmacıları:</b> ` +
+    `<b>Bu kaydın konuşmacıları:</b> <span class="spk-legend-hint">süzmek için satırdaki renkli ada tıkla; burada tıklayınca ilk bölüme gider</span> ` +
     items
       .map((x, i) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git"><i class="spk-legend-dot" style="background:${SPEAKER_UI_COLORS[i % SPEAKER_UI_COLORS.length]}"></i>${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
       .join('')
@@ -11939,6 +11939,11 @@ function coveragePctText(cov) {
 function segFilter(m) {
   return m.uiFilter || 'all';
 }
+// Konuşmacı süzgeci (v2.715): satırdaki renkli konuşmacı rozetine tıklanınca
+// yalnız o konuşmacının bölümleri listelenir. Oturumluktur; şemaya yazılmaz.
+function segSpkFilter(m) {
+  return m.uiSpkFilter || '';
+}
 // "Hızlı onaya uygun" ölçütü. Uydurma bir doğruluk yüzdesi DEĞİLDİR; model
 // güven skoru vermediği için yalnızca GÖZLENEBİLİR ve gerekçesi yazılabilir
 // işaretlere bakar. Uzman bu listeyi dinleyerek yine de kontrol eder; toplu
@@ -12494,9 +12499,10 @@ function segItemHtml(m, s, i, prev, issue) {
     : spkList.findIndex((x) => x.name === s.speaker);
   const spkColor = spkIdx >= 0 ? SPEAKER_UI_COLORS[spkIdx % SPEAKER_UI_COLORS.length] : 'var(--ink-3)';
   const spkLabel = spkRec?.code ? `${spkRec.code} · ${s.speaker}` : s.speaker;
+  const spkActive = !!s.speaker && segSpkFilter(m) === s.speaker;
   const spk =
     s.speaker && s.speaker !== 'Belirtilmedi'
-      ? `<span class="badge spk" title="Konuşmacı: ${esc(spkRec?.code ? spkRec.code + ' · ' : '')}${esc(s.speaker)} — bu kayda özgü kod; renk konuşmacı şeridiyle aynıdır"><i class="spk-dot" style="background:${spkColor}"></i>${esc(spkLabel)}</span>`
+      ? `<button type="button" class="badge spk spk-pick ${spkActive ? 'on' : ''}" data-spk-pick="${esc(s.speaker)}" aria-pressed="${spkActive}" title="Konuşmacı: ${esc(spkRec?.code ? spkRec.code + ' · ' : '')}${esc(s.speaker)} — bu kayda özgü kod; renk konuşmacı şeridiyle aynıdır. Tıkla: yalnız bu konuşmacının bölümlerini süz"><i class="spk-dot" style="background:${spkColor}"></i>${esc(spkLabel)}</button>`
       : '';
   // KISA etiket + İPUCU (v2.106). Liste sade kalmalı: uzun açıklama rozetin
   // içine değil `title` ipucuna yazılır. `machine` = otomatik çözümlendi,
@@ -12598,7 +12604,8 @@ function segListHtml(m) {
   const mergeSet = mergeCandidateIndexes(segs);
   const rows = segs
     .map((s, i) => ({ s, i }))
-    .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet));
+    .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet))
+    .filter((x) => !segSpkFilter(m) || (x.s.speaker || '') === segSpkFilter(m));
   if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
   return rows.map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i))).join('');
 }
@@ -14030,21 +14037,23 @@ function renderSegments(m, card) {
   // Koşullu filtre boşaldıysa "Tümü"ye dön (v2.198): çipi çizilmeyen bir
   // filtrede kalmak listeyi boş gösterir.
   if (CONDITIONAL_FILTERS.has(segFilter(m)) && !counts[segFilter(m)]) m.uiFilter = 'all';
+  // Konuşmacı süzgeci silinen/yeniden adlandırılan kişide boş liste bırakmasın.
+  if (m.uiSpkFilter && !segs.some((s) => (s.speaker || '') === m.uiSpkFilter)) m.uiSpkFilter = '';
   const filter = segFilter(m);
   const chips = segFilterChipsHtml(counts, filter);
   const spkOptions = (m.speakers || []).map((sp) => sp.label).filter(Boolean);
   // v2.707 — ARAÇ ÇUBUĞU TEK SATIR: sık kullanılan filtre + ilerleme + hızlı
-  // onay görünür; hız, klavye modu ve ek araçlar "⋯" menüsünde. Böylece
+  // onay görünür; klavye modu ve ek araçlar "⋯" menüsünde. Hız yalnız
+  // oynatıcıdaki seçicidedir (v2.715: menüdeki tekrar kaldırıldı). Böylece
   // deşifre listesine dikey yer kalır (uzun oturumda satır sayısı artar).
   root.innerHTML = `<div class="transcript-toolbar compact-bar">
-      <div class="tb-filters">${chips}</div>
+      <div class="tb-filters">${spkFilterChipHtml(m)}${chips}</div>
       <div class="tb-spacer"></div>
       <div class="tb-progress" title="${reviewed}/${segs.length} denetlendi"><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
-      <details class="tb-tools" title="Hız, klavye modu ve ek araçlar">
-        <summary aria-label="Ek araçlar: hız, klavye modu, paragraf, terimler, kapsam" title="Ek araçlar">⋯</summary>
+      <details class="tb-tools" title="Araçlar: klavye modu, paragraf, terimler, öncelik">
+        <summary aria-label="Araçlar: klavye modu, paragraf, terimler, öncelik" title="Araçlar">⋯</summary>
         <div class="tb-tools-body">
-          <div class="group"><span>Hız</span>${PLAYBACK_SPEEDS.map((sp) => `<button class="seg-tool speed-tool ${(m.playbackRate || 1) === sp ? 'on' : ''}" data-seg-speed="${sp}">${sp}×</button>`).join('')}</div>
           <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
           <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
         </div>
@@ -14429,15 +14438,46 @@ const SEG_FILTER_ICONS = {
   foreignLanguage: 'globe',
   time: 'alert'
 };
+// Çiplerde ikonun yanında kısa metin görünür (v2.715): yalnız ikon + sayı
+// "ne olduğu belirsiz, sönük" görünüyordu. Uzun etiket `title` ve `aria-label`de.
+const SEG_FILTER_SHORT = {
+  all: 'Tümü',
+  pending: 'Bekleyen',
+  approved: 'Onaylı',
+  inaudible: 'Anlaşılmadı',
+  relisten: 'Tekrar dinle',
+  quick: 'Hızlı onay',
+  noSpeaker: 'Konuşmacısız',
+  blank: 'Metin yok',
+  machine: 'Makine',
+  ambiguous: 'Belirsiz',
+  merge: 'Birleştir',
+  long: 'Uzun',
+  overlap: 'Üst üste',
+  inaudibleObs: 'Anlaşılmayan',
+  notAudible: 'Duyulmuyor',
+  distance: 'Uzaktan',
+  distortion: 'Bozuk',
+  foreignLanguage: 'Dil',
+  env: 'Ortam',
+  time: 'Zaman sorunu'
+};
 function segFilterChipsHtml(counts, filter) {
   return SEG_FILTERS.filter(([k]) => !CONDITIONAL_FILTERS.has(k) || (counts[k] || 0) > 0)
     .map(
       ([k, label, title]) =>
-        `<button class="filter-chip icon-chip ${filter === k ? 'on' : ''}" data-seg-filter="${k}" title="${esc(
+        `<button class="filter-chip icon-chip ${filter === k ? 'on' : ''}" data-seg-filter="${k}" aria-pressed="${filter === k}" title="${esc(
           label + (title ? ' — ' + title : '')
-        )}" aria-label="${esc(label)}">${iconSvg(SEG_FILTER_ICONS[k] || 'info')}<span class="n">${counts[k] || 0}</span></button>`
+        )}" aria-label="${esc(label)}">${iconSvg(SEG_FILTER_ICONS[k] || 'info')}<span class="lbl">${esc(SEG_FILTER_SHORT[k] || label)}</span><span class="n">${counts[k] || 0}</span></button>`
     )
     .join('');
+}
+function spkFilterChipHtml(m) {
+  const name = segSpkFilter(m);
+  if (!name) return '';
+  const rec = speakerByName(m, name);
+  const label = rec?.code ? `${rec.code} · ${name}` : name;
+  return `<button class="filter-chip spk-filter-chip on" data-spk-clear="1" aria-pressed="true" title="Konuşmacı süzgeci: ${esc(label)} — kaldırmak için tıkla"><span class="lbl">Konuşmacı: ${esc(label)}</span><span class="n" aria-hidden="true">×</span></button>`;
 }
 function refreshSegChips(m) {
   const root = $(`#segments-${CSS.escape(m.id)}`);
@@ -34351,11 +34391,33 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     }
     const item = e.target.closest('.seg-item');
     // v2.698 — Satır içi editördeki alanlara tıklamak satırı yeniden açmasın.
-    if (item && !e.target.closest('.seg-detail')) {
+    // v2.715 — Konuşmacı rozeti satırı açmaz; yalnız süzgeci değiştirir.
+    const spkPickEl = e.target.closest ? e.target.closest('[data-spk-pick]') : null;
+    if (item && !e.target.closest('.seg-detail') && !spkPickEl) {
       focusSegmentRow(item);
     }
     const b = e.target.closest('button');
     const c = currentCase();
+    // v2.715 — Satırdaki konuşmacı rozeti: o konuşmacının bölümlerini süz.
+    if (b && b.dataset.spkPick !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) {
+        const name = b.dataset.spkPick;
+        m.uiSpkFilter = m.uiSpkFilter === name ? '' : name;
+        renderSegments(m, card);
+      }
+      return;
+    }
+    if (b && b.dataset.spkClear !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) {
+        m.uiSpkFilter = '';
+        renderSegments(m, card);
+      }
+      return;
+    }
     // v2.699 — Inspector arka planına tıklamak çekmeceyi kapatır.
     const ibd = e.target.closest('[data-inspector-backdrop]');
     if (ibd) {
@@ -38423,6 +38485,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.715': {
+    title: 'Konuşmacı seçilir, filtreler okunur, yardım penceresi düzeldi',
+    body:
+      'Bölüm satırındaki renkli konuşmacı adı artık tıklanabilir: yalnız o konuşmacının bölümleri listelenir; aynı ada tekrar tıklayınca veya “Konuşmacı: … ×” çipinden süzgeç kalkar. Renk, zaman şeridindeki renkle aynıdır. Filtre çiplerinde artık ikonun yanında kısa ad ve sayı var (Tümü, Bekleyen, Onaylı…); geniş ekranda ve telefonda okunur, dar masaüstünde (901–1279 px) yer kalsın diye yalnız ikon + sayı kalır ama renk ve kenarlık belirgindir, seçili çip mavidir. “⋯” araç menüsündeki hız ayarı tekrarı kaldırıldı; hız yalnız oynatıcıdaki seçicidedir. Yardım penceresi düzeldi: başlık sabit, gövde tek kaydırılan alan, pencere 820 px ve bölümler çizgiyle ayrılır; artık taşmıyor. Veri, ölçüm, onay, rapor metni ve üç çıktı değişmez.'
+  },
   '2.714': {
     title: 'Konuşmacı renkleri okunur; yardım metni tekrarı bitti',
     body:

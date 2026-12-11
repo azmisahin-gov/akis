@@ -508,16 +508,28 @@
   min-width: 34px;
   height: 28px;
   padding: 0 8px;
-  border: 1px solid var(--rv-border);
+  border: 1px solid var(--line-2);
   border-radius: 7px;
   background: var(--surface);
-  color: var(--ink-3);
+  color: var(--ink-2);
 }
 #view-audio .filter-chip.icon-chip .icon { width: 14px; height: 14px; }
-#view-audio .filter-chip.icon-chip .n { font: 700 var(--fs-2xs) var(--font-mono); }
+#view-audio .filter-chip.icon-chip .lbl {
+  font: 600 var(--fs-2xs) var(--font-ui);
+  white-space: nowrap;
+}
+#view-audio .filter-chip.icon-chip .n { font: 700 var(--fs-2xs) var(--font-mono); color: var(--ink-3); }
+#view-audio .filter-chip.icon-chip:hover { border-color: var(--accent); color: var(--accent); }
+#view-audio .filter-chip.icon-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #view-audio .filter-chip.icon-chip.on {
   background: var(--accent-soft);
   border-color: var(--accent);
+  color: var(--accent);
+}
+#view-audio .filter-chip.icon-chip.on .n { color: var(--accent); }
+#view-audio .filter-chip.spk-filter-chip {
+  border-color: var(--accent);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 #view-audio .tb-kbmode { color: var(--ink-3); }
@@ -1494,7 +1506,9 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
 #view-audio #reviewRecordsPanel .queue-actions .button { white-space: normal; }
 #view-audio #reviewRecordsPanel .queue-copy,
 #view-audio #reviewRecordsPanel .queue-summary { overflow-wrap: anywhere; }
-/* Dar masaüstü: araç çubuğu TEK SATIR kalır (liste yer kazanır). */
+/* Dar masaüstü: çipler kompakt (ikon+sayı) kalır; metin etiketi gizlenir.
+   Böylece 1024 px'te araç çubuğu tek satırda kalır ve liste kırpılmaz.
+   Geniş masaüstü (≥1280) ve dar ekran (≤900) metin etiketini gösterir. */
 @media (min-width: 901px) and (max-width: 1279px) {
   #view-audio .transcript-toolbar.compact-bar {
     flex-wrap: nowrap;
@@ -1503,6 +1517,7 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
   }
   #view-audio .tb-filters { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; }
   #view-audio .tb-filters::before { display: none; }
+  #view-audio .filter-chip.icon-chip .lbl { display: none; }
   #view-audio .filter-chip.icon-chip { min-width: 28px; padding: 0 5px; gap: 3px; }
   #view-audio .tb-progress { min-width: 80px; flex: 0 1 100px; }
   #view-audio .tb-tools > summary { width: 26px; height: 26px; }
@@ -1847,6 +1862,19 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
   align-items: center;
   gap: 4px;
 }
+/* v2.715 — Konuşmacı rozeti tıklanabilir süzgeçtir; düğme görünümünü sıfırla. */
+#view-audio .badge.spk.spk-pick {
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-family: inherit;
+}
+#view-audio .badge.spk.spk-pick:hover { border-color: var(--line-2); }
+#view-audio .badge.spk.spk-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#view-audio .badge.spk.spk-pick.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
 #view-audio .spk-dot,
 #view-audio .spk-legend-dot {
   display: inline-block;
@@ -1858,6 +1886,7 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
 }
 #view-audio .spk-legend-dot { margin-right: 4px; }
 #view-audio .spk-legend-item { display: inline-flex; align-items: center; gap: 4px; }
+#view-audio .spk-legend-hint { color: var(--ink-3); font-size: var(--fs-2xs); }
 /* Otomatik geçiş açıkken seçili satır çalınıyorsa: mavi çerçeve + altın bar. */
 #view-audio .seg-item.is-live.is-active {
   background: var(--gold-soft);

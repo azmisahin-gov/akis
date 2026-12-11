@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.714.**
+yazılır. **Güncel sürüm: v2.715.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.715 Konuşmacı seçilir + filtreler okunur + yardım penceresi** (2026-12-11):
+> Satırdaki renkli konuşmacı adı tıklanabilir süzgeç (`m.uiSpkFilter`); “Konuşmacı: … ×” ile kalkar. Filtre çiplerinde ikon + kısa ad + sayı ve `aria-pressed` (901–1279 px'te yer için yalnız ikon+sayı, kontrast güçlü). “⋯” menüsündeki hız tekrarı kaldırıldı; hız yalnız oynatıcıda. Yardım gövdesi `.dialog-body.help-body` içinde kaydırılır, pencere 820 px. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.714 Konuşmacı renkleri okunur + yardım tekrarı** (2026-12-11):
 > Konuşmacı noktası/şeridi yeni `SPEAKER_UI_COLORS` paletiyle üç temada ≥3:1 (en düşük 3.54:1); S3/S6 açık ve sepya temada artık ayırt edilir. Şerit çubukları tam opak. Rapor PNG paleti değişmedi. Sepya `--ink-3` 4.49:1 → 5.00:1. Yardım “Hızlı çalışma ritmi” bölümündeki yinelenen paragraf kaldırıldı. Tasarım testine token kontrast matrisi + konuşmacı ≥3:1 kapısı, sürüm testine yinelenen cümle kapısı eklendi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

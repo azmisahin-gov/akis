@@ -29,6 +29,10 @@
   geçişleri kapanır.
 - **Klavye modları:** Oku modu yanlışlıkla bölme/onayı engeller; Düzenle metne
   odaklanır.
+- **Konuşmacı süzgeci (v2.715):** Satırdaki konuşmacı rozeti bir düğmedir
+  (`aria-pressed`); yalnız o konuşmacının bölümlerini süzer. Filtre çipleri
+  `aria-pressed` bildirir; dar masaüstünde metin gizlense de `aria-label` ve
+  `title` tam adı taşır.
 
 ## 3. Bilinçli sınırlar
 

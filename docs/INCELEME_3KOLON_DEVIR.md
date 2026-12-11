@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.715 ek:** Satırdaki konuşmacı adı tıklanabilir süzgeç; filtre çipleri ikon + kısa ad + sayı (`aria-pressed`); “⋯” menüsündeki hız tekrarı kaldırıldı; yardım penceresi kaydırılan gövdeye alındı (820 px).
+>
 > **v2.714 ek:** Konuşmacı renk noktaları üç temada ≥3:1 (en düşük 3.54:1); şerit çubukları tam opak; rapor PNG paleti değişmedi. Sepya ikincil metin AA. Yardım “Hızlı çalışma ritmi” yinelenen paragrafı kaldırıldı.
 >
 > **v2.713 ek:** Konuşmacı renkleri (rozet + lejant), görünür Kapsam, otomatik geçişte mavi+altın; rapor boşluğu “bölümlenmemiş aralık”.
