@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.723 ek:** Zoom sonrası bölüme tıklayınca görünüm o ana kayar; sınır tutamacı geniş, 14 px yakalama, “Başlangıç/Bitiş” etiketi.
+>
 > **v2.722 ek:** Erken teslim UYAP gönderim tarihine göre (yoksa rapor tarihi); kapak/künye “varsayılana dön”; Dosya sırası Künye → Taraflar → Görev → Kapsam → Sorular → Bilirkişi → Ekip → Kişiler → Fizikî dosya → Arşiv.
 >
 > **v2.721 ek:** Kapak/künye varsayılanları (kapakta 8 alan, künyede mahkeme/dosya/konu/dava tarihi/taraflar/görevlendirme/süre/erken teslim); erken teslim “rapor tarihine göre”; yardım paragraf genişliği tam.

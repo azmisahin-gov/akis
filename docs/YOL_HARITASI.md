@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.722.**
+yazılır. **Güncel sürüm: v2.723.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.723 Zoom sonrası bölüme gitme + sınır tutamaçları** (2026-12-11):
+> Yakınlaştırılmış eksende bölüme/boşluğa tıklayınca görünüm o ana kayar (`ensureTimelineShows`); playhead görünmeyen noktada kalmaz. Sınır tutamacı geniş çubuk, yakalama 14 px; üzerine gelince imleç değişir ve “Başlangıç/Bitiş” yazar. Birim 4482, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.722 Erken teslim UYAP tarihine göre + varsayılana dön + Dosya sırası** (2026-12-11):
 > Erken teslim önce UYAP alındısındaki gönderim tarihi, yoksa rapor tarihi ile hesaplanır; etiket kısa “Erken teslim”. Kapak/künye ayarlarında “↺ Varsayılana dön” (başlık/sıra korunur). Dosya sırası: Künye → Taraflar → Görev → Kapsam → Sorular → Bilirkişi → Ekip → Kişiler → Fizikî dosya → Arşiv. Birim 4482, şema 612, akış 246/246, UI 0, CSS 0.

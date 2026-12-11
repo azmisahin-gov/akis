@@ -1,10 +1,17 @@
-# Özellikler (v2.722 — mevcut durum)
+# Özellikler (v2.723 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zoom sonrası bölüme gitme + sınır tutamaçları (v2.723)
+
+- Yakınlaştırılmış eksende bölüme/boşluğa tıklayınca görünüm o ana kayar;
+  oynatma imleci görünmeyen noktada kalmaz.
+- Başlangıç/bitiş tutamacı geniş çubuk; yakalama alanı 14 px. Üzerine gelince
+  imleç değişir ve zaman etiketi “Başlangıç/Bitiş” yazar.
 
 ## Erken teslim UYAP tarihine göre + varsayılana dön (v2.722)
 

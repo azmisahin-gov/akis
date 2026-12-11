@@ -57,6 +57,10 @@
   yazılmaz; uydurma gün sayısı üretilmez.
 - **Varsayılana dön (v2.722):** Kapak/künye ayarlarındaki düğme yalnız
   açık/kapalı seçimini sıfırlar; kullanıcının başlık ve sıra tercihleri korunur.
+- **Zoom ve tutamaç (v2.723):** Seçilen bölüm görünüm dışındaysa zaman ekseni
+  oraya kayar. Tutamaç yakalama alanı 14 px; fare üzerine gelince imleç değişir,
+  zaman etiketi “Başlangıç/Bitiş” öneki taşır. Alternatif klavye yolu korunur
+  (hassas sınır düğmeleri, Alt+tıkla).
 
 ## 3. Bilinçli sınırlar
 

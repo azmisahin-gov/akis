@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.722';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.722';
-import { openInUdfEditor } from './udf-editor.js?v=2.722';
-import { HELP_HTML } from './help-content.js?v=2.722';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.722';
-import { COMMANDS, commandById } from './commands.js?v=2.722';
-import { createStorage } from './storage/index.js?v=2.722';
-import { createPlatform } from './platform/index.js?v=2.722';
-import { iconSvg } from './icons.js?v=2.722';
+} from './schema.js?v=2.723';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.723';
+import { openInUdfEditor } from './udf-editor.js?v=2.723';
+import { HELP_HTML } from './help-content.js?v=2.723';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.723';
+import { COMMANDS, commandById } from './commands.js?v=2.723';
+import { createStorage } from './storage/index.js?v=2.723';
+import { createPlatform } from './platform/index.js?v=2.723';
+import { iconSvg } from './icons.js?v=2.723';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.722';
+const APP_VERSION = '2.723';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8464,8 +8464,9 @@ function drawWave(canvas, peaks, m, view) {
       ctx.stroke();
     }
   }
-  // v2.717 — AKTİF BÖLÜMÜN SINIR TUTAMAÇLARI: ana dalgada fareyle sürüklenir.
-  // Kalın çizgi + tutamaç noktası, sınırın yakalanabilir olduğunu gösterir.
+  // v2.717/v2.723 — AKTİF BÖLÜMÜN SINIR TUTAMAÇLARI: ana dalgada fareyle
+  // sürüklenir. Geniş tutamaç + imleç değişimi + “Başlangıç/Bitiş” etiketi,
+  // hangi sınırın tutulduğunu açıkça gösterir.
   if (dur > 0) {
     const activeIdx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
     const act = segs[activeIdx];
@@ -8474,16 +8475,24 @@ function drawWave(canvas, peaks, m, view) {
         const tt = secondsFromTimecode(act[field]);
         if (!(tt >= v.a && tt <= v.b)) continue;
         const x = Math.round(((tt - v.a) / span) * w);
+        const hot = m.__hoverBoundary === field || m.__boundaryDrag === field;
         ctx.strokeStyle = themeVar('--accent', '#315f91');
-        ctx.lineWidth = 3;
+        ctx.lineWidth = hot ? 4 : 3;
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, h);
         ctx.stroke();
+        // Tutamaç: dikey çubuk (kolay yakalanır) + ince açık çizgi.
+        const gw = hot ? 10 : 8;
+        const gh = Math.max(20, Math.min(30, h - 8));
+        const gy = (h - gh) / 2;
         ctx.fillStyle = themeVar('--accent', '#315f91');
         ctx.beginPath();
-        ctx.arc(x, h / 2, 4.5, 0, Math.PI * 2);
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(x - gw / 2, gy, gw, gh, 3);
+        else ctx.rect(x - gw / 2, gy, gw, gh);
         ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.75)';
+        ctx.fillRect(x - 0.5, gy + 4, 1, gh - 8);
       }
       ctx.lineWidth = 1;
     }
@@ -9267,18 +9276,29 @@ function attachWave(card, m, url) {
     const v = timelineView(m);
     const t = Math.min(dur, Math.max(0, v.a + ratio * Math.max(0.001, v.b - v.a)));
     const x = Math.round(ratio * rect.width);
+    const field = activeBoundaryAt(clientX);
     hoverEl.hidden = false;
     if (hoverLine) hoverLine.style.left = `${x}px`;
     if (hoverTime) {
       hoverTime.style.left = `${x}px`;
-      hoverTime.textContent = timecode(t);
+      hoverTime.textContent = `${field === 'start' ? 'Başlangıç ' : field === 'end' ? 'Bitiş ' : ''}${timecode(t)}`;
     }
   };
   const hideHoverTime = () => {
     if (hoverEl) hoverEl.hidden = true;
   };
-  // v2.717 — Aktif bölümün başlangıç/bitiş çizgisine 10 px yakınsa sürükleme
-  // moduna geçilir; uzakta tıklama eskisi gibi yalnız konuma gider.
+  const setBoundaryCursor = (field) => {
+    const cur = field ? 'ew-resize' : '';
+    hit.style.cursor = cur;
+    canvas.style.cursor = cur;
+    canvas.title = field
+      ? field === 'start'
+        ? 'Başlangıç sınırı — sürükleyerek değiştirin'
+        : 'Bitiş sınırı — sürükleyerek değiştirin'
+      : 'Tıklayın: konuma gidin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır.';
+  };
+  // v2.717/v2.723 — Aktif bölümün başlangıç/bitiş çizgisine 14 px yakınsa
+  // sürükleme moduna geçilir; uzakta tıklama eskisi gibi yalnız konuma gider.
   const activeSegRef = () => (m.segments || [])[Number.isInteger(m.activeSeg) ? m.activeSeg : 0];
   const activeBoundaryAt = (clientX) => {
     const s = activeSegRef();
@@ -9291,7 +9311,7 @@ function attachWave(card, m, url) {
     const t = v.a + ratio * span;
     const st = secondsFromTimecode(s.start);
     const en = secondsFromTimecode(s.end);
-    const tol = (10 / rect.width) * span;
+    const tol = (14 / rect.width) * span;
     if (Math.abs(t - st) <= tol) return 'start';
     if (Math.abs(t - en) <= tol) return 'end';
     return null;
@@ -9364,9 +9384,11 @@ function attachWave(card, m, url) {
     if (field) {
       wBoundary = field;
       wBoundaryIndex = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+      m.__boundaryDrag = field;
       if (!player.paused) player.pause();
       try { hit.setPointerCapture(e.pointerId); } catch (err) {}
-      hit.style.cursor = 'ew-resize';
+      setBoundaryCursor(field);
+      showHoverTime(e.clientX);
       e.preventDefault();
       return;
     }
@@ -9382,16 +9404,19 @@ function attachWave(card, m, url) {
     e.preventDefault();
   });
   hit.addEventListener('pointermove', (e) => {
+    const field = activeBoundaryAt(e.clientX);
+    setBoundaryCursor(field);
+    if (m.__hoverBoundary !== field) {
+      m.__hoverBoundary = field;
+      if (!wBoundary) paint();
+    }
     showHoverTime(e.clientX);
     if (wBoundary) {
       applyBoundaryDrag(e.clientX);
       e.preventDefault();
       return;
     }
-    if (!wDrag) {
-      hit.style.cursor = activeBoundaryAt(e.clientX) ? 'ew-resize' : '';
-      return;
-    }
+    if (!wDrag) return;
     if (Math.abs(e.clientX - wStartX) > 3) wMoved = true;
     if (wPanning) panTo(e.clientX, wStartX, wPanView, hit.getBoundingClientRect());
     else seekWave(e.clientX);
@@ -9399,14 +9424,23 @@ function attachWave(card, m, url) {
   });
   hit.addEventListener('pointerleave', () => {
     hideHoverTime();
-    if (!wDrag && !wBoundary) hit.style.cursor = '';
+    if (!wDrag && !wBoundary) {
+      setBoundaryCursor(null);
+      if (m.__hoverBoundary) {
+        m.__hoverBoundary = null;
+        paint();
+      }
+    }
   });
   const endWaveDrag = (e) => {
     if (wBoundary) {
       const s = (m.segments || [])[wBoundaryIndex];
       const field = wBoundary;
       wBoundary = null;
-      hit.style.cursor = '';
+      m.__boundaryDrag = null;
+      m.__hoverBoundary = null;
+      setBoundaryCursor(null);
+      paint();
       try { hit.releasePointerCapture(e.pointerId); } catch (err) {}
       if (s) {
         invalidateSegmentSilence(s);
@@ -14888,6 +14922,9 @@ function seekPlayerTo(m, sec, card) {
     showToast('Ses konumu değiştirilemedi: ' + e.message, true);
     return false;
   }
+  m.__playheadSec = Math.max(0, sec);
+  ensureTimelineShows(m, m.__playheadSec);
+  if (m.__paintWave) m.__paintWave();
   showToast(`Konum: ${timecode(sec)}`);
   return true;
 }
@@ -15007,8 +15044,23 @@ function seekToSegmentStart(m, idx) {
     return;
   }
   m.__playheadSec = target;
+  ensureTimelineShows(m, target);
   if (m.__paintWave) m.__paintWave();
   if (m.__paintSpeakers) m.__paintSpeakers();
+}
+// v2.723 — Yakınlaştırılmış zaman ekseninde seçilen bölüm görünüm dışında
+// kalırsa ekseni o ana kaydır. Kullanıcı "tıkladım ama oraya dönmüyor"
+// diyordu; playhead görünmeyen bir noktaya gidiyordu.
+function ensureTimelineShows(m, t) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  if (!(dur > 0) || !Number.isFinite(t)) return;
+  const v = timelineView(m);
+  const span = v.b - v.a;
+  if (span >= dur - 0.01) return; // yakınlaştırma yok
+  const margin = Math.max(0.2, span * 0.1);
+  if (t >= v.a + margin && t <= v.b - margin) return;
+  const a = Math.max(0, Math.min(dur - span, t - span / 2));
+  setTimelineView(m, a, a + span, { spec: false });
 }
 function focusSegmentRow(el) {
   const card = el.closest('.audio-card') || audioCardEl();
@@ -38754,6 +38806,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.723': {
+    title: 'Zoom sonrası bölüme gitme + sınır tutamaçları',
+    body:
+      'Yakınlaştırılmış zaman ekseninde bir bölüme veya boşluğa tıklayınca görünüm o ana kayar; oynatma imleci görünmeyen bir noktada kalmaz. Başlangıç/bitiş sınır tutamacı daha geniş çubuk oldu; yakalama alanı 14 px. Fare tutamacın üzerine gelince imleç değişir ve zaman etiketi “Başlangıç 00:12.345” / “Bitiş 00:12.345” yazar; tutamaç büyür. Veri, ölçüm, onay, rapor metni ve üç çıktı değişmez.'
+  },
   '2.722': {
     title: 'Erken teslim UYAP tarihine göre; varsayılana dön; Dosya sırası',
     body:

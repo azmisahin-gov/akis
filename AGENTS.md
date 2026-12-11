@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.722** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.723** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4482 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.722` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.722** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.722 yayınlandı:** erken teslim UYAP gönderim tarihine göre (yoksa rapor tarihi); kapak/künye “varsayılana dön”; Dosya sırası (Künye → Taraflar → Görev → Kapsam → Sorular → …). **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Git | `main` = `origin/main` (v2.723 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.722** (v2.723 henüz yayınlanmadı) |
+| Açık konu | **v2.723 zoom sonrası bölüme gitme + sınır tutamaçları:** seçilen bölüm görünüm dışındaysa eksen kayar; tutamaç geniş, 14 px yakalama, “Başlangıç/Bitiş” etiketi. **Sıradaki: v2.723 push/Pages; gerçek cihaz ve tam 30 dk ASR doğrulaması.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.722.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.723.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

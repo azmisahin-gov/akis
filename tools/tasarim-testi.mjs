@@ -3736,7 +3736,10 @@ console.log('\n[2du] Üst üste konuşma: sürükle + menüden çoğalt (v2.717)
   // Ana dalgada sınır sürükleme.
   check('aktif sınır yakalama var', /activeBoundaryAt/.test(appJs) && /wBoundary/.test(appJs));
   check('sınır sürüklemesi canlı uygulanır', /applyBoundaryDrag[\s\S]{0,900}timecode\(t\)/.test(appJs));
-  check('aktif sınır tutamaçları çizilir', /ctx\.arc\(x, h \/ 2, 4\.5/.test(appJs));
+  check(
+    'aktif sınır tutamaçları çizilir',
+    /ctx\.roundRect\(x - gw \/ 2, gy, gw, gh/.test(appJs) && /__hoverBoundary/.test(appJs)
+  );
   check('imleç zamanı üst katmanda', /\.wave-hover\s*\{[^}]*position:\s*absolute/.test(layerCss));
 }
 
