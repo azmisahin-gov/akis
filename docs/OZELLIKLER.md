@@ -1,10 +1,18 @@
-# Özellikler (v2.711 — mevcut durum)
+# Özellikler (v2.712 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Seçili/çalınan bölüm ve kapsam boşluğu (v2.712)
+
+- Mavi çerçeve seçili bölüm; altın sol çizgi/altın zemin çalınan bölüm.
+  İkisi farklı satır olabilir; renk anahtarı liste altında.
+- Kapsam paneli: boşluk için Dinle/Git/Bölüm ekle; uygun komşuya
+  “Öncekine/Sonrakine ekle”. Metin/onay/ölçüm değişmez; otomatik bölünmez.
+- Arayüzde “segment” yerine “bölüm” denir.
 
 ## Bölüm seçme ve zaman şeridi (v2.711)
 

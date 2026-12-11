@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.711.**
+yazılır. **Güncel sürüm: v2.712.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.712 Seçili/çalınan bölüm + kapsam boşluğu** (2026-12-11):
+> Mavi çerçeve seçili bölüm; altın sol çizgi çalınan bölüm (renk anahtarı). Kapsam panelinde boşluk için Dinle/Git/Bölüm ekle + Öncekine/Sonrakine ekle; metin/onay/ölçüm değişmez, otomatik bölünmez. Arayüzde “bölüm” terimi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.711 Konuşmacı anında + bölüm şeridi + hız** (2026-12-11):
 > Konuşmacı değişikliği satır/şerit/lejantta anında; satıra tıkla → oynatıcı bölüm başına, ▶ oradan; ↑/↓ aynı. Dalga altında numaralı bölüm şeridi (tıkla → bölüme). HIZ seçicisi oynatıcıda (0,25×–2×). Boşluk her yerde oynat/durdur; zoom/katman düğmeleri odağı bırakır. Üst üste konuşma O ile işaretlenir; kırmızı çerçeve/bant; Sınır ile düzeltilir. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

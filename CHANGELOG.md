@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.711.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.712.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.712 — Seçili ve çalınan bölüm ayrı; kapsam boşluğunu kapat
+
+### KULLANICI NE GÖRECEK
+- **İki çerçeve karışıklığı bitti.** Mavi çerçeve **seçili** (düzenlediğiniz)
+  bölümdür; oynatma ilerledikçe **altın sol çizgi + açık altın zemin** çalınan
+  bölümü gösterir. Seçim sizde kalır; ikisi farklı satır olabilir.
+- **Renk anahtarı:** liste altındaki “Klavye kısayolları” satırında
+  “Seçili bölüm / Çalınan bölüm” açıklaması görünür.
+- **Kapsam boşlukları:** Kapsam düğmesi paneli her boşluğu listeler. Boşluk
+  “konuşma yok” demek değildir; otomatik bölünmez. Her boşluk için **Dinle ·
+  Git · Bölüm ekle**; uygun komşu varsa **Öncekine ekle** veya **Sonrakine
+  ekle** ile boşluğun zamanı komşu bölüme katılır. **Metin, onay ve ölçüm
+  değişmez**; işlem geri alınabilir.
+- Kısa boşluk (ör. 1,2 sn) çoğu zaman doğal duraktır: dinleyin; konuşma yoksa
+  bırakabilir veya komşuya ekleyebilirsiniz.
+- Arayüzde artık “segment” değil **bölüm** denir.
+- Veri, ölçüm, onay ve üç çıktı değişmedi.
+
+### TEKNİK
+- `.seg-item.is-live:not(.is-active)` altın sol çizgi + `--gold-soft`;
+  `.is-active` mavi çerçeve kalır; ikisi aynı satırda altın nokta.
+  Zaman sütununda ▶ işareti; `.seg-legend` renk anahtarı.
+- `extendCoverageGap(id,a,b,side)`: boşluğu önceki bölümün sonuna veya sonraki
+  bölümün başına katar; yalnız zaman değişir, `invalidateSegmentSilence` +
+  `invalidateSpeakerPitchForSegment`; delil günlüğü + geri alma.
+- Kapsam paneli: komşusu olmayan boşlukta ilgili düğme gizlenir; açıklama
+  “Otomatik bölünmez” cümlesini korur.
+- Help-content “segment listesi” → “bölüm listesi”; boyut sınırı korundu.
+- Test: 4468 birim + 612 şema; akış 246/246; UI 0; CSS 0. Chromium’da mavi
+  seçili + altın çalınan satır, renk anahtarı, 31.960–33.160 boşluğunun
+  “Öncekine ekle” ile kapanması (metin değişmedi) doğrulandı.
 
 ## v2.711 — Konuşmacı anında, bölüm başına git, hız seçici, bölüm şeridi
 

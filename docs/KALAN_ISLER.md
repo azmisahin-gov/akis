@@ -1,4 +1,4 @@
-# Kalan İşler — v2.711 sonrası
+# Kalan İşler — v2.712 sonrası
 
 > **Durum:** Sürüm **v2.711** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.

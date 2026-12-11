@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.711';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.711';
-import { openInUdfEditor } from './udf-editor.js?v=2.711';
-import { HELP_HTML } from './help-content.js?v=2.711';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.711';
-import { COMMANDS, commandById } from './commands.js?v=2.711';
-import { createStorage } from './storage/index.js?v=2.711';
-import { createPlatform } from './platform/index.js?v=2.711';
-import { iconSvg } from './icons.js?v=2.711';
+} from './schema.js?v=2.712';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.712';
+import { openInUdfEditor } from './udf-editor.js?v=2.712';
+import { HELP_HTML } from './help-content.js?v=2.712';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.712';
+import { COMMANDS, commandById } from './commands.js?v=2.712';
+import { createStorage } from './storage/index.js?v=2.712';
+import { createPlatform } from './platform/index.js?v=2.712';
+import { iconSvg } from './icons.js?v=2.712';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.711';
+const APP_VERSION = '2.712';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14047,7 +14047,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -14496,10 +14496,48 @@ function coverageButtonHtml(m) {
   const cls = cov.ok && cov.gaps.length ? ' has-gaps' : '';
   return `<button class="seg-tool coverage-tool${cls}" data-coverage="1" title="Sesin ne kadarının bölümlere ayrıldığını denetler. 'Boşluk' konuşma olmadığı anlamına gelmez; yalnız hiçbir bölüme girmemiş aralık olduğunu söyler.">${esc(coveragePctText(cov))}</button>`;
 }
+// v2.712 — KAPSAM BOŞLUĞUNU KOMŞU BÖLÜME KAT. Yalnız ZAMAN sınırı değişir;
+// metin, onay ve ölçüm değerleri değişmez. Boşluğun konuşma içerdiği
+// varsayılmaz: uzman dinledikten sonra elle uygular.
+function extendCoverageGap(id, a, b, side) {
+  const c = currentCase();
+  const m = c && (c.materials || []).find((x) => x.id === id);
+  if (!m) return;
+  const segs = m.segments || [];
+  let prevIdx = -1;
+  let nextIdx = -1;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (prevIdx < 0 && Math.abs(secondsFromTimecode(s.end) - a) < 0.08) prevIdx = i;
+    if (nextIdx < 0 && Math.abs(secondsFromTimecode(s.start) - b) < 0.08) nextIdx = i;
+  }
+  const idx = side === 'prev' ? prevIdx : nextIdx;
+  const target = idx >= 0 ? segs[idx] : null;
+  if (!target) {
+    showToast(side === 'prev' ? 'Bu boşluğun öncesinde bir bölüm yok; önce bir bölüm oluşturun.' : 'Bu boşluğun sonrasında bir bölüm yok; önce bir bölüm oluşturun.');
+    return;
+  }
+  snapshotForUndo('kapsam boşluğu kapatıldı');
+  if (side === 'prev') {
+    const limit = nextIdx >= 0 ? secondsFromTimecode(segs[nextIdx].start) : b;
+    target.end = timecode(Math.min(b, limit));
+  } else {
+    const limit = prevIdx >= 0 ? secondsFromTimecode(segs[prevIdx].end) : a;
+    target.start = timecode(Math.max(a, limit));
+  }
+  invalidateSegmentSilence(target);
+  invalidateSpeakerPitchForSegment(m, target);
+  logEvent(m, 'Kapsam boşluğu kapatıldı', `${timecode(a)}–${timecode(b)} ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (metin değişmedi)`);
+  persist();
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  if (card) renderSegments(m, card);
+  renderCoveragePanel(m);
+  showToast(`Boşluk ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (${timecode(a)}–${timecode(b)}). Metin değişmedi.`);
+}
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const head =
-    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk "konuşma yok" demek değildir; yalnız bölümlenmemiş aralıktır. Otomatik bölünmez: dinleyip isterseniz “Bölüm ekle” ile boş bölüm oluşturun, metni siz yazın.</small><button type="button" class="mini-button" data-coverage-close="1" title="Kapsama panelini kapat">Kapat</button></div>';
+    '<div class="term-head"><b>Kapsama denetimi</b><small>Boşluk “konuşma yok” demek değildir; yalnız hiçbir bölüme girmemiş aralıktır. Otomatik bölünmez. Kısa boşluk çoğu zaman doğal duraktır: <b>Dinle</b>; konuşma yoksa bırakabilir, <b>Öncekine/Sonrakine ekle</b> ile zamanı komşu bölüme katabilir veya <b>Bölüm ekle</b> ile boş bölüm oluşturup metni siz yazabilirsiniz. Metin hiçbir işlemde değişmez.</small><button type="button" class="mini-button" data-coverage-close="1" title="Kapsama panelini kapat">Kapat</button></div>';
   if (!cov.ok) {
     return `${head}<div class="term-empty">Kayıt süresi bilinmiyor (ses henüz yüklenmemiş olabilir); kapsama hesaplanamadı. Sonuç uydurulmadı.</div>`;
   }
@@ -14513,6 +14551,7 @@ function coveragePanelHtml(m) {
     parts.push(
       `<div class="cov-line">${cov.gaps.length} boşluk · toplam ${gapSec.toFixed(1)} sn · kapsanan ${fmtShort(cov.coveredSec)} / ${fmtShort(cov.totalSec)} (%${Math.floor(cov.pct)})</div>`
     );
+    const segs = m.segments || [];
     parts.push(
       cov.gaps
         .map(
@@ -14520,7 +14559,14 @@ function coveragePanelHtml(m) {
             `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
               `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getir">Git</button>` +
               `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı kısa süre dinlet">Dinle</button>` +
-              `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">Bölüm ekle</button></div>`
+              `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">Bölüm ekle</button>` +
+              (segs.some((s) => Math.abs(secondsFromTimecode(s.end) - g.a) < 0.08)
+                ? `<button class="mini-button" data-cov-extend="${esc(m.id)}|${g.a}|${g.b}|prev" title="Boşluğu ÖNCEKİ bölümün sonuna ekle (yalnız zaman; metin değişmez). Önce dinleyin.">Öncekine ekle</button>`
+                : '') +
+              (segs.some((s) => Math.abs(secondsFromTimecode(s.start) - g.b) < 0.08)
+                ? `<button class="mini-button" data-cov-extend="${esc(m.id)}|${g.a}|${g.b}|next" title="Boşluğu SONRAKİ bölümün başına ekle (yalnız zaman; metin değişmez). Önce dinleyin.">Sonrakine ekle</button>`
+                : '') +
+              `</div>`
         )
         .join('')
     );
@@ -34594,6 +34640,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       addGapSegment(id, Number(a), Number(bb));
       const m = c.materials.find((x) => x.id === id);
       if (m) closeCoveragePanel(m);
+    } else if (b.dataset.covExtend !== undefined) {
+      const [id, a, bb, side] = b.dataset.covExtend.split('|');
+      extendCoverageGap(id, Number(a), Number(bb), side);
     } else if (b.dataset.mainPlay !== undefined) {
       const mm = c.materials.find((x) => x.id === b.dataset.mainPlay);
       if (mm) playWholeRecording(mm);
@@ -38363,6 +38412,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.712': {
+    title: 'Seçili ve çalınan bölüm ayrı; kapsam boşluğunu kapat',
+    body:
+      'İki çerçeve karışıklığı bitti. MAVİ çerçeve düzenlediğiniz SEÇİLİ bölümdür; oynatma ilerledikçe ALTIN sol çizgi ve açık altın zemin ÇALINAN bölümü gösterir. Seçim sizde kalır; ikisi farklı satır olabilir. Liste altındaki “Klavye kısayolları” satırında renk anahtarı var: Seçili bölüm / Çalınan bölüm. Bölümler arası boşluklar kapsam panelinde listelenir (Kapsam düğmesi). Boşluk “konuşma yok” demek değildir; otomatik bölünmez. Her boşluk için Dinle · Git · Bölüm ekle; ayrıca uygun komşu varsa “Öncekine ekle” veya “Sonrakine ekle” ile boşluğun zamanı komşu bölüme katılır. Metin, onay ve ölçüm değişmez; işlem geri alınabilir. Kısa boşluk (ör. 1,2 sn) çoğu zaman doğal duraktır: dinleyin, konuşma yoksa bırakabilir veya komşuya ekleyebilirsiniz. Arayüzde artık “segment” değil “bölüm” denir. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.711': {
     title: 'Konuşmacı anında, bölüm başına git, hız seçici, bölüm şeridi',
     body:

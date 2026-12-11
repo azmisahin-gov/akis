@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.712 ek:** Seçili bölüm mavi çerçeve, çalınan bölüm altın sol çizgi (renk anahtarı); kapsam boşluğu Öncekine/Sonrakine ekle; metin/onay/ölçüm değişmez; arayüzde “bölüm”.
+>
 > **v2.711 ek:** Konuşmacı değişikliği anında; satıra tıkla → bölüm başına; numaralı bölüm şeridi; HIZ seçicisi; Boşluk her yerde oynat/durdur; üst üste konuşma O + Sınır.
 >
 > **v2.710 ek:** Bölme netliği (✂ Böl / S / menü = imleçteki bölüm), B = A–B döngü bitişi, Sınır düğmesi hassas sınır düzenleyicisi, spek açıkken konuşmacı şeridi açık zemin, dar ekranda liste 60vh.

@@ -1787,3 +1787,56 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
     height: 44px;
   }
 }
+/* ============================================================================
+   v2.712 — SEÇİLİ BÖLÜM ile ÇALINAN BÖLÜM AYRI GÖRÜNÜR.
+   Seçim MAVİ çerçevedir ve kullanıcıdadır; oynatma ALTIN sol çizgidir ve
+   ilerledikçe taşınır. İkisi aynı satır olmak zorunda değildir.
+   ========================================================================== */
+#view-audio .seg-item.is-live:not(.is-active) {
+  border-color: var(--gold);
+  background: var(--gold-soft);
+  box-shadow: inset 3px 0 0 var(--gold);
+}
+#view-audio .seg-item.is-live-overlap:not(.is-active) {
+  border-color: var(--red);
+  background: var(--red-soft);
+  box-shadow: inset 3px 0 0 var(--red);
+}
+#view-audio .seg-item.is-live .seg-time::before {
+  content: '▶ ';
+  color: var(--gold);
+  font-size: 9px;
+}
+#view-audio .seg-item.is-live.is-active .seg-no {
+  box-shadow: 0 0 0 2px var(--gold);
+}
+#view-audio .seg-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 10px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 500;
+  vertical-align: middle;
+}
+#view-audio .seg-legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+#view-audio .seg-legend .lg-active {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+#view-audio .seg-legend .lg-live {
+  background: var(--gold-soft);
+  border: 1px solid var(--gold);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+#view-audio .seg-legend .lg-live { margin-left: 6px; }
+@media (max-width: 640px) {
+  #view-audio .seg-legend { display: none; }
+}
