@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.717';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.717';
-import { openInUdfEditor } from './udf-editor.js?v=2.717';
-import { HELP_HTML } from './help-content.js?v=2.717';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.717';
-import { COMMANDS, commandById } from './commands.js?v=2.717';
-import { createStorage } from './storage/index.js?v=2.717';
-import { createPlatform } from './platform/index.js?v=2.717';
-import { iconSvg } from './icons.js?v=2.717';
+} from './schema.js?v=2.718';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.718';
+import { openInUdfEditor } from './udf-editor.js?v=2.718';
+import { HELP_HTML } from './help-content.js?v=2.718';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.718';
+import { COMMANDS, commandById } from './commands.js?v=2.718';
+import { createStorage } from './storage/index.js?v=2.718';
+import { createPlatform } from './platform/index.js?v=2.718';
+import { iconSvg } from './icons.js?v=2.718';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.717';
+const APP_VERSION = '2.718';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12080,6 +12080,40 @@ function coveragePctText(cov) {
   const pct = Math.max(0, Math.min(99, Math.floor(cov.pct)));
   return `Kapsam %${pct} · ${cov.gaps.length} boşluk`;
 }
+// v2.718 — Boşluk kontrol beyanı. İmza, boşlukların TAM listesini temsil eder;
+// bölümler değişince imza değişir ve eski beyan geçersiz olur. Otomatik beyan
+// üretilmez; yalnız uzmanın açık işaretiyle yazılır.
+function coverageGapSignature(cov) {
+  if (!cov || !cov.ok) return '';
+  return (cov.gaps || []).map((g) => `${g.a.toFixed(3)}-${g.b.toFixed(3)}`).join('|');
+}
+function gapReviewState(m, cov) {
+  const sig = coverageGapSignature(cov);
+  const r = m && m.gapReview;
+  return { sig, reviewed: !!(r && r.sig && sig && r.sig === sig), at: (r && r.at) || '' };
+}
+function setGapReview(m, on) {
+  const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
+  if (!cov.ok) {
+    showToast('Kapsam hesaplanamadı; beyan yazılmadı.', true);
+    return;
+  }
+  if (on) {
+    if (!cov.gaps.length) {
+      showToast('Bölümlenmemiş aralık yok; beyan gerekmiyor.');
+      return;
+    }
+    m.gapReview = { sig: coverageGapSignature(cov), at: new Date().toISOString() };
+    logEvent(m, 'Boşluklar dinlendi', `${cov.gaps.length} aralık · konuşma yok beyanı`);
+    showToast('Boşluklar dinlendi olarak işaretlendi; rapor bu aralıklarda konuşma bulunmadığını yazar.');
+  } else {
+    m.gapReview = null;
+    logEvent(m, 'Boşluk beyanı geri alındı', '');
+    showToast('Boşluk beyanı geri alındı.');
+  }
+  persist();
+  renderCoveragePanel(m);
+}
 function segFilter(m) {
   return m.uiFilter || 'all';
 }
@@ -14194,7 +14228,7 @@ function renderSegments(m, card) {
   root.innerHTML = `<div class="transcript-toolbar compact-bar">
       <div class="tb-filters">${spkFilterChipHtml(m)}${chips}</div>
       <div class="tb-spacer"></div>
-      <div class="tb-progress" title="${reviewed}/${segs.length} denetlendi"><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
+      <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>Kontrol %${pct}</small></div>
       ${coverageButtonHtml(m)}
       <details class="tb-tools" title="Araçlar: klavye modu, paragraf, terimler, öncelik">
         <summary aria-label="Araçlar: klavye modu, paragraf, terimler, öncelik" title="Araçlar">⋯</summary>
@@ -14663,9 +14697,9 @@ function refreshSegChips(m) {
   const bar = root.querySelector('.tb-progress .bar span') || root.querySelector('.seg-progress .bar span');
   if (bar) bar.style.width = pct + '%';
   const lbl = root.querySelector('.tb-progress small') || root.querySelector('.seg-progress small');
-  if (lbl) lbl.textContent = `%${pct}`;
+  if (lbl) lbl.textContent = `Kontrol %${pct}`;
   const tip = root.querySelector('.tb-progress');
-  if (tip) tip.title = `${reviewed}/${segs.length} denetlendi`;
+  if (tip) tip.title = `Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez.`;
   // Toplu onay düğmesi sayaca bağlıdır: yazarken/onaylarken sayı değişir.
   // Yalnız tam çizimde eklenirse kullanıcı düğmeyi hiç görmez (v2.80'de
   // tarayıcıda yakalandı). Yerinde tazelenir.
@@ -14690,7 +14724,7 @@ function refreshSegChips(m) {
 function coverageButtonHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const cls = cov.ok && cov.gaps.length ? ' has-gaps' : '';
-  return `<button class="seg-tool coverage-tool${cls}" data-coverage="1" title="Sesin ne kadarının bölümlere ayrıldığını denetler. 'Boşluk' konuşma olmadığı anlamına gelmez; yalnız hiçbir bölüme girmemiş aralık olduğunu söyler.">${esc(coveragePctText(cov))}</button>`;
+  return `<button class="seg-tool coverage-tool${cls}" data-coverage="1" title="Kapsam = kaydın bölüm içinde kalan süresi. Boşluk “konuşma yok” demek değildir; sessizlik olabilir. Kapsamın %100 olması zorunlu değildir; raporu kilitleyen ölçü “Kontrol %” (bölümlerin onay oranı).">${esc(coveragePctText(cov))}</button>`;
 }
 // v2.712 — KAPSAM BOŞLUĞUNU KOMŞU BÖLÜME KAT. Yalnız ZAMAN sınırı değişir;
 // metin, onay ve ölçüm değerleri değişmez. Boşluğun konuşma içerdiği
@@ -14746,6 +14780,13 @@ function coveragePanelHtml(m) {
     const gapSec = cov.gaps.reduce((n, g) => n + (g.b - g.a), 0);
     parts.push(
       `<div class="cov-line">${cov.gaps.length} boşluk · toplam ${gapSec.toFixed(1)} sn · kapsanan ${fmtShort(cov.coveredSec)} / ${fmtShort(cov.totalSec)} (%${Math.floor(cov.pct)})</div>`
+    );
+    // v2.718 — Boşluk kontrol beyanı: rapor cümlesi buna göre yazılır.
+    const gr = gapReviewState(m, cov);
+    parts.push(
+      gr.reviewed
+        ? `<div class="cov-review cov-ok"><span>✓ Boşluklar dinlendi${gr.at ? ` (${esc(new Date(gr.at).toLocaleString('tr-TR'))})` : ''}; bu aralıklarda konuşma bulunmadı beyan edildi.</span><button type="button" class="mini-button" data-gap-review-clear="${esc(m.id)}" title="Beyanı geri al">Geri al</button></div>`
+        : `<div class="cov-review"><span>Boşlukları dinlediyseniz ve konuşma yoksa işaretleyin; rapor bunu “konuşma bulunmadı” diye yazar. İşaretlemezseniz rapor “kontrol edilmelidir” der.</span><button type="button" class="mini-button" data-gap-review="${esc(m.id)}" title="Boşlukları dinledim; konuşma yok">Boşlukları dinledim — konuşma yok</button></div>`
     );
     const segs = m.segments || [];
     parts.push(
@@ -26778,6 +26819,8 @@ function narrativeFacts(c) {
     return !!(e && (e.source || e.recordingAt || e.encodingAt || e.releaseAt || e.software));
   }).length;
   let gaps = 0;
+  let gapSec = 0;
+  let gapsAllReviewed = true;
   let coverageKnown = 0;
   let coverageSec = 0;
   let coveredSec = 0;
@@ -26785,7 +26828,13 @@ function narrativeFacts(c) {
     const cov = segmentCoverage((m && m.segments) || [], Number(matDuration(m)) || 0);
     if (!cov || !cov.ok) continue;
     coverageKnown++;
-    gaps += (cov.gaps || []).length;
+    const gs = cov.gaps || [];
+    gaps += gs.length;
+    gapSec += gs.reduce((n, g) => n + (g.b - g.a), 0);
+    if (gs.length) {
+      const sig = coverageGapSignature(cov);
+      if (!(m.gapReview && m.gapReview.sig && m.gapReview.sig === sig)) gapsAllReviewed = false;
+    }
     coverageSec += cov.totalSec || 0;
     coveredSec += cov.coveredSec || 0;
   }
@@ -26813,6 +26862,8 @@ function narrativeFacts(c) {
     voiceOutliers,
     embeddedCount,
     gaps,
+    gapSec,
+    gapsReviewed: gaps > 0 && gapsAllReviewed,
     coverageKnown: coverageKnown > 0,
     coveragePct,
     long,
@@ -27008,7 +27059,13 @@ function limitsMeasuredLines(c) {
   }
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
   if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
-  if (f.coverageKnown && f.gaps) lines.push(`Sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} yerde boşluk var (bölümlenmemiş aralık; konuşma yok anlamına gelmez).`);
+  if (f.coverageKnown && f.gaps) {
+    lines.push(
+      f.gapsReviewed
+        ? `Sesin %${f.coveragePct}'i bölümlere ayrılmıştır. Bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır.`
+        : `Sesin %${f.coveragePct}'i bölümlere ayrılmıştır. ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği ayrıca değerlendirilmelidir.`
+    );
+  }
   if (f.long) lines.push(`${f.long} bölüm 45 saniyeden uzun; bölünmesi önerilir.`);
   // ZAMAN BULGULARI AYRI AYRI yazılır (v2.661):
   //  • farklı konuşmacıların bilinçli üst üste konuşması → sınır hatası DEĞİL
@@ -27091,12 +27148,17 @@ function conclusionDraftText(c) {
   );
   bits.push(reviewStatusSentences(f).join(' '));
   // v2.633 — Teknik ölçüm listesi BURADA TEKRARLANMAZ; kendi bölümünde.
-  if (f.coverageKnown)
-    bits.push(
-      f.gaps
-        ? `Ses kapsamı %${f.coveragePct} olup ${f.gaps} bölümlenmemiş aralık bulunmaktadır.`
-        : 'Sesin tamamı bölümlere ayrılmıştır.'
-    );
+  if (f.coverageKnown) {
+    if (!f.gaps) bits.push('Sesin tamamı bölümlere ayrılmıştır.');
+    else if (f.gapsReviewed)
+      bits.push(
+        `Ses kapsamı %${f.coveragePct}'tir; bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş ve bu aralıklarda konuşma bulunmamıştır.`
+      );
+    else
+      bits.push(
+        `Ses kapsamı %${f.coveragePct}'tir; ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir ve ayrıca değerlendirilmelidir.`
+      );
+  }
   // Mükerrer kayıt YALNIZ varsa ve sayıyla yazılır.
   const dup = duplicateReportModel(c);
   const dupGroups = dup.groups.length;
@@ -27163,7 +27225,12 @@ function limitationsBriefText(c) {
   if (f.voiceOutliers) bits.push(`${f.voiceOutliers} bölümde ses tutarlılığı şüphesi`);
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
   if (emptyFiles) bits.push(`${emptyFiles} kayıt 0 bayt`);
-  if (f.coverageKnown && f.gaps) bits.push(`sesin %${f.coveragePct}'i bölümlendi`);
+  if (f.coverageKnown && f.gaps)
+    bits.push(
+      f.gapsReviewed
+        ? `sesin %${f.coveragePct}'i bölümlendi; kalan aralıklar dinlendi, konuşma bulunmadı`
+        : `sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} aralık bölümlenmedi`
+    );
   if (f.long) bits.push(`${f.long} bölüm 45 saniyeden uzun`);
   if (f.embeddedCount) bits.push(`${f.embeddedCount} kayıtta dosyaya gömülü bilgi`);
   if (!bits.length) return REPORT_TEXT.noLimitations;
@@ -27187,7 +27254,12 @@ function conclusionBriefText(c) {
     );
   }
   if (f.coverageKnown) {
-    bits.push(f.gaps ? `Sesin %${f.coveragePct}'i bölümlenmiştir; ${f.gaps} aralık boştur.` : 'Sesin tamamı bölümlere ayrılmıştır.');
+    if (!f.gaps) bits.push('Sesin tamamı bölümlere ayrılmıştır.');
+    else if (f.gapsReviewed)
+      bits.push(
+        `Sesin %${f.coveragePct}'i bölümlenmiştir; bölümlenmemiş ${f.gaps} aralık dinlenmiş, bu aralıklarda konuşma bulunmamıştır.`
+      );
+    else bits.push(`Sesin %${f.coveragePct}'i bölümlenmiştir; ${f.gaps} aralık bölümlenmemiştir.`);
   }
   bits.push('Rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir.');
   return bits.join(' ');
@@ -34881,6 +34953,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     } else if (b.dataset.covExtend !== undefined) {
       const [id, a, bb, side] = b.dataset.covExtend.split('|');
       extendCoverageGap(id, Number(a), Number(bb), side);
+    } else if (b.dataset.gapReview !== undefined) {
+      const m = c.materials.find((x) => x.id === b.dataset.gapReview);
+      if (m) setGapReview(m, true);
+    } else if (b.dataset.gapReviewClear !== undefined) {
+      const m = c.materials.find((x) => x.id === b.dataset.gapReviewClear);
+      if (m) setGapReview(m, false);
     } else if (b.dataset.mainPlay !== undefined) {
       const mm = c.materials.find((x) => x.id === b.dataset.mainPlay);
       if (mm) playWholeRecording(mm);
@@ -38653,6 +38731,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.718': {
+    title: 'Kapsam ile kontrol yüzdesi ayrıldı; boşluk beyanı',
+    body:
+      'İki yüzde artık karışmıyor. Araç çubuğundaki ilerleme “Kontrol %X” olarak yazılır; bu, var olan bölümlerin dinlenip onaylanma oranıdır ve %100 olabilir. “Kapsam %X · N boşluk” ise kaydın bölüm içinde kalan süresidir; %100 olması zorunlu değildir, çünkü boşluk sessizlik olabilir. Kapsam panelinde “Boşlukları dinledim — konuşma yok” düğmesi var: işaretlerseniz rapor “bölümlenmemiş aralıklar dinlenmiş; konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır” der. İşaretlemezseniz “bu aralıklar ayrıca değerlendirilmelidir” der. Beyan otomatik üretilmez; boşluklar değişince geçersiz olur ve geri alınabilir. Böylece “1 dakika bölümlenmemiş aralık var” gibi program dili yerine, dinlenmiş/dinlenmemiş ayrımını açıkça söyleyen cümleler kullanılır. Veri, ölçüm, onay ve üç çıktı aynı metni üretir.'
+  },
   '2.717': {
     title: 'Üst üste konuşma: sınırı sürükle, menüden çoğalt',
     body:

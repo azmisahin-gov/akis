@@ -609,6 +609,10 @@ export function emptyMaterial(over = {}) {
 
     // Ölçüm
     levels: null, // emptyLevels() veya null
+    // v2.718 — Boşluk (bölümlenmemiş aralık) kontrol beyanı. Uzman boşlukları
+    // dinleyip "konuşma yok" dediyse imza saklanır; boşluklar değişince imza
+    // uyuşmaz ve beyan geçersiz sayılır. Otomatik beyan ÜRETİLMEZ.
+    gapReview: null, // { sig: string, at: ISO }
     // KONUŞMACI SES TUTARLILIĞI (v2.265): bölüm bazında ölçülen perde + profil
     // + işaretler. Türetilmiş ölçümdür; kimlik tespiti DEĞİLDİR. Yoksa null.
     voiceCheck: null,
@@ -3899,6 +3903,11 @@ export function normalizeMaterial(src = {}) {
     referenceSegments: Array.isArray(m.referenceSegments) ? m.referenceSegments.filter(isObj) : [],
     expectedText: str(m.expectedText),
     levels: isObj(m.levels) ? m.levels : null,
+    // v2.718 — Boşluk kontrol beyanı yalnız imza + zaman taşır; metin değildir.
+    gapReview:
+      isObj(m.gapReview) && str(m.gapReview.sig)
+        ? { sig: str(m.gapReview.sig), at: str(m.gapReview.at) }
+        : null,
     voiceCheck: isObj(m.voiceCheck) ? m.voiceCheck : null,
     voiceEmbed: isObj(m.voiceEmbed) ? m.voiceEmbed : null,
     spectrogramReviewedAt: m.spectrogramReviewedAt || null,

@@ -150,7 +150,7 @@ const EXPOSE = [
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
-  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange',
+  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
@@ -9300,7 +9300,20 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
   eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam', /Sesin %\d+'i bölümlendi; 1 yerde boşluk var/.test(limText), true);
+  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+'i bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği ayrıca değerlendirilmelidir/.test(limText), true);
+  // v2.718 — Boşluklar dinlendiyse rapor "konuşma bulunmadı" der; otomatik değil.
+  {
+    const m0 = c.materials[0];
+    const cov0 = T.segmentCoverage(m0.segments || [], Number(m0.duration || m0.durationSec) || 0);
+    const sig = T.coverageGapSignature(cov0);
+    const cRev = { ...c, materials: [{ ...m0, gapReview: { sig, at: '2026-12-11T00:00:00.000Z' } }] };
+    const revText = T.limitsMeasuredLines(cRev).join(' ');
+    eq('boşluk beyanı: dinlendi cümlesi', /dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır/.test(revText), true);
+    eq('boşluk beyanı imza eşleşir', T.gapReviewState({ gapReview: { sig, at: 'x' } }, cov0).reviewed, true);
+    eq('boşluk beyanı imza değişince geçersiz', T.gapReviewState({ gapReview: { sig: 'başka', at: 'x' } }, cov0).reviewed, false);
+    eq('gapReview normalize', __schemaMod.normalizeMaterial({ gapReview: { sig: '1.000-2.000', at: 'x' } }).gapReview.sig, '1.000-2.000');
+    eq('gapReview boş imza null', __schemaMod.normalizeMaterial({ gapReview: { sig: '' } }).gapReview, null);
+  }
   eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyeden uzun/.test(limText), true);
   // Ölçüm yoksa satır yok.
   eq('ölçümsüz sınırlılık boş', T.limitsMeasuredLines(T.emptyCaseForTest({ id: 'e404' })).length, 0);

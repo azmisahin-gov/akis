@@ -40,6 +40,10 @@
 - **Sınır sürükleme (v2.717):** Ana dalgada aktif bölümün başlangıç/bitiş
   tutamacı fareyle sürüklenir; sınır 0,1 sn'den kısa olamaz. Alternatif klavye
   yolu korunur: hassas sınır düğmeleri ve Alt+tıkla.
+- **Boşluk beyanı (v2.718):** Kapsam panelindeki “Boşlukları dinledim — konuşma
+  yok” normal bir düğmedir (klavye ve ekran okuyucu ile çalışır). Beyan
+  işaretlenmezse rapor “ayrıca değerlendirilmelidir” der; otomatik “dinlendi”
+  iddiası üretilmez.
 
 ## 3. Bilinçli sınırlar
 

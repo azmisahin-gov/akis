@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.717.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.718.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.718 — Kapsam ile kontrol yüzdesi ayrıldı; boşluk beyanı
+
+### KULLANICI NE GÖRECEK
+- **İki yüzde artık karışmıyor:** Araç çubuğundaki ilerleme **“Kontrol %X”**
+  olarak yazılır; bu, var olan bölümlerin dinlenip onaylanma oranıdır.
+  **“Kapsam %X · N boşluk”** ise kaydın bölüm içinde kalan süresidir; %100 olması
+  zorunlu değildir (boşluk sessizlik olabilir).
+- **Boşluk beyanı:** Kapsam panelinde **“Boşlukları dinledim — konuşma yok”**
+  düğmesi var. İşaretlerseniz rapor “bölümlenmemiş aralıklar dinlenmiş; konuşma
+  bulunmadığı için ayrı bölüm oluşturulmamıştır” der. İşaretlemezseniz “bu
+  aralıklar ayrıca değerlendirilmelidir” der. Beyan **otomatik üretilmez**;
+  boşluklar değişince geçersiz olur; geri alınabilir.
+- **Rapor dili:** “1 dakika bölümlenmemiş aralık var” gibi program dili yerine,
+  dinlenmiş/dinlenmemiş ayrımını açıkça söyleyen cümleler kullanılır.
+- Veri, ölçüm, onay ve üç çıktı aynı metni üretir.
+
+### TEKNİK
+- `material.gapReview = { sig, at }` şemaya eklendi; normalize imza + zaman tutar.
+- `coverageGapSignature` / `gapReviewState` / `setGapReview`; kapsam panelinde
+  beyan ve geri alma; boşluk listesi değişince imza uyuşmaz.
+- Rapor: `narrativeFacts` → `gapSec`, `gapsReviewed`; sınırlılık, yöntem ve sonuç
+  cümleleri buna göre yazılır.
+- Test: 4473 birim + 612 şema; akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.717 — Üst üste konuşma: sınırı sürükle, menüden çoğalt
 

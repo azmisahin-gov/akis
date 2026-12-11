@@ -1577,6 +1577,26 @@ input::placeholder, textarea::placeholder {
   border-left: 3px solid var(--gold);
   padding-left: 7px;
 }
+/* v2.718 — Boşluk kontrol beyanı satırı. */
+.cov-review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+.cov-review span { flex: 1 1 220px; min-width: 0; }
+.cov-review.cov-ok {
+  border-color: var(--green);
+  color: var(--green);
+  background: var(--green-soft);
+}
 .cov-gap {
   display: flex;
   align-items: center;

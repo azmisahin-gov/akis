@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.717.**
+yazılır. **Güncel sürüm: v2.718.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.718 Kapsam ↔ kontrol ayrımı + boşluk beyanı** (2026-12-11):
+> Araç çubuğunda “Kontrol %X” (bölümlerin onay oranı) ile “Kapsam %X · N boşluk” (kaydın bölüm içinde kalan süresi) ayrıldı; kapsam %100 zorunlu değil. Kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı; işaretlenirse rapor “dinlenmiş, konuşma bulunmadı”, işaretlenmezse “ayrıca değerlendirilmelidir” der. Beyan otomatik değil, imzaya bağlı ve geri alınabilir. Birim 4473, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.717 Üst üste konuşma: sürükle + menüden çoğalt** (2026-12-11):
 > Bölüm zaman satırındaki fazladan düğmeler kaldırıldı. Ana dalgada aktif bölümün başlangıç/bitiş tutamacı fareyle sürüklenir; sınır ve süre anında güncellenir. Çoğaltma satırın “⋮” menüsünde “Çoğalt (üst üste)” olarak; kopya boş metin + “Kontrol bekliyor”, geri alınabilir. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

@@ -1,10 +1,20 @@
-# Özellikler (v2.717 — mevcut durum)
+# Özellikler (v2.718 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapsam ↔ kontrol ayrımı ve boşluk beyanı (v2.718)
+
+- Araç çubuğunda **“Kontrol %X”** = var olan bölümlerin dinlenip onaylanma oranı;
+  **“Kapsam %X · N boşluk”** = kaydın bölüm içinde kalan süresi. Kapsam %100
+  olmak zorunda değildir (boşluk sessizlik olabilir).
+- Kapsam panelinde **“Boşlukları dinledim — konuşma yok”** beyanı. İşaretlenirse
+  rapor “dinlenmiş, konuşma bulunmadı” der; işaretlenmezse “ayrıca
+  değerlendirilmelidir” der. Beyan otomatik değil; boşluklar değişince geçersiz;
+  geri alınabilir.
 
 ## Üst üste konuşma: sınır sürükle + menüden çoğalt (v2.717)
 

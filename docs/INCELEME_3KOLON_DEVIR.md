@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.718 ek:** “Kontrol %” ve “Kapsam %” ayrıldı; kapsam panelinde boşluk beyanı; rapor dinlenmiş/dinlenmemiş ayrımını yazar.
+>
 > **v2.717 ek:** Fazladan sınır düğmeleri kaldırıldı; ana dalgada sınır sürükleme (canlı); “⋮ → Çoğalt (üst üste)”.
 >
 > **v2.716 ek:** Ana dalgada imleç zamanı.

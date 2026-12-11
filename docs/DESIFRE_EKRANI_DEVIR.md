@@ -26,11 +26,11 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.717** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.717** (doğrulandı: 2026-12-11) |
-| Commit | `339ca2a` (v2.717, `main` ve `v2/2.717`) |
-| Güvenlik kopyası | `v2/2.717` = `main`; `v2/2.716`, `v2/2.715` |
-| Test | `bash tools/test.sh` → **4468 birim + 612 şema** |
+| Sürüm | **v2.718** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.717** (v2.718 push bekliyor) |
+| Commit | `274c73f` (v2.717, `main` ve `v2/2.717`) |
+| Güvenlik kopyası | `v2/2.717` (son yayınlanan); `v2/2.716`, `v2/2.715` |
+| Test | `bash tools/test.sh` → **4473 birim + 612 şema** |
 | Akış | `node tools/akis-akis-testi.mjs` → **246/246** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |

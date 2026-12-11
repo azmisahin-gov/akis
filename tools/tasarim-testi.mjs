@@ -3740,5 +3740,20 @@ console.log('\n[2du] Üst üste konuşma: sürükle + menüden çoğalt (v2.717)
   check('imleç zamanı üst katmanda', /\.wave-hover\s*\{[^}]*position:\s*absolute/.test(layerCss));
 }
 
+console.log('\n[2dv] Kapsam ve kontrol yüzdeleri ayrı (v2.718)');
+{
+  const appJs = read('assets/app.js');
+  const schema = read('assets/schema.js');
+  check('ilerleme etiketi “Kontrol %”', /Kontrol %\$\{pct\}/.test(appJs));
+  check(
+    'kapsam düğmesi boşluğun sessizlik olabileceğini açıklar',
+    /Kapsam = kaydın bölüm içinde kalan süresi/.test(appJs)
+  );
+  check('kapsam panelinde boşluk beyanı düğmesi var', /data-gap-review=/.test(appJs));
+  check('boşluk beyanını geri alma var', /data-gap-review-clear=/.test(appJs));
+  check('boşluk beyanı imzaya bağlı', /coverageGapSignature/.test(appJs) && /gapReviewState/.test(appJs));
+  check('gapReview şemada tanımlı', /gapReview/.test(schema));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);
