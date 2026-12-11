@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.718** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4473 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` (v2.718 yerel aday; push bekliyor) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.717** (v2.718 henüz yayınlanmadı) |
-| Açık konu | **v2.718 kapsam/kontrol ayrımı + boşluk beyanı:** “Kontrol %” ve “Kapsam %” ayrı; kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı; rapor cümlesi buna göre. **Sıradaki: v2.718 push/Pages; yardım içeriğinin tam yeniden düzenlenmesi ve “Sorular → Dosya”, “Yöntem”, üst düğmeler bilgi mimarisi (onaylandı).** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715`, `v2/2.716`, `v2/2.717`, `v2/2.718` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.718** (doğrulandı: 2026-12-11) |
+| Açık konu | **v2.718 yayınlandı:** “Kontrol %” (bölüm onay oranı) ile “Kapsam %” (kaydın bölüm içinde kalan süresi) ayrıldı; kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı; rapor dinlenmiş/dinlenmemiş ayrımını yazar. **Sıradaki (onaylandı):** yardım içeriğinin tam yeniden düzenlenmesi (içindekiler + arama + çizimler) ve “Sorular → Dosya”, “Yöntem”, üst düğmeler bilgi mimarisi. **Bekleyen doğrulama:** kullanıcının gerçek cihaz / tam 30 dk ASR sonucu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
