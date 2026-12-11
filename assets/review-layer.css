@@ -110,12 +110,20 @@
 #view-audio > .detail-panel { padding: 0; overflow: hidden; }
 
 @media (min-width: 901px) {
+  #view-audio > .detail-panel { display: flex; flex-direction: column; min-width: 0; }
+  #view-audio > .segment-panel { display: flex; flex-direction: column; min-width: 0; }
+  #view-audio #audioDetail { padding: var(--sp-3) var(--sp-4) 0; }
+}
+/* v2.707 — ÜÇ SÜTUN: solda kayıtlar, ortada oyuncu + deşifre, sağda bölüm
+   düzenleyici. 1200 px altında üç sütun oyuncuyu sıkıştırdığı için düzenleyici
+   tam genişlikte alt satıra iner; hiçbir öğe üst üste binmez. */
+/* 901 px'ten itibaren üç sütun. Dar uçta sütunlar küçülür; oyuncu satırı
+   sarar ama hiçbir öğe üst üste binmez. Düzenleyici sağda kalır. */
+@media (min-width: 901px) {
   #view-audio.active[data-review-tab] {
-    grid-template-columns: clamp(260px, 21vw, 320px) minmax(0, 1fr);
+    grid-template-columns: clamp(190px, 18vw, 260px) minmax(0, 1fr) clamp(270px, 24vw, 360px);
     gap: var(--rv-gap);
   }
-  #view-audio > .detail-panel { display: flex; flex-direction: column; }
-  #view-audio #audioDetail { padding: var(--sp-3) var(--sp-4) 0; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -209,14 +217,6 @@
 /* ---------------------------------------------------------------------------
    3. KAYIT BAŞLIĞI + DURUM
    --------------------------------------------------------------------------- */
-#view-audio .work-toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--sp-2);
-  padding: 0 0 var(--sp-2);
-}
-#view-audio .work-toolbar-title { display: none; }
 #view-audio .inspector-open-btn {
   display: inline-flex;
   align-items: center;
@@ -550,7 +550,7 @@
 @media (min-width: 901px) {
   #view-audio .seg-workspace { grid-template-columns: minmax(0, 1fr) !important; }
 }
-#view-audio .seg-list { overflow-x: hidden !important; padding: 2px 0; }
+#view-audio .seg-list { overflow-x: auto; padding: 2px 0; }
 #view-audio .seg-item {
   display: grid;
   grid-template-columns: 32px 132px minmax(0, 1fr) auto;
@@ -611,22 +611,12 @@
 }
 #view-audio .seg-item .seg-badges .badge { font-size: var(--fs-2xs); }
 
-/* Aktif bölüm: dizin satırı değil, düzenleme kartı. */
+/* Aktif bölüm: dizin satırı olarak kalır; düzenleme sağ panelde. */
 #view-audio .seg-item.is-active {
-  display: block;
-  margin: var(--sp-2) 0;
-  padding: 0;
-  border: 1px solid var(--accent);
-  border-radius: var(--rv-radius);
-  background: var(--surface);
-  box-shadow: inset 3px 0 0 var(--accent), var(--shadow-sm);
-  cursor: default;
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
-#view-audio .seg-item.is-active > .seg-no,
-#view-audio .seg-item.is-active > .seg-time,
-#view-audio .seg-item.is-active > .seg-badges,
-#view-audio .seg-item.is-active > .seg-text-preview { display: none; }
-#view-audio .seg-item.is-active > .seg-detail { padding: 6px 12px 8px; }
 
 #view-audio .seg-detail { gap: var(--sp-3); }
 #view-audio .sd-head {
@@ -887,18 +877,663 @@
   #view-audio .listen-kbd { display: none; }
   #view-audio .wave-canvas { height: 64px; }
   #view-audio .spk-timeline { height: 34px; }
+  #view-audio .listen-strip { padding: 6px 0; gap: 4px; }
+  #view-audio .audio-card-top { padding-bottom: 4px; }
+  #view-audio .transcript-toolbar { margin-bottom: 4px; padding: 4px 8px; }
+  #view-audio .wave-stack { min-height: 64px; }
+}
+@media (min-width: 1500px) and (max-height: 980px) {
   #view-audio .listen-strip {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "controls layers"
       "wave wave"
       "timeline timeline";
-    padding: 6px 0;
-    gap: 4px;
   }
   #view-audio .time-layers { justify-self: end; }
   #view-audio .listen-row { flex-wrap: nowrap; }
   #view-audio .listen-filter-label select { max-width: 180px; }
-  #view-audio .audio-card-top { padding-bottom: 4px; }
-  #view-audio .transcript-toolbar { margin-bottom: 4px; }
 }
+
+/* ============================================================================
+   v2.706 — SAĞ BÖLÜM PANELİ: aktif bölümün düzenleyicisi ayrı sütunda.
+   Aktif satır artık açılmaz; metin/zaman/karar alanları sağda sabit durur.
+   Amaç: kayıt türü ve bölüm değişse de sayfa yerleşimi değişmesin.
+   ========================================================================== */
+#view-audio > .panel.segment-panel {
+  grid-column: 3;
+  grid-row: 3;
+  padding: 0;
+  overflow: hidden;
+}
+#view-audio > .panel.segment-panel[hidden] { display: none !important; }
+.segment-panel-head {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  padding: 12px 14px 10px;
+  border-bottom: 1px solid var(--rv-border);
+}
+.segment-panel-head .eyebrow { color: var(--ink-3); }
+.segment-panel-head h3 { margin: 2px 0 0; font: 700 var(--fs-sm) var(--font-ui); }
+.segment-panel-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#segmentPanelBody .seg-detail {
+  position: static !important;
+  top: auto !important;
+  max-height: none !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 12px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+#segmentPanelBody .seg-detail-empty {
+  padding: 24px 16px;
+  color: var(--ink-3);
+  font-size: var(--fs-xs);
+  line-height: 1.5;
+}
+@media (max-width: 900px) {
+  #view-audio > .panel.segment-panel {
+    max-height: none;
+    min-height: 0;
+  }
+  #segmentPanelBody .seg-detail { padding: 10px; }
+}
+
+/* v2.706 — VİDEO KATMANI: ayrı oynatıcı yok; sesle senkron sabit kare. */
+#view-audio .wave-stack { overflow: visible; }
+#view-audio .review-video-monitor-wrap {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 190px;
+  aspect-ratio: 16 / 9;
+  z-index: 8;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #0f1b28;
+  border: 1px solid rgba(255, 255, 255, .22);
+  box-shadow: 0 8px 24px rgba(10, 22, 36, .35);
+}
+#view-audio .review-video-monitor-wrap[hidden] { display: none; }
+#view-audio .review-video-monitor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #0f1b28;
+}
+#view-audio .review-video-capture {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  height: 22px;
+  padding: 0 7px;
+  font-size: 10px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .9);
+  border-color: transparent;
+  color: var(--ink);
+}
+#view-audio .review-video-capture:hover { background: #fff; color: var(--ink); }
+#view-audio .time-layers [data-time-layer="video"].on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+@media (max-width: 900px) {
+  #view-audio .review-video-monitor-wrap { width: 150px; top: 6px; right: 6px; }
+}
+
+/* Aktif satır: içerik GÖRÜNÜR kalır (düzenleme sağda). Eski sürümün
+   "aktif satırı karta çevir" kurallarını burada açıkça geri alıyoruz. */
+#view-audio .seg-item.is-active {
+  display: grid !important;
+  grid-template-columns: 32px 120px minmax(0, 1fr) auto;
+  grid-template-areas: "no time text badges";
+  padding: 9px 10px;
+  margin: 0;
+  border: 1px solid var(--accent);
+  border-radius: var(--rv-radius-sm);
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+  cursor: pointer;
+}
+#view-audio .seg-item.is-active > .seg-no { display: inline-flex; }
+#view-audio .seg-item.is-active > .seg-time { display: flex; }
+#view-audio .seg-item.is-active > .seg-badges { display: flex; }
+#view-audio .seg-item.is-active > .seg-text-preview { display: block; }
+
+/* Sağ bölüm paneli: 380 px'te eski yatay araç şeridi sığmıyordu.
+   Denetimler dikey bloklara ayrılır; metin ve zaman alanları tam genişlik. */
+#segmentPanelBody .sd-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding-bottom: 8px;
+}
+#segmentPanelBody .sd-idx,
+#segmentPanelBody .sd-of { display: none; }
+#segmentPanelBody .sd-nav { justify-content: flex-start; margin-left: 0; }
+#segmentPanelBody .sd-head .sd-field {
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  gap: 3px;
+}
+#segmentPanelBody .sd-head .sd-field-review { margin-left: 0; }
+#segmentPanelBody .sd-head .sd-field select { width: 100%; }
+#segmentPanelBody .sd-spk-quick { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+#segmentPanelBody .sd-times.sd-times-compact {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 6px 8px;
+}
+#segmentPanelBody .sd-times-compact .sd-time {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  min-width: 0;
+}
+#segmentPanelBody .sd-times-compact .sd-time .time-input {
+  width: 100% !important;
+  min-width: 0;
+  flex: 1 1 auto !important;
+}
+#segmentPanelBody .sd-times-compact .sd-time-dur { grid-column: 1 / -1; }
+#segmentPanelBody .sd-times-compact .sd-dur { width: 100%; }
+#segmentPanelBody .sd-editor-bottom { flex-wrap: wrap; }
+#segmentPanelBody .sd-obs-menu { margin-left: auto; }
+
+/* Sağ panelde seçiciler TAM GENİŞLİK: eski flex kuralları daraltıyordu. */
+#segmentPanelBody .sd-head .sd-field {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+}
+#segmentPanelBody .sd-head .sd-field select {
+  width: 100% !important;
+  min-width: 0;
+  max-width: none !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  flex: 0 0 auto !important;
+}
+#segmentPanelBody .sd-head .sd-spk-pick { width: 100%; }
+#segmentPanelBody .sd-head .sd-spk-pick select { width: 100% !important; max-width: none !important; height: 32px !important; flex: 0 0 auto !important; }
+
+/* Detay odağında sağ bölüm paneli KAPANMAZ: düzenleme orada. */
+body.detail-focus #view-audio > .panel.segment-panel {
+  display: flex !important;
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(420px, 94vw);
+  z-index: 1195;
+  border-radius: 0;
+  border-left: 1px solid var(--line);
+  box-shadow: -12px 0 40px rgba(16, 35, 58, .18);
+}
+
+/* ============================================================================
+   v2.707 — ÇALIŞMA MASASI CİLASI
+   ----------------------------------------------------------------------------
+   Kullanıcı geri bildirimi (v2.706):
+     • Büyük yuvarlak oynat düğmesi elips oldu; kontroller iki satıra sardı.
+     • Katman düğmeleri ile dalga üst üste bindi; video düğmesi sıkıştı.
+     • Konuşmacı şeridi dalgayla aynı zaman ekseninde değildi.
+     • Aktif bölüm değişince metin yatay kaydı.
+     • Sağ panelde durum değişince alanlar zıpladı.
+     • Sol listede dosya kartları ile toplu çözümleme çakıştı.
+   KURAL: hiçbir öğe üst üste binmez; zaman ekseni tek; metnin sol kenarı sabit.
+   ========================================================================== */
+
+/* --- 1. OYNATICI: TEK SATIR, YUVARLAK OYNAT, HİZALI KONTROLLER ------------ */
+#view-audio .main-play.icon-only {
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  padding: 0;
+  border-radius: 50%;
+}
+#view-audio .listen-row {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+#view-audio .play-time {
+  flex: 0 0 auto;
+  min-width: 0;
+  padding: 0;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+#view-audio .follow-btn.icon-only {
+  width: 32px;
+  min-width: 32px;
+  height: 30px;
+  flex: 0 0 32px;
+  padding: 0;
+  gap: 0;
+}
+/* `mini-button.on` işareti ikon düğmeyi genişletmesin. */
+#view-audio .follow-btn.icon-only.on::before { content: none; }
+#view-audio .listen-filter-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+#view-audio .listen-filter-label select {
+  width: 100%;
+  max-width: 210px;
+}
+#view-audio .listen-kbd { display: none; }
+@media (max-width: 900px) {
+  #view-audio .listen-row { flex-wrap: wrap; }
+  #view-audio .listen-filter-label { flex: 1 1 100%; margin-left: 0; }
+  #view-audio .listen-filter-label select { max-width: none; }
+}
+
+/* --- 2. KATMANLAR: AYRI SATIR, SOLA YASLI -------------------------------- */
+#view-audio .time-layers {
+  justify-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+}
+#view-audio .time-layers .tl-title { margin-right: 2px; }
+
+/* --- 3. TEK ZAMAN EKSENİ: CETVEL + DALGA + KONUŞMACI ŞERİDİ ------------- */
+#view-audio .wave-stack {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+#view-audio .wave-ruler {
+  position: relative;
+  flex: 0 0 auto;
+  height: 18px;
+  border-bottom: 1px solid var(--rv-border);
+  background: var(--surface-2);
+  overflow: hidden;
+}
+#view-audio .wave-ruler span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  color: var(--ink-3);
+  font: 600 10px var(--font-mono);
+  white-space: nowrap;
+  pointer-events: none;
+}
+#view-audio .wave-ruler span:first-child { transform: none; }
+#view-audio .wave-stack .wave-canvas {
+  height: 84px;
+  width: 100%;
+  flex: 0 0 auto;
+}
+#view-audio .wave-stack .strip-spec-canvas {
+  height: 84px;
+  width: 100%;
+  flex: 0 0 auto;
+}
+#view-audio .spk-timeline {
+  height: 44px;
+}
+@media (max-width: 900px) {
+  #view-audio .wave-stack .wave-canvas,
+  #view-audio .wave-stack .strip-spec-canvas { height: 72px; }
+  #view-audio .spk-timeline { height: 42px; }
+}
+
+/* --- 4. DEŞİFRE SATIRI: METNİN SOL KENARI SABİT ------------------------- */
+/* Rozet sütunu SABİT genişlik: durum/konuşmacı rozeti uzayınca metin
+   sütununun başlangıcı değişmez. Aktif satır da aynı ızgarayı kullanır. */
+#view-audio .seg-item,
+#view-audio .seg-item.is-active {
+  display: grid !important;
+  grid-template-columns: 28px 132px minmax(0, 1fr) 148px;
+  grid-template-areas: "no time text badges";
+  align-items: center;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  margin: 0;
+  text-align: left;
+}
+#view-audio .seg-item .seg-text-preview {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  text-align: left;
+}
+#view-audio .seg-item .seg-badges {
+  justify-content: flex-end;
+  align-content: center;
+}
+#view-audio .seg-item + .seg-item { margin-top: 2px; }
+@media (max-width: 1279px) {
+  /* Dar masaüstünde metin sütunu 34 px'e iniyordu; rozetler ALT SATIRA
+     alınır, metin tam genişliği kullanır. Sol kenar yine sabittir. */
+  #view-audio .seg-item,
+  #view-audio .seg-item.is-active {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas:
+      "no time"
+      "text text"
+      "badges badges";
+    row-gap: 4px;
+    padding: 9px 10px;
+  }
+  #view-audio .seg-item .seg-badges { justify-content: flex-start; }
+}
+@media (max-width: 640px) {
+  #view-audio .seg-item,
+  #view-audio .seg-item.is-active {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas:
+      "no time"
+      "text text"
+      "badges badges";
+    padding: 9px 10px;
+  }
+  #view-audio .seg-item .seg-badges { justify-content: flex-start; }
+}
+
+/* --- 5. SAĞ PANEL: DURUM DEĞİŞİNCE ALANLAR ZIPLAMAZ --------------------- */
+#segmentPanelBody .sd-head { gap: 6px; }
+#segmentPanelBody .sd-field,
+#segmentPanelBody .sd-time { min-height: 52px; }
+#segmentPanelBody .sd-status {
+  min-height: 30px;
+  align-items: center;
+}
+#segmentPanelBody .sd-status .st-chip {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#segmentPanelBody .sd-spk-quick { min-height: 30px; align-items: center; }
+#segmentPanelBody .sd-times.sd-times-compact { align-items: start; }
+#segmentPanelBody .sd-times-compact .sd-time { min-height: 52px; }
+
+/* --- 6. SOL LİSTE: TEK KAYDIRMA, TOPLU ÇÖZÜMLEME TAŞMAZ ------------------ */
+#view-audio > #reviewRecordsPanel {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#view-audio #reviewRecordsPanel .audio-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+#view-audio #reviewRecordsPanel .queue-panel {
+  flex: 0 0 auto;
+  margin-top: 8px;
+}
+#view-audio .material-chip .mc-bottom,
+#view-audio .material-chip .mc-state,
+#view-audio .material-chip .mc-name {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  overflow: visible;
+}
+
+/* --- 7. VİDEO MONİTÖRÜ: AYRI SATIR; TAŞINABİLİR + YENİDEN BOYUTLANABİLİR - */
+/* Varsayılan: oyuncunun içinde kendi satırı. Dalgayı/şeridi örtmez. */
+#view-audio .review-video-monitor-wrap {
+  position: static;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 16 / 9;
+  margin: 0;
+  z-index: auto;
+  border-radius: var(--rv-radius-sm);
+  overflow: hidden;
+  background: #0f1b28;
+  border: 1px solid var(--rv-border);
+  box-shadow: none;
+}
+#view-audio .wave-stack:has(.review-video-monitor-wrap) {
+  gap: 8px;
+  padding-bottom: 8px;
+}
+#view-audio .review-video-monitor-wrap .review-video-monitor {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #0f1b28;
+}
+#view-audio .review-video-tools {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 5px;
+  background: linear-gradient(to top, rgba(8, 18, 30, .78), transparent);
+}
+#view-audio .review-video-tools .mini-button {
+  height: 24px;
+  padding: 0 8px;
+  font-size: var(--fs-2xs);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, .92);
+  border-color: transparent;
+  color: var(--ink);
+}
+#view-audio .review-video-grip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 22px;
+  cursor: move;
+  background: linear-gradient(to bottom, rgba(8, 18, 30, .66), transparent);
+  touch-action: none;
+}
+#view-audio .review-video-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 46%, rgba(255, 255, 255, .85) 48%, rgba(255, 255, 255, .85) 56%, transparent 58%);
+}
+/* Yüzen kip: kullanıcı taşıdığında. */
+#view-audio .review-video-monitor-wrap.is-floating {
+  position: fixed;
+  z-index: 1180;
+  max-width: none;
+  margin: 0;
+  box-shadow: 0 14px 40px rgba(10, 22, 36, .38);
+}
+#view-audio .review-video-monitor-wrap.is-floating .review-video-grip { height: 26px; }
+#view-audio .review-video-monitor-wrap[hidden] { display: none !important; }
+#view-audio .wave-ruler span:last-child { transform: translateX(-100%); }
+/* Odak kipleri kayıt sütununu gizler; flex kuralını burada açıkça ezer. */
+body.review-focus #view-audio > #reviewRecordsPanel,
+body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
+
+/* --- 8. DİKEY ZİNCİR (≥901): DEŞİFRE LİSTESİ KENDİ İÇİNDE KAYAR ---------- */
+/* app.css ≤1080'de zinciri `display:block` yapıyor; 2 sütunlu düzende bu,
+   listeyi karttan taşırıp kırpıyordu (v2.707 ölçümü: 1024'te liste 8882 px).
+   Masaüstünde zincir flex kalır; liste kalan yüksekliği alır ve kayar. */
+@media (min-width: 901px) {
+  #view-audio .audio-content-zone {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+  }
+  #view-audio .card-pane.on[data-pane="transcript"] {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  #view-audio .transcript-editor,
+  #view-audio .segments-root {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: visible;
+  }
+  #view-audio .segments-root > .seg-workspace {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  #view-audio .seg-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: auto !important;
+  }
+}
+
+/* --- 9. DEŞİFRE ARAÇ ÇUBUĞU: TEK SATIR + "⋯" ARAÇ MENÜSÜ ---------------- */
+#view-audio .transcript-toolbar.compact-bar {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 4px 8px;
+  margin: 0 0 4px;
+}
+#view-audio .tb-filters { flex: 0 1 auto; flex-wrap: nowrap; }
+#view-audio .tb-tools { position: relative; flex: 0 0 auto; }
+#view-audio .tb-tools > summary {
+  list-style: none;
+  width: 30px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--rv-border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink-2);
+  font: 700 var(--fs-sm) var(--font-ui);
+  cursor: pointer;
+}
+#view-audio .tb-tools > summary::-webkit-details-marker { display: none; }
+#view-audio .tb-tools[open] > summary {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#view-audio .tb-tools-body {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: min(430px, 86vw);
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+#view-audio .tb-tools-body .group { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+#view-audio .tb-tools-body .group > span {
+  color: var(--ink-3);
+  font: 700 var(--fs-2xs) var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+@media (max-width: 900px) {
+  #view-audio .transcript-toolbar.compact-bar { flex-wrap: wrap; }
+  #view-audio .tb-spacer { display: none; }
+  #view-audio .tb-filters { flex: 1 1 100%; flex-wrap: wrap; overflow: visible; }
+}
+/* Kısa ekran (900 px yükseklik): oynatıcı sıkışır, listeye yer kalır. */
+@media (min-width: 901px) and (max-height: 980px) {
+  #view-audio .wave-stack .wave-canvas,
+  #view-audio .wave-stack .strip-spec-canvas { height: 64px; }
+  #view-audio .spk-timeline { height: 34px; }
+  #view-audio .wave-ruler { height: 16px; }
+  #view-audio .listen-strip { padding: 4px 0; gap: 4px; }
+}
+/* Araç çubuğu sığmazsa SARAR (kırpma yok); filtre çipleri gizlenmez. */
+#view-audio .transcript-toolbar.compact-bar { flex-wrap: wrap; }
+#view-audio .tb-filters { flex: 0 1 auto; flex-wrap: wrap; overflow: visible; }
+#view-audio .tb-progress { margin-left: auto; }
+/* Düzenleyici kalan yüksekliği ALIR (auto taban içerik kadar büyütüyordu). */
+#view-audio .transcript-editor,
+#view-audio .segments-root { flex: 1 1 0; }
+/* Dar masaüstü (901–1279): oyuncu biraz daha ince; düzenleyici kırpılmaz. */
+@media (min-width: 901px) and (max-width: 1279px) {
+  #view-audio .wave-stack .wave-canvas,
+  #view-audio .wave-stack .strip-spec-canvas { height: 56px; }
+  #view-audio .spk-timeline { height: 30px; }
+  #view-audio .wave-ruler { height: 14px; }
+}
+/* Kayıt sütunu: toplu çözümleme düğmeleri SARAR; panel yatay taşmaz. */
+#view-audio #reviewRecordsPanel .panel-heading { flex-wrap: wrap; }
+#view-audio #reviewRecordsPanel .queue-actions { flex-wrap: wrap; }
+#view-audio #reviewRecordsPanel .queue-actions .button { white-space: normal; }
+#view-audio #reviewRecordsPanel .queue-copy,
+#view-audio #reviewRecordsPanel .queue-summary { overflow-wrap: anywhere; }
+/* Dar masaüstü: araç çubuğu TEK SATIR kalır (liste yer kazanır). */
+@media (min-width: 901px) and (max-width: 1279px) {
+  #view-audio .transcript-toolbar.compact-bar {
+    flex-wrap: nowrap;
+    gap: 4px;
+    padding: 3px 6px;
+  }
+  #view-audio .tb-filters { flex: 1 1 auto; flex-wrap: nowrap; overflow-x: auto; }
+  #view-audio .tb-filters::before { display: none; }
+  #view-audio .filter-chip.icon-chip { min-width: 28px; padding: 0 5px; gap: 3px; }
+  #view-audio .tb-progress { min-width: 80px; flex: 0 1 100px; }
+  #view-audio .tb-tools > summary { width: 26px; height: 26px; }
+  #view-audio .bulk-approve { padding: 0 6px; font-size: 11px; flex: 0 0 auto; }
+  /* Toplu çözümleme başlığı: dar sütunda pill alt satıra iner, harf harf
+     kırılmaz. */
+  #view-audio #reviewRecordsPanel .queue-summary {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "eyebrow"
+      "title"
+      "pill";
+    gap: 2px;
+  }
+  #view-audio #reviewRecordsPanel .queue-summary .subtle-pill { justify-self: start; }
+}
+/* Kayıt listesi ızgarası: sütun KAP GENİŞLİĞİNE sabitlenir. Aksi hâlde
+   sütun kartın max-content'ine göre 186 px oluyor ve yatay kaydırma doğuyordu. */
+#view-audio #reviewRecordsPanel .audio-list { grid-template-columns: minmax(0, 1fr); }
+/* Eski yatay şerit kartı sabit 186 px genişlikteydi; dikey listede kart
+   sütunu doldurur, yatay kaydırma olmaz. */
+#view-audio .material-chip { width: auto; flex: 0 0 auto; }
+/* Durum satırı iki satıra çıkabileceği için yeri ÖNCEDEN ayrılır; etiket
+   değişince altındaki alanlar zıplamaz. */
+#segmentPanelBody .sd-status { min-height: 52px; align-content: flex-start; }

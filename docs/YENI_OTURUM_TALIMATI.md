@@ -1,6 +1,6 @@
-# Yeni Oturum Talimatı — v2.705
+# Yeni Oturum Talimatı — v2.707
 
-> **Durum (v2.705):** İnceleme çalışma alanı profesyonel düzen turu tamamlandı (tek metin yüzeyi, tam genişlik, oyuncu kartı, bölüm dizini + aktif kart, gruplu araç çubuğu; yeni `assets/review-layer.css`). Deşifre 1. ve 2. aşama ile **3. aşama (3A klavye modları + ölçüm, 3B mobil mini oynatıcı, 3C yardım + erişilebilirlik)** tamamlandı. Sıradaki: **gerçek cihaz doğrulaması**; liste [`ERISILEBILIRLIK.md`](ERISILEBILIRLIK.md) §4. **Not: v2.705 yayınlandı ve canlı `version.json` = 2.705 olarak doğrulandı.**
+> **Durum (v2.707):** İnceleme çalışma alanı profesyonel düzen turu tamamlandı (tek metin yüzeyi, tam genişlik, oyuncu kartı, bölüm dizini + aktif kart, gruplu araç çubuğu; yeni `assets/review-layer.css`). Deşifre 1. ve 2. aşama ile **3. aşama (3A klavye modları + ölçüm, 3B mobil mini oynatıcı, 3C yardım + erişilebilirlik)** tamamlandı. Sıradaki: **gerçek cihaz doğrulaması**; liste [`ERISILEBILIRLIK.md`](ERISILEBILIRLIK.md) §4. **Not: v2.705 yayınlandı ve canlı `version.json` = 2.705 olarak doğrulandı.**
 
 > Bu dosya sıfırdan açılan oturumun **ilk talimatıdır**. Önce oku; sonra koda dokun.
 > **Durum (2026-12-10):** v2.517–v2.698 tamamlandı. **v2.698 deşifre ekranı tek metin yüzeyi.** **v2.697 fizikî dosya kapatma + tarih + iki USB + mükerrer bildirimi.** **v2.684 görsel belge kopyası + UDF yerleşimi.** **v2.673 kapak/künye ortak alanlar + hizalama; mükerrer tablo sadeleşmesi.** Parça turu TAMAM; deşifre alanında canlı gözlem (v2.596), raporda konuşmacı–metin zaman grafiği (v2.597), UDF görünürlük düzeltmesi (v2.598) üst üste satırı (v2.599) çubuk grafik (v2.600), PNG görsel (v2.601) sade grafik (v2.602) yazı standardı (v2.603) KOD/ETİKET tablosu (v2.604) satır etiketleri (v2.605) etiket aynen gösterimi (v2.606) atanmamış satır (v2.607) Bulgular alt parçaları (v2.608) hiyerarşik ayarlar (v2.609) kompakt bölüm listesi (v2.610) detay odağı (v2.611) zaman çizelgesinde konum (v2.612) ve konum senkronu (v2.613) ve telefon zili ayrımı (v2.614) ve hassas duruş/ince sınır (v2.615) ve detay odağı menü düzeltmesi (v2.616) ve konuşmacı atama temizliği (v2.617) ve rapor tek durum rozeti (v2.618) ve tek çıktı menüsü (v2.619) ve önizleme sığdırma (v2.620) ve bölüm düzenleyici üç bölüm (v2.621) ve kontrol modu kilidi (v2.622), belge yapısı (v2.623) rapor önizlemesinde yakınlaştırma (v2.624) üst yazıda da yakınlaştırma (v2.625) gerçek yakınlaştırma (v2.626) üst yazının sahaya yayılması (v2.627) iskelet listesinin kaydırılması (v2.628) mükerrer kayıt bütünlüğü (v2.629) mükerrerlerin inceleme dışı sayılması (v2.630) kontrolden tamamen çıkarılması (v2.631) GÖZLEM kapalı notunun kaldırılması (v2.632) sınırlılık metinlerinin sadeleştirilmesi (v2.633) 56.12 kapsam tekrarının kaldırılması (v2.634) tam adın tek yere indirilmesi (v2.635) eski dosya parça göçü (v2.636) ve kapsam paragrafının kodu tekrarlamaması (v2.637) eklendi. Sıradaki **aday**: **okuma metni + konuşmacı etiketleme** (v2.692); ayrıntı [`OKUMA_METNI_DEVIR.md`](OKUMA_METNI_DEVIR.md). Gerçek cihaz doğrulaması ayrı ve sonraki adaydır.
@@ -31,7 +31,7 @@ git log --oneline -3; git status --short
 curl -s https://azmisahin-gov.github.io/akis/version.json
 ```
 
-Beklenen: **4468 birim + 612 şema** yeşil; akış **247/247**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.705**.
+Beklenen: **4468 birim + 612 şema** yeşil; akış **247/247**; `akis-denetimi --kati` **0**; `ui-denetim --kati` **96 hücre 0**; canlı `version.json` **2.707**.
 
 ## 3. Sıradaki iş (onaya tabi)
 

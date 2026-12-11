@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.705';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.705';
-import { openInUdfEditor } from './udf-editor.js?v=2.705';
-import { HELP_HTML } from './help-content.js?v=2.705';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.705';
-import { COMMANDS, commandById } from './commands.js?v=2.705';
-import { createStorage } from './storage/index.js?v=2.705';
-import { createPlatform } from './platform/index.js?v=2.705';
-import { iconSvg } from './icons.js?v=2.705';
+} from './schema.js?v=2.707';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.707';
+import { openInUdfEditor } from './udf-editor.js?v=2.707';
+import { HELP_HTML } from './help-content.js?v=2.707';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.707';
+import { COMMANDS, commandById } from './commands.js?v=2.707';
+import { createStorage } from './storage/index.js?v=2.707';
+import { createPlatform } from './platform/index.js?v=2.707';
+import { iconSvg } from './icons.js?v=2.707';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.705';
+const APP_VERSION = '2.707';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -873,7 +873,7 @@ function ensureFloatingBackdropInView() {
 function closeFloatingMenus(except) {
   // Kaydırma sırasında her olayda DOM taraması yapılmaz: açık menü yoksa
   // yazılacak bir şey de yoktur. (500 bölümlü listede ölçüldü.)
-  if (!except && !document.querySelector('.sd-quick-menu:not([hidden]), .sd-obs-menu[open], [data-quick-menu][aria-expanded="true"]')) return;
+  if (!except && !document.querySelector('.sd-quick-menu:not([hidden]), .sd-obs-menu[open], [data-quick-menu][aria-expanded="true"], #view-audio .tb-tools[open]')) return;
   $$('.sd-quick-menu').forEach((m) => {
     if (m !== except) {
       m.hidden = true;
@@ -885,6 +885,9 @@ function closeFloatingMenus(except) {
     if (panel !== except) d.open = false;
   });
   $$('[data-quick-menu]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  $$('#view-audio .tb-tools[open]').forEach((d) => {
+    if (d !== except) d.open = false;
+  });
   syncFloatingBackdrop();
 }
 // Etiket menüsünü TEK yoldan kapatır (v2.322): `hidden` niteliği + inline
@@ -1184,6 +1187,9 @@ let asrPipeline = null;
 let modelLoading = false;
 let modelLoadPromise = null;
 const objectUrls = new Map();
+// Yalnız etkin kartın dalga/şerit gözlemcisi açık kalır; kayıt değişince
+// önceki gözlemci bırakılır (ayrılmış DOM düğümü bellekte kalmaz).
+let activeWaveRO = null;
 
 function uid() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
@@ -2943,8 +2949,13 @@ function setReviewTab(tab) {
   const hidden = reviewTab === 'questions' ? 'true' : 'false';
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
+  const segPanel = $('#reviewSegmentPanel');
   if (records) records.setAttribute('aria-hidden', hidden);
   if (detail) detail.setAttribute('aria-hidden', hidden);
+  if (segPanel) {
+    segPanel.hidden = reviewTab === 'questions';
+    segPanel.setAttribute('aria-hidden', hidden);
+  }
 }
 function renderEvidencePage() {
   const c = currentCase();
@@ -2976,6 +2987,7 @@ function renderReviewPage(tab) {
   const tabs = $('#view-audio > .review-tabs');
   const records = $('#reviewRecordsPanel');
   const detail = $('#reviewDetailPanel');
+  const segPanel = $('#reviewSegmentPanel');
   const questions = $('#view-audio > .review-questions');
   if (host) {
     setHidden(host, gate.allowed);
@@ -2990,11 +3002,12 @@ function renderReviewPage(tab) {
         );
   }
   if (!gate.allowed) {
-    for (const el of [tabs, records, detail, questions]) setHidden(el, true);
+    for (const el of [tabs, records, detail, segPanel, questions]) setHidden(el, true);
     return;
   }
   setHidden(records, false);
   setHidden(detail, false);
+  setHidden(segPanel, false);
   setHidden(tabs, false);
   setReviewTab(tab || reviewTab);
   populateQuestionsForm();
@@ -6402,12 +6415,14 @@ function audioStatusZoneHtml(m) {
   if (m.lastVerify && m.lastVerify.state === 'unavailable') warnings.push('Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.');
   if (m.hallucinationWarning) warnings.push(esc(m.hallucinationWarning));
   if (m.languageWarning) warnings.push(esc(m.languageWarning));
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${warnStackHtml(warnings)}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}`;
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-keyshortcuts="I" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${warnStackHtml(warnings)}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
   const zone = $(`#status-zone-${CSS.escape(m.id)}`);
   if (zone) zone.innerHTML = audioStatusZoneHtml(m);
+  const btn = zone && zone.querySelector('[data-inspector-toggle]');
+  if (btn) btn.setAttribute('aria-expanded', inspectorOpenState.get(m.id) ? 'true' : 'false');
   refreshMaterialRow(m);
 }
 // ---- Master-detail düzeni ----
@@ -6444,6 +6459,23 @@ function setActiveMaterial(id) {
   persist();
   renderMaterialList();
   renderMaterialDetail();
+}
+// Kayıt kimliği TEK yoldan çözülür. Kart varsa kartın içindeki
+// [data-transcribe] işaretinden, yoksa içinde bulunulan [data-material-id]
+// kabından (sağ bölüm paneli). v2.706'da sağ panel için ikinci bir .audio-card
+// taklit ediliyordu; eski işleyiciler yanlış kartı seçebiliyordu. Artık sahte
+// kart yok: panel kimliğini kendi kabında taşır.
+function materialIdFromEl(el) {
+  if (!el || !el.closest) return '';
+  const card = el.closest('.audio-card');
+  const own = card && card.querySelector('[data-transcribe]');
+  if (own && own.dataset.transcribe) return own.dataset.transcribe;
+  const host = el.closest('[data-material-id]');
+  return (host && host.dataset.materialId) || '';
+}
+// Sağ panelde kart yoktur; oynatıcı/ses işlemleri merkezdeki tek karta bağlanır.
+function audioCardEl() {
+  return $('#audioDetail .audio-card');
 }
 // Kompakt kayıt satırı: sıra, dosya adı, süre/boyut, durum ve kontrol ilerlemesi.
 // v2.469 — Kayıt kaynağı: fizikî kalem → dijital ortam → UYAP/elle.
@@ -6516,10 +6548,11 @@ function materialRowHtml(m, i) {
   const status = materialStatusLabel(m);
   // v2.526 — renk türetilmiş etiketten: "Kontrol sürüyor" yeşil değildir.
   const stCls = /hata|boş|iptal|Kısmen/i.test(status) ? 'bad' : status === 'Kontrol tamam' ? 'good' : '';
-  const short = status.length > 20 ? status.slice(0, 18) + '…' : status;
+  // v2.707 — Durum etiketi KISALTILMAZ; kartta sarar. Eski kırpma
+  // ("Kontrol sürüyor · …") kullanıcıya eksik bilgi gösteriyordu.
   return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(reportRecordName(c, m))} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
     <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(reportRecordName(c, m))}</span></span>
-    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(short)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
+    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(status)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
   </div>`;
 }
 // Yalnızca kayıt listesini çizer. Kaydırma konumu korunur.
@@ -6673,8 +6706,14 @@ function syncNarrowBarHeight(bar) {
 function refreshNarrowBar(m, card) {
   const host = card || document.querySelector('.audio-card');
   if (!host) return;
-  const cardEl = host.classList?.contains('audio-card') ? host : host.querySelector('.audio-card');
+  let cardEl = host.classList?.contains('audio-card') ? host : host.querySelector('.audio-card');
   if (!cardEl) return;
+  // Sağ bölüm paneli de .audio-card sarmalayıcısı taşır; dar ekran çubuğu
+  // merkezdeki gerçek kartta yaşar. Çubuk yoksa merkez karta düş.
+  if (!cardEl.querySelector(`[data-narrow-bar="${CSS.escape(m.id)}"]`)) {
+    const mainCard = document.querySelector(`#audioDetail .audio-card`);
+    if (mainCard) cardEl = mainCard;
+  }
   const html = narrowBarHtml(m);
   const bar = cardEl.querySelector(`[data-narrow-bar="${CSS.escape(m.id)}"]`);
   // Bölüm yokken çubuk çizilmez; sonradan bölüm eklenirse (elle veya
@@ -6853,7 +6892,9 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
 async function captureVideoFrame(c, m) {
-  const video = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
+  const video =
+    document.querySelector(`#visual-video-${CSS.escape(m.id)}`) ||
+    document.querySelector(`#review-video-${CSS.escape(m.id)}`);
   if (!isVideoMaterial(m) || !video || !video.videoWidth) {
     showToast('Bu kayıt video değil veya video hazır değil; önce videoyu oynatın.');
     return;
@@ -6880,6 +6921,115 @@ async function captureVideoFrame(c, m) {
 }
 
 
+// v2.707 — VİDEO MONİTÖRÜ TAŞIMA / BOYUTLANDIRMA.
+// Varsayılan olarak oyuncunun kendi satırında durur (hiçbir katmanı örtmez).
+// "Taşı" ile serbest bırakılınca sayfada sürüklenir ve köşeden boyutlanır;
+// konum/boyut tarayıcıda hatırlanır. Görüntü içeriği incelenmez.
+const VIDEO_MON_KEY = 'akis.videoMonitor.v1';
+function videoMonitorPref() {
+  try {
+    const p = JSON.parse(localStorage.getItem(VIDEO_MON_KEY) || 'null');
+    return p && typeof p === 'object' ? p : {};
+  } catch (e) {
+    return {};
+  }
+}
+function saveVideoMonitorPref(patch) {
+  try {
+    localStorage.setItem(VIDEO_MON_KEY, JSON.stringify({ ...videoMonitorPref(), ...patch }));
+  } catch (e) {}
+}
+function clampVideoRect(r) {
+  const maxW = Math.max(200, window.innerWidth - 16);
+  const maxH = Math.max(120, window.innerHeight - 16);
+  const w = Math.min(Math.max(200, r.w), maxW);
+  const h = Math.min(Math.max(112, r.h), maxH);
+  const x = Math.min(Math.max(0, r.x), Math.max(0, window.innerWidth - w));
+  const y = Math.min(Math.max(0, r.y), Math.max(0, window.innerHeight - h));
+  return { x, y, w, h };
+}
+function applyVideoMonitorState(wrap) {
+  if (!wrap) return;
+  const p = videoMonitorPref();
+  const btn = wrap.querySelector('[data-video-float]');
+  if (!p.floating) {
+    wrap.classList.remove('is-floating');
+    wrap.style.left = '';
+    wrap.style.top = '';
+    wrap.style.width = '';
+    wrap.style.height = '';
+    if (btn) {
+      btn.textContent = 'Taşı';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    return;
+  }
+  const r = clampVideoRect({ x: p.x || 0, y: p.y || 0, w: p.w || 320, h: p.h || 180 });
+  wrap.classList.add('is-floating');
+  wrap.style.left = `${r.x}px`;
+  wrap.style.top = `${r.y}px`;
+  wrap.style.width = `${r.w}px`;
+  wrap.style.height = `${r.h}px`;
+  if (btn) {
+    btn.textContent = 'Sabitle';
+    btn.setAttribute('aria-pressed', 'true');
+  }
+}
+function setVideoMonitorFloating(wrap, on) {
+  if (!wrap) return;
+  if (on) {
+    const r = wrap.getBoundingClientRect();
+    const next = clampVideoRect({ x: r.left, y: r.top, w: Math.max(240, r.width), h: Math.max(135, r.height) });
+    saveVideoMonitorPref({ floating: true, ...next });
+  } else {
+    saveVideoMonitorPref({ floating: false });
+  }
+  applyVideoMonitorState(wrap);
+}
+function bindVideoMonitor(wrap) {
+  if (!wrap || wrap.dataset.bound === '1') return;
+  wrap.dataset.bound = '1';
+  applyVideoMonitorState(wrap);
+  const grip = wrap.querySelector('[data-video-grip]');
+  const handle = wrap.querySelector('[data-video-resize]');
+  const drag = (e, mode) => {
+    e.preventDefault();
+    const start = wrap.getBoundingClientRect();
+    if (!wrap.classList.contains('is-floating')) {
+      const next = clampVideoRect({ x: start.left, y: start.top, w: start.width, h: start.height });
+      saveVideoMonitorPref({ floating: true, ...next });
+      applyVideoMonitorState(wrap);
+    }
+    const base = wrap.getBoundingClientRect();
+    const sx = e.clientX;
+    const sy = e.clientY;
+    const move = (ev) => {
+      if (mode === 'move') {
+        const r = clampVideoRect({ x: base.left + ev.clientX - sx, y: base.top + ev.clientY - sy, w: base.width, h: base.height });
+        wrap.style.left = `${r.x}px`;
+        wrap.style.top = `${r.y}px`;
+      } else {
+        const r = clampVideoRect({ x: base.left, y: base.top, w: base.width + ev.clientX - sx, h: base.height + ev.clientY - sy });
+        wrap.style.width = `${r.w}px`;
+        wrap.style.height = `${r.h}px`;
+      }
+    };
+    const end = () => {
+      document.removeEventListener('pointermove', move);
+      document.removeEventListener('pointerup', end);
+      const r = wrap.getBoundingClientRect();
+      saveVideoMonitorPref({ floating: true, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
+    };
+    document.addEventListener('pointermove', move);
+    document.addEventListener('pointerup', end, { once: true });
+  };
+  if (grip) grip.addEventListener('pointerdown', (e) => drag(e, 'move'));
+  if (handle) handle.addEventListener('pointerdown', (e) => drag(e, 'resize'));
+}
+function bindVideoMonitors(root = document) {
+  root.querySelectorAll('[data-review-video]').forEach(bindVideoMonitor);
+}
+
 async function deleteVisual(c, m, id) {
   const v = visualById(c, id);
   if (!v) return;
@@ -6902,6 +7052,18 @@ async function deleteVisual(c, m, id) {
 }
 function bindVisualContextEvents() {
   document.addEventListener('click', async (e) => {
+    // "⋯" araç menüsü dışına tıklanınca kapanır.
+    if (!(e.target.closest && e.target.closest('.tb-tools'))) {
+      $$('#view-audio .tb-tools[open]').forEach((d) => {
+        d.open = false;
+      });
+    }
+    const vf = e.target.closest && e.target.closest('[data-video-float]');
+    if (vf) {
+      const wrap = vf.closest('[data-review-video]');
+      setVideoMonitorFloating(wrap, !wrap.classList.contains('is-floating'));
+      return;
+    }
     const cap = e.target.closest && e.target.closest('[data-capture-frame]');
     if (cap) {
       const c = currentCase();
@@ -7052,10 +7214,6 @@ function materialCardHtml(m) {
   const tabBtn = (k, label, extra = '') =>
     `<button class="card-tab ${tab === k ? 'on' : ''}" data-card-tab="${esc(m.id)}|${k}" role="tab" aria-selected="${tab === k}">${label}${extra}</button>`;
   return `<div class="audio-status-zone" id="status-zone-${esc(m.id)}">${audioStatusZoneHtml(m)}</div>
-    <div class="work-toolbar">
-      <span class="work-toolbar-title">Deşifre</span>
-      <button type="button" class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-keyshortcuts="I" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button>
-    </div>
     <div class="audio-content-zone">
       <div class="card-pane on" data-pane="transcript" role="tabpanel">
         <div class="listen-strip">
@@ -7071,12 +7229,23 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
+            ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
           </div>
           <div class="wave-stack">
+            <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
             <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayarak konuma gidin"></canvas>
             <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — aynı zaman ekseni" hidden></canvas>
+            ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
+              <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
+              <div class="review-video-grip" data-video-grip="${esc(m.id)}" title="Taşımak için sürükleyin" aria-hidden="true"></div>
+              <div class="review-video-tools">
+                <button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Geçerli video karesini al">Kare al</button>
+                <button type="button" class="mini-button" data-video-float="${esc(m.id)}" aria-pressed="false" title="Monitörü serbest bırak; sayfada taşıyıp boyutlandırın">Taşı</button>
+              </div>
+              <div class="review-video-resize" data-video-resize="${esc(m.id)}" aria-hidden="true" title="Yeniden boyutlandır"></div>
+            </div>` : ''}
           </div>
           <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin" title="Konuşmacı zaman çizelgesi. Tıklayın veya fareyle sürükleyin: kayıtta o konuma gidin. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
           <div class="live-strip" id="live-${esc(m.id)}">
@@ -7439,6 +7608,25 @@ async function renderMaterialDetail() {
     });
     if (m.tech?.channels === 2 && channelMode(m) !== 'both') ensureAudioGraph(m, player);
   }
+  // Video kaydında görüntü, SES OYNATICIYLA AYNI ZAMAN EKSENİNDE tutulur.
+  // Ayrı play/pause yoktur; tek transport sesi yönetir, video onu izler.
+  const reviewVideo = card.querySelector(`#review-video-${CSS.escape(m.id)}`);
+  if (reviewVideo && player && isVideoMaterial(m) && url) {
+    reviewVideo.src = url;
+    reviewVideo.muted = true;
+    const syncVideo = (hard) => {
+      if (reviewVideo.readyState < 1) return;
+      const t = Number(player.currentTime) || 0;
+      if (hard || Math.abs((reviewVideo.currentTime || 0) - t) > 0.5) reviewVideo.currentTime = t;
+      reviewVideo.playbackRate = player.playbackRate || 1;
+    };
+    player.addEventListener('play', () => { syncVideo(true); reviewVideo.play().catch(() => {}); });
+    player.addEventListener('pause', () => reviewVideo.pause());
+    player.addEventListener('seeked', () => syncVideo(true));
+    player.addEventListener('timeupdate', () => syncVideo(false));
+    player.addEventListener('ratechange', () => { reviewVideo.playbackRate = player.playbackRate || 1; });
+    player.addEventListener('ended', () => reviewVideo.pause());
+  }
   // Kalıcı dinleme filtresi yeniden uygulanır. Kart her çizimde yeni bir
   // <audio> düğümü kurduğu için eski grafik oynatıcıya bağlı kalır; filtre
   // yalnızca gösterge olarak kalırsa ses özgün hâliyle çalar ve arayüz
@@ -7452,6 +7640,7 @@ async function renderMaterialDetail() {
     if (lb) lb.classList.add('filter-on');
   }
   attachWave(card, m, url);
+  bindVideoMonitors(card);
   renderSegments(m, card);
   // Kart DOM'a eklendikten SONRA uygula: ölçü doğru, spektrogram görünür olsun.
   setAnalysisMode(m, analysisMode);
@@ -7639,6 +7828,8 @@ function renderDelilInventory() {
 // kayıtlarda yapılır; uzun kayıtta dalga formu atlanır ve kullanıcıya yazılır.
 const MAX_DECODE_SECONDS = 15 * 60;
 const MAX_DECODE_BYTES = 120 * 1024 * 1024;
+// Dalga formu görseldir: uzun kayıtta düşük örnekleme yeterlidir.
+const MAX_PEAK_SECONDS = 90 * 60;
 const WAV_HEADER_BYTES = 1024 * 1024;
 const PEAK_CHUNK_BYTES = 4 * 1024 * 1024;
 
@@ -7738,6 +7929,13 @@ async function computePeaksSafe(blob, buckets, m) {
   if (wav) return wav;
   const dur = Number(m && m.duration) || 0;
   if (dur > MAX_DECODE_SECONDS || blob.size > MAX_DECODE_BYTES) {
+    // v2.707 — UZUN SIKIŞTIRILMIŞ KAYITTA DALGA ARTIK ÇİZİLİR. Tam çözünürlük
+    // belleği taşırdı; dalga görsel olduğu için 8 kHz yeterlidir. 90 dakikaya
+    // kadar denenir; ötesinde "hesaplanmadı" denir (sessiz kırpma yok).
+    if (dur > 0 && dur <= MAX_PEAK_SECONDS) {
+      const pk = await computePeaks(blob, buckets, 8000);
+      if (pk) return pk;
+    }
     if (m && m.id) peaksSkipped.add(m.id);
     return null;
   }
@@ -7750,9 +7948,14 @@ async function computePeaksSafe(blob, buckets, m) {
 // material object, so re-rendering the list does not re-decode the audio.
 // Segment boundaries are drawn on top so the expert can see which part of the
 // recording each transcript row refers to.
-async function computePeaks(blob, buckets) {
+async function computePeaks(blob, buckets, sampleRate = 0) {
   const AC = window.AudioContext || window.webkitAudioContext;
-  const ctx = new AC();
+  let ctx;
+  try {
+    ctx = sampleRate ? new AC({ sampleRate }) : new AC();
+  } catch (e) {
+    ctx = new AC();
+  }
   let buf;
   try {
     buf = await ctx.decodeAudioData(await blob.arrayBuffer());
@@ -7762,19 +7965,20 @@ async function computePeaks(blob, buckets) {
   }
   const ch = buf.numberOfChannels;
   const len = buf.length;
-  const data = new Float32Array(len);
-  for (let c = 0; c < ch; c++) {
-    const d = buf.getChannelData(c);
-    for (let i = 0; i < len; i++) data[i] += d[i] / ch;
-  }
+  const chans = [];
+  for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
   const step = Math.max(1, Math.floor(len / buckets));
   const peaks = new Float32Array(buckets);
+  // v2.707 — TAM UZUNLUKTA KARIŞIM DİZİSİ YOK: tepe değeri kanallar
+  // üzerinden okunur. Eski sürüm 30 dk kayıtta +115 MB ayırıyordu.
   for (let b = 0; b < buckets; b++) {
     let max = 0;
     const s0 = b * step;
     const s1 = Math.min(len, s0 + step);
     for (let i = s0; i < s1; i++) {
-      const v = Math.abs(data[i]);
+      let v = 0;
+      for (let c = 0; c < ch; c++) v += Math.abs(chans[c][i]);
+      v /= ch;
       if (v > max) max = v;
     }
     peaks[b] = max;
@@ -7889,8 +8093,12 @@ function drawSpeakerTimeline(canvas, m) {
   const speakers = speakerIndexList(m);
   const rows = Math.max(1, speakers.length);
   const rowH = Math.max(12, Math.floor((h - 4) / rows));
-  const left = 30;
-  const plotW = Math.max(1, w - left - 2);
+  // v2.707 — TEK ZAMAN EKSENİ: çizim alanı tuvalin TAMAMIDIR (0…w). Dalga
+  // formu da 0…w kullanır; böylece aynı saniye aynı x'te durur ve tıklama
+  // dalgayla birebir aynı konuma gider. Konuşmacı etiketleri çubukların
+  // ÜSTÜNE küçük bir zeminle yazılır; eksenden yer çalmaz.
+  const left = 0;
+  const plotW = Math.max(1, w);
   ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
   ctx.fillRect(0, 0, w, h);
   const dur = Number(m && m.duration) || 0;
@@ -7900,15 +8108,12 @@ function drawSpeakerTimeline(canvas, m) {
     ctx.fillText('Konuşmacı zaman çizelgesi — bölüm yok', 4, h / 2 + 4);
     return;
   }
-  ctx.font = '10px Segoe UI';
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
-    ctx.fillStyle = themeVar('--ink-3', '#718193');
-    ctx.fillText(sp.code || `S${i + 1}`, 2, y + rowH - 2);
     ctx.strokeStyle = themeVar('--line', '#dce4eb');
     ctx.beginPath();
-    ctx.moveTo(left, y + rowH - 1);
-    ctx.lineTo(w - 2, y + rowH - 1);
+    ctx.moveTo(0, y + rowH - 1);
+    ctx.lineTo(w, y + rowH - 1);
     ctx.stroke();
   });
   const rowFor = (s) => {
@@ -7936,6 +8141,18 @@ function drawSpeakerTimeline(canvas, m) {
       ctx.strokeRect(x0 + 0.5, y + 2.5, Math.max(1, x1 - x0) - 1, rowH - 5);
     }
   }
+  // Konuşmacı kodu: çubuğun üstünde, tema uyumlu küçük zeminle (okunur kalır).
+  const darkTheme = document.documentElement.dataset.theme === 'dark';
+  ctx.font = 'bold 10px Segoe UI';
+  speakers.forEach((sp, i) => {
+    const y = 2 + i * rowH;
+    const label = sp.code || `S${i + 1}`;
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = darkTheme ? 'rgba(18,29,40,0.88)' : 'rgba(255,255,255,0.86)';
+    ctx.fillRect(0, y + 1, tw + 6, Math.min(rowH - 2, 14));
+    ctx.fillStyle = themeVar('--ink-2', '#3a4d61');
+    ctx.fillText(label, 3, y + Math.min(rowH - 3, 12));
+  });
   // Zaman ızgarası (5 eşit aralık).
   ctx.strokeStyle = themeVar('--line', '#dce4eb');
   ctx.globalAlpha = 0.45;
@@ -7980,6 +8197,27 @@ function themeVar(name, fallback) {
   } catch (e) {
     return fallback;
   }
+}
+// v2.707 — ZAMAN CETVELİ: dalganın üstünde saniye etiketleri. Dalga,
+// konuşmacı şeridi ve cetvel aynı 0…süre eksenini paylaşır.
+function paintWaveRuler(card, m) {
+  const ruler = card.querySelector('.wave-ruler');
+  if (!ruler) return;
+  const dur = Number(m && m.duration) || 0;
+  if (!(dur > 0)) {
+    if (ruler.innerHTML) ruler.innerHTML = '';
+    delete ruler.dataset.key;
+    return;
+  }
+  const key = String(Math.round(dur * 10));
+  if (ruler.dataset.key === key) return;
+  ruler.dataset.key = key;
+  const n = 6;
+  const parts = [];
+  for (let i = 0; i <= n; i++) {
+    parts.push(`<span style="left:${(i / n) * 100}%">${esc(fmtShort((dur * i) / n))}</span>`);
+  }
+  ruler.innerHTML = parts.join('');
 }
 function drawWave(canvas, peaks, m) {
   if (!canvas) return;
@@ -8252,6 +8490,19 @@ function setTimeLayer(m, layer, on, card) {
     const ch = c.querySelector('[data-strip-spec-channel]');
     if (ch) ch.hidden = !on;
     toggleSpectrogram(m, on, c);
+  } else if (layer === 'video') {
+    const wrap = c.querySelector(`[data-review-video="${CSS.escape(m.id)}"]`);
+    const v = c.querySelector('video.review-video-monitor');
+    const p = c.querySelector('audio.audio-player');
+    if (wrap) wrap.hidden = !on;
+    if (v) {
+      if (on) {
+        if (p && v.readyState >= 1) v.currentTime = p.currentTime || 0;
+        if (p && !p.paused) v.play().catch(() => {});
+      } else {
+        v.pause();
+      }
+    }
   }
 }
 // Spektrogramı şerit tuvaline çizer. Talep üzerine hesaplanır; sonuç kayda
@@ -8625,10 +8876,12 @@ function attachWave(card, m, url) {
       if (m.__paintSpeakers) m.__paintSpeakers();
     });
   }
+  const paintRuler = () => paintWaveRuler(card, m);
   const paint = () => {
     if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m);
     else drawWave(canvas, peakCache.get(m.id), m);
     if (m.__paintSpeakers) m.__paintSpeakers();
+    paintRuler();
     const zw = card.querySelector('canvas.zoom-wave');
     if (zw) {
       const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
@@ -8636,6 +8889,22 @@ function attachWave(card, m, url) {
     }
   };
   m.__paintWave = paint;
+  // v2.707 — TUVAL ÇÖZÜNÜRLÜĞİ CSS ÖLÇÜSÜNE EŞİTLENİR. Sabit 1200 px tuval
+  // 620 px'e ölçeklenince yazılar yarıya iniyor ve tıklama oranı çizimle
+  // kayabiliyordu. Artık çizim koordinatı = görünen piksel.
+  const fitWave = () => {
+    fitCanvas(canvas);
+    if (tl) fitCanvas(tl);
+  };
+  fitWave();
+  if (activeWaveRO) activeWaveRO.disconnect();
+  if (typeof ResizeObserver === 'function') {
+    m.__waveRO = activeWaveRO = new ResizeObserver(() => {
+      fitWave();
+      paint();
+    });
+    m.__waveRO.observe(card.querySelector('.wave-stack') || canvas);
+  }
   if (peakCache.has(m.id)) {
     paint();
   } else if (url) {
@@ -12008,14 +12277,11 @@ function segItemHtml(m, s, i, prev, issue) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
-  const activeIdx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
-  const detail = i === activeIdx ? `<div class="seg-detail" id="seg-detail-${esc(m.id)}">${segDetailHtml(m)}</div>` : '';
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}" data-seg-item="${i}" role="button" tabindex="0" title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
     <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${esc(preview || '—')}</span>
-    ${detail}
   </div>`;
 }
 function segListHtml(m) {
@@ -12059,15 +12325,9 @@ function updateSegListItem(m, i) {
   // v2.698 — Aktif satırda satır içi editör var. Satır tazelenirken editör
   // DOM'unu koru; aksi hâlde her tuş vuruşunda metin alanı yeniden kurulur ve
   // odak/imleç kaybolur.
-  const oldDetail = item.querySelector('.seg-detail');
   const tmp = document.createElement('div');
   tmp.innerHTML = segItemHtml(m, s, i, m.segments[i - 1], issue);
   const fresh = tmp.firstElementChild;
-  if (oldDetail) {
-    const freshDetail = fresh.querySelector('.seg-detail');
-    if (freshDetail) freshDetail.replaceWith(oldDetail);
-    else fresh.appendChild(oldDetail);
-  }
   fresh.classList.toggle('is-active', item.classList.contains('is-active'));
   item.replaceWith(fresh);
 }
@@ -12580,7 +12840,7 @@ function fitCanvas(cv) {
   if (!cv) return null;
   const r = cv.getBoundingClientRect();
   const w = Math.max(200, Math.round(r.width || 0));
-  const h = Math.max(40, Math.round(r.height || 0));
+  const h = Math.max(24, Math.round(r.height || 0));
   if (cv.width !== w) cv.width = w;
   if (cv.height !== h) cv.height = h;
   return { w, h };
@@ -13359,8 +13619,40 @@ function renderSegDetail(m) {
   if (!root) return;
   // Panel içi kaydırma konumu korunur; takip sırasında ekran zıplamaz.
   const keepScroll = root.scrollTop;
+  // v2.707 — ODAK KORUNUR: durum seçicisi değişince panel yeniden çizilir;
+  // odak gövdeye düşerse klavye kullanıcısı yerini kaybeder.
+  const host = root.closest('#segmentPanelBody');
+  const keepHostScroll = host ? host.scrollTop : 0;
+  const active = document.activeElement;
+  const focusKey =
+    active && root.contains(active)
+      ? {
+          seg: active.dataset ? active.dataset.seg : '',
+          key: active.dataset ? active.dataset.key || active.dataset.obs || '' : '',
+          tag: active.tagName,
+          selStart: typeof active.selectionStart === 'number' ? active.selectionStart : null,
+          selEnd: typeof active.selectionEnd === 'number' ? active.selectionEnd : null
+        }
+      : null;
   root.innerHTML = segDetailHtml(m);
   root.scrollTop = keepScroll;
+  if (focusKey) {
+    const el = [...root.querySelectorAll('[data-seg]')].find(
+      (x) =>
+        x.tagName === focusKey.tag &&
+        x.dataset.seg === focusKey.seg &&
+        (x.dataset.key || x.dataset.obs || '') === focusKey.key
+    );
+    if (el) {
+      el.focus({ preventScroll: true });
+      if (focusKey.selStart != null && typeof el.setSelectionRange === 'function') {
+        try {
+          el.setSelectionRange(focusKey.selStart, focusKey.selEnd);
+        } catch (e) {}
+      }
+    }
+  }
+  if (host) host.scrollTop = keepHostScroll;
   syncTextEditor(root.querySelector('.sd-text textarea'));
   bindTextClickSeek(m, root.querySelector('.sd-text textarea'));
   // Sağ panel çizildikten sonra yakınlaştırılmış dalga formunu bağla. Panel
@@ -13381,6 +13673,58 @@ function renderSegDetail(m) {
   // eklendikten sonra "Etiket ekle"ye basınca menü açılmıyordu).
   syncFloatingBackdrop();
 }
+function renderReviewSegmentPanel(m) {
+  const host = $('#segmentPanelBody');
+  const panel = $('#reviewSegmentPanel');
+  if (!host || !panel) return;
+  const segs = (m && m.segments) || [];
+  const title = $('#segmentPanelTitle');
+  const badge = $('#segmentPanelBadge');
+  if (!m || !segs.length) {
+    panel.removeAttribute('data-material-id');
+    host.innerHTML = '<div class="seg-detail-empty">Bölüm seçmek için listeden bir kayıt çözümleyin veya bölüm ekleyin.</div>';
+    if (title) title.textContent = 'Bölüm';
+    if (badge) badge.textContent = '—';
+    return;
+  }
+  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  if (title) title.textContent = `Bölüm ${idx + 1} / ${segs.length}`;
+  if (badge) badge.textContent = `${segs.length} bölüm`;
+  // Kayıt kimliği panelin kendi kabında taşınır (data-material-id). Sahte
+  // .audio-card yok: oynatıcı/dalga her zaman merkezdeki gerçek karta bağlanır.
+  panel.dataset.materialId = m.id;
+  // Panel yeniden çizilirken iç kaydırma ve odak korunur; durum değişince
+  // alanlar yukarı/aşağı zıplamaz.
+  const keepScroll = host.scrollTop;
+  const active = document.activeElement;
+  const focusKey =
+    active && host.contains(active)
+      ? {
+          seg: active.dataset ? active.dataset.seg : '',
+          key: active.dataset ? active.dataset.key || active.dataset.obs || '' : '',
+          selStart: typeof active.selectionStart === 'number' ? active.selectionStart : null,
+          selEnd: typeof active.selectionEnd === 'number' ? active.selectionEnd : null
+        }
+      : null;
+  host.innerHTML = `<div class="seg-detail" id="seg-detail-${esc(m.id)}"></div>`;
+  host.scrollTop = keepScroll;
+  renderSegDetail(m);
+  host.scrollTop = keepScroll;
+  if (focusKey) {
+    const el = [...host.querySelectorAll('[data-seg]')].find(
+      (x) => x.dataset.seg === focusKey.seg && (x.dataset.key || x.dataset.obs || '') === focusKey.key
+    );
+    if (el) {
+      el.focus({ preventScroll: true });
+      if (focusKey.selStart != null && typeof el.setSelectionRange === 'function') {
+        try {
+          el.setSelectionRange(focusKey.selStart, focusKey.selEnd);
+        } catch (e) {}
+      }
+      host.scrollTop = keepScroll;
+    }
+  }
+}
 function renderSegments(m, card) {
   const root = $(`#segments-${CSS.escape(m.id)}`, card || document);
   if (!root) return;
@@ -13394,14 +13738,22 @@ function renderSegments(m, card) {
   const filter = segFilter(m);
   const chips = segFilterChipsHtml(counts, filter);
   const spkOptions = (m.speakers || []).map((sp) => sp.label).filter(Boolean);
+  // v2.707 — ARAÇ ÇUBUĞU TEK SATIR: sık kullanılan filtre + ilerleme + hızlı
+  // onay görünür; hız, klavye modu ve ek araçlar "⋯" menüsünde. Böylece
+  // deşifre listesine dikey yer kalır (uzun oturumda satır sayısı artar).
   root.innerHTML = `<div class="transcript-toolbar compact-bar">
-      <div class="group"><span>Hız</span>${PLAYBACK_SPEEDS.map((sp) => `<button class="seg-tool speed-tool ${(m.playbackRate || 1) === sp ? 'on' : ''}" data-seg-speed="${sp}">${sp}×</button>`).join('')}</div>
-      <div class="tb-sep"></div>
       <div class="tb-filters">${chips}</div>
-      <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
       <div class="tb-spacer"></div>
       <div class="tb-progress" title="${reviewed}/${segs.length} denetlendi"><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
-      <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button>${coverageButtonHtml(m)}${quickBulkBtn(counts, isSecondEyesEditor())}</div>
+      <details class="tb-tools" title="Hız, klavye modu ve ek araçlar">
+        <summary aria-label="Ek araçlar: hız, klavye modu, paragraf, terimler, kapsam" title="Ek araçlar">⋯</summary>
+        <div class="tb-tools-body">
+          <div class="group"><span>Hız</span>${PLAYBACK_SPEEDS.map((sp) => `<button class="seg-tool speed-tool ${(m.playbackRate || 1) === sp ? 'on' : ''}" data-seg-speed="${sp}">${sp}×</button>`).join('')}</div>
+          <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
+          <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button>${coverageButtonHtml(m)}</div>
+        </div>
+      </details>
+      ${quickBulkBtn(counts, isSecondEyesEditor())}
     </div>
     <div class="spk-legend" id="spk-legend-${esc(m.id)}"${speakerLegendItems(m).length ? '' : ' hidden'}>${speakerLegendHtml(m)}</div>
     <div id="term-panel-${esc(m.id)}" class="term-panel" hidden></div>
@@ -13420,15 +13772,7 @@ function renderSegments(m, card) {
   // kuruluyor; refreshAudioState çağrılmazsa uyarı ilk açılışta boş kalıyor
   // ve ancak bir sonraki çizimde (bölüm/Teknik) görünüyordu.
   refreshAudioState(m);
-  // METİN KUTUSU İLK ÇİZİMDE DE İÇERİĞİ KADAR BÜYÜR (v2.188). Burada
-  // çağrılmazsa uzun metin 240 px'lik alanda gizli kalır ve vurgu katmanı
-  // yalnız görünen kısmı kaplar.
-  const ta0 = root.querySelector('.sd-text textarea');
-  const wrap0 = ta0?.closest('.sd-ta-wrap');
-  if (wrap0) bindHighlightLayer(wrap0);
-  bindTextClickSeek(m, ta0);
-  syncTextEditor(ta0);
-  refreshNarrowBar(m, card || root.closest('.audio-card'));
+  renderReviewSegmentPanel(m);
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
 }
 // Aktif bölümü değiştirir. Liste DOM'u yeniden kurulmaz; yalnızca sınıf taşınır
@@ -13506,13 +13850,9 @@ function setActiveSegment(m, index, { scroll = true } = {}) {
     root
       .querySelectorAll('.seg-item')
       .forEach((el) => el.classList.toggle('is-active', Number(el.dataset.segItem) === m.activeSeg));
-    // v2.698 — Detay artık aktif satırın içinde yaşar; bölüm değişince taşınır.
-    const detail = root.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
-    const activeRow = root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`);
-    if (detail && activeRow && detail.parentElement !== activeRow) activeRow.appendChild(detail);
     if (scroll) scrollListToItem(root.querySelector('.seg-list'), root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`));
   }
-  renderSegDetail(m);
+  renderReviewSegmentPanel(m);
 }
 function navSegment(m, dir) {
   const segs = m.segments || [];
@@ -14067,9 +14407,9 @@ function revealSegDetail(m) {
   detail.scrollIntoView({ block: 'start', behavior: 'smooth' });
 }
 function focusSegmentRow(el) {
-  const card = el.closest('.audio-card');
+  const card = el.closest('.audio-card') || audioCardEl();
   if (!card) return;
-  const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+  const id = materialIdFromEl(el);
   const m = currentCase().materials.find((x) => x.id === id);
   if (!m) return;
   setActiveSegment(m, Number(el.dataset.segItem), { scroll: false });
@@ -14179,7 +14519,7 @@ function focusActiveTextarea(m) {
   if (!m) return false;
   const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   const ta = document.querySelector(
-    `#segments-${CSS.escape(m.id)} .seg-item[data-seg-item="${idx}"] textarea[data-key="text"]`
+    `#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`
   );
   if (!ta) return false;
   ta.focus({ preventScroll: true });
@@ -14418,9 +14758,10 @@ function onGlobalSegKey(e) {
   const mats = currentCase()?.materials || [];
   let card = e.target?.closest?.('.audio-card') || null;
   let m = null;
-  if (card) {
-    const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
-    m = mats.find((x) => x.id === id) || null;
+  const targetId = materialIdFromEl(e.target);
+  if (targetId) {
+    m = mats.find((x) => x.id === targetId) || null;
+    if (m) card = card || audioCardEl();
   }
   if (!m && focusedMaterialId) {
     m = mats.find((x) => x.id === focusedMaterialId) || null;
@@ -14472,11 +14813,8 @@ function nudgeBoundary(m, index, field, deltaSec) {
   persist();
   syncSegStopTarget(m, index);
   // Girdi alanını yerinde güncelle; tam panel yeniden çizilmez.
-  const root = $(`#segments-${CSS.escape(m.id)}`);
-  if (root) {
-    const inp = root.querySelector(`.seg-detail [data-seg="${index}"][data-key="${field}"]`);
-    if (inp) inp.value = s[field];
-  }
+  const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
+  if (inp) inp.value = s[field];
   updateSegListItem(m, index);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
@@ -14601,11 +14939,8 @@ function attachZoomWave(m, index) {
   };
   let drag = null;
   const syncInputs = (field) => {
-    const root = $(`#segments-${CSS.escape(m.id)}`);
-    if (root) {
-      const inp = root.querySelector(`.seg-detail [data-seg="${index}"][data-key="${field}"]`);
-      if (inp) inp.value = s[field];
-    }
+    const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
+    if (inp) inp.value = s[field];
   };
   canvas.addEventListener('pointerdown', (ev) => {
     const { t } = hit(ev);
@@ -14909,12 +15244,20 @@ function ensureSegStopListener(player) {
 }
 // Yalnızca oynatma düğmelerinin metnini/sınıfını günceller; panel yeniden çizilmez.
 function refreshPlayButtons() {
-  // Ana oynat düğmesi: çalıyorsa "⏸ Duraklat".
+  // Ana oynat düğmesi: çalarken duraklat ikonuna geçer; metin yazılmaz
+  // (v2.707 — metin düğmeyi 104 px'e şişirip elips yapıyordu).
   document.querySelectorAll('[data-main-play]').forEach((btn) => {
     const id = btn.dataset.mainPlay;
     const playing = segPlayback.materialId === id && segPlayback.playing;
-    btn.textContent = playing ? '⏸ Duraklat' : '▶ Tüm kayıt';
     btn.classList.toggle('on', playing);
+    btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    btn.setAttribute('aria-label', playing ? 'Kaydı duraklat' : 'Kaydı çal');
+    btn.title = playing ? 'Kaydı duraklat (Boşluk)' : 'Kaydın tamamını çal / duraklat (Boşluk)';
+    const icon = playing ? 'pause' : 'play';
+    if (btn.dataset.playIcon !== icon) {
+      btn.dataset.playIcon = icon;
+      btn.innerHTML = iconSvg(icon);
+    }
   });
   document.querySelectorAll('.audio-card').forEach((card) => {
     const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
@@ -15184,13 +15527,17 @@ function setFollow(on, mode) {
   else stopFollow();
 }
 function refreshFollowButtons() {
-  // İKİ AYRI DÜĞME (v2.119): her mod kendi durumunu gösterir.
+  // İKİ AYRI DÜĞME (v2.119): her mod kendi durumunu gösterir. v2.707 —
+  // Düğmeler ikon olarak kalır: metin yazmak oynatıcı satırını iki satıra
+  // sarıyor ve büyük oynat düğmesini elips yapıyordu. Durum `on` sınıfı,
+  // aria-pressed ve ipucu metniyle anlatılır.
   document.querySelectorAll('[data-follow-mode]').forEach((b) => {
     const mode = b.dataset.followMode;
     const on = !!followState[mode];
     b.classList.toggle('on', on);
-    const base = mode === 'autoAdvance' ? 'Otomatik geçiş' : 'Canlı vurgu';
-    b.textContent = (on ? '⏸ ' : '') + base;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const base = mode === 'autoAdvance' ? 'Otomatik bölüm geçişi' : 'Canlı metin vurgusu';
+    b.title = `${base} — ${on ? 'açık' : 'kapalı'} (${mode === 'autoAdvance' ? 'F' : 'G'})`;
   });
   document.body.classList.toggle('follow-on', !!(followState.autoAdvance || followState.liveHighlight));
   document.body.classList.toggle('auto-follow', followState.autoAdvance);
@@ -16164,9 +16511,9 @@ function stopSegmentPlayback(m) {
   showToast('Dinleme durduruldu.');
 }
 function playSegment(btn) {
-  const card = btn.closest('.audio-card');
+  const card = btn.closest('.audio-card') || audioCardEl();
   if (!card) return;
-  const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+  const id = materialIdFromEl(btn);
   const m = currentCase().materials.find((x) => x.id === id);
   const i = Number(btn.dataset.playSeg);
   const s = m?.segments?.[i];
@@ -19299,7 +19646,16 @@ async function ensureModel() {
 async function decodeForAsr(blob) {
   const AC = window.AudioContext || window.webkitAudioContext;
   const ctx = new AC({ sampleRate: 16000 });
-  let buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+  let buffer;
+  try {
+    buffer = await ctx.decodeAudioData(await blob.arrayBuffer());
+  } finally {
+    // Bağlam çözümlemeden SONRA kapanır: tam kayıt için ikinci bir kopya
+    // tutmadan önce ses donanımı bırakılır (v2.707 bellek düzeltmesi).
+    try {
+      await ctx.close();
+    } catch (e) {}
+  }
   if (buffer.sampleRate !== 16000) {
     const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
     const offline = new Offline(1, Math.ceil(buffer.duration * 16000), 16000);
@@ -19309,15 +19665,18 @@ async function decodeForAsr(blob) {
     source.start(0);
     buffer = await offline.startRendering();
   }
-  const out = new Float32Array(buffer.length);
-  if (buffer.numberOfChannels === 1) out.set(buffer.getChannelData(0));
-  else {
-    for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
-      const data = buffer.getChannelData(ch);
-      for (let i = 0; i < data.length; i++) out[i] += data[i] / buffer.numberOfChannels;
+  // v2.707 — EK KOPYA YOK: mono kayıtta kanal dizisi doğrudan kullanılır;
+  // çok kanallı kayıtta ilk kanalın dizisi yerinde karıştırılır. Eski sürüm
+  // tam uzunlukta ikinci bir Float32Array ayırıyordu (30 dk stereo ≈ +230 MB).
+  const out = buffer.getChannelData(0);
+  const ch = buffer.numberOfChannels;
+  if (ch > 1) {
+    for (let c = 1; c < ch; c++) {
+      const data = buffer.getChannelData(c);
+      for (let i = 0; i < data.length; i++) out[i] += data[i];
     }
+    for (let i = 0; i < out.length; i++) out[i] /= ch;
   }
-  await ctx.close();
   return out;
 }
 // Long recordings are decoded and transcribed window by window. Keeping one
@@ -20154,6 +20513,9 @@ async function transcribe(id, opts = {}) {
       m.progress = Math.min(100, Math.round((end / total) * 100));
       persist();
       refreshAudioStatusZone(m);
+      // Pencere arasında olay döngüsüne dön: ilerleme çubuğu boyanır ve
+      // sekme "yanıt vermiyor" durumuna düşmez.
+      await new Promise((r) => setTimeout(r, 0));
     }
     const meaningful = collected.filter((s) => !isHallucination(s.text));
     // Model kimliği ve zamanı her bölüme yazılır; otomatik çıktı (asrText)
@@ -33571,8 +33933,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       if (detail) {
         detail.classList.toggle('tech-open');
         if (detail.classList.contains('tech-open')) {
-          const card = b.closest('.audio-card');
-          const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+          const card = b.closest('.audio-card') || audioCardEl();
+          const id = materialIdFromEl(b);
           const mm = c?.materials.find((x) => x.id === id);
           if (mm) {
             attachSegWave(mm, activeSegIndex(mm));
@@ -33638,28 +34000,28 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const lm = c.materials.find((x) => x.id === b.dataset.log);
       if (lm) showEvidenceLog(lm);
     } else if (b.dataset.history !== undefined) {
-      const card = b.closest('.audio-card');
-      const hid = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const hid = materialIdFromEl(b);
       const hm = c.materials.find((x) => x.id === hid);
       if (hm) showSegmentHistory(hm, Number(b.dataset.history));
     } else if (b.dataset.playSeg !== undefined) {
       playSegment(b);
     } else if (b.dataset.segFilter !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         m.uiFilter = b.dataset.segFilter;
         renderSegments(m, card);
       }
     } else if (b.dataset.segNav !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) navSegment(m, b.dataset.segNav === 'next' ? 1 : -1);
     } else if (b.dataset.segSpeed !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         m.playbackRate = Number(b.dataset.segSpeed);
@@ -33676,18 +34038,18 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         persist();
       }
     } else if (b.dataset.segApprove !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       approveActiveSegment(m);
     } else if (b.dataset.approveSeg !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) approveActiveSegment(m);
     } else if (b.dataset.proposalAccept !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       const i = Number(b.dataset.proposalAccept);
       const s2 = m?.segments[i];
@@ -33709,8 +34071,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       if ($('#view-report').classList.contains('active')) renderReport();
       showToast('Öneri kabul edildi. Metni dinleyip onaylayın.');
     } else if (b.dataset.proposalReject !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       const i = Number(b.dataset.proposalReject);
       const s2 = m?.segments[i];
@@ -33725,8 +34087,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       renderOverview();
       showToast('Öneri reddedildi. Metin değişmedi.');
     } else if (b.dataset.reviewSet !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         const [ix, val] = b.dataset.reviewSet.split('|');
@@ -33743,48 +34105,48 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         }
       }
     } else if (b.dataset.playActive !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) playActiveSegment(m);
     } else if (b.dataset.stopActive !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) stopSegmentPlayback(m);
     } else if (b.dataset.zwPlay !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) playActiveSegment(m);
     } else if (b.dataset.zwStop !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) stopSegmentPlayback(m);
     } else if (b.dataset.zwZoom !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) zoomWaveBy(m, Number.isInteger(m.activeSeg) ? m.activeSeg : 0, b.dataset.zwZoom);
     } else if (b.dataset.jumpPrio !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) jumpToPriority(m);
     } else if (b.dataset.bulkApprove !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) bulkApproveQuick(m);
     } else if (b.dataset.paragraph !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) openParagraphView(m);
     } else if (b.dataset.terms !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         const panel = $(`#term-panel-${CSS.escape(m.id)}`);
@@ -33792,8 +34154,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         else renderTermPanel(m);
       }
     } else if (b.dataset.coverage !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
@@ -33809,8 +34171,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       }
     } else if (b.dataset.asrOpen !== undefined) {
       // Durum satırındaki "Model çıktısı farklı" çipi: kutusunu açar.
-      const card = b.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) openAsrPopover(m);
     } else if (b.dataset.quickMenu !== undefined) {
@@ -33834,8 +34196,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         }
       }
     } else if (b.dataset.coverageClose !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) closeCoveragePanel(m);
     } else if (b.dataset.covGoto !== undefined) {
@@ -33908,42 +34270,42 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       }
     } else if (b.dataset.analysisMode !== undefined) {
       // ANALİZ GÖRÜNÜMÜ (v2.128): Dalga / Spek / İkisi. Aynı kutu, sabit yükseklik.
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) setAnalysisMode(m, b.dataset.analysisMode);
     } else if (b.dataset.segSpec !== undefined) {
       // Eski yol (uyumluluk): yalnız spektrogram moduna geç.
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) setAnalysisMode(m, 'spec');
     } else if (b.dataset.silence !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) measureSegmentSilence(m, Number(b.dataset.silence));
     } else if (b.dataset.splitSeg !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) splitSegmentAtPlayer(m, Number(b.dataset.splitSeg));
     } else if (b.dataset.retranscribeSeg !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) retranscribeSegment(m.id, Number(b.dataset.retranscribeSeg));
     } else if (b.dataset.segMenu !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         m.activeSeg = Number(b.dataset.segMenu);
         openSegMenu(m, Number(b.dataset.segMenu), b);
       }
     } else if (b.dataset.mergeNext !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) mergeSegmentWithNext(m, Number(b.dataset.mergeNext));
     } else if (b.dataset.addSpk !== undefined) {
@@ -34130,8 +34492,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       for (const sp of links) sp.personId = '';
       c.speakers = (c.speakers || []).filter((x) => x.id !== pid);
       persist();
-      const card = b.closest('.audio-card');
-      const mid = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mid = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === mid) || c.materials[0];
       if (m) renderSpeakersPanel(m);
       renderOverview();
@@ -34139,8 +34501,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       showToast(`${p.code || p.label || 'Kişi'} silindi; eşleştirme kaldırıldı. Ses ve metin korundu.`);
     } else if (b.dataset.timeLayer !== undefined) {
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
-      const mm = c.materials.find((x) => x.id === (b.closest('.audio-card')?.querySelector('[data-transcribe]')?.dataset.transcribe));
-      if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card'));
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) setTimeLayer(mm, b.dataset.timeLayer, b.getAttribute('aria-pressed') !== 'true', b.closest('.audio-card') || audioCardEl());
     } else if (b.dataset.voiceGoto !== undefined) {
       // v2.265 — işaretli bölüme git (atama DEĞİŞMEZ; yalnız odak).
       const idx = Number(b.dataset.voiceGoto);
@@ -34217,9 +34579,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const mm = c.materials.find((x) => x.id === b.dataset.measureLevels);
       if (mm) measureLevels(mm);
     } else if (b.dataset.obs !== undefined) {
-      const card = b.closest('.audio-card');
+      const card = b.closest('.audio-card') || audioCardEl();
+      // Görünür düzenleyici sağ panelde olabilir; güncelleme TIKLANAN
+      // düzenleyici kapsamında yapılır (v2.707).
+      const scope = b.closest('.seg-detail') || card;
       const [ix, key] = b.dataset.obs.split('|');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         const sg = m.segments[Number(ix)];
@@ -34228,11 +34593,11 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           sg.obs[key] = !sg.obs[key];
           // Aynı anahtarın TÜM düğmeleri (geniş satır + dar menü) ve "Gözlem (N)"
           // sayacı güncellenir; aksi hâlde biri eski durumu gösterir (v2.203).
-          card.querySelectorAll('[data-obs]').forEach((el) => {
+          scope.querySelectorAll('[data-obs]').forEach((el) => {
             const [ei, ek] = el.dataset.obs.split('|');
             if (ei === String(ix) && ek === key) el.classList.toggle('on', !!sg.obs[key]);
           });
-          const menu = card.querySelector('.sd-obs-menu');
+          const menu = scope.querySelector('.sd-obs-menu');
           const summary = menu && menu.querySelector('summary');
           if (summary) {
             const n = OBS_KEYS.filter((k) => sg.obs && sg.obs[k]).length;
@@ -34240,9 +34605,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
           }
           // DURUM SATIRI yerinde tazelenir (v2.314): "İş" çipleri gözlem
           // işaretlerini gösterir; tazelenmezse eski durum kalır (sessiz hata).
-          const activeHost = card.querySelector('.sd-obs-active');
+          const activeHost = scope.querySelector('.sd-obs-active');
           if (activeHost) activeHost.innerHTML = activeObsChipsHtml(ix, sg);
-          const statusEl = card.querySelector('.sd-status');
+          const statusEl = scope.querySelector('.sd-status');
           if (statusEl) statusEl.outerHTML = statusRowHtml(m, sg, Number(ix));
           persist();
           renderOverview();
@@ -34281,8 +34646,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       } else apply();
       showToast(mm.waveMode === 'split' ? 'Dalga formu: sol üstte, sağ altta.' : 'Dalga formu: birleşik.');
     } else if (b.dataset.nudge !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
         const [ix, field, dir] = b.dataset.nudge.split('|');
@@ -34291,8 +34656,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
         if (Number.isFinite(delta)) nudgeBoundary(m, Number(ix), field, delta);
       }
     } else if (b.dataset.deleteSeg !== undefined) {
-      const card = b.closest('.audio-card');
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       snapshotForUndo(`bölüm ${Number(b.dataset.deleteSeg) + 1} silindi`);
       m.segments.splice(Number(b.dataset.deleteSeg), 1);
@@ -34307,8 +34672,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     const item = e.target.closest('.seg-item');
     if (!item || e.target.closest('.seg-detail')) return;
     e.preventDefault();
-    const card = item.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = item.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(item);
     const m = currentCase()?.materials.find((x) => x.id === id);
     if (m) openSegMenu(m, Number(item.dataset.segItem), item.querySelector('[data-seg-menu]') || item);
   });
@@ -34316,8 +34681,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('dragstart', (e) => {
     const grip = e.target.closest('[data-seg-drag]');
     if (!grip) return;
-    const card = grip.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = grip.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(grip);
     const m = currentCase()?.materials.find((x) => x.id === id);
     if (!m) return;
     if (segFilter(m) !== 'all') {
@@ -34373,9 +34738,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     const clear = e.target.closest('[data-quick-clear]');
     const close = e.target.closest('[data-quick-close]');
     if (!tag && !clear && !close) return;
-    const card = e.target.closest('.audio-card');
+    const card = e.target.closest('.audio-card') || audioCardEl();
     if (!card) return;
-    const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const id = materialIdFromEl(e.target);
     const m = currentCase().materials.find((x) => x.id === id);
     if (!m) return;
     if (close) {
@@ -34388,7 +34753,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       if (!s) return;
       // İmleç konumunu yeniden çizimden ÖNCE oku (v2.239). Etiket önceden hep
       // sona ekleniyordu; artık imlecin olduğu yere (seçim varsa yerine) girer.
-      const ta = card.querySelector('.sd-text textarea');
+      const scope = tag.closest('.seg-detail') || card;
+      const ta = scope.querySelector('.sd-text textarea');
       const at = ta && typeof ta.selectionStart === 'number' ? ta.selectionStart : null;
       const en = ta && typeof ta.selectionEnd === 'number' ? ta.selectionEnd : null;
       const prev = s.text;
@@ -34400,7 +34766,7 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       renderSegDetail(m);
       // Yeniden çizimden sonra odağı ve imleci eklenen etiketin SONUNA koy.
       if (ins.mode === 'cursor') {
-        const ta2 = card.querySelector('.sd-text textarea');
+        const ta2 = scope.querySelector('.sd-text textarea');
         if (ta2) {
           requestAnimationFrame(() => {
             try {
@@ -34491,6 +34857,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (!summary) return;
     const details = summary.parentElement;
     requestAnimationFrame(() => {
+      // Kapanınca backdrop da kalkmalı; aksi hâlde görünmez katman
+      // zaman çizelgesi/dalga tıklamalarını yutuyordu.
+      syncFloatingBackdrop();
       if (!details.open) return;
       const panel = details.querySelector('.sd-obs');
       closeFloatingMenus(panel);
@@ -34542,8 +34911,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('focusin', (e) => {
     const el = e.target;
     if (el.dataset && el.dataset.key === 'text') {
-      const card = el.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = el.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(el);
       const m = currentCase().materials.find((x) => x.id === id);
       const s = m?.segments[Number(el.dataset.seg)];
       if (s) snapshotSegmentText(s);
@@ -34555,8 +34924,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('change', (e) => {
     const el = e.target;
     if (!el.dataset || !el.dataset.amb) return;
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     const s2 = m?.segments[Number(el.dataset.seg)];
     if (!s2) return;
@@ -34567,8 +34936,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('focusout', (e) => {
     const el = e.target;
     if (!el.dataset || (el.dataset.key !== 'start' && el.dataset.key !== 'end')) return;
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     const idx = Number(el.dataset.seg);
     const s = m?.segments[idx];
@@ -34616,8 +34985,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('focusout', (e) => {
     const el = e.target;
     if (!el.dataset || el.dataset.key !== 'text') return;
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     const i = Number(el.dataset.seg);
     const s = m?.segments[i];
@@ -34636,8 +35005,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     if (el.dataset.seg === undefined) return;
     // BELİRSİZ OKUMA alanları (v2.115): iki okuma + seçim.
     if (el.dataset.amb) {
-      const card = el.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = el.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(el);
       const m = currentCase().materials.find((x) => x.id === id);
       const s2 = m?.segments[Number(el.dataset.seg)];
       if (!s2) return;
@@ -34658,8 +35027,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       persist();
       return;
     }
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     const s = m?.segments[Number(el.dataset.seg)];
     if (!s) return;
@@ -34709,8 +35078,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
   $('#view-audio').addEventListener('input', (e) => {
     const el = e.target;
     if (el.dataset && el.dataset.origin !== undefined) {
-      const card = el.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = el.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(el);
       const m = currentCase().materials.find((x) => x.id === id);
       if (!m) return;
       m.origin = m.origin || {};
@@ -34732,8 +35101,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
     // v2.264 — DOĞRULANDI KİLİDİ aç/kapa. Onay ister, günlüğe yazılır,
     // geri alınabilir. Kilit yalnız KÜNYEyı korur; bölüm onayına dokunmaz.
     if (el.dataset && el.dataset.spkVerify !== undefined) {
-      const card = el.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = el.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(el);
       const m = currentCase().materials.find((x) => x.id === id);
       const rec = m && (m.speakers || []).find((x) => x.id === el.dataset.spkVerify);
       if (!rec) return;
@@ -34759,8 +35128,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       return;
     }
     if (!el.dataset || el.dataset.spk === undefined) return;
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     if (!m) return;
     const rec = (m.speakers || []).find((x) => x.id === el.dataset.spk);
@@ -34829,8 +35198,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       return;
     }
     if (el.dataset && el.dataset.spk !== undefined) {
-      const card = el.closest('.audio-card');
-      const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = el.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(el);
       const c = currentCase();
       const m = c.materials.find((x) => x.id === id);
       if (m) {
@@ -34886,8 +35255,8 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       }
     }
     if (el.dataset.key !== 'review') return;
-    const card = el.closest('.audio-card');
-    const id = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const id = materialIdFromEl(el);
     const m = currentCase().materials.find((x) => x.id === id);
     const i = Number(el.dataset.seg);
     const s = m?.segments[i];
@@ -35121,11 +35490,8 @@ function letterExtraAnnexCount(c) {
     }
   });
   $('#view-audio').addEventListener('focusin', (e) => {
-    const card = e.target.closest?.('.audio-card');
-    if (card) {
-      const id = card.querySelector('[data-transcribe]')?.dataset.transcribe;
-      if (id) focusedMaterialId = id;
-    }
+    const id = materialIdFromEl(e.target);
+    if (id) focusedMaterialId = id;
   });
   document.addEventListener('keydown', (e) => {
     // Escape: açık Etiket/Gözlem menülerini ve rapor çekmecelerini kapat (v2.317/v2.368).
@@ -36544,8 +36910,8 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
   document.addEventListener('click', (e) => {
     const spk = e.target.closest ? e.target.closest('[data-spk-legend]') : null;
     if (spk) {
-      const card = spk.closest('.audio-card');
-      const mid = card?.querySelector('[data-transcribe]')?.dataset.transcribe;
+      const card = spk.closest('.audio-card') || audioCardEl();
+      const mid = materialIdFromEl(spk);
       const m = currentCase()?.materials?.find((x) => x.id === mid);
       const name = spk.dataset.spkLegend || '';
       const sid = spk.dataset.spkLegendId || '';
@@ -37587,6 +37953,16 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.707': {
+    title: 'İnceleme çalışma masası: düzeltmeler ve uzun kayıt',
+    body:
+      'Oynatıcı tek satıra toplandı: yuvarlak oynat düğmesi, ikon takip düğmeleri, aynı satırda dinleme yardımcısı. Dalga, konuşmacı şeridi ve video monitörü ayrı satırlarda; artık birbirini örtmüyor. Dalganın üstüne saniye cetveli geldi; konuşmacı şeridi 0’dan başlar ve aynı saniye üç yerde aynı konumdadır. Bölüm değişince metnin sol kenarı sabit kalır; yalnız aktif satırın arka planı değişir. Sağ panelde durum etiketi değişince alanlar zıplamaz; odak ve kaydırma korunur. 30–60 dakikalık sıkıştırılmış kayıtlarda dalga çizilir; çözümleme belleği düşürüldü, 30 dakikalık kayıt akıcı işlenir ve iptal edilebilir. Video monitörü “Taşı” ile serbest kalır; sürüklenir, köşeden boyutlanır ve konumu hatırlanır. “Kare al” çalışır. Sol listede dosya kartları ile toplu çözümleme çakışmaz. Hız, klavye modu ve ek araçlar “⋯” menüsündedir; deşifre listesine daha çok satır sığar. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
+  '2.706': {
+    title: 'İnceleme çalışma alanı: 3 sütun, sağda bölüm düzenleme',
+    body:
+      'İnceleme ekranı üç sütuna ayrıldı: solda kayıtlar, ortada oyuncu ve deşifre listesi, sağda seçili bölümün düzenleyicisi. Aktif bölüm artık satırın içinde açılmıyor; metin, zaman, kontrol ve konuşmacı alanları sağda sabit duruyor. Böylece bölüm değişse de sayfa yerleşimi kaymıyor. Video kayıtlarında görüntü ayrı oynatıcı değil; sesle aynı zaman ekseninde sabit boyutlu bir kare monitörüdür. Tek oynat/durdur sesi ve videoyu birlikte yönetir. Video katmanı kapatılabilir; görüntü içeriği incelenmez, yalnız bağlam ve kare delili içindir. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.705': {
     title: 'İnceleme çalışma alanı: profesyonel düzen',
     body:

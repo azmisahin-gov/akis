@@ -6,11 +6,9 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.705.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.707.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
-
-> **v2.706 geri alındı (2026-12-10).** İnceleme 3 sütun denemesi canlıda regresyon üretti (oynatıcı/katman çakışması, dalga hatası, çözümleme sırasında bellek sorunu). Üretim **v2.705** kararlı sürümüne döndürüldü. Çalışma `v2/inceleme-3kolon` dalında ve `docs/INCELEME_3KOLON_DEVIR.md` dosyasında korunuyor; düzeltmeler tamamlanmadan yeniden yayınlanmayacak.
 
 Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 [`docs/YOL_HARITASI.md`](docs/YOL_HARITASI.md).
@@ -24,6 +22,86 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.707 — İnceleme çalışma masası: 3 sütun düzeltmeleri + uzun kayıt belleği
+
+### KULLANICI NE GÖRECEK
+- **Oynatıcı artık tek satır ve yuvarlak oynat düğmesi.** Büyük oynat düğmesi
+  elips oluyor, kontroller iki satıra sarıyordu. Oynat 48×48 yuvarlak; takip
+  düğmeleri ikon olarak kaldı; dinleme yardımcısı aynı satırda.
+- **Katmanlar dalgayı örtmüyor.** Dalga, konuşmacı şeridi ve video monitörü
+  ayrı satırlarda; video düğmesi sıkışmıyor.
+- **Tek zaman ekseni.** Dalganın üstüne saniye cetveli geldi; konuşmacı şeridi
+  artık 0'dan başlıyor. Aynı saniye dalgada, şeritte ve video monitöründe aynı
+  yatay konumda; tıklama/sürükleme aynı ana gidiyor.
+- **Metnin sol kenarı sabit.** Bölüm değişince metin yatay kaymıyor; yalnız
+  aktif satırın arka planı değişiyor. Rozet sütunu sabit genişlikte.
+- **Sağ panelde alanlar zıplamıyor.** Durum etiketi değişince Başlangıç/Süre/
+  Bitiş ve metin alanları yerinde kalıyor; odak ve panel kaydırması korunuyor.
+- **Uzun kayıtta dalga çizilir.** 30–60 dakikalık sıkıştırılmış kayıtta
+  “Dalga formu hesaplanmadı” yerine dalga görünür (görsel için 8 kHz yeterli).
+- **Çözümleme belleği düştü.** Tam kayıt için ikinci kopya ayırma kaldırıldı;
+  30 dakikalık kayıtta çözümleme akıcı, iptal sonrası bellek geri bırakılıyor.
+- **Sol liste tek kaydırma.** Dosya kartları ile toplu çözümleme çakışmıyor;
+  durum etiketi kısaltılmıyor, kartta sarıyor.
+- **Video monitörü taşınır ve boyutlanır.** “Taşı” ile serbest bırakılır;
+  tutamaktan sürüklenir, köşeden büyütülür; konum/boyut hatırlanır. “Kare al”
+  çalışır. Görüntü içeriği incelenmez.
+- **Araç çubuğu sadeleşti.** Filtre + ilerleme + hızlı onay görünür; hız,
+  klavye modu, paragraf/terim/kapsam “⋯” menüsünde. Deşifre listesine daha çok
+  satır sığar. 1024×768'de satırlar iki satıra açılır; metin tam genişlikte.
+- Veri, ölçüm, onay ve üç çıktı (HTML/DOCX/UDF) değişmedi.
+
+### TEKNİK
+- **Sağ paneldeki sahte `.audio-card` kaldırıldı.** Kayıt kimliği tek yoldan
+  çözülür: `materialIdFromEl(el)` (kart → `[data-transcribe]`, yoksa panelin
+  `data-material-id` değeri). Sağ panelde oynatıcı/dalga her zaman merkezdeki
+  gerçek karta bağlanır; yanlış kart seçimi ve çift dalga riski bitti.
+- `refreshFollowButtons` ve `refreshPlayButtons` artık ikonu korur; metin
+  yazmaz (düğme şişmesi bitti). `icons.js`'e `pause` eklendi.
+- `renderSegDetail` odak + seçim + panel kaydırmasını korur; durum değişince
+  alanlar zıplamaz.
+- `drawSpeakerTimeline` çizim alanı 0…w (tam genişlik); etiketler tema uyumlu
+  zeminle çubukların üstünde. `paintWaveRuler` saniye cetvelini çizer.
+- Dalga/şerit tuvalleri CSS ölçüsüne eşitlenir (`fitCanvas` + `ResizeObserver`);
+  çizim koordinatı = görünen piksel.
+- `decodeForAsr`: mono kayıtta kanal dizisi doğrudan döner, çok kanallıda ilk
+  kanal yerinde karıştırılır; tam uzunlukta ikinci Float32Array ayrılmaz.
+  `computePeaks` kanallar üzerinden tepe okur (karışım dizisi yok). Uzun
+  sıkıştırılmış kayıtta dalga 8 kHz ile 90 dakikaya kadar hesaplanır.
+  ASR pencereleri arasında olay döngüsüne dönülür.
+- Video monitörü: `data-video-grip`, `data-video-resize`, `data-video-float`;
+  konum/boyut `localStorage` (`akis.videoMonitor.v1`) ile hatırlanır.
+- Deşifre araç çubuğu tek satır + `tb-tools` menüsü; dışarı tıklama/Esc kapatır.
+  Filtre çipleri ve kayıt kartları sarma ile taşmaz.
+- Test: 4468 birim + 612 şema; akış 246/246; `ui-denetim --kati` 0; CSS borcu 0.
+  Gerçek 30 dk WAV + 30 dk MP3 + 2 dk MP4 ve kaydedilmiş WebM ile doğrulandı.
+
+## v2.706 — İnceleme çalışma alanı: 3 sütun + sağda bölüm düzenleme
+
+### KULLANICI NE GÖRECEK
+- **İnceleme ekranı üç sütun:** solda kayıtlar, ortada tek oynatıcı + deşifre
+  listesi, sağda seçili bölümün düzenleyicisi. Aktif bölüm artık satırın içinde
+  açılmıyor; metin, zaman, kontrol ve konuşmacı alanları sağda sabit duruyor.
+  Bölüm değiştirince sayfa yerleşimi kaymıyor.
+- **Sağ panelde düzenleme:** Kontrol, Konuşmacı, Başlangıç/Süre/Bitiş, deşifre
+  metni, etiket ve gözlem araçları tek sütunda; her alan tam genişlikte.
+- **Video ayrı oynatıcı değil:** video kaydında görüntü, sesle aynı zaman
+  ekseninde sabit boyutlu bir kare monitörüdür. Tek oynat/durdur sesi ve videoyu
+  birlikte yönetir. Video katmanı kapatılabilir; sayfa yerleşimi değişmez.
+- **Kare al** video monitöründen çalışır; kare sağdaki **Görsel bağlam**
+  listesine zaman damgasıyla eklenir. Görüntü içeriği incelenmez.
+- Kayıt listesi, toplu çözümleme, Inspector, Sorular, rapor ve üç çıktı
+  (HTML/DOCX/UDF) korunur. Veri ve ölçüm değişmez.
+
+### TEKNİK
+- `#reviewSegmentPanel` üçüncü sütun olarak eklendi; `segDetailHtml` artık
+  satır içinde değil, `#segmentPanelBody` içinde çizilir. Aktif satır normal
+  dizin satırı olarak kalır.
+- Video katmanı: `data-time-layer="video"`, `#review-video-<id>` ve
+  `data-time-layer` işleyicisi; ses `timeupdate/seeked/play/pause` olayları
+  videoyu senkronlar. Kare alma mevcut `captureVideoFrame` akışını kullanır.
+- Test: 4468 birim + 612 şema; akış 247/247; UI 0; CSS borcu 0.
 
 ## v2.705 — İnceleme çalışma alanı: profesyonel düzen
 

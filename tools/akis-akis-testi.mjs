@@ -300,7 +300,7 @@ async function run() {
     await waitFor("!!document.querySelector('#audioDetail [data-manual]')", 15000, '＋ Bölüm düğmesi');
     await click('#audioDetail [data-manual]');
     clicksToReview += 1;
-    await waitFor("!!document.querySelector('#audioDetail select[data-key=\"review\"]')", 10000, 'kontrol seçicisi');
+    await waitFor("!!document.querySelector('#segmentPanelBody select[data-key=\"review\"]')", 10000, 'kontrol seçicisi');
 
     // v2.526 — kapsam paneli listeyi/detayı itmemeli (açılır katman).
     const wsBefore = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
@@ -314,7 +314,7 @@ async function run() {
     );
     await click('#audioDetail [data-coverage-close]');
     await waitFor("!document.querySelector('#audioDetail .coverage-panel:not([hidden])')", 5000, 'kapsam paneli kapanır');
-    const approved = await ev(`(()=>{const e=document.querySelector('#audioDetail select[data-key="review"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
+    const approved = await ev(`(()=>{const e=document.querySelector('#segmentPanelBody select[data-key="review"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()`);
     check('bölüm onaylandı', approved);
     clicksToReview += 1;
     await waitFor("/Kontrol tamam/.test(document.querySelector('#audioList .mc-state')?.textContent||'')", 10000, 'kayıt rozeti kontrol tamam');
@@ -324,23 +324,23 @@ async function run() {
 
     // v2.698 — Satır içi editör: kalıcı sağ panel yok; detay aktif satırda.
     check('kalıcı sağ detay yok', await ev("document.querySelectorAll('.seg-workspace > .seg-detail').length === 0"));
-    check('aktif satırda satır içi detay', await ev("!!document.querySelector('.seg-item.is-active > .seg-detail')"));
-    check('teknik panel varsayılan kapalı', await ev("!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')"));
+    check('aktif bölüm sağ panelde', await ev("!!document.querySelector('#segmentPanelBody .seg-detail')"));
+    check('teknik panel varsayılan kapalı', await ev("!document.querySelector('#segmentPanelBody .seg-detail.tech-open')"));
     check('canlı vurgu varsayılan açık', await ev("document.querySelector('[data-follow-mode=\"liveHighlight\"]')?.classList.contains('on') === true"));
-    await click('.seg-item.is-active [data-tech-toggle]');
+    await click('#segmentPanelBody [data-tech-toggle]');
     await sleep(200);
-    check('zaman/dalga paneli açılır', await ev("!!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')"));
-    check('bölüm dalga tuvali görünür', await ev("(() => { const e=document.querySelector('.seg-item.is-active .sd-wave-canvas'); return !!e && e.getBoundingClientRect().height > 0; })()"));
+    check('zaman/dalga paneli açılır', await ev("!!document.querySelector('#segmentPanelBody .seg-detail.tech-open')"));
+    check('bölüm dalga tuvali görünür', await ev("(() => { const e=document.querySelector('#segmentPanelBody .sd-wave-canvas'); return !!e && e.getBoundingClientRect().height > 0; })()"));
 
     // v2.615 — Hassas sınır satırı: 0,01 sn adımla başlangıç/bitiş kaydırma.
-    check('hassas sınır satırı var', await ev("!!document.querySelector('#audioDetail .sd-nudge-row')"));
-    check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#audioDetail [data-nudge-step]')?.value === '0.01'"));
-    const nudgeBefore = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
-    await click('#audioDetail .sd-nudge-row [data-nudge="0|end|-"]');
-    const nudgeAfter = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
+    check('hassas sınır satırı var', await ev("!!document.querySelector('#segmentPanelBody .sd-nudge-row')"));
+    check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#segmentPanelBody [data-nudge-step]')?.value === '0.01'"));
+    const nudgeBefore = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
+    await click('#segmentPanelBody .sd-nudge-row [data-nudge="0|end|-"]');
+    const nudgeAfter = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
     check('hassas − bitişi geri alır', nudgeAfter !== nudgeBefore, `${nudgeBefore} → ${nudgeAfter}`);
-    await click('#audioDetail .sd-nudge-row [data-nudge="0|end|+"]');
-    const nudgeBack = await ev(`document.querySelector('#audioDetail [data-key="end"]')?.value || ''`);
+    await click('#segmentPanelBody .sd-nudge-row [data-nudge="0|end|+"]');
+    const nudgeBack = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
     check('hassas + eski değere döndürür', nudgeBack === nudgeBefore, `${nudgeAfter} → ${nudgeBack}`);
 
     // v2.699 — Inspector çekmecesi: varsayılan kapalı, transkript daralmaz,
@@ -400,19 +400,19 @@ async function run() {
 
     // v2.701 — Kompakt zaman alanları teknik panel kapalıyken görünür;
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.
-    await click('.seg-item.is-active [data-tech-toggle]');
+    await click('#segmentPanelBody [data-tech-toggle]');
     await sleep(200);
     check(
       'kompakt zaman teknik panel kapalıyken görünür',
-      await ev("(()=>{const e=document.querySelector('.seg-item.is-active .sd-times-compact');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})()")
+      await ev("(()=>{const e=document.querySelector('#segmentPanelBody .sd-times-compact');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})()")
     );
     check(
       'başlangıç/bitiş alanları kompakt satırda',
-      await ev("!!document.querySelector('.seg-item.is-active .sd-times-compact [data-key=\"start\"]') && !!document.querySelector('.seg-item.is-active .sd-times-compact [data-key=\"end\"]')")
+      await ev("!!document.querySelector('#segmentPanelBody .sd-times-compact [data-key=\"start\"]') && !!document.querySelector('#segmentPanelBody .sd-times-compact [data-key=\"end\"]')")
     );
     check(
       'hassas sınır teknik panel kapalıyken gizli',
-      await ev("(()=>{const e=document.querySelector('.seg-item.is-active .sd-nudge-row');return !e || e.getBoundingClientRect().height===0;})()")
+      await ev("(()=>{const e=document.querySelector('#segmentPanelBody .sd-nudge-row');return !e || e.getBoundingClientRect().height===0;})()")
     );
     check(
       'canlı vurgu araç çubuğunu soluklaştırmaz',
@@ -422,7 +422,7 @@ async function run() {
     check('otomatik geçiş auto-follow ekler', await ev("document.body.classList.contains('auto-follow')"));
     await click('#audioDetail [data-follow-mode="autoAdvance"]');
     check('otomatik geçiş kapanınca auto-follow kalkar', await ev("!document.body.classList.contains('auto-follow')"));
-    await click('.seg-item.is-active [data-tech-toggle]');
+    await click('#segmentPanelBody [data-tech-toggle]');
     await sleep(200);
 
     // v2.702 — Klavye modları: Oku mutasyon tuşlarını kapatır; İncele karar
@@ -430,18 +430,18 @@ async function run() {
     check('klavye modu varsayılan Serbest', await ev("document.querySelector('#audioDetail [data-kb-mode]')?.value === 'free'"));
     await fill('#audioDetail [data-kb-mode]', 'read');
     await ev("document.querySelector('.seg-item.is-active').focus()");
-    const revBeforeKey = await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value");
+    const revBeforeKey = await ev("document.querySelector('#segmentPanelBody select[data-key=\"review\"]')?.value");
     await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49, key: '1', code: 'Digit1', text: '1' });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49, key: '1', code: 'Digit1' });
     await sleep(250);
-    check('Oku modunda karar tuşu çalışmaz', (await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value")) === revBeforeKey);
+    check('Oku modunda karar tuşu çalışmaz', (await ev("document.querySelector('#segmentPanelBody select[data-key=\"review\"]')?.value")) === revBeforeKey);
     await fill('#audioDetail [data-kb-mode]', 'review');
     await ev("document.querySelector('.seg-item.is-active').focus()");
     await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 50, nativeVirtualKeyCode: 50, key: '2', code: 'Digit2', text: '2' });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 50, nativeVirtualKeyCode: 50, key: '2', code: 'Digit2' });
     await sleep(300);
-    check('İncele modunda karar tuşu çalışır', (await ev("document.querySelector('#audioDetail select[data-key=\"review\"]')?.value")) === 'inaudible');
-    await fill('#audioDetail select[data-key="review"]', 'approved');
+    check('İncele modunda karar tuşu çalışır', (await ev("document.querySelector('#segmentPanelBody select[data-key=\"review\"]')?.value")) === 'inaudible');
+    await fill('#segmentPanelBody select[data-key="review"]', 'approved');
     await sleep(200);
     await fill('#audioDetail [data-kb-mode]', 'edit');
     check('Düzenle modu metne odaklanır', await ev("document.activeElement?.tagName === 'TEXTAREA'"));
@@ -449,7 +449,7 @@ async function run() {
 
     // v2.615 — Bölüm sonunda hassas durdurma: `timeupdate` ~4 Hz iken son
     // 100–250 ms geçilebiliyordu. rAF denetimi hedefte durdurmalı.
-    const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#audioDetail [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);
+    const origTimes = await ev(`(()=>{const a=document.querySelector('#audioDetail [data-key="start"]');const b=document.querySelector('#segmentPanelBody [data-key="end"]');return {start:a?.value||'',end:b?.value||''};})()`);
     if (origTimes.start && origTimes.end) {
       const setTime = async (key, val) =>
         ev(`(()=>{const e=document.querySelector('#audioDetail [data-key="${key}"]');if(!e)return false;e.value='${val}';e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('focusout',{bubbles:true}));return true;})()`);
@@ -479,30 +479,30 @@ async function run() {
     // v2.616 — Detay odağında etiket/gözlem menüleri tıklanabilir olmalı.
     // Backdrop `#view-audio` dışında kalınca odak modunda (z-index 30) menüyü
     // örtüyordu; elementFromPoint backdrop döndürüyordu.
-    await click('#audioDetail [data-quick-menu]');
-    await waitFor("!!document.querySelector('#audioDetail .sd-quick-menu:not([hidden])')", 4000, 'etiket menüsü açılsın');
-    const quickHit = await ev("(()=>{const m=document.querySelector('#audioDetail .sd-quick-menu:not([hidden])');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el&&el.closest('.sd-quick-menu')?'menü':(el?el.tagName+'.'+(el.className||''):'yok');})()");
+    await click('#segmentPanelBody [data-quick-menu]');
+    await waitFor("!!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')", 4000, 'etiket menüsü açılsın');
+    const quickHit = await ev("(()=>{const m=document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el&&el.closest('.sd-quick-menu')?'menü':(el?el.tagName+'.'+(el.className||''):'yok');})()");
     check('odakta etiket menüsü tıklanabilir', quickHit === 'menü', quickHit);
-    await click('#audioDetail [data-quick-menu]');
+    await click('#segmentPanelBody [data-quick-menu]');
     await sleep(120);
-    check('etiket menüsü kapanır', await ev("!document.querySelector('#audioDetail .sd-quick-menu:not([hidden])')"));
+    check('etiket menüsü kapanır', await ev("!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')"));
 
-    const obsSummary = await ev("!!document.querySelector('#audioDetail .sd-obs-menu > summary')");
+    const obsSummary = await ev("!!document.querySelector('#segmentPanelBody .sd-obs-menu > summary')");
     if (obsSummary) {
-      await click('#audioDetail .sd-obs-menu > summary');
-      await waitFor("!!document.querySelector('#audioDetail .sd-obs-menu[open] .sd-obs')", 4000, 'gözlem paneli açılsın');
-      const obsHit = await ev("(()=>{const m=document.querySelector('#audioDetail .sd-obs-menu[open] .sd-obs');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el?(el.closest('.sd-obs')?'gözlem':'backdrop/başka'):'yok';})()");
+      await click('#segmentPanelBody .sd-obs-menu > summary');
+      await waitFor("!!document.querySelector('#segmentPanelBody .sd-obs-menu[open] .sd-obs')", 4000, 'gözlem paneli açılsın');
+      const obsHit = await ev("(()=>{const m=document.querySelector('#segmentPanelBody .sd-obs-menu[open] .sd-obs');if(!m)return 'yok';const r=m.getBoundingClientRect();const el=document.elementFromPoint(r.left+r.width/2,r.top+Math.min(28,r.height/2));return el?(el.closest('.sd-obs')?'gözlem':'backdrop/başka'):'yok';})()");
       check('odakta gözlem paneli tıklanabilir', obsHit === 'gözlem', obsHit);
-      const obsBefore = await ev("(()=>{const b=document.querySelector('#audioDetail .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
+      const obsBefore = await ev("(()=>{const b=document.querySelector('#segmentPanelBody .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
       if (obsBefore !== null) {
-        await click('#audioDetail .sd-obs-menu[open] .obs-btn');
-        const obsAfter = await ev("(()=>{const b=document.querySelector('#audioDetail .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
+        await click('#segmentPanelBody .sd-obs-menu[open] .obs-btn');
+        const obsAfter = await ev("(()=>{const b=document.querySelector('#segmentPanelBody .sd-obs-menu[open] .obs-btn');return b?b.classList.contains('on'):null;})()");
         check('odakta gözlem işaretlenir', obsAfter !== obsBefore, `${obsBefore} → ${obsAfter}`);
-        await click('#audioDetail .sd-obs-menu[open] .obs-btn');
+        await click('#segmentPanelBody .sd-obs-menu[open] .obs-btn');
       }
-      await click('#audioDetail .sd-obs-menu > summary');
+      await click('#segmentPanelBody .sd-obs-menu > summary');
       await sleep(120);
-      check('gözlem paneli kapanır', await ev("!document.querySelector('#audioDetail .sd-obs-menu[open]')"));
+      check('gözlem paneli kapanır', await ev("!document.querySelector('#segmentPanelBody .sd-obs-menu[open]')"));
     }
     await click('[data-detail-focus]');
     await sleep(250);
@@ -520,8 +520,8 @@ async function run() {
       await ev("document.querySelector('#view-audio .audio-card audio').pause()");
     }
     // Varsayılan görünüm (teknik panel kapalı) ekran görüntüsüne girsin.
-    if (await ev("!!document.querySelector('.seg-item.is-active > .seg-detail.tech-open')")) {
-      await click('.seg-item.is-active [data-tech-toggle]');
+    if (await ev("!!document.querySelector('#segmentPanelBody .seg-detail.tech-open')")) {
+      await click('#segmentPanelBody [data-tech-toggle]');
       await sleep(200);
     }
     await shot('05-inceleme-onay');
@@ -908,11 +908,18 @@ async function run() {
     await click(`[data-main-play="${playId}"]`);
     await waitFor("!document.querySelector('audio')?.paused", 5000, 'ses çalsın');
     await sleep(350);
-    check('ana oynat: düğme Duraklat', (await txt(`[data-main-play="${playId}"]`)).includes('Duraklat'));
+    // v2.707 — Ana oynat düğmesi ikon olarak kalır; metin yazmak düğmeyi
+    // 104 px'e şişirip elips yapıyordu. Durum aria-label + ikonla sınanır.
+    const mainPlayState = () =>
+      ev(`(() => { const b = document.querySelector('[data-main-play="${playId}"]'); return { label: b?.getAttribute('aria-label') || '', pressed: b?.getAttribute('aria-pressed') || '', icon: b?.querySelector('svg path')?.getAttribute('d') || '', w: Math.round(b?.getBoundingClientRect().width || 0), h: Math.round(b?.getBoundingClientRect().height || 0) }; })()`);
+    const playOn = await mainPlayState();
+    check('ana oynat: düğme Duraklat', playOn.label.includes('duraklat') && playOn.pressed === 'true', playOn.label);
+    check('ana oynat: düğme yuvarlak ve ikon', playOn.w === playOn.h && playOn.w <= 52, `${playOn.w}×${playOn.h}`);
     check('ana oynat: çubuk ikonu ⏸', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '⏸');
     await click(`[data-main-play="${playId}"]`);
     await sleep(450);
-    check('ana duraklat: düğme Tüm kayıt', (await txt(`[data-main-play="${playId}"]`)).includes('Tüm kayıt'));
+    const playOff = await mainPlayState();
+    check('ana duraklat: düğme Kaydı çal', playOff.label.includes('Kaydı çal') && playOff.pressed === 'false', playOff.label);
     check('ana duraklat: çubuk ikonu ▶', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '▶');
 
     // ---- v2.537 — Gezinme kabuğu: hash, geri/ileri, yenileme -------------
