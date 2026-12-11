@@ -555,7 +555,6 @@ html,body{height:100%;overflow:hidden}
    ============================================================================ */
 #view-audio .audio-card{height:auto;}
 
-#view-audio .transcript-editor{flex:none;}
 #view-audio .segments-root{display:block;}
 /* Deşifre çalışma alanı: iki panel yan yana, her biri kendi içinde kayar.
    Yükseklik ekrana göre ölçeklenir; en az 280px kalır. */

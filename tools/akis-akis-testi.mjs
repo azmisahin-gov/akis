@@ -908,11 +908,18 @@ async function run() {
     await click(`[data-main-play="${playId}"]`);
     await waitFor("!document.querySelector('audio')?.paused", 5000, 'ses çalsın');
     await sleep(350);
-    check('ana oynat: düğme Duraklat', (await txt(`[data-main-play="${playId}"]`)).includes('Duraklat'));
+    // v2.707 — Ana oynat düğmesi ikon olarak kalır; metin yazmak düğmeyi
+    // 104 px'e şişirip elips yapıyordu. Durum aria-label + ikonla sınanır.
+    const mainPlayState = () =>
+      ev(`(() => { const b = document.querySelector('[data-main-play="${playId}"]'); return { label: b?.getAttribute('aria-label') || '', pressed: b?.getAttribute('aria-pressed') || '', icon: b?.querySelector('svg path')?.getAttribute('d') || '', w: Math.round(b?.getBoundingClientRect().width || 0), h: Math.round(b?.getBoundingClientRect().height || 0) }; })()`);
+    const playOn = await mainPlayState();
+    check('ana oynat: düğme Duraklat', playOn.label.includes('duraklat') && playOn.pressed === 'true', playOn.label);
+    check('ana oynat: düğme yuvarlak ve ikon', playOn.w === playOn.h && playOn.w <= 52, `${playOn.w}×${playOn.h}`);
     check('ana oynat: çubuk ikonu ⏸', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '⏸');
     await click(`[data-main-play="${playId}"]`);
     await sleep(450);
-    check('ana duraklat: düğme Tüm kayıt', (await txt(`[data-main-play="${playId}"]`)).includes('Tüm kayıt'));
+    const playOff = await mainPlayState();
+    check('ana duraklat: düğme Kaydı çal', playOff.label.includes('Kaydı çal') && playOff.pressed === 'false', playOff.label);
     check('ana duraklat: çubuk ikonu ▶', (await ev("document.querySelector('.narrow-play')?.textContent.trim()")) === '▶');
 
     // ---- v2.537 — Gezinme kabuğu: hash, geri/ileri, yenileme -------------

@@ -36,6 +36,7 @@ export const ICONS = Object.freeze({
   arrowUp: '<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',
   arrowDown: '<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
   play: '<path d="M8 5v14l11-7z"/>',
+  pause: '<path d="M9 5v14M15 5v14"/>',
   wave: '<path d="M3 12h2l2-6 3 12 3-12 2 6h6"/>',
   list: '<path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',

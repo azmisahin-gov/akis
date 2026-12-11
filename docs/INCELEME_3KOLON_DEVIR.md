@@ -1,0 +1,52 @@
+# İnceleme 3 Sütun — Devir ve Çözüm Kaydı
+
+> **Durum:** v2.706 canlıya alınmadı. Kullanıcının bildirdiği regresyonlar
+> **v2.707**'de giderildi ve 3 sütunlu çalışma masası yayınlandı.
+> v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
+> ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
+
+## Ne yapıldı?
+
+İnceleme ekranı üç sütundur: solda kayıtlar, ortada tek oynatıcı + zaman
+katmanları + deşifre listesi, sağda seçili bölümün düzenleyicisi. Aktif bölüm
+satır içinde açılmaz; sayfa yerleşimi kaymaz. Video ayrı oynatıcı değildir;
+sesle aynı zaman ekseninde, taşınabilen ve boyutlanabilen bir kare monitörüdür.
+
+## v2.707'de giderilen sorunlar
+
+| # | Kullanıcı bildirimi | Çözüm |
+|---|---|---|
+| 1 | Oynatıcı/katman üst üste; oynat düğmesi elips | Oynat 48×48 yuvarlak (`min-width`), kontroller tek satır; takip düğmeleri ikon |
+| 2 | Konuşmacı şeridi dalgayla hizasız | Şerit çizimi 0…w tam genişlik; etiketler çubuk üstünde; tıklama aynı ana gider |
+| 3 | Katmanlar iç içe; video düğmesi sıkışık | Katmanlar ayrı satır; video monitörü ayrı satır (dalgayı örtmez) |
+| 4 | “Dalga formu hesaplanamadı” | Uzun sıkıştırılmış kayıtta 8 kHz ile 90 dakikaya kadar dalga hesaplanır |
+| 5 | Metin yatay kayıyor | Rozet sütunu sabit genişlik; metnin sol kenarı her satırda aynı |
+| 6 | Sağ panelde alanlar zıplıyor | Durum satırına önceden yer; odak/seçim/panel kaydırması korunur |
+| 7 | 30–60 dk çözümlemede OOM | `decodeForAsr` ek kopya ayırmaz; `computePeaks` karışım dizisi ayırmaz; pencereler arası yield |
+| 8 | Sol listede kart/kuyruk çakışması | Tek kaydırma (liste), kuyruk sabit; kart genişliği sütuna uyar; etiket kısaltılmaz |
+| 9 | Video karesi küçük | “Taşı” ile serbest; tutamaçtan sürükle, köşeden boyutlandır; konum hatırlanır |
+| 10 | Okunabilirlik | Deşifre 14 px/1.6, sabit sol kenar, saniye cetveli, tema uyumlu şerit etiketleri |
+| 11 | Prototip tutarsızlığı | 3 sütun, oyuncu düzeni, araç çubuğu ve bölüm satırı prototipe yaklaştırıldı |
+
+## Kök neden
+
+`renderReviewSegmentPanel()` sağ panel için ikinci bir `.audio-card` sarmalayıcısı
+oluşturuyordu. Eski işleyiciler kaydı `closest('.audio-card')` ve
+`querySelector('[data-transcribe]')` ile bulduğu için yanlış kart/oynatıcı
+seçilebiliyordu. v2.707'de sahte kart kaldırıldı; kayıt kimliği
+`materialIdFromEl(el)` ile tek yoldan çözülür (kart → `[data-transcribe]`,
+yoksa panelin `data-material-id` değeri).
+
+## Doğrulama
+
+- `bash tools/test.sh` → 4468 birim + 612 şema, tüm kontroller yeşil.
+- `node tools/akis-akis-testi.mjs` → 246/246.
+- `node tools/ui-denetim.mjs --kati` → 0 bulgu.
+- `node tools/css-borcu.mjs` → 0 ölü bildirim.
+- Gerçek medya: 30 dk WAV, 30 dk MP3 (dalga + bellek), 2 dk MP4 ve kaydedilmiş
+  WebM (senkron, taşıma, boyutlandırma, kare alma).
+
+## Sıradaki
+
+Gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim
+kaydı `docs/ERISILEBILIRLIK.md` §4.

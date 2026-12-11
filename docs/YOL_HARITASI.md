@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.706.**
+yazılır. **Güncel sürüm: v2.707.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.707 İnceleme çalışma masası düzeltmeleri + uzun kayıt** (2026-12-10):
+> v2.706 geri alınmadan önceki regresyonlar giderildi: sağ paneldeki sahte `.audio-card` kaldırıldı (kayıt kimliği `data-material-id` + tek yardımcı). Oynatıcı tek satır, yuvarlak 48 px oynat, ikon takip düğmeleri; katmanlar ayrı satır. Dalga + saniye cetveli + konuşmacı şeridi aynı 0…süre ekseninde; tıklama/sürükleme aynı ana gider. Bölüm satırında rozet sütunu sabit; metin sol kenarı kaymaz. Sağ panelde durum değişince alanlar zıplamaz, odak/kaydırma korunur. 30–60 dk sıkıştırılmış kayıtta dalga 8 kHz ile çizilir; `decodeForAsr` ek kopya ayırmaz, 30 dk kayıt akıcı ve iptal edilebilir. Video monitörü taşınır/boyutlanır, kare alır. Sol liste tek kaydırma; araç çubuğu tek satır + “⋯”. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0. Gerçek 30 dk WAV/MP3 + 2 dk MP4 + WebM ile doğrulandı.
 
 > **v2.706 İnceleme 3 sütun + video katmanı** (2026-12-10):
 > Solda kayıtlar, ortada oyuncu + deşifre listesi, sağda bölüm düzenleme. Aktif bölüm satır içinde açılmıyor; metin/zaman/kontrol/konuşmacı sağda. Video ayrı oynatıcı değil; sesle aynı zaman ekseninde sabit kare monitörü, tek transport, kapatılabilir katman. Kare al → Görsel bağlam. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 247/247, UI 0, CSS 0.

@@ -6495,14 +6495,6 @@ body.review-focus #view-audio .seg-item:not(.is-active) { display: none; }
    sekme değil; isteğe bağlı çekmece. Varsayılan kapalı. Açıkken Tab çekmecede
    döner, Esc kapatır; metin yüzeyinin genişliği değişmez.
    ========================================================================== */
-.work-toolbar {
-  display: flex; align-items: center; justify-content: space-between;
-  gap: 8px; padding: 2px 0 6px; flex: 0 0 auto;
-}
-.work-toolbar-title {
-  font: 700 var(--fs-2xs) Manrope; letter-spacing: 1.1px;
-  text-transform: uppercase; color: var(--ink-3);
-}
 .inspector-open-btn { display: inline-flex; align-items: center; gap: 6px; }
 .inspector-open-btn .icon { width: 14px; height: 14px; }
 .inspector-backdrop {

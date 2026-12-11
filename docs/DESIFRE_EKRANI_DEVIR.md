@@ -1,6 +1,6 @@
-# Deşifre Ekranı Devir Notu — v2.706 sonrası
+# Deşifre Ekranı Devir Notu — v2.707 sonrası
 
-> **Durum:** Canlı sürüm **v2.706**. Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı.
+> **Durum:** Sürüm **v2.707**. Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -26,10 +26,10 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.706** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.706** (doğrulandı) |
+| Sürüm | **v2.707** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.707** (yayın sonrası doğrulanır) |
 | Commit | `0f5b758`+ (v2.699, `main`) |
-| Güvenlik kopyası | `v2/2.706` |
+| Güvenlik kopyası | `v2/2.707` |
 | Test | `bash tools/test.sh` → **4468 birim + 612 şema** |
 | Akış | `node tools/akis-akis-testi.mjs` → **247/247** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
