@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.713.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.714.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.714 — Konuşmacı renkleri okunur; yardım metni tekrarı bitti
+
+### KULLANICI NE GÖRECEK
+- **S3 ve S6 renkleri artık görünür.** Konuşmacı noktası ve zaman şeridi
+  renkleri açık, sepya ve koyu temada zeminle en az 3:1 karşıtlık taşır
+  (önceden turuncu ve turkuaz açık/sepya temada soluk kalıyordu). Renk
+  anahtarını gözle ayırt etmek kolaylaşır.
+- **Yardım ekranındaki yinelenen “Önerilen sıra…” paragrafı kaldırıldı.**
+  “Hızlı çalışma ritmi” bölümü bir kez okunur.
+- **Sepya temada ikincil etiketler** biraz koyulaştı; en koyu zeminde de AA
+  sınırında kalır.
+- Veri, ölçüm, onay, rapor metni ve üç çıktı değişmedi.
+
+### TEKNİK
+- Yeni `SPEAKER_UI_COLORS` arayüz içindir (üç temanın `surface` ve
+  `surface-2` zemininde en düşük 3.54:1). Rapor PNG grafiği beyaz kâğıt için
+  mevcut `SPEAKER_TIMELINE_COLORS` paletini korur; çıktı değişmez.
+- Zaman şeridi çubukları tam opak çizilir; %82 saydamlık açık zeminde
+  karışımı seyreltiyordu.
+- Sepya `--ink-3` `#6d5a42` → `#66533c`; en koyu zeminde 4.49:1 → 5.00:1.
+- `tools/tasarim-testi.mjs`: token kontrast matrisi (yumuşak zeminler + ray)
+  ve konuşmacı noktaları için ≥3:1 kapısı eklendi.
+- `tools/surum-testi.mjs`: yardım metninde yinelenen uzun cümle kapısı eklendi.
+- Test: 4468 birim + 612 şema; akış 246/246; UI 0; CSS 0.
 
 ## v2.713 — Konuşmacı renkleri, görünür Kapsam, seçili+çalınan
 

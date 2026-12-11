@@ -1,10 +1,20 @@
-# Özellikler (v2.713 — mevcut durum)
+# Özellikler (v2.714 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı renkleri erişilebilir + yardım tekrarı (v2.714)
+
+- Konuşmacı noktası ve zaman şeridi `SPEAKER_UI_COLORS` ile üç temada
+  `surface`/`surface-2` üzerinde en az 3:1 (en düşük 3.54:1). S3/S6 açık ve
+  sepya temada artık görünür. Rapor PNG grafiği sabit paletini korur.
+- Zaman şeridi çubukları tam opak çizilir.
+- Sepya `--ink-3` koyulaştı; en koyu zeminde AA (5.00:1).
+- Yardım “Hızlı çalışma ritmi” bölümündeki yinelenen paragraf kaldırıldı.
+- Test kapıları: token kontrast matrisi + konuşmacı ≥3:1; yinelenen uzun cümle.
 
 ## Konuşmacı renkleri ve görünür kapsam (v2.713)
 

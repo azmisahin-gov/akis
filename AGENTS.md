@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.713** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.714** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.713** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.713 konuşmacı renkleri (S1 · Kiracı + şeritle aynı renk noktası), görünür Kapsam düğmesi, otomatik geçişte seçili+çalınan mavi+altın; rapor boşluğu “bölümlenmemiş aralık (konuşma yok anlamına gelmez)”.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
+| Git | `main` = `origin/main` (v2.714 yerel aday; push bekliyor) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.713** (v2.714 henüz yayınlanmadı) |
+| Açık konu | **v2.714 konuşmacı renk noktaları üç temada ≥3:1 (S3/S6 artık görünür), şerit çubukları tam opak, sepya ikincil metin AA, yardım “Hızlı çalışma ritmi” yinelenen paragrafı kaldırıldı; kontrast matrisi + yinelenen cümle test kapıları.** **Sıradaki: v2.714 push + Pages doğrulaması; gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); tam 30 dk ASR; gerçek video; kullanıcının gerçek dosyaları.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.713.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.714.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

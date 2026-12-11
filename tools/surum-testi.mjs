@@ -368,6 +368,24 @@ check('yardım ekranı "Son değişiklikler" taşımaz', !/Son değişiklikler/.
 check('yardım ekranı sürüm etiketi taşımaz', !/\(v2\.\d+\)/.test(helpHtml));
 check('yardım ekranı bölüm sayısı sınırlı (<=50)', (helpHtml.match(/<h3/g) || []).length <= 50, String((helpHtml.match(/<h3/g) || []).length));
 check('yardım ekranı boyutu sınırlı (<=70 KB)', Buffer.byteLength(helpHtml, 'utf8') <= 70000, String(Buffer.byteLength(helpHtml, 'utf8')));
+// v2.714 — Yardım metninde yinelenen uzun cümle olmaz. Metin kısaltılırken
+// bir paragraf iki kez yapıştırılmıştı ("Önerilen sıra…" / "Otomatik geçiş…").
+const helpSentences = helpHtml
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/\s+/g, ' ')
+  .split(/(?<=[.!?])\s+/)
+  .map((s) => s.trim())
+  .filter((s) => s.length >= 60);
+const helpSeen = new Set();
+let helpDup = '';
+for (const sentence of helpSentences) {
+  if (helpSeen.has(sentence)) {
+    helpDup = sentence;
+    break;
+  }
+  helpSeen.add(sentence);
+}
+check('yardım metninde yinelenen uzun cümle yok', !helpDup, helpDup.slice(0, 90));
 
 // 9) ARAYÜZ KİMLİK EŞLEŞMESİ: JS'in aradığı kimlik HTML'de olmalı.
 // v2.75–v2.81'de `renderUndoState` #undoState arıyordu ama düğmenin kimliği

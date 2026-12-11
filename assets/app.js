@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.713';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.713';
-import { openInUdfEditor } from './udf-editor.js?v=2.713';
-import { HELP_HTML } from './help-content.js?v=2.713';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.713';
-import { COMMANDS, commandById } from './commands.js?v=2.713';
-import { createStorage } from './storage/index.js?v=2.713';
-import { createPlatform } from './platform/index.js?v=2.713';
-import { iconSvg } from './icons.js?v=2.713';
+} from './schema.js?v=2.714';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.714';
+import { openInUdfEditor } from './udf-editor.js?v=2.714';
+import { HELP_HTML } from './help-content.js?v=2.714';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.714';
+import { COMMANDS, commandById } from './commands.js?v=2.714';
+import { createStorage } from './storage/index.js?v=2.714';
+import { createPlatform } from './platform/index.js?v=2.714';
+import { iconSvg } from './icons.js?v=2.714';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.713';
+const APP_VERSION = '2.714';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8134,6 +8134,11 @@ function drawWaveSplit(canvas, chPeaks, m, view) {
 // otomatik kimlik tespiti değildir. Üst üste konuşma işaretli bölüm kırmızı
 // çerçeveyle gösterilir.
 const SPEAKER_TIMELINE_COLORS = ['#4a7bab', '#3f9c74', '#c9903f', '#8e6bbf', '#c05a5a', '#4aa3a3', '#b07a3f', '#6b7f95'];
+// Arayüzdeki konuşmacı noktası/şeridi bu paleti kullanır. Değerler üç temanın
+// `surface` ve `surface-2` zeminlerinde WCAG 1.4.11 (metin dışı ≥3:1) sınırını
+// karşılar; en düşük oran 3.54:1. Rapor grafiği beyaz kâğıt için yukarıdaki
+// sabit paleti korur (çıktı değişmez).
+const SPEAKER_UI_COLORS = ['#4d80b2', '#388b67', '#a27433', '#8f6cc0', '#c55c5c', '#3e8888', '#a5723b', '#6b7f95'];
 // v2.711 — BÖLÜM SINIRI ŞERİDİ. Numaralı bloklar: hangi bölüm nerede
 // başlıyor/bitiyor üstte görünür. Tıklayınca bölüme ve başlangıcına gider.
 function drawSegStrip(canvas, m, view) {
@@ -8198,6 +8203,7 @@ function drawSpeakerTimeline(canvas, m) {
   const w = canvas.width,
     h = canvas.height;
   ctx.clearRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
   const segs = (m && m.segments) || [];
   const speakers = speakerIndexList(m);
   const rows = Math.max(1, speakers.length);
@@ -8242,10 +8248,8 @@ function drawSpeakerTimeline(canvas, m) {
     const x0 = Math.max(0, xOf(st));
     const x1 = Math.min(w, xOf(en));
     const y = 2 + ri * rowH;
-    ctx.fillStyle = SPEAKER_TIMELINE_COLORS[ri % SPEAKER_TIMELINE_COLORS.length];
-    ctx.globalAlpha = 0.82;
+    ctx.fillStyle = SPEAKER_UI_COLORS[ri % SPEAKER_UI_COLORS.length];
     ctx.fillRect(x0, y + 2, Math.max(1, x1 - x0), rowH - 4);
-    ctx.globalAlpha = 1;
     if (s.obs && s.obs.overlap) {
       ctx.strokeStyle = '#c0392b';
       ctx.lineWidth = 1.5;
@@ -9967,7 +9971,7 @@ function speakerLegendHtml(m) {
   return (
     `<b>Bu kaydın konuşmacıları:</b> ` +
     items
-      .map((x, i) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git"><i class="spk-legend-dot" style="background:${SPEAKER_TIMELINE_COLORS[i % SPEAKER_TIMELINE_COLORS.length]}"></i>${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
+      .map((x, i) => `<button type="button" class="spk-legend-item" data-spk-legend="${esc(x.name)}" data-spk-legend-id="${esc(x.id || '')}" title="${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} — ilk bölümüne git"><i class="spk-legend-dot" style="background:${SPEAKER_UI_COLORS[i % SPEAKER_UI_COLORS.length]}"></i>${esc(x.code ? x.code + ' · ' : '')}${esc(x.name)} <span class="spk-legend-n">${x.count}</span></button>`)
       .join('')
   );
 }
@@ -12488,7 +12492,7 @@ function segItemHtml(m, s, i, prev, issue) {
   const spkIdx = s.speakerId
     ? spkList.findIndex((x) => x.id === s.speakerId)
     : spkList.findIndex((x) => x.name === s.speaker);
-  const spkColor = spkIdx >= 0 ? SPEAKER_TIMELINE_COLORS[spkIdx % SPEAKER_TIMELINE_COLORS.length] : 'var(--ink-3)';
+  const spkColor = spkIdx >= 0 ? SPEAKER_UI_COLORS[spkIdx % SPEAKER_UI_COLORS.length] : 'var(--ink-3)';
   const spkLabel = spkRec?.code ? `${spkRec.code} · ${s.speaker}` : s.speaker;
   const spk =
     s.speaker && s.speaker !== 'Belirtilmedi'
@@ -16024,7 +16028,7 @@ function liveStripBodyHtml(st) {
   if (!st || !st.speakers.length) return '<span class="live-none">Konuşma yok</span>';
   const chips = st.speakers
     .map((sp) => {
-      const color = SPEAKER_TIMELINE_COLORS[Math.abs(sp.colorIndex) % SPEAKER_TIMELINE_COLORS.length];
+      const color = SPEAKER_UI_COLORS[Math.abs(sp.colorIndex) % SPEAKER_UI_COLORS.length];
       const label = sp.code ? `${sp.code} · ${sp.name}` : sp.name || 'Konuşmacı belirtilmedi';
       return `<span class="live-chip"><i class="live-dot" style="background:${color}" aria-hidden="true"></i>${esc(label)}</span>`;
     })
@@ -38419,6 +38423,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.714': {
+    title: 'Konuşmacı renkleri okunur; yardım metni tekrarı bitti',
+    body:
+      'Konuşmacı renk noktaları ve zaman şeridi artık açık, sepya ve koyu temada zeminden yeterince ayrılıyor (en az 3:1). Önceden S3 turuncusu ve S6 turkuazı açık/sepya temada soluk kalıyor, renk anahtarı gözle ayırt edilemiyordu. Şerit çubukları tam opak çizilir; %82 saydamlık açık zeminde rengi seyreltiyordu. Sepya temada ikincil etiketler biraz koyulaştı; en koyu zeminde de AA sınırında kalır. Yardım ekranındaki “Hızlı çalışma ritmi” bölümünde aynı “Önerilen sıra…” paragrafı iki kez yazıyordu; tekrar kaldırıldı. Rapor PNG grafiğinin renk paleti değişmedi; veri, ölçüm, onay, rapor metni ve üç çıktı aynı kalır.'
+  },
   '2.713': {
     title: 'Konuşmacı renkleri, görünür Kapsam, seçili+çalınan',
     body:

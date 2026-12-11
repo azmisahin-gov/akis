@@ -117,6 +117,82 @@ if (darkPaper[''] && darkPaper['-ink']) {
   check('koyu tema kâğıt tokenları bulundu', false);
 }
 
+// --- 1c. Token kontrast matrisi (v2.714) ---------------------------------
+// İlk kontrol yalnız `surface`/`bg` üzerinde 7 metin tokenını denetliyordu.
+// Rozet/çip gibi yumuşak zeminlerde (accent-soft, gold-soft…) ve ray
+// üzerindeki ikincil metinde karşıtlık ölçülmüyordu. Bu blok, gerçekte
+// birlikte kullanılan çiftleri WCAG AA'ya (≥4.5) bağlar.
+console.log('\n[1c] Token kontrast matrisi (metin + yumuşak zemin + ray)');
+{
+  const CONTRAST_PAIRS = [
+    ['ink', 'surface'], ['ink', 'bg'], ['ink', 'surface-2'], ['ink', 'surface-3'], ['ink', 'surface-sunken'],
+    ['ink-2', 'surface-2'], ['ink-2', 'surface-3'],
+    ['ink-3', 'surface'], ['ink-3', 'surface-2'], ['ink-3', 'surface-3'], ['ink-3', 'surface-sunken'],
+    ['accent', 'accent-soft'], ['accent-ink', 'accent'],
+    ['gold', 'gold-soft'], ['green', 'green-soft'], ['red', 'red-soft'],
+    ['rail-ink', 'rail-bg'], ['rail-ink', 'rail-bg-2'],
+    ['rail-ink-dim', 'rail-bg'], ['rail-ink-dim', 'rail-bg-2']
+  ];
+  for (const [name, t] of Object.entries(themes)) {
+    for (const [fg, bg] of CONTRAST_PAIRS) {
+      const F = t[fg];
+      const B = t[bg];
+      if (!F || !B || !F.startsWith('#') || !B.startsWith('#')) {
+        check(`${name}: --${fg} / --${bg} token var`, false, `${F || 'yok'} / ${B || 'yok'}`);
+        continue;
+      }
+      const c = contrast(F, B);
+      check(`${name}: --${fg} / --${bg} AA`, c >= 4.5, `${c.toFixed(2)}:1`);
+    }
+  }
+}
+
+// --- 1d. Konuşmacı renk noktaları (v2.714) --------------------------------
+// Konuşmacı rengi 8 px nokta ve zaman şeridi çubuğuyla gösterilir. Metin
+// değildir; WCAG 1.4.11 gereği komşu zemine karşı ≥3:1 olmalı. Eski paletin
+// turuncu (#c9903f) ve turkuaz (#4aa3a3) açık/sepya temada 3:1 altında
+// kalıyordu; S3/S6 rengi görülemiyordu. Şerit çubukları %82 saydamdı; bu da
+// karışımı açık zemine yaklaştırıp karşıtlığı düşürüyordu.
+console.log('\n[1d] Konuşmacı renk noktaları (metin dışı ≥ 3:1)');
+{
+  const appJs = read('assets/app.js');
+  const uiPalette = appJs.match(/const SPEAKER_UI_COLORS = \[([^\]]+)\]/);
+  if (!uiPalette) {
+    check('SPEAKER_UI_COLORS tanımlı', false, 'konuşmacı UI paleti yok');
+  } else {
+    const cols = [...uiPalette[1].matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]);
+    check('konuşmacı UI paleti 8 renk', cols.length === 8, String(cols.length));
+    for (const [name, t] of Object.entries(themes)) {
+      for (const bgName of ['surface', 'surface-2']) {
+        const bg = t[bgName];
+        if (!bg || !bg.startsWith('#')) continue;
+        const worst = Math.min(...cols.map((c) => contrast(c, bg)));
+        check(
+          `${name}: konuşmacı noktaları --${bgName} üzerinde ≥3:1`,
+          worst >= 3,
+          `en düşük ${worst.toFixed(2)}:1`
+        );
+      }
+    }
+  }
+  const tlStart = appJs.indexOf('function drawSpeakerTimeline');
+  const tlNext = appJs.indexOf('\nfunction ', tlStart + 10);
+  const tlSrc = appJs.slice(tlStart, tlNext > 0 ? tlNext : tlStart + 6000);
+  check('zaman şeridi UI paletini kullanır', /SPEAKER_UI_COLORS/.test(tlSrc));
+  check(
+    'zaman şeridi çubukları tam opak (karışım karşıtlığı düşürmüyor)',
+    !/globalAlpha = 0\.82/.test(tlSrc) && /globalAlpha = 1/.test(tlSrc)
+  );
+  check(
+    'satır rozeti UI paletini kullanır',
+    /const spkColor = [^\n]*SPEAKER_UI_COLORS/.test(appJs)
+  );
+  check(
+    'rapor grafiği sabit paletini korur (çıktı değişmez)',
+    /function speakerGraphPng[\s\S]{0,1200}SPEAKER_TIMELINE_COLORS/.test(appJs)
+  );
+}
+
 // --- 2. Punto alt sınırı -------------------------------------------------
 // Okuma katmanı en sonda yüklendiği için onun tanımladığı punto geçerlidir.
 // app.css'te kalan küçük değerler sorun değil; sorun, katmanın da küçük

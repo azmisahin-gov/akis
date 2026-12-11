@@ -1,4 +1,4 @@
-# Erişilebilirlik — Denetim Kaydı (v2.704)
+# Erişilebilirlik — Denetim Kaydı (v2.714)
 
 > Bu belge **ne ölçüldü, ne ölçülmedi** ayrımını tutar. “Erişilebilir” iddiası
 > yalnız buradaki maddelerle sınırlıdır.
@@ -8,7 +8,8 @@
 | Kapı | Ne denetler | Sonuç |
 |---|---|---|
 | `node tools/ui-denetim.mjs --kati` | 6 genişlik × 2 tema = 96 hücre: adsız kontrol, 24/44 px hedef, kırpma, yatay taşma, odak halkası, diyalog odak tuzağı | **0 bulgu** |
-| `node tools/akis-akis-testi.mjs` | Inspector aç/kapat, Tab tuzağı, Esc, geri odak; mini oynatıcı; klavye modları; 360 px yerleşim | **247/247** |
+| `node tools/tasarim-testi.mjs` | Üç temada token kontrast matrisi (metin + yumuşak zemin + ray) ve konuşmacı renk noktaları ≥3:1 | **yeşil** |
+| `node tools/akis-akis-testi.mjs` | Inspector aç/kapat, Tab tuzağı, Esc, geri odak; mini oynatıcı; klavye modları; 360 px yerleşim | **246/246** |
 | `bash tools/test.sh` | `aria-keyshortcuts`, yardım metni, `prefers-reduced-motion`, `aria-valuetext` | yeşil |
 
 ## 2. Karşılanan ölçütler
@@ -31,8 +32,11 @@
 
 ## 3. Bilinçli sınırlar
 
-- **Renk kontrastı** otomatik ölçülmez; tema tokenları v2.514’te elle
-  denetlendi. Yeni renk eklenirse `tokens.css` üzerinden gelir.
+- **Renk kontrastı** (v2.714) üç temada token çiftleri ve konuşmacı renk
+  noktaları için otomatik ölçülür (`tools/tasarim-testi.mjs`: metin AA ≥4.5,
+  metin dışı ≥3:1). Ölçüm *token çiftleriyle* sınırlıdır; rastgele bir CSS
+  kuralında ham renk kullanılırsa kapsam dışıdır. Yeni renk `tokens.css`
+  üzerinden gelmeli ve çifti testte tanımlanmalıdır.
 - **Kanvas içeriği** metne çevrilmez: dalga/spektrogram görseldir; aynı bilgi
   zaman çizelgesi (slider) ve metin listesinden erişilir.
 - **Klavye modu isteğe bağlıdır;** varsayılan Serbest eski kısayolları korur.
