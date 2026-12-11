@@ -2225,7 +2225,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'defendantCounsel', label: 'Karşı taraf vekili' },
     { key: 'assignmentDate', label: 'Görevlendirme tarihi' },
     { key: 'assignmentDuration', label: 'Verilen süre' },
-    { key: 'earlyDelivery', label: 'Erken teslim (rapor tarihine göre)' },
+    { key: 'earlyDelivery', label: 'Erken teslim' },
     { key: 'inspectionDate', label: 'İnceleme tarihi', defaultOff: true },
     { key: 'reportDate', label: 'Rapor tarihi', defaultOff: true },
     { key: 'expertName', label: 'Bilirkişi adı', defaultOff: true },

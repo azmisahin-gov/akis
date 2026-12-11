@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.721';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.721';
-import { openInUdfEditor } from './udf-editor.js?v=2.721';
-import { HELP_HTML } from './help-content.js?v=2.721';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.721';
-import { COMMANDS, commandById } from './commands.js?v=2.721';
-import { createStorage } from './storage/index.js?v=2.721';
-import { createPlatform } from './platform/index.js?v=2.721';
-import { iconSvg } from './icons.js?v=2.721';
+} from './schema.js?v=2.722';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.722';
+import { openInUdfEditor } from './udf-editor.js?v=2.722';
+import { HELP_HTML } from './help-content.js?v=2.722';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.722';
+import { COMMANDS, commandById } from './commands.js?v=2.722';
+import { createStorage } from './storage/index.js?v=2.722';
+import { createPlatform } from './platform/index.js?v=2.722';
+import { iconSvg } from './icons.js?v=2.722';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.721';
+const APP_VERSION = '2.722';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3735,17 +3735,17 @@ function reportIdentityParts(c) {
   add('assignmentDate', 'Görevlendirme tarihi', c && c.assignmentDate ? niceDate(c.assignmentDate) : '');
   const aDur = String((c && c.assignmentDurationDays) || '').trim();
   add('assignmentDuration', 'Verilen süre', aDur ? `${aDur} gün` : '');
-  // v2.721 — ERKEN TESLİM: yalnız son teslim ve rapor tarihi BİLİNİYORSA
-  // hesaplanır. Rapor tarihi, teslim tarihi yerine kullanılır; etiket bunu
-  // açıkça söyler. Değer uydurulmaz, tarih yoksa satır yazılmaz.
-  const dinfo = deliveryInfo(c);
-  if (dinfo.dueDate && dinfo.reportDate && dinfo.reportLeft != null) {
-    const n = dinfo.reportLeft;
-    add(
-      'earlyDelivery',
-      'Erken teslim (rapor tarihine göre)',
-      n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`
-    );
+  // v2.722 — ERKEN TESLİM: önce UYAP alındısındaki GÖNDERİM tarihi, yoksa
+  // rapor tarihi esas alınır. İkisi de yoksa satır yazılmaz. Değer uydurulmaz.
+  const uyapDay = dateValueToDay(c && c.uyapReceipt && c.uyapReceipt.at);
+  const reportDay = dateValueToDay(c && (c.reportDate || (c.report && c.report.date)));
+  const basisDay = uyapDay || reportDay;
+  const dueDay = dateValueToDay(c && (c.assignment && c.assignment.dueDate ? c.assignment.dueDate : c.dueDate));
+  if (dueDay && basisDay) {
+    const n = calendarDaysBetween(basisDay, dueDay);
+    if (n != null) {
+      add('earlyDelivery', 'Erken teslim', n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`);
+    }
   }
   add(
     'reportDate',
@@ -5499,15 +5499,15 @@ async function generateScopeLetter(kind, format) {
 }
 const CASE_SECTIONS = [
   ['case-sec-1', 'Künye'],
-  ['case-sec-2', 'Görev'],
   ['case-sec-3', 'Taraflar'],
+  ['case-sec-2', 'Görev'],
+  ['case-sec-7', 'Kapsam'],
+  ['case-sec-10', 'Sorular'],
   ['case-sec-4', 'Bilirkişi'],
   ['case-sec-5', 'Ekip'],
   ['case-sec-6', 'Kişiler'],
-  ['case-sec-7', 'Kapsam'],
   ['case-sec-8', 'Fizikî dosya'],
-  ['case-sec-9', 'Arşiv'],
-  ['case-sec-10', 'Sorular']
+  ['case-sec-9', 'Arşiv']
 ];
 // v2.537 — Dosya bölümlerinin hash adları.
 const CASE_SECTION_SLUGS = Object.freeze({
@@ -23717,7 +23717,13 @@ function reportPartsInlineHtml(c, key) {
     parent === 'signature' || parent === 'readingText'
       ? ''
       : `<label class="rse-part-mode">Gösterim: <select data-part-mode="${esc(parent)}">${modeOpts}</select></label>`;
-  return modeHtml + rows;
+  // v2.722 — Kapak/künye için tek tık varsayılan. Başlık ve sıra korunur;
+  // yalnız açık/kapalı seçimi şema varsayılanına döner.
+  const resetBtn =
+    parent === 'cover' || parent === 'identity'
+      ? `<div class="rse-part-reset-row"><button type="button" class="mini-button" data-part-reset="${esc(parent)}" title="Bu bölümün alanlarını varsayılan açık/kapalı durumuna döndürür; başlık ve sıra korunur.">↺ Varsayılana dön</button></div>`
+      : '';
+  return modeHtml + resetBtn + rows;
 }
 // v2.556/2.557/2.560 — Bölüm ayarları (sağ çekmece): parçalar + (parçasızsa) sütunlar.
 function reportPartsEditorHtml(c, key) {
@@ -24645,6 +24651,19 @@ function setReportPartMode(parent, mode) {
   c.report.partMode = normalizeReportPartMode({ ...(c.report.partMode || {}), [parent]: mode });
   persist();
   renderReport();
+}
+// v2.722 — Kapak/künye alanlarını şema varsayılanına döndür. Kullanıcının
+// başlık ve sıra tercihleri korunur; yalnız açık/kapalı seçimi sıfırlanır.
+function resetReportParts(parent) {
+  const c = currentCase();
+  if (!c) return;
+  const parts = {};
+  for (const d of REPORT_SECTION_PARTS[parent] || []) parts[d.key] = d.defaultOff !== true;
+  c.report = c.report || {};
+  c.report.parts = normalizeReportParts({ ...(c.report.parts || {}), [parent]: parts });
+  persist();
+  renderReport();
+  showToast(`${parent === 'cover' ? 'Kapak' : 'Künye'} alanları varsayılana döndü.`);
 }
 function setReportPartTitle(parent, key, title) {
   const c = currentCase();
@@ -36701,6 +36720,11 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     setReportPartOn(pc.dataset.partParent, pc.dataset.partOn, pc.checked);
     return;
   }
+  const pr = e.target.closest('[data-part-reset]');
+  if (pr) {
+    resetReportParts(pr.dataset.partReset);
+    return;
+  }
   const pm = e.target.closest('[data-part-mode]');
   if (pm) {
     setReportPartMode(pm.dataset.partMode, pm.value);
@@ -36917,6 +36941,11 @@ $('#reportSections')?.addEventListener('change', (e) => {
   const pc = e.target.closest('[data-part-on]');
   if (pc) {
     setReportPartOn(pc.dataset.partParent, pc.dataset.partOn, pc.checked);
+    return;
+  }
+  const pr = e.target.closest('[data-part-reset]');
+  if (pr) {
+    resetReportParts(pr.dataset.partReset);
     return;
   }
   const pm = e.target.closest('[data-part-mode]');
@@ -38725,6 +38754,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.722': {
+    title: 'Erken teslim UYAP tarihine göre; varsayılana dön; Dosya sırası',
+    body:
+      'Erken teslim artık önce UYAP alındısındaki gönderim tarihini, yoksa rapor tarihini esas alır; künyede kısa “Erken teslim” satırı yazılır. Kapak ve Künye bölüm ayarlarında “↺ Varsayılana dön” düğmesi açık/kapalı seçimini varsayılana döndürür; başlık ve sıra korunur. Dosya sayfası sırası: Künye → Taraflar → Görev → Kapsam → Sorular → Bilirkişi → Ekip → Kişiler → Fizikî dosya → Arşiv. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.721': {
     title: 'Rapor kapak/künye varsayılanları + erken teslim',
     body:

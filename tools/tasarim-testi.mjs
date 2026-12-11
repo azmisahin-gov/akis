@@ -3753,6 +3753,15 @@ console.log('\n[2dv] Kapsam ve kontrol yüzdeleri ayrı (v2.718)');
   check('boşluk beyanını geri alma var', /data-gap-review-clear=/.test(appJs));
   check('boşluk beyanı imzaya bağlı', /coverageGapSignature/.test(appJs) && /gapReviewState/.test(appJs));
   check('gapReview şemada tanımlı', /gapReview/.test(schema));
+  // v2.722 — Kapak/künye varsayılana dön ve Dosya bölüm sırası.
+  check('kapak/künye varsayılana dön düğmesi', /data-part-reset=/.test(appJs) && /function resetReportParts/.test(appJs));
+  const orderSrc = (appJs.match(/const CASE_SECTIONS = \[([\s\S]*?)\];/) || [])[1] || '';
+  const order = [...orderSrc.matchAll(/'case-sec-\d+'/g)].map((m) => m[0]).join(',');
+  check(
+    'Dosya bölüm sırası mantıklı',
+    order === "'case-sec-1','case-sec-3','case-sec-2','case-sec-7','case-sec-10','case-sec-4','case-sec-5','case-sec-6','case-sec-8','case-sec-9'",
+    order
+  );
 }
 
 console.log('\n[2dw] Yardım sayfası: içindekiler + arama + çizimler (v2.720)');

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.721.**
+yazılır. **Güncel sürüm: v2.722.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.722 Erken teslim UYAP tarihine göre + varsayılana dön + Dosya sırası** (2026-12-11):
+> Erken teslim önce UYAP alındısındaki gönderim tarihi, yoksa rapor tarihi ile hesaplanır; etiket kısa “Erken teslim”. Kapak/künye ayarlarında “↺ Varsayılana dön” (başlık/sıra korunur). Dosya sırası: Künye → Taraflar → Görev → Kapsam → Sorular → Bilirkişi → Ekip → Kişiler → Fizikî dosya → Arşiv. Birim 4482, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.721 Rapor kapak/künye varsayılanları + erken teslim** (2026-12-11):
 > Kapakta yalnız başlık, ilgi, görevlendirme/inceleme/rapor tarihi, rapor no, bilirkişi adı/sicil açık. Künyede mahkeme, dosya no, konu, dava tarihi, taraflar/vekiller, görevlendirme tarihi, verilen süre ve “Erken teslim (rapor tarihine göre)” açık. Erken teslim son teslim − rapor tarihi; tarih yoksa satır yok. Yardım paragraf genişliği 72ch sınırı kaldırıldı. Birim 4481, şema 612, akış 246/246, UI 0, CSS 0.

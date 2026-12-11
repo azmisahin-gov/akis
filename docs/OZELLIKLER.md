@@ -1,10 +1,19 @@
-# Özellikler (v2.721 — mevcut durum)
+# Özellikler (v2.722 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Erken teslim UYAP tarihine göre + varsayılana dön (v2.722)
+
+- Erken teslim önce **UYAP alındısındaki gönderim tarihi**, yoksa **rapor tarihi**
+  ile hesaplanır; künyede kısa “Erken teslim” satırı yazılır.
+- Kapak ve Künye bölüm ayarlarında **“↺ Varsayılana dön”**; açık/kapalı seçimi
+  varsayılana döner, başlık ve sıra korunur.
+- Dosya sayfası sırası: Künye → Taraflar → Görev → Kapsam → Sorular → Bilirkişi
+  → Ekip → Kişiler → Fizikî dosya → Arşiv.
 
 ## Rapor kapak/künye varsayılanları + erken teslim (v2.721)
 

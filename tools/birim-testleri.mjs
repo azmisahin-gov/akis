@@ -11841,6 +11841,14 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     report: { ...c.report, date: '' }
   }).find((p) => p.key === 'earlyDelivery');
   eq('tarih yoksa erken teslim satırı yok', noDate, undefined);
+  // v2.722 — UYAP gönderim tarihi varsa o esas alınır (rapor tarihinden önce).
+  const uyapEarly = T.reportIdentityParts({
+    ...c,
+    uyapReceipt: { at: '2026-01-20T10:30' },
+    reportDate: '2026-01-25',
+    report: { ...c.report, date: '2026-01-25' }
+  }).find((p) => p.key === 'earlyDelivery');
+  eq('UYAP tarihi öncelikli', uyapEarly && uyapEarly.value, '12 gün erken');
 
   const rev = [
     'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',

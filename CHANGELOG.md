@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.721.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.722.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.722 — Erken teslim UYAP tarihine göre; varsayılana dön; Dosya sırası
+
+### KULLANICI NE GÖRECEK
+- **Erken teslim artık doğru tarihle:** UYAP alındısında gönderim tarihi varsa
+  o, yoksa rapor tarihi esas alınır. Künyede kısa **“Erken teslim: 10 gün erken /
+  Süresinde / X gün gecikmeli”** satırı yazılır.
+- **Varsayılana dön:** Kapak ve Künye bölüm ayarlarında **“↺ Varsayılana dön”**
+  düğmesi; alanların açık/kapalı seçimini varsayılana döndürür, başlık ve sıra
+  korunur.
+- **Dosya sayfası sırası:** Künye → Taraflar → Görev → Kapsam → Sorular →
+  Bilirkişi → Ekip → Kişiler → Fizikî dosya → Arşiv. Sorular artık sonda değil,
+  kapsamdan hemen sonra.
+- Veri, ölçüm, onay ve üç çıktı aynı metni üretir.
+
+### TEKNİK
+- `reportIdentityParts` erken teslimde `uyapReceipt.at` → `reportDate` sırası;
+  etiket “Erken teslim”.
+- `resetReportParts(parent)` + `data-part-reset`; `CASE_SECTIONS` sırası ve
+  şablon numaraları güncellendi.
+- Test: 4482 birim + 612 şema; akış 246/246; UI 96 hücre 0; CSS 0.
 
 ## v2.721 — Rapor kapak/künye varsayılanları + erken teslim; yardım genişliği
 

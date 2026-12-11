@@ -3942,6 +3942,7 @@ body.report-full .report-edit-hint { display: none; }
 .rse-parts-body { display: block; }
 .rse-part-mode { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-xs); color: var(--ink-2); }
 .rse-part-row { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin: 0; padding: 2px 0; border-bottom: 1px solid var(--line); }
+.rse-part-reset-row { display: flex; justify-content: flex-end; margin: 0 0 6px; }
 .rse-part-row:last-of-type { border-bottom: 0; }
 .rse-part-group { margin: 4px 0 4px 10px; padding-left: 8px; border-left: 2px solid var(--line); }
 .rse-part-group-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--ink-2); }

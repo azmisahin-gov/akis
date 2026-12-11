@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.721'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.722'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.721">
-  <link rel="stylesheet" href="assets/app.css?v=2.721">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.722">
+  <link rel="stylesheet" href="assets/app.css?v=2.722">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.721">
+  <link rel="stylesheet" href="assets/shell.css?v=2.722">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.721">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.721">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.722">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.722">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.721"></script>
+  <script type="module" src="assets/app.js?v=2.722"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -560,7 +560,7 @@
             <label class="field span-2"><span>İnceleme konusu (rapor gövdesi)</span><textarea id="examinationSubject" rows="2" placeholder="Bilirkişiye verilen teknik görevi yazın (ör. ses kayıtlarının çözümlenmesi ve beyanların tespiti). Boş bırakılırsa raporun 1. bölümünde bu satır yazılmaz."></textarea><small class="field-hint">Künyedeki konu ile aynı şey değildir: künye hukuki uyuşmazlığı, bu alan yapılacak teknik incelemeyi anlatır.</small></label>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-2"><span>02</span><div><h3>Görevlendirme tarihleri</h3><p>İsteğe bağlı: atama tarihi, verilen süre ve son teslim.</p></div></div>
+          <div class="form-section-title" id="case-sec-2"><span>03</span><div><h3>Görevlendirme tarihleri</h3><p>İsteğe bağlı: atama tarihi, verilen süre ve son teslim.</p></div></div>
           <div class="form-grid three">
             <label class="field"><span>Görevlendirme tarihi</span><input id="assignmentDate" type="date"></label>
             <label class="field"><span>Verilen süre (gün)</span><input id="assignmentDurationDays" type="number" min="1" step="1" placeholder="Örn. 30"></label><label class="field"><span>Son teslim tarihi</span><input id="dueDate" type="date"></label>
@@ -568,7 +568,7 @@
           <div class="evidence-actions"><button class="mini-button" id="dueDateAutoBtn" type="button" title="Görevlendirme tarihi + verilen süre ile son teslim tarihini yeniden hesaplar. Elle yazılmış tarihi de değiştirir.">↻ Süreye göre hesapla</button></div>
           <p class="drawer-note" id="dueDateHint"></p>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-3"><span>03</span><div><h3>Taraf ve uyuşmazlık bilgileri</h3><p>Dosyada yer alan taraf ve konu bilgilerini girin.</p></div></div>
+          <div class="form-section-title" id="case-sec-3"><span>02</span><div><h3>Taraf ve uyuşmazlık bilgileri</h3><p>Dosyada yer alan taraf ve konu bilgilerini girin.</p></div></div>
           <div class="form-grid two">
             <label class="field"><span id="labelPlaintiff">Davacı / başvuran</span><input id="plaintiff" placeholder="Taraf adı / unvanı"></label>
             <label class="field"><span id="labelPlaintiffCounsel">Davacı / başvuran vekili</span><input id="plaintiffCounsel" placeholder="Varsa vekil bilgisi"></label>
@@ -578,7 +578,7 @@
             <label class="field"><span>İnceleme tarihi</span><input id="inspectionDate" type="date"></label>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-4"><span>04</span><div><h3>Bilirkişi künyesi</h3><p>İsteğe bağlı: unvan, sicil numarası, uzmanlık alanı ve rapor tarihi.</p></div></div>
+          <div class="form-section-title" id="case-sec-4"><span>06</span><div><h3>Bilirkişi künyesi</h3><p>İsteğe bağlı: unvan, sicil numarası, uzmanlık alanı ve rapor tarihi.</p></div></div>
           <div class="form-grid three">
             <label class="field"><span>Unvan</span><input id="expertTitle" placeholder="Bilirkişi"></label>
             <label class="field"><span>Sicil numarası *</span><input id="registryNo" placeholder="Bilirkişi sicil no" title="Sicil numaranızı ve uzmanlık alanınızı bölge kurulunuzun güncel listesinden doğrulayın. Uygulama dış kaydı sorgulamaz."></label>
@@ -587,29 +587,29 @@
             <label class="field span-2"><span>Uzmanlık alanı</span><input id="expertField" value="56.12 – Ses kayıtlarının metin hâline dönüştürülmesi"></label>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-5"><span>05</span><div><h3>İnceleme ekibi</h3><p>Aynı dosyada birden fazla bilirkişi çalışacaksa buraya ekleyin. Rapor yalnızca imza sahibi adına yazılır; ekip iç iş bölümü içindir.</p></div></div>
+          <div class="form-section-title" id="case-sec-5"><span>07</span><div><h3>İnceleme ekibi</h3><p>Aynı dosyada birden fazla bilirkişi çalışacaksa buraya ekleyin. Rapor yalnızca imza sahibi adına yazılır; ekip iç iş bölümü içindir.</p></div></div>
           <div id="teamList" class="team-list"></div>
           <div class="evidence-actions">
             <button class="mini-button" id="addTeamBtn" type="button">＋ Ekip üyesi ekle</button>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-6"><span>06</span><div><h3>Dosyalar arası kişiler (K)</h3><p>Aynı kişi birden çok kayıtta görünüyorsa burada <b>TEK</b> kayıt olarak tutulur; kayıt içi S1/S2 kodları ayrı kalır. Bu bir <b>elle eşleştirmedir</b>, otomatik kimlik tespiti değildir.</p></div></div>
+          <div class="form-section-title" id="case-sec-6"><span>08</span><div><h3>Dosyalar arası kişiler (K)</h3><p>Aynı kişi birden çok kayıtta görünüyorsa burada <b>TEK</b> kayıt olarak tutulur; kayıt içi S1/S2 kodları ayrı kalır. Bu bir <b>elle eşleştirmedir</b>, otomatik kimlik tespiti değildir.</p></div></div>
           <div id="casePersonsPanel"></div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-7"><span>07</span><div><h3>Kapsam ve sınırlar</h3><p>Görevlendirme yazısındaki kapsamı ve sınırları aynen yazın; kapsam dışı iş yapılmaz.</p></div></div>
+          <div class="form-section-title" id="case-sec-7"><span>04</span><div><h3>Kapsam ve sınırlar</h3><p>Görevlendirme yazısındaki kapsamı ve sınırları aynen yazın; kapsam dışı iş yapılmaz.</p></div></div>
           <div class="form-grid">
             <label class="field span-2"><span>Görevlendirme metni / kapsam ve sınırlar (aynen)</span><textarea id="assignmentScope" rows="8" placeholder="Ara kararda / görevlendirme yazısında belirtilen kapsamı ve sınırları mümkün olduğunca aynen ve tarafsız biçimde yazın."></textarea><small class="field-hint">Buraya görevlendirme yazısındaki ifadeyi <b>aynen</b> yazın. “Görüntü, resim, kişi/nesne tespiti, montaj” gibi ifadeler varsa kapsam uyarısı çıkar; bu işler 56.12 dışındadır. Kapsam yazıları, sınırlar ve risk notları sayfanın altındaki karttadır.</small></label>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-8"><span>08</span><div><h3>Fizikî dosya teslim ve iade</h3><p>Mahkemenin <b>fizikî olarak</b> teslim ettiği dava dosyası ve USB/CD/DVD gibi materyaller. <b>UYAP erişimi fizikî teslim sayılmaz</b> ve bu bölüm zorunlu değildir. Dosya içeriği burada sayılmaz; yalnız neyin teslim alınıp neyin iade edildiği kaydedilir.</p></div></div>
+          <div class="form-section-title" id="case-sec-8"><span>09</span><div><h3>Fizikî dosya teslim ve iade</h3><p>Mahkemenin <b>fizikî olarak</b> teslim ettiği dava dosyası ve USB/CD/DVD gibi materyaller. <b>UYAP erişimi fizikî teslim sayılmaz</b> ve bu bölüm zorunlu değildir. Dosya içeriği burada sayılmaz; yalnız neyin teslim alınıp neyin iade edildiği kaydedilir.</p></div></div>
           <div id="physicalFileForm"></div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-9"><span>09</span><div><h3>Bu dosyayı arşivle</h3><p>Arşivlenen dosya listeden gizlenir; <b>verisi ve ses kayıtları SİLİNMEZ</b>. Arşivden istediğiniz zaman geri alabilirsiniz.</p></div></div>
+          <div class="form-section-title" id="case-sec-9"><span>10</span><div><h3>Bu dosyayı arşivle</h3><p>Arşivlenen dosya listeden gizlenir; <b>verisi ve ses kayıtları SİLİNMEZ</b>. Arşivden istediğiniz zaman geri alabilirsiniz.</p></div></div>
           <div class="evidence-actions">
             <button class="mini-button" id="archiveCaseBtn" type="button">▣ Bu dosyayı arşivle</button>
           </div>
           <div class="form-divider"></div>
-          <div class="form-section-title" id="case-sec-10"><span>10</span><div><h3>Cevaplanacak sorular</h3><p>Mahkemenin soruları <b>dosya düzeyindedir</b>; burada yazılır. Cevaplar raporun “Soru ve cevaplar” bölümünde, dayanak bölümlerine bağlanarak verilir. Yöntem, sınırlılık ve sonuç metinleri Rapor görünümünde düzenlenir.</p></div></div>
+          <div class="form-section-title" id="case-sec-10"><span>05</span><div><h3>Cevaplanacak sorular</h3><p>Mahkemenin soruları <b>dosya düzeyindedir</b>; burada yazılır. Cevaplar raporun “Soru ve cevaplar” bölümünde, dayanak bölümlerine bağlanarak verilir. Yöntem, sınırlılık ve sonuç metinleri Rapor görünümünde düzenlenir.</p></div></div>
           <div class="case-questions">
             <div class="split-pane-head"><span>Her soruya ayrı yanıt; dayanak kaydı ve zaman aralığını belirtin.</span><button id="addQuestionBtn" class="button button-light button-small" type="button">＋ Soru ekle</button></div>
             <div id="questionsList" class="questions-list"></div>
