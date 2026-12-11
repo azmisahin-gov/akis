@@ -1699,3 +1699,40 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
   #view-audio .seg-item .seg-menu-btn,
   #view-audio .seg-item .seg-drag { display: inline-flex; }
 }
+/* Böl / Sınır düğmeleri (v2.710) — oynatıcının yanında, tek grup. */
+#view-audio .tl-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+  margin-left: 4px;
+}
+#view-audio .tl-edit .tl-btn {
+  border-radius: 0;
+  margin-left: -1px;
+  height: 28px;
+  padding: 0 9px;
+}
+#view-audio .tl-edit .tl-btn:first-child { border-radius: 7px 0 0 7px; margin-left: 0; }
+#view-audio .tl-edit .tl-btn:last-child { border-radius: 0 7px 7px 0; }
+#view-audio .tl-split-btn { font-weight: 700; }
+#view-audio .sd-wave.is-focus-flash {
+  box-shadow: 0 0 0 2px var(--accent);
+  border-radius: var(--rv-radius-sm);
+}
+/* v2.710 — Dar ekranda da liste KENDİ İÇİNDE kayar; 60 bölümlü kayıtta
+   sayfa 9.000 px'e uzamaz. */
+@media (max-width: 900px) {
+  #view-audio .seg-list {
+    max-height: min(60vh, 520px) !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+/* Katman / görünüm / düzenleme grupları ayrılır (v2.710) — tek satırda
+   okunur üç blok: KATMAN | zoom-kaydır | Böl-Sınır. */
+#view-audio .tl-zoom,
+#view-audio .tl-edit {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid var(--rv-border);
+}

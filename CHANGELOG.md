@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.709.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.710.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,40 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.710 — Bölme netleşti, spektrogram konuşmacı şeridi, liste yüksekliği
+
+### KULLANICI NE GÖRECEK
+- **Bölme düğmesi oynatıcıda:** “✂ Böl”. İmleci istediğiniz ana getirin, Böl’e
+  basın; “Bölüm N ikiye ayrıldı (00:12.400)” yazar. S tuşu ve bölüm menüsündeki
+  “Oynatıcı konumundan böl” aynı işi yapar; imleç hangi bölümün içindeyse o
+  bölüm bölünür.
+- **B tuşu bölme değildir:** A–B dinleme döngüsünün bitişidir. Mesaj artık
+  “B, A–B döngüsünün bitişidir; bölmek için S veya ✂ Böl” diyor. Klavye yardımı
+  da S’yi gösteriyor (eski “B böl” yazısı düzeltildi).
+- **“Sınır” düğmesi:** sağdaki “Zaman / dalga” hassas sınır düzenleyicisini
+  açar ve görünür alana getirir; kesin başlangıç/bitiş ayarı orada kalır.
+- **Spektrogram açıkken konuşmacı şeridi kapkara olmuyor;** açık zeminde,
+  okunur etiketlerle kalıyor.
+- **Dar ekranda liste kendi içinde kayar** (en çok 60vh); 60 bölümlü kayıtta
+  sayfa 9.000 px’e uzamıyor.
+- Oynatıcıda **KATMAN | zoom-kaydır | Böl-Sınır** grupları çizgiyle ayrıldı.
+- Veri, ölçüm, onay ve üç çıktı değişmedi.
+
+### TEKNİK
+- `splitAtPlayhead(m)`: imleci içeren bölümü bulur, aktif yapar ve
+  `splitSegmentAt` ile böler. S tuşu, ✂ Böl ve menü aynı yolu kullanır;
+  `splitSegmentAtPlayer` kaldırıldı.
+- `openActiveBoundary(m)`: teknik panel kapalıysa açar, `.sd-wave` alanına
+  kaydırır (mutlak hesapla) ve 1,4 sn vurgular.
+- `drawSpeakerTimeline`: spek açıkken şerit zemini artık `--surface-2`; koyu
+  zemin yalnız dalga/spek alanında.
+- ≤900 px `.seg-list { max-height: min(60vh,520px) !important; overflow-y:auto }`.
+- Kbd yardımı: `S` böl, `A/B` döngü, `K` döngü; help-content’e ✂ Böl/Sınır notu.
+- Test: 4468 birim + 612 şema; akış 246/246; UI 0; CSS 0. Chromium’da
+  ✂ Böl (10. sn: 7→8 bölüm), S (25. sn: 8→9), B mesajı, Sınır (tech-open +
+  scroll + vurgu), spek şerit zemini (234,240,245) ve 60 bölümlü listede
+  390 px’te 506 px liste (9.000 px değil) doğrulandı.
 
 ## v2.709 — Zaman ekseni kullanımı: kaydırma, tam genişlik metin, tıklama
 

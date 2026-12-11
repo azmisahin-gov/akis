@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.709.**
+yazılır. **Güncel sürüm: v2.710.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.710 Bölme netleşti** (2026-12-11):
+> Oynatıcıda “✂ Böl” (imleçteki bölümü böler); S ve menü aynı yol. B = A–B döngü bitişi (mesaj ve klavye yardımı düzeltildi). “Sınır” sağdaki hassas sınır düzenleyicisini açar. Spek açıkken konuşmacı şeridi kapkara değil. Dar ekranda liste en çok 60vh, kendi içinde kayar. Oynatıcı grupları çizgiyle ayrıldı. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.
 
 > **v2.709 Zaman ekseni kullanımı** (2026-12-11):
 > Zoom sonrası “↔” kaydırma modu / Shift+sürükle / yatay tekerlek ile eksen kayar; Ctrl/Cmd+tekerlek imleçte yakınlaştırır. Tıklama yalnız konuma gider, oynatmaz (oynat/durdur: ▶ veya Boşluk). Deşifre metni tam genişlikte (üstte numara·zaman·rozet, altta metin); dar ekranda rozetler alt satırda. Spektrogram açıklaması panelde (20 Hz–4 kHz; 4k tiz, 1k konuşma, 20 bas). Dalga/spek/şerit aynı tuval genişliği ve yuvarlama. Veri/ölçüm/üç çıktı değişmedi. Birim 4468, şema 612, akış 246/246, UI 0, CSS 0.

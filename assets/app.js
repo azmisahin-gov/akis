@@ -227,22 +227,22 @@ import {
   complianceHasData,
   normalizeMinistryChecklist,
   ministryChecklistHasData
-} from './schema.js?v=2.709';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.709';
-import { openInUdfEditor } from './udf-editor.js?v=2.709';
-import { HELP_HTML } from './help-content.js?v=2.709';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.709';
-import { COMMANDS, commandById } from './commands.js?v=2.709';
-import { createStorage } from './storage/index.js?v=2.709';
-import { createPlatform } from './platform/index.js?v=2.709';
-import { iconSvg } from './icons.js?v=2.709';
+} from './schema.js?v=2.710';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.710';
+import { openInUdfEditor } from './udf-editor.js?v=2.710';
+import { HELP_HTML } from './help-content.js?v=2.710';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.710';
+import { COMMANDS, commandById } from './commands.js?v=2.710';
+import { createStorage } from './storage/index.js?v=2.710';
+import { createPlatform } from './platform/index.js?v=2.710';
+import { iconSvg } from './icons.js?v=2.710';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.709';
+const APP_VERSION = '2.710';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7240,7 +7240,7 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" title="Aktif bölümün sınırlarını dalga üzerinde hassas düzenle">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
@@ -8156,13 +8156,12 @@ function drawSpeakerTimeline(canvas, m) {
   }
   const v = timelineView(m);
   const span = Math.max(0.001, v.b - v.a);
-  const specOn = !!m.__stripSpecOn;
   const xOf = (t) => Math.round(((t - v.a) / span) * w);
-  ctx.fillStyle = specOn ? '#0b1a2e' : themeVar('--surface-2', '#eef2f6');
+  ctx.fillStyle = themeVar('--surface-2', '#eef2f6');
   ctx.fillRect(0, 0, w, h);
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
-    ctx.strokeStyle = specOn ? 'rgba(255,255,255,.18)' : themeVar('--line', '#dce4eb');
+    ctx.strokeStyle = themeVar('--line', '#dce4eb');
     ctx.beginPath();
     ctx.moveTo(0, y + rowH - 1);
     ctx.lineTo(w, y + rowH - 1);
@@ -8194,7 +8193,7 @@ function drawSpeakerTimeline(canvas, m) {
     }
   }
   // Konuşmacı kodu: çubuğun üstünde, tema uyumlu küçük zeminle (okunur kalır).
-  const darkTheme = specOn || document.documentElement.dataset.theme === 'dark';
+  const darkTheme = document.documentElement.dataset.theme === 'dark';
   ctx.font = 'bold 10px Segoe UI';
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
@@ -8206,7 +8205,7 @@ function drawSpeakerTimeline(canvas, m) {
     ctx.fillText(label, 3, y + Math.min(rowH - 3, 12));
   });
   // Zaman ızgarası (5 eşit aralık) — görünüm penceresine göre.
-  ctx.strokeStyle = specOn ? 'rgba(255,255,255,.22)' : themeVar('--line', '#dce4eb');
+  ctx.strokeStyle = themeVar('--line', '#dce4eb');
   ctx.globalAlpha = 0.45;
   for (let i = 1; i < 5; i++) {
     const x = xOf(v.a + (span * i) / 5);
@@ -13941,7 +13940,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>B</kbd> böl · <kbd>M</kbd> birleştir · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları</summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -14881,7 +14880,7 @@ function handleSegKey(e, card, m) {
     showToast(
       L
         ? `B: ${timecode(t)} — A–B hazır (${loopLabel(m)}). K ile döngüyü açın.`
-        : 'B: başlangıçtan sonra olmalı. Önce A noktasını belirleyin.'
+        : 'B, A–B dinleme döngüsünün bitişidir; A’dan sonra olmalı. Bölmek için S veya ✂ Böl.'
     );
     e.preventDefault();
     return true;
@@ -14893,8 +14892,7 @@ function handleSegKey(e, card, m) {
   }
   // Bölme: S tuşu (eski B tuşu A–B'ye ayrıldı).
   if ((e.key === 's' || e.key === 'S') && !typing) {
-    const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
-    splitSegmentAtPlayer(m, idx);
+    splitAtPlayhead(m);
     e.preventDefault();
     return true;
   }
@@ -16761,21 +16759,46 @@ function splitSegmentText(s, cut) {
   // 3) Kopyala (kullanıcı temizler)
   return { leftText: text, rightText: text, leftWords: words, rightWords: [], autoSplit: false };
 }
-function splitSegmentAtPlayer(m, index) {
-  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-  if (!card) return;
-  const player = card.querySelector('audio');
+// v2.710 — OYNATMA İMLECİNDEN BÖL. Aktif bölüm yerine imlecin bulunduğu
+// bölümü bulur; kullanıcı "hangi bölümden böldüm?" sorusuyla kalmaz.
+function splitAtPlayhead(m) {
+  const card = audioCardEl();
+  const player = card && card.querySelector('audio');
   if (!player) return;
-  const s = (m.segments || [])[index];
-  if (!s) return;
-  const a = secondsFromTimecode(s.start),
-    b = secondsFromTimecode(s.end);
-  const cut = player.currentTime;
-  if (!(cut > a + 0.05 && cut < b - 0.05)) {
-    showToast('Bölmek için oynatıcıyı bölümün içine getirin ya da dalgada bir noktaya tıklayın.');
+  const t = Number(player.currentTime) || 0;
+  const segs = (m && m.segments) || [];
+  const idx = segs.findIndex((s) => {
+    const a = secondsFromTimecode(s.start);
+    const b = secondsFromTimecode(s.end);
+    return t > a + 0.05 && t < b - 0.05;
+  });
+  if (idx < 0) {
+    showToast('Oynatma imleci bir bölümün içinde değil. Dalgaya/şeride tıklayıp imleci bölümün içine getirin veya “Sınır” ile hassas ayarlayın.');
     return;
   }
-  splitSegmentAt(m, index, cut);
+  if (m.activeSeg !== idx) setActiveSegment(m, idx);
+  splitSegmentAt(m, idx, t);
+}
+// Aktif bölümün "Zaman / dalga" sınır düzenleyicisini açar ve görünür alana getirir.
+function openActiveBoundary(m) {
+  const host = $('#segmentPanelBody');
+  if (!host) return;
+  const detail = host.querySelector('.seg-detail');
+  if (!detail) {
+    showToast('Önce bir bölüm seçin.');
+    return;
+  }
+  const toggle = host.querySelector('[data-tech-toggle]');
+  if (toggle && !detail.classList.contains('tech-open')) toggle.click();
+  requestAnimationFrame(() => {
+    const wave = host.querySelector('.sd-wave') || host.querySelector('.sd-tech');
+    if (!wave) return;
+    const hr = host.getBoundingClientRect();
+    const wr = wave.getBoundingClientRect();
+    host.scrollTop += wr.top - hr.top - 8;
+    wave.classList.add('is-focus-flash');
+    setTimeout(() => wave.classList.remove('is-focus-flash'), 1400);
+  });
 }
 // Belirli bir ANDAN böler. Dalga tıklaması ve oynatıcı konumu buradan geçer;
 // böylece iki yol aynı davranır.
@@ -34499,10 +34522,9 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const m = c.materials.find((x) => x.id === id);
       if (m) measureSegmentSilence(m, Number(b.dataset.silence));
     } else if (b.dataset.splitSeg !== undefined) {
-      const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
-      if (m) splitSegmentAtPlayer(m, Number(b.dataset.splitSeg));
+      if (m) splitAtPlayhead(m);
     } else if (b.dataset.retranscribeSeg !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -34724,6 +34746,12 @@ $('#addQuestionBtn').addEventListener('click', addQuestion);
       const layers = (b.closest('.audio-card') || audioCardEl())?.querySelector('.wave-layers');
       if (layers) layers.classList.toggle('pan-mode', on);
       showToast(on ? 'Kaydırma modu açık: sürükleyerek ekseni sağa/sola kaydırın. Tıklama yine konuma gider.' : 'Kaydırma modu kapalı: sürükleme konumu tarar.');
+    } else if (b.dataset.splitNow !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) splitAtPlayhead(mm);
+    } else if (b.dataset.openBoundary !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) openActiveBoundary(mm);
     } else if (b.dataset.tlZoom !== undefined) {
       // v2.708 — Zaman ekseni yakınlaştırma: dalga + spek + şerit birlikte.
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -38182,6 +38210,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.710': {
+    title: 'Bölme netleşti, spektrogram konuşmacı şeridi, liste yüksekliği',
+    body:
+      'Bölme artık net. Oynatıcıda “✂ Böl” düğmesi var: imleci bölmek istediğiniz ana getirin, Böl’e basın; bölüm oradan ikiye ayrılır ve “Bölüm N ikiye ayrıldı (00:12.400)” yazar. S tuşu ve bölüm menüsündeki “Oynatıcı konumundan böl” de aynı yolu kullanır; imleç hangi bölümün içindeyse o bölüm bölünür. B tuşu A–B dinleme döngüsünün bitişidir; bölme değildir — mesaj artık bunu söylüyor, klavye yardımı da S’yi gösteriyor. “Sınır” düğmesi sağdaki “Zaman / dalga” hassas sınır düzenleyicisini açar; kesin başlangıç/bitiş ayarı orada kalır. Spektrogram açıkken konuşmacı şeridi artık kapkara olmuyor; açık zeminde okunur kalıyor. Dar ekranda deşifre listesi kendi içinde kayar (en çok 60vh); 60 bölümlü kayıtta sayfa 9.000 px’e uzamıyor. Oynatıcıda katman, zoom/kaydır ve Böl/Sınır grupları çizgiyle ayrıldı. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.709': {
     title: 'Zaman ekseni kullanımı: kaydırma, tam genişlik metin, tıklama',
     body:

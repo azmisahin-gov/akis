@@ -1305,7 +1305,7 @@ console.log('\n[11] Bölme: metin paylaştırma');
   const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const i = src.indexOf('function splitSegmentText(s, cut) {');
-  const j = src.indexOf('\nfunction splitSegmentAtPlayer', i);
+  const j = src.indexOf('\nfunction splitAtPlayhead', i);
   ok('splitSegmentText bulundu', i >= 0 && j > i);
   const fnSrc = src.slice(i, j);
 
@@ -1326,7 +1326,7 @@ console.log('\n[11] Bölme: metin paylaştırma');
     if (!m) return NaN;
     return +m[1] * 3600 + +m[2] * 60 + +m[3] + (m[4] ? +`0.${m[4]}` : 0);
   };
-  const splitSegmentText = new Function('timecode', 'secondsFromTimecode', `${fnSrc}; return splitSegmentText;`)(tc, sf);
+  const splitSegmentText = new Function('timecode', 'secondsFromTimecode', `${fnSrc}\nreturn splitSegmentText;`)(tc, sf);
 
   const kelimeler = ['Bu', 'konuyla', 'da', 'ilgili', 'sana', 'maruzatımı', 'defalarca', 'kez', 'dile', 'getirmeme', 'rağmen'];
   const metin = kelimeler.join(' ');

@@ -1,10 +1,18 @@
-# Özellikler (v2.709 — mevcut durum)
+# Özellikler (v2.710 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bölme ve sınır düzenleme (v2.710)
+
+- Oynatıcıda “✂ Böl”: imleçteki bölümü böler; S tuşu ve menü aynı yol.
+  B = A–B döngü bitişi; K döngü aç/kapa.
+- “Sınır” düğmesi sağdaki “Zaman / dalga” hassas sınır düzenleyicisini açar.
+- Spek açıkken konuşmacı şeridi açık zeminde kalır.
+- Dar ekranda deşifre listesi en çok 60vh, kendi içinde kayar.
 
 ## Zaman ekseni kullanımı (v2.709)
 

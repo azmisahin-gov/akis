@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.709** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.710** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4468 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.709** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.709 zaman ekseni kullanımı: zoom sonrası “↔”/Shift+sürükle/yatay tekerlek ile kaydırma, Ctrl/Cmd+tekerlek zoom; tıklama yalnız konuma gider (oynatmaz); deşifre metni tam genişlikte (rozetler üst/alt satır); spektrogram açıklaması (20 Hz–4 kHz; 4k/1k/20); dalga-spek-şerit aynı tuval genişliği.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.710** (yayın sonrası doğrulanır) |
+| Açık konu | **v2.710 bölme netliği: oynatıcıda “✂ Böl” (imleçteki bölümü böler), S ve menü aynı yol; B = A–B döngü bitişi (mesaj/yardım düzeltildi); “Sınır” sağdaki hassas sınır düzenleyicisini açar; spek açıkken konuşmacı şeridi kapkara değil; dar ekranda liste en çok 60vh kendi içinde kayar; oynatıcı grupları çizgiyle ayrıldı.** **Sıradaki: gerçek cihaz doğrulaması (iPhone/Android PWA, VoiceOver/TalkBack); denetim kaydı `docs/ERISILEBILIRLIK.md`.** |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.709.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.710.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -5,6 +5,8 @@
 > v2.706 dönemindeki ayrıntılı tanı listesi `main` dalındaki önceki sürümde
 > ve `CHANGELOG.md` içinde korunur. Bu dosya **güncel** durumu anlatır.
 
+> **v2.710 ek:** Bölme netliği (✂ Böl / S / menü = imleçteki bölüm), B = A–B döngü bitişi, Sınır düğmesi hassas sınır düzenleyicisi, spek açıkken konuşmacı şeridi açık zemin, dar ekranda liste 60vh.
+>
 > **v2.709 ek:** Zaman ekseni kaydırma (“↔”/Shift/sürükle, yatay tekerlek), Ctrl/Cmd+tekerlek zoom; tıklama oynatmaz; deşifre metni tam genişlikte; spektrogram açıklaması; dalga-spek-şerit aynı genişlik.
 >
 > **v2.708 ek (2026-12-11):** Uzun kayıt OOM giderildi. Spektrogram kayıt
