@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.723';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.723';
-import { openInUdfEditor } from './udf-editor.js?v=2.723';
-import { HELP_HTML } from './help-content.js?v=2.723';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.723';
-import { COMMANDS, commandById } from './commands.js?v=2.723';
-import { createStorage } from './storage/index.js?v=2.723';
-import { createPlatform } from './platform/index.js?v=2.723';
-import { iconSvg } from './icons.js?v=2.723';
+} from './schema.js?v=2.724';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.724';
+import { openInUdfEditor } from './udf-editor.js?v=2.724';
+import { HELP_HTML } from './help-content.js?v=2.724';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.724';
+import { COMMANDS, commandById } from './commands.js?v=2.724';
+import { createStorage } from './storage/index.js?v=2.724';
+import { createPlatform } from './platform/index.js?v=2.724';
+import { iconSvg } from './icons.js?v=2.724';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.723';
+const APP_VERSION = '2.724';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7241,6 +7241,11 @@ function materialCardHtml(m) {
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-speed" title="Oynatma hızı — yalnız dinlemeyi hızlandırır/yavaşlatır; kaydı değiştirmez"><span>Hız</span><select data-listen-speed="${esc(m.id)}" aria-label="Oynatma hızı">${PLAYBACK_SPEEDS.map((sp) => `<option value="${sp}"${(m.playbackRate || 1) === sp ? ' selected' : ''}>${sp}×</option>`).join('')}</select></label>
+            <button type="button" class="mini-button replay-last-btn" data-replay-last="${REPLAY_LAST_SEC}" aria-keyshortcuts="R" title="Son 2 saniyeyi geri sar ve tekrar çal (R). Dinlerken az önce söyleneni kaçırmamak için; bölüm sınırını değiştirmez.">↺ 2 sn</button>
+            <span class="other-speaker-nav" role="group" aria-label="Diğer konuşmacıya git">
+              <button type="button" class="mini-button" data-other-speaker="prev" aria-keyshortcuts="Shift+ArrowUp" title="Önceki konuşmacının son sözüne dön ve dinle (Shift+↑). İki konuşmacı arasında gidip gelmek için." aria-label="Önceki konuşmacıya dön">⇄↑</button>
+              <button type="button" class="mini-button" data-other-speaker="next" aria-keyshortcuts="Shift+ArrowDown" title="Sonraki konuşmacının sözüne geç ve dinle (Shift+↓)." aria-label="Sonraki konuşmacıya geç">⇄↓</button>
+            </span>
             <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <div class="time-layers" data-time-layers="${esc(m.id)}" role="group" aria-label="Zaman ekseni katmanları">
             <span class="tl-title">Katman</span>
@@ -10082,6 +10087,30 @@ function assignSpeakerByIndex(m, segIndex, speakerIndex) {
   setSegmentSpeakerByName(m, s, sp.name);
   return { ok: true, same: false, code: sp.code, name: sp.name, index: segIndex };
 }
+// İki konuşmacı arasında gidip gelme: aktif bölümden `dir` yönünde, farklı
+// konuşmacıya ait EN YAKIN bölümü bulur. Atanmamış bölümler atlanır. Kimlik
+// varsa kimlikle, yoksa adla karşılaştırılır; böylece eski kayıtlar da çalışır.
+function segmentHasSpeaker(s) {
+  if (!s) return false;
+  if (String(s.speakerId || '').trim()) return true;
+  const name = String(s.speaker || '').trim();
+  return !!name && name !== 'Belirtilmedi';
+}
+function sameSegmentSpeaker(a, b) {
+  if (!segmentHasSpeaker(a) || !segmentHasSpeaker(b)) return false;
+  if (a.speakerId && b.speakerId) return a.speakerId === b.speakerId;
+  return String(a.speaker || '').trim() === String(b.speaker || '').trim();
+}
+function otherSpeakerIndex(segments, index, dir) {
+  const list = segments || [];
+  if (!Number.isInteger(index) || (dir !== 1 && dir !== -1)) return -1;
+  const cur = list[index];
+  if (!segmentHasSpeaker(cur)) return -1;
+  for (let i = index + dir; i >= 0 && i < list.length; i += dir) {
+    if (segmentHasSpeaker(list[i]) && !sameSegmentSpeaker(cur, list[i])) return i;
+  }
+  return -1;
+}
 // Konuşmacının bölüm indeksleri (ad VEYA kimlik; sıralı).
 function speakerQueueIndexes(m, sp) {
   const name = (sp && sp.name) || '';
@@ -11903,7 +11932,26 @@ const CONDITIONAL_FILTERS = new Set([
 // Aday yalnız İŞARETTİR; otomatik birleştirme yapılmaz, kararı kullanıcı verir.
 const MERGE_CANDIDATE = { maxGapSec: 0.5, maxDurSec: 2, maxWords: 5, tol: 0.001 };
 const SENTENCE_END_RE = /[.!?…]["'”’)\]]?$/;
-const PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+const PLAYBACK_SPEEDS = [0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2];
+// İki konuşmacı arasında gidip gelirken konumu kaybetmemek için: geri sarma
+// adımı ve "son N saniyeyi tekrar et" süresi. Hız seçimi kayda yazılır;
+// bu süreler oturumluktur, veriyi değiştirmez.
+const SEEK_STEP_SEC = 5;
+const SEEK_FINE_STEP_SEC = 1;
+const REPLAY_LAST_SEC = 2;
+function seekStepSeconds(fine) {
+  return fine ? SEEK_FINE_STEP_SEC : SEEK_STEP_SEC;
+}
+function rewindTargetSeconds(current, step) {
+  const now = Number.isFinite(current) ? current : 0;
+  const back = Number(step) > 0 ? Number(step) : REPLAY_LAST_SEC;
+  return Math.max(0, now - back);
+}
+function replayTargetWithin(current, step, start) {
+  let target = rewindTargetSeconds(current, step);
+  if (Number.isFinite(start) && Number.isFinite(current) && current >= start && target < start) target = start;
+  return target;
+}
 // ZAMAN BÜTÜNLÜĞÜ (v2.144). Bölüm aralıkları sıralı ve örtüşmesiz olmalı.
 // Bu fonksiyon yalnız GÖZLEMLENEBİLİR hatayı bildirir; hiçbir zamanı DÜZELTMEZ.
 // Kullanıcı: "82 bölüm var; yanlışlıkla aynı zamanı mı böldük, aralıklar
@@ -14285,7 +14333,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -14528,6 +14576,75 @@ function cycleSpeed(m, delta) {
   syncSpeedControls(m, card);
   persist();
   showToast(`Oynatma hızı: ${m.playbackRate}×`);
+}
+// Son N saniyeyi geri sarıp tekrar çalar. Dinlerken "az önce ne dedi?"
+// sorusunun tek tuşla karşılığıdır; bölüm sınırını ve metni DEĞİŞTİRMEZ.
+function replayLastSeconds(m, seconds = REPLAY_LAST_SEC) {
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const player = card && card.querySelector('audio');
+  if (!player) return false;
+  const step = Number(seconds) > 0 ? Number(seconds) : REPLAY_LAST_SEC;
+  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const s = (m.segments || [])[idx];
+  const start = s ? secondsFromTimecode(s.start) : NaN;
+  const end = s ? secondsFromTimecode(s.end) : NaN;
+  // Bölüm içinde dinleniyorsa bölüm başından önceye sarma; dinleyen kişi
+  // önceki bölümün sonuna düşüp yerini kaybetmesin.
+  const target = replayTargetWithin(player.currentTime, step, start);
+  try {
+    player.currentTime = target;
+  } catch (e) {}
+  resumeAudioGraph(m);
+  ensureSegStopListener(player);
+  // Durma noktası: bölüm içindeysek bölüm sonu (A–B açıksa B). Geçmişte
+  // kalmış bir durma noktası varsa serbest bırak; oynatma hemen durmasın.
+  if (player.__segStop && s && Number.isFinite(start) && Number.isFinite(end)) {
+    if (target >= start - 0.05 && target < end) {
+      player.__segStop.stopAt = loopStopTarget(m, end);
+      player.__segStop.materialId = m.id;
+      player.__segStop.index = idx;
+    } else if (player.__segStop.stopAt != null && target >= player.__segStop.stopAt - 0.004) {
+      player.__segStop.stopAt = loopStopTarget(m, null);
+    }
+  }
+  segPlayback = { materialId: m.id, index: idx, playing: true, atEnd: false };
+  player.play().catch(() => {});
+  armSegStop(player);
+  refreshPlayButtons();
+  showToast(`${step} sn geri sarıldı — tekrar çalınıyor.`);
+  return true;
+}
+// Aktif bölümden öteki konuşmacının en yakın sözüne geçer ve oradan çalar.
+// İki konuşmacılı kayıtta ileri/geri karşılaştırma tek adımda yapılır.
+function jumpToOtherSpeaker(m, dir) {
+  const segs = m.segments || [];
+  const cur = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const idx = otherSpeakerIndex(segs, cur, dir);
+  if (idx < 0) {
+    if (!segmentHasSpeaker(segs[cur])) showToast('Önce bu bölümün konuşmacısını seçin.');
+    else showToast(dir < 0 ? 'Bu bölümden önce başka konuşmacıya ait söz yok.' : 'Bu bölümden sonra başka konuşmacıya ait söz yok.');
+    return false;
+  }
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  if (!card) return false;
+  // Hedef bölüm etkin süzgeçte görünmüyorsa liste onu göstermez; yalnız
+  // hedefi gizleyen süzgeç kaldırılır. Veri değişmez, görünüm değişir.
+  let viewChanged = false;
+  if (segSpkFilter(m) && (segs[idx].speaker || '') !== segSpkFilter(m)) {
+    m.uiSpkFilter = '';
+    viewChanged = true;
+  }
+  const filter = segFilter(m);
+  const issueSet = segmentTimeIssueIndexes(segs, true);
+  const mergeSet = mergeCandidateIndexes(segs);
+  if (!segMatchesFilter(segs[idx], filter, segs[idx - 1], idx, issueSet, mergeSet)) {
+    m.uiFilter = 'all';
+    viewChanged = true;
+  }
+  if (viewChanged) renderSegments(m, card);
+  playSegmentRange(card, m, segs[idx], idx, { restart: true });
+  revealSegDetail(m);
+  return true;
 }
 // HIZLI KARAR (v2.196): klavyeden 1/2/3/4 ile kontrol durumu yazılır.
 // Onay yetkisi kuralı korunur: ikinci göz yalnız öneri bırakır.
@@ -15263,6 +15380,13 @@ function handleSegKey(e, card, m) {
     if (el && el.focus) el.focus();
     return true;
   }
+  // Shift+↑/↓ — öteki konuşmacının en yakın sözüne git (v2.724). İki
+  // konuşmacılı kayıtta karşılaştırma, tek tek bölüm geçmekten hızlıdır.
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.shiftKey && !typing) {
+    jumpToOtherSpeaker(m, e.key === 'ArrowUp' ? -1 : 1);
+    e.preventDefault();
+    return true;
+  }
   if (e.key === 'ArrowUp' && !typing) {
     navSegment(m, -1);
     e.preventDefault();
@@ -15315,6 +15439,13 @@ function handleSegKey(e, card, m) {
   }
   if ((e.key === 'y' || e.key === 'Y') && !typing) {
     playActiveSegment(m);
+    e.preventDefault();
+    return true;
+  }
+  // R — son 2 saniyeyi geri sarıp tekrar çal (v2.724). "Az önce ne dedi?"
+  // sorusu için; bölüm sınırına ve metne dokunmaz.
+  if ((e.key === 'r' || e.key === 'R') && !typing) {
+    replayLastSeconds(m, REPLAY_LAST_SEC);
     e.preventDefault();
     return true;
   }
@@ -15398,13 +15529,13 @@ function handleSegKey(e, card, m) {
   }
   if (e.key === 'ArrowLeft' && !typing) {
     const player = card.querySelector('audio');
-    if (player) player.currentTime = Math.max(0, player.currentTime - 5);
+    if (player) player.currentTime = Math.max(0, player.currentTime - seekStepSeconds(e.shiftKey));
     e.preventDefault();
     return true;
   }
   if (e.key === 'ArrowRight' && !typing) {
     const player = card.querySelector('audio');
-    if (player) player.currentTime = player.currentTime + 5;
+    if (player) player.currentTime = player.currentTime + seekStepSeconds(e.shiftKey);
     e.preventDefault();
     return true;
   }
@@ -34814,6 +34945,14 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) navSegment(m, b.dataset.segNav === 'next' ? 1 : -1);
+    } else if (b.dataset.replayLast !== undefined) {
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) replayLastSeconds(m, Number(b.dataset.replayLast) || REPLAY_LAST_SEC);
+    } else if (b.dataset.otherSpeaker !== undefined) {
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) jumpToOtherSpeaker(m, b.dataset.otherSpeaker === 'next' ? 1 : -1);
     } else if (b.dataset.segSpeed !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -38806,6 +38945,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.724': {
+    title: 'Yavaş dinleme + iki konuşmacı arasında dönme',
+    body:
+      'Oynatma hızı artık 0,1× · 0,15× · 0,2× değerlerine kadar iner; iki konuşmacıyı ayırt ederken daha yavaş dinleyebilirsiniz. Oynatıcıya “↺ 2 sn” düğmesi eklendi: son 2 saniyeyi geri sarıp tekrar çalar (R). “⇄↑ / ⇄↓” düğmeleri öteki konuşmacının en yakın sözüne gider (Shift+↑ / Shift+↓). Shift+← / Shift+→ ince sarma 1 saniye, ← / → 5 saniye. Hız yalnız dinlemeyi değiştirir; kayıt, deşifre metni, onay, ölçüm ve rapor değişmez.'
+  },
   '2.723': {
     title: 'Zoom sonrası bölüme gitme + sınır tutamaçları',
     body:

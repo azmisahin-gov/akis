@@ -94,6 +94,8 @@ const EXPOSE = [
   'parseAsrResult', 'asrWindows', 'looksNonTurkish', 'safeName',
   'dtypeCandidates', 'dtypeLabel', 'modelShortName', 'looksLikeGarbage',
   'nudgeBoundary', 'loopRange', 'setLoopPoint', 'loopLabel',
+  'PLAYBACK_SPEEDS', 'seekStepSeconds', 'rewindTargetSeconds', 'replayTargetWithin', 'otherSpeakerIndex', 'segmentHasSpeaker', 'sameSegmentSpeaker',
+  'REPLAY_LAST_SEC', 'SEEK_STEP_SEC', 'SEEK_FINE_STEP_SEC',
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
   'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial', 'applyReadinessFilter',
@@ -2233,6 +2235,50 @@ console.log('\n[40] A–B döngüsü: oynatma yollarında korunur');
   eq('B tuşu A–B bitişi (bölme değil)', T.LOOP_KEYS.b, 'b');
   eq('döngü aç/kapa tuşu var', T.LOOP_KEYS.toggle, 'k');
   eq('A ve B farklı tuşlar', T.LOOP_KEYS.a !== T.LOOP_KEYS.b, true);
+}
+
+// --- 40b. Yavaş dinleme + iki konuşmacı gezinme (v2.724) ------------------
+// Kullanıcı: "İki konuşmacıya bakarken ayrıştırma hızını 0,25'ten daha küçük
+// yapmam gerekiyor; iki konuşmacı olunca dönmekte zorlanıyorum."
+// KURAL: Hız yalnız dinlemeyi değiştirir; veri/ölçüm/onay/rapor değişmez.
+console.log('\n[40b] Yavaş dinleme + iki konuşmacı gezinme');
+{
+  eq('PLAYBACK_SPEEDS tanımlı', Array.isArray(T.PLAYBACK_SPEEDS), true);
+  eq('en yavaş hız 0,25 altında', Math.min(...T.PLAYBACK_SPEEDS) < 0.25, true);
+  eq('0,1× var', T.PLAYBACK_SPEEDS.includes(0.1), true);
+  eq('0,15× var', T.PLAYBACK_SPEEDS.includes(0.15), true);
+  eq('0,2× var', T.PLAYBACK_SPEEDS.includes(0.2), true);
+  eq('hız listesi artan', T.PLAYBACK_SPEEDS.every((v, i, a) => i === 0 || a[i - 1] < v), true);
+  eq('1× varsayılan korunur', T.PLAYBACK_SPEEDS.includes(1), true);
+  eq('ince sarma adımı 1 sn', T.seekStepSeconds(true), 1);
+  eq('kaba sarma adımı 5 sn', T.seekStepSeconds(false), 5);
+  eq('tekrar süresi 2 sn', T.REPLAY_LAST_SEC, 2);
+  eq('geri sarma hedefi: 10 → 8', T.rewindTargetSeconds(10, 2), 8);
+  eq('geri sarma hedefi sıfırın altına inmez', T.rewindTargetSeconds(1, 2), 0);
+  eq('geçersiz konum sıfırdan başlar', T.rewindTargetSeconds(NaN, 2), 0);
+  eq('geçersiz adım varsayılan 2 sn', T.rewindTargetSeconds(10, 0), 8);
+  eq('bölüm içi geri sarma bölüm başında durur', T.replayTargetWithin(10.5, 2, 10), 10);
+  eq('bölüm başından önceyse serbest sarar', T.replayTargetWithin(9, 2, 10), 7);
+  eq('bölüm başı yoksa normal sarar', T.replayTargetWithin(10.5, 2, NaN), 8.5);
+
+  const segs = [
+    { speakerId: 'a', speaker: 'S1' },
+    { speakerId: 'b', speaker: 'S2' },
+    { speakerId: 'a', speaker: 'S1' },
+    { speakerId: 'b', speaker: 'S2' }
+  ];
+  eq('önceki öteki konuşmacı', T.otherSpeakerIndex(segs, 3, -1), 2);
+  eq('sonraki öteki konuşmacı', T.otherSpeakerIndex(segs, 0, 1), 1);
+  eq('başta geriye öteki konuşmacı yok', T.otherSpeakerIndex(segs, 0, -1), -1);
+  eq('sonda ileriye öteki konuşmacı yok', T.otherSpeakerIndex(segs, 3, 1), -1);
+  eq('atanmamış bölüm atlanır', T.otherSpeakerIndex([{ speakerId: 'a' }, {}, { speakerId: 'b' }], 0, 1), 2);
+  eq('aktif bölümde konuşmacı yoksa -1', T.otherSpeakerIndex([{}, { speakerId: 'b' }], 0, 1), -1);
+  eq('aynı konuşmacı öteki sayılmaz', T.otherSpeakerIndex([{ speakerId: 'a' }, { speakerId: 'a' }], 0, 1), -1);
+  eq('adla eşleşme (kimliksiz eski kayıt)', T.otherSpeakerIndex([{ speaker: 'Ali' }, { speaker: 'Veli' }], 0, 1), 1);
+  eq('“Belirtilmedi” konuşmacı sayılmaz', T.segmentHasSpeaker({ speaker: 'Belirtilmedi' }), false);
+  eq('“Belirtilmedi” hedefe atlanmaz', T.otherSpeakerIndex([{ speaker: 'Ali' }, { speaker: 'Belirtilmedi' }, { speaker: 'Veli' }], 0, 1), 2);
+  eq('kimlik varsa kimlik önceliklidir', T.otherSpeakerIndex([{ speakerId: 'a', speaker: 'Ali' }, { speakerId: 'b', speaker: 'Ali' }], 0, 1), 1);
+  eq('geçersiz yön -1', T.otherSpeakerIndex(segs, 1, 0), -1);
 }
 
 // --- 41. Bölüm listesi kaydırma: son bölüm görünmeli (v2.113) -------------

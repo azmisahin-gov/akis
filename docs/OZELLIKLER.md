@@ -1,10 +1,19 @@
-# Özellikler (v2.723 — mevcut durum)
+# Özellikler (v2.724 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yavaş dinleme + iki konuşmacı arasında dönme (v2.724)
+
+- Oynatma hızı **0,1× · 0,15× · 0,2×** değerlerine kadar iner; 1× varsayılan.
+- Oynatıcıda **↺ 2 sn**: son 2 saniyeyi geri sarıp tekrar çalar (**R**).
+- **⇄↑ / ⇄↓**: öteki konuşmacının en yakın sözüne gider (**Shift+↑ / Shift+↓**);
+  atanmamış bölümler atlanır, kimlik yoksa ad karşılaştırılır.
+- **Shift+← / Shift+→** 1 saniye, **← / →** 5 saniye sarar.
+- Hız yalnız dinlemeyi değiştirir; kayıt, deşifre, onay, ölçüm ve rapor değişmez.
 
 ## Zoom sonrası bölüme gitme + sınır tutamaçları (v2.723)
 
@@ -114,7 +123,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Satıra tıkla → oynatıcı bölüm başına; ▶ oradan oynar; ↑/↓ aynı.
 - Dalga altında numaralı bölüm şeridi; tıkla → bölüme. Üst üste konuşma
   kırmızı çerçeve.
-- Oynatıcıda HIZ seçicisi 0,25×–2×; hız kaydı değiştirmez.
+- Oynatıcıda HIZ seçicisi 0,1×–2×; hız kaydı değiştirmez.
 - Boşluk her yerde oynat/durdur; zoom/katman düğmeleri odağı bırakır.
 
 ## Bölme ve sınır düzenleme (v2.710)
@@ -1849,7 +1858,7 @@ tuşları bozulmaz.
   sınırlarını gösterir. Bölüm sınırının tam yerini görmek ve gürültü/tıslama
   gibi unsurları ayırt etmek için kullanılır. Hesaplama deterministiktir.
   İncelenen spektrogram rapor envanterinde tarihiyle belirtilir.
-- **Oynatma hızı** 0,25× – 2× arası; kayda bağlı saklanır.
+- **Oynatma hızı** 0,1× – 2× arası; kayda bağlı saklanır.
 - **Dinle / Duraklat / Durdur:** "Dinle" düğmesi akıllıdır; aynı bölümde tekrar
   basınca duraklar, duraklatılmışken kaldığı yerden devam eder. "Durdur" çalmayı
   keser ve bölüm başına sarar. Bölüm bitişinde otomatik durur.

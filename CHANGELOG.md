@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.723.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.724.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.724 — Yavaş dinleme + iki konuşmacı arasında dönme
+
+### KULLANICI NE GÖRECEK
+- **Daha yavaş dinleme:** Oynatma hızı artık **0,1× · 0,15× · 0,2×** değerlerine
+  kadar iner. İki konuşmacıyı ayırt ederken kayıt daha yavaş dinlenir.
+- **Tek düğmeyle geri dönme:** Oynatıcıdaki **↺ 2 sn** son 2 saniyeyi geri sarıp
+  tekrar çalar (**R**). Bölüm sınırına ve metne dokunmaz.
+- **Öteki konuşmacıya gitme:** **⇄↑ / ⇄↓** düğmeleri öteki konuşmacının en yakın
+  sözüne gider (**Shift+↑ / Shift+↓**). İki konuşmacı arasında karşılaştırma tek
+  adımda yapılır.
+- **İnce sarma:** **Shift+← / Shift+→** 1 saniye, **← / →** 5 saniye sarar.
+- Hız yalnız dinlemeyi değiştirir; kayıt, deşifre metni, onay, ölçüm ve rapor
+  değişmez.
+
+### TEKNİK
+- `PLAYBACK_SPEEDS`: `0.1, 0.15, 0.2, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2`.
+- `replayLastSeconds(m, 2)`: imleci geri sarar, bölüm/A–B durma hedefini korur.
+- `otherSpeakerIndex(segments, index, dir)`: kimlik (yoksa ad) ile farklı
+  konuşmacının en yakın bölümünü bulur; atanmamış bölümleri atlar.
+- `seekStepSeconds(shiftKey)`: 1 sn / 5 sn.
+- Test: 4511 birim + 612 şema; akış 253/253; UI 96 hücre 0; CSS 0.
 
 ## v2.723 — Zoom sonrası bölüme gitme + sınır tutamaçları
 

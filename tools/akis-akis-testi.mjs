@@ -322,6 +322,19 @@ async function run() {
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
 
+    // v2.724 — Yavaş dinleme + iki konuşmacı arasında dönme.
+    check('hız seçicisi 0,1× sunar', await ev("Array.from(document.querySelectorAll('#audioDetail [data-listen-speed] option')).some(o=>o.value==='0.1')"));
+    check('hız seçicisi 0,15× sunar', await ev("Array.from(document.querySelectorAll('#audioDetail [data-listen-speed] option')).some(o=>o.value==='0.15')"));
+    check('hız seçicisi 0,2× sunar', await ev("Array.from(document.querySelectorAll('#audioDetail [data-listen-speed] option')).some(o=>o.value==='0.2')"));
+    check('son 2 sn tekrar düğmesi var', await ev("!!document.querySelector('#audioDetail [data-replay-last]')"));
+    check('öteki konuşmacı düğmeleri var', await ev("document.querySelectorAll('#audioDetail [data-other-speaker]').length === 2"));
+    await ev("(() => { const s=document.querySelector('#audioDetail [data-listen-speed]'); s.value='0.1'; s.dispatchEvent(new Event('change',{bubbles:true})); })()");
+    await sleep(80);
+    check('0,1× oynatıcıya uygulanır', await ev("Math.abs((document.querySelector('#audioDetail .audio-card audio')?.playbackRate||1)-0.1)<1e-9"));
+    await ev("(() => { const s=document.querySelector('#audioDetail [data-listen-speed]'); s.value='1'; s.dispatchEvent(new Event('change',{bubbles:true})); })()");
+    await sleep(80);
+    check('hız 1× geri alınır', await ev("Math.abs((document.querySelector('#audioDetail .audio-card audio')?.playbackRate||1)-1)<1e-9"));
+
     // v2.698 — Satır içi editör: kalıcı sağ panel yok; detay aktif satırda.
     check('kalıcı sağ detay yok', await ev("document.querySelectorAll('.seg-workspace > .seg-detail').length === 0"));
     check('aktif bölüm sağ panelde', await ev("!!document.querySelector('#segmentPanelBody .seg-detail')"));

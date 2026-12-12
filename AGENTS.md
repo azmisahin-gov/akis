@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.723** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4482 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **246/246**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.723` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.723** (doğrulandı: 2026-12-11) |
-| Açık konu | **v2.723 yayınlandı:** zoom sonrası bölüme tıklayınca görünüm o ana kayar; sınır tutamacı geniş, 14 px yakalama, “Başlangıç/Bitiş” etiketi. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Sürüm | **v2.724** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4511 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **253/253**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.723` (v2.724 adayı yerel) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.723** (doğrulandı: 2026-12-11); v2.724 henüz yayınlanmadı |
+| Açık konu | **v2.724 adayı:** oynatma hızı 0,1×–2×; “↺ 2 sn” son 2 saniyeyi tekrar çalar (R); “⇄↑ / ⇄↓” öteki konuşmacının sözüne gider (Shift+↑/↓); Shift+←/→ 1 sn. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.723.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.724.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

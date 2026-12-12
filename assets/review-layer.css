@@ -1933,3 +1933,12 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   background: var(--gold-soft);
   box-shadow: inset 3px 0 0 var(--gold);
 }
+/* v2.724 — İki konuşmacı dinleme yardımcıları: son 2 saniyeyi tekrar çal ve
+   öteki konuşmacının sözüne git. Düğmeler dinleme satırında sarar, kırpılmaz. */
+#view-audio .listen-row .replay-last-btn { white-space: nowrap; }
+#view-audio .other-speaker-nav { display: inline-flex; gap: 4px; flex: none; }
+/* v2.724 — 901–1279 px: sağ bölüm paneli daralınca dinleme satırı taşmasın.
+   Tek satır zorlamak yerine sarar; hiçbir düğme sessizce kırpılmaz. */
+@media (max-width: 1279px) {
+  #view-audio .listen-row { flex-wrap: wrap; }
+}

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.723.**
+yazılır. **Güncel sürüm: v2.724.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.724 Yavaş dinleme + iki konuşmacı arasında dönme** (2026-12-12):
+> Oynatma hızı 0,1× · 0,15× · 0,2× değerlerine kadar iner. Oynatıcıda “↺ 2 sn” son 2 saniyeyi geri sarıp tekrar çalar (R). “⇄↑ / ⇄↓” öteki konuşmacının en yakın sözüne gider (Shift+↑ / Shift+↓). Shift+← / Shift+→ 1 sn, ← / → 5 sn sarar. Hız yalnız dinlemeyi değiştirir; veri/ölçüm/onay/rapor değişmez. Birim 4511, şema 612, akış 253/253, UI 0, CSS 0.
 
 > **v2.723 Zoom sonrası bölüme gitme + sınır tutamaçları** (2026-12-11):
 > Yakınlaştırılmış eksende bölüme/boşluğa tıklayınca görünüm o ana kayar (`ensureTimelineShows`); playhead görünmeyen noktada kalmaz. Sınır tutamacı geniş çubuk, yakalama 14 px; üzerine gelince imleç değişir ve “Başlangıç/Bitiş” yazar. Birim 4482, şema 612, akış 246/246, UI 0, CSS 0.
