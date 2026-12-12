@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.728** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4542 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **274/274**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.727` (v2.728 adayı yerel) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.727** (doğrulandı: 2026-12-12); v2.728 henüz yayınlanmadı |
-| Açık konu | **v2.728 adayı:** sol/sağ panel genişlikleri sürüklenebilir; zoom’da çalarken imleç takibi (H); filtreler ikon-only ve canlı; kapsam belirgin; “Kontrol” tekrarı kaldırıldı; araçlar “⋯” menüsünden çıktı. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.728` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.728** (doğrulandı: 2026-12-12) |
+| Açık konu | **v2.728 yayınlandı:** sol/sağ panel genişlikleri sürüklenebilir; zoom’da çalarken imleç takibi (H); filtreler ikon-only ve canlı; kapsam belirgin; “Kontrol” tekrarı kaldırıldı; araçlar “⋯” menüsünden çıktı. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
