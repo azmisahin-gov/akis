@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.725.**
+yazılır. **Güncel sürüm: v2.726.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.726 Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme** (2026-12-12):
+> Spektrogram viridis ölçeğine geçti; renk ölçeği ve göreli dB aralığı görünür (dBFS değildir). Aktif bölüm sınırı mavi, diğerleri sarı; A–B aralığı ana dalga ve spektrogramda saydam altın bant. Mouse sürükleme ve −/+ sınır değişiklikleri bölüm listesi, sınır paneli, ana dalga ve spektrogramda eş zamanlı. “Büyüt/Küçült” zaman ekseni yüksekliğini değiştirir; tercih hatırlanır. Veri/ölçüm/onay/rapor değişmez. Birim 4528, şema 612, akış 260/260, UI 0, CSS 0.
 
 > **v2.725 Bölüm düzenleme sadeleşti: sınır ana eksende** (2026-12-12):
 > Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı. Hassas sınır (0,01/0,05/0,1 sn) ve A–B döngüsü ana eksendeki “Sınır” panelinde; panelde milisaniyeli zaman okunur. Dalga, spektrogram, zoom, bölme ve sınır tutamaçları ana eksende kalır. Metin alanı genişledi, bölüm düzenleme tek sütun. Veri/ölçüm/onay/rapor değişmez. Birim 4514, şema 612, akış 254/254, UI 0, CSS 0.

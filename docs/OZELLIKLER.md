@@ -1,10 +1,24 @@
-# Özellikler (v2.725 — mevcut durum)
+# Özellikler (v2.726 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme (v2.726)
+
+- Spektrogram **viridis** renk ölçeğini kullanır (koyu mor → teal → sarı);
+  algısal olarak eşit adımlı ve renk körlüğünde okunur.
+- Renk ölçeği çubuğu ve **göreli dB** aralığı görünür. Renkler **dBFS
+  değildir**; kayda göre görelidir. Görüntüleme aralığı 70 dB'dir.
+- Spektrogramda **mavi** çizgi aktif bölümün sınırı, **sarı** çizgiler diğer
+  bölümlerin sınırlarıdır.
+- A–B seçilince ana dalgada ve spektrogramda **saydam altın bant** oluşur.
+- Mouse ile sınır sürükleme ve Sınır panelindeki −/+ değişiklikleri bölüm
+  listesi, sınır paneli, ana dalga ve spektrogramda **eş zamanlı** güncellenir.
+- **Büyüt / Küçült** zaman ekseni yüksekliğini değiştirir; tercih hatırlanır.
+  Transkript listesi büyütme sırasında kısalır.
 
 ## Bölüm düzenleme sadeleşti (v2.725)
 

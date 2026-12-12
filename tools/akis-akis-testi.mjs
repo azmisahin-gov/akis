@@ -412,10 +412,25 @@ async function run() {
     check('spek dalga ile aynı zaman ekseninde', Math.abs(layerBox.wl - layerBox.sl) <= 1 && Math.abs(layerBox.ww - layerBox.sw) <= 1, JSON.stringify(layerBox));
     await shot('04d-katmanlar');
     check('spek katmanı görünür', await ev("document.querySelector('#audioDetail [data-time-layer=\"spec\"]').getAttribute('aria-pressed')==='true'"));
+    check('spek renk ölçeği görünür', await ev("(()=>{const e=document.querySelector('#audioDetail .spec-legend');return !!e && e.getBoundingClientRect().width>0;})()"));
+    check('spek renk ölçeği göreli dB der', await ev("/göreli/.test(document.querySelector('#audioDetail [data-spec-db]')?.textContent||'')"));
+    check('spek ısı haritası önbellekli', await ev("!!document.querySelector('#audioDetail canvas.strip-spec-canvas')?.__specBase"));
     await click('#audioDetail [data-time-layer="spec"]');
     await sleep(200);
     check('Spek kapatılır', await ev("document.querySelector('#audioDetail canvas.strip-spec-canvas').hidden"));
     check('Ölçümlerde spektrogram tekrarı yok', await ev("!document.querySelector('#audioDetail [data-spec]') && !document.querySelector('#audioDetail .spec-wrap')"));
+
+    // v2.726 — Zaman ekseni büyüt/küçült: dalga alanı büyür, tercih hatırlanır.
+    const waveH0 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
+    await click('#audioDetail [data-timeline-size]');
+    await sleep(350);
+    const waveH1 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
+    check('zaman ekseni büyütülür', waveH1 > waveH0 + 20, `${waveH0} → ${waveH1}`);
+    check('büyüt düğmesi Küçült olur', /Küçült/.test(await txt('#audioDetail [data-timeline-size]')));
+    await click('#audioDetail [data-timeline-size]');
+    await sleep(350);
+    const waveH2 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
+    check('zaman ekseni geri küçülür', Math.abs(waveH2 - waveH0) <= 2, `${waveH1} → ${waveH2}`);
 
     // v2.725 — Sınır paneli açıkken hassas ayar görünür; kapanınca gizlenir.
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.

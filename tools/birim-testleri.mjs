@@ -79,7 +79,7 @@ if (/^\s*import\s/m.test(code)) {
 }
 const EXPOSE = [
   'editDistance',
-  'fftMagnitude', 'detectPitchHz', 'specColor',
+  'fftMagnitude', 'detectPitchHz', 'specColor', 'SPEC_DYNAMIC_RANGE_DB', 'specFloorDb',
   'timecode', 'secondsFromTimecode',
   'isHallucination', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
@@ -2280,6 +2280,28 @@ console.log('\n[40b] Yavaş dinleme + iki konuşmacı gezinme');
   eq('“Belirtilmedi” hedefe atlanmaz', T.otherSpeakerIndex([{ speaker: 'Ali' }, { speaker: 'Belirtilmedi' }, { speaker: 'Veli' }], 0, 1), 2);
   eq('kimlik varsa kimlik önceliklidir', T.otherSpeakerIndex([{ speakerId: 'a', speaker: 'Ali' }, { speakerId: 'b', speaker: 'Ali' }], 0, 1), 1);
   eq('geçersiz yön -1', T.otherSpeakerIndex(segs, 1, 0), -1);
+}
+
+// --- 40c. Spektrogram renk ölçeği + sınır senkronu (v2.726) --------------
+// Kullanıcı: "spektrogramdaki renkler doğru/orijinal mi? Bir sürü renk oldu;
+// toparlayalım. Sınır paneli mouse ile oynadığım sınırla senkron mu?"
+console.log('\n[40c] Spektrogram renk ölçeği ve sınır senkronu');
+{
+  eq('viridis başlangıcı koyu mor', T.specColor(0), 'rgb(68,1,84)');
+  eq('viridis ortası teal', T.specColor(0.5), 'rgb(33,145,140)');
+  eq('viridis sonu sarı', T.specColor(1), 'rgb(253,231,37)');
+  eq('renk alt sınırda kırpılır', T.specColor(-1), T.specColor(0));
+  eq('renk üst sınırda kırpılır', T.specColor(2), T.specColor(1));
+  eq('görüntüleme aralığı 70 dB', T.SPEC_DYNAMIC_RANGE_DB, 70);
+  eq('taban = en güçlü - 70 dB', T.specFloorDb({ maxDb: -10 }), -80);
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('fare sürükleme sınır panelini tazeler', /applyBoundaryDrag[\s\S]{0,6000}syncBoundaryPanel\(m\)/.test(js), true);
+  eq('fare sürükleme spektrogramı tazeler', /applyBoundaryDrag[\s\S]{0,6000}redrawSpectrogramOverlay\(m\)/.test(js), true);
+  eq('nudge spektrogramı tazeler', /function nudgeBoundary[\s\S]{0,1400}redrawSpectrogramOverlay\(m\)/.test(js), true);
+  eq('A–B ana dalgayı tazeler', /function refreshSegWave[\s\S]{0,400}m\.__paintWave/.test(js), true);
+  eq('A–B bandı çizilir', /function drawLoopBand/.test(js) && /drawLoopBand\(ctx, m, w, h/.test(js), true);
+  eq('spektrogram renk ölçeği etiketi', /data-spec-db/.test(js), true);
+  eq('aktif sınır mavi, diğerleri sarı', /i === active \? '#7cc4ff' : '#ffd479'/.test(js), true);
 }
 
 // --- 41. Bölüm listesi kaydırma: son bölüm görünmeli (v2.113) -------------

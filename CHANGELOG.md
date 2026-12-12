@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.725.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.726.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.726 — Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme
+
+### KULLANICI NE GÖRECEK
+- **Spektrogram renkleri standartlaştı:** Viridis ölçeği (koyu mor → teal →
+  sarı). Renkler artık algısal olarak eşit adımlı ve renk körlüğünde okunur.
+- **Renk ölçeği görünür:** “zayıf → güçlü” çubuğu ve göreli dB aralığı yazar.
+  Renkler **dBFS değildir**; kayda göre görelidir.
+- **Sınır çizgileri anlaşılır:** Spektrogramda **mavi** çizgi aktif bölümün
+  sınırı, **sarı** çizgiler diğer bölümlerin sınırları, **beyaz** oynatma
+  imlecidir.
+- **A–B aralığı geri geldi:** A ve B seçilince arada saydam altın bant oluşur;
+  ana dalgada ve spektrogramda görünür.
+- **Eş zamanlı güncelleme:** Mouse ile sınır sürükleyince veya Sınır panelinde
+  −/+ kullanınca bölüm listesi, sınır paneli, ana dalga ve spektrogram çizgileri
+  birlikte güncellenir.
+- **Zaman ekseni büyütme:** “Büyüt” düğmesi dalga/spektrogram/konuşmacı
+  şeridine daha çok yer verir; transkript listesi o sırada kısalır. “Küçült” ile
+  geri döner, tercih hatırlanır.
+- Kayıt, deşifre, onay, ölçüm ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `specColor`: viridis LUT; `SPEC_DYNAMIC_RANGE_DB = 70`; `specFloorDb`.
+- `drawSpectrogramBase` + `drawSpectrogramOverlay`: ısı haritası önbelleklenir;
+  sınır/A–B/oynatma değişince yalnız kaplama yeniden çizilir.
+- `drawLoopBand`: ana dalga, stereo dalga ve spektrogramda A–B bandı.
+- `applyBoundaryDrag` / `nudgeBoundary` / `refreshSegWave` /
+  `syncPlaybackPosition`: `syncBoundaryPanel` + `redrawSpectrogramOverlay`.
+- `timeline-large` sınıfı + `akis.timelineLarge` tercihi.
+- Test: 4528 birim + 612 şema; akış 260/260; UI 0; CSS 0.
 
 ## v2.725 — Bölüm düzenleme sadeleşti: sınır ana eksende
 

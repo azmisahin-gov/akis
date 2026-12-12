@@ -1982,3 +1982,40 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 /* Tek sütun: metin editörü kalan genişliği alır. */
 #view-audio .sd-body-text { display: block; }
 #view-audio .sd-body-text .sd-right { width: 100%; }
+
+/* v2.726 — SPEKTROGRAM RENK ÖLÇEĞİ (viridis, göreli dB).
+   Renkler kalibre dBFS değildir; etiket bunu açıkça söyler. */
+#view-audio .spec-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+  margin: 0 4px;
+}
+#view-audio .spec-legend i {
+  display: inline-block;
+  width: 84px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, .18);
+  background: linear-gradient(90deg, #440154, #3b528b, #21918c, #5ec962, #fde725);
+}
+#view-audio .spec-legend [data-spec-db] {
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* v2.726 — ZAMAN EKSENİ BÜYÜT: dalga/spek/konuşmacı şeridine daha çok yer.
+   Transkript listesi o sırada kısalır; kullanıcı "Küçült" ile geri döner.
+   Tercih hatırlanır; veri/ölçüm/rapor değişmez. */
+#view-audio .audio-card.timeline-large .wave-stack { min-height: 180px; }
+#view-audio .audio-card.timeline-large .wave-stack .wave-canvas,
+#view-audio .audio-card.timeline-large .wave-stack .strip-spec-canvas { height: 156px; }
+#view-audio .audio-card.timeline-large .spk-timeline { height: 54px; }
+#view-audio .audio-card.timeline-large .live-strip { display: none; }
+@media (max-width: 900px) {
+  #view-audio .audio-card.timeline-large .wave-stack .wave-canvas,
+  #view-audio .audio-card.timeline-large .wave-stack .strip-spec-canvas { height: 120px; }
+  #view-audio .audio-card.timeline-large .spk-timeline { height: 44px; }
+}

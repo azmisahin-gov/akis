@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.725';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.725';
-import { openInUdfEditor } from './udf-editor.js?v=2.725';
-import { HELP_HTML } from './help-content.js?v=2.725';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.725';
-import { COMMANDS, commandById } from './commands.js?v=2.725';
-import { createStorage } from './storage/index.js?v=2.725';
-import { createPlatform } from './platform/index.js?v=2.725';
-import { iconSvg } from './icons.js?v=2.725';
+} from './schema.js?v=2.726';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.726';
+import { openInUdfEditor } from './udf-editor.js?v=2.726';
+import { HELP_HTML } from './help-content.js?v=2.726';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.726';
+import { COMMANDS, commandById } from './commands.js?v=2.726';
+import { createStorage } from './storage/index.js?v=2.726';
+import { createPlatform } from './platform/index.js?v=2.726';
+import { iconSvg } from './icons.js?v=2.726';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.725';
+const APP_VERSION = '2.726';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7220,6 +7220,17 @@ function bindVisualContextEvents() {
     }
   });
 }
+// Zaman ekseni yüksekliği tercihi (oturumlar arası hatırlanır). Kullanıcı
+// "Büyüt" ile dalga/spektrogram/konuşmacı şeridine daha çok yer ayırır;
+// transkript listesi o sırada kısalır. Veri/ölçüm/rapor değişmez.
+const TIMELINE_LARGE_KEY = 'akis.timelineLarge';
+function timelineLargePref() {
+  try {
+    return localStorage.getItem(TIMELINE_LARGE_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
 function materialCardHtml(m) {
   const segs = m.segments || [];
   // Deşifre tek ana yüzeydir: dinleme çubuğu (dalga + oynatıcı) üstte,
@@ -7252,7 +7263,7 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button><button type="button" class="tl-btn" data-timeline-size="1" aria-pressed="${timelineLargePref() ? 'true' : 'false'}" title="Zaman eksenini büyüt / normal boyuta dön. Transkript listesi o sırada kısalır.">${timelineLargePref() ? 'Küçült' : 'Büyüt'}</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
@@ -7295,7 +7306,7 @@ function materialCardHtml(m) {
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
-              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). Parlak renk = o frekansta ses var. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas.</p>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas.</p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -7624,7 +7635,7 @@ async function renderMaterialDetail() {
   const title = $('#audioDetailTitle');
   if (title) title.textContent = m.name;
   const card = document.createElement('div');
-  card.className = 'audio-card';
+  card.className = `audio-card${timelineLargePref() ? ' timeline-large' : ''}`;
   card.innerHTML = materialCardHtml(m);
   wrap.innerHTML = '';
   wrap.appendChild(card);
@@ -8155,6 +8166,7 @@ function drawWaveSplit(canvas, chPeaks, m, view) {
       ctx.stroke();
     }
   }
+  if (dur > 0) drawLoopBand(ctx, m, w, h, (t) => ((t - v.a) / span) * w);
   // v2.590 — L/R etiketleri bölüm gölgelerinden SONRA çizilir; görünür kalır.
   ctx.font = 'bold 11px Segoe UI';
   const tag = (text, y) => {
@@ -8495,6 +8507,7 @@ function drawWave(canvas, peaks, m, view) {
       ctx.stroke();
     }
   }
+  if (dur > 0) drawLoopBand(ctx, m, w, h, (t) => ((t - v.a) / span) * w);
   // v2.717/v2.723 — AKTİF BÖLÜMÜN SINIR TUTAMAÇLARI: ana dalgada fareyle
   // sürüklenir. Geniş tutamaç + imleç değişimi + “Başlangıç/Bitiş” etiketi,
   // hangi sınırın tutulduğunu açıkça gösterir.
@@ -8532,7 +8545,7 @@ function drawWave(canvas, peaks, m, view) {
   const ph = Number(m.__playheadSec);
   if (Number.isFinite(ph) && ph >= v.a && ph <= v.b) {
     const x = Math.round(((ph - v.a) / span) * w);
-    ctx.strokeStyle = specOn ? '#ffd479' : themeVar('--gold', '#b88645');
+    ctx.strokeStyle = specOn ? '#ffffff' : themeVar('--gold', '#b88645');
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, 0);
@@ -8668,36 +8681,58 @@ async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
     channel: opts.channel === 'left' || opts.channel === 'right' ? opts.channel : 'mix'
   };
 }
-// dB değerini renge çevirir (koyu lacivert -> mavi -> sarı -> beyaz).
+// Spektrogram renkleri: VIRIDIS (algısal olarak eşit adımlı, renk körlüğünde
+// okunur). Eski özel gradyan (lacivert→mavi→sarı→beyaz) standart değildi ve
+// aynı enerji farkı farklı parlaklık sıçramaları üretiyordu.
+// ÖNEMLİ: renkler KALİBRE dBFS DEĞİLDİR; kayda göre göreli dB'dir.
+const VIRIDIS_STOPS = [
+  [0.0, 68, 1, 84],
+  [0.125, 71, 44, 122],
+  [0.25, 59, 82, 139],
+  [0.375, 44, 113, 142],
+  [0.5, 33, 145, 140],
+  [0.625, 39, 173, 129],
+  [0.75, 94, 201, 98],
+  [0.875, 173, 220, 48],
+  [1.0, 253, 231, 37]
+];
 function specColor(t) {
-  const c = Math.max(0, Math.min(1, t));
-  if (c < 0.25) {
-    const k = c / 0.25;
-    return `rgb(${Math.round(10 + 20 * k)},${Math.round(20 + 40 * k)},${Math.round(60 + 80 * k)})`;
+  const c = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0));
+  for (let i = 1; i < VIRIDIS_STOPS.length; i++) {
+    const [p1, r1, g1, b1] = VIRIDIS_STOPS[i];
+    if (c <= p1) {
+      const [p0, r0, g0, b0] = VIRIDIS_STOPS[i - 1];
+      const k = (c - p0) / (p1 - p0 || 1);
+      return `rgb(${Math.round(r0 + (r1 - r0) * k)},${Math.round(g0 + (g1 - g0) * k)},${Math.round(b0 + (b1 - b0) * k)})`;
+    }
   }
-  if (c < 0.5) {
-    const k = (c - 0.25) / 0.25;
-    return `rgb(${Math.round(30 + 40 * k)},${Math.round(60 + 90 * k)},${Math.round(140 + 70 * k)})`;
-  }
-  if (c < 0.75) {
-    const k = (c - 0.5) / 0.25;
-    return `rgb(${Math.round(70 + 150 * k)},${Math.round(150 + 90 * k)},${Math.round(210 - 120 * k)})`;
-  }
-  const k = (c - 0.75) / 0.25;
-  return `rgb(${Math.round(220 + 35 * k)},${Math.round(240 - 30 * k)},${Math.round(90 + 165 * k)})`;
+  return 'rgb(253,231,37)';
 }
-// Spektrogramı canvas'a çizer. Frekans ekseni logaritmiktir (insan kulağı
-// logaritmik algılar); 0-8000 Hz aralığı gösterilir. Bölüm sınırları üstte.
-function drawSpectrogram(canvas, spec, m) {
-  if (!canvas || !spec) return;
-  const ctx = canvas.getContext('2d');
+const SPEC_COLOR_LUT = Array.from({ length: 256 }, (_, i) => specColor(i / 255));
+// Görüntüleme dinamik aralığı: en güçlü bileşenden 70 dB aşağısı. Renk
+// ölçeği böylece her kayıtta okunur kalır; yine de dBFS değildir.
+const SPEC_DYNAMIC_RANGE_DB = 70;
+function specFloorDb(spec) {
+  const maxDb = spec && Number.isFinite(spec.maxDb) ? spec.maxDb : 0;
+  return maxDb - SPEC_DYNAMIC_RANGE_DB;
+}
+function drawSpectrogramBase(canvas, spec) {
   const w = canvas.width,
     h = canvas.height;
+  let base = canvas.__specBase;
+  if (!base || base.width !== w || base.height !== h) {
+    base = document.createElement('canvas');
+    base.width = w;
+    base.height = h;
+    canvas.__specBase = base;
+  }
+  const ctx = base.getContext('2d');
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = '#0b1a2e';
   ctx.fillRect(0, 0, w, h);
-  const { cols, bins, data, minDb, maxDb } = spec;
-  const range = maxDb - minDb || 1;
+  const { cols, bins, data } = spec;
+  const floorDb = specFloorDb(spec);
+  const range = SPEC_DYNAMIC_RANGE_DB;
   const nyq = spec.sampleRate / 2;
   const fMax = Math.min(8000, nyq);
   // Log frekans eşlemesi: her piksel satırı bir frekansa karşılık gelir.
@@ -8708,32 +8743,71 @@ function drawSpectrogram(canvas, spec, m) {
     for (let x = 0; x < w; x++) {
       const col = Math.min(cols - 1, Math.floor((x / w) * cols));
       const db = data[col * bins + bin];
-      ctx.fillStyle = specColor((db - minDb) / range);
+      const t = Math.max(0, Math.min(1, (db - floorDb) / range));
+      ctx.fillStyle = SPEC_COLOR_LUT[Math.round(t * 255)];
       ctx.fillRect(x, y, 1, 1);
     }
   }
-  // Bölüm sınırları — spektrogramın kendi aralığına göre (v2.708).
+  return base;
+}
+// A–B dinleme aralığı: iki sınır çizgisi + saydam altın bant. Yalnız
+// OYNATMAYI sarar; bölüm sınırlarına dokunmaz, kayda yazılmaz.
+function drawLoopBand(ctx, m, w, h, xOf) {
+  const L = loopRange(m);
+  if (!L) return;
+  const xa = Math.max(0, Math.min(w, xOf(L.a)));
+  const xb = Math.max(0, Math.min(w, xOf(L.b)));
+  if (!(xb > xa)) return;
+  ctx.fillStyle = L.on ? 'rgba(255,214,121,.20)' : 'rgba(255,214,121,.10)';
+  ctx.fillRect(xa, 0, xb - xa, h);
+  ctx.strokeStyle = L.on ? 'rgba(255,214,121,.95)' : 'rgba(255,214,121,.55)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(xa, 0);
+  ctx.lineTo(xa, h);
+  ctx.moveTo(xb, 0);
+  ctx.lineTo(xb, h);
+  ctx.stroke();
+}
+function drawSpectrogramOverlay(canvas, spec, m) {
+  if (!canvas || !spec || !canvas.__specBase) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width,
+    h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(canvas.__specBase, 0, 0);
   const dur = spec.duration || Number(m.duration) || 0;
   const base = Number(spec.startSec) || 0;
+  const xOf = (t) => ((t - base) / Math.max(0.001, dur)) * w;
+  if (dur > 0) drawLoopBand(ctx, m, w, h, xOf);
+  // Bölüm sınırları: aktif bölüm MAVİ, diğerleri SARI. Böylece “sarı çizgi”
+  // komşu bölümün sınırı olduğu anlaşılır; aktif sınır mavidir.
   if (dur > 0) {
-    for (const sg of m.segments || []) {
+    const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+    (m.segments || []).forEach((sg, i) => {
       const st = secondsFromTimecode(sg.start);
       const en = secondsFromTimecode(sg.end);
-      if (!(en > st) || en <= base || st >= base + dur) continue;
-      const x0 = Math.max(0, Math.floor(((st - base) / dur) * w)),
-        x1 = Math.min(w, Math.ceil(((en - base) / dur) * w));
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
-      ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
-      ctx.strokeStyle = '#ffd479';
+      if (!(en > st) || en <= base || st >= base + dur) return;
+      const x0 = Math.max(0, Math.floor(xOf(st)));
+      const x1 = Math.min(w, Math.ceil(xOf(en)));
+      if (i === active) {
+        ctx.fillStyle = 'rgba(124,196,255,.10)';
+        ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+      }
+      ctx.strokeStyle = i === active ? '#7cc4ff' : '#ffd479';
+      ctx.lineWidth = i === active ? 2 : 1;
       ctx.beginPath();
       ctx.moveTo(x0, 0);
       ctx.lineTo(x0, h);
       ctx.moveTo(x1, 0);
       ctx.lineTo(x1, h);
       ctx.stroke();
-    }
+      ctx.lineWidth = 1;
+    });
   }
   // Frekans etiketleri (dalga gizliyken de okunur).
+  const nyq = spec.sampleRate / 2;
+  const fMax = Math.min(8000, nyq);
   ctx.font = 'bold 9px Segoe UI';
   for (const [txt, y] of [[fMax >= 8000 ? '8k' : fMax >= 4000 ? '4k' : '2k', 10], ['1k', h * 0.6], ['20', h - 4]]) {
     const tw = ctx.measureText(txt).width;
@@ -8742,17 +8816,38 @@ function drawSpectrogram(canvas, spec, m) {
     ctx.fillStyle = '#f4f8fc';
     ctx.fillText(txt, 5, y);
   }
-  // Oynatma imleci (dalga gizliyken spek üzerinde görünür).
+  // Oynatma imleci: bölüm sınırlarından ayrılsın diye BEYAZ.
   const ph = Number(m.__playheadSec);
   if (Number.isFinite(ph) && ph >= base && ph <= base + dur) {
-    const x = Math.round(((ph - base) / dur) * w);
-    ctx.strokeStyle = '#ffd479';
+    const x = Math.round(xOf(ph));
+    ctx.strokeStyle = '#ffffff';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, h);
     ctx.stroke();
   }
+  // Renk ölçeği etiketi: göreli dB aralığı (dBFS değildir).
+  const card = canvas.closest('.audio-card');
+  const dbEl = card && card.querySelector('[data-spec-db]');
+  if (dbEl) {
+    const floorDb = specFloorDb(spec);
+    const topDb = Number.isFinite(spec.maxDb) ? spec.maxDb : 0;
+    dbEl.textContent = `${Math.round(floorDb)}…${Math.round(topDb)} dB (göreli)`;
+  }
+}
+function drawSpectrogram(canvas, spec, m) {
+  if (!canvas || !spec) return;
+  drawSpectrogramBase(canvas, spec);
+  drawSpectrogramOverlay(canvas, spec, m);
+}
+// Sınır/oynatma/A–B değişince yalnız kaplama yeniden çizilir; ısı haritası
+// önbellekten gelir. Böylece sürükleme sırasında spektrogram akıcı kalır.
+function redrawSpectrogramOverlay(m) {
+  if (!m || !m.__specData) return;
+  const canvas = stripSpecCanvas(m);
+  if (!canvas || canvas.hidden || !canvas.__specBase) return;
+  drawSpectrogramOverlay(canvas, m.__specData, m);
 }
 // v2.700 — TEK ZAMAN EKSENİ: Dalga, Spek ve Konuşmacı aynı eksende katman.
 // Dalga ve konuşmacı varsayılan açık; spektrogram talep üzerine hesaplanır.
@@ -9379,6 +9474,8 @@ function attachWave(card, m, url) {
       if (b) b.textContent = shortClock(s.end);
     }
     paint();
+    syncBoundaryPanel(m);
+    redrawSpectrogramOverlay(m);
   };
   if (strip) {
     strip.addEventListener('pointerdown', (e) => {
@@ -14071,6 +14168,9 @@ function refreshSegWave(m, idx) {
   m.__segWaveRebind?.();
   m.__segWaveRedraw?.();
   paintLoopIndicators(m);
+  // A–B değişikliği ana dalgada ve spektrogramda da görünmeli.
+  if (m.__paintWave) m.__paintWave();
+  redrawSpectrogramOverlay(m);
 }
 // Toplu onay düğmesi. Yalnız "hızlı onaya uygun" bölümleri onaylar; uygun
 // olmayanlara DOKUNMAZ. Onay yetkisi kuralı korunur: ikinci göz bu düğmeyi
@@ -14371,6 +14471,8 @@ function setActiveSegment(m, index, { scroll = true } = {}) {
     if (scroll) scrollListToItem(root.querySelector('.seg-list'), root.querySelector(`.seg-item[data-seg-item="${m.activeSeg}"]`));
   }
   renderReviewSegmentPanel(m);
+  if (m.__paintWave) m.__paintWave();
+  redrawSpectrogramOverlay(m);
 }
 function navSegment(m, dir) {
   const segs = m.segments || [];
@@ -15554,6 +15656,7 @@ function nudgeBoundary(m, index, field, deltaSec) {
   updateSegListItem(m, index);
   if (m.__paintWave) m.__paintWave();
   syncBoundaryPanel(m);
+  redrawSpectrogramOverlay(m);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
 // v2.717 — ÜST ÜSTE KONUŞMA: aynı zaman aralığında ikinci bir bölüm çoğaltılır.
@@ -16801,6 +16904,7 @@ function syncPlaybackPosition(m, t) {
     followKaraoke(m, idx, t);
   }
   if (m.__paintWave) m.__paintWave();
+  redrawSpectrogramOverlay(m);
   const pt = document.querySelector(`#ptime-${CSS.escape(m.id)}`);
   const dur = Number(m.duration) || 0;
   if (pt && dur > 0) pt.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
@@ -35433,6 +35537,22 @@ document.addEventListener('click', (e) => {
       const player = card && card.querySelector('audio');
       if (mm && player) toggleLoop(mm, player, activeSegIndex(mm));
       b.blur();
+    } else if (b.dataset.timelineSize !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (card && mm) {
+        const on = !card.classList.contains('timeline-large');
+        card.classList.toggle('timeline-large', on);
+        try {
+          localStorage.setItem(TIMELINE_LARGE_KEY, on ? '1' : '0');
+        } catch (e) {}
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        b.textContent = on ? 'Küçült' : 'Büyüt';
+        if (mm.__stripSpecOn) toggleSpectrogram(mm, true, card).catch(() => {});
+        if (mm.__paintWave) mm.__paintWave();
+        showToast(on ? 'Zaman ekseni büyütüldü.' : 'Zaman ekseni normal boyuta döndü.');
+      }
+      b.blur();
     } else if (b.dataset.openBoundary !== undefined) {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) openActiveBoundary(mm);
@@ -38922,6 +39042,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.726': {
+    title: 'Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme',
+    body:
+      'Spektrogram renkleri standart, algısal olarak eşit adımlı viridis ölçeğine geçti; renk ölçeği ve göreli dB aralığı görünür. Renkler dBFS değildir, kayda göre görelidir. Aktif bölüm sınırı spektrogramda mavi, diğer bölüm sınırları sarı, oynatma imleci beyazdır. A–B aralığı ana dalgada ve spektrogramda saydam altın bant olarak görünür. Sınır paneli mouse ile sürüklenen sınırla ve spektrogram çizgileriyle eş zamanlı güncellenir. “Büyüt” düğmesi zaman eksenini büyütür; transkript listesi o sırada kısalır ve tercih hatırlanır. Kayıt, deşifre, onay, ölçüm ve rapor değişmez.'
+  },
   '2.725': {
     title: 'Bölüm düzenleme sadeleşti: sınır ana eksende',
     body:
