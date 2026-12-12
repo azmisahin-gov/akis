@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.727** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4532 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **261/261**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.726` (v2.727 adayı yerel) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.726** (doğrulandı: 2026-12-12); v2.727 henüz yayınlanmadı |
-| Açık konu | **v2.727 adayı:** zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez; tüm katmanlar aynı çizim genişliğinde. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.727` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.727** (doğrulandı: 2026-12-12) |
+| Açık konu | **v2.727 yayınlandı:** zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez; tüm katmanlar aynı çizim genişliğinde. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
