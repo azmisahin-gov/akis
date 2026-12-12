@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.724';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.724';
-import { openInUdfEditor } from './udf-editor.js?v=2.724';
-import { HELP_HTML } from './help-content.js?v=2.724';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.724';
-import { COMMANDS, commandById } from './commands.js?v=2.724';
-import { createStorage } from './storage/index.js?v=2.724';
-import { createPlatform } from './platform/index.js?v=2.724';
-import { iconSvg } from './icons.js?v=2.724';
+} from './schema.js?v=2.725';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.725';
+import { openInUdfEditor } from './udf-editor.js?v=2.725';
+import { HELP_HTML } from './help-content.js?v=2.725';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.725';
+import { COMMANDS, commandById } from './commands.js?v=2.725';
+import { createStorage } from './storage/index.js?v=2.725';
+import { createPlatform } from './platform/index.js?v=2.725';
+import { iconSvg } from './icons.js?v=2.725';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.724';
+const APP_VERSION = '2.725';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7252,10 +7252,38 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" title="Aktif bölümün sınırlarını dalga üzerinde hassas düzenle">Sınır</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
+          </div>
+          <!-- v2.725 — TEK SINIR PANELİ: hassas sınır ve A–B döngüsü ana
+               zaman ekseninde. Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli
+               kaldırıldı; dalga/spektrogram katmanları yukarıda zaten var. -->
+          <div class="tl-boundary" id="boundary-${esc(m.id)}" data-boundary-panel="${esc(m.id)}" role="group" aria-label="Bölüm sınırı ve A–B dinleme döngüsü" hidden>
+            <span class="tl-boundary-title">Bölüm sınırı</span>
+            <span class="tl-boundary-times" data-boundary-times>—</span>
+            <label class="tl-boundary-step" title="Bir tıklamada kaydırılacak süre">Adım
+              <select data-nudge-step aria-label="Hassas ayar adımı">
+                <option value="0.1">0,1 sn</option>
+                <option value="0.05">0,05 sn</option>
+                <option value="0.01" selected>0,01 sn</option>
+              </select>
+            </label>
+            <span class="tl-boundary-set"><b>Başlangıç</b>
+              <button type="button" class="nudge-btn" data-nudge="start|-" title="Başlangıcı bir adım geri al">−</button>
+              <button type="button" class="nudge-btn" data-nudge="start|+" title="Başlangıcı bir adım ileri al">+</button>
+            </span>
+            <span class="tl-boundary-set"><b>Bitiş</b>
+              <button type="button" class="nudge-btn" data-nudge="end|-" title="Bitişi bir adım geri al">−</button>
+              <button type="button" class="nudge-btn" data-nudge="end|+" title="Bitişi bir adım ileri al">+</button>
+            </span>
+            <span class="tl-boundary-loop" role="group" aria-label="A–B dinleme döngüsü">
+              <button type="button" class="tl-btn" data-loop-a title="A noktasını oynatıcının olduğu ana ayarla (A)">A</button>
+              <button type="button" class="tl-btn" data-loop-b title="B noktasını oynatıcının olduğu ana ayarla (B)">B</button>
+              <button type="button" class="tl-btn" data-loop-toggle title="A–B aralığını tekrar tekrar dinle (K)" aria-label="A–B döngüsü">🔁</button>
+              <span class="tl-loop-span" data-loop-span></span>
+            </span>
           </div>
           <div class="wave-stack">
             <div class="timeline-main">
@@ -7675,8 +7703,6 @@ async function renderMaterialDetail() {
   attachWave(card, m, url);
   bindVideoMonitors(card);
   renderSegments(m, card);
-  // Kart DOM'a eklendikten SONRA uygula: ölçü doğru, spektrogram görünür olsun.
-  setAnalysisMode(m, analysisMode, { computeSpec: false });
   ensureSpeakers(m);
   renderSpeakersPanel(m);
   renderSpeakerSegmentTable(m);
@@ -13115,11 +13141,10 @@ function activeObsChipsHtml(i, s) {
     )
     .join('');
 }
-// v2.698 — Metin kutusunun üst şeridi TEK KAYNAK. Zaman özeti ve
-// "Zaman / dalga" düğmesi burada; dalga/spektrogram paneli varsayılan kapalı.
+// Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
   return `<span class="sd-editor-label">Deşifre metni</span>
-    <span class="sd-editor-tools"><button type="button" class="sd-mini" data-tech-toggle="1" title="Dalga, spektrogram ve hassas sınırı aç/kapat">Zaman / dalga</button>${asrPopoverHtml(m, s, i)}</span>`;
+    <span class="sd-editor-tools">${asrPopoverHtml(m, s, i)}</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -13157,20 +13182,13 @@ function segDetailHtml(m) {
   // açılır panel. Panel TÜM bayrakları gösterir (v2.314); kopya mantık yok.
   const activeObsCount = OBS_KEYS.filter((k) => s.obs && s.obs[k]).length;
 
-  // YERLEŞİM (v2.62): beş bölge, hiçbiri diğerinin üstüne binmez.
-  //   1. Başlık        — bölüm no + gezinme + dinle
-  //   2. Öneri bandı   — varsa (ikinci göz)
-  //   3. Dalga + zaman — sürüklenebilir sınırlar; elle yazmak zorunda değilsin
-  //   4. Metin         — en çok yer buraya
-  //   5. Onay + araçlar
-  // YERLEŞİM (v2.63): İKİ SÜTUN. Sol = teknik (dalga/zaman/konuşmacı),
-  // sağ = METİN (asıl iş, tam yükseklik). Alt = onay + araçlar (tam genişlik).
-  // Sabit yükseklik YOK; panel ihtiyacı kadar yer alır (eski clamp taşmaya
-  // yol açıyordu: içerik 642px, kap 416-562px).
-  // TEK PANEL, İKİ BÖLGE (v2.154). SABİT başlıkta yalnız GÜNLÜK İŞ vardır:
-  // gezinme, dinleme, onay ve teknik bölüm anahtarı. Teknik alan (dalga, zaman,
-  // konuşmacı, gözlem) istenince açılır; metin alanı kalan yüksekliği alır.
-  // Böylece hiçbir birincil eylem kaydırmadan erişilemez olmaz.
+  // YERLEŞİM (v2.725): bölüm düzenleme TEK SÜTUN. Zaman girişleri, bölüm
+  // dalgası/spektrogramı ve hassas sınır buradan kaldırıldı; ana zaman ekseni
+  // ve “Sınır” paneli tek kaynaktır. Burada yalnız günlük iş kalır:
+  //   1. Başlık — bölüm no + gezinme + dinle
+  //   2. Durum/öneri — varsa
+  //   3. Metin — en çok yer buraya
+  //   4. Onay + araçlar
   return `
   <div class="sd-head">
     <span class="sd-idx">${segHeadParts(i, segs.length).label}</span><span class="sd-of">${segHeadParts(i, segs.length).of}</span>
@@ -13197,70 +13215,7 @@ function segDetailHtml(m) {
 
   ${proposalBandHtml(s, i)}
 
-  <!-- v2.701 — KOMPAKT ZAMAN: teknik panel kapalıyken de görünür. Tek kaynak;
-       dalga üstündeki ikinci şerit kaldırıldı. Hassas sınır "Zaman / dalga"
-       altında kalır (Gelişmiş). -->
-  <div class="sd-times sd-times-compact" role="group" aria-label="Bölüm zamanları">
-    <label class="sd-time"><span>Başlangıç</span><input class="time-input" data-seg="${i}" data-key="start" aria-label="Başlangıç zamanı" title="Başlangıç zamanı (SS:DD:ss.mmm)" value="${esc(s.start || '')}"></label>
-    <label class="sd-time sd-time-dur"><span>Süre</span><output class="sd-dur">${esc(fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))))}</output></label>
-    <label class="sd-time"><span>Bitiş</span><input class="time-input" data-seg="${i}" data-key="end" aria-label="Bitiş zamanı" title="Bitiş zamanı (SS:DD:ss.mmm)" value="${esc(s.end || '')}"></label>
-  </div>
-
-  <div class="sd-body">
-    <div class="sd-left sd-tech">
-      <!-- v2.282 — SADE DALGA ÇUBUĞU: ipucu artık TITLE'da; imleç zamanı,
-           zoom göstergesi ve "Sığdır" tuvalin ÜST kaplamasında. Araç satırında
-           yalnız günlük işler kalır (A · B · döngü · böl · görünüm). -->
-      <div class="sd-wave" title="Tıkla: konuma git · Sınır: sürükle · Alt+tıkla: sınır · Shift+sürükle: kaydır · Tekerlek: zoom">
-        <div class="sd-wave-bar">
-          <div class="sd-wave-tools">
-            <button class="seg-tool" data-loop-a title="Döngü başlangıcını (A) oynatıcının olduğu ana ayarla (kısayol: A)">A</button>
-            <button class="seg-tool" data-loop-b title="Döngü bitişini (B) oynatıcının olduğu ana ayarla (kısayol: B)">B</button>
-            <button class="seg-tool" data-loop-toggle title="A–B aralığını tekrar tekrar dinle (sınırları değiştirmez, kısayol: K)" aria-label="A–B döngüsü">🔁</button>
-            <span class="sd-loop-span" data-loop-span></span>
-            <button class="seg-tool" data-sd-split title="AKTİF bölümü, imlecin olduğu yerden ikiye ayırır. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır. Ctrl+Z ile geri alınabilir.">Böl</button>
-            <span class="sd-view-modes" role="group" aria-label="Analiz görünümü">
-              <button class="seg-tool" data-analysis-mode="wave" title="Yalnız dalga: zaman, ritim, kırpılma ve sınır düzenleme">Dalga</button>
-              <button class="seg-tool" data-analysis-mode="spec" data-seg-spec="${esc(m.id)}" title="Yalnız spektrogram: frekans içeriği (p/t/k, sürtünmeli sesler, gürültü)">Spek</button>
-              <button class="seg-tool" data-analysis-mode="both" title="Dalga + spektrogram: aynı zaman ekseninde, katmanlı (profesyonel araçların standardı)">İkisi</button>
-            </span>
-          </div>
-        </div>
-        <!-- TEK GÖRÜNÜM ALANI (v2.121): dalga ve spektrogram AYNI kutuda geçişir.
-             Böylece düğme dalga araç çubuğunda kalır ve sağ panel uzamaz. -->
-        <div class="sd-canvas-wrap mode-both" id="sdwrap-${esc(m.id)}">
-          <div class="sd-canvas-top">
-            <span class="sd-cursor-time" data-sd-cursor>—</span>
-            <span class="sd-canvas-top-tools">
-              <span class="sd-zoom" data-sd-zoom-span>±0,5 sn</span>
-              <button class="seg-tool" data-sd-zoom="fit" title="Bölüme sığdır">Sığdır</button>
-            </span>
-          </div>
-          <canvas class="sd-wave-canvas" id="sdwave-${esc(m.id)}" width="900" height="48" aria-label="Bölüm dalga formu — başlangıç ve bitiş sınırlarını sürükleyin"></canvas>
-          <canvas class="sd-spec-canvas" id="sdspec-${esc(m.id)}" width="900" height="112" aria-label="Bölüm spektrogramı — tıkla: konuma git, sürükle: A–B seç, Alt+tıkla: sınırı taşı" hidden></canvas>
-          <canvas class="sd-spec-overlay" id="sdspecov-${esc(m.id)}" aria-hidden="true" hidden></canvas>
-          <span class="sd-spec-readout" id="sdspecread-${esc(m.id)}" hidden></span>
-        </div>
-      </div>
-      <div class="sd-nudge-row" role="group" aria-label="Hassas sınır ayarı">
-        <span class="sd-nudge-title">Hassas sınır</span>
-        <label class="sd-nudge-step" title="Bir tıklamada kaydırılacak süre">Adım
-          <select data-nudge-step aria-label="Hassas ayar adımı">
-            <option value="0.1">0,1 sn</option>
-            <option value="0.05">0,05 sn</option>
-            <option value="0.01" selected>0,01 sn</option>
-          </select>
-        </label>
-        <span class="sd-nudge-set"><b>Başlangıç</b>
-          <button type="button" class="nudge-btn" data-nudge="${i}|start|-" title="Başlangıcı bir adım geri al">−</button>
-          <button type="button" class="nudge-btn" data-nudge="${i}|start|+" title="Başlangıcı bir adım ileri al">+</button>
-        </span>
-        <span class="sd-nudge-set"><b>Bitiş</b>
-          <button type="button" class="nudge-btn" data-nudge="${i}|end|-" title="Bitişi bir adım geri al">−</button>
-          <button type="button" class="nudge-btn" data-nudge="${i}|end|+" title="Bitişi bir adım ileri al">+</button>
-        </span>
-      </div>
-    </div>
+  <div class="sd-body sd-body-text">
     <div class="sd-right">
       <div class="sd-text">
         <!-- METİN KUTUSU — TEK KUTU, DÖRT KÖŞE (v2.188).
@@ -14101,8 +14056,8 @@ function attachSegWave(m, index) {
 // izlenimi. Artık gösterge ayrı ve doğrudan DOM'dan tazelenir.
 function paintLoopIndicators(m) {
   if (!m) return;
-  const id = CSS.escape(m.id);
-  const root = document.getElementById(`seg-detail-${id}`) || document;
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const root = card || document;
   const spans = root.querySelectorAll('[data-loop-span]');
   const label = loopLabel(m);
   const isOn = !!(loopRange(m) || {}).on;
@@ -14223,18 +14178,10 @@ function renderSegDetail(m) {
   if (host) host.scrollTop = keepHostScroll;
   syncTextEditor(root.querySelector('.sd-text textarea'));
   bindTextClickSeek(m, root.querySelector('.sd-text textarea'));
-  // Sağ panel çizildikten sonra yakınlaştırılmış dalga formunu bağla. Panel
-  // yalnızca bölüm değişince çizildiği için bu maliyet düşüktür.
   const idx = activeSegIndex(m);
   ensureFollowStrip(m, idx);
-  // TEKNİK BÖLÜM KAPALIYKEN çizim bağlanmaz (v2.154): gizli tuvalin genişliği
-  // 0'dır; burada çizmek ölçeği bozar ve spektrogram hesabı boşa gider.
   refreshAudioState(m);
-  // v2.698 — Teknik panel varsayılan KAPALI; yalnız açıkken dalga/spek çiz.
-  if (root.classList.contains('tech-open')) {
-    attachSegWave(m, idx);
-    setAnalysisMode(m, analysisMode);
-  }
+  syncBoundaryPanel(m);
   refreshNarrowBar(m, root.closest('.audio-card'));
   // Yeniden çizim menüyü DOM'dan silip yerine KAPALI bir kopya koyar; backdrop
   // görünür kalırsa sonraki tıklamayı yutuyordu (v2.322'de ölçüldü: etiket
@@ -15604,10 +15551,9 @@ function nudgeBoundary(m, index, field, deltaSec) {
   invalidateSpeakerPitchForSegment(m, s);
   persist();
   syncSegStopTarget(m, index);
-  // Girdi alanını yerinde güncelle; tam panel yeniden çizilmez.
-  const inp = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-seg="${index}"][data-key="${field}"]`);
-  if (inp) inp.value = s[field];
   updateSegListItem(m, index);
+  if (m.__paintWave) m.__paintWave();
+  syncBoundaryPanel(m);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
 // v2.717 — ÜST ÜSTE KONUŞMA: aynı zaman aralığında ikinci bir bölüm çoğaltılır.
@@ -16903,17 +16849,13 @@ function syncSegDetailInPlace(m, idx) {
   const setTxt = (sel, val) => { const el = q(sel); if (el && el.textContent !== val) el.textContent = val; };
   // Seçiciler segDetailHtml() ile AYNI olmalı. v2.77 ve öncesinde burada
   // .seg-detail-head / .seg-times / .seg-meta-row / .seg-text-wrap yazıyordu;
-  // panel v2.62'de .sd-head / .sd-times / .sd-meta / .sd-text olarak
+  // panel v2.725'te .sd-head / .sd-meta / .sd-text olarak
   // yeniden yazıldığı için hiçbir alan eşleşmiyordu. Sonuç: takip modunda
   // bölüm listesi ilerliyor, sağ panel eski bölümde kalıyordu — kullanıcının
   // "takip etmiyor" gözlemi buydu.
   const head = segHeadParts(idx, segs.length);
   setTxt('.sd-head .sd-idx', head.label);
   setTxt('.sd-head .sd-of', head.of);
-  const times = detail.querySelectorAll('.sd-times .sd-time input');
-  if (times[0] && times[0].value !== (s.start || '')) times[0].value = s.start || '';
-  if (times[1] && times[1].value !== (s.end || '')) times[1].value = s.end || '';
-  setTxt('.sd-times .sd-dur', fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start))));
   const meta = detail.querySelectorAll('.sd-meta .sd-field');
   const spkSel = meta[0]?.querySelector('select');
   if (spkSel) {
@@ -16927,11 +16869,6 @@ function syncSegDetailInPlace(m, idx) {
       spkSel.value = want;
     }
   }
-  // Bölüm değişince GÖRÜNÜM DALGAYA DÖNER (v2.121): eski bölümün spektrogramı
-  // kalırsa yanlış izlenim olur. Dalga tekrar görünür, spektrogram gizlenir.
-  // Bölüm değişince analiz görünümü KORUNUR; spektrogram yeni bölüm için
-  // yeniden hesaplanır (v2.128). Dalga ve spek aynı kutuda kalır.
-  setAnalysisMode(m, analysisMode);
   setVal('.sd-text textarea', s.text || '');
   syncTextEditor(q('.sd-text textarea'));
   clearHighlightLayer(q('.sd-ta-wrap'));
@@ -16978,9 +16915,8 @@ function syncSegDetailInPlace(m, idx) {
     const key = el.dataset.obs.split('|')[1];
     el.classList.toggle('on', !!(s.obs && s.obs[key]));
   });
-  // Zoom dalgası yeni bölüme bağlanmalı.
-  attachZoomWave(m, idx);
   refreshAudioState(m);
+  syncBoundaryPanel(m);
   refreshNarrowBar(m, detail.closest('.audio-card'));
   // Başlıktaki "Dinle" düğmesi ve dalga, yeni bölüme göre tazelenir.
   const playBtn = detail.querySelector('[data-play-active]');
@@ -16997,8 +16933,8 @@ function syncSegDetailInPlace(m, idx) {
     const key = el.dataset.obs.split('|')[1];
     el.classList.toggle('on', !!obs[key]);
   });
-  // Dalga yeniden çizilir: bölüm değişince görünüm penceresi de değişir.
-  if (typeof refreshSegWave === 'function') refreshSegWave(m, idx);
+  // Ana zaman ekseni aktif bölümü ve sınırları yeniden çizer.
+  if (m.__paintWave) m.__paintWave();
 }
 function followHighlight(m, idx) {
   const root = $(`#segments-${CSS.escape(m.id)}`);
@@ -17414,26 +17350,51 @@ function splitAtPlayhead(m) {
   if (m.activeSeg !== idx) setActiveSegment(m, idx);
   splitSegmentAt(m, idx, t);
 }
-// Aktif bölümün "Zaman / dalga" sınır düzenleyicisini açar ve görünür alana getirir.
+// Aktif bölümün sınır panelini ana zaman ekseninde açar/kapatır. Bölüm
+// düzenlemedeki ayrı “Zaman / dalga” paneli kaldırıldı; dalga/spektrogram
+// katmanları ve sınır tutamaçları ana eksende zaten var.
+function boundaryPanelEl(m) {
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  return card && card.querySelector(`[data-boundary-panel="${CSS.escape(m.id)}"]`);
+}
+function syncBoundaryPanel(m) {
+  const panel = boundaryPanelEl(m);
+  if (!panel || panel.hidden) return;
+  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const s = (m.segments || [])[idx];
+  const host = panel.querySelector('[data-boundary-times]');
+  if (host) {
+    host.textContent = s
+      ? `Başlangıç ${timecode(secondsFromTimecode(s.start))} · Bitiş ${timecode(secondsFromTimecode(s.end))} · Süre ${fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start)))}`
+      : '—';
+  }
+  paintLoopIndicators(m);
+}
 function openActiveBoundary(m) {
-  const host = $('#segmentPanelBody');
-  if (!host) return;
-  const detail = host.querySelector('.seg-detail');
-  if (!detail) {
-    showToast('Önce bir bölüm seçin.');
+  const panel = boundaryPanelEl(m);
+  if (!panel) {
+    showToast('Önce bir kayıt ve bölüm seçin.');
     return;
   }
-  const toggle = host.querySelector('[data-tech-toggle]');
-  if (toggle && !detail.classList.contains('tech-open')) toggle.click();
-  requestAnimationFrame(() => {
-    const wave = host.querySelector('.sd-wave') || host.querySelector('.sd-tech');
-    if (!wave) return;
-    const hr = host.getBoundingClientRect();
-    const wr = wave.getBoundingClientRect();
-    host.scrollTop += wr.top - hr.top - 8;
-    wave.classList.add('is-focus-flash');
-    setTimeout(() => wave.classList.remove('is-focus-flash'), 1400);
-  });
+  const open = panel.hidden;
+  panel.hidden = !open;
+  const btn = panel.closest('.audio-card')?.querySelector('[data-open-boundary]');
+  if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) return;
+  syncBoundaryPanel(m);
+  // Panel ana eksenin hemen altında; sayfa/üst kap kaydırması mutlak hesapla.
+  const main = document.querySelector('.main-area');
+  if (main) {
+    const pr = panel.getBoundingClientRect();
+    const mr = main.getBoundingClientRect();
+    if (pr.top < mr.top || pr.bottom > mr.bottom) {
+      const next = main.scrollTop + (pr.top - mr.top) - 12;
+      main.scrollTop = Math.max(0, Math.min(main.scrollHeight - main.clientHeight, next));
+    }
+  }
+  const first = panel.querySelector('[data-nudge]');
+  if (first) first.focus({ preventScroll: true });
+  showToast('Bölüm sınırı: adımı seçip Başlangıç/Bitişi kaydırın; A–B döngüsü de burada.');
 }
 // Belirli bir ANDAN böler. Dalga tıklaması ve oynatıcı konumu buradan geçer;
 // böylece iki yol aynı davranır.
@@ -34853,23 +34814,6 @@ document.addEventListener('click', (e) => {
       return;
     }
     if (!b) return;
-    // v2.698 — Teknik panel (dalga/spektrogram/hassas sınır) aç/kapat.
-    if (b.dataset.techToggle !== undefined) {
-      const detail = b.closest('.seg-detail');
-      if (detail) {
-        detail.classList.toggle('tech-open');
-        if (detail.classList.contains('tech-open')) {
-          const card = b.closest('.audio-card') || audioCardEl();
-          const id = materialIdFromEl(b);
-          const mm = c?.materials.find((x) => x.id === id);
-          if (mm) {
-            attachSegWave(mm, activeSegIndex(mm));
-            setAnalysisMode(mm, analysisMode);
-          }
-        }
-      }
-      return;
-    }
     if (b.dataset.transcribe) {
       await transcribe(b.dataset.transcribe);
     } else if (b.dataset.cancel) {
@@ -35460,6 +35404,35 @@ document.addEventListener('click', (e) => {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) splitAtPlayhead(mm);
       b.blur();
+    } else if (b.dataset.loopA !== undefined || b.dataset.loopB !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      const player = card && card.querySelector('audio');
+      if (mm && player) {
+        const t = Number.isFinite(player.currentTime) ? player.currentTime : null;
+        if (t == null) {
+          showToast('A için önce kaydı oynatın veya dalgada bir noktaya tıklayın.');
+        } else {
+          const which = b.dataset.loopA !== undefined ? 'a' : 'b';
+          setLoopPoint(mm, which, t);
+          paintLoopIndicators(mm);
+          const L = loopRange(mm);
+          showToast(
+            which === 'a'
+              ? `A: ${timecode(t)} — B'yi belirlemek için B'ye basın.`
+              : L
+                ? `B: ${timecode(t)} — A–B hazır (${loopLabel(mm)}). K ile döngüyü açın.`
+                : 'B, A–B dinleme döngüsünün bitişidir; A’dan sonra olmalı.'
+          );
+        }
+      }
+      b.blur();
+    } else if (b.dataset.loopToggle !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      const player = card && card.querySelector('audio');
+      if (mm && player) toggleLoop(mm, player, activeSegIndex(mm));
+      b.blur();
     } else if (b.dataset.openBoundary !== undefined) {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) openActiveBoundary(mm);
@@ -35620,10 +35593,14 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        const [ix, field, dir] = b.dataset.nudge.split('|');
-        const step = Number(b.closest('.sd-nudge-row')?.querySelector('[data-nudge-step]')?.value) || 0.1;
+        const parts = b.dataset.nudge.split('|');
+        const legacy = parts.length === 3;
+        const ix = legacy ? Number(parts[0]) : activeSegIndex(m);
+        const field = legacy ? parts[1] : parts[0];
+        const dir = legacy ? parts[2] : parts[1];
+        const step = Number(b.closest('[data-boundary-panel]')?.querySelector('[data-nudge-step]')?.value) || 0.1;
         const delta = dir === '-' ? -step : dir === '+' ? step : Number(dir);
-        if (Number.isFinite(delta)) nudgeBoundary(m, Number(ix), field, delta);
+        if (Number.isFinite(delta)) nudgeBoundary(m, ix, field, delta);
       }
     } else if (b.dataset.deleteSeg !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
@@ -38945,6 +38922,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.725': {
+    title: 'Bölüm düzenleme sadeleşti: sınır ana eksende',
+    body:
+      'Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; bu bilgiler bölüm listesinde ve ana zaman ekseninde zaten görünüyor. Hassas sınır ve A–B döngüsü artık ana eksendeki “Sınır” düğmesine basınca açılan tek panelde. Dalga, spektrogram, zoom, bölme ve sınır tutamaçları ana eksende kalır. Metin alanı daha geniş; ekran daha sade. Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez.'
+  },
   '2.724': {
     title: 'Yavaş dinleme + iki konuşmacı arasında dönme',
     body:

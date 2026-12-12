@@ -1,6 +1,7 @@
-# Deşifre Ekranı Devir Notu — v2.714 sonrası
+# Deşifre Ekranı Devir Notu — v2.725 sonrası
 
-> **Durum:** Sürüm **v2.714** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **Durum:** Sürüm **v2.725** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **v2.725:** Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; hassas sınır ve A–B döngüsü ana eksendeki “Sınır” panelinde. Dalga/spektrogram/zoom/bölme ana eksende.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -26,12 +27,12 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.723** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.723** (doğrulandı: 2026-12-11) |
+| Sürüm | **v2.725** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.724** (doğrulandı: 2026-12-12); v2.725 yayın bekliyor |
 | Commit | `1e50c7c` (v2.723, `main` ve `v2/2.723`) |
 | Güvenlik kopyası | `v2/2.723` = `main`; `v2/2.722` … `v2/2.715` |
-| Test | `bash tools/test.sh` → **4482 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **246/246** |
+| Test | `bash tools/test.sh` → **4514 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **254/254** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 

@@ -838,8 +838,9 @@ console.log('\n[11b] Hassas durdurma (v2.615)');
   eq('rAF denetimi konumu sınıra çeker', p2.currentTime, 0.05);
 
   const appSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('hassas sınır satırı var', /class="sd-nudge-row"/.test(appSrc), true);
+  eq('hassas sınır paneli ana eksende', /data-boundary-panel=/.test(appSrc), true);
   eq('hassas adım seçici var', /data-nudge-step/.test(appSrc), true);
+  eq('bölüm içi ayrı sınır satırı kaldırıldı', !/class="sd-nudge-row"/.test(appSrc), true);
   eq('durdurma hedefi rAF ile kurulur', /armSegStop\(player\)/.test(appSrc), true);
   eq('sınır değişince durma hedefi tazelenir', /syncSegStopTarget\(m, index\)/.test(appSrc), true);
 }
@@ -12240,7 +12241,8 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('boşlukta kelime yok', T.karaokeWordAtChar('Merhaba dünya', segs, 7), null);
   eq('geçersiz konum null', T.karaokeWordAtChar('Merhaba', segs, NaN), null);
   const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('teknik panel düğmesi var', /data-tech-toggle/.test(jsSrc), true);
+  eq('bölüm içi teknik panel kaldırıldı', !/data-tech-toggle/.test(jsSrc), true);
+  eq('ana eksende sınır paneli var', /data-boundary-panel=/.test(jsSrc), true);
   eq('aktif bölüm detayı sağ panelde', /function renderReviewSegmentPanel/.test(jsSrc) && /segmentPanelBody/.test(jsSrc), true);
   eq('kalıcı sağ detay kaldırıldı', /seg-workspace[\s\S]{0,160}seg-list[\s\S]{0,80}<\/div>\s*<\/div>/.test(jsSrc), true);
 }
@@ -12297,25 +12299,24 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('katman çubuğu sarar', /\.time-layers\s*\{[^}]*flex-wrap:\s*wrap/.test(css), true);
   eq('şerit spek tuvali dalga ile aynı yükseklik', /\.strip-spec-canvas\s*\{[^}]*height:\s*72px/.test(css), true);
 }
-// [283] v2.701 — AKTİF SATIR KOMPAKT ZAMAN + `auto-follow` AYRIMI.
+// [283] v2.725 — BÖLÜM ZAMAN GİRİŞLERİ KALDIRILDI; SINIR ANA EKSENDE.
 {
-  console.log('\n[283] Kompakt zaman alanları ve follow sınıfı (v2.701)');
+  console.log('\n[283] Sınır paneli ve follow sınıfı (v2.725)');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
-  eq('kompakt zaman satırı', /class="sd-times sd-times-compact"/.test(js), true);
+  const rl = fs.readFileSync(path.join(ROOT, 'assets/review-layer.css'), 'utf8');
+  eq('kompakt zaman girişleri kaldırıldı', !/sd-times sd-times-compact/.test(js), true);
   eq('eski dalga üstü zaman şeridi kaldırıldı', !/sd-times-overlay/.test(js), true);
-  const iBody = js.indexOf('<div class="sd-body">');
-  const iCompact = js.indexOf('class="sd-times sd-times-compact"');
-  eq('kompakt zaman gövdeden önce', iCompact > 0 && iCompact < iBody, true);
-  const block = js.slice(iCompact, iCompact + 900);
-  eq('kompakt satırda başlangıç', block.includes('data-key="start"'), true);
-  eq('kompakt satırda bitiş', block.includes('data-key="end"'), true);
-  eq('kompakt satırda süre', /class="sd-dur"/.test(block), true);
+  eq('bölüm içi zaman girişleri kaldırıldı', !/data-key="start"/.test(js.slice(js.indexOf('function segDetailHtml'), js.indexOf('function segDetailHtml') + 12000)), true);
+  eq('ana eksende sınır paneli var', /data-boundary-panel=/.test(js), true);
+  eq('sınır paneli varsayılan kapalı', /data-boundary-panel="[^"]*"[^>]*hidden/.test(js), true);
+  eq('sınır panelinde hassas adım', /data-nudge-step/.test(js), true);
+  eq('sınır panelinde A–B döngüsü', /data-loop-a/.test(js) && /data-loop-toggle/.test(js), true);
   eq('follow sınıfı yalnız otomatik geçişte', /classList\.toggle\('auto-follow', followState\.autoAdvance\)/.test(js), true);
   eq('araç çubuğu auto-follow ile soluklaşır', /body\.auto-follow #view-audio \.transcript-toolbar\s*\{[^}]*opacity/.test(css), true);
   eq('aktif satır auto-follow ile değişir', /body\.auto-follow #view-audio \.seg-item\.is-active\s*\{[^}]*background/.test(css), true);
   eq('canlı vurgu araç çubuğunu soluklaştırmaz', !/body\.follow-on #view-audio \.transcript-toolbar\s*\{[^}]*opacity/.test(css), true);
-  eq('kompakt zaman satırı esner', /\.sd-times\.sd-times-compact\s*\{[^}]*display:\s*flex/.test(css), true);
+  eq('sınır paneli sarar', /\.tl-boundary\s*\{[^}]*flex-wrap:\s*wrap/.test(rl), true);
 }
 // [284] v2.702 — KLAVYE MODLARI: SERBEST · OKU · DÜZENLE · ZAMAN · İNCELE.
 {

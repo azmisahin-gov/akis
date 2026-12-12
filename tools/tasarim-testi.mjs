@@ -529,7 +529,8 @@ console.log('\n[2t] Listede başlangıç–bitiş YAN YANA (v2.152 → v2.186)')
   check('tire ayırıcı var', /class="seg-dash"/.test(js));
   // v2.186: listede KISA saat (ms YOK); ms DETAYDA düzenlenebilir kalır.
   check('bitiş zamanı kayıttan yazılır (kısa biçim)', /seg-end">\$\{esc\(shortClock\(s\.end\)\)/.test(js));
-  check('detayda ms korunur (start/end girdileri tam)', /data-key="start"[^>]*value="\$\{esc\(s\.start/.test(js));
+  check('bölüm detayında zaman girişi yok', !/data-key="start"[^>]*value="\$\{esc\(s\.start/.test(js));
+  check('sınır paneli milisaniyeli zaman yazar', /timecode\(secondsFromTimecode\(s\.start\)\)/.test(js));
   check('zaman hücresinde kesme (ellipsis) yok', !/#view-audio \.seg-time\s*\{[^}]*text-overflow/.test(rl));
   check('zaman sütunu kısa saate göre (132px)', /#view-audio \.seg-item\s*\{[^}]*grid-template-columns:\s*26px 132px/.test(rl));
 }
@@ -544,19 +545,18 @@ console.log('\n[2u] Detay paneli sıkıştırma (v2.153)');
   // v2.180: konuşmacı/kontrol başlığın altına taşındı; yerleşim grid değil
   // FLEX satır (niyet aynı: tek satır, sığmazsa sarar).
   check('konuşmacı/kontrol tek satır (flex)', /#view-audio \.sd-meta\s*\{[^}]*display:\s*flex[^}]*flex-wrap:\s*wrap/.test(rl));
-  // v2.701: zaman alanları aktif satırda KOMPAKT satır; teknik panel kapalıyken
-  // de görünür. Dalga üstündeki ikinci şerit kaldırıldı.
-  const iBody = js.indexOf('<div class="sd-body">');
-  const iTimes = js.indexOf('class="sd-times sd-times-compact"');
-  check('kompakt zaman gövdeden önce', iBody > 0 && iTimes > 0 && iTimes < iBody, `times=${iTimes} body=${iBody}`);
-  check('kompakt zaman sarar', /\.sd-times\.sd-times-compact\s*\{[^}]*flex-wrap:\s*wrap/.test(rl));
+  // v2.725: bölüm içi kompakt zaman girişleri kaldırıldı. Zaman listede ve
+  // ana eksende; hassas sınır ana eksendeki “Sınır” panelinde.
+  check('kompakt zaman girişleri kaldırıldı', !/class="sd-times sd-times-compact"/.test(js));
   check('dalga üstü ikinci zaman şeridi kaldırıldı', !/sd-times-overlay/.test(js) && !/sd-times-overlay/.test(rl));
-  check('sıra: başlangıç → süre → bitiş', (() => {
-    const b = js.slice(iTimes, iTimes + 1200);
-    const a = b.indexOf('data-key="start"');
-    const d = b.indexOf('class="sd-dur"');
-    const e = b.indexOf('data-key="end"');
-    return a >= 0 && d > a && e > d;
+  const iBoundary = js.indexOf('data-boundary-panel=');
+  check('sınır paneli var ve kapalı', iBoundary > 0 && /data-boundary-panel="[^"]*"[^>]*hidden/.test(js));
+  check('sınır paneli zamanları önce yazar', (() => {
+    const b = js.slice(iBoundary, iBoundary + 1800);
+    const t = b.indexOf('data-boundary-times');
+    const n = b.indexOf('data-nudge-step');
+    const l = b.indexOf('data-loop-a');
+    return t > 0 && n > t && l > n;
   })());
   // v2.177: ikincil araçlar artık SATIR MENÜSÜNDE (⋮). Katlama kaldırıldı;
   // aynı işler kaybolmadı, satır menüsüne taşındı.
@@ -581,15 +581,16 @@ console.log('\n[2v] Tek panel, iki bölge (v2.154)');
   // aynı işi yapar). Eylem GÖRÜNÜR kalır: satır menüsünde "✓ Onayla".
   check('onay eylemi satır menüsünde', /role="menuitem" data-approve-seg="\$\{index\}"/.test(js));
   check('onay eylemi Enter ile de çalışır', /approveActiveSegment/.test(js));
-  check('teknik bölüm .sd-tech taşıyor', /class="sd-left sd-tech"/.test(js));
+  // v2.725: Bölüm içi ayrı “Zaman / dalga” paneli kaldırıldı. Hassas sınır
+  // ve A–B döngüsü ana zaman eksenindeki “Sınır” panelinde.
+  check('bölüm içi teknik panel kaldırıldı', !/class="sd-left sd-tech"/.test(js) && !/data-tech-toggle/.test(js));
+  check('bölüm içi zaman girişleri kaldırıldı', !/class="sd-times sd-times-compact"/.test(js));
+  check('ana eksende sınır paneli var', /data-boundary-panel=/.test(js));
+  check('sınır paneli varsayılan kapalı', /data-boundary-panel="[^"]*"[^>]*hidden/.test(js));
+  check('sınır paneli ana eksende (dalga öncesi)', js.indexOf('data-boundary-panel=') > 0 && js.indexOf('data-boundary-panel=') < js.indexOf('class="wave-stack"'));
   check('alt eylem satırı kaldırıldı (.sd-actions yok)', !/class="sd-actions"/.test(js));
   check('metin kutusu kalan yüksekliği alır (flex:1)', /#view-audio \.seg-detail \.sd-text \.sd-editor\s*\{[^}]*flex:\s*1 1 auto/.test(rl));
   check('metin alanı kalan yüksekliği alır (flex:1)', /#view-audio \.seg-detail \.sd-text \.sd-editor \.sd-ta-wrap textarea\s*\{[^}]*flex:\s*1 1 auto/.test(rl));
-  // v2.186: TEKNİK DÜĞMESİ KALDIRILDI — bölüm her zaman görünür, çizim koşulsuz.
-  check('teknik panel aç/kapat düğmesi var', /data-tech-toggle/.test(js));
-  check('teknik panel varsayılan kapalı', /seg-detail:not\(\.tech-open\) \.sd-left/.test(rl));
-  check('teknik bölüm DOM\'da korunur', /class="sd-left sd-tech">/.test(js));
-  check('analiz çizimi teknik panel açıkken', /if \(root\.classList\.contains\('tech-open'\)\) \{[\s\S]{0,160}attachSegWave\(m, idx\);[\s\S]{0,160}setAnalysisMode\(m, analysisMode\);/.test(js));
 }
 
 // --- 2w. Dar ekranda yinelenen başlık gizlenir (v2.159) -------------------
@@ -1221,15 +1222,14 @@ console.log('\n[2am] Konuşmacı/kontrol/gözlem her zaman görünür (v2.180 �
   const i1 = js8.indexOf('\nfunction ', i0 + 10);
   const body8 = js8.slice(i0, i1 > 0 ? i1 : i0 + 30000);
   const iMeta = body8.indexOf('class="sd-meta"');
-  const iTech = body8.indexOf('sd-left sd-tech');
   const iEditor = body8.indexOf('class="sd-editor"');
   const iBottom = body8.indexOf('class="sd-editor-bottom"');
   const iObs = body8.indexOf('class="sd-obs"');
   const iQuick = body8.indexOf('class="sd-quick"');
   const iAsr = body8.indexOf('class="sd-editor-top"');
   check('konuşmacı/kontrol var', iMeta > 0);
-  check('konuşmacı/kontrol Teknik DIŞINDA (önce)', iTech > 0 && iMeta < iTech, `meta=${iMeta} tech=${iTech}`);
-  check('metin kutusu tek kutu', iEditor > 0 && iTech > 0 && iEditor > iTech, `editor=${iEditor} tech=${iTech}`);
+  check('bölüm içi teknik panel yok', body8.indexOf('sd-left sd-tech') < 0);
+  check('metin kutusu tek kutu', iEditor > 0);
   check('gözlem kutunun ALT bölgesinde', iObs > iBottom, `obs=${iObs} bottom=${iBottom}`);
   check('gözlem hızlı ekle ile aynı alt şeritte', iObs > iBottom && iQuick > iBottom, `obs=${iObs} quick=${iQuick}`);
   check('model çıktısı kutunun ÜST bölgesinde', iAsr > 0 && iAsr < iEditor + 400, `asr=${iAsr} editor=${iEditor}`);
@@ -1275,11 +1275,10 @@ console.log("\n[2ao] Başlıkta birleşik işlem satırı (v2.183)");
   // v2.186: onay düğmesi başlıktan kalktı; eylem satır menüsünde (data-approve-seg).
   check('onay eylemi menüde tanımlı', /role="menuitem" data-approve-seg="\$\{index\}"/.test(jsA));
   const iHead = bodyA.indexOf('class="sd-head"');
-  const iTech = bodyA.indexOf('sd-left sd-tech');
   const iSpk = bodyA.indexOf('data-key="speaker"');
   const iRev = bodyA.indexOf('data-key="review"');
-  check('konuşmacı başlıkta', iSpk > iHead && iSpk < iTech, `head=${iHead} spk=${iSpk} tech=${iTech}`);
-  check('kontrol başlıkta', iRev > iHead && iRev < iTech, `head=${iHead} rev=${iRev} tech=${iTech}`);
+  check('konuşmacı başlıkta', iSpk > iHead, `head=${iHead} spk=${iSpk}`);
+  check('kontrol başlıkta', iRev > iHead, `head=${iHead} rev=${iRev}`);
   // v2.188: Profil alanı KALDIRILDI; "Henüz çözümlenmedi" DURUM satırına taşındı.
   check('profil alanı kaldırıldı', !/sd-profile/.test(bodyA));
   const statusFnA = jsA.slice(jsA.indexOf('function statusRowHtml'), jsA.indexOf('\nfunction ', jsA.indexOf('function statusRowHtml') + 10));
@@ -1320,6 +1319,7 @@ console.log('\n[2aq] Dalga çubuğu: menüler görünür, metinle çakışmaz (v
   // KURAL: gövde kalan yüksekliği alır; metin KENDİ İÇİNDE kayar (panel kaymaz,
   // dalga görünür kalır). Araç satırı sığmayınca SARAR.
   const rl = read('assets/reading-layer.css');
+  const rv = read('assets/review-layer.css');
   const js = read('assets/app.js');
   check('gövde kalan yüksekliği alır (flex:1, min-height:0)', /#view-audio \.seg-detail \.sd-body \{[^}]*flex:\s*1 1 auto[^}]*min-height:\s*0/.test(rl));
   // v2.218: sağ sütun esner AMA içeriğinden aşağı inmez (min-height:auto).
@@ -1332,10 +1332,9 @@ console.log('\n[2aq] Dalga çubuğu: menüler görünür, metinle çakışmaz (v
   check('metin sütunu kalan yüksekliği alır', /#view-audio \.seg-detail \.sd-right \.sd-text \{[^}]*flex:\s*1 1 auto/.test(rl));
   check('metin alanı kendi içinde kayar (panel kaymaz)', /\.sd-ta-wrap textarea\s*\{[^}]*overflow-y:\s*auto/.test(rl));
   check('satır içi yükseklik dayatılmıyor', !/ta\.style\.height\s*=\s*['"]auto['"]/.test(js));
-  // v2.282: ipucu görünür satırdan KALKTI; tam metin dalga kutusunun title'ında.
-  check('dalga ipucu title ile verilir', /class="sd-wave" title="Tıkla: konuma git/.test(js));
-  check('görünür ipucu satırı kaldırıldı', !/sd-wave-hint"/.test(js));
-  check('araç satırı sarar (gizli kaydırma yok)', /sd-wave-tools \{[^}]*flex-wrap:\s*wrap/.test(rl) && !/sd-wave-tools \{[^}]*overflow-x:\s*auto/.test(rl));
+  // v2.725: dalga ipucu ve sınır düzenleme ana zaman ekseninde.
+  check('ana dalga sınır ipucunu taşır', /class="wave-canvas"[^>]*title="[^"]*Aktif bölümün başlangıç\/bitiş çizgisine yakın sürükleyin/.test(js));
+  check('sınır paneli sarar (gizli kaydırma yok)', /\.tl-boundary\s*\{[^}]*flex-wrap:\s*wrap/.test(rv));
 }
 
 console.log('\n[2ar] Konuşmacı silme ve kullanılmayanları temizleme (v2.192)');

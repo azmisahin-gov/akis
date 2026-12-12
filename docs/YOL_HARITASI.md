@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.724.**
+yazılır. **Güncel sürüm: v2.725.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.725 Bölüm düzenleme sadeleşti: sınır ana eksende** (2026-12-12):
+> Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı. Hassas sınır (0,01/0,05/0,1 sn) ve A–B döngüsü ana eksendeki “Sınır” panelinde; panelde milisaniyeli zaman okunur. Dalga, spektrogram, zoom, bölme ve sınır tutamaçları ana eksende kalır. Metin alanı genişledi, bölüm düzenleme tek sütun. Veri/ölçüm/onay/rapor değişmez. Birim 4514, şema 612, akış 254/254, UI 0, CSS 0.
 
 > **v2.724 Yavaş dinleme + iki konuşmacı arasında dönme** (2026-12-12):
 > Oynatma hızı 0,1× · 0,15× · 0,2× değerlerine kadar iner. Oynatıcıda “↺ 2 sn” son 2 saniyeyi geri sarıp tekrar çalar (R). “⇄↑ / ⇄↓” öteki konuşmacının en yakın sözüne gider (Shift+↑ / Shift+↓). Shift+← / Shift+→ 1 sn, ← / → 5 sn sarar. Hız yalnız dinlemeyi değiştirir; veri/ölçüm/onay/rapor değişmez. Birim 4511, şema 612, akış 253/253, UI 0, CSS 0.

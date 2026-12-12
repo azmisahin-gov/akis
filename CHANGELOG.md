@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.724.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.725.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.725 — Bölüm düzenleme sadeleşti: sınır ana eksende
+
+### KULLANICI NE GÖRECEK
+- **Ayrı “Zaman / dalga” paneli kaldırıldı.** Bölüm dalgası, spektrogram,
+  zoom ve bölme ana zaman ekseninde zaten var; aynı işler iki yerde
+  durmuyor.
+- **Manuel Başlangıç / Süre / Bitiş girişleri kaldırıldı.** Bu değerler
+  bölüm listesinde ve ana eksende görünür; bölüm düzenleme ekranı metne
+  odaklanır.
+- **Tek “Sınır” paneli:** Ana eksendeki **Sınır** düğmesi hassas sınırı
+  (0,01 · 0,05 · 0,1 sn) ve **A–B döngüsünü** açar. Başlangıç/Bitiş
+  değerleri panelde milisaniyeli okunur; kaydırma düğmeleriyle değiştirilir.
+- **Metin alanı genişledi.** Bölüm düzenleme tek sütun; gereksiz alan ve
+  düğme yığını yok.
+- Kayıt, deşifre metni, onay, ölçüm ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `segDetailHtml`: `.sd-left sd-tech`, `.sd-times-compact` ve
+  `data-tech-toggle` kaldırıldı; `.sd-body-text` tek sütun.
+- `tl-boundary` paneli: `data-boundary-panel`, `data-nudge-step`,
+  `data-nudge="start|-"` / `data-nudge="end|+"`, `data-loop-a/b/toggle`.
+- `syncBoundaryPanel(m)`: aktif bölümün milisaniyeli zamanlarını ve A–B
+  göstergesini tazeler. `openActiveBoundary(m)` paneli açar/kapatır.
+- `nudgeBoundary`: değişiklikten sonra ana dalgayı ve sınır panelini tazeler.
+- Test: 4514 birim + 612 şema; akış 254/254; UI 0; CSS 0.
 
 ## v2.724 — Yavaş dinleme + iki konuşmacı arasında dönme
 

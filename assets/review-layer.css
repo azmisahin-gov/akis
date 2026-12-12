@@ -302,6 +302,7 @@
   grid-template-areas:
     "controls"
     "layers"
+    "boundary"
     "wave"
     "timeline"
     "live";
@@ -831,6 +832,7 @@
     grid-template-areas:
       "controls"
       "layers"
+      "boundary"
       "wave"
       "timeline"
       "live";
@@ -899,6 +901,7 @@
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas:
       "controls layers"
+      "boundary boundary"
       "wave wave"
       "timeline timeline";
   }
@@ -1556,6 +1559,7 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
   grid-template-areas:
     "controls"
     "layers"
+    "boundary"
     "wave"
     "live";
 }
@@ -1942,3 +1946,39 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 @media (max-width: 1279px) {
   #view-audio .listen-row { flex-wrap: wrap; }
 }
+
+/* v2.725 — ANA ZAMAN EKSENİ SINIR PANELİ
+   Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli kaldırıldı. Hassas sınır
+   ve A–B döngüsü artık ana eksende, yalnız “Sınır” düğmesine basınca açılır.
+   Panel sarar; hiçbir düğme sessizce kırpılmaz. */
+#view-audio .tl-boundary {
+  grid-area: boundary;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+  margin: 4px 0 6px;
+  font-size: var(--fs-2xs);
+}
+#view-audio .tl-boundary[hidden] { display: none; }
+#view-audio .tl-boundary-title { font-weight: 700; color: var(--ink-2); }
+#view-audio .tl-boundary-times { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+#view-audio .tl-boundary-step { display: inline-flex; align-items: center; gap: 4px; }
+#view-audio .tl-boundary-step select { height: 24px; font-size: var(--fs-2xs); padding: 0 4px; }
+#view-audio .tl-boundary-set { display: inline-flex; align-items: center; gap: 3px; }
+#view-audio .tl-boundary-set b { font-weight: 600; color: var(--ink-2); }
+#view-audio .tl-boundary .nudge-btn { min-width: 26px; min-height: 24px; padding: 2px 6px; }
+#view-audio .tl-boundary-loop { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+#view-audio .tl-loop-span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+#view-audio .tl-boundary [data-loop-toggle].on {
+  background: var(--gold-soft);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+/* Tek sütun: metin editörü kalan genişliği alır. */
+#view-audio .sd-body-text { display: block; }
+#view-audio .sd-body-text .sd-right { width: 100%; }

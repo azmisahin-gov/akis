@@ -338,23 +338,29 @@ async function run() {
     // v2.698 — Satır içi editör: kalıcı sağ panel yok; detay aktif satırda.
     check('kalıcı sağ detay yok', await ev("document.querySelectorAll('.seg-workspace > .seg-detail').length === 0"));
     check('aktif bölüm sağ panelde', await ev("!!document.querySelector('#segmentPanelBody .seg-detail')"));
-    check('teknik panel varsayılan kapalı', await ev("!document.querySelector('#segmentPanelBody .seg-detail.tech-open')"));
     check('canlı vurgu varsayılan açık', await ev("document.querySelector('[data-follow-mode=\"liveHighlight\"]')?.classList.contains('on') === true"));
-    await click('#segmentPanelBody [data-tech-toggle]');
-    await sleep(200);
-    check('zaman/dalga paneli açılır', await ev("!!document.querySelector('#segmentPanelBody .seg-detail.tech-open')"));
-    check('bölüm dalga tuvali görünür', await ev("(() => { const e=document.querySelector('#segmentPanelBody .sd-wave-canvas'); return !!e && e.getBoundingClientRect().height > 0; })()"));
 
-    // v2.615 — Hassas sınır satırı: 0,01 sn adımla başlangıç/bitiş kaydırma.
-    check('hassas sınır satırı var', await ev("!!document.querySelector('#segmentPanelBody .sd-nudge-row')"));
-    check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#segmentPanelBody [data-nudge-step]')?.value === '0.01'"));
-    const nudgeBefore = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
-    await click('#segmentPanelBody .sd-nudge-row [data-nudge="0|end|-"]');
-    const nudgeAfter = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
+    // v2.725 — Bölüm içi ayrı “Zaman / dalga” paneli kaldırıldı. Hassas sınır
+    // ve A–B döngüsü ana zaman eksenindeki “Sınır” panelinde.
+    check('bölüm içi teknik panel kaldırıldı', await ev("!document.querySelector('#segmentPanelBody [data-tech-toggle]') && !document.querySelector('#segmentPanelBody .sd-left')"));
+    check('bölüm içi zaman girişleri kaldırıldı', await ev("!document.querySelector('#segmentPanelBody .sd-times-compact')"));
+    check('sınır paneli varsayılan kapalı', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === true"));
+    await click('#audioDetail [data-open-boundary]');
+    await sleep(200);
+    check('sınır paneli açılır', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === false"));
+    check('sınır panelinde zamanlar görünür', await ev("/Başlangıç/.test(document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'')"));
+    check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#audioDetail [data-boundary-panel] [data-nudge-step]')?.value === '0.01'"));
+    check('A–B döngü düğmeleri var', await ev("!!document.querySelector('#audioDetail [data-boundary-panel] [data-loop-a]') && !!document.querySelector('#audioDetail [data-boundary-panel] [data-loop-toggle]')"));
+    const nudgeBefore = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");
+    await click('#audioDetail [data-boundary-panel] [data-nudge="end|-"]');
+    await sleep(80);
+    const nudgeAfter = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");
     check('hassas − bitişi geri alır', nudgeAfter !== nudgeBefore, `${nudgeBefore} → ${nudgeAfter}`);
-    await click('#segmentPanelBody .sd-nudge-row [data-nudge="0|end|+"]');
-    const nudgeBack = await ev(`document.querySelector('#segmentPanelBody [data-key="end"]')?.value || ''`);
+    await click('#audioDetail [data-boundary-panel] [data-nudge="end|+"]');
+    await sleep(80);
+    const nudgeBack = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");
     check('hassas + eski değere döndürür', nudgeBack === nudgeBefore, `${nudgeAfter} → ${nudgeBack}`);
+    await shot('04e-sinir-paneli');
 
     // v2.699 — Inspector çekmecesi: varsayılan kapalı, transkript daralmaz,
     // dört panel sağdan biner; I açar, Esc kapatır, Tab çekmecede kalır.
@@ -411,22 +417,12 @@ async function run() {
     check('Spek kapatılır', await ev("document.querySelector('#audioDetail canvas.strip-spec-canvas').hidden"));
     check('Ölçümlerde spektrogram tekrarı yok', await ev("!document.querySelector('#audioDetail [data-spec]') && !document.querySelector('#audioDetail .spec-wrap')"));
 
-    // v2.701 — Kompakt zaman alanları teknik panel kapalıyken görünür;
+    // v2.725 — Sınır paneli açıkken hassas ayar görünür; kapanınca gizlenir.
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.
-    await click('#segmentPanelBody [data-tech-toggle]');
-    await sleep(200);
-    check(
-      'kompakt zaman teknik panel kapalıyken görünür',
-      await ev("(()=>{const e=document.querySelector('#segmentPanelBody .sd-times-compact');if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0;})()")
-    );
-    check(
-      'başlangıç/bitiş alanları kompakt satırda',
-      await ev("!!document.querySelector('#segmentPanelBody .sd-times-compact [data-key=\"start\"]') && !!document.querySelector('#segmentPanelBody .sd-times-compact [data-key=\"end\"]')")
-    );
-    check(
-      'hassas sınır teknik panel kapalıyken gizli',
-      await ev("(()=>{const e=document.querySelector('#segmentPanelBody .sd-nudge-row');return !e || e.getBoundingClientRect().height===0;})()")
-    );
+    check('sınır paneli açık', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === false"));
+    await click('#audioDetail [data-open-boundary]');
+    await sleep(150);
+    check('sınır paneli kapanır', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === true"));
     check(
       'canlı vurgu araç çubuğunu soluklaştırmaz',
       await ev("document.body.classList.contains('follow-on') && !document.body.classList.contains('auto-follow')")
@@ -435,8 +431,6 @@ async function run() {
     check('otomatik geçiş auto-follow ekler', await ev("document.body.classList.contains('auto-follow')"));
     await click('#audioDetail [data-follow-mode="autoAdvance"]');
     check('otomatik geçiş kapanınca auto-follow kalkar', await ev("!document.body.classList.contains('auto-follow')"));
-    await click('#segmentPanelBody [data-tech-toggle]');
-    await sleep(200);
 
     // v2.702 — Klavye modları: Oku mutasyon tuşlarını kapatır; İncele karar
     // tuşlarını açar; Düzenle metne odaklanır.
@@ -532,10 +526,10 @@ async function run() {
       check('zaman çizelgesi tıklaması konum değiştirir', await ev("document.querySelector('#view-audio .audio-card audio').currentTime>0"));
       await ev("document.querySelector('#view-audio .audio-card audio').pause()");
     }
-    // Varsayılan görünüm (teknik panel kapalı) ekran görüntüsüne girsin.
-    if (await ev("!!document.querySelector('#segmentPanelBody .seg-detail.tech-open')")) {
-      await click('#segmentPanelBody [data-tech-toggle]');
-      await sleep(200);
+    // Varsayılan görünüm (sınır paneli kapalı) ekran görüntüsüne girsin.
+    if (await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === false")) {
+      await click('#audioDetail [data-open-boundary]');
+      await sleep(150);
     }
     await shot('05-inceleme-onay');
 

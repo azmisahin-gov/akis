@@ -1,10 +1,20 @@
-# Özellikler (v2.724 — mevcut durum)
+# Özellikler (v2.725 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bölüm düzenleme sadeleşti (v2.725)
+
+- Bölüm düzenlemedeki ayrı **“Zaman / dalga”** paneli ve manuel
+  Başlangıç/Süre/Bitiş girişleri kaldırıldı. Bu değerler bölüm listesinde ve
+  ana zaman ekseninde görünür.
+- Ana eksendeki **Sınır** düğmesi tek panel açar: milisaniyeli başlangıç/bitiş,
+  **0,01 / 0,05 / 0,1 sn** hassas kaydırma ve **A–B döngüsü**.
+- Dalga, spektrogram, zoom, bölme ve sınır tutamaçları ana eksende kalır.
+- Bölüm düzenleme tek sütun; metin alanı genişler.
 
 ## Yavaş dinleme + iki konuşmacı arasında dönme (v2.724)
 
@@ -130,7 +140,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 - Oynatıcıda “✂ Böl”: imleçteki bölümü böler; S tuşu ve menü aynı yol.
   B = A–B döngü bitişi; K döngü aç/kapa.
-- “Sınır” düğmesi sağdaki “Zaman / dalga” hassas sınır düzenleyicisini açar.
+- “Sınır” düğmesi ana eksende hassas sınır ve A–B panelini açar.
 - Spek açıkken konuşmacı şeridi açık zeminde kalır.
 - Dar ekranda deşifre listesi en çok 60vh, kendi içinde kayar.
 
@@ -566,7 +576,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Neden: odak modunda `#view-audio` `position:fixed; z-index:30` yığın bağlamı kuruyordu; body düzeyindeki backdrop (1190) ve şeritler (90) menüyü örtüyordu.
 ## Hassas duruş ve ince sınır (v2.615)
 - **Duruş:** Bölüm sonunda oynatıcı rAF ile ~60 Hz denetlenir ve tam sınırda durur; `timeupdate` gecikmesiyle 100–250 ms taşma olmaz.
-- **Hassas sınır:** Dalganın altında adım seçici (0,01 / 0,05 / 0,1 sn) ve Başlangıç/Bitiş için −/+ düğmeleri.
+- **Hassas sınır:** Ana eksendeki “Sınır” panelinde adım seçici (0,01 / 0,05 / 0,1 sn) ve Başlangıç/Bitiş için −/+ düğmeleri.
 - **Canlı hedef:** Dinlerken sınır değişirse durma noktası anında güncellenir; A–B döngüsü de aynı denetimi kullanır.
 ## Telefon zili ayrı işaret (v2.614)
 - **Gözlem:** `phoneRing` — “telefon zili / çalma sesi”; telefon görüşmesinden (`phone`) ayrı.
@@ -1845,12 +1855,12 @@ tuşları bozulmaz.
   sağ kanal dinlenebilir. Arka plan gürültüsünü veya tek kanaldaki konuşmayı
   ayırt etmeye yardımcı olur. Web Audio `ChannelSplitter` ile uygulanır;
   seçilen kanal rapor envanterinde gösterilir.
-- **Hassas sınır ayarı:** başlangıç/bitiş zamanı 0,1 sn ve 1 sn adımlarla
-  kaydırılır. Zaman kodu milisaniye hassasiyetindedir (`00:00:05.100`); eski
-  `HH:MM:SS` kayıtlar da okunur. Uzman, konuşmanın tam başladığı/bittiği noktayı
-  bu düğmelerle ayarlar.
-- **Yakınlaştırılmış dalga formu:** aktif bölümün çevresi gösterilir; fare
-  tekerleğiyle yakınlaştırma, ＋/−/Sığdır düğmeleri, yeşil/kırmızı sınır
+- **Hassas sınır ayarı:** ana eksendeki “Sınır” panelinde başlangıç/bitiş
+  0,01 / 0,05 / 0,1 sn adımlarla kaydırılır. Zaman kodu milisaniye
+  hassasiyetindedir (`00:00:05.100`); eski `HH:MM:SS` kayıtlar da okunur.
+  Uzman, konuşmanın tam başladığı/bittiği noktayı bu düğmelerle ayarlar.
+- **Yakınlaştırılmış dalga formu:** ana eksende zoom −/+/1× ve fare
+  tekerleğiyle yakınlaştırma; yeşil/kırmızı sınır
   çizgilerini sürükleyerek başlangıç/bitiş ayarlama ve boşluğa tıklayarak
   konuma gitme desteklenir. Canvas üstünde ▶/⏹ düğmeleri vardır.
 - **Spektrogram:** talep üzerine hesaplanan FFT spektrogramı (512 nokta, Hann
