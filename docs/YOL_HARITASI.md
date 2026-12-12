@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.726.**
+yazılır. **Güncel sürüm: v2.727.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.727 Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası** (2026-12-12):
+> Zaman ekseni yüksekliği oynatıcı ile transkript arasındaki tutamaçla 84–360 px arası serbestçe ayarlanır; çift tık normal boyut, tercih hatırlanır. Spektrogram açıkken konuşmacı şeridi/dalga kapatılıp açılınca yazı ve çizgilerin yatayda şişmesine yol açan gizli-tuval genişliği hatası giderildi; tüm katmanlar aynı çizim genişliğini kullanır. “Büyüt” düğmesi kaldırıldı. Veri/ölçüm/onay/rapor değişmez. Birim 4532, şema 612, akış 261/261, UI 0, CSS 0.
 
 > **v2.726 Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme** (2026-12-12):
 > Spektrogram viridis ölçeğine geçti; renk ölçeği ve göreli dB aralığı görünür (dBFS değildir). Aktif bölüm sınırı mavi, diğerleri sarı; A–B aralığı ana dalga ve spektrogramda saydam altın bant. Mouse sürükleme ve −/+ sınır değişiklikleri bölüm listesi, sınır paneli, ana dalga ve spektrogramda eş zamanlı. “Büyüt/Küçült” zaman ekseni yüksekliğini değiştirir; tercih hatırlanır. Veri/ölçüm/onay/rapor değişmez. Birim 4528, şema 612, akış 260/260, UI 0, CSS 0.

@@ -415,22 +415,30 @@ async function run() {
     check('spek renk ölçeği görünür', await ev("(()=>{const e=document.querySelector('#audioDetail .spec-legend');return !!e && e.getBoundingClientRect().width>0;})()"));
     check('spek renk ölçeği göreli dB der', await ev("/göreli/.test(document.querySelector('#audioDetail [data-spec-db]')?.textContent||'')"));
     check('spek ısı haritası önbellekli', await ev("!!document.querySelector('#audioDetail canvas.strip-spec-canvas')?.__specBase"));
+    // v2.727 — Spek açıkken konuşmacı şeridi kapat/aç: tuval genişliği ortak
+    // kalmalı; gizli tuval 200 px'e düşüp sonra yatayda şişmemeli.
+    await click('#audioDetail [data-time-layer="speakers"]');
+    await sleep(120);
+    await click('#audioDetail [data-time-layer="speakers"]');
+    await sleep(250);
+    const layerWidths = await ev("(()=>{const c=document.querySelector('#audioDetail');const w=c.querySelector('canvas.wave-canvas');const t=c.querySelector('canvas.spk-timeline');const l=c.querySelector('.wave-layers').getBoundingClientRect().width;return {ww:w.width,tw:t.width,lw:Math.round(l)};})()");
+    check('spek açıkken konuşmacı şeridi yatayda şişmez', Math.abs(layerWidths.tw - layerWidths.ww) <= 1 && Math.abs(layerWidths.tw - layerWidths.lw) <= 1, JSON.stringify(layerWidths));
     await click('#audioDetail [data-time-layer="spec"]');
     await sleep(200);
     check('Spek kapatılır', await ev("document.querySelector('#audioDetail canvas.strip-spec-canvas').hidden"));
     check('Ölçümlerde spektrogram tekrarı yok', await ev("!document.querySelector('#audioDetail [data-spec]') && !document.querySelector('#audioDetail .spec-wrap')"));
 
-    // v2.726 — Zaman ekseni büyüt/küçült: dalga alanı büyür, tercih hatırlanır.
-    const waveH0 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
-    await click('#audioDetail [data-timeline-size]');
+    // v2.727 — Sürüklenebilir zaman ekseni: klavyeden End/Home + çift tık.
+    const layersH0 = await ev("document.querySelector('#audioDetail .wave-layers').getBoundingClientRect().height");
+    await ev("(()=>{const r=document.querySelector('#audioDetail [data-timeline-resizer]');r.focus();r.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));})()");
     await sleep(350);
-    const waveH1 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
-    check('zaman ekseni büyütülür', waveH1 > waveH0 + 20, `${waveH0} → ${waveH1}`);
-    check('büyüt düğmesi Küçült olur', /Küçült/.test(await txt('#audioDetail [data-timeline-size]')));
-    await click('#audioDetail [data-timeline-size]');
+    const layersH1 = await ev("document.querySelector('#audioDetail .wave-layers').getBoundingClientRect().height");
+    check('zaman ekseni büyütülür', layersH1 > layersH0 + 20, `${layersH0} → ${layersH1}`);
+    check('tutamaç değeri güncellenir', (await ev("Number(document.querySelector('#audioDetail [data-timeline-resizer]').getAttribute('aria-valuenow'))")) >= 300);
+    await ev("document.querySelector('#audioDetail [data-timeline-resizer]').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))");
     await sleep(350);
-    const waveH2 = await ev("document.querySelector('#audioDetail canvas.wave-canvas').getBoundingClientRect().height");
-    check('zaman ekseni geri küçülür', Math.abs(waveH2 - waveH0) <= 2, `${waveH1} → ${waveH2}`);
+    const layersH2 = await ev("document.querySelector('#audioDetail .wave-layers').getBoundingClientRect().height");
+    check('zaman ekseni geri küçülür', Math.abs(layersH2 - layersH0) <= 2, `${layersH1} → ${layersH2}`);
 
     // v2.725 — Sınır paneli açıkken hassas ayar görünür; kapanınca gizlenir.
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.

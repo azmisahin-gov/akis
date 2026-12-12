@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.726';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.726';
-import { openInUdfEditor } from './udf-editor.js?v=2.726';
-import { HELP_HTML } from './help-content.js?v=2.726';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.726';
-import { COMMANDS, commandById } from './commands.js?v=2.726';
-import { createStorage } from './storage/index.js?v=2.726';
-import { createPlatform } from './platform/index.js?v=2.726';
-import { iconSvg } from './icons.js?v=2.726';
+} from './schema.js?v=2.727';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.727';
+import { openInUdfEditor } from './udf-editor.js?v=2.727';
+import { HELP_HTML } from './help-content.js?v=2.727';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.727';
+import { COMMANDS, commandById } from './commands.js?v=2.727';
+import { createStorage } from './storage/index.js?v=2.727';
+import { createPlatform } from './platform/index.js?v=2.727';
+import { iconSvg } from './icons.js?v=2.727';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.726';
+const APP_VERSION = '2.727';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7221,14 +7221,18 @@ function bindVisualContextEvents() {
   });
 }
 // Zaman ekseni yüksekliği tercihi (oturumlar arası hatırlanır). Kullanıcı
-// "Büyüt" ile dalga/spektrogram/konuşmacı şeridine daha çok yer ayırır;
-// transkript listesi o sırada kısalır. Veri/ölçüm/rapor değişmez.
-const TIMELINE_LARGE_KEY = 'akis.timelineLarge';
-function timelineLargePref() {
+// zaman ekseni ile transkript arasındaki tutamacı sürükleyerek dalga,
+// spektrogram ve konuşmacı şeridine istediği kadar yer ayırır. Veri/ölçüm/
+// rapor değişmez.
+const TIMELINE_HEIGHT_KEY = 'akis.timelineHeight';
+const TIMELINE_MIN_H = 84;
+const TIMELINE_MAX_H = 360;
+function timelineHeightPref() {
   try {
-    return localStorage.getItem(TIMELINE_LARGE_KEY) === '1';
+    const n = Number(localStorage.getItem(TIMELINE_HEIGHT_KEY));
+    return Number.isFinite(n) && n >= TIMELINE_MIN_H && n <= TIMELINE_MAX_H ? Math.round(n) : 0;
   } catch (e) {
-    return false;
+    return 0;
   }
 }
 function materialCardHtml(m) {
@@ -7263,7 +7267,7 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button><button type="button" class="tl-btn" data-timeline-size="1" aria-pressed="${timelineLargePref() ? 'true' : 'false'}" title="Zaman eksenini büyüt / normal boyuta dön. Transkript listesi o sırada kısalır.">${timelineLargePref() ? 'Küçült' : 'Büyüt'}</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
@@ -7323,6 +7327,7 @@ function materialCardHtml(m) {
             <span class="live-body" id="livebody-${esc(m.id)}" role="status" aria-live="polite" aria-atomic="true">Oynatınca konuşmacılar burada görünür</span>
           </div>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
+          <div class="timeline-resizer" data-timeline-resizer="${esc(m.id)}" role="separator" aria-orientation="horizontal" aria-label="Zaman ekseni yüksekliği" aria-valuemin="${TIMELINE_MIN_H}" aria-valuemax="${TIMELINE_MAX_H}" aria-valuenow="${timelineHeightPref() || TIMELINE_MIN_H}" tabindex="0" title="Sürükleyerek zaman ekseni yüksekliğini ayarlayın. Çift tık: normal boyut."></div>
         </div>
         <div class="transcript-editor">
           <div class="transcript-head"><b>Deşifre ve kontrol</b><small>${segs.length} bölüm · yalnızca "Onaylandı" ve "Anlaşılmadı" denetlenmiş sayılır</small></div>
@@ -7635,7 +7640,12 @@ async function renderMaterialDetail() {
   const title = $('#audioDetailTitle');
   if (title) title.textContent = m.name;
   const card = document.createElement('div');
-  card.className = `audio-card${timelineLargePref() ? ' timeline-large' : ''}`;
+  card.className = 'audio-card';
+  const savedTimelineH = timelineHeightPref();
+  if (savedTimelineH) {
+    card.classList.add('timeline-custom');
+    card.style.setProperty('--timeline-h', `${savedTimelineH}px`);
+  }
   card.innerHTML = materialCardHtml(m);
   wrap.innerHTML = '';
   wrap.appendChild(card);
@@ -7712,6 +7722,7 @@ async function renderMaterialDetail() {
     if (lb) lb.classList.add('filter-on');
   }
   attachWave(card, m, url);
+  bindTimelineResizer(m, card);
   bindVideoMonitors(card);
   renderSegments(m, card);
   ensureSpeakers(m);
@@ -8858,6 +8869,31 @@ function stripSpecCanvas(m, card) {
     $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card');
   return c ? c.querySelector('canvas.strip-spec-canvas') : null;
 }
+// Dalga, bölüm şeridi ve konuşmacı zaman çizelgesi AYNI çizim genişliğini
+// kullanmalı. Gizli tuval 0 genişlikte ölçülünce 200 px'e düşüyor, sonra
+// gösterilince metin/çizgiler yatay olarak şişiyordu (v2.727). Tek referans:
+// görünür katman kabı (.wave-layers).
+function fitTimelineCanvases(m, card) {
+  const c =
+    card ||
+    $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
+    $(`[data-transcribe="${CSS.escape(m.id)}"]`)?.closest('.audio-card');
+  if (!c) return;
+  const layers = c.querySelector('.wave-layers');
+  const wave = c.querySelector('canvas.wave-canvas');
+  const refW = Math.max(
+    200,
+    Math.round((layers && layers.getBoundingClientRect().width) || (wave && wave.getBoundingClientRect().width) || 0)
+  );
+  for (const sel of ['canvas.wave-canvas', 'canvas.seg-strip', 'canvas.spk-timeline']) {
+    const cv = c.querySelector(sel);
+    if (!cv) continue;
+    const cs = getComputedStyle(cv);
+    const h = Math.max(16, Math.round(parseFloat(cs.height) || cv.height || 32));
+    if (cv.width !== refW) cv.width = refW;
+    if (cv.height !== h) cv.height = h;
+  }
+}
 function setTimeLayer(m, layer, on, card) {
   const c =
     card ||
@@ -8872,14 +8908,21 @@ function setTimeLayer(m, layer, on, card) {
   if (layer === 'wave') {
     const w = c.querySelector('canvas.wave-canvas');
     if (w) w.hidden = !on;
-    if (on && m.__paintWave) m.__paintWave();
+    if (on) {
+      fitTimelineCanvases(m, c);
+      if (m.__paintWave) m.__paintWave();
+    }
   } else if (layer === 'speakers') {
     const tl = c.querySelector('canvas.spk-timeline');
     if (tl) tl.hidden = !on;
-    if (on && m.__paintSpeakers) m.__paintSpeakers();
+    if (on) {
+      fitTimelineCanvases(m, c);
+      if (m.__paintSpeakers) m.__paintSpeakers();
+    }
   } else if (layer === 'spec') {
     const ch = c.querySelector('[data-strip-spec-channel]');
     if (ch) ch.hidden = !on;
+    if (on) fitTimelineCanvases(m, c);
     toggleSpectrogram(m, on, c);
   } else if (layer === 'video') {
     const wrap = c.querySelector(`[data-review-video="${CSS.escape(m.id)}"]`);
@@ -8917,6 +8960,7 @@ async function toggleSpectrogram(m, on = true, card = null) {
   }
   const channelSel = c?.querySelector('[data-strip-spec-channel]');
   const wantedChannel = channelSel ? channelSel.value : 'mix';
+  fitTimelineCanvases(m, c);
   fitCanvas(canvas);
   const v = timelineView(m);
   const viewKey = `${wantedChannel}|${v.a.toFixed(2)}|${v.b.toFixed(2)}`;
@@ -9334,16 +9378,7 @@ function attachWave(card, m, url) {
   // 620 px'e ölçeklenince yazılar yarıya iniyor ve tıklama oranı çizimle
   // kayabiliyordu. Artık çizim koordinatı = görünen piksel.
   const fitWave = () => {
-    fitCanvas(canvas);
-    if (tl) {
-      fitCanvas(tl);
-      // Zaman ekseni birebir aynı genişlikte çizilsin (1 px kayma olmasın).
-      if (tl.width !== canvas.width) tl.width = canvas.width;
-    }
-    if (strip) {
-      fitCanvas(strip);
-      if (strip.width !== canvas.width) strip.width = canvas.width;
-    }
+    fitTimelineCanvases(m, card);
   };
   fitWave();
   if (activeWaveRO) activeWaveRO.disconnect();
@@ -9351,6 +9386,14 @@ function attachWave(card, m, url) {
     m.__waveRO = activeWaveRO = new ResizeObserver(() => {
       fitWave();
       paint();
+      // Spektrogram açıksa yeni boyutta yeniden çiz; sürükleme sırasında
+      // her karede ağır FFT çizimi yapmamak için kısa gecikme.
+      if (m.__stripSpecOn) {
+        clearTimeout(m.__specResizeTimer);
+        m.__specResizeTimer = setTimeout(() => {
+          if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+        }, 180);
+      }
     });
     m.__waveRO.observe(card.querySelector('.wave-stack') || canvas);
   }
@@ -17499,6 +17542,87 @@ function openActiveBoundary(m) {
   const first = panel.querySelector('[data-nudge]');
   if (first) first.focus({ preventScroll: true });
   showToast('Bölüm sınırı: adımı seçip Başlangıç/Bitişi kaydırın; A–B döngüsü de burada.');
+}
+// Zaman ekseni yüksekliği: oynatıcı ile transkript arasındaki tutamaç.
+// Sürükleme sırasında yalnız dalga/şerit yeniden çizilir; spektrogram ısı
+// haritası bırakınca yeniden hesaplanır (ağır FFT her karede çalışmaz).
+function bindTimelineResizer(m, card) {
+  const resizer = card && card.querySelector('[data-timeline-resizer]');
+  if (!resizer) return;
+  const layers = () => card.querySelector('.wave-layers');
+  let raf = 0;
+  const apply = (h, persist) => {
+    const next = Math.max(TIMELINE_MIN_H, Math.min(TIMELINE_MAX_H, Math.round(h)));
+    card.classList.add('timeline-custom');
+    card.style.setProperty('--timeline-h', `${next}px`);
+    resizer.setAttribute('aria-valuenow', String(next));
+    if (persist) {
+      try {
+        localStorage.setItem(TIMELINE_HEIGHT_KEY, String(next));
+      } catch (e) {}
+    }
+    if (m.__paintWave) m.__paintWave();
+  };
+  const schedule = (h, persist) => {
+    if (raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      apply(h, persist);
+    });
+  };
+  let drag = null;
+  resizer.addEventListener('pointerdown', (e) => {
+    const l = layers();
+    if (!l) return;
+    drag = { y: e.clientY, h: l.getBoundingClientRect().height };
+    card.classList.add('timeline-custom');
+    try {
+      resizer.setPointerCapture(e.pointerId);
+    } catch (err) {}
+    e.preventDefault();
+  });
+  resizer.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    schedule(drag.h + (e.clientY - drag.y), false);
+    e.preventDefault();
+  });
+  const finish = (e) => {
+    if (!drag) return;
+    drag = null;
+    try {
+      resizer.releasePointerCapture(e.pointerId);
+    } catch (err) {}
+    const h = layers()?.getBoundingClientRect().height || TIMELINE_MIN_H;
+    apply(h, true);
+    if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+  };
+  resizer.addEventListener('pointerup', finish);
+  resizer.addEventListener('pointercancel', finish);
+  resizer.addEventListener('dblclick', () => {
+    card.classList.remove('timeline-custom');
+    card.style.removeProperty('--timeline-h');
+    try {
+      localStorage.removeItem(TIMELINE_HEIGHT_KEY);
+    } catch (e) {}
+    resizer.setAttribute('aria-valuenow', String(TIMELINE_MIN_H));
+    if (m.__paintWave) m.__paintWave();
+    if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+    showToast('Zaman ekseni normal boyuta döndü.');
+  });
+  resizer.addEventListener('keydown', (e) => {
+    if (!['ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) return;
+    const l = layers();
+    const cur = l ? l.getBoundingClientRect().height : TIMELINE_MIN_H;
+    const next =
+      e.key === 'Home'
+        ? TIMELINE_MIN_H
+        : e.key === 'End'
+          ? TIMELINE_MAX_H
+          : cur + (e.key === 'ArrowDown' ? 12 : -12);
+    apply(next, true);
+    if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+    e.preventDefault();
+  });
 }
 // Belirli bir ANDAN böler. Dalga tıklaması ve oynatıcı konumu buradan geçer;
 // böylece iki yol aynı davranır.
@@ -35537,22 +35661,6 @@ document.addEventListener('click', (e) => {
       const player = card && card.querySelector('audio');
       if (mm && player) toggleLoop(mm, player, activeSegIndex(mm));
       b.blur();
-    } else if (b.dataset.timelineSize !== undefined) {
-      const card = b.closest('.audio-card') || audioCardEl();
-      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
-      if (card && mm) {
-        const on = !card.classList.contains('timeline-large');
-        card.classList.toggle('timeline-large', on);
-        try {
-          localStorage.setItem(TIMELINE_LARGE_KEY, on ? '1' : '0');
-        } catch (e) {}
-        b.setAttribute('aria-pressed', on ? 'true' : 'false');
-        b.textContent = on ? 'Küçült' : 'Büyüt';
-        if (mm.__stripSpecOn) toggleSpectrogram(mm, true, card).catch(() => {});
-        if (mm.__paintWave) mm.__paintWave();
-        showToast(on ? 'Zaman ekseni büyütüldü.' : 'Zaman ekseni normal boyuta döndü.');
-      }
-      b.blur();
     } else if (b.dataset.openBoundary !== undefined) {
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (mm) openActiveBoundary(mm);
@@ -39042,6 +39150,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.727': {
+    title: 'Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası',
+    body:
+      'Zaman ekseni yüksekliği artık oynatıcı ile transkript arasındaki tutamaçla serbestçe ayarlanır; çift tık normal boyuta döner, tercih hatırlanır. Spektrogram açıkken konuşmacı şeridi veya dalga kapatılıp açıldığında yazıların/çizgilerin yatayda şişmesine yol açan tuval genişliği hatası giderildi; dalga, bölüm şeridi, konuşmacı şeridi ve spektrogram aynı çizim genişliğini kullanır. Kayıt, deşifre, onay, ölçüm ve rapor değişmez.'
+  },
   '2.726': {
     title: 'Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme',
     body:

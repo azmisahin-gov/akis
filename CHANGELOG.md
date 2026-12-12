@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.726.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.727.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.727 — Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası
+
+### KULLANICI NE GÖRECEK
+- **Zaman ekseni artık sürüklenebilir:** Oynatıcı ile transkript arasındaki
+  tutamaçla dalga/spektrogram/konuşmacı şeridine istediğiniz yüksekliği verin.
+  Çift tık normal boyuta döner; tercih hatırlanır.
+- **Tuval şişmesi giderildi:** Spektrogram açıkken konuşmacı şeridini veya
+  dalgayı kapatıp açınca yazıların/çizgilerin yatayda büyümesi sorunu bitti.
+  Dalga, bölüm şeridi, konuşmacı şeridi ve spektrogram aynı çizim genişliğini
+  kullanır.
+- “Büyüt” düğmesi kaldırıldı; yerine serbest sürükleme geldi.
+- Kayıt, deşifre, onay, ölçüm ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `fitTimelineCanvases`: gizli tuvalin 200 px'e düşmesini engeller; tüm
+  katmanlar `.wave-layers` genişliğine hizalanır.
+- `bindTimelineResizer`: `--timeline-h`, 84–360 px, çift tık sıfırlama,
+  klavye Home/End/↑/↓, `akis.timelineHeight` tercihi.
+- `setTimeLayer` / `toggleSpectrogram` / ResizeObserver: katman açılınca ve
+  boyut değişince tuvalleri yeniden ölçer; spektrogram 180 ms gecikmeyle
+  yeniden çizilir.
+- Test: 4532 birim + 612 şema; akış 261/261; UI 0; CSS 0.
 
 ## v2.726 — Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme
 

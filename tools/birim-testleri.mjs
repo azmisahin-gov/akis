@@ -2302,6 +2302,10 @@ console.log('\n[40c] Spektrogram renk ölçeği ve sınır senkronu');
   eq('A–B bandı çizilir', /function drawLoopBand/.test(js) && /drawLoopBand\(ctx, m, w, h/.test(js), true);
   eq('spektrogram renk ölçeği etiketi', /data-spec-db/.test(js), true);
   eq('aktif sınır mavi, diğerleri sarı', /i === active \? '#7cc4ff' : '#ffd479'/.test(js), true);
+  eq('gizli tuval genişliği ortak ölçülür', /function fitTimelineCanvases/.test(js), true);
+  eq('katman açılınca tuval yeniden ölçülür', /if \(on\) \{[\s\S]{0,120}fitTimelineCanvases\(m, c\)/.test(js), true);
+  eq('zaman ekseni tutamacı var', /data-timeline-resizer/.test(js), true);
+  eq('tutamaç yüksekliği sınırlı', /TIMELINE_MIN_H = 84/.test(js) && /TIMELINE_MAX_H = 360/.test(js), true);
 }
 
 // --- 41. Bölüm listesi kaydırma: son bölüm görünmeli (v2.113) -------------

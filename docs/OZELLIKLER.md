@@ -1,10 +1,18 @@
-# Özellikler (v2.726 — mevcut durum)
+# Özellikler (v2.727 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası (v2.727)
+
+- Zaman ekseni yüksekliği oynatıcı ile transkript arasındaki **tutamaçla**
+  84–360 px arası ayarlanır; çift tık normal boyut, tercih hatırlanır.
+- Spektrogram açıkken konuşmacı şeridi veya dalga kapatılıp açılınca yazı ve
+  çizgilerin yatayda şişmesi giderildi; tüm katmanlar aynı çizim genişliğinde.
+- “Büyüt” düğmesi kaldırıldı; yerine serbest sürükleme geldi.
 
 ## Spektrogram netleşti + sınır senkronu + zaman ekseni büyütme (v2.726)
 

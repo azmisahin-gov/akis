@@ -2006,16 +2006,55 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   white-space: nowrap;
 }
 
-/* v2.726 — ZAMAN EKSENİ BÜYÜT: dalga/spek/konuşmacı şeridine daha çok yer.
-   Transkript listesi o sırada kısalır; kullanıcı "Küçült" ile geri döner.
-   Tercih hatırlanır; veri/ölçüm/rapor değişmez. */
-#view-audio .audio-card.timeline-large .wave-stack { min-height: 180px; }
-#view-audio .audio-card.timeline-large .wave-stack .wave-canvas,
-#view-audio .audio-card.timeline-large .wave-stack .strip-spec-canvas { height: 156px; }
-#view-audio .audio-card.timeline-large .spk-timeline { height: 54px; }
-#view-audio .audio-card.timeline-large .live-strip { display: none; }
+/* v2.727 — SÜRÜKLENEBİLİR ZAMAN EKSENİ
+   Oynatıcı ile transkript arasındaki tutamaç; dalga/spek/konuşmacı şeridine
+   istenen yüksekliği verir. Tercih hatırlanır; çift tık normal boyuta döner.
+   Veri/ölçüm/rapor değişmez. */
+#view-audio .timeline-resizer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 8px;
+  border-radius: 4px;
+  cursor: row-resize;
+  touch-action: none;
+  outline: none;
+  z-index: 2;
+}
+/* Görünmez yakalama alanı: tutamaç ince kalsın, fareyle bulmak kolay olsun. */
+#view-audio .timeline-resizer::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -7px;
+  bottom: -7px;
+}
+#view-audio .timeline-resizer::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 52px;
+  height: 3px;
+  transform: translate(-50%, -50%);
+  border-radius: 3px;
+  background: var(--line-2, var(--line));
+  opacity: .8;
+}
+#view-audio .timeline-resizer:hover::after,
+#view-audio .timeline-resizer:focus-visible::after {
+  background: var(--accent);
+  opacity: 1;
+}
+#view-audio .timeline-resizer:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+#view-audio .audio-card.timeline-custom .wave-layers {
+  height: var(--timeline-h);
+}
 @media (max-width: 900px) {
-  #view-audio .audio-card.timeline-large .wave-stack .wave-canvas,
-  #view-audio .audio-card.timeline-large .wave-stack .strip-spec-canvas { height: 120px; }
-  #view-audio .audio-card.timeline-large .spk-timeline { height: 44px; }
+  #view-audio .timeline-resizer { height: 10px; bottom: -5px; }
 }
