@@ -1,10 +1,23 @@
-# Özellikler (v2.727 — mevcut durum)
+# Özellikler (v2.728 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dinleme alanı: panel genişlikleri + imleç takibi + sade araç çubuğu (v2.728)
+
+- Sol kayıt listesi (180–420 px) ve sağ bölüm paneli (260–520 px) tutamaçla
+  genişletilip daraltılır; çift tık varsayılana döner, tercih hatırlanır.
+- Zoom yapılmış eksende çalarken zaman ekseni oynatma imlecini izler;
+  **H** ile açılıp kapatılır. Duraklatınca kaydırma durur.
+- Filtre çipleri yalnız **ikon + sayı** gösterir; aktif çip dolu renkte.
+- **Kapsam** düğmesi boşluk varsa altın, yoksa yeşil renkte.
+- İlerleme çubuğu tek yerde; “Kontrol” kelimesi tekrarlanmaz. Bölüm
+  panelindeki seçici **Bölüm kararı** olarak adlandırıldı.
+- Klavye modu ve öncelik/paragraf/terim araçları “⋯” menüsünden çıkarıldı,
+  doğrudan görünür.
 
 ## Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası (v2.727)
 

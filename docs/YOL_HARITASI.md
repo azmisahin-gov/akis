@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.727.**
+yazılır. **Güncel sürüm: v2.728.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.728 Dinleme alanı: panel genişlikleri + imleç takibi + sade araç çubuğu** (2026-12-12):
+> Sol kayıt listesi (180–420 px) ve sağ bölüm paneli (260–520 px) tutamaçla ayarlanır; çift tık varsayılan. Zoom’da çalarken zaman ekseni oynatma imlecini izler (H). Filtreler yalnız ikon + sayı, aktif çip dolu renkte; kapsam yeşil/altın. “Kontrol” tekrarı kaldırıldı, seçici “Bölüm kararı”. Klavye modu + öncelik/paragraf/terim “⋯” menüsünden çıkarıldı. Veri/ölçüm/onay/rapor değişmez. Birim 4542, şema 612, akış 274/274, UI 0, CSS 0.
 
 > **v2.727 Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası** (2026-12-12):
 > Zaman ekseni yüksekliği oynatıcı ile transkript arasındaki tutamaçla 84–360 px arası serbestçe ayarlanır; çift tık normal boyut, tercih hatırlanır. Spektrogram açıkken konuşmacı şeridi/dalga kapatılıp açılınca yazı ve çizgilerin yatayda şişmesine yol açan gizli-tuval genişliği hatası giderildi; tüm katmanlar aynı çizim genişliğini kullanır. “Büyüt” düğmesi kaldırıldı. Veri/ölçüm/onay/rapor değişmez. Birim 4532, şema 612, akış 261/261, UI 0, CSS 0.

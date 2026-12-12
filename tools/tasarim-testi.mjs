@@ -3697,8 +3697,12 @@ console.log('\n[2dt] İnceleme araç çubuğu ve yardım penceresi (v2.715)');
   check('filtre çiplerinde kısa metin var', /SEG_FILTER_SHORT/.test(appJs) && /class="lbl"/.test(appJs));
   check('filtre çipi aria-pressed bildirir', /data-seg-filter="\$\{k\}"[^>]*aria-pressed=/.test(appJs));
   check(
-    'filtre çipi metni ikincil renkte (AA)',
-    /#view-audio \.filter-chip\.icon-chip \{[^}]*color:\s*var\(--ink-2\)/.test(layerCss)
+    'filtre çipi metni okunur renkte (AA)',
+    /#view-audio \.filter-chip\.icon-chip \{[^}]*color:\s*var\(--ink\)/.test(layerCss)
+  );
+  check(
+    'aktif filtre çipi dolu renkte',
+    /#view-audio \.filter-chip\.icon-chip\.on \{[^}]*background:\s*var\(--accent\)/.test(layerCss)
   );
   // Konuşmacı rozeti tıklanabilir süzgeçtir.
   check('konuşmacı rozeti süzgeç düğmesi', /data-spk-pick=/.test(appJs) && /uiSpkFilter/.test(appJs));

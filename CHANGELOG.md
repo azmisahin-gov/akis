@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.727.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.728.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.728 — Dinleme alanı: panel genişlikleri, imleç takibi, sade araç çubuğu
+
+### KULLANICI NE GÖRECEK
+- **Sol ve sağ paneller sürüklenebilir:** Kayıt listesi ve bölüm düzenleme
+  paneli tutamaçla genişletilip daraltılır; çift tık varsayılana döner.
+- **Oynatma imleci takibi:** Zoom yapılmış eksende çalarken görünüm imleci
+  izler. **H** ile açılıp kapatılır; duraklatınca kaydırma durur.
+- **Filtreler canlı ve sade:** Yalnız ikon + sayı; aktif çip dolu renkte.
+  Etiketler ipucunda ve ekran okuyucuda korunur.
+- **Kapsam belirgin:** Boşluk varsa altın, yoksa yeşil; soluk değil.
+- **Tek ilerleme:** “Kontrol” kelimesi tekrarlanmaz; çubuk ve yüzde tek yerde.
+  Bölüm panelindeki seçici **Bölüm kararı** olarak adlandırıldı.
+- **Araçlar görünür:** Klavye modu, öncelik, paragraf ve terim düğmeleri “⋯”
+  menüsünden çıkarıldı.
+- Kayıt, deşifre, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `panel-resizer`: sol 180–420 px, sağ 260–520 px; merkez en az 360 px;
+  `akis.panelLeft` / `akis.panelRight` tercihleri.
+- `keepPlayheadVisible`: çalarken imleç görünür pencerenin dışına çıkarsa
+  `setTimelineView` ile %35 kaydırma; `followState.playhead` + H.
+- Filtre çipleri `.lbl` gizli, aktif çip `--accent` dolgulu; kapsam
+  `.coverage-tool` yeşil/altın.
+- Test: 4542 birim + 612 şema; akış 274/274; UI 0; CSS 0.
 
 ## v2.727 — Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası
 

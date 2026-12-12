@@ -322,6 +322,38 @@ async function run() {
     await waitFor("!document.querySelector('[data-view=\"report\"]')?.disabled", 10000, 'Rapor rayı açılsın');
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
 
+    // v2.728 — Araç çubuğu: ikon filtreler, tek ilerleme, açık araçlar.
+    check('filtre çipleri ikon-only', await ev("(()=>{const c=document.querySelector('#audioDetail .filter-chip.icon-chip .lbl');return !!c && getComputedStyle(c).display==='none';})()"));
+    check('aktif filtre çipi dolu renk', await ev("(()=>{const c=document.querySelector('#audioDetail .filter-chip.icon-chip.on');return !!c && getComputedStyle(c).backgroundColor !== 'rgba(0, 0, 0, 0)';})()"));
+    check('ilerleme yüzdesi tekrar etmez', await ev("/^%\\d+$/.test((document.querySelector('#audioDetail .tb-progress small')?.textContent||'').trim())"));
+    check('kapsam düğmesi belirgin', await ev("!!document.querySelector('#audioDetail .coverage-tool')"));
+    check('üç nokta menüsü kaldırıldı', await ev("!document.querySelector('#audioDetail .tb-tools')"));
+    check('öncelik/paragraf/terim görünür', await ev("!!document.querySelector('#audioDetail [data-jump-prio]') && !!document.querySelector('#audioDetail [data-paragraph]') && !!document.querySelector('#audioDetail [data-terms]')"));
+    const reviewLabelText = await ev("document.querySelector('#segmentPanelBody .sd-field-review span')?.textContent || ''");
+    check('bölüm kararı etiketi', reviewLabelText === 'Bölüm kararı', reviewLabelText);
+    check('oynatma imleci takibi düğmesi', await ev("!!document.querySelector('#audioDetail [data-follow-mode=\"playhead\"]')"));
+    check('imleç takibi varsayılan açık', await ev("document.querySelector('#audioDetail [data-follow-mode=\"playhead\"]')?.classList.contains('on') === true"));
+
+    // v2.728 — Sol/sağ panel genişliği sürüklenebilir (klavye ile sınanır).
+    const leftW0 = await ev("document.querySelector('#reviewRecordsPanel').getBoundingClientRect().width");
+    await ev("(()=>{const h=document.querySelector('[data-panel-resizer=\"left\"]');h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));})()");
+    await sleep(250);
+    const leftW1 = await ev("document.querySelector('#reviewRecordsPanel').getBoundingClientRect().width");
+    check('sol panel genişletilir', leftW1 > leftW0 + 20, `${leftW0} → ${leftW1}`);
+    await ev("document.querySelector('[data-panel-resizer=\"left\"]').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))");
+    await sleep(250);
+    const leftW2 = await ev("document.querySelector('#reviewRecordsPanel').getBoundingClientRect().width");
+    check('sol panel varsayılana döner', Math.abs(leftW2 - leftW0) <= 2, `${leftW1} → ${leftW2}`);
+    const rightW0 = await ev("document.querySelector('#reviewSegmentPanel').getBoundingClientRect().width");
+    await ev("(()=>{const h=document.querySelector('[data-panel-resizer=\"right\"]');h.focus();h.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true}));})()");
+    await sleep(250);
+    const rightW1 = await ev("document.querySelector('#reviewSegmentPanel').getBoundingClientRect().width");
+    check('sağ panel genişletilir', rightW1 > rightW0 + 20, `${rightW0} → ${rightW1}`);
+    await ev("document.querySelector('[data-panel-resizer=\"right\"]').dispatchEvent(new MouseEvent('dblclick',{bubbles:true}))");
+    await sleep(250);
+    const rightW2 = await ev("document.querySelector('#reviewSegmentPanel').getBoundingClientRect().width");
+    check('sağ panel varsayılana döner', Math.abs(rightW2 - rightW0) <= 2, `${rightW1} → ${rightW2}`);
+
     // v2.724 — Yavaş dinleme + iki konuşmacı arasında dönme.
     check('hız seçicisi 0,1× sunar', await ev("Array.from(document.querySelectorAll('#audioDetail [data-listen-speed] option')).some(o=>o.value==='0.1')"));
     check('hız seçicisi 0,15× sunar', await ev("Array.from(document.querySelectorAll('#audioDetail [data-listen-speed] option')).some(o=>o.value==='0.15')"));

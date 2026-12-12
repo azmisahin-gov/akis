@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.727';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.727';
-import { openInUdfEditor } from './udf-editor.js?v=2.727';
-import { HELP_HTML } from './help-content.js?v=2.727';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.727';
-import { COMMANDS, commandById } from './commands.js?v=2.727';
-import { createStorage } from './storage/index.js?v=2.727';
-import { createPlatform } from './platform/index.js?v=2.727';
-import { iconSvg } from './icons.js?v=2.727';
+} from './schema.js?v=2.728';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.728';
+import { openInUdfEditor } from './udf-editor.js?v=2.728';
+import { HELP_HTML } from './help-content.js?v=2.728';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.728';
+import { COMMANDS, commandById } from './commands.js?v=2.728';
+import { createStorage } from './storage/index.js?v=2.728';
+import { createPlatform } from './platform/index.js?v=2.728';
+import { iconSvg } from './icons.js?v=2.728';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.727';
+const APP_VERSION = '2.728';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6547,8 +6547,6 @@ function materialRowHtml(m, i) {
   // Dikey liste 190px yer kaplıyordu ve deşifre alanını aşağı itiyordu;
   // yatay şerit aynı bilgiyi ~60px yükseklikte verir.
   const segs = m.segments || [];
-  const checked = segs.filter((s) => isReviewed(s)).length;
-  const pct = segs.length ? Math.round((checked / segs.length) * 100) : 0;
   const c = currentCase();
   const active = !!(c && c.activeMaterialId === m.id);
   const status = materialStatusLabel(m);
@@ -6558,7 +6556,7 @@ function materialRowHtml(m, i) {
   // ("Kontrol sürüyor · …") kullanıcıya eksik bilgi gösteriyordu.
   return `<div class="material-chip ${active ? 'is-active' : ''}" data-material-row="${esc(m.id)}" role="button" tabindex="0" aria-pressed="${active}" title="${esc(reportRecordName(c, m))} — ${esc(status)} · Kaynak: ${esc(materialSourceInfo(c, m).label)}">
     <span class="mc-top"><span class="mc-index">${i + 1}</span><span class="mc-name">${esc(reportRecordName(c, m))}</span></span>
-    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(status)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}${segs.length ? `<span class="mc-pct">%${pct}</span>` : ''}</span>
+    <span class="mc-bottom"><span class="mc-dur">${fmtShort(m.duration || 0)}</span><span class="mc-state ${stCls}">${esc(status)}</span>${m.duplicateOf ? '<span class="mc-dup" title="Aynı SHA-256 taşıyan mükerrer kayıt">Mükerrer</span>' : ''}</span>
   </div>`;
 }
 // Yalnızca kayıt listesini çizer. Kaydırma konumu korunur.
@@ -7254,6 +7252,7 @@ function materialCardHtml(m) {
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
+            <button class="mini-button follow-btn icon-only" data-follow-mode="playhead" aria-keyshortcuts="H" aria-label="Oynatma imleci takibi" title="Çalarken zaman ekseni oynatma imlecini izler (H). Varsayılan: açık.">${iconSvg('clock')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-speed" title="Oynatma hızı — yalnız dinlemeyi hızlandırır/yavaşlatır; kaydı değiştirmez"><span>Hız</span><select data-listen-speed="${esc(m.id)}" aria-label="Oynatma hızı">${PLAYBACK_SPEEDS.map((sp) => `<option value="${sp}"${(m.playbackRate || 1) === sp ? ' selected' : ''}>${sp}×</option>`).join('')}</select></label>
             <button type="button" class="mini-button replay-last-btn" data-replay-last="${REPLAY_LAST_SEC}" aria-keyshortcuts="R" title="Son 2 saniyeyi geri sar ve tekrar çal (R). Dinlerken az önce söyleneni kaçırmamak için; bölüm sınırını değiştirmez.">↺ 2 sn</button>
@@ -13341,7 +13340,7 @@ function segDetailHtml(m) {
     </span>
       <!-- KONTROL, DİNLE'NİN YANINDA (v2.196): kullanıcı dinledikten sonra
            fareyle sağ uca gitmiyor. Sıra: dinle → karar → sonraki. -->
-      <label class="sd-field sd-field-review" title="Kontrol durumu — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz"><span>Kontrol</span><select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Kontrol durumu" title="Kontrol: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${opts}</select></label>
+      <label class="sd-field sd-field-review" title="Bölüm kararı — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz"><span>Bölüm kararı</span><select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Bölüm kararı" title="Bölüm kararı: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${opts}</select></label>
       <label class="sd-field" title="Konuşmacı — bölümdeki konuşmacıyı listeden seçin (standart kod: S1, S2…)"><span>Konuşmacı</span><span class="sd-spk-pick"><select data-seg="${i}" data-key="speaker" aria-label="Konuşmacı" title="Konuşmacı seçimi standarttır: S1, S2… Bölümdeki konuşmacıyı listeden seçin.">${spkSelectOptions(m, s.speaker)}</select>${speakerIndexList(m).length ? `<span class="sd-spk-quick" role="group" aria-label="Hızlı konuşmacı atama">${speakerIndexList(m).map((sp, si) => `<button type="button" class="seg-tool" data-assign-spk="${si}" data-assign-seg="${i}" title="Alt+${si + 1} — bu bölümü ${esc(sp.code || 'S' + (si + 1))} ${esc(sp.name)} yap">${esc(sp.code || 'S' + (si + 1))}</button>`).join('')}</span>` : ''}<button class="seg-tool" data-add-spk="${esc(m.id)}" title="Yeni konuşmacı ekle (sıradaki standart kod verilir)">＋</button>${s.speakerAuto ? '<span class="sd-auto" title="Konuşmacı otomatik ön-atandı (anonim ses benzerliği). Dinleyip kontrol edin; yanlışsa değiştirin veya yeni konuşmacı ekleyin.">≈ otomatik</span>' : ''}<button class="seg-tool" data-suggest-speaker="${i}" title="Bu bölümün konuşmacısını ses benzerliğiyle tahmin et (öneri; atama yapmaz). Model gerekirse indirilir.">≈?</button>${m.__spkSuggest && m.__spkSuggest.idx === i ? `<span class="sd-suggest${m.__spkSuggest.match === 'uncertain' ? ' is-uncertain' : ''}" title="Ses benzerliği önerisi; kimlik tespiti değil. 'Uygula' ile atanır.">≈ ${esc(m.__spkSuggest.code || '—')} · ${Number(m.__spkSuggest.sim || 0).toFixed(2)}${m.__spkSuggest.match === 'uncertain' ? ' (belirsiz)' : ''} <button type="button" class="mini-button" data-apply-suggest="${i}">Uygula</button></span>` : ''}</span></label>
   </div>
 
@@ -14398,22 +14397,17 @@ function renderSegments(m, card) {
   const filter = segFilter(m);
   const chips = segFilterChipsHtml(counts, filter);
   const spkOptions = (m.speakers || []).map((sp) => sp.label).filter(Boolean);
-  // v2.707 — ARAÇ ÇUBUĞU TEK SATIR: sık kullanılan filtre + ilerleme + hızlı
-  // onay görünür; klavye modu ve ek araçlar "⋯" menüsünde. Hız yalnız
-  // oynatıcıdaki seçicidedir (v2.715: menüdeki tekrar kaldırıldı). Böylece
-  // deşifre listesine dikey yer kalır (uzun oturumda satır sayısı artar).
+  // v2.728 — ARAÇ ÇUBUĞU: filtreler yalnız ikon + sayı; klavye modu ve
+  // öncelik/paragraf/terim araçları "⋯" menüsünden çıkarıldı, doğrudan
+  // görünür. İlerleme çubuğu tek yerde; yüzde metni "Kontrol" kelimesini
+  // tekrarlamaz.
   root.innerHTML = `<div class="transcript-toolbar compact-bar">
       <div class="tb-filters">${spkFilterChipHtml(m)}${chips}</div>
       <div class="tb-spacer"></div>
-      <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>Kontrol %${pct}</small></div>
+      <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
-      <details class="tb-tools" title="Araçlar: klavye modu, paragraf, terimler, öncelik">
-        <summary aria-label="Araçlar: klavye modu, paragraf, terimler, öncelik" title="Araçlar">⋯</summary>
-        <div class="tb-tools-body">
-          <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><span>Klavye</span><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
-          <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
-        </div>
-      </details>
+      <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
+      <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
       ${quickBulkBtn(counts, isSecondEyesEditor())}
     </div>
     <div class="spk-legend" id="spk-legend-${esc(m.id)}"${speakerLegendItems(m).length ? '' : ' hidden'}>${speakerLegendHtml(m)}</div>
@@ -14945,7 +14939,7 @@ function refreshSegChips(m) {
   const bar = root.querySelector('.tb-progress .bar span') || root.querySelector('.seg-progress .bar span');
   if (bar) bar.style.width = pct + '%';
   const lbl = root.querySelector('.tb-progress small') || root.querySelector('.seg-progress small');
-  if (lbl) lbl.textContent = `Kontrol %${pct}`;
+  if (lbl) lbl.textContent = `%${pct}`;
   const tip = root.querySelector('.tb-progress');
   if (tip) tip.title = `Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez.`;
   // Toplu onay düğmesi sayaca bağlıdır: yazarken/onaylarken sayı değişir.
@@ -15552,6 +15546,13 @@ function handleSegKey(e, card, m) {
   if ((e.key === 'g' || e.key === 'G') && !typing) {
     setFollow(!followState.liveHighlight, 'liveHighlight');
     showToast(followState.liveHighlight ? 'Canlı metin vurgusu açık.' : 'Canlı metin vurgusu kapalı.');
+    e.preventDefault();
+    return true;
+  }
+  // H — oynatma imleci takibi: çalarken zaman ekseni imleci izler.
+  if ((e.key === 'h' || e.key === 'H') && !typing) {
+    setFollow(!followState.playhead, 'playhead');
+    showToast(followState.playhead ? 'Oynatma imleci takibi açık.' : 'Oynatma imleci takibi kapalı.');
     e.preventDefault();
     return true;
   }
@@ -16190,7 +16191,7 @@ let followTimer = null;
 //   autoAdvance   : çalarken sol listede BİR SONRAKİ bölüme otomatik geçiş
 //   liveHighlight : sağ panelde okunan kelimenin CANLI vurgusu
 // İkisi bağımsız açılabilir. Varsayılan: İKİSİ DE KAPALI.
-const FOLLOW_MODES = ['autoAdvance', 'liveHighlight'];
+const FOLLOW_MODES = ['autoAdvance', 'liveHighlight', 'playhead'];
 // Otomatik başlatma YALNIZ kullanıcı açıkça açtıysa (tercih true).
 // `followState` her zaman false başlar; tercih ayrı saklanır.
 // ONAYDAN SONRA SONRAKİ BEKLEYENE GEÇ (v2.151) — İSTEĞE BAĞLI, VARSAYILAN
@@ -16397,7 +16398,7 @@ function followShouldAutoStart(pref) {
 // v2.698 — Canlı kelime vurgusu varsayılan AÇIK: aktif satır artık ana
 // yüzey; kullanıcı dinlerken okunan kelimeyi aynı yerde görür. Otomatik
 // bölüm geçişi ayrı ve varsayılan kapalı kalır.
-const followState = { on: false, autoAdvance: false, liveHighlight: true };
+const followState = { on: false, autoAdvance: false, liveHighlight: true, playhead: true };
 // `setFollow(on, mode)` — v2.119: iki bağımsız mod.
 // mode verilmezse eski davranış (ikisi birden) korunur (geriye dönük).
 function setFollow(on, mode) {
@@ -16407,6 +16408,8 @@ function setFollow(on, mode) {
     followState.autoAdvance = !!on;
     followState.liveHighlight = !!on;
   }
+  // `playhead` bağımsızdır: araç çubuğunu soluklaştırmaz, otomatik bölüm
+  // geçişi sayılmaz. Yalnız çalarken zaman eksenini imleçle kaydırır.
   followState.on = !!(followState.autoAdvance || followState.liveHighlight);
   document.body.classList.toggle('follow-on', followState.on);
   document.body.classList.toggle('auto-follow', followState.autoAdvance);
@@ -16418,7 +16421,7 @@ function setFollow(on, mode) {
   // KULLANICI TERCİHİ HATIRLANIR: açtıysa bir sonraki açılışta da açılır.
   // (Yalnız kullanıcı EYLEMİYLE açıldığında yazılır; otomatik açma yok.)
   try {
-    localStorage.setItem('akis.followPref', JSON.stringify({ autoFollow: followState.on }));
+    localStorage.setItem('akis.followPref', JSON.stringify({ autoFollow: followState.on, playheadFollow: followState.playhead }));
   } catch (e) {}
   refreshFollowButtons();
   // Canlı vurgu açıldıysa şerit YER TUTUCU olarak hemen kurulur (v2.148):
@@ -16440,8 +16443,14 @@ function refreshFollowButtons() {
     const on = !!followState[mode];
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    const base = mode === 'autoAdvance' ? 'Otomatik bölüm geçişi' : 'Canlı metin vurgusu';
-    b.title = `${base} — ${on ? 'açık' : 'kapalı'} (${mode === 'autoAdvance' ? 'F' : 'G'})`;
+    const base =
+      mode === 'autoAdvance'
+        ? 'Otomatik bölüm geçişi'
+        : mode === 'playhead'
+          ? 'Oynatma imleci takibi'
+          : 'Canlı metin vurgusu';
+    const key = mode === 'autoAdvance' ? 'F' : mode === 'playhead' ? 'H' : 'G';
+    b.title = `${base} — ${on ? 'açık' : 'kapalı'} (${key})`;
   });
   document.body.classList.toggle('follow-on', !!(followState.autoAdvance || followState.liveHighlight));
   document.body.classList.toggle('auto-follow', followState.autoAdvance);
@@ -16934,10 +16943,33 @@ function updateNarrowPlayback(m, t) {
   const pr = bar.querySelector('[data-narrow-progress]');
   if (pr) pr.style.width = dur > 0 ? `${Math.max(0, Math.min(100, (t / dur) * 100)).toFixed(2)}%` : '0%';
 }
+// Zoom yapılmış eksende çalarken imleç sağ kenara yaklaşınca görünümü
+// kaydır. Kullanıcı H ile kapatabilir; duraklatınca kaydırma yapılmaz.
+function keepPlayheadVisible(m, t) {
+  if (!followState.playhead) return;
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const player = card && card.querySelector('audio');
+  if (!player || player.paused) return;
+  const dur = Number(m.duration) || 0;
+  if (!(dur > 0)) return;
+  const v = timelineView(m);
+  const span = v.b - v.a;
+  if (span >= dur - 0.01) return;
+  const margin = span * 0.12;
+  if (t >= v.a + margin && t <= v.b - margin) return;
+  let a = t - span * 0.35;
+  a = Math.max(0, Math.min(dur - span, a));
+  setTimelineView(m, a, a + span, { spec: false });
+  if (m.__stripSpecOn) {
+    clearTimeout(m.__specTimer);
+    m.__specTimer = setTimeout(() => toggleSpectrogram(m, true, card).catch(() => {}), 220);
+  }
+}
 function syncPlaybackPosition(m, t) {
   if (!m) return;
   const segs = m.segments || [];
   m.__playheadSec = t;
+  keepPlayheadVisible(m, t);
   const idx = segmentIndexAtTime(segs, t, Number.isInteger(m.activeSeg) ? m.activeSeg : -1);
   if (idx >= 0) {
     if (m.activeSeg !== idx) {
@@ -17622,6 +17654,110 @@ function bindTimelineResizer(m, card) {
     apply(next, true);
     if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
     e.preventDefault();
+  });
+}
+// Sol kayıt listesi ve sağ bölüm paneli genişliği. Zaman ekseni tutamacıyla
+// aynı mantık; 901 px altında tek sütun olduğu için tutamaçlar gizlenir.
+const PANEL_LEFT_KEY = 'akis.panelLeft';
+const PANEL_RIGHT_KEY = 'akis.panelRight';
+const PANEL_LEFT_MIN = 180;
+const PANEL_LEFT_MAX = 420;
+const PANEL_RIGHT_MIN = 260;
+const PANEL_RIGHT_MAX = 520;
+const PANEL_CENTER_MIN = 360;
+function panelWidthPref(key, min, max, fallback) {
+  try {
+    const n = Number(localStorage.getItem(key));
+    return Number.isFinite(n) && n >= min && n <= max ? Math.round(n) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+function applyPanelWidths() {
+  const view = $('#view-audio');
+  if (!view) return;
+  const left = panelWidthPref(PANEL_LEFT_KEY, PANEL_LEFT_MIN, PANEL_LEFT_MAX, 0);
+  const right = panelWidthPref(PANEL_RIGHT_KEY, PANEL_RIGHT_MIN, PANEL_RIGHT_MAX, 0);
+  if (left) view.style.setProperty('--rv-left', `${left}px`);
+  if (right) view.style.setProperty('--rv-right', `${right}px`);
+}
+function bindPanelResizers() {
+  const view = $('#view-audio');
+  if (!view) return;
+  view.querySelectorAll('[data-panel-resizer]').forEach((handle) => {
+    const side = handle.dataset.panelResizer === 'right' ? 'right' : 'left';
+    const panel = side === 'left' ? $('#reviewRecordsPanel') : $('#reviewSegmentPanel');
+    if (!panel) return;
+    let drag = null;
+    const apply = (w, persist) => {
+      const viewW = view.getBoundingClientRect().width;
+      if (!(viewW > 0)) return;
+      const gap = parseFloat(getComputedStyle(view).columnGap) || 12;
+      const leftW = $('#reviewRecordsPanel')?.getBoundingClientRect().width || 0;
+      const rightW = $('#reviewSegmentPanel')?.getBoundingClientRect().width || 0;
+      let next = Math.round(w);
+      if (side === 'left') {
+        const max = Math.min(PANEL_LEFT_MAX, viewW - rightW - PANEL_CENTER_MIN - gap * 2);
+        next = Math.max(PANEL_LEFT_MIN, Math.min(next, max));
+      } else {
+        const max = Math.min(PANEL_RIGHT_MAX, viewW - leftW - PANEL_CENTER_MIN - gap * 2);
+        next = Math.max(PANEL_RIGHT_MIN, Math.min(next, max));
+      }
+      if (!Number.isFinite(next)) return;
+      view.style.setProperty(side === 'left' ? '--rv-left' : '--rv-right', `${next}px`);
+      handle.setAttribute('aria-valuenow', String(next));
+      if (persist) {
+        try {
+          localStorage.setItem(side === 'left' ? PANEL_LEFT_KEY : PANEL_RIGHT_KEY, String(next));
+        } catch (e) {}
+      }
+    };
+    handle.addEventListener('pointerdown', (e) => {
+      drag = { x: e.clientX, w: panel.getBoundingClientRect().width };
+      try {
+        handle.setPointerCapture(e.pointerId);
+      } catch (err) {}
+      e.preventDefault();
+    });
+    handle.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      apply(side === 'left' ? drag.w + dx : drag.w - dx, false);
+      e.preventDefault();
+    });
+    const end = (e) => {
+      if (!drag) return;
+      drag = null;
+      try {
+        handle.releasePointerCapture(e.pointerId);
+      } catch (err) {}
+      apply(panel.getBoundingClientRect().width, true);
+    };
+    handle.addEventListener('pointerup', end);
+    handle.addEventListener('pointercancel', end);
+    handle.addEventListener('dblclick', () => {
+      view.style.removeProperty(side === 'left' ? '--rv-left' : '--rv-right');
+      try {
+        localStorage.removeItem(side === 'left' ? PANEL_LEFT_KEY : PANEL_RIGHT_KEY);
+      } catch (e) {}
+      handle.setAttribute('aria-valuenow', side === 'left' ? '240' : '320');
+    });
+    handle.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
+      const cur = panel.getBoundingClientRect().width;
+      const next =
+        e.key === 'Home'
+          ? side === 'left'
+            ? PANEL_LEFT_MIN
+            : PANEL_RIGHT_MIN
+          : e.key === 'End'
+            ? side === 'left'
+              ? PANEL_LEFT_MAX
+              : PANEL_RIGHT_MAX
+            : cur + (e.key === 'ArrowRight' ? 16 : -16);
+      apply(next, true);
+      e.preventDefault();
+    });
   });
 }
 // Belirli bir ANDAN böler. Dalga tıklaması ve oynatıcı konumu buradan geçer;
@@ -39150,6 +39286,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.728': {
+    title: 'Dinleme alanı: panel genişlikleri, imleç takibi, sade araç çubuğu',
+    body:
+      'Sol kayıt listesi ve sağ bölüm düzenleme paneli artık tutamaçla genişletilip daraltılabilir; çift tık varsayılana döner, tercih hatırlanır. Zoom yapılmış zaman ekseninde çalarken görünüm oynatma imlecini izler; H ile açılıp kapatılır. Filtre çipleri yalnız ikon + sayı gösterir ve aktif çip dolu renkle belirginleşir. “Kapsam” düğmesi yeşil/altın renkle ayrışır. İlerleme çubuğu tek yerde; “Kontrol” kelimesi tekrarlanmaz. Bölüm panelindeki seçici “Bölüm kararı” olarak adlandırıldı. Klavye modu ve öncelik/paragraf/terim araçları “⋯” menüsünden çıkarıldı, doğrudan görünür. Kayıt, deşifre, onay, ölçüm ve rapor değişmez.'
+  },
   '2.727': {
     title: 'Dinleme alanı: sürüklenebilir zaman ekseni + tuval hizası',
     body:
@@ -41008,6 +41149,8 @@ async function init() {
   // Görünüm tercihini uygula (index.html'deki satır içi betik ilk boyamayı
   // zaten yaptı; burada yalnız paneli çizip durumu tazeliyoruz).
   applyTheme();
+  applyPanelWidths();
+  bindPanelResizers();
   // v2.500 — ray TEK KAYNAKTAN çizilir (assets/views.js); statik düğmeler yedek.
   renderRail();
   renderRailUtilities();
@@ -41045,7 +41188,9 @@ async function init() {
     // Otomatik açma yok; varsayılan KAPALI.
     try {
       const pref = JSON.parse(localStorage.getItem('akis.followPref') || '{}');
+      if (pref.playheadFollow === false) followState.playhead = false;
       if (followShouldAutoStart(pref)) setFollow(true);
+      else refreshFollowButtons();
     } catch (e) {}
   } catch (e) {}
   const initCase = currentCase();

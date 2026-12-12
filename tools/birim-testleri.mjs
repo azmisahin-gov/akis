@@ -2308,6 +2308,23 @@ console.log('\n[40c] Spektrogram renk ölçeği ve sınır senkronu');
   eq('tutamaç yüksekliği sınırlı', /TIMELINE_MIN_H = 84/.test(js) && /TIMELINE_MAX_H = 360/.test(js), true);
 }
 
+// --- 40d. Dinleme alanı: panel genişliği, imleç takibi, araç çubuğu (v2.728)
+console.log('\n[40d] Dinleme alanı: panel genişliği + imleç takibi + araç çubuğu');
+{
+  const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const rv = fs.readFileSync(path.join(ROOT, 'assets/review-layer.css'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  eq('oynatma imleci takibi var', /function keepPlayheadVisible/.test(js), true);
+  eq('takip yalnız çalarken', /player\.paused\) return/.test(js), true);
+  eq('H kısayolu', /e\.key === 'h' \|\| e\.key === 'H'/.test(js), true);
+  eq('panel tutamacı var', /panel-resizer/.test(html), true);
+  eq('panel genişliği sınırlı', /PANEL_LEFT_MIN = 180/.test(js) && /PANEL_RIGHT_MAX = 520/.test(js), true);
+  eq('filtre yazıları gizli', /filter-chip\.icon-chip \.lbl \{ display: none; \}/.test(rv), true);
+  eq('kapsam düğmesi belirgin', /\.coverage-tool\s*\{[^}]*background:\s*var\(--green-soft\)/.test(rv), true);
+  eq('üç nokta menüsü kaldırıldı', !/class="tb-tools"/.test(js), true);
+  eq('araçlar doğrudan görünür', /data-jump-prio="1"/.test(js) && /data-paragraph="1"/.test(js) && /data-terms="1"/.test(js), true);
+}
+
 // --- 41. Bölüm listesi kaydırma: son bölüm görünmeli (v2.113) -------------
 // CANLI VERİ. Bilirkişi: "100 kayıt varsa scroll ile sona geldiğimizde yaklaşık
 // 3 kayıt görünmüyor. Sanırım yükseklik hesaplama hatamız var."
@@ -2489,9 +2506,10 @@ console.log('\n== [44] Takip: karaoke titremesi');
 console.log('\n== [45] Takip: kullanıcı açmadıkça açılmaz');
 {
   eq('FOLLOW_MODES tanımlı', Array.isArray(T.FOLLOW_MODES), true);
-  eq('iki kavram ayrı', T.FOLLOW_MODES.length, 2);
+  eq('üç kavram ayrı', T.FOLLOW_MODES.length, 3);
   eq('otomatik bölüm geçişi kodu', T.FOLLOW_MODES.includes('autoAdvance'), true);
   eq('canlı metin vurgusu kodu', T.FOLLOW_MODES.includes('liveHighlight'), true);
+  eq('oynatma imleci takibi kodu', T.FOLLOW_MODES.includes('playhead'), true);
 
   eq('followShouldAutoStart tanımlı', typeof T.followShouldAutoStart, 'function');
   // KULLANICI AÇMADIYSA: hiçbir durumda otomatik başlamaz.
