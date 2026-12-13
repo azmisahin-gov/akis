@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.729';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.729';
-import { openInUdfEditor } from './udf-editor.js?v=2.729';
-import { HELP_HTML } from './help-content.js?v=2.729';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.729';
-import { COMMANDS, commandById } from './commands.js?v=2.729';
-import { createStorage } from './storage/index.js?v=2.729';
-import { createPlatform } from './platform/index.js?v=2.729';
-import { iconSvg } from './icons.js?v=2.729';
+} from './schema.js?v=2.730';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.730';
+import { openInUdfEditor } from './udf-editor.js?v=2.730';
+import { HELP_HTML } from './help-content.js?v=2.730';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.730';
+import { COMMANDS, commandById } from './commands.js?v=2.730';
+import { createStorage } from './storage/index.js?v=2.730';
+import { createPlatform } from './platform/index.js?v=2.730';
+import { iconSvg } from './icons.js?v=2.730';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.729';
+const APP_VERSION = '2.730';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8496,10 +8496,11 @@ function drawWave(canvas, peaks, m, view) {
     const p = dur > 0 ? peaks[Math.min(peaks.length - 1, Math.max(0, Math.floor((t / dur) * peaks.length)))] || 0 : 0;
     const bar = Math.max(1, p * mid * 0.92);
     if (specOn) {
-      // Spek üzerinde dalga her renkte okunur: açık halo + koyu çekirdek.
-      ctx.fillStyle = 'rgba(255,255,255,.62)';
+      // Spek üzerinde dalga okunur kalır ama spektrogramı boğmaz: yarı
+      // saydam halo + çekirdek. Renkler spektrogramın üstünde yumuşar.
+      ctx.fillStyle = 'rgba(255,255,255,.34)';
       ctx.fillRect(x - 1, mid - bar, 3, bar * 2);
-      ctx.fillStyle = 'rgba(8,18,30,.88)';
+      ctx.fillStyle = 'rgba(8,18,30,.58)';
       ctx.fillRect(x, mid - bar, 1, bar * 2);
     } else {
       ctx.fillStyle = themeVar('--accent', '#4a7bab');
@@ -39363,6 +39364,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.730': {
+    title: 'Spektrogram üstünde dalga daha yumuşak',
+    body:
+      'Spektrogram ve dalga birlikte açıkken dalga çizgileri artık yarı saydam: spektrogramın renkleri dalganın arkasından daha rahat görünür, dalga okunurluğunu korur. Dalga tek başına açıkken görünüm değişmez. Kayıt, deşifre, onay, ölçüm ve rapor değişmez.'
+  },
   '2.729': {
     title: 'Yumuşak imleç takibi: zoom’da görünüm doğal kayar',
     body:

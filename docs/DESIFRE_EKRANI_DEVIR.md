@@ -1,11 +1,12 @@
-# Deşifre Ekranı Devir Notu — v2.729 sonrası
+# Deşifre Ekranı Devir Notu — v2.730 sonrası
 
-> **Durum:** Sürüm **v2.729** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **Durum:** Sürüm **v2.730** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
 > **v2.725:** Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; hassas sınır ve A–B döngüsü ana eksendeki “Sınır” panelinde. Dalga/spektrogram/zoom/bölme ana eksende.
 > **v2.726:** Spektrogram viridis ölçeği + göreli dB etiketi; aktif sınır mavi/diğerleri sarı; A–B saydam bandı; mouse/−+ sınır değişiklikleri ana dalga ve spektrogramda eş zamanlı.
 > **v2.727:** Zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez.
 > **v2.728:** Sol/sağ panel genişlikleri sürüklenebilir; zoom’da çalarken imleç takibi (H); filtreler ikon-only ve canlı; kapsam belirgin; “Kontrol” tekrarı kaldırıldı; araçlar “⋯” menüsünden çıktı.
 > **v2.729:** Yumuşak imleç takibi (%65, dalga 30 fps, spek 10 fps); geniş spek önbelleği, kayma sırasında FFT yok.
+> **v2.730:** Spektrogram + dalga birlikte açıkken dalga yarı saydam; spek renkleri daha görünür.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -31,11 +32,11 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.729** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.728** (doğrulandı: 2026-12-12); v2.729 yayın bekliyor |
+| Sürüm | **v2.730** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.729** (doğrulandı: 2026-12-12); v2.730 yayın bekliyor |
 | Commit | `1e50c7c` (v2.723, `main` ve `v2/2.723`) |
 | Güvenlik kopyası | `v2/2.723` = `main`; `v2/2.722` … `v2/2.715` |
-| Test | `bash tools/test.sh` → **4543 birim + 612 şema** |
+| Test | `bash tools/test.sh` → **4544 birim + 612 şema** |
 | Akış | `node tools/akis-akis-testi.mjs` → **275/275** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |

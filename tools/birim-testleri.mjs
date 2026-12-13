@@ -2324,6 +2324,7 @@ console.log('\n[40d] Dinleme alanı: panel genişliği + imleç takibi + araç �
   eq('kapsam düğmesi belirgin', /\.coverage-tool\s*\{[^}]*background:\s*var\(--green-soft\)/.test(rv), true);
   eq('üç nokta menüsü kaldırıldı', !/class="tb-tools"/.test(js), true);
   eq('araçlar doğrudan görünür', /data-jump-prio="1"/.test(js) && /data-paragraph="1"/.test(js) && /data-terms="1"/.test(js), true);
+  eq('spek üstünde dalga yarı saydam', /rgba\(255,255,255,\.34\)/.test(js) && /rgba\(8,18,30,\.58\)/.test(js), true);
 }
 
 // --- 41. Bölüm listesi kaydırma: son bölüm görünmeli (v2.113) -------------

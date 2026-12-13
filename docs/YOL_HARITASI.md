@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.729.**
+yazılır. **Güncel sürüm: v2.730.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.730 Spektrogram üstünde dalga daha yumuşak** (2026-12-12):
+> Spektrogram + dalga birlikte açıkken dalga çizgileri yarı saydam (halo .34, çekirdek .58); spektrogram renkleri daha görünür, dalga okunur kalır. Dalga tek başına açıkken değişmez. Veri/ölçüm/onay/rapor değişmez. Birim 4544, şema 612, akış 275/275, UI 0, CSS 0.
 
 > **v2.729 Yumuşak imleç takibi: zoom’da görünüm doğal kayar** (2026-12-12):
 > Zoom’da çalarken görünüm sıçramadan imleci izler (imleç %65’te tutulur); dalga ~30 fps, spek ~10 fps. H ile aç/kapat, duraklatınca durur. Spektrogram görünür aralığın 2,5 katı için bir kez hesaplanır; kayma sırasında FFT çalışmaz, önbellekten dilim çizilir. Veri/ölçüm/onay/rapor değişmez. Birim 4543, şema 612, akış 275/275, UI 0, CSS 0.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.729.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.730.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,20 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.730 — Spektrogram üstünde dalga daha yumuşak
+
+### KULLANICI NE GÖRECEK
+- Spektrogram + dalga birlikte açıkken dalga çizgileri **yarı saydam**.
+- Spektrogram renkleri dalganın arkasından daha rahat görünür; dalga yine
+  okunur kalır.
+- Dalga tek başına açıkken görünüm değişmez.
+- Kayıt, deşifre, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `drawWave` `specOn` dal: halo `rgba(255,255,255,.34)`, çekirdek
+  `rgba(8,18,30,.58)`. Spek kapalıyken mevcut mavi çizim korunur.
+- Test: 4544 birim + 612 şema; akış 275/275; UI 0; CSS 0.
 
 ## v2.729 — Yumuşak imleç takibi: zoom’da görünüm doğal kayar
 
