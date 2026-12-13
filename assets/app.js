@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.730';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.730';
-import { openInUdfEditor } from './udf-editor.js?v=2.730';
-import { HELP_HTML } from './help-content.js?v=2.730';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.730';
-import { COMMANDS, commandById } from './commands.js?v=2.730';
-import { createStorage } from './storage/index.js?v=2.730';
-import { createPlatform } from './platform/index.js?v=2.730';
-import { iconSvg } from './icons.js?v=2.730';
+} from './schema.js?v=2.731';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.731';
+import { openInUdfEditor } from './udf-editor.js?v=2.731';
+import { HELP_HTML } from './help-content.js?v=2.731';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.731';
+import { COMMANDS, commandById } from './commands.js?v=2.731';
+import { createStorage } from './storage/index.js?v=2.731';
+import { createPlatform } from './platform/index.js?v=2.731';
+import { iconSvg } from './icons.js?v=2.731';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.730';
+const APP_VERSION = '2.731';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7251,7 +7251,7 @@ function materialCardHtml(m) {
             <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk)">${iconSvg('play')}</button>
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
-            <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Sağ panelde okunan kelimeyi canlı vurgula (G). Varsayılan: kapalı.">${iconSvg('review')}</button>
+            <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Çalınan satırdaki kelimeyi canlı vurgula (G). Varsayılan: açık.">${iconSvg('review')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="playhead" aria-keyshortcuts="H" aria-label="Oynatma imleci takibi" title="Çalarken zaman ekseni oynatma imlecini izler (H). Varsayılan: açık.">${iconSvg('clock')}</button>
             ${m.tech?.channels === 2 ? `<button class="mini-button follow-btn icon-only" data-wave-split="${esc(m.id)}" title="Dalga formunu sol/sağ iki şerit olarak göster" aria-label="Kanalları ayrı dalga formunda göster">${iconSvg('wave')}</button>` : ''}
             <label class="listen-speed" title="Oynatma hızı — yalnız dinlemeyi hızlandırır/yavaşlatır; kaydı değiştirmez"><span>Hız</span><select data-listen-speed="${esc(m.id)}" aria-label="Oynatma hızı">${PLAYBACK_SPEEDS.map((sp) => `<option value="${sp}"${(m.playbackRate || 1) === sp ? ' selected' : ''}>${sp}×</option>`).join('')}</select></label>
@@ -13023,6 +13023,12 @@ function segItemHtml(m, s, i, prev, issue) {
   const propBadge = s.proposal
     ? `<span class="badge prop" title="İkinci göz önerisi: ${esc((s.proposal.by || '') + ' — ' + (s.proposal.text || ''))}">Öneri</span>`
     : '';
+  // MODEL FARKI (v2.731): ham çıktı bilirkişi metninden farklıysa listede
+  // görünür. Tıklayınca sağ paneldeki model çıktısı kutusu açılır; metin
+  // birleştirilmez, otomatik düzeltme yapılmaz.
+  const modelBadge = asrDiffers(s)
+    ? `<button type="button" class="badge model" data-model-open="${i}" title="Model çıktısı sizin metninizden farklı — karşılaştır. Ham çıktı değiştirilmez; rapora onayladığınız metin girer." aria-label="Model çıktısı farklı — karşılaştır">M</button>`
+    : '';
   // BİRLEŞTİRME ADAYI ROZETİ (v2.198). Yalnız İŞARETTİR: tıklanınca birleştirmez
   // (otomatik/yıkıcı eylem yok). Eylem ⋮ menüsünde, M tuşunda veya sürüklemede.
   const cand = mergeCandidateAt(m.segments, i);
@@ -13035,11 +13041,11 @@ function segItemHtml(m, s, i, prev, issue) {
     len.level === 'long'
       ? `<span class="badge warn" title="Uzun bölüm: ${esc(len.short)} — önerilen üst sınır 45 sn (1–3 cümle veya 15–30 sn). Gerekirse bölün.">⏱</span>`
       : '';
-  // METİN ÖNİZLEMESİ (v2.193). v2.185'te metin listeden kaldırılmıştı; ancak
-  // BİRLEŞTİRME/BÖLME sırasında satırlar ayırt edilemiyordu (kullanıcı geri
-  // getirilmesini istedi). Liste dizin kalır: TEK satır önizleme; tam metin
-  // satırın ipucunda ve editörde. Boş metin "—" ile gösterilir.
+  // METİN ÖNİZLEMESİ (v2.193 → v2.731). Liste artık kelime kelime tıklanabilir:
+  // her kelime kendi zamanına götürür, çalınan kelime canlı vurgulanır. Boş
+  // metin "—" ile gösterilir; tam metin satır ipucunda ve editörde kalır.
   const preview = String(s.text || '').replace(/\s+/g, ' ').trim();
+  const previewHtml = segWordHtml(s);
   // BÖLÜMÜN ÇALIŞMA NOTLARI (v2.358): rozet sayısı = not defteri sayacı.
   const nbCount = notebooksForSegment((currentCase() || {}).notebook, m.id, s.id).length;
   const nbBadge = nbCount
@@ -13053,8 +13059,8 @@ function segItemHtml(m, s, i, prev, issue) {
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}" data-seg-item="${i}" role="button" tabindex="0" title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
-    <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${esc(preview || '—')}</span>
+    <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
 function segListHtml(m) {
@@ -14458,7 +14464,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -15535,6 +15541,12 @@ function handleSegKey(e, card, m) {
     e.preventDefault();
     return true;
   }
+  // v2.731 — Alt+Enter: çalınan/aktif bölümdeki geçerli kelimeyi dinlet.
+  if (e.altKey && e.key === 'Enter' && !typing) {
+    playWordAtPlayhead(m, card);
+    e.preventDefault();
+    return true;
+  }
   // Enter: odak bir düğmedeyse tarayıcı zaten tıklama üretir; ayrıca onaylamak
   // çift işlem yapardı. Bu yüzden düğme odaktayken kısayol devre dışı bırakılır.
   if (e.key === 'Enter') {
@@ -15658,6 +15670,13 @@ function handleSegKey(e, card, m) {
   }
   if (e.key === ']' && !typing) {
     cycleSpeed(m, 1);
+    e.preventDefault();
+    return true;
+  }
+  // v2.731 — Alt+←/→: önceki/sonraki KELİME. Shift'siz ok tuşları saniye
+  // sarma olarak kalır; kelime gezinmesi ayrı ve daha ince bir adımdır.
+  if (e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !typing) {
+    stepWord(m, e.key === 'ArrowLeft' ? -1 : 1, card);
     e.preventDefault();
     return true;
   }
@@ -16478,7 +16497,10 @@ function setFollow(on, mode) {
   // Canlı vurgu açıldıysa şerit YER TUTUCU olarak hemen kurulur (v2.148):
   // oynatma anında sayfa zıplamasın.
   const mm = activeMaterial();
-  if (mm) ensureFollowStrip(mm, activeSegIndex(mm));
+  if (mm) {
+    ensureFollowStrip(mm, activeSegIndex(mm));
+    if (!followState.liveHighlight) markTextFollow(mm, -1, 0);
+  }
   // Takip zamanlayıcısı yalnız "otomatik geçiş" için gerekir; canlı vurgu
   // oynatma olaylarıyla (timeupdate) zaten besleniyor.
   if (followState.autoAdvance) startFollow();
@@ -16639,14 +16661,20 @@ function refreshLiveStrip(m, t) {
     body.innerHTML = liveStripBodyHtml(st);
   }
   const list = card.querySelector(`#seg-list-${CSS.escape(m.id)}`);
-  if (list && list.__liveKey !== key) {
-    list.__liveKey = key;
-    const set = new Set(st.indexes);
-    list.querySelectorAll('.seg-item').forEach((el) => {
-      const on = set.has(Number(el.dataset.segItem));
-      el.classList.toggle('is-live', on);
-      el.classList.toggle('is-live-overlap', on && st.overlap);
-    });
+  if (list) {
+    if (list.__liveKey !== key) {
+      list.__liveKey = key;
+      const set = new Set(st.indexes);
+      list.querySelectorAll('.seg-item').forEach((el) => {
+        const on = set.has(Number(el.dataset.segItem));
+        el.classList.toggle('is-live', on);
+        el.classList.toggle('is-live-overlap', on && st.overlap);
+      });
+    }
+    // v2.731 — Kelime vurgusu ÇALINAN satırdadır; seçili satır beklemez.
+    // Çakışmada birincil (ilk) bölüm okunur; diğerleri `üst üste` rozetiyle kalır.
+    const primary = st.indexes.length ? st.indexes[0] : -1;
+    markTextFollow(m, primary, t);
   }
 }
 
@@ -17371,53 +17399,146 @@ function ensureFollowStrip(m, idx) {
   bindHighlightLayer(wrap);
   if (!followState.liveHighlight) clearHighlightLayer(wrap);
 }
+// v2.731 — LİSTE KELİME VURGUSU.
+// Vurgu artık sağdaki metin kutusunda değil, ÇALINAN satırın içinde. Böylece
+// aynı kelime iki yerde vurgulanmaz; düzenleme paneli metni düzenlemeye,
+// liste ise dinlemeye/okumaya ayrılır.
+function hasWordTimings(s) {
+  const words = s && s.words;
+  return Array.isArray(words) && words.some((w) => w && w.w && Number.isFinite(secondsFromTimecode(w.s)));
+}
+// Metindeki kelimeleri KONUM KORUYARAK döndürür. `karaokeCharSpans` düzenlenmiş
+// metinle ASR kelimeleri birebir örtüşmese bile bulunabilen kelimeleri eşler;
+// bulunamayan kelime span üretmez (uydurma konum yok).
+function segWordSpans(s) {
+  const text = String((s && s.text) || '');
+  if (!text.trim()) return [];
+  const segs = karaokeSegments(s);
+  const spans = karaokeCharSpans(text, segs);
+  const exactWords = hasWordTimings(s);
+  const out = [];
+  let lastEnd = 0;
+  for (let i = 0; i < spans.length; i++) {
+    const sp = spans[i];
+    if (!sp || sp[0] < lastEnd || sp[1] <= sp[0]) continue;
+    const token = segs[i] || {};
+    if (!String(token.w || '').trim()) continue;
+    out.push({
+      index: i,
+      text: text.slice(sp[0], sp[1]),
+      start: sp[0],
+      end: sp[1],
+      t: Number.isFinite(token.s) ? token.s : null,
+      e: Number.isFinite(token.e) ? token.e : null,
+      exact: exactWords && Number.isFinite(token.s)
+    });
+    lastEnd = sp[1];
+  }
+  return out;
+}
+// Liste önizlemesini kelime span'larıyla üretir. Boşluk/noktalama metinde kalır;
+// yalnız kelimeler tıklanabilir olur. `empty` boş metin yer tutucusudur.
+function segWordHtml(s, empty = '—') {
+  const text = String((s && s.text) || '');
+  if (!text.trim()) return esc(empty);
+  const spans = segWordSpans(s);
+  if (!spans.length) return esc(text.replace(/\s+/g, ' ').trim() || empty);
+  let out = '';
+  let cursor = 0;
+  for (const w of spans) {
+    if (w.start > cursor) out += esc(text.slice(cursor, w.start));
+    const when = w.t == null ? 'zaman bilinmiyor' : timecode(w.t);
+    const title = w.exact ? `Kelime: ${when}` : `Kelime (yaklaşık): ${when}`;
+    out +=
+      `<span class="seg-word${w.exact ? '' : ' is-approx'}" data-word-index="${w.index}" ` +
+      `data-word-t="${w.t == null ? '' : w.t}" data-word-e="${w.e == null ? '' : w.e}" ` +
+      `data-word-exact="${w.exact ? '1' : '0'}" title="${esc(title)}">${esc(w.text)}</span>`;
+    cursor = w.end;
+  }
+  if (cursor < text.length) out += esc(text.slice(cursor));
+  return out;
+}
+// Tıklanan kelimenin zamanı. Model kelime zamanı verdiyse TAM, vermediyse
+// bölüm içi ORANSAL (yaklaşık). Yaklaşık olduğu arayüzde açıkça yazılır.
+function wordSeekTime(s, wordIndex) {
+  const i = Number(wordIndex);
+  if (!Number.isInteger(i) || i < 0) return null;
+  const segs = karaokeSegments(s);
+  const x = segs[i];
+  if (!x || !Number.isFinite(x.s)) return null;
+  return {
+    start: x.s,
+    end: Number.isFinite(x.e) ? x.e : x.s,
+    exact: hasWordTimings(s) && Number.isFinite(x.s)
+  };
+}
+// Kelimeyi dinletme penceresi: kelimenin önüne/arkasına kısa pay ekler,
+// bölüm sınırlarını aşmaz. Yaklaşık zamanda pay daha geniştir.
+function wordWindowRange(s, wordIndex, pad = 0.35) {
+  const w = wordSeekTime(s, wordIndex);
+  if (!w) return null;
+  const a0 = secondsFromTimecode(s && s.start);
+  const b0 = secondsFromTimecode(s && s.end);
+  const p = Number.isFinite(pad) ? Math.max(0, pad) : 0.35;
+  const start = Math.max(Number.isFinite(a0) ? a0 : 0, w.start - p);
+  const endBase = Number.isFinite(w.end) ? w.end : w.start + 0.5;
+  const end = Math.min(Number.isFinite(b0) ? b0 : endBase + p, endBase + p);
+  if (!(end > start)) return null;
+  return { a: start, b: end, exact: w.exact };
+}
+function clearWordHighlightInList(list) {
+  if (!list) return;
+  list.querySelectorAll('.seg-word.is-word, .seg-word.is-past').forEach((el) => el.classList.remove('is-word', 'is-past'));
+  list.querySelectorAll('.seg-item').forEach((el) => { delete el.__wordActive; });
+  delete list.__wordSeg;
+}
+// Çalınan satırda aktif kelimeyi işaretler. Her tick'te yalnız sınıf değişir;
+// DOM yeniden yazılmaz (v2.116 titreme dersi).
 function markTextFollow(m, idx, t) {
-  idx = followStripIndex(m, idx, followState.autoAdvance);
-  const wrap = document.querySelector(`#seg-detail-${CSS.escape(m.id)} .sd-ta-wrap`);
-  if (!wrap) return;
-  const hl = wrap.querySelector('.sd-hl');
-  if (!hl) return;
+  const list = document.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  if (!list) return;
   if (!followState.liveHighlight) {
-    clearHighlightLayer(wrap);
+    clearWordHighlightInList(list);
     return;
   }
-  const s = (m.segments || [])[idx];
-  if (!s || !s.text || isHallucination(s.text)) {
-    clearHighlightLayer(wrap);
+  const i = Number(idx);
+  const row = Number.isInteger(i) && i >= 0 ? list.querySelector(`.seg-item[data-seg-item="${i}"]`) : null;
+  if (!row) {
+    clearWordHighlightInList(list);
+    return;
+  }
+  const s = (m.segments || [])[i];
+  if (!s || !String(s.text || '').trim() || isHallucination(s.text)) {
+    clearWordHighlightInList(list);
     return;
   }
   const segs = karaokeSegments(s);
-  if (!segs.length) {
-    clearHighlightLayer(wrap);
-    return;
-  }
   const active = karaokeActiveIndex(segs, t);
   if (active < 0) {
-    clearHighlightLayer(wrap);
+    clearWordHighlightInList(list);
     return;
   }
-  // ANAHTAR: bölüm + aktif kelime + metin. Değişmedikçe DOM yazılmaz (titreme yok).
-  const key = `${idx}|${active}|${s.text}`;
-  if (wrap.__hlKey === key) {
-    syncHighlightLayer(wrap);
+  if (list.__wordSeg !== i) {
+    clearWordHighlightInList(list);
+    list.__wordSeg = i;
+  }
+  const activeEl = row.querySelector(`.seg-word[data-word-index="${active}"]`);
+  if (!activeEl) {
+    clearWordHighlightInList(list);
     return;
   }
-  const span = karaokeCharSpans(s.text, segs)[active];
-  if (!span) {
-    clearHighlightLayer(wrap);
-    return;
-  }
-  const text = String(s.text);
-  hl.innerHTML =
-    esc(text.slice(0, span[0])) +
-    `<span class="hl-word">${esc(text.slice(span[0], span[1]))}</span>` +
-    esc(text.slice(span[1]));
-  wrap.__hlKey = key;
-  syncHighlightLayer(wrap);
+  const prev = Number(row.__wordActive);
+  if (prev === active && activeEl.classList.contains('is-word')) return;
+  row.querySelectorAll('.seg-word.is-word').forEach((el) => el.classList.remove('is-word'));
+  row.querySelectorAll('.seg-word').forEach((el) => {
+    const wi = Number(el.dataset.wordIndex);
+    el.classList.toggle('is-past', Number.isFinite(wi) && wi < active);
+  });
+  activeEl.classList.add('is-word');
+  row.__wordActive = active;
 }
-// TAKİP VURGUSU — TEK ALAN (v2.188).
-// Metin yalnız textarea'da; vurgu onun arkasındaki katmanda. Ayrı şerit ve
-// karaoke kutusu YOK. `followKaraoke` eski çağrılar için korunur, delege eder.
+// TAKİP VURGUSU — LİSTE (v2.731). Eski ad korunur; çağrı yerleri değişmesin.
+// Sağdaki `.sd-hl` katmanı boş kalır (gelecekte isteğe bağlı kullanım için).
 function followKaraoke(m, idx, t) {
   markTextFollow(m, idx, t);
 }
@@ -17429,8 +17550,164 @@ function renderKaraoke(m, index) {
   markTextFollow(m, index, now);
 }
 function hideKaraoke(m) {
+  clearWordHighlightInList(document.querySelector(`#seg-list-${CSS.escape(m.id)}`));
   const wrap = document.querySelector(`#seg-detail-${CSS.escape(m.id)} .sd-ta-wrap`);
   clearHighlightLayer(wrap);
+}
+// v2.731 — KELİMEYİ DİNLET: kelimenin çevresinde kısa bir pencere çalar.
+// Yaklaşık kelime zamanında pencere daha geniştir; bölüm sınırı aşılmaz.
+function playWordWindow(m, idx, wi, card) {
+  const s = (m.segments || [])[idx];
+  const w = wordSeekTime(s, wi);
+  if (!w) {
+    showToast('Bu kelimenin zamanı okunamadı; bölüm metnini kontrol edin.', true);
+    return false;
+  }
+  const range = wordWindowRange(s, wi, w.exact ? 0.3 : 0.6);
+  if (!range) {
+    showToast('Kelime penceresi geçersiz; bölüm sınırlarını kontrol edin.', true);
+    return false;
+  }
+  const player = (card || audioCardEl())?.querySelector('audio');
+  if (!player) {
+    showToast('Oynatıcı bulunamadı; kaydı açıp tekrar deneyin.', true);
+    return false;
+  }
+  if (!player.src && !player.currentSrc) {
+    showToast('Ses dosyası bu tarayıcıda yüklenmedi; kelime dinlenemiyor.', true);
+    return false;
+  }
+  stopSpeakerQueue();
+  resumeAudioGraph(m);
+  try {
+    player.pause();
+  } catch (e) {}
+  ensureSegStopListener(player);
+  player.__segStop.stopAt = range.b;
+  player.__segStop.materialId = m.id;
+  player.__segStop.index = idx;
+  segPlayback = { materialId: m.id, index: idx, playing: true, atEnd: false };
+  try {
+    player.currentTime = range.a;
+  } catch (e) {
+    showToast('Ses konumu değiştirilemedi: ' + e.message, true);
+    return false;
+  }
+  player.play().catch(() => showToast('Oynatma başlatılamadı; sayfaya bir kez tıklayıp tekrar deneyin.', true));
+  armSegStop(player);
+  refreshPlayButtons();
+  showToast(
+    `Kelime dinleniyor: ${timecode(range.a)} – ${timecode(range.b)}${w.exact ? '' : ' (yaklaşık)'}`
+  );
+  return true;
+}
+// v2.731 — Tek tık: kelimenin başına konumlan. Çift tık: kelimeyi dinlet.
+// Alt+tık: kelime aralığını A–B döngüsüne al. Seçili bölüm değişir ama
+// bölüm başına sıçrama olmaz; tıklanan kelimenin zamanı esas alınır.
+function handleWordClick(m, idx, wi, { card, play = false, loop = false } = {}) {
+  const s = (m.segments || [])[idx];
+  if (!s) return false;
+  const w = wordSeekTime(s, wi);
+  if (!w) {
+    showToast('Bu kelimenin zamanı yok; bölüm metnini kontrol edin.', true);
+    return false;
+  }
+  const player = (card || audioCardEl())?.querySelector('audio');
+  if (!player) {
+    showToast('Oynatıcı bulunamadı; kaydı açıp tekrar deneyin.', true);
+    return false;
+  }
+  if (loop) {
+    const range = wordWindowRange(s, wi, w.exact ? 0.2 : 0.5);
+    if (!range) {
+      showToast('Kelime döngüsü kurulamadı; bölüm sınırlarını kontrol edin.', true);
+      return false;
+    }
+    setLoopPoint(m, 'a', range.a);
+    setLoopPoint(m, 'b', range.b);
+    const L = loopRange(m);
+    if (L && !L.on) {
+      toggleLoop(m, player, idx);
+    } else if (L) {
+      try {
+        player.currentTime = L.a;
+      } catch (e) {}
+      player.play().catch(() => {});
+    }
+    showToast(
+      `Kelime döngüsü: ${timecode(range.a)} – ${timecode(range.b)}${w.exact ? '' : ' (yaklaşık)'}`
+    );
+    return true;
+  }
+  if (play) {
+    setActiveSegment(m, idx, { scroll: false });
+    return playWordWindow(m, idx, wi, card);
+  }
+  setActiveSegment(m, idx, { scroll: false });
+  try {
+    player.currentTime = w.start;
+  } catch (e) {
+    showToast('Ses konumu değiştirilemedi: ' + e.message, true);
+    return false;
+  }
+  m.__playheadSec = w.start;
+  syncPlaybackPosition(m, w.start);
+  if (m.__paintWave) m.__paintWave();
+  showToast(`Konum${w.exact ? '' : ' (yaklaşık)'}: ${timecode(w.start)}`);
+  return true;
+}
+// v2.731 — Klavyeden kelime gezinmesi (Alt+←/→). Çalınan/aktif bölümde
+// ilerler; bölüm sınırını değiştirmez.
+function stepWord(m, dir, card) {
+  const player = (card || audioCardEl())?.querySelector('audio');
+  if (!player) return false;
+  const idx =
+    segPlayback.materialId === m.id && Number.isInteger(segPlayback.index)
+      ? segPlayback.index
+      : Number.isInteger(m.activeSeg)
+        ? m.activeSeg
+        : 0;
+  const s = (m.segments || [])[idx];
+  if (!s) return false;
+  const segs = karaokeSegments(s);
+  if (!segs.length) return false;
+  let cur = karaokeActiveIndex(segs, player.currentTime);
+  if (cur < 0) cur = dir > 0 ? -1 : segs.length;
+  let next = cur + dir;
+  while (next >= 0 && next < segs.length && !Number.isFinite(segs[next].s)) next += dir;
+  if (next < 0 || next >= segs.length) {
+    showToast('Bu yönde başka kelime yok.');
+    return false;
+  }
+  const w = wordSeekTime(s, next);
+  if (!w) return false;
+  setActiveSegment(m, idx, { scroll: false });
+  try {
+    player.currentTime = w.start;
+  } catch (e) {
+    return false;
+  }
+  m.__playheadSec = w.start;
+  syncPlaybackPosition(m, w.start);
+  if (m.__paintWave) m.__paintWave();
+  showToast(`Kelime ${next + 1}: ${timecode(w.start)}${w.exact ? '' : ' (yaklaşık)'}`);
+  return true;
+}
+function playWordAtPlayhead(m, card) {
+  const player = (card || audioCardEl())?.querySelector('audio');
+  if (!player) return false;
+  const idx =
+    segPlayback.materialId === m.id && Number.isInteger(segPlayback.index)
+      ? segPlayback.index
+      : Number.isInteger(m.activeSeg)
+        ? m.activeSeg
+        : 0;
+  const s = (m.segments || [])[idx];
+  if (!s) return false;
+  const segs = karaokeSegments(s);
+  let cur = karaokeActiveIndex(segs, player.currentTime);
+  if (cur < 0) cur = 0;
+  return playWordWindow(m, idx, cur, card);
 }
 function playSegmentRange(card, m, s, index, { restart = false, seconds = 0 } = {}) {
   const player = card.querySelector('audio');
@@ -35220,6 +35497,36 @@ document.addEventListener('click', (e) => {
       return;
     }
     const item = e.target.closest('.seg-item');
+    const c = currentCase();
+    // v2.731 — Kelimeye tıkla: satırı bölüm başına sıçratmadan o kelimenin
+    // zamanına git. Çift tık kelimeyi dinletir; Alt+tık A–B döngüsü kurar.
+    const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
+    if (item && wordEl && c) {
+      const card = item.closest('.audio-card') || audioCardEl();
+      const m = c.materials.find((x) => x.id === materialIdFromEl(item));
+      if (m) {
+        handleWordClick(m, Number(item.dataset.segItem), Number(wordEl.dataset.wordIndex), {
+          card,
+          play: e.detail >= 2,
+          loop: e.altKey
+        });
+        e.preventDefault();
+        return;
+      }
+    }
+    // v2.731 — Model farkı rozeti: sağ panelde o bölümü açıp ham çıktıyı göster.
+    const modelBtn = e.target.closest ? e.target.closest('[data-model-open]') : null;
+    if (item && modelBtn && c) {
+      const m = c.materials.find((x) => x.id === materialIdFromEl(item));
+      if (m) {
+        const idx = Number(modelBtn.dataset.modelOpen);
+        setActiveSegment(m, idx, { scroll: false });
+        renderSegDetail(m);
+        openAsrPopover(m);
+        e.preventDefault();
+        return;
+      }
+    }
     // v2.698 — Satır içi editördeki alanlara tıklamak satırı yeniden açmasın.
     // v2.715 — Konuşmacı rozeti satırı açmaz; yalnız süzgeci değiştirir.
     const spkPickEl = e.target.closest ? e.target.closest('[data-spk-pick]') : null;
@@ -35227,7 +35534,6 @@ document.addEventListener('click', (e) => {
       focusSegmentRow(item);
     }
     const b = e.target.closest('button');
-    const c = currentCase();
     // v2.715 — Satırdaki konuşmacı rozeti: o konuşmacının bölümlerini süz.
     if (b && b.dataset.spkPick !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
@@ -39364,6 +39670,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.731': {
+    title: 'Deşifre listesinde kelime vurgusu ve kelimeye tıklama',
+    body:
+      'Deşifre listesinde her kelime artık tıklanabilir. Çalarken okunan kelime altın arka planla vurgulanır; geçmiş kelimeler soluklaşır. Tek tık kelimenin başına konumlanır, çift tık kelimeyi kısa bir pencereyle dinletir, Alt+tık kelime aralığını A–B döngüsüne alır. Klavyeden Alt+←/→ önceki/sonraki kelime, Alt+Enter geçerli kelimeyi dinletir. Model kelime zamanı vermediyse vurgu ve tıklama bölüm içi oransal ve yaklaşıktır; ipucunda “≈” ile belli edilir, rapora kelime zamanı yazılmaz. Vurgu yalnız listede; sağdaki düzenleme panelinde ikinci vurgu yoktur. Model çıktısı farklıysa satırdaki M rozeti sağ paneldeki ham çıktıyı açar. Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez.'
+  },
   '2.730': {
     title: 'Spektrogram üstünde dalga daha yumuşak',
     body:

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.730.**
+yazılır. **Güncel sürüm: v2.731.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.731 Deşifre listesinde kelime vurgusu ve kelimeye tıklama** (2026-12-13):
+> Deşifre listesindeki her kelime tıklanabilir: tek tık kelimenin başına konumlanır, çift tık kelimeyi kısa bir pencereyle dinletir, Alt+tık A–B döngüsü kurar. Çalarken okunan kelime listede altın arka planla vurgulanır; vurgu sağdaki düzenleme panelinden kaldırıldı. Alt+←/→ kelime gezinmesi, Alt+Enter kelimeyi dinletme. Model kelime zamanı vermediyse vurgu bölüm içi oransal ve yaklaşıktır; “≈” ile belli edilir, rapora kelime zamanı yazılmaz. Model çıktısı farklıysa satırdaki M rozeti sağ paneldeki ham çıktıyı açar. Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez. Birim 4567, şema 612, akış 281/281, UI 0, CSS 0.
 
 > **v2.730 Spektrogram üstünde dalga daha yumuşak** (2026-12-12):
 > Spektrogram + dalga birlikte açıkken dalga çizgileri yarı saydam (halo .34, çekirdek .58); spektrogram renkleri daha görünür, dalga okunur kalır. Dalga tek başına açıkken değişmez. Veri/ölçüm/onay/rapor değişmez. Birim 4544, şema 612, akış 275/275, UI 0, CSS 0.

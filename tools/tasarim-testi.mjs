@@ -516,6 +516,29 @@ console.log('\n[2s] Canlı vurgu metin kutusunun içinde (v2.188)');
   check('katman hazırlığı metin kutusunu hedefler', /ensureFollowStrip[\s\S]{0,220}sd-ta-wrap/.test(js));
 }
 
+// --- 2s2. Liste kelime vurgusu ve tıklama (v2.731) ------------------------
+console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
+{
+  const js = read('assets/app.js');
+  const rl = read('assets/review-layer.css');
+  const i0 = js.indexOf('function segItemHtml');
+  const i1 = js.indexOf('\nfunction ', i0 + 10);
+  const rowFn = js.slice(i0, i1 > 0 ? i1 : i0 + 5000);
+  const m0 = js.indexOf('function markTextFollow');
+  const m1 = js.indexOf('\nfunction ', m0 + 10);
+  const markFn = js.slice(m0, m1 > 0 ? m1 : m0 + 4000);
+  check('satır kelime spanı üretir', /segWordHtml\(s\)/.test(rowFn));
+  check('kelime tıklama verisi', /data-word-index/.test(js) && /data-word-exact/.test(js));
+  check('canlı kelime sınıfı', /\.seg-word\.is-word/.test(rl));
+  check('geçmiş kelime sınıfı', /\.seg-word\.is-past/.test(rl));
+  check('yaklaşık kelime işareti', /is-approx/.test(js) && /seg-item\.is-live \.seg-word\.is-approx/.test(rl));
+  check('model farkı rozeti', /data-model-open/.test(js));
+  check('kelime tıklama çift tık/Alt', /e\.detail >= 2/.test(js) && /e\.altKey/.test(js));
+  check('kelime gezinme kısayolu', /e\.altKey && \(e\.key === 'ArrowLeft'/.test(js));
+  check('vurgu listeyi hedefler', /seg-list/.test(markFn) && !/sd-ta-wrap/.test(markFn));
+  check('kelime dinletme penceresi', /function playWordWindow/.test(js) && /wordWindowRange/.test(js));
+}
+
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------
 // Kullanıcı: "listedeki saat başlangıç mı bitiş mi belli değil." KURAL: zaman
 // hücresi iki satır (başlangıç / → bitiş), ms biçimi korunur, KESME YOK.

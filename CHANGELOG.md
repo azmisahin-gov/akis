@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.730.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.731.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.731 — Deşifre listesinde kelime vurgusu ve kelimeye tıklama
+
+### KULLANICI NE GÖRECEK
+- Deşifre listesindeki **her kelime tıklanabilir**: tek tık kelimenin başına
+  konumlanır, çift tık kelimeyi kısa bir pencereyle dinletir, Alt+tık kelime
+  aralığını A–B döngüsüne alır.
+- Çalarken **okunan kelime listede** altın arka planla vurgulanır; geçmiş
+  kelimeler soluklaşır. Vurgu artık sağdaki düzenleme panelinde değil, çalınan
+  satırdadır; aynı kelime iki yerde vurgulanmaz.
+- Klavyeden **Alt+←/→** önceki/sonraki kelime, **Alt+Enter** geçerli kelimeyi
+  dinletir.
+- Model kelime zamanı vermediyse vurgu ve tıklama bölüm içi **oransal ve
+  yaklaşık**tır; ipucunda “≈” ile belli edilir. Rapora kelime zamanı yazılmaz.
+- Model çıktısı bilirkişi metninden farklıysa satırda **M** rozeti görünür;
+  tıklayınca sağ paneldeki ham çıktı açılır. Metin birleştirilmez.
+- Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `segWordSpans` / `segWordHtml`: metni konum koruyarak kelime span'larına
+  ayırır; `data-word-index`, `data-word-t`, `data-word-exact` taşır.
+- `wordSeekTime` / `wordWindowRange`: tam (model `words`) veya oransal
+  (yaklaşık) kelime zamanı; pencere bölüm sınırını aşmaz.
+- `markTextFollow` artık `#seg-list` içindeki çalınan satırı hedefler; yalnız
+  sınıf değişir, DOM yeniden yazılmaz. `refreshLiveStrip` ana oynatmada da
+  kelime vurgusunu besler.
+- `handleWordClick`, `playWordWindow`, `stepWord`, `playWordAtPlayhead`:
+  tek tık/çift tık/Alt+tık ve Alt+ok kısayolları.
+- Model farkı rozeti `data-model-open`; sağ panelde `openAsrPopover` açar.
+- Test: birim + şema, akış, tasarım, UI ve performans testleri güncellendi.
 
 ## v2.730 — Spektrogram üstünde dalga daha yumuşak
 

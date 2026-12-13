@@ -1,10 +1,24 @@
-# Özellikler (v2.730 — mevcut durum)
+# Özellikler (v2.731 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre listesinde kelime vurgusu (v2.731)
+
+- Liste metni kelimelere ayrılır; **her kelime tıklanabilir**. Tek tık
+  kelimenin başına konumlanır, çift tık kelimeyi kısa bir pencereyle dinletir,
+  Alt+tık kelime aralığını A–B döngüsüne alır.
+- Çalarken okunan kelime **listede** altın arka planla vurgulanır; geçmiş
+  kelimeler soluklaşır. Vurgu sağdaki düzenleme panelinde tekrarlanmaz.
+- Klavyeden **Alt+←/→** önceki/sonraki kelime, **Alt+Enter** geçerli kelimeyi
+  dinletir.
+- Model kelime zamanı vermediyse vurgu bölüm içi **oransal ve yaklaşık**tır;
+  ipucunda “≈” ile belli edilir. Rapora kelime zamanı yazılmaz.
+- Model çıktısı farklıysa satırdaki **M** rozeti sağ paneldeki ham çıktıyı açar;
+  metin birleştirilmez.
 
 ## Spektrogram üstünde dalga (v2.730)
 

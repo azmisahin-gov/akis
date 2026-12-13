@@ -141,6 +141,7 @@ const EXPOSE = [
   'deliveryToneClass', 'applyAutoDueDate', 'deliveryPanelHtml', 'caseIdentityRows', 'caseMissingItems',
   'AMBIGUOUS_REVIEW', 'ambiguousReadings', 'ambiguousReportText',
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
+  'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
   'specTimeAt', 'specHzAt', 'specNearestBoundary',
@@ -3397,6 +3398,65 @@ console.log('\n== [68] Canlı vurgu metin içinde: kelime konumu (v2.188)');
   // Aynı kelime iki kez: ikinci arama ilk bulgunun İLERİSİNDEN başlar.
   const spans3 = T.karaokeCharSpans('ev ev', [{ w: 'ev', s: 0, e: 1 }, { w: ' ', s: NaN, e: NaN }, { w: 'ev', s: 1, e: 2 }]);
   eq('yinelenen kelime ikinci konumda', JSON.stringify(spans3[2]), JSON.stringify([3, 5]));
+}
+
+console.log('\n== [68b] Liste kelime vurgusu: tam/yaklaşık (v2.731)');
+{
+  // v2.731 — Vurgu sağ panelden listeye taşındı. Kelime zamanı varsa TAM,
+  // yoksa bölüm içi ORANSAL (yaklaşık). Uydurma konum yazılmaz.
+  const s = {
+    text: 'Merhaba, dünya!',
+    start: '00:00:10.000',
+    end: '00:00:12.000',
+    words: [
+      { w: 'Merhaba,', s: '00:00:10.000', e: '00:00:10.600' },
+      { w: 'dünya!', s: '00:00:10.700', e: '00:00:11.500' }
+    ]
+  };
+  eq('kelime zamanı var', T.hasWordTimings(s), true);
+  const spans = T.segWordSpans(s);
+  eq('iki kelime', spans.length, 2);
+  eq('ilk kelime metni', spans[0].text, 'Merhaba,');
+  eq('ilk kelime tam', spans[0].exact, true);
+  eq('ikinci kelime başlangıcı', spans[1].t, 10.7);
+  const html = T.segWordHtml(s);
+  eq('kelime spanı çizilir', /class="seg-word"/.test(html), true);
+  eq('tam işareti', /data-word-exact="1"/.test(html), true);
+  eq('noktalama korunur', /Merhaba,/.test(html) && /dünya!/.test(html), true);
+  eq('kelime zamanı title', /Kelime: 00:00:10.700/.test(html), true);
+
+  const noWords = { text: 'bir iki üç', start: '00:00:00.000', end: '00:00:03.000' };
+  eq('kelime zamanı yok', T.hasWordTimings(noWords), false);
+  const ns = T.segWordSpans(noWords);
+  eq('oransal üç kelime', ns.length, 3);
+  eq('yaklaşık işareti', ns[0].exact, false);
+  eq('oransal ilk zaman', ns[0].t, 0);
+  eq('oransal son zaman', ns[2].t, 2);
+  const nh = T.segWordHtml(noWords);
+  eq('yaklaşık sınıfı', /is-approx/.test(nh), true);
+  eq('yaklaşık title', /Kelime \(yaklaşık\)/.test(nh), true);
+
+  eq('tam kelime zamanı', T.wordSeekTime(s, 1)?.start, 10.7);
+  eq('yaklaşık kelime zamanı', T.wordSeekTime(noWords, ns[2].index)?.start, 2);
+  eq('geçersiz indeks', T.wordSeekTime(s, 9), null);
+  const wr = T.wordWindowRange(s, 0, 0.5);
+  eq('pencere bölüm başından önce başlamaz', wr.a, 10);
+  const wr2 = T.wordWindowRange(s, 1, 0.9);
+  eq('pencere bölüm sonunu aşmaz', wr2.b, 12);
+
+  // Düzenlenmiş metinde bulunamayan ASR kelimesi span üretmez.
+  const edited = {
+    text: 'Merhaba dünya',
+    start: '00:00:00.000',
+    end: '00:00:02.000',
+    words: [
+      { w: 'Merhaba', s: '00:00:00.000', e: '00:00:01.000' },
+      { w: 'yok', s: '00:00:01.000', e: '00:00:02.000' }
+    ]
+  };
+  const es = T.segWordSpans(edited);
+  eq('eşleşen kelime kalır', es.length, 1);
+  eq('eşleşmeyen kelime uydurulmaz', es[0].text, 'Merhaba');
 }
 
 console.log('\n== [69] Konuşmacı silme ve rapor filtresi (v2.192)');

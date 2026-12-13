@@ -302,6 +302,27 @@ async function run() {
     clicksToReview += 1;
     await waitFor("!!document.querySelector('#segmentPanelBody select[data-key=\"review\"]')", 10000, 'kontrol seçicisi');
 
+    // v2.731 — Liste kelime vurgusu: metin kelimelere ayrılır, tıklama konum
+    // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.
+    await fill('#segmentPanelBody textarea[data-key="text"]', 'Merhaba dünya nasılsın');
+    await sleep(250);
+    await waitFor("document.querySelectorAll('#audioDetail .seg-item .seg-word').length >= 3", 5000, 'kelime spanları');
+    const wordCount = await ev("document.querySelectorAll('#audioDetail .seg-item .seg-word').length");
+    check('liste kelimeleri tıklanabilir', wordCount === 3, String(wordCount));
+    check('kelime zamanı yaklaşık işaretli', await ev("document.querySelector('#audioDetail .seg-word')?.dataset.wordExact === '0'"));
+    const beforeWordT = await ev("document.querySelector('#audioDetail .audio-card audio')?.currentTime || 0");
+    await ev("(()=>{const w=document.querySelectorAll('#audioDetail .seg-item .seg-word');w[w.length-1].click();})()");
+    await sleep(350);
+    const afterWordT = await ev("document.querySelector('#audioDetail .audio-card audio')?.currentTime || 0");
+    check('kelimeye tıklama konumu değiştirir', afterWordT > beforeWordT + 0.2, `${beforeWordT} → ${afterWordT}`);
+    check('canlı kelime vurgusu listede', await ev("!!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));
+    check('sağ panelde ikinci vurgu yok', await ev("(document.querySelector('#segmentPanelBody .sd-hl')?.innerHTML || '') === ''"));
+    await click('#audioDetail [data-follow-mode="liveHighlight"]');
+    await sleep(150);
+    check('G kapatınca kelime vurgusu temizlenir', await ev("!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));
+    await click('#audioDetail [data-follow-mode="liveHighlight"]');
+    await sleep(150);
+
     // v2.526 — kapsam paneli listeyi/detayı itmemeli (açılır katman).
     const wsBefore = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
     await click('#audioDetail [data-coverage]');
