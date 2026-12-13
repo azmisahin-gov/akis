@@ -472,6 +472,21 @@ async function run() {
     const layersH2 = await ev("document.querySelector('#audioDetail .wave-layers').getBoundingClientRect().height");
     check('zaman ekseni geri küçülür', Math.abs(layersH2 - layersH0) <= 2, `${layersH1} → ${layersH2}`);
 
+    // v2.729 — Zoom + çal: yumuşak imleç takibi görünümü kaydırır.
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click()");
+    await sleep(120);
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click()");
+    await sleep(200);
+    const tlA0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
+    const tlB0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlB)");
+    await ev(`(()=>{const p=document.querySelector('#audioDetail .audio-card audio');p.currentTime=Math.max(0, ${tlB0}-0.4);p.play();})()`);
+    await sleep(1200);
+    const tlA1 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
+    check('imleç takibi görünümü kaydırır', tlA1 > tlA0 + 0.1, `${tlA0} → ${tlA1}`);
+    await ev("document.querySelector('#audioDetail .audio-card audio').pause()");
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]').click()");
+    await sleep(150);
+
     // v2.725 — Sınır paneli açıkken hassas ayar görünür; kapanınca gizlenir.
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.
     check('sınır paneli açık', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === false"));

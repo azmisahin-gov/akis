@@ -2314,7 +2314,8 @@ console.log('\n[40d] Dinleme alanı: panel genişliği + imleç takibi + araç �
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const rv = fs.readFileSync(path.join(ROOT, 'assets/review-layer.css'), 'utf8');
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  eq('oynatma imleci takibi var', /function keepPlayheadVisible/.test(js), true);
+  eq('oynatma imleci takibi var', /function smoothFollowPlayhead/.test(js), true);
+  eq('rAF takip döngüsü', /requestAnimationFrame\(tick\)/.test(js), true);
   eq('takip yalnız çalarken', /player\.paused\) return/.test(js), true);
   eq('H kısayolu', /e\.key === 'h' \|\| e\.key === 'H'/.test(js), true);
   eq('panel tutamacı var', /panel-resizer/.test(html), true);
@@ -12337,7 +12338,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('spek varsayılan kapalı', /class="strip-spec-canvas"[^>]*hidden/.test(js), true);
   eq('tek zaman ekseni kapsayıcısı', /class="wave-stack"/.test(js), true);
   eq('setTimeLayer tek kaynak', /function setTimeLayer\(/.test(js), true);
-  eq('spek katmanı mevcut spektrogramı çizer', /strip-spec-canvas/.test(js) && /drawSpectrogram\(canvas, m\.__specData, m\)/.test(js), true);
+  eq('spek katmanı mevcut spektrogramı çizer', /strip-spec-canvas/.test(js) && /drawSpectrogram\(canvas, (m\.__specData|cached|spec), m\)/.test(js), true);
   eq('Ölçümlerde spektrogram düğmesi kalmadı', !/data-spec="/.test(js), true);
   eq('eski spektrogram paneli kalmadı', !/spec-wrap/.test(js) && !/class="spec-canvas"/.test(js), true);
   eq('katman çubuğu sarar', /\.time-layers\s*\{[^}]*flex-wrap:\s*wrap/.test(css), true);

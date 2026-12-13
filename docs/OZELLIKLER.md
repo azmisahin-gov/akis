@@ -1,10 +1,19 @@
-# Özellikler (v2.728 — mevcut durum)
+# Özellikler (v2.729 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yumuşak imleç takibi (v2.729)
+
+- Zoom yapılmış eksende çalarken görünüm sıçramadan imleci izler; imleç
+  görünür alanın %65’inde tutulur.
+- Dalga ~30 fps, spektrogram ~10 fps yenilenir; doğal bir kayma oluşur.
+- **H** ile açılır/kapanır; duraklatınca kaydırma durur.
+- Spektrogram görünür aralığın 2,5 katı için bir kez hesaplanır; kayma
+  sırasında FFT çalışmaz, önbellekten dilim çizilir.
 
 ## Dinleme alanı: panel genişlikleri + imleç takibi + sade araç çubuğu (v2.728)
 

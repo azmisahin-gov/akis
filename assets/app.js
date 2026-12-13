@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.728';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.728';
-import { openInUdfEditor } from './udf-editor.js?v=2.728';
-import { HELP_HTML } from './help-content.js?v=2.728';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.728';
-import { COMMANDS, commandById } from './commands.js?v=2.728';
-import { createStorage } from './storage/index.js?v=2.728';
-import { createPlatform } from './platform/index.js?v=2.728';
-import { iconSvg } from './icons.js?v=2.728';
+} from './schema.js?v=2.729';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.729';
+import { openInUdfEditor } from './udf-editor.js?v=2.729';
+import { HELP_HTML } from './help-content.js?v=2.729';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.729';
+import { COMMANDS, commandById } from './commands.js?v=2.729';
+import { createStorage } from './storage/index.js?v=2.729';
+import { createPlatform } from './platform/index.js?v=2.729';
+import { iconSvg } from './icons.js?v=2.729';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.728';
+const APP_VERSION = '2.729';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7680,13 +7680,16 @@ async function renderMaterialDetail() {
       ensureSegStopListener(player);
       if (segPlayback.materialId === m.id) segPlayback.playing = true;
       refreshPlayButtons();
+      startPlayheadFollow(m, player);
     });
     player.addEventListener('pause', () => {
       if (segPlayback.materialId === m.id) segPlayback.playing = false;
       // Takip açıksa vurgu kalsın (duraklatınca nerede kaldığını göster).
       if (!followState.on) hideKaraoke(m);
       refreshPlayButtons();
+      stopPlayheadFollow();
     });
+    player.addEventListener('ended', stopPlayheadFollow);
     if (m.tech?.channels === 2 && channelMode(m) !== 'both') ensureAudioGraph(m, player);
   }
   // Video kaydında görüntü, SES OYNATICIYLA AYNI ZAMAN EKSENİNDE tutulur.
@@ -8407,6 +8410,11 @@ function setTimelineView(m, a, b, opts = {}) {
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   const label = card && card.querySelector('.tl-zoom-label');
   if (label) label.textContent = timelineZoomLabel(m);
+  const waveCanvas = card && card.querySelector('canvas.wave-canvas');
+  if (waveCanvas) {
+    waveCanvas.dataset.tlA = start.toFixed(3);
+    waveCanvas.dataset.tlB = (start + span).toFixed(3);
+  }
   if (m.__paintWave) m.__paintWave();
   if (m.__stripSpecOn && opts.spec !== false) {
     m.__specData = null;
@@ -8726,9 +8734,10 @@ function specFloorDb(spec) {
   const maxDb = spec && Number.isFinite(spec.maxDb) ? spec.maxDb : 0;
   return maxDb - SPEC_DYNAMIC_RANGE_DB;
 }
-function drawSpectrogramBase(canvas, spec) {
+function drawSpectrogramBase(canvas, spec, view) {
   const w = canvas.width,
     h = canvas.height;
+  const v = view || { a: spec.startSec, b: spec.startSec + spec.duration };
   let base = canvas.__specBase;
   if (!base || base.width !== w || base.height !== h) {
     base = document.createElement('canvas');
@@ -8745,16 +8754,20 @@ function drawSpectrogramBase(canvas, spec) {
   const range = SPEC_DYNAMIC_RANGE_DB;
   const nyq = spec.sampleRate / 2;
   const fMax = Math.min(8000, nyq);
+  const specStart = Number(spec.startSec) || 0;
+  const specDur = Math.max(0.001, Number(spec.duration) || 0.001);
+  const viewSpan = Math.max(0.001, v.b - v.a);
   // Log frekans eşlemesi: her piksel satırı bir frekansa karşılık gelir.
   for (let y = 0; y < h; y++) {
     const frac = 1 - y / h; // üst = yüksek frekans
     const f = 20 * Math.pow(fMax / 20, frac); // 20 Hz - fMax arası log
     const bin = Math.max(0, Math.min(bins - 1, Math.round((f / nyq) * bins)));
     for (let x = 0; x < w; x++) {
-      const col = Math.min(cols - 1, Math.floor((x / w) * cols));
+      const t = v.a + (x / w) * viewSpan;
+      const col = Math.max(0, Math.min(cols - 1, Math.floor(((t - specStart) / specDur) * cols)));
       const db = data[col * bins + bin];
-      const t = Math.max(0, Math.min(1, (db - floorDb) / range));
-      ctx.fillStyle = SPEC_COLOR_LUT[Math.round(t * 255)];
+      const level = Math.max(0, Math.min(1, (db - floorDb) / range));
+      ctx.fillStyle = SPEC_COLOR_LUT[Math.round(level * 255)];
       ctx.fillRect(x, y, 1, 1);
     }
   }
@@ -8786,9 +8799,10 @@ function drawSpectrogramOverlay(canvas, spec, m) {
     h = canvas.height;
   ctx.clearRect(0, 0, w, h);
   ctx.drawImage(canvas.__specBase, 0, 0);
-  const dur = spec.duration || Number(m.duration) || 0;
-  const base = Number(spec.startSec) || 0;
-  const xOf = (t) => ((t - base) / Math.max(0.001, dur)) * w;
+  const v = timelineView(m);
+  const dur = Math.max(0.001, v.b - v.a);
+  const base = v.a;
+  const xOf = (t) => ((t - base) / dur) * w;
   if (dur > 0) drawLoopBand(ctx, m, w, h, xOf);
   // Bölüm sınırları: aktif bölüm MAVİ, diğerleri SARI. Böylece “sarı çizgi”
   // komşu bölümün sınırı olduğu anlaşılır; aktif sınır mavidir.
@@ -8848,8 +8862,17 @@ function drawSpectrogramOverlay(canvas, spec, m) {
 }
 function drawSpectrogram(canvas, spec, m) {
   if (!canvas || !spec) return;
-  drawSpectrogramBase(canvas, spec);
+  drawSpectrogramBase(canvas, spec, timelineView(m));
   drawSpectrogramOverlay(canvas, spec, m);
+}
+// Görünüm kaydığında ısı haritasını önbellekteki geniş spektrogramdan
+// yeniden çizer; FFT yeniden hesaplanmaz. Yumuşak imleç takibi bunu kullanır.
+function redrawSpectrogramView(m) {
+  if (!m || !m.__specData) return;
+  const canvas = stripSpecCanvas(m);
+  if (!canvas || canvas.hidden) return;
+  drawSpectrogramBase(canvas, m.__specData, timelineView(m));
+  drawSpectrogramOverlay(canvas, m.__specData, m);
 }
 // Sınır/oynatma/A–B değişince yalnız kaplama yeniden çizilir; ısı haritası
 // önbellekten gelir. Böylece sürükleme sırasında spektrogram akıcı kalır.
@@ -8940,7 +8963,8 @@ function setTimeLayer(m, layer, on, card) {
 }
 // Spektrogramı şerit tuvaline çizer. Talep üzerine hesaplanır; sonuç kayda
 // bağlı saklanır (yeniden hesaplanmasın).
-async function toggleSpectrogram(m, on = true, card = null) {
+async function toggleSpectrogram(m, on = true, card = null, opts = {}) {
+  const silent = !!opts.silent;
   const c =
     card ||
     $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') ||
@@ -8962,10 +8986,19 @@ async function toggleSpectrogram(m, on = true, card = null) {
   fitTimelineCanvases(m, c);
   fitCanvas(canvas);
   const v = timelineView(m);
-  const viewKey = `${wantedChannel}|${v.a.toFixed(2)}|${v.b.toFixed(2)}`;
-  if (m.__specData && m.__specViewKey === viewKey) {
-    drawSpectrogram(canvas, m.__specData, m);
-    markSpectrogramReviewed(m, m.__specData);
+  const span = Math.max(0.05, v.b - v.a);
+  const dur = Number(m.duration) || 0;
+  // Önbellekteki spektrogram görünür aralığı rahatça kapsıyorsa FFT'yi
+  // yeniden hesaplama; yalnız görünür dilimi çiz.
+  const cached = m.__specData;
+  const covers =
+    cached &&
+    m.__specChannel === wantedChannel &&
+    v.a >= cached.startSec + span * 0.05 &&
+    v.b <= cached.startSec + cached.duration - span * 0.05;
+  if (covers) {
+    drawSpectrogram(canvas, cached, m);
+    markSpectrogramReviewed(m, cached);
     if (status) status.hidden = true;
     if (m.__paintWave) m.__paintWave();
     return;
@@ -8974,7 +9007,7 @@ async function toggleSpectrogram(m, on = true, card = null) {
     status.hidden = false;
     status.textContent = 'Spektrogram hesaplanıyor…';
   }
-  showToast('Spektrogram hesaplanıyor…');
+  if (!silent) showToast('Spektrogram hesaplanıyor…');
   const blob = await getAudioBlob(currentCase(), m);
   if (!blob) {
     if (status) {
@@ -8984,7 +9017,13 @@ async function toggleSpectrogram(m, on = true, card = null) {
     showToast('Ses dosyası bulunamadı.');
     return;
   }
-  const spec = await computeSpectrogram(blob, Math.max(400, canvas.width), 512, { channel: wantedChannel, m, startSec: v.a, endSec: v.b });
+  // Görünür aralığın 2,5 katını hesapla: imleç takibi sırasında görünüm
+  // kaydıkça FFT yeniden çalışmaz, yalnız önbellekten dilim çizilir.
+  const wideStart = Math.max(0, v.a - span * 0.75);
+  const wideEnd = Math.min(dur || v.b + span * 0.75, v.b + span * 0.75);
+  const wideSpan = Math.max(0.05, wideEnd - wideStart);
+  const cols = Math.max(600, Math.min(4000, Math.round(canvas.width * (wideSpan / span))));
+  const spec = await computeSpectrogram(blob, cols, 512, { channel: wantedChannel, m, startSec: wideStart, endSec: wideEnd });
   if (canvas.hidden) return;
   if (!spec) {
     if (status) {
@@ -8995,12 +9034,13 @@ async function toggleSpectrogram(m, on = true, card = null) {
     return;
   }
   m.__specData = spec;
-  m.__specViewKey = viewKey;
+  m.__specChannel = wantedChannel;
+  m.__specViewKey = '';
   drawSpectrogram(canvas, spec, m);
   markSpectrogramReviewed(m, spec);
   if (status) status.hidden = true;
   if (m.__paintWave) m.__paintWave();
-  showToast('Spektrogram hazır.');
+  if (!silent) showToast('Spektrogram hazır.');
 }
 // Spektrogram incelemesi bir beyandır (ölçüm değil); ilk açılışta günlüğe
 // yazılır, tekrar aç/kapat günlüğü çoğaltmaz.
@@ -9390,7 +9430,7 @@ function attachWave(card, m, url) {
       if (m.__stripSpecOn) {
         clearTimeout(m.__specResizeTimer);
         m.__specResizeTimer = setTimeout(() => {
-          if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
+          if (m.__stripSpecOn) toggleSpectrogram(m, true, card, { silent: true }).catch(() => {});
         }, 180);
       }
     });
@@ -16424,6 +16464,16 @@ function setFollow(on, mode) {
     localStorage.setItem('akis.followPref', JSON.stringify({ autoFollow: followState.on, playheadFollow: followState.playhead }));
   } catch (e) {}
   refreshFollowButtons();
+  if (mode === 'playhead') {
+    if (followState.playhead) {
+      const mm = activeMaterial();
+      const card = mm && ($(`#segments-${CSS.escape(mm.id)}`)?.closest('.audio-card') || audioCardEl());
+      const player = card && card.querySelector('audio');
+      if (mm && player && !player.paused) startPlayheadFollow(mm, player);
+    } else {
+      stopPlayheadFollow();
+    }
+  }
   // Canlı vurgu açıldıysa şerit YER TUTUCU olarak hemen kurulur (v2.148):
   // oynatma anında sayfa zıplamasın.
   const mm = activeMaterial();
@@ -16943,33 +16993,60 @@ function updateNarrowPlayback(m, t) {
   const pr = bar.querySelector('[data-narrow-progress]');
   if (pr) pr.style.width = dur > 0 ? `${Math.max(0, Math.min(100, (t / dur) * 100)).toFixed(2)}%` : '0%';
 }
-// Zoom yapılmış eksende çalarken imleç sağ kenara yaklaşınca görünümü
-// kaydır. Kullanıcı H ile kapatabilir; duraklatınca kaydırma yapılmaz.
-function keepPlayheadVisible(m, t) {
-  if (!followState.playhead) return;
-  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
-  const player = card && card.querySelector('audio');
-  if (!player || player.paused) return;
+// YUMUŞAK İMLEÇ TAKİBİ (v2.729). `timeupdate` 4–10 Hz olduğu için görünüm
+// sıçrayarak kayıyordu. Çalarken rAF döngüsü imleci görünür alanın %65'inde
+// tutar; dalga 30 fps, spektrogram 10 fps yenilenir. H ile kapatılır.
+let playheadFollowRaf = null;
+function stopPlayheadFollow() {
+  if (playheadFollowRaf) cancelAnimationFrame(playheadFollowRaf);
+  playheadFollowRaf = null;
+}
+function startPlayheadFollow(m, player) {
+  stopPlayheadFollow();
+  if (!followState.playhead || !m || !player) return;
+  const tick = (now) => {
+    if (!followState.playhead || player.paused || !player.isConnected) {
+      playheadFollowRaf = null;
+      return;
+    }
+    smoothFollowPlayhead(m, player, now);
+    playheadFollowRaf = requestAnimationFrame(tick);
+  };
+  playheadFollowRaf = requestAnimationFrame(tick);
+}
+function smoothFollowPlayhead(m, player, now) {
   const dur = Number(m.duration) || 0;
   if (!(dur > 0)) return;
   const v = timelineView(m);
   const span = v.b - v.a;
-  if (span >= dur - 0.01) return;
-  const margin = span * 0.12;
-  if (t >= v.a + margin && t <= v.b - margin) return;
-  let a = t - span * 0.35;
+  if (span >= dur - 0.01) return; // zoom yok: tüm kayıt görünüyor
+  const t = player.currentTime;
+  const ratio = 0.65;
+  const pos = (t - v.a) / span;
+  if (pos < ratio) return; // imleç henüz takip eşiğine gelmedi
+  let a = t - span * ratio;
   a = Math.max(0, Math.min(dur - span, a));
+  if (Math.abs(a - v.a) < 0.004) return;
+  if (now - (m.__followPaintAt || 0) < 33) return; // dalga ~30 fps
+  m.__followPaintAt = now;
   setTimelineView(m, a, a + span, { spec: false });
-  if (m.__stripSpecOn) {
-    clearTimeout(m.__specTimer);
-    m.__specTimer = setTimeout(() => toggleSpectrogram(m, true, card).catch(() => {}), 220);
+  if (m.__stripSpecOn && m.__specData) {
+    if (now - (m.__followSpecAt || 0) > 100) {
+      m.__followSpecAt = now;
+      redrawSpectrogramView(m);
+    }
+    const spec = m.__specData;
+    const margin = span * 0.12;
+    if (v.a < spec.startSec + margin || v.b > spec.startSec + spec.duration - margin) {
+      clearTimeout(m.__specTimer);
+      m.__specTimer = setTimeout(() => toggleSpectrogram(m, true, null, { silent: true }).catch(() => {}), 250);
+    }
   }
 }
 function syncPlaybackPosition(m, t) {
   if (!m) return;
   const segs = m.segments || [];
   m.__playheadSec = t;
-  keepPlayheadVisible(m, t);
   const idx = segmentIndexAtTime(segs, t, Number.isInteger(m.activeSeg) ? m.activeSeg : -1);
   if (idx >= 0) {
     if (m.activeSeg !== idx) {
@@ -39286,6 +39363,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.729': {
+    title: 'Yumuşak imleç takibi: zoom’da görünüm doğal kayar',
+    body:
+      'Zoom yapılmış zaman ekseninde çalarken görünüm artık sıçramadan, yumuşak biçimde oynatma imlecini izler. İmleç görünür alanın %65’ine gelince dalga ~30 fps, spektrogram ~10 fps yenilenerek doğal bir kayma oluşur. H ile açılıp kapatılır; duraklatınca durur. Spektrogram görünür aralığın 2,5 katı için bir kez hesaplanır; kayma sırasında FFT yeniden çalışmaz, yalnız önbellekten dilim çizilir. Kayıt, deşifre, onay, ölçüm ve rapor değişmez.'
+  },
   '2.728': {
     title: 'Dinleme alanı: panel genişlikleri, imleç takibi, sade araç çubuğu',
     body:

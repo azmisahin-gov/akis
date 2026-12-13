@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.728.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.729.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.729 — Yumuşak imleç takibi: zoom’da görünüm doğal kayar
+
+### KULLANICI NE GÖRECEK
+- Zoom yapılmış zaman ekseninde çalarken görünüm **sıçramadan** kayar;
+  oynatma imleci görünür alanın %65’inde tutulur.
+- Dalga ~30 fps, spektrogram ~10 fps yenilenir; göz yormayan doğal bir kayma.
+- **H** ile aç/kapat; duraklatınca kaydırma durur.
+- Spektrogram kayma sırasında yeniden hesaplanmaz; görünür aralığın 2,5 katı
+  bir kez hesaplanır, kaydıkça önbellekten dilim çizilir.
+- Kayıt, deşifre, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `startPlayheadFollow` / `smoothFollowPlayhead`: rAF döngüsü, %65 eşik,
+  dalga 33 ms, spek 100 ms tazeleme; `play`/`pause`/`ended` ile başlar/durur.
+- `drawSpectrogramBase(canvas, spec, view)`: geniş spektrogram önbelleğinden
+  görünür dilimi çizer. `redrawSpectrogramView` yalnız dilim çizer.
+- `toggleSpectrogram`: görünür aralığın 2,5 katını hesaplar; önbellek
+  görünürü kapsıyorsa FFT çalışmaz. Yenileme toast’ları sessiz.
+- Test: 4543 birim + 612 şema; akış 275/275; UI 0; CSS 0.
 
 ## v2.728 — Dinleme alanı: panel genişlikleri, imleç takibi, sade araç çubuğu
 
