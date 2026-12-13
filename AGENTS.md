@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.729** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4543 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **275/275**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.728` (v2.729 adayı yerel) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.728** (doğrulandı: 2026-12-12); v2.729 henüz yayınlanmadı |
-| Açık konu | **v2.729 adayı:** zoom’da çalarken yumuşak imleç takibi (%65, dalga 30 fps, spek 10 fps); geniş spek önbelleği sayesinde kayma sırasında FFT çalışmaz. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.729` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.729** (doğrulandı: 2026-12-12) |
+| Açık konu | **v2.729 yayınlandı:** zoom’da çalarken yumuşak imleç takibi (%65, dalga 30 fps, spek 10 fps); geniş spek önbelleği sayesinde kayma sırasında FFT çalışmaz. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
