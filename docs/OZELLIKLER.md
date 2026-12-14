@@ -1,10 +1,22 @@
-# Özellikler (v2.761 — mevcut durum)
+# Özellikler (v2.762 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: ayar yeri ve sütun düzeni (v2.762)
+
+- Rapor ayarlarındaki **Sütunlar** sekmesi; sütun paneli **açık** gelir ve
+  **Bulgular deşifre tablosu** en üsttedir.
+- **Bulgular ayarları** kutusu ve **“Bulgular bölüm ayarlarını aç”** düğmesi.
+- Her tablo için **Sırayı sıfırla / Genişlikleri sıfırla**, en altta **Tüm sıra
+  ve genişlikleri varsayılana döndür**.
+- **NO sütunu** genel “ilk sütun 27% + kalın” kuralından çıkarıldı; dar ve
+  normal yazı.
+- Bulgular ayarları **Görünüm · Bölüm parçaları · Sütun sırası ve başlığı ·
+  Kayıt bloğu** başlıklarına ayrıldı.
 
 ## Bulgular: sütun sırası düzeltmesi (v2.761)
 
@@ -697,7 +709,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Başlık:** künye alanları büyük harf.
 
 ## Sütun genişliği elle ayarlanabilir (v2.650)
-- **Yer:** Rapor ayarları → Alanlar → Sütun başlıkları.
+- **Yer:** Rapor ayarları → Sütunlar → Sütun başlıkları.
 - **Değer:** 1–90 arası yüzde; boş = otomatik.
 - **Sıfırla:** tablo bazında otomatiğe döner.
 - **Üç çıktı:** HTML/DOCX/UDF aynı oranı kullanır.

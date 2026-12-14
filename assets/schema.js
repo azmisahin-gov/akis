@@ -1216,7 +1216,7 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   origin: 'Kayıt kökeni tablosu',
   acquisition: 'Delil edinme tablosu',
   levels: 'Ses seviyesi tablosu',
-  segments: 'Analiz / kanıt tablosu',
+  segments: 'Bulgular deşifre tablosu',
   speakers: 'Konuşmacı tablosu',
   speakerDurations: 'Konuşmacı süreleri',
   materialSpeakers: 'Kayıt konuşmacı tablosu',

@@ -3863,6 +3863,10 @@ body.report-full .report-edit-hint { display: none; }
 .rcol-group { margin: 0 0 8px; }
 .rcol-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; font-size: var(--fs-2xs); color: var(--ink); }
 .rcol-head span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.rcol-bulgular { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface-2); }
+.rcol-bulgular b { display: block; margin-bottom: 4px; color: var(--ink); }
+.rcol-bulgular p { margin: 0 0 8px; font-size: var(--fs-2xs); color: var(--ink-3); line-height: 1.5; }
+.rcol-global-reset { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
 .rcol-item { display: flex; align-items: center; gap: 5px; font-size: var(--fs-2xs); color: var(--ink-2); padding: 2px 0; }
 .rcol-note { font-size: var(--fs-2xs); color: var(--ink-3); line-height: 1.45; margin: 6px 0 0; }
 
@@ -3898,6 +3902,16 @@ body.report-full .report-edit-hint { display: none; }
 #reportPreview .paper-table { table-layout: fixed; width: 100%; }
 #reportPreview .paper-table th,
 #reportPreview .paper-table td { overflow-wrap: anywhere; word-break: break-word; }
+/* v2.762 — fit-time tablolarında ilk sütun VERİ sütunudur (NO/KOD); genel
+   "etiket sütunu" kuralı (app.css: 27% + kalın) burada uygulanmaz. Aksi hâlde
+   NO sütunu 27% genişlik alıp tabloyu bozuyordu. */
+#reportPreview .paper-table.fit-time td:first-child,
+#reportPreview .paper-table.fit-time th:first-child,
+.report-paper .paper-table.fit-time td:first-child,
+.report-paper .paper-table.fit-time th:first-child {
+  width: auto;
+  font-weight: normal;
+}
 /* v2.639 — Zaman sütunu içeriğe TAM oturur (ekran + yazdırma). `fit-time`
    tablo auto yerleşime geçer; zaman hücresi bölünmez. Dar ekranda (≤900 px)
    kırpma olmaması için sarma geri açılır. */

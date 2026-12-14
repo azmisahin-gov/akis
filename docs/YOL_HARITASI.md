@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.761.**
+yazılır. **Güncel sürüm: v2.762.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.762 Bulgular: ayar yeri ve sütun düzeni netleşti** (2026-12-14):
+> Rapor ayarları “Sütunlar” sekmesi; sütun paneli açık, Bulgular tablosu en üstte. “Bulgular bölüm ayarlarını aç” kısayolu. “Sırayı sıfırla / Genişlikleri sıfırla / Tümünü varsayılana döndür”. NO sütununun 27% + kalın ilk-sütun kuralı ezildi; artık dar. Bulgular ayarları Görünüm / Bölüm parçaları / Sütun sırası ve başlığı / Kayıt bloğu başlıklarına ayrıldı. Birim 4793, şema 612, akış 394/394, UI 0, CSS 0.
 
 > **v2.761 Bulgular: sütun sırası düzeltmesi** (2026-12-14):
 > Eski dosyalarda saklı kalan varsayılan sıra bir kez yeni sıraya çekildi; NO gerçekten ilk sütun, özel sıra korunur. Sütun çipleri tablodaki gerçek sırayı izler. “Sütun başlıkları · genişlik · sıra” düğmesi Rapor ayarları → Alanlar sekmesini ve sütun panelini açar. Üç çıktı aynı. Birim 4792, şema 612, akış 391/391, UI 0, CSS 0.

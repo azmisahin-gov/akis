@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.761';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.761';
-import { openInUdfEditor } from './udf-editor.js?v=2.761';
-import { HELP_HTML } from './help-content.js?v=2.761';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.761';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.761';
-import { createStorage } from './storage/index.js?v=2.761';
-import { createPlatform } from './platform/index.js?v=2.761';
-import { iconSvg } from './icons.js?v=2.761';
+} from './schema.js?v=2.762';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.762';
+import { openInUdfEditor } from './udf-editor.js?v=2.762';
+import { HELP_HTML } from './help-content.js?v=2.762';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.762';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.762';
+import { createStorage } from './storage/index.js?v=2.762';
+import { createPlatform } from './platform/index.js?v=2.762';
+import { iconSvg } from './icons.js?v=2.762';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.761';
+} from './local-assistant.js?v=2.762';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.761';
+} from './assistant-tasks.js?v=2.762';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.761';
+const APP_VERSION = '2.762';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -24504,15 +24504,17 @@ function renderReportColumns(c) {
   if (!host) return;
   const cols = normalizeReportColumns(c.report && c.report.columns);
   const widths = normalizeReportColumnWidths(c.report && c.report.columnWidths);
+  // v2.762 — Bulgular deşifre tablosu İLK sırada; kullanıcı aradığını hemen bulur.
+  const tableOrder = ['segments', ...Object.keys(REPORT_COLUMN_TABLES).filter((k) => k !== 'segments')];
   host.innerHTML =
-    Object.keys(REPORT_COLUMN_TABLES)
+    tableOrder
       .map((table) => {
         const keys = reportColumnOrderFor(c, table);
         const labels = REPORT_COLUMN_LABELS[table] || {};
         const on = keys.filter((k) => cols[table][k] !== false).length;
         const tw = widths[table] || {};
         return (
-          `<div class="rcol-group"><div class="rcol-head"><b>${esc(REPORT_COLUMN_TABLE_LABELS[table] || table)}</b><span>${on}/${keys.length}</span><button type="button" class="mini-button rcol-reset" data-rcol-width-reset="${esc(table)}" title="Bu tablonun sütun genişliklerini otomatiğe döndür">Genişlikleri sıfırla</button></div>` +
+          `<div class="rcol-group"><div class="rcol-head"><b>${esc(REPORT_COLUMN_TABLE_LABELS[table] || table)}</b><span>${on}/${keys.length}</span><button type="button" class="mini-button rcol-reset" data-rcol-order-reset="${esc(table)}" title="Bu tablonun sütun sırasını varsayılana döndür">Sırayı sıfırla</button><button type="button" class="mini-button rcol-reset" data-rcol-width-reset="${esc(table)}" title="Bu tablonun sütun genişliklerini otomatiğe döndür">Genişlikleri sıfırla</button></div>` +
           keys
             .map((k) => {
               const locked = reportColumnLocked(table, k);
@@ -24524,7 +24526,8 @@ function renderReportColumns(c) {
         );
       })
       .join('') +
-    `<p class="rcol-note">Sütun aç/kapat artık <b>Rapor → Bölümler → Düzenle → Bölüm ayarları</b>’nda. Burada <b>sütun başlıklarını</b>, <b>genişliklerini (%)</b> ve <b>sırasını</b> değiştirebilirsiniz; boş genişlik otomatiktir. Sıra için ← → düğmelerini kullanın. Kapatılan alan üç çıktıda da (HTML/DOCX/UDF) görünmez; veri silinmez.</p>`;
+    `<div class="rcol-global-reset"><button type="button" class="mini-button" data-rcol-all-reset="1" title="Tüm tabloların sütun sırasını ve genişliklerini varsayılana döndürür; sütun aç/kapat ve başlıklar korunur.">Tüm sıra ve genişlikleri varsayılana döndür</button></div>` +
+    `<p class="rcol-note"><b>Bulgular deşifre tablosu</b> en üstte. Burada <b>sütun başlıklarını</b>, <b>genişliklerini (%)</b> ve <b>sırasını</b> değiştirebilirsiniz; boş genişlik otomatiktir. Sıra için ← → düğmelerini, gerektiğinde <b>Sırayı sıfırla</b>’yı kullanın. Sütun aç/kapat <b>Bulgular → Bölüm ayarları</b>’nda; kapatılan alan üç çıktıda da görünmez, veri silinmez.</p>`;
 }
 
 // ---- Rapor çalışma modu (v2.228) -----------------------------------------
@@ -25358,7 +25361,20 @@ function reportPartsInlineHtml(c, key) {
     parent === 'findings'
       ? `<p class="rtech-hint">Sütun sırası ve başlıkları: <button type="button" class="mini-button" data-open-report-columns="1">Sütun başlıkları · genişlik · sıra</button></p>`
       : '';
-  return modeHtml + resetBtn + densityHtml + timeHtml + columnsLink + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
+  // v2.762 — Bulgular ayarlarında hiyerarşi: Görünüm → Bölüm parçaları →
+  // Sütun sırası/başlığı → Kayıt bloğu. Diğer bölümlerde düzen değişmez.
+  if (parent === 'findings') {
+    return (
+      `<div class="rse-part-group-head">Görünüm</div>` +
+      modeHtml + resetBtn + densityHtml + timeHtml +
+      `<div class="rse-part-group-head">Bölüm parçaları</div>` +
+      rows +
+      `<div class="rse-part-group-head">Sütun sırası ve başlığı</div>` +
+      columnsLink +
+      recordPartsEditorHtml(c)
+    );
+  }
+  return modeHtml + resetBtn + densityHtml + timeHtml + columnsLink + rows;
 }
 // v2.754 — KAYIT KAYIT: genel kayıt bloğu ayarı varsayılandır; buradaki seçim
 // yalnız seçili kaydı ezer. Parça başlığı/sırası şimdilik genel kalır.
@@ -39467,6 +39483,13 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
+// v2.762 — Rapor ayarları → Sütunlar içinden Bulgular bölüm ayarlarına geçiş.
+$('#reportSide')?.addEventListener('click', (e) => {
+  const ofs = e.target.closest('[data-open-findings-settings]');
+  if (!ofs) return;
+  setReportSettings(false);
+  setReportEditSection('findings');
+});
 $('#verificationSummary')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-verify-material]');
   if (!b) return;
@@ -40339,6 +40362,34 @@ $('#reportColumnsFields')?.addEventListener('click', (e) => {
     c.report.columnOrder = normalizeReportColumnOrder(order);
     persist();
     renderReport();
+    return;
+  }
+  const orst = e.target.closest('[data-rcol-order-reset]');
+  if (orst) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    const table = orst.dataset.rcolOrderReset;
+    const order = normalizeReportColumnOrder(c.report.columnOrder);
+    order[table] = [...(REPORT_COLUMN_TABLES[table] || [])];
+    c.report.columnOrder = normalizeReportColumnOrder(order);
+    c.report.columnOrderSchema = REPORT_COLUMN_ORDER_SCHEMA;
+    persist();
+    renderReport();
+    showToast('Sütun sırası varsayılana döndü.');
+    return;
+  }
+  const allReset = e.target.closest('[data-rcol-all-reset]');
+  if (allReset) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.columnWidths = {};
+    c.report.columnOrder = normalizeReportColumnOrder({});
+    c.report.columnOrderSchema = REPORT_COLUMN_ORDER_SCHEMA;
+    persist();
+    renderReport();
+    showToast('Tüm sütun sırası ve genişlikleri varsayılana döndü; aç/kapat ve başlıklar korundu.');
     return;
   }
   const btn = e.target.closest('[data-rcol-width-reset]');
@@ -41842,6 +41893,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.762': {
+    title: 'Bulgular: ayar yeri ve sütun düzeni netleşti',
+    body:
+      'Rapor ayarlarındaki “Alanlar” sekmesinin adı “Sütunlar” oldu ve sütun paneli açık gelir; Bulgular deşifre tablosu listenin en üstünde. Sekmenin başında “Bulgular ayarları” kutusu ve “Bulgular bölüm ayarlarını aç” düğmesi vardır. Her tablo için “Sırayı sıfırla” ve “Genişlikleri sıfırla”, en altta “Tüm sıra ve genişlikleri varsayılana döndür” bulunur. NO sütunu artık 27% genişlik ve kalın yazı almıyor; içeriği kadar dar. Bulgular bölüm ayarları Görünüm, Bölüm parçaları, Sütun sırası ve başlığı, Kayıt bloğu başlıklarına ayrıldı.'
+  },
   '2.761': {
     title: 'Bulgular: sütun sırası düzeltmesi',
     body:

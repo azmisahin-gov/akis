@@ -13,7 +13,7 @@
 > (LLM, rapor, Rust/Tauri, delil Tier 2) **öneridir**; uygulanmamıştır.
 > Uygulanmadan önce ölçüm, test ve kullanıcı onayı gerekir.
 >
-> **Güncel sürüm:** v2.761. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
+> **Güncel sürüm:** v2.762. Aşağıdaki öncelik listesi **tarihsel yol haritasıdır**;
 > konuşmacı ön-atama (v2.301–v2.303), rapor yeniden tasarımı, delil paketi,
 > envanter, gömülü metadata ve soru dayanağı **tamamlandı**. Kalan maddeler
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
@@ -26,7 +26,7 @@
 > 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'ta yapıldı** (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo).
 > 3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
 > 4. ~~**S3 — Yerel metin yardımcısı ayar + bağlantı testi**~~ — **v2.741 + v2.742'de yapıldı** (bağlantı, hazır adresler, model otomatik doldurma; metin göndermez).
-> 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743 + v2.744'te yapıldı** (otomatik token retry, temiz günlük). 6. ~~**Genel yardımcı çekirdeği (v2.745)**~~, ~~**giriş yolları (v2.746)**~~, ~~**Llama Windows 9931 adresi (v2.747)**~~, ~~**rapor görevleri (v2.748)**~~ ve ~~**soru cevabı (v2.749)**~~, ~~**uzun metin (v2.750)**~~, ~~**seçmeli özet (v2.751)**~~ ve ~~**E kalanları (v2.752)**~~, ~~**RAPOR ÖZETİ (v2.753)**~~ ve ~~**Bulgular kayıt kayıt görünürlük (v2.754)**~~ ve ~~**başlık/sıra (v2.755)**~~ ve ~~**kişi anahtarı/kontrol özeti (v2.756)**~~ ve ~~**BÖLÜM NO (v2.757)**~~ ve ~~**tablo yoğunluğu (v2.758)**~~ ve ~~**kayıt görünürlüğü/özet doğruluğu (v2.759)**~~ ve ~~**sütun düzeni: NO/B001/kısa zaman (v2.760)**~~ ve ~~**sütun sırası düzeltmesi (v2.761)**~~ — yapıldı; sıradaki aday 2. Plan: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`. 7. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.
+> 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743 + v2.744'te yapıldı** (otomatik token retry, temiz günlük). 6. ~~**Genel yardımcı çekirdeği (v2.745)**~~, ~~**giriş yolları (v2.746)**~~, ~~**Llama Windows 9931 adresi (v2.747)**~~, ~~**rapor görevleri (v2.748)**~~ ve ~~**soru cevabı (v2.749)**~~, ~~**uzun metin (v2.750)**~~, ~~**seçmeli özet (v2.751)**~~ ve ~~**E kalanları (v2.752)**~~, ~~**RAPOR ÖZETİ (v2.753)**~~ ve ~~**Bulgular kayıt kayıt görünürlük (v2.754)**~~ ve ~~**başlık/sıra (v2.755)**~~ ve ~~**kişi anahtarı/kontrol özeti (v2.756)**~~ ve ~~**BÖLÜM NO (v2.757)**~~ ve ~~**tablo yoğunluğu (v2.758)**~~ ve ~~**kayıt görünürlüğü/özet doğruluğu (v2.759)**~~ ve ~~**sütun düzeni: NO/B001/kısa zaman (v2.760)**~~ ve ~~**sütun sırası düzeltmesi (v2.761)**~~ ve ~~**ayar yeri/sütun düzeni netliği (v2.762)**~~ — yapıldı; sıradaki aday 2. Plan: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`. 7. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.
 > Ayrıntılı kalan işler: [`KALAN_ISLER.md`](KALAN_ISLER.md).
 
 > **NOT (2026-12-06, kullanıcı isteği): Tablo/sütun tam özelleştirme.** Kullanıcı,

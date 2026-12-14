@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.761'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.762'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.761">
-  <link rel="stylesheet" href="assets/app.css?v=2.761">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.762">
+  <link rel="stylesheet" href="assets/app.css?v=2.762">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.761">
+  <link rel="stylesheet" href="assets/shell.css?v=2.762">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.761">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.761">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.762">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.762">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.761"></script>
+  <script type="module" src="assets/app.js?v=2.762"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -415,7 +415,7 @@
             <div class="drawer-body">
               <div class="rside-tabs" id="reportSideTabs" role="tablist" aria-label="Rapor ayarları sekmeleri">
                 <button type="button" class="rside-tab is-active" data-rside-tab="check" role="tab" aria-selected="true">Kontrol</button>
-                <button type="button" class="rside-tab" data-rside-tab="fields" role="tab" aria-selected="false">Alanlar</button>
+                <button type="button" class="rside-tab" data-rside-tab="fields" role="tab" aria-selected="false">Sütunlar</button>
                 <button type="button" class="rside-tab" data-rside-tab="format" role="tab" aria-selected="false">Biçim</button>
                 
                 <button type="button" class="rside-tab" data-rside-tab="revision" role="tab" aria-selected="false">Revizyon</button>
@@ -427,7 +427,12 @@
                 <div class="ministry-check" id="ministryChecklist"></div>
               </div>
               <div class="rside-panel" data-rside-section="fields" hidden>
-                <details class="report-tech-box" id="reportColumnsBox"><summary>Sütun başlıkları · genişlik · sıra</summary><div class="report-tech" id="reportColumnsFields"></div></details>
+                <div class="rcol-bulgular">
+                  <b>Bulgular ayarları</b>
+                  <p>Kayıt blokları, tablo yoğunluğu ve zaman biçimi <b>Bulgular bölüm ayarları</b>ndadır. Aşağıdaki listede deşifre tablosunun sütun sırası, başlığı ve genişliği yönetilir.</p>
+                  <button type="button" class="mini-button" data-open-findings-settings="1">Bulgular bölüm ayarlarını aç</button>
+                </div>
+                <details class="report-tech-box" id="reportColumnsBox" open><summary>Sütun başlıkları · genişlik · sıra</summary><div class="report-tech" id="reportColumnsFields"></div></details>
                 <details class="report-tech-box" id="reportTechBox"><summary>Teknik özellikler ve inceleme ortamı</summary><div class="report-tech" id="reportTechFields"></div></details>
                 <details class="report-tech-box" id="reportKunyeBox"><summary>Künye: tarafsızlığı etkileyebilecek hâl beyanı</summary><div class="report-tech" id="reportKunyeFields"></div></details>
               </div>

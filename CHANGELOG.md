@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.761.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.762.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.762 — Bulgular: ayar yeri ve sütun düzeni netleşti
+
+### KULLANICI NE GÖRECEK
+- **Rapor ayarları → “Alanlar” sekmesinin adı “Sütunlar” oldu.** Sekme açılınca
+  sütun paneli **açık** gelir; aradığınız sıra/başlık/genişlik hemen görünür.
+- **Bulgular deşifre tablosu** sütun listesinin **en üstünde** durur.
+- Sütunlar sekmesinin başında **“Bulgular ayarları”** kutusu ve
+  **“Bulgular bölüm ayarlarını aç”** düğmesi vardır; kayıt blokları, tablo
+  yoğunluğu ve zaman biçimi tek tıkla açılır.
+- Her tablo için **“Sırayı sıfırla”** ve **“Genişlikleri sıfırla”**, en altta
+  **“Tüm sıra ve genişlikleri varsayılana döndür”** düğmesi eklendi.
+- **NO sütunu artık 27% genişlik ve kalın yazı almıyor.** Eski genel “ilk
+  sütun = etiket sütunu” kuralı zaman tablolarına uygulanmıyordu; bu yüzden NO
+  aşırı geniş görünüyordu. Artık içeriği kadar dar ve normal yazı.
+- Bulgular bölüm ayarları başlıklara ayrıldı: **Görünüm · Bölüm parçaları ·
+  Sütun sırası ve başlığı · Kayıt bloğu**. Neyin nerede olduğu tek bakışta
+  görünür.
+- Üç çıktı (HTML/DOCX/UDF) aynı sırayı ve genişliği kullanır; veri/ölçüm/onay
+  değişmez.
+
+### TEKNİK
+- `.paper-table.fit-time td/th:first-child { width:auto; font-weight:normal }`
+  ile app.css’teki genel 27% + kalın kuralı zaman tablolarında ezildi.
+- `REPORT_COLUMN_TABLE_LABELS.segments` → **Bulgular deşifre tablosu**;
+  `renderReportColumns()` tablo listesinde `segments` ilk sırada.
+- `#reportColumnsBox` varsayılan **open**; `data-rcol-order-reset`,
+  `data-rcol-all-reset` ve `data-open-findings-settings` eylemleri eklendi.
+- Bulgular parça düzenleyicisine `Görünüm / Bölüm parçaları / Sütun sırası ve
+  başlığı` başlıkları eklendi.
+- Testler: birim 4793, şema 612, akış 394/394; NO sütunu genişlik oranı ve
+  Bulgular ayarı geçişi gerçek Chromium’da ölçülür.
 
 ## v2.761 — Bulgular: sütun sırası düzeltmesi
 

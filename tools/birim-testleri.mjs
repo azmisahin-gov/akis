@@ -6200,6 +6200,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   console.log('[124] Konuşmacı kodu/etiketi ayrı sütunlar (v2.281)');
   const S = __schemaMod;
   eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,text,review,obs');
+  eq('bulgular tablo etiketi', S.REPORT_COLUMN_TABLE_LABELS.segments, 'Bulgular deşifre tablosu');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,gender,age,pitch,parts');
   eq('süre tablosu sütunları', S.REPORT_COLUMN_TABLES.speakerDurations.join(','), 'code,label,material,chapters,duration,span');

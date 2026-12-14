@@ -3307,7 +3307,7 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   check('sekme çubuğu var', /id="reportSideTabs"/.test(html));
   check('dört sekme var (Ekler kaldırıldı)', (html.match(/data-rside-tab="/g) || []).length === 4);
   check('dört panel var (Ekler kaldırıldı)', (html.match(/data-rside-section="/g) || []).length === 4);
-  check('sütun paneli (kapalı) başlar', /id="reportColumnsBox"(?![^>]*\bopen\b)/.test(html) && /Sütun başlıkları · genişlik · sıra/.test(html));
+  check('sütun paneli (açık) başlar', /id="reportColumnsBox"[^>]*\bopen\b/.test(html) && /Sütun başlıkları · genişlik · sıra/.test(html));
   check('sütun aç/kapat bölüm çekmecesine yönlendirir', /Bölüm ayarları/.test(app) && /Sütun aç\/kapat artık/.test(app));
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));
   check('sekme durumu saklanır', /akis\.reportSideTab/.test(app) && /function applyReportSideTab/.test(app));
@@ -3538,6 +3538,10 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, modelKeys, modelRows, 1000, fontKey\)/.test(app));
   check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
   check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo'\]/.test(schema) && /segmentNo: 'NO'/.test(schema) && /function segmentNoLabel\(/.test(schema));
+  // v2.762 — Sütun sırası/başlığı paneli ve Bulgular kısayolu görünür.
+  check('sütun sırası sıfırlama var', /data-rcol-order-reset/.test(js) && /data-rcol-all-reset/.test(js));
+  check('Bulgular ayarı kısayolu var', /data-open-findings-settings/.test(js) && /data-open-findings-settings/.test(read('index.html')));
+  check('rapor ayarları sekmesi Sütunlar', /data-rside-tab="fields"[^>]*>Sütunlar</.test(read('index.html')));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
   // Eski elle yazılmış DOCX/UDF genişlik dizileri KALDIRILDI (tek model).

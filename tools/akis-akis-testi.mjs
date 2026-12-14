@@ -1410,6 +1410,7 @@ async function run() {
     await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
     await sleep(400);
     check('bölüm no sütunu açılır', await ev("(()=>{const th=[...document.querySelectorAll('#reportPreview th')].map(x=>x.textContent.trim());const td=[...document.querySelectorAll('#reportPreview td')].map(x=>x.textContent.trim());return th.includes('NO')&&td.some(x=>/^B\\d{3}$/.test(x));})()"));
+    check('NO sütunu dar kalır', await ev("(()=>{const th=[...document.querySelectorAll('#reportPreview th')];const i=th.findIndex(x=>x.textContent.trim()==='NO');if(i<0)return false;const table=th[0].closest('table');const w=th.map(x=>x.getBoundingClientRect().width);const total=table.getBoundingClientRect().width;return total>0 && w[i]/total < 0.12;})()"));
     await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
     await sleep(400);
     check('bölüm no sütunu kapanır', await ev("!([...document.querySelectorAll('#reportPreview th')].some(x=>x.textContent.trim()==='NO'))"));
@@ -1435,10 +1436,10 @@ async function run() {
     await ev("(()=>{const b=document.querySelector('#reportSectionEditorFields [data-open-report-columns]');if(!b)return false;b.click();return true;})()");
     await sleep(500);
     check('sütun paneli açılır', await ev("document.querySelector('#reportSide').classList.contains('open') && !document.querySelector('#reportSide [data-rside-section=\"fields\"]').hidden && document.querySelector('#reportColumnsBox').open"));
-    await click('#closeReportSettings');
-    await sleep(300);
-    await click('#reportSections [data-report-edit="findings"]');
+    check('bulgular ayarı kısayolu var', await ev("!!document.querySelector('#reportSide [data-open-findings-settings]')"));
+    await click('#reportSide [data-open-findings-settings]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bulgular düzenleyici');
+    check('bulgular ayarları açılır', await ev("/Kayıt bloğu/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(200);
     await click('#reportSections [data-report-edit="method"]');
