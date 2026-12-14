@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.732.**
+yazılır. **Güncel sürüm: v2.733.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.733 Dinleme modu: sağ panel katlanır, liste genişler** (2026-12-13):
+> “Dinle” düğmesi veya L tuşu sağdaki bölüm düzenleme panelini katlar; deşifre listesi genişler ve aynı metin aynı anda iki yerde görünmez. Düzenlemek için aynı düğme (“Düzenle”) veya L ile panel geri açılır; seçim tarayıcıda hatırlanır. Kelime vurgusu, tıklama, Akış/Dizin yoğunluğu ve rapor değişmez. Birim 4573, şema 612, akış 290/290, UI 0, CSS 0.
 
 > **v2.732 Deşifre listesi yoğunluğu ve canlı satır takibi** (2026-12-13):
 > Liste iki yoğunlukta: Akış (tam metin, varsayılan) ve Dizin (tek satır, taşarsa …). Seçim araç çubuğundan yapılır, tarayıcıda hatırlanır; dosya/rapor verisine yazılmaz. Çalınan satır seçiliyse liste onu görünür tutar; elle kaydırmadan sonra 5 sn beklemede kalır. Kelime vurgusu/tıklama ve rapor değişmez. Birim 4573, şema 612, akış 285/285, UI 0, CSS 0.

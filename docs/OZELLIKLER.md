@@ -1,10 +1,19 @@
-# Özellikler (v2.732 — mevcut durum)
+# Özellikler (v2.733 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dinleme modu (v2.733)
+
+- **Dinle** düğmesi veya **L** tuşu sağdaki bölüm düzenleme panelini katlar;
+  deşifre listesi genişler.
+- Dinlerken aynı metin aynı anda iki yerde görünmez; düzenlemek için aynı
+  düğme (**Düzenle**) veya **L** ile panel geri açılır.
+- Seçim bu tarayıcıda hatırlanır; dosya verisine/rapora yazılmaz.
+- Kelime vurgusu, tıklama, Akış/Dizin yoğunluğu, onay ve rapor değişmez.
 
 ## Deşifre listesi yoğunluğu ve canlı satır takibi (v2.732)
 

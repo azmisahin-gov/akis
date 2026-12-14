@@ -521,6 +521,7 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
 {
   const js = read('assets/app.js');
   const rl = read('assets/review-layer.css');
+  const html = read('index.html');
   const i0 = js.indexOf('function segItemHtml');
   const i1 = js.indexOf('\nfunction ', i0 + 10);
   const rowFn = js.slice(i0, i1 > 0 ? i1 : i0 + 5000);
@@ -541,6 +542,10 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('liste yoğunluğu D kısayolu', /e\.key === 'd' \|\| e\.key === 'D'/.test(js));
   check('dizin tek satır, taşarsa …', /\.seg-list\.is-index \.seg-item \.seg-text-preview\s*\{[^}]*text-overflow:\s*ellipsis/.test(rl));
   check('canlı satır takibi kullanıcı kaydırmasına saygılı', /function bindSegListFollow/.test(js) && /__userScrollAt/.test(js));
+  check('dinleme modu düğmesi', /id="reviewListenBtn"/.test(html));
+  check('dinleme modu paneli gizler', /body\.listen-mode #view-audio > \.panel\.segment-panel\s*\{[^}]*display:\s*none/.test(rl));
+  check('dinleme modu iki sütun', /body\.listen-mode #view-audio\.active\[data-review-tab\]\s*\{[^}]*grid-template-columns/.test(rl));
+  check('dinleme modu L kısayolu', /e\.key === 'l' \|\| e\.key === 'L'/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

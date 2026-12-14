@@ -127,7 +127,15 @@
       var(--rv-right, clamp(270px, 24vw, 360px));
     gap: var(--rv-gap);
   }
+  /* v2.733 — Dinleme modu: sağdaki düzenleme paneli katlanır, orta sütun
+     genişler. Aynı metin aynı anda iki yerde görünmez. */
+  body.listen-mode #view-audio.active[data-review-tab] {
+    grid-template-columns:
+      var(--rv-left, clamp(190px, 18vw, 260px))
+      minmax(0, 1fr);
+  }
 }
+body.listen-mode #view-audio > .panel.segment-panel { display: none !important; }
 
 /* ---------------------------------------------------------------------------
    2. KAYIT LİSTESİ (SOL SÜTUN)

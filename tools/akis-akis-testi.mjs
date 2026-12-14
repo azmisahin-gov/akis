@@ -336,6 +336,19 @@ async function run() {
     await sleep(250);
     check('akış yoğunluğu geri döner', await ev("document.querySelector('#audioDetail .seg-list')?.classList.contains('is-index') === false"));
 
+    // v2.733 — Dinleme modu: sağdaki düzenleme paneli katlanır, orta sütun genişler.
+    check('dinleme modu düğmesi var', await ev("!!document.querySelector('#reviewListenBtn')"));
+    const detailW0 = await ev("document.querySelector('#reviewDetailPanel').getBoundingClientRect().width");
+    await click('#reviewListenBtn');
+    await sleep(250);
+    check('dinleme modu açılır', await ev("document.body.classList.contains('listen-mode')"));
+    check('düzenleme paneli gizlenir', await ev("getComputedStyle(document.querySelector('#reviewSegmentPanel')).display === 'none'"));
+    const detailW1 = await ev("document.querySelector('#reviewDetailPanel').getBoundingClientRect().width");
+    check('dinleme modunda liste genişler', detailW1 > detailW0 + 40, `${detailW0} → ${detailW1}`);
+    await click('#reviewListenBtn');
+    await sleep(250);
+    check('düzenleme paneli geri gelir', await ev("getComputedStyle(document.querySelector('#reviewSegmentPanel')).display !== 'none'"));
+
     // v2.526 — kapsam paneli listeyi/detayı itmemeli (açılır katman).
     const wsBefore = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
     await click('#audioDetail [data-coverage]');

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.732.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.733.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.733 — Dinleme modu: sağ panel katlanır, liste genişler
+
+### KULLANICI NE GÖRECEK
+- İnceleme ekranında **Dinle** düğmesi veya **L** tuşu sağdaki bölüm
+  düzenleme panelini katlar; deşifre listesi genişler.
+- Böylece dinlerken aynı metin **aynı anda iki yerde görünmez**.
+- Düzenlemek için aynı düğme (**Düzenle**) veya **L** ile panel geri açılır.
+- Seçim bu tarayıcıda hatırlanır; dosya verisine/rapora yazılmaz.
+- Kelime vurgusu, tıklama, Akış/Dizin yoğunluğu, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `reviewListen` + `setReviewListen`: `body.listen-mode`, `akis.listenMode`.
+- `#reviewListenBtn` düğmesi ve `L` kısayolu.
+- `body.listen-mode #view-audio > .panel.segment-panel { display:none }`;
+  901 px üstünde grid iki sütuna iner, orta sütun genişler.
+- Test: birim 4573 + şema 612; akış 290/290; UI 0; CSS 0.
 
 ## v2.732 — Deşifre listesi yoğunluğu ve canlı satır takibi
 

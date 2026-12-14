@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.732';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.732';
-import { openInUdfEditor } from './udf-editor.js?v=2.732';
-import { HELP_HTML } from './help-content.js?v=2.732';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.732';
-import { COMMANDS, commandById } from './commands.js?v=2.732';
-import { createStorage } from './storage/index.js?v=2.732';
-import { createPlatform } from './platform/index.js?v=2.732';
-import { iconSvg } from './icons.js?v=2.732';
+} from './schema.js?v=2.733';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.733';
+import { openInUdfEditor } from './udf-editor.js?v=2.733';
+import { HELP_HTML } from './help-content.js?v=2.733';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.733';
+import { COMMANDS, commandById } from './commands.js?v=2.733';
+import { createStorage } from './storage/index.js?v=2.733';
+import { createPlatform } from './platform/index.js?v=2.733';
+import { iconSvg } from './icons.js?v=2.733';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.732';
+const APP_VERSION = '2.733';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2915,6 +2915,24 @@ function toggleFileMenu(force) {
 let reviewTab = 'transcript';
 // v2.543 — Deşifre odak modu: telefonda listeyi katlar, metne yer açar.
 let reviewFocus = false;
+// v2.733 — Dinleme modu: sağdaki bölüm düzenleme panelini katlar; aynı metin
+// aynı anda iki yerde görünmez. Düzenleme için tek tıkla geri açılır.
+let reviewListen = false;
+function setReviewListen(on) {
+  reviewListen = !!on;
+  document.body.classList.toggle('listen-mode', reviewListen);
+  const btn = $('#reviewListenBtn');
+  if (btn) {
+    btn.setAttribute('aria-pressed', reviewListen ? 'true' : 'false');
+    btn.title = reviewListen
+      ? 'Dinleme modundan çık — bölüm düzenleme panelini aç (L)'
+      : 'Dinleme modu — sağdaki bölüm düzenleme panelini katla, listeye yer aç (L)';
+    btn.textContent = reviewListen ? 'Düzenle' : 'Dinle';
+  }
+  try {
+    localStorage.setItem('akis.listenMode', reviewListen ? '1' : '0');
+  } catch (e) {}
+}
 // v2.537 — Sekme adresleri: hash rotasında okunur/yazılır.
 const REVIEW_TAB_SLUGS = Object.freeze({ transcript: 'desifre' });
 const REVIEW_TAB_BY_SLUG = Object.freeze({ desifre: 'transcript', transcript: 'transcript' });
@@ -15657,6 +15675,13 @@ function handleSegKey(e, card, m) {
   // D — liste yoğunluğu: Akış ↔ Dizin (v2.732).
   if ((e.key === 'd' || e.key === 'D') && !typing) {
     setSegDensity(segDensityPref() === 'flow' ? 'index' : 'flow', m);
+    e.preventDefault();
+    return true;
+  }
+  // L — dinleme modu: sağdaki düzenleme panelini katla/aç (v2.733).
+  if ((e.key === 'l' || e.key === 'L') && !typing) {
+    setReviewListen(!reviewListen);
+    showToast(reviewListen ? 'Dinleme modu: düzenleme paneli katlandı.' : 'Düzenleme modu: panel açık.');
     e.preventDefault();
     return true;
   }
@@ -35312,6 +35337,7 @@ function setupEvents() {
     if (!e.target.closest || !e.target.closest('.case-questions')) return;
     if (e.target.dataset.q === undefined) readQuestionsForm();
   });
+  $('#reviewListenBtn')?.addEventListener('click', () => setReviewListen(!reviewListen));
   $('#reviewFocusBtn')?.addEventListener('click', () => {
     const m = activeMaterial();
     if (!reviewFocus && (!m || !(m.segments || []).length)) {
@@ -39735,6 +39761,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.733': {
+    title: 'Dinleme modu: sağ panel katlanır, liste genişler',
+    body:
+      'İnceleme ekranına Dinleme modu eklendi. “Dinle” düğmesi veya L tuşu sağdaki bölüm düzenleme panelini katlar; deşifre listesi genişler ve aynı metin aynı anda iki yerde görünmez. Düzenlemek için aynı düğme (“Düzenle”) veya L ile panel geri açılır. Seçim bu tarayıcıda hatırlanır. Kelime vurgusu, tıklama, yoğunluk seçimi, onay, ölçüm ve rapor değişmez.'
+  },
   '2.732': {
     title: 'Deşifre listesi yoğunluğu ve canlı satır takibi',
     body:
@@ -41637,6 +41668,10 @@ async function init() {
     reviewFocus = sessionStorage.getItem('akis.reviewFocus') === '1';
   } catch (e) {}
   setReviewFocus(reviewFocus);
+  try {
+    reviewListen = localStorage.getItem('akis.listenMode') === '1';
+  } catch (e) {}
+  setReviewListen(reviewListen);
   initInfoTips();
   initServiceWorker();
   initPersistentStorage();
