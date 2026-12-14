@@ -19,6 +19,13 @@
 > (LLM, Rust/Tauri, delil Tier 2) **öneridir** ve kullanıcı kararı bekler.
 > **Sıradaki iş:** yeni konu seçimi (v2.418+, kullanıcı belirleyecek).
 
+> **GÜNCEL SIRADAKİ PLAN (2026-12-13, kullanıcı onayına tabi):**
+> 1. **Kelime eylemleri + satır içi düzenleme odağı** — kelimeye sağ tık/uzun bas: dinlet, A–B, zamanı kopyala, not/etiket; metin/oynatma ayrımı.
+> 2. **Deşifre gösterim standardı** — `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı üç çıktıda aynı. Ayrıntı: [`DESIFRE_GOSTERIM_STANDARDI_PLANI.md`](DESIFRE_GOSTERIM_STANDARDI_PLANI.md).
+> 3. **Yerel metin yardımcısı ayar + bağlantı testi** — Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez. Ayrıntı: [`YEREL_METIN_YARDIMCISI_PLANI.md`](YEREL_METIN_YARDIMCISI_PLANI.md).
+> 4. **Seçili metin önerisi + diff + kabul/ret + günlük**; 5. **tarayıcı içi küçük model pilotu**; 6. **gerçek cihaz + 30 dk ASR doğrulaması**.
+> Ayrıntılı kalan işler: [`KALAN_ISLER.md`](KALAN_ISLER.md).
+
 > **NOT (2026-12-06, kullanıcı isteği): Tablo/sütun tam özelleştirme.** Kullanıcı,
 > deşifre ve diğer rapor tablolarında sütun genişliklerini, başlıklarını ve
 > sırasını kendisi ayrıntılı olarak değiştirebilmek istiyor. Mevcut: başlık

@@ -1,0 +1,93 @@
+# Deşifre Gösterim Standardı — Plan
+
+> **Durum:** Plan aşaması. Bu belge, deşifrede **yarım kalan kelime**, **tekrar**
+> ve **kendini düzeltme** gibi konuşma olaylarının nasıl yazılacağını tek
+> standarda bağlar. Uygulama ve rapor metni değişikliği kullanıcı onayı ister.
+
+## 1. Bugünkü durum
+
+- Hızlı etiketlerde **`[kesik]`** var: “Kelime veya cümle yarım kaldı.”
+- **`[anlaşılmaz]`**, **`[şüpheli]`**, **`[tahmin]`** gibi anlaşılırlık etiketleri var.
+- Raporda **“Deşifre gösterim anahtarı”** (`notationKey`) bölümü var; metin
+  işaretleri `QUICK_TAG_DEFS`, gözlem işaretleri `OBS_DEFS` üzerinden üretilir.
+- **Eksik:** kelime düzeyinde yarım kalma (`çu-`), durak/tamamlanmamış düşünce
+  (`…`), tekrar ve kendini düzeltme için açık, tek biçimli bir kural yok.
+  `[kesik]` etiketi kelimeyi **tahmin etmeden** korumak için yeterli değil;
+  ayrıca `[kesik]` cümle/ifade için de kullanılıyor.
+
+## 2. Önerilen standard
+
+| Olay | Yazım | Kural |
+|---|---|---|
+| Kelimeye başlayıp bırakma | `çu-` | Duyulan ses dizisi yazılır, kelime **tamamlanmaz**. Tahmin yok. |
+| Hece/ek yarıda kesilme | `çuu-`, `çuuğ-` | Gerçekten duyulan sesler korunur; uydurma tamamlama yok. |
+| Duraksama / tamamlanmamış düşünce | `…` | Üç nokta; **içerik atlaması değildir**. Atlama ayrıca belirtilir. |
+| Tekrar | `ben, ben` | Duyulduğu gibi yazılır; silinmez, “düzeltilmez”. |
+| Kendini düzeltme | `şey, kıyafeti` | İlk ifade de kalır; ikinci ifade de yazılır. Aradaki ses/durak korunur. |
+| Anlaşılmıyor | `[anlaşılmaz]` | Mevcut etiket; kelime uydurulmaz. |
+| Duyulmuyor | `[duyulmuyor]` | Mevcut etiket; ses yok/çok kısık. |
+| Konuşma dışı davranış | `[gülüşme]`, `[öksürük]`… | Mevcut gözlem/etiket sistemi; ayrı parantez biçimi icat edilmez. |
+| Cümle/ifade kesilmesi | `[kesik]` | Mevcut etiket; kelime düzeyinde `çu-` tercih edilir. |
+
+### Örnek
+
+Duyulan:
+
+> “Ben, yani ben, ben sen istediğinde ben çu- çuuğ- kıyafeti çıkardım, astım.”
+
+Yazım:
+
+> “Ben, yani ben, ben sen istediğinde ben çu- çuuğ- kıyafeti çıkardım, astım.”
+
+Kurallar:
+- `çu-` ve `çuuğ-` **olduğu gibi** kalır; “çıkardım” diye tamamlanmaz.
+- Tekrarlar (`ben, ben`) silinmez.
+- Kendini düzeltme (`şey, kıyafeti`) iki parça hâlinde korunur.
+- Ses duyulmuyorsa `[anlaşılmaz]`; tahmin yürütülmez.
+
+## 3. Nerede gösterilecek?
+
+1. **Deşifre metni:** işaretler metnin içinde görünür.
+2. **Rapor “Deşifre gösterim anahtarı”:** yeni işaretler bu tabloya eklenir.
+3. **Üç çıktı (HTML/DOCX/UDF):** aynı anahtar ve aynı satırlar.
+4. **Yardım:** “Hızlı etiketler” ve “Deşifre gösterim anahtarı” bölümlerinde
+   kısa örnek.
+
+## 4. Teknik tasar
+
+- Yeni **`NOTATION_DEFS`** (tek kaynak): `code`, `label`, `hint`, `example`,
+  `reportHint`. `QUICK_TAG_DEFS`’ten ayrı tutulur; çünkü `çu-` bir “etiket”
+  değil, metin yazım kuralıdır.
+- `notationKey` tablosu `NOTATION_DEFS` + `QUICK_TAG_DEFS` + `OBS_DEFS`’ten
+  üretilir. Kopya metin yok.
+- Hızlı etiket menüsüne **“Yarım kelime (-)”** ve **“Duraksama (…)”** gibi
+  metin ekleme düğmeleri eklenebilir; bunlar imleç konumuna yazılır.
+- Otomatik tamamlama/tahmin **yok**. `çu-` yazımı kullanıcı tarafından yapılır.
+- Rapor anahtarında “yalnız kullanılan işaretler” filtresi ayrı bir karar;
+  varsayılan tam sözlük kalabilir (tanımsız işaret bırakmamak için).
+
+## 5. Aşamalar
+
+| Aşama | İçerik | Not |
+|---|---|---|
+| **A** | `NOTATION_DEFS` + yardım + rapor anahtarı | Metin değişmez; yalnız sözlük |
+| **B** | Hızlı ekleme düğmeleri (`-`, `…`) | İmleç konumuna |
+| **C** | Rapor üç çıktı testi + “tanımsız işaret yok” denetimi | HTML/DOCX/UDF |
+| **D** | Kullanıcı standardı onayı | Örnekli kör okuma |
+
+## 6. Test ve kabul
+
+- `NOTATION_DEFS` her satırı `notationKey` tablosunda görünür.
+- `çu-`, `çuuğ-`, `…`, tekrar ve kendini düzeltme örnekleri üç çıktıda aynı.
+- Metinde geçen her `[...]` etiketi anahtarda tanımlı; tanımsız işaret uyarısı.
+- Otomatik tamamlama yok; `çu-` metni olduğu gibi korunur.
+- Rapor metni dışında (HTML/DOCX/UDF) fark yok.
+
+## 7. Karar bekleyenler
+
+1. `…` mi, `...` mi? (öneri: tek karakter `…`)
+2. `çu-` yazımında tire öncesi boşluk var mı? (öneri: yok: `çu-`)
+3. `[kesik]` kelime düzeyinde kalsın mı, yalnız cümle/ifade için mi kullanılsın?
+4. Konuşma dışı davranış `[gülüşme]` mi, `(gülerek)` mi? (öneri: mevcut `[ ]` sistemi)
+5. Rapor anahtarı tam sözlük mü, yalnız kullanılan işaretler mi?
+6. Bu standart tüm dosyalara mı, yalnız yeni dosyalara mı uygulanacak?

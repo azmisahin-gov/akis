@@ -133,6 +133,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Tarihsel planlar (okunmaz) | `docs/ARSIV/OKUBENI.md` |
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
 | Yerel metin yardımcısı planı (Ollama/llama.cpp/LM Studio; tarayıcı içi pilot) | `docs/YEREL_METIN_YARDIMCISI_PLANI.md` |
+| Deşifre gösterim standardı planı (yarım kelime, tekrar, kendini düzeltme) | `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md` |
 | Görsel/video bağlam planı | `docs/GORSEL_VIDEO_DELIL_PLANI.md` |
 | Kalan işler listesi | `docs/KALAN_ISLER.md` |
 | Rapor bölümleri iyileştirme planı (v2.426+) | `docs/RAPOR_BOLUMLERI_PLANI.md` |

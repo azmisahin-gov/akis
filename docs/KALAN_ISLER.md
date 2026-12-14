@@ -1,6 +1,6 @@
-# Kalan İşler — v2.713 sonrası
+# Kalan İşler — v2.738 sonrası
 
-> **Durum:** Sürüm **v2.711** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.738** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
@@ -36,6 +36,21 @@
   tablosunda aynı ad + SHA-256 paket tekrarının kaldırılması; genel görsel
   açıklaması.
 
+## 0b. Sıradaki plan (2026-12-13, kullanıcı onayına tabi)
+
+1. **Kelime eylemleri + satır içi düzenleme odağı** — kelimeye sağ tık/uzun bas:
+   dinlet, A–B döngüsü, zamanı kopyala, not/etiket; aktif satırda düzenleme
+   odağı ve metin/oynatma ayrımı.
+2. **Deşifre gösterim standardı** — yarım kelime (`çu-`, `çuuğ-`), durak (`…`),
+   tekrar ve kendini düzeltme. Rapor “Deşifre gösterim anahtarı” üç çıktıda aynı.
+   Plan: [`DESIFRE_GOSTERIM_STANDARDI_PLANI.md`](DESIFRE_GOSTERIM_STANDARDI_PLANI.md).
+3. **Yerel metin yardımcısı ayar + bağlantı testi** — Ollama, llama.cpp,
+   LM Studio, vLLM, OpenAI uyumlu; henüz metin göndermez. Plan:
+   [`YEREL_METIN_YARDIMCISI_PLANI.md`](YEREL_METIN_YARDIMCISI_PLANI.md).
+4. **Seçili metin önerisi + diff + kabul/ret + günlük** — otomatik uygulama yok.
+5. **Tarayıcı içi küçük model pilotu** — WebGPU/WASM; deneysel, isteğe bağlı.
+6. **Gerçek cihaz + 30 dk ASR doğrulaması** — ayrı adım.
+
 ## 1. Ürün / özellik olarak yapılmayanlar
 
 | Öncelik | İş | Durum | Not |
@@ -49,7 +64,8 @@
 | **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
-| **P2** | **LLM yerel yazı yardımcısı** | Öneri | Yerel/çevrimdışı, yalnız taslak; ham ses/metin dışarı çıkmaz. Karar bekliyor. |
+| **P1** | **Deşifre gösterim standardı** | Plan hazır | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı üç çıktıda aynı. Ayrıntı: `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md`. |
+| **P2** | **LLM yerel yazı yardımcısı** | Plan hazır | Yerel/çevrimdışı, yalnız taslak; ham ses/metin dışarı çıkmaz. Ayrıntı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`. |
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
 
