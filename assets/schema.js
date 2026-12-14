@@ -1042,7 +1042,7 @@ export const REPORT_COLUMN_TABLES = {
   // KANIT: konuşmacı KİMLİK (kod) ve ETİKET ayrı sütunlardır (v2.281).
   // Tek hücrede "S1 · Kiracı" yazmak, mahkemenin kodu ve adı ayrı okumasını
   // ve ayrı açıp kapatmasını engelliyordu.
-  segments: ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'],
+  segments: ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'],
   speakers: ['code', 'label', 'material', 'role', 'gender', 'age', 'pitch', 'parts'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
   materialSpeakers: ['code', 'label', 'chapters', 'duration', 'span', 'person'],
@@ -1139,7 +1139,8 @@ export const REPORT_COLUMN_LABELS = {
     speakerLabel: 'ETİKET',
     text: 'ÇÖZÜMLENEN KONUŞMA',
     review: 'DURUM',
-    obs: 'GÖZLEM'
+    obs: 'GÖZLEM',
+    segmentNo: 'BÖLÜM NO'
   },
   speakers: {
     code: 'KOD',
@@ -1239,7 +1240,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
-  segments: { time: 10, speakerCode: 6, speakerLabel: 12, text: 39, review: 9, obs: 8 },
+  segments: { time: 10, speakerCode: 6, speakerLabel: 12, text: 39, review: 9, obs: 8, segmentNo: 6 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
@@ -1393,7 +1394,9 @@ export const REPORT_COLUMN_DEFAULT_OFF = {
   // v2.660 — Dosya tarihleri gözlemdir, kayıt zamanı değildir; ana raporda
   // kendiliğinden görünmez, istenirse açılır.
   inventory: ['createdAt', 'modifiedAt'],
-  tree: ['legend', 'duration', 'created', 'modified']
+  tree: ['legend', 'duration', 'created', 'modified'],
+  // v2.757 — Bölüm numarası izleme için isteğe bağlı; varsayılan kapalı.
+  segments: ['segmentNo']
 };
 export function reportColumnDefaultOn(table, key) {
   return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);

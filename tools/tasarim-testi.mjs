@@ -2358,7 +2358,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('segments sütun tanımı (kod+etiket ayrı)', /segments: \['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'\]/.test(schema));
+  check('segments sütun tanımı (kod+etiket ayrı)', /segments: \['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'\]/.test(schema));
   check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
@@ -3532,8 +3532,9 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('şema: ağırlık → genişlik yardımcısı', /export function reportColumnWidths\(/.test(schema));
   check('şema: içerik uyarlamalı genişlik', /export function reportColumnWidthsFor\(/.test(schema) && /REPORT_TIME_COLUMNS/.test(schema));
   check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
-  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, keys, (?:rows|orderedRows), 1000, fontKey\)/.test(app));
+  check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, modelKeys, modelRows, 1000, fontKey\)/.test(app));
   check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
+  check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo'\]/.test(schema) && /segmentNo: 'BÖLÜM NO'/.test(schema));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
   // Eski elle yazılmış DOCX/UDF genişlik dizileri KALDIRILDI (tek model).

@@ -1397,6 +1397,12 @@ async function run() {
     await waitFor("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]')", 3000, 'kayıt kayıt ayarı');
     check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt bloğu/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yeni parçaları görünür', await ev("/Kişi anahtarı/.test(document.querySelector('#reportSectionEditorFields').textContent) && /Kayıt kontrol özeti/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
+    await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
+    await sleep(400);
+    check('bölüm no sütunu açılır', /BÖLÜM NO/.test(await ev("document.querySelector('#reportPreview').textContent")));
+    await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
+    await sleep(400);
+    check('bölüm no sütunu kapanır', !/BÖLÜM NO/.test(await ev("document.querySelector('#reportPreview').textContent")));
     const recId = await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-record-part-src]');if(!s||s.options.length<2)return '';s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value;})()");
     check('kayıt seçilir', !!recId, String(recId));
     await sleep(300);

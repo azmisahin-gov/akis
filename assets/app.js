@@ -231,15 +231,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.756';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.756';
-import { openInUdfEditor } from './udf-editor.js?v=2.756';
-import { HELP_HTML } from './help-content.js?v=2.756';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.756';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.756';
-import { createStorage } from './storage/index.js?v=2.756';
-import { createPlatform } from './platform/index.js?v=2.756';
-import { iconSvg } from './icons.js?v=2.756';
+} from './schema.js?v=2.757';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.757';
+import { openInUdfEditor } from './udf-editor.js?v=2.757';
+import { HELP_HTML } from './help-content.js?v=2.757';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.757';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.757';
+import { createStorage } from './storage/index.js?v=2.757';
+import { createPlatform } from './platform/index.js?v=2.757';
+import { iconSvg } from './icons.js?v=2.757';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -252,7 +252,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.756';
+} from './local-assistant.js?v=2.757';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -267,14 +267,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.756';
+} from './assistant-tasks.js?v=2.757';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.756';
+const APP_VERSION = '2.757';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -565,7 +565,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+  segmentHeadersObs: ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM', 'BÖLÜM NO'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -24351,24 +24351,33 @@ function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
   // v2.638/v2.639 — zaman sütunları (deşifre, konuşmacı, süre) seçili yazı
   // tipine göre içeriğe tam oturur; sabit model diğer tablolarda aynen kalır.
   const fontKey = (reportFormat(c) || {}).fontFamily || 'times';
+  // v2.757 — GENİŞLİK MODELİ: kullanıcı tarafından kapatılan sütun eski
+  // davranışta olduğu gibi modelde KALIR (kalan sütunların oranı kaymaz).
+  // Yalnız VARSAYILAN KAPALI ve kapalı olan yeni sütunlar model dışında
+  // tutulur; böylece yeni bir izleme sütunu mevcut tabloların genişliğini
+  // değiştirmez. Sütun açılınca modelde yerini alır.
+  const modelKeys = keys.filter((k) => reportColumnDefaultOn(table, k) || on(k));
+  const modelRows = orderedRows.map((r) => modelKeys.map((k) => r[keys.indexOf(k)]));
   const model = REPORT_COLUMN_WEIGHTS[table]
-    ? reportColumnWidthsFor(table, keys, orderedRows, 1000, fontKey)
+    ? reportColumnWidthsFor(table, modelKeys, modelRows, 1000, fontKey)
     : null;
   // v2.650 — kullanıcı tanımlı genişlik (%) modele üstün gelir.
   const userW = normalizeReportColumnWidths(c && c.report && c.report.columnWidths)[table] || {};
   if (model) {
-    for (let i = 0; i < keys.length; i++) {
-      const n = Number(userW[keys[i]]);
-      if (Number.isFinite(n) && n >= 1) model[i] = Math.round(n * 10);
+    for (let j = 0; j < modelKeys.length; j++) {
+      const n = Number(userW[modelKeys[j]]);
+      if (Number.isFinite(n) && n >= 1) model[j] = Math.round(n * 10);
     }
   }
+  const modelByKey = new Map(modelKeys.map((k, j) => [k, model ? model[j] : null]));
+  const visibleKeys = idx.map((i) => keys[i]);
   const timeKey = REPORT_TIME_COLUMNS[table];
-  const timeCols = timeKey ? idx.reduce((a, i, j) => (keys[i] === timeKey ? [...a, j] : a), []) : [];
+  const timeCols = timeKey ? visibleKeys.reduce((a, k, j) => (k === timeKey ? [...a, j] : a), []) : [];
   return {
-    keys: idx.map((i) => keys[i]),
+    keys: visibleKeys,
     headers: idx.map((i) => tableLabels[keys[i]] || headers[basePos(keys[i])] || keys[i]),
     rows: orderedRows.map((r) => idx.map((i) => r[i])),
-    widths: explicit ? idx.map((i) => widths[basePos(keys[i])]) : model ? idx.map((i) => model[i]) : null,
+    widths: explicit ? idx.map((i) => widths[basePos(keys[i])]) : model ? idx.map((i) => modelByKey.get(keys[i])) : null,
     timeCols,
     empty: idx.length === 0
   };
@@ -31468,9 +31477,9 @@ function renderReport() {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m);
-                  const segRows = m.segments.map((s) => {
+                  const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(m, s);
-                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
+                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s), String(si + 1)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (title) out += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
@@ -32433,9 +32442,9 @@ function docxXml(c) {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m);
-                  const segRows = m.segments.map((s) => {
+                  const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(m, s);
-                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s)];
+                    return [tcRange(s.start, s.end), sp.code, sp.label, s.text || '', reviewTableText(s), segObsText(s), String(si + 1)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   out += titleXml;
@@ -33558,9 +33567,9 @@ async function udfDocument(opts = {}) {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m);
-                  const segRows = m.segments.map((seg) => {
+                  const segRows = m.segments.map((seg, si) => {
                     const sp = segSpeakerCells(m, seg);
-                    return [tcRange(seg.start, seg.end), sp.code, sp.label, seg.text || '', reviewTableText(seg), segObsText(seg)];
+                    return [tcRange(seg.start, seg.end), sp.code, sp.label, seg.text || '', reviewTableText(seg), segObsText(seg), String(si + 1)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (titleP) el.push(titleP);
@@ -35776,7 +35785,7 @@ function initAssistantSettings() {
     });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.756) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.757) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -40543,7 +40552,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.756) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.757) ----------------------------------
 $('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
 $('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
 $('#commandSearch')?.addEventListener('keydown', (e) => {
@@ -41669,6 +41678,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.757': {
+    title: 'Bulgular: isteğe bağlı bölüm numarası sütunu',
+    body:
+      'Bulgular deşifre tablosuna isteğe bağlı “BÖLÜM NO” sütunu eklendi; varsayılan kapalıdır, sütun çiplerinden açılır. Açılınca her satır 1, 2, 3… numarası taşır; okuma metnindeki B1/B2 izlemesini Bulgular’a taşır. Kapalıyken mevcut tablo genişlikleri değişmez: genişlik modeli yalnız varsayılan kapalı ve kapalı sütunları dışarıda tutar, kullanıcı tarafından kapatılan sütunları eski davranıştaki gibi modelde bırakır. Üç çıktı (HTML/DOCX/UDF) aynı sütunu ve değeri üretir.'
+  },
   '2.756': {
     title: 'Bulgular: kişi anahtarı ve kayıt kontrol özeti',
     body:

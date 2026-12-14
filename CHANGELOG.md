@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.756.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.757.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.757 — Bulgular: isteğe bağlı bölüm numarası sütunu
+
+### KULLANICI NE GÖRECEK
+- Bulgular deşifre tablosuna **BÖLÜM NO** sütunu eklendi.
+- **Varsayılan kapalıdır**; sütun çiplerinden açılır. Açılınca her satır
+  **1, 2, 3…** numarası taşır.
+- Kapalıyken **mevcut tablo genişlikleri değişmez.**
+- Üç çıktı (HTML/DOCX/UDF) aynı sütunu ve değeri üretir.
+- Veri, onay, ölçüm ve rapor metni değişmez; yalnız izleme sütunu eklenir.
+
+### TEKNİK
+- `REPORT_COLUMN_TABLES.segments` → `segmentNo`; `REPORT_COLUMN_DEFAULT_OFF.segments`
+  → `segmentNo`; başlık `BÖLÜM NO`.
+- `REPORT_TEXT.segmentHeadersObs` yedinci başlık; üç üretici satıra `String(si+1)`
+  ekler.
+- `reportTableColumns` genişlik modeli: varsayılan kapalı ve kapalı sütunlar
+  model dışında; kullanıcı tarafından kapatılan sütunlar eski davranışta olduğu
+  gibi modelde kalır. Böylece yeni sütun kapalıyken genişlik kaymaz.
+- Testler: birim 4767, şema 612, akış 383/383; üç çıktı eşitliği.
 
 ## v2.756 — Bulgular: kişi anahtarı ve kayıt kontrol özeti
 

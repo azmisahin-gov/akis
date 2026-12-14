@@ -6199,7 +6199,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
 {
   console.log('[124] Konuşmacı kodu/etiketi ayrı sütunlar (v2.281)');
   const S = __schemaMod;
-  eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'time,speakerCode,speakerLabel,text,review,obs');
+  eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'time,speakerCode,speakerLabel,text,review,obs,segmentNo');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,gender,age,pitch,parts');
   eq('süre tablosu sütunları', S.REPORT_COLUMN_TABLES.speakerDurations.join(','), 'code,label,material,chapters,duration,span');
@@ -11422,7 +11422,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
   eq('Times kısa biçim zaman sütunu %17–21', shortT[ti] >= 170 && shortT[ti] <= 210, true);
 
   // Sabit model geriye dönük DEĞİŞMEZ.
-  const base = S.reportColumnWidths('segments', keys, 1000);
+  const base = S.reportColumnWidths('segments', keys.filter((k) => k !== 'segmentNo'), 1000);
   eq('sabit model zaman sütunu 119', base[ti], 119);
 
   // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
@@ -11449,7 +11449,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
   // Satır yoksa sabit model.
   eq(
     'boş satır sabit model',
-    JSON.stringify(S.reportColumnWidthsFor('segments', keys, [], 1000)),
+    JSON.stringify(S.reportColumnWidthsFor('segments', keys.filter((k) => k !== 'segmentNo'), [], 1000)),
     JSON.stringify(base)
   );
 }
@@ -12792,6 +12792,14 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('kayıt özeti diğer', /1 anlaşılmadı\/belirsiz/.test(rs), true);
   eq('kayıt özeti son kontrol', /Son kontrol:/.test(rs) && /Uzman/.test(rs), true);
   eq('boş kayıt özeti', T.recordStatusText({ segments: [] }), 'Henüz bölüm yok.');
+  const segCase = T.freshCase();
+  const segRows = [['00:00:00–00:00:05', 'S1', 'Kiracı', 'metin', 'Onaylandı', '', '1']];
+  const offT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);
+  eq('bölüm no varsayılan kapalı', offT.headers.includes('BÖLÜM NO'), false);
+  segCase.report.columns = { segments: { segmentNo: true } };
+  const onT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);
+  eq('bölüm no açılınca başlık', onT.headers.includes('BÖLÜM NO'), true);
+  eq('bölüm no değeri', onT.rows[0][onT.headers.indexOf('BÖLÜM NO')], '1');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

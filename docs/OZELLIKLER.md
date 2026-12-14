@@ -1,10 +1,16 @@
-# Özellikler (v2.756 — mevcut durum)
+# Özellikler (v2.757 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: bölüm numarası sütunu (v2.757)
+
+- Deşifre tablosunda isteğe bağlı **BÖLÜM NO** sütunu; varsayılan kapalı.
+- Açılınca satırlar 1, 2, 3… numara alır; üç çıktı aynı.
+- Kapalıyken mevcut tablo genişlikleri değişmez.
 
 ## Bulgular: kişi anahtarı ve kayıt kontrol özeti (v2.756)
 

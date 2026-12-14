@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.756** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4764 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **381/381**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.756` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.756** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.756 yayınlandı:** Bulgular’a kişi anahtarı + kayıt kontrol özeti. **Sıradaki:** Bulgular’da bölüm no/yoğunluk veya aday 2. |
+| Sürüm | **v2.757** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4767 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **383/383**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.757` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.757** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.757 yayınlandı:** Bulgular’a isteğe bağlı BÖLÜM NO sütunu. **Sıradaki:** tablo yoğunluğu veya aday 2. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.756.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.757.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -1,10 +1,11 @@
-# Kalan İşler — v2.756 sonrası
+# Kalan İşler — v2.757 sonrası
 
-> **Durum:** Sürüm **v2.756** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.757** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.757:** Bulgular’a isteğe bağlı BÖLÜM NO sütunu; kapalıyken genişlikler değişmez.
 - **v2.756:** Bulgular’a kişi anahtarı + kayıt kontrol özeti (okuma metninden); yeni dosyada açık, eskide kapalı.
 - **v2.755:** Bulgular’da kayıt kayıt başlık/sıra + alt başlıklı gösterim; tek “Kayıt bloğu” düzenleyicisi.
 - **v2.754:** Bulgular’da kayıt kayıt parça görünürlüğü; seçili kaydın alt parçaları ayrı açılır/kapanır; üç çıktı aynı.
@@ -82,7 +83,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P0** | **Gerçek cihaz doğrulaması** | **Kullanıcı doğruladı (2026-12-14)** | iPhone/Android üzerinde çalıştığını bildirdi; sorun yok. Ayrıntılı V1 kontrol listesi ayrıca yapılmadı. |
 | **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. **V1-3.** |
-| **P1** | **Bulgular ayarları** | **Tamam (v2.755–v2.756)** | Kayıt kayıt görünürlük/başlık/sıra + alt başlık; kişi anahtarı ve kontrol özeti. Kalan aday: bölüm no/yoğunluk. |
+| **P1** | **Bulgular ayarları** | **Tamam (v2.755–v2.756)** | Kayıt kayıt görünürlük/başlık/sıra + alt başlık; kişi anahtarı ve kontrol özeti. Kalan aday: tablo yoğunluğu. |
 | **P1** | **Hazır düzen sadeleştirmesi** | Karar bekliyor | Tek “Hazır düzen” listesi + Uygula + “Varsayılana dön” + “Dengeli/Özel” durum etiketi. Karar: 3+1 düzen mi, yalnız Dengeli+Tam mı? |
 | **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
