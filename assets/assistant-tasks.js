@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.749).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.750).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -20,6 +20,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'segment.text',
     guard: 'numbers-names',
+    chunk: true,
     systemPrompt:
       'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Anlamı değiştirme, yeni bilgi ekleme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
@@ -33,6 +34,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.methodText',
     guard: 'numbers-names',
+    chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama, akıcılık ve resmî yazışma dilini düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
@@ -46,6 +48,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.limitationsText',
     guard: 'numbers-names',
+    chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Ölçülmeyen değer, yeni sınırlılık, tarih, ad veya mevzuat künyesi ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
@@ -72,6 +75,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.conclusionText',
     guard: 'numbers-names',
+    chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Yeni iddia, ölçüm, hukuki değerlendirme, tarih, ad veya mevzuat künyesi ekleme. Sonucu güçlendirme veya zayıflatma. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
@@ -92,12 +96,12 @@ export function assistantTaskIds() {
 
 // Modele gidecek iletiler. Kaynak boş veya görev sınırından uzunsa istek
 // kurulmaz; kullanıcı nedeni görür.
-export function buildAssistantMessages(taskId, source, context = {}) {
+export function buildAssistantMessages(taskId, source, context = {}, { allowLong = false } = {}) {
   const task = assistantTaskById(taskId);
   if (!task) return { ok: false, error: 'Bilinmeyen yardımcı görevi.' };
   const text = String(source == null ? '' : source);
   if (!text.trim()) return { ok: false, error: 'Gönderilecek metin boş.' };
-  if (text.length > task.maxChars) {
+  if (!allowLong && text.length > task.maxChars) {
     return {
       ok: false,
       error: `Metin çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`
@@ -144,6 +148,71 @@ export function assistantSourceFromSelection(text, selStart, selEnd) {
     return { start: selStart, end: selEnd, source: src.slice(selStart, selEnd), kind: 'selection' };
   }
   return { start: 0, end: src.length, source: src, kind: 'segment' };
+}
+
+// Uzun metni görev sınırına göre parçalara böler. Her parça `text` (gönderilen
+// içerik) ve `sep` (parçadan SONRA gelen özgün boşluk/yeni satır) taşır.
+// `joinAssistantChunks` bu ayırıcıları geri koyar; böylece model boşlukları
+// kırpsa bile birleşim kaynak metnin yapısını korur.
+export const ASSISTANT_HARD_MAX_CHARS = 24000;
+
+export function assistantTextChunks(text, maxChars) {
+  const src = String(text == null ? '' : text);
+  const max = Math.max(200, Math.min(ASSISTANT_HARD_MAX_CHARS, Number(maxChars) || ASSISTANT_MAX_CHARS));
+  if (src.length <= max) return [{ text: src, sep: '' }];
+  const out = [];
+  let rest = src;
+  while (rest.length > max) {
+    let cut = -1;
+    let sepLen = 0;
+    const para = rest.lastIndexOf('\n\n', max);
+    if (para >= 0 && para + 2 <= max && para >= max * 0.5) {
+      cut = para;
+      let j = para;
+      while (j < rest.length && rest[j] === '\n') j++;
+      sepLen = j - para;
+    }
+    if (cut < 0) {
+      const window = rest.slice(0, max);
+      const m = window.match(/[\s\S]*[.!?…](?=\s|$)/);
+      if (m && m[0].length >= max * 0.5) {
+        cut = m[0].length;
+        let j = cut;
+        while (j < rest.length && /\s/.test(rest[j])) j++;
+        sepLen = j - cut;
+      }
+    }
+    if (cut < 0) {
+      const sp = rest.lastIndexOf(' ', max);
+      if (sp > 0 && sp >= max * 0.5) {
+        cut = sp;
+        let j = sp;
+        while (j < rest.length && /\s/.test(rest[j])) j++;
+        sepLen = j - sp;
+      }
+    }
+    if (cut <= 0) {
+      cut = max;
+      sepLen = 0;
+    }
+    out.push({ text: rest.slice(0, cut), sep: rest.slice(cut, cut + sepLen) });
+    rest = rest.slice(cut + sepLen);
+  }
+  if (rest) out.push({ text: rest, sep: '' });
+  return out;
+}
+
+export function splitAssistantText(text, maxChars) {
+  return assistantTextChunks(text, maxChars).map((c) => c.text + c.sep);
+}
+
+export function joinAssistantChunks(chunks, suggestions) {
+  return (chunks || [])
+    .map((c, i) => {
+      const s = Array.isArray(suggestions) ? suggestions[i] : null;
+      return String(s == null ? c.text : s) + c.sep;
+    })
+    .join('');
 }
 
 export function cleanAssistantSuggestion(text) {

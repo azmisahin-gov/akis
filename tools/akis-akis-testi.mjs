@@ -1396,6 +1396,20 @@ async function run() {
     await click('#assistantDialog [data-assistant-accept]');
     await sleep(300);
     check('rapor alanı önerisi alana yazılır', await ev(`document.querySelector(${JSON.stringify(methodSel)})?.value === 'Bu inceleme yöntemi test metnidir.'`));
+    // v2.750 — Uzun metin sessizce reddedilmez; parçalara bölünür.
+    const longMethod = ('Cümle bir. '.repeat(600)).trim();
+    await fill(methodSel, longMethod);
+    await click('#reportSectionEditorFields [data-rse-assist="methodText"]');
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'uzun metin önizlemesi');
+    check('uzun metin parçalara bölünür', await ev("Array.from(document.querySelectorAll('#assistantDialog .sa-note')).some(e=>/parçaya/.test(e.textContent))"));
+    await ev("window.__laChunkCalls=0; window.fetch=async (url,opts)=>{window.__laChunkCalls++; const body=JSON.parse(opts.body); const user=body.messages[1].content; const i=user.indexOf(String.fromCharCode(10,10)); const chunk=i>=0?user.slice(i+2):user; return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:chunk.replace('Cümle bir.','Cümle iki.')}}]})};};");
+    await click('#assistantDialog [data-assistant-send]');
+    await waitFor("!!document.querySelector('#assistantDialog [data-assistant-accept]')", 8000, 'uzun metin farkı');
+    check('uzun metin iki parça gönderilir', await ev("window.__laChunkCalls >= 2"));
+    check('parçalar birleştirildi bilgisi', await ev("Array.from(document.querySelectorAll('#assistantDialog .sa-note')).some(e=>/parça birleştirildi/.test(e.textContent))"));
+    await click('#assistantDialog [data-assistant-accept]');
+    await sleep(400);
+    check('uzun metin kabul edilir', await ev(`(()=>{const v=document.querySelector(${JSON.stringify(methodSel)})?.value||'';return v.length===${longMethod.length} && v.includes('Cümle iki.');})()`));
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(200);
     // v2.749 — Soru cevabı: soru + bağlı dayanaklar gönderilir.

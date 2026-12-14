@@ -2,8 +2,8 @@
 
 > **Durum:** Aşama A (v2.744), **B (v2.745)**, giriş yolları (v2.746),
 > Llama Windows adresi (v2.747), **C (v2.748)** ve **soru cevabı (v2.749)**
-> tamamlandı. Uyarılar artık farkta işaretlenir ve tek tek onaylanır. Sıradaki:
-> terim tutarlılığı ve seçmeli özet (v2.750).
+> tamamlandı; uzun metinler v2.750'de parçalanıyor. Uyarılar farkta işaretlenir
+> ve tek tek onaylanır. Sıradaki: terim tutarlılığı ve seçmeli özet (v2.751).
 
 ## 1. İlkeler
 
@@ -23,7 +23,7 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.749)
+## 2. Bugünkü durum (v2.750)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
@@ -35,6 +35,8 @@
   istem yeni bilgi/ölçüm/iddia eklemeyi yasaklar.
 - Soru cevabı: soru + bağlı dayanak bölümleri gönderilir; fark mevcut cevaba
   göre. Kaynakta olmayan sayı/ad farkta işaretlenir, her uyarı tek tek onaylanır.
+- Uzun metinler (4000+) paragraf/cümle sınırından parçalanır; parça arası
+  boşluk/yeni satır korunur; 24000 üstünde kısaltma uyarısı verilir.
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin

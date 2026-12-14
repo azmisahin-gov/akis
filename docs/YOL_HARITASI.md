@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.749.**
+yazılır. **Güncel sürüm: v2.750.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.750 Uzun metinler parçalara bölünür** (2026-12-14):
+> 4000 karakter üstü deşifre/rapor metinleri paragraf/cümle sınırından parçalanır; önizlemede parça sayısı, farkta birleştirme bilgisi. Parça arası boşluk/yeni satır korunur; 24000 üstünde kısaltma uyarısı. Soru cevabı parçalanmaz. Birim 4717, şema 612, akış 363/363, UI 0, CSS 0.
 
 > **v2.749 Uyarılar tek tek onaylanır; soru cevabı yardımcısı** (2026-12-14):
 > Kaynakta olmayan sayı/özel ad farkın içinde sarı işaretlenir; her uyarı ayrı kutudur ve hepsi işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Dosya → Cevaplanacak sorular bölümüne “Yerel yardımcı (dayanaklarla)” eklendi: soru + dayanak bölümleri gönderilir, fark mevcut cevaba göre. Birim 4703, şema 612, akış 359/359, UI 0, CSS 0.

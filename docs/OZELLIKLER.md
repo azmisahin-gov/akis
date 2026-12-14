@@ -1,10 +1,18 @@
-# Özellikler (v2.749 — mevcut durum)
+# Özellikler (v2.750 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uzun metin desteği (v2.750)
+
+- 4000 karakter üstü deşifre/rapor metinleri paragraf/cümle sınırından
+  parçalanır; her parça ayrı gönderilir, yanıtlar sırayla birleştirilir.
+- Önizlemede parça sayısı; farkta birleştirme bilgisi görünür. Parça arası
+  boşluk/yeni satır korunur. 24000 üstünde metni kısaltma uyarısı verilir.
+- Soru cevabı parçalanmaz; dayanaklar çok uzunsa azaltılır.
 
 ## Uyarı incelemesi ve soru cevabı (v2.749)
 

@@ -575,6 +575,7 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('kaynakta olmayan token farkta işaretlenir', /assistantGuardTokens/.test(js) && /mark class="sa-guard"/.test(js));
   const rl = read('assets/review-layer.css');
   check('uyarı işareti stili', /\.sa-guard-box/.test(rl) && /mark\.sa-guard/.test(rl) && /is-risk/.test(rl));
+  check('uzun metin parçalanır', /assistantTextChunks/.test(js) && /joinAssistantChunks/.test(js) && /parçaya/.test(js) && /chunkNote/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.749.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.750.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.750 — Uzun metinler parçalara bölünerek gönderilir
+
+### KULLANICI NE GÖRECEK
+- Yerel yardımcı **4000 karakterden uzun** deşifre/rapor metinlerini artık
+  sessizce reddetmiyor; metin paragraf/cümle sınırlarından parçalara bölünür.
+- Önizlemede **kaç parça** gönderileceği yazar; fark ekranında parçaların
+  birleştirildiği belirtilir.
+- Her parça ayrı yanıtlanır; yanıtlar aynı sırayla birleştirilir. Parçalar
+  arasındaki boşluk/yeni satırlar korunur.
+- **24000 karakter** üstünde metni kısaltma uyarısı verilir.
+- Soru cevabı parçalanmaz; dayanaklar çok uzunsa azaltmanız istenir.
+- Rapor/ölçüm/onay verisi değişmez; kabul edene kadar metne yazılmaz.
+
+### TEKNİK
+- `assistantTextChunks()` + `joinAssistantChunks()`: parça metni + özgün
+  ayırıcı; birleşim kaynağın yapısını korur.
+- `splitAssistantText()` geriye uyumlu sarmalayıcı.
+- `openAssistantTask` → `chunkCount`; `sendAssistantTask` parça döngüsü;
+  `requestAssistantText()` token retry'i parça başına uygular.
+- `chunk: true` yalnız deşifre ve rapor görevlerinde; `question.answer` hariç.
+- Testler: birim 4717, şema 612, akış 363/363.
 
 ## v2.749 — Uyarılar tek tek onaylanır; soru cevabı yardımcısı
 
