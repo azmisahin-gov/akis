@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.746).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.748).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -24,6 +24,45 @@ export const ASSISTANT_TASKS = Object.freeze([
       'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Anlamı değiştirme, yeni bilgi ekleme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
       return `Aşağıdaki metni yalnız yazım, noktalama ve akıcılık için düzelt. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
+  }),
+  Object.freeze({
+    id: 'report.method',
+    label: 'İnceleme yöntemi metnini düzelt',
+    purpose: 'Yazım, noktalama, akıcılık ve resmî yazışma dili; yeni bilgi eklenmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'report.methodText',
+    guard: 'numbers-names',
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama, akıcılık ve resmî yazışma dilini düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
+    buildUser(source) {
+      return `Aşağıdaki bilirkişi raporu yöntem metnini yalnız yazım, noktalama, akıcılık ve resmî yazışma dili için düzelt. Yeni bilgi, ölçüm, tarih, ad veya mevzuat künyesi ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
+  }),
+  Object.freeze({
+    id: 'report.limitations',
+    label: 'Teknik sınırlılık metnini düzelt',
+    purpose: 'Yazım, noktalama ve akıcılık; ölçülmeyen değer eklenmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'report.limitationsText',
+    guard: 'numbers-names',
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Ölçülmeyen değer, yeni sınırlılık, tarih, ad veya mevzuat künyesi ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
+    buildUser(source) {
+      return `Aşağıdaki bilirkişi raporu teknik sınırlılık metnini yalnız yazım, noktalama ve akıcılık için düzelt. Ölçülmeyen değer veya yeni sınırlılık ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
+  }),
+  Object.freeze({
+    id: 'report.conclusion',
+    label: 'Sonuç metnini düzelt',
+    purpose: 'Yazım, noktalama ve akıcılık; yeni iddia eklenmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'report.conclusionText',
+    guard: 'numbers-names',
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Yeni iddia, ölçüm, hukuki değerlendirme, tarih, ad veya mevzuat künyesi ekleme. Sonucu güçlendirme veya zayıflatma. Yanıt olarak yalnız düzeltilmiş metni ver.',
+    buildUser(source) {
+      return `Aşağıdaki bilirkişi raporu sonuç ve kanaat metnini yalnız yazım, noktalama ve akıcılık için düzelt. Yeni iddia, ölçüm veya hukuki değerlendirme ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
     }
   })
 ]);

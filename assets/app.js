@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.747';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.747';
-import { openInUdfEditor } from './udf-editor.js?v=2.747';
-import { HELP_HTML } from './help-content.js?v=2.747';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.747';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.747';
-import { createStorage } from './storage/index.js?v=2.747';
-import { createPlatform } from './platform/index.js?v=2.747';
-import { iconSvg } from './icons.js?v=2.747';
+} from './schema.js?v=2.748';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.748';
+import { openInUdfEditor } from './udf-editor.js?v=2.748';
+import { HELP_HTML } from './help-content.js?v=2.748';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.748';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.748';
+import { createStorage } from './storage/index.js?v=2.748';
+import { createPlatform } from './platform/index.js?v=2.748';
+import { iconSvg } from './icons.js?v=2.748';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +249,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.747';
+} from './local-assistant.js?v=2.748';
 import {
   ASSISTANT_MAX_CHARS,
   assistantGuardWarnings,
@@ -258,14 +258,14 @@ import {
   assistantTaskById,
   buildAssistantMessages,
   cleanAssistantSuggestion
-} from './assistant-tasks.js?v=2.747';
+} from './assistant-tasks.js?v=2.748';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.747';
+const APP_VERSION = '2.748';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -24922,6 +24922,12 @@ const REPORT_NARRATIVE_FIELDS = {
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
   conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
 };
+// Yerel yardımcı görev eşlemesi: rapor alanı → assistant-tasks kimliği.
+const REPORT_FIELD_ASSISTANT = Object.freeze({
+  methodText: 'report.method',
+  limitationsText: 'report.limitations',
+  conclusionText: 'report.conclusion'
+});
 // TASLAK ÜRETEN ALANLAR (v2.404). Düğme yalnız AÇIK kullanıcı eylemiyle
 // çalışır; alanda metin varsa önce onay ister. Otomatik kanaat yoktur.
 const NARRATIVE_DRAFTS = {
@@ -25146,6 +25152,9 @@ function reportSectionFieldsHtml(c, key) {
             : '') +
           `</div>`
         : '';
+      const assistBtn = REPORT_FIELD_ASSISTANT[f.field]
+        ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-assist="${f.field}" title="Alandaki metni yerel modele yalnız yazım/noktalama için gönderir. Önce önizleme gösterilir; kabul etmeden metne yazılmaz.">Yerel yardımcı</button></div>`
+        : '';
       const reset = stored.trim()
         ? `<div class="rtech-actions"><button type="button" class="mini-button" data-rse-default-reset="${f.field}" title="Alanı boşaltır; etkin varsayılan metin yeniden basılır (dosyadaki metin silinir).">Varsayılana dön</button></div>`
         : '';
@@ -25173,6 +25182,7 @@ function reportSectionFieldsHtml(c, key) {
           ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz. Resmî yazışma diline uygun, edilgen ve tarafsız cümleler kullanın (ör. “incelenmiştir”, “tespit edilmiştir”).</p>'
           : '') +
         draftBtn +
+        assistBtn +
         reset +
         libBox
       );
@@ -35353,7 +35363,7 @@ function initAssistantSettings() {
   if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.746) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.748) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -35718,6 +35728,46 @@ function openAssistantForSegment(m, index, { start = null, end = null, subtitle 
       updateSegListItem(found.mat, index);
       refreshSegChips(found.mat);
       renderOverview();
+    }
+  });
+}
+
+// Rapor alanı (yöntem/sınırlılık/sonuç): alandaki metin gönderilir.
+function openAssistantForReportField(c, field) {
+  const taskId = REPORT_FIELD_ASSISTANT[field];
+  if (!taskId || !c) return;
+  const sel = `#reportSectionEditorFields [data-rse-field="${CSS.escape(field)}"]`;
+  const ta = document.querySelector(sel);
+  const source = String(ta ? ta.value : c[field] || '');
+  if (!source.trim()) {
+    showToast('Alan boş; önce metni yazın veya taslak oluşturun.', true);
+    return;
+  }
+  const caseId = c.id;
+  const findField = () => {
+    const cur = currentCase();
+    if (!cur || cur.id !== caseId) return null;
+    const el = document.querySelector(sel);
+    return el ? { cur, el } : null;
+  };
+  const validate = () => {
+    const found = findField();
+    if (!found) return 'Alan kapandı veya dosya değişti; öneri uygulanmadı.';
+    if (String(found.el.value || '') !== source) return 'Metin değişti; öneri uygulanmadı.';
+    return '';
+  };
+  openAssistantTask({
+    taskId,
+    source,
+    context: { field, caseId },
+    subtitle: 'Rapor alanındaki metin gönderilecek.',
+    validate,
+    apply: (suggestion) => {
+      const found = findField();
+      if (!found) throw { userMessage: 'Alan kapandı; öneri uygulanmadı.' };
+      found.el.value = suggestion;
+      found.el.dispatchEvent(new Event('input', { bubbles: true }));
+      renderReport();
     }
   });
 }
@@ -38939,6 +38989,13 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
     archiveReportSection(ar.dataset.rseArchive);
     return;
   }
+  // v2.748 — Rapor alanı için yerel yardımcı: önce önizleme, sonra kabul/ret.
+  const as = e.target.closest('[data-rse-assist]');
+  if (as) {
+    const c = currentCase();
+    if (c) openAssistantForReportField(c, as.dataset.rseAssist);
+    return;
+  }
   // TASLAK OLUŞTUR (v2.404): ölçülen verilerden metin; dolu alan sessizce
   // EZİLMEZ. Otomatik kanaat yok; bilirkişi düzenler.
   const dr = e.target.closest('[data-rse-draft]');
@@ -39850,7 +39907,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.746) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.748) ----------------------------------
 $('#closeAssistant')?.addEventListener('click', closeAssistantTask);
 $('#assistantDialog')?.addEventListener('close', () => {
   assistantSession = null;
@@ -40941,6 +40998,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.748': {
+    title: 'Yerel yardımcı rapor alanlarında: yöntem, sınırlılık, sonuç',
+    body:
+      'Rapor görünümünde bir bölümü düzenlerken “İnceleme yöntemi”, “Teknik sınırlılıklar” ve “Sonuç ve kanaat” alanlarında “Yerel yardımcı” düğmesi var. Alandaki metin önce önizlemede gösterilir; Gönder demeden ağ isteği yapılmaz. Öneri fark olarak görünür; kabul edene kadar alana yazılmaz. Görev istemi yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia eklemeyi yasaklar; sayı/özel ad koruması ve açık onay korunur. Kabul edilen metin normal düzenleme olarak kaydedilir ve üç çıktıya aynı girer. Delil günlüğüne AI/model kaydı yazılmaz.'
+  },
   '2.747': {
     title: 'Llama Windows hazır adresi: 9931',
     body:

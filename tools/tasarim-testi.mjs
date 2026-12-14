@@ -566,6 +566,9 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('yardım kısayolu Ctrl+Shift+Y', /Ctrl\+Shift\+Y/.test(help));
   check('alt kısayol listesi Ctrl+Shift+Y', /Ctrl<\/kbd>\+<kbd>Shift<\/kbd>\+<kbd>Y<\/kbd>/.test(js));
   check('seçim/kelime/bölüm kaynağı saf fonksiyon', /assistantSourceFromRange/.test(js) && /assistantSourceFromSelection/.test(js));
+  const tasks = read('assets/assistant-tasks.js');
+  check('rapor görevleri kayıtlı', /report\.method/.test(tasks) && /report\.limitations/.test(tasks) && /report\.conclusion/.test(tasks));
+  check('rapor alanında yardımcı düğmesi', /data-rse-assist/.test(js) && /REPORT_FIELD_ASSISTANT/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

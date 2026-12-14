@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.747.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.748.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.748 — Yerel yardımcı rapor alanlarında: yöntem, sınırlılık, sonuç
+
+### KULLANICI NE GÖRECEK
+- Rapor görünümünde bölüm düzenleyicide **İnceleme yöntemi**, **Teknik
+  sınırlılıklar** ve **Sonuç ve kanaat** alanlarında **Yerel yardımcı** düğmesi.
+- Alandaki metin önce önizlemede görünür; **Gönder** demeden ağ isteği yok.
+  Öneri fark olarak gösterilir; **kabul edene kadar alana yazılmaz**.
+- Görev istemi yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia
+  eklemeyi yasaklar; sayı/özel ad koruması ve açık onay korunur.
+- Kabul edilen metin normal düzenleme olarak kaydedilir; üç çıktıya aynı girer.
+  Delil günlüğüne AI/model kaydı yazılmaz.
+
+### TEKNİK
+- `assistant-tasks.js` → `report.method`, `report.limitations`,
+  `report.conclusion` görevleri (hedef: `methodText`, `limitationsText`,
+  `conclusionText`).
+- `REPORT_FIELD_ASSISTANT` eşlemesi; bölüm düzenleyicide `data-rse-assist`.
+- `openAssistantForReportField()`: alan metni, doğrulama, kabulde input olayı +
+  rapor tazeleme.
+- Testler: birim 4698, şema 612, akış 348/348.
 
 ## v2.747 — Llama Windows hazır adresi: 9931
 

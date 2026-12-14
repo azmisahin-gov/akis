@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.747.**
+yazılır. **Güncel sürüm: v2.748.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.748 Yerel yardımcı rapor alanlarında** (2026-12-14):
+> Rapor bölüm düzenleyicide İnceleme yöntemi, Teknik sınırlılıklar ve Sonuç alanlarına “Yerel yardımcı” eklendi. Alan metni önizlenir; Gönder demeden ağ isteği yok; kabul edene kadar alana yazılmaz. İstem yeni bilgi/ölçüm/iddia eklemeyi yasaklar. Kabul normal düzenleme; üç çıktı aynı. Birim 4698, şema 612, akış 348/348, UI 0, CSS 0.
 
 > **v2.747 Llama Windows hazır adresi: 9931** (2026-12-14):
 > Ayarlar → Yardımcı hazır adreslerine “Llama Windows · 9931” eklendi. Uygulama Windows sistem tepsisinde llama serve sürecini yönetir; varsayılan port 9931. Adres http://localhost:9931 olarak dolar; /v1/models ve /v1/chat/completions kullanılır. 8080 yalnız llama.cpp varsayılanı olarak kaldı. Bağlantı testi metin göndermez. Birim 4692, şema 612, akış 346/346, UI 0, CSS 0.

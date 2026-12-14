@@ -1,10 +1,18 @@
-# Özellikler (v2.747 — mevcut durum)
+# Özellikler (v2.748 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor alanlarında yerel yardımcı (v2.748)
+
+- Bölüm düzenleyicide İnceleme yöntemi, Teknik sınırlılıklar ve Sonuç ve kanaat
+  alanlarında **Yerel yardımcı** düğmesi vardır.
+- Alan metni önizlenir; Gönder demeden ağ isteği yok; kabul edene kadar alana
+  yazılmaz. İstem yeni bilgi/ölçüm/iddia eklemeyi yasaklar.
+- Kabul edilen metin normal düzenlemedir; HTML/DOCX/UDF aynı metni üretir.
 
 ## Llama Windows hazır adresi (v2.747)
 

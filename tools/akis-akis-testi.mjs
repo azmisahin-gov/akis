@@ -1350,6 +1350,34 @@ async function run() {
     check('kelime menüsü tek kelimeyi gönderir', (await txt('#assistantDialog .sa-source')).trim() === 'Merhaba');
     await click('#assistantDialog [data-assistant-cancel]');
     await sleep(200);
+    // v2.748 — Rapor alanı (yöntem) yardımcısı. Metin düzenlemesi onayı
+    // düşürdüğü için rapor kapısı açılmadan önce bölüm yeniden onaylanır.
+    await ev("(()=>{const e=document.querySelector('#segmentPanelBody select[data-key=\"review\"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+    await sleep(500);
+    await ev("location.hash = '#/rapor/rapor'");
+    await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
+    await sleep(500);
+    await click('#reportOutlineBtn');
+    await sleep(200);
+    await click('#reportSections [data-report-edit="method"]');
+    await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'yöntem düzenleyici');
+    const methodSel = '#reportSectionEditorFields [data-rse-field="methodText"]';
+    await fill(methodSel, 'Bu inceleme yontemi test metnidir.');
+    await waitFor("!!document.querySelector('#reportSectionEditorFields [data-rse-assist=\"methodText\"]')", 3000, 'yöntem yardımcı düğmesi');
+    await click('#reportSectionEditorFields [data-rse-assist="methodText"]');
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'yöntem yardımcısı önizlemesi');
+    check('rapor alanı yardımcısı alan metnini gönderir', /Bu inceleme yontemi test metnidir/.test(await txt('#assistantDialog .sa-source')));
+    await ev("window.__laChatCalls=[]; window.fetch=async (url,opts)=>{window.__laChatCalls.push({url,opts}); return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'Bu inceleme yöntemi test metnidir.'}}]})};};");
+    await click('#assistantDialog [data-assistant-send]');
+    await waitFor("!!document.querySelector('#assistantDialog [data-assistant-accept]')", 5000, 'yöntem farkı');
+    await click('#assistantDialog [data-assistant-accept]');
+    await sleep(300);
+    check('rapor alanı önerisi alana yazılır', await ev(`document.querySelector(${JSON.stringify(methodSel)})?.value === 'Bu inceleme yöntemi test metnidir.'`));
+    await click('#reportSectionEditorFields [data-rse-close]');
+    await sleep(200);
+    await ev("location.hash = '#/inceleme'");
+    await waitFor("document.body.dataset.view==='review'", 6000, 'inceleme görünümü');
+    await sleep(400);
     // v2.745 — Ortak pencere dar ekranda da kırpılmaz.
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
     await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);
