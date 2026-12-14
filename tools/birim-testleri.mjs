@@ -12701,6 +12701,10 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bölüm kaynağı', s2.source, 'Merhaba dünya');
   const CM = __commandsMod;
   eq('kelime menüsünde yerel yardımcı', !!CM.wordActionById('word.assist'), true);
+  eq('komut araması rapor', CM.searchCommands('rapor').some((c) => c.id === 'view.report'), true);
+  eq('komut araması boş tümü', CM.searchCommands('').length, CM.COMMANDS.length);
+  eq('komut araması eşleşmez', CM.searchCommands('zzzz').length, 0);
+  eq('komut araması Türkçe küçük harf', CM.searchCommands('ÖZET').some((c) => c.id === 'view.overview'), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

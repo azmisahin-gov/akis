@@ -1,10 +1,18 @@
-# Özellikler (v2.751 — mevcut durum)
+# Özellikler (v2.752 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Komut paleti, mobil alt sayfa ve sayaç (v2.752)
+
+- **Ctrl+K** komut paleti: komutları arar, ok tuşları/Enter/Esc; kaynak
+  `assets/commands.js` kaydıdır.
+- Yardımcı/özet pencereleri 760 px altında **alt sayfa** olarak açılır.
+- Ayarlar → Yardımcı oturumluk sayaç: istek, parça, kabul, ret, uyarı, hata.
+  Metin/anahtar tutulmaz; sayfa kapanınca sıfırlanır, elle de sıfırlanabilir.
 
 ## Seçmeli kısa özet (v2.751)
 

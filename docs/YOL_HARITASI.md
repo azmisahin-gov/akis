@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.751.**
+yazılır. **Güncel sürüm: v2.752.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.752 Komut paleti, mobil alt sayfa ve oturum sayacı** (2026-12-14):
+> Ctrl+K komut paleti komut kaydından çizilir; ok tuşları/Enter/Esc. Yardımcı ve özet pencereleri 760 px altında alt sayfa. Ayarlar → Yardımcı oturumluk sayaç (istek/parça/kabul/ret/uyarı/hata); metin/anahtar tutulmaz, sıfırlanabilir. Birim 4725, şema 612, akış 371/371, UI 0, CSS 0.
 
 > **v2.751 Kısa özet: model yok** (2026-12-14):
 > Deşifre metninin üst şeridine “Özet” eklendi. Seçim veya bölüm metninden en çok 3 cümle seçilir; yeni cümle üretilmez, yerel modele metin gönderilmez. Salt okunur pencerede gösterilir, panoya kopyalanır. Terim tutarlılığı deterministik “Aa” panelinde kalır; LLM görevi eklenmedi. Birim 4721, şema 612, akış 365/365, UI 0, CSS 0.

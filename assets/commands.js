@@ -107,6 +107,17 @@ export function commandById(id) {
   return COMMANDS.find((c) => c.id === id) || null;
 }
 
+// Komut paleti süzgeci: etiket, kimlik ve grup adı üzerinde Türkçe küçük harf
+// araması. Saf; DOM'a dokunmaz.
+export function searchCommands(query) {
+  const q = String(query == null ? '' : query).trim().toLocaleLowerCase('tr-TR');
+  if (!q) return COMMANDS.slice();
+  return COMMANDS.filter((c) => {
+    const group = (COMMAND_GROUPS[c.group] && COMMAND_GROUPS[c.group].label) || '';
+    return `${c.label} ${c.id} ${group} ${c.shortcut || ''}`.toLocaleLowerCase('tr-TR').includes(q);
+  });
+}
+
 export function commandsInGroup(group) {
   return COMMANDS.filter((c) => c.group === group).sort((a, b) => a.id.localeCompare(b.id));
 }

@@ -1444,6 +1444,32 @@ async function run() {
     await ev("location.hash = '#/inceleme'");
     await waitFor("document.body.dataset.view==='review'", 6000, 'inceleme görünümü');
     await sleep(400);
+    // v2.752 — Komut paleti ve oturum sayacı.
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', modifiers: 2, windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, key: 'k', code: 'KeyK' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 2, windowsVirtualKeyCode: 75, nativeVirtualKeyCode: 75, key: 'k', code: 'KeyK' });
+    await waitFor("!!document.querySelector('#commandPalette[open]')", 3000, 'komut paleti');
+    check('komut paleti açılır', await ev("!!document.querySelector('#commandPalette[open]')"));
+    await fill('#commandSearch', 'Özet');
+    await sleep(200);
+    check('komut paleti süzer', await ev("document.querySelectorAll('#commandList [data-command-pick]').length >= 1 && /Özet/.test(document.querySelector('#commandList').textContent)"));
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, key: 'Enter', code: 'Enter' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13, key: 'Enter', code: 'Enter' });
+    await waitFor("document.body.dataset.view==='overview'", 6000, 'komut paleti özet');
+    check('komut paleti komutu çalıştırır', await ev("document.body.dataset.view==='overview' && !document.querySelector('#commandPalette')?.open"));
+    await click('#settingsBtn');
+    await sleep(250);
+    await click('#settingsTabs [data-settings-tab="assistant"]');
+    await sleep(200);
+    const metricsText = await txt('#laMetrics');
+    check('oturum sayacı istek/kabul gösterir', /istek/.test(metricsText) && /kabul/.test(metricsText), metricsText);
+    await click('#laMetricsReset');
+    await sleep(150);
+    check('oturum sayacı sıfırlanır', /henüz istek yok/.test(await txt('#laMetrics')));
+    await click('#closeSettings');
+    await sleep(200);
+    await ev("location.hash = '#/inceleme'");
+    await waitFor("document.body.dataset.view==='review'", 6000, 'inceleme görünümü');
+    await sleep(300);
     // v2.745 — Ortak pencere dar ekranda da kırpılmaz.
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
     await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);
@@ -1451,6 +1477,7 @@ async function run() {
     await waitFor("!!document.querySelector('#assistantDialog[open] [data-assistant-band]')", 3000, 'mobil öneri önizlemesi');
     check('mobil yardımcı penceresi ekrana sığar', await ev("(() => { const r=document.querySelector('#assistantDialog').getBoundingClientRect(); return r.left >= -1 && r.right <= innerWidth + 1; })()"));
     check('mobil yardımcı penceresi yatayda kırpılmaz', await ev("(() => { const d=document.querySelector('#assistantDialog'); return d.scrollWidth <= d.clientWidth + 1; })()"));
+    check('mobil yardımcı alt sayfa', await ev("(() => { const r=document.querySelector('#assistantDialog').getBoundingClientRect(); return Math.abs(r.bottom - innerHeight) <= 2 && r.width >= innerWidth - 2; })()"));
     await click('#assistantDialog [data-assistant-cancel]');
     await sleep(200);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });

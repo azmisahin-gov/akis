@@ -4,7 +4,8 @@
 > Llama Windows adresi (v2.747), **C (v2.748)** ve **soru cevabı (v2.749)**
 > tamamlandı; uzun metinler v2.750'de parçalanıyor. Uyarılar farkta işaretlenir
 > ve tek tek onaylanır. Terim tutarlılığı deterministik Aa panelinde; seçmeli
-> özet v2.751'de model olmadan yapıldı. Sıradaki: E kalanları (v2.752).
+> özet v2.751'de model olmadan yapıldı; komut paleti/mobil alt sayfa/sayaç
+> v2.752'de tamamlandı. Sıradaki: kullanıcı kararı (V1/Hâkim özeti).
 
 ## 1. İlkeler
 
@@ -24,7 +25,7 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.751)
+## 2. Bugünkü durum (v2.752)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
@@ -40,6 +41,7 @@
   boşluk/yeni satır korunur; 24000 üstünde kısaltma uyarısı verilir.
 - Seçmeli özet: en çok 3 cümle, model yok, salt okunur; terim tutarlılığı
   deterministik Aa panelinde.
+- Komut paleti (Ctrl+K), mobil alt sayfa, oturumluk sayaç (metin/anahtar yok).
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin

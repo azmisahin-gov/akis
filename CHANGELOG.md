@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.751.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.752.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.752 — Komut paleti, mobil alt sayfa ve oturum sayacı
+
+### KULLANICI NE GÖRECEK
+- **Ctrl+K** (Cmd+K) **komut paleti**: komutları arar, ok tuşlarıyla gezer,
+  Enter ile çalıştırır. Kaynak mevcut komut kaydıdır; etiket kopyası yok.
+- Yardımcı ve özet pencereleri **760 px altında alt sayfa** olarak açılır;
+  dar ekranda kırpılmaz.
+- Ayarlar → Yardımcı bölümünde **oturumluk sayaç**: istek, parça, kabul, ret,
+  uyarı, hata. **Metin ve anahtar tutulmaz**, kayda yazılmaz; sayfa kapanınca
+  sıfırlanır. “Oturum sayacını sıfırla” ile elle temizlenir.
+- Rapor/ölçüm/onay değişmez.
+
+### TEKNİK
+- `searchCommands()` (commands.js) saf süzgeç; palet `COMMANDS` kaydından çizilir.
+- `runCommand` görünüm dışındaki komutları `selector` ile çalıştırır.
+- `openCommandPalette` / `renderCommandPalette` / `setCommandPaletteIndex`;
+  Ctrl/Cmd+K, açık diyalog varken açılmaz.
+- `assistantMetrics` oturumluk sayaç; `renderAssistantMetrics`.
+- `@media (max-width: 760px)` alt sayfa stilleri.
+- Testler: birim 4725, şema 612, akış 371/371.
 
 ## v2.751 — Kısa özet: model yok, yalnız metindeki cümleler
 

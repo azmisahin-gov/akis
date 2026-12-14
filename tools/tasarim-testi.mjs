@@ -580,6 +580,11 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('seçmeli özet düğmesi', /data-segment-summary/.test(js) && /extractiveSummary/.test(js));
   check('özet model kullanmaz', /function openSegmentSummary/.test(js) && !/function openSegmentSummary[\s\S]{0,800}openAssistantTask/.test(js));
   check('özet penceresi', /id="summaryDialog"/.test(html) && /id="summaryBody"/.test(html));
+  check('komut paleti', /id="commandPalette"/.test(html) && /id="commandList"/.test(html) && /searchCommands/.test(js));
+  check('Ctrl+K komut paleti', /e\.key === 'k' \|\| e\.key === 'K'/.test(js));
+  check('komut paleti kayıttan çizilir', /searchCommands\(query\)/.test(js) && /data-command-pick/.test(js));
+  check('oturum sayacı', /id="laMetrics"/.test(html) && /assistantMetrics/.test(js) && /laMetricsReset/.test(html));
+  check('mobil alt sayfa', /@media \(max-width: 760px\)[\s\S]{0,400}\.assistant-dialog/.test(rl));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

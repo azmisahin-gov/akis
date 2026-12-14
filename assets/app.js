@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.751';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.751';
-import { openInUdfEditor } from './udf-editor.js?v=2.751';
-import { HELP_HTML } from './help-content.js?v=2.751';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.751';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.751';
-import { createStorage } from './storage/index.js?v=2.751';
-import { createPlatform } from './platform/index.js?v=2.751';
-import { iconSvg } from './icons.js?v=2.751';
+} from './schema.js?v=2.752';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.752';
+import { openInUdfEditor } from './udf-editor.js?v=2.752';
+import { HELP_HTML } from './help-content.js?v=2.752';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.752';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.752';
+import { createStorage } from './storage/index.js?v=2.752';
+import { createPlatform } from './platform/index.js?v=2.752';
+import { iconSvg } from './icons.js?v=2.752';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +249,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.751';
+} from './local-assistant.js?v=2.752';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -264,14 +264,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.751';
+} from './assistant-tasks.js?v=2.752';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.751';
+const APP_VERSION = '2.752';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3003,11 +3003,77 @@ const COMMAND_HANDLERS = Object.fromEntries(
   COMMANDS.filter((c) => c.view).map((c) => [c.id, () => switchView(c.view)])
 );
 function runCommand(id) {
-  if (!commandById(id)) return false;
-  const fn = COMMAND_HANDLERS[id];
-  if (!fn) return false;
-  fn();
+  const cmd = commandById(id);
+  if (!cmd) return false;
+  if (COMMAND_HANDLERS[id]) {
+    COMMAND_HANDLERS[id]();
+    return true;
+  }
+  const el = document.querySelector(cmd.selector);
+  if (!el) return false;
+  if (el.disabled) {
+    showToast('Bu komut şu anda kullanılamıyor.', true);
+    return false;
+  }
+  el.click();
   return true;
+}
+// v2.752 — KOMUT PALETİ. Kaynak `assets/commands.js`; etiket/kısayol kopyası yok.
+let commandPaletteRows = [];
+let commandPaletteIndex = 0;
+function renderCommandPalette(query = '') {
+  const list = $('#commandList');
+  if (!list) return;
+  commandPaletteRows = searchCommands(query);
+  commandPaletteIndex = 0;
+  if (!commandPaletteRows.length) {
+    list.innerHTML = '<p class="drawer-note">Eşleşen komut yok.</p>';
+    return;
+  }
+  list.innerHTML = commandPaletteRows
+    .map((c, i) => {
+      const group = (COMMAND_GROUPS[c.group] && COMMAND_GROUPS[c.group].label) || '';
+      return (
+        `<button type="button" class="command-row${i === 0 ? ' is-active' : ''}" role="option" data-command-pick="${esc(c.id)}" aria-selected="${i === 0 ? 'true' : 'false'}">` +
+        `<span>${esc(c.label)}</span><small>${esc(group)}${c.shortcut ? ` · ${esc(c.shortcut)}` : ''}</small></button>`
+      );
+    })
+    .join('');
+}
+function setCommandPaletteIndex(next) {
+  const list = $('#commandList');
+  const rows = list ? [...list.querySelectorAll('[data-command-pick]')] : [];
+  if (!rows.length) return;
+  commandPaletteIndex = (next + rows.length) % rows.length;
+  rows.forEach((r, i) => {
+    const on = i === commandPaletteIndex;
+    r.classList.toggle('is-active', on);
+    r.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const row = rows[commandPaletteIndex];
+  if (list && row) {
+    if (row.offsetTop < list.scrollTop) list.scrollTop = row.offsetTop;
+    else if (row.offsetTop + row.offsetHeight > list.scrollTop + list.clientHeight) {
+      list.scrollTop = row.offsetTop + row.offsetHeight - list.clientHeight;
+    }
+  }
+}
+function openCommandPalette() {
+  const dlg = $('#commandPalette');
+  if (!dlg) return;
+  const q = $('#commandSearch');
+  if (q) q.value = '';
+  renderCommandPalette('');
+  if (!dlg.open) dlg.showModal();
+  requestAnimationFrame(() => q && q.focus());
+}
+function closeCommandPalette() {
+  const dlg = $('#commandPalette');
+  if (dlg && dlg.open) dlg.close();
+}
+function executeCommandPalette(id) {
+  closeCommandPalette();
+  runCommand(id);
 }
 // v2.501 — Tek Dosya menüsü. Açılır menü bir eylem değil, eylemlerin kabıdır;
 // bu yüzden komut kaydına yazılmaz. Klavye: Enter/Space açar, ok tuşları gezer,
@@ -14875,7 +14941,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -35259,6 +35325,7 @@ function renderAssistantSettings() {
   const key = $('#laApiKey');
   if (key) key.value = localAssistantApiKey;
   syncAssistantProviderUi();
+  renderAssistantMetrics();
 }
 
 async function testAssistantConnection() {
@@ -35368,13 +35435,30 @@ function initAssistantSettings() {
   if (test) test.addEventListener('click', testAssistantConnection);
   const reset = $('#laResetBtn');
   if (reset) reset.addEventListener('click', resetAssistantSettings);
+  const metricsReset = $('#laMetricsReset');
+  if (metricsReset)
+    metricsReset.addEventListener('click', () => {
+      for (const k of Object.keys(assistantMetrics)) assistantMetrics[k] = 0;
+      renderAssistantMetrics();
+      showToast('Oturum sayacı sıfırlandı.');
+    });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.751) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.752) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
 let assistantSession = null;
+// v2.752 — OTURUMLUK sayaç. Metin/anahtar tutulmaz, kayda yazılmaz.
+const assistantMetrics = { requests: 0, chunks: 0, accepts: 0, rejects: 0, warnings: 0, errors: 0 };
+function renderAssistantMetrics() {
+  const el = $('#laMetrics');
+  if (!el) return;
+  const m = assistantMetrics;
+  el.textContent = m.requests
+    ? `Bu oturum: ${m.requests} istek · ${m.chunks} parça · ${m.accepts} kabul · ${m.rejects} ret · ${m.warnings} uyarı${m.errors ? ` · ${m.errors} hata` : ''}. Metin/anahtar tutulmaz.`
+    : 'Bu oturum: henüz istek yok. Metin/anahtar tutulmaz.';
+}
 
 function assistantConfigReady() {
   const c = localAssistantConfig();
@@ -35554,6 +35638,7 @@ function renderAssistantDialog() {
 }
 
 async function requestAssistantText(st, messages, label = '') {
+  assistantMetrics.requests += 1;
   const attempts = [st.config.maxTokens];
   let next = assistantRetryTokens(st.config.maxTokens);
   while (next && attempts.length < 3) {
@@ -35627,6 +35712,7 @@ async function sendAssistantTask() {
   }
   const chunks = st.task.chunk ? assistantTextChunks(st.source, st.task.maxChars) : [{ text: st.source, sep: '' }];
   st.chunkCount = chunks.length;
+  assistantMetrics.chunks += chunks.length;
   st.retryNote = '';
   st.tokenNote = '';
   st.chunkNote = '';
@@ -35659,11 +35745,15 @@ async function sendAssistantTask() {
     }
     st.suggestion = suggestion;
     st.warnings = assistantGuardWarnings(st.source, suggestion);
+    assistantMetrics.warnings += st.warnings.length;
     st.retryNote = '';
     st.chunkNote = chunks.length > 1 ? `${chunks.length} parça birleştirildi.` : '';
     st.stage = 'diff';
     renderAssistantDialog();
+    renderAssistantMetrics();
   } catch (e) {
+    assistantMetrics.errors += 1;
+    renderAssistantMetrics();
     st.stage = 'error';
     st.error = (e && e.userMessage) || assistantErrorText(e, { provider: st.config.provider });
     renderAssistantDialog();
@@ -35700,12 +35790,16 @@ function acceptAssistantTask() {
     renderAssistantDialog();
     return;
   }
+  assistantMetrics.accepts += 1;
+  renderAssistantMetrics();
   closeAssistantTask();
   showToast('Öneri kabul edildi; metin güncellendi. Ctrl+Z ile geri alınır.');
 }
 
 function rejectAssistantTask() {
   if (!assistantSession || assistantSession.stage !== 'diff') return;
+  assistantMetrics.rejects += 1;
+  renderAssistantMetrics();
   closeAssistantTask();
   showToast('Öneri reddedildi; metin değişmedi.');
 }
@@ -38664,6 +38758,14 @@ function letterExtraAnnexCount(c) {
     if (id) focusedMaterialId = id;
   });
   document.addEventListener('keydown', (e) => {
+    // v2.752 — Ctrl/Cmd+K: komut paleti (açık diyalog varken açılmaz).
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K')) {
+      if (!document.querySelector('dialog[open]')) {
+        e.preventDefault();
+        openCommandPalette();
+        return;
+      }
+    }
     // Escape: açık Etiket/Gözlem menülerini ve rapor çekmecelerini kapat (v2.317/v2.368).
     if (e.key === 'Escape') {
       closeFloatingMenus(null);
@@ -40079,7 +40181,29 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.751) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.752) ----------------------------------
+$('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
+$('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
+$('#commandSearch')?.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    setCommandPaletteIndex(commandPaletteIndex + 1);
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    setCommandPaletteIndex(commandPaletteIndex - 1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    const row = commandPaletteRows[commandPaletteIndex];
+    if (row) executeCommandPalette(row.id);
+  } else if (e.key === 'Escape') {
+    e.preventDefault();
+    closeCommandPalette();
+  }
+});
+$('#commandList')?.addEventListener('click', (e) => {
+  const b = e.target.closest ? e.target.closest('[data-command-pick]') : null;
+  if (b) executeCommandPalette(b.dataset.commandPick);
+});
 $('#closeSummary')?.addEventListener('click', closeSummaryDialog);
 $('#summaryClose')?.addEventListener('click', closeSummaryDialog);
 $('#summaryCopy')?.addEventListener('click', async () => {
@@ -41183,6 +41307,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.752': {
+    title: 'Komut paleti, mobil alt sayfa ve oturum sayacı',
+    body:
+      'Ctrl+K (Cmd+K) komut paleti eklendi: komutları arar, ok tuşlarıyla gezer, Enter ile çalıştırır; kaynak mevcut komut kaydıdır. Yardımcı ve özet pencereleri 760 px altında alt sayfa olarak açılır; dar ekranda kırpılmaz. Ayarlar → Yardımcı bölümünde oturumluk sayaç vardır: istek, parça, kabul, ret, uyarı ve hata sayısı. Metin ve anahtar tutulmaz, kayda yazılmaz; sayfa kapanınca sıfırlanır ve “Oturum sayacını sıfırla” ile elle temizlenir.'
+  },
   '2.751': {
     title: 'Kısa özet: model yok, yalnız metindeki cümleler',
     body:

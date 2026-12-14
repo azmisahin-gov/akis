@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.751'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.752'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.751">
-  <link rel="stylesheet" href="assets/app.css?v=2.751">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.752">
+  <link rel="stylesheet" href="assets/app.css?v=2.752">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.751">
+  <link rel="stylesheet" href="assets/shell.css?v=2.752">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.751">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.751">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.752">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.752">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.751"></script>
+  <script type="module" src="assets/app.js?v=2.752"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -519,7 +519,7 @@
       </div>
       <div class="panel assistant-panel" data-settings-section="assistant">
         <div class="panel-heading"><div><div class="eyebrow">YEREL METİN YARDIMCISI</div><h3>Yerel sunucu bağlantısı<span class="info-i" tabindex="0" data-tip="Varsayılan kapalıdır. Yalnız kendi bilgisayarınızda veya özel ağınızda çalışan bir sunucuya bağlanır. Bu sürümde metin gönderilmez; yalnız model listesi isteği yapılır.">i</span></h3></div></div>
-        <p class="queue-copy">Ollama veya OpenAI uyumlu yerel sunucu (llama.cpp, LM Studio, vLLM) bağlantısını ayarlayın. <b>Bu sürümde deşifre metni gönderilmez;</b> yalnız “Bağlantıyı test et” model listesini okur.</p>
+        <p class="queue-copy">Ollama veya OpenAI uyumlu yerel sunucu (Llama Windows, llama.cpp, LM Studio, vLLM) bağlantısını ayarlayın. Bağlantı testi yalnız model listesini okur; öneri akışı metni ancak siz <b>Gönder</b> dedikten sonra yerel sunucuya iletir.</p>
         <div class="assistant-presets" id="laPresets" role="group" aria-label="Yaygın yerel sunucular"></div>
         <div class="form-grid two">
           <label class="field"><span>Sağlayıcı</span><select id="laProvider"><option value="off" selected>Kapalı (varsayılan)</option><option value="ollama">Ollama</option><option value="openai">OpenAI uyumlu (llama.cpp, LM Studio, vLLM)</option></select></label>
@@ -534,13 +534,15 @@
         <datalist id="laModelList"></datalist>
         <div class="assistant-checks">
           <label class="report-toggle"><input type="checkbox" id="laLocalOnly" checked> <span>Yalnız yerel/özel ağ — genel internet adreslerini reddet</span></label>
-          <label class="report-toggle"><input type="checkbox" id="laConfirmEach" checked> <span>Her istekte gönderilecek metni göster ve onay iste (sonraki sürüm)</span></label>
+          <label class="report-toggle"><input type="checkbox" id="laConfirmEach" checked> <span>Her istekte gönderilecek metni göster ve onay iste</span></label>
         </div>
         <div class="assistant-actions">
           <button id="laTestBtn" class="button button-primary" type="button" disabled>Bağlantıyı test et</button>
           <button id="laResetBtn" class="button button-light" type="button">Varsayılana dön</button>
         </div>
         <p id="laStatus" class="assistant-status" role="status" aria-live="polite">Kapalı. Bağlantı testi için bir sağlayıcı seçin.</p>
+        <p id="laMetrics" class="assistant-note" role="status">Bu oturum: henüz istek yok. Metin/anahtar tutulmaz.</p>
+        <div class="assistant-actions"><button id="laMetricsReset" class="mini-button" type="button">Oturum sayacını sıfırla</button></div>
         <p class="assistant-note">API anahtarı <b>kaydedilmez</b>; sekme kapanınca silinir. Genel internet adresi varsayılan reddedilir. Hazır adresler: Llama Windows 9931, Ollama 11434, llama.cpp 8080, LM Studio 1234, vLLM 8000. CORS/Private Network Access engeli olursa hata görünür; Ollama için <code>OLLAMA_ORIGINS</code> ayarı gerekebilir. Deşifrede seçili metin için öneri → fark → kabul/ret akışı ortak yardımcı penceresinde çalışır.</p>
       </div>
       <div class="panel storage-panel" data-settings-section="storage"><div class="panel-heading"><div><div class="eyebrow">MODEL YÖNETİCİSİ</div><h3>İndirilen modeller ve depolama<span class="info-i" tabindex="0" data-tip="Modeller tarayıcının Cache Storage alanında saklanır. Tamamlanan her dosya hemen yazıldığı için kesilen indirme baştan başlamaz.">i</span></h3></div><button id="refreshStorageBtn" class="button button-light button-small" type="button">Yenile</button></div><div id="storageDataSummary" class="storage-summary"></div><div id="storageSummary" class="storage-summary">Önbellek okunuyor…</div><div id="storageList" class="storage-list"></div><div class="storage-actions"><button id="clearAllModelsBtn" class="button button-light button-small" type="button">Tüm model önbelleğini temizle</button></div><p class="storage-note">Modeller tarayıcının Cache Storage alanında saklanır. Tarayıcı, indirmeyi teknik olarak duraklatıp kaldığı yerden sürdürmeye izin vermez; ancak tamamlanan her dosya hemen önbelleğe yazıldığı için kesilen bir indirme yeniden başlatıldığında tamamlanmış dosyaları yeniden indirmez.</p></div>
@@ -655,6 +657,14 @@
   <dialog id="assistantDialog" class="help-dialog assistant-dialog" aria-label="Yerel yardımcı önerisi">
     <div class="dialog-head"><div><div class="eyebrow">YEREL YARDIMCI</div><h2>Öneri</h2></div><button id="closeAssistant" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body assistant-dialog-body" id="assistantDialogBody"></div>
+  </dialog>
+  <dialog id="commandPalette" class="help-dialog command-palette" aria-label="Komut paleti">
+    <div class="dialog-head"><div><div class="eyebrow">KOMUT PALETİ</div><h2>Komut ara</h2></div><button id="closeCommandPalette" class="icon-button" aria-label="Kapat" type="button">×</button></div>
+    <div class="dialog-body">
+      <input id="commandSearch" class="command-search" type="search" placeholder="Komut ara… (ör. rapor, paket)" autocomplete="off" aria-label="Komut ara">
+      <div id="commandList" class="command-list" role="listbox" aria-label="Komutlar"></div>
+      <p class="drawer-note">Ctrl+K ile açılır; ok tuşları gezer, Enter çalıştırır, Esc kapatır.</p>
+    </div>
   </dialog>
   <dialog id="summaryDialog" class="help-dialog summary-dialog" aria-label="Kısa özet">
     <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Kısa özet</h2></div><button id="closeSummary" class="icon-button" aria-label="Kapat" type="button">×</button></div>
