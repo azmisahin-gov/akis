@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.734.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.735.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.735 — Yardım: tüm kısayollar ve durum çıktısı
+
+### KULLANICI NE GÖRECEK
+- Yardım → **Klavye kısayolları** listesi tamamlandı: **F** otomatik bölüm
+  geçişi, **G** canlı kelime vurgusu, **O** üst üste işaretle, **D** liste
+  yoğunluğu, **L** dinleme modu, **Alt+←/→** kelime gezinmesi ve **Alt+Enter**
+  kelimeyi dinlet artık tek listede.
+- **Hızlı çalışma ritmi** bölümüne kelime doğrulama tekniği eklendi.
+- **Durum çipleri ve model çıktısı** bölümü eklendi: “Ses: hazır”, “Model
+  çıktısı farklı” ve “Bölüm durumu”nun ne anlattığı açıklandı.
+- Uygulama davranışı, veri, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- Yalnız `assets/help-content.js` metinleri güncellendi; sürüm ve yardım
+  başlıkları birlikte artırıldı.
+- Test: birim 4573 + şema 612; akış 292/292; UI 0; CSS 0.
 
 ## v2.734 — Durum ve model çıktısı sadeleşti
 

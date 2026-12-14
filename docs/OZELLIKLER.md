@@ -1,10 +1,19 @@
-# Özellikler (v2.734 — mevcut durum)
+# Özellikler (v2.735 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yardım: tüm kısayollar (v2.735)
+
+- Klavye kısayolları listesi tamamlandı: **F** otomatik bölüm geçişi,
+  **G** canlı kelime vurgusu, **O** üst üste işaretle, **D** liste yoğunluğu,
+  **L** dinleme modu, **Alt+←/→** kelime gezinmesi, **Alt+Enter** kelimeyi
+  dinlet.
+- **Hızlı çalışma ritmi** bölümünde kelime doğrulama tekniği; **Durum çipleri
+  ve model çıktısı** bölümünde çiplerin anlamı yazılı.
 
 ## Durum ve model çıktısı sadeleşti (v2.734)
 
