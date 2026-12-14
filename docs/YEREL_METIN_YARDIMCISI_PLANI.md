@@ -1,8 +1,9 @@
 # Yerel Metin Yardımcısı — Plan
 
-> **Durum:** **3A (ayar + bağlantı testi) v2.741’de uygulandı ve yayınlandı.**
-> Bu sürümde metin gönderilmez; yalnız model listesi isteği yapılır. 3B ve
-> sonrası kullanıcı onayına tabidir. Amaç, deşifre ve rapor metinlerinde
+> **Durum:** **3A (ayar + bağlantı testi) v2.741’de, hazır adresler ve model
+> otomatik doldurma v2.742’de uygulandı ve yayınlandı.** Bu sürümde metin
+> gönderilmez; yalnız model listesi isteği yapılır. 3B ve sonrası kullanıcı
+> onayına tabidir. Amaç, deşifre ve rapor metinlerinde
 > **yerel** bir dil modelinden yalnızca **öneri** almak; veriyi dışarı
 > göndermemek ve hiçbir öneriyi otomatik uygulamamak.
 
@@ -121,9 +122,9 @@ toplu değiştirme veya "AI onayladı" yok.
 - **UI:** dar ekran, klavye, odak tuzağı; kırpma yok; `ui-denetim --kati` 0.
 - **Gerçek cihaz:** en az iki donanımda gecikme/bellek ölçümü; başarısızsa
   özellik "bu cihazda kullanılamıyor" der.
-- **Gerçek yerel sunucu:** Ollama/LM Studio ile CORS / Private Network Access /
-  mixed content ölçümü. v2.741’de UI akışı sahte yanıtla doğrulandı; gerçek
-  sunucu kullanıcı ortamında denenecek.
+- **Gerçek yerel sunucu — DOĞRULANDI (2026-12-14):** OpenAI uyumlu ·
+  `http://localhost:9931` · 1 model · `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`.
+  Bağlantı testi başarılı; metin gönderilmedi.
 
 ## 8. Açık sorular
 

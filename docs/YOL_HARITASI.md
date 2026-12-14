@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.741.**
+yazılır. **Güncel sürüm: v2.742.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.742 Yerel yardımcı: hazır adresler ve model otomatik doldurma** (2026-12-14):
+> Ollama/llama.cpp/LM Studio/vLLM hazır adres düğmeleri; bağlantı testi model listesini doldurur, model boşsa ilk modeli yazar ve saklar. Metin gönderilmez. Birim 4653, şema 612, akış 324/324, UI 0, CSS 0.
 
 > **v2.741 Yerel metin yardımcısı: ayar ve bağlantı testi** (2026-12-14):
 > Ayarlar → Yardımcı: Ollama/OpenAI uyumlu yerel sunucu adresi, model, isteğe bağlı anahtar. Varsayılan kapalı; bağlantı testi yalnız model listesini okur (GET), metin göndermez. Genel internet reddedilir; anahtar kaydedilmez. CORS/PNA hatası görünür. Rapor/ölçüm/onay değişmez. Birim 4648, şema 612, akış 321/321, UI 0, CSS 0.

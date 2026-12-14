@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.741.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.742.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.742 — Yerel yardımcı: hazır adresler ve model otomatik doldurma
+
+### KULLANICI NE GÖRECEK
+- Ayarlar → Yardımcı panelinde **yaygın yerel sunucu adresleri** tek tıkla
+  doldurulur: Ollama (11434), llama.cpp (8080), LM Studio (1234), vLLM (8000).
+- “Bağlantıyı test et” model listesini alır; **model alanı boşsa ilk modeli
+  otomatik yazar** ve ayarı saklar. Her seferinde model adı/port yazmak gerekmez.
+- Model alanında açılır liste vardır; sunucudaki modeller arasından seçilebilir.
+- Metin gönderilmez; yalnız model listesi okunur. Rapor/ölçüm/onay değişmez.
+
+### TEKNİK
+- `LA_COMMON_ENDPOINTS` (Ollama/llama.cpp/LM Studio/vLLM) tek kaynak; panel
+  düğmeleri ve URL datalist buradan üretilir.
+- Başarılı bağlantı testi `#laModelList` datalistini doldurur; model boşsa ilk
+  model yazılır ve `akis.localAssistant` ayarına kaydedilir.
+- Test: **4653 birim + 612 şema**; akış **324/324**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
 
 ## v2.741 — Yerel metin yardımcısı: ayar ve bağlantı testi
 

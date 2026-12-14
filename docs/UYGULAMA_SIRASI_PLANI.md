@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.741 sonrası
+# Uygulama Sırası Planı — v2.742 sonrası
 
-> **Durum:** S1 (v2.739), S2 (v2.740) ve S3 (v2.741) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; sıra S4. Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739), S2 (v2.740) ve S3 (v2.741 + v2.742) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; sıra S4. Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -56,7 +56,7 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 | **S1** | Kelime eylemleri + düzenleme odağı | Kod, UI | **v2.739 yapıldı** | — | Rapor/şema değiştirmez; S2 ve S4'ün kelime/menü altyapısını kurar |
 | **S2** | Deşifre gösterim standardı | Kod, rapor | **v2.740 yapıldı** | S1 (hızlı ekleme düğmeleri) | Rapor anahtarını değiştirdi; UYAP doğrulamasından ve LLM önerisinden önce oturdu |
 | **V1** | Saha doğrulama penceresi | Doğrulama | **atlandı** | S1 + S2 | Kullanıcı kararıyla daha sonraya bırakıldı |
-| **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | **v2.741 yapıldı** | V1 atlandı | Metin göndermez; güvenlik/CORS kararları uygulandı |
+| **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | **v2.741 + v2.742 yapıldı** | V1 atlandı | Metin göndermez; hazır adresler + model otomatik doldurma |
 | **S4** | Seçili metin önerisi + diff + kabul/ret + günlük | Kod | Sıradaki | S2 + S3 | Standarda uygun öneri; otomatik uygulama yok |
 | **S5** | Tarayıcı içi küçük model pilotu | Koşullu | Planlanmadı | Yeni model/donanım kanıtı | Önceki 0,5–1,5B ölçümü olumsuz; aynı deneme tekrarlanmaz |
 | **K1** | Karar bekleyen ürün işleri | Karar | — | Kullanıcı | S1–S4'ü bloke etmez; karar verilince ayrı sürüm olur |
@@ -262,8 +262,9 @@ donanımda ve gerçek UYAP ortamında görünen davranışını ölçmek.
 
 ## 7. S3 — Yerel yardımcı ayar + bağlantı testi
 
-> **Durum (2026-12-14): v2.741’de uygulandı ve yayınlandı.** Yalnız model
-> listesi bağlantı testi vardır; metin gönderilmez. Sıradaki iş S4’tür.
+> **Durum (2026-12-14): v2.741 + v2.742’de uygulandı ve yayınlandı.** Yalnız
+> model listesi bağlantı testi vardır; hazır adresler ve model otomatik
+> doldurma eklendi; metin gönderilmez. Sıradaki iş S4’tür.
 
 Ayrıntı: [`YEREL_METIN_YARDIMCISI_PLANI.md`](YEREL_METIN_YARDIMCISI_PLANI.md).
 

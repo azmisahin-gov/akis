@@ -4996,6 +4996,7 @@ body.sd-menu-open .storage-banner { z-index: 0; }
 
 /* --- v2.741 — Yerel metin yardımcısı ayarları ---------------------------- */
 .assistant-panel .queue-copy { margin-top: 0; }
+.assistant-presets { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
 .assistant-checks { display: grid; gap: 6px; margin: 10px 0 0; }
 .assistant-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .assistant-status {

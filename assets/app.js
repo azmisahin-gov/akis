@@ -228,29 +228,30 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.741';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.741';
-import { openInUdfEditor } from './udf-editor.js?v=2.741';
-import { HELP_HTML } from './help-content.js?v=2.741';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.741';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.741';
-import { createStorage } from './storage/index.js?v=2.741';
-import { createPlatform } from './platform/index.js?v=2.741';
-import { iconSvg } from './icons.js?v=2.741';
+} from './schema.js?v=2.742';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.742';
+import { openInUdfEditor } from './udf-editor.js?v=2.742';
+import { HELP_HTML } from './help-content.js?v=2.742';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.742';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.742';
+import { createStorage } from './storage/index.js?v=2.742';
+import { createPlatform } from './platform/index.js?v=2.742';
+import { iconSvg } from './icons.js?v=2.742';
 import {
+  LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
   LA_PROVIDER_IDS,
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.741';
+} from './local-assistant.js?v=2.742';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.741';
+const APP_VERSION = '2.742';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -35172,7 +35173,20 @@ function syncAssistantProviderUi({ keepStatus = false } = {}) {
   }
 }
 
+function renderAssistantPresets() {
+  const host = $('#laPresets');
+  if (host) {
+    host.innerHTML = LA_COMMON_ENDPOINTS.map(
+      (p) =>
+        `<button type="button" class="mini-button" data-la-preset="${esc(p.id)}" title="${esc(p.label)} adresini doldur">${esc(p.label)}</button>`
+    ).join('');
+  }
+  const urls = $('#laUrlList');
+  if (urls) urls.innerHTML = LA_COMMON_ENDPOINTS.map((p) => `<option value="${esc(p.baseUrl)}"></option>`).join('');
+}
+
 function renderAssistantSettings() {
+  renderAssistantPresets();
   const c = localAssistantConfig();
   const setVal = (id, value) => {
     const el = $(`#${id}`);
@@ -35221,9 +35235,18 @@ async function testAssistantConnection() {
     if (result.ok) {
       const models = result.models || [];
       const shown = models.slice(0, 6);
+      const modelList = $('#laModelList');
+      if (modelList) modelList.innerHTML = models.map((m) => `<option value="${esc(m)}"></option>`).join('');
+      const modelEl = $('#laModel');
+      let autoModel = '';
+      if (modelEl && !modelEl.value.trim() && models.length) {
+        modelEl.value = models[0];
+        autoModel = models[0];
+        saveLocalAssistantConfig(readAssistantForm());
+      }
       setAssistantStatus(
         models.length
-          ? `Bağlantı kuruldu · ${models.length} model: ${shown.join(', ')}${models.length > shown.length ? '…' : ''}`
+          ? `Bağlantı kuruldu · ${models.length} model: ${shown.join(', ')}${models.length > shown.length ? '…' : ''}${autoModel ? ` · Model alanına yazıldı: ${autoModel}` : ''}`
           : 'Bağlantı kuruldu; model listesi boş. Model adını elle girebilirsiniz.',
         'ok'
       );
@@ -35253,6 +35276,22 @@ function resetAssistantSettings() {
 
 function initAssistantSettings() {
   renderAssistantSettings();
+  const presets = $('#laPresets');
+  if (presets) {
+    presets.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-la-preset]');
+      if (!b) return;
+      const preset = LA_COMMON_ENDPOINTS.find((x) => x.id === b.dataset.laPreset);
+      if (!preset) return;
+      const provider = $('#laProvider');
+      const url = $('#laBaseUrl');
+      if (provider) provider.value = preset.provider;
+      if (url) url.value = preset.baseUrl;
+      saveLocalAssistantConfig(readAssistantForm());
+      syncAssistantProviderUi();
+      setAssistantStatus(`${preset.label} adresi hazır. “Bağlantıyı test et” ile model listesini alın.`, 'muted');
+    });
+  }
   const provider = $('#laProvider');
   if (provider) {
     provider.addEventListener('change', () => {
@@ -40424,6 +40463,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.742': {
+    title: 'Yerel yardımcı: hazır adresler ve model otomatik doldurma',
+    body:
+      'Ayarlar → Yardımcı panelinde yaygın yerel sunucu adresleri tek tıkla doldurulur: Ollama (11434), llama.cpp (8080), LM Studio (1234) ve vLLM (8000). “Bağlantıyı test et” model listesini alır; model alanı boşsa ilk modeli otomatik yazar ve ayarı saklar. Böylece her seferinde model adı/port yazmak gerekmez. Metin gönderilmez; yalnız model listesi okunur. Rapor/ölçüm/onay değişmez.'
+  },
   '2.741': {
     title: 'Yerel metin yardımcısı: ayar ve bağlantı testi',
     body:

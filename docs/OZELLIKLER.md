@@ -1,10 +1,18 @@
-# Özellikler (v2.741 — mevcut durum)
+# Özellikler (v2.742 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel yardımcı hazır tanımlar (v2.742)
+
+- Ollama (11434), llama.cpp (8080), LM Studio (1234) ve vLLM (8000) adresleri
+  tek tıkla doldurulur.
+- Bağlantı testi model listesini alır; model alanı boşsa ilk modeli otomatik
+  yazar ve ayarı saklar.
+- Model alanında açılır liste vardır; metin gönderilmez.
 
 ## Yerel metin yardımcısı bağlantısı (v2.741)
 

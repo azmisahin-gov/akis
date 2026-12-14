@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.741** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4648 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **321/321**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.741` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.741** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.741 yayınlandı:** Ayarlar → Yardımcı yerel sunucu bağlantı testi; metin göndermez. **V1 kullanıcı kararıyla atlandı.** **Sıradaki:** S4 seçili metin önerisi + diff + kabul/ret. |
+| Sürüm | **v2.742** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4653 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **324/324**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.742` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.742** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.742 yayınlandı:** yerel yardımcı hazır adresler + model otomatik doldurma; gerçek sunucu doğrulandı. **V1 atlandı.** **Sıradaki:** S4 seçili metin önerisi + diff + kabul/ret. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.741.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.742.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

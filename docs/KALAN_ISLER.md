@@ -1,10 +1,11 @@
-# Kalan İşler — v2.741 sonrası
+# Kalan İşler — v2.742 sonrası
 
-> **Durum:** Sürüm **v2.741** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.742** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.742:** Yerel yardımcı hazır adres düğmeleri (Ollama/llama.cpp/LM Studio/vLLM) + bağlantı testinde model listesi ve boş model alanına otomatik ilk model.
 - **v2.741:** Yerel metin yardımcısı ayarı (Ayarlar → Yardımcı) + bağlantı testi; yalnız model listesi, metin göndermez; genel adres reddi; anahtar kaydedilmez.
 - **v2.740:** Deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme); etiket menüsünde yazım işaretleri; rapor anahtarı beş tablo; tanımsız etiket uyarısı.
 - **v2.739:** Kelime menüsü: sağ tık/uzun bas (dinlet, A–B, zamanı kopyala, etiket, not) + düzenleme odağı korunur; Shift+F10; `review-layer.css` sürüm zincirine alındı.
@@ -67,7 +68,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
 | **P1** | **Deşifre gösterim standardı** | **v2.740 yapıldı** | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo, üç çıktıda aynı. |
-| **P2** | **LLM yerel yazı yardımcısı** | **S3 v2.741 yapıldı** | Ayar + bağlantı testi var; metin göndermez. Sıradaki **S4** öneri + diff + kabul/ret. Ayrıntı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`. |
+| **P2** | **LLM yerel yazı yardımcısı** | **S3 v2.741 + v2.742 yapıldı** | Ayar, hazır adresler, model otomatik doldurma; metin göndermez. Sıradaki **S4** öneri + diff + kabul/ret. |
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
 
@@ -87,7 +88,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 
 ## 2. Doğrulama bekleyenler
 
-- **Yerel yardımcı gerçek sunucu:** Ollama/LM Studio ile gerçek CORS / Private Network Access / mixed content ölçümü. v2.741’de ayar ve bağlantı akışı sahte yanıtla doğrulandı; gerçek sunucu kullanıcı ortamında denenecek.
+- **Yerel yardımcı gerçek sunucu — DOĞRULANDI (2026-12-14):** OpenAI uyumlu · `http://localhost:9931` · 1 model · `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`. Bağlantı testi gerçek sunucuda başarılı; metin gönderilmedi.
 - **Gerçek delil paketiyle uçtan uca test:** 18 video + 8 resimli pakette
   resimlerin **Deliller → Delil görselleri** panelinde görünmesi, kayda
   bağlanması ve rapora girmesi.
