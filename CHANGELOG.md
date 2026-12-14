@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.748.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.749.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.749 — Uyarılar tek tek onaylanır; soru cevabı yardımcısı
+
+### KULLANICI NE GÖRECEK
+- Kaynakta olmayan sayı/özel ad artık farkın **içinde sarı işaretle** görünür.
+- Tek bir “kabul” kutusu yok: **her uyarı ayrı kutudur**; hepsi işaretlenmeden
+  **“Uyarılı öneriyi uygula”** açılmaz. Tek tıkla toplu onay olmaz.
+- **Dosya → Cevaplanacak sorular** bölümünde her soruya **Yerel yardımcı
+  (dayanaklarla)** eklendi: soru + bağlı dayanak bölümleri gönderilir.
+- Öneri mevcut cevaba göre fark olarak gösterilir; kabul edene kadar cevaba
+  yazılmaz. Dayanakta olmayan sayı/ad yine tek tek onay ister.
+- Rapor/ölçüm/onay verisi değişmez; delil günlüğüne AI kaydı yazılmaz.
+
+### TEKNİK
+- `assistantGuardTokens()`: yeni sayı/özel ad listeleri; farkta `mark.sa-guard`.
+- Uyarı kutusu: `data-assistant-ack="${i}"`; kabul yalnız tümü işaretliyken.
+- `question.answer` görevi (hedef `question.answer`, 6000 karakter).
+- `openAssistantForQuestion()`: `q.evidence` bölümlerinden zaman damgalı
+  dayanak metni; fark `diffBase` = mevcut cevap.
+- `openAssistantTask` → `diffBase` desteği; boş mevcut metinde tek sütun öneri.
+- Testler: birim 4703, şema 612, akış 359/359.
 
 ## v2.748 — Yerel yardımcı rapor alanlarında: yöntem, sınırlılık, sonuç
 

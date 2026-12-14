@@ -1,10 +1,9 @@
 # Yerel Yardımcı — Genel Kullanım Planı
 
 > **Durum:** Aşama A (v2.744), **B (v2.745)**, giriş yolları (v2.746),
-> Llama Windows adresi (v2.747) ve **C (v2.748)** tamamlandı. Yardımcı tek
-> ortak pencerede çalışır; görev tanımı `assets/assistant-tasks.js` içinde tek
-> kaynaktır. Rapor yöntem/sınırlılık/sonuç alanları bağlandı. Sıradaki aşama D:
-> soru cevabı, terim tutarlılığı, seçmeli özet.
+> Llama Windows adresi (v2.747), **C (v2.748)** ve **soru cevabı (v2.749)**
+> tamamlandı. Uyarılar artık farkta işaretlenir ve tek tek onaylanır. Sıradaki:
+> terim tutarlılığı ve seçmeli özet (v2.750).
 
 ## 1. İlkeler
 
@@ -24,7 +23,7 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.748)
+## 2. Bugünkü durum (v2.749)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
@@ -34,6 +33,8 @@
   menüsü, Ctrl+Shift+Y. Seçim yoksa kelime veya bölümün tamamı gönderilir.
 - Rapor bölüm düzenleyicide yöntem/sınırlılık/sonuç alanlarında aynı pencere;
   istem yeni bilgi/ölçüm/iddia eklemeyi yasaklar.
+- Soru cevabı: soru + bağlı dayanak bölümleri gönderilir; fark mevcut cevaba
+  göre. Kaynakta olmayan sayı/ad farkta işaretlenir, her uyarı tek tek onaylanır.
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin
@@ -102,7 +103,7 @@ Görevler:
 | **A (v2.744, yapıldı)** | Otomatik token yeniden denemesi, reasoning algılama, delil günlüğünden AI kaydının kaldırılması | Güvenilir istek + temiz günlük |
 | **B (v2.745, yapıldı)** | `assistant-tasks.js` görev kaydı + ortak Yardımcı penceresi; deşifre akışını buraya taşı | Her metin alanından açılabilen çekirdek |
 | **C (v2.748, yapıldı)** | Rapor yöntem/sınırlılık/sonuç görevleri + fark/kabul | Rapor alanlarında ilk genel kullanım |
-| **D (v2.747)** | Soru cevabı, terim tutarlılığı, seçmeli özet | Çok amaçlı kullanım |
+| **D (kısmi, v2.749)** | Soru cevabı yapıldı; terim tutarlılığı ve seçmeli özet kaldı | Çok amaçlı kullanım |
 | **E (kısmi, v2.746)** | Klavye kısayolu (Ctrl+Shift+Y), kelime ve bölüm menüsü girişleri yapıldı; komut paleti, mobil alt sayfa ve ölçüm kaldı | Günlük kullanım kolaylığı |
 
 ## 5. Güvenlik ve gizlilik

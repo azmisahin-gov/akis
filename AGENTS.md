@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.748** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4698 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **348/348**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.748` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.748** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.748 yayınlandı:** yardımcı rapor yöntem/sınırlılık/sonuç alanlarında. **Sıradaki:** soru cevabı, terim tutarlılığı, seçmeli özet (v2.749). |
+| Sürüm | **v2.749** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4703 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **359/359**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.749` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.749** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.749 yayınlandı:** uyarılar tek tek onaylanır; soru cevabı yardımcısı. **Sıradaki:** terim tutarlılığı ve seçmeli özet (v2.750). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.748.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.749.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

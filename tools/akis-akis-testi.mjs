@@ -1350,6 +1350,29 @@ async function run() {
     check('kelime menüsü tek kelimeyi gönderir', (await txt('#assistantDialog .sa-source')).trim() === 'Merhaba');
     await click('#assistantDialog [data-assistant-cancel]');
     await sleep(200);
+    // v2.749 — Uyarı incelemesi: her uyarı tek tek işaretlenir; yeni sayı/ad
+    // farkın içinde ayrıca işaretlenir.
+    await fill(taSel2, 'dün Ahmet 5 kişi geldi');
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(0,t.value.length);})()`);
+    await click('#segmentPanelBody [data-assistant-ask]');
+    await waitFor("!!document.querySelector('#assistantDialog[open] [data-assistant-band]')", 3000, 'uyarı önizlemesi');
+    await ev("window.__laChatCalls=[]; window.fetch=async (url,opts)=>{window.__laChatCalls.push({url,opts}); return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'dün Mehmet 6 kişi geldi'}}]})};};");
+    await click('#assistantDialog [data-assistant-send]');
+    await waitFor("!!document.querySelector('#assistantDialog .sa-guard-box')", 5000, 'uyarı kutusu');
+    check('uyarı kutusu görünür', await ev("!!document.querySelector('#assistantDialog .sa-guard-box')"));
+    check('her uyarı için ayrı kutu', await ev("document.querySelectorAll('#assistantDialog [data-assistant-ack]').length === 2"));
+    check('uyarılı kabul başlangıçta kapalı', await ev("document.querySelector('#assistantDialog [data-assistant-accept]')?.disabled === true"));
+    check('yeni sayı/ad farkta işaretli', await ev("!!document.querySelector('#assistantDialog .sa-diff mark.sa-guard')"));
+    await ev("document.querySelectorAll('#assistantDialog [data-assistant-ack]')[0].click()");
+    check('tek uyarı işaretlenince kabul açılmaz', await ev("document.querySelector('#assistantDialog [data-assistant-accept]')?.disabled === true"));
+    await ev("document.querySelectorAll('#assistantDialog [data-assistant-ack]')[1].click()");
+    check('tüm uyarılar işaretlenince kabul açılır', await ev("document.querySelector('#assistantDialog [data-assistant-accept]')?.disabled === false"));
+    check('uyarılı kabul düğmesi riskli', await ev("document.querySelector('#assistantDialog [data-assistant-accept]')?.textContent.trim() === 'Uyarılı öneriyi uygula'"));
+    await click('#assistantDialog [data-assistant-reject]');
+    await sleep(200);
+    check('uyarılı öneri reddedilince metin değişmez', await ev(`document.querySelector(${JSON.stringify(taSel2)})?.value === 'dün Ahmet 5 kişi geldi'`));
+    await fill(taSel2, 'Merhaba dünya nasılsın');
+    await sleep(300);
     // v2.748 — Rapor alanı (yöntem) yardımcısı. Metin düzenlemesi onayı
     // düşürdüğü için rapor kapısı açılmadan önce bölüm yeniden onaylanır.
     await ev("(()=>{const e=document.querySelector('#segmentPanelBody select[data-key=\"review\"]');if(!e)return false;e.value='approved';e.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
@@ -1375,6 +1398,28 @@ async function run() {
     check('rapor alanı önerisi alana yazılır', await ev(`document.querySelector(${JSON.stringify(methodSel)})?.value === 'Bu inceleme yöntemi test metnidir.'`));
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(200);
+    // v2.749 — Soru cevabı: soru + bağlı dayanaklar gönderilir.
+    await ev("location.hash = '#/dosya/sorular'");
+    await waitFor("document.body.dataset.view==='case' && !!document.querySelector('#questionsList')", 6000, 'sorular bölümü');
+    await sleep(300);
+    await click('#addQuestionBtn');
+    await sleep(300);
+    const qi = await ev("document.querySelectorAll('#questionsList .question-card').length - 1");
+    const qSel = `#questionsList textarea[data-q="${qi}"][data-k="question"]`;
+    const aSel = `#questionsList textarea[data-q="${qi}"][data-k="answer"]`;
+    await fill(qSel, 'Kayıtta kaç kişi konuşuyor?');
+    check('soru dayanağı eklendi', await ev(`(()=>{const s=document.querySelector('#questionsList select[data-q-ev-src="${qi}"]');const b=document.querySelector('#questionsList [data-q-ev-add="${qi}"]');if(!s||!b||s.options.length<2)return false;s.selectedIndex=1;b.click();return true;})()`));
+    await sleep(400);
+    await click(`#questionsList [data-q-assist="${qi}"]`);
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'soru yardımcısı önizlemesi');
+    const qSrc = await txt('#assistantDialog .sa-source');
+    check('soru yardımcısı dayanakları gönderir', /SORU:/.test(qSrc) && /DAYANAK BÖLÜMLER:/.test(qSrc));
+    await ev("window.fetch=async (url,opts)=>({ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'Kayıtta iki kişi konuşmaktadır.'}}]})});");
+    await click('#assistantDialog [data-assistant-send]');
+    await waitFor("!!document.querySelector('#assistantDialog [data-assistant-accept]')", 5000, 'soru cevabı farkı');
+    await click('#assistantDialog [data-assistant-accept]');
+    await sleep(400);
+    check('soru cevabı alana yazılır', await ev(`document.querySelector(${JSON.stringify(aSel)})?.value === 'Kayıtta iki kişi konuşmaktadır.'`));
     await ev("location.hash = '#/inceleme'");
     await waitFor("document.body.dataset.view==='review'", 6000, 'inceleme görünümü');
     await sleep(400);

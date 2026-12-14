@@ -1,10 +1,18 @@
-# Özellikler (v2.748 — mevcut durum)
+# Özellikler (v2.749 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Uyarı incelemesi ve soru cevabı (v2.749)
+
+- Kaynakta olmayan sayı/özel ad farkın içinde sarı işaretlenir; her uyarı ayrı
+  kutudur. Hepsi işaretlenmeden “Uyarılı öneriyi uygula” açılmaz.
+- Dosya → Cevaplanacak sorular bölümünde **Yerel yardımcı (dayanaklarla)**:
+  soru ve bağlı dayanak bölümleri gönderilir; fark mevcut cevaba göre gösterilir.
+- Kabul edene kadar cevaba yazılmaz; dayanak dışı sayı/ad tek tek onay ister.
 
 ## Rapor alanlarında yerel yardımcı (v2.748)
 

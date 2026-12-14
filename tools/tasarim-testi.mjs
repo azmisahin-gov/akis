@@ -569,6 +569,12 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   const tasks = read('assets/assistant-tasks.js');
   check('rapor görevleri kayıtlı', /report\.method/.test(tasks) && /report\.limitations/.test(tasks) && /report\.conclusion/.test(tasks));
   check('rapor alanında yardımcı düğmesi', /data-rse-assist/.test(js) && /REPORT_FIELD_ASSISTANT/.test(js));
+  check('soru cevabında yardımcı düğmesi', /data-q-assist/.test(js) && /openAssistantForQuestion/.test(js));
+  check('soru görevi kayıtlı', /question\.answer/.test(tasks));
+  check('uyarılar tek tek onaylanır', /data-assistant-ack="\$\{i\}"/.test(js) && /acks\.every/.test(js));
+  check('kaynakta olmayan token farkta işaretlenir', /assistantGuardTokens/.test(js) && /mark class="sa-guard"/.test(js));
+  const rl = read('assets/review-layer.css');
+  check('uyarı işareti stili', /\.sa-guard-box/.test(rl) && /mark\.sa-guard/.test(rl) && /is-risk/.test(rl));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

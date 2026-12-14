@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.748';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.748';
-import { openInUdfEditor } from './udf-editor.js?v=2.748';
-import { HELP_HTML } from './help-content.js?v=2.748';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.748';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.748';
-import { createStorage } from './storage/index.js?v=2.748';
-import { createPlatform } from './platform/index.js?v=2.748';
-import { iconSvg } from './icons.js?v=2.748';
+} from './schema.js?v=2.749';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.749';
+import { openInUdfEditor } from './udf-editor.js?v=2.749';
+import { HELP_HTML } from './help-content.js?v=2.749';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.749';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.749';
+import { createStorage } from './storage/index.js?v=2.749';
+import { createPlatform } from './platform/index.js?v=2.749';
+import { iconSvg } from './icons.js?v=2.749';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,23 +249,24 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.748';
+} from './local-assistant.js?v=2.749';
 import {
   ASSISTANT_MAX_CHARS,
+  assistantGuardTokens,
   assistantGuardWarnings,
   assistantSourceFromRange,
   assistantSourceFromSelection,
   assistantTaskById,
   buildAssistantMessages,
   cleanAssistantSuggestion
-} from './assistant-tasks.js?v=2.748';
+} from './assistant-tasks.js?v=2.749';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.748';
+const APP_VERSION = '2.749';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6457,7 +6458,8 @@ function renderQuestions() {
       `<label class="field"><span>Dayanak notu (serbest)</span><input data-q="${i}" data-k="basisNote" value="${esc(q.basisNote || q.basis || '')}" placeholder="Kayıt adı, zaman aralığı, kısa açıklama"></label>` +
       `<div class="field"><span>Dayanak bölümleri (zaman damgalı)</span><div class="q-ev-list">${questionEvidenceChipsHtml(c, q, i)}</div>` +
       `<div class="q-ev-add"><select data-q-ev-src="${i}" aria-label="Dayanak eklenecek bölüm">${optionsHtml}</select><button type="button" class="mini-button" data-q-ev-add="${i}">＋ Bölüm ekle</button></div>` +
-      `<div class="q-sug-tools"><button type="button" class="mini-button" data-q-suggest="${i}" title="Soru metniyle anlamlı sözcük örtüşen bölümleri önerir (otomatik bağlama yapmaz).">İlgili bölümleri öner</button><span class="q-sug" id="q-sug-${i}">${qSuggestHtml(c, q, i)}</span></div></div>` +
+      `<div class="q-sug-tools"><button type="button" class="mini-button" data-q-suggest="${i}" title="Soru metniyle anlamlı sözcük örtüşen bölümleri önerir (otomatik bağlama yapmaz).">İlgili bölümleri öner</button><span class="q-sug" id="q-sug-${i}">${qSuggestHtml(c, q, i)}</span></div>` +
+      `<div class="rtech-actions"><button type="button" class="mini-button" data-q-assist="${i}" title="Soru ve bağlı dayanak bölümlerini yerel modele gönderir; öneri yalnız gösterilir, kabul etmeden cevaba yazılmaz.">Yerel yardımcı (dayanaklarla)</button></div></div>` +
       `<button class="mini-button remove-question" data-remove-q="${i}">Soruyu kaldır</button>`;
     root.appendChild(div);
   });
@@ -35363,7 +35365,7 @@ function initAssistantSettings() {
   if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.748) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.749) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -35390,7 +35392,7 @@ function openAssistantSettingsForError(message) {
 
 // Ortak giriş: her metin alanı aynı pencereyi açar. `validate` hedef metnin
 // hâlâ aynı olduğunu doğrular; `apply` kabul edilen metni hedefe yazar.
-function openAssistantTask({ taskId, source, context = {}, validate = null, apply = null, subtitle = '' } = {}) {
+function openAssistantTask({ taskId, source, context = {}, validate = null, apply = null, subtitle = '', diffBase = null } = {}) {
   const task = assistantTaskById(taskId);
   if (!task) {
     showToast('Yardımcı görevi bulunamadı.', true);
@@ -35420,6 +35422,7 @@ function openAssistantTask({ taskId, source, context = {}, validate = null, appl
     taskId: task.id,
     task,
     source: text,
+    diffBase: diffBase == null ? text : String(diffBase),
     context: context || {},
     validate,
     apply,
@@ -35451,19 +35454,36 @@ function assistantHeadHtml(st) {
   );
 }
 
-function assistantDiffHtml(st) {
-  const same = String(st.suggestion || '') === String(st.source || '');
-  if (same) return '<p class="sa-same">Öneri kaynak metinle aynı; değişiklik yok.</p>';
-  const ops = wordDiffTokens(st.source, st.suggestion);
-  if (!ops) {
-    return `<div class="sa-two"><pre>${esc(st.source)}</pre><pre>${esc(st.suggestion)}</pre></div>`;
+// Farktaki eklenen kelime kaynakta olmayan sayı/özel ad ise ayrıca işaretlenir;
+// kullanıcı yanlış bilgiyi farkın içinde görür, yalnız uyarı listesine bakmaz.
+function assistantMarkGuardToken(text, tokens) {
+  const raw = String(text == null ? '' : text);
+  const clean = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+  const lower = clean.toLocaleLowerCase('tr-TR');
+  if ((tokens.names || []).includes(lower) || (tokens.numbers || []).includes(clean)) {
+    return `<mark class="sa-guard" title="Kaynakta yok — kontrol edin">${esc(raw)}</mark>`;
   }
+  return esc(raw);
+}
+
+function assistantDiffHtml(st) {
+  const base = String(st.diffBase == null ? st.source : st.diffBase);
+  const same = String(st.suggestion || '') === base;
+  if (same) return '<p class="sa-same">Öneri kaynak metinle aynı; değişiklik yok.</p>';
+  if (!base.trim()) {
+    return `<p class="sa-note">Mevcut metin boş; öneri aşağıda.</p><pre class="sa-source">${esc(st.suggestion)}</pre>`;
+  }
+  const ops = wordDiffTokens(base, st.suggestion);
+  if (!ops) {
+    return `<div class="sa-two"><pre>${esc(base)}</pre><pre>${esc(st.suggestion)}</pre></div>`;
+  }
+  const tokens = assistantGuardTokens(st.source, st.suggestion);
   return `<p class="sa-diff">${ops
     .map((op) =>
       op.type === 'equal'
         ? esc(op.text)
         : op.type === 'add'
-          ? `<ins class="sa-add">${esc(op.text)}</ins>`
+          ? `<ins class="sa-add">${assistantMarkGuardToken(op.text, tokens)}</ins>`
           : `<del class="sa-del">${esc(op.text)}</del>`
     )
     .join(' ')}</p>`;
@@ -35500,18 +35520,24 @@ function renderAssistantDialog() {
     return;
   }
   if (st.stage === 'diff') {
-    const same = String(st.suggestion || '') === String(st.source || '');
+    const base = String(st.diffBase == null ? st.source : st.diffBase);
+    const same = String(st.suggestion || '') === base;
     const warnings = Array.isArray(st.warnings) ? st.warnings : [];
     const warnHtml = warnings.length
-      ? `<ul class="sa-warn" role="alert">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` +
-        `<label class="sa-ack"><input type="checkbox" data-assistant-ack> Uyarıları gördüm; yine de kabul et</label>`
+      ? `<div class="sa-guard-box" role="alert"><p class="sa-guard-title">Kaynakta olmayan bilgi — her birini tek tek işaretleyin</p>` +
+        `<ul class="sa-warn sa-ack-list">${warnings
+          .map((w, i) => `<li><label class="sa-ack"><input type="checkbox" data-assistant-ack="${i}"> ${esc(w)}</label></li>`)
+          .join('')}</ul>` +
+        `<p class="sa-guard-hint">Kutuların tümü işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Emin değilseniz <b>Reddet</b>.</p></div>`
       : '';
+    const acceptLabel = warnings.length ? 'Uyarılı öneriyi uygula' : 'Kabul et';
+    const acceptClass = warnings.length ? 'button button-primary button-small is-risk' : 'button button-primary button-small';
     body.innerHTML =
       `<div class="seg-assistant" data-assistant-band>${head}` +
-      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.retryNote ? `<span class="sa-retry">${esc(st.retryNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan</span></p>` +
+      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.retryNote ? `<span class="sa-retry">${esc(st.retryNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan <mark class="sa-guard">kaynakta yok</mark></span></p>` +
       `<div class="sa-diff-wrap">${assistantDiffHtml(st)}</div>` +
       warnHtml +
-      `<div class="sa-actions"><button type="button" class="button button-primary button-small" data-assistant-accept${same || warnings.length ? ' disabled' : ''}>Kabul et</button><button type="button" class="button button-light button-small" data-assistant-reject>Reddet</button><button type="button" class="mini-button" data-assistant-cancel>Kapat</button></div>` +
+      `<div class="sa-actions"><button type="button" class="${acceptClass}" data-assistant-accept${same || warnings.length ? ' disabled' : ''}>${acceptLabel}</button><button type="button" class="button button-light button-small" data-assistant-reject>Reddet</button><button type="button" class="mini-button" data-assistant-cancel>Kapat</button></div>` +
       `</div>`;
   }
 }
@@ -35617,15 +35643,15 @@ async function sendAssistantTask() {
 function acceptAssistantTask() {
   const st = assistantSession;
   if (!st || st.stage !== 'diff') return;
-  if (String(st.suggestion || '') === String(st.source || '')) {
+  if (String(st.suggestion || '') === String(st.diffBase == null ? st.source : st.diffBase)) {
     showToast('Öneri kaynakla aynı; uygulanacak değişiklik yok.');
     return;
   }
   const warnings = Array.isArray(st.warnings) ? st.warnings : [];
   if (warnings.length) {
-    const ack = $('#assistantDialog [data-assistant-ack]');
-    if (!ack || !ack.checked) {
-      showToast('Önce uyarıları gördüğünüzü işaretleyin.', true);
+    const acks = [...document.querySelectorAll('#assistantDialog [data-assistant-ack]')];
+    if (!acks.length || !acks.every((a) => a.checked)) {
+      showToast('Her uyarıyı tek tek işaretleyin.', true);
       return;
     }
   }
@@ -35768,6 +35794,74 @@ function openAssistantForReportField(c, field) {
       found.el.value = suggestion;
       found.el.dispatchEvent(new Event('input', { bubbles: true }));
       renderReport();
+    }
+  });
+}
+
+// Soru cevabı: soru + bağlı dayanak bölümleri gönderilir; fark mevcut cevaba
+// göre gösterilir. Dayanakta olmayan sayı/özel ad yine tek tek onay ister.
+function questionEvidenceForAssistant(c, q) {
+  const blocks = [];
+  for (const e of Array.isArray(q.evidence) ? q.evidence : []) {
+    const m = (c.materials || []).find((x) => x.id === e.materialId);
+    const s = m && (m.segments || []).find((x) => x.id === e.segmentId);
+    if (!m || !s) continue;
+    const text = String(s.text || '').trim();
+    if (!text) continue;
+    const name = m.name || m.fileName || 'Kayıt';
+    const when = `${s.start || ''}${s.end ? '–' + s.end : ''}`;
+    blocks.push(`[${blocks.length + 1}] ${name} · ${when}\n${text}`);
+  }
+  return blocks;
+}
+
+function openAssistantForQuestion(c, qi) {
+  const q = (c.questions || [])[qi];
+  if (!q) return;
+  const question = String(q.question || '').trim();
+  if (!question) {
+    showToast('Önce soruyu yazın.', true);
+    return;
+  }
+  const blocks = questionEvidenceForAssistant(c, q);
+  if (!blocks.length) {
+    showToast('Bu soruya bağlı metinli dayanak bölüm yok. “İlgili bölümleri öner” veya “Bölüm ekle” ile dayanak ekleyin.', true);
+    return;
+  }
+  const source = `SORU:\n${question}\n\nDAYANAK BÖLÜMLER:\n${blocks.join('\n\n')}`;
+  if (source.length > 6000) {
+    showToast(`Soru ve dayanaklar çok uzun (${source.length} karakter). Dayanak sayısını azaltın.`, true);
+    return;
+  }
+  const base = String(q.answer || '');
+  const caseId = c.id;
+  const qid = q.id;
+  const findQuestion = () => {
+    const cur = currentCase();
+    if (!cur || cur.id !== caseId) return null;
+    return qid ? (cur.questions || []).find((x) => x.id === qid) || null : (cur.questions || [])[qi] || null;
+  };
+  const validate = () => {
+    const cur = findQuestion();
+    if (!cur) return 'Soru bulunamadı; yeniden deneyin.';
+    if (String(cur.answer || '') !== base) return 'Cevap değişti; öneri uygulanmadı.';
+    return '';
+  };
+  openAssistantTask({
+    taskId: 'question.answer',
+    source,
+    diffBase: base,
+    context: { questionId: qid, question, evidenceCount: blocks.length },
+    subtitle: `${blocks.length} dayanak bölüm gönderilecek.`,
+    validate,
+    apply: (suggestion) => {
+      const cur = findQuestion();
+      if (!cur) throw { userMessage: 'Soru bulunamadı; öneri uygulanmadı.' };
+      cur.answer = suggestion;
+      if (suggestion.trim()) cur.answerRev = 1;
+      persist();
+      populateQuestionsForm();
+      if ($('#view-report')?.classList.contains('active')) renderReport();
     }
   });
 }
@@ -36481,6 +36575,13 @@ document.addEventListener('click', (e) => {
     // v2.580 — Yazı alanına tıklama düğme işlemi değildir; hiçbir dal
     // çalışmasın. Aksi hâlde gelecekteki bir dal odağı bozabilir.
     if (e.target.closest('textarea,input,select')) return;
+    // v2.749 — Soru cevabı için yerel yardımcı: soru + bağlı dayanaklar gönderilir.
+    const assist = e.target.closest('[data-q-assist]');
+    if (assist) {
+      const c = currentCase();
+      if (c) openAssistantForQuestion(c, Number(assist.dataset.qAssist));
+      return;
+    }
     // v2.307 — Soru ↔ bölüm ÖNERİSİ (deterministik kelime örtüşmesi; otomatik bağlama yok).
     const sugBtn = e.target.closest('[data-q-suggest]');
     if (sugBtn) {
@@ -39907,7 +40008,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.748) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.749) ----------------------------------
 $('#closeAssistant')?.addEventListener('click', closeAssistantTask);
 $('#assistantDialog')?.addEventListener('close', () => {
   assistantSession = null;
@@ -39928,7 +40029,9 @@ $('#assistantDialog')?.addEventListener('change', (e) => {
   if (!ack) return;
   const band = ack.closest('[data-assistant-band]');
   const btn = band && band.querySelector('[data-assistant-accept]');
-  if (btn) btn.disabled = !ack.checked;
+  if (!btn) return;
+  const acks = [...band.querySelectorAll('[data-assistant-ack]')];
+  btn.disabled = !(acks.length && acks.every((a) => a.checked));
 });
 // Ayarlar sekmeleri (v2.360): tek ekran kuralı.
 $('#settingsTabs').addEventListener('click', (e) => {
@@ -40998,6 +41101,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.749': {
+    title: 'Uyarılar tek tek onaylanır; soru cevabı yardımcısı',
+    body:
+      'Yerel yardımcı önerisinde kaynakta olmayan sayı veya özel ad varsa artık yalnız tek bir “kabul” kutusu yok: her uyarı ayrı kutudur ve hepsi işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Yeni sayı/ad farkın içinde sarı işaretle gösterilir; gözden kaçmaz. Ayrıca Dosya → Cevaplanacak sorular bölümünde her soruya “Yerel yardımcı (dayanaklarla)” eklendi: soru ve bağlı dayanak bölümleri gönderilir, öneri mevcut cevaba göre fark olarak gösterilir; kabul edene kadar cevaba yazılmaz. Dayanakta olmayan sayı/ad yine tek tek onay ister.'
+  },
   '2.748': {
     title: 'Yerel yardımcı rapor alanlarında: yöntem, sınırlılık, sonuç',
     body:

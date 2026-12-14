@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.748).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.749).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -50,6 +50,19 @@ export const ASSISTANT_TASKS = Object.freeze([
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Ölçülmeyen değer, yeni sınırlılık, tarih, ad veya mevzuat künyesi ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
       return `Aşağıdaki bilirkişi raporu teknik sınırlılık metnini yalnız yazım, noktalama ve akıcılık için düzelt. Ölçülmeyen değer veya yeni sınırlılık ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
+  }),
+  Object.freeze({
+    id: 'question.answer',
+    label: 'Soru cevabı taslağı',
+    purpose: 'Yalnız bağlı dayanak bölümlerine dayanır; yeni bilgi eklemez.',
+    maxChars: 6000,
+    target: 'question.answer',
+    guard: 'numbers-names',
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi raporu asistanısın. Yalnız verilen soruya ve dayanak bölümlerine dayanarak teknik bir cevap taslağı yaz. Dayanakta olmayan bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Dayanak yetersizse bunu açıkça yaz. Yanıt olarak yalnız cevap metnini ver.',
+    buildUser(source) {
+      return `Aşağıdaki soruyu yalnız verilen dayanak bölümlerine dayanarak teknik bir cevap taslağı olarak yanıtla. Dayanakta olmayan bilgi, ölçüm, tarih, ad veya mevzuat künyesi ekleme. Dayanak yetersizse bunu açıkça yaz. Yanıt olarak yalnız cevap metnini ver.\n\n${source}`;
     }
   }),
   Object.freeze({
@@ -161,15 +174,22 @@ export function assistantProperNouns(text) {
   return out;
 }
 
+// Kaynakta olmayan sayı/özel adları ayrı listeler hâlinde döndürür. Arayüz
+// bunları farkta işaretler ve her birini tek tek onaylatır.
+export function assistantGuardTokens(source, suggestion) {
+  const srcNums = assistantNumbers(source);
+  const numbers = [...assistantNumbers(suggestion)].filter((n) => !srcNums.has(n));
+  const srcNames = assistantProperNouns(source);
+  const names = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n));
+  return { numbers, names };
+}
+
 // Kaynakta olmayan sayı veya özel ad uyarısı. Anlam kaymasını yakalamaz;
 // kullanıcı yine de farkı görüp kabul/ret kararını verir.
 export function assistantGuardWarnings(source, suggestion) {
   const warnings = [];
-  const srcNums = assistantNumbers(source);
-  const newNums = [...assistantNumbers(suggestion)].filter((n) => !srcNums.has(n));
-  if (newNums.length) warnings.push(`Kaynakta olmayan sayı: ${newNums.join(', ')}`);
-  const srcNames = assistantProperNouns(source);
-  const newNames = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n));
-  if (newNames.length) warnings.push(`Kaynakta olmayan özel ad: ${newNames.join(', ')}`);
+  const { numbers, names } = assistantGuardTokens(source, suggestion);
+  if (numbers.length) warnings.push(`Kaynakta olmayan sayı: ${numbers.join(', ')}`);
+  if (names.length) warnings.push(`Kaynakta olmayan özel ad: ${names.join(', ')}`);
   return warnings;
 }

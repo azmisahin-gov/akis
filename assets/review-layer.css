@@ -886,6 +886,33 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
 .assistant-dialog .sa-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
 .assistant-dialog .sa-legend i.sa-add { background: var(--green-soft); }
 .assistant-dialog .sa-legend i.sa-del { background: var(--red-soft); }
+/* v2.749 — Kaynakta olmayan sayı/özel ad farkın İÇİNDE işaretlenir; her uyarı
+   tek tek onaylanır. Tek kutuyla toplu onay yok. */
+.assistant-dialog mark.sa-guard {
+  padding: 0 2px;
+  border: 1px solid var(--gold);
+  border-radius: 3px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-weight: 700;
+}
+.assistant-dialog .sa-guard-box {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--red);
+  border-radius: var(--r-sm);
+  background: var(--red-soft);
+}
+.assistant-dialog .sa-guard-title {
+  margin: 0 0 4px;
+  color: var(--red);
+  font: 700 var(--fs-2xs) var(--font-ui);
+}
+.assistant-dialog .sa-ack-list { margin: 4px 0; padding-left: 0; list-style: none; }
+.assistant-dialog .sa-ack-list li { margin: 2px 0; }
+.assistant-dialog .sa-ack-list .sa-ack { color: var(--ink); }
+.assistant-dialog .sa-guard-hint { margin: 4px 0 0; color: var(--ink-2); font-size: var(--fs-2xs); }
+.assistant-dialog [data-assistant-accept].is-risk { border-color: var(--red); background: var(--red); color: #fff; }
 #view-audio .sd-mini {
   height: 28px;
   padding: 0 9px;

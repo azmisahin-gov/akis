@@ -1,10 +1,11 @@
-# Kalan İşler — v2.748 sonrası
+# Kalan İşler — v2.749 sonrası
 
-> **Durum:** Sürüm **v2.748** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.749** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.749:** Uyarılar tek tek onaylanır; kaynakta olmayan sayı/ad farkta işaretlenir. Soru cevabı yardımcısı (dayanaklarla) eklendi.
 - **v2.748:** Rapor yöntem/sınırlılık/sonuç alanlarında yerel yardımcı; önizleme → Gönder → fark → kabul/ret; yeni bilgi/ölçüm/iddia yasağı.
 - **v2.747:** Llama Windows 9931 hazır adresi; sistem tepsisi uygulaması `llama serve` yönetir, varsayılan port 9931.
 - **v2.746:** Yardımcıya üç giriş: kelime sağ tık/uzun bas menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y. Seçim varsa seçim, yoksa kelime/bölüm gönderilir; önizleme ve kabul/ret aynı.
@@ -58,8 +59,9 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743'te yapıldı; v2.744'te otomatik token/temiz günlük.**
 6. ~~**Genel yardımcı çekirdeği (v2.745)**~~ — **yapıldı:** görev kaydı + ortak pencere.
 7. ~~**Rapor görevleri (v2.748)**~~ — **yapıldı.**
-8. **Soru cevabı, terim tutarlılığı, seçmeli özet (v2.749)** — sıradaki genel kullanım.
-9. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
+8. ~~**Soru cevabı (v2.749)**~~ — **yapıldı.**
+9. **Terim tutarlılığı ve seçmeli özet (v2.750)** — sıradaki genel kullanım.
+10. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
 ## 1. Ürün / özellik olarak yapılmayanlar

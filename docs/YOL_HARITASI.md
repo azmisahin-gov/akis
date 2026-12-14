@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.748.**
+yazılır. **Güncel sürüm: v2.749.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.749 Uyarılar tek tek onaylanır; soru cevabı yardımcısı** (2026-12-14):
+> Kaynakta olmayan sayı/özel ad farkın içinde sarı işaretlenir; her uyarı ayrı kutudur ve hepsi işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Dosya → Cevaplanacak sorular bölümüne “Yerel yardımcı (dayanaklarla)” eklendi: soru + dayanak bölümleri gönderilir, fark mevcut cevaba göre. Birim 4703, şema 612, akış 359/359, UI 0, CSS 0.
 
 > **v2.748 Yerel yardımcı rapor alanlarında** (2026-12-14):
 > Rapor bölüm düzenleyicide İnceleme yöntemi, Teknik sınırlılıklar ve Sonuç alanlarına “Yerel yardımcı” eklendi. Alan metni önizlenir; Gönder demeden ağ isteği yok; kabul edene kadar alana yazılmaz. İstem yeni bilgi/ölçüm/iddia eklemeyi yasaklar. Kabul normal düzenleme; üç çıktı aynı. Birim 4698, şema 612, akış 348/348, UI 0, CSS 0.
