@@ -157,7 +157,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **500 bölümlü dosyada rapor ilk çizimi:** ~0,6–0,7 sn; bilinen performans
   sınırı. Tuş başına işlem akıcı.
 - **Tarihsel plan metinleri:** `docs/GELECEK_PLANI.md` içindeki eski öncelik
-  listeleri tarihsel; güncel sürüm v2.673.
+  listeleri tarihsel; güncel sürüm v2.758.
 
 ## 5. Önerilen sıra (kullanıcı onayına tabi)
 
