@@ -1,10 +1,11 @@
-# Kalan İşler — v2.762 sonrası
+# Kalan İşler — v2.763 sonrası
 
-> **Durum:** Sürüm **v2.762** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.763** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.763:** Rapor metni yalnız nihai bulgular: uygulama/ayar dili yok; eksik incelemede çıktı kilitli + “İnceleme bölümüne git”; “yeniden dinlenecek/bekliyor/makine taslağı” cümleleri raporda yok; kayıt inceleme özeti nihai; dosya geneli kişi anahtarı; belirsiz okuma notları ayrı parça; “Teknik uyarılar”.
 - **v2.762:** Rapor ayarları “Sütunlar” sekmesi; sütun paneli açık, Bulgular tablosu en üstte; “Bulgular bölüm ayarlarını aç” kısayolu; “Sırayı sıfırla / Genişlikleri sıfırla / Tümünü varsayılana döndür”; NO sütununun 27% + kalın ilk-sütun kuralı ezildi; Bulgular ayarları başlıklara ayrıldı.
 - **v2.761:** Sütun sırası düzeltmesi: eski dosyalarda saklı varsayılan sıra bir kez NO başa çekilir (özel sıra korunur); çipler tablodaki gerçek sırayı izler; “Sütun başlıkları · genişlik · sıra” düğmesi Rapor ayarları → Sütunlar sekmesini açar.
 - **v2.760:** Bulgular deşifre tablosu sütun düzeni: NO başlığı ve ilk sıra, B001 biçimi, Bulgular’a özel kısa zaman (varsayılan), sütun sırası/başlığı paneli kısayolu.
@@ -161,7 +162,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **500 bölümlü dosyada rapor ilk çizimi:** ~0,6–0,7 sn; bilinen performans
   sınırı. Tuş başına işlem akıcı.
 - **Tarihsel plan metinleri:** `docs/GELECEK_PLANI.md` içindeki eski öncelik
-  listeleri tarihsel; güncel sürüm v2.762.
+  listeleri tarihsel; güncel sürüm v2.763.
 
 ## 5. Önerilen sıra (kullanıcı onayına tabi)
 

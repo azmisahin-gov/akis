@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.762.**
+yazılır. **Güncel sürüm: v2.763.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.763 Rapor dili: yalnız nihai bulgular** (2026-12-14):
+> Rapor metninden uygulama/ayar dili kaldırıldı. İnceleme tamamlanmamışsa çıktı kilitli; ekranda “İnceleme bölümüne git” düğmesi var. “Yeniden dinlenecek/bekliyor/makine taslağı” cümleleri raporda yok. Kayıt inceleme özeti yalnız nihai durum; kişi anahtarı “dosya geneli (tüm kayıtlar)” olarak netleşti; belirsiz okuma notları ayrı parça; “Uyarılar” → “Teknik uyarılar”; sınırlılıklarda işlem dili yok. Birim 4798, şema 612, akış 395/395, UI 0, CSS 0.
 
 > **v2.762 Bulgular: ayar yeri ve sütun düzeni netleşti** (2026-12-14):
 > Rapor ayarları “Sütunlar” sekmesi; sütun paneli açık, Bulgular tablosu en üstte. “Bulgular bölüm ayarlarını aç” kısayolu. “Sırayı sıfırla / Genişlikleri sıfırla / Tümünü varsayılana döndür”. NO sütununun 27% + kalın ilk-sütun kuralı ezildi; artık dar. Bulgular ayarları Görünüm / Bölüm parçaları / Sütun sırası ve başlığı / Kayıt bloğu başlıklarına ayrıldı. Birim 4793, şema 612, akış 394/394, UI 0, CSS 0.

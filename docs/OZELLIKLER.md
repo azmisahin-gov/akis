@@ -1,10 +1,25 @@
-# Özellikler (v2.762 — mevcut durum)
+# Özellikler (v2.763 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor dili: yalnız nihai bulgular (v2.763)
+
+- Rapor metninde **uygulama/ayar dili yok** (“bölüm ayarlarından”, “sekme”,
+  “düğme”, “panel” gibi ifadeler girmez).
+- **İnceleme tamamlanmamışsa rapor çıktısı kilitlidir.** Ekranda “N bölümün
+  incelemesi tamamlanmadı …” uyarısı ve **“İnceleme bölümüne git ›”** düğmesi
+  çıkar; rapor gövdesinde “yeniden dinlenecek/bekliyor/makine taslağı” yazmaz.
+- **Kayıt inceleme özeti** yalnız nihai durumu yazar; son kontrol/metin
+  değişikliği raporda yer almaz.
+- **Dosya geneli kişi anahtarı (tüm kayıtlar)** etiketi; S1/S2 kayıt içi,
+  A/B/C dosya genelidir.
+- **Belirsiz okuma notları** ayrı parça; **Teknik uyarılar** çözümlenemeyen/
+  konuşma bulunmayan kayıt ve dil tutarsızlığını gösterir.
+- Sınırlılıklarda işlem/aksiyon cümlesi yok; yalnız nihai sınırlılıklar.
 
 ## Bulgular: ayar yeri ve sütun düzeni (v2.762)
 

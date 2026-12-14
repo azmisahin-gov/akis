@@ -365,8 +365,13 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   c.report.parts = { ...(c.report.parts || {}), findings: { speakerKey: true, recordStatus: true } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   console.log('\n[Senaryo 1d2] Bulgular kişi anahtarı + kayıt özeti');
-  checkShared('bulgular kişi anahtarı', 'Kişi anahtarı:', H, U, D);
-  checkShared('bulgular kayıt özeti', '1 bölüm · 1 onaylı', H, U, D);
+  checkShared('bulgular kişi anahtarı', 'Dosya geneli kişi anahtarı', H, U, D);
+  checkShared('bulgular kayıt özeti', 'Bu kayıtta 1 bölüm bulunmaktadır.', H, U, D);
+  // v2.763 — Rapor metni uygulama/ayar dili taşımaz.
+  check(
+    'rapor metni uygulama dili taşımaz',
+    !/(bölüm ayarlarından|sekmesinden|düğmesine|panelinden)/.test(H + U + D)
+  );
 }
 
 // Senaryo 1d3: Bulgular kayıt numarası + kayıt düzeyi görünürlük (v2.759)
@@ -404,6 +409,14 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   const H4 = htmlText(c4), U4 = await udfText(c4), D4 = await docxText(c4);
   checkShared('bölüm no biçimi B001', 'B001', H4, U4, D4);
   checkShared('bulgular kısa zaman', '00:00.000 – 00:05.000', H4, U4, D4);
+
+  const cp = withMaterial();
+  cp.materials[0].segments[0].review = 'pending';
+  const Hp = htmlText(cp), Up = await udfText(cp), Dp = await docxText(cp);
+  check(
+    'bekleyen bölüm rapora ara durum yazmaz',
+    !/(inceleme beklemektedir|yeniden dinlenmesi gerekmektedir|otomatik çözümleme taslağı)/.test(Hp + Up + Dp)
+  );
 }
 
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
@@ -4451,7 +4464,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('zaman uyarısı HTML metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(H));
   check('zaman uyarısı UDF metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(U));
   check('zaman uyarısı DOCX metnine girmez', !/Rapor çıktısı bu çakışmalar/.test(D));
-  checkShared('sınırlılık çakışma cümlesi üç çıktıda', 'aynı konuşmacının bölümleri zaman bakımından çakışmaktadır', H, U, D);
+  // v2.763 — Çakışma raporu kilitler; raporda işlem/aksiyon cümlesi YER ALMAZ.
+  check('çakışma işlem cümlesi rapora girmez (H)', !H.includes('aynı konuşmacının bölümleri zaman bakımından çakışmaktadır'));
+  check('çakışma işlem cümlesi rapora girmez (U)', !U.includes('aynı konuşmacının bölümleri zaman bakımından çakışmaktadır'));
+  check('çakışma işlem cümlesi rapora girmez (D)', !D.includes('aynı konuşmacının bölümleri zaman bakımından çakışmaktadır'));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

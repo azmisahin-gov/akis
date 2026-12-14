@@ -117,7 +117,7 @@ const EXPOSE = [
   'isEmptyCase', 'exportPlanFor', 'selectCaseFromArchive', 'freshCase', 'normalizeCase',
   'reprocessPlan', 'queueReprocessSummary',
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
-  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText', 'findingsDensity',
+  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText', 'findingsDensity', 'firstUnreviewedTarget', 'isFinalSegmentReview',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
   'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
@@ -8512,7 +8512,8 @@ console.log('[172] Rapor dilinde kalan ifadeler (v2.349)');
   eq('bütünlük girişi karşılaştırma der', /karşılaştırma yapılmasına yarar/.test(R.integrityIntro), true);
   eq('teslim notu zorunluluk dayatmaz', /teslim edilmemelidir/.test(R.deliveryCheckNote), false);
   eq('teslim notu öneri dili', /gözden geçirilmesi önerilir/.test(R.deliveryCheckNote), true);
-  eq('kod çakışması öneri dili', /düzeltilmesi önerilir/.test(R.speakerCodeConflict), true);
+  eq('kod çakışması nihai dil', /düzeltilmesi önerilir/.test(R.speakerCodeConflict), false);
+  eq('kod çakışması olguyu söyler', /birden çok kişiye verilmiştir/.test(R.speakerCodeConflict), true);
 }
 
 
@@ -9487,7 +9488,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
   eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+'i bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği ayrıca değerlendirilmelidir/.test(limText), true);
+  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+'i bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
   // v2.718 — Boşluklar dinlendiyse rapor "konuşma bulunmadı" der; otomatik değil.
   {
     const m0 = c.materials[0];
@@ -9501,7 +9502,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     eq('gapReview normalize', __schemaMod.normalizeMaterial({ gapReview: { sig: '1.000-2.000', at: 'x' } }).gapReview.sig, '1.000-2.000');
     eq('gapReview boş imza null', __schemaMod.normalizeMaterial({ gapReview: { sig: '' } }).gapReview, null);
   }
-  eq('sınırlılık uzun bölüm', /1 bölüm 45 saniyeden uzun/.test(limText), true);
+  eq('sınırlılık uzun bölüm işlem dili yok', /45 saniyeden uzun/.test(limText), false);
   // Ölçüm yoksa satır yok.
   eq('ölçümsüz sınırlılık boş', T.limitsMeasuredLines(T.emptyCaseForTest({ id: 'e404' })).length, 0);
   // 3) Sonuç TASLAĞI: sayılar; hukuki kanaat yok.
@@ -9509,7 +9510,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // v2.547 — 8 bölümün yalnız 3'ü dinlenmiş; "tamamı değerlendirildi" YAZILMAZ.
   eq('sonuç materyal/bölüm (tamamlanmamış)', con.includes('1 ses kaydı ve 8 bölüm bulunmaktadır.'), true);
   eq('sonuç tamamlanmamışta "değerlendirilmiştir" yok', /8 bölüm değerlendirilmiştir/.test(con), false);
-  eq('sonuç onay dağılımı', /2 bölüm dinlenerek incelenmiştir/.test(con), true);
+  eq('sonuç onay dağılımı (kısmi) yazılmaz', /2 bölüm dinlenerek incelenmiştir/.test(con), false);
   eq('sonuçta teknik ölçüm tekrarı yok', /ses düzeyi|tepe kırpılma|sessizlik oranı|ses tutarlılığı|Ölçümler:/.test(con), false);
   eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
@@ -9820,9 +9821,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('karma özet anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(mixed), true);
   eq('karma özette sıfır yok', /\b0\b/.test(mixed), false);
   const machine = T.reviewSummaryText(make(['approved', 'approved', 'machine']));
-  eq('makine taslağı ayrıca yazılır', /1 bölüm otomatik çözümleme taslağı olup henüz incelenmemiştir/.test(machine), true);
+  eq('makine taslağı raporda yazılmaz', machine, '');
   const pend = T.reviewSummaryText(make(['approved', 'approved', 'pending']));
-  eq('bekleyen bölüm yazılır', /1 bölüm inceleme beklemektedir/.test(pend), true);
+  eq('bekleyen bölüm raporda yazılmaz', pend, '');
   eq('bekleyen özette sıfır yok', /\b0\b/.test(pend), false);
 
   const conAll = T.conclusionDraftText(make(['approved', 'approved', 'approved']));
@@ -9836,7 +9837,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(conMixed), true);
   eq('sonuçta sıfır yok', /\b0\b/.test(conMixed), false);
   const lim = T.limitsMeasuredLines(make(['approved', 'approved', 'machine'])).join(' ');
-  eq('sınırlılıkta makine taslağı', /1 bölüm otomatik çözümleme taslağıdır/.test(lim), true);
+  eq('sınırlılıkta makine taslağı yok', /otomatik çözümleme taslağıdır/.test(lim), false);
 }
 // [206b] v2.635 — 56.12 TAM ADI RAPORDA TEK YERDE.
 // Künye alanı ve hukuki dayanak dışında kod tekrarlanmaz; atama kapsam notu
@@ -10779,7 +10780,7 @@ console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547
   // 2) Bekleyen bölüm varken "dinledim" yazmaz.
   const pend = T.methodDraftText(build(['approved', 'pending', 'pending']));
   eq('bekleyen varken "dinledim" yok', /ayrı ayrı dinledim/.test(pend), false);
-  eq('bekleyen varken durum yazılır', /henüz dinlenmemiştir|inceleme beklemektedir/.test(pend), true);
+  eq('bekleyen varken durum yazılmaz', /henüz dinlenmemiştir|inceleme beklemektedir/.test(pend), false);
   eq('bekleyen varken bölüm sayısı yazılır', /3 bölüm/.test(pend), true);
 
   // 3) Yeniden dinlenecek bölüm tamamlanmış sayılmaz.
@@ -10789,7 +10790,7 @@ console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547
   // 4) Otomatik çözümleme (machine) insan incelemesi değildir.
   const mach = T.methodDraftText(build(['machine', 'machine']));
   eq('makine taslağı varken "dinledim" yok', /ayrı ayrı dinledim/.test(mach), false);
-  eq('makine taslağı varken "hiçbiri"', /hiçbiri dinlenerek incelenmemiştir|henüz dinlenmemiştir/.test(mach), true);
+  eq('makine taslağı varken durum yazılmaz', /hiçbiri dinlenerek incelenmemiştir|henüz dinlenmemiştir/.test(mach), false);
 
   // 5) Bölümlenmemiş kayıt: dinleme iddiası yok.
   const noSeg = T.emptyCaseForTest({ id: 'honest547b' });
@@ -10802,7 +10803,7 @@ console.log('\n[229] Taslak dürüstlüğü — tamamlanmamış inceleme (v2.547
   const conPend = T.conclusionDraftText(build(['approved', 'pending']));
   eq('sonuç bekleyende "2 bölüm değerlendirilmiştir" yok', /2 bölüm değerlendirilmiştir/.test(conPend), false);
   eq('sonuç bekleyende "bulunmaktadır"', /bulunmaktadır/.test(conPend), true);
-  eq('sonuç bekleyende durum yazılır', /inceleme beklemektedir/.test(conPend), true);
+  eq('sonuç bekleyende durum yazılmaz', /inceleme beklemektedir/.test(conPend), false);
 
   // 7) Tamamı dinlenmiş sonuç: "değerlendirilmiştir" dürüst.
   const conAll = T.conclusionDraftText(build(['approved', 'approved']));
@@ -11237,7 +11238,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 console.log('\n[245] Bulgular parçaları (v2.564)');
 {
   const S = __schemaMod;
-  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 10);
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 11);
   const c = T.emptyCaseForTest({ id: 'fnd564' });
   eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
@@ -11726,7 +11727,7 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   tm.segments[1].obs.overlap = true;
   t.materials = [tm];
   const lim = T.limitsMeasuredLines(t).join(' ');
-  eq('aynı konuşmacı çakışması ayrı satır', /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim), true);
+  eq('aynı konuşmacı çakışması raporda işlem dili yok', /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim), false);
   eq('eski birleşik ifade yok', /zaman çakışması veya tekrarı/.test(lim), false);
   eq('üst üste konuşma gözlem işareti ayrı satır', /üst üste konuşma gözlem işareti vardır/.test(lim), true);
   eq('mükerrer yoksa sonuçta mükerrer cümlesi yok', /mükerrer/i.test(T.conclusionDraftText(c)), false);
@@ -11838,7 +11839,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   c.materials = [m];
   const mb = T.methodBriefText(c);
   eq('kısa yöntem bölüm sayısı', /3 bölüm/.test(mb), true);
-  eq('kısa yöntem bekleyeni söyler', /1 bölüm dinlenerek kontrol edilmiştir; 2 bölüm henüz dinlenmemiştir/.test(mb), true);
+  eq('kısa yöntem bekleyeni söylemez', /henüz dinlenmemiştir|inceleme beklemektedir/.test(mb), false);
   eq('kısa yöntem tamamı dinlendi demez', /Bölümlerin tamamı dinlenerek kontrol edilmiştir/.test(mb), false);
   eq('kısa yöntem ayrıntılıdan kısa', mb.length < T.methodDraftText(c).length, true);
   const lb = T.limitationsBriefText(c);
@@ -11850,8 +11851,8 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     T.REPORT_TEXT.noLimitations
   );
   const cb = T.conclusionBriefText(c);
-  eq('kısa sonuç bekleyeni söyler', /2 bölüm henüz dinlenmemiştir/.test(cb), true);
-  eq('kısa sonuç teslim kapısını söyler', /rapor teslim edilmez/.test(cb), true);
+  eq('kısa sonuç bekleyeni söylemez', /2 bölüm henüz dinlenmemiştir/.test(cb), false);
+  eq('kısa sonuç işlem kapısı dili yok', /rapor teslim edilmez/.test(cb), false);
   eq('kısa sonuç değerlendirilmeyeni söyler', /kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir/.test(cb), true);
   eq(
     'kısa taslak alanları aynı',
@@ -12776,42 +12777,47 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bilinmeyen başlık atılır', tNorm.m1.bogus, undefined);
   const oNorm = __schemaMod.normalizeRecordPartOrder({ m1: ['transcript', 'transcript', 'bogus'] });
   eq('sıra benzersiz', oNorm.m1.filter((k) => k === 'transcript').length, 1);
-  eq('sıra eksikler tamamlanır', oNorm.m1.length, 6);
+  eq('sıra eksikler tamamlanır', oNorm.m1.length, 7);
   eq('sıra bilinmeyen atılır', oNorm.m1.includes('bogus'), false);
   const fc = T.freshCase();
   eq('yeni dosyada kişi anahtarı açık', T.reportPartOn(fc, 'findings', 'speakerKey'), true);
   eq('yeni dosyada kayıt özeti açık', T.reportPartOn(fc, 'findings', 'recordStatus', 'm1'), true);
+  // v2.763 — Rapor YALNIZ nihai durumu yazar; işlem bilgisi (son kontrol vb.) yok.
   const rs = T.recordStatusText({
     segments: [
       { text: 'a', review: 'approved', reviewedAt: '2026-01-02T10:00:00Z', reviewedBy: 'Uzman' },
-      { text: 'b', review: 'pending' },
-      { text: 'c', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'Uzman' }
+      { text: 'b', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'Uzman' },
+      { text: 'c', review: 'ambiguous', chosen: 'seçilen okuma' }
     ]
   });
-  eq('kayıt özeti bölüm sayısı', /3 bölüm/.test(rs), true);
-  eq('kayıt özeti onay sayısı', /1 onaylı/.test(rs), true);
-  eq('kayıt özeti bekleyen', /1 kontrol bekliyor/.test(rs), true);
-  eq('kayıt özeti anlaşılmadı ayrı', /1 anlaşılmadı/.test(rs), true);
-  eq('kayıt özeti belirsiz yok', /belirsiz okuma/.test(rs), false);
-  eq('kayıt özeti son kontrol', /Son kontrol:/.test(rs) && /Uzman/.test(rs), true);
-  // v2.759 — Durumlar tek tek; onaylayan kimliği ada çevrilir.
-  const rs2 = T.recordStatusText(
-    { team: [{ id: 'tm1', name: 'Örnek Bilirkişi' }] },
-    {
-      segments: [
-        { text: 'a', review: 'relisten' },
-        { text: 'b', review: 'machine' },
-        { text: 'c', review: 'ambiguous' },
-        { text: 'd', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'tm1' }
-      ]
-    }
-  );
-  eq('kayıt özeti yeniden dinle ayrı', /1 yeniden dinlenecek/.test(rs2), true);
-  eq('kayıt özeti makine ayrı', /1 makine taslağı/.test(rs2), true);
-  eq('kayıt özeti belirsiz ayrı', /1 belirsiz okuma/.test(rs2), true);
-  eq('kayıt özeti anlaşılmadı ayrı 2', /1 anlaşılmadı/.test(rs2), true);
-  eq('kayıt özeti kimlik ada çevrilir', /Örnek Bilirkişi/.test(rs2) && /tm1/.test(rs2), false);
-  eq('boş kayıt özeti', T.recordStatusText({ segments: [] }), 'Henüz bölüm yok.');
+  eq('kayıt özeti bölüm sayısı', /Bu kayıtta 3 bölüm bulunmaktadır/.test(rs), true);
+  eq('kayıt özeti tamamı dinlendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
+  eq('kayıt özeti anlaşılmadı', /1 bölüm anlaşılmadı/.test(rs), true);
+  eq('kayıt özeti belirsiz seçilmiş', /1 bölümde iki farklı okuma mümkündür; seçilen okuma metne yazılmıştır/.test(rs), true);
+  eq('kayıt özeti son kontrol yok', /Son kontrol:/.test(rs), false);
+  eq('kayıt özeti metin değişikliği yok', /Son metin değişikliği:/.test(rs), false);
+  const rs2 = T.recordStatusText({
+    segments: [
+      { text: 'a', review: 'relisten' },
+      { text: 'b', review: 'machine' },
+      { text: 'c', review: 'ambiguous' },
+      { text: 'd', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'tm1' }
+    ]
+  });
+  eq('eksik incelemede kayıt özeti boş', rs2, '');
+  eq('boş kayıt özeti', T.recordStatusText({ segments: [] }), '');
+  eq('seçilmiş belirsiz eksik sayılmaz', T.pendingBreakdown([{ review: 'ambiguous', chosen: 'a' }]).total, 0);
+  eq('seçilmiş belirsiz ayrı sayılır', T.pendingBreakdown([{ review: 'ambiguous', chosen: 'a' }]).ambiguousChosen, 1);
+  // v2.763 — Eksik inceleme hedefi ve rapor kilidi.
+  eq('relisten final değil', T.isFinalSegmentReview({ review: 'relisten' }), false);
+  eq('seçilmiş belirsiz final', T.isFinalSegmentReview({ review: 'ambiguous', chosen: 'a' }), true);
+  eq('seçimsiz belirsiz final değil', T.isFinalSegmentReview({ review: 'ambiguous' }), false);
+  const ut = T.firstUnreviewedTarget({
+    materials: [{ id: 'm1', segments: [{ start: '00:00:00', end: '00:00:05', review: 'pending' }, { review: 'approved' }] }]
+  });
+  eq('eksik hedef kayıt', ut.materialId, 'm1');
+  eq('eksik hedef indeks', ut.index, 0);
+  eq('eksik hedef sayı', ut.count, 1);
   // v2.759 — Kayıt düzeyi görünürlük verisi.
   eq('gizli kayıt yok', T.reportRecordHidden({}, 'm1'), false);
   eq('gizli kayıt var', T.reportRecordHidden({ report: { recordHidden: { m1: true } } }, 'm1'), true);

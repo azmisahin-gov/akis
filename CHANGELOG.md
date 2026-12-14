@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.762.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.763.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,46 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.763 — Rapor dili: yalnız nihai bulgular
+
+### KULLANICI NE GÖRECEK
+- **Rapor metninde uygulama/ayar dili kalmaz.** “Bölüm ayarlarından
+  değiştirilebilir”, “sekme”, “düğme”, “panel” gibi ifadeler rapora girmez.
+- **İnceleme tamamlanmamışsa rapor çıktısı kilitlidir.** Rapor ekranında
+  “N bölümün incelemesi tamamlanmadı (KAYIT-01 00:00:29 – 00:00:34 · Kontrol
+  bekliyor)” uyarısı ve **“İnceleme bölümüne git ›”** düğmesi çıkar.
+- Rapor gövdesinde **“yeniden dinlenmesi gerekmektedir”, “inceleme
+  beklemektedir”, “otomatik çözümleme taslağı”** gibi ara durum cümleleri
+  **yazılmaz**.
+- **Kayıt inceleme özeti** yalnız nihai durumu yazar: bölüm sayısı, tamamının
+  dinlenmiş olması, anlaşılmadı sayısı ve seçilmiş belirsiz okuma. “Son
+  kontrol/metin değişikliği” gibi iç işlem bilgisi raporda yer almaz.
+- **Dosya geneli kişi anahtarı (tüm kayıtlar)** etiketi netleşti; S1/S2’nin
+  kayıt içi, A/B/C’nin dosya geneli olduğu yazılır.
+- **Belirsiz okuma notları** ayrı bir kayıt parçası oldu; bölüm ayarlarından
+  açılıp kapatılır. **Uyarılar** parçası **Teknik uyarılar** olarak
+  adlandırıldı; çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığını
+  gösterir.
+- Sınırlılıklarda işlem/aksiyon cümleleri (“yeniden kontrol edilmelidir”,
+  “bölünmesi önerilir”) kaldırıldı; yalnız nihai sınırlılıklar yazılır.
+
+### TEKNİK
+- `isFinalSegmentReview()`: onaylı + anlaşılmadı + seçilmiş belirsiz nihai
+  sayılır; bekleyen/yeniden dinlenecek/makine taslağı/seçimsiz belirsiz
+  raporu kilitler.
+- `firstUnreviewedTarget()` ilk eksik bölümü ve sayıyı verir; rapor uyarısı
+  `data-jump-unreviewed` düğmesiyle o bölüme gider.
+- `pendingBreakdown()` `ambiguousChosen` alanı eklendi; seçilmiş belirsiz
+  eksik sayılmaz. `reviewStatusSentences()` ve `recordStatusText()` yalnız
+  nihai metin üretir; eksik incelemede boş döner.
+- `limitsMeasuredLines()` işlem/aksiyon satırlarını üretmez; kapsam ve ses
+  tutarlılığı cümleleri nihai tespit diline çevrildi.
+- Bulgular kayıt parçalarına `ambiguousNotes` eklendi; üç üreticide koşullu
+  basılır. Etiketler: “Dosya geneli kişi anahtarı”, “Kayıt inceleme özeti”,
+  “Teknik uyarılar”.
+- Testler: birim 4798, şema 612, akış 395/395; rapor tutarlılığında uygulama
+  dili ve ara durum cümlesi yasağı.
 
 ## v2.762 — Bulgular: ayar yeri ve sütun düzeni netleşti
 

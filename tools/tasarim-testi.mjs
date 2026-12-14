@@ -3541,6 +3541,7 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   // v2.762 — Sütun sırası/başlığı paneli ve Bulgular kısayolu görünür.
   check('sütun sırası sıfırlama var', /data-rcol-order-reset/.test(js) && /data-rcol-all-reset/.test(js));
   check('Bulgular ayarı kısayolu var', /data-open-findings-settings/.test(js) && /data-open-findings-settings/.test(read('index.html')));
+  check('eksik inceleme uyarısı gidilebilir', /firstUnreviewedTarget/.test(js) && /data-jump-unreviewed/.test(js));
   check('rapor ayarları sekmesi Sütunlar', /data-rside-tab="fields"[^>]*>Sütunlar</.test(read('index.html')));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
