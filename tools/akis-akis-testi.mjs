@@ -1246,6 +1246,38 @@ async function run() {
     await sleep(350);
     check('odak kapanır: liste görünür', await ev("document.querySelector('#reviewRecordsPanel')?.getBoundingClientRect().height > 0"));
 
+    // ---- v2.741 — Yerel metin yardımcısı: ayar + bağlantı testi ----------
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await click('#settingsBtn');
+    await sleep(300);
+    await click('#settingsTabs [data-settings-tab="assistant"]');
+    await sleep(200);
+    check('yardımcı sekmesi açılır', await ev("document.querySelector('#settingsTabs [data-settings-tab=\"assistant\"]')?.getAttribute('aria-selected') === 'true'"));
+    check('yardımcı varsayılan kapalı', await ev("document.querySelector('#laProvider')?.value === 'off'"));
+    check('kapalı sağlayıcıda test pasif', await ev("document.querySelector('#laTestBtn')?.disabled === true"));
+    await ev("window.__laCalls=[]; window.__laOrigFetch=window.fetch; window.fetch=async (url,opts)=>{window.__laCalls.push({url,opts}); return {ok:true,json:async()=>({models:[{name:'llama3.2:3b'},{name:'qwen2.5:1.5b'}]})};};");
+    await fill('#laProvider', 'ollama');
+    check('Ollama adresi dolar', await ev("document.querySelector('#laBaseUrl')?.value === 'http://localhost:11434'"));
+    await fill('#laModel', 'llama3.2:3b');
+    await fill('#laApiKey', 'gizli-anahtar');
+    await click('#laTestBtn');
+    await waitFor("/Bağlantı kuruldu/.test(document.querySelector('#laStatus')?.textContent||'')", 5000, 'yardımcı bağlantı testi');
+    check('bağlantı model listesi gösterir', /llama3.2:3b/.test(await txt('#laStatus')));
+    check('bağlantı yalnız GET yapar', await ev("window.__laCalls.length === 1 && window.__laCalls[0].opts.method === 'GET'"));
+    check('bağlantı metin göndermez', await ev("window.__laCalls[0].opts.body === undefined"));
+    check('API anahtarı kaydedilmez', await ev("!String(localStorage.getItem('akis.localAssistant')||'').includes('gizli-anahtar')"));
+    await fill('#laBaseUrl', 'https://example.com');
+    await click('#laTestBtn');
+    await sleep(300);
+    check('genel adres reddedilir', /Genel internet adresi/.test(await txt('#laStatus')));
+    check('genel adres istek yapmaz', await ev("window.__laCalls.length === 1"));
+    await ev("window.fetch=window.__laOrigFetch; delete window.__laOrigFetch;");
+    await click('#laResetBtn');
+    await sleep(200);
+    check('yardımcı varsayılana döner', await ev("document.querySelector('#laProvider')?.value === 'off'"));
+    await click('#closeSettings');
+    await sleep(200);
+
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
     check('kalıcı depolama API var', await ev("!!(navigator.storage && navigator.storage.persist)"));

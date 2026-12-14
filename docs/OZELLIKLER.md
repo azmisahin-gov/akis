@@ -1,10 +1,21 @@
-# Özellikler (v2.740 — mevcut durum)
+# Özellikler (v2.741 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel metin yardımcısı bağlantısı (v2.741)
+
+- **Ayarlar → Yardımcı** sekmesi: Ollama veya OpenAI uyumlu yerel sunucu
+  (llama.cpp, LM Studio, vLLM) adresi, model, isteğe bağlı API anahtarı.
+- Varsayılan **kapalı**; bağlantı testi yalnız model listesini okur
+  (`GET /api/tags` veya `GET /v1/models`). Bu sürümde **metin gönderilmez**.
+- Genel internet adresleri varsayılan reddedilir; localhost/özel ağ kullanılır.
+- API anahtarı kaydedilmez; oturum belleğinde tutulur.
+- CORS / Private Network Access / zaman aşımı hataları görünür.
+- “Varsayılana dön” ayarı ve anahtarı temizler.
 
 ## Deşifre yazım işaretleri (v2.740)
 

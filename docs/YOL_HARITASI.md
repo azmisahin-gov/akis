@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.740.**
+yazılır. **Güncel sürüm: v2.741.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.741 Yerel metin yardımcısı: ayar ve bağlantı testi** (2026-12-14):
+> Ayarlar → Yardımcı: Ollama/OpenAI uyumlu yerel sunucu adresi, model, isteğe bağlı anahtar. Varsayılan kapalı; bağlantı testi yalnız model listesini okur (GET), metin göndermez. Genel internet reddedilir; anahtar kaydedilmez. CORS/PNA hatası görünür. Rapor/ölçüm/onay değişmez. Birim 4648, şema 612, akış 321/321, UI 0, CSS 0.
 
 > **v2.740 Deşifre yazım işaretleri: yarım kelime, durak, tekrar** (2026-12-14):
 > `çu-`, `çuuğ-`, `…`, tekrar ve kendini düzeltme için tek yazım standardı. Etiket menüsünde “Yarım kelime (-)” ve “Duraksama (…)” imlece doğrudan yazar; otomatik tamamlama yok. Rapor gösterim anahtarına “Yazım işaretleri” tablosu eklendi; HTML/DOCX/UDF aynı. Tanımsız `[etiket]` uyarısı; `[...]`/`[bkz. 3]` dokunulmaz. Eski metinler toplu değişmez. Birim 4612, şema 612, akış 310/310, UI 0, CSS 0.

@@ -1,10 +1,11 @@
-# Kalan İşler — v2.740 sonrası
+# Kalan İşler — v2.741 sonrası
 
-> **Durum:** Sürüm **v2.740** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.741** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.741:** Yerel metin yardımcısı ayarı (Ayarlar → Yardımcı) + bağlantı testi; yalnız model listesi, metin göndermez; genel adres reddi; anahtar kaydedilmez.
 - **v2.740:** Deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme); etiket menüsünde yazım işaretleri; rapor anahtarı beş tablo; tanımsız etiket uyarısı.
 - **v2.739:** Kelime menüsü: sağ tık/uzun bas (dinlet, A–B, zamanı kopyala, etiket, not) + düzenleme odağı korunur; Shift+F10; `review-layer.css` sürüm zincirine alındı.
 - **v2.704:** Yardım + erişilebilirlik: Inspector/Esc/modlar/katmanlar, aria-keyshortcuts, spek role=img, `docs/ERISILEBILIRLIK.md`.
@@ -45,10 +46,8 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 
 1. ~~**S1 — Kelime eylemleri + düzenleme odağı**~~ — **v2.739'da yapıldı.**
 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'da yapıldı.**
-3. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N,
-   30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
-4. **S3 — Yerel yardımcı ayar + bağlantı testi** — Ollama/OpenAI uyumlu;
-   henüz metin göndermez.
+3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
+4. ~~**S3 — Yerel yardımcı ayar + bağlantı testi**~~ — **v2.741'de yapıldı.**
 5. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük** — otomatik
    uygulama yok.
 6. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
@@ -68,7 +67,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
 | **P1** | **Deşifre gösterim standardı** | **v2.740 yapıldı** | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo, üç çıktıda aynı. |
-| **P2** | **LLM yerel yazı yardımcısı** | Plan hazır | Yerel/çevrimdışı, yalnız taslak; ham ses/metin dışarı çıkmaz. **Uygulama sırası: S3 → S4.** Ayrıntı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`. |
+| **P2** | **LLM yerel yazı yardımcısı** | **S3 v2.741 yapıldı** | Ayar + bağlantı testi var; metin göndermez. Sıradaki **S4** öneri + diff + kabul/ret. Ayrıntı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`. |
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
 
@@ -88,6 +87,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 
 ## 2. Doğrulama bekleyenler
 
+- **Yerel yardımcı gerçek sunucu:** Ollama/LM Studio ile gerçek CORS / Private Network Access / mixed content ölçümü. v2.741’de ayar ve bağlantı akışı sahte yanıtla doğrulandı; gerçek sunucu kullanıcı ortamında denenecek.
 - **Gerçek delil paketiyle uçtan uca test:** 18 video + 8 resimli pakette
   resimlerin **Deliller → Delil görselleri** panelinde görünmesi, kayda
   bağlanması ve rapora girmesi.

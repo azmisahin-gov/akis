@@ -291,7 +291,8 @@ check('not defteri Dosya’da', /id="notebookBtn"/.test(caseHtml) && !/id="noteb
 check('işlem geçmişi üst şeritte değil', !/id="undoBtn"/.test(topbarHtml) && /id="undoBtn"/.test(statusbarHtml));
 check('örnek dosyalar Yardım’da', !/id="loadSamplesBtn"/.test(overviewHtml) && /id="loadSamplesBtn"/.test(helpContent));
 check('durum çubuğu model göstergesi taşımaz', !/id="sbModel"/.test(html));
-check('Ayarlar üç sekme', (html.match(/data-settings-tab="/g) || []).length === 3);
+check('Ayarlar dört sekme', (html.match(/data-settings-tab="/g) || []).length === 4);
+check('Ayarlar yardımcı bölümü', /data-settings-section="assistant"/.test(html) && /id="laProvider"/.test(html));
 
 // 4m) v2.518/v2.519 — Ayarlar bölümleri kesin ayrılır; Dosya sayfası sekmeli.
 check('Ayarlar sekmeleri display sızmasını kapatır', /function applySettingsTab[\s\S]{0,500}setHidden\(/.test(app));

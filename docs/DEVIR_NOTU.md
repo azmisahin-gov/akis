@@ -1,20 +1,17 @@
-# Devir Notu — İnceleme / Deşifre (v2.740 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.741 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **SON DURUM (v2.740):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**. Canlı `version.json` = 2.740.
+> **SON DURUM (v2.741):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**, **v2.741 Ayarlar → Yardımcı yerel sunucu bağlantı testi (metin göndermez)**. Canlı `version.json` = 2.741.
 >
 > **Sıradaki plan (kullanıcı onayına tabi):**
 > Ayrıntılı sıra, kapsam ve kabul kapıları:
 > [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
-> 1. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N,
->    30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
-> 2. **S3 — Yerel metin yardımcısı ayar + bağlantı testi** —
->    Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez.
->    `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
-> 3. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**;
->    4. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
+> 1. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**;
+>    2. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
 >    kanıtıyla.
+>    **V1 saha doğrulama penceresi kullanıcı kararıyla atlandı; daha sonra
+>    bakılacak.**
 >
 > Ayrıntılı kalan işler: `docs/KALAN_ISLER.md`. Sürüm geçmişi: `CHANGELOG.md`.
 

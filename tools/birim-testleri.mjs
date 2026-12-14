@@ -55,7 +55,7 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = spec.includes('storage/index.js')
@@ -253,6 +253,7 @@ import * as __storageMod from '../assets/storage/index.js';
 import * as __platformMod from '../assets/platform/index.js';
 import * as __iconsMod from '../assets/icons.js';
 import * as __udfEditorMod from '../assets/udf-editor.js';
+import * as __localAssistantMod from '../assets/local-assistant.js';
 const revoked = [];
 const sandbox = {
   __schema: __schemaMod,
@@ -264,6 +265,7 @@ const sandbox = {
   __platform: __platformMod,
   __icons: __iconsMod,
   __udfEditor: __udfEditorMod,
+  __localAssistant: __localAssistantMod,
   console, document: documentStub, localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },
@@ -12540,6 +12542,60 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('raporda yazım tablosu', !!nt, true);
   eq('yazım satırları = NOTATION_DEFS', nt ? nt.rows.length : -1, defs.length);
   eq('çu- satırı', nt ? nt.rows.some((r) => r[0] === 'çu-') : false, true);
+}
+
+
+// [289] v2.741 — YEREL METİN YARDIMCISI: ADRES, İSTEK, YANIT (S3).
+{
+  console.log('\n[289] Yerel metin yardımcısı bağlantısı (v2.741)');
+  const LA = __localAssistantMod;
+  eq('varsayılan kapalı', LA.normalizeLocalAssistantConfig({}).provider, 'off');
+  eq('Ollama varsayılan adresi', LA.LA_PROVIDER_DEFS.ollama.baseUrl, 'http://localhost:11434');
+  eq('OpenAI varsayılan adresi', LA.LA_PROVIDER_DEFS.openai.baseUrl, 'http://localhost:8080');
+  eq('localhost özel', LA.isPrivateHost('localhost'), true);
+  eq('127.0.0.1 özel', LA.isPrivateHost('127.0.0.1'), true);
+  eq('::1 özel', LA.isPrivateHost('[::1]'), true);
+  eq('10/8 özel', LA.isPrivateHost('10.1.2.3'), true);
+  eq('172.16 özel', LA.isPrivateHost('172.16.0.1'), true);
+  eq('172.32 değil', LA.isPrivateHost('172.32.0.1'), false);
+  eq('192.168 özel', LA.isPrivateHost('192.168.1.5'), true);
+  eq('example.com değil', LA.isPrivateHost('example.com'), false);
+  eq('genel adres reddi', LA.validateLocalEndpoint('https://example.com', { localOnly: true }).ok, false);
+  eq('localhost kabul', LA.validateLocalEndpoint('http://localhost:11434', { localOnly: true }).ok, true);
+  eq('özel ağ kabul', LA.validateLocalEndpoint('http://192.168.1.5:11434', { localOnly: true }).ok, true);
+  eq('genel istisna', LA.validateLocalEndpoint('https://example.com', { localOnly: false }).ok, true);
+  eq('javascript reddi', LA.validateLocalEndpoint('javascript:alert(1)', { localOnly: false }).ok, false);
+  eq('kullanıcı adı reddi', LA.validateLocalEndpoint('http://user:pass@localhost:11434', { localOnly: true }).ok, false);
+  const oReq = LA.buildModelsRequest({ provider: 'ollama', baseUrl: 'http://localhost:11434' }, '');
+  eq('Ollama isteği GET', oReq.ok && oReq.request.method, 'GET');
+  eq('Ollama tags yolu', oReq.ok && oReq.request.url, 'http://localhost:11434/api/tags');
+  const aReq = LA.buildModelsRequest({ provider: 'openai', baseUrl: 'http://localhost:8080/' }, 'abc');
+  eq('OpenAI models yolu', aReq.ok && aReq.request.url, 'http://localhost:8080/v1/models');
+  eq('anahtar başlıkta', aReq.ok && aReq.request.headers.Authorization, 'Bearer abc');
+  eq('kapalı sağlayıcı istek yok', LA.buildModelsRequest({ provider: 'off' }, '').ok, false);
+  eq('Ollama yanıtı', LA.parseModelsResponse('ollama', { models: [{ name: 'llama3.2:3b' }] }).models, ['llama3.2:3b']);
+  eq('OpenAI yanıtı', LA.parseModelsResponse('openai', { data: [{ id: 'gpt-x' }] }).models, ['gpt-x']);
+  eq('boş yanıt model listesi', LA.parseModelsResponse('ollama', {}).models.length, 0);
+  const chat = LA.buildChatRequest({ provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' }, '', [{ role: 'user', content: 'merhaba' }]);
+  eq('sohbet isteği metni taşır', chat.ok && chat.request.body.messages[0].content, 'merhaba');
+  eq('Ollama sohbet yanıtı', LA.parseChatResponse('ollama', { message: { content: 'yanıt' } }).text, 'yanıt');
+  eq('OpenAI sohbet yanıtı', LA.parseChatResponse('openai', { choices: [{ message: { content: 'yanıt' } }] }).text, 'yanıt');
+  eq('CORS hatası açıklanır', /CORS|ulaşılamadı/i.test(LA.assistantErrorText(new TypeError('Failed to fetch'), { provider: 'ollama' })), true);
+  eq('zaman aşımı açıklanır', /Zaman aşımı/i.test(LA.assistantErrorText({ name: 'AbortError' }, { provider: 'ollama' })), true);
+  eq('401 anahtar ister', /anahtar|yetki/i.test(LA.assistantErrorText({ status: 401 }, { provider: 'openai' })), true);
+  const calls = [];
+  const fake = async (url, opts) => {
+    calls.push({ url, opts });
+    return { ok: true, json: async () => ({ models: [{ name: 'm1' }] }) };
+  };
+  const conn = await LA.testLocalAssistantConnection({ provider: 'ollama', baseUrl: 'http://localhost:11434' }, '', { fetchImpl: fake });
+  eq('bağlantı testi GET yapar', calls[0] && calls[0].opts.method, 'GET');
+  eq('bağlantı testi metin göndermez', calls[0] && calls[0].opts.body, undefined);
+  eq('bağlantı model listesi', conn.models, ['m1']);
+  const pubCalls = [];
+  const pub = await LA.testLocalAssistantConnection({ provider: 'ollama', baseUrl: 'https://example.com' }, '', { fetchImpl: async (...a) => { pubCalls.push(a); return { ok: true, json: async () => ({}) }; } });
+  eq('genel adres istek yapmaz', pubCalls.length, 0);
+  eq('genel adres hata verir', pub.ok, false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

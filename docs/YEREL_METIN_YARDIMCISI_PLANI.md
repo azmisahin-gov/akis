@@ -1,7 +1,8 @@
 # Yerel Metin Yardımcısı — Plan
 
-> **Durum:** Plan aşaması. Bu belge bir uygulama sözü değildir; ölçüm, güvenlik
-> ve kullanıcı onayı olmadan kodlanmaz. Amaç, deşifre ve rapor metinlerinde
+> **Durum:** **3A (ayar + bağlantı testi) v2.741’de uygulandı ve yayınlandı.**
+> Bu sürümde metin gönderilmez; yalnız model listesi isteği yapılır. 3B ve
+> sonrası kullanıcı onayına tabidir. Amaç, deşifre ve rapor metinlerinde
 > **yerel** bir dil modelinden yalnızca **öneri** almak; veriyi dışarı
 > göndermemek ve hiçbir öneriyi otomatik uygulamamak.
 
@@ -103,7 +104,7 @@ toplu değiştirme veya "AI onayladı" yok.
 
 | Aşama | İçerik | Çıktı |
 |---|---|---|
-| **3A** | Ayar ekranı + sağlayıcı adaptörleri (Ollama, OpenAI uyumlu) + bağlantı testi | Model çağrısı yok; yalnız bağlantı |
+| **3A** | Ayar ekranı + sağlayıcı adaptörleri (Ollama, OpenAI uyumlu) + bağlantı testi | **v2.741 yapıldı**; yalnız bağlantı, metin yok |
 | **3B** | Seçili metin için öneri + diff + kabul/ret + günlük | İlk gerçek kullanım |
 | **3C** | Terim tutarlılığı ve rapor taslağı önerileri | Rapor alanlarında |
 | **3D** | Tarayıcı içi küçük model pilotu (WebGPU/WASM) | Deneysel, opt-in; **yalnız yeni model/donanım kanıtıyla** |
@@ -120,6 +121,9 @@ toplu değiştirme veya "AI onayladı" yok.
 - **UI:** dar ekran, klavye, odak tuzağı; kırpma yok; `ui-denetim --kati` 0.
 - **Gerçek cihaz:** en az iki donanımda gecikme/bellek ölçümü; başarısızsa
   özellik "bu cihazda kullanılamıyor" der.
+- **Gerçek yerel sunucu:** Ollama/LM Studio ile CORS / Private Network Access /
+  mixed content ölçümü. v2.741’de UI akışı sahte yanıtla doğrulandı; gerçek
+  sunucu kullanıcı ortamında denenecek.
 
 ## 8. Açık sorular
 

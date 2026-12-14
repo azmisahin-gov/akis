@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.740 sonrası
+# Uygulama Sırası Planı — v2.741 sonrası
 
-> **Durum:** S1 (v2.739) ve S2 (v2.740) uygulandı ve yayınlandı; sıra V1. Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739), S2 (v2.740) ve S3 (v2.741) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; sıra S4. Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -55,8 +55,8 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 |---|---|---|---|---|---|
 | **S1** | Kelime eylemleri + düzenleme odağı | Kod, UI | **v2.739 yapıldı** | — | Rapor/şema değiştirmez; S2 ve S4'ün kelime/menü altyapısını kurar |
 | **S2** | Deşifre gösterim standardı | Kod, rapor | **v2.740 yapıldı** | S1 (hızlı ekleme düğmeleri) | Rapor anahtarını değiştirdi; UYAP doğrulamasından ve LLM önerisinden önce oturdu |
-| **V1** | Saha doğrulama penceresi | Doğrulama | Sürüm yok | S1 + S2 | Gerçek cihaz/UYAP, yeni menü ve yeni anahtar tablosuyla doğrulanmalı |
-| **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | Sıradaki | V1 raporu veya açık feragat | Metin göndermez; güvenlik/CORS kararları önce |
+| **V1** | Saha doğrulama penceresi | Doğrulama | **atlandı** | S1 + S2 | Kullanıcı kararıyla daha sonraya bırakıldı |
+| **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | **v2.741 yapıldı** | V1 atlandı | Metin göndermez; güvenlik/CORS kararları uygulandı |
 | **S4** | Seçili metin önerisi + diff + kabul/ret + günlük | Kod | Sıradaki | S2 + S3 | Standarda uygun öneri; otomatik uygulama yok |
 | **S5** | Tarayıcı içi küçük model pilotu | Koşullu | Planlanmadı | Yeni model/donanım kanıtı | Önceki 0,5–1,5B ölçümü olumsuz; aynı deneme tekrarlanmaz |
 | **K1** | Karar bekleyen ürün işleri | Karar | — | Kullanıcı | S1–S4'ü bloke etmez; karar verilince ayrı sürüm olur |
@@ -262,6 +262,9 @@ donanımda ve gerçek UYAP ortamında görünen davranışını ölçmek.
 
 ## 7. S3 — Yerel yardımcı ayar + bağlantı testi
 
+> **Durum (2026-12-14): v2.741’de uygulandı ve yayınlandı.** Yalnız model
+> listesi bağlantı testi vardır; metin gönderilmez. Sıradaki iş S4’tür.
+
 Ayrıntı: [`YEREL_METIN_YARDIMCISI_PLANI.md`](YEREL_METIN_YARDIMCISI_PLANI.md).
 
 ### Amaç
@@ -428,15 +431,17 @@ git log --oneline -3; git status --short
 - Gerçek cihaz/UYAP/ASR doğrulaması yapılmadıysa “doğrulandı” denmez;
   `KALAN_ISLER.md` içinde bekleyen madde olarak kalır.
 
-## 12. V1 saha doğrulama penceresinde yapılacaklar
+## 12. S4 oturumunda yapılacaklar
 
 1. `AGENTS.md`, `docs/DEVIR_NOTU.md`, bu belge ve `docs/KALAN_ISLER.md` okunur.
 2. `bash tools/test.sh` ve akış testi çalıştırılır; sonuç kaydedilir.
-3. V1-1/V1-2/V1-3 için gerçek cihaz ve gerçek UYAP Editör erişimi hazırlanır.
-4. V1-4 (30 dk ASR) ve V1-5 (gerçek delil paketi) paralel başlatılabilir.
-5. Bulgular tarih, cihaz/sürüm ve kanıtla `KALAN_ISLER.md` içine işlenir.
-6. Kod düzeltmesi gereken her bulgu ayrı sürüm olur; V1 sürüm numarası tüketmez.
-7. V1 raporu kapanınca S3 yerel yardımcı ayarına geçilir.
+3. S4 için dört karar sorulur (S4-D1…D4); kullanıcı “sen karar ver” derse
+   öneriler uygulanır.
+4. **Önce kıran testler** yazılır: seçim, önizleme, diff, kabul/ret, günlük.
+5. S4 uygulanır; S5 aynı sürüme karıştırılmaz.
+6. Kapılar yeşilse sürüm zinciri güncellenir, commit/push ve canlı doğrulama
+   yapılır.
+7. S4 kapanınca S5 koşulları (yeni model/donanım kanıtı) değerlendirilir.
 
 ## 13. Yapılmayacaklar (kısa liste)
 

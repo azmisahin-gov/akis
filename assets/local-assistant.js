@@ -1,0 +1,273 @@
+// Yerel metin yardımcısı — saf istemci yardımcıları (v2.741).
+//
+// KURAL: Bu modül DOM'a dokunmaz. Ağ yalnız `testLocalAssistantConnection`
+// içinde ve enjekte edilebilir `fetchImpl` ile kullanılır. Bu sürümde METİN
+// GÖNDERİLMEZ; yalnız model listesi isteği (GET) yapılır. Sohbet isteği/
+// yanıtı S4 için hazırdır ama bu sürümde çağrılmaz.
+
+export const LA_PROVIDER_DEFS = Object.freeze({
+  off: Object.freeze({ id: 'off', label: 'Kapalı', kind: 'off', baseUrl: '', modelsPath: '' }),
+  ollama: Object.freeze({
+    id: 'ollama',
+    label: 'Ollama',
+    kind: 'ollama',
+    baseUrl: 'http://localhost:11434',
+    modelsPath: '/api/tags'
+  }),
+  openai: Object.freeze({
+    id: 'openai',
+    label: 'OpenAI uyumlu',
+    kind: 'openai',
+    baseUrl: 'http://localhost:8080',
+    modelsPath: '/v1/models'
+  })
+});
+
+export const LA_PROVIDER_IDS = Object.freeze(Object.keys(LA_PROVIDER_DEFS));
+
+export const DEFAULT_LOCAL_ASSISTANT = Object.freeze({
+  provider: 'off',
+  baseUrl: '',
+  model: '',
+  timeoutSec: 5,
+  maxTokens: 256,
+  temperature: 0.2,
+  localOnly: true,
+  confirmEach: true
+});
+
+function clampNumber(value, min, max, fallback) {
+  const n = Number(value);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, n));
+}
+
+// Kullanıcı ayarını güvenli/tek biçime getirir. API anahtarı BURADA YOKTUR;
+// anahtar yalnız oturum belleğinde tutulur.
+export function normalizeLocalAssistantConfig(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const provider = LA_PROVIDER_IDS.includes(String(src.provider)) ? String(src.provider) : 'off';
+  const def = LA_PROVIDER_DEFS[provider];
+  const baseUrl = provider === 'off' ? '' : String(src.baseUrl || def.baseUrl || '').trim();
+  const temperature = Math.round(clampNumber(src.temperature, 0, 2, DEFAULT_LOCAL_ASSISTANT.temperature) * 10) / 10;
+  return {
+    provider,
+    baseUrl,
+    model: String(src.model || '').trim(),
+    timeoutSec: Math.round(clampNumber(src.timeoutSec, 1, 60, DEFAULT_LOCAL_ASSISTANT.timeoutSec)),
+    maxTokens: Math.round(clampNumber(src.maxTokens, 32, 4096, DEFAULT_LOCAL_ASSISTANT.maxTokens)),
+    temperature,
+    localOnly: src.localOnly !== false,
+    confirmEach: src.confirmEach !== false
+  };
+}
+
+// localhost / loopback / özel ağ / link-local. Genel internet adresi DEĞİLDİR.
+export function isPrivateHost(host) {
+  const h = String(host == null ? '' : host)
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, '')
+    .replace(/\.$/, '');
+  if (!h) return false;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return true;
+  if (h === 'host.docker.internal') return true;
+  if (h === '::1' || h === '0:0:0:0:0:0:0:1') return true;
+  if (/^f[cd][0-9a-f]{0,2}:/.test(h)) return true; // IPv6 ULA fc00::/7
+  if (/^fe[89ab][0-9a-f]?:/.test(h)) return true; // IPv6 link-local
+  const m = h.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (!m) return false;
+  const a = Number(m[1]);
+  const b = Number(m[2]);
+  if ([a, b, Number(m[3]), Number(m[4])].some((x) => x > 255)) return false;
+  if (a === 10 || a === 127) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 169 && b === 254) return true;
+  return false;
+}
+
+export function validateLocalEndpoint(rawUrl, { localOnly = true } = {}) {
+  const text = String(rawUrl == null ? '' : rawUrl).trim();
+  if (!text) return { ok: false, reason: 'Sunucu adresi boş. Örnek: http://localhost:11434' };
+  let url;
+  try {
+    url = new URL(text);
+  } catch (e) {
+    return { ok: false, reason: 'Adres geçerli bir URL değil. Örnek: http://localhost:11434' };
+  }
+  if (!/^https?:$/.test(url.protocol)) {
+    return { ok: false, reason: 'Yalnız http:// veya https:// adresleri kullanılabilir.' };
+  }
+  if (url.username || url.password) {
+    return { ok: false, reason: 'Adres içine kullanıcı adı/parola yazılmaz; API anahtarı ayrı alandır.' };
+  }
+  if (url.search || url.hash) {
+    return { ok: false, reason: 'Adres yalnız sunucu kökü olmalı; yol, sorgu veya çapa eklemeyin.' };
+  }
+  if (localOnly && !isPrivateHost(url.hostname)) {
+    return {
+      ok: false,
+      reason: 'Genel internet adresi reddedildi. Yalnız localhost veya özel ağ adresi kullanılabilir; istisna için “Yalnız yerel/özel ağ” kutusunu kapatın.'
+    };
+  }
+  return { ok: true, url: url.toString().replace(/\/+$/, '') };
+}
+
+export function joinBaseUrl(baseUrl, path) {
+  const b = String(baseUrl == null ? '' : baseUrl).trim().replace(/\/+$/, '');
+  let p = String(path == null ? '' : path);
+  if (!b) return '';
+  if (/\/v1$/i.test(b) && /^\/v1\//i.test(p)) p = p.slice(3);
+  return `${b}/${p.replace(/^\/+/, '')}`;
+}
+
+function authHeaders(apiKey) {
+  const headers = { Accept: 'application/json' };
+  const key = String(apiKey == null ? '' : apiKey).trim();
+  if (key) headers.Authorization = `Bearer ${key}`;
+  return headers;
+}
+
+export function buildModelsRequest(config, apiKey = '') {
+  const c = normalizeLocalAssistantConfig(config);
+  if (c.provider === 'off') return { ok: false, error: 'Yerel yardımcı kapalı. Önce bir sağlayıcı seçin.' };
+  const v = validateLocalEndpoint(c.baseUrl, { localOnly: c.localOnly });
+  if (!v.ok) return { ok: false, error: v.reason };
+  const def = LA_PROVIDER_DEFS[c.provider];
+  return {
+    ok: true,
+    request: {
+      url: joinBaseUrl(v.url, def.modelsPath),
+      method: 'GET',
+      headers: authHeaders(apiKey)
+    }
+  };
+}
+
+export function parseModelsResponse(provider, data) {
+  const d = data && typeof data === 'object' ? data : {};
+  if (provider === 'ollama') {
+    const models = Array.isArray(d.models) ? d.models.map((m) => m && (m.name || m.model)).filter(Boolean) : [];
+    return { ok: true, models };
+  }
+  if (provider === 'openai') {
+    const models = Array.isArray(d.data) ? d.data.map((m) => m && m.id).filter(Boolean) : [];
+    return { ok: true, models };
+  }
+  return { ok: false, error: 'Bilinmeyen sağlayıcı.', models: [] };
+}
+
+export function buildChatRequest(config, apiKey, messages) {
+  const c = normalizeLocalAssistantConfig(config);
+  if (c.provider === 'off') return { ok: false, error: 'Yerel yardımcı kapalı. Önce bir sağlayıcı seçin.' };
+  if (!c.model) return { ok: false, error: 'Model adı boş. Ayarlardan model adını girin.' };
+  if (!Array.isArray(messages) || !messages.length) return { ok: false, error: 'Gönderilecek metin boş.' };
+  const v = validateLocalEndpoint(c.baseUrl, { localOnly: c.localOnly });
+  if (!v.ok) return { ok: false, error: v.reason };
+  const headers = { ...authHeaders(apiKey), 'Content-Type': 'application/json' };
+  if (c.provider === 'ollama') {
+    return {
+      ok: true,
+      request: {
+        url: joinBaseUrl(v.url, '/api/chat'),
+        method: 'POST',
+        headers,
+        body: {
+          model: c.model,
+          messages,
+          stream: false,
+          options: { temperature: c.temperature, num_predict: c.maxTokens }
+        }
+      }
+    };
+  }
+  return {
+    ok: true,
+    request: {
+      url: joinBaseUrl(v.url, '/v1/chat/completions'),
+      method: 'POST',
+      headers,
+      body: {
+        model: c.model,
+        messages,
+        temperature: c.temperature,
+        max_tokens: c.maxTokens,
+        stream: false
+      }
+    }
+  };
+}
+
+export function parseChatResponse(provider, data) {
+  const d = data && typeof data === 'object' ? data : {};
+  if (provider === 'ollama') {
+    const text = d.message && d.message.content;
+    return typeof text === 'string' ? { ok: true, text } : { ok: false, error: 'Yanıtta metin yok.', text: '' };
+  }
+  if (provider === 'openai') {
+    const text = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+    return typeof text === 'string' ? { ok: true, text } : { ok: false, error: 'Yanıtta metin yok.', text: '' };
+  }
+  return { ok: false, error: 'Bilinmeyen sağlayıcı.', text: '' };
+}
+
+export function assistantErrorText(err, { provider = '' } = {}) {
+  const status = Number(err && err.status);
+  if (err && err.name === 'AbortError') {
+    return 'Zaman aşımı: yerel sunucu yanıt vermedi. Sunucunun açık olduğunu ve adresi doğru girdiğinizi kontrol edin.';
+  }
+  if (status === 401 || status === 403) {
+    return `Sunucu yetki istedi (HTTP ${status}). API anahtarını veya sunucunun yetki ayarını kontrol edin.`;
+  }
+  if (status === 404) {
+    return 'Adres bulunamadı (HTTP 404). Sunucu adresini ve sağlayıcı türünü kontrol edin.';
+  }
+  if (status) {
+    return `Sunucu HTTP ${status} döndürdü. Yerel sunucunun çalıştığını ve model listesi iznini kontrol edin.`;
+  }
+  const msg = String((err && err.message) || err || '');
+  if (/fetch|network|cors|failed|yüklenemedi/i.test(msg)) {
+    const ollama =
+      provider === 'ollama'
+        ? ' Ollama için OLLAMA_ORIGINS ayarını bu sayfanın adresine açın.'
+        : '';
+    return `Sunucuya ulaşılamadı. Yerel sunucu açık mı? CORS / Private Network Access izni var mı?${ollama}`;
+  }
+  return `Bağlantı kurulamadı: ${msg || 'bilinmeyen hata'}`;
+}
+
+// Yalnız GET /api/tags veya GET /v1/models. Metin göndermez.
+export async function testLocalAssistantConnection(config, apiKey = '', { fetchImpl = globalThis.fetch, timeoutMs } = {}) {
+  const c = normalizeLocalAssistantConfig(config);
+  const built = buildModelsRequest(c, apiKey);
+  if (!built.ok) return { ok: false, error: built.error };
+  if (typeof fetchImpl !== 'function') return { ok: false, error: 'Bu ortamda ağ isteği yapılamıyor.' };
+  const ms = Number.isFinite(timeoutMs) ? Math.max(1, timeoutMs) : c.timeoutSec * 1000;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  try {
+    const res = await fetchImpl(built.request.url, {
+      method: 'GET',
+      headers: built.request.headers,
+      signal: ctrl ? ctrl.signal : undefined,
+      cache: 'no-store'
+    });
+    if (res && res.ok === false) {
+      return { ok: false, error: assistantErrorText({ status: res.status }, { provider: c.provider }) };
+    }
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      return { ok: false, error: 'Sunucu JSON yanıtı vermedi. Adresin model listesi uç noktası olduğunu kontrol edin.' };
+    }
+    const parsed = parseModelsResponse(c.provider, data);
+    if (!parsed.ok) return parsed;
+    return { ok: true, models: parsed.models, url: built.request.url, provider: c.provider };
+  } catch (e) {
+    return { ok: false, error: assistantErrorText(e, { provider: c.provider }) };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}

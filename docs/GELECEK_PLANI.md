@@ -24,8 +24,8 @@
 > [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
 > 1. ~~**S1 — Kelime eylemleri + düzenleme odağı**~~ — **v2.739'da yapıldı** (sağ tık/uzun bas: dinlet, A–B, zamanı kopyala, not/etiket; düzenleme odağı).
 > 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'ta yapıldı** (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo).
-> 3. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N, 30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
-> 4. **S3 — Yerel metin yardımcısı ayar + bağlantı testi** — Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez.
+> 3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
+> 4. ~~**S3 — Yerel metin yardımcısı ayar + bağlantı testi**~~ — **v2.741'de yapıldı** (yalnız bağlantı; metin göndermez).
 > 5. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**; 6. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.
 > Ayrıntılı kalan işler: [`KALAN_ISLER.md`](KALAN_ISLER.md).
 

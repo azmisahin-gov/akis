@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.740.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.741.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.741 — Yerel metin yardımcısı: ayar ve bağlantı testi
+
+### KULLANICI NE GÖRECEK
+- **Ayarlar → Yardımcı** sekmesi eklendi. Ollama veya OpenAI uyumlu yerel
+  sunucu (llama.cpp, LM Studio, vLLM) adresi, model adı ve isteğe bağlı API
+  anahtarı girilir.
+- **Varsayılan kapalıdır.** Kullanıcı açmadan hiçbir ağ isteği yapılmaz.
+- **Bağlantıyı test et** yalnız model listesini okur (`GET /api/tags` veya
+  `GET /v1/models`). **Bu sürümde deşifre metni gönderilmez.**
+- Genel internet adresleri varsayılan **reddedilir**; yalnız localhost/özel ağ
+  kullanılır. İstisna kutusu kapatılırsa kullanıcı açıkça uyarılır.
+- API anahtarı **kaydedilmez**; sekme kapanınca silinir. CORS / Private Network
+  Access / zaman aşımı hataları anlaşılır mesajla görünür.
+- “Varsayılana dön” ayarı ve oturum anahtarını temizler.
+- Rapor, ölçüm ve onay verisi değişmez.
+
+### TEKNİK
+- Yeni `assets/local-assistant.js`: sağlayıcı ön ayarları, adres doğrulama,
+  model listesi isteği/yanıtı, sohbet isteği/yanıtı (S4 için hazır), hata
+  eşleme ve enjekte edilebilir `fetchImpl` ile bağlantı testi.
+- Yerel/özel ağ denetimi: localhost, 127/8, ::1, 10/8, 172.16/12, 192.168/16,
+  169.254/16, IPv6 ULA/link-local ve `.local`; genel adres reddi.
+- `GET` dışında istek yok; bağlantı testi gövde göndermez. Sohbet isteği
+  oluşturulabilir ama bu sürümde çağrılmaz.
+- Ayarlar dört sekme: Görünüm · Model · Yardımcı · Depolama. Yeni panel
+  `data-settings-section="assistant"`; ayar `akis.localAssistant` anahtarında,
+  API anahtarı yalnız oturum belleğinde.
+- `surum-testi` artık `local-assistant.js` importunun sürümlü olduğunu denetler.
+- Test: **4648 birim + 612 şema**; akış **321/321**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
 
 ## v2.740 — Deşifre yazım işaretleri: yarım kelime, durak, tekrar
 

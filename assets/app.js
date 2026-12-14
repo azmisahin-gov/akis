@@ -228,22 +228,29 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.740';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.740';
-import { openInUdfEditor } from './udf-editor.js?v=2.740';
-import { HELP_HTML } from './help-content.js?v=2.740';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.740';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.740';
-import { createStorage } from './storage/index.js?v=2.740';
-import { createPlatform } from './platform/index.js?v=2.740';
-import { iconSvg } from './icons.js?v=2.740';
+} from './schema.js?v=2.741';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.741';
+import { openInUdfEditor } from './udf-editor.js?v=2.741';
+import { HELP_HTML } from './help-content.js?v=2.741';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.741';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.741';
+import { createStorage } from './storage/index.js?v=2.741';
+import { createPlatform } from './platform/index.js?v=2.741';
+import { iconSvg } from './icons.js?v=2.741';
+import {
+  LA_PROVIDER_DEFS,
+  LA_PROVIDER_IDS,
+  normalizeLocalAssistantConfig,
+  validateLocalEndpoint,
+  testLocalAssistantConnection
+} from './local-assistant.js?v=2.741';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.740';
+const APP_VERSION = '2.741';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -35060,7 +35067,7 @@ function setCaseDrawer(open) {
 // %59'u 16 metin listesiydi. Bölümler sekmeye ayrıldı; her sekme tek ekran.
 // Tercih TARAYICIDA saklanır (akis.settingsTab); dosyaya yazılmaz.
 // v2.361: "Metinler" ayrı pencereye taşındı; sekme değil.
-const SETTINGS_TABS = ['appearance', 'model', 'storage'];
+const SETTINGS_TABS = ['appearance', 'model', 'assistant', 'storage'];
 const SETTINGS_TAB_KEY = 'akis.settingsTab';
 function settingsTabPref() {
   try {
@@ -35093,6 +35100,183 @@ function applySettingsTab(tab) {
   });
   const body = $('#settingsDrawer .drawer-body');
   if (body) body.scrollTop = 0;
+}
+
+// ---- YEREL METİN YARDIMCISI (v2.741) --------------------------------------
+// Ayar yalnız bu tarayıcıda saklanır; API anahtarı SAKLANMAZ. Bu sürümde
+// metin gönderilmez; yalnız model listesi (GET) isteği yapılır.
+const LOCAL_ASSISTANT_KEY = 'akis.localAssistant';
+let localAssistantApiKey = '';
+
+function localAssistantConfig() {
+  try {
+    return normalizeLocalAssistantConfig(JSON.parse(localStorage.getItem(LOCAL_ASSISTANT_KEY) || '{}'));
+  } catch (e) {
+    return normalizeLocalAssistantConfig({});
+  }
+}
+
+function saveLocalAssistantConfig(patch) {
+  const next = normalizeLocalAssistantConfig({ ...localAssistantConfig(), ...patch });
+  try {
+    localStorage.setItem(LOCAL_ASSISTANT_KEY, JSON.stringify(next));
+  } catch (e) {}
+  return next;
+}
+
+function readAssistantForm() {
+  const val = (id) => {
+    const el = $(`#${id}`);
+    return el ? el.value : '';
+  };
+  const checked = (id) => {
+    const el = $(`#${id}`);
+    return !!(el && el.checked);
+  };
+  return normalizeLocalAssistantConfig({
+    provider: val('laProvider'),
+    baseUrl: val('laBaseUrl'),
+    model: val('laModel'),
+    timeoutSec: val('laTimeout'),
+    maxTokens: val('laMaxTokens'),
+    temperature: val('laTemperature'),
+    localOnly: checked('laLocalOnly'),
+    confirmEach: checked('laConfirmEach')
+  });
+}
+
+function setAssistantStatus(text, tone = 'muted') {
+  const el = $('#laStatus');
+  if (!el) return;
+  el.textContent = text;
+  el.dataset.tone = tone;
+  el.setAttribute('role', tone === 'error' ? 'alert' : 'status');
+}
+
+function syncAssistantProviderUi({ keepStatus = false } = {}) {
+  const provider = ($('#laProvider') || {}).value || 'off';
+  const def = LA_PROVIDER_DEFS[provider] || LA_PROVIDER_DEFS.off;
+  const url = $('#laBaseUrl');
+  if (url) url.placeholder = def.baseUrl || 'http://localhost:11434';
+  const btn = $('#laTestBtn');
+  if (btn) {
+    btn.disabled = provider === 'off';
+    btn.title =
+      provider === 'off'
+        ? 'Önce bir sağlayıcı seçin.'
+        : 'Yalnız model listesi isteği yapar; metin göndermez.';
+  }
+  if (!keepStatus) {
+    if (provider === 'off') setAssistantStatus('Kapalı. Bağlantı testi için bir sağlayıcı seçin.', 'muted');
+    else setAssistantStatus('Hazır. “Bağlantıyı test et” yalnız model listesini okur; metin göndermez.', 'muted');
+  }
+}
+
+function renderAssistantSettings() {
+  const c = localAssistantConfig();
+  const setVal = (id, value) => {
+    const el = $(`#${id}`);
+    if (el) el.value = value == null ? '' : String(value);
+  };
+  const setChecked = (id, value) => {
+    const el = $(`#${id}`);
+    if (el) el.checked = !!value;
+  };
+  setVal('laProvider', c.provider);
+  setVal('laBaseUrl', c.baseUrl);
+  setVal('laModel', c.model);
+  setVal('laTimeout', c.timeoutSec);
+  setVal('laMaxTokens', c.maxTokens);
+  setVal('laTemperature', c.temperature);
+  setChecked('laLocalOnly', c.localOnly);
+  setChecked('laConfirmEach', c.confirmEach);
+  const key = $('#laApiKey');
+  if (key) key.value = localAssistantApiKey;
+  syncAssistantProviderUi();
+}
+
+async function testAssistantConnection() {
+  const btn = $('#laTestBtn');
+  const c = readAssistantForm();
+  saveLocalAssistantConfig(c);
+  if (c.provider === 'off') {
+    setAssistantStatus('Kapalı. Önce Ollama veya OpenAI uyumlu bir sağlayıcı seçin.', 'error');
+    return;
+  }
+  const v = validateLocalEndpoint(c.baseUrl, { localOnly: c.localOnly });
+  if (!v.ok) {
+    setAssistantStatus(v.reason, 'error');
+    const url = $('#laBaseUrl');
+    if (url) url.focus();
+    return;
+  }
+  const oldText = btn ? btn.textContent : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = 'Test ediliyor…';
+  }
+  setAssistantStatus('Bağlanıyor… Yalnız model listesi isteği yapılır; metin gönderilmez.', 'muted');
+  try {
+    const result = await testLocalAssistantConnection(c, localAssistantApiKey);
+    if (result.ok) {
+      const models = result.models || [];
+      const shown = models.slice(0, 6);
+      setAssistantStatus(
+        models.length
+          ? `Bağlantı kuruldu · ${models.length} model: ${shown.join(', ')}${models.length > shown.length ? '…' : ''}`
+          : 'Bağlantı kuruldu; model listesi boş. Model adını elle girebilirsiniz.',
+        'ok'
+      );
+    } else {
+      setAssistantStatus(result.error || 'Bağlantı kurulamadı.', 'error');
+    }
+  } catch (e) {
+    setAssistantStatus('Bağlantı kurulamadı: ' + (e && e.message ? e.message : e), 'error');
+  } finally {
+    if (btn) {
+      btn.textContent = oldText || 'Bağlantıyı test et';
+      btn.disabled = c.provider === 'off';
+    }
+  }
+}
+
+function resetAssistantSettings() {
+  localAssistantApiKey = '';
+  try {
+    localStorage.removeItem(LOCAL_ASSISTANT_KEY);
+  } catch (e) {}
+  const key = $('#laApiKey');
+  if (key) key.value = '';
+  renderAssistantSettings();
+  setAssistantStatus('Varsayılana döndü: yardımcı kapalı; anahtar temizlendi.', 'muted');
+}
+
+function initAssistantSettings() {
+  renderAssistantSettings();
+  const provider = $('#laProvider');
+  if (provider) {
+    provider.addEventListener('change', () => {
+      const def = LA_PROVIDER_DEFS[provider.value] || LA_PROVIDER_DEFS.off;
+      const url = $('#laBaseUrl');
+      if (url) {
+        const cur = url.value.trim();
+        const defaults = LA_PROVIDER_IDS.map((id) => LA_PROVIDER_DEFS[id].baseUrl).filter(Boolean);
+        if (!cur || defaults.includes(cur)) url.value = def.baseUrl || '';
+      }
+      saveLocalAssistantConfig(readAssistantForm());
+      syncAssistantProviderUi();
+    });
+  }
+  ['laBaseUrl', 'laModel', 'laTimeout', 'laMaxTokens', 'laTemperature', 'laLocalOnly', 'laConfirmEach'].forEach((id) => {
+    const el = $(`#${id}`);
+    if (el) el.addEventListener('change', () => saveLocalAssistantConfig(readAssistantForm()));
+  });
+  const key = $('#laApiKey');
+  if (key) key.addEventListener('input', () => { localAssistantApiKey = key.value; });
+  const test = $('#laTestBtn');
+  if (test) test.addEventListener('click', testAssistantConnection);
+  const reset = $('#laResetBtn');
+  if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 // RAPOR METİNLERİ PENCERESİ (v2.361): 16 varsayılan metin Ayarlar'dan çıktı.
 // Gerekçe: rapora ait içerik, uygulama ayarı değil; Ayarlar kısa kalmalı.
@@ -39177,6 +39361,7 @@ $('#settingsTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-settings-tab]');
   if (b) setSettingsTab(b.dataset.settingsTab);
 });
+initAssistantSettings();
 // Dosya bilgilerini açan düğmeler (özet ekranı).
 ['#openCaseDrawer', '#quickCaseBtn', '#overviewEditBtn'].forEach((sel) => {
   const el = $(sel);
@@ -40239,6 +40424,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.741': {
+    title: 'Yerel metin yardımcısı: ayar ve bağlantı testi',
+    body:
+      'Ayarlar → Yardımcı sekmesinde Ollama veya OpenAI uyumlu yerel sunucu (llama.cpp, LM Studio, vLLM) adresi ve model adı girilir. Varsayılan kapalıdır; bu sürümde deşifre metni gönderilmez. “Bağlantıyı test et” yalnız model listesini okur (GET /api/tags veya GET /v1/models). Genel internet adresleri varsayılan reddedilir; yalnız localhost/özel ağ kullanılır. API anahtarı kaydedilmez, oturum belleğinde tutulur. CORS/Private Network Access engeli olursa hata görünür; Ollama için OLLAMA_ORIGINS ayarı gerekebilir. Öneri → fark → kabul/ret akışı sonraki sürümdedir.'
+  },
   '2.740': {
     title: 'Deşifre yazım işaretleri: yarım kelime, durak, tekrar',
     body:

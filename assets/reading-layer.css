@@ -4993,6 +4993,26 @@ body.sd-menu-open .storage-banner { z-index: 0; }
 }
 .settings-tab-n { display: inline-block; margin-left: 4px; font-size: var(--fs-2xs); color: var(--ink-3); }
 .settings-tab.is-active .settings-tab-n { color: var(--accent); }
+
+/* --- v2.741 — Yerel metin yardımcısı ayarları ---------------------------- */
+.assistant-panel .queue-copy { margin-top: 0; }
+.assistant-checks { display: grid; gap: 6px; margin: 10px 0 0; }
+.assistant-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.assistant-status {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.assistant-status[data-tone="ok"] { border-color: var(--green); background: var(--green-soft); color: var(--green); }
+.assistant-status[data-tone="error"] { border-color: var(--red); background: var(--red-soft); color: var(--red); }
+.assistant-note { margin: 10px 0 0; color: var(--ink-3); font-size: var(--fs-2xs); line-height: 1.45; }
+.assistant-note code { font-family: var(--font-mono); }
 .dflt-search { display: flex; align-items: center; gap: 8px; margin: 8px 0 10px; }
 .dflt-search input {
   flex: 1 1 auto; min-width: 0; border: 1px solid var(--line); border-radius: var(--r-pill);
