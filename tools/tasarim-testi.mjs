@@ -549,6 +549,9 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('alt kısayol listesi tam', /F<\/kbd> otomatik geçiş/.test(js) && /G<\/kbd> vurgu/.test(js) && /O<\/kbd> üst üste/.test(js) && /D<\/kbd> yoğunluk/.test(js) && /L<\/kbd> dinleme/.test(js) && /H<\/kbd> imleç/.test(js));
   const help = read('assets/help-content.js');
   check('yardım kısayol listesi tam', /<b>F<\/b> otomatik bölüm geçişi/.test(help) && /<b>G<\/b> canlı kelime vurgusu/.test(help) && /<b>O<\/b> üst üste işaretle/.test(help) && /<b>D<\/b> liste yoğunluğu/.test(help) && /<b>L<\/b> dinleme modu/.test(help) && /<b>Alt\+←<\/b>/.test(help));
+  check('oynatma metin odağını bırakır', /function releaseEditorFocus/.test(js) && /function playWholeRecording\(m\) \{\s*releaseEditorFocus\(m\)/.test(js) && /function playSegmentRange\(card, m, s, index[^)]*\) \{\s*releaseEditorFocus\(m\)/.test(js));
+  check('F8 her yerden oynatır', /e\.key === 'F8'/.test(js));
+  check('metin alanı F8 ipucu', /F8 oynatır/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

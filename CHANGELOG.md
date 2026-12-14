@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.737.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.738.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.738 — Dinleme odağı: metinden çık, güvenle oynat
+
+### KULLANICI NE GÖRECEK
+- Metni düzelttikten sonra **▶** veya bölüm dinleme başlarken metin alanının
+  odağı **otomatik bırakılır**; Boşluk artık metne yazmaz, kaydı oynatır/durdurur.
+- Metin alanında yazarken güvenli oynat/durdur için **F8** eklendi.
+- Metin alanının ipucunda ve yardımda “yazarken Boşluk harf ekler; dinlemek
+  için Esc veya F8” yazar.
+- Yerel metin yardımcısı için ayrıntılı plan eklendi:
+  `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
+- Veri, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `releaseEditorFocus(m)`: metin/input/select odağını bırakır, aktif satıra
+  odaklanır. `playWholeRecording`, `playSegmentRange`, `playWordWindow` ve
+  `toggleLoop` başında çağrılır.
+- `F8` global oynat/durdur; `handleSegKey` içinde `typing` kapısından önce.
+- Ana oynat düğmesi `aria-keyshortcuts="Space F8"` taşır; textarea ipucu
+  güncellendi.
+- Yerel yardımcı planı: Ollama, llama.cpp, LM Studio, vLLM, OpenAI uyumlu
+  sağlayıcılar; tarayıcı içi model yalnız deneysel pilot; varsayılan kapalı,
+  yalnız yerel ağ, öneri → diff → kabul/ret, günlük.
+- Test: birim 4579 + şema 612; akış 297/297; UI 0; CSS 0.
 
 ## v2.737 — Alt kısayol listesi tamamlandı
 

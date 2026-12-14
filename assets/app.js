@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.737';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.737';
-import { openInUdfEditor } from './udf-editor.js?v=2.737';
-import { HELP_HTML } from './help-content.js?v=2.737';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.737';
-import { COMMANDS, commandById } from './commands.js?v=2.737';
-import { createStorage } from './storage/index.js?v=2.737';
-import { createPlatform } from './platform/index.js?v=2.737';
-import { iconSvg } from './icons.js?v=2.737';
+} from './schema.js?v=2.738';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.738';
+import { openInUdfEditor } from './udf-editor.js?v=2.738';
+import { HELP_HTML } from './help-content.js?v=2.738';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.738';
+import { COMMANDS, commandById } from './commands.js?v=2.738';
+import { createStorage } from './storage/index.js?v=2.738';
+import { createPlatform } from './platform/index.js?v=2.738';
+import { iconSvg } from './icons.js?v=2.738';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.737';
+const APP_VERSION = '2.738';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7266,7 +7266,7 @@ function materialCardHtml(m) {
       <div class="card-pane on" data-pane="transcript" role="tabpanel">
         <div class="listen-strip">
           <div class="listen-row">
-            <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk)">${iconSvg('play')}</button>
+            <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-keyshortcuts="Space F8" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk; metin alanında F8)">${iconSvg('play')}</button>
             <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Çalınan satırdaki kelimeyi canlı vurgula (G). Varsayılan: açık.">${iconSvg('review')}</button>
@@ -13498,7 +13498,7 @@ function segDetailHtml(m) {
           </div>
           <div class="sd-ta-wrap">
             <div class="sd-hl" aria-hidden="true"></div>
-            <textarea data-seg="${i}" data-key="text" placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
+            <textarea data-seg="${i}" data-key="text" title="Yazarken Boşluk harf ekler. Dinlemek için Esc ile çıkın; Boşluk veya F8 oynatır." placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
           </div>
         </div>
         ${asrDiffHtml(m, s, i)}
@@ -14541,7 +14541,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -14745,6 +14745,7 @@ function playActiveSegment(m) {
 // Tek bölümü çalmak isteyen uzman bölüm başlığındaki "▶ Dinle"yi kullanır
 // (davranış aynı: duraklat/devam).
 function playWholeRecording(m) {
+  releaseEditorFocus(m);
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   const player = card && card.querySelector('audio');
   if (!player) return;
@@ -15554,6 +15555,25 @@ function focusActiveTextarea(m) {
   ta.focus({ preventScroll: true });
   return true;
 }
+// v2.738 — OYNATMA BAŞLARKEN METİN ODAĞI BIRAKILIR. Kullanıcı metni
+// düzelttikten sonra ▶'ye basıp Boşluk'a basınca hâlâ metin alanında kalıyor
+// ve farkında olmadan boşluk yazıyordu. Artık oynatma yolları metinden çıkar
+// ve aktif satıra odaklanır; Boşluk/F8 güvenle oynatır.
+function releaseEditorFocus(m) {
+  const el = document.activeElement;
+  if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT' || el.tagName === 'SELECT')) {
+    try {
+      el.blur();
+    } catch (e) {}
+  }
+  if (!m) return;
+  const row = document.querySelector(`#segments-${CSS.escape(m.id)} .seg-item.is-active`);
+  if (row && typeof row.focus === 'function') {
+    try {
+      row.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
 function setKbMode(mode, m) {
   const next = KB_MODES.includes(mode) ? mode : 'free';
   kbMode = next;
@@ -15575,6 +15595,14 @@ function handleSegKey(e, card, m) {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
   const onButton = tag === 'button' || tag === 'a';
+  // v2.738 — F8: metin alanında yazarken de oynat/durdur. Boşluk metinde
+  // harf eklemeye devam eder; F8 güvenli kaçıştır.
+  if (e.key === 'F8') {
+    releaseEditorFocus(m);
+    playWholeRecording(m);
+    e.preventDefault();
+    return true;
+  }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing) {
@@ -16188,6 +16216,7 @@ const LOOP_KEYS = Object.freeze({ a: 'a', b: 'b', toggle: 'k' });
 // Döngü aç/kapa — TEK KAYNAK (v2.112). Hem 🔁 düğmesi hem K tuşu bunu çağırır;
 // iki ayrı kopya mantık ayrışmasın (v2.99'daki sayaç/filtre dersinin tekrarı).
 function toggleLoop(m, player, index) {
+  releaseEditorFocus(m);
   const L = loopRange(m);
   if (!L) {
     showToast('Önce A ve B noktalarını belirleyin (A ve B tuşları).');
@@ -17698,6 +17727,7 @@ function hideKaraoke(m) {
 // v2.731 — KELİMEYİ DİNLET: kelimenin çevresinde kısa bir pencere çalar.
 // Yaklaşık kelime zamanında pencere daha geniştir; bölüm sınırı aşılmaz.
 function playWordWindow(m, idx, wi, card) {
+  releaseEditorFocus(m);
   const s = (m.segments || [])[idx];
   const w = wordSeekTime(s, wi);
   if (!w) {
@@ -17851,6 +17881,7 @@ function playWordAtPlayhead(m, card) {
   return playWordWindow(m, idx, cur, card);
 }
 function playSegmentRange(card, m, s, index, { restart = false, seconds = 0 } = {}) {
+  releaseEditorFocus(m);
   const player = card.querySelector('audio');
   if (!player) return;
   // Elle çalma konuşmacı kuyruğunu İPTAL eder (v2.263); kuyruk kendi geçişini
@@ -39786,6 +39817,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.738': {
+    title: 'Dinleme odağı: metinden çık, güvenle oynat',
+    body:
+      'Metni düzelttikten sonra ▶ veya bölüm dinleme başlarken metin alanının odağı otomatik bırakılır; Boşluk artık metne yazmaz, kaydı oynatır/durdurur. Metin alanında yazarken güvenli oynat/durdur için F8 eklendi. Metin alanının ipucunda ve yardımda “yazarken Boşluk harf ekler; dinlemek için Esc veya F8” yazar. Yerel metin yardımcısı için ayrıntılı plan `docs/YEREL_METIN_YARDIMCISI_PLANI.md` içinde: Ollama, llama.cpp, LM Studio, vLLM ve OpenAI uyumlu sağlayıcılar; tarayıcı içi model yalnız deneysel pilot. Veri, ölçüm ve rapor değişmez.'
+  },
   '2.737': {
     title: 'Alt kısayol listesi tamamlandı',
     body:

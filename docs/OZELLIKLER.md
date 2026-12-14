@@ -1,10 +1,19 @@
-# Özellikler (v2.737 — mevcut durum)
+# Özellikler (v2.738 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dinleme odağı ve F8 (v2.738)
+
+- Oynatma başlarken metin alanının odağı otomatik bırakılır; **Boşluk metne
+  yazmaz**, kaydı oynatır/durdurur.
+- Metin alanında yazarken güvenli oynat/durdur için **F8** kullanılır.
+- Metin alanı ipucu ve yardım “yazarken Boşluk harf ekler; dinlemek için Esc
+  veya F8” der.
+- Yerel metin yardımcısı planı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
 
 ## Alt kısayol listesi (v2.737)
 

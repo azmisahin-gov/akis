@@ -1,6 +1,6 @@
-# Deşifre Ekranı Devir Notu — v2.737 sonrası
+# Deşifre Ekranı Devir Notu — v2.738 sonrası
 
-> **Durum:** Sürüm **v2.737** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **Durum:** Sürüm **v2.738** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
 > **v2.725:** Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; hassas sınır ve A–B döngüsü ana eksendeki “Sınır” panelinde. Dalga/spektrogram/zoom/bölme ana eksende.
 > **v2.726:** Spektrogram viridis ölçeği + göreli dB etiketi; aktif sınır mavi/diğerleri sarı; A–B saydam bandı; mouse/−+ sınır değişiklikleri ana dalga ve spektrogramda eş zamanlı.
 > **v2.727:** Zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez.
@@ -14,6 +14,7 @@
 > **v2.735:** Yardımda klavye listesi tamamlandı (F/G/O/D/L/Alt+ok/Alt+Enter); “Hızlı çalışma ritmi”ne kelime doğrulama, yeni “Durum çipleri ve model çıktısı” bölümüne çiplerin anlamı eklendi.
 > **v2.736:** Model farkı metnin altında otomatik katlanabilir blok; modelde olup sizde olmayan kelimeler altın işaretli. Metin alanı dikey büyütülebilir; uzun metin kırpılmaz.
 > **v2.737:** Alt klavye listesi yardımla eşitlendi (F/G/O/D/L/H); eksik kısayol tasarım testiyle korunuyor.
+> **v2.738:** Oynatma başlarken metin odağı bırakılır; Boşluk metne yazmaz. Metin alanında F8 oynat/durdur. Yerel metin yardımcısı planı `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -39,12 +40,12 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.737** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.737** (doğrulandı: 2026-12-13) |
-| Commit | Yayın commit'i: `main` (v2.737) |
-| Güvenlik kopyası | `v2/2.737` = `main`; `v2/2.736` … `v2/2.715` |
+| Sürüm | **v2.738** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.738** (doğrulandı: 2026-12-13) |
+| Commit | Yayın commit'i: `main` (v2.738) |
+| Güvenlik kopyası | `v2/2.738` = `main`; `v2/2.737` … `v2/2.715` |
 | Test | `bash tools/test.sh` → **4579 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **293/293** |
+| Akış | `node tools/akis-akis-testi.mjs` → **297/297** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 

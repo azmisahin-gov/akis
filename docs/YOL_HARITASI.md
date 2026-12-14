@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.737.**
+yazılır. **Güncel sürüm: v2.738.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.738 Dinleme odağı: metinden çık, güvenle oynat** (2026-12-13):
+> Oynatma başlarken metin alanının odağı otomatik bırakılır; Boşluk metne yazmaz, oynatır/durdurur. Metin alanında yazarken güvenli oynat/durdur için F8. Yerel metin yardımcısı planı eklendi: Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; tarayıcı içi model deneysel pilot; varsayılan kapalı, yalnız yerel ağ, öneri → diff → kabul/ret. Veri/ölçüm/rapor değişmez. Birim 4579, şema 612, akış 297/297, UI 0, CSS 0.
 
 > **v2.737 Alt kısayol listesi tamamlandı** (2026-12-13):
 > İnceleme ekranının altındaki klavye listesine F, G, O, D, L ve H eklendi; yardım listesiyle aynı kısayollar gösteriliyor. Tasarım testi yeni kısayolun listeden sessizce düşmesini engeller. Uygulama davranışı/rapor değişmez. Birim 4579, şema 612, akış 293/293, UI 0, CSS 0.

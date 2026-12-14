@@ -326,6 +326,25 @@ async function run() {
       'metin alanı dikey boyutlandırılabilir',
       await ev("getComputedStyle(document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')).resize === 'vertical'")
     );
+    const taSel = '#segmentPanelBody textarea[data-key="text"]';
+    const taVal0 = await ev(`document.querySelector(${JSON.stringify(taSel)}).value`);
+    await ev(`document.querySelector(${JSON.stringify(taSel)}).focus()`);
+    await click('#audioDetail [data-main-play]');
+    await sleep(400);
+    check('play metin odağından çıkar', await ev("document.activeElement?.tagName !== 'TEXTAREA'"));
+    check('play metni değiştirmez', await ev(`document.querySelector(${JSON.stringify(taSel)}).value === ${JSON.stringify(taVal0)}`));
+    await ev("document.querySelector('#audioDetail .audio-card audio')?.pause()");
+    await waitFor("document.querySelector('#audioDetail .audio-card audio')?.paused", 5000, 'oynatma sonrası duraklasın');
+    await sleep(150);
+    await ev(`document.querySelector(${JSON.stringify(taSel)}).focus()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', windowsVirtualKeyCode: 119, nativeVirtualKeyCode: 119, key: 'F8', code: 'F8' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', windowsVirtualKeyCode: 119, nativeVirtualKeyCode: 119, key: 'F8', code: 'F8' });
+    await sleep(400);
+    check('F8 metinden oynatır', await ev("!document.querySelector('#audioDetail .audio-card audio')?.paused"));
+    check('F8 metni değiştirmez', await ev(`document.querySelector(${JSON.stringify(taSel)}).value === ${JSON.stringify(taVal0)}`));
+    await ev("document.querySelector('#audioDetail .audio-card audio')?.pause()");
+    await waitFor("document.querySelector('#audioDetail .audio-card audio')?.paused", 5000, 'F8 sonrası duraklasın');
+    await sleep(150);
     await click('#audioDetail [data-follow-mode="liveHighlight"]');
     await sleep(150);
     check('G kapatınca kelime vurgusu temizlenir', await ev("!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));
@@ -536,6 +555,7 @@ async function run() {
     const tlA0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
     const tlB0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlB)");
     await ev(`(()=>{const p=document.querySelector('#audioDetail .audio-card audio');p.currentTime=Math.max(0, ${tlB0}-0.4);p.play();})()`);
+    await waitFor("!document.querySelector('#audioDetail .audio-card audio')?.paused", 5000, 'imleç takibi çalsın');
     await sleep(1200);
     const tlA1 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
     check('imleç takibi görünümü kaydırır', tlA1 > tlA0 + 0.1, `${tlA0} → ${tlA1}`);
