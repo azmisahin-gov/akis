@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.743 sonrası
+# Uygulama Sırası Planı — v2.744 sonrası
 
-> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; sıra S5. Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743 + v2.744) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; sıra genel yardımcı çekirdeği (v2.745). Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -57,7 +57,7 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 | **S2** | Deşifre gösterim standardı | Kod, rapor | **v2.740 yapıldı** | S1 (hızlı ekleme düğmeleri) | Rapor anahtarını değiştirdi; UYAP doğrulamasından ve LLM önerisinden önce oturdu |
 | **V1** | Saha doğrulama penceresi | Doğrulama | **atlandı** | S1 + S2 | Kullanıcı kararıyla daha sonraya bırakıldı |
 | **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | **v2.741 + v2.742 yapıldı** | V1 atlandı | Metin göndermez; hazır adresler + model otomatik doldurma |
-| **S4** | Seçili metin önerisi + diff + kabul/ret + günlük | Kod | **v2.743 yapıldı** | S2 + S3 | Standarda uygun öneri; otomatik uygulama yok |
+| **S4** | Seçili metin önerisi + diff + kabul/ret | Kod | **v2.743 + v2.744 yapıldı** | S2 + S3 | Otomatik token retry; delil günlüğüne AI kaydı yok |
 | **S5** | Tarayıcı içi küçük model pilotu | Koşullu | Planlanmadı | Yeni model/donanım kanıtı | Önceki 0,5–1,5B ölçümü olumsuz; aynı deneme tekrarlanmaz |
 | **K1** | Karar bekleyen ürün işleri | Karar | — | Kullanıcı | S1–S4'ü bloke etmez; karar verilince ayrı sürüm olur |
 
@@ -334,8 +334,9 @@ metin göndermeden** yalnız bağlantı kurulabilsin. Varsayılan kapalı.
 
 ## 8. S4 — Seçili metin önerisi + diff + kabul/ret + günlük
 
-> **Durum (2026-12-14): v2.743’te uygulandı ve yayınlandı.** Sıradaki iş S5
-> koşullu pilot veya V1 saha doğrulamasıdır.
+> **Durum (2026-12-14): v2.743’te uygulandı; v2.744’te otomatik token retry ve
+> delil günlüğü düzeltmesi yapıldı. Genel kullanım için
+> `docs/YEREL_YARDIMCI_GENEL_PLANI.md`; sıradaki iş genel yardımcı çekirdeği.
 
 ### Amaç
 

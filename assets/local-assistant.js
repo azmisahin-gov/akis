@@ -36,8 +36,8 @@ export const DEFAULT_LOCAL_ASSISTANT = Object.freeze({
   provider: 'off',
   baseUrl: '',
   model: '',
-  timeoutSec: 5,
-  maxTokens: 256,
+  timeoutSec: 30,
+  maxTokens: 1024,
   temperature: 0.2,
   localOnly: true,
   confirmEach: true
@@ -61,7 +61,7 @@ export function normalizeLocalAssistantConfig(raw) {
     provider,
     baseUrl,
     model: String(src.model || '').trim(),
-    timeoutSec: Math.round(clampNumber(src.timeoutSec, 1, 60, DEFAULT_LOCAL_ASSISTANT.timeoutSec)),
+    timeoutSec: Math.round(clampNumber(src.timeoutSec, 1, 120, DEFAULT_LOCAL_ASSISTANT.timeoutSec)),
     maxTokens: Math.round(clampNumber(src.maxTokens, 32, 4096, DEFAULT_LOCAL_ASSISTANT.maxTokens)),
     temperature,
     localOnly: src.localOnly !== false,
@@ -206,17 +206,47 @@ export function buildChatRequest(config, apiKey, messages) {
   };
 }
 
-export function parseChatResponse(provider, data) {
+// Yanıtın ham üst verisi: bitiş nedeni, içerik ve varsa düşünme metni.
+// `reasoning_content` ASLA düzeltilmiş metin sayılmaz; yalnız hata/retry
+// kararında kullanılır.
+export function assistantResponseMeta(provider, data) {
   const d = data && typeof data === 'object' ? data : {};
-  if (provider === 'ollama') {
-    const text = d.message && d.message.content;
-    return typeof text === 'string' ? { ok: true, text } : { ok: false, error: 'Yanıtta metin yok.', text: '' };
-  }
   if (provider === 'openai') {
-    const text = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
-    return typeof text === 'string' ? { ok: true, text } : { ok: false, error: 'Yanıtta metin yok.', text: '' };
+    const c = d.choices && d.choices[0];
+    const msg = (c && c.message) || {};
+    return {
+      finish: String((c && c.finish_reason) || ''),
+      content: typeof msg.content === 'string' ? msg.content : '',
+      reasoning: typeof msg.reasoning_content === 'string' ? msg.reasoning_content : ''
+    };
   }
-  return { ok: false, error: 'Bilinmeyen sağlayıcı.', text: '' };
+  if (provider === 'ollama') {
+    const msg = d.message || {};
+    return {
+      finish: String(d.done_reason || d.finish_reason || ''),
+      content: typeof msg.content === 'string' ? msg.content : '',
+      reasoning: typeof msg.thinking === 'string' ? msg.thinking : typeof msg.reasoning_content === 'string' ? msg.reasoning_content : ''
+    };
+  }
+  return { finish: '', content: '', reasoning: '' };
+}
+
+// Boş içerik + length ise bir üst token sınırını önerir; 4096'da durur.
+export function assistantRetryTokens(maxTokens) {
+  const n = Number(maxTokens);
+  if (!Number.isFinite(n) || n < 2048) return 2048;
+  if (n < 4096) return 4096;
+  return 0;
+}
+
+export function parseChatResponse(provider, data) {
+  if (provider !== 'ollama' && provider !== 'openai') {
+    return { ok: false, error: 'Bilinmeyen sağlayıcı.', text: '' };
+  }
+  const meta = assistantResponseMeta(provider, data);
+  return meta.content.trim()
+    ? { ok: true, text: meta.content }
+    : { ok: false, error: 'Yanıtta metin yok.', text: '' };
 }
 
 export function assistantErrorText(err, { provider = '' } = {}) {

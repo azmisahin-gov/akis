@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.743.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.744.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.744 — Yerel yardımcı: otomatik token, temiz günlük
+
+### KULLANICI NE GÖRECEK
+- Varsayılan **en çok token 1024**; zaman aşımı **30 sn**.
+- Yanıt boş kalır ve `finish_reason=length` gelirse uygulama otomatik olarak
+  **2048**, gerekirse **4096** token ile yeniden dener; başarılı sınırı saklar.
+- `reasoning_content` düzeltilmiş metin sayılmaz; boş içerikte “model düşünme
+  içeriğinde kaldı” açıklaması görünür.
+- **Önemli düzeltme:** yerel yardımcı artık **delil günlüğüne AI/model bilgisi
+  yazmaz.** Yardımcı bir taslak aracıdır; kabul edilen metin normal metin
+  düzenlemesi olarak geçmişe/geri almaya girer. Vaka günlüğü şişmez.
+- Genel kullanım planı: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
+
+### TEKNİK
+- `assistantResponseMeta()`: bitiş nedeni, içerik ve reasoning ayrılır.
+- `assistantRetryTokens()`: 2048 → 4096; 4096'da durur.
+- `sendAssistantRequest()` otomatik yeniden deneme döngüsü; başarılı token
+  sınırı `akis.localAssistant` ayarına yazılır.
+- S4'ten `assistantLog()`/`logEvent()` çağrıları kaldırıldı; delil günlüğüne
+  AI kaydı yazılmaz. Tam metin/anahtar zaten yazılmıyordu.
+- Test: **4670 birim + 612 şema**; akış **336/336**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
 
 ## v2.743 — Yerel yardımcı: seçili metin önerisi, fark, kabul/ret
 

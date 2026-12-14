@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.743'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.744'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.743">
-  <link rel="stylesheet" href="assets/app.css?v=2.743">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.744">
+  <link rel="stylesheet" href="assets/app.css?v=2.744">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.743">
+  <link rel="stylesheet" href="assets/shell.css?v=2.744">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.743">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.743">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.744">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.744">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.743"></script>
+  <script type="module" src="assets/app.js?v=2.744"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -526,8 +526,8 @@
           <label class="field"><span>Sunucu adresi</span><input id="laBaseUrl" type="url" autocomplete="off" list="laUrlList" placeholder="http://localhost:11434"></label>
           <label class="field"><span>Model adı</span><input id="laModel" type="text" autocomplete="off" list="laModelList" placeholder="Örn. llama3.2:3b"></label>
           <label class="field"><span>API anahtarı (isteğe bağlı)</span><input id="laApiKey" type="password" autocomplete="off" placeholder="Kaydedilmez; oturum belleğinde tutulur"></label>
-          <label class="field"><span>Zaman aşımı (sn)</span><input id="laTimeout" type="number" min="1" max="60" step="1" value="5"></label>
-          <label class="field"><span>En çok token</span><input id="laMaxTokens" type="number" min="32" max="4096" step="32" value="256"></label>
+          <label class="field"><span>Zaman aşımı (sn)</span><input id="laTimeout" type="number" min="1" max="120" step="1" value="30"></label>
+          <label class="field"><span>En çok token</span><input id="laMaxTokens" type="number" min="32" max="4096" step="32" value="1024"></label>
           <label class="field"><span>Sıcaklık</span><input id="laTemperature" type="number" min="0" max="2" step="0.1" value="0.2"></label>
         </div>
         <datalist id="laUrlList"></datalist>

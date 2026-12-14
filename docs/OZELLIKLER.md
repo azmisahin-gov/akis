@@ -1,10 +1,20 @@
-# Özellikler (v2.743 — mevcut durum)
+# Özellikler (v2.744 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel yardımcı: otomatik token ve temiz günlük (v2.744)
+
+- Varsayılan **1024 token**, zaman aşımı **30 sn**.
+- Boş yanıt + `finish_reason=length` gelirse **2048**, gerekirse **4096**
+  token ile otomatik yeniden deneme; başarılı sınır saklanır.
+- `reasoning_content` düzeltilmiş metin sayılmaz; boş içerikte açıklayıcı hata.
+- **Delil günlüğüne AI/model kaydı yazılmaz**; kabul edilen metin normal metin
+  düzenlemesi olarak geçmişe/geri almaya girer.
+- Genel kullanım planı: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
 
 ## Yerel yardımcı önerisi (v2.743)
 

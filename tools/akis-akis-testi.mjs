@@ -1298,9 +1298,12 @@ async function run() {
     await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-band]')", 3000, 'öneri önizlemesi');
     check('öneri önizlemesi kaynağı gösterir', /dünya nasılsın/.test(await txt('#segmentPanelBody [data-assistant-band]')));
     check('göndermeden ağ isteği yok', await ev("!window.__laChatCalls || window.__laChatCalls.length === 0"));
-    await ev("window.__laChatCalls=[]; window.__laOrigFetch=window.fetch; window.fetch=async (url,opts)=>{window.__laChatCalls.push({url,opts}); return {ok:true,json:async()=>({choices:[{message:{content:'dünya, nasılsın?'}}]})};};");
+    await ev("window.__laChatCalls=[]; window.__laOrigFetch=window.fetch; window.fetch=async (url,opts)=>{window.__laChatCalls.push({url,opts}); const n=window.__laChatCalls.length; if(n===1) return {ok:true,json:async()=>({choices:[{finish_reason:'length',message:{content:'',reasoning_content:'düşünme'}}]})}; return {ok:true,json:async()=>({choices:[{finish_reason:'stop',message:{content:'dünya, nasılsın?'}}]})};};");
     await click('#segmentPanelBody [data-assistant-send]');
     await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-accept]')", 5000, 'öneri farkı');
+    check('token sınırında otomatik yeniden dener', await ev("window.__laChatCalls.length === 2"));
+    check('yeniden deneme 2048 token kullanır', await ev("JSON.parse(window.__laChatCalls[1].opts.body).max_tokens === 2048"));
+    check('yeniden deneme alanı güncellenir', await ev("document.querySelector('#laMaxTokens')?.value === '2048'"));
     check('öneri isteği OpenAI sohbet uç noktasına gider', await ev("window.__laChatCalls[0]?.url === 'http://localhost:9932/v1/chat/completions'"));
     check('öneri isteği POST ve model taşır', await ev("window.__laChatCalls[0]?.opts.method === 'POST' && JSON.parse(window.__laChatCalls[0].opts.body).model === 'test-model'"));
     check('öneri isteği yalnız seçimi taşır', await ev("(()=>{const b=JSON.parse(window.__laChatCalls[0].opts.body);return b.messages.some(m=>m.content.includes('dünya nasılsın')) && !b.messages.some(m=>m.content.includes('Merhaba'));})()"));

@@ -2,8 +2,9 @@
 
 > **Durum:** **3A (ayar + bağlantı testi) v2.741’de, hazır adresler/model
 > otomatik doldurma v2.742’de, 3B (seçili metin önerisi + fark + kabul/ret)
-> v2.743’te uygulandı ve yayınlandı.** Otomatik uygulama yok; 3C ve sonrası
-> kullanıcı onayına tabidir. Amaç, deşifre ve rapor metinlerinde
+> v2.743’te uygulandı; v2.744’te otomatik token retry + temiz günlük eklendi.**
+> Otomatik uygulama yok; genel kullanım planı
+> `docs/YEREL_YARDIMCI_GENEL_PLANI.md`; 3C ve sonrası kullanıcı onayına tabidir. Amaç, deşifre ve rapor metinlerinde
 > **yerel** bir dil modelinden yalnızca **öneri** almak; veriyi dışarı
 > göndermemek ve hiçbir öneriyi otomatik uygulamamak.
 

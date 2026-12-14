@@ -870,6 +870,7 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
 #view-audio .sa-ack { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; font-size: var(--fs-2xs); color: var(--ink-2); }
 #view-audio .sa-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 #view-audio .sa-loading { margin: 5px 0; font-size: var(--fs-2xs); color: var(--ink-3); }
+#view-audio .sa-retry { color: var(--gold); font-weight: 600; }
 #view-audio .sa-same { margin: 5px 0; font-size: var(--fs-2xs); color: var(--ink-3); }
 #view-audio .sa-legend { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--ink-3); }
 #view-audio .sa-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }

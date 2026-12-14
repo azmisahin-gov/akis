@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.743** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4661 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **333/333**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.743` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.743** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.743 yayınlandı:** seçili metin önerisi + fark + kabul/ret; otomatik uygulama yok. **Sıradaki:** S5 koşullu pilot / V1 saha doğrulaması daha sonra. |
+| Sürüm | **v2.744** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4670 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **336/336**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.744` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.744** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.744 yayınlandı:** otomatik token retry; delil günlüğüne AI kaydı yok; genel yardımcı planı hazır. **Sıradaki:** genel yardımcı çekirdeği (v2.745). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.743.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.744.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
@@ -134,6 +134,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
 | **Uygulama sırası planı (S1→S2→V1→S3→S4; sürüm/kapı/karar)** | `docs/UYGULAMA_SIRASI_PLANI.md` |
 | Yerel metin yardımcısı planı (Ollama/llama.cpp/LM Studio; tarayıcı içi pilot) | `docs/YEREL_METIN_YARDIMCISI_PLANI.md` |
+| **Genel yardımcı planı (her yerde kullanım, görev kaydı, aşamalar)** | `docs/YEREL_YARDIMCI_GENEL_PLANI.md` |
 | Deşifre gösterim standardı planı (yarım kelime, tekrar, kendini düzeltme) | `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md` |
 | Görsel/video bağlam planı | `docs/GORSEL_VIDEO_DELIL_PLANI.md` |
 | Kalan işler listesi | `docs/KALAN_ISLER.md` |

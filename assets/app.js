@@ -228,33 +228,35 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.743';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.743';
-import { openInUdfEditor } from './udf-editor.js?v=2.743';
-import { HELP_HTML } from './help-content.js?v=2.743';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.743';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.743';
-import { createStorage } from './storage/index.js?v=2.743';
-import { createPlatform } from './platform/index.js?v=2.743';
-import { iconSvg } from './icons.js?v=2.743';
+} from './schema.js?v=2.744';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.744';
+import { openInUdfEditor } from './udf-editor.js?v=2.744';
+import { HELP_HTML } from './help-content.js?v=2.744';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.744';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.744';
+import { createStorage } from './storage/index.js?v=2.744';
+import { createPlatform } from './platform/index.js?v=2.744';
+import { iconSvg } from './icons.js?v=2.744';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
   LA_PROVIDER_IDS,
   assistantErrorText,
+  assistantResponseMeta,
+  assistantRetryTokens,
   buildChatRequest,
   parseChatResponse,
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.743';
+} from './local-assistant.js?v=2.744';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.743';
+const APP_VERSION = '2.744';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -35447,7 +35449,7 @@ function assistantBandHtml(m, s, i) {
       `</div>`;
   }
   if (st.stage === 'loading') {
-    return `<div class="seg-assistant" data-assistant-band>${head}<p class="sa-loading" role="status">Yerel sunucudan öneri bekleniyor… Metin değişmedi.</p></div>`;
+    return `<div class="seg-assistant" data-assistant-band>${head}<p class="sa-loading" role="status">${esc(st.retryNote || 'Yerel sunucudan öneri bekleniyor… Metin değişmedi.')}</p></div>`;
   }
   if (st.stage === 'error') {
     return `<div class="seg-assistant is-error" data-assistant-band>${head}` +
@@ -35477,29 +35479,13 @@ function assistantBandHtml(m, s, i) {
         `<label class="sa-ack"><input type="checkbox" data-assistant-ack> Uyarıları gördüm; yine de kabul et</label>`
       : '';
     return `<div class="seg-assistant" data-assistant-band>${head}` +
-      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. <span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan</span></p>` +
+      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.retryNote ? `<span class="sa-retry">${esc(st.retryNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan</span></p>` +
       `<div class="sa-diff-wrap">${diff}</div>` +
       warnHtml +
       `<div class="sa-actions"><button type="button" class="button button-primary button-small" data-assistant-accept${same || warnings.length ? ' disabled' : ''}>Kabul et</button><button type="button" class="button button-light button-small" data-assistant-reject>Reddet</button><button type="button" class="mini-button" data-assistant-cancel>Kapat</button></div>` +
       `</div>`;
   }
   return '';
-}
-
-async function assistantLog(m, st, decision) {
-  if (!m || !st) return;
-  let inHash = '';
-  let outHash = '';
-  try {
-    inHash = await blobSha256Hex(new Blob([st.source || '']));
-  } catch (e) {}
-  try {
-    if (st.suggestion) outHash = await blobSha256Hex(new Blob([st.suggestion]));
-  } catch (e) {}
-  const detail =
-    `${st.config.provider}/${st.config.model} · ${String(st.source || '').length}→${String(st.suggestion || '').length} karakter · ` +
-    `sha256 ${inHash ? inHash.slice(0, 8) : 'yok'}→${outHash ? outHash.slice(0, 8) : 'yok'} · ${decision}`;
-  logEvent(m, 'Yerel yardımcı önerisi', detail);
 }
 
 async function sendAssistantRequest(m, index) {
@@ -35513,58 +35499,91 @@ async function sendAssistantRequest(m, index) {
     renderSegDetail(m);
     return;
   }
-  const built = buildChatRequest(st.config, localAssistantApiKey, [
+  const messages = [
     { role: 'system', content: ASSISTANT_SYSTEM_PROMPT },
     { role: 'user', content: assistantUserPrompt(st.source) }
-  ]);
-  if (!built.ok) {
-    st.stage = 'error';
-    st.error = built.error;
-    renderSegDetail(m);
-    return;
+  ];
+  const attempts = [st.config.maxTokens];
+  let next = assistantRetryTokens(st.config.maxTokens);
+  while (next && attempts.length < 3) {
+    attempts.push(next);
+    next = assistantRetryTokens(next);
   }
+  st.retryNote = '';
   st.stage = 'loading';
   st.error = '';
   renderSegDetail(m);
-  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1, st.config.timeoutSec) * 1000) : null;
   try {
-    const res = await fetch(built.request.url, {
-      method: 'POST',
-      headers: built.request.headers,
-      body: JSON.stringify(built.request.body),
-      signal: ctrl ? ctrl.signal : undefined,
-      cache: 'no-store'
-    });
-    if (!res.ok) throw { status: res.status };
-    let data;
-    try {
-      data = await res.json();
-    } catch (e) {
-      throw new Error('Sunucu JSON yanıtı vermedi.');
+    let suggestion = '';
+    let usedTokens = st.config.maxTokens;
+    for (let i = 0; i < attempts.length; i++) {
+      const maxTokens = attempts[i];
+      usedTokens = maxTokens;
+      if (i > 0) {
+        st.retryNote = `Yanıt ${attempts[i - 1]} token sınırına takıldı; ${maxTokens} token ile yeniden denendi.`;
+        renderSegDetail(m);
+      }
+      const cfg = { ...st.config, maxTokens };
+      const built = buildChatRequest(cfg, localAssistantApiKey, messages);
+      if (!built.ok) throw { userMessage: built.error };
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1, st.config.timeoutSec) * 1000) : null;
+      let data;
+      try {
+        const res = await fetch(built.request.url, {
+          method: 'POST',
+          headers: built.request.headers,
+          body: JSON.stringify(built.request.body),
+          signal: ctrl ? ctrl.signal : undefined,
+          cache: 'no-store'
+        });
+        if (!res.ok) throw { status: res.status };
+        try {
+          data = await res.json();
+        } catch (e) {
+          throw { userMessage: 'Sunucu JSON yanıtı vermedi. Adresin sohbet uç noktası olduğunu kontrol edin.' };
+        }
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+      const meta = assistantResponseMeta(st.config.provider, data);
+      suggestion = cleanAssistantSuggestion(meta.content);
+      if (suggestion) break;
+      const last = i === attempts.length - 1;
+      if (meta.finish === 'length' && !last) continue;
+      if (meta.finish === 'length') {
+        throw {
+          userMessage: `Model ${maxTokens} token sınırında düzeltilmiş metni tamamlayamadı. En çok token değerini artırın veya düşünmeyen bir instruct model kullanın.`
+        };
+      }
+      if (meta.reasoning) {
+        throw {
+          userMessage: 'Model yanıtı düşünme içeriğinde kaldı; düzeltilmiş metin üretmedi. Düşünmeyen bir model kullanın veya en çok token değerini artırın.'
+        };
+      }
+      throw { userMessage: 'Model boş yanıt verdi.' };
     }
-    const parsed = parseChatResponse(st.config.provider, data);
-    if (!parsed.ok) throw new Error(parsed.error || 'Yanıtta metin yok.');
-    const suggestion = cleanAssistantSuggestion(parsed.text);
-    if (!suggestion) throw new Error('Model boş yanıt verdi.');
+    if (!suggestion) {
+      throw {
+        userMessage: 'Model düzeltilmiş metin üretmedi. En çok token değerini artırın veya düşünmeyen bir instruct model kullanın.'
+      };
+    }
+    if (usedTokens > st.config.maxTokens) {
+      st.config = saveLocalAssistantConfig({ ...st.config, maxTokens: usedTokens });
+      const field = $('#laMaxTokens');
+      if (field) field.value = String(usedTokens);
+    }
     st.suggestion = suggestion;
     st.warnings = assistantGuardWarnings(st.source, suggestion);
     st.stage = 'diff';
     st.at = Date.now();
     renderSegDetail(m);
-    await assistantLog(m, st, 'öneri alındı');
-    persist();
   } catch (e) {
     st.stage = 'error';
-    st.error = assistantErrorText(e, { provider: st.config.provider });
+    st.error = (e && e.userMessage) || assistantErrorText(e, { provider: st.config.provider });
     renderSegDetail(m);
-    await assistantLog(m, st, 'başarısız');
-    persist();
-  } finally {
-    if (timer) clearTimeout(timer);
   }
 }
-
 async function acceptAssistantSuggestion(m, index) {
   const st = m.__assistant;
   if (!st || st.index !== index || st.stage !== 'diff') return;
@@ -35592,7 +35611,6 @@ async function acceptAssistantSuggestion(m, index) {
   const next = prev.slice(0, st.start) + st.suggestion + prev.slice(st.end);
   applyTextEdit(s, next);
   pushSegmentHistory(s, prev);
-  await assistantLog(m, st, 'kabul');
   persist();
   m.__assistant = null;
   renderSegDetail(m);
@@ -35605,7 +35623,6 @@ async function acceptAssistantSuggestion(m, index) {
 async function rejectAssistantSuggestion(m, index) {
   const st = m.__assistant;
   if (!st || st.index !== index || st.stage !== 'diff') return;
-  await assistantLog(m, st, 'reddedildi');
   persist();
   m.__assistant = null;
   renderSegDetail(m);
@@ -40805,6 +40822,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.744': {
+    title: 'Yerel yardımcı: otomatik token, temiz günlük',
+    body:
+      'Varsayılan en çok token 1024 oldu; yanıt boş kalır ve finish_reason=length gelirse otomatik 2048, gerekirse 4096 token ile yeniden denenir ve başarılı sınır saklanır. Zaman aşımı varsayılanı 30 saniye. reasoning_content düzeltilmiş metin sayılmaz; boş içerikte açıklayıcı hata verilir. Önemli düzeltme: yerel yardımcı artık delil günlüğüne AI/model bilgisi yazmaz; kabul edilen metin normal metin düzenlemesi olarak geçmişe/geri almaya girer. Genel kullanım planı docs/YEREL_YARDIMCI_GENEL_PLANI.md dosyasındadır.'
+  },
   '2.743': {
     title: 'Yerel yardımcı: seçili metin önerisi, fark ve kabul/ret',
     body:
