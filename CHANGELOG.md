@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.742.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.743.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.743 — Yerel yardımcı: seçili metin önerisi, fark, kabul/ret
+
+### KULLANICI NE GÖRECEK
+- Deşifrede bir metin seçip **“Yerel yardımcı”** düğmesine basın.
+- Önce **gönderilecek metin, sağlayıcı ve model** gösterilir; **“Gönder”**
+  demeden ağ isteği yapılmaz.
+- Öneri **fark** olarak gösterilir (eklenen/çıkarılan). **Kabul edene kadar
+  metne yazılmaz**; “Reddet” metni değiştirmez.
+- Kaynakta olmayan **yeni sayı veya özel ad** varsa uyarı çıkar; kabul için
+  “uyarıları gördüm” işareti gerekir.
+- Kabul/ret ve öneri üst verisi **delil günlüğüne** yazılır; tam metin ve API
+  anahtarı günlüğe girmez.
+- Otomatik uygulama, toplu değiştirme veya “AI onayladı” yoktur. İkinci göz
+  modunda öneri kapalıdır; öneriyi dosya sorumlusu uygular.
+- Rapor/ölçüm/onay verisi kendiliğinden değişmez.
+
+### TEKNİK
+- `ASSISTANT_SYSTEM_PROMPT` / `assistantUserPrompt()`: yalnız yazım, noktalama
+  ve akıcılık; anlam/yeni bilgi yasağı.
+- `cleanAssistantSuggestion()` kod çitini temizler; `assistantGuardWarnings()`
+  yeni sayı ve cümle ortası büyük harfli özel adı yakalar.
+- Seçim `selectionStart/End` ile alınır; en çok 4000 karakter. Metin
+  değişmişse gönderim/kabul reddedilir.
+- `sendAssistantRequest()` `buildChatRequest` + `parseChatResponse` kullanır;
+  yalnız seçim gönderilir, `AbortController` zaman aşımı vardır.
+- `assistantBandHtml()` önizleme/yükleniyor/hata/fark durumlarını çizer;
+  kabul `applyTextEdit` + `pushSegmentHistory` + `persist` ile yapılır.
+- `assistantLog()` yalnız sağlayıcı/model, karakter sayısı, kısa SHA-256 ve
+  karar yazar; tam metin/anahtar yok.
+- Test: **4661 birim + 612 şema**; akış **333/333**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
 
 ## v2.742 — Yerel yardımcı: hazır adresler ve model otomatik doldurma
 

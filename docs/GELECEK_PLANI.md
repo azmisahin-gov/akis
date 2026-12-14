@@ -26,7 +26,7 @@
 > 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'ta yapıldı** (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo).
 > 3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
 > 4. ~~**S3 — Yerel metin yardımcısı ayar + bağlantı testi**~~ — **v2.741 + v2.742'de yapıldı** (bağlantı, hazır adresler, model otomatik doldurma; metin göndermez).
-> 5. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**; 6. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.
+> 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret + günlük**~~ — **v2.743'te yapıldı.** 6. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.
 > Ayrıntılı kalan işler: [`KALAN_ISLER.md`](KALAN_ISLER.md).
 
 > **NOT (2026-12-06, kullanıcı isteği): Tablo/sütun tam özelleştirme.** Kullanıcı,

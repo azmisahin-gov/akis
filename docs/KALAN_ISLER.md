@@ -1,10 +1,11 @@
-# Kalan İşler — v2.742 sonrası
+# Kalan İşler — v2.743 sonrası
 
-> **Durum:** Sürüm **v2.742** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.743** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.743:** Yerel yardımcı seçili metin önerisi: önizleme → Gönder → fark → kabul/ret; yeni sayı/özel ad uyarısı; günlükte yalnız üst veri/hash.
 - **v2.742:** Yerel yardımcı hazır adres düğmeleri (Ollama/llama.cpp/LM Studio/vLLM) + bağlantı testinde model listesi ve boş model alanına otomatik ilk model.
 - **v2.741:** Yerel metin yardımcısı ayarı (Ayarlar → Yardımcı) + bağlantı testi; yalnız model listesi, metin göndermez; genel adres reddi; anahtar kaydedilmez.
 - **v2.740:** Deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme); etiket menüsünde yazım işaretleri; rapor anahtarı beş tablo; tanımsız etiket uyarısı.
@@ -49,8 +50,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'da yapıldı.**
 3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
 4. ~~**S3 — Yerel yardımcı ayar + bağlantı testi**~~ — **v2.741'de yapıldı.**
-5. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük** — otomatik
-   uygulama yok.
+5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret + günlük**~~ — **v2.743'te yapıldı.**
 6. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
@@ -68,7 +68,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
 | **P1** | **Deşifre gösterim standardı** | **v2.740 yapıldı** | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo, üç çıktıda aynı. |
-| **P2** | **LLM yerel yazı yardımcısı** | **S3 v2.741 + v2.742 yapıldı** | Ayar, hazır adresler, model otomatik doldurma; metin göndermez. Sıradaki **S4** öneri + diff + kabul/ret. |
+| **P2** | **LLM yerel yazı yardımcısı** | **S3 + S4 yapıldı (v2.741–v2.743)** | Ayar, hazır adresler, seçili metin önerisi + fark + kabul/ret. Otomatik uygulama yok. |
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |
 

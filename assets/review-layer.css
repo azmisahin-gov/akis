@@ -837,6 +837,44 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
   white-space: normal;
 }
 #view-audio .sd-editor:focus-within .sd-edit-state { display: inline-flex; }
+/* --- v2.743 — Yerel yardımcı öneri bandı -------------------------------- */
+#view-audio .seg-assistant {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+}
+#view-audio .seg-assistant.is-error { border-color: var(--red); background: var(--red-soft); }
+#view-audio .sa-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: var(--fs-2xs); color: var(--ink-3); }
+#view-audio .sa-head b { color: var(--ink); }
+#view-audio .sa-note { margin: 5px 0; font-size: var(--fs-2xs); color: var(--ink-2); line-height: 1.45; }
+#view-audio .sa-source,
+#view-audio .sa-two pre {
+  max-height: 180px;
+  overflow: auto;
+  margin: 5px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 var(--fs-2xs) var(--font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#view-audio .sa-diff { margin: 5px 0; font-size: var(--fs-xs); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+#view-audio .sa-add { background: var(--green-soft); color: var(--green); text-decoration: none; }
+#view-audio .sa-del { background: var(--red-soft); color: var(--red); }
+#view-audio .sa-warn { margin: 6px 0; padding-left: 18px; color: var(--red); font-size: var(--fs-2xs); line-height: 1.4; }
+#view-audio .sa-ack { display: flex; align-items: flex-start; gap: 6px; margin: 4px 0; font-size: var(--fs-2xs); color: var(--ink-2); }
+#view-audio .sa-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+#view-audio .sa-loading { margin: 5px 0; font-size: var(--fs-2xs); color: var(--ink-3); }
+#view-audio .sa-same { margin: 5px 0; font-size: var(--fs-2xs); color: var(--ink-3); }
+#view-audio .sa-legend { display: inline-flex; align-items: center; gap: 4px; margin-left: 6px; color: var(--ink-3); }
+#view-audio .sa-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; }
+#view-audio .sa-legend i.sa-add { background: var(--green-soft); }
+#view-audio .sa-legend i.sa-del { background: var(--red-soft); }
 #view-audio .sd-mini {
   height: 28px;
   padding: 0 9px;

@@ -144,6 +144,7 @@ const EXPOSE = [
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
   'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange', 'wordDiffTokens',
   'wordLongPressReached',
+  'assistantUserPrompt', 'cleanAssistantSuggestion', 'assistantGuardWarnings', 'ASSISTANT_MAX_CHARS',
   'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
@@ -12602,6 +12603,22 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const pub = await LA.testLocalAssistantConnection({ provider: 'ollama', baseUrl: 'https://example.com' }, '', { fetchImpl: async (...a) => { pubCalls.push(a); return { ok: true, json: async () => ({}) }; } });
   eq('genel adres istek yapmaz', pubCalls.length, 0);
   eq('genel adres hata verir', pub.ok, false);
+}
+
+
+// [290] v2.743 — YEREL YARDIMCI ÖNERİSİ: TEMİZLEME VE SAYI/İSİM KORUMASI.
+{
+  console.log('\n[290] Yerel yardımcı önerisi koruması (v2.743)');
+  eq('temizleme kodu çitini kaldırır', T.cleanAssistantSuggestion('```\nabc\n```'), 'abc');
+  eq('temizleme boşluk kırpar', T.cleanAssistantSuggestion('  abc  '), 'abc');
+  eq('istem kaynağı taşır', T.assistantUserPrompt('deneme metni').includes('deneme metni'), true);
+  eq('istem yalnız düzeltme der', /yalnız/i.test(T.assistantUserPrompt('x')), true);
+  eq('en çok karakter 4000', T.ASSISTANT_MAX_CHARS, 4000);
+  const nameWarn = T.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Mehmet 5 kişi geldi');
+  eq('yeni özel ad uyarır', nameWarn.some((w) => /özel ad/i.test(w)), true);
+  const numWarn = T.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Ahmet 6 kişi geldi');
+  eq('yeni sayı uyarır', numWarn.some((w) => /sayı/i.test(w)), true);
+  eq('aynı metin uyarısız', T.assistantGuardWarnings('dün Ahmet geldi', 'dün Ahmet geldi.').length, 0);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

@@ -1282,6 +1282,44 @@ async function run() {
     await click('#closeSettings');
     await sleep(200);
 
+    // ---- v2.743 — Yerel yardımcı: seçili metin önerisi + diff + kabul/ret --
+    await click('#settingsBtn');
+    await sleep(250);
+    await click('#settingsTabs [data-settings-tab="assistant"]');
+    await fill('#laProvider', 'openai');
+    await fill('#laBaseUrl', 'http://localhost:9932');
+    await fill('#laModel', 'test-model');
+    await click('#closeSettings');
+    await sleep(200);
+    const taSel2 = '#segmentPanelBody textarea[data-key="text"]';
+    await fill(taSel2, 'Merhaba dünya nasılsın');
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);
+    await click('#segmentPanelBody [data-assistant-ask]');
+    await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-band]')", 3000, 'öneri önizlemesi');
+    check('öneri önizlemesi kaynağı gösterir', /dünya nasılsın/.test(await txt('#segmentPanelBody [data-assistant-band]')));
+    check('göndermeden ağ isteği yok', await ev("!window.__laChatCalls || window.__laChatCalls.length === 0"));
+    await ev("window.__laChatCalls=[]; window.__laOrigFetch=window.fetch; window.fetch=async (url,opts)=>{window.__laChatCalls.push({url,opts}); return {ok:true,json:async()=>({choices:[{message:{content:'dünya, nasılsın?'}}]})};};");
+    await click('#segmentPanelBody [data-assistant-send]');
+    await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-accept]')", 5000, 'öneri farkı');
+    check('öneri isteği OpenAI sohbet uç noktasına gider', await ev("window.__laChatCalls[0]?.url === 'http://localhost:9932/v1/chat/completions'"));
+    check('öneri isteği POST ve model taşır', await ev("window.__laChatCalls[0]?.opts.method === 'POST' && JSON.parse(window.__laChatCalls[0].opts.body).model === 'test-model'"));
+    check('öneri isteği yalnız seçimi taşır', await ev("(()=>{const b=JSON.parse(window.__laChatCalls[0].opts.body);return b.messages.some(m=>m.content.includes('dünya nasılsın')) && !b.messages.some(m=>m.content.includes('Merhaba'));})()"));
+    check('öneri farkı ekleme/silme gösterir', await ev("!!document.querySelector('#segmentPanelBody .sa-add') && !!document.querySelector('#segmentPanelBody .sa-del')"));
+    await click('#segmentPanelBody [data-assistant-accept]');
+    await sleep(300);
+    check('öneri kabul edilince metne yazılır', await ev(`document.querySelector(${JSON.stringify(taSel2)})?.value === 'Merhaba dünya, nasılsın?'`));
+    await fill(taSel2, 'Merhaba dünya nasılsın');
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);
+    await click('#segmentPanelBody [data-assistant-ask]');
+    await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-band]')", 3000, 'öneri önizlemesi 2');
+    await click('#segmentPanelBody [data-assistant-send]');
+    await waitFor("!!document.querySelector('#segmentPanelBody [data-assistant-reject]')", 5000, 'öneri farkı 2');
+    await click('#segmentPanelBody [data-assistant-reject]');
+    await sleep(300);
+    check('öneri reddedilince metin değişmez', await ev(`document.querySelector(${JSON.stringify(taSel2)})?.value === 'Merhaba dünya nasılsın'`));
+    check('öneri bandı kapanır', await ev("!document.querySelector('#segmentPanelBody [data-assistant-band]')"));
+    await ev("window.fetch=window.__laOrigFetch; delete window.__laOrigFetch;");
+
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
     check('kalıcı depolama API var', await ev("!!(navigator.storage && navigator.storage.persist)"));

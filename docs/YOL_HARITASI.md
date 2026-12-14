@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.742.**
+yazılır. **Güncel sürüm: v2.743.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.743 Yerel yardımcı: seçili metin önerisi, fark, kabul/ret** (2026-12-14):
+> Deşifrede metin seç → “Yerel yardımcı” → gönderilecek metni gör → Gönder → fark → kabul/ret. Otomatik uygulama yok; kabul edene kadar metin değişmez. Yeni sayı/özel ad uyarısı; günlüğe yalnız üst veri/hash. İkinci göz modunda kapalı. Birim 4661, şema 612, akış 333/333, UI 0, CSS 0.
 
 > **v2.742 Yerel yardımcı: hazır adresler ve model otomatik doldurma** (2026-12-14):
 > Ollama/llama.cpp/LM Studio/vLLM hazır adres düğmeleri; bağlantı testi model listesini doldurur, model boşsa ilk modeli yazar ve saklar. Metin gönderilmez. Birim 4653, şema 612, akış 324/324, UI 0, CSS 0.

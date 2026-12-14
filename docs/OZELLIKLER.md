@@ -1,10 +1,19 @@
-# Özellikler (v2.742 — mevcut durum)
+# Özellikler (v2.743 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel yardımcı önerisi (v2.743)
+
+- Deşifrede metin seç → **Yerel yardımcı** → gönderilecek metni gör → **Gönder**.
+- Öneri **fark** olarak gösterilir; kabul edene kadar metne yazılmaz.
+- **Kabul et / Reddet**; reddet metni değiştirmez, kabul Ctrl+Z ile geri alınır.
+- Kaynakta olmayan yeni sayı/özel ad varsa uyarı ve açık onay.
+- Günlüğe yalnız sağlayıcı/model, karakter sayısı, kısa SHA-256 ve karar yazılır.
+- Otomatik uygulama/toplu değiştirme yok; ikinci göz modunda kapalı.
 
 ## Yerel yardımcı hazır tanımlar (v2.742)
 
