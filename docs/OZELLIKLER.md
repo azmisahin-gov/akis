@@ -1,10 +1,21 @@
-# Özellikler (v2.744 — mevcut durum)
+# Özellikler (v2.745 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel yardımcı: tek ortak pencere ve görev kaydı (v2.745)
+
+- Yardımcı önerisi deşifre satırının içinde değil, tek ortak pencerede açılır;
+  pencere her metin alanından çağrılabilir (bugün deşifre düzeltmesi bağlı).
+- Akış: önizleme → **Gönder** → fark → kabul/ret. Onay olmadan ağ isteği yok;
+  kabul edilene kadar hedef metin değişmez.
+- Görev tanımı `assets/assistant-tasks.js`: amaç, karakter sınırı, sistem
+  istemi, hedef alan ve sayı/özel ad koruması tek kaynak.
+- Pencere Esc, × veya **Kapat** ile kapanır; kabul normal düzenleme olarak geri
+  alınır. İkinci göz modunda öneri kapalıdır.
 
 ## Yerel yardımcı: otomatik token ve temiz günlük (v2.744)
 

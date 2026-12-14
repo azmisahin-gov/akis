@@ -73,7 +73,7 @@ const documentStub = {
 };
 const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } };
 
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'icons.js': '__icons' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'icons.js': '__icons', 'assistant-tasks.js': '__assistantTasks' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = (spec.match(/([^/]+\.js)/) || [])[1];

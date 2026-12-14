@@ -1,10 +1,11 @@
-# Kalan İşler — v2.744 sonrası
+# Kalan İşler — v2.745 sonrası
 
-> **Durum:** Sürüm **v2.744** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.745** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.745:** Ortak Yardımcı penceresi + `assets/assistant-tasks.js` görev kaydı; deşifre düzeltme akışı çekirdeğe taşındı. Satır içi bant kaldırıldı; önizleme → Gönder → fark → kabul/ret korunur.
 - **v2.744:** Yerel yardımcı otomatik token retry (1024→2048→4096), reasoning algılama, zaman aşımı 30 sn; **delil günlüğüne AI/model kaydı kaldırıldı**. Genel kullanım planı: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
 - **v2.743:** Yerel yardımcı seçili metin önerisi: önizleme → Gönder → fark → kabul/ret; yeni sayı/özel ad uyarısı; günlükte yalnız üst veri/hash.
 - **v2.742:** Yerel yardımcı hazır adres düğmeleri (Ollama/llama.cpp/LM Studio/vLLM) + bağlantı testinde model listesi ve boş model alanına otomatik ilk model.
@@ -52,8 +53,9 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
 4. ~~**S3 — Yerel yardımcı ayar + bağlantı testi**~~ — **v2.741'de yapıldı.**
 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743'te yapıldı; v2.744'te otomatik token/temiz günlük.**
-6. **Genel yardımcı çekirdeği (v2.745)** — görev kaydı + ortak pencere; plan `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
-7. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
+6. ~~**Genel yardımcı çekirdeği (v2.745)**~~ — **yapıldı:** görev kaydı + ortak pencere.
+7. **Rapor görevleri (v2.746)** — yöntem/sınırlılık/sonuç alanlarında öneri + fark + kabul/ret.
+8. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
 ## 1. Ürün / özellik olarak yapılmayanlar

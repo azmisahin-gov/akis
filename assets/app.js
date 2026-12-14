@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.744';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.744';
-import { openInUdfEditor } from './udf-editor.js?v=2.744';
-import { HELP_HTML } from './help-content.js?v=2.744';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.744';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.744';
-import { createStorage } from './storage/index.js?v=2.744';
-import { createPlatform } from './platform/index.js?v=2.744';
-import { iconSvg } from './icons.js?v=2.744';
+} from './schema.js?v=2.745';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.745';
+import { openInUdfEditor } from './udf-editor.js?v=2.745';
+import { HELP_HTML } from './help-content.js?v=2.745';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.745';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.745';
+import { createStorage } from './storage/index.js?v=2.745';
+import { createPlatform } from './platform/index.js?v=2.745';
+import { iconSvg } from './icons.js?v=2.745';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,14 +249,21 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.744';
+} from './local-assistant.js?v=2.745';
+import {
+  ASSISTANT_MAX_CHARS,
+  assistantGuardWarnings,
+  assistantTaskById,
+  buildAssistantMessages,
+  cleanAssistantSuggestion
+} from './assistant-tasks.js?v=2.745';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.744';
+const APP_VERSION = '2.745';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -866,47 +873,9 @@ function unknownBracketTags(text) {
   }
   return out;
 }
-// YEREL YARDIMCI ÖNERİSİ (v2.743) — saf yardımcılar.
-// Metin yalnız kullanıcı «Gönder» dedikten sonra yerel sunucuya gider.
-const ASSISTANT_MAX_CHARS = 4000;
-const ASSISTANT_SYSTEM_PROMPT =
-  'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Anlamı değiştirme, yeni bilgi ekleme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.';
-function assistantUserPrompt(source) {
-  return `Aşağıdaki metni yalnız yazım, noktalama ve akıcılık için düzelt. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
-}
-function cleanAssistantSuggestion(text) {
-  let t = String(text == null ? '' : text).trim();
-  t = t.replace(/^```[a-zA-Z0-9_-]*\s*/, '').replace(/\s*```$/, '');
-  return t.trim();
-}
-function assistantNumbers(text) {
-  return new Set((String(text || '').match(/\d+(?:[.,]\d+)?/g) || []));
-}
-function assistantProperNouns(text) {
-  const src = String(text || '');
-  const re = /[\p{L}]+/gu;
-  const out = new Set();
-  let m;
-  while ((m = re.exec(src))) {
-    const w = m[0];
-    if (!/^[A-ZİIÇŞĞÜÖ]/.test(w) || w.length < 2) continue;
-    const before = src.slice(0, m.index).trimEnd();
-    const prev = before.slice(-1);
-    if (!prev || /[.!?…]/.test(prev)) continue;
-    out.add(w.toLocaleLowerCase('tr-TR'));
-  }
-  return out;
-}
-function assistantGuardWarnings(source, suggestion) {
-  const warnings = [];
-  const srcNums = assistantNumbers(source);
-  const newNums = [...assistantNumbers(suggestion)].filter((n) => !srcNums.has(n));
-  if (newNums.length) warnings.push(`Kaynakta olmayan sayı: ${newNums.join(', ')}`);
-  const srcNames = assistantProperNouns(source);
-  const newNames = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n));
-  if (newNames.length) warnings.push(`Kaynakta olmayan özel ad: ${newNames.join(', ')}`);
-  return warnings;
-}
+// YEREL YARDIMCI (v2.745) — görev tanımı `assets/assistant-tasks.js` içinde;
+// istem üretimi ve sayı/özel ad koruması oradan gelir. Metin yalnız kullanıcı
+// «Gönder» dedikten sonra yerel sunucuya gider.
 
 function quickTagButton(i, t) {
   const txt = String(t.text || '');
@@ -13854,7 +13823,6 @@ function segDetailHtml(m) {
           </div>
         </div>
         ${asrDiffHtml(m, s, i)}
-        ${assistantBandHtml(m, s, i)}
       </div>
     </div>
   </div>
@@ -35366,9 +35334,12 @@ function initAssistantSettings() {
   if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 
-// ---- YEREL YARDIMCI ÖNERİSİ (v2.743) --------------------------------------
-// Seçili metin yalnız kullanıcı «Gönder» dedikten sonra yerel sunucuya gider.
-// Öneri kabul edilene kadar metne yazılmaz; otomatik uygulama yoktur.
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.745) ----------------------
+// Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
+// yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
+// «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
+let assistantSession = null;
+
 function assistantConfigReady() {
   const c = localAssistantConfig();
   if (c.provider === 'off') {
@@ -35388,121 +35359,151 @@ function openAssistantSettingsForError(message) {
   setSettingsTab('assistant');
 }
 
-function startAssistantAsk(m, index) {
-  const s = (m.segments || [])[index];
-  if (!s) return;
+// Ortak giriş: her metin alanı aynı pencereyi açar. `validate` hedef metnin
+// hâlâ aynı olduğunu doğrular; `apply` kabul edilen metni hedefe yazar.
+function openAssistantTask({ taskId, source, context = {}, validate = null, apply = null, subtitle = '' } = {}) {
+  const task = assistantTaskById(taskId);
+  if (!task) {
+    showToast('Yardımcı görevi bulunamadı.', true);
+    return false;
+  }
   if (isSecondEyesEditor()) {
     showToast('İkinci göz modunda yerel öneri kapalı; öneriyi dosya sorumlusu uygular.', true);
-    return;
+    return false;
   }
-  const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
-  if (!ta) return;
-  const start = ta.selectionStart;
-  const end = ta.selectionEnd;
-  if (!(end > start)) {
-    showToast('Önce deşifre metninden bir bölüm seçin.', true);
-    return;
+  const text = String(source == null ? '' : source);
+  if (!text.trim()) {
+    showToast('Önce bir metin seçin.', true);
+    return false;
   }
-  const source = String(ta.value || '').slice(start, end);
-  if (!source.trim()) {
-    showToast('Seçim boş; metin seçin.', true);
-    return;
-  }
-  if (source.length > ASSISTANT_MAX_CHARS) {
-    showToast(`Seçim çok uzun (${source.length} karakter). En çok ${ASSISTANT_MAX_CHARS} karakter gönderilebilir.`, true);
-    return;
+  if (text.length > task.maxChars) {
+    showToast(`Seçim çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`, true);
+    return false;
   }
   const ready = assistantConfigReady();
   if (!ready.ok) {
     openAssistantSettingsForError(ready.error);
-    return;
+    return false;
   }
-  m.__assistant = {
-    index,
-    segmentId: s.id,
+  const dlg = $('#assistantDialog');
+  if (!dlg) return false;
+  assistantSession = {
+    taskId: task.id,
+    task,
+    source: text,
+    context: context || {},
+    validate,
+    apply,
+    subtitle,
     stage: 'preview',
-    source,
-    start,
-    end,
     config: ready.config,
-    at: Date.now()
+    retryNote: '',
+    error: '',
+    suggestion: '',
+    warnings: []
   };
-  renderSegDetail(m);
+  renderAssistantDialog();
+  if (!dlg.open) dlg.showModal();
   requestAnimationFrame(() => {
-    const btn = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-assistant-send]`);
+    const btn = $('#assistantDialog [data-assistant-send]');
     if (btn) btn.focus();
   });
+  return true;
 }
 
-function assistantBandHtml(m, s, i) {
-  const st = m.__assistant;
-  if (!st || st.index !== i || st.segmentId !== s.id) return '';
+function assistantHeadHtml(st) {
   const cfg = st.config || {};
-  const provider = (LA_PROVIDER_DEFS[cfg.provider] && LA_PROVIDER_DEFS[cfg.provider].label) || cfg.provider || '—';
-  const head =
-    `<div class="sa-head"><b>Yerel yardımcı önerisi</b><span>${esc(provider)} · ${esc(cfg.model || '—')}</span></div>`;
+  const def = LA_PROVIDER_DEFS[cfg.provider];
+  const provider = (def && def.label) || cfg.provider || '—';
+  return (
+    `<div class="sa-head"><b>${esc(st.task.label)}</b><span>${esc(provider)} · ${esc(cfg.model || '—')}</span></div>` +
+    `<p class="sa-purpose">${esc(st.task.purpose)}</p>` +
+    (st.subtitle ? `<p class="sa-sub">${esc(st.subtitle)}</p>` : '')
+  );
+}
+
+function assistantDiffHtml(st) {
+  const same = String(st.suggestion || '') === String(st.source || '');
+  if (same) return '<p class="sa-same">Öneri kaynak metinle aynı; değişiklik yok.</p>';
+  const ops = wordDiffTokens(st.source, st.suggestion);
+  if (!ops) {
+    return `<div class="sa-two"><pre>${esc(st.source)}</pre><pre>${esc(st.suggestion)}</pre></div>`;
+  }
+  return `<p class="sa-diff">${ops
+    .map((op) =>
+      op.type === 'equal'
+        ? esc(op.text)
+        : op.type === 'add'
+          ? `<ins class="sa-add">${esc(op.text)}</ins>`
+          : `<del class="sa-del">${esc(op.text)}</del>`
+    )
+    .join(' ')}</p>`;
+}
+
+function renderAssistantDialog() {
+  const body = $('#assistantDialogBody');
+  if (!body) return;
+  const st = assistantSession;
+  if (!st) {
+    body.innerHTML = '';
+    return;
+  }
+  const head = assistantHeadHtml(st);
   if (st.stage === 'preview') {
-    return `<div class="seg-assistant" data-assistant-band>${head}` +
+    body.innerHTML =
+      `<div class="seg-assistant" data-assistant-band>${head}` +
       `<p class="sa-note">Aşağıdaki metin yerel sunucuya gönderilecek. <b>Kabul etmeden metne yazılmaz.</b></p>` +
       `<pre class="sa-source">${esc(st.source)}</pre>` +
       `<div class="sa-actions"><button type="button" class="button button-primary button-small" data-assistant-send>Gönder</button><button type="button" class="button button-light button-small" data-assistant-cancel>Vazgeç</button></div>` +
       `</div>`;
+    return;
   }
   if (st.stage === 'loading') {
-    return `<div class="seg-assistant" data-assistant-band>${head}<p class="sa-loading" role="status">${esc(st.retryNote || 'Yerel sunucudan öneri bekleniyor… Metin değişmedi.')}</p></div>`;
+    body.innerHTML = `<div class="seg-assistant" data-assistant-band>${head}<p class="sa-loading" role="status">${esc(st.retryNote || 'Yerel sunucudan öneri bekleniyor… Metin değişmedi.')}</p></div>`;
+    return;
   }
   if (st.stage === 'error') {
-    return `<div class="seg-assistant is-error" data-assistant-band>${head}` +
+    body.innerHTML =
+      `<div class="seg-assistant is-error" data-assistant-band>${head}` +
       `<p class="sa-error" role="alert">${esc(st.error || 'Bağlantı kurulamadı.')}</p>` +
       `<div class="sa-actions"><button type="button" class="button button-light button-small" data-assistant-cancel>Kapat</button></div>` +
       `</div>`;
+    return;
   }
   if (st.stage === 'diff') {
     const same = String(st.suggestion || '') === String(st.source || '');
-    const ops = same ? null : wordDiffTokens(st.source, st.suggestion);
-    const diff = same
-      ? '<p class="sa-same">Öneri kaynak metinle aynı; değişiklik yok.</p>'
-      : ops
-        ? `<p class="sa-diff">${ops
-            .map((op) =>
-              op.type === 'equal'
-                ? esc(op.text)
-                : op.type === 'add'
-                  ? `<ins class="sa-add">${esc(op.text)}</ins>`
-                  : `<del class="sa-del">${esc(op.text)}</del>`
-            )
-            .join(' ')}</p>`
-        : `<div class="sa-two"><pre>${esc(st.source)}</pre><pre>${esc(st.suggestion)}</pre></div>`;
     const warnings = Array.isArray(st.warnings) ? st.warnings : [];
     const warnHtml = warnings.length
       ? `<ul class="sa-warn" role="alert">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` +
         `<label class="sa-ack"><input type="checkbox" data-assistant-ack> Uyarıları gördüm; yine de kabul et</label>`
       : '';
-    return `<div class="seg-assistant" data-assistant-band>${head}` +
+    body.innerHTML =
+      `<div class="seg-assistant" data-assistant-band>${head}` +
       `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.retryNote ? `<span class="sa-retry">${esc(st.retryNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan</span></p>` +
-      `<div class="sa-diff-wrap">${diff}</div>` +
+      `<div class="sa-diff-wrap">${assistantDiffHtml(st)}</div>` +
       warnHtml +
       `<div class="sa-actions"><button type="button" class="button button-primary button-small" data-assistant-accept${same || warnings.length ? ' disabled' : ''}>Kabul et</button><button type="button" class="button button-light button-small" data-assistant-reject>Reddet</button><button type="button" class="mini-button" data-assistant-cancel>Kapat</button></div>` +
       `</div>`;
   }
-  return '';
 }
 
-async function sendAssistantRequest(m, index) {
-  const st = m.__assistant;
-  if (!st || st.index !== index || st.stage !== 'preview') return;
-  const s = (m.segments || [])[index];
-  if (!s) return;
-  if (s.text.slice(st.start, st.end) !== st.source) {
+async function sendAssistantTask() {
+  const st = assistantSession;
+  if (!st || st.stage !== 'preview') return;
+  const built = buildAssistantMessages(st.taskId, st.source, st.context);
+  if (!built.ok) {
     st.stage = 'error';
-    st.error = 'Metin değişti; öneri gönderilmedi. Seçimi yenileyin.';
-    renderSegDetail(m);
+    st.error = built.error;
+    renderAssistantDialog();
     return;
   }
-  const messages = [
-    { role: 'system', content: ASSISTANT_SYSTEM_PROMPT },
-    { role: 'user', content: assistantUserPrompt(st.source) }
-  ];
+  const invalid = typeof st.validate === 'function' ? st.validate() : '';
+  if (invalid) {
+    st.stage = 'error';
+    st.error = invalid;
+    renderAssistantDialog();
+    return;
+  }
   const attempts = [st.config.maxTokens];
   let next = assistantRetryTokens(st.config.maxTokens);
   while (next && attempts.length < 3) {
@@ -35512,7 +35513,7 @@ async function sendAssistantRequest(m, index) {
   st.retryNote = '';
   st.stage = 'loading';
   st.error = '';
-  renderSegDetail(m);
+  renderAssistantDialog();
   try {
     let suggestion = '';
     let usedTokens = st.config.maxTokens;
@@ -35521,19 +35522,19 @@ async function sendAssistantRequest(m, index) {
       usedTokens = maxTokens;
       if (i > 0) {
         st.retryNote = `Yanıt ${attempts[i - 1]} token sınırına takıldı; ${maxTokens} token ile yeniden denendi.`;
-        renderSegDetail(m);
+        renderAssistantDialog();
       }
       const cfg = { ...st.config, maxTokens };
-      const built = buildChatRequest(cfg, localAssistantApiKey, messages);
-      if (!built.ok) throw { userMessage: built.error };
+      const req = buildChatRequest(cfg, localAssistantApiKey, built.messages);
+      if (!req.ok) throw { userMessage: req.error };
       const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
       const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1, st.config.timeoutSec) * 1000) : null;
       let data;
       try {
-        const res = await fetch(built.request.url, {
+        const res = await fetch(req.request.url, {
           method: 'POST',
-          headers: built.request.headers,
-          body: JSON.stringify(built.request.body),
+          headers: req.request.headers,
+          body: JSON.stringify(req.request.body),
           signal: ctrl ? ctrl.signal : undefined,
           cache: 'no-store'
         });
@@ -35576,64 +35577,111 @@ async function sendAssistantRequest(m, index) {
     st.suggestion = suggestion;
     st.warnings = assistantGuardWarnings(st.source, suggestion);
     st.stage = 'diff';
-    st.at = Date.now();
-    renderSegDetail(m);
+    renderAssistantDialog();
   } catch (e) {
     st.stage = 'error';
     st.error = (e && e.userMessage) || assistantErrorText(e, { provider: st.config.provider });
-    renderSegDetail(m);
+    renderAssistantDialog();
   }
 }
-async function acceptAssistantSuggestion(m, index) {
-  const st = m.__assistant;
-  if (!st || st.index !== index || st.stage !== 'diff') return;
-  const s = (m.segments || [])[index];
-  if (!s) return;
+
+function acceptAssistantTask() {
+  const st = assistantSession;
+  if (!st || st.stage !== 'diff') return;
   if (String(st.suggestion || '') === String(st.source || '')) {
     showToast('Öneri kaynakla aynı; uygulanacak değişiklik yok.');
     return;
   }
   const warnings = Array.isArray(st.warnings) ? st.warnings : [];
   if (warnings.length) {
-    const ack = document.querySelector(`#seg-detail-${CSS.escape(m.id)} [data-assistant-ack]`);
+    const ack = $('#assistantDialog [data-assistant-ack]');
     if (!ack || !ack.checked) {
       showToast('Önce uyarıları gördüğünüzü işaretleyin.', true);
       return;
     }
   }
-  if (s.text.slice(st.start, st.end) !== st.source) {
-    showToast('Metin değişti; öneri uygulanmadı. Seçimi yenileyin.', true);
-    m.__assistant = null;
-    renderSegDetail(m);
+  const invalid = typeof st.validate === 'function' ? st.validate() : '';
+  if (invalid) {
+    showToast(invalid, true);
+    closeAssistantTask();
     return;
   }
-  const prev = s.text;
-  const next = prev.slice(0, st.start) + st.suggestion + prev.slice(st.end);
-  applyTextEdit(s, next);
-  pushSegmentHistory(s, prev);
-  persist();
-  m.__assistant = null;
-  renderSegDetail(m);
-  updateSegListItem(m, index);
-  refreshSegChips(m);
-  renderOverview();
-  showToast('Yerel öneri kabul edildi; metin güncellendi. Ctrl+Z ile geri alınır.');
+  try {
+    if (typeof st.apply === 'function') st.apply(st.suggestion);
+  } catch (e) {
+    const msg = (e && e.userMessage) || 'Öneri uygulanamadı; metin değişmedi.';
+    st.stage = 'error';
+    st.error = msg;
+    renderAssistantDialog();
+    return;
+  }
+  closeAssistantTask();
+  showToast('Öneri kabul edildi; metin güncellendi. Ctrl+Z ile geri alınır.');
 }
 
-async function rejectAssistantSuggestion(m, index) {
-  const st = m.__assistant;
-  if (!st || st.index !== index || st.stage !== 'diff') return;
-  persist();
-  m.__assistant = null;
-  renderSegDetail(m);
+function rejectAssistantTask() {
+  if (!assistantSession || assistantSession.stage !== 'diff') return;
+  closeAssistantTask();
   showToast('Öneri reddedildi; metin değişmedi.');
 }
 
-function cancelAssistant(m) {
-  if (!m) return;
-  m.__assistant = null;
-  renderSegDetail(m);
+function closeAssistantTask() {
+  assistantSession = null;
+  const dlg = $('#assistantDialog');
+  if (dlg && dlg.open) dlg.close();
+  const body = $('#assistantDialogBody');
+  if (body) body.innerHTML = '';
 }
+
+function startAssistantAsk(m, index) {
+  const s = (m.segments || [])[index];
+  if (!s) return;
+  const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
+  if (!ta) return;
+  const start = ta.selectionStart;
+  const end = ta.selectionEnd;
+  if (!(end > start)) {
+    showToast('Önce deşifre metninden bir bölüm seçin.', true);
+    return;
+  }
+  const source = String(ta.value || '').slice(start, end);
+  const materialId = m.id;
+  const segmentId = s.id;
+  const findSegment = () => {
+    const cur = currentCase();
+    const mat = cur && (cur.materials || []).find((x) => x.id === materialId);
+    const seg = mat && (mat.segments || [])[index];
+    return seg && seg.id === segmentId ? { mat, seg } : null;
+  };
+  const validate = () => {
+    const found = findSegment();
+    if (!found) return 'Bölüm bulunamadı; seçimi yenileyin.';
+    if (String(found.seg.text || '').slice(start, end) !== source) {
+      return 'Metin değişti; öneri uygulanmadı. Seçimi yenileyin.';
+    }
+    return '';
+  };
+  openAssistantTask({
+    taskId: 'transcript.correct',
+    source,
+    context: { materialId, segmentId },
+    validate,
+    apply: (suggestion) => {
+      const found = findSegment();
+      if (!found) throw { userMessage: 'Bölüm bulunamadı; öneri uygulanmadı.' };
+      const prev = found.seg.text;
+      const next = prev.slice(0, start) + suggestion + prev.slice(end);
+      applyTextEdit(found.seg, next);
+      pushSegmentHistory(found.seg, prev);
+      persist();
+      renderSegDetail(found.mat);
+      updateSegListItem(found.mat, index);
+      refreshSegChips(found.mat);
+      renderOverview();
+    }
+  });
+}
+
 // RAPOR METİNLERİ PENCERESİ (v2.361): 16 varsayılan metin Ayarlar'dan çıktı.
 // Gerekçe: rapora ait içerik, uygulama ayarı değil; Ayarlar kısa kalmalı.
 function openTextsDialog() {
@@ -36576,46 +36624,11 @@ document.addEventListener('click', (e) => {
   ['pointerup', 'pointercancel'].forEach((ev) =>
     $('#view-audio').addEventListener(ev, () => cancelWordPress(), { passive: true })
   );
-  $('#view-audio').addEventListener('change', (e) => {
-    const ack = e.target.closest ? e.target.closest('[data-assistant-ack]') : null;
-    if (!ack) return;
-    const band = ack.closest('[data-assistant-band]');
-    const btn = band && band.querySelector('[data-assistant-accept]');
-    if (btn) btn.disabled = !ack.checked;
-  });
   $('#view-audio').addEventListener('click', async (e) => {
     const assistantAsk = e.target.closest ? e.target.closest('[data-assistant-ask]') : null;
     if (assistantAsk) {
       const m = activeMaterial();
       if (m) startAssistantAsk(m, Number(assistantAsk.dataset.assistantAsk));
-      e.preventDefault();
-      return;
-    }
-    const assistantSend = e.target.closest ? e.target.closest('[data-assistant-send]') : null;
-    if (assistantSend) {
-      const m = activeMaterial();
-      if (m && m.__assistant) sendAssistantRequest(m, m.__assistant.index);
-      e.preventDefault();
-      return;
-    }
-    const assistantAccept = e.target.closest ? e.target.closest('[data-assistant-accept]') : null;
-    if (assistantAccept) {
-      const m = activeMaterial();
-      if (m && m.__assistant) acceptAssistantSuggestion(m, m.__assistant.index);
-      e.preventDefault();
-      return;
-    }
-    const assistantReject = e.target.closest ? e.target.closest('[data-assistant-reject]') : null;
-    if (assistantReject) {
-      const m = activeMaterial();
-      if (m && m.__assistant) rejectAssistantSuggestion(m, m.__assistant.index);
-      e.preventDefault();
-      return;
-    }
-    const assistantCancel = e.target.closest ? e.target.closest('[data-assistant-cancel]') : null;
-    if (assistantCancel) {
-      const m = activeMaterial();
-      if (m) cancelAssistant(m);
       e.preventDefault();
       return;
     }
@@ -39754,6 +39767,29 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
+// ---- ORTAK YARDIMCI PENCERESİ (v2.745) ----------------------------------
+$('#closeAssistant')?.addEventListener('click', closeAssistantTask);
+$('#assistantDialog')?.addEventListener('close', () => {
+  assistantSession = null;
+  const body = $('#assistantDialogBody');
+  if (body) body.innerHTML = '';
+});
+$('#assistantDialog')?.addEventListener('click', (e) => {
+  const b = e.target.closest ? e.target.closest('[data-assistant-send],[data-assistant-accept],[data-assistant-reject],[data-assistant-cancel]') : null;
+  if (!b) return;
+  e.preventDefault();
+  if (b.matches('[data-assistant-send]')) sendAssistantTask();
+  else if (b.matches('[data-assistant-accept]')) acceptAssistantTask();
+  else if (b.matches('[data-assistant-reject]')) rejectAssistantTask();
+  else closeAssistantTask();
+});
+$('#assistantDialog')?.addEventListener('change', (e) => {
+  const ack = e.target.closest ? e.target.closest('[data-assistant-ack]') : null;
+  if (!ack) return;
+  const band = ack.closest('[data-assistant-band]');
+  const btn = band && band.querySelector('[data-assistant-accept]');
+  if (btn) btn.disabled = !ack.checked;
+});
 // Ayarlar sekmeleri (v2.360): tek ekran kuralı.
 $('#settingsTabs').addEventListener('click', (e) => {
   const b = e.target.closest('[data-settings-tab]');
@@ -40822,6 +40858,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.745': {
+    title: 'Yerel yardımcı: tek ortak pencere ve görev kaydı',
+    body:
+      'Yerel yardımcı artık deşifre satırının içinde açılmıyor; her metin alanından açılabilen tek bir “Yerel yardımcı” penceresi var. Akış aynı: gönderilecek metin ve model önce gösterilir, “Gönder” demeden ağ isteği yapılmaz, öneri fark olarak görünür, kabul edene kadar metne yazılmaz. Görev tanımı (amaç, karakter sınırı, istem, sayı/özel ad koruması) tek dosyada toplandı; deşifre düzeltmesi bu çekirdeğe taşındı. Pencere Esc, × veya “Kapat” ile kapanır; kabul edilen metin normal düzenleme olarak geri alınır. Rapor metni, ölçüm ve onay verisi değişmez.'
+  },
   '2.744': {
     title: 'Yerel yardımcı: otomatik token, temiz günlük',
     body:

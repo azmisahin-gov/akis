@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.744.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.745.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.745 — Yerel yardımcı: tek ortak pencere ve görev kaydı
+
+### KULLANICI NE GÖRECEK
+- Yerel yardımcı artık deşifre satırının içinde açılmıyor; **tek ortak pencere**
+  var. Pencere her metin alanından açılabilir; deşifre düzeltmesi bu çekirdeğe
+  taşındı.
+- Akış değişmedi: önce gönderilecek metin, sağlayıcı ve model görünür;
+  **Gönder** demeden ağ isteği yapılmaz. Öneri fark olarak görünür;
+  **kabul edene kadar metne yazılmaz.**
+- Pencere Esc, × veya **Kapat** ile kapanır; kabul edilen metin normal metin
+  düzenlemesi olarak geçmişe/geri almaya girer.
+- Kaynakta olmayan sayı/özel ad uyarısı ve ikinci göz kilidi korunur.
+- Rapor metni, ölçüm ve onay verisi değişmez.
+
+### TEKNİK
+- Yeni `assets/assistant-tasks.js`: DOM'suz görev kaydı (`id`, etiket, amaç,
+  `maxChars`, hedef, koruma, sistem istemi, kullanıcı istemi) ve
+  `buildAssistantMessages()`. İstem üretimi ile sayı/özel ad koruması app.js'ten
+  buraya taşındı; kopya tanım kalmadı.
+- `index.html` → `#assistantDialog`; app.js içinde ortak `openAssistantTask()`,
+  `renderAssistantDialog()`, `sendAssistantTask()`, `acceptAssistantTask()` akışı.
+- Eski satır içi `.seg-assistant` bandı, `assistantBandHtml` ve `m.__assistant`
+  oturum durumu kaldırıldı. Yardımcı stilleri pencereye taşındı.
+- Testler: birim 4682, şema 612, akış 340/340.
 
 ## v2.744 — Yerel yardımcı: otomatik token, temiz günlük
 

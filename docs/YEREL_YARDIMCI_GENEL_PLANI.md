@@ -1,9 +1,9 @@
 # Yerel Yardımcı — Genel Kullanım Planı
 
-> **Durum:** Plan. v2.743'te deşifre metni için seçili metin önerisi çalışıyor;
-> v2.744'te otomatik token yeniden denemesi ve delil günlüğü düzeltmesi
-> yapıldı. Bu belge, aynı yardımcının uygulamanın **her yerinde** yeniden
-> kullanılabilmesi için hedef mimariyi ve sırayı tanımlar.
+> **Durum:** Aşama A (v2.744) ve **B (v2.745)** tamamlandı. Yardımcı artık tek
+> ortak pencerede çalışır; görev tanımı `assets/assistant-tasks.js` içinde tek
+> kaynaktır. Deşifre düzeltmesi bu çekirdeğe taşındı. Sıradaki aşama C: rapor
+> yöntem/sınırlılık/sonuç görevleri.
 
 ## 1. İlkeler
 
@@ -23,11 +23,12 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.744)
+## 2. Bugünkü durum (v2.745)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
-- Deşifrede **seçili metin** için öneri: önizleme, fark, kabul/ret.
+- Deşifrede **seçili metin** için öneri tek ortak pencerede: önizleme, fark,
+  kabul/ret. Görev kaydı `assets/assistant-tasks.js`; satır içi bant kaldırıldı.
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin
@@ -94,7 +95,7 @@ Görevler:
 | Aşama | İçerik | Çıktı |
 |---|---|---|
 | **A (v2.744, yapıldı)** | Otomatik token yeniden denemesi, reasoning algılama, delil günlüğünden AI kaydının kaldırılması | Güvenilir istek + temiz günlük |
-| **B (v2.745)** | `assistant-tasks.js` görev kaydı + ortak Yardımcı penceresi; deşifre akışını buraya taşı | Her metin alanından açılabilen çekirdek |
+| **B (v2.745, yapıldı)** | `assistant-tasks.js` görev kaydı + ortak Yardımcı penceresi; deşifre akışını buraya taşı | Her metin alanından açılabilen çekirdek |
 | **C (v2.746)** | Rapor yöntem/sınırlılık/sonuç görevleri + fark/kabul | Rapor alanlarında ilk genel kullanım |
 | **D (v2.747)** | Soru cevabı, terim tutarlılığı, seçmeli özet | Çok amaçlı kullanım |
 | **E (v2.748)** | Klavye/komut paleti, mobil alt sayfa, ölçüm ve kalite raporu | Günlük kullanım kolaylığı |

@@ -55,7 +55,7 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = spec.includes('storage/index.js')
@@ -144,7 +144,6 @@ const EXPOSE = [
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
   'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange', 'wordDiffTokens',
   'wordLongPressReached',
-  'assistantUserPrompt', 'cleanAssistantSuggestion', 'assistantGuardWarnings', 'ASSISTANT_MAX_CHARS',
   'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
@@ -255,6 +254,7 @@ import * as __platformMod from '../assets/platform/index.js';
 import * as __iconsMod from '../assets/icons.js';
 import * as __udfEditorMod from '../assets/udf-editor.js';
 import * as __localAssistantMod from '../assets/local-assistant.js';
+import * as __assistantTasksMod from '../assets/assistant-tasks.js';
 const revoked = [];
 const sandbox = {
   __schema: __schemaMod,
@@ -267,6 +267,7 @@ const sandbox = {
   __icons: __iconsMod,
   __udfEditor: __udfEditorMod,
   __localAssistant: __localAssistantMod,
+  __assistantTasks: __assistantTasksMod,
   console, document: documentStub, localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },
@@ -12616,19 +12617,35 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
 }
 
 
-// [290] v2.743 — YEREL YARDIMCI ÖNERİSİ: TEMİZLEME VE SAYI/İSİM KORUMASI.
+// [290] v2.745 — YARDIMCI GÖREV KAYDI, İSTEM VE SAYI/İSİM KORUMASI.
 {
-  console.log('\n[290] Yerel yardımcı önerisi koruması (v2.743)');
-  eq('temizleme kodu çitini kaldırır', T.cleanAssistantSuggestion('```\nabc\n```'), 'abc');
-  eq('temizleme boşluk kırpar', T.cleanAssistantSuggestion('  abc  '), 'abc');
-  eq('istem kaynağı taşır', T.assistantUserPrompt('deneme metni').includes('deneme metni'), true);
-  eq('istem yalnız düzeltme der', /yalnız/i.test(T.assistantUserPrompt('x')), true);
-  eq('en çok karakter 4000', T.ASSISTANT_MAX_CHARS, 4000);
-  const nameWarn = T.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Mehmet 5 kişi geldi');
+  console.log('\n[290] Yardımcı görev kaydı ve koruma (v2.745)');
+  const AT = __assistantTasksMod;
+  eq('görev kaydı dondurulmuş', Object.isFrozen(AT.ASSISTANT_TASKS), true);
+  eq('deşifre görevi var', AT.assistantTaskById('transcript.correct').target, 'segment.text');
+  eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct']);
+  eq('bilinmeyen görev yok', AT.assistantTaskById('yok.boyle'), null);
+  eq('en çok karakter 4000', AT.ASSISTANT_MAX_CHARS, 4000);
+  const okMsg = AT.buildAssistantMessages('transcript.correct', 'deneme metni');
+  eq('istem kurulur', okMsg.ok, true);
+  eq('iki ileti', okMsg.messages.length, 2);
+  eq('sistem iletisi görevden', okMsg.messages[0].role, 'system');
+  eq('istem kaynağı taşır', okMsg.messages[1].content.includes('deneme metni'), true);
+  eq('istem yalnız düzeltme der', /yalnız/i.test(okMsg.messages[1].content), true);
+  eq('boş kaynak istek kurmaz', AT.buildAssistantMessages('transcript.correct', '   ').ok, false);
+  const long = 'a'.repeat(4001);
+  const longRes = AT.buildAssistantMessages('transcript.correct', long);
+  eq('sınır aşımı istek kurmaz', longRes.ok, false);
+  eq('sınır aşımı nedeni söyler', /4000/.test(longRes.error), true);
+  eq('bilinmeyen görev isteği kurmaz', AT.buildAssistantMessages('yok', 'abc').ok, false);
+  eq('temizleme kodu çitini kaldırır', AT.cleanAssistantSuggestion('```\nabc\n```'), 'abc');
+  eq('temizleme boşluk kırpar', AT.cleanAssistantSuggestion('  abc  '), 'abc');
+  const nameWarn = AT.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Mehmet 5 kişi geldi');
   eq('yeni özel ad uyarır', nameWarn.some((w) => /özel ad/i.test(w)), true);
-  const numWarn = T.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Ahmet 6 kişi geldi');
+  const numWarn = AT.assistantGuardWarnings('dün Ahmet 5 kişi geldi', 'dün Ahmet 6 kişi geldi');
   eq('yeni sayı uyarır', numWarn.some((w) => /sayı/i.test(w)), true);
-  eq('aynı metin uyarısız', T.assistantGuardWarnings('dün Ahmet geldi', 'dün Ahmet geldi.').length, 0);
+  eq('aynı metin uyarısız', AT.assistantGuardWarnings('dün Ahmet geldi', 'dün Ahmet geldi.').length, 0);
+  eq('cümle başı özel ad sayılmaz', AT.assistantGuardWarnings('geldi. Yarın bakarız', 'geldi. Yarın bakarız.').length, 0);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

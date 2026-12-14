@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.744** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4670 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **336/336**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.744` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.744** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.744 yayınlandı:** otomatik token retry; delil günlüğüne AI kaydı yok; genel yardımcı planı hazır. **Sıradaki:** genel yardımcı çekirdeği (v2.745). |
+| Sürüm | **v2.745** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4682 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **340/340**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.745` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.745** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.745 yayınlandı:** ortak yardımcı penceresi + `assistant-tasks.js` görev kaydı; deşifre akışı çekirdeğe taşındı. **Sıradaki:** rapor yöntem/sınırlılık/sonuç görevleri (v2.746). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -34,6 +34,8 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | `assets/icons.js` | Tek kaynaklı inline SVG ikon seti (ray/araç/eylem) |
 | `service-worker.js` · `manifest.json` | PWA/çevrimdışı kabuk; SW sürümü `APP_VERSION` ile artar |
 | `assets/commands.js` | Komut kaydı: eylem kimliği/etiket/kısayol/DOM hedefi (DOM yok) |
+| `assets/local-assistant.js` | Yerel yardımcı: sağlayıcı/adres doğrulama, istek/yanıt üretimi (DOM yok) |
+| `assets/assistant-tasks.js` | Yardımcı görev kaydı: amaç, sınır, istem, sayı/özel ad koruması (DOM yok) |
 | `assets/help-content.js` | Yardım penceresi metni; yalnız **güncel** davranış (tarihçe arşivde) |
 | `assets/schema.js` | Saf şema/normalize/merge; DOM yok; test aynı dosyayı kullanır |
 | `assets/report-model.js` | Saf rapor modeli (sıra/numara/revizyon karşılaştırma) |
@@ -101,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.744.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.745.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -1,0 +1,103 @@
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.745).
+//
+// KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
+// TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
+// kullanım eklenirken buraya bir görev tanımı yazılır; kopya istem üretilmez.
+//
+// Öneri ≠ karar: bu modül hiçbir metni hedefe yazmaz; yalnız gönderilecek
+// iletileri ve sayı/özel ad uyarılarını üretir.
+
+export const ASSISTANT_MAX_CHARS = 4000;
+
+// Görevler. `target` hedef alanın veri yoludur; `guard` uygulanacak koruma
+// türüdür. Bugün yalnız `numbers-names` vardır: kaynakta olmayan sayı veya
+// özel ad öneride geçerse kullanıcı açıkça onaylamadan kabul edilemez.
+export const ASSISTANT_TASKS = Object.freeze([
+  Object.freeze({
+    id: 'transcript.correct',
+    label: 'Deşifre metnini düzelt',
+    purpose: 'Yazım, noktalama ve akıcılık; anlam değişmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'segment.text',
+    guard: 'numbers-names',
+    systemPrompt:
+      'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Anlamı değiştirme, yeni bilgi ekleme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
+    buildUser(source) {
+      return `Aşağıdaki metni yalnız yazım, noktalama ve akıcılık için düzelt. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
+  })
+]);
+
+const TASKS_BY_ID = new Map(ASSISTANT_TASKS.map((t) => [t.id, t]));
+
+export function assistantTaskById(id) {
+  return TASKS_BY_ID.get(String(id == null ? '' : id)) || null;
+}
+
+export function assistantTaskIds() {
+  return ASSISTANT_TASKS.map((t) => t.id);
+}
+
+// Modele gidecek iletiler. Kaynak boş veya görev sınırından uzunsa istek
+// kurulmaz; kullanıcı nedeni görür.
+export function buildAssistantMessages(taskId, source, context = {}) {
+  const task = assistantTaskById(taskId);
+  if (!task) return { ok: false, error: 'Bilinmeyen yardımcı görevi.' };
+  const text = String(source == null ? '' : source);
+  if (!text.trim()) return { ok: false, error: 'Gönderilecek metin boş.' };
+  if (text.length > task.maxChars) {
+    return {
+      ok: false,
+      error: `Seçim çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`
+    };
+  }
+  return {
+    ok: true,
+    task,
+    messages: [
+      { role: 'system', content: task.systemPrompt },
+      { role: 'user', content: task.buildUser(text, context || {}) }
+    ]
+  };
+}
+
+export function cleanAssistantSuggestion(text) {
+  let t = String(text == null ? '' : text).trim();
+  t = t.replace(/^```[a-zA-Z0-9_-]*\s*/, '').replace(/\s*```$/, '');
+  return t.trim();
+}
+
+export function assistantNumbers(text) {
+  return new Set(String(text || '').match(/\d+(?:[.,]\d+)?/g) || []);
+}
+
+// Cümle başındaki büyük harf özel ad sayılmaz; yalnız metin içindeki büyük
+// harfli kelimeler karşılaştırılır.
+export function assistantProperNouns(text) {
+  const src = String(text || '');
+  const re = /[\p{L}]+/gu;
+  const out = new Set();
+  let m;
+  while ((m = re.exec(src))) {
+    const w = m[0];
+    if (!/^[A-ZİIÇŞĞÜÖ]/.test(w) || w.length < 2) continue;
+    const before = src.slice(0, m.index).trimEnd();
+    const prev = before.slice(-1);
+    if (!prev || /[.!?…]/.test(prev)) continue;
+    out.add(w.toLocaleLowerCase('tr-TR'));
+  }
+  return out;
+}
+
+// Kaynakta olmayan sayı veya özel ad uyarısı. Anlam kaymasını yakalamaz;
+// kullanıcı yine de farkı görüp kabul/ret kararını verir.
+export function assistantGuardWarnings(source, suggestion) {
+  const warnings = [];
+  const srcNums = assistantNumbers(source);
+  const newNums = [...assistantNumbers(suggestion)].filter((n) => !srcNums.has(n));
+  if (newNums.length) warnings.push(`Kaynakta olmayan sayı: ${newNums.join(', ')}`);
+  const srcNames = assistantProperNouns(source);
+  const newNames = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n));
+  if (newNames.length) warnings.push(`Kaynakta olmayan özel ad: ${newNames.join(', ')}`);
+  return warnings;
+}
