@@ -2209,7 +2209,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'intro', label: 'Giriş', hint: 'Bölüm girişi ve inceleme özeti.' },
     // v2.756 — Okuma metnindeki A/B/C kişi anahtarını Bulgular girişine taşır.
     { key: 'speakerKey', label: 'Dosya geneli kişi anahtarı (A/B/C)', defaultOff: true, hint: 'Dosya genelindeki kişi anahtarını (tüm kayıtlar) Bulgular girişinde gösterir. S1/S2 kayıt içi etiketlerdir.' },
-    { key: 'records', label: 'Kayıt blokları', hint: 'Tüm kayıt bloklarını açar/kapatır.' },
+    { key: 'records', label: 'Kayıtlar', hint: 'Her kayıt için aşağıdaki alt parçalar tekrar eder.' },
     // v2.609 — Kayıt bloğunun iç parçaları; her kayıt için tekrar eder.
     // v2.763 — Yalnız NİHAİ durum yazılır; eksik incelemede metin üretilmez.
     { key: 'recordStatus', label: 'Kayıt inceleme özeti', group: 'record', defaultOff: true, hint: 'Bölüm sayısı, dinlenme ve anlaşılmadı sayısı; inceleme tamamlanmamışsa rapor çıktısı kilitlenir.' },
@@ -2219,7 +2219,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'warnings', label: 'Teknik uyarılar', group: 'record', hint: 'Çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığı uyarıları.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu.' },
     { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında iki okumalı bölümleri ve seçilen okumayı yazar.' },
-    { key: 'unanalyzed', label: 'İncelenemeyen kayıtlar', hint: 'Boş veya okunamayan kayıtların tablosu.' }
+    { key: 'unanalyzed', label: 'Çözümlenemeyen kayıtlar', hint: 'Boş veya okunamayan dosyalar; inceleme bekleyen bölüm değildir.' }
   ],
   // v2.565 — Kalan bölümler.
   // v2.721 — Kapak varsayılanı: yalnız başlık, ilgi, görevlendirme/inceleme/
@@ -2811,6 +2811,7 @@ export function emptyCase(over = {}) {
       methodText: '',
       limitationsText: '',
       conclusionText: '',
+      findingsIntroText: '',
       // RAPOR ÖZETİ GİRİŞİ (v2.359): dosyaya özel; boşsa etkin varsayılan
       // (Ayarlar → Kendi varsayılan metinlerim) kullanılır.
       summaryIntroText: '',
@@ -4419,6 +4420,7 @@ export function normalizeCase(src = {}) {
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),
+      findingsIntroText: str(report.findingsIntroText ?? c.findingsIntroText),
       // Boş iç içe alan düz alandan (eski/göç) doldurulur: `??` boş dizeyi
       // geçirmediği için `||` kullanılır.
       summaryIntroText: str(report.summaryIntroText || c.summaryIntroText),

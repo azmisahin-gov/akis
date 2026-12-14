@@ -4739,7 +4739,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('s4 methodText düzenlenir', T.reportSectionEditableFields('method')[0].field, 'methodText');
   // v2.261: sınırlılıklar s5'ten ayrıldı; serbest metin artık `limits` bölümünde.
   eq('limits limitationsText düzenlenir', T.reportSectionEditableFields('limits')[0].field, 'limitationsText');
-  eq('s5 serbest metin yok (veriden üretilir)', T.reportSectionEditableFields('findings'), null);
+  eq('s5 giriş metni düzenlenir', T.reportSectionEditableFields('findings')[0].field, 'findingsIntroText');
   eq('s6 conclusionText düzenlenir', T.reportSectionEditableFields('conclusion')[0].field, 'conclusionText');
   eq('s1 serbest metin yok', T.reportSectionEditableFields('assignment'), null);
   eq('s2 hedefi questions', T.reportSectionDerivedTarget('questions'), 'questions');
@@ -6299,7 +6299,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('Git çekmeceyi kapatıp metne döner', /function goToSegment[\s\S]{0,600}closeInspector/.test(js), true);
   eq('kayıt altı konuşmacı etiketi var', /recordSpeakersHeading/.test(js), true);
   eq('kayıt altı deşifre etiketi var', /recordTranscriptHeading/.test(js), true);
-  eq('s5 girişi bir kez (üç çıktı)', (js.match(/REPORT_TEXT\.s5Intro/g) || []).length >= 3, true);
+  eq('s5 girişi bir kez (üç çıktı)', (js.match(/findingsIntroText\(c\)/g) || []).length >= 3 && /REPORT_TEXT\.s5Intro/.test(js), true);
 }
 
 // [127] v2.285 — Başlık düzenleme + numara biçimi (auto/letters/none) +
@@ -8380,7 +8380,7 @@ console.log('[168] Varsayılan metinlerim (v2.342)');
   const store = T.store;
   store.removeItem('akis.defaults');
   // Kapsam listesi tek kaynak: TEXT_DEFAULT_ITEMS. Beyan bilinçli olarak DIŞARIDA.
-  eq('varsayılan alan sayısı 8', T.USER_DEFAULT_FIELDS.length, 8);
+  eq('varsayılan alan sayısı 9', T.USER_DEFAULT_FIELDS.length, 9);
   eq('kritik metinler kapsamda', ['annexLegalText', 'integrityNote'].every((k) => T.USER_DEFAULT_FIELDS.includes(k)), true);
   eq('her metnin etiketi ve yeri var', T.TEXT_DEFAULT_ITEMS.every((x) => x.label && x.where), true);
   eq('hukuki metin işaretli', T.TEXT_DEFAULT_ITEMS.find((x) => x.key === 'annexLegalText').legal, true);
@@ -11245,7 +11245,7 @@ console.log('\n[245] Bulgular parçaları (v2.564)');
   eq('bulgular kayıt parçası kapalı', T.reportPartOn(c, 'findings', 'records'), false);
   eq('bulgular paneli kayıt parçası', /data-part-on="records"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
   const fp = T.reportPartsEditorHtml(c, 'findings');
-  eq('bulgular grup başlığı', /Kayıt bloğu/.test(fp), true);
+  eq('bulgular grup başlığı', /Kayıt alt parçaları/.test(fp), true);
   eq('bulgular kayıt seçici', /data-record-part-src/.test(fp), true);
 eq('bulgular varsayılan kapsam', /Tüm kayıtlar \(varsayılan\)/.test(fp), true);
   eq('konuşmacı tablosu sütun çipleri', /data-col-table="materialSpeakers"/.test(fp), true);
@@ -12629,7 +12629,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const AT = __assistantTasksMod;
   eq('görev kaydı dondurulmuş', Object.isFrozen(AT.ASSISTANT_TASKS), true);
   eq('deşifre görevi var', AT.assistantTaskById('transcript.correct').target, 'segment.text');
-  eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct', 'report.method', 'report.limitations', 'question.answer', 'report.conclusion']);
+  eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct', 'report.method', 'report.limitations', 'question.answer', 'report.conclusion', 'report.findingsIntro']);
   eq('bilinmeyen görev yok', AT.assistantTaskById('yok.boyle'), null);
   eq('en çok karakter 4000', AT.ASSISTANT_MAX_CHARS, 4000);
   const okMsg = AT.buildAssistantMessages('transcript.correct', 'deneme metni');
@@ -12647,6 +12647,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('yöntem görevi hedefi', AT.assistantTaskById('report.method').target, 'report.methodText');
   eq('sınırlılık görevi hedefi', AT.assistantTaskById('report.limitations').target, 'report.limitationsText');
   eq('sonuç görevi hedefi', AT.assistantTaskById('report.conclusion').target, 'report.conclusionText');
+  eq('bulgular girişi görevi hedefi', AT.assistantTaskById('report.findingsIntro').target, 'report.findingsIntroText');
   const methodMsg = AT.buildAssistantMessages('report.method', 'Yöntem metni');
   eq('rapor görevi istemi kurulur', methodMsg.ok, true);
   eq('rapor istemi yeni bilgi yasağı', /Yeni bilgi/i.test(methodMsg.messages[1].content), true);

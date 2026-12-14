@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.763';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.763';
-import { openInUdfEditor } from './udf-editor.js?v=2.763';
-import { HELP_HTML } from './help-content.js?v=2.763';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.763';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.763';
-import { createStorage } from './storage/index.js?v=2.763';
-import { createPlatform } from './platform/index.js?v=2.763';
-import { iconSvg } from './icons.js?v=2.763';
+} from './schema.js?v=2.764';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.764';
+import { openInUdfEditor } from './udf-editor.js?v=2.764';
+import { HELP_HTML } from './help-content.js?v=2.764';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.764';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.764';
+import { createStorage } from './storage/index.js?v=2.764';
+import { createPlatform } from './platform/index.js?v=2.764';
+import { iconSvg } from './icons.js?v=2.764';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.763';
+} from './local-assistant.js?v=2.764';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.763';
+} from './assistant-tasks.js?v=2.764';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.763';
+const APP_VERSION = '2.764';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -473,7 +473,7 @@ const REPORT_TEXT = {
   genericAnalysisNote:
     'Bu kayıtta çözümleme tamamlanamamış veya metin güvenilir biçimde elde edilememiştir; kayıt ses üzerinden ayrıca değerlendirilmelidir.',
   formatUnread: 'Belirlenemedi',
-  unanalyzedHeading: 'İncelenemeyen kayıtlar',
+  unanalyzedHeading: 'Çözümlenemeyen kayıtlar',
   unanalyzedHeaders: ['KAYIT', 'NEDEN'],
   inventoryNote:
     'Envanterdeki biçim, kanal ve örnekleme hızı bilgileri dosya konteynerinden okunmuştur; SHA-256 özeti ise dosyanın hesaplama anındaki dijital özetidir. Dosya tarihleri dosya sisteminden okunan gözlemlerdir; kayıt zamanı değildir ve kopyalama ile değişebilir. Bu bilgiler tek başına kaydın gerçekliğini, kayıt tarihini, kayıt tarihçesini veya montaj yapılıp yapılmadığını doğrulamaz.',
@@ -1212,6 +1212,7 @@ const TEXT_DEFAULT_ITEMS = [
   { key: 'limitationsText', label: 'Teknik sınırlılıklar', where: 'Rapor · sınırlılıklar bölümü' },
   { key: 'conclusionText', label: 'Sonuç ve kanaat', where: 'Rapor · sonuç bölümü' },
   { key: 'annexLegalText', label: 'Hukuki ve yöntemsel dayanaklar', where: 'Rapor · hukuki ve yöntemsel dayanaklar', legal: true },
+  { key: 'findingsIntroText', label: 'Bulgular giriş metni', where: 'Rapor · Bulgular girişi' },
   { key: 'integrityNote', label: 'İşlem günlüğü ve özet sınırı', where: 'Rapor · bütünlük kaydı (varsayılan kapalı)' },
   { key: 'levelIntro', label: 'Ölçüm açıklaması (ses düzeyi)', where: 'Rapor · seviye' },
   { key: 'deliveryCheckNote', label: 'Teslim kontrolü açıklaması', where: 'Belgeler / Teslim · kontrol listesi' },
@@ -1302,6 +1303,7 @@ function libraryFor(field) {
 // Kod varsayılanı (uygulamanın kendi metni) — kullanıcı kaydı yoksa kullanılır.
 function codeDefaultText(field) {
   if (field === 'methodText') return DEFAULT_METHOD;
+  if (field === 'findingsIntroText') return REPORT_TEXT.s5Intro;
   // Sınırlılık/sonuç metinleri katalogda farklı adlarla durur.
   const alias = { limitationsText: 'defaultLimitations', conclusionText: 'defaultConclusion' };
   const v = REPORT_TEXT[alias[field] || field];
@@ -2275,6 +2277,7 @@ function freshCase() {
       methodText: String(userDefaults().methodText || ''),
       limitationsText: '',
       conclusionText: '',
+      findingsIntroText: '',
       // v2.464 — YENİ dosya: TÜM bölümler AÇIK, varsayılan arşiv YOK.
       // Ses/metin transkripsiyon raporunda tüm bölümler gerekli. Boş bölüm
       // reportBlockRenders ile çizilmez; açık olması boş sayfa üretmez.
@@ -2334,7 +2337,8 @@ const CASE_MIRROR = [
   ['reportNo', 'report', 'no'],
   ['methodText', 'report', 'methodText'],
   ['limitationsText', 'report', 'limitationsText'],
-  ['conclusionText', 'report', 'conclusionText']
+  ['conclusionText', 'report', 'conclusionText'],
+  ['findingsIntroText', 'report', 'findingsIntroText']
 ];
 function syncCaseMirrors(c) {
   if (!c) return c;
@@ -3872,6 +3876,11 @@ function findingsDensity(c) {
   const v = c && c.report && c.report.findingsDensity;
   if (v === 'compact' || v === 'comfortable') return v;
   return (reportFormat(c) || {}).density === 'compact' ? 'compact' : 'comfortable';
+}
+// v2.764 — Bulgular giriş metni: dosyaya özel; boşsa varsayılan katalog metni.
+function findingsIntroText(c) {
+  const stored = String((c && (c.findingsIntroText || (c.report && c.report.findingsIntroText))) || '').trim();
+  return stored || REPORT_TEXT.s5Intro;
 }
 // v2.760 — Bulgular deşifre tablosunun zaman biçimi. Varsayılan kısa:
 // sütun içeriğe göre daralır, milisaniye korunur. 'auto' rapor biçimini izler.
@@ -25129,13 +25138,16 @@ let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
   method: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
-  conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }]
+  conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }],
+  // v2.764 — Bulgular girişi sabit metin değil; uzman düzenleyebilir.
+  findings: [{ field: 'findingsIntroText', label: 'Bulgular giriş metni', rows: 5 }]
 };
 // Yerel yardımcı görev eşlemesi: rapor alanı → assistant-tasks kimliği.
 const REPORT_FIELD_ASSISTANT = Object.freeze({
   methodText: 'report.method',
   limitationsText: 'report.limitations',
-  conclusionText: 'report.conclusion'
+  conclusionText: 'report.conclusion',
+  findingsIntroText: 'report.findingsIntro'
 });
 // TASLAK ÜRETEN ALANLAR (v2.404). Düğme yalnız AÇIK kullanıcı eylemiyle
 // çalışır; alanda metin varsa önce onay ister. Otomatik kanaat yoktur.
@@ -25298,9 +25310,15 @@ function reportPartsInlineHtml(c, key) {
   // “Tüm kayıtlar (varsayılan)” veya tek kayıt seçilir; aç/kapat, başlık ve
   // sıra aynı satırlardan yönetilir.
   let rows = '';
-  for (const d of defs) {
-    if (isChild(d)) continue;
+  for (const d of top) {
     rows += rowHtml(d, top.indexOf(d), top);
+    // v2.764 — Kayıt alt parçaları "Kayıtlar" satırının HEMEN ALTINDA ve
+    // girintili gösterilir; hangi parçanın kime ait olduğu belirsiz kalmaz.
+    if (parent === 'findings' && d.key === 'records') {
+      rows +=
+        `<p class="rtech-hint">Bu kayıtların alt parçaları aşağıda; her kayıt için tekrar eder.</p>` +
+        recordPartsEditorHtml(c);
+    }
   }
   const modeOpts = REPORT_PART_MODES.map(
     (m) => `<option value="${esc(m)}"${m === mode ? ' selected' : ''}>${esc(REPORT_PART_MODE_LABEL[m] || m)}</option>`
@@ -25356,8 +25374,7 @@ function reportPartsInlineHtml(c, key) {
       `<div class="rse-part-group-head">Bölüm parçaları</div>` +
       rows +
       `<div class="rse-part-group-head">Sütun sırası ve başlığı</div>` +
-      columnsLink +
-      recordPartsEditorHtml(c)
+      columnsLink
     );
   }
   return modeHtml + resetBtn + densityHtml + timeHtml + columnsLink + rows;
@@ -25418,7 +25435,7 @@ function recordPartsEditorHtml(c) {
       `<p class="rtech-hint">Kapalıysa bu kaydın başlığı ve parçaları Bulgular bölümünde çizilmez; veri silinmez.</p>`
     : '';
   return (
-    `<div class="rse-part-group"><div class="rse-part-group-head">Kayıt bloğu <small>${isRecord ? 'yalnız seçili kayıt' : 'tüm kayıtlar için varsayılan'}</small></div>` +
+    `<div class="rse-part-group is-record-under"><div class="rse-part-group-head">Kayıt alt parçaları <small>${isRecord ? 'yalnız seçili kayıt' : 'her kayıt için varsayılan'}</small></div>` +
     `<label class="rse-part-mode">Kayıt: <select data-record-part-src aria-label="Kayıt seç">${opts}</select></label>` +
     visibleToggle +
     `<div class="rse-record-parts">${rows || '<p class="rtech-hint">Kayıt bloğu parçası yok.</p>'}</div>` +
@@ -31527,7 +31544,7 @@ function renderReport() {
       for (const d of topDefs) {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
-          out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+          out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(findingsIntroText(c))}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
           if (P('speakerKey')) {
             const keyText = reportReadingKeyText(c);
             if (keyText)
@@ -32505,7 +32522,7 @@ function docxXml(c) {
         if (d.key === 'intro') {
           out +=
             headingXml(s5sub.s51, 2) +
-            wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) +
+            wP(findingsIntroText(c), { color: '6F8295', size: 17, keep: true }) +
             (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
           if (P('speakerKey')) {
             const keyText = reportReadingKeyText(c);
@@ -33629,7 +33646,7 @@ async function udfDocument(opts = {}) {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
           el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
-          el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
+          el.push(paragraph(findingsIntroText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
           if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
           if (P('speakerKey')) {
             const keyText = reportReadingKeyText(c);
@@ -41902,6 +41919,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.764': {
+    title: 'Bulgular yapısı: ana parça / alt parça net',
+    body:
+      'Bulgular ayarları artık ağaç gibi okunur: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası ve başlığı. “Kayıt blokları” adı “Kayıtlar” oldu; “İncelenemeyen kayıtlar” adı “Çözümlenemeyen kayıtlar” oldu (boş/okunamayan dosya; inceleme bekleyen bölüm değil). Bulgular giriş metni artık düzenlenebilir: varsayılan metin gelir, “Kayıtlı metinlerim”e kaydedilir ve “Yerel yardımcı” ile yalnız yazım/noktalama/resmî dil düzeltmesi yapılabilir. Kayıt inceleme özeti, teknik uyarılar, belirsiz okuma notları, konuşmacı tablosu, zaman grafiği ve deşifre tablosunun hangi durumda çıkacağı ayarlarda yazar.'
+  },
   '2.763': {
     title: 'Rapor dili: yalnız nihai bulgular',
     body:

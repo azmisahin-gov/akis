@@ -4203,8 +4203,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('sonuç değerlendirilmeyeni söyler', /hukuki nitelendirme değerlendirilmemiştir/.test(H));
   check(
     'bulgular parça sırası uygulanır (önce incelenemeyen)',
-    H.indexOf('İncelenemeyen kayıtlar') >= 0 &&
-      H.indexOf('İncelenemeyen kayıtlar') < H.indexOf('birinci kayıt metni')
+    H.indexOf('Çözümlenemeyen kayıtlar') >= 0 &&
+      H.indexOf('Çözümlenemeyen kayıtlar') < H.indexOf('birinci kayıt metni')
   );
 
   const legalOff = S.normalizeCase({

@@ -81,6 +81,20 @@ export const ASSISTANT_TASKS = Object.freeze([
     buildUser(source) {
       return `Aşağıdaki bilirkişi raporu sonuç ve kanaat metnini yalnız yazım, noktalama ve akıcılık için düzelt. Yeni iddia, ölçüm veya hukuki değerlendirme ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
     }
+  }),
+  Object.freeze({
+    id: 'report.findingsIntro',
+    label: 'Bulgular giriş metnini düzelt',
+    purpose: 'Yazım, noktalama, akıcılık ve resmî dil; yeni bilgi eklenmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'report.findingsIntroText',
+    guard: 'numbers-names',
+    chunk: true,
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama, akıcılık ve resmî yazışma dilini düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Uygulama/ayar/ekran/düğme gibi ifade ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
+    buildUser(source) {
+      return `Aşağıdaki bilirkişi raporu Bulgular giriş metnini yalnız yazım, noktalama, akıcılık ve resmî yazışma dili için düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi, iddia veya uygulama/ayar/ekran/düğme ifadesi ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+    }
   })
 ]);
 

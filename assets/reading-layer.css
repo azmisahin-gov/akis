@@ -3982,6 +3982,8 @@ body.report-full .report-edit-hint { display: none; }
 .rse-part-reset-row { display: flex; justify-content: flex-end; margin: 0 0 6px; }
 .rse-part-row:last-of-type { border-bottom: 0; }
 .rse-part-group { margin: 4px 0 4px 10px; padding-left: 8px; border-left: 2px solid var(--line); }
+/* v2.764 — Kayıt alt parçaları "Kayıtlar" satırının altında, bir kademe daha içeride. */
+.rse-part-group.is-record-under { margin-left: 22px; }
 .rse-part-group-head { display: flex; align-items: baseline; gap: 6px; padding: 2px 0; font-size: var(--fs-2xs); font-weight: 600; color: var(--ink-2); }
 .rse-part-group-head small { font-weight: 400; color: var(--ink-3); }
 .rse-part-row.is-child .rse-part-name { font-weight: 400; }

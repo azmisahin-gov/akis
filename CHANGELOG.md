@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.763.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.764.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,43 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.764 — Bulgular yapısı: ana parça / alt parça net
+
+### KULLANICI NE GÖRECEK
+- Bulgular ayarları artık **ağaç gibi** okunur:
+  **Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları → Sütun sırası
+  ve başlığı**.
+- **Kayıt alt parçaları “Kayıtlar” satırının hemen altında ve girintili**
+  gösterilir; hangi parçanın kayda, hangisinin bölüme ait olduğu belirsiz
+  kalmaz. Başlık: **“Kayıt alt parçaları — her kayıt için”**.
+- **“Kayıt blokları” → “Kayıtlar”**; **“İncelenemeyen kayıtlar” →
+  “Çözümlenemeyen kayıtlar”**. İkincisi **boş/okunamayan dosya** demektir;
+  “inceleme bekleyen bölüm” değildir.
+- **Bulgular giriş metni artık düzenlenebilir.** Varsayılan metin hazır gelir;
+  uzman değiştirebilir, **“Kayıtlı metinlerim”**e kaydedebilir ve
+  **“Yerel yardımcı”** ile yalnız yazım/noktalama/resmî dil düzeltmesi
+  yaptırabilir. Yeni bilgi/ölçüm/iddia eklenmez.
+- Parçaların **ne zaman çıkacağı** ayarlarda yazar:
+  - **Kayıt inceleme özeti:** yalnız inceleme tamamlandığında; eksik varsa
+    çıkmaz, rapor kilitlenir.
+  - **Teknik uyarılar:** yalnız çözümlenemeyen/konuşma bulunmayan kayıt veya
+    dil tutarsızlığı varsa.
+  - **Belirsiz okuma notları:** yalnız iki okumalı bölüm varsa.
+  - **Konuşmacı tablosu / zaman grafiği / deşifre:** ilgili veri varsa.
+- Üç çıktı (HTML/DOCX/UDF) aynı metni üretir; veri/ölçüm/onay değişmez.
+
+### TEKNİK
+- `findingsIntroText` dosya alanı (CASE_MIRROR → `report.findingsIntroText`);
+  boşsa `REPORT_TEXT.s5Intro` kullanılır. `TEXT_DEFAULT_ITEMS`,
+  `REPORT_NARRATIVE_FIELDS.findings`, `REPORT_FIELD_ASSISTANT` ve
+  `assistant-tasks.js` → `report.findingsIntro` eklendi.
+- `reportPartsInlineHtml()` kayıt alt parçalarını `records` satırının altına
+  yerleştirir; `.rse-part-group.is-record-under` ile girinti.
+- Etiketler: “Kayıtlar”, “Kayıt alt parçaları”, “Çözümlenemeyen kayıtlar”;
+  koşullu parçaların ipuçları schema `hint` alanında.
+- Testler: birim 4799, şema 612, akış 395/395; giriş metni düzenleme ve
+  yapı/etiket kapıları.
 
 ## v2.763 — Rapor dili: yalnız nihai bulgular
 

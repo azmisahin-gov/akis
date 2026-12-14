@@ -1,10 +1,26 @@
-# Özellikler (v2.763 — mevcut durum)
+# Özellikler (v2.764 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular yapısı: ana parça / alt parça net (v2.764)
+
+- Ayarlar ağaç düzeninde: **Görünüm → Bölüm parçaları → Kayıtlar → Kayıt
+  alt parçaları (girintili) → Sütun sırası ve başlığı**.
+- **Kayıt alt parçaları** “Kayıtlar” satırının hemen altında ve “her kayıt
+  için” açıklamasıyla gösterilir.
+- “Kayıt blokları” → **Kayıtlar**; “İncelenemeyen kayıtlar” →
+  **Çözümlenemeyen kayıtlar** (boş/okunamayan dosya; inceleme bekleyen bölüm
+  değildir).
+- **Bulgular giriş metni düzenlenebilir**: varsayılan metin gelir; “Kayıtlı
+  metinlerim”e kaydedilir; “Yerel yardımcı” yalnız yazım/noktalama/resmî dil
+  düzeltir.
+- Koşullu parçaların ne zaman çıkacağı ipuçlarında yazar: kayıt inceleme
+  özeti (yalnız tam incelemede), teknik uyarılar (uyarı varsa), belirsiz okuma
+  notları (iki okuma varsa), konuşmacı/zaman/deşifre (veri varsa).
 
 ## Rapor dili: yalnız nihai bulgular (v2.763)
 
@@ -88,7 +104,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Alt başlıklı** gösterim Bulgular’da çalışır; kayıt parçaları alt numara alır.
 - Kayıt özel başlığı/sırası yalnız o kaydı ezer; “varsayılana dön” üçünü
   birlikte siler. Sütunlar ortak; üç çıktı aynı.
-- “İncelenemeyen kayıtlar” boş/okunamayan kayıtları anlatır.
+- “Çözümlenemeyen kayıtlar” boş/okunamayan kayıtları anlatır.
 
 ## Kayıt kayıt bulgu ayarı (v2.754)
 
@@ -673,7 +689,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Sınırlılıklarda bölüm aralığı çakışması, bölüm tekrarı ve üst üste konuşma ayrı satır.
 - Gerekçeli sonuç tek akışta; değerlendirilmeyenler açık.
 - Hukuki dayanaklar dört parça (aç/kapat, düzenle).
-- Bulgularda “Kapsam dışı dosyalar” ve “İncelenemeyen kayıtlar” ayrı; parça sırası rapora yansır.
+- Bulgularda “Kapsam dışı dosyalar” ve “Çözümlenemeyen kayıtlar” ayrı; parça sırası rapora yansır.
 - Envanterde dosya tarihleri sütunu (varsayılan kapalı).
 
 ## Okuma metni ayarları bölümünde (v2.659)
@@ -1307,7 +1323,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Kapsam paneli:** açılır katman; bölüm listesini/detayı itmez; Kapat + işlem sonrası otomatik kapanma.
 - **Kayıt rozeti:** “Kontrol sürüyor · %n” / “Kontrol tamam”; %100’de “Kontrol bekliyor” yazmaz; onaydan sonra anında tazelenir.
 - **Rapor dili:** anlaşılmadı da dinlenmiş sayılır; tamamı dinlendiyse açıkça yazılır.
-- **Bozuk kayıt:** `error` durumu “İncelenemeyen kayıtlar” tablosuna girer; model/çözümleme hatası ayrı neden taşır.
+- **Bozuk kayıt:** `error` durumu “Çözümlenemeyen kayıtlar” tablosuna girer; model/çözümleme hatası ayrı neden taşır.
 - **Test:** 3513 birim + 583 şema; akış 31/31; `ui-denetim --kati` 64 hücre 0.
 
 ## Dikey metin kapısı (v2.525)
@@ -1552,7 +1568,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - **Tek sahiplik:** ortam etiketi yalnız “Kayıt kökeni”nde; model/seri yalnız “Delil edinme”de. Aynı değer iki tabloda tekrarlanmaz.
 - **Adlar:** “DELİL ORTAMI” kaynak disk/USB/SD’dir (kayıt cihazı değil); “PAKET DOĞRULAMASI” SHA-256 paket kontrolüdür; kayıt cihazı/tarihi “(beyan)” etiketlidir.
 - **Dosya zamanları:** Delil edinme ve doğrulama bölümünde ayrı tablo (KAYIT · OLUŞTURULMA · DEĞİŞTİRİLME · ERİŞİM); kayıt zamanı değildir; sütunlar kapatılabilir. Yalnız dosya zamanı varsa bölüm yine çizilir.
-- **İncelenemeyen kayıtlar (v2.482):** 0 bayt/okunamayan kayıt bulgularda tam kayıt bölümü açmaz; bulguların sonunda “İncelenemeyen kayıtlar” tablosunda KAYIT + neden yazar. Kayıt envanterde ve teknik sınırlılıklarda kalır; gizlenmez.
+- **Çözümlenemeyen kayıtlar (v2.482):** 0 bayt/okunamayan kayıt bulgularda tam kayıt bölümü açmaz; bulguların sonunda “Çözümlenemeyen kayıtlar” tablosunda KAYIT + neden yazar. Kayıt envanterde ve teknik sınırlılıklarda kalır; gizlenmez.
 
 ## Gömülü dosya bilgileri (v2.418)
 
