@@ -231,15 +231,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.757';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.757';
-import { openInUdfEditor } from './udf-editor.js?v=2.757';
-import { HELP_HTML } from './help-content.js?v=2.757';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.757';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.757';
-import { createStorage } from './storage/index.js?v=2.757';
-import { createPlatform } from './platform/index.js?v=2.757';
-import { iconSvg } from './icons.js?v=2.757';
+} from './schema.js?v=2.758';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.758';
+import { openInUdfEditor } from './udf-editor.js?v=2.758';
+import { HELP_HTML } from './help-content.js?v=2.758';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.758';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.758';
+import { createStorage } from './storage/index.js?v=2.758';
+import { createPlatform } from './platform/index.js?v=2.758';
+import { iconSvg } from './icons.js?v=2.758';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -252,7 +252,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.757';
+} from './local-assistant.js?v=2.758';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -267,14 +267,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.757';
+} from './assistant-tasks.js?v=2.758';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.757';
+const APP_VERSION = '2.758';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2277,6 +2277,7 @@ function freshCase() {
       recordPartTitles: {},
       recordPartOrder: {},
       parts: { findings: { speakerKey: true, recordStatus: true } },
+      findingsDensity: '',
       includeEmbedded: true,
       embeddedExplicit: true,
       // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
@@ -3840,6 +3841,12 @@ function recordChildDefs(c, materialId) {
     .filter(Boolean);
 }
 // Kayıt özel başlığı VEYA genel başlık; ikisi de yoksa verilen varsayılan.
+// v2.758 — Bulgular tablo yoğunluğu: boş = rapor biçiminin yoğunluğu.
+function findingsDensity(c) {
+  const v = c && c.report && c.report.findingsDensity;
+  if (v === 'compact' || v === 'comfortable') return v;
+  return (reportFormat(c) || {}).density === 'compact' ? 'compact' : 'comfortable';
+}
 function findingsChildTitle(c, m, i, cd, idx, fallback, headed) {
   if (headed) {
     const label = reportPartLabel(c, 'findings', cd.key, true, m.id) || cd.label || cd.key;
@@ -25269,7 +25276,23 @@ function reportPartsInlineHtml(c, key) {
     parent === 'cover' || parent === 'identity'
       ? `<div class="rse-part-reset-row"><button type="button" class="mini-button" data-part-reset="${esc(parent)}" title="Bu bölümün alanlarını varsayılan açık/kapalı durumuna döndürür; başlık ve sıra korunur.">↺ Varsayılana dön</button></div>`
       : '';
-  return modeHtml + resetBtn + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
+  // v2.758 — Bulgular tabloları için isteğe bağlı yoğunluk; boş = rapor biçimi.
+  const densityHtml =
+    parent === 'findings'
+      ? `<label class="rse-part-mode">Tablo yoğunluğu: <select data-findings-density>` +
+        [
+          ['', 'Rapor varsayılanı'],
+          ['comfortable', 'Rahat'],
+          ['compact', 'Sıkı']
+        ]
+          .map(
+            ([v, l]) =>
+              `<option value="${v}"${(c.report && c.report.findingsDensity) === v ? ' selected' : ''}>${l}</option>`
+          )
+          .join('') +
+        `</select></label>`
+      : '';
+  return modeHtml + resetBtn + densityHtml + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
 }
 // v2.754 — KAYIT KAYIT: genel kayıt bloğu ayarı varsayılandır; buradaki seçim
 // yalnız seçili kaydı ezer. Parça başlığı/sırası şimdilik genel kalır.
@@ -31417,6 +31440,7 @@ function renderReport() {
       const defs = reportPartDefs(c, 'findings');
       const topDefs = defs.filter((d) => !d.group);
       const headed = reportPartMode(c, 'findings') === 'headed';
+      const fdCompact = findingsDensity(c) === 'compact';
       let out = `<div class="paper-section"><h3>${esc(H('findings'))}</h3>`;
       for (const d of topDefs) {
         if (!P(d.key)) continue;
@@ -31455,7 +31479,7 @@ function renderReport() {
                 if (spkTable.rows.length) {
                   const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
                   if (title) out += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
-                  out += st.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(st);
+                  out += st.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
                 }
               } else if (cd.key === 'timeline') {
                 if (speakerGraphModel(m).ok) {
@@ -31483,7 +31507,7 @@ function renderReport() {
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (title) out += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
-                  out += paperTable(st);
+                  out += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
                   if (amb.length)
                     out += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -31823,7 +31847,7 @@ function cell(text, { header = false, shade = null, bold = false, width = 2200, 
   const p = `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing ${sp}/><w:ind w:left="90" w:right="90"/></w:pPr>${wRun(text, { bold: bold || header, color: col, size })}</w:p>`;
   return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${sh}<w:vAlign w:val="center"/></w:tcPr>${p}</w:tc>`;
 }
-function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null } = {}) {
+function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null, density = null } = {}) {
   const n = rows[0]?.length || 1;
   // Tablo, metin genişliğine (contentTw) oturur; sütun oranları korunur. (v2.259)
   const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
@@ -31851,7 +31875,7 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
       : tstyle === 'lines'
         ? '<w:tblBorders><w:top w:val="single" w:sz="5" w:color="C9D5E1"/><w:bottom w:val="single" w:sz="5" w:color="C9D5E1"/><w:insideH w:val="single" w:sz="4" w:color="E1E8EF"/><w:left w:val="nil"/><w:right w:val="nil"/><w:insideV w:val="nil"/></w:tblBorders>'
         : '<w:tblBorders><w:top w:val="single" w:sz="5" w:color="C9D5E1"/><w:left w:val="single" w:sz="5" w:color="C9D5E1"/><w:bottom w:val="single" w:sz="5" w:color="C9D5E1"/><w:right w:val="single" w:sz="5" w:color="C9D5E1"/><w:insideH w:val="single" w:sz="4" w:color="E1E8EF"/><w:insideV w:val="single" w:sz="4" w:color="E1E8EF"/></w:tblBorders>';
-  const cellPad = (__docxFmt && __docxFmt.density) === 'compact' ? 40 : 95;
+  const cellPad = (density || (__docxFmt && __docxFmt.density)) === 'compact' ? 40 : 95;
   // v2.384 — `keepLast`: son satır, kendisinden SONRA gelen not/açıklama ile
   // aynı sayfada kalır (`w:keepNext`). Böylece tablo sonu notu tek başına
   // sonraki sayfaya düşmez.
@@ -32424,7 +32448,7 @@ function docxXml(c) {
                   const st = reportTableColumns(c, 'materialSpeakers', spkTable.headers, spkTable.rows, null, spkTable.keys);
                   out += st.empty
                     ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
-                    : titleXml + wTable([[...st.headers], ...st.rows], { header: true });
+                    : titleXml + wTable([[...st.headers], ...st.rows], { header: true, density: findingsDensity(c) });
                 }
               } else if (cd.key === 'timeline') {
                 if (speakerGraphModel(m).ok) out += titleXml + speakerGraphDocx(m, { heading: false });
@@ -32448,7 +32472,7 @@ function docxXml(c) {
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   out += titleXml;
-                  out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0 });
+                  out += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
                   if (amb.length)
                     out += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -33165,7 +33189,7 @@ async function udfDocument(opts = {}) {
     // Paragraf sarmalı UYAP editöründe sayfa kırılması üretmiyordu.
     return '<page-break/>';
   }
-  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false, align = 0 } = {}) {
+  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false, align = 0, density = null } = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
     const neutralTheme = (fmt.tableTheme || 'neutral') !== 'classic';
     if (!rows?.length) return '';
@@ -33226,7 +33250,8 @@ async function udfDocument(opts = {}) {
               .replace('bold="false"', `bold="${bold ? 'true' : 'false'}"`)
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
               .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
-            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="3" paddingBottom="3" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="0.08">${formatted}</paragraph></cell>`;
+            const compact = (density || fmt.density) === 'compact';
+            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="${compact ? 2 : 3}" paddingBottom="${compact ? 2 : 3}" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="${compact ? 0.06 : 0.08}">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
@@ -33543,7 +33568,7 @@ async function udfDocument(opts = {}) {
                   else {
                     if (titleP) el.push(titleP);
                     const w = st.headers.map(() => Math.floor(510 / st.headers.length));
-                    el.push(table([[...st.headers], ...st.rows], w, { header: true }));
+                    el.push(table([[...st.headers], ...st.rows], w, { header: true, density: findingsDensity(c) }));
                   }
                 }
               } else if (cd.key === 'timeline') {
@@ -33573,7 +33598,7 @@ async function udfDocument(opts = {}) {
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (titleP) el.push(titleP);
-                  el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
+                  el.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
                   if (amb.length)
                     el.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -35785,7 +35810,7 @@ function initAssistantSettings() {
     });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.757) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.758) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -39587,6 +39612,18 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     if (mid && key) setRecordPartTitle(mid, key, rpt.value);
     return;
   }
+  const fd = e.target.closest('[data-findings-density]');
+  if (fd) {
+    const c = currentCase();
+    if (c) {
+      c.report = c.report || {};
+      c.report.findingsDensity = ['', 'comfortable', 'compact'].includes(fd.value) ? fd.value : '';
+      persist();
+      renderReport();
+      setReportEditSection(reportEditKey);
+    }
+    return;
+  }
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
@@ -40552,7 +40589,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.757) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.758) ----------------------------------
 $('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
 $('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
 $('#commandSearch')?.addEventListener('keydown', (e) => {
@@ -41678,6 +41715,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.758': {
+    title: 'Bulgular: tablo yoğunluğu',
+    body:
+      'Bulgular → Tablolar · Bölüm ayarları içine “Tablo yoğunluğu” eklendi: Rapor varsayılanı, Rahat veya Sıkı. Seçim yalnız Bulgular’daki konuşmacı ve deşifre tablolarına uygulanır; raporun diğer tabloları rapor biçimindeki yoğunluğu izlemeye devam eder. Sıkı seçilince HTML’de tablo sınıfı, DOCX’te hücre iç boşluğu, UDF’te hücre boşluğu ve satır aralığı küçülür; üç çıktı aynı metni korur. Boş bırakılırsa rapor biçiminin yoğunluğu geçerlidir.'
+  },
   '2.757': {
     title: 'Bulgular: isteğe bağlı bölüm numarası sütunu',
     body:

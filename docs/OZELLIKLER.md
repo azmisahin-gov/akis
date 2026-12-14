@@ -1,10 +1,17 @@
-# Özellikler (v2.757 — mevcut durum)
+# Özellikler (v2.758 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: tablo yoğunluğu (v2.758)
+
+- Bulgular ayarlarında **Tablo yoğunluğu**: Rapor varsayılanı / Rahat / Sıkı.
+- Yalnız Bulgular’daki konuşmacı ve deşifre tablolarını etkiler; diğer tablolar
+  rapor biçimini izler.
+- HTML sınıfı, DOCX hücre boşluğu ve UDF hücre/satır aralığı aynı seçimi uygular.
 
 ## Bulgular: bölüm numarası sütunu (v2.757)
 

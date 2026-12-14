@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.757.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.758.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.758 — Bulgular: tablo yoğunluğu
+
+### KULLANICI NE GÖRECEK
+- **Bulgular → Tablolar · Bölüm ayarları → Tablo yoğunluğu** eklendi:
+  **Rapor varsayılanı / Rahat / Sıkı**.
+- Seçim yalnız **Bulgular’daki konuşmacı ve deşifre tablolarına** uygulanır;
+  raporun diğer tabloları rapor biçimindeki yoğunluğu izler.
+- **Sıkı** seçilince HTML’de tablo sınıfı, DOCX’te hücre iç boşluğu, UDF’te
+  hücre boşluğu ve satır aralığı küçülür.
+- Boş bırakılırsa rapor biçiminin yoğunluğu geçerlidir.
+- Üç çıktı aynı metni korur; veri/ölçüm/onay değişmez.
+
+### TEKNİK
+- `report.findingsDensity` ('' | comfortable | compact); `findingsDensity(c)`
+  boşsa rapor biçiminin yoğunluğunu döndürür.
+- HTML `paperTable(..., { cls: 'paper-table is-compact' })`; CSS
+  `.paper-table.is-compact`.
+- DOCX `wTable(..., { density })`; UDF `table(..., { density })` hücre boşluğu
+  ve satır aralığı.
+- Testler: birim 4770, şema 612, akış 386/386; üç çıktı eşitliği.
 
 ## v2.757 — Bulgular: isteğe bağlı bölüm numarası sütunu
 

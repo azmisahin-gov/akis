@@ -2756,6 +2756,7 @@ export function emptyCase(over = {}) {
       readingTime: false,
       // v2.657 — Okuma metni düzeni ve başlık alanları.
       readingStyle: 'inline',
+      findingsDensity: '',
       readingShowCode: true,
       readingShowLabel: true,
       readingPartsSchema: 2,
@@ -4362,6 +4363,7 @@ export function normalizeCase(src = {}) {
       speakerMethod: !!report.speakerMethod,
       readingTime: !!report.readingTime,
       readingStyle: ['inline', 'stacked'].includes(report.readingStyle) ? report.readingStyle : 'inline',
+      findingsDensity: ['', 'comfortable', 'compact'].includes(report.findingsDensity) ? report.findingsDensity : '',
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),

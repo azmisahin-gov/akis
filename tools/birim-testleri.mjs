@@ -117,7 +117,7 @@ const EXPOSE = [
   'isEmptyCase', 'exportPlanFor', 'selectCaseFromArchive', 'freshCase', 'normalizeCase',
   'reprocessPlan', 'queueReprocessSummary',
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
-  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText',
+  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText', 'findingsDensity',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
   'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
@@ -12800,6 +12800,12 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const onT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);
   eq('bölüm no açılınca başlık', onT.headers.includes('BÖLÜM NO'), true);
   eq('bölüm no değeri', onT.rows[0][onT.headers.indexOf('BÖLÜM NO')], '1');
+  const fd = T.freshCase();
+  eq('bulgular yoğunluğu rapor varsayılanı', T.findingsDensity(fd), 'comfortable');
+  fd.report.format = { ...(fd.report.format || {}), density: 'compact' };
+  eq('bulgular yoğunluğu rapor biçimini izler', T.findingsDensity(fd), 'compact');
+  fd.report.findingsDensity = 'comfortable';
+  eq('bulgular yoğunluğu özel', T.findingsDensity(fd), 'comfortable');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

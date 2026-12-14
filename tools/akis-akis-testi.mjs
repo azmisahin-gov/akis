@@ -1397,6 +1397,13 @@ async function run() {
     await waitFor("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]')", 3000, 'kayıt kayıt ayarı');
     check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt bloğu/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yeni parçaları görünür', await ev("/Kişi anahtarı/.test(document.querySelector('#reportSectionEditorFields').textContent) && /Kayıt kontrol özeti/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
+    check('bulgular yoğunluk ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-density]')"));
+    await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-findings-density]');if(!s)return false;s.value='compact';s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+    await sleep(400);
+    check('bulgular tablosu sıkılaşır', await ev("!!document.querySelector('#reportPreview .paper-table.is-compact')"));
+    await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-findings-density]');if(!s)return false;s.value='';s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+    await sleep(400);
+    check('bulgular yoğunluğu varsayılana döner', await ev("!document.querySelector('#reportPreview .paper-table.is-compact')"));
     await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
     await sleep(400);
     check('bölüm no sütunu açılır', /BÖLÜM NO/.test(await ev("document.querySelector('#reportPreview').textContent")));

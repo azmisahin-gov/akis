@@ -596,6 +596,9 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('kayıt kayıt üç çıktıda', (js.match(/P\(cd\.key, m\.id\)/g) || []).length >= 3);
   check('kayıt kayıt başlık/sıra', /data-record-part-title/.test(js) && /data-record-part-move/.test(js) && /recordPartTitles/.test(js) && /recordPartOrder/.test(js));
   check('bulgular alt başlıklı gösterim', /reportPartMode\(c, 'findings'\) === 'headed'/.test(js) && /findingsChildTitle/.test(js));
+  const readingCss = read('assets/reading-layer.css');
+  check('bulgular yoğunluk ayarı', /data-findings-density/.test(js) && /function findingsDensity/.test(js) && /\.paper-table\.is-compact/.test(readingCss));
+  check('bulgular yoğunluğu üç çıktıda', (js.match(/density: findingsDensity\(c\)/g) || []).length >= 4);
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

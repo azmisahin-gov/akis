@@ -4521,6 +4521,10 @@ button.rsec-status:hover { border-color: var(--accent); color: var(--accent); }
 .report-paper[data-table-style="plain"] .paper-table td { border: 0; }
 .report-paper[data-density="compact"] .paper-table th,
 .report-paper[data-density="compact"] .paper-table td { padding-top: 3px; padding-bottom: 3px; }
+/* v2.758 — Bulgular tablolarına özel yoğunluk; rapor geneli "Rahat" olsa da
+   yalnız Bulgular tabloları sıkılaşabilir. */
+.report-paper .paper-table.is-compact th,
+.report-paper .paper-table.is-compact td { padding-top: 3px; padding-bottom: 3px; }
 .report-paper .paper-signature { border: 0; border-top: 1px solid var(--paper-line); border-radius: 0; padding: 10px 0 0; background: transparent; }
 .report-paper .paper-footer { border-top: 1px solid var(--paper-line); padding-top: 6px; }
 

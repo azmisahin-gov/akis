@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.757.**
+yazılır. **Güncel sürüm: v2.758.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.758 Bulgular: tablo yoğunluğu** (2026-12-14):
+> Bulgular ayarlarına “Tablo yoğunluğu” (Rapor varsayılanı/Rahat/Sıkı) eklendi; yalnız Bulgular tablolarını etkiler. HTML sınıfı, DOCX hücre boşluğu, UDF hücre/satır aralığı aynı seçimi uygular. Üç çıktı aynı metni korur. Birim 4770, şema 612, akış 386/386, UI 0, CSS 0.
 
 > **v2.757 Bulgular: isteğe bağlı bölüm numarası** (2026-12-14):
 > Deşifre tablosuna “BÖLÜM NO” sütunu eklendi; varsayılan kapalı, çipten açılır. Kapalıyken genişlikler değişmez (genişlik modeli varsayılan-kapalı sütunu dışarıda tutar). Üç çıktı aynı. Birim 4767, şema 612, akış 383/383, UI 0, CSS 0.
