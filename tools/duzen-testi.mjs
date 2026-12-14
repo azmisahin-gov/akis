@@ -88,8 +88,8 @@ const wids = WORD_ACTIONS.map((a) => a.id);
 check('kelime eylem kimlikleri benzersiz', new Set(wids).size === wids.length, wids.join(', '));
 check('her kelime eyleminin etiketi var', WORD_ACTIONS.every((a) => a.label && a.label.trim()));
 check('her kelime eyleminin ipucu var', WORD_ACTIONS.every((a) => a.hint && a.hint.trim()));
-check('kelime eylemlerinde beş yol var', WORD_ACTIONS.length === 5, String(WORD_ACTIONS.length));
-for (const id of ['word.play', 'word.loop', 'word.copyTime', 'word.tag', 'word.note']) {
+check('kelime eylemlerinde altı yol var', WORD_ACTIONS.length === 6, String(WORD_ACTIONS.length));
+for (const id of ['word.play', 'word.loop', 'word.copyTime', 'word.tag', 'word.note', 'word.assist']) {
   check(`kelime eylemi kayıtlı: ${id}`, wids.includes(id));
 }
 check('wordActionById bilinmeyen eylemde null döner', wordActionById('yok') === null);

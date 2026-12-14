@@ -1,9 +1,9 @@
 # Yerel Yardımcı — Genel Kullanım Planı
 
-> **Durum:** Aşama A (v2.744) ve **B (v2.745)** tamamlandı. Yardımcı artık tek
-> ortak pencerede çalışır; görev tanımı `assets/assistant-tasks.js` içinde tek
-> kaynaktır. Deşifre düzeltmesi bu çekirdeğe taşındı. Sıradaki aşama C: rapor
-> yöntem/sınırlılık/sonuç görevleri.
+> **Durum:** Aşama A (v2.744), **B (v2.745)** ve giriş yolları (v2.746)
+> tamamlandı. Yardımcı tek ortak pencerede çalışır; görev tanımı
+> `assets/assistant-tasks.js` içinde tek kaynaktır. Deşifre düzeltmesi bu
+> çekirdeğe taşındı. Sıradaki aşama C: rapor yöntem/sınırlılık/sonuç görevleri.
 
 ## 1. İlkeler
 
@@ -23,12 +23,14 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.745)
+## 2. Bugünkü durum (v2.746)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
 - Deşifrede **seçili metin** için öneri tek ortak pencerede: önizleme, fark,
   kabul/ret. Görev kaydı `assets/assistant-tasks.js`; satır içi bant kaldırıldı.
+- Giriş yolları: metin kutusu düğmesi, kelime sağ tık/uzun bas menüsü, bölüm ⋮
+  menüsü, Ctrl+Shift+Y. Seçim yoksa kelime veya bölümün tamamı gönderilir.
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin
@@ -98,7 +100,7 @@ Görevler:
 | **B (v2.745, yapıldı)** | `assistant-tasks.js` görev kaydı + ortak Yardımcı penceresi; deşifre akışını buraya taşı | Her metin alanından açılabilen çekirdek |
 | **C (v2.746)** | Rapor yöntem/sınırlılık/sonuç görevleri + fark/kabul | Rapor alanlarında ilk genel kullanım |
 | **D (v2.747)** | Soru cevabı, terim tutarlılığı, seçmeli özet | Çok amaçlı kullanım |
-| **E (v2.748)** | Klavye/komut paleti, mobil alt sayfa, ölçüm ve kalite raporu | Günlük kullanım kolaylığı |
+| **E (kısmi, v2.746)** | Klavye kısayolu (Ctrl+Shift+Y), kelime ve bölüm menüsü girişleri yapıldı; komut paleti, mobil alt sayfa ve ölçüm kaldı | Günlük kullanım kolaylığı |
 
 ## 5. Güvenlik ve gizlilik
 

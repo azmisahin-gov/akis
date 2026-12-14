@@ -554,6 +554,20 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('metin alanı F8 ipucu', /F8 oynatır/.test(js));
 }
 
+// --- 2s3. Yerel yardımcı giriş yolları (v2.746) --------------------------
+console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
+{
+  const js = read('assets/app.js');
+  const cmds = read('assets/commands.js');
+  const help = read('assets/help-content.js');
+  check('kelime menüsünde yerel yardımcı', /id:\s*'word\.assist'/.test(cmds) && /case 'word\.assist'/.test(js));
+  check('bölüm menüsünde yerel yardımcı', /data-assistant-seg/.test(js));
+  check('Ctrl+Shift+Y kısayolu', /e\.shiftKey[\s\S]{0,120}'y'/.test(js));
+  check('yardım kısayolu Ctrl+Shift+Y', /Ctrl\+Shift\+Y/.test(help));
+  check('alt kısayol listesi Ctrl+Shift+Y', /Ctrl<\/kbd>\+<kbd>Shift<\/kbd>\+<kbd>Y<\/kbd>/.test(js));
+  check('seçim/kelime/bölüm kaynağı saf fonksiyon', /assistantSourceFromRange/.test(js) && /assistantSourceFromSelection/.test(js));
+}
+
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------
 // Kullanıcı: "listedeki saat başlangıç mı bitiş mi belli değil." KURAL: zaman
 // hücresi iki satır (başlangıç / → bitiş), ms biçimi korunur, KESME YOK.

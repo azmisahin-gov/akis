@@ -12646,6 +12646,21 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('yeni sayı uyarır', numWarn.some((w) => /sayı/i.test(w)), true);
   eq('aynı metin uyarısız', AT.assistantGuardWarnings('dün Ahmet geldi', 'dün Ahmet geldi.').length, 0);
   eq('cümle başı özel ad sayılmaz', AT.assistantGuardWarnings('geldi. Yarın bakarız', 'geldi. Yarın bakarız.').length, 0);
+  const r1 = AT.assistantSourceFromRange('Merhaba dünya nasılsın', 8, 13, 0, 7);
+  eq('seçim kelimeyi kapsamazsa kelime gider', r1.kind, 'range');
+  eq('kelime kaynağı', r1.source, 'dünya');
+  const r2 = AT.assistantSourceFromRange('Merhaba dünya nasılsın', 8, 13, 0, 13);
+  eq('seçim kelimeyi kapsarsa seçim gider', r2.kind, 'selection');
+  eq('seçim kaynağı', r2.source, 'Merhaba dünya');
+  const r3 = AT.assistantSourceFromRange('Merhaba dünya', 8, 13, null, null);
+  eq('seçim yoksa kelime gider', r3.source, 'dünya');
+  const s1 = AT.assistantSourceFromSelection('Merhaba dünya', 8, 13);
+  eq('bölümde seçim varsa seçim', s1.kind, 'selection');
+  const s2 = AT.assistantSourceFromSelection('Merhaba dünya', 0, 0);
+  eq('seçim yoksa bölümün tamamı', s2.kind, 'segment');
+  eq('bölüm kaynağı', s2.source, 'Merhaba dünya');
+  const CM = __commandsMod;
+  eq('kelime menüsünde yerel yardımcı', !!CM.wordActionById('word.assist'), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

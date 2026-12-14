@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.745.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.746.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.746 — Yerel yardımcıya üç yeni giriş: sağ tık, ⋮ menüsü, kısayol
+
+### KULLANICI NE GÖRECEK
+- Yerel yardımcı artık dört yerden açılır:
+  - metin kutusunun üstündeki **Yerel yardımcı** düğmesi (seçim),
+  - deşifre listesinde kelimeye **sağ tık / uzun bas** menüsünde **Yerel yardımcı**,
+  - bölümün **⋮** menüsünde **Yerel yardımcı (seçim veya bölüm)**,
+  - **Ctrl+Shift+Y** (Cmd+Shift+Y).
+- Seçim varsa yalnız seçim; yoksa kelime veya bölümün tamamı gönderilir.
+  Önizleme her zaman ne gideceğini gösterir; **Gönder** demeden ağ isteği yok.
+- Pencere, fark ve kabul/ret akışı değişmedi. Düğme keşfedilebilirlik için
+  yerinde kaldı.
+- Rapor metni, ölçüm ve onay verisi değişmez.
+
+### TEKNİK
+- `commands.js` → `word.assist`; kelime menüsü kayıttan üretilir.
+- Bölüm `⋮` menüsüne `data-assistant-seg` eklendi.
+- `handleSegKey` → Ctrl/Cmd+Shift+Y; açık pencere varken çalışmaz.
+- `assistant-tasks.js` → `assistantSourceFromRange` / `assistantSourceFromSelection`
+  saf seçim/aralık çözümlemesi; birim testli.
+- Yardım ve alt kısayol listeleri güncellendi; tasarım testi giriş yollarını
+  denetler.
+- Testler: birim 4691, şema 612, akış 346/346.
 
 ## v2.745 — Yerel yardımcı: tek ortak pencere ve görev kaydı
 

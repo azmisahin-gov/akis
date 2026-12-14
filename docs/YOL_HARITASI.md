@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.745.**
+yazılır. **Güncel sürüm: v2.746.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.746 Yerel yardımcıya üç yeni giriş** (2026-12-14):
+> Kelimeye sağ tık/uzun bas menüsünde “Yerel yardımcı”, bölüm ⋮ menüsünde “Yerel yardımcı (seçim veya bölüm)” ve Ctrl+Shift+Y eklendi. Seçim varsa seçim, yoksa kelime veya bölümün tamamı gönderilir; önizleme ve kabul/ret akışı aynı. Metin kutusundaki düğme kaldı. Rapor/ölçüm/onay değişmez. Birim 4691, şema 612, akış 346/346, UI 0, CSS 0.
 
 > **v2.745 Yerel yardımcı: tek ortak pencere ve görev kaydı** (2026-12-14):
 > Yardımcı önerisi satır içi banttan çıkıp tek ortak pencereye taşındı; her metin alanından açılabilir. Akış aynı: önizleme → Gönder → fark → kabul/ret; kabul edene kadar metne yazılmaz. Görev tanımı, istem ve sayı/özel ad koruması `assets/assistant-tasks.js` içinde tek kaynak. Rapor/ölçüm/onay değişmez. Birim 4682, şema 612, akış 340/340, UI 0, CSS 0.

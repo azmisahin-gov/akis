@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.745).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.746).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -48,7 +48,7 @@ export function buildAssistantMessages(taskId, source, context = {}) {
   if (text.length > task.maxChars) {
     return {
       ok: false,
-      error: `Seçim çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`
+      error: `Metin çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`
     };
   }
   return {
@@ -59,6 +59,39 @@ export function buildAssistantMessages(taskId, source, context = {}) {
       { role: 'user', content: task.buildUser(text, context || {}) }
     ]
   };
+}
+
+// Metin aralığı seçimi. `selStart/selEnd` geçerli bir seçimse ve aralığı
+// tamamen kapsıyorsa seçim, aksi hâlde verilen aralık gönderilir.
+export function assistantSourceFromRange(text, rangeStart, rangeEnd, selStart, selEnd) {
+  const src = String(text == null ? '' : text);
+  const rs = Math.max(0, Math.min(src.length, Number.isInteger(rangeStart) ? rangeStart : 0));
+  const re = Math.max(rs, Math.min(src.length, Number.isInteger(rangeEnd) ? rangeEnd : src.length));
+  const hasSel =
+    Number.isInteger(selStart) &&
+    Number.isInteger(selEnd) &&
+    selStart >= 0 &&
+    selEnd > selStart &&
+    selEnd <= src.length;
+  if (hasSel && selStart <= rs && selEnd >= re) {
+    return { start: selStart, end: selEnd, source: src.slice(selStart, selEnd), kind: 'selection' };
+  }
+  return { start: rs, end: re, source: src.slice(rs, re), kind: 'range' };
+}
+
+// Seçim varsa seçim, yoksa metnin tamamı.
+export function assistantSourceFromSelection(text, selStart, selEnd) {
+  const src = String(text == null ? '' : text);
+  const hasSel =
+    Number.isInteger(selStart) &&
+    Number.isInteger(selEnd) &&
+    selStart >= 0 &&
+    selEnd > selStart &&
+    selEnd <= src.length;
+  if (hasSel) {
+    return { start: selStart, end: selEnd, source: src.slice(selStart, selEnd), kind: 'selection' };
+  }
+  return { start: 0, end: src.length, source: src, kind: 'segment' };
 }
 
 export function cleanAssistantSuggestion(text) {

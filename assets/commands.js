@@ -144,6 +144,12 @@ export const WORD_ACTIONS = Object.freeze([
     label: 'Not ekle',
     hint: 'Bu bölüme bağlı çalışma notunu açar.',
     needsTime: false
+  }),
+  Object.freeze({
+    id: 'word.assist',
+    label: 'Yerel yardımcı',
+    hint: 'Seçim bu kelimeyi kapsıyorsa seçimi, yoksa yalnız bu kelimeyi yerel modele gönderir; kabul etmeden metne yazılmaz.',
+    needsTime: false
   })
 ]);
 

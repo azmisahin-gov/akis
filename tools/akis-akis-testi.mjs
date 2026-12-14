@@ -327,7 +327,8 @@ async function run() {
     };
     await openWordMenu();
     check('kelime menüsü açılır', await ev("!!document.querySelector('#wordMenu')"));
-    check('kelime menüsü beş eylem', await ev("document.querySelectorAll('#wordMenu [data-word-action]').length === 5"));
+    check('kelime menüsü altı eylem', await ev("document.querySelectorAll('#wordMenu [data-word-action]').length === 6"));
+    check('kelime menüsünde yerel yardımcı', await ev("!!document.querySelector('#wordMenu [data-word-action=\"word.assist\"]')"));
     check('kelime menüsü zamanı gösterir', /00:00:0/.test(await txt('#wordMenu')));
     await click('#wordMenu [data-word-action="word.tag"]');
     await waitFor("!!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')", 3000, 'etiket menüsü');
@@ -1324,6 +1325,31 @@ async function run() {
     await sleep(300);
     check('öneri reddedilince metin değişmez', await ev(`document.querySelector(${JSON.stringify(taSel2)})?.value === 'Merhaba dünya nasılsın'`));
     check('öneri penceresi kapanır', await ev("!document.querySelector('#assistantDialog')?.open && !document.querySelector('#assistantDialog [data-assistant-band]')"));
+    // v2.746 — Bölüm ⋮ menüsü, kelime menüsü ve Ctrl+Shift+Y aynı pencereyi açar.
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(0,0);})()`);
+    check('bölüm satırı bulundu', await ev("(()=>{const row=[...document.querySelectorAll('#audioDetail .seg-item')].find(el=>/Merhaba dünya nasılsın/.test(el.textContent));if(!row)return false;const r=row.getBoundingClientRect();row.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+10,clientY:r.top+10}));return true;})()"));
+    await waitFor("!!document.querySelector('#segMenu [data-assistant-seg]')", 3000, 'bölüm menüsünde yardımcı');
+    await click('#segMenu [data-assistant-seg]');
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'bölüm yardımcısı önizlemesi');
+    check('bölüm menüsü bölümün tamamını gönderir', /Merhaba dünya nasılsın/.test(await txt('#assistantDialog .sa-source')));
+    await click('#assistantDialog [data-assistant-cancel]');
+    await sleep(200);
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', modifiers: 10, windowsVirtualKeyCode: 89, nativeVirtualKeyCode: 89, key: 'Y', code: 'KeyY' });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', modifiers: 10, windowsVirtualKeyCode: 89, nativeVirtualKeyCode: 89, key: 'Y', code: 'KeyY' });
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'kısayol yardımcısı önizlemesi');
+    const keySrc = await txt('#assistantDialog .sa-source');
+    check('Ctrl+Shift+Y seçili metni gönderir', /dünya nasılsın/.test(keySrc) && !/Merhaba/.test(keySrc));
+    await click('#assistantDialog [data-assistant-cancel]');
+    await sleep(200);
+    await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(0,0);})()`);
+    check('kelime bulundu', await ev("(()=>{const row=[...document.querySelectorAll('#audioDetail .seg-item')].find(el=>/Merhaba dünya nasılsın/.test(el.textContent));const w=row&&[...row.querySelectorAll('.seg-word')].find(x=>x.textContent==='Merhaba');if(!w)return false;const r=w.getBoundingClientRect();w.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+2,clientY:r.top+2}));return true;})()"));
+    await waitFor("!!document.querySelector('#wordMenu [data-word-action=\"word.assist\"]')", 3000, 'kelime menüsünde yardımcı');
+    await click('#wordMenu [data-word-action="word.assist"]');
+    await waitFor("!!document.querySelector('#assistantDialog[open] .sa-source')", 3000, 'kelime yardımcısı önizlemesi');
+    check('kelime menüsü tek kelimeyi gönderir', (await txt('#assistantDialog .sa-source')).trim() === 'Merhaba');
+    await click('#assistantDialog [data-assistant-cancel]');
+    await sleep(200);
     // v2.745 — Ortak pencere dar ekranda da kırpılmaz.
     await send('Emulation.setDeviceMetricsOverride', { width: 360, height: 800, deviceScaleFactor: 1, mobile: true });
     await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(8,22);})()`);

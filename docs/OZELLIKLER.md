@@ -1,10 +1,17 @@
-# Özellikler (v2.745 — mevcut durum)
+# Özellikler (v2.746 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Yerel yardımcı giriş yolları (v2.746)
+
+- Metin kutusu düğmesi, kelime sağ tık/uzun bas menüsü, bölüm ⋮ menüsü ve
+  Ctrl+Shift+Y aynı yardımcı penceresini açar.
+- Seçim varsa yalnız seçim; yoksa kelime veya bölümün tamamı gönderilir.
+  Önizleme, fark, kabul/ret ve sayı/özel ad koruması aynıdır.
 
 ## Yerel yardımcı: tek ortak pencere ve görev kaydı (v2.745)
 

@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.745';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.745';
-import { openInUdfEditor } from './udf-editor.js?v=2.745';
-import { HELP_HTML } from './help-content.js?v=2.745';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.745';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.745';
-import { createStorage } from './storage/index.js?v=2.745';
-import { createPlatform } from './platform/index.js?v=2.745';
-import { iconSvg } from './icons.js?v=2.745';
+} from './schema.js?v=2.746';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.746';
+import { openInUdfEditor } from './udf-editor.js?v=2.746';
+import { HELP_HTML } from './help-content.js?v=2.746';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.746';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.746';
+import { createStorage } from './storage/index.js?v=2.746';
+import { createPlatform } from './platform/index.js?v=2.746';
+import { iconSvg } from './icons.js?v=2.746';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,21 +249,23 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.745';
+} from './local-assistant.js?v=2.746';
 import {
   ASSISTANT_MAX_CHARS,
   assistantGuardWarnings,
+  assistantSourceFromRange,
+  assistantSourceFromSelection,
   assistantTaskById,
   buildAssistantMessages,
   cleanAssistantSuggestion
-} from './assistant-tasks.js?v=2.745';
+} from './assistant-tasks.js?v=2.746';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.745';
+const APP_VERSION = '2.746';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -873,7 +875,7 @@ function unknownBracketTags(text) {
   }
   return out;
 }
-// YEREL YARDIMCI (v2.745) — görev tanımı `assets/assistant-tasks.js` içinde;
+// YEREL YARDIMCI (v2.746) — görev tanımı `assets/assistant-tasks.js` içinde;
 // istem üretimi ve sayı/özel ad koruması oradan gelir. Metin yalnız kullanıcı
 // «Gönder» dedikten sonra yerel sunucuya gider.
 
@@ -13053,6 +13055,7 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
     `<button role="menuitem" data-retranscribe-seg="${index}">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
+    `<button role="menuitem" data-assistant-seg="${index}" title="Seçili metni veya bölümün tamamını yerel modele gönderir; kabul etmeden metne yazılmaz.">Yerel yardımcı (seçim veya bölüm)</button>` +
     `<label class="seg-menu-spk"><span>Konuşmacı</span><select data-seg="${index}" data-key="speaker" aria-label="Konuşmacı ata">${spkSelectOptions(m, s.speaker)}</select></label>` +
     (hist ? `<button role="menuitem" data-history="${index}">Metin geçmişi (${hist})</button>` : '') +
     `<button role="menuitem" data-silence="${index}">Sessizlik ölç</button>` +
@@ -13228,6 +13231,9 @@ function runWordAction(action, ctx) {
       setActiveSegment(m, index, { scroll: false });
       setNotebookDrawer(true);
       showToast('Çalışma notu açıldı; bölüm bağlantısı işaretli.');
+      return;
+    case 'word.assist':
+      assistantFromWord(m, index, wordIndex);
       return;
     default:
       showToast('Bu kelime eylemi tanımlı değil.', true);
@@ -14862,7 +14868,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -15922,6 +15928,19 @@ function handleSegKey(e, card, m) {
     releaseEditorFocus(m);
     playWholeRecording(m);
     e.preventDefault();
+    return true;
+  }
+  // v2.746 — Ctrl+Shift+Y: aktif bölüm için yerel yardımcı. Seçim varsa
+  // yalnız seçim, yoksa bölümün tamamı gönderilir; pencere önce önizleme açar.
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.shiftKey &&
+    !e.altKey &&
+    String(e.key).toLowerCase() === 'y' &&
+    !document.querySelector('dialog[open]')
+  ) {
+    e.preventDefault();
+    assistantFromActiveSegment(m);
     return true;
   }
   // v2.739 — Shift+F10 / Menü tuşu: odaktaki kelimenin eylem menüsü.
@@ -35334,7 +35353,7 @@ function initAssistantSettings() {
   if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.745) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.746) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -35377,7 +35396,7 @@ function openAssistantTask({ taskId, source, context = {}, validate = null, appl
     return false;
   }
   if (text.length > task.maxChars) {
-    showToast(`Seçim çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`, true);
+    showToast(`Metin çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`, true);
     return false;
   }
   const ready = assistantConfigReady();
@@ -35633,18 +35652,38 @@ function closeAssistantTask() {
   if (body) body.innerHTML = '';
 }
 
-function startAssistantAsk(m, index) {
-  const s = (m.segments || [])[index];
-  if (!s) return;
+// Metin alanındaki seçim yalnız o bölüme aitse geçerlidir.
+function segmentEditorSelection(m, index) {
   const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
-  if (!ta) return;
+  if (!ta || Number(ta.dataset.seg) !== Number(index)) return null;
   const start = ta.selectionStart;
   const end = ta.selectionEnd;
-  if (!(end > start)) {
-    showToast('Önce deşifre metninden bir bölüm seçin.', true);
-    return;
+  return Number.isInteger(start) && Number.isInteger(end) && end > start ? { start, end } : null;
+}
+
+// Ortak giriş: seçim, kelime veya bölümün tamamı aynı yardımcı penceresine gider.
+function openAssistantForSegment(m, index, { start = null, end = null, subtitle = '' } = {}) {
+  const s = (m.segments || [])[index];
+  if (!s) {
+    showToast('Bölüm bulunamadı.', true);
+    return false;
   }
-  const source = String(ta.value || '').slice(start, end);
+  const text = String(s.text || '');
+  let from = start;
+  let to = end;
+  let note = subtitle;
+  if (!Number.isInteger(from) || !Number.isInteger(to)) {
+    const sel = segmentEditorSelection(m, index);
+    const pick = assistantSourceFromSelection(text, sel && sel.start, sel && sel.end);
+    from = pick.start;
+    to = pick.end;
+    if (!note) note = pick.kind === 'selection' ? 'Seçili metin gönderilecek.' : 'Bölümün tamamı gönderilecek.';
+  }
+  const source = text.slice(from, to);
+  if (!source.trim()) {
+    showToast('Bölüm metni boş; önce deşifre metnini yazın.', true);
+    return false;
+  }
   const materialId = m.id;
   const segmentId = s.id;
   const findSegment = () => {
@@ -35655,22 +35694,23 @@ function startAssistantAsk(m, index) {
   };
   const validate = () => {
     const found = findSegment();
-    if (!found) return 'Bölüm bulunamadı; seçimi yenileyin.';
-    if (String(found.seg.text || '').slice(start, end) !== source) {
-      return 'Metin değişti; öneri uygulanmadı. Seçimi yenileyin.';
+    if (!found) return 'Bölüm bulunamadı; yeniden deneyin.';
+    if (String(found.seg.text || '').slice(from, to) !== source) {
+      return 'Metin değişti; öneri uygulanmadı. Yeniden deneyin.';
     }
     return '';
   };
-  openAssistantTask({
+  return openAssistantTask({
     taskId: 'transcript.correct',
     source,
     context: { materialId, segmentId },
+    subtitle: note,
     validate,
     apply: (suggestion) => {
       const found = findSegment();
       if (!found) throw { userMessage: 'Bölüm bulunamadı; öneri uygulanmadı.' };
       const prev = found.seg.text;
-      const next = prev.slice(0, start) + suggestion + prev.slice(end);
+      const next = prev.slice(0, from) + suggestion + prev.slice(to);
       applyTextEdit(found.seg, next);
       pushSegmentHistory(found.seg, prev);
       persist();
@@ -35680,6 +35720,44 @@ function startAssistantAsk(m, index) {
       renderOverview();
     }
   });
+}
+
+// Metin kutusundaki düğme: yalnız açık seçimi gönderir.
+function startAssistantAsk(m, index) {
+  const sel = segmentEditorSelection(m, index);
+  if (!sel) {
+    showToast('Önce deşifre metninden bir bölüm seçin.', true);
+    return;
+  }
+  openAssistantForSegment(m, index, { start: sel.start, end: sel.end, subtitle: 'Seçili metin gönderilecek.' });
+}
+
+// Kelime menüsü: seçim kelimeyi kapsıyorsa seçim, yoksa tek kelime.
+function assistantFromWord(m, index, wordIndex) {
+  const s = (m.segments || [])[index];
+  const spans = s ? segWordSpans(s) : [];
+  const sp = spans[Number(wordIndex)];
+  if (!s || !sp) {
+    showToast('Kelime bulunamadı; bölüm metnini kontrol edin.', true);
+    return;
+  }
+  const sel = segmentEditorSelection(m, index);
+  const pick = assistantSourceFromRange(s.text, sp.start, sp.end, sel && sel.start, sel && sel.end);
+  openAssistantForSegment(m, index, {
+    start: pick.start,
+    end: pick.end,
+    subtitle: pick.kind === 'selection' ? 'Seçili metin gönderilecek.' : 'Tek kelime gönderilecek.'
+  });
+}
+
+// Kısayol: seçim varsa seçim, yoksa aktif bölümün tamamı.
+function assistantFromActiveSegment(m) {
+  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  if (!(m.segments || [])[idx]) {
+    showToast('Önce bir bölüm seçin.', true);
+    return;
+  }
+  openAssistantForSegment(m, idx);
 }
 
 // RAPOR METİNLERİ PENCERESİ (v2.361): 16 varsayılan metin Ayarlar'dan çıktı.
@@ -36808,6 +36886,11 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) approveActiveSegment(m);
+    } else if (b.dataset.assistantSeg !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) openAssistantForSegment(m, Number(b.dataset.assistantSeg));
     } else if (b.dataset.proposalAccept !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -39767,7 +39850,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.745) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.746) ----------------------------------
 $('#closeAssistant')?.addEventListener('click', closeAssistantTask);
 $('#assistantDialog')?.addEventListener('close', () => {
   assistantSession = null;
@@ -40858,6 +40941,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.746': {
+    title: 'Yerel yardımcıya üç yeni giriş: sağ tık, ⋮ menüsü, kısayol',
+    body:
+      'Yerel yardımcı artık yalnız metin kutusunun üstündeki düğmeden değil, üç yerden açılır: deşifre listesinde bir kelimeye sağ tık/uzun bas menüsünde “Yerel yardımcı”, bölümün “⋮” menüsünde “Yerel yardımcı (seçim veya bölüm)” ve Ctrl+Shift+Y. Seçim varsa yalnız seçim, yoksa kelime veya bölümün tamamı gönderilir; önizleme her zaman ne gideceğini gösterir. Gönder demeden ağ isteği yok; kabul edene kadar metne yazılmaz. Düğme keşfedilebilirlik için yerinde kaldı. Rapor metni, ölçüm ve onay verisi değişmez.'
+  },
   '2.745': {
     title: 'Yerel yardımcı: tek ortak pencere ve görev kaydı',
     body:
