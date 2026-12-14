@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.759.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.760.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.760 — Bulgular: deşifre tablosu sütun düzeni
+
+### KULLANICI NE GÖRECEK
+- Deşifre tablosundaki **BÖLÜM NO** sütununun adı **NO** oldu ve sütun
+  açıldığında **ilk sırada** gelir. Varsayılan kapalı kalır.
+- Bölüm numaraları **B001, B002, B003…** biçiminde yazılır; sabit genişlik
+  sayesinde hizalı görünür. Okuma metnindeki bölüm no da aynı biçimi kullanır.
+- Bulgular deşifre tablosunun **zaman biçimi** seçilir: **Kısa (varsayılan)**,
+  **Tam** veya **Rapor biçimini izle**. Kısa biçim milisaniyeyi korur
+  (`00:06.000`) ve zaman sütununu daraltır; tablo metne daha fazla yer bırakır.
+- Bulgular ayarlarındaki **“Sütun başlıkları · genişlik · sıra”** düğmesi
+  sütun sırası, başlık ve genişlik panelini açar; sütunlar istenen sıraya
+  taşınabilir, başlıkları değiştirilebilir.
+- Üç çıktı (HTML/DOCX/UDF) aynı sütunları, aynı değerleri ve aynı zaman
+  biçimini üretir; veri, ölçüm ve onay değişmez.
+
+### TEKNİK
+- `REPORT_COLUMN_TABLES.segments` → `['segmentNo','time','speakerCode',
+  'speakerLabel','text','review','obs']`; `REPORT_COLUMN_LABELS.segments.segmentNo`
+  → `NO`; `REPORT_COLUMN_WEIGHTS.segments` aynı sıraya çekildi.
+- `segmentNoLabel(n)` tek biçim (`B001`); Bulgular tablosu ve okuma metni aynı
+  işlevi kullanır.
+- `report.findingsTimeFormat` (`short` | `full` | `auto`, varsayılan `short`);
+  `tcRange(a, b, format)` ve `ambiguousSegmentNotes(m, format)` biçimi taşır.
+- Üç üreticide satır sırası yeni sütun sırasına göre; `segmentNo` açıkken ilk
+  sütun. Testler: birim 4789, şema 612, akış 389/389; rapor tutarlılığında
+  B001 ve kısa zaman denetimi.
 
 ## v2.759 — Bulgular: kayıt düzeyi görünürlük ve özet doğruluğu
 

@@ -1398,6 +1398,9 @@ async function run() {
     check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt bloğu/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yeni parçaları görünür', await ev("/Kişi anahtarı/.test(document.querySelector('#reportSectionEditorFields').textContent) && /Kayıt kontrol özeti/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yoğunluk ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-density]')"));
+    check('bulgular zaman ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-time]')"));
+    check('bulgular kısa zaman varsayılan', await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-findings-time]');return !!s && s.value==='short';})()"));
+    check('bulgular kısa zaman hücresi', await ev("(()=>{const td=[...document.querySelectorAll('#reportPreview td')].map(x=>x.textContent.trim());return td.some(x=>/^\\d{2}:\\d{2}\\.\\d{3} – \\d{2}:\\d{2}\\.\\d{3}$/.test(x));})()"));
     await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-findings-density]');if(!s)return false;s.value='compact';s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
     await sleep(400);
     check('bulgular tablosu sıkılaşır', await ev("!!document.querySelector('#reportPreview .paper-table.is-compact')"));
@@ -1406,10 +1409,10 @@ async function run() {
     check('bulgular yoğunluğu varsayılana döner', await ev("!document.querySelector('#reportPreview .paper-table.is-compact')"));
     await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
     await sleep(400);
-    check('bölüm no sütunu açılır', /BÖLÜM NO/.test(await ev("document.querySelector('#reportPreview').textContent")));
+    check('bölüm no sütunu açılır', await ev("(()=>{const th=[...document.querySelectorAll('#reportPreview th')].map(x=>x.textContent.trim());const td=[...document.querySelectorAll('#reportPreview td')].map(x=>x.textContent.trim());return th.includes('NO')&&td.some(x=>/^B\\d{3}$/.test(x));})()"));
     await click('#reportSectionEditorFields [data-col-table="segments"][data-col-key="segmentNo"]');
     await sleep(400);
-    check('bölüm no sütunu kapanır', !/BÖLÜM NO/.test(await ev("document.querySelector('#reportPreview').textContent")));
+    check('bölüm no sütunu kapanır', await ev("!([...document.querySelectorAll('#reportPreview th')].some(x=>x.textContent.trim()==='NO'))"));
     const recId = await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-record-part-src]');if(!s||s.options.length<2)return '';s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value;})()");
     check('kayıt seçilir', !!recId, String(recId));
     await sleep(300);

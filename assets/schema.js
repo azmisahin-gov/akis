@@ -1042,7 +1042,8 @@ export const REPORT_COLUMN_TABLES = {
   // KANIT: konuşmacı KİMLİK (kod) ve ETİKET ayrı sütunlardır (v2.281).
   // Tek hücrede "S1 · Kiracı" yazmak, mahkemenin kodu ve adı ayrı okumasını
   // ve ayrı açıp kapatmasını engelliyordu.
-  segments: ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'],
+  // v2.760 — Bölüm no ilk sütun; başlık "NO", değer B001.
+  segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'],
   speakers: ['code', 'label', 'material', 'role', 'gender', 'age', 'pitch', 'parts'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
   materialSpeakers: ['code', 'label', 'chapters', 'duration', 'span', 'person'],
@@ -1132,6 +1133,8 @@ export const REPORT_COLUMN_LABELS = {
     extra: 'EK ÖLÇÜMLER'
   },
   segments: {
+    // v2.760 — NO ilk sütun; değer B001.
+    segmentNo: 'NO',
     time: 'ZAMAN',
     // v2.640 — Kısa başlıklar: "KONUŞMACI" üç sütunda yineleniyordu ve dar
     // sütunda ortadan kırılıyordu. Anlam aynı; kullanıcı panelden değiştirebilir.
@@ -1139,8 +1142,7 @@ export const REPORT_COLUMN_LABELS = {
     speakerLabel: 'ETİKET',
     text: 'ÇÖZÜMLENEN KONUŞMA',
     review: 'DURUM',
-    obs: 'GÖZLEM',
-    segmentNo: 'BÖLÜM NO'
+    obs: 'GÖZLEM'
   },
   speakers: {
     code: 'KOD',
@@ -1240,7 +1242,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
-  segments: { time: 10, speakerCode: 6, speakerLabel: 12, text: 39, review: 9, obs: 8, segmentNo: 6 },
+  segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, text: 39, review: 9, obs: 8 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
@@ -1697,6 +1699,23 @@ export const REPORT_TIME_FORMAT_LABEL = {
   full: 'Tam (00:03:56.660)',
   short: 'Kısa (03:56.660)'
 };
+// v2.760 — BULGULAR'A ÖZEL zaman biçimi. Varsayılan kısa: sütun daralır,
+// milisaniye korunur. 'auto' rapor biçimindeki zaman ayarını izler.
+export const REPORT_FINDINGS_TIME_FORMATS = ['short', 'full', 'auto'];
+export const REPORT_FINDINGS_TIME_FORMAT_LABEL = {
+  short: 'Kısa (00:06.000)',
+  full: 'Tam (00:00:06.000)',
+  auto: 'Rapor biçimini izle'
+};
+export function normalizeReportFindingsTimeFormat(src) {
+  return REPORT_FINDINGS_TIME_FORMATS.includes(src) ? src : 'short';
+}
+// v2.760 — Bölüm numarası TEK biçim: B001, B002… Sabit genişlik, hizalı.
+export function segmentNoLabel(n) {
+  const v = Math.floor(Number(n));
+  if (!Number.isFinite(v) || v < 1) return '';
+  return `B${String(v).padStart(3, '0')}`;
+}
 // v2.386 — KURUMSAL BELGE TASARIMI (yalnız GÖRSEL). Tablo görünümü
 // (nötr gri / mevcut koyu mavi). İçerik, durum ve hesaplar DEĞİŞMEZ.
 export const REPORT_TABLE_THEMES = ['neutral', 'classic'];
@@ -2290,7 +2309,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'speakerCode', label: 'Konuşmacı kodu' },
     { key: 'speakerLabel', label: 'Konuşmacı etiketi' },
     { key: 'tags', label: 'Gözlem / rol etiketleri' },
-    { key: 'segmentNo', label: 'Bölüm no (B1…)', defaultOff: true },
+    { key: 'segmentNo', label: 'Bölüm no (B001…)', defaultOff: true },
     { key: 'time', label: 'Zaman aralığı', defaultOff: true },
     { key: 'count', label: 'Bölüm sayısı' },
     { key: 'status', label: 'Durum' }
@@ -2782,6 +2801,8 @@ export function emptyCase(over = {}) {
       recordPartTitles: {},
       recordPartOrder: {},
       recordHidden: {},
+      // v2.760 — Bulgular deşifre tablosu zaman biçimi (kısa varsayılan).
+      findingsTimeFormat: 'short',
       // Bölüm görünürlüğü (v2.219): anahtar → açık mı. Varsayılan tümü açık.
       sections: emptyReportSections(),
       // BÖLÜM ARŞİVİ (v2.389): anahtar → true. Arşivdeki bölüm ÇALIŞMA
@@ -4413,6 +4434,7 @@ export function normalizeCase(src = {}) {
       recordPartTitles: normalizeRecordPartTitles(report.recordPartTitles),
       recordPartOrder: normalizeRecordPartOrder(report.recordPartOrder),
       recordHidden: normalizeRecordHidden(report.recordHidden),
+      findingsTimeFormat: normalizeReportFindingsTimeFormat(report.findingsTimeFormat),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

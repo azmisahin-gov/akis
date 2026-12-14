@@ -4936,11 +4936,11 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('konuşmacı etiketi kilitli değil', T.reportColumnLocked('segments', 'speakerLabel'), false);
   const c = T.emptyCaseForTest({ id: 'cSegCols' });
   c.report.columns = { segments: { time: false, text: false, speakerCode: false, speakerLabel: false, review: false, obs: false } };
-  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6]], [5, 4, 5, 20, 6, 5]);
+  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7]], [4, 5, 4, 5, 20, 6, 5]);
   eq('kullanıcı kapatsa da zaman+metin basılır', t.headers.length, 2);
   eq('anahtarlar time,text', t.keys.join(','), 'time,text');
   c.report.columns = { segments: { obs: false } };
-  const t2 = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6]], null);
+  const t2 = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7]], null);
   eq('gözlem kapalı → 5 sütun', t2.headers.length, 5);
   eq('gözlem başlığı yok', t2.headers.includes('GÖZLEM'), false);
 }
@@ -6199,7 +6199,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
 {
   console.log('[124] Konuşmacı kodu/etiketi ayrı sütunlar (v2.281)');
   const S = __schemaMod;
-  eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'time,speakerCode,speakerLabel,text,review,obs,segmentNo');
+  eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,text,review,obs');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,gender,age,pitch,parts');
   eq('süre tablosu sütunları', S.REPORT_COLUMN_TABLES.speakerDurations.join(','), 'code,label,material,chapters,duration,span');
@@ -6791,8 +6791,8 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   const t = T.reportTableColumns(
     c,
     'segments',
-    ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
-    [['a', 'b', 'c', 'd', 'e', 'f']]
+    ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+    [['1', 'a', 'b', 'c', 'd', 'e', 'f']]
   );
   eq('başlık geçersiz kılınır', t.headers[3], 'KONUŞMA METNİ');
   eq('diğer başlık varsayılan', t.headers[0], 'ZAMAN');
@@ -11406,7 +11406,8 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
 console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
 {
   const S = __schemaMod;
-  const keys = S.REPORT_COLUMN_TABLES.segments;
+  // v2.760 — NO sütunu isteğe bağlı; zaman sütunu ölçümü onu dışarıda tutar.
+  const keys = S.REPORT_COLUMN_TABLES.segments.filter((k) => k !== 'segmentNo');
   const ti = keys.indexOf('time');
   const row = (t) => [t, 'S1', 'Kiracı', 'Metin', 'Onaylı', '—'];
 
@@ -11422,7 +11423,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
   eq('Times kısa biçim zaman sütunu %17–21', shortT[ti] >= 170 && shortT[ti] <= 210, true);
 
   // Sabit model geriye dönük DEĞİŞMEZ.
-  const base = S.reportColumnWidths('segments', keys.filter((k) => k !== 'segmentNo'), 1000);
+  const base = S.reportColumnWidths('segments', keys, 1000);
   eq('sabit model zaman sütunu 119', base[ti], 119);
 
   // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
@@ -11449,7 +11450,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
   // Satır yoksa sabit model.
   eq(
     'boş satır sabit model',
-    JSON.stringify(S.reportColumnWidthsFor('segments', keys.filter((k) => k !== 'segmentNo'), [], 1000)),
+    JSON.stringify(S.reportColumnWidthsFor('segments', keys, [], 1000)),
     JSON.stringify(base)
   );
 }
@@ -11565,7 +11566,7 @@ console.log('\n[256] Sütun genişliği (v2.650)');
   eq('bilinmeyen tablo atılır', 'bilinmeyen' in n, false);
   const c = T.normalizeCaseForTest({ id: 'cw650', report: { columnWidths: { segments: { time: 10 } } } });
   const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [
-    ['00:00:00.000 – 00:00:06.000', 'S1', 'A', 'metin', 'Onaylı', '—']
+    ['B001', '00:00:00.000 – 00:00:06.000', 'S1', 'A', 'metin', 'Onaylı', '—']
   ]);
   eq('kullanıcı genişliği uygulanır', t.widths[0], 100);
 }
@@ -11687,7 +11688,7 @@ console.log('\n[264] Sütun sırası (v2.658)');
     report: { columnOrder: { segments: ['speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'time'] } }
   });
   const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [
-    ['00:00:00.000 – 00:00:05.000', 'S1', 'A', 'metin', 'Onaylı', '—']
+    ['B001', '00:00:00.000 – 00:00:05.000', 'S1', 'A', 'metin', 'Onaylı', '—']
   ]);
   eq('zaman sütunu sona taşındı', t.keys[t.keys.length - 1], 'time');
   eq('ilk sütun kod', t.keys[0], 'speakerCode');
@@ -12275,7 +12276,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('model yoğunluğu', model.density, 'compact');
   eq('numaralı başlık', /^Konuşmacı 1/.test(model.materials[0].groups[0].head), true);
   const g = { display: 'A', displayLabel: 'Kiracı', segmentNo: 3, count: 1, status: 'Onaylandı', start: '00:00:00', end: '00:00:01' };
-  eq('bölüm no açılınca B3', T.readingHead({ report: { parts: { readingText: { segmentNo: true } } } }, g), 'A · Kiracı · B3');
+  eq('bölüm no açılınca B003', T.readingHead({ report: { parts: { readingText: { segmentNo: true } } } }, g), 'A · Kiracı · B003');
   eq('bölüm no varsayılan kapalı', T.readingHead({ report: {} }, g), 'A · Kiracı');
   const jsSrc = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('okuma görünümü ayarları var', /data-reading-scheme/.test(jsSrc) && /data-reading-align/.test(jsSrc) && /data-reading-density/.test(jsSrc), true);
@@ -12816,13 +12817,24 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const rh = __schemaMod.normalizeRecordHidden({ m1: true, m2: false, ' m3 ': true, '': true, x: 'yes' });
   eq('recordHidden yalnız true', JSON.stringify(rh), '{"m1":true,"m3":true}');
   const segCase = T.freshCase();
-  const segRows = [['00:00:00–00:00:05', 'S1', 'Kiracı', 'metin', 'Onaylandı', '', '1']];
+  const segRows = [['B001', '00:00:00–00:00:05', 'S1', 'Kiracı', 'metin', 'Onaylandı', '']];
   const offT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);
-  eq('bölüm no varsayılan kapalı', offT.headers.includes('BÖLÜM NO'), false);
+  eq('bölüm no varsayılan kapalı', offT.headers.includes('NO'), false);
   segCase.report.columns = { segments: { segmentNo: true } };
   const onT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);
-  eq('bölüm no açılınca başlık', onT.headers.includes('BÖLÜM NO'), true);
-  eq('bölüm no değeri', onT.rows[0][onT.headers.indexOf('BÖLÜM NO')], '1');
+  eq('bölüm no açılınca başlık', onT.headers.includes('NO'), true);
+  eq('bölüm no ilk sütun', onT.headers[0], 'NO');
+  eq('bölüm no değeri', onT.rows[0][onT.headers.indexOf('NO')], 'B001');
+  // v2.760 — B001 biçimi ve Bulgular'a özel kısa zaman.
+  eq('bölüm no biçimi B001', __schemaMod.segmentNoLabel(1), 'B001');
+  eq('bölüm no biçimi B012', __schemaMod.segmentNoLabel(12), 'B012');
+  eq('bölüm no geçersiz', __schemaMod.segmentNoLabel(0), '');
+  eq('yeni dosyada bulgular zamanı kısa', T.freshCase().report.findingsTimeFormat, 'short');
+  eq('bulgular zaman varsayılan kısa', __schemaMod.normalizeReportFindingsTimeFormat(undefined), 'short');
+  eq('bulgular zaman geçersiz kısa', __schemaMod.normalizeReportFindingsTimeFormat('x'), 'short');
+  eq('bulgular zaman tam korunur', __schemaMod.normalizeReportFindingsTimeFormat('full'), 'full');
+  eq('tcRange kısa', T.tcRange('00:00:00', '00:00:05.000', 'short'), '00:00.000 – 00:05.000');
+  eq('tcRange tam varsayılan', T.tcRange('00:00:00', '00:00:05.000'), '00:00:00.000 – 00:00:05.000');
   const fd = T.freshCase();
   eq('bulgular yoğunluğu rapor varsayılanı', T.findingsDensity(fd), 'comfortable');
   fd.report.format = { ...(fd.report.format || {}), density: 'compact' };

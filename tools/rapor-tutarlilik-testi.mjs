@@ -398,6 +398,12 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   };
   const H3 = htmlText(c3);
   check('parçalar kapalıyken boş kayıt başlığı yok', !H3.includes('.1.1. KAYIT-01'), true);
+
+  const c4 = withMaterial();
+  c4.report.columns = { segments: { segmentNo: true } };
+  const H4 = htmlText(c4), U4 = await udfText(c4), D4 = await docxText(c4);
+  checkShared('bölüm no biçimi B001', 'B001', H4, U4, D4);
+  checkShared('bulgular kısa zaman', '00:00.000 – 00:05.000', H4, U4, D4);
 }
 
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
@@ -2260,7 +2266,7 @@ console.log('\n[Senaryo 62] belirsiz okuma: kısa hücre + tablo altı not (v2.3
   checkShared('belirsiz okuma notu var', REPORT_TEXT.ambiguousNotePrefix, H, U, D);
   checkShared('not iki okumayı taşır', '"göndereceğim" / "göndermeyeceğim"', H, U, D);
   checkShared('not seçimi taşır', '(seçilen: göndereceğim)', H, U, D);
-  checkShared('not zaman aralığı taşır', '00:00:05.000 – 00:00:10.000', H, U, D);
+  checkShared('not zaman aralığı taşır', '00:05.000 – 00:10.000', H, U, D);
 }
 
 
@@ -3470,7 +3476,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('süre adı', 'Ahmet Yılmaz', H, U, D);
   checkShared('süre bölüm sayısı', '2 bölüm', H, U, D);
   checkShared('süre değeri', '00:09', H, U, D);
-  checkShared('süre aralığı', '00:00:00.000 – 00:00:05.000', H, U, D);
+  checkShared('süre aralığı', '00:00:00.000 – 00:00:09.000', H, U, D);
   checkShared('süre eşleme', 'KAYIT-01', H, U, D);
   checkShared('süre dipnotu', REPORT_TEXT.speakerFootnote, H, U, D);
 

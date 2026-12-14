@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.759.**
+yazılır. **Güncel sürüm: v2.760.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.760 Bulgular: deşifre tablosu sütun düzeni** (2026-12-14):
+> BÖLÜM NO → NO ve ilk sütun; değerler B001, B002… Okuma metni de aynı biçim. Bulgular’a özel zaman biçimi (Kısa varsayılan / Tam / Rapor biçimini izle); kısa milisaniyeyi korur, zaman sütunu daralır. Sütun sırası/başlığı paneli Bulgular ayarlarından açılır. Üç çıktı aynı. Birim 4789, şema 612, akış 389/389, UI 0, CSS 0.
 
 > **v2.759 Bulgular: kayıt düzeyi görünürlük ve özet doğruluğu** (2026-12-14):
 > Seçili kayıt Bulgular’dan tamamen gizlenebilir; hiçbir parçası çizilmeyen kayıt boş başlık bırakmaz. 0 bayt kayıt atlanınca numara boşluğu oluşmaz. Kayıt kontrol özeti durumları tek tek yazar; onaylayan ekip üyesi kimliği ada çevrilir. Boş deşifre hücresi “—” olur. Üç çıktı aynı. Birim 4779, şema 612, akış 386/386, UI 0, CSS 0.

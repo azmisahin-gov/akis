@@ -1,10 +1,19 @@
-# Özellikler (v2.759 — mevcut durum)
+# Özellikler (v2.760 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: deşifre tablosu sütun düzeni (v2.760)
+
+- Deşifre tablosunda **NO** sütunu; açıldığında ilk sırada, varsayılan kapalı.
+- Bölüm numaraları **B001, B002…**; okuma metnindeki bölüm no da aynı biçim.
+- Bulgular’a özel **zaman biçimi**: Kısa (varsayılan) / Tam / Rapor biçimini izle.
+  Kısa biçim milisaniyeyi korur, zaman sütununu daraltır.
+- Bulgular ayarlarındaki düğme **Sütun başlıkları · genişlik · sıra** panelini
+  açar; sütunlar taşınır, başlıklar değiştirilir.
 
 ## Bulgular: kayıt görünürlüğü ve özet doğruluğu (v2.759)
 

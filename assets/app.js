@@ -157,6 +157,10 @@ import {
   REPORT_TABLE_STYLES,
   REPORT_TIME_FORMATS,
   REPORT_TIME_FORMAT_LABEL,
+  REPORT_FINDINGS_TIME_FORMATS,
+  REPORT_FINDINGS_TIME_FORMAT_LABEL,
+  normalizeReportFindingsTimeFormat,
+  segmentNoLabel,
   REPORT_TABLE_STYLE_LABEL,
   REPORT_DENSITIES,
   REPORT_DENSITY_LABEL,
@@ -232,15 +236,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.759';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.759';
-import { openInUdfEditor } from './udf-editor.js?v=2.759';
-import { HELP_HTML } from './help-content.js?v=2.759';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.759';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.759';
-import { createStorage } from './storage/index.js?v=2.759';
-import { createPlatform } from './platform/index.js?v=2.759';
-import { iconSvg } from './icons.js?v=2.759';
+} from './schema.js?v=2.760';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.760';
+import { openInUdfEditor } from './udf-editor.js?v=2.760';
+import { HELP_HTML } from './help-content.js?v=2.760';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.760';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.760';
+import { createStorage } from './storage/index.js?v=2.760';
+import { createPlatform } from './platform/index.js?v=2.760';
+import { iconSvg } from './icons.js?v=2.760';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -253,7 +257,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.759';
+} from './local-assistant.js?v=2.760';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -268,14 +272,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.759';
+} from './assistant-tasks.js?v=2.760';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.759';
+const APP_VERSION = '2.760';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -566,7 +570,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM', 'BÖLÜM NO'],
+  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -2280,6 +2284,7 @@ function freshCase() {
       recordHidden: {},
       parts: { findings: { speakerKey: true, recordStatus: true } },
       findingsDensity: '',
+      findingsTimeFormat: 'short',
       includeEmbedded: true,
       embeddedExplicit: true,
       // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
@@ -3865,6 +3870,14 @@ function findingsDensity(c) {
   const v = c && c.report && c.report.findingsDensity;
   if (v === 'compact' || v === 'comfortable') return v;
   return (reportFormat(c) || {}).density === 'compact' ? 'compact' : 'comfortable';
+}
+// v2.760 — Bulgular deşifre tablosunun zaman biçimi. Varsayılan kısa:
+// sütun içeriğe göre daralır, milisaniye korunur. 'auto' rapor biçimini izler.
+function findingsTimeFormat(c) {
+  const v = c && c.report && c.report.findingsTimeFormat;
+  if (v === 'full' || v === 'short') return v;
+  if (v === 'auto') return reportTimeFormat();
+  return 'short';
 }
 function findingsChildTitle(c, m, i, cd, idx, fallback, headed) {
   if (headed) {
@@ -12848,10 +12861,10 @@ function ambiguousReportText(s) {
 function reviewTableText(s) {
   return segReview(s) === AMBIGUOUS_REVIEW ? REVIEW_LABEL.ambiguous : reviewCellText(s);
 }
-function ambiguousSegmentNotes(m) {
+function ambiguousSegmentNotes(m, format = null) {
   return ((m && m.segments) || [])
     .filter((s) => segReview(s) === AMBIGUOUS_REVIEW)
-    .map((s) => `${tcRange(s.start, s.end)} — ${ambiguousReportText(s)}`);
+    .map((s) => `${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
 }
 // "%100 OLMAZ" SORUSUNUN CEVABI (v2.114).
 // Sayaç `isReviewed()` kullanır: yalnız `approved` ve `inaudible` sayılır.
@@ -19013,7 +19026,7 @@ function readingHead(c, g) {
     if (d.key === 'speakerCode' && code) bits.push(code);
     else if (d.key === 'speakerLabel' && label) bits.push(label);
     else if (d.key === 'tags' && Array.isArray(g.tags) && g.tags.length) bits.push(g.tags.map((t) => `[${t}]`).join(' '));
-    else if (d.key === 'segmentNo' && g.segmentNo) bits.push(`B${g.segmentNo}`);
+    else if (d.key === 'segmentNo' && g.segmentNo) bits.push(segmentNoLabel(g.segmentNo));
     else if (d.key === 'time') bits.push(tcRange(g.start, g.end));
     else if (d.key === 'count' && Number(g.count) > 1) bits.push(`${g.count} bölüm`);
     else if (d.key === 'status' && g.status && g.status !== 'Onaylandı') bits.push(g.status);
@@ -23570,10 +23583,10 @@ function speakerDurationRows(c) {
 // girilmiş eski kayıtta "00:00:00" (ms'siz) olabilir; yanında ".000" varsa
 // sütun tutarsız görünür. Bu yardımcı her iki ucu aynı biçime çeker.
 // Depo kuralı: zaman kodu HER ZAMAN milisaniye içerir.
-function tcRange(a, b) {
+function tcRange(a, b, format = null) {
   const dash = REPORT_TEXT.timeDash;
   if (!a && !b) return dash;
-  const fmt = reportTimeFormat();
+  const fmt = format || reportTimeFormat();
   const norm = (v) => (v == null || v === '' ? dash : timecode(secondsFromTimecode(v), fmt));
   return `${norm(a)} – ${norm(b)}`;
 }
@@ -25326,7 +25339,22 @@ function reportPartsInlineHtml(c, key) {
           .join('') +
         `</select></label>`
       : '';
-  return modeHtml + resetBtn + densityHtml + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
+  // v2.760 — Bulgular deşifre tablosu zaman biçimi: kısa varsayılan.
+  const timeHtml =
+    parent === 'findings'
+      ? `<label class="rse-part-mode">Zaman biçimi: <select data-findings-time>` +
+        REPORT_FINDINGS_TIME_FORMATS.map(
+          (v) =>
+            `<option value="${esc(v)}"${normalizeReportFindingsTimeFormat(c.report && c.report.findingsTimeFormat) === v ? ' selected' : ''}>${esc(REPORT_FINDINGS_TIME_FORMAT_LABEL[v] || v)}</option>`
+        ).join('') +
+        `</select></label>`
+      : '';
+  // v2.760 — Sütun sırası/başlığı mevcut panelde; buradan tek tıkla açılır.
+  const columnsLink =
+    parent === 'findings'
+      ? `<p class="rtech-hint">Sütun sırası ve başlıkları: <button type="button" class="mini-button" data-open-report-columns="1">Sütun başlıkları · genişlik · sıra</button></p>`
+      : '';
+  return modeHtml + resetBtn + densityHtml + timeHtml + columnsLink + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
 }
 // v2.754 — KAYIT KAYIT: genel kayıt bloğu ayarı varsayılandır; buradaki seçim
 // yalnız seçili kaydı ezer. Parça başlığı/sırası şimdilik genel kalır.
@@ -31549,10 +31577,10 @@ function renderReport() {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m);
+                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(m, s);
-                    return [tcRange(s.start, s.end), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s), String(si + 1)];
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
@@ -32518,10 +32546,10 @@ function docxXml(c) {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m);
+                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(m, s);
-                    return [tcRange(s.start, s.end), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s), String(si + 1)];
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   recOut += titleXml;
@@ -33650,10 +33678,10 @@ async function udfDocument(opts = {}) {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m);
+                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((seg, si) => {
                     const sp = segSpeakerCells(m, seg);
-                    return [tcRange(seg.start, seg.end), sp.code, sp.label, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg), String(si + 1)];
+                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (titleP) recEl.push(titleP);
@@ -39692,6 +39720,18 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     }
     return;
   }
+  const ft = e.target.closest('[data-findings-time]');
+  if (ft) {
+    const c = currentCase();
+    if (c) {
+      c.report = c.report || {};
+      c.report.findingsTimeFormat = normalizeReportFindingsTimeFormat(ft.value);
+      persist();
+      renderReport();
+      setReportEditSection(reportEditKey);
+    }
+    return;
+  }
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
@@ -39726,6 +39766,17 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
   const ar = e.target.closest('[data-rse-archive]');
   if (ar) {
     archiveReportSection(ar.dataset.rseArchive);
+    return;
+  }
+  // v2.760 — Bulgular çekmecesinden sütun sırası/başlık paneline geçiş.
+  const oc = e.target.closest('[data-open-report-columns]');
+  if (oc) {
+    setReportEditor(false);
+    const box = $('#reportColumnsBox');
+    if (box) box.open = true;
+    const host = $('#reportColumnsFields');
+    const first = host && host.querySelector('input, select, button');
+    if (first) first.focus();
     return;
   }
   // v2.748 — Rapor alanı için yerel yardımcı: önce önizleme, sonra kabul/ret.
@@ -41783,6 +41834,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.760': {
+    title: 'Bulgular: deşifre tablosu sütun düzeni',
+    body:
+      'Deşifre tablosundaki “BÖLÜM NO” sütununun adı “NO” oldu ve açıldığında ilk sırada gelir; değerler B001, B002… biçimindedir. Okuma metnindeki bölüm no da aynı biçimi kullanır. Bulgular deşifre tablosunun zaman biçimi Kısa (varsayılan), Tam veya Rapor biçimini izle olarak seçilir; kısa biçim milisaniyeyi korur ve zaman sütununu daraltır. Bulgular ayarlarındaki “Sütun başlıkları · genişlik · sıra” düğmesi sütun sırası, başlık ve genişlik panelini açar. Üç çıktı aynı sütunları ve değerleri üretir.'
+  },
   '2.759': {
     title: 'Bulgular: kayıt görünürlüğü ve özet doğruluğu',
     body:

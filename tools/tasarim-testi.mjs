@@ -2361,7 +2361,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('segments sütun tanımı (kod+etiket ayrı)', /segments: \['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'\]/.test(schema));
+  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'\]/.test(schema));
   check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
@@ -3419,12 +3419,12 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   check('paragraf bölünmez (keepLines)', /keepLines = false/.test(app) && /<w:keepLines\/>/.test(app));
   check('tablo son satırı nota bağlanır (keepLast)', /keepLast = false/.test(app) && /keep: keepLast && !isHead/.test(app));
   check('envanter notu tabloya bağlı', /recordBlockXml\(c, 'fileInventory', \{ noteAfter: true \}\)/.test(app));
-  check('kanıt tablosu kısa durum + not', /function reviewTableText\(s\)/.test(app) && /function ambiguousSegmentNotes\(m\)/.test(app));
+  check('kanıt tablosu kısa durum + not', /function reviewTableText\(s\)/.test(app) && /function ambiguousSegmentNotes\(m, format = null\)/.test(app));
   // v2.393: genişlikler tek ağırlık modelinden; metin sütunu en ağır.
   const schemaW = read('assets/schema.js');
   check(
     'kanıt tablosu sütunları dengeli (metin en ağır)',
-    /segments: \{ time: \d+, speakerCode: \d+, speakerLabel: \d+, text: 39,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
+    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, text: 39,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
   );
 }
 
@@ -3537,7 +3537,7 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
   check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, modelKeys, modelRows, 1000, fontKey\)/.test(app));
   check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
-  check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo'\]/.test(schema) && /segmentNo: 'BÖLÜM NO'/.test(schema));
+  check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo'\]/.test(schema) && /segmentNo: 'NO'/.test(schema) && /function segmentNoLabel\(/.test(schema));
   check('app: HTML colgroup', /function paperTable\(/.test(app) && /<colgroup>/.test(app));
   check('app: UDF columnSpans 510 ölçeği', /\(w \* 510\) \/ sum/.test(app));
   // Eski elle yazılmış DOCX/UDF genişlik dizileri KALDIRILDI (tek model).
