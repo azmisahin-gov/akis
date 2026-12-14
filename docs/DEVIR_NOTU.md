@@ -1,14 +1,23 @@
-# Devir Notu — İnceleme / Deşifre (v2.738 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.739 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **SON DURUM (v2.738):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8. Canlı `version.json` = 2.738.
+> **SON DURUM (v2.739):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**. Canlı `version.json` = 2.739.
 >
 > **Sıradaki plan (kullanıcı onayına tabi):**
-> 1. **Kelime eylemleri + satır içi düzenleme odağı** — sağ tık/uzun bas: dinlet, A–B, zamanı kopyala, not/etiket; metin/oynatma ayrımı.
-> 2. **Deşifre gösterim standardı** — `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı üç çıktıda aynı. `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md`.
-> 3. **Yerel metin yardımcısı ayar + bağlantı testi** — Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez. `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
-> 4. **Seçili metin önerisi + diff + kabul/ret + günlük**; 5. **tarayıcı içi küçük model pilotu**; 6. **gerçek cihaz + 30 dk ASR doğrulaması**.
+> Ayrıntılı sıra, kapsam ve kabul kapıları:
+> [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
+> 1. **S2 — Deşifre gösterim standardı** — `çu-`, `çuuğ-`, `…`, tekrar,
+>    kendini düzeltme; rapor anahtarı üç çıktıda aynı.
+>    `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md`.
+> 2. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N,
+>    30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
+> 3. **S3 — Yerel metin yardımcısı ayar + bağlantı testi** —
+>    Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez.
+>    `docs/YEREL_METIN_YARDIMCISI_PLANI.md`.
+> 4. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**;
+>    5. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
+>    kanıtıyla.
 >
 > Ayrıntılı kalan işler: `docs/KALAN_ISLER.md`. Sürüm geçmişi: `CHANGELOG.md`.
 
@@ -446,7 +455,7 @@ kıran test önce yazıldı. Yeni bir tur için kullanıcı talimatı beklenir.
 - **Üç çıktı eşitliği** (HTML/DOCX/UDF birebir).
 - **Tek kaynak** (metin `REPORT_TEXT`/`defaultTextFor`, satır üreticisi tek fonksiyon).
 - **Açık/kapalı/veri yok** üç durum testli.
-- **Sürüm zinciri:** `APP_VERSION`, `index.html` beş `?v=`, `version.json`,
+- **Sürüm zinciri:** `APP_VERSION`, `index.html` altı `?v=`, `version.json`,
   `CHANGELOG.md`, `docs/YOL_HARITASI.md`, `AGENTS.md`, `VERSION_NOTICES`, metin envanteri.
 - `bash tools/test.sh` **yeşil**.
 - **Commit (Türkçe) + push + canlı doğrulama** (`git ls-remote`, Pages `built`,

@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { VIEWS, VIEW_GROUP_ORDER, viewById } from '../assets/views.js';
-import { COMMANDS, commandById } from '../assets/commands.js';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from '../assets/commands.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -82,6 +82,18 @@ for (const c of COMMANDS) {
 const viewCommands = COMMANDS.filter((c) => c.view);
 check('her görünüm için görünüm komutu var', viewCommands.length === VIEWS.length, `${viewCommands.length}/${VIEWS.length}`);
 for (const v of VIEWS) check(`komut var: view.${v.id}`, cids.includes(`view.${v.id}`));
+
+// 4a) Kelime eylemleri tek kaynak (v2.739): menü etiketleri app.js'te kopyalanmaz.
+const wids = WORD_ACTIONS.map((a) => a.id);
+check('kelime eylem kimlikleri benzersiz', new Set(wids).size === wids.length, wids.join(', '));
+check('her kelime eyleminin etiketi var', WORD_ACTIONS.every((a) => a.label && a.label.trim()));
+check('her kelime eyleminin ipucu var', WORD_ACTIONS.every((a) => a.hint && a.hint.trim()));
+check('kelime eylemlerinde beş yol var', WORD_ACTIONS.length === 5, String(WORD_ACTIONS.length));
+for (const id of ['word.play', 'word.loop', 'word.copyTime', 'word.tag', 'word.note']) {
+  check(`kelime eylemi kayıtlı: ${id}`, wids.includes(id));
+}
+check('wordActionById bilinmeyen eylemde null döner', wordActionById('yok') === null);
+check('kelime menüsü kayıttan üretilir', /WORD_ACTIONS\.map/.test(app));
 
 // 4b) Tek Dosya menüsü (v2.501): eylemler tek kapta, üst şeritte dağınık değil.
 const fileMenuStart = html.indexOf('id="fileMenu"');

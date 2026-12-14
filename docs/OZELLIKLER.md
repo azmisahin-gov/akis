@@ -1,10 +1,26 @@
-# Özellikler (v2.738 — mevcut durum)
+# Özellikler (v2.739 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kelime menüsü: dinlet, A–B, zaman, etiket, not (v2.739)
+
+- Deşifre listesindeki kelimeye **sağ tık** veya dokunmatikte **uzun bas**
+  (500 ms) aynı menüyü açar: **Kelimeyi dinlet · A–B döngüsü · Zamanı kopyala ·
+  Etiket ekle · Not ekle**.
+- Menü klavyeden **Shift+F10** veya **Menü** tuşuyla da açılır; ok tuşları,
+  Home/End ve **Esc** çalışır. Menü görünür alana oturur.
+- **Etiket ekle** imleci kelimenin sonuna koyup mevcut hızlı etiket menüsünü
+  açar. **Not ekle** mevcut çalışma defterini bölüm bağlantılı açar.
+- **Zamanı kopyala** başlangıç zamanını panoya yazar; yaklaşık kelime zamanında
+  “yaklaşık” bilgisi görünür.
+- Metin alanında yazarken kelimeye tıklamak **imleci kaybettirmez**; oynatma
+  odağı bırakır. Metin alanı odaktayken “Düzenleme · F8 oynatır, Esc çıkar”
+  durumu görünür.
+- Rapor metni, ölçüm, onay ve üç çıktı değişmez.
 
 ## Dinleme odağı ve F8 (v2.738)
 

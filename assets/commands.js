@@ -110,3 +110,43 @@ export function commandById(id) {
 export function commandsInGroup(group) {
   return COMMANDS.filter((c) => c.group === group).sort((a, b) => a.id.localeCompare(b.id));
 }
+
+// KELİME EYLEMLERİ — deşifre listesindeki bir kelimeye sağ tık/uzun bas.
+// Saf veri: DOM yok. Menü etiketleri app.js'te kopyalanmaz; test aynı listeyi
+// okur. `needsTime` false olan eylemler kelime zamanı olmadan da çalışır.
+export const WORD_ACTIONS = Object.freeze([
+  Object.freeze({
+    id: 'word.play',
+    label: 'Kelimeyi dinlet',
+    hint: 'Kelimenin çevresindeki kısa pencereyi çalar.',
+    needsTime: true
+  }),
+  Object.freeze({
+    id: 'word.loop',
+    label: 'A–B döngüsü',
+    hint: 'Kelimenin çevresinde A–B döngüsü kurar.',
+    needsTime: true
+  }),
+  Object.freeze({
+    id: 'word.copyTime',
+    label: 'Zamanı kopyala',
+    hint: 'Kelimenin başlangıç zamanını panoya kopyalar.',
+    needsTime: true
+  }),
+  Object.freeze({
+    id: 'word.tag',
+    label: 'Etiket ekle',
+    hint: 'İmleci kelimenin sonuna koyup hızlı etiket menüsünü açar.',
+    needsTime: false
+  }),
+  Object.freeze({
+    id: 'word.note',
+    label: 'Not ekle',
+    hint: 'Bu bölüme bağlı çalışma notunu açar.',
+    needsTime: false
+  })
+]);
+
+export function wordActionById(id) {
+  return WORD_ACTIONS.find((a) => a.id === id) || null;
+}

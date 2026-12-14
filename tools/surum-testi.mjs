@@ -163,8 +163,8 @@ check(
 );
 
 // 3) Önbellek parametreleri güncel sürümü göstermeli.
-const cacheParams = [...indexHtml.matchAll(/assets\/(app\.js|app\.css|tokens\.css|reading-layer\.css|shell\.css)\?v=([0-9.]+)/g)];
-check('index.html içinde beş ?v= parametresi var', cacheParams.length === 5, `${cacheParams.length} bulundu`);
+const cacheParams = [...indexHtml.matchAll(/assets\/(app\.js|app\.css|tokens\.css|reading-layer\.css|review-layer\.css|shell\.css)\?v=([0-9.]+)/g)];
+check('index.html içinde altı ?v= parametresi var', cacheParams.length === 6, `${cacheParams.length} bulundu`);
 for (const [, file, v] of cacheParams) {
   check(`${file} ?v= güncel sürümle aynı`, v === version, `?v=${v} · APP_VERSION=${version}`);
 }

@@ -35,7 +35,7 @@ Yeni bir ürün sürümünde aşağıdaki noktaları birlikte güncelle ve test 
 1. `assets/app.js` içindeki `APP_VERSION` — tek sürüm kaynağı.
 2. `CHANGELOG.md` — yeni sürüm, değişiklik ve **KULLANICI NE GÖRECEK** bölümü.
 3. `docs/YOL_HARITASI.md` — güncel sürüm ve kapsam.
-4. `index.html` — beş `?v=` parametresi.
+4. `index.html` — altı `?v=` parametresi (beş CSS + app.js).
 5. `version.json` — dağıtılan sürüm.
 6. `AGENTS.md`, `docs/DEVIR_NOTU.md` ve `docs/YENI_OTURUM_TALIMATI.md` — güncel devir durumu.
 

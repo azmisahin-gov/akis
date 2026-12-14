@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.738.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.739.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,51 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.739 — Kelime menüsü: dinlet, A–B, zaman, etiket, not
+
+### KULLANICI NE GÖRECEK
+- Deşifre listesindeki bir kelimeye **sağ tık** veya dokunmatikte **uzun bas**
+  (500 ms) aynı menüyü açar: **Kelimeyi dinlet · A–B döngüsü · Zamanı kopyala ·
+  Etiket ekle · Not ekle**.
+- Menü klavyeden **Shift+F10** veya **Menü** tuşuyla da açılır; ok tuşları,
+  Home/End ve **Esc** çalışır.
+- **Etiket ekle** imleci kelimenin sonuna koyup mevcut hızlı etiket menüsünü
+  açar; etiket metne o noktada girer.
+- **Not ekle** mevcut çalışma defterini bölüm bağlantısı işaretli olarak açar;
+  yeni not alanı/modeli yoktur.
+- **Zamanı kopyala** kelimenin başlangıç zamanını panoya yazar; yaklaşık
+  kelime zamanında “yaklaşık” bilgisi görünür.
+- Metin alanında yazarken kelimeye tıklamak **imleci kaybettirmez**; oynatma
+  yine metin odağını bırakır (v2.738). Metin alanı odaktayken küçük
+  **“Düzenleme · F8 oynatır, Esc çıkar”** durumu görünür.
+- Rapor metni, ölçüm, onay ve üç çıktı değişmez.
+
+### TEKNİK
+- `assets/commands.js`: DOM'suz `WORD_ACTIONS` (beş eylem) + `wordActionById`.
+  Menü etiketleri app.js'te kopyalanmaz; `duzen-testi` tek kaynağı denetler.
+- `assets/app.js`: `openWordMenu` / `closeWordMenu` / `runWordAction`; sağ tık
+  ve uzun basma aynı menüyü açar. Konum `clampSegMenuPosition` ile görünür
+  alana oturtulur; `role="menu"`, `role="menuitem"`, ok/Home/End/Esc.
+- Uzun basma: `wordLongPressReached(elapsed, moved)` saf eşik yardımcısı
+  (500 ms / 8 px); kaydırmayı engellemeyen pasif pointer dinleyicisi; menü
+  açıldıysa ardından gelen sentetik tıklama yutulur.
+- Düzenleme odağı: aynı bölümün textarea'sı odaktayken kelimeye `mousedown`
+  varsayılanı iptal edilir; `editorTopHtml` içine yalnız `:focus-within` ile
+  görünen düzenleme durumu eklendi.
+- `segWordHtml`: kelime span'ları `tabindex="-1"` ile programatik odaklanabilir;
+  Shift+F10/Menü tuşu kelime menüsünü açar.
+- CSS: `.word-menu` başlığı/ölçüsü, kelime `:focus-visible` çerçevesi,
+  `.sd-edit-state` durumu (`review-layer.css`, `reading-layer.css`).
+- Yardım: kelime menüsü ve Shift+F10 anlatıldı; `docs/METIN_ENVANTERI.md`
+  yeniden üretildi. `VERSION_NOTICES` 2.739 notu eklendi.
+- Sürüm zinciri: `index.html` **altı** `?v=` (beş CSS + app.js) artık
+  `surum-testi` tarafından denetleniyor; `review-layer.css` de kapsama alındı.
+- Test: **4587 birim + 612 şema**; akış **308/308**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
+- Akış testi: imleç takibi adımı önce zoomu sıfırlar ve eski bölüm durma
+  hedefini temizler; kısa span/yeniden kullanılan oynatıcı yanlış kırmızı
+  üretmez.
 
 ## v2.738 — Dinleme odağı: metinden çık, güvenle oynat
 

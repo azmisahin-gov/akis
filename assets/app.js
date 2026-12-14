@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.738';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.738';
-import { openInUdfEditor } from './udf-editor.js?v=2.738';
-import { HELP_HTML } from './help-content.js?v=2.738';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.738';
-import { COMMANDS, commandById } from './commands.js?v=2.738';
-import { createStorage } from './storage/index.js?v=2.738';
-import { createPlatform } from './platform/index.js?v=2.738';
-import { iconSvg } from './icons.js?v=2.738';
+} from './schema.js?v=2.739';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.739';
+import { openInUdfEditor } from './udf-editor.js?v=2.739';
+import { HELP_HTML } from './help-content.js?v=2.739';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.739';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.739';
+import { createStorage } from './storage/index.js?v=2.739';
+import { createPlatform } from './platform/index.js?v=2.739';
+import { iconSvg } from './icons.js?v=2.739';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.738';
+const APP_VERSION = '2.739';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12978,6 +12978,212 @@ function onSegMenuKey(e) {
     e.stopPropagation();
   }
 }
+
+// --- v2.739 — KELİME EYLEMLERİ -------------------------------------------
+// Sağ tık ve uzun basma aynı menüyü açar; menü WORD_ACTIONS'tan üretilir.
+// Amaç metni düzenlerken kelimeyi dinlemek/etiketlemek; imleci kaybetmemek.
+const WORD_LONG_PRESS = Object.freeze({ holdMs: 500, movePx: 8 });
+let wordMenuEl = null;
+let wordMenuCtx = null;
+let wordPress = null;
+let wordPressTimer = null;
+let wordClickSuppress = null;
+
+// SAF: uzun basma eşiği. Testte aynı fonksiyon kullanılır.
+function wordLongPressReached(elapsed, moved, { holdMs = WORD_LONG_PRESS.holdMs, movePx = WORD_LONG_PRESS.movePx } = {}) {
+  const t = Number(elapsed);
+  const d = Math.abs(Number(moved));
+  return Number.isFinite(t) && t >= holdMs && Number.isFinite(d) && d <= movePx;
+}
+
+function cancelWordPress() {
+  if (wordPressTimer) clearTimeout(wordPressTimer);
+  wordPressTimer = null;
+  wordPress = null;
+}
+
+function captureEditorSelection(m) {
+  const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
+  if (!ta || document.activeElement !== ta) return null;
+  return { ta, start: ta.selectionStart, end: ta.selectionEnd };
+}
+
+function restoreEditorSelection(snap) {
+  if (!snap || !snap.ta || !document.contains(snap.ta)) return;
+  try {
+    snap.ta.focus({ preventScroll: true });
+    snap.ta.setSelectionRange(snap.start, snap.end);
+  } catch (e) {}
+}
+
+function closeWordMenu({ restoreFocus = false } = {}) {
+  if (!wordMenuEl) return;
+  const ctx = wordMenuCtx;
+  wordMenuEl.remove();
+  wordMenuEl = null;
+  wordMenuCtx = null;
+  document.removeEventListener('click', onWordMenuOutside, true);
+  document.removeEventListener('keydown', onWordMenuKey, true);
+  if (!restoreFocus || !ctx) return;
+  if (ctx.editorSnap) restoreEditorSelection(ctx.editorSnap);
+  else if (ctx.wordEl && document.contains(ctx.wordEl)) {
+    try {
+      ctx.wordEl.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+
+function onWordMenuOutside(e) {
+  if (!wordMenuEl) return;
+  if (!wordMenuEl.contains(e.target)) closeWordMenu({ restoreFocus: false });
+}
+
+function onWordMenuKey(e) {
+  if (!wordMenuEl) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeWordMenu({ restoreFocus: true });
+    return;
+  }
+  if (e.key === 'Tab') {
+    closeWordMenu({ restoreFocus: true });
+    return;
+  }
+  const items = [...wordMenuEl.querySelectorAll('button[role="menuitem"]')];
+  if (!items.length) return;
+  const cur = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    e.stopPropagation();
+    const dir = e.key === 'ArrowDown' ? 1 : -1;
+    const next = cur < 0 ? (dir > 0 ? 0 : items.length - 1) : (cur + dir + items.length) % items.length;
+    items[next].focus();
+  } else if (e.key === 'Home' || e.key === 'End') {
+    e.preventDefault();
+    e.stopPropagation();
+    items[e.key === 'Home' ? 0 : items.length - 1].focus();
+  }
+}
+
+function runWordAction(action, ctx) {
+  if (!action || !ctx) return;
+  const { m, index, wordIndex, card } = ctx;
+  const s = (m.segments || [])[index];
+  if (!s) return;
+  switch (action.id) {
+    case 'word.play':
+      handleWordClick(m, index, wordIndex, { card, play: true });
+      return;
+    case 'word.loop':
+      handleWordClick(m, index, wordIndex, { card, loop: true });
+      return;
+    case 'word.copyTime': {
+      const w = wordSeekTime(s, wordIndex);
+      if (!w) {
+        showToast('Bu kelimenin zamanı yok; bölüm metnini kontrol edin.', true);
+        return;
+      }
+      const text = timecode(w.start);
+      Promise.resolve(platform.clipboardWrite(text))
+        .then(() => showToast(`Zaman kopyalandı: ${text}${w.exact ? '' : ' (yaklaşık)'}`))
+        .catch(() => showToast(`Zaman kopyalanamadı: ${text} — metni seçip elle kopyalayın.`, true));
+      return;
+    }
+    case 'word.tag': {
+      setActiveSegment(m, index, { scroll: false });
+      const detail = document.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
+      const ta = detail && detail.querySelector('textarea[data-key="text"]');
+      const spans = segWordSpans(s);
+      const sp = spans[wordIndex];
+      if (!ta || !sp) {
+        showToast('Etiket için metin alanı bulunamadı.', true);
+        return;
+      }
+      try {
+        ta.focus({ preventScroll: true });
+        ta.setSelectionRange(sp.end, sp.end);
+      } catch (e) {}
+      const btn = detail.querySelector('[data-quick-menu]');
+      if (btn) btn.click();
+      else showToast('Etiket menüsü bulunamadı.', true);
+      return;
+    }
+    case 'word.note':
+      setActiveSegment(m, index, { scroll: false });
+      setNotebookDrawer(true);
+      showToast('Çalışma notu açıldı; bölüm bağlantısı işaretli.');
+      return;
+    default:
+      showToast('Bu kelime eylemi tanımlı değil.', true);
+  }
+}
+
+function openWordMenu(m, index, wordIndex, anchor, card) {
+  closeWordMenu();
+  closeSegMenu();
+  const s = (m.segments || [])[index];
+  const spans = s ? segWordSpans(s) : [];
+  const sp = spans[Number(wordIndex)];
+  if (!s || !sp || !anchor) {
+    showToast('Kelime bulunamadı; bölüm metnini kontrol edin.', true);
+    return;
+  }
+  const w = wordSeekTime(s, Number(wordIndex));
+  const menu = document.createElement('div');
+  menu.className = 'seg-menu word-menu';
+  menu.id = 'wordMenu';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', `Kelime işlemleri: ${sp.text}`);
+  const when = w ? timecode(w.start) : '—';
+  menu.innerHTML =
+    `<div class="wm-head" role="presentation"><b>“${esc(sp.text)}”</b><span>${w && !w.exact ? '≈ ' : ''}${esc(when)}</span></div>` +
+    WORD_ACTIONS.map(
+      (a) =>
+        `<button type="button" role="menuitem" data-word-action="${esc(a.id)}" title="${esc(a.hint)}">${esc(a.label)}</button>`
+    ).join('');
+  const r = anchor.getBoundingClientRect();
+  menu.style.position = 'fixed';
+  menu.style.visibility = 'hidden';
+  menu.style.top = '0px';
+  menu.style.left = '0px';
+  (card || anchor.closest('.audio-card') || document.body).appendChild(menu);
+  const mr = menu.getBoundingClientRect();
+  const pos = clampSegMenuPosition(r, mr.width || 240, mr.height || 0, window.innerWidth, window.innerHeight);
+  menu.style.top = pos.top + 'px';
+  menu.style.left = pos.left + 'px';
+  menu.style.visibility = '';
+  wordMenuEl = menu;
+  wordMenuCtx = {
+    m,
+    index,
+    wordIndex: Number(wordIndex),
+    card: card || anchor.closest('.audio-card') || audioCardEl(),
+    wordEl: anchor,
+    editorSnap: captureEditorSelection(m)
+  };
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-word-action]') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const action = wordActionById(b.dataset.wordAction);
+    const ctx = wordMenuCtx;
+    closeWordMenu({ restoreFocus: action && action.id === 'word.copyTime' });
+    runWordAction(action, ctx);
+  });
+  setTimeout(() => {
+    if (wordMenuEl !== menu) return;
+    document.addEventListener('click', onWordMenuOutside, true);
+    document.addEventListener('keydown', onWordMenuKey, true);
+  }, 0);
+  const first = menu.querySelector('button[role="menuitem"]');
+  if (first) {
+    try {
+      first.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
 // Liste için KISA saat (v2.186): "00:00:12". Milisaniye DETAYDA gösterilir
 // (orada düzenlenebilir); liste bir dizindir, ms orada yer kaplar ve sütunu
 // taşırır. Zaman yine kayıttan okunur, biçim kısaltılır.
@@ -13401,7 +13607,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label">Deşifre metni</span>`;
+  return `<span class="sd-editor-label">Deşifre metni</span><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -15603,6 +15809,15 @@ function handleSegKey(e, card, m) {
     e.preventDefault();
     return true;
   }
+  // v2.739 — Shift+F10 / Menü tuşu: odaktaki kelimenin eylem menüsü.
+  if (!typing && ((e.shiftKey && e.key === 'F10') || e.key === 'ContextMenu')) {
+    const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
+    if (wordEl) {
+      e.preventDefault();
+      openWordMenu(m, Number(wordEl.closest('.seg-item')?.dataset.segItem), Number(wordEl.dataset.wordIndex), wordEl, card);
+      return true;
+    }
+  }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing) {
@@ -17620,7 +17835,7 @@ function segWordHtml(s, empty = '—') {
     const when = w.t == null ? 'zaman bilinmiyor' : timecode(w.t);
     const title = w.exact ? `Kelime: ${when}` : `Kelime (yaklaşık): ${when}`;
     out +=
-      `<span class="seg-word${w.exact ? '' : ' is-approx'}" data-word-index="${w.index}" ` +
+      `<span class="seg-word${w.exact ? '' : ' is-approx'}" tabindex="-1" data-word-index="${w.index}" ` +
       `data-word-t="${w.t == null ? '' : w.t}" data-word-e="${w.e == null ? '' : w.e}" ` +
       `data-word-exact="${w.exact ? '1' : '0'}" title="${esc(title)}">${esc(w.text)}</span>`;
     cursor = w.end;
@@ -35663,7 +35878,73 @@ document.addEventListener('click', (e) => {
     }
     if (files.length) await addAudioFiles(files);
   });
+  // v2.739 — METİN ODAĞINI KORU: aynı bölümün metni düzenlenirken kelimeye
+  // tıklamak tarayıcının odağı textarea'dan almasına yol açıyordu. Yalnız bu
+  // durumda mousedown varsayılanı iptal edilir; tıklama/seçme yolu bozulmaz.
+  $('#view-audio').addEventListener('mousedown', (e) => {
+    if (e.button !== 0) return;
+    const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
+    if (!wordEl) return;
+    const item = wordEl.closest('.seg-item');
+    const id = item && materialIdFromEl(item);
+    const m = currentCase()?.materials.find((x) => x.id === id);
+    if (!m || !item || Number(item.dataset.segItem) !== Number(m.activeSeg)) return;
+    const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
+    if (ta && document.activeElement === ta) e.preventDefault();
+  });
+  // v2.739 — UZUN BASMA (dokunmatik): 500 ms, 8 px hareket eşiği. Kaydırmayı
+  // engellememek için pointerdown varsayılanı iptal edilmez; hareket/kaydırma
+  // iptal eder. Menü açıldıysa ardından gelen sentetik tıklama yutulur.
+  $('#view-audio').addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'mouse') return;
+      const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
+      if (!wordEl) return;
+      const item = wordEl.closest('.seg-item');
+      const id = item && materialIdFromEl(item);
+      const m = currentCase()?.materials.find((x) => x.id === id);
+      if (!m || !item) return;
+      cancelWordPress();
+      wordPress = {
+        wordEl,
+        item,
+        m,
+        index: Number(item.dataset.segItem),
+        wordIndex: Number(wordEl.dataset.wordIndex),
+        x: e.clientX,
+        y: e.clientY
+      };
+      wordPressTimer = setTimeout(() => {
+        const p = wordPress;
+        if (!p) return;
+        wordClickSuppress = { word: p.wordEl, until: Date.now() + 900 };
+        openWordMenu(p.m, p.index, p.wordIndex, p.wordEl, p.item.closest('.audio-card') || audioCardEl());
+      }, WORD_LONG_PRESS.holdMs);
+    },
+    { passive: true }
+  );
+  $('#view-audio').addEventListener(
+    'pointermove',
+    (e) => {
+      if (!wordPress) return;
+      if (Math.hypot(e.clientX - wordPress.x, e.clientY - wordPress.y) > WORD_LONG_PRESS.movePx) cancelWordPress();
+    },
+    { passive: true }
+  );
+  ['pointerup', 'pointercancel'].forEach((ev) =>
+    $('#view-audio').addEventListener(ev, () => cancelWordPress(), { passive: true })
+  );
   $('#view-audio').addEventListener('click', async (e) => {
+    if (wordClickSuppress) {
+      const w = e.target.closest ? e.target.closest('.seg-word') : null;
+      if (w && w === wordClickSuppress.word && Date.now() < wordClickSuppress.until) {
+        e.preventDefault();
+        e.stopPropagation();
+        return;
+      }
+      if (Date.now() >= wordClickSuppress.until) wordClickSuppress = null;
+    }
     const mr = e.target.closest('[data-material-row]');
     if (mr) {
       setActiveMaterial(mr.dataset.materialRow);
@@ -36508,16 +36789,23 @@ document.addEventListener('click', (e) => {
       renderOverview();
     }
   });
-  // SAĞ TIK da satır menüsünü açar (v2.177): ⋮ düğmesi klavye/dokunmatik için,
-  // sağ tık fare alışkanlığı için aynı menüyü açar (tek kaynak: openSegMenu).
+  // SAĞ TIK: kelimede kelime menüsü, satırda satır menüsü (v2.177/v2.739).
+  // ⋮ düğmesi klavye/dokunmatik için aynı satır menüsünü açar.
   $('#view-audio').addEventListener('contextmenu', (e) => {
     const item = e.target.closest('.seg-item');
     if (!item || e.target.closest('.seg-detail')) return;
-    e.preventDefault();
     const card = item.closest('.audio-card') || audioCardEl();
     const id = materialIdFromEl(item);
     const m = currentCase()?.materials.find((x) => x.id === id);
-    if (m) openSegMenu(m, Number(item.dataset.segItem), item.querySelector('[data-seg-menu]') || item);
+    if (!m) return;
+    const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
+    e.preventDefault();
+    if (wordEl) {
+      if (wordMenuEl && wordMenuCtx && wordMenuCtx.wordEl === wordEl) return;
+      openWordMenu(m, Number(item.dataset.segItem), Number(wordEl.dataset.wordIndex), wordEl, card);
+      return;
+    }
+    openSegMenu(m, Number(item.dataset.segItem), item.querySelector('[data-seg-menu]') || item);
   });
   // Sürükle-bırak birleştirme (v2.178): yalnız tutamaktan başlar.
   $('#view-audio').addEventListener('dragstart', (e) => {
@@ -39817,6 +40105,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.739': {
+    title: 'Kelime menüsü: dinlet, A–B, zaman, etiket, not',
+    body:
+      'Deşifre listesindeki bir kelimeye sağ tık veya dokunmatikte uzun bas (500 ms) aynı menüyü açar: kelimeyi dinlet, A–B döngüsü, zamanı kopyala, etiket ekle, not ekle. Menü klavyeden Shift+F10 veya Menü tuşuyla da açılır; ok tuşları ve Esc çalışır. Metin alanında yazarken kelimeye tıklamak imleci kaybettirmez; oynatma yine odağı bırakır. Etiket kelimenin sonuna eklenir; not mevcut çalışma defterini bölüm bağlantısıyla açar. Rapor metni, ölçüm ve onay verisi değişmez.'
+  },
   '2.738': {
     title: 'Dinleme odağı: metinden çık, güvenle oynat',
     body:

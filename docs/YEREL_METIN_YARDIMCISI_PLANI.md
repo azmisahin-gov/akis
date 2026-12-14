@@ -97,13 +97,17 @@ toplu değiştirme veya "AI onayladı" yok.
 
 ## 6. Aşamalar
 
+> **Sürüm numarası rezerve edilmez.** Bu aşamalar, uygulama sırasında
+> [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md) içindeki S1/S2 ve saha
+> doğrulamasından sonra ele alınır; her aşama başlarken sürüm numarası atanır.
+
 | Aşama | İçerik | Çıktı |
 |---|---|---|
-| **v2.739** | Ayar ekranı + sağlayıcı adaptörleri (Ollama, OpenAI uyumlu) + bağlantı testi | Model çağrısı yok; yalnız bağlantı |
-| **v2.740** | Seçili metin için öneri + diff + kabul/ret + günlük | İlk gerçek kullanım |
-| **v2.741** | Terim tutarlılığı ve rapor taslağı önerileri | Rapor alanlarında |
-| **v2.742** | Tarayıcı içi küçük model pilotu (WebGPU/WASM) | Deneysel, opt-in |
-| **v2.743** | Ölçüm: Türkçe kalite, gecikme, bellek, cihaz uyumu | Karar raporu |
+| **3A** | Ayar ekranı + sağlayıcı adaptörleri (Ollama, OpenAI uyumlu) + bağlantı testi | Model çağrısı yok; yalnız bağlantı |
+| **3B** | Seçili metin için öneri + diff + kabul/ret + günlük | İlk gerçek kullanım |
+| **3C** | Terim tutarlılığı ve rapor taslağı önerileri | Rapor alanlarında |
+| **3D** | Tarayıcı içi küçük model pilotu (WebGPU/WASM) | Deneysel, opt-in; **yalnız yeni model/donanım kanıtıyla** |
+| **3E** | Ölçüm: Türkçe kalite, gecikme, bellek, cihaz uyumu | Karar raporu |
 
 ## 7. Test ve kabul
 

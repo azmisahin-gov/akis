@@ -2413,6 +2413,22 @@ input::placeholder, textarea::placeholder {
 .seg-menu button:focus-visible { background: var(--surface-2); }
 .seg-menu button.danger { color: var(--red); }
 
+/* v2.739 — Kelime eylem menüsü: sağ tık / uzun bas. Başlık kelimeyi ve
+   zamanı gösterir; beş eylem WORD_ACTIONS'tan gelir. */
+.word-menu { min-width: 240px; max-width: min(340px, calc(100vw - 16px)); }
+.word-menu .wm-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 4px 10px 7px;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+.word-menu .wm-head b { color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+.word-menu .wm-head span { white-space: nowrap; font-family: var(--font-mono); }
+
 /* --- v2.178 — Sürükle-bırak birleştirme ----------------------------------- */
 /* Yalnız TUTAMAKTAN sürüklenir (metin seçimi/kaydırma çakışmaz). Hedef
    yalnız KOMŞU satırdır; bırakma hedefi kesikli çerçeveyle gösterilir.

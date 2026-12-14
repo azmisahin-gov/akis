@@ -142,6 +142,7 @@ const EXPOSE = [
   'AMBIGUOUS_REVIEW', 'ambiguousReadings', 'ambiguousReportText',
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
   'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange', 'wordDiffTokens',
+  'wordLongPressReached',
   'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
@@ -12487,6 +12488,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('Inspector kapatma Esc bildirir', /data-inspector-close[\s\S]{0,300}aria-keyshortcuts="Escape"/.test(js), true);
   eq('takip düğmeleri F/G bildirir', /data-follow-mode="autoAdvance"[\s\S]{0,200}aria-keyshortcuts="F"/.test(js) && /data-follow-mode="liveHighlight"[\s\S]{0,200}aria-keyshortcuts="G"/.test(js), true);
   eq('spektrogram görsel olarak işaretli', /class="strip-spec-canvas"[^>]*role="img"/.test(js), true);
+}
+// [287] v2.739 — KELİME EYLEMLERİ: UZUN BASMA EŞİĞİ.
+{
+  console.log('\n[287] Kelime uzun basma eşiği (v2.739)');
+  eq('yardımcı tanımlı', typeof T.wordLongPressReached, 'function');
+  eq('499 ms olmadı', T.wordLongPressReached(499, 0), false);
+  eq('500 ms oldu', T.wordLongPressReached(500, 0), true);
+  eq('8 px sınırda kabul', T.wordLongPressReached(500, 8), true);
+  eq('9 px iptal', T.wordLongPressReached(500, 9), false);
+  eq('negatif hareket mutlak sayılır', T.wordLongPressReached(500, -8), true);
+  eq('özel eşik', T.wordLongPressReached(300, 0, { holdMs: 300, movePx: 4 }), true);
+  eq('özel eşik hareketi', T.wordLongPressReached(300, 5, { holdMs: 300, movePx: 4 }), false);
 }
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

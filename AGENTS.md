@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.738** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4579 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **297/297**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.738` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.738** (doğrulandı: 2026-12-13) |
-| Açık konu | **v2.738 yayınlandı:** oynatma metin odağını bırakır; F8 güvenli oynat/durdur; yerel metin yardımcısı planı hazır. **Sıradaki:** kelime eylemleri / satır içi düzenleme. |
+| Sürüm | **v2.739** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4587 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **308/308**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.739` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.739** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.739 yayınlandı:** kelimeye sağ tık/uzun bas menüsü (dinlet, A–B, zaman, etiket, not); düzenleme odağı korunur. **Sıradaki:** S2 deşifre gösterim standardı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -94,14 +94,14 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 1. **Tek konu, tek sürüm.** Konu bitmeden ikincisine geçilmez.
 2. **Önce kıran test, sonra düzeltme.** Test, düzeltme yokken KALMALI.
 3. **Ölç, tahmin etme.** DOM/IndexedDB/gerçek ses davranışı gerçek Chromium'da tıklanır.
-4. **Sürümü birlikte artır:** `APP_VERSION` + `CHANGELOG.md` başlığı + `docs/YOL_HARITASI.md` + `index.html` beş `?v=` (dört çekirdek + shell.css) + `version.json`.
+4. **Sürümü birlikte artır:** `APP_VERSION` + `CHANGELOG.md` başlığı + `docs/YOL_HARITASI.md` + `index.html` altı `?v=` (beş CSS + app.js) + `version.json`.
 5. **Push doğrulanmadan iş bitmiş sayılmaz:** `git ls-remote` + Pages `built` + canlı `version.json`.
 6. Commit mesajları **Türkçe**.
 7. **Kullanıcıya ne kazandığını/kaybettiğini yaz** (CHANGELOG "KULLANICI NE GÖRECEK" + yardım ekranı + gerekirse sürüm notu).
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.738.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.739.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
@@ -132,6 +132,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Bakanlık 32 ilke uyum matrisi | `docs/BAKANLIK_UYUM_MATRISI.md` |
 | Tarihsel planlar (okunmaz) | `docs/ARSIV/OKUBENI.md` |
 | Gelecek planı | `docs/GELECEK_PLANI.md` |
+| **Uygulama sırası planı (S1→S2→V1→S3→S4; sürüm/kapı/karar)** | `docs/UYGULAMA_SIRASI_PLANI.md` |
 | Yerel metin yardımcısı planı (Ollama/llama.cpp/LM Studio; tarayıcı içi pilot) | `docs/YEREL_METIN_YARDIMCISI_PLANI.md` |
 | Deşifre gösterim standardı planı (yarım kelime, tekrar, kendini düzeltme) | `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md` |
 | Görsel/video bağlam planı | `docs/GORSEL_VIDEO_DELIL_PLANI.md` |

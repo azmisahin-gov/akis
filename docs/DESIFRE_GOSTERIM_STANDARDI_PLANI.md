@@ -3,6 +3,7 @@
 > **Durum:** Plan aşaması. Bu belge, deşifrede **yarım kalan kelime**, **tekrar**
 > ve **kendini düzeltme** gibi konuşma olaylarının nasıl yazılacağını tek
 > standarda bağlar. Uygulama ve rapor metni değişikliği kullanıcı onayı ister.
+> Uygulama sırası: [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md) → **S2**.
 
 ## 1. Bugünkü durum
 

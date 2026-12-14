@@ -317,6 +317,49 @@ async function run() {
     check('kelimeye tıklama konumu değiştirir', afterWordT > beforeWordT + 0.2, `${beforeWordT} → ${afterWordT}`);
     check('canlı kelime vurgusu listede', await ev("!!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));
     check('sağ panelde ikinci vurgu yok', await ev("(document.querySelector('#segmentPanelBody .sd-hl')?.innerHTML || '') === ''"));
+
+    // v2.739 — Kelime eylemleri: sağ tık / uzun bas menüsü, etiket, not,
+    // düzenleme odağı. Menü tek kaynaktan (WORD_ACTIONS) üretilir.
+    const firstWord = '#audioDetail .seg-item .seg-word';
+    const openWordMenu = async () => {
+      await ev(`(()=>{const w=document.querySelector(${JSON.stringify(firstWord)});w.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,button:2}));})()`);
+      await waitFor("!!document.querySelector('#wordMenu')", 3000, 'kelime menüsü');
+    };
+    await openWordMenu();
+    check('kelime menüsü açılır', await ev("!!document.querySelector('#wordMenu')"));
+    check('kelime menüsü beş eylem', await ev("document.querySelectorAll('#wordMenu [data-word-action]').length === 5"));
+    check('kelime menüsü zamanı gösterir', /00:00:0/.test(await txt('#wordMenu')));
+    await click('#wordMenu [data-word-action="word.tag"]');
+    await waitFor("!!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')", 3000, 'etiket menüsü');
+    check('etiket menüsü kelimeden açılır', true);
+    await click('#segmentPanelBody .sd-quick-menu:not([hidden]) [data-quick-tag]');
+    await sleep(250);
+    const tagged = await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]').value");
+    check('etiket kelime sonuna eklenir', /Merhaba \[duyulmuyor\]/.test(tagged), tagged);
+    await click('#segmentPanelBody .sd-quick-menu [data-quick-close]');
+    await sleep(150);
+    await openWordMenu();
+    await click('#wordMenu [data-word-action="word.note"]');
+    await waitFor("document.querySelector('#notebookDrawer')?.classList.contains('open')", 3000, 'not defteri');
+    check('not defteri açılır', true);
+    check('not bölüm bağlantılı', await ev("!document.querySelector('#notebookAnchorRow')?.hidden"));
+    check('not bağlantısı bölümü yazar', /Bölüm 1/.test(await txt('#notebookAnchorLabel')));
+    await click('#closeNotebook');
+    await sleep(200);
+    const wb = await ev(`(()=>{const w=document.querySelector(${JSON.stringify(firstWord)});const r=w.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()`);
+    await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]').focus()");
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: wb.x, y: wb.y, button: 'left', buttons: 1, clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: wb.x, y: wb.y, button: 'left', buttons: 0, clickCount: 1 });
+    await sleep(250);
+    check('kelime tıklaması metin odağını korur', await ev("document.activeElement?.tagName === 'TEXTAREA'"));
+    await ev(`(()=>{const w=document.querySelector(${JSON.stringify(firstWord)});w.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerType:'touch',pointerId:7,clientX:20,clientY:20}));})()`);
+    await sleep(650);
+    check('uzun basma kelime menüsünü açar', await ev("!!document.querySelector('#wordMenu')"));
+    await ev(`(()=>{const w=document.querySelector(${JSON.stringify(firstWord)});w.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerType:'touch',pointerId:7,clientX:20,clientY:20}));})()`);
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27, nativeVirtualKeyCode: 27 });
+    await sleep(150);
+    check('Esc kelime menüsünü kapatır', await ev("!document.querySelector('#wordMenu')"));
     check('bölüm durumu etiketi', await ev("document.querySelector('#segmentPanelBody .sd-status-label')?.textContent === 'Bölüm durumu'"));
     check(
       'ses hazırsa çip gizli',
@@ -548,13 +591,20 @@ async function run() {
     check('zaman ekseni geri küçülür', Math.abs(layersH2 - layersH0) <= 2, `${layersH1} → ${layersH2}`);
 
     // v2.729 — Zoom + çal: yumuşak imleç takibi görünümü kaydırır.
+    // Önce sıfırla: önceki testlerden kalan zoom, iki tıklamanın spanını
+    // belirsiz yapıyor ve takip eşiği bazen aşılmıyordu.
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]')?.click()");
+    await sleep(150);
     await ev("document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click()");
     await sleep(120);
     await ev("document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click()");
     await sleep(200);
     const tlA0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
     const tlB0 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlB)");
-    await ev(`(()=>{const p=document.querySelector('#audioDetail .audio-card audio');p.currentTime=Math.max(0, ${tlB0}-0.4);p.play();})()`);
+    // Span kısa olabilir; sabit 0,4 sn bazen görünümün başına düşürüp takip
+    // eşiğinin (%65) altında kalıyordu. Spanın %10'u kadar geriden başlat.
+    const tlMargin = Math.max(0.05, (tlB0 - tlA0) * 0.1);
+    await ev(`(()=>{const p=document.querySelector('#audioDetail .audio-card audio');if(p.__segStop)p.__segStop.stopAt=null;p.currentTime=Math.max(0, ${tlB0}-${tlMargin});p.play();})()`);
     await waitFor("!document.querySelector('#audioDetail .audio-card audio')?.paused", 5000, 'imleç takibi çalsın');
     await sleep(1200);
     const tlA1 = await ev("Number(document.querySelector('#audioDetail canvas.wave-canvas').dataset.tlA)");
