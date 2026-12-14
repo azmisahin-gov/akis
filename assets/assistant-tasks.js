@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.750).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.751).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -213,6 +213,61 @@ export function joinAssistantChunks(chunks, suggestions) {
       return String(s == null ? c.text : s) + c.sep;
     })
     .join('');
+}
+
+// --- Seçmeli (extractive) özet — model kullanmaz -------------------------
+// Yalnız metindeki cümleleri seçer; yeni cümle/kelime üretmez. Terminoloji
+// tutarlılığı da deterministik `Aa` paneliyle yapılır; bu iki iş için yerel
+// modele gönderim yoktur.
+const SUMMARY_STOP = new Set([
+  've', 'bir', 'bu', 'da', 'de', 'için', 'ile', 'mi', 'mu', 'ne', 'o', 'şu', 'çok',
+  'daha', 'gibi', 'ama', 'fakat', 'ancak', 'ki', 'ise', 'olarak', 'olan', 'var',
+  'yok', 'her', 'en', 'kadar', 'sonra', 'önce', 'üzerine', 'tarafından', 'şey'
+]);
+
+export function splitSummarySentences(text) {
+  const src = String(text == null ? '' : text).replace(/\s+/g, ' ').trim();
+  if (!src) return [];
+  return (src.match(/[^.!?…]+[.!?…]+["'”’)]?|[^.!?…]+$/g) || [src])
+    .map((x) => x.trim())
+    .filter(Boolean);
+}
+
+function summaryTokens(text) {
+  const words = String(text || '')
+    .toLocaleLowerCase('tr-TR')
+    .match(/[\p{L}\p{N}]+/gu) || [];
+  return words.filter((w) => w.length > 1 && !SUMMARY_STOP.has(w));
+}
+
+// İlk `maxSentences` cümleyi içerik sözcüğü sıklığına göre seçer; seçilen
+// cümleler ÖZGÜN SIRAYLA döner. Metin kısaysa tamamı döner.
+export function extractiveSummary(text, maxSentences = 3) {
+  const src = String(text == null ? '' : text).trim();
+  if (!src) return '';
+  const limit = Math.max(1, Number(maxSentences) || 3);
+  const sentences = splitSummarySentences(src);
+  if (!sentences.length) return '';
+  if (sentences.length <= limit) return sentences.join(' ');
+  const freq = new Map();
+  for (const s of sentences) {
+    for (const w of new Set(summaryTokens(s))) freq.set(w, (freq.get(w) || 0) + 1);
+  }
+  const scored = sentences.map((s, i) => {
+    const toks = summaryTokens(s);
+    const uniq = [...new Set(toks)];
+    const score =
+      uniq.reduce((a, w) => a + (freq.get(w) || 0), 0) / Math.sqrt(Math.max(1, toks.length)) +
+      (i === 0 ? 0.35 : 0);
+    return { s, i, score };
+  });
+  return scored
+    .slice()
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, limit)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.s)
+    .join(' ');
 }
 
 export function cleanAssistantSuggestion(text) {

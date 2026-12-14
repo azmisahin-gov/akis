@@ -1325,6 +1325,13 @@ async function run() {
     await sleep(300);
     check('öneri reddedilince metin değişmez', await ev(`document.querySelector(${JSON.stringify(taSel2)})?.value === 'Merhaba dünya nasılsın'`));
     check('öneri penceresi kapanır', await ev("!document.querySelector('#assistantDialog')?.open && !document.querySelector('#assistantDialog [data-assistant-band]')"));
+    // v2.751 — Seçmeli özet: model yok, yalnız metindeki cümleler.
+    await click('#segmentPanelBody [data-segment-summary]');
+    await waitFor("!!document.querySelector('#summaryDialog[open]')", 3000, 'özet penceresi');
+    check('özet penceresi açılır', await ev("!!document.querySelector('#summaryDialog[open] #summaryBody p')"));
+    check('özet cümleleri metinden', await ev(`(()=>{const src=document.querySelector(${JSON.stringify(taSel2)})?.value||'';const ps=[...document.querySelectorAll('#summaryBody p')].map(p=>p.textContent);return ps.length>0 && ps.every(p=>src.includes(p));})()`));
+    await click('#summaryClose');
+    await sleep(200);
     // v2.746 — Bölüm ⋮ menüsü, kelime menüsü ve Ctrl+Shift+Y aynı pencereyi açar.
     await ev(`(()=>{const t=document.querySelector(${JSON.stringify(taSel2)});t.focus();t.setSelectionRange(0,0);})()`);
     check('bölüm satırı bulundu', await ev("(()=>{const row=[...document.querySelectorAll('#audioDetail .seg-item')].find(el=>/Merhaba dünya nasılsın/.test(el.textContent));if(!row)return false;const r=row.getBoundingClientRect();row.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true,clientX:r.left+10,clientY:r.top+10}));return true;})()"));

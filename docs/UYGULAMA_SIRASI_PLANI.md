@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.750 sonrası
+# Uygulama Sırası Planı — v2.751 sonrası
 
-> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743 + v2.744) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; genel yardımcı çekirdeği v2.745'te, yardımcı giriş yolları v2.746'da, Llama Windows 9931 adresi v2.747'de, rapor görevleri v2.748'de, soru cevabı v2.749'da, uzun metin desteği v2.750'de yapıldı; sıra terim/özet (v2.751). Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743 + v2.744) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; genel yardımcı çekirdeği v2.745'te, yardımcı giriş yolları v2.746'da, Llama Windows 9931 adresi v2.747'de, rapor görevleri v2.748'de, soru cevabı v2.749'da, uzun metin desteği v2.750'de, seçmeli özet v2.751'de yapıldı; sıra E kalanları (v2.752). Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -64,7 +64,8 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 | **G2** | Rapor görevleri: yöntem/sınırlılık/sonuç | Kod | **v2.748 yapıldı** | G1 | İlk genel kullanım |
 | **G3** | Soru cevabı + uyarı incelemesi | Kod | **v2.749 yapıldı** | G2 | Dayanaklı cevap + güvenli onay |
 | **G3b** | Uzun metin desteği (parçalama) | Kod | **v2.750 yapıldı** | G3 | 4000+ metin |
-| **G4** | Terim tutarlılığı + seçmeli özet | Kod | Sıradaki (v2.751) | G2 | Çok amaçlı kullanım |
+| **G4** | Terim tutarlılığı (Aa) + seçmeli özet | Kod | **v2.751 yapıldı** | G2 | Deterministik; model yok |
+| **G5** | E kalanları: komut paleti, mobil alt sayfa, ölçüm | Kod | Sıradaki (v2.752) | — | Kullanıcı kararına tabi |
 | **S5** | Tarayıcı içi küçük model pilotu | Koşullu | Planlanmadı | Yeni model/donanım kanıtı | Önceki 0,5–1,5B ölçümü olumsuz; aynı deneme tekrarlanmaz |
 | **K1** | Karar bekleyen ürün işleri | Karar | — | Kullanıcı | S1–S4'ü bloke etmez; karar verilince ayrı sürüm olur |
 

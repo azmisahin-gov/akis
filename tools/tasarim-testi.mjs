@@ -560,6 +560,7 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   const js = read('assets/app.js');
   const cmds = read('assets/commands.js');
   const help = read('assets/help-content.js');
+  const html = read('index.html');
   check('kelime menüsünde yerel yardımcı', /id:\s*'word\.assist'/.test(cmds) && /case 'word\.assist'/.test(js));
   check('bölüm menüsünde yerel yardımcı', /data-assistant-seg/.test(js));
   check('Ctrl+Shift+Y kısayolu', /e\.shiftKey[\s\S]{0,120}'y'/.test(js));
@@ -576,6 +577,9 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   const rl = read('assets/review-layer.css');
   check('uyarı işareti stili', /\.sa-guard-box/.test(rl) && /mark\.sa-guard/.test(rl) && /is-risk/.test(rl));
   check('uzun metin parçalanır', /assistantTextChunks/.test(js) && /joinAssistantChunks/.test(js) && /parçaya/.test(js) && /chunkNote/.test(js));
+  check('seçmeli özet düğmesi', /data-segment-summary/.test(js) && /extractiveSummary/.test(js));
+  check('özet model kullanmaz', /function openSegmentSummary/.test(js) && !/function openSegmentSummary[\s\S]{0,800}openAssistantTask/.test(js));
+  check('özet penceresi', /id="summaryDialog"/.test(html) && /id="summaryBody"/.test(html));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

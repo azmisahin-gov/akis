@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.750.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.751.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.751 — Kısa özet: model yok, yalnız metindeki cümleler
+
+### KULLANICI NE GÖRECEK
+- Deşifre metninin üst şeridine **Özet** düğmesi eklendi.
+- Seçili metin varsa ondan, yoksa bölümün tamamından **en çok 3 cümle** seçilir;
+  **yeni cümle veya kelime üretilmez.**
+- **Yerel modele hiçbir metin gönderilmez.** Özet salt okunur pencerede
+  gösterilir; **Panoya kopyala** ile alınır.
+- Terim yazım tutarlılığı da modelle değil, mevcut **Aa** paneliyle
+  deterministik olarak bulunur; düzeltme yine sizin seçiminizle yapılır.
+- Rapor, ölçüm, onay ve kayıt değişmez.
+
+### TEKNİK
+- `extractiveSummary()` / `splitSummarySentences()`: cümle seçimi, içerik
+  sözcüğü sıklığı; özgün cümle sırası korunur; yeni metin üretilmez.
+- `openSegmentSummary()`: seçim veya bölüm metni; `#summaryDialog` salt okunur;
+  `Panoya kopyala`.
+- Terim tutarlılığı için LLM görevi **bilerek eklenmedi**; mevcut deterministik
+  `Aa` paneli tek yol.
+- Testler: birim 4721, şema 612, akış 365/365.
 
 ## v2.750 — Uzun metinler parçalara bölünerek gönderilir
 

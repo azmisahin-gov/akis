@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.750** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4717 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **363/363**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.750` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.750** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.750 yayınlandı:** uzun metinler parçalara bölünür. **Sıradaki:** terim tutarlılığı ve seçmeli özet (v2.751). |
+| Sürüm | **v2.751** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4721 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **365/365**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.751` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.751** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.751 yayınlandı:** seçmeli kısa özet (model yok); terim tutarlılığı deterministik Aa panelinde. **Sıradaki:** E kalanları (komut paleti/mobil alt sayfa/ölçüm) veya kullanıcı kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.750.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.751.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

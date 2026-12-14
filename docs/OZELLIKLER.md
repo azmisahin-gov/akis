@@ -1,10 +1,18 @@
-# Özellikler (v2.750 — mevcut durum)
+# Özellikler (v2.751 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Seçmeli kısa özet (v2.751)
+
+- Deşifre metninin üst şeridinde **Özet** düğmesi vardır. Seçim varsa ondan,
+  yoksa bölümün tamamından en çok 3 cümle seçilir.
+- Model kullanılmaz; yeni cümle/kelime üretilmez. Salt okunur pencerede
+  gösterilir; panoya kopyalanır. Veri değişmez.
+- Terim yazım tutarlılığı deterministik **Aa** panelinde kalır.
 
 ## Uzun metin desteği (v2.750)
 

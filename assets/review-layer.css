@@ -913,6 +913,10 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
 .assistant-dialog .sa-ack-list .sa-ack { color: var(--ink); }
 .assistant-dialog .sa-guard-hint { margin: 4px 0 0; color: var(--ink-2); font-size: var(--fs-2xs); }
 .assistant-dialog [data-assistant-accept].is-risk { border-color: var(--red); background: var(--red); color: #fff; }
+/* v2.751 — Seçmeli özet: yalnız metindeki cümleler; model yok. */
+.summary-dialog { width: min(640px, calc(100vw - 30px)); }
+.summary-dialog #summaryBody p { margin: 0 0 8px; color: var(--ink); font-size: var(--fs-sm); line-height: 1.6; }
+.summary-dialog #summaryBody p:last-child { margin-bottom: 0; }
 #view-audio .sd-mini {
   height: 28px;
   padding: 0 9px;

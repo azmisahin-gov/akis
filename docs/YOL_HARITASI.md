@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.750.**
+yazılır. **Güncel sürüm: v2.751.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.751 Kısa özet: model yok** (2026-12-14):
+> Deşifre metninin üst şeridine “Özet” eklendi. Seçim veya bölüm metninden en çok 3 cümle seçilir; yeni cümle üretilmez, yerel modele metin gönderilmez. Salt okunur pencerede gösterilir, panoya kopyalanır. Terim tutarlılığı deterministik “Aa” panelinde kalır; LLM görevi eklenmedi. Birim 4721, şema 612, akış 365/365, UI 0, CSS 0.
 
 > **v2.750 Uzun metinler parçalara bölünür** (2026-12-14):
 > 4000 karakter üstü deşifre/rapor metinleri paragraf/cümle sınırından parçalanır; önizlemede parça sayısı, farkta birleştirme bilgisi. Parça arası boşluk/yeni satır korunur; 24000 üstünde kısaltma uyarısı. Soru cevabı parçalanmaz. Birim 4717, şema 612, akış 363/363, UI 0, CSS 0.

@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.750'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.751'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.750">
-  <link rel="stylesheet" href="assets/app.css?v=2.750">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.751">
+  <link rel="stylesheet" href="assets/app.css?v=2.751">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.750">
+  <link rel="stylesheet" href="assets/shell.css?v=2.751">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.750">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.750">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.751">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.751">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.750"></script>
+  <script type="module" src="assets/app.js?v=2.751"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -655,6 +655,14 @@
   <dialog id="assistantDialog" class="help-dialog assistant-dialog" aria-label="Yerel yardımcı önerisi">
     <div class="dialog-head"><div><div class="eyebrow">YEREL YARDIMCI</div><h2>Öneri</h2></div><button id="closeAssistant" class="icon-button" aria-label="Kapat" type="button">×</button></div>
     <div class="dialog-body assistant-dialog-body" id="assistantDialogBody"></div>
+  </dialog>
+  <dialog id="summaryDialog" class="help-dialog summary-dialog" aria-label="Kısa özet">
+    <div class="dialog-head"><div><div class="eyebrow">SALT OKUNUR</div><h2>Kısa özet</h2></div><button id="closeSummary" class="icon-button" aria-label="Kapat" type="button">×</button></div>
+    <div class="dialog-body">
+      <p class="paragraph-note" id="summaryNote"></p>
+      <div id="summaryBody"></div>
+      <div class="dialog-actions"><button id="summaryCopy" class="button button-light" type="button">Panoya kopyala</button><button id="summaryClose" class="button button-primary" type="button">Kapat</button></div>
+    </div>
   </dialog>
   <dialog id="deliveryDialog" class="help-dialog delivery-dialog">
     <div class="dialog-head"><div><div class="eyebrow">TESLİM</div><h2>Belgeler ve UYAP alındısı</h2></div><button id="closeDelivery" class="icon-button" aria-label="Kapat" type="button">×</button></div>

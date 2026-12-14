@@ -3,7 +3,8 @@
 > **Durum:** Aşama A (v2.744), **B (v2.745)**, giriş yolları (v2.746),
 > Llama Windows adresi (v2.747), **C (v2.748)** ve **soru cevabı (v2.749)**
 > tamamlandı; uzun metinler v2.750'de parçalanıyor. Uyarılar farkta işaretlenir
-> ve tek tek onaylanır. Sıradaki: terim tutarlılığı ve seçmeli özet (v2.751).
+> ve tek tek onaylanır. Terim tutarlılığı deterministik Aa panelinde; seçmeli
+> özet v2.751'de model olmadan yapıldı. Sıradaki: E kalanları (v2.752).
 
 ## 1. İlkeler
 
@@ -23,7 +24,7 @@
 - **Rapor bilirkişi adına yazılır.** Öneri kabul edilse bile rapora uygulama/
   model adı, “AI düzeltti” gibi bir künye girmez.
 
-## 2. Bugünkü durum (v2.750)
+## 2. Bugünkü durum (v2.751)
 
 - Ayarlar → **Yardımcı**: Ollama/OpenAI uyumlu sağlayıcı, adres, model,
   isteğe bağlı anahtar; hazır adresler; bağlantı testi; model otomatik doldurma.
@@ -37,6 +38,8 @@
   göre. Kaynakta olmayan sayı/ad farkta işaretlenir, her uyarı tek tek onaylanır.
 - Uzun metinler (4000+) paragraf/cümle sınırından parçalanır; parça arası
   boşluk/yeni satır korunur; 24000 üstünde kısaltma uyarısı verilir.
+- Seçmeli özet: en çok 3 cümle, model yok, salt okunur; terim tutarlılığı
+  deterministik Aa panelinde.
 - **Otomatik token yeniden denemesi:** boş içerik + `finish_reason=length`
   gelirse 2048, gerekirse 4096 token ile yeniden dener; başarılı sınırı saklar.
 - **Düşünme (reasoning) algılama:** `reasoning_content` düzeltilmiş metin
@@ -105,7 +108,7 @@ Görevler:
 | **A (v2.744, yapıldı)** | Otomatik token yeniden denemesi, reasoning algılama, delil günlüğünden AI kaydının kaldırılması | Güvenilir istek + temiz günlük |
 | **B (v2.745, yapıldı)** | `assistant-tasks.js` görev kaydı + ortak Yardımcı penceresi; deşifre akışını buraya taşı | Her metin alanından açılabilen çekirdek |
 | **C (v2.748, yapıldı)** | Rapor yöntem/sınırlılık/sonuç görevleri + fark/kabul | Rapor alanlarında ilk genel kullanım |
-| **D (kısmi, v2.749)** | Soru cevabı yapıldı; terim tutarlılığı ve seçmeli özet kaldı | Çok amaçlı kullanım |
+| **D (tamam, v2.749–v2.751)** | Soru cevabı, uzun metin, seçmeli özet; terim tutarlılığı deterministik Aa | Çok amaçlı kullanım |
 | **E (kısmi, v2.746)** | Klavye kısayolu (Ctrl+Shift+Y), kelime ve bölüm menüsü girişleri yapıldı; komut paleti, mobil alt sayfa ve ölçüm kaldı | Günlük kullanım kolaylığı |
 
 ## 5. Güvenlik ve gizlilik

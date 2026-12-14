@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.750';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.750';
-import { openInUdfEditor } from './udf-editor.js?v=2.750';
-import { HELP_HTML } from './help-content.js?v=2.750';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.750';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.750';
-import { createStorage } from './storage/index.js?v=2.750';
-import { createPlatform } from './platform/index.js?v=2.750';
-import { iconSvg } from './icons.js?v=2.750';
+} from './schema.js?v=2.751';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.751';
+import { openInUdfEditor } from './udf-editor.js?v=2.751';
+import { HELP_HTML } from './help-content.js?v=2.751';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.751';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.751';
+import { createStorage } from './storage/index.js?v=2.751';
+import { createPlatform } from './platform/index.js?v=2.751';
+import { iconSvg } from './icons.js?v=2.751';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +249,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.750';
+} from './local-assistant.js?v=2.751';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -261,15 +261,17 @@ import {
   buildAssistantMessages,
   assistantTextChunks,
   cleanAssistantSuggestion,
-  joinAssistantChunks
-} from './assistant-tasks.js?v=2.750';
+  extractiveSummary,
+  joinAssistantChunks,
+  splitSummarySentences
+} from './assistant-tasks.js?v=2.751';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.750';
+const APP_VERSION = '2.751';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13733,7 +13735,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label">Deşifre metni</span><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
+  return `<span class="sd-editor-label">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -35368,7 +35370,7 @@ function initAssistantSettings() {
   if (reset) reset.addEventListener('click', resetAssistantSettings);
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.750) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.751) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -35892,6 +35894,40 @@ function openAssistantForQuestion(c, qi) {
       if ($('#view-report')?.classList.contains('active')) renderReport();
     }
   });
+}
+
+// Seçmeli özet: model YOK; yalnız metindeki cümleler seçilir.
+function openSegmentSummary(m, index) {
+  const s = (m.segments || [])[index];
+  if (!s) return;
+  const sel = segmentEditorSelection(m, index);
+  const text = sel ? String(s.text || '').slice(sel.start, sel.end) : String(s.text || '');
+  if (!text.trim()) {
+    showToast('Özet için metin yok.', true);
+    return;
+  }
+  const summary = extractiveSummary(text, 3);
+  if (!summary) {
+    showToast('Özet çıkarılamadı; metin çok kısa olabilir.', true);
+    return;
+  }
+  const dlg = $('#summaryDialog');
+  const body = $('#summaryBody');
+  const note = $('#summaryNote');
+  if (!dlg || !body) return;
+  if (note) note.textContent = sel
+    ? 'Seçili metinden cümleler seçildi; yeni cümle yazılmadı.'
+    : 'Bölüm metninden cümleler seçildi; yeni cümle yazılmadı.';
+  body.innerHTML = splitSummarySentences(summary).map((p) => `<p>${esc(p)}</p>`).join('');
+  dlg.dataset.copyText = summary;
+  if (typeof dlg.showModal === 'function') dlg.showModal();
+  else dlg.setAttribute('open', '');
+}
+function closeSummaryDialog() {
+  const dlg = $('#summaryDialog');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function') dlg.close();
+  else dlg.removeAttribute('open');
 }
 
 // Metin kutusundaki düğme: yalnız açık seçimi gönderir.
@@ -36882,6 +36918,13 @@ document.addEventListener('click', (e) => {
     $('#view-audio').addEventListener(ev, () => cancelWordPress(), { passive: true })
   );
   $('#view-audio').addEventListener('click', async (e) => {
+    const summaryBtn = e.target.closest ? e.target.closest('[data-segment-summary]') : null;
+    if (summaryBtn) {
+      const m = activeMaterial();
+      if (m) openSegmentSummary(m, Number(summaryBtn.dataset.segmentSummary));
+      e.preventDefault();
+      return;
+    }
     const assistantAsk = e.target.closest ? e.target.closest('[data-assistant-ask]') : null;
     if (assistantAsk) {
       const m = activeMaterial();
@@ -40036,7 +40079,18 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.750) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.751) ----------------------------------
+$('#closeSummary')?.addEventListener('click', closeSummaryDialog);
+$('#summaryClose')?.addEventListener('click', closeSummaryDialog);
+$('#summaryCopy')?.addEventListener('click', async () => {
+  const text = $('#summaryDialog')?.dataset?.copyText || '';
+  try {
+    await platform.clipboardWrite(text);
+    showToast('Kısa özet panoya kopyalandı.');
+  } catch (e) {
+    showToast('Özet kopyalanamadı; metni seçip elle kopyalayın.', true);
+  }
+});
 $('#closeAssistant')?.addEventListener('click', closeAssistantTask);
 $('#assistantDialog')?.addEventListener('close', () => {
   assistantSession = null;
@@ -41129,6 +41183,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.751': {
+    title: 'Kısa özet: model yok, yalnız metindeki cümleler',
+    body:
+      'Deşifre metninin üst şeridine “Özet” düğmesi eklendi. Seçili metin varsa ondan, yoksa bölümün tamamından en çok 3 cümle seçilir; yeni cümle veya kelime üretilmez, yerel modele hiçbir metin gönderilmez. Özet ayrı bir salt okunur pencerede gösterilir; “Panoya kopyala” ile alınır. Rapor, ölçüm, onay ve kayıt değişmez. Terim yazım tutarlılığı da yerel modele gönderilmez; mevcut “Aa” panelinde deterministik olarak bulunur ve düzeltme yine sizin seçiminizle yapılır.'
+  },
   '2.750': {
     title: 'Uzun metinler parçalara bölünerek gönderilir',
     body:
