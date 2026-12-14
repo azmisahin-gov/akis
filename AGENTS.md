@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.746** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4691 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **346/346**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.746` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.746** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.746 yayınlandı:** yardımcıya kelime menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y girişleri eklendi. **Sıradaki:** rapor yöntem/sınırlılık/sonuç görevleri (v2.747). |
+| Sürüm | **v2.747** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4692 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **346/346**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.747` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.747** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.747 yayınlandı:** Llama Windows 9931 hazır adresi. **Sıradaki:** rapor yöntem/sınırlılık/sonuç görevleri (v2.748). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.746.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.747.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.746 sonrası
+# Uygulama Sırası Planı — v2.747 sonrası
 
-> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743 + v2.744) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; genel yardımcı çekirdeği v2.745'te, yardımcı giriş yolları v2.746'da yapıldı; sıra rapor görevleri (v2.747). Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739), S2 (v2.740), S3 (v2.741 + v2.742) ve S4 (v2.743 + v2.744) uygulandı ve yayınlandı; V1 kullanıcı kararıyla atlandı; genel yardımcı çekirdeği v2.745'te, yardımcı giriş yolları v2.746'da, Llama Windows 9931 adresi v2.747'de yapıldı; sıra rapor görevleri (v2.748). Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -60,7 +60,8 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 | **S4** | Seçili metin önerisi + diff + kabul/ret | Kod | **v2.743 + v2.744 yapıldı** | S2 + S3 | Otomatik token retry; delil günlüğüne AI kaydı yok |
 | **G1** | Genel yardımcı çekirdeği (görev kaydı + ortak pencere) | Kod | **v2.745 yapıldı** | S4 | Deşifre akışı çekirdeğe taşındı; rapor görevlerinin ön koşulu |
 | **G1b** | Yardımcı giriş yolları: kelime menüsü, bölüm ⋮, Ctrl+Shift+Y | Kod | **v2.746 yapıldı** | G1 | Keşfedilebilirlik + hızlı erişim |
-| **G2** | Rapor görevleri: yöntem/sınırlılık/sonuç | Kod | Sıradaki (v2.747) | G1 | İlk genel kullanım |
+| **G1c** | Llama Windows 9931 hazır adresi | Kod | **v2.747 yapıldı** | — | Doğrulanmış yerel sunucu |
+| **G2** | Rapor görevleri: yöntem/sınırlılık/sonuç | Kod | Sıradaki (v2.748) | G1 | İlk genel kullanım |
 | **S5** | Tarayıcı içi küçük model pilotu | Koşullu | Planlanmadı | Yeni model/donanım kanıtı | Önceki 0,5–1,5B ölçümü olumsuz; aynı deneme tekrarlanmaz |
 | **K1** | Karar bekleyen ürün işleri | Karar | — | Kullanıcı | S1–S4'ü bloke etmez; karar verilince ayrı sürüm olur |
 

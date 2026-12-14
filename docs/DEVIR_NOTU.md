@@ -1,15 +1,15 @@
-# Devir Notu — İnceleme / Deşifre (v2.746 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.747 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **SON DURUM (v2.746):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**, **v2.741 Ayarlar → Yardımcı yerel sunucu bağlantı testi (metin göndermez)**, **v2.742 hazır adresler + model otomatik doldurma**, **v2.743 seçili metin önerisi + fark + kabul/ret**, **v2.744 otomatik token retry + delil günlüğünden AI kaydının kaldırılması**, **v2.745 tek ortak Yardımcı penceresi + `assistant-tasks.js` görev kaydı; deşifre akışı çekirdeğe taşındı**, **v2.746 yardımcıya kelime sağ tık menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y girişleri eklendi**. Gerçek sunucu doğrulandı (2026-12-14): OpenAI uyumlu `http://localhost:9931`, model `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`; metin gönderilmedi. Canlı `version.json` = 2.746.
+> **SON DURUM (v2.747):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**, **v2.741 Ayarlar → Yardımcı yerel sunucu bağlantı testi (metin göndermez)**, **v2.742 hazır adresler + model otomatik doldurma**, **v2.743 seçili metin önerisi + fark + kabul/ret**, **v2.744 otomatik token retry + delil günlüğünden AI kaydının kaldırılması**, **v2.745 tek ortak Yardımcı penceresi + `assistant-tasks.js` görev kaydı; deşifre akışı çekirdeğe taşındı**, **v2.746 yardımcıya kelime sağ tık menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y girişleri eklendi**, **v2.747 Llama Windows 9931 hazır adresi eklendi**. Gerçek sunucu doğrulandı (2026-12-14): **Llama Windows** (Windows sistem tepsisi; `llama serve` yönetir; varsayılan port **9931**), OpenAI uyumlu `http://localhost:9931`, model `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`; metin gönderilmedi. Canlı `version.json` = 2.747.
 >
 > **Sıradaki plan (kullanıcı onayına tabi):**
 > Ayrıntılı sıra, kapsam ve kabul kapıları:
 > [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
 > 1. ~~**Genel yardımcı çekirdeği (v2.745)**~~ — **yapıldı:** `assistant-tasks`
 >    görev kaydı + ortak Yardımcı penceresi.
-> 2. **Rapor görevleri (v2.747)** — yöntem/sınırlılık/sonuç alanlarında öneri,
+> 2. **Rapor görevleri (v2.748)** — yöntem/sınırlılık/sonuç alanlarında öneri,
 >    fark, kabul/ret; plan `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
 > 3. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
 >    kanıtıyla.

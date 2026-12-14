@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.746.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.747.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,22 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.747 — Llama Windows hazır adresi: 9931
+
+### KULLANICI NE GÖRECEK
+- Ayarlar → Yardımcı → hazır adreslere **Llama Windows · 9931** eklendi.
+- Bu uygulama Windows sistem tepsisinde çalışır ve `llama serve` sürecini
+  yönetir; varsayılan portu **9931**’dir.
+- Adres `http://localhost:9931` olarak dolar; OpenAI uyumlu
+  `/v1/models` ve `/v1/chat/completions` uç noktaları kullanılır.
+- 8080 yalnız llama.cpp varsayılanıdır; o düğme yerinde kaldı.
+- Bağlantı testi yine yalnız model listesini okur; metin göndermez.
+
+### TEKNİK
+- `LA_COMMON_ENDPOINTS` → `llamawin` (openai, `http://localhost:9931`).
+- Ayar notu ve yardım metni güncellendi.
+- Testler: birim 4692, şema 612, akış 346/346.
 
 ## v2.746 — Yerel yardımcıya üç yeni giriş: sağ tık, ⋮ menüsü, kısayol
 

@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.746'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.747'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.746">
-  <link rel="stylesheet" href="assets/app.css?v=2.746">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.747">
+  <link rel="stylesheet" href="assets/app.css?v=2.747">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.746">
+  <link rel="stylesheet" href="assets/shell.css?v=2.747">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.746">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.746">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.747">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.747">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.746"></script>
+  <script type="module" src="assets/app.js?v=2.747"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -541,7 +541,7 @@
           <button id="laResetBtn" class="button button-light" type="button">Varsayılana dön</button>
         </div>
         <p id="laStatus" class="assistant-status" role="status" aria-live="polite">Kapalı. Bağlantı testi için bir sağlayıcı seçin.</p>
-        <p class="assistant-note">API anahtarı <b>kaydedilmez</b>; sekme kapanınca silinir. Genel internet adresi varsayılan reddedilir. CORS/Private Network Access engeli olursa hata görünür; Ollama için <code>OLLAMA_ORIGINS</code> ayarı gerekebilir. Deşifrede seçili metin için öneri → fark → kabul/ret akışı ortak yardımcı penceresinde çalışır.</p>
+        <p class="assistant-note">API anahtarı <b>kaydedilmez</b>; sekme kapanınca silinir. Genel internet adresi varsayılan reddedilir. Hazır adresler: Llama Windows 9931, Ollama 11434, llama.cpp 8080, LM Studio 1234, vLLM 8000. CORS/Private Network Access engeli olursa hata görünür; Ollama için <code>OLLAMA_ORIGINS</code> ayarı gerekebilir. Deşifrede seçili metin için öneri → fark → kabul/ret akışı ortak yardımcı penceresinde çalışır.</p>
       </div>
       <div class="panel storage-panel" data-settings-section="storage"><div class="panel-heading"><div><div class="eyebrow">MODEL YÖNETİCİSİ</div><h3>İndirilen modeller ve depolama<span class="info-i" tabindex="0" data-tip="Modeller tarayıcının Cache Storage alanında saklanır. Tamamlanan her dosya hemen yazıldığı için kesilen indirme baştan başlamaz.">i</span></h3></div><button id="refreshStorageBtn" class="button button-light button-small" type="button">Yenile</button></div><div id="storageDataSummary" class="storage-summary"></div><div id="storageSummary" class="storage-summary">Önbellek okunuyor…</div><div id="storageList" class="storage-list"></div><div class="storage-actions"><button id="clearAllModelsBtn" class="button button-light button-small" type="button">Tüm model önbelleğini temizle</button></div><p class="storage-note">Modeller tarayıcının Cache Storage alanında saklanır. Tarayıcı, indirmeyi teknik olarak duraklatıp kaldığı yerden sürdürmeye izin vermez; ancak tamamlanan her dosya hemen önbelleğe yazıldığı için kesilen bir indirme yeniden başlatıldığında tamamlanmış dosyaları yeniden indirmez.</p></div>
     </div>

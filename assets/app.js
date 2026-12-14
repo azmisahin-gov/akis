@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.746';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.746';
-import { openInUdfEditor } from './udf-editor.js?v=2.746';
-import { HELP_HTML } from './help-content.js?v=2.746';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.746';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.746';
-import { createStorage } from './storage/index.js?v=2.746';
-import { createPlatform } from './platform/index.js?v=2.746';
-import { iconSvg } from './icons.js?v=2.746';
+} from './schema.js?v=2.747';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.747';
+import { openInUdfEditor } from './udf-editor.js?v=2.747';
+import { HELP_HTML } from './help-content.js?v=2.747';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.747';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.747';
+import { createStorage } from './storage/index.js?v=2.747';
+import { createPlatform } from './platform/index.js?v=2.747';
+import { iconSvg } from './icons.js?v=2.747';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +249,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.746';
+} from './local-assistant.js?v=2.747';
 import {
   ASSISTANT_MAX_CHARS,
   assistantGuardWarnings,
@@ -258,14 +258,14 @@ import {
   assistantTaskById,
   buildAssistantMessages,
   cleanAssistantSuggestion
-} from './assistant-tasks.js?v=2.746';
+} from './assistant-tasks.js?v=2.747';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.746';
+const APP_VERSION = '2.747';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -40941,6 +40941,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.747': {
+    title: 'Llama Windows hazır adresi: 9931',
+    body:
+      'Ayarlar → Yardımcı panelindeki hazır adreslere “Llama Windows · 9931” eklendi. Bu uygulama Windows sistem tepsisinde çalışır ve llama serve sürecini yönetir; varsayılan portu 9931’dir. Adres http://localhost:9931 olarak dolar; OpenAI uyumlu uç noktalar /v1/models ve /v1/chat/completions kullanılır. Önceki 8080 yalnız llama.cpp varsayılanıdır; o düğme yerinde kaldı. Bağlantı testi yine yalnız model listesini okur, metin göndermez.'
+  },
   '2.746': {
     title: 'Yerel yardımcıya üç yeni giriş: sağ tık, ⋮ menüsü, kısayol',
     body:

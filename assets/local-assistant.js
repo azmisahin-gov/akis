@@ -26,6 +26,7 @@ export const LA_PROVIDER_DEFS = Object.freeze({
 export const LA_PROVIDER_IDS = Object.freeze(Object.keys(LA_PROVIDER_DEFS));
 
 export const LA_COMMON_ENDPOINTS = Object.freeze([
+  Object.freeze({ id: 'llamawin', label: 'Llama Windows · 9931', provider: 'openai', baseUrl: 'http://localhost:9931' }),
   Object.freeze({ id: 'ollama', label: 'Ollama · 11434', provider: 'ollama', baseUrl: 'http://localhost:11434' }),
   Object.freeze({ id: 'llamacpp', label: 'llama.cpp · 8080', provider: 'openai', baseUrl: 'http://localhost:8080' }),
   Object.freeze({ id: 'lmstudio', label: 'LM Studio · 1234', provider: 'openai', baseUrl: 'http://localhost:1234' }),

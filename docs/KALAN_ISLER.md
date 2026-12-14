@@ -1,10 +1,11 @@
-# Kalan İşler — v2.746 sonrası
+# Kalan İşler — v2.747 sonrası
 
-> **Durum:** Sürüm **v2.746** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.747** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.747:** Llama Windows 9931 hazır adresi; sistem tepsisi uygulaması `llama serve` yönetir, varsayılan port 9931.
 - **v2.746:** Yardımcıya üç giriş: kelime sağ tık/uzun bas menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y. Seçim varsa seçim, yoksa kelime/bölüm gönderilir; önizleme ve kabul/ret aynı.
 - **v2.745:** Ortak Yardımcı penceresi + `assets/assistant-tasks.js` görev kaydı; deşifre düzeltme akışı çekirdeğe taşındı. Satır içi bant kaldırıldı; önizleme → Gönder → fark → kabul/ret korunur.
 - **v2.744:** Yerel yardımcı otomatik token retry (1024→2048→4096), reasoning algılama, zaman aşımı 30 sn; **delil günlüğüne AI/model kaydı kaldırıldı**. Genel kullanım planı: `docs/YEREL_YARDIMCI_GENEL_PLANI.md`.
@@ -55,7 +56,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 4. ~~**S3 — Yerel yardımcı ayar + bağlantı testi**~~ — **v2.741'de yapıldı.**
 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743'te yapıldı; v2.744'te otomatik token/temiz günlük.**
 6. ~~**Genel yardımcı çekirdeği (v2.745)**~~ — **yapıldı:** görev kaydı + ortak pencere.
-7. **Rapor görevleri (v2.747)** — yöntem/sınırlılık/sonuç alanlarında öneri + fark + kabul/ret.
+7. **Rapor görevleri (v2.748)** — yöntem/sınırlılık/sonuç alanlarında öneri + fark + kabul/ret.
 8. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
@@ -93,7 +94,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 
 ## 2. Doğrulama bekleyenler
 
-- **Yerel yardımcı gerçek sunucu — DOĞRULANDI (2026-12-14):** OpenAI uyumlu · `http://localhost:9931` · 1 model · `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`. Bağlantı testi gerçek sunucuda başarılı; metin gönderilmedi.
+- **Yerel yardımcı gerçek sunucu — DOĞRULANDI (2026-12-14):** **Llama Windows** (Windows sistem tepsisi; `llama serve` sürecini yönetir; varsayılan port **9931**) · OpenAI uyumlu `http://localhost:9931` · 1 model · `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`. Bağlantı testi gerçek sunucuda başarılı; metin gönderilmedi.
 - **Gerçek delil paketiyle uçtan uca test:** 18 video + 8 resimli pakette
   resimlerin **Deliller → Delil görselleri** panelinde görünmesi, kayda
   bağlanması ve rapora girmesi.

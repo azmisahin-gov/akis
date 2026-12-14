@@ -1,10 +1,17 @@
-# Özellikler (v2.746 — mevcut durum)
+# Özellikler (v2.747 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Llama Windows hazır adresi (v2.747)
+
+- Ayarlar → Yardımcı hazır adreslerinde **Llama Windows · 9931** vardır.
+- Windows sistem tepsisi uygulaması `llama serve` sürecini yönetir; varsayılan
+  port 9931’dir. OpenAI uyumlu `/v1/models` ve `/v1/chat/completions` kullanılır.
+- 8080 yalnız llama.cpp varsayılanıdır.
 
 ## Yerel yardımcı giriş yolları (v2.746)
 
