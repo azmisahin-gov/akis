@@ -369,6 +369,37 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('bulgular kayıt özeti', '1 bölüm · 1 onaylı', H, U, D);
 }
 
+// Senaryo 1d3: Bulgular kayıt numarası + kayıt düzeyi görünürlük (v2.759)
+{
+  const c = withMaterial();
+  c.materials = [
+    { ...c.materials[0], id: 'm0', name: 'bos.wav', size: 0, sizeBytes: 0, segments: [] },
+    { ...c.materials[0], id: 'm1', name: 'dolu.wav' }
+  ];
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1d3] Bulgular kayıt numarası + gizli kayıt');
+  checkShared('0 bayt kayıt numara boşluğu bırakmaz', '.1.1. KAYIT-02', H, U, D);
+  check('boş kayıt başlığı yok (H)', !H.includes('.1.1. KAYIT-01') && !H.includes('.1.2. KAYIT-01'), true);
+
+  const c2 = withMaterial();
+  c2.materials = [
+    { ...c2.materials[0], id: 'm1', name: 'a.wav' },
+    { ...c2.materials[0], id: 'm2', name: 'b.wav' }
+  ];
+  c2.report.recordHidden = { m1: true };
+  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
+  checkShared('gizli kayıt çizilmez', '.1.1. KAYIT-02', H2, U2, D2);
+  check('gizli kayıt başlığı yok (H)', !H2.includes('.1.1. KAYIT-01') && !H2.includes('.1.2. KAYIT-01'), true);
+
+  const c3 = withMaterial();
+  c3.report.parts = {
+    ...(c3.report.parts || {}),
+    findings: { intro: true, records: true, unanalyzed: true, recordStatus: false, recordMeta: false, recordSpeakers: false, timeline: false, warnings: false, transcript: false }
+  };
+  const H3 = htmlText(c3);
+  check('parçalar kapalıyken boş kayıt başlığı yok', !H3.includes('.1.1. KAYIT-01'), true);
+}
+
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
 {
   const c = withMaterial();

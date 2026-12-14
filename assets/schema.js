@@ -2372,6 +2372,18 @@ export function normalizeRecordPartOrder(src) {
   }
   return out;
 }
+// v2.759 — KAYIT DÜZEYİNDE GÖRÜNÜRLÜK. Yalnız `true` değerleri tutulur;
+// materyal kimliği taşır, profillere/dışa aktarılan düzene girmez.
+export function normalizeRecordHidden(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  for (const [mid0, v] of Object.entries(src)) {
+    const mid = String(mid0 || '').trim();
+    if (!mid || v !== true) continue;
+    out[mid.slice(0, 80)] = true;
+  }
+  return out;
+}
 export function emptyReportPartMode() {
   const out = {};
   for (const parent of Object.keys(REPORT_SECTION_PARTS)) out[parent] = 'combined';
@@ -2769,6 +2781,7 @@ export function emptyCase(over = {}) {
       recordParts: {},
       recordPartTitles: {},
       recordPartOrder: {},
+      recordHidden: {},
       // Bölüm görünürlüğü (v2.219): anahtar → açık mı. Varsayılan tümü açık.
       sections: emptyReportSections(),
       // BÖLÜM ARŞİVİ (v2.389): anahtar → true. Arşivdeki bölüm ÇALIŞMA
@@ -4399,6 +4412,7 @@ export function normalizeCase(src = {}) {
       recordParts: normalizeRecordParts(report.recordParts),
       recordPartTitles: normalizeRecordPartTitles(report.recordPartTitles),
       recordPartOrder: normalizeRecordPartOrder(report.recordPartOrder),
+      recordHidden: normalizeRecordHidden(report.recordHidden),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

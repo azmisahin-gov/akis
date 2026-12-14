@@ -208,7 +208,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
@@ -12789,9 +12789,32 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('kayıt özeti bölüm sayısı', /3 bölüm/.test(rs), true);
   eq('kayıt özeti onay sayısı', /1 onaylı/.test(rs), true);
   eq('kayıt özeti bekleyen', /1 kontrol bekliyor/.test(rs), true);
-  eq('kayıt özeti diğer', /1 anlaşılmadı\/belirsiz/.test(rs), true);
+  eq('kayıt özeti anlaşılmadı ayrı', /1 anlaşılmadı/.test(rs), true);
+  eq('kayıt özeti belirsiz yok', /belirsiz okuma/.test(rs), false);
   eq('kayıt özeti son kontrol', /Son kontrol:/.test(rs) && /Uzman/.test(rs), true);
+  // v2.759 — Durumlar tek tek; onaylayan kimliği ada çevrilir.
+  const rs2 = T.recordStatusText(
+    { team: [{ id: 'tm1', name: 'Örnek Bilirkişi' }] },
+    {
+      segments: [
+        { text: 'a', review: 'relisten' },
+        { text: 'b', review: 'machine' },
+        { text: 'c', review: 'ambiguous' },
+        { text: 'd', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'tm1' }
+      ]
+    }
+  );
+  eq('kayıt özeti yeniden dinle ayrı', /1 yeniden dinlenecek/.test(rs2), true);
+  eq('kayıt özeti makine ayrı', /1 makine taslağı/.test(rs2), true);
+  eq('kayıt özeti belirsiz ayrı', /1 belirsiz okuma/.test(rs2), true);
+  eq('kayıt özeti anlaşılmadı ayrı 2', /1 anlaşılmadı/.test(rs2), true);
+  eq('kayıt özeti kimlik ada çevrilir', /Örnek Bilirkişi/.test(rs2) && /tm1/.test(rs2), false);
   eq('boş kayıt özeti', T.recordStatusText({ segments: [] }), 'Henüz bölüm yok.');
+  // v2.759 — Kayıt düzeyi görünürlük verisi.
+  eq('gizli kayıt yok', T.reportRecordHidden({}, 'm1'), false);
+  eq('gizli kayıt var', T.reportRecordHidden({ report: { recordHidden: { m1: true } } }, 'm1'), true);
+  const rh = __schemaMod.normalizeRecordHidden({ m1: true, m2: false, ' m3 ': true, '': true, x: 'yes' });
+  eq('recordHidden yalnız true', JSON.stringify(rh), '{"m1":true,"m3":true}');
   const segCase = T.freshCase();
   const segRows = [['00:00:00–00:00:05', 'S1', 'Kiracı', 'metin', 'Onaylandı', '', '1']];
   const offT = T.reportTableColumns(segCase, 'segments', T.REPORT_TEXT.segmentHeadersObs, segRows, null);

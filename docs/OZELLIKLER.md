@@ -1,10 +1,20 @@
-# Özellikler (v2.758 — mevcut durum)
+# Özellikler (v2.759 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: kayıt görünürlüğü ve özet doğruluğu (v2.759)
+
+- Kayıt bloğunda seçili kayıt için **“Bu kaydı Bulgular’da göster”** anahtarı;
+  kapalıyken kayıt başlığı ve parçaları raporda çizilmez, veri silinmez.
+- Hiçbir parçası çizilmeyen kayıt boş başlık bırakmaz; 0 bayt kayıt atlanınca
+  numara boşluğu oluşmaz.
+- Kayıt kontrol özeti anlaşılmadı, belirsiz okuma, yeniden dinlenecek ve makine
+  taslağı durumlarını ayrı yazar; onaylayan kişi adıyla görünür.
+- Boş deşifre hücresi “—” olur; üç çıktı aynı metni üretir.
 
 ## Bulgular: tablo yoğunluğu (v2.758)
 

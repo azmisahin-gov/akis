@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.758.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.759.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.759 — Bulgular: kayıt düzeyi görünürlük ve özet doğruluğu
+
+### KULLANICI NE GÖRECEK
+- Bulgular → Tablolar · Bölüm ayarları → **Kayıt bloğu** içinde, seçili kayıt
+  için **“Bu kaydı Bulgular’da göster”** anahtarı eklendi. Kapalıyken o kaydın
+  başlığı ve parçaları raporda **hiç çizilmez**; veri silinmez, istendiğinde
+  geri açılır.
+- Hiçbir parçası çizilmeyen kayıt artık **boş başlık** bırakmaz.
+- 0 bayt/okunamayan kayıt atlandığında **numara boşluğu oluşmaz**: kayıtlar
+  çizilen sıraya göre 9.1.1, 9.1.2… numaralanır.
+- **Kayıt kontrol özeti** durumları tek tek yazar: *onaylı · kontrol bekliyor ·
+  anlaşılmadı · belirsiz okuma · yeniden dinlenecek · makine taslağı*.
+  Onaylayan kişi ekip üyesi kimliğiyle değil, **adıyla** yazılır.
+- Bulgular giriş metni güncel davranışı anlatır; parçaların görünürlüğü ve
+  sırası bölüm ayarlarından değiştirilebilir.
+- Deşifre tablosunda metni boş bölümün hücresi boş kalmaz; **“—”** yazılır.
+- Üç çıktı (HTML/DOCX/UDF) aynı metni üretir; veri, ölçüm ve onay değişmez.
+
+### TEKNİK
+- `report.recordHidden` (materyal kimliği → true); `normalizeRecordHidden()`
+  yalnız `true` değerlerini tutar. Profillere ve profil dışa aktarımına girmez.
+- Kayıt başlığı üç üreticide **çizilen kayıt sayacı** ile numaralanır; içerik
+  yoksa başlık basılmaz.
+- `recordStatusText(c, m)` → `pendingBreakdown` ile ayrık sayılar; ekip üyesi
+  kimliği `teamMemberName(c, id)` ile ada çevrilir. Eski tek argümanlı çağrı
+  geriye dönük çalışır.
+- Testler: birim 4779, şema 612, akış 386/386; rapor tutarlılığında 0 bayt/
+  gizli kayıt/boş parça senaryosu; üç çıktı eşitliği.
 
 ## v2.758 — Bulgular: tablo yoğunluğu
 
