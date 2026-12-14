@@ -1,10 +1,18 @@
-# Özellikler (v2.755 — mevcut durum)
+# Özellikler (v2.756 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: kişi anahtarı ve kayıt kontrol özeti (v2.756)
+
+- Bulgular girişinde isteğe bağlı **Kişi anahtarı (A/B/C)**.
+- Her kayıtta isteğe bağlı **Kayıt kontrol özeti**: bölüm/onay/bekleyen,
+  anlaşılmadı/belirsiz, son kontrol ve son metin değişikliği.
+- Yeni dosyada açık, eski dosyada kapalı; başlık/sıra kayıt kayıt düzenlenir.
+- Okuma metni ayrı kopya değil; aynı bölümlerden türeyen okuma görünümüdür.
 
 ## Bulgular: kayıt kayıt başlık/sıra/alt başlık (v2.755)
 

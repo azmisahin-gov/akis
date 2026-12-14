@@ -2169,8 +2169,12 @@ export const REPORT_SECTION_PARTS = {
   // v2.564 — Bulgular: giriş / kayıt blokları / incelenmeyen dosyalar.
   findings: [
     { key: 'intro', label: 'Giriş', hint: 'Bölüm girişi ve inceleme özeti.' },
+    // v2.756 — Okuma metnindeki A/B/C kişi anahtarını Bulgular girişine taşır.
+    { key: 'speakerKey', label: 'Kişi anahtarı (A/B/C)', defaultOff: true, hint: 'Okuma metnindeki kişi anahtarını Bulgular girişinde gösterir.' },
     { key: 'records', label: 'Kayıt blokları', hint: 'Tüm kayıt bloklarını açar/kapatır.' },
     // v2.609 — Kayıt bloğunun iç parçaları; her kayıt için tekrar eder.
+    // v2.756 — Kontrol özeti: bölüm sayısı, onay/bekleyen, son kontrol.
+    { key: 'recordStatus', label: 'Kayıt kontrol özeti', group: 'record', defaultOff: true, hint: 'Bölüm sayısı, onaylı/bekleyen ve son kontrol/metin değişikliği.' },
     { key: 'recordMeta', label: 'Kayıt bilgisi', group: 'record', hint: 'Süre, biçim ve dosya bilgisi.' },
     { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu.' },
     { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni.' },

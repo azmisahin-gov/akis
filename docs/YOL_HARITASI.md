@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.755.**
+yazılır. **Güncel sürüm: v2.756.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.756 Bulgular: kişi anahtarı + kayıt kontrol özeti** (2026-12-14):
+> Okuma metnindeki kişi anahtarı Bulgular girişine taşındı; her kayda kontrol özeti (bölüm/onay/bekleyen, son kontrol, son metin değişikliği) eklendi. Yeni dosyada açık, eskide kapalı; başlık/sıra kayıt kayıt. Okuma metni ayrı kopya değil. Birim 4764, şema 612, akış 381/381, UI 0, CSS 0.
 
 > **v2.755 Bulgular: kayıt kayıt başlık/sıra/alt başlık** (2026-12-14):
 > “Kayıt bloğu” tek düzenleyici: tüm kayıtlar veya tek kayıt; aç/kapat, başlık, sıra. “Alt başlıklı” gösterim Bulgular’da çalışır. Kayıt özel başlığı/sırası yalnız o kaydı ezer; reset üçünü birlikte siler. Sütunlar ortak. Üç çıktı aynı. Birim 4756, şema 612, akış 380/380, UI 0, CSS 0.

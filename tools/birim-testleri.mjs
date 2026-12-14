@@ -117,7 +117,7 @@ const EXPOSE = [
   'isEmptyCase', 'exportPlanFor', 'selectCaseFromArchive', 'freshCase', 'normalizeCase',
   'reprocessPlan', 'queueReprocessSummary',
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
-  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines',
+  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
   'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
@@ -11236,7 +11236,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 console.log('\n[245] Bulgular parçaları (v2.564)');
 {
   const S = __schemaMod;
-  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 8);
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 10);
   const c = T.emptyCaseForTest({ id: 'fnd564' });
   eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
@@ -12768,14 +12768,30 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('diğer kayıt genel başlık', T.reportPartLabel(c, 'findings', 'transcript', false, 'm1'), 'Deşifre tablosu');
   c.report.recordPartOrder = { m2: ['transcript', 'recordMeta', 'recordSpeakers', 'timeline', 'warnings'] };
   eq('kayıt özel sıra ilk', T.recordChildDefs(c, 'm2')[0].key, 'transcript');
-  eq('diğer kayıt genel sıra', T.recordChildDefs(c, 'm1')[0].key, 'recordMeta');
+  eq('diğer kayıt genel sıra', T.recordChildDefs(c, 'm1')[0].key, 'recordStatus');
   const tNorm = __schemaMod.normalizeRecordPartTitles({ m1: { transcript: ' Başlık ', bogus: 'x' }, '': { transcript: 'y' } });
   eq('başlık kırpılır', tNorm.m1.transcript, 'Başlık');
   eq('bilinmeyen başlık atılır', tNorm.m1.bogus, undefined);
   const oNorm = __schemaMod.normalizeRecordPartOrder({ m1: ['transcript', 'transcript', 'bogus'] });
   eq('sıra benzersiz', oNorm.m1.filter((k) => k === 'transcript').length, 1);
-  eq('sıra eksikler tamamlanır', oNorm.m1.length, 5);
+  eq('sıra eksikler tamamlanır', oNorm.m1.length, 6);
   eq('sıra bilinmeyen atılır', oNorm.m1.includes('bogus'), false);
+  const fc = T.freshCase();
+  eq('yeni dosyada kişi anahtarı açık', T.reportPartOn(fc, 'findings', 'speakerKey'), true);
+  eq('yeni dosyada kayıt özeti açık', T.reportPartOn(fc, 'findings', 'recordStatus', 'm1'), true);
+  const rs = T.recordStatusText({
+    segments: [
+      { text: 'a', review: 'approved', reviewedAt: '2026-01-02T10:00:00Z', reviewedBy: 'Uzman' },
+      { text: 'b', review: 'pending' },
+      { text: 'c', review: 'inaudible', reviewedAt: '2026-01-03T09:00:00Z', reviewedBy: 'Uzman' }
+    ]
+  });
+  eq('kayıt özeti bölüm sayısı', /3 bölüm/.test(rs), true);
+  eq('kayıt özeti onay sayısı', /1 onaylı/.test(rs), true);
+  eq('kayıt özeti bekleyen', /1 kontrol bekliyor/.test(rs), true);
+  eq('kayıt özeti diğer', /1 anlaşılmadı\/belirsiz/.test(rs), true);
+  eq('kayıt özeti son kontrol', /Son kontrol:/.test(rs) && /Uzman/.test(rs), true);
+  eq('boş kayıt özeti', T.recordStatusText({ segments: [] }), 'Henüz bölüm yok.');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

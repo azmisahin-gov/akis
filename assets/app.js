@@ -231,15 +231,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.755';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.755';
-import { openInUdfEditor } from './udf-editor.js?v=2.755';
-import { HELP_HTML } from './help-content.js?v=2.755';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.755';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.755';
-import { createStorage } from './storage/index.js?v=2.755';
-import { createPlatform } from './platform/index.js?v=2.755';
-import { iconSvg } from './icons.js?v=2.755';
+} from './schema.js?v=2.756';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.756';
+import { openInUdfEditor } from './udf-editor.js?v=2.756';
+import { HELP_HTML } from './help-content.js?v=2.756';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.756';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.756';
+import { createStorage } from './storage/index.js?v=2.756';
+import { createPlatform } from './platform/index.js?v=2.756';
+import { iconSvg } from './icons.js?v=2.756';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -252,7 +252,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.755';
+} from './local-assistant.js?v=2.756';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -267,14 +267,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.755';
+} from './assistant-tasks.js?v=2.756';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.755';
+const APP_VERSION = '2.756';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2276,6 +2276,7 @@ function freshCase() {
       recordParts: {},
       recordPartTitles: {},
       recordPartOrder: {},
+      parts: { findings: { speakerKey: true, recordStatus: true } },
       includeEmbedded: true,
       embeddedExplicit: true,
       // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
@@ -23239,6 +23240,33 @@ function recordMetaText(m) {
   const dur = matDuration(m) ? `${fmtTime(matDuration(m))} (sa:dk:sn)` : 'Bilinmiyor';
   return `Süre: ${dur} · Biçim: ${reportRecordFormat(m)} · ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`;
 }
+// v2.756 — Kayıt kontrol özeti: sayı, onay/bekleyen, son kontrol ve son metin
+// değişikliği. Yalnız kayıtlı veriden; yeni iddia yok.
+function recordStatusText(m) {
+  const segs = (m && m.segments) || [];
+  if (!segs.length) return 'Henüz bölüm yok.';
+  const approved = segs.filter((s) => segReview(s) === 'approved').length;
+  const pending = segs.filter((s) => segReview(s) === 'pending').length;
+  const other = segs.length - approved - pending;
+  let text = `${segs.length} bölüm · ${approved} onaylı · ${pending} kontrol bekliyor`;
+  if (other) text += ` · ${other} anlaşılmadı/belirsiz`;
+  const lastReview = segs
+    .filter((s) => s.reviewedAt)
+    .sort((a, b) => String(b.reviewedAt).localeCompare(String(a.reviewedAt)))[0];
+  if (lastReview)
+    text += ` · Son kontrol: ${new Date(lastReview.reviewedAt).toLocaleString('tr-TR')}${
+      lastReview.reviewedBy ? ` (${lastReview.reviewedBy})` : ''
+    }`;
+  const lastHist = segs
+    .flatMap((s) => (s.history || []).map((h) => ({ ...h })))
+    .filter((h) => h.at)
+    .sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
+  if (lastHist)
+    text += ` · Son metin değişikliği: ${new Date(lastHist.at).toLocaleString('tr-TR')}${
+      lastHist.actor ? ` (${lastHist.actor})` : ''
+    }`;
+  return text;
+}
 function materialEmptyFile(m) {
   return matSize(m) === 0;
 }
@@ -31385,6 +31413,10 @@ function renderReport() {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
           out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(REPORT_TEXT.s5Intro)}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+          if (P('speakerKey')) {
+            const keyText = reportReadingKeyText(c);
+            if (keyText) out += `<p class="paper-muted"><b>Kişi anahtarı:</b> ${esc(keyText)}</p>`;
+          }
         } else if (d.key === 'records') {
           for (let i = 0; i < materials.length; i++) {
             const m = materials[i];
@@ -31403,7 +31435,10 @@ function renderReport() {
                       ? REPORT_TEXT.recordTranscriptHeading
                       : '';
               const title = findingsChildTitle(c, m, i, cd, ci, fallback, headed);
-              if (cd.key === 'recordMeta') {
+              if (cd.key === 'recordStatus') {
+                if (title) out += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
+                out += `<p class="paper-muted">${esc(recordStatusText(m))}</p>`;
+              } else if (cd.key === 'recordMeta') {
                 if (title) out += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                 out += `<p class="paper-muted">${esc(recordMetaText(m))}</p>`;
               } else if (cd.key === 'recordSpeakers') {
@@ -32346,6 +32381,10 @@ function docxXml(c) {
             headingXml(s5sub.s51, 2) +
             wP(REPORT_TEXT.s5Intro, { color: '6F8295', size: 17, keep: true }) +
             (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
+          if (P('speakerKey')) {
+            const keyText = reportReadingKeyText(c);
+            if (keyText) out += wP(`Kişi anahtarı: ${keyText}`, { color: '74869A', size: 17, keepLines: true });
+          }
         } else if (d.key === 'records') {
           for (let i = 0; i < c.materials.length; i++) {
             const m = c.materials[i];
@@ -32366,7 +32405,9 @@ function docxXml(c) {
                       : '';
               const title = findingsChildTitle(c, m, i, cd, ci, fallback, headed);
               const titleXml = title ? wP(title, { bold: true, color: '6F8295', size: 17, keep: true }) : '';
-              if (cd.key === 'recordMeta') {
+              if (cd.key === 'recordStatus') {
+                out += titleXml + wP(recordStatusText(m), { color: '6F8295', size: 17, keep: true });
+              } else if (cd.key === 'recordMeta') {
                 out += titleXml + wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
               } else if (cd.key === 'recordSpeakers') {
                 const spkTable = materialSpeakerRows(c, m);
@@ -33456,6 +33497,10 @@ async function udfDocument(opts = {}) {
           el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
           el.push(paragraph(REPORT_TEXT.s5Intro, { size: 9, italic: true, color: 'muted', after: 4 }));
           if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
+          if (P('speakerKey')) {
+            const keyText = reportReadingKeyText(c);
+            if (keyText) el.push(paragraph(`Kişi anahtarı: ${keyText}`, { size: 9, color: 'muted', after: 4 }));
+          }
         } else if (d.key === 'records') {
           if (!c.materials?.length) continue;
           c.materials.forEach((m, i) => {
@@ -33475,7 +33520,10 @@ async function udfDocument(opts = {}) {
                       : '';
               const title = findingsChildTitle(c, m, i, cd, ci, fallback, headed);
               const titleP = title ? paragraph(title, { size: 9, bold: true, color: 'mid', after: 2 }) : null;
-              if (cd.key === 'recordMeta') {
+              if (cd.key === 'recordStatus') {
+                if (titleP) el.push(titleP);
+                el.push(paragraph(recordStatusText(m), { size: 9, color: 'muted', after: 3 }));
+              } else if (cd.key === 'recordMeta') {
                 if (titleP) el.push(titleP);
                 el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
               } else if (cd.key === 'recordSpeakers') {
@@ -35728,7 +35776,7 @@ function initAssistantSettings() {
     });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.755) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.756) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -40495,7 +40543,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.755) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.756) ----------------------------------
 $('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
 $('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
 $('#commandSearch')?.addEventListener('keydown', (e) => {
@@ -41621,6 +41669,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.756': {
+    title: 'Bulgular: kişi anahtarı ve kayıt kontrol özeti',
+    body:
+      'Okuma metnindeki iki yararlı özellik Bulgular’a taşındı. Bulgular girişine isteğe bağlı “Kişi anahtarı (A/B/C)” eklendi; okuma metnindeki kişi anahtarını burada da gösterir. Her kayda isteğe bağlı “Kayıt kontrol özeti” eklendi: bölüm sayısı, onaylı/bekleyen, anlaşılmadı/belirsiz, son kontrol ve son metin değişikliği. İkisi de yeni dosyalarda açık, eski dosyalarda kapalıdır; bölüm ayarlarından açılıp kapatılır, başlık/sıra kayıt kayıt düzenlenir. Okuma metni ayrı bir kopya değil, aynı bölümlerden türeyen okuma görünümüdür; Bulgular kanıt/denetim tablosu olarak kalır. Üç çıktı aynı metni üretir.'
+  },
   '2.755': {
     title: 'Bulgular: kayıt kayıt başlık, sıra ve alt başlıklı gösterim',
     body:

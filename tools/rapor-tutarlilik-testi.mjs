@@ -356,6 +356,19 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('kayıt özel başlığı üç çıktıda', 'İKİNCİ KAYIT DEŞİFRESİ', H, U, D);
 }
 
+// Senaryo 1d2: Bulgular kişi anahtarı + kayıt kontrol özeti (v2.756)
+{
+  const c = withMaterial();
+  c.speakers = [{ id: 'p1', code: 'K1', label: 'Kiracı', courtCode: 'A' }];
+  c.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1' }];
+  c.materials[0].segments[0].speaker = 'Kiracı';
+  c.report.parts = { ...(c.report.parts || {}), findings: { speakerKey: true, recordStatus: true } };
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1d2] Bulgular kişi anahtarı + kayıt özeti');
+  checkShared('bulgular kişi anahtarı', 'Kişi anahtarı:', H, U, D);
+  checkShared('bulgular kayıt özeti', '1 bölüm · 1 onaylı', H, U, D);
+}
+
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
 {
   const c = withMaterial();

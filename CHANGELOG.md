@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.755.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.756.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.756 — Bulgular: kişi anahtarı ve kayıt kontrol özeti
+
+### KULLANICI NE GÖRECEK
+- **Okuma metnindeki kişi anahtarı Bulgular’a taşındı:** isteğe bağlı
+  **“Kişi anahtarı (A/B/C)”** Bulgular girişinde görünür.
+- Her kayda isteğe bağlı **“Kayıt kontrol özeti”** eklendi: bölüm sayısı,
+  onaylı/bekleyen, anlaşılmadı/belirsiz, **son kontrol** ve **son metin
+  değişikliği** (kim/ne zaman).
+- İkisi de **yeni dosyalarda açık**, eski dosyalarda kapalıdır; bölüm
+  ayarlarından açılıp kapatılır; başlık/sıra kayıt kayıt düzenlenir.
+- **Okuma metni ayrı bir Bulgular kopyası değildir.** Aynı bölümlerden türeyen
+  okuma görünümüdür; Bulgular kanıt/denetim tablosu olarak kalır.
+- Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `findings` parçaları: `speakerKey` (üst düzey), `recordStatus` (kayıt alt
+  parçası); `defaultOff: true`; `freshCase` yeni dosyada açar.
+- `recordStatusText(m)`: sayı/onay/bekleyen/diğer + son `reviewedAt/By` + son
+  `history.at/actor`; yalnız kayıtlı veri.
+- HTML/DOCX/UDF bulgular girişi ve kayıt bloğu aynı parçaları basar.
+- Testler: birim 4764, şema 612, akış 381/381; üç çıktı eşitliği.
 
 ## v2.755 — Bulgular: kayıt kayıt başlık, sıra ve alt başlıklı gösterim
 
