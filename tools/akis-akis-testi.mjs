@@ -338,6 +338,19 @@ async function run() {
     check('etiket kelime sonuna eklenir', /Merhaba \[duyulmuyor\]/.test(tagged), tagged);
     await click('#segmentPanelBody .sd-quick-menu [data-quick-close]');
     await sleep(150);
+    // v2.740 — Yazım işaretleri: durak (…) ve yarım kelime (-) imlece eklenir.
+    await click('#segmentPanelBody [data-quick-menu]');
+    await waitFor("!!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')", 3000, 'etiket menüsü 2');
+    await click('#segmentPanelBody [data-notation-insert="pause"]');
+    await sleep(250);
+    const pauseText = await ev(`document.querySelector('#segmentPanelBody textarea[data-key="text"]').value`);
+    check('durak işareti eklenir', pauseText.includes('…'), pauseText);
+    await click('#segmentPanelBody [data-quick-menu]');
+    await waitFor("!!document.querySelector('#segmentPanelBody .sd-quick-menu:not([hidden])')", 3000, 'etiket menüsü 3');
+    await click('#segmentPanelBody [data-notation-insert="wordBreak"]');
+    await sleep(250);
+    const breakText = await ev(`document.querySelector('#segmentPanelBody textarea[data-key="text"]').value`);
+    check('yarım kelime tire eklenir', breakText.includes('-'), breakText);
     await openWordMenu();
     await click('#wordMenu [data-word-action="word.note"]');
     await waitFor("document.querySelector('#notebookDrawer')?.classList.contains('open')", 3000, 'not defteri');

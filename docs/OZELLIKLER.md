@@ -1,10 +1,22 @@
-# Özellikler (v2.739 — mevcut durum)
+# Özellikler (v2.740 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre yazım işaretleri (v2.740)
+
+- Yarım kalan kelime `çu-`/`çuuğ-`, durak `…`, tekrar `ben, ben` ve kendini
+  düzeltme `şey, kıyafeti` için tek yazım standardı.
+- Etiket menüsünde **Yazım işaretleri** grubu: **Yarım kelime (-)** ve
+  **Duraksama (…)** imlece doğrudan yazar; otomatik tamamlama/tahmin yok.
+- Rapor **Deşifre gösterim anahtarı** beş tablo: konuşmacı kodları, metin
+  işaretleri, yazım işaretleri, gözlem işaretleri, teknik terimler.
+- Metinde tanımsız `[etiket]` varsa menü uyarır; `[...]`, `[bkz. 3]` gibi
+  alıntı/eksiltme parantezleri değiştirilmez.
+- Eski metinler toplu dönüştürülmez; ses, ölçüm ve onay değişmez.
 
 ## Kelime menüsü: dinlet, A–B, zaman, etiket, not (v2.739)
 

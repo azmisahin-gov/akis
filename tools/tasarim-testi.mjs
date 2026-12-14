@@ -2518,7 +2518,8 @@ console.log('\n[2cu] Hızlı etiket sözlüğü (v2.316)');
   const obsAlso = ['duyulmuyor', 'anlaşılmaz', 'gürültü', 'yankı', 'kesinti', 'telefon', 'müzik/ses'];
   check('gözlem etiketleri Etiket menüsünde de var', obsAlso.every((x) => qdefs.includes('[' + x + ']')));
   // Gruplu + aranabilir menü.
-  check('menü gruplu üretilir (quickMenuHtml)', /function quickMenuHtml\(/.test(appJs) && /\$\{quickMenuHtml\(i\)\}/.test(appJs));
+  check('menü gruplu üretilir (quickMenuHtml)', /function quickMenuHtml\(/.test(appJs) && /\$\{quickMenuHtml\(i(?:, [^)]*)?\)\}/.test(appJs));
+  check('menüde yazım işaretleri grubu', /data-qt-group="notation"/.test(appJs) && /data-notation-insert=/.test(appJs));
   check('menüde arama kutusu', /class="qt-search"/.test(appJs));
   check('arama filtresi var', /function filterQuickMenu\(/.test(appJs));
   check('son kullanılan hatırlanır', /function rememberQuickTag\(/.test(appJs) && /rememberQuickTag\(text\)/.test(appJs));

@@ -1,10 +1,11 @@
-# Kalan İşler — v2.739 sonrası
+# Kalan İşler — v2.740 sonrası
 
-> **Durum:** Sürüm **v2.739** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.740** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.740:** Deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme); etiket menüsünde yazım işaretleri; rapor anahtarı beş tablo; tanımsız etiket uyarısı.
 - **v2.739:** Kelime menüsü: sağ tık/uzun bas (dinlet, A–B, zamanı kopyala, etiket, not) + düzenleme odağı korunur; Shift+F10; `review-layer.css` sürüm zincirine alındı.
 - **v2.704:** Yardım + erişilebilirlik: Inspector/Esc/modlar/katmanlar, aria-keyshortcuts, spek role=img, `docs/ERISILEBILIRLIK.md`.
 - **v2.703:** Mobil mini oynatıcı: süre + ince ilerleme; çubuk sarar; `aria-valuetext`; hareket azaltmada geçiş kapalı.
@@ -43,8 +44,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
 
 1. ~~**S1 — Kelime eylemleri + düzenleme odağı**~~ — **v2.739'da yapıldı.**
-2. **S2 — Deşifre gösterim standardı** — `çu-`, `çuuğ-`, `…`, tekrar, kendini
-   düzeltme; rapor anahtarı üç çıktıda aynı.
+2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'da yapıldı.**
 3. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N,
    30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
 4. **S3 — Yerel yardımcı ayar + bağlantı testi** — Ollama/OpenAI uyumlu;
@@ -67,7 +67,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
-| **P1** | **Deşifre gösterim standardı** | Plan hazır | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı üç çıktıda aynı. **Uygulama sırası: S2.** Ayrıntı: `docs/DESIFRE_GOSTERIM_STANDARDI_PLANI.md`. |
+| **P1** | **Deşifre gösterim standardı** | **v2.740 yapıldı** | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo, üç çıktıda aynı. |
 | **P2** | **LLM yerel yazı yardımcısı** | Plan hazır | Yerel/çevrimdışı, yalnız taslak; ham ses/metin dışarı çıkmaz. **Uygulama sırası: S3 → S4.** Ayrıntı: `docs/YEREL_METIN_YARDIMCISI_PLANI.md`. |
 | **P2** | **Delil Tier 2 (tam DD imajı)** | Öneri | Tier 1 mantıksal kopya var; tam imaj/silinmiş veri yok. Kurgusal USB’de test şartıyla. |
 | **P3** | **Tauri / masaüstü** | Ertelendi | Web UI turu kapandı; masaüstü çalışması şimdilik yapılmayacak. |

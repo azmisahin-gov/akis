@@ -1,6 +1,6 @@
-# Uygulama Sırası Planı — v2.739 sonrası
+# Uygulama Sırası Planı — v2.740 sonrası
 
-> **Durum:** S1 (v2.739) uygulandı ve yayınlandı; sıra S2. Bu belge uygulama davranışını değiştirmez. Sıradaki
+> **Durum:** S1 (v2.739) ve S2 (v2.740) uygulandı ve yayınlandı; sıra V1. Bu belge uygulama davranışını değiştirmez. Sıradaki
 > sürümlerin **sırasını, kapsamını, bağımlılığını ve kabul kapısını** tek yerde
 > tutar. Ürün envanteri [`KALAN_ISLER.md`](KALAN_ISLER.md), uzun vadeli
 > seçenekler [`GELECEK_PLANI.md`](GELECEK_PLANI.md), konu ayrıntıları kendi
@@ -8,7 +8,7 @@
 
 ## 0. Kısa cevap
 
-**Sıra:** S1 kelime eylemleri + düzenleme odağı (**v2.739’da tamamlandı**) → S2 deşifre gösterim standardı
+**Sıra:** S1 kelime eylemleri + düzenleme odağı (**v2.739’da tamamlandı**) → S2 deşifre gösterim standardı (**v2.740’ta tamamlandı**)
 → V1 saha doğrulama penceresi → S3 yerel yardımcı ayar/bağlantı → S4 seçili
 metin önerisi → S5 tarayıcı pilotu **yalnız koşullu**.
 
@@ -54,7 +54,7 @@ yeni model/donanım kanıtı olmadan yeniden açılmaz.
 | # | İş | Tür | Sürüm | Ön koşul | Neden burada |
 |---|---|---|---|---|---|
 | **S1** | Kelime eylemleri + düzenleme odağı | Kod, UI | **v2.739 yapıldı** | — | Rapor/şema değiştirmez; S2 ve S4'ün kelime/menü altyapısını kurar |
-| **S2** | Deşifre gösterim standardı | Kod, rapor | Sıradaki | S1 (hızlı ekleme düğmeleri) | Rapor anahtarını değiştirir; UYAP doğrulamasından ve LLM önerisinden önce oturmalı |
+| **S2** | Deşifre gösterim standardı | Kod, rapor | **v2.740 yapıldı** | S1 (hızlı ekleme düğmeleri) | Rapor anahtarını değiştirdi; UYAP doğrulamasından ve LLM önerisinden önce oturdu |
 | **V1** | Saha doğrulama penceresi | Doğrulama | Sürüm yok | S1 + S2 | Gerçek cihaz/UYAP, yeni menü ve yeni anahtar tablosuyla doğrulanmalı |
 | **S3** | Yerel yardımcı ayar + bağlantı testi | Kod | Sıradaki | V1 raporu veya açık feragat | Metin göndermez; güvenlik/CORS kararları önce |
 | **S4** | Seçili metin önerisi + diff + kabul/ret + günlük | Kod | Sıradaki | S2 + S3 | Standarda uygun öneri; otomatik uygulama yok |
@@ -166,6 +166,9 @@ imleci ve yazılan metni kaybettirmemeli.
   tutulur; sorun çıkarsa menü kapatılır, mevcut tıklama/klavye yolları kalır.
 
 ## 5. S2 — Deşifre gösterim standardı
+
+> **Durum (2026-12-14): v2.740’ta uygulandı ve yayınlandı.** Aşağıdaki kapsam
+> ve kabul ölçütleri kayıt içindir; sıradaki iş V1’dir.
 
 Ayrıntı: [`DESIFRE_GOSTERIM_STANDARDI_PLANI.md`](DESIFRE_GOSTERIM_STANDARDI_PLANI.md).
 
@@ -425,18 +428,15 @@ git log --oneline -3; git status --short
 - Gerçek cihaz/UYAP/ASR doğrulaması yapılmadıysa “doğrulandı” denmez;
   `KALAN_ISLER.md` içinde bekleyen madde olarak kalır.
 
-## 12. S2 oturumunda yapılacaklar
+## 12. V1 saha doğrulama penceresinde yapılacaklar
 
 1. `AGENTS.md`, `docs/DEVIR_NOTU.md`, bu belge ve `docs/KALAN_ISLER.md` okunur.
 2. `bash tools/test.sh` ve akış testi çalıştırılır; sonuç kaydedilir.
-3. S2 için altı karar sorulur (S2-D1…D6); kullanıcı “sen karar ver” derse
-   öneriler uygulanır.
-4. **Önce kıran testler** yazılır: `NOTATION_DEFS`, üç çıktı anahtarı,
-   tanımsız işaret denetimi.
-5. S2 uygulanır; V1/S3 aynı sürüme karıştırılmaz.
-6. Kapılar yeşilse sürüm zinciri güncellenir, commit/push ve canlı doğrulama
-   yapılır.
-7. S2 kapanınca V1 saha doğrulama penceresi planlanır.
+3. V1-1/V1-2/V1-3 için gerçek cihaz ve gerçek UYAP Editör erişimi hazırlanır.
+4. V1-4 (30 dk ASR) ve V1-5 (gerçek delil paketi) paralel başlatılabilir.
+5. Bulgular tarih, cihaz/sürüm ve kanıtla `KALAN_ISLER.md` içine işlenir.
+6. Kod düzeltmesi gereken her bulgu ayrı sürüm olur; V1 sürüm numarası tüketmez.
+7. V1 raporu kapanınca S3 yerel yardımcı ayarına geçilir.
 
 ## 13. Yapılmayacaklar (kısa liste)
 

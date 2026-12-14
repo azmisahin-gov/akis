@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.739.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.740.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.740 — Deşifre yazım işaretleri: yarım kelime, durak, tekrar
+
+### KULLANICI NE GÖRECEK
+- Deşifrede yarım kalan kelime, durak, tekrar ve kendini düzeltme için tek
+  yazım standardı vardır: `çu-`, `çuuğ-`, `…`, `ben, ben`, `şey, kıyafeti`.
+- “Etiket ekle” menüsünde **Yazım işaretleri** grubu: **Yarım kelime (-)** ve
+  **Duraksama (…)** imlece doğrudan yazar. Otomatik tamamlama/tahmin yoktur;
+  `çu-` yazımı kullanıcı tarafından yapılır.
+- Raporun **Deşifre gösterim anahtarı** bölümüne **Yazım işaretleri** tablosu
+  eklendi; örnekler HTML, DOCX ve UDF çıktısında aynıdır.
+- Metinde tanımsız `[etiket]` varsa etiket menüsü uyarır. `[...]`, `[bkz. 3]`
+  gibi alıntı/eksiltme köşeli parantezleri değiştirilmez.
+- Eski metinler toplu dönüştürülmez; standart yeni yazımda geçerlidir.
+- Ses, ölçüm, onay ve diğer rapor metinleri değişmez.
+
+### TEKNİK
+- `NOTATION_DEFS` (5 satır) tek kaynak: `çu-`, `çuuğ-`, `…`, tekrar, kendini
+  düzeltme. `QUICK_TAG_DEFS`'ten ayrıdır; `[etiket]` değildir.
+- `NOTATION_INSERTS` (2 düğme) + `insertNotationAt()` saf ekleme: boşluk
+  eklemez, seçim varsa değiştirir, imleç yoksa sona ekler.
+- `unknownBracketTags()`: yalnız küçük harfli sözcük etiketlerini denetler;
+  `[bkz. 3]` ve `[...]` dokunulmaz. Etiket menüsünde `role="status"` uyarı.
+- `notationKey` artık **beş tablo**: konuşmacı kodları, metin işaretleri,
+  yazım işaretleri, gözlem işaretleri, teknik terimler. Satırlar tek kaynaktan
+  üretilir; üç çıktı aynı tabloyu basar.
+- `notationKeyIntro` yazım işaretlerini ve “otomatik tamamlama yok” kuralını
+  anlatır. Yardım “Hızlı etiketler” bölümü güncellendi.
+- Test: **4612 birim + 612 şema**; akış **310/310**; `akis-denetimi --kati` 0;
+  `ui-denetim --kati` 96 hücre 0; CSS ölü bildirim 0.
 
 ## v2.739 — Kelime menüsü: dinlet, A–B, zaman, etiket, not
 

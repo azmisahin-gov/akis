@@ -3705,10 +3705,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     check(`muhafaza kapalı: başlık yok (${name})`, !out.includes('ZİNCİRLEME MUHAFAZA'), '');
   }
 }
-// Senaryo 105 (v2.459): DEŞİFRE GÖSTERİM ANAHTARI — üç tablo, kapalı hâl,
-// üç çıktı.
+// Senaryo 105 (v2.459 → v2.740): DEŞİFRE GÖSTERİM ANAHTARI — beş tablo,
+// kapalı hâl, üç çıktı.
 {
-  console.log('\n[Senaryo 105] gösterim anahtarı: üç tablo, kapalı (v2.459)');
+  console.log('\n[Senaryo 105] gösterim anahtarı: beş tablo, kapalı (v2.740)');
   const S = __schemaMod;
   const c = S.normalizeCase({ ...baseCase(), materials: [] });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
@@ -3716,10 +3716,15 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('anahtar giriş', REPORT_TEXT.notationKeyIntro, H, U, D);
   checkShared('anahtar konuşmacı tablosu', 'Konuşmacı kodları', H, U, D);
   checkShared('anahtar metin tablosu', 'Metin işaretleri', H, U, D);
+  checkShared('anahtar yazım tablosu', 'Yazım işaretleri', H, U, D);
   checkShared('anahtar gözlem tablosu', 'Gözlem işaretleri', H, U, D);
   checkShared('anahtar S kodu', 'S1, S2…', H, U, D);
   checkShared('anahtar K kodu', 'K1, K2…', H, U, D);
   checkShared('anahtar metin işareti', '[duyulmuyor]', H, U, D);
+  checkShared('anahtar yarım kelime', 'çu-', H, U, D);
+  checkShared('anahtar durak', '…', H, U, D);
+  checkShared('anahtar tekrar', 'ben, ben', H, U, D);
+  checkShared('anahtar kendini düzeltme', 'şey, kıyafeti', H, U, D);
   const obs = (__schemaMod.OBS_DEFS && __schemaMod.OBS_DEFS[0] && __schemaMod.OBS_DEFS[0].label) || '';
   if (obs) checkShared('anahtar gözlem işareti', obs, H, U, D);
 
@@ -3728,6 +3733,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {
     check(`anahtar kapalı: başlık yok (${name})`, !out.includes('DEŞİFRE GÖSTERİM ANAHTARI'), '');
     check(`anahtar kapalı: satır yok (${name})`, !out.includes('[duyulmuyor]'), '');
+    check(`anahtar kapalı: yazım satırı yok (${name})`, !out.includes('Yazım işaretleri'), '');
   }
 }
 // Senaryo 106 (v2.460): HUKUKİ VE YÖNTEMSEL DAYANAKLAR — metin, kapalı hâl,

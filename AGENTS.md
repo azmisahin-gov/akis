@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.739** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4587 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **308/308**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.739` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.739** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.739 yayınlandı:** kelimeye sağ tık/uzun bas menüsü (dinlet, A–B, zaman, etiket, not); düzenleme odağı korunur. **Sıradaki:** S2 deşifre gösterim standardı. |
+| Sürüm | **v2.740** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4612 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **310/310**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.740` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.740** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.740 yayınlandı:** deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme), rapor anahtarı beş tablo. **Sıradaki:** V1 saha doğrulama penceresi. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.739.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.740.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

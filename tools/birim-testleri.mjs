@@ -132,6 +132,7 @@ const EXPOSE = [
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
+  'NOTATION_DEFS', 'NOTATION_INSERTS', 'insertNotationAt', 'unknownBracketTags',
   'reportFormat', 'normalizeReportFormat', 'emptyReportFormat', 'REPORT_FONT_KEYS', 'REPORT_FONT_DOCX', 'REPORT_FONT_CSS', 'REPORT_ORIENTATIONS',
   'caseWorkload', 'formatWorkloadDuration',
   'parseDateOnly', 'dateOnlyStr', 'dateValueToDay', 'addDaysToDate', 'calendarDaysBetween',
@@ -5666,19 +5667,21 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   c2.materials[0].speakers.push({ id: 'z', code: 'S2', name: 'Boş', label: 'Boş' });
   eq('atanmamış kişi süre tablosunda yok', T.speakerDurationRows(c2).length, 1);
 
-  // Gösterim anahtarı: ÜÇ tablo ve gözlem satırları OBS_DEFS'ten (tek kaynak).
+  // Gösterim anahtarı: BEŞ tablo ve satırlar tek kaynaktan (v2.740).
   const b = T.recordSectionDefs(c).notationKey;
   eq('EK-5 bulundu', !!b, true);
   eq('tables türü', b.kind, 'tables');
-  eq('dört tablo', b.tables.length, 4);
+  eq('beş tablo', b.tables.length, 5);
   eq('tablo 1 başlığı', b.tables[0].title, 'Konuşmacı kodları');
   eq('tablo 2 başlığı', b.tables[1].title, 'Metin işaretleri');
-  eq('tablo 3 başlığı', b.tables[2].title, 'Gözlem işaretleri');
-  eq('tablo 4 başlığı', b.tables[3].title, 'Teknik terimler (sade açıklama)');
-  eq('teknik terim SHA-256', b.tables[3].rows.some((r) => r[0] === 'SHA-256'), true);
-  eq('gözlem satırı sayısı = OBS_DEFS', b.tables[2].rows.length, __schemaMod.OBS_DEFS.length);
-  eq('gözlem satırı etiketi', b.tables[2].rows[0][0], __schemaMod.OBS_DEFS[0].label);
-  eq('gözlem satırı ipucu', b.tables[2].rows[0][1], __schemaMod.OBS_DEFS[0].hint);
+  eq('tablo 3 başlığı', b.tables[2].title, 'Yazım işaretleri');
+  eq('tablo 4 başlığı', b.tables[3].title, 'Gözlem işaretleri');
+  eq('tablo 5 başlığı', b.tables[4].title, 'Teknik terimler (sade açıklama)');
+  eq('yazım satırı sayısı = NOTATION_DEFS', b.tables[2].rows.length, (T.NOTATION_DEFS || []).length);
+  eq('teknik terim SHA-256', b.tables[4].rows.some((r) => r[0] === 'SHA-256'), true);
+  eq('gözlem satırı sayısı = OBS_DEFS', b.tables[3].rows.length, __schemaMod.OBS_DEFS.length);
+  eq('gözlem satırı etiketi', b.tables[3].rows[0][0], __schemaMod.OBS_DEFS[0].label);
+  eq('gözlem satırı ipucu', b.tables[3].rows[0][1], __schemaMod.OBS_DEFS[0].hint);
   eq('S/K satırları var', b.tables[0].rows.length, 2);
 }
 
@@ -5881,10 +5884,10 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('gözlem metni yankıyı yazar', /yankı/.test(obsText), true);
   eq('gözlem metni kesintiyi yazar', /kesinti/.test(obsText), true);
   const ek5 = T.recordSectionDefs(c).notationKey;
-  const labels = ek5.tables[2].rows.map((r) => r[0]);
+  const labels = ek5.tables[3].rows.map((r) => r[0]);
   eq('EK-5 yankı satırı', labels.includes('yankı / oda akustiği'), true);
   eq('EK-5 kesinti satırı', labels.includes('kesinti / kopukluk'), true);
-  eq('EK-5 satır sayısı = OBS_DEFS', ek5.tables[2].rows.length, __schemaMod.OBS_DEFS.length);
+  eq('EK-5 satır sayısı = OBS_DEFS', ek5.tables[3].rows.length, __schemaMod.OBS_DEFS.length);
 
   // Arayüzde etiket KOPYASI yok: bayrak metinleri yalnız şemada.
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
@@ -7429,7 +7432,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // Kaynak kancaları: segDetail menüsü, tıklama, arama, CSS kaydırma.
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const css = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
-  eq('segDetail menüsü quickMenuHtml kullanır', /\$\{quickMenuHtml\(i\)\}/.test(js), true);
+  eq('segDetail menüsü quickMenuHtml kullanır', /\$\{quickMenuHtml\(i(?:, [^)]*)?\)\}/.test(js), true);
   eq('etiket tıklaması son kullanılana yazar', /rememberQuickTag\(text\)/.test(js), true);
   eq('arama filtresi bağlı', /filterQuickMenu\(search\.closest/.test(js), true);
   eq('menü kaydırılır (kırpma yok)', /#view-audio \.sd-quick-menu \{[^}]*overflow-y:\s*auto/.test(css), true);
@@ -7603,7 +7606,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   eq('EK-5 metin işaretleri = QUICK_TAGS', b.tables[1].rows.length, quick.length);
   eq('EK-5 metin etiketleri aynı', b.tables[1].rows.map((r) => r[0]).join('|'), quick.map((t) => t.text).join('|'));
   eq('EK-5 eski etiket yok', b.tables[1].rows.some((r) => /anlaşılmıyor|eşzamanlı/.test(r[0])), false);
-  eq('EK-5 gözlem = OBS_DEFS', b.tables[2].rows.length, obs.length);
+  eq('EK-5 gözlem = OBS_DEFS', b.tables[3].rows.length, obs.length);
   const appJs = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('yardım listesi OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => `<b>/.test(appJs), true);
   const rlCss = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
@@ -11607,9 +11610,9 @@ console.log('\n[259] Sade dil: terimler ve usul notu (v2.654)');
   const c = T.emptyCaseForTest({ id: 'plain654' });
   eq('usul notu parçası açık', T.reportPartOn(c, 'limits', 'procedureNote'), true);
   const b = T.recordSectionDefs(c).notationKey;
-  eq('dört tablo (terimler dahil)', b.tables.length, 4);
-  eq('dBFS sade açıklaması', b.tables[3].rows.some((r) => r[0] === 'dBFS'), true);
-  eq('mükerrer sade açıklaması', b.tables[3].rows.some((r) => r[0] === 'Mükerrer kayıt'), true);
+  eq('beş tablo (terimler dahil)', b.tables.length, 5);
+  eq('dBFS sade açıklaması', b.tables[4].rows.some((r) => r[0] === 'dBFS'), true);
+  eq('mükerrer sade açıklaması', b.tables[4].rows.some((r) => r[0] === 'Mükerrer kayıt'), true);
   eq('usul notu metni var', /ek rapor talep edebilir/.test(T.REPORT_TEXT.procedureNote), true);
 }
 console.log('\n[260] Raporda uygulama dili yok (v2.655)');
@@ -12501,5 +12504,43 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('özel eşik', T.wordLongPressReached(300, 0, { holdMs: 300, movePx: 4 }), true);
   eq('özel eşik hareketi', T.wordLongPressReached(300, 5, { holdMs: 300, movePx: 4 }), false);
 }
+
+// [288] v2.740 — DEŞİFRE YAZIM İŞARETLERİ (S2).
+{
+  console.log('\n[288] Deşifre yazım işaretleri (v2.740)');
+  const defs = T.NOTATION_DEFS || [];
+  eq('NOTATION_DEFS tanımlı', Array.isArray(defs), true);
+  eq('beş yazım işareti', defs.length, 5);
+  for (const code of ['çu-', 'çuuğ-', '…', 'ben, ben', 'şey, kıyafeti']) {
+    eq('işaret kayıtlı: ' + code, defs.some((d) => d.code === code), true);
+  }
+  eq('her satırda etiket/ipucu/rapor ipucu', defs.every((d) => d.label && d.hint && d.reportHint), true);
+  const ins = T.NOTATION_INSERTS || [];
+  eq('iki hızlı ekleme', ins.length, 2);
+  eq('tire ekleme', ins.some((x) => x.token === '-'), true);
+  eq('üç nokta ekleme', ins.some((x) => x.token === '…'), true);
+  const menu = T.quickMenuHtml(0, 'çu');
+  eq('menüde yazım işaretleri', /data-notation-insert="wordBreak"/.test(menu) && /data-notation-insert="pause"/.test(menu), true);
+  const a = T.insertNotationAt('çu', '-', 2, 2);
+  eq('yarım kelime tireyi ekler', a.text, 'çu-');
+  eq('imleç tire sonunda', a.caret, 3);
+  eq('otomatik tamamlama yok', a.text.includes('çıkardım'), false);
+  const b = T.insertNotationAt('geldi', '…', 5, 5);
+  eq('durak üç noktası', b.text, 'geldi…');
+  const c = T.insertNotationAt('abc', '…', 1, 2);
+  eq('seçim değiştirilir', c.text, 'a…c');
+  const d = T.insertNotationAt('abc', '…', null, null);
+  eq('imleç yoksa sona', d.text, 'abc…');
+  eq('bilinmeyen etiket', T.unknownBracketTags('[bilinmeyen] [anlaşılmaz] [bkz. 3] [...]'), ['[bilinmeyen]']);
+  const warnMenu = T.quickMenuHtml(0, 'metin [bilinmeyen]');
+  eq('menü tanımsız işareti uyarır', /Tanımsız işaret/.test(warnMenu) && /\[bilinmeyen\]/.test(warnMenu), true);
+  const c2 = T.emptyCaseForTest({ id: 'cNot' });
+  const b2 = T.recordSectionDefs(c2).notationKey;
+  const nt = b2.tables.find((t) => t.title === 'Yazım işaretleri');
+  eq('raporda yazım tablosu', !!nt, true);
+  eq('yazım satırları = NOTATION_DEFS', nt ? nt.rows.length : -1, defs.length);
+  eq('çu- satırı', nt ? nt.rows.some((r) => r[0] === 'çu-') : false, true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

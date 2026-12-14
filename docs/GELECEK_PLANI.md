@@ -23,7 +23,7 @@
 > Ayrıntılı sıra, kapsam, bağımlılık ve kabul kapıları:
 > [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md).
 > 1. ~~**S1 — Kelime eylemleri + düzenleme odağı**~~ — **v2.739'da yapıldı** (sağ tık/uzun bas: dinlet, A–B, zamanı kopyala, not/etiket; düzenleme odağı).
-> 2. **S2 — Deşifre gösterim standardı** — `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı üç çıktıda aynı.
+> 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'ta yapıldı** (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo).
 > 3. **V1 — Saha doğrulama penceresi** — gerçek cihaz, gerçek UYAP/EK-N, 30 dk ASR, gerçek delil paketi; sürüm numarası tüketmez.
 > 4. **S3 — Yerel metin yardımcısı ayar + bağlantı testi** — Ollama/llama.cpp/LM Studio/vLLM/OpenAI uyumlu; henüz metin göndermez.
 > 5. **S4 — Seçili metin önerisi + diff + kabul/ret + günlük**; 6. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım kanıtıyla.

@@ -4,6 +4,10 @@
 > ve **kendini düzeltme** gibi konuşma olaylarının nasıl yazılacağını tek
 > standarda bağlar. Uygulama ve rapor metni değişikliği kullanıcı onayı ister.
 > Uygulama sırası: [`UYGULAMA_SIRASI_PLANI.md`](UYGULAMA_SIRASI_PLANI.md) → **S2**.
+> **Durum (2026-12-14): v2.740’ta uygulandı ve yayınlandı.** Öneriler kabul edildi:
+> `…` tek karakter, `çu-` tiresi bitişik, `[kesik]` cümle/ifade için, köşeli
+> parantez sistemi korunur, rapor anahtarı tam sözlük, eski metinler toplu
+> değiştirilmez.
 
 ## 1. Bugünkü durum
 
@@ -84,7 +88,12 @@ Kurallar:
 - Otomatik tamamlama yok; `çu-` metni olduğu gibi korunur.
 - Rapor metni dışında (HTML/DOCX/UDF) fark yok.
 
-## 7. Karar bekleyenler
+## 7. Kararlar (2026-12-14, uygulandı)
+
+> **Karar:** 1) `…` tek karakter. 2) `çu-` tiresi bitişik. 3) `[kesik]` cümle/
+> ifade için kalır; kelime için `çu-`. 4) Konuşma dışı davranış mevcut `[ ]`
+> sistemiyle. 5) Rapor anahtarı varsayılan tam sözlük. 6) Standart yeni yazıma
+> uygulanır; eski metin toplu değiştirilmez.
 
 1. `…` mi, `...` mi? (öneri: tek karakter `…`)
 2. `çu-` yazımında tire öncesi boşluk var mı? (öneri: yok: `çu-`)

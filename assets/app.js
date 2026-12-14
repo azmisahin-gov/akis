@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.739';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.739';
-import { openInUdfEditor } from './udf-editor.js?v=2.739';
-import { HELP_HTML } from './help-content.js?v=2.739';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.739';
-import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.739';
-import { createStorage } from './storage/index.js?v=2.739';
-import { createPlatform } from './platform/index.js?v=2.739';
-import { iconSvg } from './icons.js?v=2.739';
+} from './schema.js?v=2.740';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.740';
+import { openInUdfEditor } from './udf-editor.js?v=2.740';
+import { HELP_HTML } from './help-content.js?v=2.740';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.740';
+import { COMMANDS, commandById, WORD_ACTIONS, wordActionById } from './commands.js?v=2.740';
+import { createStorage } from './storage/index.js?v=2.740';
+import { createPlatform } from './platform/index.js?v=2.740';
+import { iconSvg } from './icons.js?v=2.740';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.739';
+const APP_VERSION = '2.740';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -406,7 +406,7 @@ const REPORT_TEXT = {
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
-    'Raporda kullanılan konuşmacı kodları, metin işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri ve yazım işaretleri deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Yazım işaretleri yarım kalan kelimeyi ve duraksamayı gösterir; otomatik tamamlama yapılmaz. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için henüz deşifre metni oluşturulmamıştır.',
@@ -772,6 +772,87 @@ const QUICK_TAG_DEFS = [
 ];
 // `label` = `text` (tek biçim).
 const QUICK_TAGS = QUICK_TAG_DEFS.map((t) => ({ ...t, label: t.text, hint: t.hint || '' }));
+// DEŞİFRE YAZIM İŞARETLERİ (v2.740). Bunlar `[etiket]` DEĞİLDİR; metnin
+// içinde görünen yazım kurallarıdır. `QUICK_TAG_DEFS`'ten ayrı tutulur;
+// otomatik tamamlama/tahmin yoktur. Rapor anahtarı bu tek kaynaktan üretilir.
+const NOTATION_DEFS = [
+  {
+    code: 'çu-',
+    label: 'Yarım kalan kelime',
+    hint: 'Duyulan ses dizisi yazılır; kelime tamamlanmaz. Tahmin yok.',
+    reportHint: 'Duyulan ses dizisi yazılır; kelime tamamlanmaz. Örnek: “çu-”. Tahmin yapılmaz.'
+  },
+  {
+    code: 'çuuğ-',
+    label: 'Hece/ek yarıda kesilme',
+    hint: 'Gerçekten duyulan sesler korunur; uydurma tamamlama yok.',
+    reportHint: 'Gerçekten duyulan sesler korunur; uydurma tamamlama yapılmaz. Örnek: “çuuğ-”.'
+  },
+  {
+    code: '…',
+    label: 'Duraksama / tamamlanmamış düşünce',
+    hint: 'Üç nokta; durak. İçerik atlaması değildir.',
+    reportHint: 'Duraksama veya tamamlanmamış düşünce. İçerik atlaması değildir; atlama ayrıca belirtilir.'
+  },
+  {
+    code: 'ben, ben',
+    label: 'Tekrar',
+    hint: 'Duyulduğu gibi yazılır; silinmez, düzeltilmez.',
+    reportHint: 'Konuşmacının yinelediği sözler duyulduğu gibi yazılır; silinmez veya “düzeltilmez”.'
+  },
+  {
+    code: 'şey, kıyafeti',
+    label: 'Kendini düzeltme',
+    hint: 'İlk ifade de kalır; ikinci ifade de yazılır.',
+    reportHint: 'Kendini düzeltmede ilk ifade de ikinci ifade de korunur; aradaki ses/durak olduğu gibi yazılır.'
+  }
+];
+// Hızlı ekleme düğmeleri: metne `[etiket]` değil, yazım işareti ekler.
+// `-` yarım kelimenin sonuna; `…` duraksamaya. Otomatik tamamlama YOKTUR.
+const NOTATION_INSERTS = [
+  {
+    id: 'wordBreak',
+    label: 'Yarım kelime (-)',
+    token: '-',
+    hint: 'İmlece tire ekler; kelime tamamlanmaz. Örnek: çu-'
+  },
+  {
+    id: 'pause',
+    label: 'Duraksama (…)',
+    token: '…',
+    hint: 'İmlece üç nokta ekler; içerik atlaması değildir.'
+  }
+];
+// Yazım işaretini İMLECİN olduğu yere ekler (seçim varsa yerine). Boşluk
+// eklemez: `çu-` ve `geldi…` yazımı korunur. SAF fonksiyon.
+function insertNotationAt(full, token, start, end) {
+  const src = String(full == null ? '' : full);
+  const tok = String(token == null ? '' : token);
+  const s = Number.isInteger(start) ? start : null;
+  let e = Number.isInteger(end) ? end : null;
+  if (s == null || s < 0 || s > src.length) {
+    const out = src + tok;
+    return { text: out, caret: out.length, mode: 'end' };
+  }
+  e = e == null || e < s ? s : Math.min(e, src.length);
+  const out = src.slice(0, s) + tok + src.slice(e);
+  return { text: out, caret: s + tok.length, mode: 'cursor' };
+}
+// Metinde tanımsız `[etiket]` var mı? Yalnız küçük harfli sözcük etiketleri
+// denetlenir; `[bkz. 3]`, `[...]` gibi alıntı/eksiltme işaretleri DOKUNULMAZ.
+function unknownBracketTags(text) {
+  const known = new Set(QUICK_TAGS.map((t) => t.text));
+  const out = [];
+  const re = /\[([^\]]{1,40})\]/g;
+  let m;
+  while ((m = re.exec(String(text == null ? '' : text)))) {
+    const token = m[1].trim();
+    if (!/^[a-zçğıöşü]+(?: [a-zçğıöşü]+)*$/.test(token)) continue;
+    const full = `[${token}]`;
+    if (!known.has(full) && !out.includes(full)) out.push(full);
+  }
+  return out;
+}
 function quickTagButton(i, t) {
   const txt = String(t.text || '');
   return `<button class="quick-tag" data-quick-tag="${i}|${esc(txt)}" data-qt-text="${esc(trLowerCase(txt))}" title="${esc(t.hint || '')}">${esc(t.label || txt)}</button>`;
@@ -795,7 +876,15 @@ function rememberQuickTag(text) {
     localStorage.setItem('akis.quickTagRecent', JSON.stringify(list.slice(0, 5)));
   } catch (e) {}
 }
-function quickMenuHtml(i) {
+function quickMenuHtml(i, text = '') {
+  const unknown = unknownBracketTags(text);
+  const warnHtml = unknown.length
+    ? `<div class="qt-warn" role="status">Tanımsız işaret: ${unknown.map(esc).join(', ')} — raporda tanımı yok. Bilinen etiketlerden seçin veya metinden çıkarın.</div>`
+    : '';
+  const notationHtml = `<div class="qt-group" data-qt-group="notation"><div class="qt-group-head">Yazım işaretleri</div><div class="qt-buttons">${NOTATION_INSERTS.map(
+    (n) =>
+      `<button type="button" class="quick-tag notation-tag" data-notation-insert="${esc(n.id)}" data-notation-seg="${i}" data-qt-text="${esc(trLowerCase(n.label))}" title="${esc(n.hint)}">${esc(n.label)}</button>`
+  ).join('')}</div></div>`;
   const recent = quickTagRecent();
   const recentHtml = recent.length
     ? `<div class="qt-recent" data-qt-recent><div class="qt-recent-head">Son kullanılan</div><div class="qt-buttons">${recent
@@ -814,7 +903,9 @@ function quickMenuHtml(i) {
   }).join('');
   return (
     `<div class="sd-quick-menu" role="group" aria-label="Etiket ekle" hidden>` +
-    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Metin işareti deşifre metnine yazılır; rapora metin olarak geçer. Yalnız GÖZLEM sütununda görünmesi yeterliyse sağdaki “Gözlem işaretle”yi kullanın.</div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
+    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Metin işareti deşifre metnine yazılır; rapora metin olarak geçer. “Yazım işaretleri” yarım kelimeyi ve duraksamayı gösterir; otomatik tamamlama yapmaz. Yalnız GÖZLEM sütununda görünmesi yeterliyse sağdaki “Gözlem işaretle”yi kullanın.</div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
+    warnHtml +
+    notationHtml +
     recentHtml +
     `<div class="qt-groups">${groups}</div>` +
     `<div class="qt-empty" hidden>Eşleşen etiket yok.</div>` +
@@ -832,7 +923,7 @@ function filterQuickMenu(menu, query) {
   let any = false;
   menu.querySelectorAll('[data-qt-group]').forEach((g) => {
     let gAny = false;
-    g.querySelectorAll('[data-quick-tag]').forEach((b) => {
+    g.querySelectorAll('[data-quick-tag], [data-notation-insert]').forEach((b) => {
       const hay = String(b.dataset.qtText || '') + ' ' + trLowerCase(b.textContent || '');
       const hit = !q || hay.includes(q);
       b.hidden = !hit;
@@ -13694,7 +13785,7 @@ function segDetailHtml(m) {
                  Menüler position:fixed ile görünür alana oturtulur (kırpılmaz). -->
             <div class="sd-quick">
               <button type="button" class="sd-mini" data-quick-menu="${i}" aria-expanded="false" title="Etiket ekle — metne [etiket] ekler; rapora metin olarak girer. Gözlem işareti değildir.">Etiket ekle</button>
-              ${quickMenuHtml(i)}
+              ${quickMenuHtml(i, s.text || '')}
             </div>
             <span class="sd-obs-active" role="group" aria-label="Etkin gözlem işaretleri">${activeObsChips}</span>
             <details class="sd-obs-menu">
@@ -17567,6 +17658,7 @@ function syncSegDetailInPlace(m, idx) {
     el.dataset.quickTag = `${idx}|${p[1]}`;
   });
   detail.querySelectorAll('[data-quick-clear]').forEach((el) => { el.dataset.quickClear = String(idx); });
+  detail.querySelectorAll('[data-notation-insert]').forEach((el) => { el.dataset.notationSeg = String(idx); });
   detail.querySelectorAll('[data-obs]').forEach((el) => {
     const p = el.dataset.obs.split('|');
     el.dataset.obs = `${idx}|${p[1]}`;
@@ -27505,8 +27597,9 @@ function recordSectionDefs(c) {
     custodyLog: logRows.length
       ? { kind: 'table', header: true, columns: 'custodyLog', headers: ['KAYIT', 'ZAMAN', 'OLAY', 'AYRINTI'], rows: logRows }
       : { kind: 'para', text: REPORT_TEXT.annexNoLog },
-    // v2.268 — GÖSTERİM ANAHTARI ÜÇ TABLO: konuşmacı kodları · metin işaretleri ·
-    // gözlem işaretleri. Gözlem satırları OBS_DEFS'ten ÜRETİLİR (tek kaynak);
+    // v2.268 → v2.740 — GÖSTERİM ANAHTARI BEŞ TABLO: konuşmacı kodları ·
+    // metin işaretleri · yazım işaretleri · gözlem işaretleri · teknik terimler.
+    // Satırlar tek kaynaktan ÜRETİLİR (QUICK_TAG_DEFS / NOTATION_DEFS / OBS_DEFS);
     // yeni bir bayrak eklendiğinde anahtar kendiliğinden güncellenir.
     notationKey: {
       kind: 'tables',
@@ -27528,6 +27621,14 @@ function recordSectionDefs(c) {
           columns: 'notationKey',
           headers: ['İŞARET', 'ANLAMI'],
           rows: QUICK_TAG_DEFS.map((d) => [d.text, d.reportHint || d.hint])
+        },
+        {
+          // v2.740 — Deşifre yazım işaretleri: `çu-`, `…`, tekrar, kendini
+          // düzeltme. `[etiket]` değildir; NOTATION_DEFS tek kaynaktır.
+          title: 'Yazım işaretleri',
+          columns: 'notationKey',
+          headers: ['İŞARET', 'ANLAMI'],
+          rows: NOTATION_DEFS.map((d) => [d.code, d.reportHint || d.hint])
         },
         {
           title: 'Gözlem işaretleri',
@@ -36867,7 +36968,8 @@ document.addEventListener('click', (e) => {
     const tag = e.target.closest('[data-quick-tag]');
     const clear = e.target.closest('[data-quick-clear]');
     const close = e.target.closest('[data-quick-close]');
-    if (!tag && !clear && !close) return;
+    const notation = e.target.closest('[data-notation-insert]');
+    if (!tag && !clear && !close && !notation) return;
     const card = e.target.closest('.audio-card') || audioCardEl();
     if (!card) return;
     const id = materialIdFromEl(e.target);
@@ -36875,6 +36977,38 @@ document.addEventListener('click', (e) => {
     if (!m) return;
     if (close) {
       closeQuickMenu(close.closest('.sd-quick-menu'), true);
+      return;
+    }
+    if (notation) {
+      const def = NOTATION_INSERTS.find((x) => x.id === notation.dataset.notationInsert);
+      const ix = Number(notation.dataset.notationSeg);
+      const s = m.segments[ix];
+      if (!def || !s) return;
+      const scope = notation.closest('.seg-detail') || card;
+      const ta = scope.querySelector('.sd-text textarea');
+      const at = ta && typeof ta.selectionStart === 'number' ? ta.selectionStart : null;
+      const en = ta && typeof ta.selectionEnd === 'number' ? ta.selectionEnd : null;
+      const prev = s.text;
+      const ins = insertNotationAt(s.text || '', def.token, at, en);
+      applyTextEdit(s, ins.text);
+      pushSegmentHistory(s, prev);
+      persist();
+      renderSegDetail(m);
+      if (ins.mode === 'cursor') {
+        const ta2 = scope.querySelector('.sd-text textarea');
+        if (ta2) {
+          requestAnimationFrame(() => {
+            try {
+              ta2.focus();
+              ta2.setSelectionRange(ins.caret, ins.caret);
+            } catch (e) {}
+          });
+        }
+      }
+      updateSegListItem(m, ix);
+      refreshSegChips(m);
+      renderOverview();
+      showToast(def.id === 'pause' ? 'Duraksama işareti eklendi.' : 'Yarım kelime tire eklendi.');
       return;
     }
     if (tag) {
@@ -40105,6 +40239,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.740': {
+    title: 'Deşifre yazım işaretleri: yarım kelime, durak, tekrar',
+    body:
+      'Deşifrede yarım kalan kelime, durak, tekrar ve kendini düzeltme için tek yazım standardı eklendi. “Etiket ekle” menüsünde “Yarım kelime (-)” ve “Duraksama (…)” düğmeleri imlece doğrudan yazar; otomatik tamamlama/tahmin yapılmaz. Raporun “Deşifre gösterim anahtarı” bölümüne “Yazım işaretleri” tablosu eklendi: çu-, çuuğ-, …, tekrar ve kendini düzeltme örnekleri HTML/DOCX/UDF çıktısında aynıdır. Metinde tanımsız [etiket] varsa etiket menüsü uyarır; bilinmeyen köşeli alıntılar ([...], [bkz. 3]) değiştirilmez. Eski metinler toplu dönüştürülmez; rapor metni dışında veri/ölçüm/onay değişmez.'
+  },
   '2.739': {
     title: 'Kelime menüsü: dinlet, A–B, zaman, etiket, not',
     body:
