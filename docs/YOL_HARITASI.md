@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.753.**
+yazılır. **Güncel sürüm: v2.754.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.754 Bulgular: kayıt kayıt parça ayarı** (2026-12-14):
+> Bulgular → Tablolar · Bölüm ayarları → “Kayıt kayıt”: seçili kaydın kayıt bilgisi/konuşmacı tablosu/zaman grafiği/uyarılar/deşifre tablosu ayrı açılır-kapanır. Diğer kayıtlar genel varsayılanı kullanır; “varsayılana dön” var. Üç çıktı aynı; veri silinmez. Başlık/sıra genel. Birim 4746, şema 612, akış 378/378, UI 0, CSS 0.
 
 > **v2.753 Rapor özeti: okuma kılavuzu** (2026-12-14):
 > Raporun başına numarasız “RAPOR ÖZETİ” eklendi. Yeni dosyada açık, eskide kapalı; numara kaydırmaz. Yalnız sayı/durum/bölüm işareti; yöntem/sınırlılık/sonuç metnini okumaz, tekrar etmez, model kullanmaz. Üç çıktı aynı. Birim 4738, şema 612, akış 373/373, UI 0, CSS 0.

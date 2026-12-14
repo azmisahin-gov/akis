@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.753).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.754).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir

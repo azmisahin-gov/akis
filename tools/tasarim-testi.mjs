@@ -592,6 +592,8 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   const sumEnd = js.indexOf('function reportBlockRenders', sumStart);
   const sumFn = js.slice(sumStart, sumEnd > 0 ? sumEnd : sumStart + 4000);
   check('özet yöntem/sınırlılık/sonuç metnini okumaz', !/methodText|limitationsText|conclusionText/.test(sumFn));
+  check('kayıt kayıt bulgu ayarı', /recordPartsEditorHtml/.test(js) && /data-record-part-src/.test(js) && /normalizeRecordParts/.test(js));
+  check('kayıt kayıt üç çıktıda', (js.match(/P\(cd\.key, m\.id\)/g) || []).length >= 3);
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

@@ -2316,6 +2316,26 @@ export function normalizeReportParts(src) {
   }
   return base;
 }
+// v2.754 — KAYIT KAYIT BULGU PARÇALARI. Yalnız `findings` kayıt bloğunun alt
+// parçaları için, materyal kimliği → parça → açık/kapalı. Genel parça ayarı
+// varsayılandır; buradaki değer yalnız o kaydı ezer. Profillere/profil dışa
+// aktarımına GİRMEZ (materyal kimliği taşınmaz).
+export const REPORT_RECORD_PART_KEYS = Object.freeze(
+  (REPORT_SECTION_PARTS.findings || []).filter((d) => d.group === 'record').map((d) => d.key)
+);
+export function normalizeRecordParts(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  const valid = new Set(REPORT_RECORD_PART_KEYS);
+  for (const [mid0, obj] of Object.entries(src)) {
+    const mid = String(mid0 || '').trim();
+    if (!mid || !obj || typeof obj !== 'object') continue;
+    const o = {};
+    for (const k of valid) if (typeof obj[k] === 'boolean') o[k] = obj[k];
+    if (Object.keys(o).length) out[mid.slice(0, 80)] = o;
+  }
+  return out;
+}
 export function emptyReportPartMode() {
   const out = {};
   for (const parent of Object.keys(REPORT_SECTION_PARTS)) out[parent] = 'combined';
@@ -2709,6 +2729,7 @@ export function emptyCase(over = {}) {
       // RAPOR ÖZETİ GİRİŞİ (v2.359): dosyaya özel; boşsa etkin varsayılan
       // (Ayarlar → Kendi varsayılan metinlerim) kullanılır.
       summaryIntroText: '',
+      recordParts: {},
       // Bölüm görünürlüğü (v2.219): anahtar → açık mı. Varsayılan tümü açık.
       sections: emptyReportSections(),
       // BÖLÜM ARŞİVİ (v2.389): anahtar → true. Arşivdeki bölüm ÇALIŞMA
@@ -4335,6 +4356,7 @@ export function normalizeCase(src = {}) {
       partMode: normalizeReportPartMode(report.partMode),
       partTitles: normalizeReportPartTitles(report.partTitles),
       partOrder: normalizeReportPartOrder(report.partOrder),
+      recordParts: normalizeRecordParts(report.recordParts),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

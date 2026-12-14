@@ -418,7 +418,7 @@ Bunlar S1–S4'ü bloke etmez; karar verilince **ayrı sürüm** olur.
 
 | İş | Durum | Öneri / not |
 |---|---|---|
-| Bulgular ayarları (kayıt kayıt özelleştirme) | Kullanıcı isteğiyle bekletiliyor | Yeniden açılmadan başlanmaz |
+| Bulgular ayarları (kayıt kayıt özelleştirme) | **v2.754'te görünürlük yapıldı** | Parça başlığı/sırası kaldı |
 | Hazır düzen sadeleştirmesi | Karar bekliyor | 3+1 mi, yalnız Dengeli+Tam mı? |
 | Ses seviyesi bölümü varsayılanı | Karar bekliyor | Varsayılan kapalı |
 | Kamuya açık anonim özet | Hukuki teyit bekliyor | Ayrı çıktı; güçlü redaksiyon; düzen ≠ anonimleştirme |

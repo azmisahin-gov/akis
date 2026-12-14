@@ -321,6 +321,25 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('değerlendirme notu etiketi', REPORT_TEXT.evidenceWarningPrefix, H, U, D);
 }
 
+// Senaryo 1c: kayıt kayıt bulgu parçası (v2.754)
+{
+  const c = withMaterial();
+  c.materials[0].segments[0].text = 'BİRİNCİ KAYIT METNİ';
+  const m2 = JSON.parse(JSON.stringify(c.materials[0]));
+  m2.id = 'm2';
+  m2.name = 'b.wav';
+  m2.segments = [{ ...c.materials[0].segments[0], id: 'sg2', text: 'İKİNCİ KAYIT METNİ' }];
+  c.materials.push(m2);
+  c.report.sections = { ...(c.report.sections || {}), readingText: false };
+  c.report.recordParts = { m2: { transcript: false } };
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1c] kayıt kayıt bulgu parçası');
+  checkShared('kayıt 1 deşifresi görünür', 'BİRİNCİ KAYIT METNİ', H, U, D);
+  check('kayıt 2 deşifresi gizli (H)', !H.includes('İKİNCİ KAYIT METNİ'), true);
+  check('kayıt 2 deşifresi gizli (U)', !U.includes('İKİNCİ KAYIT METNİ'), true);
+  check('kayıt 2 deşifresi gizli (D)', !D.includes('İKİNCİ KAYIT METNİ'), true);
+}
+
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
 {
   const c = withMaterial();

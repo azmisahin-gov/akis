@@ -1,10 +1,19 @@
-# Özellikler (v2.753 — mevcut durum)
+# Özellikler (v2.754 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kayıt kayıt bulgu ayarı (v2.754)
+
+- Bulgular → Tablolar · Bölüm ayarları → **Kayıt kayıt**: seçili kaydın kayıt
+  bilgisi, konuşmacı tablosu, zaman grafiği, uyarılar ve deşifre tablosu ayrı
+  açılıp kapatılır.
+- Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
+  özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
+- Parça başlığı/sırası şimdilik genel ayardan gelir.
 
 ## Rapor özeti (v2.753)
 

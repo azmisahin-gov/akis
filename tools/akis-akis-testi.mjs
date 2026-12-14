@@ -1391,6 +1391,24 @@ async function run() {
     check('rapor özeti sayı ve yönlendirme taşır', /ses\/video kaydı/.test(await txt('#reportPreview')) && /bölüm onaylı/.test(await txt('#reportPreview')));
     await click('#reportOutlineBtn');
     await sleep(200);
+    // v2.754 — Bulgular: kayıt kayıt parça ayarı.
+    await click('#reportSections [data-report-edit="findings"]');
+    await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bulgular düzenleyici');
+    await waitFor("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]')", 3000, 'kayıt kayıt ayarı');
+    check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt kayıt/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
+    const prevText = await ev("document.querySelector('#reportPreview').textContent");
+    const dIdx = prevText.indexOf('Deşifre');
+    check('kayıt deşifresi başlangıçta görünür', /Deşifre \(zaman damgalı\)/.test(prevText), dIdx >= 0 ? prevText.slice(dIdx, dIdx + 80) : 'Deşifre yok');
+    await click('#reportSectionEditorFields [data-record-part-on$="|transcript"]');
+    await sleep(400);
+    check('kayıt deşifresi kapatılır', await ev("!/Deşifre \(zaman damgalı\)/.test(document.querySelector('#reportPreview').textContent)"));
+    await click('#reportSectionEditorFields [data-record-parts-reset]');
+    await sleep(600);
+    check('reset sonrası kutu açık', await ev("document.querySelector('#reportSectionEditorFields [data-record-part-on$=\"|transcript\"]')?.checked === true"));
+    const resetText = await ev("document.querySelector('#reportPreview').textContent");
+    check('kayıt ayarı varsayılana döner', /Deşifre \(zaman damgalı\)/.test(resetText), resetText.includes('Deşifre') ? 'var' : 'yok');
+    await click('#reportSectionEditorFields [data-rse-close]');
+    await sleep(200);
     await click('#reportSections [data-report-edit="method"]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'yöntem düzenleyici');
     const methodSel = '#reportSectionEditorFields [data-rse-field="methodText"]';

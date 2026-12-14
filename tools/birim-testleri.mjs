@@ -12742,5 +12742,27 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('veri yoksa özet yok', T.reportSummaryLines(T.freshCase()).length, 0);
 }
 
+// [292] v2.754 — KAYIT KAYIT BULGU PARÇALARI.
+{
+  console.log('\n[292] Kayıt kayıt bulgu parçaları (v2.754)');
+  const c = T.freshCase();
+  c.materials = [
+    { id: 'm1', name: 'KAYIT-01', segments: [] },
+    { id: 'm2', name: 'KAYIT-02', segments: [] }
+  ];
+  c.report.recordParts = { m2: { transcript: false } };
+  eq('kayıt 1 genel varsayılan', T.reportPartOn(c, 'findings', 'transcript', 'm1'), true);
+  eq('kayıt 2 özel kapalı', T.reportPartOn(c, 'findings', 'transcript', 'm2'), false);
+  c.report.parts = { findings: { transcript: false } };
+  eq('genel kapalı kayıt 1', T.reportPartOn(c, 'findings', 'transcript', 'm1'), false);
+  c.report.recordParts = { m1: { transcript: true } };
+  eq('kayıt 1 özel açık', T.reportPartOn(c, 'findings', 'transcript', 'm1'), true);
+  eq('kayıt 2 genel kapalı', T.reportPartOn(c, 'findings', 'transcript', 'm2'), false);
+  const norm = __schemaMod.normalizeRecordParts({ m1: { transcript: false, bogus: true }, '': { transcript: true }, m2: {} });
+  eq('bilinmeyen parça atılır', norm.m1 && norm.m1.bogus, undefined);
+  eq('boş kayıt kimliği atılır', Object.prototype.hasOwnProperty.call(norm, ''), false);
+  eq('boş kayıt ayarı atılır', norm.m2, undefined);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

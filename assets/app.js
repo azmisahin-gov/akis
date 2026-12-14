@@ -123,6 +123,7 @@ import {
   REPORT_PART_MODES,
   REPORT_PART_MODE_LABEL,
   normalizeReportParts,
+  normalizeRecordParts,
   normalizeReportPartMode,
   normalizeReportPartTitles,
   normalizeReportPartOrder,
@@ -228,15 +229,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.753';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.753';
-import { openInUdfEditor } from './udf-editor.js?v=2.753';
-import { HELP_HTML } from './help-content.js?v=2.753';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.753';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.753';
-import { createStorage } from './storage/index.js?v=2.753';
-import { createPlatform } from './platform/index.js?v=2.753';
-import { iconSvg } from './icons.js?v=2.753';
+} from './schema.js?v=2.754';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.754';
+import { openInUdfEditor } from './udf-editor.js?v=2.754';
+import { HELP_HTML } from './help-content.js?v=2.754';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.754';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.754';
+import { createStorage } from './storage/index.js?v=2.754';
+import { createPlatform } from './platform/index.js?v=2.754';
+import { iconSvg } from './icons.js?v=2.754';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +250,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.753';
+} from './local-assistant.js?v=2.754';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -264,14 +265,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.753';
+} from './assistant-tasks.js?v=2.754';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.753';
+const APP_VERSION = '2.754';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2270,6 +2271,7 @@ function freshCase() {
       // Ses/metin transkripsiyon raporunda tüm bölümler gerekli. Boş bölüm
       // reportBlockRenders ile çizilmez; açık olması boş sayfa üretmez.
       sections: emptyReportSections(Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, true]))),
+      recordParts: {},
       includeEmbedded: true,
       embeddedExplicit: true,
       // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
@@ -3723,7 +3725,12 @@ function assignmentSectionParts(c, opts = {}) {
   return parts.sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key));
 }
 // v2.556 — Parça aç/kapat, gösterim ve başlık çözücüleri.
-function reportPartOn(c, parent, key) {
+function reportPartOn(c, parent, key, materialId = null) {
+  // v2.754 — Bulgular kayıt bloğu: materyal bazlı ezer; yoksa genel ayar.
+  if (parent === 'findings' && materialId) {
+    const rp = c && c.report && c.report.recordParts && c.report.recordParts[materialId];
+    if (rp && typeof rp[key] === 'boolean') return rp[key];
+  }
   const p = c && c.report && c.report.parts && c.report.parts[parent];
   if (p && typeof p[key] === 'boolean') return p[key];
   // v2.597 — Kayıtta parça değeri yoksa ŞEMA varsayılanı geçerlidir.
@@ -24991,6 +24998,8 @@ let reportEditorOpen = false;
 // Başlık düzenleme oturumluktur (kayda yazılmaz); yalnız hangi satırın
 // düzenlendiğini tutar. Değer `case.report.titles` içine yazılır.
 let reportTitleEditKey = null;
+// v2.754 — Bulgular: kayıt kayıt parça ayarında seçili materyal (oturumluk).
+let recordPartSel = '';
 // Seçili rapor profili (oturumluk; kayda yazılmaz).
 let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
@@ -25190,7 +25199,46 @@ function reportPartsInlineHtml(c, key) {
     parent === 'cover' || parent === 'identity'
       ? `<div class="rse-part-reset-row"><button type="button" class="mini-button" data-part-reset="${esc(parent)}" title="Bu bölümün alanlarını varsayılan açık/kapalı durumuna döndürür; başlık ve sıra korunur.">↺ Varsayılana dön</button></div>`
       : '';
-  return modeHtml + resetBtn + rows;
+  return modeHtml + resetBtn + rows + (parent === 'findings' ? recordPartsEditorHtml(c) : '');
+}
+// v2.754 — KAYIT KAYIT: genel kayıt bloğu ayarı varsayılandır; buradaki seçim
+// yalnız seçili kaydı ezer. Parça başlığı/sırası şimdilik genel kalır.
+function recordPartsEditorHtml(c) {
+  const mats = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  if (!mats.length) {
+    return `<div class="rse-part-group"><div class="rse-part-group-head">Kayıt kayıt <small>kayıt yok</small></div><p class="rtech-hint">Kayıt eklenince buradan seçilir.</p></div>`;
+  }
+  if (!mats.some((m) => m.id === recordPartSel)) recordPartSel = mats[0].id;
+  const m = mats.find((x) => x.id === recordPartSel) || mats[0];
+  const defs = (REPORT_SECTION_PARTS.findings || []).filter((d) => d.group === 'record');
+  const overrides = (c.report && c.report.recordParts && c.report.recordParts[m.id]) || {};
+  const rows = defs
+    .map((d) => {
+      const on = reportPartOn(c, 'findings', d.key, m.id);
+      const custom = typeof overrides[d.key] === 'boolean';
+      return (
+        `<label class="rse-part-toggle" title="${esc(d.hint || d.label || d.key)}"><input type="checkbox" data-record-part-on="${esc(m.id)}|${esc(d.key)}"${on ? ' checked' : ''}> ` +
+        `<span class="rse-part-name">${esc(reportPartLabel(c, 'findings', d.key, false) || d.label || d.key)}</span>` +
+        (custom ? ' <span class="rse-badge">BU KAYIT</span>' : '') +
+        `</label>`
+      );
+    })
+    .join('');
+  const opts = mats
+    .map((x) => `<option value="${esc(x.id)}"${x.id === m.id ? ' selected' : ''}>${esc(reportRecordName(c, x))}</option>`)
+    .join('');
+  return (
+    `<div class="rse-part-group"><div class="rse-part-group-head">Kayıt kayıt <small>yalnız seçili kayıt</small></div>` +
+    `<label class="rse-part-mode">Kayıt: <select data-record-part-src aria-label="Kayıt seç">${opts}</select></label>` +
+    `<div class="rse-record-parts">${rows}</div>` +
+    `<p class="rtech-hint">Genel “Kayıt bloğu” ayarı tüm kayıtlar için varsayılandır. Buradaki seçim yalnız ${esc(
+      reportRecordName(c, m)
+    )} kaydını ezer.</p>` +
+    `<div class="rse-part-reset-row"><button type="button" class="mini-button" data-record-parts-reset="${esc(
+      m.id
+    )}" title="Bu kaydın özel ayarlarını siler; genel varsayılana döner.">↺ Bu kayıt için varsayılana dön</button></div>` +
+    `</div>`
+  );
 }
 // v2.556/2.557/2.560 — Bölüm ayarları (sağ çekmece): parçalar + (parçasızsa) sütunlar.
 function reportPartsEditorHtml(c, key) {
@@ -26166,6 +26214,29 @@ function setReportPartOn(parent, key, on) {
   });
   persist();
   renderReport();
+}
+// v2.754 — Yalnız seçili kaydın bulgu parçasını açar/kapatır.
+function setRecordPartOn(materialId, key, on) {
+  const c = currentCase();
+  if (!c || !materialId) return;
+  c.report = c.report || {};
+  const cur = { ...((c.report.recordParts || {})[materialId] || {}), [key]: !!on };
+  c.report.recordParts = normalizeRecordParts({ ...(c.report.recordParts || {}), [materialId]: cur });
+  persist();
+  renderReport();
+  setReportEditSection(reportEditKey);
+}
+function resetRecordParts(materialId) {
+  const c = currentCase();
+  if (!c || !materialId) return;
+  c.report = c.report || {};
+  const next = { ...(c.report.recordParts || {}) };
+  delete next[materialId];
+  c.report.recordParts = normalizeRecordParts(next);
+  persist();
+  renderReport();
+  setReportEditSection(reportEditKey);
+  showToast('Bu kaydın özel ayarları silindi; genel varsayılana döndü.');
 }
 function setReportPartMode(parent, mode) {
   const c = currentCase();
@@ -31216,7 +31287,7 @@ function renderReport() {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
-      const P = (k) => reportPartOn(c, 'findings', k);
+      const P = (k, mid) => reportPartOn(c, 'findings', k, mid);
       const defs = reportPartDefs(c, 'findings');
       const topDefs = defs.filter((d) => !d.group);
       const childDefs = defs.filter((d) => d.group === 'record');
@@ -31231,7 +31302,7 @@ function renderReport() {
             if (m.duplicateOf || materialEmptyFile(m)) continue;
             out += `<h4>${esc(s5sub.recordPrefix(i))} ${esc(reportRecordName(c, m))}</h4>`;
             for (const cd of childDefs) {
-              if (!P(cd.key)) continue;
+              if (!P(cd.key, m.id)) continue;
               if (cd.key === 'recordMeta') {
                 out += `<p class="paper-muted">${esc(recordMetaText(m))}</p>`;
               } else if (cd.key === 'recordSpeakers') {
@@ -32152,7 +32223,7 @@ function docxXml(c) {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
-      const P = (k) => reportPartOn(c, 'findings', k);
+      const P = (k, mid) => reportPartOn(c, 'findings', k, mid);
       const defs = reportPartDefs(c, 'findings');
       const topDefs = defs.filter((d) => !d.group);
       const childDefs = defs.filter((d) => d.group === 'record');
@@ -32175,7 +32246,7 @@ function docxXml(c) {
             if (!c.__annexDoc && rendered > 0) out += pageBreakPara;
             out += headingXml(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, 2);
             for (const cd of childDefs) {
-              if (!P(cd.key)) continue;
+              if (!P(cd.key, m.id)) continue;
               if (cd.key === 'recordMeta') {
                 out += wP(recordMetaText(m), { color: '6F8295', size: 17, keep: true });
               } else if (cd.key === 'recordSpeakers') {
@@ -33252,7 +33323,7 @@ async function udfDocument(opts = {}) {
     },
     findings: () => {
       const s5sub = reportSubHeadings(c);
-      const P = (k) => reportPartOn(c, 'findings', k);
+      const P = (k, mid) => reportPartOn(c, 'findings', k, mid);
       const defs = reportPartDefs(c, 'findings');
       const topDefs = defs.filter((d) => !d.group);
       const childDefs = defs.filter((d) => d.group === 'record');
@@ -33269,7 +33340,7 @@ async function udfDocument(opts = {}) {
             if (m.duplicateOf || materialEmptyFile(m)) return;
             el.push(paragraph(`${s5sub.recordPrefix(i)} ${reportRecordName(c, m)}`, { size: 11, bold: true, color: 'mid', before: 6, after: 3 }));
             for (const cd of childDefs) {
-              if (!P(cd.key)) continue;
+              if (!P(cd.key, m.id)) continue;
               if (cd.key === 'recordMeta') {
                 el.push(paragraph(recordMetaText(m), { size: 9, color: 'muted', after: 3 }));
               } else if (cd.key === 'recordSpeakers') {
@@ -35518,7 +35589,7 @@ function initAssistantSettings() {
     });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.753) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.754) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -39301,6 +39372,19 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     setReportColumn(col.dataset.colTable, col.dataset.colKey, col.checked);
     return;
   }
+  // v2.754 — Kayıt seçimi + yalnız o kaydın parça anahtarı.
+  const rsel = e.target.closest('[data-record-part-src]');
+  if (rsel) {
+    recordPartSel = rsel.value;
+    setReportEditSection(reportEditKey);
+    return;
+  }
+  const rpo = e.target.closest('[data-record-part-on]');
+  if (rpo) {
+    const [mid, key] = String(rpo.dataset.recordPartOn || '').split('|');
+    if (mid && key) setRecordPartOn(mid, key, rpo.checked);
+    return;
+  }
   if (e.target.closest('[data-rse-field]')) renderReport();
 });
 $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
@@ -39342,6 +39426,11 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
   if (as) {
     const c = currentCase();
     if (c) openAssistantForReportField(c, as.dataset.rseAssist);
+    return;
+  }
+  const rpr = e.target.closest('[data-record-parts-reset]');
+  if (rpr) {
+    resetRecordParts(rpr.dataset.recordPartsReset);
     return;
   }
   // TASLAK OLUŞTUR (v2.404): ölçülen verilerden metin; dolu alan sessizce
@@ -40255,7 +40344,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.753) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.754) ----------------------------------
 $('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
 $('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
 $('#commandSearch')?.addEventListener('keydown', (e) => {
@@ -41381,6 +41470,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.754': {
+    title: 'Bulgular: kayıt kayıt parça ayarı',
+    body:
+      'Rapor → Bulgular → Tablolar · Bölüm ayarları içinde “Kayıt kayıt” bölümü eklendi. Önce kaydı seçersiniz (KAYIT-01, KAYIT-02…); ardından yalnız o kaydın kayıt bilgisi, konuşmacı tablosu, zaman grafiği, uyarılar ve deşifre tablosunu açıp kapatırsınız. Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır. “Bu kayıt için varsayılana dön” özel ayarı siler. Seçim üç çıktıya (HTML/DOCX/UDF) aynı uygulanır; veri silinmez. Parça başlığı ve sırası şimdilik genel ayardan gelir.'
+  },
   '2.753': {
     title: 'Rapor özeti: okuma kılavuzu',
     body:

@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.753** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4738 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **373/373**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.753` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.753** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.753 yayınlandı:** numarasız RAPOR ÖZETİ. **V1 gerçek cihaz kullanıcı tarafından doğrulandı (2026-12-14); açık iş yok, yeni konu kullanıcı kararı.** |
+| Sürüm | **v2.754** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4746 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **378/378**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.754` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.754** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.754 yayınlandı:** Bulgular’da kayıt kayıt parça görünürlüğü. **Sıradaki:** aynı alanda parça başlığı/sırası veya kullanıcı kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.753.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.754.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

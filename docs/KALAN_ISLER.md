@@ -1,10 +1,11 @@
-# Kalan İşler — v2.753 sonrası
+# Kalan İşler — v2.754 sonrası
 
-> **Durum:** Sürüm **v2.753** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.754** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.754:** Bulgular’da kayıt kayıt parça görünürlüğü; seçili kaydın alt parçaları ayrı açılır/kapanır; üç çıktı aynı.
 - **v2.753:** Numarasız RAPOR ÖZETİ; yalnız sayı/durum/bölüm işareti, yöntem/sınırlılık/sonuç metnini okumaz, model kullanmaz.
 - **v2.752:** Komut paleti (Ctrl+K), mobil alt sayfa, oturumluk yardımcı sayacı.
 - **v2.751:** Seçmeli kısa özet (en çok 3 cümle, model yok, salt okunur); terim tutarlılığı deterministik Aa panelinde.
@@ -79,7 +80,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P0** | **Gerçek cihaz doğrulaması** | **Kullanıcı doğruladı (2026-12-14)** | iPhone/Android üzerinde çalıştığını bildirdi; sorun yok. Ayrıntılı V1 kontrol listesi ayrıca yapılmadı. |
 | **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. **V1-3.** |
-| **P1** | **Bulgular ayarları** | Bekletiliyor | Kullanıcı isteğiyle durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıkları, alt parça sırası. |
+| **P1** | **Bulgular ayarları** | **Kısmi (v2.754)** | Kayıt kayıt görünürlük yapıldı (KAYIT-02 ayrı). Kalan: parça başlıkları ve alt parça sırası. |
 | **P1** | **Hazır düzen sadeleştirmesi** | Karar bekliyor | Tek “Hazır düzen” listesi + Uygula + “Varsayılana dön” + “Dengeli/Özel” durum etiketi. Karar: 3+1 düzen mi, yalnız Dengeli+Tam mı? |
 | **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
@@ -124,7 +125,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 
 ## 3. Karar bekleyenler
 
-1. **Bulgular ayarları:** kayıt kayıt özelleştirme açılsın mı; hangi parçalar?
+1. ~~**Bulgular ayarları:** kayıt kayıt özelleştirme açılsın mı?~~ — **v2.754'te açıldı;** parça başlığı/sırası kaldı.
 2. **Hazır düzen:** 3+1 mi, yalnız Dengeli + Tam mı?
 3. **Ses seviyesi:** varsayılan kapalı mı, açık mı?
 4. **Kamuya açık anonim özet:** ayrı çıktı olarak yapılsın mı?
@@ -160,7 +161,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 2. **Belge sayfası görüntüsü** (PDF/Word/Excel) — v2.675 adayı.
 3. **EK-N + gerçek UYAP/print** doğrulaması.
 4. ~~**Gerçek cihaz** doğrulaması~~ — kullanıcı doğruladı (2026-12-14).
-5. **Bulgular ayarları**.
+5. **Bulgular ayarları** — parça başlığı/sırası.
 6. **Hazır düzen sadeleştirmesi**.
 7. **Ses seviyesi varsayılanı**.
 8. **Kamuya açık anonim özet** (hukuki teyit).

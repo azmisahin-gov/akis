@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.753.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.754.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.754 — Bulgular: kayıt kayıt parça ayarı
+
+### KULLANICI NE GÖRECEK
+- **Rapor → Bulgular → Tablolar · Bölüm ayarları** içinde **Kayıt kayıt**
+  bölümü eklendi.
+- Önce kayıt seçilir (KAYIT-01, KAYIT-02…); yalnız o kaydın **kayıt bilgisi,
+  konuşmacı tablosu, zaman grafiği, uyarılar ve deşifre tablosu** açılıp
+  kapatılır.
+- Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır.
+- **“Bu kayıt için varsayılana dön”** özel ayarı siler.
+- Seçim HTML/DOCX/UDF üçünde aynı uygulanır; veri silinmez.
+- Parça başlığı ve sırası şimdilik **genel** ayardan gelir.
+
+### TEKNİK
+- `case.report.recordParts`: materyal kimliği → bulgu alt parçası → açık/kapalı.
+- `normalizeRecordParts` (schema): yalnız `findings` kayıt alt parçaları; boş/
+  bilinmeyen atılır. Profillere ve profil dışa aktarımına **girmez**.
+- `reportPartOn(c, parent, key, materialId)`: kayıt özel ayarı genel ayarı ezer.
+- HTML/DOCX/UDF bulgular döngüsü `P(cd.key, m.id)` ile kayıt bağlamını geçirir.
+- Bölüm düzenleyicide kayıt seçici + parça kutuları + varsayılana dön.
+- Testler: birim 4746, şema 612, akış 378/378; üç çıktı eşitliği.
 
 ## v2.753 — Rapor özeti: okuma kılavuzu
 
