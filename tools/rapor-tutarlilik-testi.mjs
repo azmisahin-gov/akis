@@ -279,6 +279,8 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
 // Senaryo 1: kayıt var (segmentli), iki uyarı da var
 {
   const c = withMaterial({ hallucinationWarning: 'Dolgu ifadesi üretildi.', languageWarning: 'Dil tutarsızlığı.' });
+  c.report = c.report || {};
+  c.report.sections = { ...(c.report.sections || {}), summary: true };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   console.log('[Senaryo 1] kayıt var, uyarılar var');
   // v2.411: ayrı kapak başlık bloğu YOK; künye ilk bölüm. T.C./aile/uzmanlık
@@ -297,6 +299,9 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('rapor künyesi dosya no', '2026/214 E.', H, U, D);
   checkShared('rapor künyesi taraf', 'Deniz Aras', H, U, D);
   checkShared('onay özeti', 'İnceleme durumu (', H, U, D);
+  // v2.753 — Rapor özeti üç çıktıda aynı; yöntem/sınırlılık/sonuç metni değil.
+  checkShared('rapor özeti başlığı', 'RAPOR ÖZETİ', H, U, D);
+  checkShared('rapor özeti kanaat notu', REPORT_TEXT.summaryNote, H, U, D);
 }
 
 // Senaryo 1b: okunamayan (boş olmayan) dosya — rapor dili resmî, "henüz" yok.

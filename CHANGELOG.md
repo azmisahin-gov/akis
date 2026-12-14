@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.752.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.753.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.753 — Rapor özeti: okuma kılavuzu
+
+### KULLANICI NE GÖRECEK
+- Raporun başına **numarasız “RAPOR ÖZETİ”** bölümü eklendi.
+- **Yeni dosyalarda açık**, eski dosyalarda kapalıdır; Rapor → Bölümler’den
+  açılıp kapatılır. Numara kaydırmaz.
+- Özet yalnız **sayı, durum ve bölüm işareti** yazar: kaç kayıt, toplam süre,
+  kaç bölüm, kaç onaylı/bekleyen, hangi bölümde ne var.
+- **Yöntem, sınırlılık ve sonuç metinlerini okumaz**; onları tekrar etmez,
+  yeni iddia/kanaat eklemez. Yerel model kullanılmaz.
+- Veri yoksa bölüm çizilmez; eksik veri uydurulmaz.
+- HTML/DOCX/UDF üçünde aynı metni üretir.
+
+### TEKNİK
+- `schema.js` → `summary` (def:false, unnumbered, `RAPOR ÖZETİ`).
+- `reportSummaryLines()` / `reportSummaryHasData()`: yalnız sayı/durum/numara;
+  `methodText`, `limitationsText`, `conclusionText` **okunmaz**.
+- HTML/DOCX/UDF `summary` üreticileri; `reportBlockRenders` kapısı.
+- `REPORT_TEXT.summaryNote` + `summaryScopePointer`.
+- Testler: birim 4738, şema 612, akış 373/373; üç çıktı eşitliği.
 
 ## v2.752 — Komut paleti, mobil alt sayfa ve oturum sayacı
 

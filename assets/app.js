@@ -228,15 +228,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.752';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.752';
-import { openInUdfEditor } from './udf-editor.js?v=2.752';
-import { HELP_HTML } from './help-content.js?v=2.752';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.752';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.752';
-import { createStorage } from './storage/index.js?v=2.752';
-import { createPlatform } from './platform/index.js?v=2.752';
-import { iconSvg } from './icons.js?v=2.752';
+} from './schema.js?v=2.753';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.753';
+import { openInUdfEditor } from './udf-editor.js?v=2.753';
+import { HELP_HTML } from './help-content.js?v=2.753';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.753';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.753';
+import { createStorage } from './storage/index.js?v=2.753';
+import { createPlatform } from './platform/index.js?v=2.753';
+import { iconSvg } from './icons.js?v=2.753';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -249,7 +249,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.752';
+} from './local-assistant.js?v=2.753';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -264,14 +264,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.752';
+} from './assistant-tasks.js?v=2.753';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.752';
+const APP_VERSION = '2.753';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -372,6 +372,9 @@ const REPORT_TEXT = {
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
     'Görevlendirme bilgisi, inceleme konusu ve kapsam/sınır bilgisi girilmemiştir.',
+  // v2.753 — RAPOR ÖZETİ: yalnız okuma kılavuzu; yeni iddia/kanaat yok.
+  summaryNote: 'Bu özet yalnız raporun okunmasını kolaylaştırır; tespit ve kanaat ilgili bölümlerdedir.',
+  summaryScopePointer: 'Raporun kapsamı ve yapılmayan incelemeler ilgili sınırlılık bölümünde yazılıdır.',
   // v2.430 — künyede ZORUNLU alan eksikse bölüm içinde tek satır uyarı yazar.
   // Boş alan tabloya satır olarak eklenmez (uydurma yok); eksikliği bu satır söyler.
   identityMissingNote: 'Künyede zorunlu alan eksik:',
@@ -25605,6 +25608,53 @@ function freeBlockHtml(c, key) {
     `</div>`
   );
 }
+// v2.753 — RAPOR ÖZETİ. Yalnız SAYI, DURUM ve BÖLÜM İŞARETİ üretir.
+// Yöntem/sınırlılık/sonuç METİNLERİNİ OKUMAZ; böylece onları tekrar edemez.
+// Yeni iddia/kanaat yoktur. Veri yoksa bölüm çizilmez.
+function reportSummaryHasData(c) {
+  const mats = (c && c.materials) || [];
+  return mats.some((m) => m && !m.duplicateOf) || (c && (c.questions || []).length > 0);
+}
+function reportSummaryLines(c) {
+  if (!c || !reportSummaryHasData(c)) return [];
+  const mats = (c.materials || []).filter((m) => m && !m.duplicateOf);
+  const segs = mats.flatMap((m) => m.segments || []);
+  const qs = (c.questions || []).filter((q) => q && String(q.question || '').trim());
+  const lines = [];
+  if (qs.length) lines.push(`Görevlendirmede ${qs.length} soru yer almaktadır.`);
+  if (mats.length) {
+    const total = mats.reduce((n, m) => n + (Number(m.duration) || 0), 0);
+    lines.push(
+      `İnceleme ${mats.length} ses/video kaydı üzerinde yapılmıştır${total > 0 ? `; toplam süre ${fmtDurationLong(total)}` : ''}.`
+    );
+  }
+  if (segs.length) {
+    const approved = segs.filter((s) => segReview(s) === 'approved').length;
+    const pending = segs.filter((s) => segReview(s) === 'pending').length;
+    const other = segs.length - approved - pending;
+    lines.push(
+      `Kayıtlarda ${segs.length} bölüm oluşturulmuş; ${approved} bölüm onaylı, ${pending} bölüm kontrol bekliyor${
+        other ? `, ${other} bölüm anlaşılmadı/belirsiz` : ''
+      }.`
+    );
+  } else if (mats.length) {
+    lines.push('Kayıtlarda henüz bölüm oluşturulmamıştır.');
+  }
+  const num = reportNumberLabelMap(c);
+  const ptr = [];
+  const addPtr = (key, label) => {
+    if (!num[key] || !reportSectionOn(c, key) || !reportBlockRenders(c, key)) return;
+    ptr.push(`${label} ${num[key]}. bölümde`);
+  };
+  addPtr('findings', 'bulgular ve deşifre');
+  addPtr('answers', 'soruların cevapları');
+  addPtr('limits', 'teknik sınırlılıklar');
+  addPtr('conclusion', 'gerekçeli sonuç');
+  if (ptr.length) lines.push(`Ayrıntılar: ${ptr.join('; ')}.`);
+  if (reportSectionOn(c, 'limits') && reportBlockRenders(c, 'limits')) lines.push(REPORT_TEXT.summaryScopePointer);
+  lines.push(REPORT_TEXT.summaryNote);
+  return lines;
+}
 // TOC'a girecek blok gerçekten çizilecek mi? Koşullu bloklar (veri yoksa
 // çizilmez) TOC'te de görünmez; böylece içindekiler ile gövde ayrışmaz.
 function reportBlockRenders(c, key) {
@@ -25631,6 +25681,8 @@ function reportBlockRenders(c, key) {
     // v2.434 — içindekiler: listelenecek numaralı bölüm yoksa çizilmez.
     case 'contents':
       return reportTocLines(c).length > 0;
+    case 'summary':
+      return reportSummaryHasData(c);
     // v2.433 — kapak yalnız veri varsa çizilir (boş kapak sayfası olmaz).
     case 'cover':
       return reportIdentityRows(c).length > 0;
@@ -25690,6 +25742,8 @@ function reportBlockEmptyReason(c, key) {
       return 'Kapak için künye alanı girilmedi.';
     case 'contents':
       return 'İçindekiler için numaralı bölüm yok.';
+    case 'summary':
+      return 'Özet için kayıt, bölüm veya soru verisi yok.';
     case 'acquisition':
       return 'Delil edinme/doğrulama kaydı yok.';
     case 'answers':
@@ -25883,6 +25937,7 @@ function reportUiLabel(c, key) {
 // kalan sayfa" ve boş sayfa oluşmaz (ölçüm: v2.383 DOCX 20 sayfa, boş 1).
 const REPORT_PAGE_BREAK_KEYS = new Set(['findings', 'conclusion']);
 const REPORT_SECTION_CATEGORY = {
+  summary: 'main',
   assignment: 'main',
   questions: 'main',
   examinedItems: 'main',
@@ -30922,6 +30977,14 @@ function renderReport() {
         `</ul></div><div class="paper-page-break"></div>`
       );
     },
+    // RAPOR ÖZETİ (v2.753): numarasız okuma kılavuzu; yeni iddia yok.
+    summary: () => {
+      const lines = reportSummaryLines(c);
+      if (!lines.length) return '';
+      return `<div class="paper-section paper-summary"><h3>${esc(H('summary'))}</h3>${lines
+        .map((p) => `<p>${esc(p)}</p>`)
+        .join('')}</div>`;
+    },
     // KAPAK (v2.433): isteğe bağlı ön sayfa; kendi sayfasında, numarasız.
     cover: () => {
       const ca = reportCoverAlign(c);
@@ -31806,6 +31869,11 @@ function docxXml(c) {
     contents: () => {
       const lines = reportTocLines(c);
       return headingXml(H('contents')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('') + pageBreakPara;
+    },
+    summary: () => {
+      const lines = reportSummaryLines(c);
+      if (!lines.length) return '';
+      return headingXml(H('summary')) + lines.map((t) => wP(t, { size: 21, keepLines: true, after: 40 })).join('');
     },
     cover: () => {
       const m = reportCoverModel(c);
@@ -32935,6 +33003,12 @@ async function udfDocument(opts = {}) {
       el.push(h(H('contents')));
       for (const t of reportTocLines(c)) el.push(paragraph(t, { size: 10.5, after: 4 }));
       el.push(pageBreak());
+    },
+    summary: () => {
+      const lines = reportSummaryLines(c);
+      if (!lines.length) return;
+      el.push(h(H('summary')));
+      for (const t of lines) el.push(paragraph(t, { size: 10.5, justify: true, after: 6 }));
     },
     cover: () => {
       const m = reportCoverModel(c);
@@ -35444,7 +35518,7 @@ function initAssistantSettings() {
     });
 }
 
-// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.752) ----------------------
+// ---- YEREL YARDIMCI — ORTAK GÖREV PENCERESİ (v2.753) ----------------------
 // Görev tanımı `assets/assistant-tasks.js` içindedir (tek kaynak). Burada
 // yalnız akış yönetilir: önizleme → gönder → fark → kabul/ret. Metin kullanıcı
 // «Gönder» demeden ağa çıkmaz; kabul edilene kadar hedefe yazılmaz.
@@ -40181,7 +40255,7 @@ $('#signedUdfClear')?.addEventListener('click', async () => {
 });
 $('#closeTexts').addEventListener('click', closeTextsDialog);
 $('#textsDialog').addEventListener('close', () => {});
-// ---- ORTAK YARDIMCI PENCERESİ (v2.752) ----------------------------------
+// ---- ORTAK YARDIMCI PENCERESİ (v2.753) ----------------------------------
 $('#closeCommandPalette')?.addEventListener('click', closeCommandPalette);
 $('#commandSearch')?.addEventListener('input', (e) => renderCommandPalette(e.target.value));
 $('#commandSearch')?.addEventListener('keydown', (e) => {
@@ -41307,6 +41381,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.753': {
+    title: 'Rapor özeti: okuma kılavuzu',
+    body:
+      'Raporun başına numarasız “RAPOR ÖZETİ” bölümü eklendi. Yeni dosyalarda açık gelir; eski dosyalarda kapalıdır, isterseniz Rapor → Bölümler’den açabilirsiniz. Özet yalnız sayı, durum ve bölüm işaretlerini yazar: kaç kayıt, toplam süre, kaç bölüm, kaç onaylı/bekleyen, hangi bölümde ne var. Yöntem, sınırlılık ve sonuç metinlerini okumaz; onları tekrar etmez, yeni iddia/kanaat eklemez. Yerel model kullanılmaz. HTML/DOCX/UDF üçünde aynı metni üretir.'
+  },
   '2.752': {
     title: 'Komut paleti, mobil alt sayfa ve oturum sayacı',
     body:

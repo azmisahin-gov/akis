@@ -117,7 +117,7 @@ const EXPOSE = [
   'isEmptyCase', 'exportPlanFor', 'selectCaseFromArchive', 'freshCase', 'normalizeCase',
   'reprocessPlan', 'queueReprocessSummary',
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
-  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase',
+  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
   'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
@@ -4620,7 +4620,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // v2.433: KAPAK (varsayılan kapalı) sırada ilk; kimlik ondan sonra.
   eq('varsayılan sıra KAPAK ile başlar', T.reportBodyOrder(c)[0], 'cover');
   eq('varsayılan sıra İÇİNDEKİLER ikinci', T.reportBodyOrder(c)[1], 'contents');
-  eq('varsayılan sıra KÜNYE üçüncü', T.reportBodyOrder(c)[2], 'identity');
+  eq('varsayılan sıra RAPOR ÖZETİ üçüncü', T.reportBodyOrder(c)[2], 'summary');
+eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('varsayılan numara künye=1', T.reportNumberMap(c).identity, 1);
   eq('varsayılan numara s1=2', T.reportNumberMap(c).assignment, 2);
   // v2.283: numara YALNIZ ÇİZİLEN bölüme verilir. Soru yoksa "Cevaplar"
@@ -4844,8 +4845,8 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   // v2.431: KÜNYE kanonik olarak en başa eklenir; kullanıcı sırası ondan sonra korunur.
   eq('kapak en başa eklenir', custom.order[0], 'cover');
   eq('içindekiler ikinci sıraya eklenir', custom.order[1], 'contents');
-  eq('künye üçüncü sıraya eklenir', custom.order[2], 'identity');
-  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 3);
+  eq('künye dördüncü sıraya eklenir', custom.order[3], 'identity');
+  eq('kullanıcı readingText konumunu korur', custom.order.indexOf('readingText'), 4);
   const c = T.emptyCaseForTest({ id: 'cReading' });
   c.materials = [{ id: 'm1', name: 'a.wav', segments: [{ id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'K', text: 'merhaba', review: 'approved' }] }];
   eq('okuma grubu varsa blok çizilir', T.reportBlockRenders(c, 'readingText'), true);
@@ -6511,11 +6512,11 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
 {
   console.log('[132] Tek düz liste (v2.380)');
   const S = __schemaMod;
-  eq('bölüm sayısı 28', S.REPORT_SECTION_KEYS.length, 28);
+  eq('bölüm sayısı 29', S.REPORT_SECTION_KEYS.length, 29);
   eq('EKLER anahtarı yok', S.REPORT_SECTION_KEYS.includes('annex'), false);
   eq('EK LİSTESİ anahtarı yok', S.REPORT_SECTION_KEYS.includes('s7'), false);
   eq('eski ek içeriği düz bölüm', S.REPORT_SECTION_KEYS.includes('handoverRecord'), true);
-  eq('gövde sırası 27', S.REPORT_BODY_ORDER.length, 27);
+  eq('gövde sırası 28', S.REPORT_BODY_ORDER.length, 28);
   const fresh = T.freshCase();
   eq('yeni dosya tüm bölümler açık', S.REPORT_SECTION_KEYS.every((k) => fresh.report.sections[k] === true), true);
   eq('yeni dosya ek alanı taşımaz', !('annexPlacement' in fresh.report), true);
@@ -6827,7 +6828,7 @@ console.log('\n== [83] Gömülü metadata (cihaz beyanı) — ID3/MP4/WAV/FLAC (
   });
   const nl = S.normalizeReportLayout({ order: ['assignment', 'questions', 'examinedItems'], parent: { questions: 'assignment' } });
   eq('parent korunur', nl.parent.questions, 'assignment');
-  eq('DFS sıra (ilk üç)', nl.order.slice(0, 3).join(','), 'cover,contents,identity');
+  eq('DFS sıra (ilk dört)', nl.order.slice(0, 4).join(','), 'cover,contents,summary,identity');
   eq('alt bölüm numarası 2.1', T.reportHeadingText(c, 'questions'), '2.1. BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR');
   eq('sonraki kök 3', T.reportHeadingText(c, 'examinedItems'), '3. BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR');
   const cyc = S.normalizeReportLayout({ order: ['assignment', 'questions'], parent: { assignment: 'questions', questions: 'assignment' } });
@@ -12705,6 +12706,40 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('komut araması boş tümü', CM.searchCommands('').length, CM.COMMANDS.length);
   eq('komut araması eşleşmez', CM.searchCommands('zzzz').length, 0);
   eq('komut araması Türkçe küçük harf', CM.searchCommands('ÖZET').some((c) => c.id === 'view.overview'), true);
+}
+
+// [291] v2.753 — RAPOR ÖZETİ: yalnız veri, metin tekrarı yok.
+{
+  console.log('\n[291] Rapor özeti (v2.753)');
+  const c = T.freshCase();
+  c.materials = [
+    {
+      id: 'm1',
+      name: 'KAYIT-01',
+      duration: 2472,
+      segments: [
+        { id: 's1', text: 'a', review: 'approved' },
+        { id: 's2', text: 'b', review: 'approved' },
+        { id: 's3', text: 'c', review: 'pending' }
+      ]
+    },
+    { id: 'm2', name: 'KAYIT-02', duration: 120, segments: [] }
+  ];
+  c.questions = [{ id: 'q1', question: 'Kaç kişi konuşuyor?' }];
+  c.methodText = 'SENTINEL YÖNTEM';
+  c.limitationsText = 'SENTINEL SINIR';
+  c.conclusionText = 'SENTINEL SONUÇ';
+  const text = T.reportSummaryLines(c).join(' ');
+  eq('özet kayıt sayısı', /2 ses\/video kaydı/.test(text), true);
+  eq('özet toplam süre', /43 dakika 12 saniye/.test(text), true);
+  eq('özet bölüm sayısı', /3 bölüm oluşturulmuş/.test(text), true);
+  eq('özet onay sayısı', /2 bölüm onaylı/.test(text), true);
+  eq('özet bekleyen sayısı', /1 bölüm kontrol bekliyor/.test(text), true);
+  eq('özet yöntem metnini tekrar etmez', text.includes('SENTINEL YÖNTEM'), false);
+  eq('özet sınırlılık metnini tekrar etmez', text.includes('SENTINEL SINIR'), false);
+  eq('özet sonuç metnini tekrar etmez', text.includes('SENTINEL SONUÇ'), false);
+  eq('özet kanaat notu', /tespit ve kanaat ilgili bölümlerdedir/.test(text), true);
+  eq('veri yoksa özet yok', T.reportSummaryLines(T.freshCase()).length, 0);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

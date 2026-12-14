@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.752** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4725 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **371/371**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.752` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.752** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.752 yayınlandı:** komut paleti, mobil alt sayfa, oturum sayacı. **Sıradaki:** V1 gerçek cihaz saha doğrulaması veya Hâkim özeti; kullanıcı kararı. |
+| Sürüm | **v2.753** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4738 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **373/373**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.753` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.753** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.753 yayınlandı:** numarasız RAPOR ÖZETİ (sayı/durum/yönlendirme; metin tekrarı yok). **Sıradaki:** V1 gerçek cihaz saha doğrulaması veya kullanıcı kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.752.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.753.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

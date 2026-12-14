@@ -1,10 +1,11 @@
-# Kalan İşler — v2.752 sonrası
+# Kalan İşler — v2.753 sonrası
 
-> **Durum:** Sürüm **v2.752** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.753** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.753:** Numarasız RAPOR ÖZETİ; yalnız sayı/durum/bölüm işareti, yöntem/sınırlılık/sonuç metnini okumaz, model kullanmaz.
 - **v2.752:** Komut paleti (Ctrl+K), mobil alt sayfa, oturumluk yardımcı sayacı.
 - **v2.751:** Seçmeli kısa özet (en çok 3 cümle, model yok, salt okunur); terim tutarlılığı deterministik Aa panelinde.
 - **v2.750:** Uzun metinler (4000+) paragraf/cümle sınırından parçalanır; parça sayısı önizlemede, birleştirme farkta; ayırıcılar korunur.
@@ -65,8 +66,9 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 8. ~~**Soru cevabı (v2.749)**~~ — **yapıldı.**
 9. ~~**Terim tutarlılığı ve seçmeli özet (v2.751)**~~ — **yapıldı.**
 10. ~~**E kalanları (v2.752)**~~ — **yapıldı.**
-11. **V1 gerçek cihaz saha doğrulaması veya Hâkim özeti** — kullanıcı kararı.
-12. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
+11. ~~**Hâkim özeti (RAPOR ÖZETİ)**~~ — **v2.753'te yapıldı.**
+12. **V1 gerçek cihaz saha doğrulaması** — kullanıcı kararı.
+13. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
 ## 1. Ürün / özellik olarak yapılmayanlar

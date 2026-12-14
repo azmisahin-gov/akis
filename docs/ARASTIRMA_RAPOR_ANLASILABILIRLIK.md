@@ -5,6 +5,10 @@
 > **Amaç:** Mahkemenin ve teknik bilgisi olmayan okuyucunun raporu daha kolay
 > anlaması için uluslararası çerçeve ve uygulanabilir adaylar. Ayrıca sesin
 > UDF/PDF içine gömülmesi fikrinin teknik ve delil zinciri sonuçları.
+>
+> **Güncelleme (v2.753):** “Hâkim özeti” **RAPOR ÖZETİ** adıyla uygulandı.
+> Yöntem/sınırlılık/sonuç metinlerini okumaz; yalnız sayı, durum ve bölüm
+> işareti üretir. Böylece bu bölümlerle tekrar etmez.
 
 ## 0. Kısa sonuç
 

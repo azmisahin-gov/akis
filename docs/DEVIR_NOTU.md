@@ -1,8 +1,8 @@
-# Devir Notu — İnceleme / Deşifre (v2.752 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.753 sonrası)
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
-> **SON DURUM (v2.752):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**, **v2.741 Ayarlar → Yardımcı yerel sunucu bağlantı testi (metin göndermez)**, **v2.742 hazır adresler + model otomatik doldurma**, **v2.743 seçili metin önerisi + fark + kabul/ret**, **v2.744 otomatik token retry + delil günlüğünden AI kaydının kaldırılması**, **v2.745 tek ortak Yardımcı penceresi + `assistant-tasks.js` görev kaydı; deşifre akışı çekirdeğe taşındı**, **v2.746 yardımcıya kelime sağ tık menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y girişleri eklendi**, **v2.747 Llama Windows 9931 hazır adresi eklendi**, **v2.748 rapor yöntem/sınırlılık/sonuç alanlarında yerel yardımcı**, **v2.749 uyarıların tek tek onaylanması + soru cevabı yardımcısı**, **v2.750 uzun metinlerin parçalara bölünmesi**, **v2.751 seçmeli kısa özet (model yok)**, **v2.752 komut paleti + mobil alt sayfa + oturum sayacı**. Gerçek sunucu doğrulandı (2026-12-14): **Llama Windows** (Windows sistem tepsisi; `llama serve` yönetir; varsayılan port **9931**), OpenAI uyumlu `http://localhost:9931`, model `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`; metin gönderilmedi. Canlı `version.json` = 2.752.
+> **SON DURUM (v2.753):** İnceleme ekranı üç sütun (kayıtlar · oyuncu/deşifre · bölüm düzenleme). v2.731 kelime vurgusu/tıklama, v2.732 Akış/Dizin yoğunluğu + canlı satır takibi, v2.733 dinleme modu (sağ panel katlanır), v2.734 “Ses: hazır” gürültüsü + tek model çıktısı, v2.735 yardımda tüm kısayollar, v2.736 model farkı metnin altında + metin alanı büyütülebilir, v2.737 alt kısayol listesi, v2.738 oynatma metin odağını bırakır + F8, **v2.739 kelime menüsü (sağ tık/uzun bas: dinlet, A–B, zaman, etiket, not) + düzenleme odağı korunur**, **v2.740 deşifre yazım işaretleri (`çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme) + rapor anahtarı beş tablo**, **v2.741 Ayarlar → Yardımcı yerel sunucu bağlantı testi (metin göndermez)**, **v2.742 hazır adresler + model otomatik doldurma**, **v2.743 seçili metin önerisi + fark + kabul/ret**, **v2.744 otomatik token retry + delil günlüğünden AI kaydının kaldırılması**, **v2.745 tek ortak Yardımcı penceresi + `assistant-tasks.js` görev kaydı; deşifre akışı çekirdeğe taşındı**, **v2.746 yardımcıya kelime sağ tık menüsü, bölüm ⋮ menüsü ve Ctrl+Shift+Y girişleri eklendi**, **v2.747 Llama Windows 9931 hazır adresi eklendi**, **v2.748 rapor yöntem/sınırlılık/sonuç alanlarında yerel yardımcı**, **v2.749 uyarıların tek tek onaylanması + soru cevabı yardımcısı**, **v2.750 uzun metinlerin parçalara bölünmesi**, **v2.751 seçmeli kısa özet (model yok)**, **v2.752 komut paleti + mobil alt sayfa + oturum sayacı**, **v2.753 numarasız RAPOR ÖZETİ (sayı/durum/yönlendirme; metin tekrarı yok)**. Gerçek sunucu doğrulandı (2026-12-14): **Llama Windows** (Windows sistem tepsisi; `llama serve` yönetir; varsayılan port **9931**), OpenAI uyumlu `http://localhost:9931`, model `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`; metin gönderilmedi. Canlı `version.json` = 2.753.
 >
 > **Sıradaki plan (kullanıcı onayına tabi):**
 > Ayrıntılı sıra, kapsam ve kabul kapıları:
@@ -16,10 +16,11 @@
 >    özet deterministik; terim tutarlılığı Aa panelinde.
 > 5. ~~**E kalanları (v2.752)**~~ — **yapıldı:** komut paleti, mobil alt sayfa,
 >    oturum sayacı.
-> 6. **V1 gerçek cihaz saha doğrulaması veya Hâkim özeti** — kullanıcı kararı.
-> 7. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
+> 6. ~~**Hâkim özeti (RAPOR ÖZETİ)**~~ — **v2.753'te yapıldı.**
+> 7. **V1 gerçek cihaz saha doğrulaması** — kullanıcı kararı.
+> 8. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
 >    kanıtıyla.
-> 8. **V1 saha doğrulama penceresi** kullanıcı kararıyla atlandı; daha
+> 9. **V1 saha doğrulama penceresi** kullanıcı kararıyla atlandı; daha
 >    sonra bakılacak.
 >
 > Ayrıntılı kalan işler: `docs/KALAN_ISLER.md`. Sürüm geçmişi: `CHANGELOG.md`.
@@ -391,41 +392,42 @@ Kararlar: `docs/RAPOR_BOLUM_ANALIZI.md` **§8** (bağlayıcı) ve **§9** (uygul
 
 ---
 
-## 3. Kanonik sıra (28 kayıt)
+## 3. Kanonik sıra (29 kayıt)
 
 | # | Anahtar | Başlık | Varsayılan | Numara (varsayılan) |
 |---|---|---|---|---|
 | 1 | `cover` | KAPAK | kapalı | — |
 | 2 | `contents` | İÇİNDEKİLER | kapalı | — |
-| 3 | `identity` | KÜNYE | açık | 1 |
-| 4 | `assignment` | GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI | açık | 2 |
-| 5 | `questions` | BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR | açık | 3 |
-| 6 | `examinedItems` | BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR | açık | 4 |
-| 7 | `method` | İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR | açık | 5 |
-| 8 | `origin` | KAYIT KÖKENİ VE TESLİM BİLGİLERİ | açık | 6 |
-| 9 | `packagingRecord` | ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI | açık | 7 |
-| 10 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ) | açık | 8 |
-| 11 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
-| 12 | `integrity` | ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI | kapalı | — |
-| 13 | `visualContext` | KAYIT ORTAMINA İLİŞKİN GÖRSEL BAĞLAM | kapalı | — |
-| 14 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
-| 15 | `readingText` | OKUMA METNİ | açık | 11 |
-| 16 | `speakers` | KONUŞMACILAR | açık | 12 |
-| 17 | `speakerDurations` | KONUŞMACI SÜRELERİ | açık | 13 |
-| 18 | `levels` | SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ | açık | 14 |
-| 19 | `answers` | GÖREVLENDİRME SORULARINA CEVAPLAR | açık | 15 |
-| 20 | `limits` | ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR | açık | 16 |
-| 21 | `conclusion` | GEREKÇELİ SONUÇ | açık | 17 |
-| 22 | `tech` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI | kapalı | — |
-| 23 | `handoverRecord` | MATERYAL TESLİM VE İADE TUTANAĞI | açık | 18 |
-| 24 | `fileInventory` | DOSYA TEKNİK ENVANTERİ | açık | 19 |
-| 25 | `custodyLog` | ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ | açık | 20 |
-| 26 | `notationKey` | DEŞİFRE GÖSTERİM ANAHTARI | açık | 21 |
-| 27 | `legalBasis` | HUKUKİ VE YÖNTEMSEL DAYANAKLAR | açık | 22 |
-| 28 | `signature` | İMZA VE ALT BİLGİ | açık | — |
+| 3 | `summary` | RAPOR ÖZETİ | kapalı (yeni dosyada açık) | — |
+| 5 | `identity` | KÜNYE | açık | 1 |
+| 5 | `assignment` | GÖREVLENDİRME, İNCELEMENİN KONUSU VE SINIRLARI | açık | 2 |
+| 6 | `questions` | BİLİRKİŞİNİN CEVAPLAMASI GEREKEN SORULAR | açık | 3 |
+| 7 | `examinedItems` | BİLİRKİŞİDEN GÖZLEMLENMESİ VE İNCELENMESİ İSTENEN MADDİ UNSURLAR | açık | 4 |
+| 8 | `method` | İNCELEME YÖNTEMİ, BİLİMSEL VE TEKNİK DAYANAKLAR | açık | 5 |
+| 9 | `origin` | KAYIT KÖKENİ VE TESLİM BİLGİLERİ | açık | 6 |
+| 10 | `packagingRecord` | ZARF/AMBALAJ AÇMA, KAPATMA VE MÜHÜRLEME TUTANAĞI | açık | 7 |
+| 11 | `embeddedInfo` | DOSYAYA GÖMÜLÜ BİLGİLER (DOSYA ETİKETİ) | açık | 8 |
+| 12 | `acquisition` | DELİL EDİNME VE DOĞRULAMA | açık | 9 |
+| 13 | `integrity` | ORİJİNALİN KORUNMASI VE BÜTÜNLÜK KAYDI | kapalı | — |
+| 14 | `visualContext` | KAYIT ORTAMINA İLİŞKİN GÖRSEL BAĞLAM | kapalı | — |
+| 15 | `findings` | KAYIT BAZINDA BULGULAR VE DEŞİFRE | açık | 10 |
+| 16 | `readingText` | OKUMA METNİ | açık | 11 |
+| 17 | `speakers` | KONUŞMACILAR | açık | 12 |
+| 18 | `speakerDurations` | KONUŞMACI SÜRELERİ | açık | 13 |
+| 19 | `levels` | SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ | açık | 14 |
+| 20 | `answers` | GÖREVLENDİRME SORULARINA CEVAPLAR | açık | 15 |
+| 21 | `limits` | ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR | açık | 16 |
+| 22 | `conclusion` | GEREKÇELİ SONUÇ | açık | 17 |
+| 23 | `tech` | TEKNİK ÖZELLİKLER VE İNCELEME ORTAMI | kapalı | — |
+| 24 | `handoverRecord` | MATERYAL TESLİM VE İADE TUTANAĞI | açık | 18 |
+| 25 | `fileInventory` | DOSYA TEKNİK ENVANTERİ | açık | 19 |
+| 26 | `custodyLog` | ZİNCİRLEME MUHAFAZA / İŞLEM GÜNLÜĞÜ | açık | 20 |
+| 27 | `notationKey` | DEŞİFRE GÖSTERİM ANAHTARI | açık | 21 |
+| 28 | `legalBasis` | HUKUKİ VE YÖNTEMSEL DAYANAKLAR | açık | 22 |
+| 29 | `signature` | İMZA VE ALT BİLGİ | açık | — |
 
 - **Numara türetilir:** çizilen (veri olan/açık) bölüme göre; boşluk kalmaz.
-- **Numarasız:** `cover`, `contents`, `signature` — numarayı kaydırmaz.
+- **Numarasız:** `cover`, `contents`, `summary`, `signature` — numarayı kaydırmaz.
 - **Eski dosya:** `s1…s6`, `kapak`, `toc` alias ile okunur (`REPORT_KEY_ALIASES`).
 
 ---

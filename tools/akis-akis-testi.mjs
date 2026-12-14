@@ -1387,6 +1387,8 @@ async function run() {
     await ev("location.hash = '#/rapor/rapor'");
     await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
     await sleep(500);
+    check('rapor özeti görünür', /RAPOR ÖZETİ/.test(await txt('#reportPreview')));
+    check('rapor özeti sayı ve yönlendirme taşır', /ses\/video kaydı/.test(await txt('#reportPreview')) && /bölüm onaylı/.test(await txt('#reportPreview')));
     await click('#reportOutlineBtn');
     await sleep(200);
     await click('#reportSections [data-report-edit="method"]');

@@ -1,10 +1,19 @@
-# Özellikler (v2.752 — mevcut durum)
+# Özellikler (v2.753 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor özeti (v2.753)
+
+- Raporun başında numarasız **RAPOR ÖZETİ**: kaç kayıt, toplam süre, kaç bölüm,
+  kaç onaylı/bekleyen, hangi bölümde ne var.
+- Yöntem, sınırlılık ve sonuç metinlerini **okumaz/tekrar etmez**; yeni iddia
+  veya kanaat eklemez. Model kullanılmaz.
+- Yeni dosyada açık, eski dosyada kapalı; Rapor → Bölümler’den aç/kapat.
+  HTML/DOCX/UDF aynı metni üretir.
 
 ## Komut paleti, mobil alt sayfa ve sayaç (v2.752)
 

@@ -725,6 +725,10 @@ export const REPORT_SECTION_DEFS = [
   // İÇİNDEKİLER (v2.434): isteğe bağlı, NUMARASIZ, kendi sayfası. Yalnız
   // numaralı bölümleri listeler; sayfa numarası yazmaz. Varsayılan KAPALI.
   { key: 'contents', def: false, group: 'scope', title: 'İÇİNDEKİLER', unnumbered: true },
+  // RAPOR ÖZETİ (v2.753): okuma kılavuzu; numarasız, yeni iddia yok.
+  // Varsayılan KAPALI: eski dosyalar sessizce değişmez. Yeni dosyada
+  // `freshCase` tüm bölümleri açtığı için açık gelir; kullanıcı kapatabilir.
+  { key: 'summary', def: false, group: 'scope', title: 'RAPOR ÖZETİ', unnumbered: true },
   // Anahtar `identity`: eski sürümlerde kullanılmış `kunye` anahtarıyla
   // ÇAKIŞMAZ (o anahtar kaldırılmıştı; eski dosyalarda false kalmış olabilir).
   { key: 'identity', def: true, group: 'scope', title: 'KÜNYE' },
@@ -772,6 +776,7 @@ export const REPORT_SECTION_KEYS = REPORT_SECTION_DEFS.map((d) => d.key);
 export const REPORT_SHORT_LABELS = {
   cover: 'Kapak',
   contents: 'İçindekiler',
+  summary: 'Rapor özeti',
   identity: 'Künye',
   assignment: 'Görevlendirme',
   questions: 'Sorular',
@@ -877,6 +882,7 @@ export const REPORT_BODY_ORDER = [
   // ÖNÜNDE: kapak → içindekiler → künye → görevlendirme…
   'cover',
   'contents',
+  'summary',
   'identity',
   'assignment',
   'questions',

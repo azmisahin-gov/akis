@@ -585,6 +585,13 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('komut paleti kayıttan çizilir', /searchCommands\(query\)/.test(js) && /data-command-pick/.test(js));
   check('oturum sayacı', /id="laMetrics"/.test(html) && /assistantMetrics/.test(js) && /laMetricsReset/.test(html));
   check('mobil alt sayfa', /@media \(max-width: 760px\)[\s\S]{0,400}\.assistant-dialog/.test(rl));
+  const schema = read('assets/schema.js');
+  check('rapor özeti bölümü', /key: 'summary'[^\n]*title: 'RAPOR ÖZETİ'/.test(schema) && /key: 'summary'[^\n]*unnumbered: true/.test(schema));
+  check('özet üç çıktıda', (js.match(/summary: \(\) =>/g) || []).length >= 3 && /reportSummaryLines/.test(js));
+  const sumStart = js.indexOf('function reportSummaryLines');
+  const sumEnd = js.indexOf('function reportBlockRenders', sumStart);
+  const sumFn = js.slice(sumStart, sumEnd > 0 ? sumEnd : sumStart + 4000);
+  check('özet yöntem/sınırlılık/sonuç metnini okumaz', !/methodText|limitationsText|conclusionText/.test(sumFn));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------
