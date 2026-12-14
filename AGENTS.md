@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.731** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4567 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **281/281**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.731` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.731** (doğrulandı: 2026-12-13) |
-| Açık konu | **v2.731 yayınlandı:** deşifre listesinde kelime vurgusu + kelimeye tıklama; vurgu yalnız listede, sağ panelde ikinci vurgu yok. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
+| Sürüm | **v2.732** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4573 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **285/285**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.732` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.732** (doğrulandı: 2026-12-13) |
+| Açık konu | **v2.732 yayınlandı:** deşifre listesi Akış/Dizin yoğunluğu + canlı satır takibi; kelime vurgusu/tıklama korunuyor. **Sıradaki:** gerçek cihaz ve tam 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.731.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.732.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

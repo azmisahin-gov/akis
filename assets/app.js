@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.731';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.731';
-import { openInUdfEditor } from './udf-editor.js?v=2.731';
-import { HELP_HTML } from './help-content.js?v=2.731';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.731';
-import { COMMANDS, commandById } from './commands.js?v=2.731';
-import { createStorage } from './storage/index.js?v=2.731';
-import { createPlatform } from './platform/index.js?v=2.731';
-import { iconSvg } from './icons.js?v=2.731';
+} from './schema.js?v=2.732';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.732';
+import { openInUdfEditor } from './udf-editor.js?v=2.732';
+import { HELP_HTML } from './help-content.js?v=2.732';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.732';
+import { COMMANDS, commandById } from './commands.js?v=2.732';
+import { createStorage } from './storage/index.js?v=2.732';
+import { createPlatform } from './platform/index.js?v=2.732';
+import { iconSvg } from './icons.js?v=2.732';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.731';
+const APP_VERSION = '2.732';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9089,6 +9089,13 @@ document.addEventListener('change', (e) => {
   if (!sel) return;
   setKbMode(sel.value, activeMaterial());
 });
+// v2.732 — Liste yoğunluğu düğmesi (Akış ↔ Dizin). Tercih tarayıcıda saklanır.
+document.addEventListener('click', (e) => {
+  const btn = e.target && e.target.closest ? e.target.closest('[data-seg-density-toggle]') : null;
+  if (!btn) return;
+  const m = activeMaterial();
+  if (m) setSegDensity(segDensityPref() === 'flow' ? 'index' : 'flow', m);
+});
 // v2.586 — spektrogram kanalı değişince önbelleği at ve yeniden çiz.
 document.addEventListener('change', (e) => {
   const sel = e.target && e.target.closest ? e.target.closest('[data-strip-spec-channel]') : null;
@@ -14443,6 +14450,7 @@ function renderSegments(m, card) {
   if (m.uiSpkFilter && !segs.some((s) => (s.speaker || '') === m.uiSpkFilter)) m.uiSpkFilter = '';
   const filter = segFilter(m);
   const chips = segFilterChipsHtml(counts, filter);
+  const density = segDensityPref();
   const spkOptions = (m.speakers || []).map((sp) => sp.label).filter(Boolean);
   // v2.728 — ARAÇ ÇUBUĞU: filtreler yalnız ikon + sayı; klavye modu ve
   // öncelik/paragraf/terim araçları "⋯" menüsünden çıkarıldı, doğrudan
@@ -14454,7 +14462,7 @@ function renderSegments(m, card) {
       <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
       <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
-      <div class="group tb-more"><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
+      <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir">≡</button><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
       ${quickBulkBtn(counts, isSecondEyesEditor())}
     </div>
     <div class="spk-legend" id="spk-legend-${esc(m.id)}"${speakerLegendItems(m).length ? '' : ' hidden'}>${speakerLegendHtml(m)}</div>
@@ -14462,7 +14470,7 @@ function renderSegments(m, card) {
     <div id="coverage-panel-${esc(m.id)}" class="coverage-panel" hidden></div>
     <datalist id="spk-options-${esc(m.id)}">${spkOptions.map((x) => `<option value="${esc(x)}"></option>`).join('')}</datalist>
     <div class="seg-workspace">
-      <div class="seg-list" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
+      <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
     <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
@@ -14470,6 +14478,10 @@ function renderSegments(m, card) {
   root
     .querySelectorAll('.seg-item')
     .forEach((el) => el.classList.toggle('is-active', Number(el.dataset.segItem) === active));
+  // v2.732 — Canlı satır takibi: kullanıcı elle kaydırmadıysa çalınan satır
+  // görünür tutulur. Dinleyiciler bir kez bağlanır.
+  const listEl = root.querySelector('.seg-list');
+  if (listEl) bindSegListFollow(listEl);
   // İLK ÇİZİMDE de "ses yok" durumu yazılmalı (v2.175): burada yalnız HTML
   // kuruluyor; refreshAudioState çağrılmazsa uyarı ilk açılışta boş kalıyor
   // ve ancak bir sonraki çizimde (bölüm/Teknik) görünüyordu.
@@ -14513,6 +14525,15 @@ function scrollListToItem(list, el) {
   });
   // Yuvarlama farkı birikmesin: mutlak değer yazılır (artımlı ekleme YOK).
   if (Math.abs(next - list.scrollTop) >= 0.5) list.scrollTop = next;
+}
+// v2.732 — Kullanıcı listeyi elle kaydırdıysa canlı satır takibi bir süre
+// beklemede kalır; imleçle kavga etmez. Yalnız kullanıcı girdisi işaretlenir.
+function bindSegListFollow(list) {
+  if (!list || list.__followBound) return;
+  list.__followBound = true;
+  const mark = () => { list.__userScrollAt = Date.now(); };
+  ['wheel', 'pointerdown', 'touchstart'].forEach((ev) => list.addEventListener(ev, mark, { passive: true }));
+  list.addEventListener('keydown', mark);
 }
 // YAPISAL İŞLEM SONRASI KAYDIRMA KORUNUR (v2.193).
 // NEDEN: birleştirme/bölme `renderSegments` ile listeyi yeniden kuruyordu;
@@ -15422,6 +15443,37 @@ const KB_MODE_HINTS = {
   time: 'A/B, bölme, birleştirme ve 5 sn gezinme açık.',
   review: '1–4 karar ve Enter onay açık.'
 };
+// v2.732 — LİSTE YOĞUNLUĞU. Akış = tam metin (varsayılan), Dizin = tek satır.
+// Tercih yalnız bu tarayıcıda saklanır; dosya verisine/rapora yazılmaz.
+const SEG_DENSITIES = ['flow', 'index'];
+const SEG_DENSITY_LABELS = { flow: 'Akış', index: 'Dizin' };
+const SEG_DENSITY_KEY = 'akis.segDensity';
+function segDensityPref() {
+  try {
+    const v = localStorage.getItem(SEG_DENSITY_KEY);
+    return SEG_DENSITIES.includes(v) ? v : 'flow';
+  } catch (e) {
+    return 'flow';
+  }
+}
+function setSegDensity(value, m) {
+  const next = SEG_DENSITIES.includes(value) ? value : 'flow';
+  try {
+    localStorage.setItem(SEG_DENSITY_KEY, next);
+  } catch (e) {}
+  if (!m) return next;
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const list = document.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  const keep = list ? list.scrollTop : 0;
+  renderSegments(m, card);
+  const fresh = document.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  if (fresh) {
+    fresh.__userScrollAt = Date.now();
+    if (keep) fresh.scrollTop = keep;
+  }
+  showToast(`Liste yoğunluğu: ${SEG_DENSITY_LABELS[next]}.`);
+  return next;
+}
 let kbMode = 'free';
 function focusActiveTextarea(m) {
   if (!m) return false;
@@ -15599,6 +15651,12 @@ function handleSegKey(e, card, m) {
   if ((e.key === 'g' || e.key === 'G') && !typing) {
     setFollow(!followState.liveHighlight, 'liveHighlight');
     showToast(followState.liveHighlight ? 'Canlı metin vurgusu açık.' : 'Canlı metin vurgusu kapalı.');
+    e.preventDefault();
+    return true;
+  }
+  // D — liste yoğunluğu: Akış ↔ Dizin (v2.732).
+  if ((e.key === 'd' || e.key === 'D') && !typing) {
+    setSegDensity(segDensityPref() === 'flow' ? 'index' : 'flow', m);
     e.preventDefault();
     return true;
   }
@@ -16662,6 +16720,7 @@ function refreshLiveStrip(m, t) {
   }
   const list = card.querySelector(`#seg-list-${CSS.escape(m.id)}`);
   if (list) {
+    const primary = st.indexes.length ? st.indexes[0] : -1;
     if (list.__liveKey !== key) {
       list.__liveKey = key;
       const set = new Set(st.indexes);
@@ -16670,10 +16729,16 @@ function refreshLiveStrip(m, t) {
         el.classList.toggle('is-live', on);
         el.classList.toggle('is-live-overlap', on && st.overlap);
       });
+      // v2.732 — Yalnız SEÇİLİ satır çalınıyorsa ve kullanıcı son 5 sn içinde
+      // listeyi elle kaydırmadıysa canlı satırı görünür tut.
+      const userScrolled = list.__userScrollAt && Date.now() - list.__userScrollAt < 5000;
+      if (primary >= 0 && Number(m.activeSeg) === primary && !userScrolled && list.clientHeight > 0) {
+        const liveEl = list.querySelector(`.seg-item[data-seg-item="${primary}"]`);
+        if (liveEl) scrollListToItem(list, liveEl);
+      }
     }
     // v2.731 — Kelime vurgusu ÇALINAN satırdadır; seçili satır beklemez.
     // Çakışmada birincil (ilk) bölüm okunur; diğerleri `üst üste` rozetiyle kalır.
-    const primary = st.indexes.length ? st.indexes[0] : -1;
     markTextFollow(m, primary, t);
   }
 }
@@ -39670,6 +39735,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.732': {
+    title: 'Deşifre listesi yoğunluğu ve canlı satır takibi',
+    body:
+      'Deşifre listesi artık iki yoğunlukta görüntülenir: Akış (tam metin, varsayılan) ve Dizin (tek satır, taşarsa …). Seçim araç çubuğundaki ≡ düğmesinden veya D tuşuyla yapılır ve bu tarayıcıda hatırlanır. Çalınan satır seçiliyse liste onu görünür tutar; listeyi elle kaydırdıysanız takip 5 saniye beklemede kalır, imleçle kavga etmez. Kelime vurgusu, tıklama ve rapor değişmez.'
+  },
   '2.731': {
     title: 'Deşifre listesinde kelime vurgusu ve kelimeye tıklama',
     body:

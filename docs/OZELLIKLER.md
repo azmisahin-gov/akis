@@ -1,10 +1,18 @@
-# Özellikler (v2.731 — mevcut durum)
+# Özellikler (v2.732 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre listesi yoğunluğu ve canlı satır takibi (v2.732)
+
+- Liste iki yoğunlukta: **Akış** (tam metin, varsayılan) ve **Dizin** (tek
+  satır, taşarsa `…`). Seçim araç çubuğundaki ≡ düğmesi veya D tuşuyla yapılır ve bu tarayıcıda hatırlanır.
+- Çalınan satır seçiliyse liste onu görünür tutar; listeyi elle kaydırdıysanız
+  takip 5 saniye beklemede kalır.
+- Kelime vurgusu, tıklama, onay, ölçüm ve rapor değişmez.
 
 ## Deşifre listesinde kelime vurgusu (v2.731)
 

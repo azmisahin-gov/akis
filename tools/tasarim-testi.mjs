@@ -537,6 +537,10 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('kelime gezinme kısayolu', /e\.altKey && \(e\.key === 'ArrowLeft'/.test(js));
   check('vurgu listeyi hedefler', /seg-list/.test(markFn) && !/sd-ta-wrap/.test(markFn));
   check('kelime dinletme penceresi', /function playWordWindow/.test(js) && /wordWindowRange/.test(js));
+  check('liste yoğunluğu düğmesi', /data-seg-density-toggle/.test(js));
+  check('liste yoğunluğu D kısayolu', /e\.key === 'd' \|\| e\.key === 'D'/.test(js));
+  check('dizin tek satır, taşarsa …', /\.seg-list\.is-index \.seg-item \.seg-text-preview\s*\{[^}]*text-overflow:\s*ellipsis/.test(rl));
+  check('canlı satır takibi kullanıcı kaydırmasına saygılı', /function bindSegListFollow/.test(js) && /__userScrollAt/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

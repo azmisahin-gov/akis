@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.731.**
+yazılır. **Güncel sürüm: v2.732.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.732 Deşifre listesi yoğunluğu ve canlı satır takibi** (2026-12-13):
+> Liste iki yoğunlukta: Akış (tam metin, varsayılan) ve Dizin (tek satır, taşarsa …). Seçim araç çubuğundan yapılır, tarayıcıda hatırlanır; dosya/rapor verisine yazılmaz. Çalınan satır seçiliyse liste onu görünür tutar; elle kaydırmadan sonra 5 sn beklemede kalır. Kelime vurgusu/tıklama ve rapor değişmez. Birim 4573, şema 612, akış 285/285, UI 0, CSS 0.
 
 > **v2.731 Deşifre listesinde kelime vurgusu ve kelimeye tıklama** (2026-12-13):
 > Deşifre listesindeki her kelime tıklanabilir: tek tık kelimenin başına konumlanır, çift tık kelimeyi kısa bir pencereyle dinletir, Alt+tık A–B döngüsü kurar. Çalarken okunan kelime listede altın arka planla vurgulanır; vurgu sağdaki düzenleme panelinden kaldırıldı. Alt+←/→ kelime gezinmesi, Alt+Enter kelimeyi dinletme. Model kelime zamanı vermediyse vurgu bölüm içi oransal ve yaklaşıktır; “≈” ile belli edilir, rapora kelime zamanı yazılmaz. Model çıktısı farklıysa satırdaki M rozeti sağ paneldeki ham çıktıyı açar. Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez. Birim 4567, şema 612, akış 281/281, UI 0, CSS 0.

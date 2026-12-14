@@ -142,6 +142,7 @@ const EXPOSE = [
   'AMBIGUOUS_REVIEW', 'ambiguousReadings', 'ambiguousReportText',
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
   'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange',
+  'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
   'specTimeAt', 'specHzAt', 'specNearestBoundary',
@@ -3457,6 +3458,18 @@ console.log('\n== [68b] Liste kelime vurgusu: tam/yaklaşık (v2.731)');
   const es = T.segWordSpans(edited);
   eq('eşleşen kelime kalır', es.length, 1);
   eq('eşleşmeyen kelime uydurulmaz', es[0].text, 'Merhaba');
+}
+
+console.log('\n== [68c] Liste yoğunluğu (v2.732)');
+{
+  // v2.732 — Akış (tam metin) / Dizin (tek satır). Tercih tarayıcıda saklanır;
+  // dosya verisine/rapora yazılmaz.
+  eq('iki yoğunluk', T.SEG_DENSITIES.length, 2);
+  eq('akış kodu', T.SEG_DENSITIES.includes('flow'), true);
+  eq('dizin kodu', T.SEG_DENSITIES.includes('index'), true);
+  eq('akış etiketi', T.SEG_DENSITY_LABELS.flow, 'Akış');
+  eq('dizin etiketi', T.SEG_DENSITY_LABELS.index, 'Dizin');
+  eq('varsayılan akış', T.segDensityPref(), 'flow');
 }
 
 console.log('\n== [69] Konuşmacı silme ve rapor filtresi (v2.192)');

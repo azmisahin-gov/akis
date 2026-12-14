@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.731.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.732.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.732 — Deşifre listesi yoğunluğu ve canlı satır takibi
+
+### KULLANICI NE GÖRECEK
+- Deşifre listesi iki yoğunlukta görüntülenir:
+  - **Akış:** tam metin (varsayılan).
+  - **Dizin:** tek satır; taşarsa `…` ile kısalır. Hızlı gezinme ve
+    birleştirme/bölme sırasında satırları ayırt etmek için.
+- Yoğunluk araç çubuğundaki ≡ düğmesi veya D tuşuyla seçilir; seçim bu tarayıcıda hatırlanır.
+  Dosya verisine ve rapora yazılmaz.
+- Çalınan satır seçiliyse liste onu görünür tutar. Listeyi elle kaydırdıysanız
+  takip 5 saniye beklemede kalır; imleçle kavga etmez.
+- Kelime vurgusu, tıklama, onay, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `SEG_DENSITIES` / `SEG_DENSITY_LABELS` / `segDensityPref` /
+  `setSegDensity`: Akış-Dizin tercihi `akis.segDensity` anahtarında saklanır.
+- `bindSegListFollow`: `wheel`, `pointerdown`, `touchstart`, `keydown` ile
+  kullanıcı kaydırması işaretlenir; `refreshLiveStrip` yalnız seçili satır
+  çalınıyorsa ve son 5 sn elle kaydırma yoksa `scrollListToItem` çağırır.
+- `#seg-list.is-index` CSS: tek satır, `text-overflow: ellipsis`.
+- Test: birim 4573 + şema 612; akış 285/285; UI 0; CSS 0.
 
 ## v2.731 — Deşifre listesinde kelime vurgusu ve kelimeye tıklama
 

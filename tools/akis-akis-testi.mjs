@@ -323,6 +323,19 @@ async function run() {
     await click('#audioDetail [data-follow-mode="liveHighlight"]');
     await sleep(150);
 
+    // v2.732 — Liste yoğunluğu: Dizin tek satır, Akış tam metin; seçim kalıcı.
+    check('liste yoğunluğu düğmesi var', await ev("!!document.querySelector('#audioDetail [data-seg-density-toggle]')"));
+    await click('#audioDetail [data-seg-density-toggle]');
+    await sleep(250);
+    check('dizin yoğunluğu uygulanır', await ev("document.querySelector('#audioDetail .seg-list')?.classList.contains('is-index') === true"));
+    check(
+      'dizin önizlemesi tek satır',
+      await ev("getComputedStyle(document.querySelector('#audioDetail .seg-list .seg-text-preview')).whiteSpace === 'nowrap'")
+    );
+    await click('#audioDetail [data-seg-density-toggle]');
+    await sleep(250);
+    check('akış yoğunluğu geri döner', await ev("document.querySelector('#audioDetail .seg-list')?.classList.contains('is-index') === false"));
+
     // v2.526 — kapsam paneli listeyi/detayı itmemeli (açılır katman).
     const wsBefore = await ev("document.querySelector('.seg-workspace').getBoundingClientRect().height");
     await click('#audioDetail [data-coverage]');

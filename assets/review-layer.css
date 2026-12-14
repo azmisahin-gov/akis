@@ -624,6 +624,14 @@
   overflow-wrap: anywhere;
 }
 #view-audio .seg-item .seg-text-preview.is-empty { color: var(--ink-3); font-style: italic; }
+/* v2.732 — DİZİN yoğunluğu: tek satır önizleme, taşarsa … (tam metin ipucunda
+   ve Akış yoğunluğunda). Akış varsayılandır; seçim tarayıcıda hatırlanır. */
+#view-audio .seg-list.is-index .seg-item .seg-text-preview {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#view-audio .seg-list.is-index .seg-item { padding-top: 6px; padding-bottom: 6px; }
 /* v2.731 — Liste kelime vurgusu. Kelimeler tıklanabilir; çalınan kelime
    altın arka planla işaretlenir. Yaklaşık kelime zamanı yalnız canlı satırda
    ince noktalı alt çizgiyle belli edilir (her satırda gürültü yapmaz). */
@@ -1564,6 +1572,9 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
   #view-audio .filter-chip.icon-chip { min-width: 28px; padding: 0 5px; gap: 3px; }
   #view-audio .tb-progress { min-width: 80px; flex: 0 1 100px; }
   #view-audio .tb-tools > summary { width: 26px; height: 26px; }
+  /* Yoğunluk düğmesi bu aralıkta araç çubuğunu taşırır; D tuşu ve geniş/dar
+     ekran düğmesi kullanılır. Araç çubuğu tek satır kalır, liste kırpılmaz. */
+  #view-audio .tb-more [data-seg-density-toggle] { display: none; }
   #view-audio .bulk-approve { padding: 0 6px; font-size: 11px; flex: 0 0 auto; }
   /* Toplu çözümleme başlığı: dar sütunda pill alt satıra iner, harf harf
      kırılmaz. */
