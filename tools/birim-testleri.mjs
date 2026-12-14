@@ -8790,6 +8790,11 @@ console.log('\n== [188] Kanıt tablosu: kısa durum + belirsiz okuma notu (v2.38
   eq('not iki okumayı taşır', notes[0].includes('geldi') && notes[0].includes('kaldı'), true);
   eq('not seçimi taşır', /seçilen: geldi/.test(notes[0]), true);
   eq('belirsiz yoksa not yok', T.ambiguousSegmentNotes({ segments: [app] }).length, 0);
+  eq(
+    'seçimsiz belirsiz raporda not yok',
+    T.ambiguousSegmentNotes({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] }).length,
+    0
+  );
 }
 
 console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.385)');

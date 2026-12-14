@@ -10,7 +10,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | | |
 |---|---|
 | Sürüm | **v2.764** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4799 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **395/395**; `ui-denetim --kati` **96 hücre 0** |
+| Testler | `bash tools/test.sh` → **4800 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **395/395**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.764` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.764** (doğrulandı: 2026-12-14) |
 | Açık konu | **v2.764 yayınlandı:** Bulgular ağaç yapısı + düzenlenebilir giriş metni. **Sıradaki:** Aday 2 — hazır düzen sadeleştirmesi. |

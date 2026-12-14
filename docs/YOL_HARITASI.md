@@ -9,7 +9,7 @@ başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
 
 > **v2.764 Bulgular yapısı: ana parça / alt parça net** (2026-12-14):
-> Bulgular ayarları ağaç düzeninde: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası/başlığı. “Kayıt blokları” → “Kayıtlar”; “İncelenemeyen kayıtlar” → “Çözümlenemeyen kayıtlar”. Bulgular giriş metni düzenlenebilir; varsayılan metin + kayıtlı metin + yerel yardımcı (yalnız yazım/resmî dil). Koşullu parçaların ne zaman çıkacağı ipuçlarında. Birim 4799, şema 612, akış 395/395, UI 0, CSS 0.
+> Bulgular ayarları ağaç düzeninde: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası/başlığı. “Kayıt blokları” → “Kayıtlar”; “İncelenemeyen kayıtlar” → “Çözümlenemeyen kayıtlar”. Bulgular giriş metni düzenlenebilir; varsayılan metin + kayıtlı metin + yerel yardımcı (yalnız yazım/resmî dil). Koşullu parçaların ne zaman çıkacağı ipuçlarında. Birim 4800, şema 612, akış 395/395, UI 0, CSS 0.
 
 > **v2.763 Rapor dili: yalnız nihai bulgular** (2026-12-14):
 > Rapor metninden uygulama/ayar dili kaldırıldı. İnceleme tamamlanmamışsa çıktı kilitli; ekranda “İnceleme bölümüne git” düğmesi var. “Yeniden dinlenecek/bekliyor/makine taslağı” cümleleri raporda yok. Kayıt inceleme özeti yalnız nihai durum; kişi anahtarı “dosya geneli (tüm kayıtlar)” olarak netleşti; belirsiz okuma notları ayrı parça; “Uyarılar” → “Teknik uyarılar”; sınırlılıklarda işlem dili yok. Birim 4798, şema 612, akış 395/395, UI 0, CSS 0.

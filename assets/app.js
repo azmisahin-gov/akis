@@ -12873,8 +12873,10 @@ function reviewTableText(s) {
   return segReview(s) === AMBIGUOUS_REVIEW ? REVIEW_LABEL.ambiguous : reviewCellText(s);
 }
 function ambiguousSegmentNotes(m, format = null) {
+  // v2.764 — Rapor notu YALNIZ seçimi yapılmış belirsiz okumayı taşır.
+  // Seçimsiz belirsiz bölüm raporu kilitler; çalışma uyarısında gösterilir.
   return ((m && m.segments) || [])
-    .filter((s) => segReview(s) === AMBIGUOUS_REVIEW)
+    .filter((s) => segReview(s) === AMBIGUOUS_REVIEW && String(s.chosen || '').trim())
     .map((s) => `${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
 }
 // "%100 OLMAZ" SORUSUNUN CEVABI (v2.114).

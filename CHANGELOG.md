@@ -57,7 +57,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
   yerleştirir; `.rse-part-group.is-record-under` ile girinti.
 - Etiketler: “Kayıtlar”, “Kayıt alt parçaları”, “Çözümlenemeyen kayıtlar”;
   koşullu parçaların ipuçları schema `hint` alanında.
-- Testler: birim 4799, şema 612, akış 395/395; giriş metni düzenleme ve
+- Testler: birim 4800, şema 612, akış 395/395; giriş metni düzenleme ve
   yapı/etiket kapıları.
 
 ## v2.763 — Rapor dili: yalnız nihai bulgular
