@@ -17,11 +17,11 @@
 > 5. ~~**E kalanları (v2.752)**~~ — **yapıldı:** komut paleti, mobil alt sayfa,
 >    oturum sayacı.
 > 6. ~~**Hâkim özeti (RAPOR ÖZETİ)**~~ — **v2.753'te yapıldı.**
-> 7. **V1 gerçek cihaz saha doğrulaması** — kullanıcı kararı.
+> 7. ~~**V1 gerçek cihaz saha doğrulaması**~~ — **kullanıcı 2026-12-14'te gerçek cihazda çalıştığını bildirdi.**
 > 8. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
 >    kanıtıyla.
-> 9. **V1 saha doğrulama penceresi** kullanıcı kararıyla atlandı; daha
->    sonra bakılacak.
+> 9. **V1 saha doğrulama penceresi** — kullanıcı gerçek cihazda çalıştığını
+>    bildirdi; ayrıntılı pencere gerekmiyor.
 >
 > Ayrıntılı kalan işler: `docs/KALAN_ISLER.md`. Sürüm geçmişi: `CHANGELOG.md`.
 

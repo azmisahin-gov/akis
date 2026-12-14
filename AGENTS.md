@@ -13,7 +13,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Testler | `bash tools/test.sh` → **4738 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **373/373**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.753` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.753** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.753 yayınlandı:** numarasız RAPOR ÖZETİ (sayı/durum/yönlendirme; metin tekrarı yok). **Sıradaki:** V1 gerçek cihaz saha doğrulaması veya kullanıcı kararı. |
+| Açık konu | **v2.753 yayınlandı:** numarasız RAPOR ÖZETİ. **V1 gerçek cihaz kullanıcı tarafından doğrulandı (2026-12-14); açık iş yok, yeni konu kullanıcı kararı.** |
 
 ## Hızlı doğrulama (her oturum başı)
 

@@ -58,7 +58,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 
 1. ~~**S1 — Kelime eylemleri + düzenleme odağı**~~ — **v2.739'da yapıldı.**
 2. ~~**S2 — Deşifre gösterim standardı**~~ — **v2.740'da yapıldı.**
-3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı kararıyla atlandı; daha sonra bakılacak.**
+3. ~~**V1 — Saha doğrulama penceresi**~~ — **kullanıcı 2026-12-14'te gerçek cihazda çalıştığını bildirdi; ayrıntılı pencere gerekmiyor.**
 4. ~~**S3 — Yerel yardımcı ayar + bağlantı testi**~~ — **v2.741'de yapıldı.**
 5. ~~**S4 — Seçili metin önerisi + diff + kabul/ret**~~ — **v2.743'te yapıldı; v2.744'te otomatik token/temiz günlük.**
 6. ~~**Genel yardımcı çekirdeği (v2.745)**~~ — **yapıldı:** görev kaydı + ortak pencere.
@@ -67,7 +67,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 9. ~~**Terim tutarlılığı ve seçmeli özet (v2.751)**~~ — **yapıldı.**
 10. ~~**E kalanları (v2.752)**~~ — **yapıldı.**
 11. ~~**Hâkim özeti (RAPOR ÖZETİ)**~~ — **v2.753'te yapıldı.**
-12. **V1 gerçek cihaz saha doğrulaması** — kullanıcı kararı.
+12. ~~**V1 gerçek cihaz saha doğrulaması**~~ — **kullanıcı doğruladı (2026-12-14): çalışıyor, sorun yok.**
 13. **S5 — Tarayıcı içi küçük model pilotu** — önceki ölçüm olumsuz; yeni
    model/donanım kanıtı olmadan açılmaz.
 
@@ -76,7 +76,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | Öncelik | İş | Durum | Not |
 |---|---|---|---|
 | **P0** | **Okuma metni + konuşmacı etiketleme** | v2.693–v2.696 tamamlandı | `docs/OKUMA_METNI_DEVIR.md`; okuma metni planı tamamlandı. |
-| **P0** | **Gerçek cihaz doğrulaması** | Yapılmadı | iPhone/Android PWA, dokunma hedefleri, çevrimdışı açılış, uzun kayıt, oynatma/duraklat, odak modu. **V1 saha penceresi; S1+S2 sonrası.** |
+| **P0** | **Gerçek cihaz doğrulaması** | **Kullanıcı doğruladı (2026-12-14)** | iPhone/Android üzerinde çalıştığını bildirdi; sorun yok. Ayrıntılı V1 kontrol listesi ayrıca yapılmadı. |
 | **P0** | **Belge sayfası görüntüsü** | Yapılmadı | PDF/Word/Excel sayfasını görsel bağlama ekleme. Şu an yalnız **resim dosyası** ve **video karesi** var; belge sayfası yok. Plan: v2.675. |
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. **V1-3.** |
 | **P1** | **Bulgular ayarları** | Bekletiliyor | Kullanıcı isteğiyle durdu. Yeniden açılınca: kayıt kayıt (yalnız KAYIT-02) özelleştirme, parça başlıkları, alt parça sırası. |
@@ -111,7 +111,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
   bağlanması ve rapora girmesi.
 - **Gerçek UYAP Editör:** konuşmacı grafiği ve görsel bağlam görsellerinin
   görünürlüğü, sayfa taşması, yazdırma kalitesi.
-- **Gerçek cihaz:** iPhone/Android PWA, dokunma, çevrimdışı, uzun kayıt.
+- **Gerçek cihaz:** kullanıcı 2026-12-14'te çalıştığını bildirdi; ayrıntılı kontrol listesi gerekmiyor.
 - **Bakanlık 32 ilke:** 25 karşılanıyor, **1 kısmi** (sicil/uzmanlık alanının
   bölge kurulu kaydından doğrulanması), **6 uygulama dışı** (kişisel usul).
 - **7 maddelik kişisel usul kontrolü:** rapora girmez; bilirkişi işaretler.
@@ -159,7 +159,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 1. Bilirkişi doğrulaması: kapak/künye, mükerrer tablosu, delil görselleri.
 2. **Belge sayfası görüntüsü** (PDF/Word/Excel) — v2.675 adayı.
 3. **EK-N + gerçek UYAP/print** doğrulaması.
-4. **Gerçek cihaz** doğrulaması.
+4. ~~**Gerçek cihaz** doğrulaması~~ — kullanıcı doğruladı (2026-12-14).
 5. **Bulgular ayarları**.
 6. **Hazır düzen sadeleştirmesi**.
 7. **Ses seviyesi varsayılanı**.
