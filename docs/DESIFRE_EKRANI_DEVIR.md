@@ -1,6 +1,6 @@
-# Deşifre Ekranı Devir Notu — v2.733 sonrası
+# Deşifre Ekranı Devir Notu — v2.734 sonrası
 
-> **Durum:** Sürüm **v2.733** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **Durum:** Sürüm **v2.734** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
 > **v2.725:** Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; hassas sınır ve A–B döngüsü ana eksendeki “Sınır” panelinde. Dalga/spektrogram/zoom/bölme ana eksende.
 > **v2.726:** Spektrogram viridis ölçeği + göreli dB etiketi; aktif sınır mavi/diğerleri sarı; A–B saydam bandı; mouse/−+ sınır değişiklikleri ana dalga ve spektrogramda eş zamanlı.
 > **v2.727:** Zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez.
@@ -10,6 +10,7 @@
 > **v2.731:** Deşifre listesinde kelime vurgusu + kelimeye tıklama; vurgu yalnız listede, sağ panelde ikinci vurgu yok. Tek tık konum, çift tık kelimeyi dinlet, Alt+tık A–B; Alt+←/→ kelime gezinmesi. Kelime zamanı yoksa “≈” yaklaşık; rapora yazılmaz.
 > **v2.732:** Liste yoğunluğu Akış (tam metin) / Dizin (tek satır); seçim tarayıcıda hatırlanır. Çalınan satır seçiliyse liste onu görünür tutar; elle kaydırmadan sonra 5 sn beklemede kalır.
 > **v2.733:** Dinleme modu (Dinle/L) sağdaki düzenleme panelini katlar, liste genişler; aynı metin iki yerde görünmez. Düzenle/L ile panel geri açılır; seçim tarayıcıda hatırlanır.
+> **v2.734:** “Ses: hazır” çipi yalnız ses yoksa görünür; durum satırı “Bölüm durumu”. “Model çıktısı farklı” çipi bilgi verir; ham çıktı tek “Model çıktısı” düğmesiyle açılır, Kapat ×/Esc/dışarı tıklama kapatır.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -35,12 +36,12 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.733** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.733** (doğrulandı: 2026-12-13) |
-| Commit | Yayın commit'i: `main` (v2.733) |
-| Güvenlik kopyası | `v2/2.733` = `main`; `v2/2.732` … `v2/2.715` |
+| Sürüm | **v2.734** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.734** (doğrulandı: 2026-12-13) |
+| Commit | Yayın commit'i: `main` (v2.734) |
+| Güvenlik kopyası | `v2/2.734` = `main`; `v2/2.733` … `v2/2.715` |
 | Test | `bash tools/test.sh` → **4573 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **290/290** |
+| Akış | `node tools/akis-akis-testi.mjs` → **292/292** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 

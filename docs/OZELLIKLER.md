@@ -1,10 +1,19 @@
-# Özellikler (v2.733 — mevcut durum)
+# Özellikler (v2.734 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Durum ve model çıktısı sadeleşti (v2.734)
+
+- **“Ses: hazır” çipi yalnız ses yoksa uyarı olarak görünür**; her bölümde
+  tekrarlanmaz. Durum satırı **Bölüm durumu** adını taşır.
+- **“Model çıktısı farklı”** çipi bilgi verir, tıklanmaz. Ham çıktı metin
+  kutusunun sağ üstündeki tek **Model çıktısı** düğmesiyle açılır.
+- Model çıktısı kutusu dar panelde kırpılmaz; **Kapat ×**, **Esc** veya dışarı
+  tıklama ile kapanır. Ham çıktı değiştirilmez; rapora onaylanan metin girer.
 
 ## Dinleme modu (v2.733)
 

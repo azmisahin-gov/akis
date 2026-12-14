@@ -2874,6 +2874,7 @@ input::placeholder, textarea::placeholder {
   right: 0;
   top: calc(100% + 4px);
   z-index: 30;
+  box-sizing: border-box;
   width: min(440px, calc(100vw - 80px));
   max-height: 240px;
   overflow: auto;
@@ -2885,11 +2886,16 @@ input::placeholder, textarea::placeholder {
 }
 #view-audio .sd-asr-pop[hidden] { display: none; }
 #view-audio .sd-asr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--ink-2);
   margin-bottom: 6px;
 }
+#view-audio .sd-asr-head button { flex: 0 0 auto; }
 #view-audio .sd-asr-text {
   margin: 0 0 6px;
   font-size: var(--fs-sm);

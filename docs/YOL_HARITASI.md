@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.733.**
+yazılır. **Güncel sürüm: v2.734.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.734 Durum ve model çıktısı sadeleşti** (2026-12-13):
+> “Ses: hazır” çipi yalnız ses yoksa uyarı olarak görünür; her bölümde tekrarlanmaz. Durum satırı “Bölüm durumu” oldu. “Model çıktısı farklı” çipi yalnız bilgi verir; ham çıktı metin kutusunun sağ üstündeki tek “Model çıktısı” düğmesiyle açılır. Kutu dar panelde kırpılmaz; Kapat ×, Esc veya dışarı tıklama kapatır. Kayıt/deşifre/onay/ölçüm/rapor değişmez. Birim 4573, şema 612, akış 292/292, UI 0, CSS 0.
 
 > **v2.733 Dinleme modu: sağ panel katlanır, liste genişler** (2026-12-13):
 > “Dinle” düğmesi veya L tuşu sağdaki bölüm düzenleme panelini katlar; deşifre listesi genişler ve aynı metin aynı anda iki yerde görünmez. Düzenlemek için aynı düğme (“Düzenle”) veya L ile panel geri açılır; seçim tarayıcıda hatırlanır. Kelime vurgusu, tıklama, Akış/Dizin yoğunluğu ve rapor değişmez. Birim 4573, şema 612, akış 290/290, UI 0, CSS 0.

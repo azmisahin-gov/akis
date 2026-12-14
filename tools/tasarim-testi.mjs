@@ -1209,6 +1209,7 @@ console.log('\n[2ai] Tek durum satırı her zaman görünür (v2.184)');
   check('durum satırı KOŞULSUZ çizilir', /\$\{statusRowHtml\(m, s, i\)\}/.test(body5));
   check('eski üç şerit kaldırıldı', !/sd-audio-state|sd-notes|asr-hint/.test(body5));
   check('satırda "Ses:" çipi var', /data-status-audio[\s\S]{0,140}Ses:/.test(js5));
+  check('ses hazırsa çip gizlenir', /chip\.style\.display = ok \? 'none' : ''/.test(js5));
   check('durum satırı yüksekliği sabit', /#view-audio \.sd-status\s*\{[^}]*min-height:\s*[0-9]+px/.test(rl5));
   const sync5 = js5.slice(js5.indexOf('function syncSegDetailInPlace'), js5.indexOf('function syncSegDetailInPlace') + 9000);
   check('bölüm değişince de tazelenir', /refreshAudioState\(m\)/.test(sync5));
@@ -1282,12 +1283,13 @@ console.log("\n[2an] ASR kökeni metin kutusunun sağ üstünde (v2.188)");
     `top=${iTopFn}`
   );
   check('ASR kutusu gizli başlar', /class="sd-asr-pop"[^>]*hidden/.test(js9));
-  check('ASR kutusu açılır/kapanır', /dataset\.asrToggle[\s\S]{0,300}hidden = !pop\.hidden/.test(js9));
+  check('ASR kutusu açılır/kapanır', /dataset\.asrToggle[\s\S]{0,300}pop\.hidden = !opening/.test(js9));
   check('eski katlanır blok kaldırıldı', !/class="asr-compare"/.test(js9) && !/\.asr-compare\s*\{/.test(rl9));
-  check('model farkı durum çipinde', /st-chip info action[^>]*data-asr-open/.test(js9));
-  const statusFn9 = js9.slice(js9.indexOf('function statusRowHtml'), js9.indexOf('\nfunction ', js9.indexOf('function statusRowHtml') + 10));
-  check('çip durum satırı üreticisinde', /data-asr-open/.test(statusFn9));
-  check('çip ASR kutusunu açar', /dataset\.asrOpen[\s\S]{0,300}openAsrPopover/.test(js9));
+  check('model farkı durum çipinde (eylemsiz)', /st-chip info[^>]*>Model çıktısı farklı</.test(js9));
+  check('durum çipinde açma eylemi yok', !/data-asr-open/.test(js9));
+  check('tek model çıktısı düğmesi metin kutusunda', /data-asr-toggle/.test(js9));
+  check('model kutusu kapatma düğmesi', /data-asr-close/.test(js9));
+  check('model kutusu görünür alana sabitlenir', /positionAsrPopover/.test(js9) && /position = 'fixed'/.test(js9));
   // v2.337: öncelik rozeti LİSTEDEN kaldırıldı (v2.186), DURUM satırında
   // yaşıyor. Eskiden bu kontrol yalnız `function segPriorityBadge` varlığına
   // bakıyordu; ölü kodu "korunmuş" sayıyordu. Artık görünen yeri sınanır.

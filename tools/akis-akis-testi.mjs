@@ -317,6 +317,11 @@ async function run() {
     check('kelimeye tıklama konumu değiştirir', afterWordT > beforeWordT + 0.2, `${beforeWordT} → ${afterWordT}`);
     check('canlı kelime vurgusu listede', await ev("!!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));
     check('sağ panelde ikinci vurgu yok', await ev("(document.querySelector('#segmentPanelBody .sd-hl')?.innerHTML || '') === ''"));
+    check('bölüm durumu etiketi', await ev("document.querySelector('#segmentPanelBody .sd-status-label')?.textContent === 'Bölüm durumu'"));
+    check(
+      'ses hazırsa çip gizli',
+      await ev("(()=>{const c=document.querySelector('#segmentPanelBody [data-status-audio]');return !c || getComputedStyle(c).display==='none';})()")
+    );
     await click('#audioDetail [data-follow-mode="liveHighlight"]');
     await sleep(150);
     check('G kapatınca kelime vurgusu temizlenir', await ev("!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));

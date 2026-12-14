@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.733';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.733';
-import { openInUdfEditor } from './udf-editor.js?v=2.733';
-import { HELP_HTML } from './help-content.js?v=2.733';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.733';
-import { COMMANDS, commandById } from './commands.js?v=2.733';
-import { createStorage } from './storage/index.js?v=2.733';
-import { createPlatform } from './platform/index.js?v=2.733';
-import { iconSvg } from './icons.js?v=2.733';
+} from './schema.js?v=2.734';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.734';
+import { openInUdfEditor } from './udf-editor.js?v=2.734';
+import { HELP_HTML } from './help-content.js?v=2.734';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.734';
+import { COMMANDS, commandById } from './commands.js?v=2.734';
+import { createStorage } from './storage/index.js?v=2.734';
+import { createPlatform } from './platform/index.js?v=2.734';
+import { iconSvg } from './icons.js?v=2.734';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.733';
+const APP_VERSION = '2.734';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13255,8 +13255,11 @@ function workChipsHtml(m, s, i) {
   return `<span class="st-chip work" title="${esc(w.action)}">${esc(w.action)}</span>${flags}`;
 }
 function statusRowHtml(m, s, i) {
+  // v2.734 — SES ÇİPİ YALNIZ SORUN VARSA GÖRÜNÜR. "Ses: hazır" her bölümde
+  // tekrarlanınca "her bölümün ayrı sesi mi var?" izlenimi veriyordu; oysa
+  // durum KAYIT düzeyindedir. Hazırsa gizlenir, yoksa uyarı olarak açılır.
   const chips = [
-    `<span class="st-chip" data-status-audio title="Bu ses dosyası tarayıcıda var mı?">Ses: kontrol ediliyor…</span>`
+    `<span class="st-chip" data-status-audio hidden title="Bu kaydın sesi bu tarayıcıda var mı?">Ses: kontrol ediliyor…</span>`
   ];
   if (isHallucination(s.text)) chips.push('<span class="st-chip bad" title="Metin anlamlı değil; dinleyerek yazın.">Anlamlı metin yok</span>');
   if (detectRepetition(s.text)) chips.push('<span class="st-chip warn" title="Model aynı ifadeyi tekrarlamış olabilir.">Model tekrarı</span>');
@@ -13285,11 +13288,13 @@ function statusRowHtml(m, s, i) {
     );
   }
   if (asrDiffers(s)) {
+    // v2.734 — TEK EYLEM: durum çipi yalnız BİLGİ verir; ham çıktı metin
+    // kutusunun sağ üstündeki tek "Model çıktısı" düğmesinden açılır.
     chips.push(
-      `<button class="st-chip info action" data-asr-open="${i}" title="Modelin ham çıktısı sizin metninizden farklı. Karşılaştırma metin kutusunun sağ üstündeki düğmede açılır; metin değişmez.">Model çıktısı farklı — karşılaştır</button>`
+      `<span class="st-chip info" title="Modelin ham çıktısı sizin metninizden farklı. Metin kutusunun sağ üstündeki 'Model çıktısı' düğmesiyle karşılaştırın; ham çıktı değiştirilmez.">Model çıktısı farklı</span>`
     );
   }
-  return `<div class="sd-status" role="status" aria-label="Bölüm durumu ve iş"><span class="sd-status-label">Durum</span>${chips.join('')}${workChipsHtml(m, s, i)}</div>`;
+  return `<div class="sd-status" role="status" aria-label="Bölüm durumu ve iş"><span class="sd-status-label">Bölüm durumu</span>${chips.join('')}${workChipsHtml(m, s, i)}</div>`;
 }
 // ASR KÖKENİ — METİN KUTUSUNUN SAĞ ÜST KÖŞESİ (v2.188).
 // Eski katlanır blok metnin ALTINDA (Teknik içinde) duruyordu ve yer kaplıyordu.
@@ -13303,11 +13308,35 @@ function asrPopoverHtml(m, s, i) {
   return `<div class="sd-asr">
     <button type="button" class="sd-mini" data-asr-toggle="${i}" aria-expanded="false" title="Modelin ham çıktısını göster — bu metin değiştirilmez">Model çıktısı</button>
     <div class="sd-asr-pop" role="dialog" aria-label="Otomatik çözümleme çıktısı" hidden>
-      <div class="sd-asr-head">Otomatik çözümleme çıktısı (değiştirilmedi${model}${when})</div>
+      <div class="sd-asr-head"><span>Otomatik çözümleme çıktısı (değiştirilmedi${model}${when})</span><button type="button" class="sd-mini" data-asr-close="1" aria-label="Model çıktısını kapat" title="Kapat (Esc)">Kapat ×</button></div>
       <p class="sd-asr-text">${esc(asr)}</p>
       <p class="sd-asr-note">Bu metin modelin ürettiği ham çıktıdır ve <b>değiştirilmez</b>. Rapora onayladığınız metin girer.</p>
     </div>
   </div>`;
+}
+// v2.734 — Model çıktısı kutusu görünür alana SABİTLENİR; dar sağ panelde
+// kırpılmaz. Kapatma: içteki Kapat ×, Esc veya dışarı tıklama.
+function positionAsrPopover(btn, pop) {
+  if (!btn || !pop) return;
+  const r = btn.getBoundingClientRect();
+  const margin = 8;
+  const width = Math.min(440, Math.max(220, window.innerWidth - margin * 2));
+  const left = Math.min(Math.max(margin, r.right - width), window.innerWidth - width - margin);
+  const spaceBelow = window.innerHeight - r.bottom - margin;
+  const top = spaceBelow >= 140 ? r.bottom + 6 : Math.max(margin, r.top - 320);
+  pop.style.position = 'fixed';
+  pop.style.width = width + 'px';
+  pop.style.maxWidth = 'none';
+  pop.style.left = Math.max(margin, left) + 'px';
+  pop.style.right = 'auto';
+  pop.style.top = top + 'px';
+  pop.style.maxHeight = Math.max(120, Math.min(320, window.innerHeight - top - margin)) + 'px';
+  pop.style.zIndex = '1200';
+}
+function closeAsrPopover(pop, btn) {
+  if (!pop) return;
+  pop.hidden = true;
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 function openAsrPopover(m) {
   const detail = document.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
@@ -13317,6 +13346,7 @@ function openAsrPopover(m) {
   if (!pop) return;
   pop.hidden = false;
   if (btn) btn.setAttribute('aria-expanded', 'true');
+  positionAsrPopover(btn, pop);
 }
 // BÖLÜM BAŞLIĞI — TEK KAYNAK (v2.148).
 // NEDEN: ilk çizim "Bölüm 3 / 100" yazıyordu; yerinde güncelleme `.sd-idx`in
@@ -14332,9 +14362,13 @@ function refreshAudioState(m) {
   if (!chip) return;
   const a = document.querySelector(`#player-${CSS.escape(m.id)}`);
   const ok = !!(a && a.getAttribute('src'));
+  // v2.734 — Hazırsa çip GÖRÜNMEZ (her bölümde tekrar eden gürültü kalkar).
+  // Sorun varsa görünür ve ne yapılacağını yazar.
   chip.textContent = ok ? 'Ses: hazır' : `Ses: ${audioStateText(false)}`;
   chip.classList.toggle('bad', !ok);
   chip.title = audioStateHint(ok);
+  chip.style.display = ok ? 'none' : '';
+  chip.hidden = ok;
 }
 // METİN KUTUSU VURGU HİZASI (v2.191).
 // Textarea artık KENDİ İÇİNDE kayar (panel kaymaz, dalga bölümü görünür kalır).
@@ -15524,6 +15558,16 @@ function handleSegKey(e, card, m) {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
   const onButton = tag === 'button' || tag === 'a';
+  // v2.734 — Açık model çıktısı kutusunu Esc kapatır (metin alanında da).
+  if (e.key === 'Escape') {
+    const pop = document.querySelector(`#seg-detail-${CSS.escape(m.id)} .sd-asr-pop:not([hidden])`);
+    if (pop) {
+      const toggle = pop.parentElement && pop.parentElement.querySelector('[data-asr-toggle]');
+      closeAsrPopover(pop, toggle);
+      e.preventDefault();
+      return true;
+    }
+  }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing) {
@@ -35589,6 +35633,13 @@ document.addEventListener('click', (e) => {
     }
     const item = e.target.closest('.seg-item');
     const c = currentCase();
+    // v2.734 — Model çıktısı kutusu dışarı tıklayınca kapanır.
+    if (!e.target.closest || !e.target.closest('.sd-asr')) {
+      document.querySelectorAll('.sd-asr-pop:not([hidden])').forEach((pop) => {
+        const toggle = pop.parentElement && pop.parentElement.querySelector('[data-asr-toggle]');
+        closeAsrPopover(pop, toggle);
+      });
+    }
     // v2.731 — Kelimeye tıkla: satırı bölüm başına sıçratmadan o kelimenin
     // zamanına git. Çift tık kelimeyi dinletir; Alt+tık A–B döngüsü kurar.
     const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
@@ -35881,15 +35932,16 @@ document.addEventListener('click', (e) => {
       // Model çıktısı düğmesi: ham çıktı kutusunu aç/kapat (v2.188).
       const pop = b.parentElement.querySelector('.sd-asr-pop');
       if (pop) {
-        pop.hidden = !pop.hidden;
-        b.setAttribute('aria-expanded', pop.hidden ? 'false' : 'true');
+        const opening = pop.hidden;
+        pop.hidden = !opening;
+        b.setAttribute('aria-expanded', opening ? 'true' : 'false');
+        if (opening) positionAsrPopover(b, pop);
       }
-    } else if (b.dataset.asrOpen !== undefined) {
-      // Durum satırındaki "Model çıktısı farklı" çipi: kutusunu açar.
-      const card = b.closest('.audio-card') || audioCardEl();
-      const id = materialIdFromEl(b);
-      const m = c.materials.find((x) => x.id === id);
-      if (m) openAsrPopover(m);
+    } else if (b.dataset.asrClose !== undefined) {
+      // v2.734 — Kutunun içindeki Kapat ×; açan düğmenin durumunu da sıfırlar.
+      const pop = b.closest('.sd-asr-pop');
+      const toggle = pop && pop.parentElement.querySelector('[data-asr-toggle]');
+      closeAsrPopover(pop, toggle);
     } else if (b.dataset.quickMenu !== undefined) {
       // ETİKET menüsü: SEGMENT LİSTESİNE DOĞRU (sola) açılır (v2.322) — metin
       // alanını örtmez. Kapatma tek yoldan (`closeQuickMenu`).
@@ -39761,6 +39813,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.734': {
+    title: 'Durum ve model çıktısı sadeleşti',
+    body:
+      '“Ses: hazır” çipi artık her bölümde görünmez; yalnız ses yoksa uyarı olarak çıkar. Böylece her bölümün ayrı sesi varmış izlenimi kalkar. “Model çıktısı farklı” çipi yalnız bilgi verir; ham çıktı metin kutusunun sağ üstündeki tek “Model çıktısı” düğmesiyle açılır. Kutu dar panelde kırpılmaz; Kapat ×, Esc veya dışarı tıklama ile kapanır. Durum satırının adı “Bölüm durumu” oldu. Kayıt, deşifre metni, onay, ölçüm ve rapor değişmez.'
+  },
   '2.733': {
     title: 'Dinleme modu: sağ panel katlanır, liste genişler',
     body:
