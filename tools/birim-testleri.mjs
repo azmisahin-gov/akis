@@ -141,7 +141,7 @@ const EXPOSE = [
   'deliveryToneClass', 'applyAutoDueDate', 'deliveryPanelHtml', 'caseIdentityRows', 'caseMissingItems',
   'AMBIGUOUS_REVIEW', 'ambiguousReadings', 'ambiguousReportText',
   'karaokeSegments', 'karaokeActiveIndex', 'karaokeCharSpans', 'karaokeWordAtChar',
-  'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange',
+  'hasWordTimings', 'segWordSpans', 'segWordHtml', 'wordSeekTime', 'wordWindowRange', 'wordDiffTokens',
   'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
@@ -3470,6 +3470,17 @@ console.log('\n== [68c] Liste yoğunluğu (v2.732)');
   eq('akış etiketi', T.SEG_DENSITY_LABELS.flow, 'Akış');
   eq('dizin etiketi', T.SEG_DENSITY_LABELS.index, 'Dizin');
   eq('varsayılan akış', T.segDensityPref(), 'flow');
+}
+
+console.log('\n== [68d] Model farkı kelime karşılaştırması (v2.736)');
+{
+  const ops = T.wordDiffTokens('Ali geldi mi', 'Ali gelmedi mi');
+  eq('diff dizi döner', Array.isArray(ops), true);
+  eq('ortak kelimeler korunur', ops.filter((x) => x.type === 'equal').map((x) => x.text).join(' '), 'Ali mi');
+  eq('modelde eklenen işaretlenir', ops.some((x) => x.type === 'add' && x.text === 'gelmedi'), true);
+  eq('sizde olup modelde olmayan işaretlenir', ops.some((x) => x.type === 'del' && x.text === 'geldi'), true);
+  eq('boş metin null', T.wordDiffTokens('', 'a'), null);
+  eq('çok uzun metin null', T.wordDiffTokens(Array(401).fill('a').join(' '), 'b'), null);
 }
 
 console.log('\n== [69] Konuşmacı silme ve rapor filtresi (v2.192)');

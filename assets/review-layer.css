@@ -846,6 +846,13 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
   line-height: 1.7;
   resize: vertical;
 }
+/* v2.736 — Metin alanı dikey olarak büyütülebilir; uzun metin kırpılmaz.
+   Vurgu katmanı ResizeObserver ile aynı ölçüye eşlenir. */
+#view-audio .seg-detail .sd-text .sd-editor .sd-ta-wrap textarea {
+  resize: vertical;
+  max-height: 60vh;
+  overflow: auto;
+}
 #view-audio .sd-editor-bottom {
   display: flex;
   flex-wrap: nowrap;

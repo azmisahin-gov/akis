@@ -322,6 +322,10 @@ async function run() {
       'ses hazırsa çip gizli',
       await ev("(()=>{const c=document.querySelector('#segmentPanelBody [data-status-audio]');return !c || getComputedStyle(c).display==='none';})()")
     );
+    check(
+      'metin alanı dikey boyutlandırılabilir',
+      await ev("getComputedStyle(document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')).resize === 'vertical'")
+    );
     await click('#audioDetail [data-follow-mode="liveHighlight"]');
     await sleep(150);
     check('G kapatınca kelime vurgusu temizlenir', await ev("!document.querySelector('#audioDetail .seg-item .seg-word.is-word')"));

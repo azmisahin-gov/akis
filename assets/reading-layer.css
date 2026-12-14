@@ -2868,40 +2868,41 @@ input::placeholder, textarea::placeholder {
 }
 /* `hidden` NİTELİĞİNİ EZME: display:flex yazınca kapalı menü görünür kalırdı. */
 #view-audio .sd-quick-menu[hidden] { display: none; }
-#view-audio .sd-asr { position: relative; display: flex; }
-#view-audio .sd-asr-pop {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  z-index: 30;
-  box-sizing: border-box;
-  width: min(440px, calc(100vw - 80px));
-  max-height: 240px;
-  overflow: auto;
-  padding: 10px 12px;
+#view-audio .sd-asr-diff {
+  margin-top: 8px;
   border: 1px solid var(--line-2);
   border-radius: var(--r-sm);
-  background: var(--surface);
-  box-shadow: var(--shadow-md);
+  background: var(--surface-2);
+  padding: 6px 9px;
 }
-#view-audio .sd-asr-pop[hidden] { display: none; }
-#view-audio .sd-asr-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+#view-audio .sd-asr-diff > summary {
+  cursor: pointer;
   font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--ink-2);
-  margin-bottom: 6px;
 }
-#view-audio .sd-asr-head button { flex: 0 0 auto; }
+#view-audio .sd-asr-body { margin-top: 4px; }
 #view-audio .sd-asr-text {
   margin: 0 0 6px;
-  font-size: var(--fs-sm);
-  line-height: 1.6;
+  max-height: 180px;
+  overflow: auto;
+  font-size: var(--fs-xs);
+  line-height: 1.55;
   color: var(--ink);
   white-space: pre-wrap;
+}
+#view-audio .asr-add {
+  background: var(--gold-soft);
+  color: var(--ink);
+  border-radius: 3px;
+  padding: 0 2px;
+  box-shadow: inset 0 -1px 0 var(--gold);
+}
+#view-audio .sd-asr-removed {
+  margin: 0 0 6px;
+  font-size: var(--fs-2xs);
+  color: var(--red);
+  line-height: 1.5;
 }
 #view-audio .sd-asr-note {
   margin: 0;

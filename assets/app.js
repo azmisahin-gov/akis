@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.735';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.735';
-import { openInUdfEditor } from './udf-editor.js?v=2.735';
-import { HELP_HTML } from './help-content.js?v=2.735';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.735';
-import { COMMANDS, commandById } from './commands.js?v=2.735';
-import { createStorage } from './storage/index.js?v=2.735';
-import { createPlatform } from './platform/index.js?v=2.735';
-import { iconSvg } from './icons.js?v=2.735';
+} from './schema.js?v=2.736';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.736';
+import { openInUdfEditor } from './udf-editor.js?v=2.736';
+import { HELP_HTML } from './help-content.js?v=2.736';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.736';
+import { COMMANDS, commandById } from './commands.js?v=2.736';
+import { createStorage } from './storage/index.js?v=2.736';
+import { createPlatform } from './platform/index.js?v=2.736';
+import { iconSvg } from './icons.js?v=2.736';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.735';
+const APP_VERSION = '2.736';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13052,7 +13052,7 @@ function segItemHtml(m, s, i, prev, issue) {
   // görünür. Tıklayınca sağ paneldeki model çıktısı kutusu açılır; metin
   // birleştirilmez, otomatik düzeltme yapılmaz.
   const modelBadge = asrDiffers(s)
-    ? `<button type="button" class="badge model" data-model-open="${i}" title="Model çıktısı sizin metninizden farklı — karşılaştır. Ham çıktı değiştirilmez; rapora onayladığınız metin girer." aria-label="Model çıktısı farklı — karşılaştır">M</button>`
+    ? `<span class="badge model" title="Model çıktısı sizin metninizden farklı — bölüm seçilince metnin altında ham çıktı görünür. Ham çıktı değiştirilmez.">M</span>`
     : '';
   // BİRLEŞTİRME ADAYI ROZETİ (v2.198). Yalnız İŞARETTİR: tıklanınca birleştirmez
   // (otomatik/yıkıcı eylem yok). Eylem ⋮ menüsünde, M tuşunda veya sürüklemede.
@@ -13300,53 +13300,70 @@ function statusRowHtml(m, s, i) {
 // Eski katlanır blok metnin ALTINDA (Teknik içinde) duruyordu ve yer kaplıyordu.
 // Artık metin kutusunun sağ üstünde küçük bir düğme; basınca ham çıktı
 // kutunun üzerinde açılır. Metin alanı bundan etkilenmez.
-function asrPopoverHtml(m, s, i) {
+// v2.736 — MODEL FARKI METNİN ALTINDA, OTOMATİK VE KATLANABİLİR.
+// Eski ayrı "Model çıktısı" düğmesi/popover'ı kaldırıldı: aynı eylemin iki
+// düğmesi vardı ve kutu dar panelde kırpılabiliyordu. Artık fark varsa
+// deşifre metninin ALTINDA tek bir katlanabilir blok açılır; ham çıktı
+// değiştirilmez, rapora onaylanan metin girer.
+function wordDiffTokens(aText, bText) {
+  const a = String(aText || '').trim().split(/\s+/).filter(Boolean);
+  const b = String(bText || '').trim().split(/\s+/).filter(Boolean);
+  if (!a.length || !b.length || a.length > 400 || b.length > 400) return null;
+  const n = a.length;
+  const m = b.length;
+  const dp = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));
+  for (let i = n - 1; i >= 0; i--) {
+    for (let j = m - 1; j >= 0; j--) {
+      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+    }
+  }
+  const ops = [];
+  let i = 0;
+  let j = 0;
+  while (i < n && j < m) {
+    if (a[i] === b[j]) {
+      ops.push({ type: 'equal', text: b[j] });
+      i++;
+      j++;
+    } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+      ops.push({ type: 'del', text: a[i] });
+      i++;
+    } else {
+      ops.push({ type: 'add', text: b[j] });
+      j++;
+    }
+  }
+  while (i < n) ops.push({ type: 'del', text: a[i++] });
+  while (j < m) ops.push({ type: 'add', text: b[j++] });
+  return ops;
+}
+function asrDiffHtml(m, s, i) {
   if (!asrDiffers(s)) return '';
-  const asr = String(s.asrText).trim();
   const model = s.asrModel ? ` · ${esc(modelShortName(s.asrModel))}` : '';
   const when = s.asrAt ? ` · ${esc(new Date(s.asrAt).toLocaleString('tr-TR'))}` : '';
-  return `<div class="sd-asr">
-    <button type="button" class="sd-mini" data-asr-toggle="${i}" aria-expanded="false" title="Modelin ham çıktısını göster — bu metin değiştirilmez">Model çıktısı</button>
-    <div class="sd-asr-pop" role="dialog" aria-label="Otomatik çözümleme çıktısı" hidden>
-      <div class="sd-asr-head"><span>Otomatik çözümleme çıktısı (değiştirilmedi${model}${when})</span><button type="button" class="sd-mini" data-asr-close="1" aria-label="Model çıktısını kapat" title="Kapat (Esc)">Kapat ×</button></div>
-      <p class="sd-asr-text">${esc(asr)}</p>
-      <p class="sd-asr-note">Bu metin modelin ürettiği ham çıktıdır ve <b>değiştirilmez</b>. Rapora onayladığınız metin girer.</p>
+  const ops = wordDiffTokens(s.text, s.asrText);
+  let modelHtml = '';
+  let removed = [];
+  if (ops) {
+    modelHtml = ops
+      .map((op) => (op.type === 'add' ? `<mark class="asr-add">${esc(op.text)}</mark>` : op.type === 'equal' ? esc(op.text) : ''))
+      .filter(Boolean)
+      .join(' ');
+    removed = ops.filter((op) => op.type === 'del').map((op) => op.text);
+  } else {
+    modelHtml = esc(String(s.asrText || '').trim());
+  }
+  const removedHtml = removed.length
+    ? `<p class="sd-asr-removed"><b>Sizin metninizde olup modelde olmayan:</b> ${removed.map((x) => esc(x)).join(' ')}</p>`
+    : '';
+  return `<details class="sd-asr-diff" open>
+    <summary>Model çıktısı (ham) — farklı${model}${when}</summary>
+    <div class="sd-asr-body">
+      <p class="sd-asr-text">${modelHtml}</p>
+      ${removedHtml}
+      <p class="sd-asr-note">Ham çıktı <b>değiştirilmez</b>; altın işaretli kelimeler modelde olup sizin metninizde yoktur. Rapora onayladığınız metin girer.</p>
     </div>
-  </div>`;
-}
-// v2.734 — Model çıktısı kutusu görünür alana SABİTLENİR; dar sağ panelde
-// kırpılmaz. Kapatma: içteki Kapat ×, Esc veya dışarı tıklama.
-function positionAsrPopover(btn, pop) {
-  if (!btn || !pop) return;
-  const r = btn.getBoundingClientRect();
-  const margin = 8;
-  const width = Math.min(440, Math.max(220, window.innerWidth - margin * 2));
-  const left = Math.min(Math.max(margin, r.right - width), window.innerWidth - width - margin);
-  const spaceBelow = window.innerHeight - r.bottom - margin;
-  const top = spaceBelow >= 140 ? r.bottom + 6 : Math.max(margin, r.top - 320);
-  pop.style.position = 'fixed';
-  pop.style.width = width + 'px';
-  pop.style.maxWidth = 'none';
-  pop.style.left = Math.max(margin, left) + 'px';
-  pop.style.right = 'auto';
-  pop.style.top = top + 'px';
-  pop.style.maxHeight = Math.max(120, Math.min(320, window.innerHeight - top - margin)) + 'px';
-  pop.style.zIndex = '1200';
-}
-function closeAsrPopover(pop, btn) {
-  if (!pop) return;
-  pop.hidden = true;
-  if (btn) btn.setAttribute('aria-expanded', 'false');
-}
-function openAsrPopover(m) {
-  const detail = document.querySelector(`#seg-detail-${CSS.escape(m.id)}`);
-  if (!detail) return;
-  const pop = detail.querySelector('.sd-asr-pop');
-  const btn = detail.querySelector('[data-asr-toggle]');
-  if (!pop) return;
-  pop.hidden = false;
-  if (btn) btn.setAttribute('aria-expanded', 'true');
-  positionAsrPopover(btn, pop);
+  </details>`;
 }
 // BÖLÜM BAŞLIĞI — TEK KAYNAK (v2.148).
 // NEDEN: ilk çizim "Bölüm 3 / 100" yazıyordu; yerinde güncelleme `.sd-idx`in
@@ -13384,8 +13401,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label">Deşifre metni</span>
-    <span class="sd-editor-tools">${asrPopoverHtml(m, s, i)}</span>`;
+  return `<span class="sd-editor-label">Deşifre metni</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -13485,6 +13501,7 @@ function segDetailHtml(m) {
             <textarea data-seg="${i}" data-key="text" placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
           </div>
         </div>
+        ${asrDiffHtml(m, s, i)}
       </div>
     </div>
   </div>
@@ -15558,16 +15575,6 @@ function handleSegKey(e, card, m) {
   const tag = (e.target.tagName || '').toLowerCase();
   const typing = tag === 'textarea' || tag === 'input' || tag === 'select';
   const onButton = tag === 'button' || tag === 'a';
-  // v2.734 — Açık model çıktısı kutusunu Esc kapatır (metin alanında da).
-  if (e.key === 'Escape') {
-    const pop = document.querySelector(`#seg-detail-${CSS.escape(m.id)} .sd-asr-pop:not([hidden])`);
-    if (pop) {
-      const toggle = pop.parentElement && pop.parentElement.querySelector('[data-asr-toggle]');
-      closeAsrPopover(pop, toggle);
-      e.preventDefault();
-      return true;
-    }
-  }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
   if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing) {
@@ -35633,13 +35640,6 @@ document.addEventListener('click', (e) => {
     }
     const item = e.target.closest('.seg-item');
     const c = currentCase();
-    // v2.734 — Model çıktısı kutusu dışarı tıklayınca kapanır.
-    if (!e.target.closest || !e.target.closest('.sd-asr')) {
-      document.querySelectorAll('.sd-asr-pop:not([hidden])').forEach((pop) => {
-        const toggle = pop.parentElement && pop.parentElement.querySelector('[data-asr-toggle]');
-        closeAsrPopover(pop, toggle);
-      });
-    }
     // v2.731 — Kelimeye tıkla: satırı bölüm başına sıçratmadan o kelimenin
     // zamanına git. Çift tık kelimeyi dinletir; Alt+tık A–B döngüsü kurar.
     const wordEl = e.target.closest ? e.target.closest('.seg-word') : null;
@@ -35652,19 +35652,6 @@ document.addEventListener('click', (e) => {
           play: e.detail >= 2,
           loop: e.altKey
         });
-        e.preventDefault();
-        return;
-      }
-    }
-    // v2.731 — Model farkı rozeti: sağ panelde o bölümü açıp ham çıktıyı göster.
-    const modelBtn = e.target.closest ? e.target.closest('[data-model-open]') : null;
-    if (item && modelBtn && c) {
-      const m = c.materials.find((x) => x.id === materialIdFromEl(item));
-      if (m) {
-        const idx = Number(modelBtn.dataset.modelOpen);
-        setActiveSegment(m, idx, { scroll: false });
-        renderSegDetail(m);
-        openAsrPopover(m);
         e.preventDefault();
         return;
       }
@@ -35928,20 +35915,6 @@ document.addEventListener('click', (e) => {
         if (panel && !panel.hidden) closeCoveragePanel(m);
         else renderCoveragePanel(m);
       }
-    } else if (b.dataset.asrToggle !== undefined) {
-      // Model çıktısı düğmesi: ham çıktı kutusunu aç/kapat (v2.188).
-      const pop = b.parentElement.querySelector('.sd-asr-pop');
-      if (pop) {
-        const opening = pop.hidden;
-        pop.hidden = !opening;
-        b.setAttribute('aria-expanded', opening ? 'true' : 'false');
-        if (opening) positionAsrPopover(b, pop);
-      }
-    } else if (b.dataset.asrClose !== undefined) {
-      // v2.734 — Kutunun içindeki Kapat ×; açan düğmenin durumunu da sıfırlar.
-      const pop = b.closest('.sd-asr-pop');
-      const toggle = pop && pop.parentElement.querySelector('[data-asr-toggle]');
-      closeAsrPopover(pop, toggle);
     } else if (b.dataset.quickMenu !== undefined) {
       // ETİKET menüsü: SEGMENT LİSTESİNE DOĞRU (sola) açılır (v2.322) — metin
       // alanını örtmez. Kapatma tek yoldan (`closeQuickMenu`).
@@ -39813,6 +39786,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.736': {
+    title: 'Model farkı metnin altında; metin alanı büyütülebilir',
+    body:
+      'Model çıktısı ayrı bir düğme/pencere yerine, fark varsa deşifre metninin ALTINDA otomatik açılan tek bir katlanabilir blokta gösterilir. Modelde olup sizin metninizde olmayan kelimeler altın işaretlidir; sizde olup modelde olmayanlar ayrı satırda yazılır. Blok başlığına tıklayınca kapanır. Metin alanı artık sağ alt tutamaçtan dikey olarak büyütülebilir; uzun metin kırpılmaz. Ham çıktı değiştirilmez; rapora onayladığınız metin girer.'
+  },
   '2.735': {
     title: 'Yardım: tüm kısayollar ve durum çıktısı',
     body:

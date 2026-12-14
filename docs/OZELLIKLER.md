@@ -1,10 +1,19 @@
-# Özellikler (v2.735 — mevcut durum)
+# Özellikler (v2.736 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Model farkı ve metin alanı (v2.736)
+
+- Model çıktısı ayrı düğme/pencere yerine, fark varsa **deşifre metninin
+  altında otomatik açılan** tek katlanabilir blokta görünür.
+- Modelde olup sizde olmayan kelimeler altın işaretli; sizde olup modelde
+  olmayanlar ayrı satırda yazılır. Blok başlığına tıklayınca kapanır.
+- **Metin alanı sağ alt tutamaçtan dikey büyütülebilir**; uzun metin kırpılmaz.
+- Ham çıktı değiştirilmez; rapora onaylanan metin girer.
 
 ## Yardım: tüm kısayollar (v2.735)
 

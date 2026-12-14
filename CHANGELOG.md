@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.735.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.736.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.736 — Model farkı metnin altında; metin alanı büyütülebilir
+
+### KULLANICI NE GÖRECEK
+- Model çıktısı ayrı düğme/pencere yerine, fark varsa **deşifre metninin
+  altında otomatik açılan** tek katlanabilir blokta görünür.
+- Modelde olup sizde olmayan kelimeler **altın işaretli**; sizde olup modelde
+  olmayanlar ayrı satırda yazılır. Blok başlığına tıklayınca kapanır.
+- **Metin alanı sağ alt tutamaçtan dikey büyütülebilir**; uzun metin kırpılmaz.
+- Ham çıktı değiştirilmez; rapora onayladığınız metin girer. Kayıt, onay,
+  ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `wordDiffTokens`: LCS tabanlı kelime farkı (400 kelimeye kadar; üstünde ham
+  metin gösterilir). `asrDiffHtml`: `<details class="sd-asr-diff" open>` bloğu.
+- `asrPopoverHtml` / `openAsrPopover` / popover stilleri kaldırıldı; model
+  rozeti `span` oldu, eylem yok. Metin altında tek blok.
+- Textarea `resize: vertical; max-height: 60vh; overflow:auto`; vurgu katmanı
+  ResizeObserver ile eşlenir.
+- Test: birim 4579 + şema 612; akış 293/293; UI 0; CSS 0.
 
 ## v2.735 — Yardım: tüm kısayollar ve durum çıktısı
 

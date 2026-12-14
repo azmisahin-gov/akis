@@ -1,6 +1,6 @@
-# Deşifre Ekranı Devir Notu — v2.735 sonrası
+# Deşifre Ekranı Devir Notu — v2.736 sonrası
 
-> **Durum:** Sürüm **v2.735** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
+> **Durum:** Sürüm **v2.736** (yerel aday). Deşifre ekranı **1. ve 2. aşama** ile **3. aşama (3A+3B+3C)** ve **profesyonel düzen turu** tamamlandı. v2.714 konuşmacı renk noktalarını üç temada ≥3:1 yaptı.
 > **v2.725:** Bölüm düzenlemedeki ayrı “Zaman / dalga” paneli ve manuel Başlangıç/Süre/Bitiş girişleri kaldırıldı; hassas sınır ve A–B döngüsü ana eksendeki “Sınır” panelinde. Dalga/spektrogram/zoom/bölme ana eksende.
 > **v2.726:** Spektrogram viridis ölçeği + göreli dB etiketi; aktif sınır mavi/diğerleri sarı; A–B saydam bandı; mouse/−+ sınır değişiklikleri ana dalga ve spektrogramda eş zamanlı.
 > **v2.727:** Zaman ekseni sürüklenebilir (84–360 px, çift tık sıfırlama); spek açıkken konuşmacı şeridi/dalga açılınca tuval yatayda şişmez.
@@ -12,6 +12,7 @@
 > **v2.733:** Dinleme modu (Dinle/L) sağdaki düzenleme panelini katlar, liste genişler; aynı metin iki yerde görünmez. Düzenle/L ile panel geri açılır; seçim tarayıcıda hatırlanır.
 > **v2.734:** “Ses: hazır” çipi yalnız ses yoksa görünür; durum satırı “Bölüm durumu”. “Model çıktısı farklı” çipi bilgi verir; ham çıktı tek “Model çıktısı” düğmesiyle açılır, Kapat ×/Esc/dışarı tıklama kapatır.
 > **v2.735:** Yardımda klavye listesi tamamlandı (F/G/O/D/L/Alt+ok/Alt+Enter); “Hızlı çalışma ritmi”ne kelime doğrulama, yeni “Durum çipleri ve model çıktısı” bölümüne çiplerin anlamı eklendi.
+> **v2.736:** Model farkı metnin altında otomatik katlanabilir blok; modelde olup sizde olmayan kelimeler altın işaretli. Metin alanı dikey büyütülebilir; uzun metin kırpılmaz.
 > **Sıradaki:** **gerçek cihaz doğrulaması** — `docs/ERISILEBILIRLIK.md` §4 listesi.
 > Bu belge konuya özel devir notudur; genel devir için `docs/DEVIR_NOTU.md`,
 > yeni oturum sırası için `docs/YENI_OTURUM_TALIMATI.md` okunur.
@@ -37,12 +38,12 @@ sadeleşti.
 
 | | |
 |---|---|
-| Sürüm | **v2.735** (`assets/app.js` → `APP_VERSION`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.735** (doğrulandı: 2026-12-13) |
-| Commit | Yayın commit'i: `main` (v2.735) |
-| Güvenlik kopyası | `v2/2.735` = `main`; `v2/2.734` … `v2/2.715` |
-| Test | `bash tools/test.sh` → **4573 birim + 612 şema** |
-| Akış | `node tools/akis-akis-testi.mjs` → **292/292** |
+| Sürüm | **v2.736** (`assets/app.js` → `APP_VERSION`) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.736** (doğrulandı: 2026-12-13) |
+| Commit | Yayın commit'i: `main` (v2.736) |
+| Güvenlik kopyası | `v2/2.736` = `main`; `v2/2.735` … `v2/2.715` |
+| Test | `bash tools/test.sh` → **4579 birim + 612 şema** |
+| Akış | `node tools/akis-akis-testi.mjs` → **293/293** |
 | UI | `node tools/ui-denetim.mjs --kati` → **0 bulgu** |
 | CSS | `node tools/css-borcu.mjs` → **0 ölü bildirim** |
 

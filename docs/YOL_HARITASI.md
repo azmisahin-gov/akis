@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.735.**
+yazılır. **Güncel sürüm: v2.736.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.736 Model farkı metnin altında; metin alanı büyütülebilir** (2026-12-13):
+> Model çıktısı ayrı düğme/pencere yerine, fark varsa deşifre metninin altında otomatik açılan tek katlanabilir blokta. Modelde olup sizde olmayan kelimeler altın işaretli; sizde olup modelde olmayanlar ayrı satırda. Metin alanı sağ alt tutamaçtan dikey büyütülebilir; uzun metin kırpılmaz. Ham çıktı değiştirilmez; rapora onaylanan metin girer. Birim 4579, şema 612, akış 293/293, UI 0, CSS 0.
 
 > **v2.735 Yardım: tüm kısayollar ve durum çıktısı** (2026-12-13):
 > Klavye listesine F, G, O, D, L, Alt+←/→ ve Alt+Enter eklendi; “Hızlı çalışma ritmi”ne kelime doğrulama tekniği, yeni “Durum çipleri ve model çıktısı” bölümüne çiplerin anlamı yazıldı. Uygulama davranışı/rapor değişmez. Birim 4573, şema 612, akış 292/292, UI 0, CSS 0.

@@ -533,7 +533,7 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('canlı kelime sınıfı', /\.seg-word\.is-word/.test(rl));
   check('geçmiş kelime sınıfı', /\.seg-word\.is-past/.test(rl));
   check('yaklaşık kelime işareti', /is-approx/.test(js) && /seg-item\.is-live \.seg-word\.is-approx/.test(rl));
-  check('model farkı rozeti', /data-model-open/.test(js));
+  check('model farkı rozeti eylemsiz', /<span class="badge model"/.test(js) && !/data-model-open/.test(js));
   check('kelime tıklama çift tık/Alt', /e\.detail >= 2/.test(js) && /e\.altKey/.test(js));
   check('kelime gezinme kısayolu', /e\.altKey && \(e\.key === 'ArrowLeft'/.test(js));
   check('vurgu listeyi hedefler', /seg-list/.test(markFn) && !/sd-ta-wrap/.test(markFn));
@@ -1268,28 +1268,27 @@ console.log('\n[2am] Konuşmacı/kontrol/gözlem her zaman görünür (v2.180 �
   check('model çıktısı kutunun ÜST bölgesinde', iAsr > 0 && iAsr < iEditor + 400, `asr=${iAsr} editor=${iEditor}`);
 }
 
-console.log("\n[2an] ASR kökeni metin kutusunun sağ üstünde (v2.188)");
+console.log("\n[2an] ASR farkı metnin altında, otomatik (v2.736)");
 {
-  // KULLANICI: "Otomatik çözümleme çıktısı kısmını text box içine sağ üst
-  // köşeye koy; basınca bir kutu açılsın." Eski katlanır blok kaldırıldı.
+  // v2.736 — Ayrı "Model çıktısı" düğmesi/popover'ı kaldırıldı. Fark varsa
+  // deşifre metninin ALTINDA tek, katlanabilir blok açılır.
   const js9 = read('assets/app.js');
   const rl9 = read('assets/reading-layer.css');
+  const rl9r = read('assets/review-layer.css');
   const iTopFn = js9.indexOf('function editorTopHtml');
   const iTopEnd = js9.indexOf('\nfunction ', iTopFn + 10);
   const topFn9 = js9.slice(iTopFn, iTopEnd > 0 ? iTopEnd : iTopFn + 3000);
-  check(
-    'ASR düğmesi üst şeritte (tek kaynak)',
-    iTopFn > 0 && /sd-editor-tools/.test(topFn9) && /\$\{asrPopoverHtml\(m, s, i\)\}/.test(topFn9),
-    `top=${iTopFn}`
-  );
-  check('ASR kutusu gizli başlar', /class="sd-asr-pop"[^>]*hidden/.test(js9));
-  check('ASR kutusu açılır/kapanır', /dataset\.asrToggle[\s\S]{0,300}pop\.hidden = !opening/.test(js9));
+  check('üst şeritte model çıktısı düğmesi yok', iTopFn > 0 && !/asrPopoverHtml/.test(topFn9));
+  check('ASR farkı metin altında çizilir', /\$\{asrDiffHtml\(m, s, i\)\}/.test(js9));
+  check('ASR bloğu otomatik açık', /<details class="sd-asr-diff" open>/.test(js9));
+  check('ASR bloğu ham çıktıyı gösterir', /class="sd-asr-text"/.test(js9));
+  check('ASR farkı kelime işaretleri', /class="asr-add"/.test(js9));
+  check('eski popover kaldırıldı', !/sd-asr-pop/.test(js9) && !/data-asr-toggle/.test(js9) && !/data-asr-close/.test(js9));
   check('eski katlanır blok kaldırıldı', !/class="asr-compare"/.test(js9) && !/\.asr-compare\s*\{/.test(rl9));
   check('model farkı durum çipinde (eylemsiz)', /st-chip info[^>]*>Model çıktısı farklı</.test(js9));
   check('durum çipinde açma eylemi yok', !/data-asr-open/.test(js9));
-  check('tek model çıktısı düğmesi metin kutusunda', /data-asr-toggle/.test(js9));
-  check('model kutusu kapatma düğmesi', /data-asr-close/.test(js9));
-  check('model kutusu görünür alana sabitlenir', /positionAsrPopover/.test(js9) && /position = 'fixed'/.test(js9));
+  check('model rozeti eylemsiz', /<span class="badge model"/.test(js9) && !/data-model-open/.test(js9));
+  check('metin alanı dikey boyutlandırılabilir', /#view-audio \.seg-detail \.sd-text \.sd-editor \.sd-ta-wrap textarea\s*\{[^}]*resize:\s*vertical/.test(rl9r));
   // v2.337: öncelik rozeti LİSTEDEN kaldırıldı (v2.186), DURUM satırında
   // yaşıyor. Eskiden bu kontrol yalnız `function segPriorityBadge` varlığına
   // bakıyordu; ölü kodu "korunmuş" sayıyordu. Artık görünen yeri sınanır.
