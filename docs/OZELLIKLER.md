@@ -1,10 +1,19 @@
-# Özellikler (v2.754 — mevcut durum)
+# Özellikler (v2.755 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: kayıt kayıt başlık/sıra/alt başlık (v2.755)
+
+- **Kayıt bloğu** düzenleyicisi: “Tüm kayıtlar (varsayılan)” veya tek kayıt.
+  Aç/kapat, başlık ve sıra aynı satırlarda.
+- **Alt başlıklı** gösterim Bulgular’da çalışır; kayıt parçaları alt numara alır.
+- Kayıt özel başlığı/sırası yalnız o kaydı ezer; “varsayılana dön” üçünü
+  birlikte siler. Sütunlar ortak; üç çıktı aynı.
+- “İncelenemeyen kayıtlar” boş/okunamayan kayıtları anlatır.
 
 ## Kayıt kayıt bulgu ayarı (v2.754)
 

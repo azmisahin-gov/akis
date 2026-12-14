@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.754.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.755.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.755 — Bulgular: kayıt kayıt başlık, sıra ve alt başlıklı gösterim
+
+### KULLANICI NE GÖRECEK
+- Bulgular → Tablolar · Bölüm ayarları → **Kayıt bloğu** artık tek düzenleyici:
+  **“Tüm kayıtlar (varsayılan)”** veya tek kayıt seçilir.
+- Aynı satırlardan **parça aç/kapat**, **başlık düzenle** ve **sıra taşı**
+  yapılır; kayıt seçilince yalnız o kayıt ezilir.
+- **“Alt başlıklı” gösterim Bulgular’da da çalışır:** her kayıt parçası
+  `5.1.1.1` gibi alt başlık alır.
+- **“Bu kayıt için varsayılana dön”** görünürlük, başlık ve sırayı birlikte
+  siler.
+- Sütunlar tüm kayıtlar için ortaktır; kayıt kayıt sütun farkı yoktur.
+- **“İncelenemeyen kayıtlar”** boş/okunamayan kayıtları anlatır; incelenmemiş
+  kayıt demek değildir.
+- Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `report.recordPartTitles` ve `report.recordPartOrder`: materyal kimliği →
+  parça başlığı/sırası; `normalizeRecordPartTitles/Order`.
+- `recordPartOrderOf` genel alt parça sırasını devralır; kayıt özel sırası ezer.
+- `reportPartLabel(..., materialId)` kayıt başlığını genel başlığın önüne alır.
+- `findingsChildTitle` + `reportPartMode(c,'findings')==='headed'`; HTML/DOCX/UDF
+  ortak.
+- `speakerGraphHtml/Docx` başlık seçeneği; DOCX boşluk korunur.
+- Testler: birim 4756, şema 612, akış 380/380; üç çıktı eşitliği.
 
 ## v2.754 — Bulgular: kayıt kayıt parça ayarı
 

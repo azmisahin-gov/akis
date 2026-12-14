@@ -208,7 +208,7 @@ const EXPOSE = [
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
   'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
-  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
+  'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
@@ -11244,7 +11244,8 @@ console.log('\n[245] Bulgular parçaları (v2.564)');
   eq('bulgular paneli kayıt parçası', /data-part-on="records"/.test(T.reportPartsEditorHtml(c, 'findings')), true);
   const fp = T.reportPartsEditorHtml(c, 'findings');
   eq('bulgular grup başlığı', /Kayıt bloğu/.test(fp), true);
-  eq('bulgular alt satır işareti', /rse-part-row is-child/.test(fp), true);
+  eq('bulgular kayıt seçici', /data-record-part-src/.test(fp), true);
+eq('bulgular varsayılan kapsam', /Tüm kayıtlar \(varsayılan\)/.test(fp), true);
   eq('konuşmacı tablosu sütun çipleri', /data-col-table="materialSpeakers"/.test(fp), true);
   eq('deşifre tablosu sütun çipleri', /data-col-table="segments"/.test(fp), true);
   eq('grup alt parçadan önce', fp.indexOf('Kayıt bloğu') < fp.indexOf('data-part-on="recordMeta"'), true);
@@ -12762,6 +12763,19 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bilinmeyen parça atılır', norm.m1 && norm.m1.bogus, undefined);
   eq('boş kayıt kimliği atılır', Object.prototype.hasOwnProperty.call(norm, ''), false);
   eq('boş kayıt ayarı atılır', norm.m2, undefined);
+  c.report.recordPartTitles = { m2: { transcript: 'İkinci kayıt deşifresi' } };
+  eq('kayıt özel başlık', T.reportPartLabel(c, 'findings', 'transcript', false, 'm2'), 'İkinci kayıt deşifresi');
+  eq('diğer kayıt genel başlık', T.reportPartLabel(c, 'findings', 'transcript', false, 'm1'), 'Deşifre tablosu');
+  c.report.recordPartOrder = { m2: ['transcript', 'recordMeta', 'recordSpeakers', 'timeline', 'warnings'] };
+  eq('kayıt özel sıra ilk', T.recordChildDefs(c, 'm2')[0].key, 'transcript');
+  eq('diğer kayıt genel sıra', T.recordChildDefs(c, 'm1')[0].key, 'recordMeta');
+  const tNorm = __schemaMod.normalizeRecordPartTitles({ m1: { transcript: ' Başlık ', bogus: 'x' }, '': { transcript: 'y' } });
+  eq('başlık kırpılır', tNorm.m1.transcript, 'Başlık');
+  eq('bilinmeyen başlık atılır', tNorm.m1.bogus, undefined);
+  const oNorm = __schemaMod.normalizeRecordPartOrder({ m1: ['transcript', 'transcript', 'bogus'] });
+  eq('sıra benzersiz', oNorm.m1.filter((k) => k === 'transcript').length, 1);
+  eq('sıra eksikler tamamlanır', oNorm.m1.length, 5);
+  eq('sıra bilinmeyen atılır', oNorm.m1.includes('bogus'), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

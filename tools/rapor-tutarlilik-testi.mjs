@@ -340,6 +340,22 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   check('kayıt 2 deşifresi gizli (D)', !D.includes('İKİNCİ KAYIT METNİ'), true);
 }
 
+// Senaryo 1d: kayıt özel parça başlığı (v2.755)
+{
+  const c = withMaterial();
+  c.materials[0].segments[0].text = 'BİRİNCİ KAYIT METNİ';
+  const m2 = JSON.parse(JSON.stringify(c.materials[0]));
+  m2.id = 'm2';
+  m2.name = 'b.wav';
+  m2.segments = [{ ...c.materials[0].segments[0], id: 'sg2', text: 'İKİNCİ KAYIT METNİ' }];
+  c.materials.push(m2);
+  c.report.sections = { ...(c.report.sections || {}), readingText: false };
+  c.report.recordPartTitles = { m2: { transcript: 'İKİNCİ KAYIT DEŞİFRESİ' } };
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  console.log('\n[Senaryo 1d] kayıt özel parça başlığı');
+  checkShared('kayıt özel başlığı üç çıktıda', 'İKİNCİ KAYIT DEŞİFRESİ', H, U, D);
+}
+
 // Senaryo 1e: UDF aralık/punto resmî şablonla ve DOCX ile hizalı.
 {
   const c = withMaterial();

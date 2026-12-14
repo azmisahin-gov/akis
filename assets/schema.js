@@ -2336,6 +2336,35 @@ export function normalizeRecordParts(src) {
   }
   return out;
 }
+export function normalizeRecordPartTitles(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  const valid = new Set(REPORT_RECORD_PART_KEYS);
+  for (const [mid0, obj] of Object.entries(src)) {
+    const mid = String(mid0 || '').trim();
+    if (!mid || !obj || typeof obj !== 'object') continue;
+    const o = {};
+    for (const k of valid) {
+      const t = String(obj[k] || '').trim();
+      if (t) o[k] = t.slice(0, 160);
+    }
+    if (Object.keys(o).length) out[mid.slice(0, 80)] = o;
+  }
+  return out;
+}
+export function normalizeRecordPartOrder(src) {
+  const out = {};
+  if (!src || typeof src !== 'object') return out;
+  for (const [mid0, arr0] of Object.entries(src)) {
+    const mid = String(mid0 || '').trim();
+    if (!mid || !Array.isArray(arr0)) continue;
+    const arr = [];
+    for (const k of arr0) if (REPORT_RECORD_PART_KEYS.includes(k) && !arr.includes(k)) arr.push(k);
+    for (const k of REPORT_RECORD_PART_KEYS) if (!arr.includes(k)) arr.push(k);
+    out[mid.slice(0, 80)] = arr;
+  }
+  return out;
+}
 export function emptyReportPartMode() {
   const out = {};
   for (const parent of Object.keys(REPORT_SECTION_PARTS)) out[parent] = 'combined';
@@ -2730,6 +2759,8 @@ export function emptyCase(over = {}) {
       // (Ayarlar → Kendi varsayılan metinlerim) kullanılır.
       summaryIntroText: '',
       recordParts: {},
+      recordPartTitles: {},
+      recordPartOrder: {},
       // Bölüm görünürlüğü (v2.219): anahtar → açık mı. Varsayılan tümü açık.
       sections: emptyReportSections(),
       // BÖLÜM ARŞİVİ (v2.389): anahtar → true. Arşivdeki bölüm ÇALIŞMA
@@ -4357,6 +4388,8 @@ export function normalizeCase(src = {}) {
       partTitles: normalizeReportPartTitles(report.partTitles),
       partOrder: normalizeReportPartOrder(report.partOrder),
       recordParts: normalizeRecordParts(report.recordParts),
+      recordPartTitles: normalizeRecordPartTitles(report.recordPartTitles),
+      recordPartOrder: normalizeRecordPartOrder(report.recordPartOrder),
       // BÖLÜM ARŞİVİ (v2.389): profil/birleştirme açamaz; normalize da kapatır.
       archived: reportArchived,
       // Rapor iskeleti (v2.227): sıra/ekler; bozuk düzen güvenli hâle getirilir.

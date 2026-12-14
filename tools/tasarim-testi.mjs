@@ -594,6 +594,8 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('özet yöntem/sınırlılık/sonuç metnini okumaz', !/methodText|limitationsText|conclusionText/.test(sumFn));
   check('kayıt kayıt bulgu ayarı', /recordPartsEditorHtml/.test(js) && /data-record-part-src/.test(js) && /normalizeRecordParts/.test(js));
   check('kayıt kayıt üç çıktıda', (js.match(/P\(cd\.key, m\.id\)/g) || []).length >= 3);
+  check('kayıt kayıt başlık/sıra', /data-record-part-title/.test(js) && /data-record-part-move/.test(js) && /recordPartTitles/.test(js) && /recordPartOrder/.test(js));
+  check('bulgular alt başlıklı gösterim', /reportPartMode\(c, 'findings'\) === 'headed'/.test(js) && /findingsChildTitle/.test(js));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------
