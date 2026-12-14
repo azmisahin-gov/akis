@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.760.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.761.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.761 — Bulgular: sütun sırası düzeltmesi
+
+### KULLANICI NE GÖRECEK
+- **NO sütunu artık gerçekten ilk sırada.** v2.760 öncesinde kaydedilmiş
+  dosyalarda sütun sırası eski varsayılanla (NO sonda) saklıydı; bu dosyalarda
+  eski **varsayılan** sıra bir kez yeni sıraya çekilir. Kullanıcının kendi
+  yaptığı **özel sıra korunur**.
+- Bölüm ayarlarındaki sütun çipleri artık **tablodaki gerçek sırayı** gösterir;
+  “NO ilk görünüp raporda son çıkma” çelişkisi biter.
+- **“Sütun başlıkları · genişlik · sıra”** düğmesi artık Rapor ayarları
+  çekmecesini **Alanlar** sekmesinde açar ve sütun panelini açar; sıra, başlık
+  ve genişlik oradan değiştirilir.
+- Üç çıktı (HTML/DOCX/UDF) aynı sırayı kullanır; veri, ölçüm ve onay değişmez.
+
+### TEKNİK
+- `report.columnOrderSchema` = 2; `migrateReportColumnOrder()` eski varsayılan
+  `segments` sırasını (`time…segmentNo`) yeni sıraya (`segmentNo,time…`) çeker.
+  Özel sıra eşleşmediği için korunur.
+- `reportColumnChips()` `REPORT_COLUMN_TABLES` yerine `reportColumnOrderFor()`
+  kullanır.
+- Sütun paneli kısayolu `setReportSettings(true)` + `applyReportSideTab('fields')`
+  çağırır; yalnız `<details>` açmak yetmiyordu.
+- Testler: birim 4792, şema 612, akış 391/391; eski/özel sıra ve panel açılışı
+  akış testinde doğrulanır.
 
 ## v2.760 — Bulgular: deşifre tablosu sütun düzeni
 

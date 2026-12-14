@@ -12835,6 +12835,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bulgular zaman tam korunur', __schemaMod.normalizeReportFindingsTimeFormat('full'), 'full');
   eq('tcRange kısa', T.tcRange('00:00:00', '00:00:05.000', 'short'), '00:00.000 – 00:05.000');
   eq('tcRange tam varsayılan', T.tcRange('00:00:00', '00:00:05.000'), '00:00:00.000 – 00:00:05.000');
+  // v2.760 — Eski varsayılan sıra bir kez yeni başa çekilir; özel sıra korunur.
+  const oldOrder = T.normalizeCaseForTest({
+    id: 'oldorder',
+    report: { columnOrder: { segments: ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'] } }
+  });
+  eq('eski varsayılan sıra NO başa çekilir', oldOrder.report.columnOrder.segments[0], 'segmentNo');
+  eq('sıra şeması 2', oldOrder.report.columnOrderSchema, 2);
+  const customOrder = T.normalizeCaseForTest({
+    id: 'customorder',
+    report: { columnOrder: { segments: ['text', 'time', 'speakerCode', 'speakerLabel', 'review', 'obs', 'segmentNo'] } }
+  });
+  eq('özel sıra korunur', customOrder.report.columnOrder.segments[0], 'text');
   const fd = T.freshCase();
   eq('bulgular yoğunluğu rapor varsayılanı', T.findingsDensity(fd), 'comfortable');
   fd.report.format = { ...(fd.report.format || {}), density: 'compact' };

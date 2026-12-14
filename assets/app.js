@@ -136,6 +136,7 @@ import {
   normalizeReportColumns,
   normalizeReportColumnWidths,
   normalizeReportColumnOrder,
+  REPORT_COLUMN_ORDER_SCHEMA,
   normalizeReportTitles,
   normalizeReportBlocks,
   normalizeReportProfiles,
@@ -236,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.760';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.760';
-import { openInUdfEditor } from './udf-editor.js?v=2.760';
-import { HELP_HTML } from './help-content.js?v=2.760';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.760';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.760';
-import { createStorage } from './storage/index.js?v=2.760';
-import { createPlatform } from './platform/index.js?v=2.760';
-import { iconSvg } from './icons.js?v=2.760';
+} from './schema.js?v=2.761';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.761';
+import { openInUdfEditor } from './udf-editor.js?v=2.761';
+import { HELP_HTML } from './help-content.js?v=2.761';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.761';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.761';
+import { createStorage } from './storage/index.js?v=2.761';
+import { createPlatform } from './platform/index.js?v=2.761';
+import { iconSvg } from './icons.js?v=2.761';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -257,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.760';
+} from './local-assistant.js?v=2.761';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -272,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.760';
+} from './assistant-tasks.js?v=2.761';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.760';
+const APP_VERSION = '2.761';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2285,6 +2286,7 @@ function freshCase() {
       parts: { findings: { speakerKey: true, recordStatus: true } },
       findingsDensity: '',
       findingsTimeFormat: 'short',
+      columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
       includeEmbedded: true,
       embeddedExplicit: true,
       // v2.389 — ARŞİV: varsayılan boş (v2.464). Kullanıcı isterse arşive alır.
@@ -25249,7 +25251,9 @@ function reportSectionTableKeys(key) {
   return REPORT_SECTION_TABLES[mapReportKey(key)] || [];
 }
 function reportColumnChips(c, table) {
-  const keys = REPORT_COLUMN_TABLES[table] || [];
+  // v2.760 — Çipler TABLODAKİ gerçek sırayı izler; aksi hâlde "NO ilk" görünüp
+  // raporda son çıkması gibi bir çelişki doğar.
+  const keys = reportColumnOrderFor(c, table);
   if (!keys.length) return '';
   const labels = REPORT_COLUMN_LABELS[table] || {};
   const locked = REPORT_COLUMN_LOCKED[table] || [];
@@ -39772,6 +39776,10 @@ $('#reportSectionEditorFields')?.addEventListener('click', async (e) => {
   const oc = e.target.closest('[data-open-report-columns]');
   if (oc) {
     setReportEditor(false);
+    // Panel "Rapor ayarları" çekmecesinin "Alanlar" sekmesindedir; yalnız
+    // <details> açmak yetmez, çekmece ve sekme de açılmalıdır.
+    setReportSettings(true);
+    applyReportSideTab('fields');
     const box = $('#reportColumnsBox');
     if (box) box.open = true;
     const host = $('#reportColumnsFields');
@@ -41834,6 +41842,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.761': {
+    title: 'Bulgular: sütun sırası düzeltmesi',
+    body:
+      'NO sütunu artık gerçekten ilk sırada. v2.760 öncesinde kaydedilmiş dosyalarda sütun sırası eski varsayılanla (NO sonda) saklıydı; bu dosyalarda eski varsayılan sıra bir kez yeni sıraya çekilir, kullanıcının özel sırası korunur. Bölüm ayarlarındaki sütun çipleri artık tablodaki gerçek sırayı gösterir. “Sütun başlıkları · genişlik · sıra” düğmesi Rapor ayarları çekmecesini Alanlar sekmesinde açar ve sütun panelini açar; sıra, başlık ve genişlik oradan değiştirilir. Üç çıktı aynı sırayı kullanır.'
+  },
   '2.760': {
     title: 'Bulgular: deşifre tablosu sütun düzeni',
     body:

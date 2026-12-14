@@ -1,10 +1,11 @@
-# Kalan İşler — v2.760 sonrası
+# Kalan İşler — v2.761 sonrası
 
-> **Durum:** Sürüm **v2.760** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.761** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.761:** Sütun sırası düzeltmesi: eski dosyalarda saklı varsayılan sıra bir kez NO başa çekilir (özel sıra korunur); çipler tablodaki gerçek sırayı izler; “Sütun başlıkları · genişlik · sıra” düğmesi Rapor ayarları → Alanlar sekmesini açar.
 - **v2.760:** Bulgular deşifre tablosu sütun düzeni: NO başlığı ve ilk sıra, B001 biçimi, Bulgular’a özel kısa zaman (varsayılan), sütun sırası/başlığı paneli kısayolu.
 - **v2.759:** Bulgular’da kayıt düzeyi görünürlük (“Bu kaydı Bulgular’da göster”); boş kayıt başlığı ve 0 bayt numara boşluğu giderildi; kayıt kontrol özeti durumları tek tek yazar, onaylayan ada çevrilir; boş deşifre hücresi “—”.
 - **v2.758:** Bulgular’a tablo yoğunluğu (Rapor varsayılanı/Rahat/Sıkı); yalnız Bulgular tabloları.
@@ -159,7 +160,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **500 bölümlü dosyada rapor ilk çizimi:** ~0,6–0,7 sn; bilinen performans
   sınırı. Tuş başına işlem akıcı.
 - **Tarihsel plan metinleri:** `docs/GELECEK_PLANI.md` içindeki eski öncelik
-  listeleri tarihsel; güncel sürüm v2.760.
+  listeleri tarihsel; güncel sürüm v2.761.
 
 ## 5. Önerilen sıra (kullanıcı onayına tabi)
 

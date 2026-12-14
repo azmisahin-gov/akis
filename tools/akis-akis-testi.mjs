@@ -1430,6 +1430,15 @@ async function run() {
     check('reset sonrası kutu açık', await ev("document.querySelector('#reportSectionEditorFields [data-record-part-on$=\"|transcript\"]')?.checked === true"));
     const resetText = await ev("document.querySelector('#reportPreview').textContent");
     check('kayıt ayarı varsayılana döner', /Deşifre \(zaman damgalı\)/.test(resetText) && !/İkinci kayıt deşifresi/.test(resetText));
+    // v2.760 — Sütun paneli kısayolu: çekmece + Alanlar sekmesi + panel açılır.
+    check('sütun paneli düğmesi var', await ev("!!document.querySelector('#reportSectionEditorFields [data-open-report-columns]')"));
+    await ev("(()=>{const b=document.querySelector('#reportSectionEditorFields [data-open-report-columns]');if(!b)return false;b.click();return true;})()");
+    await sleep(500);
+    check('sütun paneli açılır', await ev("document.querySelector('#reportSide').classList.contains('open') && !document.querySelector('#reportSide [data-rside-section=\"fields\"]').hidden && document.querySelector('#reportColumnsBox').open"));
+    await click('#closeReportSettings');
+    await sleep(300);
+    await click('#reportSections [data-report-edit="findings"]');
+    await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bulgular düzenleyici');
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(200);
     await click('#reportSections [data-report-edit="method"]');

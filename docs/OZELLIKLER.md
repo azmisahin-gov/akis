@@ -1,10 +1,18 @@
-# Özellikler (v2.760 — mevcut durum)
+# Özellikler (v2.761 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: sütun sırası düzeltmesi (v2.761)
+
+- Eski dosyalarda saklı varsayılan sıra bir kez **NO başa** çekilir; kullanıcının
+  özel sırası korunur.
+- Bölüm ayarlarındaki sütun çipleri **tablodaki gerçek sırayı** izler.
+- **Sütun başlıkları · genişlik · sıra** düğmesi Rapor ayarları → **Alanlar**
+  sekmesini ve sütun panelini açar.
 
 ## Bulgular: deşifre tablosu sütun düzeni (v2.760)
 

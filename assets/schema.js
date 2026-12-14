@@ -1369,6 +1369,22 @@ export function normalizeReportColumnOrder(src) {
   }
   return out;
 }
+// v2.760 — SÜTUN SIRASI ŞEMASI. v2.760 öncesinde varsayılan sıra
+// `segmentNo`yu sona koyuyordu; kayıtlı dosyalar bu tam sırayı taşıdığı için
+// yeni varsayılan (NO ilk) uygulanmıyordu. Eski VARSAYILAN sıra bir kez yeni
+// varsayılana çekilir; kullanıcının ÖZEL sırası korunur.
+export const REPORT_COLUMN_ORDER_SCHEMA = 2;
+const LEGACY_SEGMENT_COLUMN_ORDER = ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'];
+export function migrateReportColumnOrder(src, schema) {
+  const order = normalizeReportColumnOrder(src);
+  if (Number(schema) >= REPORT_COLUMN_ORDER_SCHEMA) return order;
+  const seg = Array.isArray(order.segments) ? order.segments : [];
+  const legacyDefault =
+    seg.length === LEGACY_SEGMENT_COLUMN_ORDER.length &&
+    seg.every((k, i) => k === LEGACY_SEGMENT_COLUMN_ORDER[i]);
+  if (legacyDefault) order.segments = [...REPORT_COLUMN_TABLES.segments];
+  return order;
+}
 // v2.650 — Kullanıcı tanımlı sütun genişliği (%). Boş = otomatik model.
 export function emptyReportColumnWidths() {
   return {};
@@ -2848,6 +2864,7 @@ export function emptyCase(over = {}) {
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
       columnOrder: {},
+      columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
       // Üst/alt yazı (v2.646): üç köşe; sağ alt sayfa numarasıdır.
       chrome: emptyReportChrome(),
       // Tarafsızlık beyanı (v2.341): 56.12 künyesinin "hâl beyanı" alanı.
@@ -4470,7 +4487,8 @@ export function normalizeCase(src = {}) {
       coverAlign: normalizeFrontAlign(report.coverAlign, { heading: 'center', body: 'center' }),
       identityAlign: normalizeFrontAlign(report.identityAlign, { heading: 'left', body: 'left' }),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),
-      columnOrder: normalizeReportColumnOrder(report.columnOrder),
+      columnOrder: migrateReportColumnOrder(report.columnOrder, report.columnOrderSchema),
+      columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
       chrome: normalizeReportChrome(report.chrome),
       // Künye ek alanları (v2.225): boş metin varsayılan.
       impartiality: str(report.impartiality),
