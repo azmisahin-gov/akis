@@ -228,22 +228,22 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.736';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.736';
-import { openInUdfEditor } from './udf-editor.js?v=2.736';
-import { HELP_HTML } from './help-content.js?v=2.736';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.736';
-import { COMMANDS, commandById } from './commands.js?v=2.736';
-import { createStorage } from './storage/index.js?v=2.736';
-import { createPlatform } from './platform/index.js?v=2.736';
-import { iconSvg } from './icons.js?v=2.736';
+} from './schema.js?v=2.737';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.737';
+import { openInUdfEditor } from './udf-editor.js?v=2.737';
+import { HELP_HTML } from './help-content.js?v=2.737';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.737';
+import { COMMANDS, commandById } from './commands.js?v=2.737';
+import { createStorage } from './storage/index.js?v=2.737';
+import { createPlatform } from './platform/index.js?v=2.737';
+import { iconSvg } from './icons.js?v=2.737';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.736';
+const APP_VERSION = '2.737';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14541,7 +14541,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -39786,6 +39786,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.737': {
+    title: 'Alt kısayol listesi tamamlandı',
+    body:
+      'İnceleme ekranının altındaki “Klavye kısayolları” listesine F (otomatik bölüm geçişi), G (canlı kelime vurgusu), O (üst üste işaretle), D (liste yoğunluğu), L (dinleme modu) ve H (oynatma imleci takibi) eklendi. Yardım ekranındaki liste ile alt liste artık aynı kısayolları gösteriyor; yeni testler bir kısayolun listeden sessizce düşmesini engelliyor. Uygulama davranışı, veri ve rapor değişmez.'
+  },
   '2.736': {
     title: 'Model farkı metnin altında; metin alanı büyütülebilir',
     body:

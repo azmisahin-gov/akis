@@ -546,6 +546,9 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('dinleme modu paneli gizler', /body\.listen-mode #view-audio > \.panel\.segment-panel\s*\{[^}]*display:\s*none/.test(rl));
   check('dinleme modu iki sütun', /body\.listen-mode #view-audio\.active\[data-review-tab\]\s*\{[^}]*grid-template-columns/.test(rl));
   check('dinleme modu L kısayolu', /e\.key === 'l' \|\| e\.key === 'L'/.test(js));
+  check('alt kısayol listesi tam', /F<\/kbd> otomatik geçiş/.test(js) && /G<\/kbd> vurgu/.test(js) && /O<\/kbd> üst üste/.test(js) && /D<\/kbd> yoğunluk/.test(js) && /L<\/kbd> dinleme/.test(js) && /H<\/kbd> imleç/.test(js));
+  const help = read('assets/help-content.js');
+  check('yardım kısayol listesi tam', /<b>F<\/b> otomatik bölüm geçişi/.test(help) && /<b>G<\/b> canlı kelime vurgusu/.test(help) && /<b>O<\/b> üst üste işaretle/.test(help) && /<b>D<\/b> liste yoğunluğu/.test(help) && /<b>L<\/b> dinleme modu/.test(help) && /<b>Alt\+←<\/b>/.test(help));
 }
 
 // --- 2t. Listede bitiş zamanı iki satır (v2.152) ---------------------------

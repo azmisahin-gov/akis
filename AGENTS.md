@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.736** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.737** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4579 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **293/293**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.736` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.736** (doğrulandı: 2026-12-13) |
-| Açık konu | **v2.736 yayınlandı:** model farkı metnin altında otomatik; metin alanı dikey büyütülebilir. **Sıradaki:** kelime eylemleri / satır içi düzenleme veya gerçek cihaz + 30 dk ASR doğrulaması. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.737` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.737** (doğrulandı: 2026-12-13) |
+| Açık konu | **v2.737 yayınlandı:** alt kısayol listesi yardımla eşitlendi; model farkı metnin altında. **Sıradaki:** kelime eylemleri / satır içi düzenleme veya gerçek cihaz + 30 dk ASR doğrulaması. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -101,7 +101,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.736.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.737.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.736.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.737.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,22 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.737 — Alt kısayol listesi tamamlandı
+
+### KULLANICI NE GÖRECEK
+- İnceleme ekranının altındaki **Klavye kısayolları** listesine **F**
+  (otomatik bölüm geçişi), **G** (canlı kelime vurgusu), **O** (üst üste
+  işaretle), **D** (liste yoğunluğu), **L** (dinleme modu) ve **H** (oynatma
+  imleci takibi) eklendi.
+- Yardım ekranındaki liste ile alt liste artık aynı kısayolları gösteriyor.
+- Uygulama davranışı, veri, ölçüm ve rapor değişmez.
+
+### TEKNİK
+- `renderSegments` alt kısayol metni tamamlandı.
+- Tasarım testine “alt kısayol listesi tam” ve “yardım kısayol listesi tam”
+  kapıları eklendi; yeni kısayol listeden sessizce düşemez.
+- Test: birim 4579 + şema 612; akış 293/293; UI 0; CSS 0.
 
 ## v2.736 — Model farkı metnin altında; metin alanı büyütülebilir
 

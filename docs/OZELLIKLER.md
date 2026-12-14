@@ -1,10 +1,16 @@
-# Özellikler (v2.736 — mevcut durum)
+# Özellikler (v2.737 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Alt kısayol listesi (v2.737)
+
+- İnceleme ekranının altındaki **Klavye kısayolları** listesi yardım ekranıyla
+  eşitlendi: **F, G, O, D, L, H** ve kelime kısayolları birlikte gösterilir.
+- Tasarım testi, yeni bir kısayolun listeden sessizce düşmesini engeller.
 
 ## Model farkı ve metin alanı (v2.736)
 
