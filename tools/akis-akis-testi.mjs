@@ -306,6 +306,27 @@ async function run() {
     // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.
     await fill('#segmentPanelBody textarea[data-key="text"]', 'Merhaba dünya nasılsın');
     await sleep(250);
+    // v2.778 — Konuşmacı etiketi değiştirince bölüm kaybolmamalı ve
+    // kendiliğinden konuşmacı eklenmemeli. "＋ Bölüm" zaten "Konuşmacı 1"
+    // kaydını ve atamayı oluşturur; ikinci konuşmacı eklenmez.
+    await waitFor("!!document.querySelector('#audioDetail .audio-inspector [data-spk-key=\"name\"]')", 5000, 'konuşmacı kartı');
+    await ev("document.querySelector('#audioDetail .seg-item [data-spk-pick]')?.click()");
+    await sleep(250);
+    check('konuşmacı süzgeci açık', await ev("!!document.querySelector('#audioDetail .spk-filter-chip')"));
+    await click('#audioDetail [data-inspector-toggle]');
+    await waitFor("!!document.querySelector('#audioDetail .audio-inspector:not([hidden])')", 4000, 'Inspector açılsın');
+    await click('#audioDetail .audio-inspector [data-card-tab$="|speakers"]');
+    await waitFor("!!document.querySelector('#audioDetail .audio-inspector .card-pane[data-pane=\"speakers\"].on')", 3000, 'konuşmacı paneli');
+    await fill('#audioDetail .audio-inspector [data-spk-key="name"]', 'Yeni Etiket');
+    await sleep(450);
+    check('etiket değişince bölüm kaybolmaz', (await ev("document.querySelectorAll('#audioDetail .seg-item').length")) === 1);
+    const spkNamesAfter = await ev("[...document.querySelectorAll('#audioDetail .audio-inspector .spk-card[data-spk-card] [data-spk-key=\"name\"]')].map(x=>x.value)");
+    check('etiket değişince konuşmacı çoğalmaz', (await ev("document.querySelectorAll('#audioDetail .audio-inspector .spk-card[data-spk-card]').length")) === 1, JSON.stringify(spkNamesAfter));
+    const chipText = await txt('#audioDetail .spk-filter-chip');
+    check('konuşmacı süzgeci yeni ada taşınır', /Yeni Etiket/.test(chipText), chipText);
+    await ev("document.querySelector('#audioDetail [data-spk-clear]')?.click()");
+    await click('#audioDetail [data-inspector-toggle]');
+    await sleep(200);
     await waitFor("document.querySelectorAll('#audioDetail .seg-item .seg-word').length >= 3", 5000, 'kelime spanları');
     const wordCount = await ev("document.querySelectorAll('#audioDetail .seg-item .seg-word').length");
     check('liste kelimeleri tıklanabilir', wordCount === 3, String(wordCount));

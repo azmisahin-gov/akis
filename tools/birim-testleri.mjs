@@ -182,7 +182,7 @@ const EXPOSE = [
   'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
-  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName',
+  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
@@ -5507,6 +5507,48 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('bilinmeyen ad metni korunur', m2.segments[0].speaker, 'KayıtlıDeğil');
   T.setSegmentSpeakerByName(m2, m2.segments[0], '');
   eq('boş ad → kimlik boş', m2.segments[0].speakerId, '');
+}
+
+// [108b] v2.778 — Konuşmacı etiketi yeniden adlandırma.
+// Kullanıcı: "Inspector'da etiketi değiştirince birinci bölüm kayboldu;
+// bazen kendiliğinden konuşmacı eklendi." Kök: bölüm referansı yalnız eski
+// ADA göre güncelleniyordu, açık konuşmacı süzgeci eski adda kalıyordu ve
+// boş ad `ensureSpeakers` ile ikinci kayıt üretiyordu.
+console.log('[108b] Konuşmacı etiketi yeniden adlandırma (v2.778)');
+{
+  const mkRename = () => ({
+    id: 'm1',
+    speakers: [
+      { id: 'a', code: 'S1', name: 'Eski', label: 'Eski' },
+      { id: 'b', code: 'S2', name: 'İkinci', label: 'İkinci' }
+    ],
+    segments: [
+      { id: 's1', speaker: 'Eski', speakerId: 'a' },
+      { id: 's2', speaker: 'Eski', speakerId: 'a' },
+      { id: 's3', speaker: 'İkinci', speakerId: 'b' },
+      { id: 's4', speaker: 'Eski', speakerId: '' }
+    ],
+    uiSpkFilter: 'Eski'
+  });
+  const m = mkRename();
+  const rec = m.speakers[0];
+  eq('boş ad reddedilir', T.renameSpeakerRecord(m, rec, '   '), false);
+  eq('boş ad kaydı değiştirmez', rec.name, 'Eski');
+  eq('ad değişir', T.renameSpeakerRecord(m, rec, 'Yeni'), true);
+  eq('kayıt adı', rec.name, 'Yeni');
+  eq('kayıt etiketi', rec.label, 'Yeni');
+  eq('kimlikle bağlı bölüm 1', m.segments[0].speaker, 'Yeni');
+  eq('kimlikle bağlı bölüm 2', m.segments[1].speaker, 'Yeni');
+  eq('eski adlı kimliksiz bölüm', m.segments[3].speaker, 'Yeni');
+  eq('eski adlı bölüme kimlik yazılır', m.segments[3].speakerId, 'a');
+  eq('başka konuşmacı korunur', m.segments[2].speaker, 'İkinci');
+  eq('süzgeç yeni ada taşınır', m.uiSpkFilter, 'Yeni');
+  const m2 = {
+    speakers: [{ id: 'a', code: 'S1', name: 'Yeni', label: 'Yeni' }],
+    segments: [{ speaker: 'Eski', speakerId: 'a' }]
+  };
+  T.ensureSpeakers(m2);
+  eq('ensureSpeakers kimlikle bağlıyı çoğaltmaz', m2.speakers.length, 1);
 }
 
 // [109] v2.263 — Hız yolları kaynakta: Alt+sayı, dinle, örnek dinle, kuyruk.

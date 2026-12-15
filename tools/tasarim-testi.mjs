@@ -1508,6 +1508,17 @@ console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
   check('onaya hazır işi var', /'ready'/.test(js) && /Onaya hazır bölüm/.test(js));
 }
 
+console.log('\n[2as6] Konuşmacı etiketi yeniden adlandırma (v2.778)');
+{
+  const js = read('assets/app.js');
+  check('yeniden adlandırma tek kaynak', /function renameSpeakerRecord\(/.test(js));
+  check('bölüm referansı kimlik ve eski adla güncellenir', /renameSpeakerRecord[\s\S]{0,1200}sg\.speakerId === rec\.id/.test(js));
+  check('konuşmacı süzgeci yeni ada taşınır', /uiSpkFilter === oldName/.test(js));
+  check('boş etiket reddedilir', /Konuşmacı etiketi boş olamaz/.test(js));
+  check('ensureSpeakers kimlikle çoğaltmaz', /byId\.has\(sg\.speakerId\)/.test(js));
+  check('konuşmacı süzgeci çipi tazelenir', /function refreshSegChips[\s\S]{0,1600}spkFilterChipHtml\(m\)/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

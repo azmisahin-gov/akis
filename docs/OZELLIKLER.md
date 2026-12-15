@@ -1,10 +1,17 @@
-# Özellikler (v2.777 — mevcut durum)
+# Özellikler (v2.778 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı etiketi yeniden adlandırma (v2.778)
+- Etiket değişince bölüm referansları kimlik ve eski adla güncellenir;
+  açık konuşmacı süzgeci yeni ada taşınır.
+- Boş etiket reddedilir; eski etiket korunur.
+- Kimlikle bağlı bölüm için ikinci konuşmacı kaydı üretilmez.
+- Metin, ses ve bölüm onayı değişmez.
 
 ## Boş liste alanı (v2.777)
 - Bölüm yokken deşifre listesi çalışma alanını doldurur; “Henüz bölüm yok”

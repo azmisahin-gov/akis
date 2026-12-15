@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.777.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.778.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.778 — Konuşmacı etiketi değiştirince bölüm kaybolmuyor
+
+### KULLANICI NE GÖRECEK
+- Inspector’da konuşmacı etiketi değiştirilince bölümlerin kaybolması
+  düzeltildi. Açık konuşmacı süzgeci varsa yeni etikete taşınır.
+- **Kendiliğinden konuşmacı eklenmesi** düzeltildi: kimlikle bağlı bölüm için
+  ikinci kayıt üretilmez.
+- **Boş etiket kabul edilmez**; eski etiket korunur ve neden söylenir.
+- Metin, ses ve bölüm onayı değişmez.
+
+### TEKNİK
+- `renameSpeakerRecord` eklendi: ad/etiket, bölüm referansları (kimlik ve eski
+  ad) ve `uiSpkFilter` tek yerden güncellenir.
+- `ensureSpeakers` kimlikle bağlı bölümü ada göre çoğaltmaz (`byId`).
+- İki `#view-audio` change işleyicisinde boş ad koruması eklendi.
+- Birim testine `[108b]` (12 kontrol), tasarım testine `[2as6]` (5 kontrol)
+  eklendi.
 
 ## v2.777 — Boş bölüm listesi alanı doldurur
 
