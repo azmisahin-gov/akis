@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.779';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.779';
-import { openInUdfEditor } from './udf-editor.js?v=2.779';
-import { HELP_HTML } from './help-content.js?v=2.779';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.779';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.779';
-import { createStorage } from './storage/index.js?v=2.779';
-import { createPlatform } from './platform/index.js?v=2.779';
-import { iconSvg } from './icons.js?v=2.779';
+} from './schema.js?v=2.780';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.780';
+import { openInUdfEditor } from './udf-editor.js?v=2.780';
+import { HELP_HTML } from './help-content.js?v=2.780';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.780';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.780';
+import { createStorage } from './storage/index.js?v=2.780';
+import { createPlatform } from './platform/index.js?v=2.780';
+import { iconSvg } from './icons.js?v=2.780';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.779';
+} from './local-assistant.js?v=2.780';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.779';
+} from './assistant-tasks.js?v=2.780';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.779';
+const APP_VERSION = '2.780';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8533,12 +8533,12 @@ function drawWaveSplit(canvas, chPeaks, m, view) {
 // bölümler kendi renginde çizilir. Etiketler UZMAN tarafından verilmiştir;
 // otomatik kimlik tespiti değildir. Üst üste konuşma işaretli bölüm kırmızı
 // çerçeveyle gösterilir.
-const SPEAKER_TIMELINE_COLORS = ['#4a7bab', '#3f9c74', '#c9903f', '#8e6bbf', '#c05a5a', '#4aa3a3', '#b07a3f', '#6b7f95'];
+const SPEAKER_TIMELINE_COLORS = ['#4d80b2', '#2f8e3f', '#af6e2c', '#8f6cc0', '#c55c5c', '#ba5e8c', '#3e8888', '#818131', '#6577d2', '#a87048', '#3f84a6', '#6b7f95'];
 // Arayüzdeki konuşmacı noktası/şeridi bu paleti kullanır. Değerler üç temanın
 // `surface` ve `surface-2` zeminlerinde WCAG 1.4.11 (metin dışı ≥3:1) sınırını
 // karşılar; en düşük oran 3.54:1. Rapor grafiği beyaz kâğıt için yukarıdaki
 // sabit paleti korur (çıktı değişmez).
-const SPEAKER_UI_COLORS = ['#4d80b2', '#388b67', '#a27433', '#8f6cc0', '#c55c5c', '#3e8888', '#a5723b', '#6b7f95'];
+const SPEAKER_UI_COLORS = ['#4d80b2', '#2f8e3f', '#af6e2c', '#8f6cc0', '#c55c5c', '#ba5e8c', '#3e8888', '#818131', '#6577d2', '#a87048', '#3f84a6', '#6b7f95'];
 // v2.711 — BÖLÜM SINIRI ŞERİDİ. Numaralı bloklar: hangi bölüm nerede
 // başlıyor/bitiyor üstte görünür. Tıklayınca bölüme ve başlangıcına gider.
 function drawSegStrip(canvas, m, view) {
@@ -8597,17 +8597,21 @@ function drawSegStrip(canvas, m, view) {
     ctx.stroke();
   }
 }
+// Konuşmacı satırları SABİT yükseklikte grafiğe sığar: satır yüksekliği
+// konuşmacı sayısına göre incelir. Yükseklik büyütülseydi 1024 px'te deşifre
+// kartı kırpılıyordu (ölçüm: 437 > 427). Tam ad listesi lejanttadır; grafik
+// yalnız zamanlamayı gösterir.
 function drawSpeakerTimeline(canvas, m) {
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
   const w = canvas.width,
     h = canvas.height;
-  ctx.clearRect(0, 0, w, h);
-  ctx.globalAlpha = 1;
   const segs = (m && m.segments) || [];
   const speakers = speakerIndexList(m);
   const rows = Math.max(1, speakers.length);
-  const rowH = Math.max(12, Math.floor((h - 4) / rows));
+  ctx.clearRect(0, 0, w, h);
+  ctx.globalAlpha = 1;
+  const rowH = Math.max(4, Math.floor((h - 4) / rows));
   // v2.707 — TEK ZAMAN EKSENİ: çizim alanı tuvalin TAMAMIDIR.
   // v2.708 — Görünüm penceresi [a,b] de aynı eksene uyar; yakınlaştırınca
   // dalga, spek ve şerit birlikte yakınlaşır.
@@ -8658,15 +8662,22 @@ function drawSpeakerTimeline(canvas, m) {
   }
   // Konuşmacı kodu: çubuğun üstünde, tema uyumlu küçük zeminle (okunur kalır).
   const darkTheme = document.documentElement.dataset.theme === 'dark';
-  ctx.font = 'bold 10px Segoe UI';
+  // Satır inceyse yalnız kod yazılır; ad listesi lejanttadır.
   speakers.forEach((sp, i) => {
     const y = 2 + i * rowH;
     const label = sp.code || `S${i + 1}`;
-    const tw = ctx.measureText(label).width;
-    ctx.fillStyle = darkTheme ? 'rgba(18,29,40,0.88)' : 'rgba(255,255,255,0.86)';
-    ctx.fillRect(0, y + 1, tw + 6, Math.min(rowH - 2, 14));
-    ctx.fillStyle = darkTheme ? '#f4f8fc' : themeVar('--ink-2', '#3a4d61');
-    ctx.fillText(label, 3, y + Math.min(rowH - 3, 12));
+    if (rowH >= 10) {
+      ctx.font = 'bold 10px Segoe UI';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = darkTheme ? 'rgba(18,29,40,0.88)' : 'rgba(255,255,255,0.86)';
+      ctx.fillRect(0, y + 1, tw + 6, Math.min(rowH - 2, 14));
+      ctx.fillStyle = darkTheme ? '#f4f8fc' : themeVar('--ink-2', '#3a4d61');
+      ctx.fillText(label, 3, y + Math.min(rowH - 3, 12));
+    } else if (rowH >= 6) {
+      ctx.font = 'bold 8px Segoe UI';
+      ctx.fillStyle = darkTheme ? '#f4f8fc' : themeVar('--ink-2', '#3a4d61');
+      ctx.fillText(label, 1, y + rowH - 1);
+    }
   });
   // Zaman ızgarası (5 eşit aralık) — görünüm penceresine göre.
   ctx.strokeStyle = themeVar('--line', '#dce4eb');
@@ -42792,6 +42803,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.780': {
+    title: 'Konuşmacı paleti genişledi, grafik satırları sığar',
+    body:
+      'Konuşmacı paleti 8 renkten 12 ayrı renge çıkarıldı; 6. konuşmacı artık yeşil değil, belirgin bir mor-pembe tondadır. Konuşmacı zaman grafiğinde satırlar sabit yükseklikte konuşmacı sayısına göre incelir; grafik kartı büyütüp kırpmaz. Satır inceyse yalnız S1/S2 kodu yazılır; tam ad listesi lejanttadır. Rapor renk kullanmaz: raporda ayrım S1/S2 kodu, etiket ve Konuşmacılar tablosuyla yapılır; siyah-beyaz baskıda aynı kalır.'
+  },
   '2.779': {
     title: 'Konuşmacılar renkle ayırt edilir',
     body:

@@ -182,7 +182,7 @@ const EXPOSE = [
   'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
-  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers',
+  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
@@ -5549,6 +5549,16 @@ console.log('[108b] Konuşmacı etiketi yeniden adlandırma (v2.778)');
   };
   T.ensureSpeakers(m2);
   eq('ensureSpeakers kimlikle bağlıyı çoğaltmaz', m2.speakers.length, 1);
+}
+
+// [108c] v2.780 — Konuşmacı paleti ve zaman grafiği satır yüksekliği.
+// Kullanıcı: "3'ten sonra renkler görünmüyor / grafiğe sığmıyor; 6. konuşmacı
+// yine yeşil oldu." Palet 12 ayrı renge çıkarıldı; grafik satırı 12 px.
+console.log('[108c] Konuşmacı paleti ve grafik yüksekliği (v2.780)');
+{
+  eq('arayüz paleti 12 renk', T.SPEAKER_UI_COLORS.length, 12);
+  eq('rapor grafiği paleti 12 renk', T.SPEAKER_TIMELINE_COLORS.length, 12);
+  eq('6. renk 2. renkten farklı', T.SPEAKER_UI_COLORS[5] !== T.SPEAKER_UI_COLORS[1], true);
 }
 
 // [109] v2.263 — Hız yolları kaynakta: Alt+sayı, dinle, örnek dinle, kuyruk.

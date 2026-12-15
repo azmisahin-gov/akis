@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.779.**
+yazılır. **Güncel sürüm: v2.780.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.780 Konuşmacı paleti ve grafik satırları** (2026-12-15):
+> Palet 12 renge çıktı; 6. konuşmacı mor-pembe. Zaman grafiği satırları sabit yükseklikte konuşmacı sayısına göre incelir; kart büyümez/kırpılmaz. İnce satırda yalnız S1/S2 kodu yazılır; adlar lejantta. Rapor renk kullanmaz: S1/S2 + etiket + Konuşmacılar tablosu siyah-beyazda da aynı. Birim 4853, şema 612, akış 411/411, UI 0, CSS 0.
 
 > **v2.779 Konuşmacılar renkle ayırt edilir** (2026-12-15):
 > Bölüm satırının sağ kenarı ve konuşmacı rozeti konuşmacı rengiyle boyanır; rozet metni koyulaştı, nokta 10 px oldu. Inspector konuşmacı kartları kendi rengiyle işaretlenir. Renk tek başına anlam taşımaz; S1/S2 ve ad yazılıdır. Birim 4850, şema 612, akış 411/411, UI 0, CSS 0.

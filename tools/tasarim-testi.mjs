@@ -161,7 +161,7 @@ console.log('\n[1d] Konuşmacı renk noktaları (metin dışı ≥ 3:1)');
     check('SPEAKER_UI_COLORS tanımlı', false, 'konuşmacı UI paleti yok');
   } else {
     const cols = [...uiPalette[1].matchAll(/#[0-9a-fA-F]{6}/g)].map((m) => m[0]);
-    check('konuşmacı UI paleti 8 renk', cols.length === 8, String(cols.length));
+    check('konuşmacı UI paleti 12 renk', cols.length === 12, String(cols.length));
     for (const [name, t] of Object.entries(themes)) {
       for (const bgName of ['surface', 'surface-2']) {
         const bg = t[bgName];
@@ -1522,6 +1522,17 @@ console.log('\n[2as6] Konuşmacı etiketi yeniden adlandırma (v2.778)');
   check('boş etiket reddedilir', /Konuşmacı etiketi boş olamaz/.test(js));
   check('ensureSpeakers kimlikle çoğaltmaz', /byId\.has\(sg\.speakerId\)/.test(js));
   check('konuşmacı süzgeci çipi tazelenir', /function refreshSegChips[\s\S]{0,1600}spkFilterChipHtml\(m\)/.test(js));
+}
+
+console.log('\n[2as7] Konuşmacı paleti ve grafik satırı (v2.780)');
+{
+  const js = read('assets/app.js');
+  const ui = (js.match(/const SPEAKER_UI_COLORS = \[([^\]]+)\]/) || [])[1] || '';
+  const tl = (js.match(/const SPEAKER_TIMELINE_COLORS = \[([^\]]+)\]/) || [])[1] || '';
+  check('arayüz paleti 12 renk', (ui.match(/#/g) || []).length >= 12);
+  check('rapor grafiği paleti 12 renk', (tl.match(/#/g) || []).length >= 12);
+  check('konuşmacı grafiği satırları sığar', /Math\.max\(4, Math\.floor\(\(h - 4\) \/ rows\)\)/.test(js));
+  check('grafik yüksekliği büyütülmez', !/canvas\.style\.height = needH/.test(js));
 }
 
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');

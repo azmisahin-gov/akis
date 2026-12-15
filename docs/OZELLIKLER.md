@@ -1,4 +1,4 @@
-# Özellikler (v2.779 — mevcut durum)
+# Özellikler (v2.780 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,12 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Konuşmacı paleti ve grafik satırları (v2.780)
+- Palet 12 ayrı renk; 6. konuşmacı mor-pembe.
+- Zaman grafiği satırları sabit yükseklikte konuşmacı sayısına göre incelir;
+  kart büyümez, kırpılmaz. İnce satırda yalnız S1/S2 kodu yazılır.
+- Rapor renk kullanmaz; ayrım S1/S2 kodu, etiket ve Konuşmacılar tablosuyla
+  yapılır. Siyah-beyaz baskıda aynı kalır.
 ## Konuşmacı renkleri (v2.779)
 - Bölüm satırının sağ kenarı ve konuşmacı rozeti konuşmacı rengiyle boyanır.
 - Rozet metni koyu, renk noktası 10 px; Inspector kartları kendi rengiyle
