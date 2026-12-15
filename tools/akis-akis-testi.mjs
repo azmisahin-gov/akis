@@ -1403,6 +1403,7 @@ async function run() {
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'bulgular düzenleyici');
     await waitFor("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]')", 3000, 'kayıt kayıt ayarı');
     check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt alt parçaları/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
+    check('grafik etiketleri ayarı var', await ev("document.querySelectorAll('#reportSectionEditorFields [data-graph-label]').length === 4"));
     check('bulgular yeni parçaları görünür', await ev("/Dosya geneli kişi anahtarı/.test(document.querySelector('#reportSectionEditorFields').textContent) && /Kayıt inceleme özeti/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yoğunluk ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-density]')"));
     check('bulgular zaman ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-time]')"));

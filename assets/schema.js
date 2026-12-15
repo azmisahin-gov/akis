@@ -1829,6 +1829,24 @@ export function normalizeReportVisualFields(v) {
   for (const k of Object.keys(base)) out[k] = v[k] !== false;
   return out;
 }
+// v2.772 — Konuşmacı zaman grafiğinde hangi etiketler görünsün?
+export const REPORT_GRAPH_LABEL_KEYS = ['speakerCode', 'speakerName', 'personCode', 'personLabel'];
+export const REPORT_GRAPH_LABEL_LABELS = {
+  speakerCode: 'Konuşmacı Kodu',
+  speakerName: 'Konuşmacı Etiketi',
+  personCode: 'Kişi Kodu',
+  personLabel: 'Kişi Etiketi'
+};
+export function emptyReportGraphLabels() {
+  return { speakerCode: true, speakerName: true, personCode: true, personLabel: false };
+}
+export function normalizeReportGraphLabels(v) {
+  const base = emptyReportGraphLabels();
+  if (!v || typeof v !== 'object') return base;
+  const out = { ...base };
+  for (const k of REPORT_GRAPH_LABEL_KEYS) if (typeof v[k] === 'boolean') out[k] = v[k];
+  return out;
+}
 export function emptyReportFormat(over = {}) {
   const base = {
     fontFamily: 'times',
@@ -2892,6 +2910,8 @@ export function emptyCase(over = {}) {
       identityAlign: emptyFrontAlign('left', 'left'),
       // v2.670 — görsel künyesinde gösterilecek alanlar.
       visualFields: emptyReportVisualFields(),
+      // v2.772 — konuşmacı zaman grafiği etiketleri.
+      graphLabels: emptyReportGraphLabels(),
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
@@ -4517,6 +4537,7 @@ export function normalizeCase(src = {}) {
       coverStyle: normalizeCoverStyle(report.coverStyle),
       visualSize: normalizeReportVisualSize(report.visualSize),
       visualFields: normalizeReportVisualFields(report.visualFields),
+      graphLabels: normalizeReportGraphLabels(report.graphLabels),
       coverAlign: normalizeFrontAlign(report.coverAlign, { heading: 'center', body: 'center' }),
       identityAlign: normalizeFrontAlign(report.identityAlign, { heading: 'left', body: 'left' }),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),

@@ -183,6 +183,10 @@ import {
   normalizeReportVisualSize,
   REPORT_VISUAL_FIELDS,
   emptyReportVisualFields,
+  emptyReportGraphLabels,
+  normalizeReportGraphLabels,
+  REPORT_GRAPH_LABEL_KEYS,
+  REPORT_GRAPH_LABEL_LABELS,
   normalizeReportVisualFields,
   REPORT_ALIGNMENTS,
   REPORT_ALIGNMENT_LABEL,
@@ -237,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.771';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.771';
-import { openInUdfEditor } from './udf-editor.js?v=2.771';
-import { HELP_HTML } from './help-content.js?v=2.771';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.771';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.771';
-import { createStorage } from './storage/index.js?v=2.771';
-import { createPlatform } from './platform/index.js?v=2.771';
-import { iconSvg } from './icons.js?v=2.771';
+} from './schema.js?v=2.772';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.772';
+import { openInUdfEditor } from './udf-editor.js?v=2.772';
+import { HELP_HTML } from './help-content.js?v=2.772';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.772';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.772';
+import { createStorage } from './storage/index.js?v=2.772';
+import { createPlatform } from './platform/index.js?v=2.772';
+import { iconSvg } from './icons.js?v=2.772';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.771';
+} from './local-assistant.js?v=2.772';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.771';
+} from './assistant-tasks.js?v=2.772';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.771';
+const APP_VERSION = '2.772';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -691,7 +695,7 @@ Object.assign(REPORT_TEXT, {
   // v2.267 — S/K AYRIMI (tek kaynak). Rapor okuyan kişi "iki dosyada da S1 var"
   // sorusunu bu paragrafla yanıtlar.
   speakerCodeNote:
-    'Bu raporda S kodları (S1, S2…) kayıt içi etiketlerdir: her kayıtta S1\'den başlar ve kayıtlar arasında aynı kişiyi göstermez. A/B/C kodları, aynı kişinin birden çok kayıtta konuştuğu durumda kullanılan dosya geneli kişi kodudur; bu eşleştirme tarafımca yapılan değerlendirmedir ve kimlik tespiti değildir. Eşleşme belirsizse “?” yazılır.',
+    'Konuşmacı Kodu (S1, S2…) yalnız o kayıtta geçerlidir; her kayıtta S1’den başlar. Kişi Kodu (A/B/C) aynı kişinin birden çok kayıttaki eşleştirmesidir; bu eşleştirme tarafımca yapılan değerlendirmedir ve kimlik tespiti değildir. Eşleşme belirsizse “?” yazılır.',
   recordSpeakersPrefix: 'Bu kaydın konuşmacıları: ',
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
@@ -702,7 +706,7 @@ Object.assign(REPORT_TEXT, {
   // v2.600 — Konuşmacı–metin zaman grafiği: monospace çubuk şerit (tablo değil).
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
   speakerGraphHeading: 'Konuşmacı–metin zaman grafiği',
-  speakerGraphNote: 'Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir. A/B/C dosya geneli kişi kodudur; S1/S2 yalnız bu kayıttır.',
+  speakerGraphNote: 'Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -2287,6 +2291,7 @@ function freshCase() {
       partMode: { findings: 'headed' },
       findingsDensity: '',
       findingsTimeFormat: 'short',
+      graphLabels: emptyReportGraphLabels(),
       columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
       includeEmbedded: true,
       embeddedExplicit: true,
@@ -17402,6 +17407,9 @@ function refreshLiveStrip(m, t) {
 // zaman aralığıdır. Böylece HTML/DOCX/UDF aynı grafiği gösterir ve rapor
 // aşağı kaymaz. Sınır: ses analizi yok; yalnız bölüm zaman damgaları.
 const SPEAKER_BAR_WIDTH = 60;
+function reportGraphLabels(c) {
+  return normalizeReportGraphLabels(c && c.report && c.report.graphLabels);
+}
 function speakerGraphModel(c, m, opts = {}) {
   const width = Math.max(20, Math.min(120, Number(opts.width) || SPEAKER_BAR_WIDTH));
   const segs = (m && m.segments) || [];
@@ -17413,14 +17421,23 @@ function speakerGraphModel(c, m, opts = {}) {
   if (!(duration > 0)) return { ok: false, reason: 'duration' };
   // SATIRLAR: önce tanımlı konuşmacılar; sonra bölümlerde geçen ama konuşmacı
   // listesinde olmayan/boş etiketler. Tablolarla aynı ilke: veri neyse o.
+  const gl = reportGraphLabels(c);
   const rows = speakerIndexList(m).map((sp, i) => {
     const code = sp.code || `S${i + 1}`;
     const name = sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1));
     const person = casePersonForSpeaker(c, sp);
     const pcode = person ? casePersonCourtCode(person) : '';
     const plabel = person ? (person.label || '') : '';
-    const ptag = pcode ? ` (${pcode}${plabel && plabel !== name ? ' · ' + plabel : ''})` : '';
-    return { key: sp.id || sp.name, code, name, personCode: pcode, personLabel: plabel, label: `${code} ${name}${ptag}` };
+    const parts = [];
+    if (gl.speakerCode) parts.push(code);
+    if (gl.speakerName) parts.push(name);
+    if (gl.personCode) {
+      const inner = [pcode, gl.personLabel && plabel ? plabel : ''].filter(Boolean).join(' · ');
+      if (inner) parts.push(`(${inner})`);
+    } else if (gl.personLabel && plabel) {
+      parts.push(`(${plabel})`);
+    }
+    return { key: sp.id || sp.name, code, name, personCode: pcode, personLabel: plabel, label: parts.length ? parts.join(' ') : code };
   });
   const rowFor = (s) => {
     const rec = s && s.speaker ? speakerByName(m, s.speaker) : null;
@@ -17459,7 +17476,8 @@ function speakerGraphModel(c, m, opts = {}) {
     { text: shortClock(timecode(duration)), at: 1 }
   ];
   const image = speakerGraphPng({ width, lines, axisLabels, labels });
-  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels };
+  const note = REPORT_TEXT.speakerGraphNote + (gl.personCode || gl.personLabel ? ' Parantez içi kişi kodunu/etiketini gösterir.' : '');
+  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels, note };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -17716,7 +17734,7 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
     `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.labels.join(', '))}">` +
-    `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>`
+    `<p class="paper-muted">${esc(g.note || REPORT_TEXT.speakerGraphNote)}</p>`
   );
 }
 function speakerGraphDocx(c, m, { heading = true } = {}) {
@@ -17727,7 +17745,7 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
       ? wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true, before: 160, after: 60 })
       : wP('', { before: 160, after: 0 })) +
     docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
-    wP(REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+    wP(g.note || REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
   );
 }
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
@@ -25530,10 +25548,25 @@ function recordPartsEditorHtml(c) {
   );
 }
 // v2.556/2.557/2.560 — Bölüm ayarları (sağ çekmece): parçalar + (parçasızsa) sütunlar.
+function reportGraphLabelsEditorHtml(c) {
+  const g = reportGraphLabels(c);
+  const rows = REPORT_GRAPH_LABEL_KEYS.map(
+    (k) =>
+      `<label><input type="checkbox" data-graph-label="${esc(k)}"${g[k] ? ' checked' : ''}> ${esc(
+        REPORT_GRAPH_LABEL_LABELS[k] || k
+      )}</label>`
+  ).join('');
+  return (
+    `<div class="rse-field" data-graph-labels><span>Grafik etiketleri</span>` +
+    `<div class="rse-check-grid">${rows}</div>` +
+    `<p class="rtech-hint">Konuşmacı zaman grafiğinde hangi bilgiler görünsün? Değişiklik üç çıktıya aynı uygulanır.</p></div>`
+  );
+}
 function reportPartsEditorHtml(c, key) {
   const parent = mapReportKey(key);
   const defs = REPORT_SECTION_PARTS[parent] || [];
   const cols = reportSectionColumnsPanel(c, key);
+  const graphBox = parent === 'findings' ? reportGraphLabelsEditorHtml(c) : '';
   if (!defs.length && !cols) return '';
   return (
     `<div class="rse-parts-body">` +
@@ -25541,6 +25574,7 @@ function reportPartsEditorHtml(c, key) {
       ? `<p class="rtech-hint">Parçaları açıp kapatın, başlıklarını değiştirin, sırasını taşıyın; “Alt başlıklı” ana numaraya bağlı alt numara (2.1 / B.1) verir. Veri silinmez.</p>` +
         reportPartsInlineHtml(c, key)
       : cols) +
+    graphBox +
     `</div>`
   );
 }
@@ -28263,7 +28297,7 @@ function recordSectionDefs(c) {
           rows: [
             ['Deşifre', 'Ses kaydında duyulan konuşmanın yazıya dökülmesi.'],
             ['Zaman kodu [SS:DD:SS.mmm]', 'Kaydın başından itibaren saat:dakika:saniye.milisaniye. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
-            ['Konuşmacı etiketi (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
+            ['Konuşmacı Kodu (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
             ['Eşzamanlı konuşma (üst üste konuşma)', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
             ['Mükerrer kayıt', 'Aynı içeriği taşıyan ikinci kayıt. Bir kez incelenir; hangi kaydın esas alındığı envanterde gösterilir.'],
             ['SHA-256', 'Dosyanın dijital parmak izi. Dosya değişirse bu değer de değişir; tek başına dosyanın özgünlüğünü kanıtlamaz.'],
@@ -31673,7 +31707,7 @@ function renderReport() {
           if (keyText) {
             const keyTitle =
               reportPartLabel(c, 'findings', 'speakerKey', false) ||
-              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+              'Kişi Anahtarı';
             out += `<p class="paper-muted"><b>${esc(keyTitle)}:</b> ${esc(keyText)}</p><p class="paper-muted">S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.</p>`;
           }
         } else if (d.key === 'records') {
@@ -31831,7 +31865,7 @@ function renderReport() {
       const P = (k) => reportPartOn(c, 'readingText', k);
       const model = reportReadingModel(c);
       const parts = [];
-      if (P('key') && model.key) parts.push(`<p class="paper-muted"><b>Dosya geneli kişi anahtarı:</b> ${esc(model.key)}</p>`);
+      if (P('key') && model.key) parts.push(`<p class="paper-muted"><b>Kişi Anahtarı:</b> ${esc(model.key)}</p>`);
       if (P('groups')) {
         for (const rec of model.materials) {
           parts.push(`<h4>${esc(rec.name)}</h4>`);
@@ -32655,10 +32689,10 @@ function docxXml(c) {
           if (keyText) {
             const keyTitle =
               reportPartLabel(c, 'findings', 'speakerKey', false) ||
-              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+              'Kişi Anahtarı';
             out +=
               wP(`${keyTitle}: ${keyText}`, { color: '74869A', size: 17, keepLines: true }) +
-              wP('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { color: '74869A', size: 17, keepLines: true });
+              wP('Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli).', { color: '74869A', size: 17, keepLines: true });
           }
         } else if (d.key === 'records') {
           // v2.759 — Başlık yalnız çizilen kayıtlar için; numara çizilen sıraya
@@ -32813,7 +32847,7 @@ function docxXml(c) {
       let out = '';
       const align = model.align === 'left' ? 'left' : 'both';
       const compact = model.density === 'compact';
-      if (P('key') && model.key) out += wP(`Dosya geneli kişi anahtarı: ${model.key}`, { color: '6F8295', size: 17 });
+      if (P('key') && model.key) out += wP(`Kişi Anahtarı: ${model.key}`, { color: '6F8295', size: 17 });
       if (P('groups')) {
         for (const rec of model.materials) {
           out += wP(rec.name, { bold: true, color: '385873', size: 18, before: compact ? 40 : 60, after: compact ? 10 : 20, keep: true });
@@ -33783,9 +33817,9 @@ async function udfDocument(opts = {}) {
           if (keyText) {
             const keyTitle =
               reportPartLabel(c, 'findings', 'speakerKey', false) ||
-              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+              'Kişi Anahtarı';
             el.push(paragraph(`${keyTitle}: ${keyText}`, { size: 9, color: 'muted', after: 2 }));
-            el.push(paragraph('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { size: 9, color: 'muted', after: 4 }));
+            el.push(paragraph('Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli).', { size: 9, color: 'muted', after: 4 }));
           }
         } else if (d.key === 'records') {
           if (!c.materials?.length) continue;
@@ -33835,7 +33869,7 @@ async function udfDocument(opts = {}) {
                 else {
                   if (titleP) recEl.push(titleP);
                   recEl.push(addImage(g.image.base64, g.image.width, g.image.height));
-                  recEl.push(paragraph(REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+                  recEl.push(paragraph(g.note || REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -34031,7 +34065,7 @@ async function udfDocument(opts = {}) {
       const compact = model.density === 'compact';
       el.push(h(H('readingText')));
       if (P('intro')) el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (P('key') && model.key) el.push(paragraph(`Dosya geneli kişi anahtarı: ${model.key}`, { size: 9, color: 'muted', after: 4 }));
+      if (P('key') && model.key) el.push(paragraph(`Kişi Anahtarı: ${model.key}`, { size: 9, color: 'muted', after: 4 }));
       if (!P('groups')) return;
       for (const rec of model.materials) {
         el.push(paragraph(rec.name, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
@@ -39723,6 +39757,19 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   persist();
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
+  const gl = e.target.closest('[data-graph-label]');
+  if (gl) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.graphLabels = normalizeReportGraphLabels({
+      ...reportGraphLabels(c),
+      [gl.dataset.graphLabel]: !!gl.checked
+    });
+    persist();
+    renderReport();
+    return;
+  }
   // v2.658 — okuma metni, gömülü metadata, konuşmacı yöntem notu (bölüm düzenleyici).
   const vss = e.target.closest('[data-visual-size]');
   if (vss) {
@@ -42065,6 +42112,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.772': {
+    title: 'Grafik etiketleri ve kısa kişi adları',
+    body:
+      'Konuşmacı zaman grafiğinde hangi bilgilerin görüneceğini seçebilirsiniz: Konuşmacı Kodu, Konuşmacı Etiketi, Kişi Kodu, Kişi Etiketi. Yer: Bulgular → Tablolar · Bölüm ayarları → Grafik etiketleri. Uzun “dosya geneli kişi anahtarı” başlıkları kısaldı: “Kişi Anahtarı”, “Kişi Kodu”, “Kişi Etiketi”. Konuşmacı = kayıt içi S1/S2; Kişi = dosya geneli A/B/C. Grafikte kişi etiketi kapalıysa not da kişi etiketinden söz etmez.'
+  },
   '2.771': {
     title: 'Kişi kodu ve kişi etiketi ayrı',
     body:

@@ -1,10 +1,19 @@
-# Özellikler (v2.771 — mevcut durum)
+# Özellikler (v2.772 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Grafik etiketleri ve kısa kişi adları (v2.772)
+
+- Konuşmacı zaman grafiğinde **Konuşmacı Kodu**, **Konuşmacı Etiketi**,
+  **Kişi Kodu**, **Kişi Etiketi** ayrı açılıp kapatılır.
+- Yer: **Bulgular → Tablolar · Bölüm ayarları → Grafik etiketleri**.
+- Uzun başlıklar kısaldı: **Kişi Anahtarı**, **Kişi Kodu**, **Kişi Etiketi**.
+- **Konuşmacı** = kayıt içi S1/S2; **Kişi** = dosya geneli A/B/C.
+- Grafik notu yalnız seçili kişi bilgisi varsa kişi kodundan söz eder.
 
 ## Kişi kodu ve kişi etiketi ayrı (v2.771)
 

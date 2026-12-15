@@ -1,10 +1,11 @@
-# Kalan İşler — v2.771 sonrası
+# Kalan İşler — v2.772 sonrası
 
-> **Durum:** Sürüm **v2.771** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.772** (yerel aday; canlı 2.771). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.772:** Konuşmacı zaman grafiğinde Konuşmacı Kodu/Etiketi ve Kişi Kodu/Etiketi ayrı açılıp kapatılır; uzun kişi başlıkları “Kişi Anahtarı / Kişi Kodu / Kişi Etiketi” olarak kısaldı; grafik notu seçime uyar.
 - **v2.771:** Bulgular ve kayıt konuşmacı tablolarında KİŞİ KODU ve KİŞİ ETİKETİ ayrı sütunlar; konuşmacı zaman grafiğinde kişi kodu parantez içinde. S1/S2 kayıt içi, A/B/C dosya geneli kişi; mevcut sıra korunur.
 - **v2.770:** Bulgular deşifre tablosuna KİŞİ (A/B/C) sütunu eklendi; kayıt içi S1/S2 ve ETİKET korunur. Kişi bağı yoksa —, belirsizse A?; sütun kapatılabilir; eski dosyalarda ETİKET’ten sonra gelir.
 - **v2.769:** Ses seviyesi bölümü yeni dosyada kapalı; ölçüm saklanır. Kırpılma varsa Kontrol panelinde uyarı + tek tıkla aç; Sınırlılıklarda kısa uyarı korunur.

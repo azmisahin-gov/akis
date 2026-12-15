@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.771.**
+yazılır. **Güncel sürüm: v2.772.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.772 Grafik etiketleri ve kısa kişi adları** (2026-12-15):
+> Konuşmacı zaman grafiğinde Konuşmacı Kodu/Etiketi ve Kişi Kodu/Etiketi ayrı açılıp kapatılır; yer Bulgular → Tablolar · Bölüm ayarları → Grafik etiketleri. Uzun başlıklar “Kişi Anahtarı / Kişi Kodu / Kişi Etiketi” olarak kısaldı. Konuşmacı = kayıt içi S1/S2; Kişi = dosya geneli A/B/C. Grafik notu seçime uyar. Birim 4833, şema 612, akış 400/400, UI 0, CSS 0.
 
 > **v2.771 Kişi kodu ve kişi etiketi ayrı** (2026-12-15):
 > Bulgular ve kayıt konuşmacı tablolarında KİŞİ KODU (A/B/C) ve KİŞİ ETİKETİ ayrı sütunlar; ikisi de açılıp kapatılabilir. Konuşmacı zaman grafiğinde kişi kodu parantez içinde: S1 Ali (A). S1/S2 kayıt içi konuşmacı; A/B/C dosya geneli kişi. Kişi bağı yoksa —, belirsizse A?. Eski dosyalarda ETİKET’ten sonra gelir, sıra korunur. Birim 4831, şema 612, akış 399/399, UI 0, CSS 0.

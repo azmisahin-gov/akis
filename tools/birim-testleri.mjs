@@ -5660,9 +5660,9 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   // TÜRKÇE BÜYÜK İ tuzağı: `/i` bayrağı "İ" ile eşleşmez (v2.100 dersi).
   // Bu yüzden metin parçaları olduğu gibi (büyük harfle) aranır.
   const note = T.REPORT_TEXT.speakerCodeNote || '';
-  eq('S/K notu var', /kayıt içi/i.test(note), true);
-  eq('dosya geneli kişi kodu denir', /dosya geneli kişi kodu/i.test(note), true);
-  eq('S yeniden başlar denir', /her kayıtta S1'den başlar/.test(note), true);
+  eq('S/K notu var', /Konuşmacı Kodu/i.test(note), true);
+  eq('kişi kodu denir', /Kişi Kodu \(A\/B\/C\)/i.test(note), true);
+  eq('S yeniden başlar denir', /her kayıtta S1/.test(note), true);
   eq('kimlik tespiti değildir denir', /kimlik tespiti değildir/.test(note), true);
 }
 
@@ -8532,7 +8532,7 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   // 4) Konuşmacı metinleri: tek S/K açıklaması, jargon yok, kimlik iddiası yok.
   eq('yöntem notunda jargon yok', /(anonim kümeleme|embedding|pipeline)/i.test(R.speakerMethodNote), false);
   eq('yöntem notu ön gruplama der', /ön gruplama/.test(R.speakerMethodNote), true);
-  eq('S/K açıklaması tek yerde', ((R.speakerCodeNote + ' ' + R.speakerFootnote).match(/kayıt içi/gi) || []).length, 1);
+  eq('S/K açıklaması tek yerde', ((R.speakerCodeNote + ' ' + R.speakerFootnote).match(/Konuşmacı Kodu/gi) || []).length, 1);
   eq('kimlik tespiti değildir', /kimlik tespiti değildir/.test(R.speakerCodeNote), true);
   // 5) Bütünlük: güç aşan iddia yok.
   eq('günlük kanıtlamaz der', /kanıtlamaz/.test(R.integrityNote), true);
@@ -11431,6 +11431,16 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
     eq('grafikte kişi kodu', /\(A\)/.test(gc.labels[0]), true);
+    const gOff = T.speakerGraphModel(
+      { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
+      mc
+    );
+    eq('grafikte kişi kodu kapatılır', /\(A\)/.test(gOff.labels[0]), false);
+    const gOnly = T.speakerGraphModel(
+      { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
+      mc
+    );
+    eq('grafikte yalnız kişi', gOnly.labels[0], '(A · Ali)');
     eq('görsel genişliği > 1400', g.image.width > 1400, true);
     eq('görsel yüksekliği > 0', g.image.height > 0, true);
 

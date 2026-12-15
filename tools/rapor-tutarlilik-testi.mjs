@@ -1558,7 +1558,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   c.report = { sections: { ...RECORD_SECTIONS } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('S/K açıklaması', 'kayıt içi', H, U, D);
-  checkShared('dosya geneli kişi kodu', 'dosya geneli kişi kodu', H, U, D);
+  checkShared('kişi kodu', 'Kişi Kodu', H, U, D);
   checkShared('kayıt başına konuşmacı satırı', 'Bu kaydın konuşmacıları: S1 · Kiracı (1 bölüm)', H, U, D);
   checkShared('EK-5 S tanımı', 'Kayıt içi konuşmacı kodu', H, U, D);
   checkShared('EK-5 kişi kodu (dosya geneli)', 'Kişi kodu (dosya geneli)', H, U, D);
@@ -1622,7 +1622,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('bağ varsa kişi etiketi sütunu', 'KİŞİ ETİKETİ', H2, U2, D2);
 
   // S/K açıklaması TEK paragraf: eşleştirme cümlesi bir kez.
-  const one = (t) => (String(t).match(/kayıt içi etiketlerdir/g) || []).length;
+  const one = (t) => (String(t).match(/Eşleşme belirsizse/g) || []).length;
   check('S/K açıklaması tekrar etmez (H)', one(H) === 1, String(one(H)));
   check('S/K açıklaması tekrar etmez (U)', one(U) === 1, String(one(U)));
   check('S/K açıklaması tekrar etmez (D)', one(D) === 1, String(one(D)));

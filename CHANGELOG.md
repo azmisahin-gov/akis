@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.771.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.772.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.772 — Grafik etiketleri ve kısa kişi adları
+
+### KULLANICI NE GÖRECEK
+- Konuşmacı zaman grafiğinde hangi bilgilerin görüneceğini seçebilirsiniz:
+  **Konuşmacı Kodu**, **Konuşmacı Etiketi**, **Kişi Kodu**, **Kişi Etiketi**.
+- Yer: **Bulgular → Tablolar · Bölüm ayarları → Grafik etiketleri**.
+- Uzun başlıklar kısaldı: **Kişi Anahtarı**, **Kişi Kodu**, **Kişi Etiketi**.
+- **Konuşmacı** = kayıt içi S1/S2; **Kişi** = dosya geneli A/B/C.
+- Grafikte kişi etiketi kapalıysa grafik notu da kişi etiketinden söz etmez.
+
+### TEKNİK
+- `REPORT_GRAPH_LABEL_KEYS`, `REPORT_GRAPH_LABEL_LABELS`,
+  `emptyReportGraphLabels`, `normalizeReportGraphLabels` eklendi.
+- `report.graphLabels` yeni dosyada: konuşmacı kodu/etiketi ve kişi kodu açık,
+  kişi etiketi kapalı.
+- `speakerGraphModel(c, m)` etiketi seçime göre üretir; HTML/DOCX/UDF aynı.
+- `speakerGraphNote` yalnız seçili kişi bilgisi varsa kişi kodundan söz eder.
+- `speakerCodeNote`, “Kişi Anahtarı”, “Kişi Kodu”, “Kişi Etiketi” kısa
+  terimlerine geçti.
+- Testler: 4833 birim + 612 şema; akış 400/400; UI 0.
 
 ## v2.771 — Kişi kodu ve kişi etiketi ayrı
 
