@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.772** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4833 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **400/400**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.771** (canlı; yeni aday 2.772) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.772** (doğrulandı: 2026-12-15) |
 | Açık konu | **v2.772 yerel aday:** Grafik etiketleri ve kısa kişi adları. **Sıradaki:** kamuya açık anonim özet / belge sayfası kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
