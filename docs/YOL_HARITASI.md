@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.769.**
+yazılır. **Güncel sürüm: v2.770.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.770 Bulgular tablosunda KİŞİ (A/B/C)** (2026-12-15):
+> Bulgular deşifre tablosuna “KİŞİ (A/B/C)” sütunu eklendi; kayıt içi S1/S2 ve ETİKET korunur. Kişi bağı yoksa —, belirsizse A?. Sütun kapatılabilir; eski dosyalarda ETİKET’ten sonra gelir, özel sıra korunur. HTML/DOCX/UDF aynı. Birim 4825, şema 612, akış 399/399, UI 0, CSS 0.
 
 > **v2.769 Ses seviyesi bölümü kapalı başlar** (2026-12-15):
 > Yeni dosyada “Ses seviyesi ve kırpılma ölçümü” bölümü kapalı; ölçüm yine yapılır ve saklanır. Kırpılma varsa Kontrol panelinde “Kırpılma var; ses seviyesi bölümü kapalı” uyarısı çıkar, tek tıkla açılır. Sınırlılıklarda kısa kırpılma uyarısı korunur. Mevcut dosyalarda ayar korunur. Birim 4823, şema 612, akış 399/399, UI 0, CSS 0.

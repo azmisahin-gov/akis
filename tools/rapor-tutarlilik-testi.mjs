@@ -2535,9 +2535,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.640 — zaman sütunu `<col class="time-col">` (auto); diğer beş sütun yüzde taşır.
   const cols = [...(segTable || '').matchAll(/<col style="width:([0-9.]+)%">/g)].map((m) => Number(m[1]));
   const timePct = Number(((segTable || '').match(/--time-col-w:([0-9.]+)%/) || [])[1] || 0);
-  check('HTML 5 sütun + zaman sütunu', cols.length === 5 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
+  check('HTML 6 sütun + zaman sütunu', cols.length === 6 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
   check('HTML yüzdeler + zaman ~100', Math.abs(cols.reduce((a, b) => a + b, 0) + timePct - 100) < 1.5, String(cols.reduce((a, b) => a + b, 0) + timePct));
-  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 2, String(cols));
+  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 3, String(cols));
 
   // DOCX: kanıt tablosu genişlikleri 10206'ya oturur; metin sütunu en geniş.
   downloads.length = 0; setCase(c); await makeDocx();
@@ -2547,17 +2547,17 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const dSeg = tables.find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
   const dw = [...(dSeg || '').matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
   check('DOCX kanıt tablosu 10206', dw.reduce((a, b) => a + b, 0) === 10206, String(dw));
-  check('DOCX metin sütunu en geniş', dw.indexOf(Math.max(...dw)) === 3, String(dw));
+  check('DOCX metin sütunu en geniş', dw.indexOf(Math.max(...dw)) === 4, String(dw));
 
   // UDF: columnSpans toplamı ~510; metin sütunu en geniş.
   downloads.length = 0; setCase(c); await makeUdf();
   const uz = await JSZip.loadAsync(Buffer.from(await downloads[0].blob.arrayBuffer()));
   const ux = await uz.file('content.xml').async('string');
   const uTables = [...ux.matchAll(/columnSpans="([^"]+)"/g)].map((m) => m[1].split(',').map(Number));
-  const uSeg = uTables.find((w) => w.length === 6 && w.indexOf(Math.max(...w)) === 3);
-  check('UDF kanıt tablosu 6 sütun', !!uSeg, JSON.stringify(uTables));
+  const uSeg = uTables.find((w) => w.length === 7 && w.indexOf(Math.max(...w)) === 4);
+  check('UDF kanıt tablosu 7 sütun', !!uSeg, JSON.stringify(uTables));
   check('UDF columnSpans toplamı ~510', !!uSeg && Math.abs(uSeg.reduce((a, b) => a + b, 0) - 510) <= 3, uSeg ? String(uSeg.reduce((a, b) => a + b, 0)) : '');
-  check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 3, uSeg ? String(uSeg) : '');
+  check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 4, uSeg ? String(uSeg) : '');
 }
 
 // Senaryo 69 (v2.401): BELGE KİMLİĞİ — rapor no kapak/künyede; DOSYA NUMARASI

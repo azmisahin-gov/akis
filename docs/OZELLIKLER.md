@@ -1,10 +1,20 @@
-# Özellikler (v2.769 — mevcut durum)
+# Özellikler (v2.770 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular tablosunda KİŞİ (A/B/C) (v2.770)
+
+- Bulgular deşifre tablosuna **KİŞİ (A/B/C)** sütunu eklendi.
+- Kayıt içi **S1/S2** kodu ve **ETİKET** korunur; yeni sütun aynı kişinin
+  **dosyalar arası** kodunu gösterir.
+- Kişi bağı yoksa **—**, eşleşme belirsizse **A?** yazar.
+- Sütun **Rapor alanları → sütun çipleri**nden kapatılabilir.
+- Eski dosyalarda yeni sütun **ETİKET’ten sonra** gelir; özel sıra korunur.
+- HTML/DOCX/UDF aynı sütunu ve değeri üretir.
 
 ## Ses seviyesi bölümü kapalı başlar (v2.769)
 

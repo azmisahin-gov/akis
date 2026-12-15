@@ -1,10 +1,11 @@
-# Kalan İşler — v2.769 sonrası
+# Kalan İşler — v2.770 sonrası
 
-> **Durum:** Sürüm **v2.769** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.770** (yerel aday; canlı 2.769). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.770:** Bulgular deşifre tablosuna KİŞİ (A/B/C) sütunu eklendi; kayıt içi S1/S2 ve ETİKET korunur. Kişi bağı yoksa —, belirsizse A?; sütun kapatılabilir; eski dosyalarda ETİKET’ten sonra gelir.
 - **v2.769:** Ses seviyesi bölümü yeni dosyada kapalı; ölçüm saklanır. Kırpılma varsa Kontrol panelinde uyarı + tek tıkla aç; Sınırlılıklarda kısa uyarı korunur.
 - **v2.768:** Hazır düzen tek listede: Dengeli/Sade/Tam seçimi + Uygula + Varsayılana dön + Geçerli (Dengeli/Sade/Tam/Varsayılan/Özel) etiketi. Eski iki düğme kaldırıldı; veri silinmez, Ctrl+Z.
 - **v2.767:** Deşifre gösterim dili sadeleşti: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]; [şüpheli]/[tahmin]/[küfür]/[bağırma]/[gülüşme]/[öksürük] kaldırıldı. Yarım kelime tire (-) ile; A/B/C ve ? anahtara eklendi, K1/K2 kaldırıldı; zaman kodu [SS:DD:SS.mmm] tanımlandı. Tanımsız [etiket] rapor çıktısını kilitler.

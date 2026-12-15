@@ -4975,13 +4975,13 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('konuşmacı kodu kilitli değil', T.reportColumnLocked('segments', 'speakerCode'), false);
   eq('konuşmacı etiketi kilitli değil', T.reportColumnLocked('segments', 'speakerLabel'), false);
   const c = T.emptyCaseForTest({ id: 'cSegCols' });
-  c.report.columns = { segments: { time: false, text: false, speakerCode: false, speakerLabel: false, review: false, obs: false } };
-  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7]], [4, 5, 4, 5, 20, 6, 5]);
+  c.report.columns = { segments: { time: false, text: false, speakerCode: false, speakerLabel: false, speakerPerson: false, review: false, obs: false } };
+  const t = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7, 8]], [4, 5, 4, 5, 4, 20, 6, 5]);
   eq('kullanıcı kapatsa da zaman+metin basılır', t.headers.length, 2);
   eq('anahtarlar time,text', t.keys.join(','), 'time,text');
   c.report.columns = { segments: { obs: false } };
-  const t2 = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7]], null);
-  eq('gözlem kapalı → 5 sütun', t2.headers.length, 5);
+  const t2 = T.reportTableColumns(c, 'segments', T.REPORT_TEXT.segmentHeadersObs, [[1, 2, 3, 4, 5, 6, 7, 8]], null);
+  eq('gözlem kapalı → 6 sütun', t2.headers.length, 6);
   eq('gözlem başlığı yok', t2.headers.includes('GÖZLEM'), false);
 }
 
@@ -6239,7 +6239,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
 {
   console.log('[124] Konuşmacı kodu/etiketi ayrı sütunlar (v2.281)');
   const S = __schemaMod;
-  eq('kanıt sütunları kod+etiket ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,text,review,obs');
+  eq('kanıt sütunları kod+etiket+kişi ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,speakerPerson,text,review,obs');
   eq('bulgular tablo etiketi', S.REPORT_COLUMN_TABLE_LABELS.segments, 'Bulgular deşifre tablosu');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,gender,age,pitch,parts');
@@ -6262,8 +6262,13 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
     segments: [{ id: 'g1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'Kiracı', speakerId: 'a' }]
   };
   const c = { id: 'c1', materials: [m], speakers: [] };
-  const cell = T.segSpeakerCells(m, m.segments[0]);
+  const cell = T.segSpeakerCells(c, m, m.segments[0]);
   eq('kanıt hücreleri ayrı', [cell.code, cell.label].join('|'), 'S1|Kiracı');
+  eq('kişi hücresi bağsız —', cell.person, '—');
+  const cLink = { id: 'c1', materials: [m], speakers: [{ id: 'p1', courtCode: 'A', label: 'Kiracı' }] };
+  m.speakers[0].personId = 'p1';
+  m.speakers[0].match = 'confirmed';
+  eq('kişi hücresi A/B/C', T.segSpeakerCells(cLink, m, m.segments[0]).person, 'A');
   eq('konuşmacı satırı kod+etiket', T.speakerRows(c)[0].slice(0, 2).join('|'), 'S1|Kiracı');
   eq('süre satırı kod+etiket', T.speakerDurationRows(c)[0].slice(0, 2).join('|'), 'S1|Kiracı');
   const mt = T.materialSpeakerRows(c, m);
@@ -6833,10 +6838,10 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   const t = T.reportTableColumns(
     c,
     'segments',
-    ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
-    [['1', 'a', 'b', 'c', 'd', 'e', 'f']]
+    ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'KİŞİ (A/B/C)', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+    [['1', 'a', 'b', 'c', 'd', 'e', 'f', 'g']]
   );
-  eq('başlık geçersiz kılınır', t.headers[3], 'KONUŞMA METNİ');
+  eq('başlık geçersiz kılınır', t.headers[4], 'KONUŞMA METNİ');
   eq('diğer başlık varsayılan', t.headers[0], 'ZAMAN');
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('panelde başlık girişi var', /data-rcol-label-key/.test(js), true);
@@ -11473,7 +11478,7 @@ console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
 
   // Sabit model geriye dönük DEĞİŞMEZ.
   const base = S.reportColumnWidths('segments', keys, 1000);
-  eq('sabit model zaman sütunu 119', base[ti], 119);
+  eq('sabit model zaman sütunu 112', base[ti], 112);
 
   // Konuşmacı tablosunda "İLK DUYULMA – SON DUYULMA" sütunu da uyarlanır.
   const mkeys = S.REPORT_COLUMN_TABLES.materialSpeakers;
@@ -12908,7 +12913,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     report: { columnOrder: { segments: ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'] } }
   });
   eq('eski varsayılan sıra NO başa çekilir', oldOrder.report.columnOrder.segments[0], 'segmentNo');
-  eq('sıra şeması 2', oldOrder.report.columnOrderSchema, 2);
+  eq('sıra şeması 3', oldOrder.report.columnOrderSchema, 3);
   const customOrder = T.normalizeCaseForTest({
     id: 'customorder',
     report: { columnOrder: { segments: ['text', 'time', 'speakerCode', 'speakerLabel', 'review', 'obs', 'segmentNo'] } }

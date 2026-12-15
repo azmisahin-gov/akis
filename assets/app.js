@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.769';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.769';
-import { openInUdfEditor } from './udf-editor.js?v=2.769';
-import { HELP_HTML } from './help-content.js?v=2.769';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.769';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.769';
-import { createStorage } from './storage/index.js?v=2.769';
-import { createPlatform } from './platform/index.js?v=2.769';
-import { iconSvg } from './icons.js?v=2.769';
+} from './schema.js?v=2.770';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.770';
+import { openInUdfEditor } from './udf-editor.js?v=2.770';
+import { HELP_HTML } from './help-content.js?v=2.770';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.770';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.770';
+import { createStorage } from './storage/index.js?v=2.770';
+import { createPlatform } from './platform/index.js?v=2.770';
+import { iconSvg } from './icons.js?v=2.770';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.769';
+} from './local-assistant.js?v=2.770';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.769';
+} from './assistant-tasks.js?v=2.770';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.769';
+const APP_VERSION = '2.770';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -571,7 +571,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'KİŞİ (A/B/C)', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -23619,11 +23619,15 @@ function renderObsHelp() {
 // Kanıt tablosu için KOD ve ETİKET AYRI döner (v2.281). Tek hücrede
 // "S1 · Kiracı" yazmak kodu/adı ayrı okumayı ve ayrı sütun açıp kapatmayı
 // engelliyordu.
-function segSpeakerCells(m, s) {
-  const name = s.speaker || REPORT_TEXT.emptySpeaker;
-  if (!s.speaker) return { code: '—', label: name };
-  const rec = speakerByName(m, s.speaker);
-  return { code: (rec && rec.code) || '—', label: name };
+function segSpeakerCells(c, m, s) {
+  const rec = (s.speakerId && (m.speakers || []).find((x) => x.id === s.speakerId)) || speakerByName(m, s.speaker);
+  const name = s.speaker || (rec && rec.name) || REPORT_TEXT.emptySpeaker;
+  if (!s.speaker && !rec) return { code: '—', label: name, person: '—' };
+  const person = rec ? casePersonForSpeaker(c, rec) : null;
+  const match = rec ? normalizeSpeakerMatch(rec.match, rec.personId) : 'certain';
+  const pcode = person ? casePersonCourtCode(person) : '';
+  const personCell = pcode ? `${pcode}${match === 'uncertain' || match === 'different' ? '?' : ''}` : '—';
+  return { code: (rec && rec.code) || '—', label: name, person: personCell };
 }
 function chanModeText(m) {
   const mode = channelMode(m);
@@ -31717,8 +31721,8 @@ function renderReport() {
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
-                    const sp = segSpeakerCells(m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+                    const sp = segSpeakerCells(c, m, s);
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
@@ -32693,8 +32697,8 @@ function docxXml(c) {
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
-                    const sp = segSpeakerCells(m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+                    const sp = segSpeakerCells(c, m, s);
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   recOut += titleXml;
@@ -33833,8 +33837,8 @@ async function udfDocument(opts = {}) {
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((seg, si) => {
-                    const sp = segSpeakerCells(m, seg);
-                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
+                    const sp = segSpeakerCells(c, m, seg);
+                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (titleP) recEl.push(titleP);
@@ -42047,6 +42051,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.770': {
+    title: 'Bulgular tablosunda KİŞİ (A/B/C)',
+    body:
+      'Bulgular deşifre tablosuna “KİŞİ (A/B/C)” sütunu eklendi. Kayıt içi S1/S2 kodu ve kayıt etiketi korunur; bu sütun aynı kişinin dosyalar arası kodunu gösterir. Kişi bağı yoksa “—” yazar; eşleşme belirsizse “A?” gibi soru işareti taşır. Sütun Rapor alanları → sütun çiplerinden kapatılabilir. Eski dosyalarda yeni sütun ETİKET’ten sonra gelir; özel sütun sırası korunur.'
+  },
   '2.769': {
     title: 'Ses seviyesi bölümü kapalı başlar',
     body:

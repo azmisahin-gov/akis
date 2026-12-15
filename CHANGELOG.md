@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.769.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.770.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.770 — Bulgular tablosunda KİŞİ (A/B/C)
+
+### KULLANICI NE GÖRECEK
+- Bulgular deşifre tablosuna **KİŞİ (A/B/C)** sütunu eklendi.
+- Kayıt içi **S1/S2** kodu ve **ETİKET** korunur; yeni sütun aynı kişinin
+  **dosyalar arası** kodunu gösterir.
+- Kişi bağı yoksa **—**, eşleşme belirsizse **A?** yazar.
+- Sütun **Rapor alanları → sütun çipleri**nden kapatılabilir.
+- Eski dosyalarda yeni sütun **ETİKET’ten sonra** gelir; özel sütun sırası
+  korunur.
+
+### TEKNİK
+- `REPORT_COLUMN_TABLES.segments` sırası: `segmentNo, time, speakerCode,
+  speakerLabel, speakerPerson, text, review, obs`.
+- `REPORT_COLUMN_LABELS.segments.speakerPerson = 'KİŞİ (A/B/C)'`.
+- Ağırlık: `speakerPerson: 10`, `text: 34` (metin yine en ağır).
+- `REPORT_COLUMN_ORDER_SCHEMA = 3`; eski sıralarda `speakerPerson` ETİKET’ten
+  sonra yerleşir, kullanıcı sırası korunur.
+- `segSpeakerCells(c, m, s)` artık `person` hücresini de üretir:
+  `casePersonCourtCode` + belirsizde `?`; bağ yoksa `—`.
+- HTML/DOCX/UDF aynı sütunu ve değeri üretir.
+- Testler: 4825 birim + 612 şema; akış 399/399; UI 0.
 
 ## v2.769 — Ses seviyesi bölümü kapalı başlar
 

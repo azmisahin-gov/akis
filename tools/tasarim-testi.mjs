@@ -2362,7 +2362,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs'\]/.test(schema));
+  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'speakerPerson', 'text', 'review', 'obs'\]/.test(schema));
   check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
@@ -3425,7 +3425,7 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   const schemaW = read('assets/schema.js');
   check(
     'kanıt tablosu sütunları dengeli (metin en ağır)',
-    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, text: 39,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
+    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, speakerPerson: \d+, text: 34,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
   );
 }
 
