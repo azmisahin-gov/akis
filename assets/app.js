@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.773';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.773';
-import { openInUdfEditor } from './udf-editor.js?v=2.773';
-import { HELP_HTML } from './help-content.js?v=2.773';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.773';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.773';
-import { createStorage } from './storage/index.js?v=2.773';
-import { createPlatform } from './platform/index.js?v=2.773';
-import { iconSvg } from './icons.js?v=2.773';
+} from './schema.js?v=2.774';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.774';
+import { openInUdfEditor } from './udf-editor.js?v=2.774';
+import { HELP_HTML } from './help-content.js?v=2.774';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.774';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.774';
+import { createStorage } from './storage/index.js?v=2.774';
+import { createPlatform } from './platform/index.js?v=2.774';
+import { iconSvg } from './icons.js?v=2.774';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.773';
+} from './local-assistant.js?v=2.774';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.773';
+} from './assistant-tasks.js?v=2.774';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.773';
+const APP_VERSION = '2.774';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7631,6 +7631,7 @@ function materialCardHtml(m) {
             <span class="tl-boundary-loop" role="group" aria-label="A–B dinleme döngüsü">
               <button type="button" class="tl-btn" data-loop-a title="A noktasını oynatıcının olduğu ana ayarla (A)">A</button>
               <button type="button" class="tl-btn" data-loop-b title="B noktasını oynatıcının olduğu ana ayarla (B)">B</button>
+              <button type="button" class="tl-btn" data-loop-seg title="A–B aralığını aktif bölümün başı ve sonu yap">Bölüm</button>
               <button type="button" class="tl-btn" data-loop-toggle title="A–B aralığını tekrar tekrar dinle (K)" aria-label="A–B döngüsü">🔁</button>
               <span class="tl-loop-span" data-loop-span></span>
             </span>
@@ -9489,6 +9490,57 @@ function analyzeSilence(samples, sampleRate, startSec, endSec, opts = {}) {
   // Sessiz aralıkların toplam süresi.
   const silentSec = (ratio * len) / sr;
   return { ok: true, ratio, silentSec, durationSec: len / sr, rmsFloor: floor, rmsPeak: peak, threshold };
+}
+// v2.774 — SESSİZLİKTEN BÖLME ÖNERİSİ. `analyzeSilence` yalnız oran verir;
+// bölme için sessiz ARALIĞIN yeri gerekir. Bu saf fonksiyon 20 ms RMS
+// pencerelerinden eşiğin altındaki koşuları bulur ve kenarlardan yeterince
+// uzak, yeterince uzun olanları döndürür. Ses analizi değil, eşik altı süre
+// ölçümüdür; karar kullanıcıya aittir.
+function findSilenceCuts(samples, sampleRate, startSec, endSec, opts = {}) {
+  const n = samples.length;
+  const sr = sampleRate || 16000;
+  const s0 = Math.max(0, Math.floor((startSec || 0) * sr));
+  const s1 = Math.min(n, Math.ceil((endSec || 0) * sr));
+  const len = s1 - s0;
+  if (!(len > 0)) return [];
+  const win = Math.max(1, Math.round(sr * 0.02));
+  const rms = [];
+  for (let p = s0; p < s1; p += win) {
+    const e = Math.min(s1, p + win);
+    let sum = 0;
+    for (let i = p; i < e; i++) sum += samples[i] * samples[i];
+    rms.push(Math.sqrt(sum / (e - p)));
+  }
+  const sorted = rms.slice().sort((a, b) => a - b);
+  const pct = (q) => {
+    if (!sorted.length) return 0;
+    const idx = Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))));
+    return sorted[idx];
+  };
+  const floor = pct(0.1);
+  const peak = pct(0.95);
+  const spread = peak - floor;
+  const threshold = spread > Math.max(floor, 1e-4) ? floor + spread * 0.3 : Math.max(peak * 0.5, 0.002);
+  const minSil = Math.max(0.1, Number(opts.minSilenceSec) || 0.35);
+  const edge = Math.max(0, Number(opts.minEdgeSec) || 0.4);
+  const base = s0 / sr;
+  const cuts = [];
+  let runStart = -1;
+  for (let i = 0; i <= rms.length; i++) {
+    const silent = i < rms.length && rms[i] < threshold;
+    if (silent && runStart < 0) runStart = i;
+    if (!silent && runStart >= 0) {
+      const a = base + (runStart * win) / sr;
+      const b = Math.min(s1 / sr, base + (i * win) / sr);
+      const dur = b - a;
+      if (dur >= minSil && a - base >= edge && s1 / sr - b >= edge) {
+        cuts.push({ a, b, mid: a + dur / 2, dur });
+      }
+      runStart = -1;
+    }
+  }
+  cuts.sort((x, y) => y.dur - x.dur || x.mid - y.mid);
+  return cuts;
 }
 // ---- Seviye ölçümü (elektro-akustik ölçüm katmanı) ----
 // Aşağıdaki ölçümler kaydın kendisinden hesaplanır; hiçbiri tahmin değildir ve
@@ -13330,7 +13382,53 @@ function nextWorkItems(m) {
     { tone: 'info' }
   );
 
-  // 10. Hiç bölüm yok: çözümleme veya elle bölüm gerekir.
+  // 10. Sessizlik oranı yüksek bölüm (ölçüm varsa).
+  const silenceHigh = (s) =>
+    s.silence &&
+    s.silence.ok &&
+    s.silence.schema === SILENCE_SCHEMA &&
+    s.silence.ratio >= 0.6 &&
+    segReview(s) !== 'inaudible' &&
+    !(s.obs && s.obs.noSpeech);
+  add(
+    'silenceHigh',
+    'Sessizlik oranı yüksek',
+    'Ölçülen sessizlik yüksek; dinleyip “sessizlik” gözlemi eklemeyi düşünün.',
+    countWhere(silenceHigh),
+    firstWhere(silenceHigh),
+    { tone: 'info' }
+  );
+
+  // 11. Gözlem var, metinde karşılık gelen [etiket] yok.
+  const tagMissing = (s) => {
+    const t = String(s.text || '');
+    if (s.obs && s.obs.overlap && !t.includes('[eşzamanlı konuşma]')) return true;
+    if (s.obs && s.obs.inaudible && !t.includes('[anlaşılmıyor]')) return true;
+    return false;
+  };
+  add(
+    'tagMissing',
+    'Gözlem var, metin etiketi yok',
+    'GÖZLEM işareti var; metinde karşılık gelen [etiket] yok. İsterseniz “Etiket ekle” ile yazın.',
+    countWhere(tagMissing),
+    firstWhere(tagMissing),
+    { tone: 'info' }
+  );
+
+  // 12. Kayıt düzeyi ölçüm uyarısı (kırpılma / düşük SNR).
+  const lv = m && m.levels;
+  const clipped = lv && lv.ok ? Number(lv.clippedRatio) || 0 : 0;
+  const snr = lv && lv.ok && lv.snrDb != null ? Number(lv.snrDb) : null;
+  if (clipped > 0 || (snr != null && snr < 10)) {
+    const bits = [];
+    if (clipped > 0) bits.push(`kırpılma %${(clipped * 100).toFixed(3)}`);
+    if (snr != null) bits.push(`SNR ${snr.toFixed(1)} dB`);
+    add('levelsIssue', 'Ölçüm uyarısı', `Seviye ölçümü: ${bits.join(' · ')}. Ölçüm panelini kontrol edin.`, 1, -1, {
+      tone: 'warn'
+    });
+  }
+
+  // 13. Hiç bölüm yok: çözümleme veya elle bölüm gerekir.
   if (!segs.length) add('empty', 'Bölüm yok', 'Kaydı çözümleyin veya elle bölüm ekleyin.', 1, -1, { tone: 'warn' });
 
   return out;
@@ -13406,6 +13504,14 @@ function goNextWork(m, key) {
     const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
     const btn = card && card.querySelector('[data-coverage]');
     if (btn) btn.click();
+    return;
+  }
+  if (item.key === 'levelsIssue') {
+    closeNextWorkDialog();
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    const btn = card && card.querySelector(`[data-inspector-toggle="${CSS.escape(m.id)}"]`);
+    if (btn) btn.click();
+    showToast(`${item.detail} Ölçümler: kayıt kartı → Inspector → Ölçümler.`);
     return;
   }
   if (item.key === 'empty') {
@@ -13560,6 +13666,8 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-approve-seg="${index}">✓ Onayla (sonrakine geç)</button>` +
     `<button role="menuitem" data-merge-next="${index}">Sonrakine ekle (birleştir)</button>` +
     `<button role="menuitem" data-split-seg="${index}">Oynatıcı konumundan böl</button>` +
+    `<button role="menuitem" data-split-silence="${index}" title="Bölüm içindeki en uzun sessizliği bulur; onaydan sonra oradan böler.">Sessizlikten böl</button>` +
+    `<button role="menuitem" data-split-play="${index}" title="Oynatma imlecinden böler ve yeni bölümü hemen dinletir.">Böl ve dinlet</button>` +
     `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
     `<button role="menuitem" data-retranscribe-seg="${index}">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
@@ -18264,7 +18372,7 @@ function syncSegDetailInPlace(m, idx) {
     const p = el.dataset.obs.split('|');
     el.dataset.obs = `${idx}|${p[1]}`;
   });
-  ['data-history', 'data-silence', 'data-split-seg', 'data-retranscribe-seg', 'data-merge-next', 'data-delete-seg', 'data-approve-seg', 'data-assistant-ask'].forEach((k) => {
+  ['data-history', 'data-silence', 'data-split-seg', 'data-split-silence', 'data-split-play', 'data-retranscribe-seg', 'data-merge-next', 'data-delete-seg', 'data-approve-seg', 'data-assistant-ask'].forEach((k) => {
     detail.querySelectorAll(`[${k}]`).forEach((el) => {
       el.setAttribute(k, String(idx));
     });
@@ -19240,6 +19348,72 @@ function splitSegmentAt(m, index, cut) {
       ? `Bölüm ${index + 1} ikiye ayrıldı (${timecode(cut)}). Metin de paylaştırıldı — kontrol edin.`
       : `Bölüm ${index + 1} ikiye ayrıldı (${timecode(cut)}). Metin ikiye kopyalandı; her iki bölümü de düzeltin.`
   );
+}
+// v2.774 — SESSİZLİKTEN BÖL. Ölçüm yalnızca öneri üretir; bölme onaydan
+// sonra yapılır. Ses çözülemezse sessiz kalmaz, nedenini söyler.
+async function splitAtSilence(m, index) {
+  const s = (m && m.segments || [])[index];
+  if (!s) return;
+  const c = currentCase();
+  if (!c) return;
+  const blob = await getAudioBlob(c, m);
+  if (!blob) {
+    showToast('Ses dosyası bulunamadı; sessizlikten bölme yapılamaz. Paketten yükleyin.', true);
+    return;
+  }
+  const nativeRate = Number(m.tech?.sampleRate) || 0;
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
+    showToast('Ses çözümlenemedi; sessizlikten bölme yapılamaz.', true);
+    return;
+  }
+  const channels = [];
+  for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
+  const pick = pickActiveChannel(channels);
+  const st = secondsFromTimecode(s.start);
+  const en = secondsFromTimecode(s.end);
+  const cuts = findSilenceCuts(channels[pick.index], audio.sampleRate, st, en, {
+    minSilenceSec: 0.35,
+    minEdgeSec: 0.4
+  });
+  if (!cuts.length) {
+    showToast('Bu bölümde bölmeye uygun sessizlik yok (en az 0,35 sn, kenarlardan 0,4 sn uzakta).');
+    return;
+  }
+  const cut = cuts[0];
+  const ok = await askConfirm(
+    'Sessizlikten böl',
+    `Bölüm ${index + 1} içinde ${cut.dur.toFixed(2)} sn sessizlik var (${timecode(cut.mid)}). ` +
+      'Buradan bölünsün mü? Metin kesim noktasına göre paylaştırılır; iki bölümü de kontrol edin.'
+  );
+  if (!ok) return;
+  splitSegmentAt(m, index, cut.mid);
+}
+// v2.774 — BÖL VE DİNLET. Oynatma imlecinden böler, yeni sağ bölümü hemen
+// çalar. Sınır ve metin kuralları `splitSegmentAt` ile aynıdır.
+function splitAndPlay(m, index) {
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const player = card && card.querySelector('audio');
+  if (!player) {
+    showToast('Oynatıcı bulunamadı; kaydı açıp tekrar deneyin.', true);
+    return;
+  }
+  const s = (m.segments || [])[index];
+  if (!s) return;
+  const t = Number(player.currentTime) || 0;
+  const a = secondsFromTimecode(s.start);
+  const b = secondsFromTimecode(s.end);
+  if (!(t > a + 0.05 && t < b - 0.05)) {
+    showToast('Oynatma imleci bu bölümün içinde değil. Dalgaya tıklayıp imleci bölümün içine getirin.');
+    return;
+  }
+  splitSegmentAt(m, index, t);
+  const ni = index + 1;
+  const ns = (m.segments || [])[ni];
+  if (ns) {
+    setActiveSegment(m, ni);
+    playSegmentRange(card, m, ns, ni, { restart: true });
+  }
 }
 function mergeSegmentWithNext(m, index) {
   const segs = m.segments || [];
@@ -38446,6 +38620,14 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) splitAtPlayhead(m);
+    } else if (b.dataset.splitSilence !== undefined) {
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) splitAtSilence(m, Number(b.dataset.splitSilence));
+    } else if (b.dataset.splitPlay !== undefined) {
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) splitAndPlay(m, Number(b.dataset.splitPlay));
     } else if (b.dataset.retranscribeSeg !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -38696,6 +38878,20 @@ document.addEventListener('click', (e) => {
                 ? `B: ${timecode(t)} — A–B hazır (${loopLabel(mm)}). K ile döngüyü açın.`
                 : 'B, A–B dinleme döngüsünün bitişidir; A’dan sonra olmalı.'
           );
+        }
+      }
+      b.blur();
+    } else if (b.dataset.loopSeg !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) {
+        const idx = activeSegIndex(mm);
+        const sg = (mm.segments || [])[idx];
+        if (sg) {
+          setLoopPoint(mm, 'a', secondsFromTimecode(sg.start));
+          setLoopPoint(mm, 'b', secondsFromTimecode(sg.end));
+          paintLoopIndicators(mm);
+          showToast(`A–B: bölüm ${idx + 1} (${loopRange(mm) ? loopLabel(mm) : 'aralık geçersiz'}). K ile döngüyü açın.`);
         }
       }
       b.blur();
@@ -42470,6 +42666,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.774': {
+    title: 'Dinleme ve bölme yardımcıları',
+    body:
+      'Bölüm satırındaki ⋮ menüsüne iki iş eklendi: “Sessizlikten böl” ve “Böl ve dinlet”. Sessizlikten böl, bölüm içindeki en uzun sessizliği ölçer (en az 0,35 sn, kenarlardan 0,4 sn uzakta) ve onayınızı alır; onaylamadan bölmez. Böl ve dinlet, oynatma imlecinden böler ve yeni bölümü hemen çalar. Sınır panelinde “Bölüm” düğmesi A–B aralığını aktif bölümün başı ve sonu yapar. “Sıradaki iş” listesine üç öneri eklendi: sessizlik oranı yüksek bölüm, gözlem işareti olup metinde karşılık gelen [etiket] olmayan bölüm, kayıt düzeyinde kırpılma/SNR uyarısı. Metin, konuşmacı ataması ve onay kararı otomatik yazılmaz.'
+  },
   '2.773': {
     title: 'Deşifre akışı: kaydırma korunur, sıradaki iş gösterilir',
     body:

@@ -1,10 +1,23 @@
-# Özellikler (v2.773 — mevcut durum)
+# Özellikler (v2.774 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Dinleme ve bölme yardımcıları (v2.774)
+
+- **Sessizlikten böl:** Bölüm ⋮ menüsünde. Bölüm içindeki en uzun sessizliği
+  ölçer (en az 0,35 sn, kenarlardan 0,4 sn uzakta), onay ister, sonra böler.
+  Onaylamadan bölmez.
+- **Böl ve dinlet:** Oynatma imlecinden böler ve yeni bölümü hemen çalar.
+- **A–B “Bölüm” preset:** Sınır panelinde A–B’yi aktif bölümün başı ve sonu
+  yapar; 🔁 ile döngüye alınır.
+- **Sıradaki iş önerileri:** Sessizlik oranı yüksek bölüm, gözlem işareti
+  olup metinde karşılık gelen [etiket] olmayan bölüm, kayıt düzeyinde
+  kırpılma/SNR uyarısı.
+- **Sınır:** Metin, konuşmacı ataması ve onay kararı otomatik yazılmaz.
 
 ## Deşifre akışı: kaydırma ve sıradaki iş (v2.773)
 

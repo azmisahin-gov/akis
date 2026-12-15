@@ -84,7 +84,7 @@ const EXPOSE = [
   'isHallucination', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
-  'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence',
+  'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
   'contentWords', 'findTermInconsistencies', 'applyTermForm',
@@ -464,6 +464,36 @@ console.log('\n[7c] Sessizlik ölçümü');
   near('tam konuşma ~0', T.analyzeSilence(loud, sr, 0, 3).ratio, 0, 0.02);
   // Boş aralık -> ok:false.
   eq('boş aralık', T.analyzeSilence(s, sr, 3, 3).ok, false);
+}
+
+// --- 7c-1b. Sessizlikten bölme aralığı --------------------------------------
+// Sessizlik ORANI yetmez; bölme için sessiz aralığın YERİ gerekir. Bu test
+// eşik altı koşunun başlangıç/bitişini ve kenar/eşik kurallarını sınar.
+console.log('\n[7c-1b] Sessizlikten bölme aralığı');
+{
+  const sr = 16000;
+  const n = sr * 3;
+  const s = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    s[i] = t >= 1 && t < 1.7 ? 0.0005 * Math.sin(i) : 0.3 * Math.sin(2 * Math.PI * 220 * t);
+  }
+  const cuts = T.findSilenceCuts(s, sr, 0, 3, { minSilenceSec: 0.35, minEdgeSec: 0.4 });
+  eq('tek sessizlik bulundu', cuts.length, 1);
+  near('sessizlik ortası ~1.35', cuts[0].mid, 1.35, 0.08);
+  near('sessizlik süresi ~0.7', cuts[0].dur, 0.7, 0.08);
+  const shortSil = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    shortSil[i] = t >= 1 && t < 1.1 ? 0.0005 : 0.3 * Math.sin(2 * Math.PI * 220 * t);
+  }
+  eq('kısa sessizlik atlanır', T.findSilenceCuts(shortSil, sr, 0, 3, { minSilenceSec: 0.35, minEdgeSec: 0.4 }).length, 0);
+  const edgeSil = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    edgeSil[i] = t < 0.3 ? 0.0005 : 0.3 * Math.sin(2 * Math.PI * 220 * t);
+  }
+  eq('kenara yakın sessizlik atlanır', T.findSilenceCuts(edgeSil, sr, 0, 3, { minSilenceSec: 0.2, minEdgeSec: 0.4 }).length, 0);
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------

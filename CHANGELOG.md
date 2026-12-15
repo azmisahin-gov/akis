@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.773.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.774.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.774 — Dinleme ve bölme yardımcıları
+
+### KULLANICI NE GÖRECEK
+- Bölüm satırındaki **⋮** menüsünde **Sessizlikten böl**: bölüm içindeki en
+  uzun sessizliği ölçer (en az 0,35 sn, kenarlardan 0,4 sn uzakta) ve
+  **onayınızı alır**. Onaylamadan bölmez.
+- Aynı menüde **Böl ve dinlet**: oynatma imlecinden böler ve yeni bölümü
+  hemen çalar.
+- **Sınır** panelinde **Bölüm** düğmesi: A–B aralığını aktif bölümün başı ve
+  sonu yapar; sonra **🔁** ile döngüye alınır.
+- **Sıradaki iş** listesine üç öneri eklendi:
+  - **Sessizlik oranı yüksek** bölüm (ölçüm varsa),
+  - **Gözlem var, metin etiketi yok** (GÖZLEM işareti var; metinde
+    `[eşzamanlı konuşma]` / `[anlaşılmıyor]` yok),
+  - **Ölçüm uyarısı** (kırpılma veya düşük SNR).
+- Hiçbiri metni, konuşmacıyı veya onayı otomatik değiştirmez.
+
+### TEKNİK
+- `findSilenceCuts` saf fonksiyonu eklendi: 20 ms RMS pencerelerinden eşik
+  altı koşuları, kenar ve süre kurallarıyla döndürür.
+- `splitAtSilence` sesi çözer, en uzun sessizliği bulur, `askConfirm` ile
+  onay alır ve `splitSegmentAt` çağırır.
+- `splitAndPlay` böler ve yeni sağ bölümü `playSegmentRange` ile çalar.
+- `nextWorkItems` üç yeni iş üretir: `silenceHigh`, `tagMissing`,
+  `levelsIssue`.
+- Birim testine `[7c-1b]` (5 kontrol), tasarım testine `[2as4]` (9 kontrol)
+  eklendi.
 
 ## v2.773 — Deşifre akışı: kaydırma korunur, sıradaki iş gösterilir
 

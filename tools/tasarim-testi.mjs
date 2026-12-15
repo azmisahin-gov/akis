@@ -1482,6 +1482,20 @@ console.log('\n[2as3] Sıradaki iş yardımcısı (v2.774)');
   check('durum çubuğu sıradaki işi gösterir', /id="sbNextWork"/.test(read('index.html')) && /#sbNextWork/.test(js));
 }
 
+console.log('\n[2as4] Dinleme ve bölme yardımcıları (v2.774)');
+{
+  const js = read('assets/app.js');
+  check('sessizlikten böl saf fonksiyonu var', /function findSilenceCuts\(/.test(js));
+  check('sessizlikten böl menüde', /data-split-silence=/.test(js));
+  check('böl ve dinlet menüde', /data-split-play=/.test(js));
+  check('sessizlikten böl onay ister', /async function splitAtSilence[\s\S]{0,3000}askConfirm\(/.test(js));
+  check('böl ve dinlet yeni bölümü çalar', /function splitAndPlay[\s\S]{0,1200}playSegmentRange\(/.test(js));
+  check('A–B bölüm preset', /data-loop-seg/.test(js));
+  check('sıradaki iş sessizlik ölçümü', /'silenceHigh'/.test(js));
+  check('sıradaki iş etiket önerisi', /'tagMissing'/.test(js));
+  check('sıradaki iş ölçüm uyarısı', /'levelsIssue'/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım
