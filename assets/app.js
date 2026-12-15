@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.770';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.770';
-import { openInUdfEditor } from './udf-editor.js?v=2.770';
-import { HELP_HTML } from './help-content.js?v=2.770';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.770';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.770';
-import { createStorage } from './storage/index.js?v=2.770';
-import { createPlatform } from './platform/index.js?v=2.770';
-import { iconSvg } from './icons.js?v=2.770';
+} from './schema.js?v=2.771';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.771';
+import { openInUdfEditor } from './udf-editor.js?v=2.771';
+import { HELP_HTML } from './help-content.js?v=2.771';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.771';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.771';
+import { createStorage } from './storage/index.js?v=2.771';
+import { createPlatform } from './platform/index.js?v=2.771';
+import { iconSvg } from './icons.js?v=2.771';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.770';
+} from './local-assistant.js?v=2.771';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.770';
+} from './assistant-tasks.js?v=2.771';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.770';
+const APP_VERSION = '2.771';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -571,7 +571,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'KİŞİ (A/B/C)', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'KİŞİ KODU', 'KİŞİ ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -702,7 +702,7 @@ Object.assign(REPORT_TEXT, {
   // v2.600 — Konuşmacı–metin zaman grafiği: monospace çubuk şerit (tablo değil).
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
   speakerGraphHeading: 'Konuşmacı–metin zaman grafiği',
-  speakerGraphNote: 'Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir.',
+  speakerGraphNote: 'Konuşmacı tablosu ile deşifre metninin zaman içindeki özetidir. A/B/C dosya geneli kişi kodudur; S1/S2 yalnız bu kayıttır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -10745,16 +10745,21 @@ function materialSpeakerRows(c, m) {
       count: `${it.count} bölüm`,
       total: st.totalSec ? fmtShort(st.totalSec) : '—',
       span: st.first && st.last ? tcRange(st.first, st.last) : '—',
-      person: person ? `${casePersonCourtCode(person) ? casePersonCourtCode(person) + ' · ' : ''}${person.label || person.name || '—'}` : '—'
+      personCode: person ? casePersonCourtCode(person) : '—',
+      personLabel: person ? (person.label || person.name || '—') : '—'
     };
   });
   const headers = ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'];
   const keys = ['code', 'label', 'chapters', 'duration', 'span'];
   if (hasPerson) {
-    headers.push('DOSYALAR ARASI KİŞİ');
-    keys.push('person');
+    headers.splice(2, 0, 'KİŞİ KODU', 'KİŞİ ETİKETİ');
+    keys.splice(2, 0, 'personCode', 'personLabel');
   }
-  const cells = rows.map((r) => [r.code, r.name, r.count, r.total, r.span].concat(hasPerson ? [r.person] : []));
+  const cells = rows.map((r) =>
+    [r.code, r.name, r.count, r.total, r.span].slice(0, 2)
+      .concat(hasPerson ? [r.personCode, r.personLabel] : [])
+      .concat([r.count, r.total, r.span])
+  );
   // ATANMAMIŞ BÖLÜMLER (v2.283): tablo yalnız ATANMIŞ konuşmacıları listeliyordu;
   // 68 bölümlük kayıtta 13 bölüm görünüyor, kalan 55 bölüm "yok" sanılıyordu.
   for (const g of unassignedGroups(m)) {
@@ -10774,9 +10779,14 @@ function materialSpeakerRows(c, m) {
       count: `${g.list.length} bölüm`,
       total: total ? fmtShort(total) : '—',
       span: first && last ? tcRange(first, last) : '—',
-      person: '—'
+      personCode: '—',
+      personLabel: '—'
     };
-    cells.push([row.code, row.name, row.count, row.total, row.span].concat(hasPerson ? [row.person] : []));
+    cells.push(
+      [row.code, row.name]
+        .concat(hasPerson ? [row.personCode, row.personLabel] : [])
+        .concat([row.count, row.total, row.span])
+    );
   }
   return { headers, keys, rows: cells, hasPerson };
 }
@@ -11943,7 +11953,7 @@ function casePersonsPanelHtml(c) {
       const links = linksOf(p.id);
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(p.courtCode || '')}${p.courtCode ? ' · ' : ''}${esc(p.label || 'Etiketsiz')}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Kişi kaydını siler; bağlı konuşmacı etiketleri ve bölümler KORUNUR.">Sil</button></div>
-      <div class="seg-row2"><div class="seg-field"><label>Mahkeme kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" aria-label="Mahkeme kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" aria-label="Kişi kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender" aria-label="Cinsiyet">${genderOpts(p.gender)}</select></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40" aria-label="Yaş aralığı"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi" aria-label="Not"></div></div>
       <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>elle eşleştirme</b></small></div>`;
@@ -12109,7 +12119,7 @@ function speakersPanelHtml(m) {
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(personName(p))}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Bu dosya geneli kişiyi siler; ona bağlı konuşmacı etiketleri ve bölümler KORUNUR, yalnız eşleştirme kaldırılır.">Sil</button></div>
       <div class="seg-row2">
-        <div class="seg-field"><label>Mahkeme kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır. Kimlik tespiti değildir." aria-label="Mahkeme kodu"></div>
+        <div class="seg-field"><label>Kişi kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır. Kimlik tespiti değildir." aria-label="Kişi kodu"></div>
         <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div>
       </div>
       <div class="seg-row2">
@@ -17392,7 +17402,7 @@ function refreshLiveStrip(m, t) {
 // zaman aralığıdır. Böylece HTML/DOCX/UDF aynı grafiği gösterir ve rapor
 // aşağı kaymaz. Sınır: ses analizi yok; yalnız bölüm zaman damgaları.
 const SPEAKER_BAR_WIDTH = 60;
-function speakerGraphModel(m, opts = {}) {
+function speakerGraphModel(c, m, opts = {}) {
   const width = Math.max(20, Math.min(120, Number(opts.width) || SPEAKER_BAR_WIDTH));
   const segs = (m && m.segments) || [];
   let duration = Number(m && m.duration) || 0;
@@ -17403,12 +17413,15 @@ function speakerGraphModel(m, opts = {}) {
   if (!(duration > 0)) return { ok: false, reason: 'duration' };
   // SATIRLAR: önce tanımlı konuşmacılar; sonra bölümlerde geçen ama konuşmacı
   // listesinde olmayan/boş etiketler. Tablolarla aynı ilke: veri neyse o.
-  const rows = speakerIndexList(m).map((sp, i) => ({
-    key: sp.id || sp.name,
-    code: sp.code || `S${i + 1}`,
-    name: sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1)),
-    label: `${sp.code || `S${i + 1}`} ${sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1))}`
-  }));
+  const rows = speakerIndexList(m).map((sp, i) => {
+    const code = sp.code || `S${i + 1}`;
+    const name = sp.name || REPORT_TEXT.speakerGraphUnnamed.replace('{n}', String(i + 1));
+    const person = casePersonForSpeaker(c, sp);
+    const pcode = person ? casePersonCourtCode(person) : '';
+    const plabel = person ? (person.label || '') : '';
+    const ptag = pcode ? ` (${pcode}${plabel && plabel !== name ? ' · ' + plabel : ''})` : '';
+    return { key: sp.id || sp.name, code, name, personCode: pcode, personLabel: plabel, label: `${code} ${name}${ptag}` };
+  });
   const rowFor = (s) => {
     const rec = s && s.speaker ? speakerByName(m, s.speaker) : null;
     if (rec) {
@@ -17697,8 +17710,8 @@ function speakerGraphPng(g) {
   const bytes = pngEncodeIndexed(width, height, px, palette);
   return { base64: bytesToBase64(bytes), width, height, bytes: bytes.length };
 }
-function speakerGraphHtml(m, { heading = true } = {}) {
-  const g = speakerGraphModel(m);
+function speakerGraphHtml(c, m, { heading = true } = {}) {
+  const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
@@ -17706,8 +17719,8 @@ function speakerGraphHtml(m, { heading = true } = {}) {
     `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphNote)}</p>`
   );
 }
-function speakerGraphDocx(m, { heading = true } = {}) {
-  const g = speakerGraphModel(m);
+function speakerGraphDocx(c, m, { heading = true } = {}) {
+  const g = speakerGraphModel(c, m);
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
   return (
     (heading
@@ -23626,8 +23639,9 @@ function segSpeakerCells(c, m, s) {
   const person = rec ? casePersonForSpeaker(c, rec) : null;
   const match = rec ? normalizeSpeakerMatch(rec.match, rec.personId) : 'certain';
   const pcode = person ? casePersonCourtCode(person) : '';
-  const personCell = pcode ? `${pcode}${match === 'uncertain' || match === 'different' ? '?' : ''}` : '—';
-  return { code: (rec && rec.code) || '—', label: name, person: personCell };
+  const personCode = pcode ? `${pcode}${match === 'uncertain' || match === 'different' ? '?' : ''}` : '—';
+  const personLabel = person ? (person.label || '—') : '—';
+  return { code: (rec && rec.code) || '—', label: name, personCode, personLabel };
 }
 function chanModeText(m) {
   const mode = channelMode(m);
@@ -28208,13 +28222,13 @@ function recordSectionDefs(c) {
       kind: 'tables',
       tables: [
         {
-          title: 'Konuşmacı kodları',
+          title: 'Konuşmacı ve kişi kodları',
           columns: 'notationKey',
           headers: ['KOD', 'ANLAMI'],
           rows: [
             ['S1, S2…', 'Kayıt içi konuşmacı kodu: yalnız o kayıtta geçerlidir, her kayıtta S1\'den başlar; kişi kimliği değildir.'],
-            ['A, B, C…', 'Dosya geneli kişi kodu: aynı kişinin birden çok kayıttaki konuşmacıları uzman tarafından eşleştirildiğinde kullanılır; kimlik tespiti değildir.'],
-            ['?', 'Konuşmacı eşleşmesi belirsiz; kimlik tespiti değildir.']
+            ['A, B, C…', 'Kişi kodu (dosya geneli): aynı kişinin birden çok kayıttaki konuşmacıları uzman tarafından eşleştirildiğinde kullanılır; kimlik tespiti değildir.'],
+            ['?', 'Kişi eşleşmesi belirsiz; kimlik tespiti değildir.']
           ]
         },
         {
@@ -31701,11 +31715,11 @@ function renderReport() {
                   recOut += st.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
                 }
               } else if (cd.key === 'timeline') {
-                if (speakerGraphModel(m).ok) {
+                if (speakerGraphModel(c, m).ok) {
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
-                  recOut += speakerGraphHtml(m, { heading: false });
+                  recOut += speakerGraphHtml(c, m, { heading: false });
                 } else {
-                  recOut += speakerGraphHtml(m);
+                  recOut += speakerGraphHtml(c, m);
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -31722,7 +31736,7 @@ function renderReport() {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(c, m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
@@ -32681,8 +32695,8 @@ function docxXml(c) {
                     : titleXml + wTable([[...st.headers], ...st.rows], { header: true, density: findingsDensity(c) });
                 }
               } else if (cd.key === 'timeline') {
-                if (speakerGraphModel(m).ok) recOut += titleXml + speakerGraphDocx(m, { heading: false });
-                else recOut += speakerGraphDocx(m);
+                if (speakerGraphModel(c, m).ok) recOut += titleXml + speakerGraphDocx(c, m, { heading: false });
+                else recOut += speakerGraphDocx(c, m);
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
                 if (reportWarn || m.languageWarning) {
@@ -32698,7 +32712,7 @@ function docxXml(c) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((s, si) => {
                     const sp = segSpeakerCells(c, m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   recOut += titleXml;
@@ -33816,7 +33830,7 @@ async function udfDocument(opts = {}) {
                   }
                 }
               } else if (cd.key === 'timeline') {
-                const g = speakerGraphModel(m);
+                const g = speakerGraphModel(c, m);
                 if (!g.ok) recEl.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
                 else {
                   if (titleP) recEl.push(titleP);
@@ -33838,7 +33852,7 @@ async function udfDocument(opts = {}) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const segRows = m.segments.map((seg, si) => {
                     const sp = segSpeakerCells(c, m, seg);
-                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, sp.person, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
+                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
                   });
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
                   if (titleP) recEl.push(titleP);
@@ -42051,6 +42065,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.771': {
+    title: 'Kişi kodu ve kişi etiketi ayrı',
+    body:
+      'Bulgular deşifre tablosunda ve kayıt konuşmacı tablosunda “KİŞİ KODU (A/B/C)” ve “KİŞİ ETİKETİ” ayrı sütunlar oldu; ikisi de açılıp kapatılabilir. Konuşmacı zaman grafiğinde kişi kodu parantez içinde görünür. S1/S2 kayıt içi konuşmacı, A/B/C dosya geneli kişidir. Kişi bağı yoksa —, eşleşme belirsizse A? yazar. Mevcut dosyalarda sütun sırası korunur; yeni sütunlar ETİKET’ten sonra gelir.'
+  },
   '2.770': {
     title: 'Bulgular tablosunda KİŞİ (A/B/C)',
     body:

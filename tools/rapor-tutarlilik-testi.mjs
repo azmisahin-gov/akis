@@ -851,7 +851,8 @@ console.log('\n[Senaryo 13] dosyalar arası kişi (v2.205)');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // v2.281: ana/süre tablolarında kod ve etiket AYRI hücre; kayıt tablosunda
   // "DOSYALAR ARASI KİŞİ" tek sütun ("K1 · Kiracı").
-  checkShared('kayıt tablosunda kişi kodu', 'K1 · Kiracı', H, U, D);
+  checkShared('kayıt tablosunda kişi kodu', 'KİŞİ KODU', H, U, D);
+  checkShared('kayıt tablosunda kişi etiketi', 'KİŞİ ETİKETİ', H, U, D);
   checkShared('iki kayıt tek satırda (A)', 'KAYIT-01: S1 · 1 bölüm', H, U, D);
   checkShared('iki kayıt tek satırda (B)', 'KAYIT-02: S1 · 1 bölüm', H, U, D);
   checkShared('eşleştirme notu', 'tarafımca yapılan eşleştirme', H, U, D);
@@ -861,12 +862,11 @@ console.log('\n[Senaryo 13] dosyalar arası kişi (v2.205)');
   // Toplam 4. Kural: aynı kişi tek bir tabloda KAYIT SAYISI kadar çoğalmaz.
   // KOD sütunu (ana + süre tablosu): K1 kendi HÜCRESİNDE, 2 kez.
   const countCode = (t) => (String(t).match(/^K1$/gm) || []).length;
-  check('kişi kodu KOD sütununda 3 kez (HTML)', countCode(H) === 3, String(countCode(H)));
-  check('kişi kodu KOD sütununda 3 kez (UDF)', countCode(U) === 3, String(countCode(U)));
-  check('kişi kodu KOD sütununda 3 kez (DOCX)', countCode(D) === 3, String(countCode(D)));
-  // Birleşik "K1 · Kiracı" yalnız KAYIT tablolarında (2 kayıt) görünür.
-  const countCombined = (t) => (String(t).match(/K1 · Kiracı/g) || []).length;
-  check('birleşik kişi etiketi kayıt tabloları + notlar', countCombined(H) === 3, String(countCombined(H)));
+  check('kişi kodu sütununda 5 kez (HTML)', countCode(H) === 5, String(countCode(H)));
+  check('kişi kodu sütununda 5 kez (UDF)', countCode(U) === 5, String(countCode(U)));
+  check('kişi kodu sütununda 5 kez (DOCX)', countCode(D) === 5, String(countCode(D)));
+  // Kişi kodu ve etiketi ayrı sütunlarda.
+  check('kişi kodu ve etiketi ayrı sütunlarda', H.includes('KİŞİ KODU') && H.includes('KİŞİ ETİKETİ'));
 }
 
 // Senaryo 14: delil paketi edinme bilgisi (v2.208) — üç çıktı aynı satırı
@@ -1561,7 +1561,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('dosya geneli kişi kodu', 'dosya geneli kişi kodu', H, U, D);
   checkShared('kayıt başına konuşmacı satırı', 'Bu kaydın konuşmacıları: S1 · Kiracı (1 bölüm)', H, U, D);
   checkShared('EK-5 S tanımı', 'Kayıt içi konuşmacı kodu', H, U, D);
-  checkShared('EK-5 dosya geneli kişi kodu', 'Dosya geneli kişi kodu', H, U, D);
+  checkShared('EK-5 kişi kodu (dosya geneli)', 'Kişi kodu (dosya geneli)', H, U, D);
 }
 
 
@@ -1580,7 +1580,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('süre tablosu', SEC_TITLE.speakerDurations, H, U, D);
   checkShared('süre/tarih dipnotu', REPORT_TEXT.speakerFootnote, H, U, D);
   // EK-5 üç alt tablo
-  checkShared('anahtar: konuşmacı kodları', 'Konuşmacı kodları', H, U, D);
+  checkShared('anahtar: konuşmacı ve kişi kodları', 'Konuşmacı ve kişi kodları', H, U, D);
   checkShared('anahtar: metin işaretleri', 'Metin işaretleri', H, U, D);
   checkShared('anahtar: gözlem işaretleri', 'Gözlem işaretleri', H, U, D);
   // Gözlem etiketlerinin HEPSİ anahtarda (OBS_DEFS tek kaynak)
@@ -1607,11 +1607,6 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   for (const h of ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA']) checkShared(`kayıt tablosu sütunu ${h}`, h, H, U, D);
   checkShared('kayıt tablosu S1 satırı', 'S1', H, U, D);
   checkShared('kayıt tablosu etiket', 'Ev sahibi', H, U, D);
-  // Kişi bağı YOKKEN "dosyalar arası kişi" sütunu çizilmez.
-  check(
-    'bağ yokken kişi sütunu yok',
-    !H.includes('DOSYALAR ARASI KİŞİ') && !U.includes('DOSYALAR ARASI KİŞİ') && !D.includes('DOSYALAR ARASI KİŞİ')
-  );
 
   // Bağ VARSA sütun eklenir ve kişi kodu yazılır.
   const c2 = withMaterial();
@@ -1623,7 +1618,8 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
     { id: 'g1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'Kiracı', speakerId: 'sp1', text: 'bir', review: 'approved' }
   ];
   const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
-  checkShared('bağ varsa kişi sütunu', 'DOSYALAR ARASI KİŞİ', H2, U2, D2);
+  checkShared('bağ varsa kişi kodu sütunu', 'KİŞİ KODU', H2, U2, D2);
+  checkShared('bağ varsa kişi etiketi sütunu', 'KİŞİ ETİKETİ', H2, U2, D2);
 
   // S/K açıklaması TEK paragraf: eşleştirme cümlesi bir kez.
   const one = (t) => (String(t).match(/kayıt içi etiketlerdir/g) || []).length;
@@ -2249,7 +2245,7 @@ console.log('\n[Senaryo 60] içerik denetimi düzeltmeleri (v2.382)');
   const raw = await zip.file('word/document.xml').async('string');
   const tables = [...raw.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((m) => m[0]);
   const speakerTable = tables.find((t) => t.includes('BÖLÜM / NOT'));
-  const durTable = tables.find((t) => t.includes('İLK DUYULMA – SON DUYULMA') && !t.includes('DOSYALAR ARASI KİŞİ'));
+  const durTable = tables.find((t) => t.includes('İLK DUYULMA – SON DUYULMA') && !t.includes('KİŞİ KODU'));
   const invTable = tables.find((t) => t.includes('SHA-256') && t.includes('DOSYA ADI'));
   const cols = (t) => [...(t || '').matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
   const sc = cols(speakerTable), dc = cols(durTable), ic = cols(invTable);
@@ -2535,9 +2531,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.640 — zaman sütunu `<col class="time-col">` (auto); diğer beş sütun yüzde taşır.
   const cols = [...(segTable || '').matchAll(/<col style="width:([0-9.]+)%">/g)].map((m) => Number(m[1]));
   const timePct = Number(((segTable || '').match(/--time-col-w:([0-9.]+)%/) || [])[1] || 0);
-  check('HTML 6 sütun + zaman sütunu', cols.length === 6 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
+  check('HTML 7 sütun + zaman sütunu', cols.length === 7 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
   check('HTML yüzdeler + zaman ~100', Math.abs(cols.reduce((a, b) => a + b, 0) + timePct - 100) < 1.5, String(cols.reduce((a, b) => a + b, 0) + timePct));
-  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 3, String(cols));
+  check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 4, String(cols));
 
   // DOCX: kanıt tablosu genişlikleri 10206'ya oturur; metin sütunu en geniş.
   downloads.length = 0; setCase(c); await makeDocx();
@@ -2547,17 +2543,17 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const dSeg = tables.find((t) => t.includes('ÇÖZÜMLENEN KONUŞMA'));
   const dw = [...(dSeg || '').matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
   check('DOCX kanıt tablosu 10206', dw.reduce((a, b) => a + b, 0) === 10206, String(dw));
-  check('DOCX metin sütunu en geniş', dw.indexOf(Math.max(...dw)) === 4, String(dw));
+  check('DOCX metin sütunu en geniş', dw.indexOf(Math.max(...dw)) === 5, String(dw));
 
   // UDF: columnSpans toplamı ~510; metin sütunu en geniş.
   downloads.length = 0; setCase(c); await makeUdf();
   const uz = await JSZip.loadAsync(Buffer.from(await downloads[0].blob.arrayBuffer()));
   const ux = await uz.file('content.xml').async('string');
   const uTables = [...ux.matchAll(/columnSpans="([^"]+)"/g)].map((m) => m[1].split(',').map(Number));
-  const uSeg = uTables.find((w) => w.length === 7 && w.indexOf(Math.max(...w)) === 4);
-  check('UDF kanıt tablosu 7 sütun', !!uSeg, JSON.stringify(uTables));
+  const uSeg = uTables.find((w) => w.length === 8 && w.indexOf(Math.max(...w)) === 5);
+  check('UDF kanıt tablosu 8 sütun', !!uSeg, JSON.stringify(uTables));
   check('UDF columnSpans toplamı ~510', !!uSeg && Math.abs(uSeg.reduce((a, b) => a + b, 0) - 510) <= 3, uSeg ? String(uSeg.reduce((a, b) => a + b, 0)) : '');
-  check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 4, uSeg ? String(uSeg) : '');
+  check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 5, uSeg ? String(uSeg) : '');
 }
 
 // Senaryo 69 (v2.401): BELGE KİMLİĞİ — rapor no kapak/künyede; DOSYA NUMARASI
@@ -3849,7 +3845,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('anahtar başlığı', 'DEŞİFRE GÖSTERİM ANAHTARI', H, U, D);
   checkShared('anahtar giriş', REPORT_TEXT.notationKeyIntro, H, U, D);
-  checkShared('anahtar konuşmacı tablosu', 'Konuşmacı kodları', H, U, D);
+  checkShared('anahtar konuşmacı ve kişi tablosu', 'Konuşmacı ve kişi kodları', H, U, D);
   checkShared('anahtar metin tablosu', 'Metin işaretleri', H, U, D);
   checkShared('anahtar yazım tablosu', 'Yazım kuralları', H, U, D);
   checkShared('anahtar gözlem tablosu', 'Gözlem işaretleri', H, U, D);

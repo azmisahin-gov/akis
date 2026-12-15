@@ -1043,11 +1043,11 @@ export const REPORT_COLUMN_TABLES = {
   // Tek hücrede "S1 · Kiracı" yazmak, mahkemenin kodu ve adı ayrı okumasını
   // ve ayrı açıp kapatmasını engelliyordu.
   // v2.760 — Bölüm no ilk sütun; başlık "NO", değer B001.
-  // v2.770 — Dosyalar arası kişi (A/B/C) ayrı sütun: kayıt içi S1/S2 korunur.
-  segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'speakerPerson', 'text', 'review', 'obs'],
+  // v2.771 — Kişi kodu ve kişi etiketi AYRI sütun: kayıt içi S1/S2 korunur.
+  segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'],
   speakers: ['code', 'label', 'material', 'role', 'gender', 'age', 'pitch', 'parts'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
-  materialSpeakers: ['code', 'label', 'chapters', 'duration', 'span', 'person'],
+  materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'chapters', 'duration', 'span'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
   // sütunlarıyla görünür; kapatılan sütun üç çıktıda da basılmaz.
   physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
@@ -1141,7 +1141,8 @@ export const REPORT_COLUMN_LABELS = {
     // sütunda ortadan kırılıyordu. Anlam aynı; kullanıcı panelden değiştirebilir.
     speakerCode: 'KOD',
     speakerLabel: 'ETİKET',
-    speakerPerson: 'KİŞİ (A/B/C)',
+    personCode: 'KİŞİ KODU',
+    personLabel: 'KİŞİ ETİKETİ',
     text: 'ÇÖZÜMLENEN KONUŞMA',
     review: 'DURUM',
     obs: 'GÖZLEM'
@@ -1167,10 +1168,11 @@ export const REPORT_COLUMN_LABELS = {
   materialSpeakers: {
     code: 'KOD',
     label: 'ETİKET',
+    personCode: 'KİŞİ KODU',
+    personLabel: 'KİŞİ ETİKETİ',
     chapters: 'BÖLÜM',
     duration: 'SÜRE (dk:sn)',
-    span: 'İLK DUYULMA – SON DUYULMA',
-    person: 'DOSYALAR ARASI KİŞİ'
+    span: 'İLK DUYULMA – SON DUYULMA'
   },
   physicalItems: {
     index: 'SIRA',
@@ -1244,10 +1246,10 @@ export const REPORT_COLUMN_WEIGHTS = {
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
-  segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, speakerPerson: 10, text: 34, review: 9, obs: 8 },
+  segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, personCode: 6, personLabel: 10, text: 30, review: 9, obs: 8 },
   speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
-  materialSpeakers: { code: 8, label: 12, chapters: 9, duration: 12, span: 18, person: 15 },
+  materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, chapters: 9, duration: 12, span: 18 },
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
   packagingItems: { index: 6, type: 8, label: 12, seal: 10, opened: 8, closedAt: 12, closedBy: 10, newSeal: 10, note: 16 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
@@ -1375,30 +1377,40 @@ export function normalizeReportColumnOrder(src) {
 // `segmentNo`yu sona koyuyordu; kayıtlı dosyalar bu tam sırayı taşıdığı için
 // yeni varsayılan (NO ilk) uygulanmıyordu. Eski VARSAYILAN sıra bir kez yeni
 // varsayılana çekilir; kullanıcının ÖZEL sırası korunur.
-export const REPORT_COLUMN_ORDER_SCHEMA = 3;
+export const REPORT_COLUMN_ORDER_SCHEMA = 4;
 const LEGACY_SEGMENT_COLUMN_ORDER = ['time', 'speakerCode', 'speakerLabel', 'text', 'review', 'obs', 'segmentNo'];
 export function migrateReportColumnOrder(src, schema) {
   const order = normalizeReportColumnOrder(src);
   if (Number(schema) >= REPORT_COLUMN_ORDER_SCHEMA) return order;
   const seg = Array.isArray(order.segments) ? order.segments : [];
-  const segLegacy = seg.filter((k) => k !== 'speakerPerson');
+  const segLegacy = seg.filter((k) => !['speakerPerson', 'personCode', 'personLabel'].includes(k));
   const legacyDefault =
     segLegacy.length === LEGACY_SEGMENT_COLUMN_ORDER.length &&
     segLegacy.every((k, i) => k === LEGACY_SEGMENT_COLUMN_ORDER[i]);
   if (legacyDefault) {
     order.segments = [...REPORT_COLUMN_TABLES.segments];
   } else {
-    // v2.770 — Yeni KİŞİ (A/B/C) sütunu eski sıralarda sona düşmesin;
-    // ETİKET'ten hemen sonra yerleşsin. Kullanıcı sırası bozulmaz.
-    const seg2 = Array.isArray(order.segments) ? order.segments.slice() : [];
-    const i = seg2.indexOf('speakerPerson');
+    // v2.771 — Kişi kodu ve etiketi ETİKET'ten hemen sonra; eski
+    // `speakerPerson` anahtarı ikiye ayrılır. Kullanıcı sırası bozulmaz.
+    const seg2 = (Array.isArray(order.segments) ? order.segments : []).filter((k) => k !== 'speakerPerson');
     const j = seg2.indexOf('speakerLabel');
-    if (i >= 0 && j >= 0 && i !== j + 1) {
-      seg2.splice(i, 1);
-      seg2.splice(j + 1, 0, 'speakerPerson');
-      order.segments = seg2;
+    for (const key of ['personLabel', 'personCode']) {
+      const i = seg2.indexOf(key);
+      if (i >= 0) seg2.splice(i, 1);
+      if (j >= 0) seg2.splice(j + 1, 0, key);
+      else seg2.push(key);
     }
+    order.segments = seg2;
   }
+  const ms = (Array.isArray(order.materialSpeakers) ? order.materialSpeakers : []).filter((k) => k !== 'person');
+  const ml = ms.indexOf('label');
+  for (const key of ['personLabel', 'personCode']) {
+    const i = ms.indexOf(key);
+    if (i >= 0) ms.splice(i, 1);
+    if (ml >= 0) ms.splice(ml + 1, 0, key);
+    else ms.push(key);
+  }
+  order.materialSpeakers = ms;
   return order;
 }
 // v2.650 — Kullanıcı tanımlı sütun genişliği (%). Boş = otomatik model.

@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.770** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4825 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **399/399**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.770` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.770** (doğrulandı: 2026-12-15) |
-| Açık konu | **v2.770 yerel aday:** Bulgular tablosunda KİŞİ (A/B/C). **Sıradaki:** kamuya açık anonim özet / belge sayfası kararı. |
+| Sürüm | **v2.771** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4831 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **399/399**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.771` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.770** (canlı; yeni aday 2.771) |
+| Açık konu | **v2.771 yerel aday:** Kişi kodu ve kişi etiketi ayrı. **Sıradaki:** kamuya açık anonim özet / belge sayfası kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.770.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.771.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

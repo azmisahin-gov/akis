@@ -2362,7 +2362,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'speakerPerson', 'text', 'review', 'obs'\]/.test(schema));
+  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'\]/.test(schema));
   check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
@@ -2486,7 +2486,7 @@ console.log('\n[2cq] Kayıt bazında konuşmacı tablosu (v2.273)');
   const js = read('assets/app.js');
   check('tablo üreteci', /function materialSpeakerRows\(c, m\)/.test(js));
   check('üç çıktıda kullanılır', (js.match(/materialSpeakerRows\(c, m\)/g) || []).length >= 3);
-  check('kişi sütunu koşullu', /if \(hasPerson\) \{\s*headers\.push\('DOSYALAR ARASI KİŞİ'\)/.test(js));
+  check('kişi sütunu koşullu', /if \(hasPerson\) \{\s*headers\.splice\(2, 0, 'KİŞİ KODU', 'KİŞİ ETİKETİ'\)/.test(js));
   check('S/K açıklaması tek paragrafta', !/Birden çok kayıtta aynı kişi olarak eşleştirilen konuşmacılar tek satırda gösterilir/.test(js));
 }
 
@@ -3425,7 +3425,7 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   const schemaW = read('assets/schema.js');
   check(
     'kanıt tablosu sütunları dengeli (metin en ağır)',
-    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, speakerPerson: \d+, text: 34,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
+    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, personCode: \d+, personLabel: \d+, text: 30,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
   );
 }
 

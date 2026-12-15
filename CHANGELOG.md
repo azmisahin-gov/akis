@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.770.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.771.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.771 — Kişi kodu ve kişi etiketi ayrı
+
+### KULLANICI NE GÖRECEK
+- Bulgular deşifre tablosunda **KİŞİ KODU** ve **KİŞİ ETİKETİ** ayrı
+  sütunlardır; ikisi de sütun çiplerinden açılıp kapatılabilir.
+- Kayıt konuşmacı tablosunda da **KİŞİ KODU** ve **KİŞİ ETİKETİ** ayrı
+  sütunlardır.
+- **Konuşmacı zaman grafiğinde** kişi kodu parantez içinde görünür:
+  `S1 Ali (A)`.
+- **S1/S2** kayıt içi konuşmacı; **A/B/C** dosya geneli kişidir. Kişi bağı
+  yoksa **—**, eşleşme belirsizse **A?** yazar.
+- Eski dosyalarda yeni sütunlar **ETİKET’ten sonra** gelir; özel sütun sırası
+  korunur.
+
+### TEKNİK
+- `REPORT_COLUMN_TABLES.segments`: `segmentNo, time, speakerCode,
+  speakerLabel, personCode, personLabel, text, review, obs`.
+- `REPORT_COLUMN_TABLES.materialSpeakers`: `code, label, personCode,
+  personLabel, chapters, duration, span`.
+- `REPORT_COLUMN_ORDER_SCHEMA = 4`; eski `speakerPerson` ve `person`
+  anahtarları ikiye ayrılır, kullanıcı sırası korunur.
+- `segSpeakerCells` `personCode` + `personLabel` üretir; `materialSpeakerRows`
+  aynı ayrımı kullanır.
+- `speakerGraphModel(c, m)` kişi kodunu etikete ekler; HTML/DOCX/UDF aynı.
+- Terminoloji: **Konuşmacı** = kayıt içi S1/S2; **Kişi** = dosya geneli A/B/C.
+- Testler: 4831 birim + 612 şema; akış 399/399; UI 0.
 
 ## v2.770 — Bulgular tablosunda KİŞİ (A/B/C)
 

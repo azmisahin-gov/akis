@@ -1,10 +1,21 @@
-# Özellikler (v2.770 — mevcut durum)
+# Özellikler (v2.771 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kişi kodu ve kişi etiketi ayrı (v2.771)
+
+- Bulgular deşifre tablosunda **KİŞİ KODU** ve **KİŞİ ETİKETİ** ayrı
+  sütunlardır; ikisi de sütun çiplerinden açılıp kapatılabilir.
+- Kayıt konuşmacı tablosunda da aynı iki sütun ayrıdır.
+- **Konuşmacı zaman grafiğinde** kişi kodu parantez içinde görünür:
+  `S1 Ali (A)`.
+- **S1/S2** kayıt içi konuşmacı; **A/B/C** dosya geneli kişidir. Kişi bağı
+  yoksa **—**, eşleşme belirsizse **A?** yazar.
+- Eski dosyalarda yeni sütunlar **ETİKET’ten sonra** gelir; özel sıra korunur.
 
 ## Bulgular tablosunda KİŞİ (A/B/C) (v2.770)
 
