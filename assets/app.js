@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.775';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.775';
-import { openInUdfEditor } from './udf-editor.js?v=2.775';
-import { HELP_HTML } from './help-content.js?v=2.775';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.775';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.775';
-import { createStorage } from './storage/index.js?v=2.775';
-import { createPlatform } from './platform/index.js?v=2.775';
-import { iconSvg } from './icons.js?v=2.775';
+} from './schema.js?v=2.776';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.776';
+import { openInUdfEditor } from './udf-editor.js?v=2.776';
+import { HELP_HTML } from './help-content.js?v=2.776';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.776';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.776';
+import { createStorage } from './storage/index.js?v=2.776';
+import { createPlatform } from './platform/index.js?v=2.776';
+import { iconSvg } from './icons.js?v=2.776';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.775';
+} from './local-assistant.js?v=2.776';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.775';
+} from './assistant-tasks.js?v=2.776';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.775';
+const APP_VERSION = '2.776';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41755,6 +41755,20 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
   }
   $('#closeVersion')?.addEventListener('click', () => $('#versionDialog')?.close());
   $('#closeNextWork')?.addEventListener('click', closeNextWorkDialog);
+  // v2.776 — DİYALOG KENDİ TIKLAMASINI İŞLER. Sıradaki iş diyaloğu
+  // #view-audio dışında durur; "Git" düğmesi o kabın tıklama işleyicisine
+  // ulaşmıyordu (kullanıcı: "Git'e basıyorum, bir şey olmuyor").
+  $('#nextWorkDialog')?.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    const c = currentCase();
+    const dlg = $('#nextWorkDialog');
+    const id = dlg && dlg.dataset.materialId;
+    const m = c && id ? (c.materials || []).find((x) => x.id === id) : null;
+    if (!m) return;
+    if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
+    else if (b.dataset.nwApply !== undefined) applyNextWork(m, b.dataset.nwApply);
+  });
 
   // --- Arşiv (v2.107) ---------------------------------------------------
   // Eksik dökümüne tıklayınca yalnız kontrol edilmemiş bölümler listelenir.
@@ -42713,6 +42727,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.776': {
+    title: 'Sıradaki iş: “Git” düğmesi düzeltildi',
+    body:
+      '“Sıradaki iş” diyaloğundaki “Git” ve “Metne ekle / Tümünü işaretle” düğmeleri artık çalışıyor. Diyalog deşifre kabuğunun dışında açıldığı için tıklama işleyicisi ona ulaşmıyordu; düğme basılıyor ama hiçbir şey olmuyordu. Artık “Git” diyaloğu kapatır ve ilgili bölüme gider; toplu işaretleme düğmeleri de çalışır.'
+  },
   '2.775': {
     title: 'Gözlem etiketini metne ekleme ve onaya hazır önerisi',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.775.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.776.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,19 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.776 — Sıradaki iş: “Git” düğmesi düzeltildi
+
+### KULLANICI NE GÖRECEK
+- “Sıradaki iş” diyaloğundaki **Git** artık çalışıyor: diyalog kapanır ve
+  ilgili bölüme gider.
+- **Tümünü işaretle** ve **Metne ekle** düğmeleri de çalışıyor.
+- Önceki sürümde düğme basılıyor ama hiçbir şey olmuyordu.
+
+### TEKNİK
+- Diyalog `#view-audio` dışında durduğu için `#view-audio` tıklama işleyicisi
+  ona ulaşmıyordu. `#nextWorkDialog` kendi tıklama işleyicisini aldı.
+- Akış testine “git diyaloğu kapatır” kontrolü eklendi (404/404).
 
 ## v2.775 — Gözlem etiketini metne ekleme ve onaya hazır önerisi
 

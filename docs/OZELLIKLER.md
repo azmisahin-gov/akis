@@ -1,10 +1,15 @@
-# Özellikler (v2.775 — mevcut durum)
+# Özellikler (v2.776 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## “Git” düğmesi düzeltmesi (v2.776)
+- “Sıradaki iş” diyaloğundaki **Git**, **Tümünü işaretle** ve **Metne ekle**
+  düğmeleri çalışır.
+- Git diyaloğu kapatır ve ilgili bölüme gider.
 
 ## Gözlem etiketi ve onaya hazır (v2.775)
 - **Onaya hazır bölüm:** “Sıradaki iş” listesinde hızlı onay ölçütünü geçen

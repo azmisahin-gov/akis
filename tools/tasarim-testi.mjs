@@ -1480,6 +1480,7 @@ console.log('\n[2as3] Sıradaki iş yardımcısı (v2.774)');
   check('diyalog kırpmaz, sarar', /#nextWorkDialog \.nw-item\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
   check('diyalog işareti index.html içinde', /id="nextWorkDialog"/.test(read('index.html')) && /id="nextWorkBody"/.test(read('index.html')));
   check('durum çubuğu sıradaki işi gösterir', /id="sbNextWork"/.test(read('index.html')) && /#sbNextWork/.test(js));
+  check('diyalog kendi tıklamasını işler', /#nextWorkDialog'\)\?\.addEventListener\('click'/.test(js));
 }
 
 console.log('\n[2as4] Dinleme ve bölme yardımcıları (v2.774)');

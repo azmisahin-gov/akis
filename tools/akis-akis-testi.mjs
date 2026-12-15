@@ -386,6 +386,12 @@ async function run() {
     await ev("document.querySelector('#closeNextWork').click()");
     await sleep(120);
     check('sıradaki iş diyaloğu kapanır', await ev("!document.querySelector('#nextWorkDialog').open"));
+    // v2.776 — "Git" diyaloğu kapatır ve işe gider (diyalog #view-audio dışında).
+    await ev("document.querySelector('[data-next-work-open]').click()");
+    await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 3000, 'sıradaki iş diyaloğu 2');
+    await ev("document.querySelector('#nextWorkDialog [data-nw-go]').click()");
+    await waitFor("!document.querySelector('#nextWorkDialog').open", 3000, 'git diyaloğu kapatır');
+    check('git diyaloğu kapatır', await ev("!document.querySelector('#nextWorkDialog').open"));
     check(
       'ses hazırsa çip gizli',
       await ev("(()=>{const c=document.querySelector('#segmentPanelBody [data-status-audio]');return !c || getComputedStyle(c).display==='none';})()")
