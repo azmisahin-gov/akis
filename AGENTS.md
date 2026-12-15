@@ -11,8 +11,8 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.767** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4809 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **395/395**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.766` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.766** (canlı; yeni aday 2.767) |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.767` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.767** (doğrulandı: 2026-12-15) |
 | Açık konu | **v2.767 yerel aday:** Deşifre gösterim dili sadeleşti. **Sıradaki:** kullanıcı onayı ve yayın. |
 
 ## Hızlı doğrulama (her oturum başı)
