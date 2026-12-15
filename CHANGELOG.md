@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.768.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.769.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.769 — Ses seviyesi bölümü kapalı başlar
+
+### KULLANICI NE GÖRECEK
+- Yeni dosyada **“Ses seviyesi ve kırpılma ölçümü”** bölümü **kapalı**
+  gelir; rapor kısalır.
+- Ölçüm yine yapılır ve saklanır; bölüm istenirse tek tıkla açılır.
+- **Kırpılma** tespit edilirse Kontrol panelinde **“Kırpılma var; ses seviyesi
+  bölümü kapalı”** uyarısı çıkar; **bölümü aç** ile ayrıntı rapora girer.
+- Raporun **Sınırlılıklar** bölümünde kısa kırpılma uyarısı yine yazılır.
+- Mevcut dosyalarda açık/kapalı ayarı **korunur**; yalnız yeni dosyalar kapalı
+  başlar.
+
+### TEKNİK
+- `REPORT_SECTION_DEFS.levels.def` → `false`.
+- `REPORT_SECTION_DEFS` sırası ve diğer bölüm varsayılanları değişmedi.
+- `reportReadiness` içine `levelsClipped` (advisory) eklendi: kırpılma varsa ve
+  `levels` bölümü kapalıysa çalışma ekranında uyarı; `openLevels` eylemi
+  bölümü açar.
+- Sınırlılıklardaki mevcut kırpılma paragrafı korunur; rapor metni değişmez.
+- Testler: 4823 birim + 612 şema; akış 399/399; UI 0.
 
 ## v2.768 — Hazır düzen tek listede
 

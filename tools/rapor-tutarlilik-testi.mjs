@@ -703,6 +703,8 @@ console.log('\n[Senaryo 9] seviye ölçümü');
     clippedSamples: 4, noiseFloorDb: -61.5, noiseFloor: 0.00084, snrDb: 43.1,
     at: '2026-02-01T10:00:00.000Z'
   };
+  // v2.769 — seviye bölümü varsayılan kapalı; bu senaryo tabloyu sınar.
+  c.report = { ...(c.report || {}), sections: { ...((c.report && c.report.sections) || {}), levels: true } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('seviye başlığı', SEC_TITLE.levels, H, U, D);
   checkShared('tepe düzeyi değeri', '-3,2', H, U, D);
@@ -3545,6 +3547,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     at: '2026-02-01T10:00:00.000Z'
   };
   const c = S.normalizeCase({ ...withMaterial(), materials: [{ ...withMaterial().materials[0], levels: lv }] });
+  // v2.769 — seviye bölümü varsayılan kapalı; bu senaryo tabloyu sınar.
+  c.report = { ...(c.report || {}), sections: { ...((c.report && c.report.sections) || {}), levels: true } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('seviye başlığı', 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ', H, U, D);
   checkShared('seviye giriş', REPORT_TEXT.levelIntro, H, U, D);

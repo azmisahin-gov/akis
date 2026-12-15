@@ -753,7 +753,7 @@ export const REPORT_SECTION_DEFS = [
   // Ölçümler ve konuşmacılar
   { key: 'speakers', def: true, group: 'measure', title: 'KONUŞMACILAR' },
   { key: 'speakerDurations', def: true, group: 'measure', title: 'KONUŞMACI SÜRELERİ' },
-  { key: 'levels', def: true, group: 'measure', title: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ' },
+  { key: 'levels', def: false, group: 'measure', title: 'SES SEVİYESİ VE KIRPILMA ÖLÇÜMÜ' },
   // Değerlendirme ve sonuç
   { key: 'answers', def: true, group: 'assess', title: 'GÖREVLENDİRME SORULARINA CEVAPLAR' },
   { key: 'limits', def: true, group: 'assess', title: 'ANLAŞILABİLİRLİK VE TEKNİK SINIRLILIKLAR' },

@@ -1,10 +1,11 @@
-# Kalan İşler — v2.768 sonrası
+# Kalan İşler — v2.769 sonrası
 
-> **Durum:** Sürüm **v2.768** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.769** (yerel aday; canlı 2.768). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.769:** Ses seviyesi bölümü yeni dosyada kapalı; ölçüm saklanır. Kırpılma varsa Kontrol panelinde uyarı + tek tıkla aç; Sınırlılıklarda kısa uyarı korunur.
 - **v2.768:** Hazır düzen tek listede: Dengeli/Sade/Tam seçimi + Uygula + Varsayılana dön + Geçerli (Dengeli/Sade/Tam/Varsayılan/Özel) etiketi. Eski iki düğme kaldırıldı; veri silinmez, Ctrl+Z.
 - **v2.767:** Deşifre gösterim dili sadeleşti: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]; [şüpheli]/[tahmin]/[küfür]/[bağırma]/[gülüşme]/[öksürük] kaldırıldı. Yarım kelime tire (-) ile; A/B/C ve ? anahtara eklendi, K1/K2 kaldırıldı; zaman kodu [SS:DD:SS.mmm] tanımlandı. Tanımsız [etiket] rapor çıktısını kilitler.
 - **v2.766:** Belirsiz okuma notuna bölüm numarası eklendi: “B003 · zaman — iki okuma (seçilen)”; deşifre tablosundaki NO/BÖLÜM NO ile eşleşir.
@@ -96,7 +97,7 @@ Ayrıntılı sıra, kapsam ve kabul kapıları:
 | **P0** | **EK-N + gerçek UYAP/print doğrulaması** | Kısmi | Bölümü mevcut “belge ekine taşı” ile EK-N’ye taşıma var; görsellerin EK-N’de ve **gerçek UYAP Editör**’de görünümü kullanıcı doğrulaması bekliyor. **V1-3.** |
 | **P1** | **Bulgular ayarları** | **Tamam (v2.755–v2.756)** | Kayıt kayıt görünürlük/başlık/sıra + alt başlık; kişi anahtarı ve kontrol özeti. Tablo yoğunluğu da yapıldı. |
 | **P1** | **Hazır düzen sadeleştirmesi** | **Tamam (v2.768)** | Tek liste (Dengeli/Sade/Tam) + Uygula + Varsayılana dön + Geçerli (Dengeli/Sade/Tam/Varsayılan/Özel) etiketi. 3+1 seçildi. |
-| **P1** | **Ses seviyesi bölümü varsayılanı** | Karar bekliyor | Destek ölçüm; **varsayılan kapalı** öneriliyor. Kullanıcı isterse açar. |
+| **P1** | **Ses seviyesi bölümü varsayılanı** | **Tamam (v2.769)** | Yeni dosyada kapalı; kırpılma varsa Kontrol panelinde uyarı + tek tıkla aç. Ölçüm saklanır. |
 | **P2** | **Kamuya açık anonim özet** | Yapılmadı | Ayrı çıktı; güçlü redaksiyon; açık etiket; hukuki teyit. **Düzen ≠ anonimleştirme.** |
 | **P2** | **Tablo/sütun tam özelleştirme** | Kısmi | Genişlik ve sıra altyapısı var; sürükle-bırak sıra, profil saklama ve üç çıktıda birebir uygulama kalan işler. |
 | **P1** | **Deşifre gösterim standardı** | **v2.740 yapıldı** | `çu-`, `çuuğ-`, `…`, tekrar, kendini düzeltme; rapor anahtarı beş tablo, üç çıktıda aynı. |
@@ -155,7 +156,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 
 1. ~~**Bulgular ayarları:** kayıt kayıt özelleştirme, başlık, sıra~~ — **v2.755'te tamamlandı.**
 2. ~~**Hazır düzen:** 3+1 mi, yalnız Dengeli + Tam mı?~~ — **v2.768’de 3+1 olarak uygulandı.**
-3. **Ses seviyesi:** varsayılan kapalı mı, açık mı?
+3. ~~**Ses seviyesi:** varsayılan kapalı mı, açık mı?~~ — **v2.769’da kapalı + kırpılma uyarısı olarak uygulandı.**
 4. **Kamuya açık anonim özet:** ayrı çıktı olarak yapılsın mı?
 5. **LLM:** yerel model kabul edilebilir mi; hangi kapsam?
 6. **Delil Tier 2:** gerekli mi; donanım write-blocker alınacak mı?
@@ -191,7 +192,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 4. ~~**Gerçek cihaz** doğrulaması~~ — kullanıcı doğruladı (2026-12-14).
 5. ~~**Bulgular ayarları**~~ — tamamlandı.
 6. ~~**Hazır düzen sadeleştirmesi**~~ — **v2.768’de tamamlandı.**
-7. **Ses seviyesi varsayılanı** — sıradaki karar.
-8. **Kamuya açık anonim özet** (hukuki teyit).
+7. ~~**Ses seviyesi varsayılanı**~~ — **v2.769’da tamamlandı.**
+8. **Kamuya açık anonim özet** (hukuki teyit) — sıradaki karar.
 9. **Tablo/sütun tam özelleştirme**.
 10. **LLM / Tier 2 / Tauri** (uzun vade).

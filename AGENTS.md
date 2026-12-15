@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.768** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4817 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **399/399**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.768` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.768** (doğrulandı: 2026-12-15) |
-| Açık konu | **v2.768 yerel aday:** Hazır düzen tek listede. **Sıradaki:** ses seviyesi bölümü varsayılanı kararı. |
+| Sürüm | **v2.769** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4823 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **399/399**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.769` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.768** (canlı; yeni aday 2.769) |
+| Açık konu | **v2.769 yerel aday:** Ses seviyesi bölümü kapalı başlar. **Sıradaki:** kamuya açık anonim özet / belge sayfası kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.768.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.769.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

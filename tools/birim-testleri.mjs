@@ -3101,6 +3101,19 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const quoteTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [bkz. 3] [...]' })] })] }));
     eq('alıntı köşeli parantez yanlış pozitif değil', keys(quoteTag).includes('unknownTags'), false);
 
+    // v2.769 — Ses seviyesi bölümü varsayılan kapalı; kırpılma varsa uyarı.
+    eq('levels varsayılan kapalı', __schemaMod.REPORT_SECTION_DEFS.find((d) => d.key === 'levels').def, false);
+    eq('emptyReportSections levels kapalı', __schemaMod.emptyReportSections().levels, false);
+    eq('açık levels korunur', __schemaMod.normalizeReportSections({ levels: true }).levels, true);
+    const clipMat = mat({ levels: { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 5, clippedRatio: 0.01 } });
+    const clipOff = T.reportReadiness(base({ materials: [clipMat] }));
+    const lc = clipOff.items.find((x) => x.key === 'levelsClipped');
+    eq('kırpılma + levels kapalı uyarır', !!lc, true);
+    eq('kırpılma uyarısı advisory', lc.severity, 'advisory');
+    const clipOn = base({ materials: [clipMat] });
+    clipOn.report = { ...(clipOn.report || {}), sections: { ...((clipOn.report && clipOn.report.sections) || {}), levels: true } };
+    eq('levels açıkken kırpılma uyarısı yok', T.reportReadiness(clipOn).items.some((x) => x.key === 'levelsClipped'), false);
+
     const timeBad = T.reportReadiness(base({ materials: [mat({ segments: [seg(), seg({ id: 's2', start: '00:00:05.000', end: '00:00:12.000' })] })] }));
     const tItem = timeBad.items.find((x) => x.key === 'time');
     eq('zaman sorunu yakalanır', !!tItem, true);
@@ -6522,7 +6535,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
 // [131] v2.289 — Tüm çizilen bölümler numaralı; veri yoksa NEDENİ söylenir.
 {
   console.log('[131] Tüm bölümler numaralı + veri yok nedeni (v2.289)');
-  const c = T.emptyCaseForTest({ id: 'cE1' });
+  const c = T.emptyCaseForTest({ id: 'cE1', report: { sections: { levels: true } } });
   eq('seviye açık ama veri yok', T.reportBlockRenders(c, 'levels'), false);
   eq('seviye nedeni ölçüm ister', /ölçüm/.test(T.reportBlockEmptyReason(c, 'levels')), true);
   const cOff = T.emptyCaseForTest({ id: 'cE2', report: { sections: { levels: false } } });

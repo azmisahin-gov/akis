@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.768';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.768';
-import { openInUdfEditor } from './udf-editor.js?v=2.768';
-import { HELP_HTML } from './help-content.js?v=2.768';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.768';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.768';
-import { createStorage } from './storage/index.js?v=2.768';
-import { createPlatform } from './platform/index.js?v=2.768';
-import { iconSvg } from './icons.js?v=2.768';
+} from './schema.js?v=2.769';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.769';
+import { openInUdfEditor } from './udf-editor.js?v=2.769';
+import { HELP_HTML } from './help-content.js?v=2.769';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.769';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.769';
+import { createStorage } from './storage/index.js?v=2.769';
+import { createPlatform } from './platform/index.js?v=2.769';
+import { iconSvg } from './icons.js?v=2.769';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.768';
+} from './local-assistant.js?v=2.769';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.768';
+} from './assistant-tasks.js?v=2.769';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.768';
+const APP_VERSION = '2.769';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -23731,7 +23731,8 @@ const READINESS_SEVERITY = {
   registryNo: 'blocking',
   expertField: 'expert',
   legalEval: 'expert',
-  unknownTags: 'blocking'
+  unknownTags: 'blocking',
+  levelsClipped: 'advisory'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -23961,6 +23962,23 @@ function reportReadiness(c) {
     '',
     'speakerCodes'
   );
+  // v2.769 — Ses seviyesi bölümü varsayılan kapalı. Kırpılma varsa uzman
+  // uyarılır; bölüm tek tıkla açılır. Raporun kendisinde ayrıca Sınırlılıklar
+  // paragrafı vardır; bu yalnız çalışma ekranı hatırlatmasıdır.
+  const clippedLevels = materials.filter(
+    (m) => m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
+  );
+  if (clippedLevels.length && !reportSectionOn(c, 'levels')) {
+    add(
+      'levelsClipped',
+      'Kırpılma var; ses seviyesi bölümü kapalı',
+      clippedLevels.length,
+      'report',
+      'Ses seviyesi ve kırpılma ölçümü bölümü kapalı. Kırpılma tespit edildi; bölümü açıp ayrıntıyı rapora ekleyin.',
+      '',
+      'openLevels'
+    );
+  }
   // v2.767 — metinde tanımsız `[etiket]` varsa rapor anahtarında karşılığı
   // yoktur; sessizce yazdırmak yerine çıktı kilitlenir.
   const unknownTags = caseUnknownBracketTags(c);
@@ -39461,6 +39479,11 @@ if (readyBox)
         showToast('Gömülü bilgiler rapora dahil edildi (dosya etiketi).');
       }
     }
+    if (action === 'openLevels') {
+      setReportSection('levels', true);
+      showToast('Ses seviyesi ve kırpılma ölçümü bölümü açıldı.');
+      return;
+    }
     const route = readinessRoute(target, action);
     // v2.685 — Zaman satırı doğrudan ilk gerçek çakışmanın kaydına/bölümüne
     // gider; yalnız ses görünümünü açıp kullanıcıyı aramaya bırakmaz.
@@ -42024,6 +42047,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.769': {
+    title: 'Ses seviyesi bölümü kapalı başlar',
+    body:
+      'Yeni dosyada “Ses seviyesi ve kırpılma ölçümü” bölümü kapalı gelir; rapor kısalır. Ölçüm yine yapılır ve saklanır. Kırpılma tespit edilirse Kontrol panelinde “Kırpılma var; ses seviyesi bölümü kapalı” uyarısı çıkar; tek tıkla bölüm açılır. Raporun Sınırlılıklar bölümünde kısa kırpılma uyarısı yine yazılır. Mevcut dosyalarda açık/kapalı ayarı korunur.'
+  },
   '2.768': {
     title: 'Hazır düzen tek listede',
     body:

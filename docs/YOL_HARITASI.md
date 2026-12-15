@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.768.**
+yazılır. **Güncel sürüm: v2.769.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.769 Ses seviyesi bölümü kapalı başlar** (2026-12-15):
+> Yeni dosyada “Ses seviyesi ve kırpılma ölçümü” bölümü kapalı; ölçüm yine yapılır ve saklanır. Kırpılma varsa Kontrol panelinde “Kırpılma var; ses seviyesi bölümü kapalı” uyarısı çıkar, tek tıkla açılır. Sınırlılıklarda kısa kırpılma uyarısı korunur. Mevcut dosyalarda ayar korunur. Birim 4823, şema 612, akış 399/399, UI 0, CSS 0.
 
 > **v2.768 Hazır düzen tek listede** (2026-12-15):
 > Rapor → Bölümler → Düzen ▾ → Hazır düzen artık tek liste: Dengeli, Sade, Tam. Seç + Uygula + Varsayılana dön. Üstte Geçerli: Dengeli/Sade/Tam/Varsayılan/Özel etiketi; bölümleri elle değiştirdiyseniz Özel. Veri silinmez; Ctrl+Z. Birim 4817, şema 612, akış 399/399, UI 0, CSS 0.

@@ -1,10 +1,19 @@
-# Özellikler (v2.768 — mevcut durum)
+# Özellikler (v2.769 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Ses seviyesi bölümü kapalı başlar (v2.769)
+
+- Yeni dosyada **“Ses seviyesi ve kırpılma ölçümü”** bölümü **kapalı** gelir.
+- Ölçüm yine yapılır ve saklanır; bölüm istenirse tek tıkla açılır.
+- **Kırpılma** varsa Kontrol panelinde **“Kırpılma var; ses seviyesi bölümü
+  kapalı”** uyarısı çıkar; **bölümü aç** eylemi bölümü açar.
+- Raporun **Sınırlılıklar** bölümünde kısa kırpılma uyarısı korunur.
+- Mevcut dosyalarda açık/kapalı ayarı korunur.
 
 ## Hazır düzen tek listede (v2.768)
 
