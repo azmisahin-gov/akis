@@ -315,6 +315,11 @@ async function run() {
     await ev("document.querySelector('#audioDetail .seg-item [data-spk-pick]')?.click()");
     await sleep(250);
     check('konuşmacı süzgeci açık', await ev("!!document.querySelector('#audioDetail .spk-filter-chip')"));
+    check('konuşmacı rengi satırda', await ev("!!document.querySelector('#audioDetail .seg-item.has-spk')"));
+    check(
+      'konuşmacı rozeti renkli',
+      await ev("(()=>{const b=document.querySelector('#audioDetail .seg-item .badge.spk.spk-pick');return !!b && getComputedStyle(b).borderLeftWidth==='3px'})()")
+    );
     await click('#audioDetail [data-inspector-toggle]');
     await waitFor("!!document.querySelector('#audioDetail .audio-inspector:not([hidden])')", 4000, 'Inspector açılsın');
     await click('#audioDetail .audio-inspector [data-card-tab$="|speakers"]');

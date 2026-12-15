@@ -2143,6 +2143,18 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
   cursor: pointer;
   font-family: inherit;
 }
+/* Konuşmacı rengi artık yalnız 8 px noktada değil: satırın sağ kenarı ve
+   rozetin kendisi de aynı renkten hafifçe boyanır. Renk tek başına anlam
+   taşımaz; kod (S1/S2) ve ad her zaman yazılıdır. */
+#view-audio .seg-item.has-spk { border-right: 3px solid var(--spk-color); }
+#view-audio .badge.spk.spk-pick {
+  background: color-mix(in srgb, var(--spk-color, var(--surface-3)) 16%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--spk-color, var(--line)) 45%, var(--line));
+  border-left: 3px solid var(--spk-color, transparent);
+  color: var(--ink);
+  font-weight: 600;
+}
+#view-audio .spk-card.has-spk-color { border-left: 4px solid var(--spk-color); }
 #view-audio .badge.spk.spk-pick:hover { border-color: var(--line-2); }
 #view-audio .badge.spk.spk-pick:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #view-audio .badge.spk.spk-pick.on {

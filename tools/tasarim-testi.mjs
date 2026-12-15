@@ -1514,6 +1514,8 @@ console.log('\n[2as6] Konuşmacı etiketi yeniden adlandırma (v2.778)');
   const css = read('assets/review-layer.css');
   check('bölüm listesi tam genişlik', /align-items:\s*stretch\s*!important/.test(css));
   check('konuşmacı süzgeci sessiz açılmaz', /Süzgeç: yalnız/.test(js));
+  check('konuşmacı rengi satırda', /\.seg-item\.has-spk/.test(css));
+  check('konuşmacı rozeti renkli', /\.badge\.spk\.spk-pick[\s\S]{0,500}color-mix/.test(css));
   check('yeniden adlandırma tek kaynak', /function renameSpeakerRecord\(/.test(js));
   check('bölüm referansı kimlik ve eski adla güncellenir', /renameSpeakerRecord[\s\S]{0,1200}sg\.speakerId === rec\.id/.test(js));
   check('konuşmacı süzgeci yeni ada taşınır', /uiSpkFilter === oldName/.test(js));

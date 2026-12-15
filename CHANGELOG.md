@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.778.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.779.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.779 — Konuşmacılar renkle ayırt edilir
+
+### KULLANICI NE GÖRECEK
+- Bölüm listesinde konuşmacı artık **satırın sağ kenarındaki renkli şerit** ve
+  **renkli konuşmacı rozeti** ile görünür.
+- Rozet metni koyulaştı; renk noktası **10 px** oldu.
+- Inspector’daki konuşmacı kartları kendi rengiyle işaretlenir.
+- Aynı konuşmacı listede, lejantta ve zaman şeridinde **aynı rengi** taşır.
+- Renk tek başına anlam taşımaz; **S1/S2 kodu ve ad** her zaman yazılıdır.
+
+### TEKNİK
+- `segItemHtml` satır köküne `has-spk` ve `--spk-color` ekler.
+- `speakersPanelHtml` konuşmacı kartına `has-spk-color` ve `--spk-color` ekler.
+- CSS: satır sağ kenarı, rozet arka planı/kenarı ve kart sol kenarı aynı
+  değişkenden türetilir (`color-mix`; desteklenmezse eski yüzey rengi kalır).
+- Akış testine renk kontrolleri eklendi (411/411).
 
 ## v2.778 — Konuşmacı etiketi değiştirince bölüm kaybolmuyor
 

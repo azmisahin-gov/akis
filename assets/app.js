@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.778';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.778';
-import { openInUdfEditor } from './udf-editor.js?v=2.778';
-import { HELP_HTML } from './help-content.js?v=2.778';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.778';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.778';
-import { createStorage } from './storage/index.js?v=2.778';
-import { createPlatform } from './platform/index.js?v=2.778';
-import { iconSvg } from './icons.js?v=2.778';
+} from './schema.js?v=2.779';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.779';
+import { openInUdfEditor } from './udf-editor.js?v=2.779';
+import { HELP_HTML } from './help-content.js?v=2.779';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.779';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.779';
+import { createStorage } from './storage/index.js?v=2.779';
+import { createPlatform } from './platform/index.js?v=2.779';
+import { iconSvg } from './icons.js?v=2.779';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.778';
+} from './local-assistant.js?v=2.779';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.778';
+} from './assistant-tasks.js?v=2.779';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.778';
+const APP_VERSION = '2.779';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12324,7 +12324,9 @@ function speakersPanelHtml(m) {
       const delTitle = ver
         ? 'Kilitli: silmek için önce doğrulama işaretini kaldırın.'
         : "Bu konuşmacıyı listeden ve rapor tablosundan kaldır. Ona atanmış bölümler 'Konuşmacı seçilmedi' olur; ses ve metin silinmez.";
-      return `<div class="spk-card${ver ? ' is-verified' : ''}" data-spk-card="${esc(s.id)}">
+      const spkIdx = sp.findIndex((x) => x.id === s.id);
+      const spkColor = SPEAKER_UI_COLORS[(spkIdx >= 0 ? spkIdx : 0) % SPEAKER_UI_COLORS.length];
+      return `<div class="spk-card${ver ? ' is-verified' : ''} has-spk-color" data-spk-card="${esc(s.id)}" style="--spk-color:${spkColor}">
       <div class="spk-card-head"><b>${esc(s.code || '')}${s.code ? ' · ' : ''}${esc(s.name)}</b><label class="spk-verify" title="Bu kişinin etiketi/rolü doğruysa işaretleyin: kart kilitlenir ve raporda 'doğrulandı' notu çıkar. Bu bir BÖLÜM ONAYI değildir. Kilidi açmak için işareti kaldırın."><input type="checkbox" data-spk-verify="${esc(s.id)}"${ver ? ' checked' : ''}> ${verifyLabel}</label><button class="mini-button danger" data-del-spk="${esc(m.id)}|${esc(s.id)}"${dis} title="${esc(delTitle)}">Sil</button></div>
       <div class="seg-row2">
         <div class="seg-field"><label>Kayıt içi kod (S)</label><span class="spk-code" title="Kod KİMLİKTİR: bölümler ve rapor bu kodla okunur; bu yüzden değiştirilemez. Görünen adı (etiket) aşağıdan değiştirebilirsiniz.">${esc(s.code || '—')}</span></div>
@@ -14098,7 +14100,7 @@ function segItemHtml(m, s, i, prev, issue) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
-  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}" data-seg-item="${i}" role="button" tabindex="0" title="${esc((s.text || '').trim().slice(0, 240))}">
+  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}" data-seg-item="${i}" role="button" tabindex="0"${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
     <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
@@ -42790,6 +42792,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.779': {
+    title: 'Konuşmacılar renkle ayırt edilir',
+    body:
+      'Bölüm listesinde konuşmacı artık yalnız küçük bir noktayla değil, satırın sağ kenarındaki renkli şeritle ve renkli konuşmacı rozetiyle görünür. Rozet metni koyulaştı, renk noktası büyütüldü. Inspector’daki konuşmacı kartları da kendi rengiyle işaretlenir. Renk tek başına anlam taşımaz; S1/S2 kodu ve ad her zaman yazılıdır. Aynı konuşmacı listede, lejantta ve zaman şeridinde aynı rengi taşır.'
+  },
   '2.778': {
     title: 'Konuşmacı etiketi değiştirince bölüm kaybolmuyor',
     body:

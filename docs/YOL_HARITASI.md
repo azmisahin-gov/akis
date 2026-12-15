@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.778.**
+yazılır. **Güncel sürüm: v2.779.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.779 Konuşmacılar renkle ayırt edilir** (2026-12-15):
+> Bölüm satırının sağ kenarı ve konuşmacı rozeti konuşmacı rengiyle boyanır; rozet metni koyulaştı, nokta 10 px oldu. Inspector konuşmacı kartları kendi rengiyle işaretlenir. Renk tek başına anlam taşımaz; S1/S2 ve ad yazılıdır. Birim 4850, şema 612, akış 411/411, UI 0, CSS 0.
 
 > **v2.778 Konuşmacı etiketi yeniden adlandırma düzeltmesi** (2026-12-15):
 > Inspector’da etiket değiştirilince bölüm kaybolması ve kendiliğinden konuşmacı eklenmesi düzeltildi. Bölüm referansları kimlik ve eski adla güncellenir; açık konuşmacı süzgeci yeni ada taşınır; boş etiket reddedilir; kimlikle bağlı bölüm çoğaltılmaz. Birim 4850, şema 612, akış 409/409, UI 0, CSS 0.
