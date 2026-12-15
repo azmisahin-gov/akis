@@ -117,6 +117,20 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **Ses gömme kararı:** UDF’ye ses gömülmez; PDF/A-3 yalnız özel talep ve
   mahkeme doğrulaması varsa. Varsayılan: ses ayrı delil + SHA-256 + zincir.
 
+## 1c. v2.767’den ertelenen gösterim/yardımcı işleri (kayıt altında)
+
+> Bu maddeler v2.767 kapsamına alınmadı; unutulmaması için burada tutulur.
+> Her biri ayrı sürüm/karar gerektirir; hiçbiri sessizce uygulanmaz.
+
+| # | İş | Neden ertelendi? | Karar / kabul |
+|---|---|---|---|
+| 1 | **Yalnız kullanılan işaretler** anahtarı | Tam sözlük kısa raporda uzun; v2.767’de tanımsız etiket kilidi geldi. | Varsayılan “yalnız kullanılan” mı, “tam sözlük” mü? |
+| 2 | **Metin etiketi ↔ gözlem işareti tekrarı** | Aynı olay iki katmanda görünebiliyor. | Hangi katman ne zaman; hangisi kaldırılacak? |
+| 3 | **Duraklama / tamamlanmamış ifade / teknik kesinti** ayrımı | `…` iki durumu kapsıyor; `[kesinti]` teknik kopma. | `…` yeterli mi; ayrı işaret gerekli mi? |
+| 4 | **Lehçe / yabancı dil / tercüme** kuralları | Duyulan biçim korunuyor; tercüme ayrı işlem. | Yazılı kural + sınırlılık metni. |
+| 5 | **ASR kör dinleme / ikinci uzman kontrolü** | Yalnız uygulama/UI iş akışı; **rapora ASR girmeyecek.** | İlk dinleme ASR’siz mi; ikinci kontrol zorunlu mu? |
+| 6 | **EK-N — Jeffersonian teknik ek** | Ana raporda Jeffersonian yok; isteğe bağlı ayrı EK-N. | Hangi işaretler (`↑`, `↓`, `::`, `(1.2)`…), hangi durumda? |
+
 ## 2. Doğrulama bekleyenler
 
 - **Yerel yardımcı gerçek sunucu — DOĞRULANDI (2026-12-14):** **Llama Windows** (Windows sistem tepsisi; `llama serve` sürecini yönetir; varsayılan port **9931**) · OpenAI uyumlu `http://localhost:9931` · 1 model · `ggml-org/gemma-4-E2B-it-GGUF:Q8_0`. Bağlantı testi gerçek sunucuda başarılı; metin gönderilmedi.

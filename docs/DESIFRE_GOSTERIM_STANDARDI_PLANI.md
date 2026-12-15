@@ -101,3 +101,15 @@ Kurallar:
 4. Konuşma dışı davranış `[gülüşme]` mi, `(gülerek)` mi? (öneri: mevcut `[ ]` sistemi)
 5. Rapor anahtarı tam sözlük mü, yalnız kullanılan işaretler mi?
 6. Bu standart tüm dosyalara mı, yalnız yeni dosyalara mı uygulanacak?
+
+## 8. v2.767 sonrası açık kalanlar
+
+Aşağıdaki maddeler v2.767 kapsamına alınmadı; karar ve uygulama için açıktır.
+Ayrıntı ve durum: [`KALAN_ISLER.md`](KALAN_ISLER.md) §1c.
+
+- Yalnız kullanılan işaretler anahtarı (tam sözlük yerine kısa anahtar).
+- Metin etiketi ile gözlem işareti tekrarının azaltılması.
+- Duraklama / tamamlanmamış ifade / teknik kesinti ayrımı.
+- Lehçe / yabancı dil / tercüme kuralları.
+- ASR kör dinleme / ikinci uzman kontrolü (yalnız uygulama/UI; rapora ASR girmez).
+- EK-N — Jeffersonian teknik ek (isteğe bağlı, ana rapordan ayrı).
