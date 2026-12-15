@@ -1500,6 +1500,8 @@ console.log('\n[2as4] Dinleme ve bölme yardımcıları (v2.774)');
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
 {
   const js = read('assets/app.js');
+  const css = read('assets/review-layer.css');
+  check('boş liste alanı doldurur', /\.seg-list\.is-empty/.test(css) && /syncSegListEmpty/.test(js));
   check('gözlem etiketi metne eklenir', /data-nw-apply=/.test(js) && /Metne ekle/.test(js));
   check('etiket uygulaması metni değiştirir', /Gözlem etiketleri metne eklendi/.test(js));
   check('etiket uygulaması onayı düşürür', /Gözlem etiketleri metne eklendi[\s\S]{0,500}Kontrol bekliyor/.test(js));

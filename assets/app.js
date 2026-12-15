@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.776';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.776';
-import { openInUdfEditor } from './udf-editor.js?v=2.776';
-import { HELP_HTML } from './help-content.js?v=2.776';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.776';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.776';
-import { createStorage } from './storage/index.js?v=2.776';
-import { createPlatform } from './platform/index.js?v=2.776';
-import { iconSvg } from './icons.js?v=2.776';
+} from './schema.js?v=2.777';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.777';
+import { openInUdfEditor } from './udf-editor.js?v=2.777';
+import { HELP_HTML } from './help-content.js?v=2.777';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.777';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.777';
+import { createStorage } from './storage/index.js?v=2.777';
+import { createPlatform } from './platform/index.js?v=2.777';
+import { iconSvg } from './icons.js?v=2.777';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.776';
+} from './local-assistant.js?v=2.777';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.776';
+} from './assistant-tasks.js?v=2.777';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.776';
+const APP_VERSION = '2.777';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14102,11 +14102,17 @@ function segListHtml(m) {
   if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
   return rows.map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i))).join('');
 }
+// Boş liste görünümü: not listeyi kaplasın, altında boş alan kalmasın.
+function syncSegListEmpty(list) {
+  if (!list) return;
+  list.classList.toggle('is-empty', !!list.querySelector(':scope > .seg-empty-note'));
+}
 function renderSegList(m) {
   const root = $(`#seg-list-${CSS.escape(m.id)}`);
   if (!root) return;
   const scroll = captureSegScroll(m);
   root.innerHTML = segListHtml(m);
+  syncSegListEmpty(root);
   restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
 }
 // Metin/durum değişince yalnızca tek liste öğesini günceller; tam çizim yok.
@@ -15571,7 +15577,10 @@ function renderSegments(m, card) {
   // v2.732 — Canlı satır takibi: kullanıcı elle kaydırmadıysa çalınan satır
   // görünür tutulur. Dinleyiciler bir kez bağlanır.
   const listEl = root.querySelector('.seg-list');
-  if (listEl) bindSegListFollow(listEl);
+  if (listEl) {
+    bindSegListFollow(listEl);
+    syncSegListEmpty(listEl);
+  }
   // İLK ÇİZİMDE de "ses yok" durumu yazılmalı (v2.175): burada yalnız HTML
   // kuruluyor; refreshAudioState çağrılmazsa uyarı ilk açılışta boş kalıyor
   // ve ancak bir sonraki çizimde (bölüm/Teknik) görünüyordu.
@@ -42727,6 +42736,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.777': {
+    title: 'Boş bölüm listesi alanı doldurur',
+    body:
+      'Henüz bölüm yokken deşifre listesi içeriği kadar kalıp altında boş alan bırakıyordu; “seg-list küçük geliyor” görüntüsü bundandı. Artık boş liste çalışma alanını doldurur ve “Henüz bölüm yok” notu ortada durur. Bu bir kasıtlı tasarım değildi; düzeltildi. Bölüm eklendiğinde görünüm değişmez.'
+  },
   '2.776': {
     title: 'Sıradaki iş: “Git” düğmesi düzeltildi',
     body:

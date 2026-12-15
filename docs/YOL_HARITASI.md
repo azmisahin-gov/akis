@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.776.**
+yazılır. **Güncel sürüm: v2.777.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.777 Boş bölüm listesi alanı doldurur** (2026-12-15):
+> Bölüm yokken seg-list içeriği kadar kalıyordu; boş liste artık çalışma alanını doldurur ve not ortada durur. Kasıtlı değildi. Birim 4838, şema 612, akış 404/404, UI 0, CSS 0.
 
 > **v2.776 “Git” düğmesi düzeltildi** (2026-12-15):
 > “Sıradaki iş” diyaloğu #view-audio dışında olduğu için Git/toplu işaretleme tıklamaları işlenmiyordu; diyalog kendi tıklama işleyicisini aldı. Git diyaloğu kapatır ve ilgili bölüme gider. Akış 404/404.

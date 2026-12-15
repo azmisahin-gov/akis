@@ -1,10 +1,14 @@
-# Özellikler (v2.776 — mevcut durum)
+# Özellikler (v2.777 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Boş liste alanı (v2.777)
+- Bölüm yokken deşifre listesi çalışma alanını doldurur; “Henüz bölüm yok”
+  notu ortada durur. Bölüm eklendiğinde görünüm değişmez.
 
 ## “Git” düğmesi düzeltmesi (v2.776)
 - “Sıradaki iş” diyaloğundaki **Git**, **Tümünü işaretle** ve **Metne ekle**
