@@ -268,13 +268,13 @@ export const PHYSICAL_INDEX_LABEL = PHYSICAL_INDEX_OPT.label;
  */
 export const OBS_DEFS = [
   { key: 'noise', label: 'arka plan gürültüsü', short: 'gürültü', hint: 'Arka plan gürültüsü' },
-  { key: 'overlap', label: 'üst üste konuşma', short: 'üst üste', hint: 'Üst üste konuşma' },
-  // v2.695 — zor vaka etiketleri: kesme ve fısıltı üst üste konuşmadan AYRIDIR.
+  { key: 'overlap', label: 'eşzamanlı konuşma', short: 'eşzamanlı', hint: 'İki veya daha fazla kişinin aynı anda konuşması' },
+  // v2.695 — zor vaka etiketleri: kesme ve fısıltı eşzamanlı konuşmadan AYRIDIR.
   {
     key: 'interruption',
     label: 'sözünü kesme',
     short: 'sözünü kesti',
-    hint: 'Konuşmacı konuşurken başka bir ses sözünü kesti. Üst üste konuşmadan farklıdır; kimin kestiği bu işaretten okunmaz.'
+    hint: 'Konuşmacı konuşurken başka bir ses sözünü kesti. Eşzamanlı konuşmadan farklıdır; kimin kestiği bu işaretten okunmaz.'
   },
   {
     key: 'whisper',
@@ -282,7 +282,7 @@ export const OBS_DEFS = [
     short: 'fısıltı',
     hint: 'Konuşma fısıltıyla; anlaşılırlık düşük olabilir. Ölçüm değil, uzman gözlemidir.'
   },
-  { key: 'inaudible', label: 'anlaşılmaz bölüm', short: 'anlaşılmaz', hint: 'Anlaşılmayan bölüm' },
+  { key: 'inaudible', label: 'anlaşılmıyor bölüm', short: 'anlaşılmıyor', hint: 'Anlaşılmayan bölüm' },
   {
     key: 'music',
     label: 'müzik/ses efekti',
@@ -515,9 +515,9 @@ export function emptySpeaker(over = {}) {
 export function emptyCaseSpeaker(over = {}) {
   return {
     id: newId('ps'),
-    // Dosya geneli kişi kodu: K1, K2… Kayıt içi S1/S2'den AYRIDIR.
+    // Eski iç kod (K1, K2…). Yeni dosyalarda kullanılmaz; rapor A/B/C gösterir.
     code: '',
-    // Mahkeme okumasındaki kısa kod (A, B, C…). Boşsa `code` kullanılır.
+    // Dosya geneli kişi kodu (A, B, C…). Raporun görünen kodu budur.
     courtCode: '',
     label: '', // "Kiracı", "Ev sahibi"…
     role: 'unspecified',

@@ -229,7 +229,7 @@ check(
 );
 check(
   'kişi alanları etiketli',
-  /aria-label="Kişi kodu"/.test(app) && /aria-label="Etiket"/.test(app) && /aria-label="Yaş aralığı"/.test(app)
+  /aria-label="Mahkeme kodu"/.test(app) && /aria-label="Etiket"/.test(app) && /aria-label="Yaş aralığı"/.test(app)
 );
 const layerCss = read('assets/reading-layer.css');
 check(

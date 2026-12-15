@@ -546,9 +546,9 @@ console.log('\n[2s2] Liste kelime vurgusu (v2.731)');
   check('dinleme modu paneli gizler', /body\.listen-mode #view-audio > \.panel\.segment-panel\s*\{[^}]*display:\s*none/.test(rl));
   check('dinleme modu iki sütun', /body\.listen-mode #view-audio\.active\[data-review-tab\]\s*\{[^}]*grid-template-columns/.test(rl));
   check('dinleme modu L kısayolu', /e\.key === 'l' \|\| e\.key === 'L'/.test(js));
-  check('alt kısayol listesi tam', /F<\/kbd> otomatik geçiş/.test(js) && /G<\/kbd> vurgu/.test(js) && /O<\/kbd> üst üste/.test(js) && /D<\/kbd> yoğunluk/.test(js) && /L<\/kbd> dinleme/.test(js) && /H<\/kbd> imleç/.test(js));
+  check('alt kısayol listesi tam', /F<\/kbd> otomatik geçiş/.test(js) && /G<\/kbd> vurgu/.test(js) && /O<\/kbd> eşzamanlı konuşma/.test(js) && /D<\/kbd> yoğunluk/.test(js) && /L<\/kbd> dinleme/.test(js) && /H<\/kbd> imleç/.test(js));
   const help = read('assets/help-content.js');
-  check('yardım kısayol listesi tam', /<b>F<\/b> otomatik bölüm geçişi/.test(help) && /<b>G<\/b> canlı kelime vurgusu/.test(help) && /<b>O<\/b> üst üste işaretle/.test(help) && /<b>D<\/b> liste yoğunluğu/.test(help) && /<b>L<\/b> dinleme modu/.test(help) && /<b>Alt\+←<\/b>/.test(help));
+  check('yardım kısayol listesi tam', /<b>F<\/b> otomatik bölüm geçişi/.test(help) && /<b>G<\/b> canlı kelime vurgusu/.test(help) && /<b>O<\/b> eşzamanlı konuşma işaretle/.test(help) && /<b>D<\/b> liste yoğunluğu/.test(help) && /<b>L<\/b> dinleme modu/.test(help) && /<b>Alt\+←<\/b>/.test(help));
   check('oynatma metin odağını bırakır', /function releaseEditorFocus/.test(js) && /function playWholeRecording\(m\) \{\s*releaseEditorFocus\(m\)/.test(js) && /function playSegmentRange\(card, m, s, index[^)]*\) \{\s*releaseEditorFocus\(m\)/.test(js));
   check('F8 her yerden oynatır', /e\.key === 'F8'/.test(js));
   check('metin alanı F8 ipucu', /F8 oynatır/.test(js));
@@ -2554,15 +2554,15 @@ console.log('\n[2cu] Hızlı etiket sözlüğü (v2.316)');
   const appJs = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
   const std = read('docs/STANDARTLAR.md');
-  // Sözlük: 18 metin etiketi; gözlem işaretleri AYRI menüde.
+  // Sözlük: 31 metin etiketi; gözlem işaretleri AYRI menüde.
   const tagCount = (appJs.match(/\{ text: '\[/g) || []).length;
   check('en az 30 hızlı etiket', tagCount >= 30, String(tagCount));
   check('label = text (tek biçim)', /label: t\.text/.test(appJs));
-  check('şüpheli/tahmin/kesik var', /\{ text: '\[şüpheli\]'/.test(appJs) && /\{ text: '\[tahmin\]'/.test(appJs) && /\{ text: '\[kesik\]'/.test(appJs));
-  check('fısıltı/bağırma var', /\{ text: '\[fısıltı\]'/.test(appJs) && /\{ text: '\[bağırma\]'/.test(appJs));
+  check('anlaşılmıyor/kısmen anlaşılmıyor/kesik var', /\{ text: '\[anlaşılmıyor\]'/.test(appJs) && /\{ text: '\[kısmen anlaşılmıyor\]'/.test(appJs) && /\{ text: '\[kesik\]'/.test(appJs));
+  check('fısıltı/yüksek sesle var', /\{ text: '\[fısıltı\]'/.test(appJs) && /\{ text: '\[yüksek sesle\]'/.test(appJs));
   check('[belirsiz] etiketi YOK (durumdur)', !/\{ text: '\[belirsiz\]'/.test(appJs));
   const qdefs = (appJs.match(/\{ text: '\[[^\]]+\]'/g) || []).join(' ');
-  const obsAlso = ['duyulmuyor', 'anlaşılmaz', 'gürültü', 'yankı', 'kesinti', 'telefon', 'müzik/ses'];
+  const obsAlso = ['duyulmuyor', 'anlaşılmıyor', 'gürültü', 'eşzamanlı konuşma', 'yankı', 'kesinti', 'telefon', 'müzik/ses'];
   check('gözlem etiketleri Etiket menüsünde de var', obsAlso.every((x) => qdefs.includes('[' + x + ']')));
   // Gruplu + aranabilir menü.
   check('menü gruplu üretilir (quickMenuHtml)', /function quickMenuHtml\(/.test(appJs) && /\$\{quickMenuHtml\(i(?:, [^)]*)?\)\}/.test(appJs));
@@ -2577,7 +2577,7 @@ console.log('\n[2cu] Hızlı etiket sözlüğü (v2.316)');
   check('hızlı etiket CSS ham hex taşımaz', !/\.qt-(search|group|recent|empty)[^{]*\{[^}]*#[0-9a-f]{3,8}/i.test(layer));
   check('hızlı etiket CSS ham font-size taşımaz', !/\.qt-(search|group|recent|empty)[^{]*\{[^}]*font-size:\s*[0-9.]+px/i.test(layer));
   // Standart + yardım.
-  check('standart duyulmuyor/anlaşılmaz ayrımını anar', /duyulmuyor/.test(std) && /anlaşılmaz/.test(std));
+  check('standart duyulmuyor/anlaşılmıyor ayrımını anar', /duyulmuyor/.test(std) && /anlaşılmıyor/.test(std));
   check('standart hukuki yorum etiketi yasağını anar', /Hukuki yorum etiketi yoktur/.test(std));
   check('EK-5 metin işaretleri QUICK_TAG_DEFS ten', /title: 'Metin işaretleri'[\s\S]{0,240}QUICK_TAG_DEFS\.map/.test(appJs));
   check('yardımda hızlı etiket bölümü var', /Hızlı etiketler \(metne ekleme\)/.test(html));

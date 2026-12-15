@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.766';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.766';
-import { openInUdfEditor } from './udf-editor.js?v=2.766';
-import { HELP_HTML } from './help-content.js?v=2.766';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.766';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.766';
-import { createStorage } from './storage/index.js?v=2.766';
-import { createPlatform } from './platform/index.js?v=2.766';
-import { iconSvg } from './icons.js?v=2.766';
+} from './schema.js?v=2.767';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.767';
+import { openInUdfEditor } from './udf-editor.js?v=2.767';
+import { HELP_HTML } from './help-content.js?v=2.767';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.767';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.767';
+import { createStorage } from './storage/index.js?v=2.767';
+import { createPlatform } from './platform/index.js?v=2.767';
+import { iconSvg } from './icons.js?v=2.767';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.766';
+} from './local-assistant.js?v=2.767';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.766';
+} from './assistant-tasks.js?v=2.767';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.766';
+const APP_VERSION = '2.767';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -446,7 +446,7 @@ const REPORT_TEXT = {
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
-    'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım işaretleri, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Metin işaretleri ve yazım işaretleri deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Yazım işaretleri yarım kalan kelimeyi ve duraksamayı gösterir; otomatik tamamlama yapılmaz. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım kuralları, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Bu deşifre, kayıtta işitilebilen konuşmanın ortografik (yazı diliyle) ayrıntılı verbatim aktarımıdır; Jeffersonian konuşma çözümlemesi transkripti değildir. Tekrarlar, yarım kalan sözler, durak ve kendini düzeltmeler duyulduğu gibi korunur; duyulmayan söz tahminle tamamlanmaz. Zaman kodları kayıt başlangıcına göre [SS:DD:SS.mmm] biçimindedir. Deşifre metni kaynak ses kaydının yerine geçmez; özellikle belirsiz bölümler, gösterilen zaman aralıkları esas alınarak kaynak kayıtla birlikte değerlendirilmelidir. Görevlendiren merciin özel gösterim talimatı varsa o talimat önceliklidir. Metin işaretleri ve yazım kuralları deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için deşifre metni oluşturulmamıştır.',
@@ -691,7 +691,7 @@ Object.assign(REPORT_TEXT, {
   // v2.267 — S/K AYRIMI (tek kaynak). Rapor okuyan kişi "iki dosyada da S1 var"
   // sorusunu bu paragrafla yanıtlar.
   speakerCodeNote:
-    'Bu raporda S kodları (S1, S2…) KAYIT İÇİ etiketlerdir: her kayıtta S1\'den başlar ve kayıtlar arasında aynı kişiyi göstermez. Aynı kişi birden çok kayıtta konuşuyorsa K koduyla (K1, K2…) tek satırda gösterilir (dosyalar arası eşleştirme); bu eşleştirme tarafımca yapılan değerlendirmedir; kimlik tespiti değildir.',
+    'Bu raporda S kodları (S1, S2…) kayıt içi etiketlerdir: her kayıtta S1\'den başlar ve kayıtlar arasında aynı kişiyi göstermez. A/B/C kodları, aynı kişinin birden çok kayıtta konuştuğu durumda kullanılan dosya geneli kişi kodudur; bu eşleştirme tarafımca yapılan değerlendirmedir ve kimlik tespiti değildir. Eşleşme belirsizse “?” yazılır.',
   recordSpeakersPrefix: 'Bu kaydın konuşmacıları: ',
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
@@ -771,19 +771,18 @@ const QUICK_TAG_GROUPS = [
   { key: 'clarity', label: 'Anlaşılırlık' },
   { key: 'environment', label: 'Ortam / teknik' },
   { key: 'speech', label: 'Konuşma biçimi' },
-  { key: 'content', label: 'İçerik notu' }
+  { key: 'content', label: 'Doğrulama notu' }
 ];
 const QUICK_TAG_DEFS = [
-  // --- Anlaşılırlık (6) ---
-  { text: '[duyulmuyor]', group: 'clarity', hint: 'Ses yok veya çok kısık; işitilmiyor. "Anlaşılmaz"dan farklıdır.' },
-  { text: '[anlaşılmaz]', group: 'clarity', hint: 'Ses duyuluyor ama kelimeler seçilemiyor.' },
-  { text: '[şüpheli]', group: 'clarity', hint: 'Okuma şüpheli; dinleyip doğrulayın. (Belirsiz okuma ayrı bir DURUMDUR.)', reportHint: 'Okuma şüpheli; kesin değildir. (Belirsiz okuma ayrı bir değerlendirmedir.)' },
-  { text: '[tahmin]', group: 'clarity', hint: 'En iyi tahmin; kesin değil.' },
-  { text: '[kesik]', group: 'clarity', hint: 'Kelime veya cümle yarım kaldı.' },
+  // --- Anlaşılırlık (5) ---
+  { text: '[duyulmuyor]', group: 'clarity', hint: 'Ses yok veya çok kısık; işitilmiyor. "Anlaşılmıyor"dan farklıdır.' },
+  { text: '[anlaşılmıyor]', group: 'clarity', hint: 'Ses duyuluyor ama güvenilir biçimde çözümlenemiyor.' },
+  { text: '[kısmen anlaşılmıyor]', group: 'clarity', hint: 'İfadenin bir bölümü duyuluyor; belirli bir bölümü çözümlenemiyor. Tahmin yok.', reportHint: 'İfadenin bir bölümü duyulmuş, belirli bir bölümü güvenilir biçimde çözümlenememiştir; tahminle tamamlanmaz.' },
+  { text: '[kesik]', group: 'clarity', hint: 'Cümle/ifade yarım kaldı; kelime düzeyinde duyulan ses + `-` kullanılır.', reportHint: 'Cümle veya ifade yarım kalmıştır; kelime düzeyinde yarım kalma duyulan ses + `-` ile gösterilir.' },
   { text: '[bozuk ses]', group: 'clarity', hint: 'Bozulma/artefakt; ses çözülemiyor.' },
   // --- Ortam / teknik (10) ---
   { text: '[gürültü]', group: 'environment', hint: 'Arka plan gürültüsü konuşmayı bastırıyor.' },
-  { text: '[üst üste]', group: 'environment', hint: 'İki veya daha fazla konuşma çakışıyor.' },
+  { text: '[eşzamanlı konuşma]', group: 'environment', hint: 'İki veya daha fazla kişi aynı anda konuşuyor; sözler ayrılabiliyorsa ayrı yazılır.', reportHint: 'İki veya daha fazla kişinin aynı anda konuşması. Sözler ayrılabiliyorsa her konuşmacının sözü ayrı yazılır; ayrılamayan bölüm ayrıca belirtilir.' },
   { text: '[yankı]', group: 'environment', hint: 'Belirgin yankı veya oda akustiği.' },
   { text: '[kesinti]', group: 'environment', hint: 'Kayıtta kopma/kesinti; içeriğin bir bölümü eksik olabilir.' },
   { text: '[sessizlik]', group: 'environment', hint: 'Bu aralıkta konuşma yok; sessizlik.' },
@@ -792,41 +791,37 @@ const QUICK_TAG_DEFS = [
   { text: '[mikrofon teması]', group: 'environment', hint: 'Mikrofon teması/hışırtı; konuşmayı bozabilir.' },
   { text: '[rüzgar]', group: 'environment', hint: 'Rüzgar sesi.' },
   { text: '[trafik/araç]', group: 'environment', hint: 'Trafik/araç sesi.' },
-  // --- Konuşma biçimi / konuşmacı (10) ---
+  // --- Konuşma biçimi / konuşmacı (12) ---
   { text: '[telefon]', group: 'speech', hint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse “Gözlem işaretle → telefon” daha doğrudur. Zil sesi için [telefon zili].', reportHint: 'Telefonla konuşulan yer. Bölümün tamamı telefon görüşmesiyse ayrıca “telefon görüşmesi” gözlemi yazılır. Zil sesi ayrı [telefon zili] işaretiyle gösterilir.' },
   { text: '[uzaktan konuşma]', group: 'speech', hint: 'Konuşma çok uzaktan veya zayıf; net değil.' },
   { text: '[fısıltı]', group: 'speech', hint: 'Fısıltıyla konuşma.' },
-  { text: '[bağırma]', group: 'speech', hint: 'Yüksek ses/bağırma.' },
-  { text: '[gülüşme]', group: 'speech', hint: 'Gülüşme.' },
-  { text: '[öksürük]', group: 'speech', hint: 'Öksürük.' },
-  { text: '[ağlama]', group: 'speech', hint: 'Ağlama.' },
+  { text: '[yüksek sesle]', group: 'speech', hint: 'Duyulabilir biçimde yüksek ses; öfke/niyet yorumu değildir.', reportHint: 'Konuşma duyulabilir biçimde yüksek sesle söylenmiştir; niyet veya duygu yorumu yapılmaz.' },
+  { text: '[gülme]', group: 'speech', hint: 'Konuşma dışı gülme sesi.', reportHint: 'Konuşma dışı gülme sesi; sözün kendisi gülerek söylenmişse [gülerek] kullanılır.' },
+  { text: '[gülerek]', group: 'speech', hint: 'Gülerek söylenen söz.', reportHint: 'Söz gülerek söylenmiştir; gülme sesi konuşma dışındaysa [gülme] kullanılır.' },
+  { text: '[öksürme]', group: 'speech', hint: 'Öksürme sesi.', reportHint: 'Öksürme sesi.' },
+  { text: '[ağlama]', group: 'speech', hint: 'Konuşma dışı ağlama sesi.', reportHint: 'Konuşma dışı ağlama sesi; söz ağlayarak söylenmişse [ağlayarak] kullanılır.' },
+  { text: '[ağlayarak]', group: 'speech', hint: 'Ağlayarak söylenen söz.', reportHint: 'Söz ağlayarak söylenmiştir; ağlama sesi konuşma dışındaysa [ağlama] kullanılır.' },
   { text: '[alkış]', group: 'speech', hint: 'Alkış.' },
   { text: '[karşı taraf]', group: 'speech', hint: 'Telefonun karşı ucundaki ses. Kim olduğu bilinmiyorsa kimlik yazılmaz; yalnız duyulan ses işaretlenir.' },
   { text: '[dil değişimi]', group: 'speech', hint: 'Farklı dil/lehçe; çözümleme güvenilir olmayabilir.' },
-  // --- İçerik notu (5) ---
-  { text: '[isim belirsiz]', group: 'content', hint: 'Özel isim belirsiz; doğrulanmalı.' },
-  { text: '[yer belirsiz]', group: 'content', hint: 'Yer adı belirsiz; doğrulanmalı.' },
-  { text: '[rakam belirsiz]', group: 'content', hint: 'Rakam/sayı belirsiz; doğrulanmalı.' },
-  { text: '[tarih belirsiz]', group: 'content', hint: 'Tarih belirsiz; doğrulanmalı.' },
-  { text: '[küfür]', group: 'content', hint: 'Küfür/argo geçti (birebir yazılır; yorum eklenmez).' }
+  // --- Doğrulama notu (4) ---
+  { text: '[isim belirsiz]', group: 'content', hint: 'Özel isim doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Özel isim doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' },
+  { text: '[yer belirsiz]', group: 'content', hint: 'Yer adı doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Yer adı doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' },
+  { text: '[rakam belirsiz]', group: 'content', hint: 'Rakam/sayı doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Rakam/sayı doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' },
+  { text: '[tarih belirsiz]', group: 'content', hint: 'Tarih doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Tarih doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' }
 ];
 // `label` = `text` (tek biçim).
 const QUICK_TAGS = QUICK_TAG_DEFS.map((t) => ({ ...t, label: t.text, hint: t.hint || '' }));
-// DEŞİFRE YAZIM İŞARETLERİ (v2.740). Bunlar `[etiket]` DEĞİLDİR; metnin
+// DEŞİFRE YAZIM KURALLARI (v2.767). Bunlar `[etiket]` DEĞİLDİR; metnin
 // içinde görünen yazım kurallarıdır. `QUICK_TAG_DEFS`'ten ayrı tutulur;
 // otomatik tamamlama/tahmin yoktur. Rapor anahtarı bu tek kaynaktan üretilir.
+// `-` bir SEMBOLDÜR; `çıka-`, `çuuğ-` yalnız örnektir.
 const NOTATION_DEFS = [
   {
-    code: 'çu-',
+    code: '-',
     label: 'Yarım kalan kelime',
-    hint: 'Duyulan ses dizisi yazılır; kelime tamamlanmaz. Tahmin yok.',
-    reportHint: 'Duyulan ses dizisi yazılır; kelime tamamlanmaz. Örnek: “çu-”. Tahmin yapılmaz.'
-  },
-  {
-    code: 'çuuğ-',
-    label: 'Hece/ek yarıda kesilme',
-    hint: 'Gerçekten duyulan sesler korunur; uydurma tamamlama yok.',
-    reportHint: 'Gerçekten duyulan sesler korunur; uydurma tamamlama yapılmaz. Örnek: “çuuğ-”.'
+    hint: 'Duyulan ses dizisi yazılır, sonuna tire (-) konur; kelime tamamlanmaz. Tahmin yok.',
+    reportHint: 'Duyulan ses dizisi yazılır, sonuna `-` konur; kelime tamamlanmaz. Örnek: `çıka-`, `çuuğ-`. Tahmin yapılmaz.'
   },
   {
     code: '…',
@@ -835,16 +830,16 @@ const NOTATION_DEFS = [
     reportHint: 'Duraksama veya tamamlanmamış düşünce. İçerik atlaması değildir; atlama ayrıca belirtilir.'
   },
   {
-    code: 'ben, ben',
+    code: 'Tekrar',
     label: 'Tekrar',
     hint: 'Duyulduğu gibi yazılır; silinmez, düzeltilmez.',
-    reportHint: 'Konuşmacının yinelediği sözler duyulduğu gibi yazılır; silinmez veya “düzeltilmez”.'
+    reportHint: 'Konuşmacının yinelediği sözler duyulduğu gibi yazılır; silinmez veya “düzeltilmez”. Örnek: `ben, ben`.'
   },
   {
-    code: 'şey, kıyafeti',
+    code: 'Kendini düzeltme',
     label: 'Kendini düzeltme',
     hint: 'İlk ifade de kalır; ikinci ifade de yazılır.',
-    reportHint: 'Kendini düzeltmede ilk ifade de ikinci ifade de korunur; aradaki ses/durak olduğu gibi yazılır.'
+    reportHint: 'Kendini düzeltmede ilk ifade de ikinci ifade de korunur; aradaki ses/durak olduğu gibi yazılır. Örnek: `şey, kıyafeti`.'
   }
 ];
 // Hızlı ekleme düğmeleri: metne `[etiket]` değil, yazım işareti ekler.
@@ -854,7 +849,7 @@ const NOTATION_INSERTS = [
     id: 'wordBreak',
     label: 'Yarım kelime (-)',
     token: '-',
-    hint: 'İmlece tire ekler; kelime tamamlanmaz. Örnek: çu-'
+    hint: 'İmlece tire ekler; kelime tamamlanmaz. Örnek: çıka-'
   },
   {
     id: 'pause',
@@ -864,7 +859,7 @@ const NOTATION_INSERTS = [
   }
 ];
 // Yazım işaretini İMLECİN olduğu yere ekler (seçim varsa yerine). Boşluk
-// eklemez: `çu-` ve `geldi…` yazımı korunur. SAF fonksiyon.
+// eklemez: `çıka-` ve `geldi…` yazımı korunur. SAF fonksiyon.
 function insertNotationAt(full, token, start, end) {
   const src = String(full == null ? '' : full);
   const tok = String(token == null ? '' : token);
@@ -10750,7 +10745,7 @@ function materialSpeakerRows(c, m) {
       count: `${it.count} bölüm`,
       total: st.totalSec ? fmtShort(st.totalSec) : '—',
       span: st.first && st.last ? tcRange(st.first, st.last) : '—',
-      person: person ? `${person.code ? person.code + ' · ' : ''}${person.label || person.name || '—'}` : '—'
+      person: person ? `${casePersonCourtCode(person) ? casePersonCourtCode(person) + ' · ' : ''}${person.label || person.name || '—'}` : '—'
     };
   });
   const headers = ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'];
@@ -11947,8 +11942,8 @@ function casePersonsPanelHtml(c) {
     .map((p) => {
       const links = linksOf(p.id);
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
-      <div class="spk-card-head"><b>${esc(p.code || '')}${p.code ? ' · ' : ''}${esc(p.label || 'Etiketsiz')}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Kişi kaydını siler; bağlı konuşmacı etiketleri ve bölümler KORUNUR.">Sil</button></div>
-      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1" aria-label="Kişi kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
+      <div class="spk-card-head"><b>${esc(p.courtCode || '')}${p.courtCode ? ' · ' : ''}${esc(p.label || 'Etiketsiz')}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Kişi kaydını siler; bağlı konuşmacı etiketleri ve bölümler KORUNUR.">Sil</button></div>
+      <div class="seg-row2"><div class="seg-field"><label>Mahkeme kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" aria-label="Mahkeme kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender" aria-label="Cinsiyet">${genderOpts(p.gender)}</select></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40" aria-label="Yaş aralığı"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi" aria-label="Not"></div></div>
       <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>elle eşleştirme</b></small></div>`;
@@ -11973,12 +11968,12 @@ function addCasePerson() {
   const c = currentCase();
   if (!c) return;
   c.speakers = c.speakers || [];
-  const p = emptyCaseSpeaker({ label: 'Yeni kişi' });
+  const p = emptyCaseSpeaker({ courtCode: nextCourtCode(c), label: 'Yeni kişi' });
   c.speakers.push(p);
   assignCaseSpeakerCodes(c.speakers);
   persist();
   renderCasePersons();
-  showToast(`${p.code} · ${p.label} oluşturuldu. Konuşmacıları kayıt kartındaki “Aynı kişi” alanından bağlayın.`);
+  showToast(`${p.courtCode} · ${p.label} oluşturuldu. Konuşmacıları kayıt kartındaki “Aynı kişi” alanından bağlayın.`);
 }
 async function deleteCasePerson(pid) {
   const c = currentCase();
@@ -11989,7 +11984,7 @@ async function deleteCasePerson(pid) {
     for (const s of m.speakers || []) if (String(s.personId || '') === pid) links.push(s);
   const ok = await askConfirm(
     'Dosya geneli kişiyi sil',
-    `${p.code ? p.code + ' · ' : ''}${p.label || 'Etiketsiz'} kişi kaydı silinecek. ` +
+    `${p.courtCode ? p.courtCode + ' · ' : ''}${p.label || 'Etiketsiz'} kişi kaydı silinecek. ` +
       (links.length ? `Bağlı ${links.length} konuşmacı ve bölümler KORUNUR; yalnız eşleştirme kaldırılır.` : 'Bağlı konuşmacı yok.') +
       ' Ses ve metin SİLİNMEZ.'
   );
@@ -12088,7 +12083,7 @@ function speakersPanelHtml(m) {
     }
     return out;
   };
-  const personName = (p) => `${p.code || ''}${p.code ? ' · ' : ''}${p.label || 'Etiketsiz'}`;
+  const personName = (p) => `${p.courtCode || ''}${p.courtCode ? ' · ' : ''}${p.label || 'Etiketsiz'}`;
   const personOptions = (s) => {
     const cur = String(s.personId || '');
     const opts = ['<option value="">— Bağlı değil (yalnız bu kayıt) —</option>'];
@@ -12114,7 +12109,7 @@ function speakersPanelHtml(m) {
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(personName(p))}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Bu dosya geneli kişiyi siler; ona bağlı konuşmacı etiketleri ve bölümler KORUNUR, yalnız eşleştirme kaldırılır.">Sil</button></div>
       <div class="seg-row2">
-        <div class="seg-field"><label>Kişi kodu</label><input data-person="${esc(p.id)}" data-person-key="code" value="${esc(p.code || '')}" placeholder="K1" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır." aria-label="Kişi kodu"></div>
+        <div class="seg-field"><label>Mahkeme kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır. Kimlik tespiti değildir." aria-label="Mahkeme kodu"></div>
         <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div>
       </div>
       <div class="seg-row2">
@@ -15062,7 +15057,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> üst üste · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> eşzamanlı konuşma · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>S</kbd> böl · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -19250,7 +19245,7 @@ function reportReadingKeyRows(c, scheme = 'court') {
     }
     if (links.length)
       rows.push({
-        code: scheme === 'numbered' ? `Konuşmacı ${idx + 1}` : scheme === 'record' ? p.code || casePersonCourtCode(p) : casePersonCourtCode(p),
+        code: scheme === 'numbered' ? `Konuşmacı ${idx + 1}` : scheme === 'record' ? p.courtCode || casePersonCourtCode(p) : casePersonCourtCode(p),
         label: p.label || '',
         links,
         uncertain
@@ -23511,7 +23506,7 @@ function speakerGroups(c) {
         if (verified) noteParts.push(verified);
         const note = noteParts.filter(Boolean).join(' · ');
         out.push({
-          code: p.code || '',
+          code: casePersonCourtCode(p),
           name: label,
           material: [...new Set(links.map((l) => l.m.name))].join(', '),
           role: speakerRoleText(c, role),
@@ -23735,7 +23730,8 @@ const READINESS_SEVERITY = {
   reportDate: 'advisory',
   registryNo: 'blocking',
   expertField: 'expert',
-  legalEval: 'expert'
+  legalEval: 'expert',
+  unknownTags: 'blocking'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -23787,6 +23783,19 @@ function reportRecordStatus(c) {
     };
   }
   return { code: 'ready', tone: 'ready', label: 'Hazır — eksik görünmüyor', detail: 'Bu bir denetim listesidir, onay değildir.' };
+}
+// Tanımsız `[etiket]` denetimi: metin etiketleri sözlükte yoksa rapor çıktısı
+// kilitlenir. `[bkz. 3]`, `[...]` gibi alıntılar `unknownBracketTags` içinde
+// zaten dışarıda bırakılır. Mükerrer kayıtlar inceleme dışıdır.
+function caseUnknownBracketTags(c) {
+  const out = [];
+  const materials = (c && Array.isArray(c.materials) ? c.materials : []).filter((m) => !(m && m.duplicateOf));
+  for (const m of materials) {
+    for (const s of (m && Array.isArray(m.segments) ? m.segments : [])) {
+      for (const tag of unknownBracketTags(s && s.text)) out.push({ material: m, segment: s, tag });
+    }
+  }
+  return out;
 }
 function reportReadiness(c) {
   const items = [];
@@ -23952,6 +23961,22 @@ function reportReadiness(c) {
     '',
     'speakerCodes'
   );
+  // v2.767 — metinde tanımsız `[etiket]` varsa rapor anahtarında karşılığı
+  // yoktur; sessizce yazdırmak yerine çıktı kilitlenir.
+  const unknownTags = caseUnknownBracketTags(c);
+  if (unknownTags.length) {
+    const first = unknownTags[0];
+    const where = `${(first.material && (first.material.name || first.material.id)) || 'kayıt'} ${shortClock(first.segment && first.segment.start)}`;
+    add(
+      'unknownTags',
+      'Tanımsız gösterim işareti',
+      unknownTags.length,
+      'audio',
+      `Örnek: ${first.tag} · ${where}. Metni düzeltin veya bilinen etiketlerden seçin.`,
+      first.tag,
+      'unknownTags'
+    );
+  }
   // v2.473 — dil ve çözümleme uyarıları yalnız rapor öncesi bantta kalıyordu;
   // hazırlık özeti bunları saymadığı için "Hazır" çipi yanıltıcıydı.
   const langWarn = materials.filter((m) => m && m.languageWarning).length;
@@ -28126,7 +28151,8 @@ function recordSectionDefs(c) {
           headers: ['KOD', 'ANLAMI'],
           rows: [
             ['S1, S2…', 'Kayıt içi konuşmacı kodu: yalnız o kayıtta geçerlidir, her kayıtta S1\'den başlar; kişi kimliği değildir.'],
-            ['K1, K2…', 'Dosyalar arası kişi kodu: aynı kişinin birden çok kayıttaki konuşmacıları; tarafımca yapılan eşleştirmedir.']
+            ['A, B, C…', 'Dosya geneli kişi kodu: aynı kişinin birden çok kayıttaki konuşmacıları uzman tarafından eşleştirildiğinde kullanılır; kimlik tespiti değildir.'],
+            ['?', 'Konuşmacı eşleşmesi belirsiz; kimlik tespiti değildir.']
           ]
         },
         {
@@ -28139,11 +28165,11 @@ function recordSectionDefs(c) {
           rows: QUICK_TAG_DEFS.map((d) => [d.text, d.reportHint || d.hint])
         },
         {
-          // v2.740 — Deşifre yazım işaretleri: `çu-`, `…`, tekrar, kendini
+          // v2.767 — Deşifre yazım kuralları: `-`, `…`, tekrar, kendini
           // düzeltme. `[etiket]` değildir; NOTATION_DEFS tek kaynaktır.
-          title: 'Yazım işaretleri',
+          title: 'Yazım kuralları',
           columns: 'notationKey',
-          headers: ['İŞARET', 'ANLAMI'],
+          headers: ['İŞARET / KURAL', 'ANLAMI'],
           rows: NOTATION_DEFS.map((d) => [d.code, d.reportHint || d.hint])
         },
         {
@@ -28160,9 +28186,9 @@ function recordSectionDefs(c) {
           headers: ['TERİM', 'SADE AÇIKLAMA'],
           rows: [
             ['Deşifre', 'Ses kaydında duyulan konuşmanın yazıya dökülmesi.'],
-            ['Zaman kodu', 'Kaydın başından itibaren geçen süre. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
+            ['Zaman kodu [SS:DD:SS.mmm]', 'Kaydın başından itibaren saat:dakika:saniye.milisaniye. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
             ['Konuşmacı etiketi (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
-            ['Üst üste konuşma', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
+            ['Eşzamanlı konuşma (üst üste konuşma)', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
             ['Mükerrer kayıt', 'Aynı içeriği taşıyan ikinci kayıt. Bir kez incelenir; hangi kaydın esas alındığı envanterde gösterilir.'],
             ['SHA-256', 'Dosyanın dijital parmak izi. Dosya değişirse bu değer de değişir; tek başına dosyanın özgünlüğünü kanıtlamaz.'],
             ['Gömülü metadata', 'Dosyanın içine kaydedilmiş cihaz, tarih gibi bilgiler. Beyan değildir; dosya etiketidir.'],
@@ -38153,7 +38179,7 @@ document.addEventListener('click', (e) => {
       persist();
       renderSpeakersPanel(m);
       renderOverview();
-      showToast(`${p.code} · ${p.label} oluşturuldu. Bir konuşmacıyı "Aynı kişi" alanından bağlayın.`);
+      showToast(`${p.courtCode} · ${p.label} oluşturuldu. Bir konuşmacıyı "Aynı kişi" alanından bağlayın.`);
     } else if (b.dataset.delPerson !== undefined) {
       // Dosya geneli kişiyi sil: bağlı konuşmacılar ve bölümler KORUNUR;
       // yalnız eşleştirme kaldırılır (v2.205).
@@ -38166,7 +38192,7 @@ document.addEventListener('click', (e) => {
       }
       const ok = await askConfirm(
         'Dosya geneli kişiyi sil',
-        `${p.code ? p.code + ' · ' : ''}${p.label || 'Etiketsiz'} dosya geneli kişi kaydı silinecek. ` +
+        `${p.courtCode ? p.courtCode + ' · ' : ''}${p.label || 'Etiketsiz'} dosya geneli kişi kaydı silinecek. ` +
           (links.length
             ? `Ona bağlı ${links.length} konuşmacı etiketi ve bölümler KORUNUR; yalnız eşleştirme kaldırılır.`
             : 'Bağlı konuşmacı yok.') +
@@ -38182,7 +38208,7 @@ document.addEventListener('click', (e) => {
       if (m) renderSpeakersPanel(m);
       renderOverview();
       if ($('#view-report').classList.contains('active')) renderReport();
-      showToast(`${p.code || p.label || 'Kişi'} silindi; eşleştirme kaldırıldı. Ses ve metin korundu.`);
+      showToast(`${p.courtCode || p.label || 'Kişi'} silindi; eşleştirme kaldırıldı. Ses ve metin korundu.`);
     } else if (b.dataset.timeLayer !== undefined) {
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -39015,7 +39041,7 @@ document.addEventListener('click', (e) => {
               assignCaseSpeakerCodes(c.speakers);
               rec.personId = p.id;
               rec.match = 'confirmed';
-              showToast(`${p.code} · ${p.label} oluşturuldu ve bu konuşmacı bağlandı.`);
+              showToast(`${p.courtCode} · ${p.label} oluşturuldu ve bu konuşmacı bağlandı.`);
             } else {
               rec.personId = pid || '';
               rec.match = pid ? 'confirmed' : 'none';
@@ -41949,6 +41975,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.767': {
+    title: 'Deşifre gösterim dili sadeleşti',
+    body:
+      'Deşifre etiketleri resmî örnek şablonla uyumlu hâle geldi: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]. [şüpheli], [tahmin], [küfür], [bağırma], [gülüşme], [öksürük] kaldırıldı; yerine [gülme], [gülerek], [öksürme], [ağlayarak] geldi. Yarım kelime artık tire (-) ile gösterilir; çu-/çuuğ- yalnız örnektir. Rapor anahtarına A/B/C ve ? kodları ile zaman kodu biçimi eklendi; K1/K2 kaldırıldı. Metinde tanımsız [etiket] varsa rapor çıktısı kilitlenir. Jeffersonian işaretleri ana raporda kullanılmaz.'
+  },
   '2.766': {
     title: 'Belirsiz okuma notuna bölüm numarası',
     body:

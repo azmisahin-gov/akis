@@ -1,10 +1,11 @@
-# Kalan İşler — v2.766 sonrası
+# Kalan İşler — v2.767 sonrası
 
-> **Durum:** Sürüm **v2.766** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.767** (yerel aday; canlı 2.766). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.767:** Deşifre gösterim dili sadeleşti: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]; [şüpheli]/[tahmin]/[küfür]/[bağırma]/[gülüşme]/[öksürük] kaldırıldı. Yarım kelime tire (-) ile; A/B/C ve ? anahtara eklendi, K1/K2 kaldırıldı; zaman kodu [SS:DD:SS.mmm] tanımlandı. Tanımsız [etiket] rapor çıktısını kilitler.
 - **v2.766:** Belirsiz okuma notuna bölüm numarası eklendi: “B003 · zaman — iki okuma (seçilen)”; deşifre tablosundaki NO/BÖLÜM NO ile eşleşir.
 - **v2.765:** “Ses kayıtlarının çözümlenmesi” başlığı düzenlenir; kişi anahtarı bağımsız ana parça (giriş kapalıyken de çıkar, ↑/↓ ile sıralanır); yeni dosyalarda Bulgular “Alt başlıklı”; varsayılan kayıt alt parça sırası: özet → bilgi → teknik uyarılar → konuşmacı → zaman grafiği → deşifre → belirsiz okuma notları.
 - **v2.764:** Bulgular ayarları ağaç düzeni: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası/başlığı. “Kayıt blokları” → “Kayıtlar”; “İncelenemeyen kayıtlar” → “Çözümlenemeyen kayıtlar”. Bulgular giriş metni düzenlenebilir; varsayılan metin + kayıtlı metin + yerel yardımcı (yalnız yazım/resmî dil).

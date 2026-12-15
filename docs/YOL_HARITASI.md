@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.766.**
+yazılır. **Güncel sürüm: v2.767.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.767 Deşifre gösterim dili sadeleşti** (2026-12-15):
+> Etiketler resmî örnek şablonla uyumlu: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]. [şüpheli], [tahmin], [küfür], [bağırma], [gülüşme], [öksürük] kaldırıldı; [gülme], [gülerek], [öksürme], [ağlayarak] eklendi. Yarım kelime tire (-) ile gösterilir; çu-/çuuğ- yalnız örnektir. Anahtara A/B/C ve ? eklendi, K1/K2 kaldırıldı; zaman kodu [SS:DD:SS.mmm] tanımlandı. Jeffersonian ana raporda yok. Tanımsız [etiket] rapor çıktısını kilitler. Gözlem sayısı 15. Birim 4808, şema 612, akış 395/395, UI 0, CSS 0.
 
 > **v2.766 Belirsiz okuma notuna bölüm numarası** (2026-12-15):
 > Belirsiz okuma notu artık “B003 · zaman — iki okuma (seçilen)” biçiminde; deşifre tablosundaki NO/BÖLÜM NO ile eşleşir. Yalnız seçilmiş belirsiz okuma nota girer; seçimsiz raporu kilitler. Üç çıktı aynı. Birim 4805, şema 612, akış 395/395, UI 0, CSS 0.

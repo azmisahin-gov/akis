@@ -62,58 +62,62 @@ satır satır"** denir.
 
 ## 6. Gözlemler ve hızlı etiketler
 
-Gözlem düğmeleri (12, v2.314): **gürültü · üst üste · anlaşılmayan ·
-duyulmuyor · müzik · telefon · sessizlik · kesinti · yankı · uzaktan/zayıf ·
-bozuk ses · dil değişimi**. Tümü **“Gözlem işaretle” panelindedir** (v2.317);
-etkin işaretler alt şeritte **çip** olarak görünür ve çipe tıklayınca kaldırılır.
-Gözlem işaretleri raporun **GÖZLEM** sütununa ve EK-5’e yazılır.
+Gözlem düğmeleri (15, v2.767): **gürültü · eşzamanlı konuşma · sözünü kesme ·
+fısıltı · anlaşılmıyor · duyulmuyor · müzik · telefon · telefon zili · sessizlik ·
+kesinti · yankı · uzaktan/zayıf · bozuk ses · dil değişimi**. Tümü **“Gözlem
+işaretle” panelindedir**; etkin işaretler alt şeritte **çip** olarak görünür ve
+çipe tıklayınca kaldırılır. Gözlem işaretleri raporun **GÖZLEM** sütununa ve
+EK-5’e yazılır.
 
 Hızlı etiketler **metne** girer; gözlem işaretleri **raporun GÖZLEM sütununa**.
 İkisi farklı işe yarar, biri diğerinin yerine geçmez.
 
-### 6.1 Üç ayrı şey: duyulmuyor · anlaşılmaz · Anlaşılmadı
+### 6.1 Üç ayrı şey: duyulmuyor · anlaşılmıyor · Anlaşılmadı
 
 | Durum | Anlamı | Doğru yer |
 |---|---|---|
 | **Duyulmuyor** | Ses yok/çok kısık; kayıtta **işitilmiyor** | **Gözlem işareti** (teknik) |
-| **Anlaşılmaz** | Ses **duyuluyor** ama kelimeler seçilemiyor | **Gözlem işareti** “anlaşılmayan” |
+| **Anlaşılmıyor** | Ses **duyuluyor** ama güvenilir biçimde çözümlenemiyor | **Gözlem işareti** “anlaşılmıyor” |
+| **Kısmen anlaşılmıyor** | İfadenin bir bölümü duyuluyor, belirli bir bölümü çözümlenemiyor | Metin içi etiket + gerekirse gözlem |
 | **Anlaşılmadı** | Bölümün **kontrol durumu**: dinlendi, metin doğrulanamadı | Kontrol durumu (klavye `2`) |
 | **`[sessizlik]`** | Gerçekten konuşma yok (ortam sessiz) | Metin içi etiket + gözlem “sessizlik” |
 
 **`[belirsiz]` diye hızlı etiket YOKTUR.** “Belirsiz” bir **kontrol durumudur**
-(Belirsiz okuma, klavye `4`); tek kelime şüphesinde `[şüpheli]` / `[tahmin]`
-kullanılır.
+(Belirsiz okuma, klavye `4`). Tek kelime belirsizliğinde **Belirsiz okuma**
+(iki okuma + seçilen) kullanılır; hiç çözümlenemiyorsa `[anlaşılmıyor]`, bir
+bölümü çözümlenemiyorsa `[kısmen anlaşılmıyor]`.
 
-### 6.2 Hızlı etiket sözlüğü (v2.320)
+### 6.2 Hızlı etiket sözlüğü (v2.767)
 
-**Anlaşılırlık (6):** `[duyulmuyor]`, `[anlaşılmaz]`, `[şüpheli]`, `[tahmin]`,
+**Anlaşılırlık (5):** `[duyulmuyor]`, `[anlaşılmıyor]`, `[kısmen anlaşılmıyor]`,
 `[kesik]`, `[bozuk ses]`
 
-**Ortam / teknik (10):** `[gürültü]`, `[üst üste]`, `[yankı]`, `[kesinti]`,
-`[sessizlik]`, `[müzik/ses]`, `[telefon zili]`, `[mikrofon teması]`, `[rüzgar]`, `[trafik/araç]`
+**Ortam / teknik (10):** `[gürültü]`, `[eşzamanlı konuşma]`, `[yankı]`,
+`[kesinti]`, `[sessizlik]`, `[müzik/ses]`, `[telefon zili]`, `[mikrofon teması]`,
+`[rüzgar]`, `[trafik/araç]`
 
-**Konuşma biçimi (10):** `[telefon]`, `[uzaktan konuşma]`, `[fısıltı]`,
-`[bağırma]`, `[gülüşme]`, `[öksürük]`, `[ağlama]`, `[alkış]`, `[karşı taraf]`,
-`[dil değişimi]`
+**Konuşma biçimi (12):** `[telefon]`, `[uzaktan konuşma]`, `[fısıltı]`,
+`[yüksek sesle]`, `[gülme]`, `[gülerek]`, `[öksürme]`, `[ağlama]`,
+`[ağlayarak]`, `[alkış]`, `[karşı taraf]`, `[dil değişimi]`
 
-**İçerik notu (5):** `[isim belirsiz]`, `[yer belirsiz]`, `[rakam belirsiz]`,
-`[tarih belirsiz]`, `[küfür]`
+**Doğrulama notu (4):** `[isim belirsiz]`, `[yer belirsiz]`,
+`[rakam belirsiz]`, `[tarih belirsiz]`
 
 **Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **31 etiketten**
-(`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **13 bayraktan** (`OBS_DEFS`)
-üretilir; anahtar ile menü ayrışmaz (v2.320).
+(`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **15 bayraktan** (`OBS_DEFS`)
+üretilir; anahtar ile menü ayrışmaz.
 
-**Gözlem işaretleri (v2.320):** 13 gözlem kavramı **hem Etiket menüsünde**
-(metne eklenir) **hem “Gözlem işaretle” panelinde** (rapora işaret olur) bulunur.
+**Gözlem işaretleri:** 15 gözlem kavramı **hem Etiket menüsünde** (metne
+eklenir) **hem “Gözlem işaretle” panelinde** (rapora işaret olur) bulunur.
 Etiket metni, gözlem işareti raporun GÖZLEM sütununu değiştirir; ikisi ayrı
 katmandır.
 
 **Telefon ayrımı (v2.614):** **telefon zili** ortamda çalan telefondur;
 görüşme değildir, arayan/aranan bilinmez. **telefon görüşmesi** odadaki kişinin
-telefonla konuşmasıdır. Zil anında insanlar da konuşuyorsa ayrıca **üst üste**
-işareti konur. Zil sesi **müzik/ses efekti değildir**. GÖZLEM sütunu kapalıysa
-gözlem işaretleri raporda görünmez; metinde kalması gereken olay `[telefon zili]`
-gibi metin etiketiyle yazılır.
+telefonla konuşmasıdır. Zil anında insanlar da konuşuyorsa ayrıca **eşzamanlı
+konuşma** işareti konur. Zil sesi **müzik/ses efekti değildir**. GÖZLEM sütunu
+kapalıysa gözlem işaretleri raporda görünmez; metinde kalması gereken olay
+`[telefon zili]` gibi metin etiketiyle yazılır.
 
 **Kural:** Etiket **imlecin olduğu yere** eklenir (v2.239); bir kelimeyi
 seçtiyseniz seçimin yerine yazılır. `label` ve metne giren değer **aynıdır**
@@ -185,7 +189,7 @@ Bunlar ayrı eğitilmiş modeller gerektirir; yapılmış gibi gösterilmez.
 - Standart, kodda bir sabitle korunuyorsa (ör. `ASR_WINDOW_SECONDS`), sabit ve
   belge birlikte değiştirilir.
 
-## 12. Karar rehberi: üst üste · belirsiz · tek kelime · birleştir/böl
+## 12. Karar rehberi: eşzamanlı konuşma · belirsiz · tek kelime · birleştir/böl
 
 Bu bölüm, çalışırken en çok kararsız kalınan durumlar için **iç çalışma
 rehberidir** (hukuki zorunluluk değil). Temel ayrım:
@@ -193,26 +197,26 @@ rehberidir** (hukuki zorunluluk değil). Temel ayrım:
 | Kavram | Tek mi / çoklu mu | Anlamı |
 |---|---|---|
 | **Kontrol durumu** | tek (bölüm başına) | Bilirkişinin kararı: Onaylandı · Anlaşılmadı · Yeniden dinle · Belirsiz okuma · Çözümlendi (makine) · Kontrol bekliyor |
-| **Gözlem işareti** | çoklu olabilir | Ortam/içerik notu: gürültü · üst üste · anlaşılmayan · müzik · telefon · sessizlik |
+| **Gözlem işareti** | çoklu olabilir | Ortam/içerik notu: gürültü · eşzamanlı konuşma · anlaşılmıyor · müzik · telefon · sessizlik |
 | **Hızlı etiket** | metin içinde | Metne yazılan `[...]` ifadesi (imleç konumuna eklenir) |
 
 **"Onaylandı" ne demektir?** = *"Bu bölümü dinledim ve metni (anlaşılmayan
-kısımlar metinde `[anlaşılmaz]` olarak işaretli kalmak üzere) doğruladım."*
+kısımlar metinde `[anlaşılmıyor]` olarak işaretli kalmak üzere) doğruladım."*
 Körü körüne "doğru" demek değildir; belirsizliği gizlemez. **"Çözümlendi"
 (makine)** ise onay DEĞİLDİR; dinlenmesi ve onaylanması gerekir.
 
-### 12.1 Üst üste konuşma (çakışan konuşmalar)
+### 12.1 Eşzamanlı konuşma (çakışan konuşmalar)
 
-- **Gözlem işareti "üst üste"** konur. Bu bir gözlemdir, kontrol durumu değildir.
-- Metne **duyulan kelimeler yazılır**; ayırt edilemeyen yer `[anlaşılmaz]` ile
+- **Gözlem işareti "eşzamanlı konuşma"** konur. Bu bir gözlemdir, kontrol durumu değildir.
+- Metne **duyulan kelimeler yazılır**; ayırt edilemeyen yer `[anlaşılmıyor]` ile
   işaretlenir.
 - Metni dinleyip doğruladıysanız kontrol durumu **Onaylandı** olur. "Onaylandı"
-  ile "üst üste" gözlemi **çelişmez**: metni doğrularsınız, çakışmayı gözlem
-  olarak belirtirsiniz. (Yaygın hata: üst üste diye onaylamamak. Onay, çakışmayı
+  ile "eşzamanlı konuşma" gözlemi **çelişmez**: metni doğrularsınız, çakışmayı gözlem
+  olarak belirtirsiniz. (Yaygın hata: eşzamanlı konuşma diye onaylamamak. Onay, çakışmayı
   gizlemez; yalnız metni doğrular.)
 - Çakışma nedeniyle metin güvenilir değilse **Belirsiz okuma** veya **Yeniden
   dinle** kullanın.
-- **Ayrım:** "üst üste" = konuşma **içeriğinin** çakışması (gözlem). "Zaman
+- **Ayrım:** "eşzamanlı konuşma" = konuşma **içeriğinin** çakışması (gözlem). "Zaman
   sorunu" = iki bölümün **sınırlarının** çakışması (zaman). İkisi farklıdır;
   ikisi de işaretlenebilir.
 
@@ -224,15 +228,15 @@ Körü körüne "doğru" demek değildir; belirsizliği gizlemez. **"Çözümlen
   yoktur; doğrusu Belirsiz okuma durumudur (klavyeden **4**).
 - Raporda **gizlenmez**: `Belirsiz okuma: "okuma1" / "okuma2" (seçilen: …)`.
 
-### 12.3 Tek kelime kısmen anlaşılıyor / anlaşılmaz bölümde tek kelimeler
+### 12.3 Tek kelime kısmen anlaşılıyor / anlaşılmıyor bölümde tek kelimeler
 
 - **İki olasılık varsa** → Belirsiz okuma (12.2).
-- **Hiç anlaşılmıyorsa** → metne `[anlaşılmaz]` + gözlem **"anlaşılmayan"**.
+- **Hiç anlaşılmıyorsa** → metne `[anlaşılmıyor]` + gözlem **"anlaşılmıyor"**.
 - **Bölümün büyük kısmı anlaşılmıyorsa** → kontrol durumu **Anlaşılmadı**
-  (+ gözlem "anlaşılmayan"). Duyulan tek kelimeler **kanıt olarak metne**
+  (+ gözlem "anlaşılmıyor"). Duyulan tek kelimeler **kanıt olarak metne**
   yazılabilir; bölüm statüsü yine "Anlaşılmadı"dır.
 - **Yalnız o kelime eksik, gerisi dinlenip doğrulandıysa** → **Onaylandı**
-  diyebilirsiniz; metinde `[anlaşılmaz]` işareti kalır. "Onaylandı", anlaşılmayan
+  diyebilirsiniz; metinde `[anlaşılmıyor]` işareti kalır. "Onaylandı", anlaşılmayan
   kısmı gizlemek değil, kalanı doğrulamaktır.
 - **Dürüstlük kuralı:** bölüm gerçekten anlaşılmıyorsa "Onaylandı" demek
   yanıltıcıdır; **Anlaşılmadı** daha doğrudur. Emin değilseniz **Yeniden dinle**.

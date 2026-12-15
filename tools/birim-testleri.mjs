@@ -3090,6 +3090,17 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const defSpk = T.reportReadiness(base({ materials: [mat({ segments: [seg({ speaker: 'Belirtilmedi' })] })] }));
     eq('"Belirtilmedi" atanmamış sayılır', keys(defSpk).includes('speaker'), true);
 
+    // v2.767 — tanımsız [etiket] rapor çıktısını kilitler; alıntı/eksiltme değil.
+    const unknownTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [foo]' })] })] }));
+    const uItem = unknownTag.items.find((x) => x.key === 'unknownTags');
+    eq('tanımsız etiket yakalanır', !!uItem, true);
+    eq('tanımsız etiket engelleyici', uItem.severity, 'blocking');
+    eq('tanımsız etiket filtresi', uItem.filter, '[foo]');
+    const knownTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [anlaşılmıyor]' })] })] }));
+    eq('tanımlı etiket yakalanmaz', keys(knownTag).includes('unknownTags'), false);
+    const quoteTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [bkz. 3] [...]' })] })] }));
+    eq('alıntı köşeli parantez yanlış pozitif değil', keys(quoteTag).includes('unknownTags'), false);
+
     const timeBad = T.reportReadiness(base({ materials: [mat({ segments: [seg(), seg({ id: 's2', start: '00:00:05.000', end: '00:00:12.000' })] })] }));
     const tItem = timeBad.items.find((x) => x.key === 'time');
     eq('zaman sorunu yakalanır', !!tItem, true);
@@ -5620,8 +5631,8 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   // TÜRKÇE BÜYÜK İ tuzağı: `/i` bayrağı "İ" ile eşleşmez (v2.100 dersi).
   // Bu yüzden metin parçaları olduğu gibi (büyük harfle) aranır.
   const note = T.REPORT_TEXT.speakerCodeNote || '';
-  eq('S/K notu var', /KAYIT İÇİ/.test(note), true);
-  eq('K dosyalar arası denir', /dosyalar arası eşleştirme/.test(note), true);
+  eq('S/K notu var', /kayıt içi/i.test(note), true);
+  eq('dosya geneli kişi kodu denir', /dosya geneli kişi kodu/i.test(note), true);
   eq('S yeniden başlar denir', /her kayıtta S1'den başlar/.test(note), true);
   eq('kimlik tespiti değildir denir', /kimlik tespiti değildir/.test(note), true);
 }
@@ -5635,7 +5646,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('liste açıklama satırı', /spk-legend/.test(js), true);
   eq('rozet ipucu kayda özgü der', /bu kayda özgü kod/i.test(js), true);
   eq('EK-5 S tanımı', /Kayıt içi konuşmacı kodu/.test(js), true);
-  eq('EK-5 K tanımı', /Dosyalar arası kişi kodu/.test(js), true);
+  eq('EK-5 dosya geneli kişi kodu', /Dosya geneli kişi kodu/.test(js), true);
 }
 
 
@@ -5679,7 +5690,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('beş tablo', b.tables.length, 5);
   eq('tablo 1 başlığı', b.tables[0].title, 'Konuşmacı kodları');
   eq('tablo 2 başlığı', b.tables[1].title, 'Metin işaretleri');
-  eq('tablo 3 başlığı', b.tables[2].title, 'Yazım işaretleri');
+  eq('tablo 3 başlığı', b.tables[2].title, 'Yazım kuralları');
   eq('tablo 4 başlığı', b.tables[3].title, 'Gözlem işaretleri');
   eq('tablo 5 başlığı', b.tables[4].title, 'Teknik terimler (sade açıklama)');
   eq('yazım satırı sayısı = NOTATION_DEFS', b.tables[2].rows.length, (T.NOTATION_DEFS || []).length);
@@ -5687,7 +5698,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('gözlem satırı sayısı = OBS_DEFS', b.tables[3].rows.length, __schemaMod.OBS_DEFS.length);
   eq('gözlem satırı etiketi', b.tables[3].rows[0][0], __schemaMod.OBS_DEFS[0].label);
   eq('gözlem satırı ipucu', b.tables[3].rows[0][1], __schemaMod.OBS_DEFS[0].hint);
-  eq('S/K satırları var', b.tables[0].rows.length, 2);
+  eq('konuşmacı kodu satırları var', b.tables[0].rows.length, 3);
 }
 
 
@@ -7401,18 +7412,18 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   const groups = new Set((T.QUICK_TAG_GROUPS || []).map((g) => g.key));
   eq('her etiketin grubu tanımlı', tags.every((t) => groups.has(t.group)), true);
   const need = [
-    '[duyulmuyor]', '[anlaşılmaz]', '[şüpheli]', '[tahmin]', '[kesik]', '[bozuk ses]',
-    '[gürültü]', '[üst üste]', '[yankı]', '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon zili]',
-    '[telefon]', '[uzaktan konuşma]', '[fısıltı]', '[bağırma]', '[gülüşme]',
-    '[öksürük]', '[ağlama]', '[alkış]', '[karşı taraf]', '[dil değişimi]',
+    '[duyulmuyor]', '[anlaşılmıyor]', '[kısmen anlaşılmıyor]', '[kesik]', '[bozuk ses]',
+    '[gürültü]', '[eşzamanlı konuşma]', '[yankı]', '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon zili]',
+    '[telefon]', '[uzaktan konuşma]', '[fısıltı]', '[yüksek sesle]', '[gülme]', '[gülerek]',
+    '[öksürme]', '[ağlama]', '[ağlayarak]', '[alkış]', '[karşı taraf]', '[dil değişimi]',
     '[mikrofon teması]', '[rüzgar]', '[trafik/araç]', '[isim belirsiz]', '[yer belirsiz]',
-    '[rakam belirsiz]', '[tarih belirsiz]', '[küfür]'
+    '[rakam belirsiz]', '[tarih belirsiz]'
   ];
   for (const x of need) eq('metin etiketi: ' + x, texts.includes(x), true);
   // GÖZLEM kavramları Etiket menüsünde de bulunur (metne eklenir); ayrıca
   // sağdaki "Gözlem işaretle" panelinde yapısal işaret olarak durur.
   const obsAlso = [
-    '[duyulmuyor]', '[anlaşılmaz]', '[gürültü]', '[üst üste]', '[yankı]',
+    '[duyulmuyor]', '[anlaşılmıyor]', '[gürültü]', '[eşzamanlı konuşma]', '[yankı]',
     '[kesinti]', '[sessizlik]', '[müzik/ses]', '[telefon zili]', '[telefon]', '[uzaktan konuşma]',
     '[bozuk ses]', '[dil değişimi]'
   ];
@@ -7421,19 +7432,19 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('[belirsiz] etiketi YOK', texts.includes('[belirsiz]'), false);
   // Son kullanılan: tekil, sıralı, en çok 5, bilinmeyen süzülür.
   T.store.removeItem('akis.quickTagRecent');
-  T.rememberQuickTag('[şüpheli]');
-  T.rememberQuickTag('[tahmin]');
-  T.rememberQuickTag('[şüpheli]');
-  eq('son kullanılan tekil ve sıralı', T.quickTagRecent().join(','), '[şüpheli],[tahmin]');
-  for (const t of ['[kesik]', '[fısıltı]', '[bağırma]', '[gülüşme]', '[öksürük]', '[küfür]']) T.rememberQuickTag(t);
+  T.rememberQuickTag('[anlaşılmıyor]');
+  T.rememberQuickTag('[kısmen anlaşılmıyor]');
+  T.rememberQuickTag('[anlaşılmıyor]');
+  eq('son kullanılan tekil ve sıralı', T.quickTagRecent().join(','), '[anlaşılmıyor],[kısmen anlaşılmıyor]');
+  for (const t of ['[kesik]', '[fısıltı]', '[yüksek sesle]', '[gülme]', '[öksürme]', '[ağlayarak]']) T.rememberQuickTag(t);
   eq('son kullanılan en çok 5', T.quickTagRecent().length, 5);
-  T.store.setItem('akis.quickTagRecent', JSON.stringify(['[eski-etiket]', '[şüpheli]']));
-  eq('bilinmeyen etiket süzülür', T.quickTagRecent().join(','), '[şüpheli]');
+  T.store.setItem('akis.quickTagRecent', JSON.stringify(['[eski-etiket]', '[anlaşılmıyor]']));
+  eq('bilinmeyen etiket süzülür', T.quickTagRecent().join(','), '[anlaşılmıyor]');
   // Menü HTML'i: arama + gruplar + etiket + kapalı başlar.
   const menu = T.quickMenuHtml(2);
   eq('menüde arama var', /class="qt-search"/.test(menu), true);
   eq('menüde gruplar var', /data-qt-group="clarity"/.test(menu) && /data-qt-group="content"/.test(menu), true);
-  eq('menüde data-quick-tag var', /data-quick-tag="2\|\[şüpheli\]"/.test(menu), true);
+  eq('menüde data-quick-tag var', /data-quick-tag="2\|\[anlaşılmıyor\]"/.test(menu), true);
   eq('menü kapalı başlar', /hidden>/.test(menu), true);
   // Kaynak kancaları: segDetail menüsü, tıklama, arama, CSS kaydırma.
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
@@ -7445,7 +7456,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('gizli etiket display:none', /\.sd-quick-menu \.quick-tag\[hidden\]\s*\{\s*display:\s*none/.test(css), true);
   // Standart belgesi gözlem/metin ayrımını anar.
   const std = fs.readFileSync(path.join(ROOT, 'docs/STANDARTLAR.md'), 'utf8');
-  eq('standart duyulmuyor/anlaşılmaz ayrımını anar', /duyulmuyor/.test(std) && /anlaşılmaz/.test(std), true);
+  eq('standart duyulmuyor/anlaşılmıyor ayrımını anar', /duyulmuyor/.test(std) && /anlaşılmıyor/.test(std), true);
 }
 
 // [155] v2.314 — Yeni gözlem işaretleri: duyulmuyor, uzaktan, bozuk ses, dil.
@@ -7611,7 +7622,7 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('EK-5 var', !!b, true);
   eq('EK-5 metin işaretleri = QUICK_TAGS', b.tables[1].rows.length, quick.length);
   eq('EK-5 metin etiketleri aynı', b.tables[1].rows.map((r) => r[0]).join('|'), quick.map((t) => t.text).join('|'));
-  eq('EK-5 eski etiket yok', b.tables[1].rows.some((r) => /anlaşılmıyor|eşzamanlı/.test(r[0])), false);
+  eq('EK-5 eski etiket yok', b.tables[1].rows.some((r) => /\[anlaşılmaz\]|\[üst üste\]/.test(r[0])), false);
   eq('EK-5 gözlem = OBS_DEFS', b.tables[3].rows.length, obs.length);
   const appJs = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('yardım listesi OBS_DEFS ten', /OBS_DEFS\.map\(\(d\) => `<b>/.test(appJs), true);
@@ -8481,7 +8492,7 @@ console.log('[170] Bilirkişi anlatımı ve dürüst sınırlar (v2.347)');
   // 4) Konuşmacı metinleri: tek S/K açıklaması, jargon yok, kimlik iddiası yok.
   eq('yöntem notunda jargon yok', /(anonim kümeleme|embedding|pipeline)/i.test(R.speakerMethodNote), false);
   eq('yöntem notu ön gruplama der', /ön gruplama/.test(R.speakerMethodNote), true);
-  eq('S/K açıklaması tek yerde', ((R.speakerCodeNote + ' ' + R.speakerFootnote).match(/KAYIT İÇİ/g) || []).length, 1);
+  eq('S/K açıklaması tek yerde', ((R.speakerCodeNote + ' ' + R.speakerFootnote).match(/kayıt içi/gi) || []).length, 1);
   eq('kimlik tespiti değildir', /kimlik tespiti değildir/.test(R.speakerCodeNote), true);
   // 5) Bütünlük: güç aşan iddia yok.
   eq('günlük kanıtlamaz der', /kanıtlamaz/.test(R.integrityNote), true);
@@ -12135,7 +12146,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('mahkeme okuması A/B/C kullanır', court.map((g) => g.display).join(','), 'A,B?,B?');
   eq('belirsiz eşleşme soru işaretli', court[1].display, 'B?');
   eq('çocuk rol etiketi yazılır', court[1].tags.includes('çocuk sesi'), true);
-  eq('üst üste gözlemi yazılır', court[2].tags.includes('üst üste'), true);
+  eq('eşzamanlı konuşma gözlemi yazılır', court[2].tags.includes('eşzamanlı'), true);
   eq('ardışık aynı kişi gruplanır', court[0].count, 1);
   const transcript = T.readingScreenGroups(c, m, 'transcript');
   eq('resmî transcript S1/S2 kullanır', transcript.map((g) => g.display).join(','), 'S1 · Kiracı,S2 · Ev sahibi,S2 · Ev sahibi');
@@ -12225,7 +12236,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   c.materials = [m1, m2];
   const g = T.readingScreenGroups(c, m1, 'court');
   eq('zor vaka A/B/C/S4', g.map((x) => x.display).join(','), 'A,B?,C,S4');
-  eq('üst üste etiketi', g[0].tags.includes('üst üste'), true);
+  eq('eşzamanlı konuşma etiketi', g[0].tags.includes('eşzamanlı'), true);
   eq('sözünü kesme etiketi', g[1].tags.includes('sözünü kesti'), true);
   eq('fısıltı etiketi', g[2].tags.includes('fısıltı'), true);
   eq('telefon + arka plan', g[3].tags.includes('telefon') && g[3].tags.includes('arka plan'), true);
@@ -12275,7 +12286,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   };
   c.materials = [m];
   eq('şema A/B/C', T.reportReadingKeyRows(c, 'court').map((r) => r.code).join(','), 'A,B');
-  eq('şema S/K', T.reportReadingKeyRows(c, 'record').map((r) => r.code).join(','), 'K1,K2');
+  eq('şema kayıt içi A/B', T.reportReadingKeyRows(c, 'record').map((r) => r.code).join(','), 'A,B');
   eq('şema numaralı', T.reportReadingKeyRows(c, 'numbered').map((r) => r.code).join(','), 'Konuşmacı 1,Konuşmacı 2');
   c.report = { readingScheme: 'numbered', readingAlign: 'left', readingDensity: 'compact' };
   const model = T.reportReadingModel(c);
@@ -12525,8 +12536,8 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   console.log('\n[288] Deşifre yazım işaretleri (v2.740)');
   const defs = T.NOTATION_DEFS || [];
   eq('NOTATION_DEFS tanımlı', Array.isArray(defs), true);
-  eq('beş yazım işareti', defs.length, 5);
-  for (const code of ['çu-', 'çuuğ-', '…', 'ben, ben', 'şey, kıyafeti']) {
+  eq('dört yazım kuralı', defs.length, 4);
+  for (const code of ['-', '…', 'Tekrar', 'Kendini düzeltme']) {
     eq('işaret kayıtlı: ' + code, defs.some((d) => d.code === code), true);
   }
   eq('her satırda etiket/ipucu/rapor ipucu', defs.every((d) => d.label && d.hint && d.reportHint), true);
@@ -12546,15 +12557,15 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('seçim değiştirilir', c.text, 'a…c');
   const d = T.insertNotationAt('abc', '…', null, null);
   eq('imleç yoksa sona', d.text, 'abc…');
-  eq('bilinmeyen etiket', T.unknownBracketTags('[bilinmeyen] [anlaşılmaz] [bkz. 3] [...]'), ['[bilinmeyen]']);
+  eq('bilinmeyen etiket', T.unknownBracketTags('[bilinmeyen] [anlaşılmıyor] [bkz. 3] [...]'), ['[bilinmeyen]']);
   const warnMenu = T.quickMenuHtml(0, 'metin [bilinmeyen]');
   eq('menü tanımsız işareti uyarır', /Tanımsız işaret/.test(warnMenu) && /\[bilinmeyen\]/.test(warnMenu), true);
   const c2 = T.emptyCaseForTest({ id: 'cNot' });
   const b2 = T.recordSectionDefs(c2).notationKey;
-  const nt = b2.tables.find((t) => t.title === 'Yazım işaretleri');
+  const nt = b2.tables.find((t) => t.title === 'Yazım kuralları');
   eq('raporda yazım tablosu', !!nt, true);
   eq('yazım satırları = NOTATION_DEFS', nt ? nt.rows.length : -1, defs.length);
-  eq('çu- satırı', nt ? nt.rows.some((r) => r[0] === 'çu-') : false, true);
+  eq('tire satırı', nt ? nt.rows.some((r) => r[0] === '-') : false, true);
 }
 
 

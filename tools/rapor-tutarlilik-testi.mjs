@@ -1555,11 +1555,11 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   ];
   c.report = { sections: { ...RECORD_SECTIONS } };
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('S/K açıklaması', 'KAYIT İÇİ', H, U, D);
-  checkShared('K dosyalar arası', 'dosyalar arası eşleştirme', H, U, D);
+  checkShared('S/K açıklaması', 'kayıt içi', H, U, D);
+  checkShared('dosya geneli kişi kodu', 'dosya geneli kişi kodu', H, U, D);
   checkShared('kayıt başına konuşmacı satırı', 'Bu kaydın konuşmacıları: S1 · Kiracı (1 bölüm)', H, U, D);
   checkShared('EK-5 S tanımı', 'Kayıt içi konuşmacı kodu', H, U, D);
-  checkShared('EK-5 K tanımı', 'Dosyalar arası kişi kodu', H, U, D);
+  checkShared('EK-5 dosya geneli kişi kodu', 'Dosya geneli kişi kodu', H, U, D);
 }
 
 
@@ -1624,7 +1624,7 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
   checkShared('bağ varsa kişi sütunu', 'DOSYALAR ARASI KİŞİ', H2, U2, D2);
 
   // S/K açıklaması TEK paragraf: eşleştirme cümlesi bir kez.
-  const one = (t) => (String(t).match(/KAYIT İÇİ etiketlerdir/g) || []).length;
+  const one = (t) => (String(t).match(/kayıt içi etiketlerdir/g) || []).length;
   check('S/K açıklaması tekrar etmez (H)', one(H) === 1, String(one(H)));
   check('S/K açıklaması tekrar etmez (U)', one(U) === 1, String(one(U)));
   check('S/K açıklaması tekrar etmez (D)', one(D) === 1, String(one(D)));
@@ -3847,12 +3847,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('anahtar giriş', REPORT_TEXT.notationKeyIntro, H, U, D);
   checkShared('anahtar konuşmacı tablosu', 'Konuşmacı kodları', H, U, D);
   checkShared('anahtar metin tablosu', 'Metin işaretleri', H, U, D);
-  checkShared('anahtar yazım tablosu', 'Yazım işaretleri', H, U, D);
+  checkShared('anahtar yazım tablosu', 'Yazım kuralları', H, U, D);
   checkShared('anahtar gözlem tablosu', 'Gözlem işaretleri', H, U, D);
   checkShared('anahtar S kodu', 'S1, S2…', H, U, D);
-  checkShared('anahtar K kodu', 'K1, K2…', H, U, D);
+  checkShared('anahtar A kodu', 'A, B, C…', H, U, D);
   checkShared('anahtar metin işareti', '[duyulmuyor]', H, U, D);
-  checkShared('anahtar yarım kelime', 'çu-', H, U, D);
+  checkShared('anahtar yarım kelime', 'çıka-', H, U, D);
   checkShared('anahtar durak', '…', H, U, D);
   checkShared('anahtar tekrar', 'ben, ben', H, U, D);
   checkShared('anahtar kendini düzeltme', 'şey, kıyafeti', H, U, D);

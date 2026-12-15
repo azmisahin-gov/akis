@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.766.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.767.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,47 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.767 — Deşifre gösterim dili sadeleşti
+
+### KULLANICI NE GÖRECEK
+- Deşifre etiketleri resmî örnek şablonla uyumlu, daha doğal terimlere geçti:
+  **[anlaşılmıyor]**, **[kısmen anlaşılmıyor]**, **[eşzamanlı konuşma]**,
+  **[yüksek sesle]**.
+- **[şüpheli]**, **[tahmin]**, **[küfür]**, **[bağırma]**, **[gülüşme]**,
+  **[öksürük]** kaldırıldı. Yerine **[gülme]**, **[gülerek]**, **[öksürme]**,
+  **[ağlayarak]** geldi. Böylece konuşma dışı ses ile konuşma biçimi ayrılır.
+- **Yarım kelime artık tire (`-`) ile gösterilir.** `çu-` / `çuuğ-` sembol
+  değildir; yalnız “duyulan ses + tire” örneğidir. Rapor anahtarı bunu açıkça
+  yazar.
+- Gösterim anahtarına **A/B/C** dosya geneli kişi kodu ve **?** belirsiz
+  eşleşme işareti eklendi. **K1/K2 kaldırıldı**; kayıt içi kod S1/S2’dir.
+- Zaman kodu **[SS:DD:SS.mmm]** olarak tanımlandı; deşifre metni kaynak ses
+  kaydının yerine geçmez, belirsiz bölümler kayıtla birlikte değerlendirilir.
+- **Jeffersonian işaretleri ana raporda kullanılmaz.** Rapor, ortografik
+  (yazı diliyle) ayrıntılı verbatim deşifredir. Ayrıntılı fonetik/etkileşimsel
+  çözümleme gerekirse bu, ana metinden ayrı bir EK-N olarak ele alınır.
+- Metinde **tanımsız [etiket]** varsa rapor çıktısı kilitlenir; hangi bölümde
+  hangi işaretin tanımsız olduğu yazılır.
+- Yardım ve belgelerde gözlem işareti sayısı **15**’e çekildi.
+
+### TEKNİK
+- `QUICK_TAG_DEFS` 31 etiketle yeniden düzenlendi; `[anlaşılmaz]` →
+  `[anlaşılmıyor]`, `[üst üste]` → `[eşzamanlı konuşma]`, `[gülüşme]` →
+  `[gülme]`, `[öksürük]` → `[öksürme]`. `[kısmen anlaşılmıyor]`,
+  `[yüksek sesle]`, `[gülerek]`, `[ağlayarak]` eklendi.
+- `NOTATION_DEFS` dört kurala indi: `-`, `…`, `Tekrar`, `Kendini düzeltme`.
+  `-` tek semboldür; `çıka-` / `çuuğ-` yalnız `reportHint` örneğidir.
+- `OBS_DEFS` `overlap` etiketi “eşzamanlı konuşma”, `inaudible` etiketi
+  “anlaşılmıyor bölüm” oldu.
+- `notationKey` konuşmacı tablosu S1/S2, A/B/C ve ? satırlarını taşır; zaman
+  kodu `[SS:DD:SS.mmm]` teknik terimler tablosunda tanımlıdır.
+- `speakerCodeNote` A/B/C’yi dosya geneli kişi kodu olarak açıklar; K1/K2
+  rapordan kaldırıldı. Kişi panelindeki alan `courtCode` (A/B/C) yazar.
+- `reportReadiness` içine `unknownTags` (blocking) eklendi; tüm bölüm metinleri
+  `unknownBracketTags` ile taranır. `[bkz. 3]`, `[...]` yanlış pozitif üretmez.
+- Testler: yeni etiketler, dört yazım kuralı, A/B/C/? anahtarı, tanımsız etiket
+  kilidi ve 15 gözlem sayısı doğrulanır.
 
 ## v2.766 — Belirsiz okuma notuna bölüm numarası
 
