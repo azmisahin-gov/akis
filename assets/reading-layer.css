@@ -4432,6 +4432,8 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 .rsec-tools-sec { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; padding: 5px 0; border-bottom: 1px solid var(--line); }
 .rsec-tools-sec:last-child { border-bottom: 0; }
 .rsec-tools-sec .rsec-note { flex: 0 0 100%; margin: 0 0 2px; font-weight: 700; }
+.rsec-preset-status { flex: 0 0 100%; color: var(--ink-3); font-size: var(--fs-2xs); }
+.rsec-preset-status b { color: var(--ink); }
 .rsec-tools-sec .mini-button { width: auto; }
 .rsec-tools-sec select { height: 24px; max-width: 160px; font-size: var(--fs-2xs); padding: 0 4px; }
 

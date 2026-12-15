@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.767';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.767';
-import { openInUdfEditor } from './udf-editor.js?v=2.767';
-import { HELP_HTML } from './help-content.js?v=2.767';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.767';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.767';
-import { createStorage } from './storage/index.js?v=2.767';
-import { createPlatform } from './platform/index.js?v=2.767';
-import { iconSvg } from './icons.js?v=2.767';
+} from './schema.js?v=2.768';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.768';
+import { openInUdfEditor } from './udf-editor.js?v=2.768';
+import { HELP_HTML } from './help-content.js?v=2.768';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.768';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.768';
+import { createStorage } from './storage/index.js?v=2.768';
+import { createPlatform } from './platform/index.js?v=2.768';
+import { iconSvg } from './icons.js?v=2.768';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.767';
+} from './local-assistant.js?v=2.768';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.767';
+} from './assistant-tasks.js?v=2.768';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.767';
+const APP_VERSION = '2.768';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -26427,10 +26427,20 @@ function renderReportSections(c) {
     : `<option value="">(kayıtlı profil yok)</option>`;
   // v2.679 — TEK "Düzen" menüsü: hazır düzen, profiller, arşiv, bölüm
   // işlemleri ve belge araçları. İskeletin altındaki 12 düğme tek menüye indi.
+  // v2.768 — Hazır düzen tek liste: seç + Uygula + Varsayılana dön + durum.
+  const presetSt = reportPresetStatus(c);
+  const presetSel = (k) => (presetSt.key === k ? ' selected' : '');
   const toolsBody =
-    `<div class="rsec-tools-sec"><span class="rsec-note">Hazır düzen</span>` +
-    `<button type="button" class="mini-button" data-report-dengeli="1" title="Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır. Veri silinmez; Ctrl+Z ile geri alınır.">Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</button>` +
-    `<button type="button" class="mini-button" data-report-sade="1" title="Bilirkişi düzenine göre ana bölümleri açar; teknik/ölçüm/tutanak bölümlerini kapatır. Veri silinmez; Ctrl+Z ile geri alınır.">Sade rapor (${SADE_REPORT_SECTION_KEYS.length} bölüm)</button>` +
+    `<div class="rsec-tools-sec" data-report-preset-box>` +
+    `<span class="rsec-note">Hazır düzen</span>` +
+    `<span class="rsec-preset-status" data-report-preset-status>Geçerli: <b>${esc(presetSt.label)}</b></span>` +
+    `<select data-report-preset-select aria-label="Hazır düzen seç">` +
+    `<option value="dengeli"${presetSel('dengeli')}>Dengeli rapor (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)</option>` +
+    `<option value="sade"${presetSel('sade')}>Sade rapor (${SADE_REPORT_SECTION_KEYS.length} bölüm)</option>` +
+    `<option value="tam"${presetSel('tam')}>Tam rapor (${REPORT_SECTION_DEFS.length} bölüm)</option>` +
+    `</select>` +
+    `<button type="button" class="mini-button" data-report-preset-apply="1" title="Seçili hazır düzeni uygular. Veri silinmez; Ctrl+Z ile geri alınır.">Uygula</button>` +
+    `<button type="button" class="mini-button" data-report-preset-reset="1" title="Yeni dosya varsayılanına döner. Veri silinmez; Ctrl+Z ile geri alınır.">Varsayılana dön</button>` +
     `</div>` +
     `<div class="rsec-tools-sec"><span class="rsec-note">Profiller</span>` +
     `<select data-report-profile-select aria-label="Rapor profili">${profileOptions}</select>` +
@@ -26678,55 +26688,85 @@ async function applyDefaultArchive() {
   );
 }
 
-// v2.572 — DENGELİ RAPOR: köken/zarf/teslim/envanter kalır; yalnız teknik
-// ölçüm, muhafaza günlüğü, gösterim anahtarı ve hukuki dayanak kapanır.
-async function applyDengeliReport() {
+// v2.768 — HAZIR DÜZEN: tek liste + Uygula + Varsayılana dön + durum etiketi.
+// Durum yalnız bölüm görünürlüğüne bakar; sıra değişikliği etiketi bozmaz.
+function reportPresetStatus(c) {
+  const cur = normalizeReportSections(c && c.report && c.report.sections);
+  const same = (keys) => {
+    const on = new Set(keys);
+    return REPORT_SECTION_DEFS.every((d) => !!cur[d.key] === on.has(d.key));
+  };
+  if (same(SADE_REPORT_SECTION_KEYS)) return { key: 'sade', label: `Sade (${SADE_REPORT_SECTION_KEYS.length} bölüm)` };
+  if (same(DENGELI_REPORT_SECTION_KEYS)) return { key: 'dengeli', label: `Dengeli (${DENGELI_REPORT_SECTION_KEYS.length} bölüm)` };
+  if (REPORT_SECTION_DEFS.every((d) => !!cur[d.key])) return { key: 'tam', label: `Tam (${REPORT_SECTION_DEFS.length} bölüm)` };
+  const def = emptyReportSections();
+  if (REPORT_SECTION_DEFS.every((d) => !!cur[d.key] === !!def[d.key])) return { key: 'varsayilan', label: 'Varsayılan' };
+  return { key: 'ozel', label: 'Özel' };
+}
+function reportPresetSpec(key) {
+  if (key === 'sade')
+    return {
+      label: 'Sade rapor',
+      sections: sadeReportSections(),
+      order: [...SADE_REPORT_ORDER],
+      count: SADE_REPORT_SECTION_KEYS.length,
+      note: 'Bilirkişi düzenine göre ana bölümler açılır; teknik/ölçüm/tutanak bölümleri kapanır. Soru cevapları korunur.'
+    };
+  if (key === 'tam')
+    return {
+      label: 'Tam rapor',
+      sections: emptyReportSections(Object.fromEntries(REPORT_SECTION_DEFS.map((d) => [d.key, true]))),
+      order: [...REPORT_BODY_ORDER],
+      count: REPORT_SECTION_DEFS.length,
+      note: 'Bütün bölümlerin görünürlük işareti açılır; belge eklerindeki bölümler rapora alınır. Arşivdeki bölümler arşivde kalır.'
+    };
+  if (key === 'varsayilan')
+    return {
+      label: 'Varsayılan düzen',
+      sections: emptyReportSections(),
+      order: [...REPORT_BODY_ORDER],
+      count: Object.values(emptyReportSections()).filter(Boolean).length,
+      note: 'Yeni dosya varsayılanına döner; bölüm görünürlüğü başlangıç değerlerini alır.'
+    };
+  return {
+    label: 'Dengeli rapor',
+    sections: dengeliReportSections(),
+    order: [...DENGELI_REPORT_ORDER],
+    count: DENGELI_REPORT_SECTION_KEYS.length,
+    note: 'Mahkeme raporu için dengeli düzen: köken, zarf, teslim ve envanter kalır; yalnız teknik ölçüm/muhafaza/gösterim/dayanak bölümleri kapanır.'
+  };
+}
+async function applyReportPreset(key) {
   const c = currentCase();
   if (!c) return;
-  const hidden = REPORT_SECTION_DEFS.length - DENGELI_REPORT_SECTION_KEYS.length;
+  const spec = reportPresetSpec(key);
+  const hidden = Math.max(0, REPORT_SECTION_DEFS.length - spec.count);
   const ok = await askConfirm(
-    'Dengeli raporu uygula',
-    `Mahkeme raporu için ${DENGELI_REPORT_SECTION_KEYS.length} bölüm açılacak, ${hidden} teknik/ölçüm/kayıt bölümü kapatılacak. ` +
-      'Köken, zarf, teslim ve envanter korunur. Veri SİLİNMEZ; Ctrl+Z ile geri alınabilir.'
+    `${spec.label} düzenini uygula`,
+    `${spec.count} bölüm açılacak, ${hidden} bölüm kapatılacak. ${spec.note} ` +
+      'Veri SİLİNMEZ; Ctrl+Z ile geri alınabilir.'
   );
   if (!ok) return;
-  snapshotForUndo('Dengeli rapor düzeni');
+  snapshotForUndo(`${spec.label} düzeni`);
   c.report = c.report || {};
-  c.report.sections = normalizeReportSections(dengeliReportSections());
-  const layout = normalizeReportLayout({ ...(c.report.layout || {}), order: [...DENGELI_REPORT_ORDER] });
+  c.report.sections = normalizeReportSections(spec.sections);
+  if (key === 'tam') c.letterAnnexes = removeSectionsFromLetterAnnexes(c.letterAnnexes, REPORT_SECTION_KEYS);
+  const layout = normalizeReportLayout({ ...(c.report.layout || {}), order: [...spec.order] });
   layout.order = ensureFreeBlockOrder(layout.order, c.report.blocks || []);
   c.report.layout = layout;
   persist();
   renderReport();
   showToast(
-    `Dengeli rapor düzeni uygulandı: ${DENGELI_REPORT_SECTION_KEYS.length} bölüm açık, ${hidden} teknik bölüm kapalı. ` +
+    `${spec.label} düzeni uygulandı: ${spec.count} bölüm açık, ${hidden} bölüm kapalı. ` +
       'Veri silinmedi; Ctrl+Z ile geri alınabilir.'
   );
 }
-// v2.548 — SADE RAPOR: bilirkişi düzenine göre 9 ana bölüm + soru cevapları.
-// Teknik/ölçüm/tutanak bölümleri ana raporda KAPATILIR; veri SİLİNMEZ.
+// Eski düğme yolları korunur; yeni tek liste aynı işlevi kullanır.
+async function applyDengeliReport() {
+  return applyReportPreset('dengeli');
+}
 async function applySadeReport() {
-  const c = currentCase();
-  if (!c) return;
-  const hidden = REPORT_SECTION_DEFS.length - SADE_REPORT_SECTION_KEYS.length;
-  const ok = await askConfirm(
-    'Sade raporu uygula',
-    `Bilirkişi düzenine göre ${SADE_REPORT_SECTION_KEYS.length} bölüm açılacak, ${hidden} teknik/ölçüm/tutanak bölümü kapatılacak. ` +
-      'Soru cevapları korunur. Veri SİLİNMEZ; Ctrl+Z ile geri alınabilir.'
-  );
-  if (!ok) return;
-  snapshotForUndo('Sade rapor düzeni');
-  c.report = c.report || {};
-  c.report.sections = normalizeReportSections(sadeReportSections());
-  const layout = normalizeReportLayout({ ...(c.report.layout || {}), order: [...SADE_REPORT_ORDER] });
-  layout.order = ensureFreeBlockOrder(layout.order, c.report.blocks || []);
-  c.report.layout = layout;
-  persist();
-  renderReport();
-  showToast(
-    `Sade rapor düzeni uygulandı: ${SADE_REPORT_SECTION_KEYS.length} bölüm açık, ${hidden} teknik bölüm kapalı. ` +
-      'Veri silinmedi; Ctrl+Z ile geri alınabilir.'
-  );
+  return applyReportPreset('sade');
 }
 
 // v2.549 — TEK TIK TÜM TASLAKLAR: boş alanları doldurur; dolu alan varsa
@@ -40105,7 +40145,7 @@ $('#reportSectionsBox')?.addEventListener(
   (e) => {
     if (reportModePref() !== 'check') return;
     const actionable = e.target.closest(
-      'input[data-report-section], [data-report-move], [data-report-edit], [data-report-title], [data-report-block-add], [data-report-block-del], [data-report-unarchive], [data-report-archive-default], [data-report-dengeli], [data-report-sade], [data-report-drafts], [data-report-sade-inv], [data-report-review-copy], [data-report-profile-save], [data-report-profile-apply], [data-report-profile-del], [data-report-profile-export], [data-report-profile-import], [data-report-sections-all], .rsec-tools-body button'
+      'input[data-report-section], [data-report-move], [data-report-edit], [data-report-title], [data-report-block-add], [data-report-block-del], [data-report-unarchive], [data-report-archive-default], [data-report-dengeli], [data-report-sade], [data-report-preset-select], [data-report-preset-apply], [data-report-preset-reset], [data-report-drafts], [data-report-sade-inv], [data-report-review-copy], [data-report-profile-save], [data-report-profile-apply], [data-report-profile-del], [data-report-profile-export], [data-report-profile-import], [data-report-sections-all], .rsec-tools-body button'
     );
     if (!actionable) return;
     e.preventDefault();
@@ -40152,6 +40192,15 @@ $('#reportSectionsBox')?.addEventListener('click', (e) => {
   }
   if (e.target.closest('[data-report-archive-default]')) {
     applyDefaultArchive();
+    return;
+  }
+  if (e.target.closest('[data-report-preset-apply]')) {
+    const sel = document.querySelector('[data-report-preset-select]');
+    applyReportPreset(sel && sel.value);
+    return;
+  }
+  if (e.target.closest('[data-report-preset-reset]')) {
+    applyReportPreset('varsayilan');
     return;
   }
   if (e.target.closest('[data-report-dengeli]')) {
@@ -41975,6 +42024,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.768': {
+    title: 'Hazır düzen tek listede',
+    body:
+      'Rapor → Bölümler → Düzen ▾ → Hazır düzen artık tek listede: Dengeli, Sade, Tam. Seçip Uygula deyin; Varsayılana dön yeni dosya başlangıcına döner. Üstte Geçerli: Dengeli/Sade/Tam/Varsayılan/Özel etiketi hangi düzenin açık olduğunu söyler. Bölümleri elle değiştirdiyseniz Özel yazar. Veri silinmez; Ctrl+Z ile geri alınır.'
+  },
   '2.767': {
     title: 'Deşifre gösterim dili sadeleşti',
     body:

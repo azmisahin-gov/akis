@@ -2160,7 +2160,8 @@ console.log('\n[2bq] Rapor profilleri: tanımlar korunur, düğmeler kaldırıld
   check('56.12 sırası şemada korunur', /REPORT_SABLON_ORDER/.test(schema));
   // v2.286: kullanıcı "şablon yapısı olmasın" dedi; düğmeler kaldırıldı.
   // Tanımlar yalnız geri uyum ve testler için şemada kalır; otomatik uygulanmaz.
-  check('panelde hazır profil düğmesi YOK', !/data-report-preset/.test(js));
+  check('panelde eski hazır düzen düğmesi YOK', !/<button[^>]*data-report-(dengeli|sade)="1"/.test(js));
+  check('hazır düzen listesi var', /data-report-preset-select/.test(js));
   check('profil tıklama işleyicisi YOK', !/reportPresetLayout\(preset/.test(js));
   check('profil satırı stili kaldırıldı', !/\.rsec-presets\s*\{/.test(layer));
 }

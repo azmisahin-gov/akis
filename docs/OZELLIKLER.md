@@ -1,10 +1,21 @@
-# Özellikler (v2.767 — mevcut durum)
+# Özellikler (v2.768 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Hazır düzen tek listede (v2.768)
+
+- Rapor → Bölümler → **Düzen ▾ → Hazır düzen** tek liste: **Dengeli**,
+  **Sade**, **Tam**.
+- **Uygula** seçili düzeni uygular; **Varsayılana dön** yeni dosya
+  başlangıcına döner.
+- Üstte **Geçerli: Dengeli / Sade / Tam / Varsayılan / Özel** etiketi vardır.
+  Bölümleri elle değiştirdiyseniz **Özel** yazar.
+- Veri silinmez; değişiklik **Ctrl+Z** ile geri alınır. Eski iki hazır düzen
+  düğmesi kaldırıldı.
 
 ## Deşifre gösterim dili sadeleşti (v2.767)
 

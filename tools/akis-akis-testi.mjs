@@ -772,7 +772,8 @@ async function run() {
     await shot('06d-mukerrer-tablo');
     // v2.618 — Tek durum rozeti + güvenli toplu aç/kapat.
     check('rapor durum sayacı açık/kapalı', /açık · \d+ kapalı/.test(await txt('#reportSkeletonCount')));
-    check('Sade rapor sayısı dinamik', /Sade rapor \(\d+ bölüm\)/.test(await ev("document.querySelector('[data-report-sade]')?.textContent || ''")));
+    check('hazır düzen listesi var', await ev("document.querySelectorAll('[data-report-preset-select] option').length === 3"));
+    check('hazır düzen durum etiketi var', /Geçerli:/.test(await ev("document.querySelector('[data-report-preset-status]')?.textContent || ''")));
     check('Kontrol düğmesi var', /Kontrol/.test(await txt('#reportModeBtn')));
     check('bölüm durum rozeti var', await ev("document.querySelectorAll('#reportSections .rsec-status').length > 0"));
     // v2.681 — Bölüm listesi ÇEKMECE olarak açılır; liste kendi içinde kayar.
@@ -987,6 +988,7 @@ async function run() {
     check('belge araçları menüsü var', await ev("!!document.querySelector('#reportTools')"));
     await click('#reportTools > summary');
     check('belge araçları üç eylem', await ev("!!document.querySelector('#reportTools [data-report-drafts]') && !!document.querySelector('#reportTools [data-report-sade-inv]') && !!document.querySelector('#reportTools [data-report-review-copy]')"));
+    check('hazır düzen uygula/varsayılan var', await ev("!!document.querySelector('#reportTools [data-report-preset-apply]') && !!document.querySelector('#reportTools [data-report-preset-reset]')"));
     await ev("document.querySelector('#reportTools').open = false; true");
     await click('#reportModeBtn');
     check('kontrol modu açılır', await ev("document.querySelector('#reportWorkspace')?.dataset.mode === 'check'"));
@@ -1540,6 +1542,25 @@ async function run() {
     await sleep(200);
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await ev("window.fetch=window.__laOrigFetch; delete window.__laOrigFetch;");
+
+    // v2.768 — Hazır düzen: uygula + varsayılana dön (sona yakın; diğer rapor
+    // kontrollerini etkilemesin).
+    await ev("location.hash = '#/rapor/rapor'");
+    await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
+    await sleep(300);
+    await click('#reportOutlineBtn');
+    await click('#reportTools > summary');
+    await fill('#reportTools [data-report-preset-select]', 'sade');
+    await click('#reportTools [data-report-preset-apply]');
+    await click('#confirmOk');
+    await sleep(250);
+    check('hazır düzen sade uygulanır', /Sade/.test(await ev("document.querySelector('[data-report-preset-status]')?.textContent || ''")));
+    await click('#reportTools [data-report-preset-reset]');
+    await click('#confirmOk');
+    await sleep(250);
+    check('hazır düzen varsayılana döner', /Varsayılan/.test(await ev("document.querySelector('[data-report-preset-status]')?.textContent || ''")));
+    await ev("location.hash = '#/inceleme'");
+    await sleep(300);
 
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));

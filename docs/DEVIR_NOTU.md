@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.766 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.768 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-15):** Sürüm **v2.768** yerel aday. **v2.767 deşifre gösterim dili**, **v2.768 hazır düzen tek listede**. Test: **4817 birim + 612 şema**; akış **399/399**; UI **0**; CSS **0**. Yeni oturumda ilk iş: `bash tools/test.sh`, `node tools/akis-akis-testi.mjs`, `curl -s https://azmisahin-gov.github.io/akis/version.json`; sıradaki: **Ses seviyesi bölümü varsayılanı** kararı.
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
@@ -27,9 +29,9 @@
 >    düzeni netliği, rapor dili (yalnız nihai bulgular), ağaç yapısı,
 >    düzenlenebilir giriş metni, başlık/kişi anahtarı, yeni dosya varsayılanları
 >    ve belirsiz okuma notunda bölüm numarası.
-> 9. **Aday 2 — Hazır düzen sadeleştirmesi** (karar: 3+1 düzen mi, yalnız
->    Dengeli + Tam mı?).
-> 10. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
+> 9. ~~**Aday 2 — Hazır düzen sadeleştirmesi**~~ — **v2.768’de 3+1 olarak yapıldı.**
+> 10. **Ses seviyesi bölümü varsayılanı** — varsayılan kapalı öneriliyor.
+> 11. **S5 — tarayıcı içi küçük model pilotu** yalnız yeni model/donanım
 >     kanıtıyla.
 >
 > Ayrıntılı kalan işler: `docs/KALAN_ISLER.md`. Sürüm geçmişi: `CHANGELOG.md`.

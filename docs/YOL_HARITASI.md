@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.767.**
+yazılır. **Güncel sürüm: v2.768.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.768 Hazır düzen tek listede** (2026-12-15):
+> Rapor → Bölümler → Düzen ▾ → Hazır düzen artık tek liste: Dengeli, Sade, Tam. Seç + Uygula + Varsayılana dön. Üstte Geçerli: Dengeli/Sade/Tam/Varsayılan/Özel etiketi; bölümleri elle değiştirdiyseniz Özel. Veri silinmez; Ctrl+Z. Birim 4817, şema 612, akış 399/399, UI 0, CSS 0.
 
 > **v2.767 Deşifre gösterim dili sadeleşti** (2026-12-15):
 > Etiketler resmî örnek şablonla uyumlu: [anlaşılmıyor], [kısmen anlaşılmıyor], [eşzamanlı konuşma], [yüksek sesle]. [şüpheli], [tahmin], [küfür], [bağırma], [gülüşme], [öksürük] kaldırıldı; [gülme], [gülerek], [öksürme], [ağlayarak] eklendi. Yarım kelime tire (-) ile gösterilir; çu-/çuuğ- yalnız örnektir. Anahtara A/B/C ve ? eklendi, K1/K2 kaldırıldı; zaman kodu [SS:DD:SS.mmm] tanımlandı. Jeffersonian ana raporda yok. Tanımsız [etiket] rapor çıktısını kilitler. Gözlem sayısı 15. Birim 4809, şema 612, akış 395/395, UI 0, CSS 0.

@@ -160,7 +160,7 @@ const EXPOSE = [
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
-  'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'timeConflictList', 'firstTimeConflictTarget', 'timeConflictPairText', 'timeConflictInlineHtml', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
+  'reportPresetStatus', 'reportPresetSpec', 'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'timeConflictList', 'firstTimeConflictTarget', 'timeConflictPairText', 'timeConflictInlineHtml', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilPackKey', 'diskPackKey', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
@@ -3164,6 +3164,22 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     eq('gruplu gösterim başlığı', some.includes('Engelleyen eksikler'), true);
     eq('grup sınıfı taşınır', some.includes('ready-group ready-blocking'), true);
   }
+}
+
+console.log('\n== [60b] Hazır düzen durumu (v2.768)');
+{
+  const c = (sections) => ({ report: { sections } });
+  const S = __schemaMod;
+  eq('Sade durumu', T.reportPresetStatus(c(S.sadeReportSections())).key, 'sade');
+  eq('Dengeli durumu', T.reportPresetStatus(c(S.dengeliReportSections())).key, 'dengeli');
+  const all = Object.fromEntries(S.REPORT_SECTION_KEYS.map((k) => [k, true]));
+  eq('Tam durumu', T.reportPresetStatus(c(all)).key, 'tam');
+  eq('Varsayılan durumu', T.reportPresetStatus(c(S.emptyReportSections())).key, 'varsayilan');
+  const base = S.emptyReportSections();
+  const custom = { ...base, method: !base.method };
+  eq('Özel durumu', T.reportPresetStatus(c(custom)).key, 'ozel');
+  eq('Sade etiketi', /Sade/.test(T.reportPresetStatus(c(S.sadeReportSections())).label), true);
+  eq('Dengeli etiketi', /Dengeli/.test(T.reportPresetStatus(c(S.dengeliReportSections())).label), true);
 }
 
 console.log('\n== [61] Onaydan sonra sonraki bekleyene geç (v2.151)');
@@ -6401,7 +6417,8 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('56.12 profili sıra yazar (şemada)', Array.isArray(S.reportPresetLayout('sablon').order), true);
   const js = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   const layer = fs.readFileSync(path.join(ROOT, 'assets/reading-layer.css'), 'utf8');
-  eq('arayüzde hazır profil düğmesi yok', /data-report-preset/.test(js), false);
+  eq('arayüzde eski hazır düzen düğmesi yok', /<button[^>]*data-report-(dengeli|sade)="1"/.test(js), false);
+  eq('hazır düzen listesi var', /data-report-preset-select/.test(js), true);
   eq('profil tıklama işleyicisi yok', /reportPresetLayout\(preset/.test(js), false);
   eq('profil satırı stili yok', /\.rsec-presets\s*\{/.test(layer), false);
 }

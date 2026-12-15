@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.767.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.768.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.768 — Hazır düzen tek listede
+
+### KULLANICI NE GÖRECEK
+- **Rapor → Bölümler → Düzen ▾ → Hazır düzen** artık tek liste:
+  **Dengeli**, **Sade**, **Tam**.
+- Düzeni seçip **Uygula** deyin; **Varsayılana dön** yeni dosya başlangıcına
+  döner.
+- Üstte **“Geçerli: Dengeli / Sade / Tam / Varsayılan / Özel”** etiketi
+  hangi düzenin açık olduğunu söyler. Bölümleri elle değiştirdiyseniz
+  **Özel** yazar.
+- Veri **silinmez**; değişiklik **Ctrl+Z** ile geri alınır.
+
+### TEKNİK
+- `reportPresetStatus(c)` bölüm görünürlüğünü Sade/Dengeli/Tam/Varsayılan/Özel
+  olarak sınıflar; sıra değişikliği etiketi bozmaz.
+- `reportPresetSpec(key)` tek kaynak: bölüm haritası, sıra, sayı ve açıklama.
+- `applyReportPreset(key)` onay → `snapshotForUndo` → bölüm/sıra → `persist` →
+  `renderReport` akışını tek yerde yürütür. Eski `applyDengeliReport` /
+  `applySadeReport` bu çekirdeğe bağlandı.
+- Düzen araçlarında tek `<select data-report-preset-select>`, `Uygula`,
+  `Varsayılana dön` ve `data-report-preset-status` eklendi; eski iki düğme
+  kaldırıldı.
+- `.rsec-preset-status` CSS'i eklendi; taşma/kırpma yok.
+- Testler: 4817 birim + 612 şema; akış 399/399; UI 0.
 
 ## v2.767 — Deşifre gösterim dili sadeleşti
 
