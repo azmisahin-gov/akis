@@ -1,6 +1,6 @@
 # Devir Notu — İnceleme / Deşifre (v2.772 sonrası)
 
-> **OTURUM KAPANIŞI (2026-12-15):** Sürüm **v2.772** canlı. **v2.767 deşifre gösterim dili**, **v2.768 hazır düzen tek listede**, **v2.769 ses seviyesi bölümü kapalı + kırpılma uyarısı**, **v2.770 Bulgular tablosunda KİŞİ**, **v2.771 kişi kodu ve etiketi ayrı**, **v2.772 grafik etiketleri ve kısa kişi adları**. Test: **4833 birim + 612 şema**; akış **400/400**; UI **0**; CSS **0**. Yeni oturumda ilk iş: `bash tools/test.sh`, `node tools/akis-akis-testi.mjs`, `curl -s https://azmisahin-gov.github.io/akis/version.json`; sıradaki: **Kamuya açık anonim özet / belge sayfası** kararı.
+> **OTURUM KAPANIŞI (2026-12-15):** Sürüm **v2.772** canlı. **v2.767 deşifre gösterim dili**, **v2.768 hazır düzen tek listede**, **v2.769 ses seviyesi bölümü kapalı + kırpılma uyarısı**, **v2.770 Bulgular tablosunda KİŞİ**, **v2.771 kişi kodu ve etiketi ayrı**, **v2.772 grafik etiketleri ve kısa kişi adları**. Test: **4833 birim + 612 şema**; akış **400/400**; UI **0**; CSS **0**. Yeni oturumda ilk iş: `bash tools/test.sh`, `node tools/akis-akis-testi.mjs`, `curl -s https://azmisahin-gov.github.io/akis/version.json`; sıradaki: **Kamuya açık anonim özet / belge sayfası** kararı. **Bu oturum kapandı.** Ertelenen işler: `docs/KALAN_ISLER.md` §1c (Konuşmacılar tablosunu ikiye ayırma; Kişi Anahtarı’nın otomatik gizlenmesi; yalnız kullanılan işaretler; EK-N; ASR kör dinleme).
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >

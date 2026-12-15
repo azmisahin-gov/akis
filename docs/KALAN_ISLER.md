@@ -122,7 +122,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **Ses gömme kararı:** UDF’ye ses gömülmez; PDF/A-3 yalnız özel talep ve
   mahkeme doğrulaması varsa. Varsayılan: ses ayrı delil + SHA-256 + zincir.
 
-## 1c. v2.767’den ertelenen gösterim/yardımcı işleri (kayıt altında)
+## 1c. v2.767–v2.772’den ertelenen gösterim/yardımcı işleri (kayıt altında)
 
 > Bu maddeler v2.767 kapsamına alınmadı; unutulmaması için burada tutulur.
 > Her biri ayrı sürüm/karar gerektirir; hiçbiri sessizce uygulanmaz.
@@ -135,6 +135,8 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 | 4 | **Lehçe / yabancı dil / tercüme** kuralları | Duyulan biçim korunuyor; tercüme ayrı işlem. | Yazılı kural + sınırlılık metni. |
 | 5 | **ASR kör dinleme / ikinci uzman kontrolü** | Yalnız uygulama/UI iş akışı; **rapora ASR girmeyecek.** | İlk dinleme ASR’siz mi; ikinci kontrol zorunlu mu? |
 | 6 | **EK-N — Jeffersonian teknik ek** | Ana raporda Jeffersonian yok; isteğe bağlı ayrı EK-N. | Hangi işaretler (`↑`, `↓`, `::`, `(1.2)`…), hangi durumda? |
+| 7 | **Konuşmacılar tablosunu ikiye ayırma** | Tablo hem A/B/C kişileri hem S1/S2 kayıt konuşmacılarını karıştırıyor; başlıklar KOD/ETİKET kaldı. | “Kişiler” (A/B/C) + “Kayıt Konuşmacıları” (S1/S2) olarak ayır; başlıklar Kişi Kodu/Etiketi ve Konuşmacı Kodu/Etiketi olsun. |
+| 8 | **Kişi Anahtarı’nın otomatik gizlenmesi** | Kişi sütunları/grafik etiketleri kapalıyken anahtar hâlâ görünebilir. | Kişi bilgisi hiçbir yerde görünmüyorsa anahtarı otomatik kapat; okuma metni açıksa açık kalsın. |
 
 ## 2. Doğrulama bekleyenler
 
