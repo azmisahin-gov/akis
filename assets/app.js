@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.764';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.764';
-import { openInUdfEditor } from './udf-editor.js?v=2.764';
-import { HELP_HTML } from './help-content.js?v=2.764';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.764';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.764';
-import { createStorage } from './storage/index.js?v=2.764';
-import { createPlatform } from './platform/index.js?v=2.764';
-import { iconSvg } from './icons.js?v=2.764';
+} from './schema.js?v=2.765';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.765';
+import { openInUdfEditor } from './udf-editor.js?v=2.765';
+import { HELP_HTML } from './help-content.js?v=2.765';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.765';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.765';
+import { createStorage } from './storage/index.js?v=2.765';
+import { createPlatform } from './platform/index.js?v=2.765';
+import { iconSvg } from './icons.js?v=2.765';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.764';
+} from './local-assistant.js?v=2.765';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.764';
+} from './assistant-tasks.js?v=2.765';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.764';
+const APP_VERSION = '2.765';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2287,6 +2287,9 @@ function freshCase() {
       recordPartOrder: {},
       recordHidden: {},
       parts: { findings: { speakerKey: true, recordStatus: true } },
+      // v2.765 — Yeni dosyada Bulgular alt başlıklı: kayıt alt parçaları
+      // 9.1.1.1 gibi numara alır; kullanıcı “Birleşik”e çevirebilir.
+      partMode: { findings: 'headed' },
       findingsDensity: '',
       findingsTimeFormat: 'short',
       columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
@@ -3881,6 +3884,12 @@ function findingsDensity(c) {
 function findingsIntroText(c) {
   const stored = String((c && (c.findingsIntroText || (c.report && c.report.findingsIntroText))) || '').trim();
   return stored || REPORT_TEXT.s5Intro;
+}
+// v2.765 — Giriş başlığı parça başlığından gelir; numara varsa korunur.
+function findingsIntroHeading(c, s5sub) {
+  const title =
+    reportPartLabel(c, 'findings', 'intro', false) || 'Ses kayıtlarının çözümlenmesi';
+  return s5sub && s5sub.s51No ? `${s5sub.s51No} ${title}` : title;
 }
 // v2.760 — Bulgular deşifre tablosunun zaman biçimi. Varsayılan kısa:
 // sütun içeriğe göre daralır, milisaniye korunur. 'auto' rapor biçimini izler.
@@ -25372,7 +25381,9 @@ function reportPartsInlineHtml(c, key) {
   if (parent === 'findings') {
     return (
       `<div class="rse-part-group-head">Görünüm</div>` +
-      modeHtml + resetBtn + densityHtml + timeHtml +
+      modeHtml +
+      `<p class="rtech-hint">Yeni dosyada Bulgular “Alt başlıklı” gelir; kayıt alt parçaları 9.1.1.1 gibi numara alır. “Birleşik” seçilirse numarasız akar.</p>` +
+      resetBtn + densityHtml + timeHtml +
       `<div class="rse-part-group-head">Bölüm parçaları</div>` +
       rows +
       `<div class="rse-part-group-head">Sütun sırası ve başlığı</div>` +
@@ -25844,11 +25855,12 @@ function reportSubHeadings(c) {
   const mode = reportNumbering(c);
   const label = reportNumberLabelMap(c).findings || '';
   if (mode === 'none' || !label) {
-    return { s51: 'Ses kayıtlarının çözümlenmesi', recordPrefix: (i) => `${i + 1}.` };
+    return { s51: 'Ses kayıtlarının çözümlenmesi', s51No: '', recordPrefix: (i) => `${i + 1}.` };
   }
   const p = label;
   return {
     s51: `${p}.1. Ses kayıtlarının çözümlenmesi`,
+    s51No: `${p}.1.`,
     recordPrefix: (i) => `${p}.1.${i + 1}.`
   };
 }
@@ -31546,11 +31558,16 @@ function renderReport() {
       for (const d of topDefs) {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
-          out += `<h4>${esc(s5sub.s51)}</h4><p class="paper-muted">${esc(findingsIntroText(c))}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
-          if (P('speakerKey')) {
-            const keyText = reportReadingKeyText(c);
-            if (keyText)
-              out += `<p class="paper-muted"><b>Dosya geneli kişi anahtarı (tüm kayıtlar):</b> ${esc(keyText)}</p><p class="paper-muted">S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.</p>`;
+          out += `<h4>${esc(findingsIntroHeading(c, s5sub))}</h4><p class="paper-muted">${esc(findingsIntroText(c))}</p>${reviewSummaryText(c) ? `<p class="paper-muted">${esc(reviewSummaryText(c))}</p>` : ''}`;
+        } else if (d.key === 'speakerKey') {
+          // v2.765 — Bağımsız ana parça: giriş kapalı olsa da çizilir; sırası
+          // üst düzey parça sırasından gelir.
+          const keyText = reportReadingKeyText(c);
+          if (keyText) {
+            const keyTitle =
+              reportPartLabel(c, 'findings', 'speakerKey', false) ||
+              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+            out += `<p class="paper-muted"><b>${esc(keyTitle)}:</b> ${esc(keyText)}</p><p class="paper-muted">S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.</p>`;
           }
         } else if (d.key === 'records') {
           // v2.759 — Kayıt başlığı yalnız gerçekten çizilen kayıtlar için ve
@@ -32523,14 +32540,18 @@ function docxXml(c) {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
           out +=
-            headingXml(s5sub.s51, 2) +
+            headingXml(findingsIntroHeading(c, s5sub), 2) +
             wP(findingsIntroText(c), { color: '6F8295', size: 17, keep: true }) +
             (reviewSummaryText(c) ? wP(reviewSummaryText(c), { color: '74869A', size: 17, italic: true, keepLines: true }) : '');
-          if (P('speakerKey')) {
-            const keyText = reportReadingKeyText(c);
-            if (keyText)
-              out += wP(`Dosya geneli kişi anahtarı (tüm kayıtlar): ${keyText}`, { color: '74869A', size: 17, keepLines: true }) +
-                wP('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { color: '74869A', size: 17, keepLines: true });
+        } else if (d.key === 'speakerKey') {
+          const keyText = reportReadingKeyText(c);
+          if (keyText) {
+            const keyTitle =
+              reportPartLabel(c, 'findings', 'speakerKey', false) ||
+              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+            out +=
+              wP(`${keyTitle}: ${keyText}`, { color: '74869A', size: 17, keepLines: true }) +
+              wP('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { color: '74869A', size: 17, keepLines: true });
           }
         } else if (d.key === 'records') {
           // v2.759 — Başlık yalnız çizilen kayıtlar için; numara çizilen sıraya
@@ -33647,15 +33668,17 @@ async function udfDocument(opts = {}) {
       for (const d of topDefs) {
         if (!P(d.key)) continue;
         if (d.key === 'intro') {
-          el.push(paragraph(s5sub.s51, { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
+          el.push(paragraph(findingsIntroHeading(c, s5sub), { size: 10, bold: true, color: 'mid', before: 5, after: 4 }));
           el.push(paragraph(findingsIntroText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
           if (reviewSummaryText(c)) el.push(paragraph(reviewSummaryText(c), { size: 9, italic: true, color: 'muted', after: 7 }));
-          if (P('speakerKey')) {
-            const keyText = reportReadingKeyText(c);
-            if (keyText) {
-              el.push(paragraph(`Dosya geneli kişi anahtarı (tüm kayıtlar): ${keyText}`, { size: 9, color: 'muted', after: 2 }));
-              el.push(paragraph('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { size: 9, color: 'muted', after: 4 }));
-            }
+        } else if (d.key === 'speakerKey') {
+          const keyText = reportReadingKeyText(c);
+          if (keyText) {
+            const keyTitle =
+              reportPartLabel(c, 'findings', 'speakerKey', false) ||
+              'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)';
+            el.push(paragraph(`${keyTitle}: ${keyText}`, { size: 9, color: 'muted', after: 2 }));
+            el.push(paragraph('S1/S2 kayıt içi etiketlerdir; her kayıtta yeniden başlar. A/B/C dosya geneli kişilerdir.', { size: 9, color: 'muted', after: 4 }));
           }
         } else if (d.key === 'records') {
           if (!c.materials?.length) continue;
@@ -41921,6 +41944,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.765': {
+    title: 'Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları',
+    body:
+      '“Ses kayıtlarının çözümlenmesi” başlığı artık ✎ ile düzenlenir; giriş metni İçerik alanındadır. Dosya geneli kişi anahtarı bağımsız ana parça oldu: giriş kapalıyken de çıkar, ↑/↓ ile gerçekten sıralanır, “Alt başlıklı/Birleşik” seçiminden etkilenmez. Yeni dosyalarda Bulgular “Alt başlıklı” gelir; kayıt alt parçaları 9.1.1.1 gibi numara alır. Varsayılan kayıt alt parça sırası: kayıt inceleme özeti → kayıt bilgisi → teknik uyarılar → konuşmacı tablosu → zaman grafiği → deşifre tablosu → belirsiz okuma notları. Teknik uyarılar deşifreden önce gelir. Eski dosyalarda özel sıra varsa korunur.'
+  },
   '2.764': {
     title: 'Bulgular yapısı: ana parça / alt parça net',
     body:

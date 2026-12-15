@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.764.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.765.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,43 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.765 — Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları
+
+### KULLANICI NE GÖRECEK
+- **“Ses kayıtlarının çözümlenmesi” başlığı düzenlenebilir.** Ayarlardaki satırın
+  **✎** alanından değiştirilir; giriş metni **İçerik → Bulgular giriş metni**nde
+  düzenlenir.
+- **Dosya geneli kişi anahtarı artık bağımsız ana parça.**
+  - **Giriş kapalı olsa bile** çizilir.
+  - **↑/↓ ile gerçekten sıralanır**; girişe bağlı değildir.
+  - “Alt başlıklı/Birleşik” seçimi bu parçayı etkilemez.
+  - Etiketi: **“Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)”**.
+- **Yeni dosyalarda Bulgular “Alt başlıklı” gelir.** Kayıt alt parçaları
+  `9.1.1.1`, `9.1.1.2`… gibi numara alır; istenirse “Birleşik”e çevrilir.
+- **Varsayılan kayıt alt parça sırası:**
+  1. Kayıt inceleme özeti
+  2. Kayıt bilgisi
+  3. **Teknik uyarılar** (uyarı varsa)
+  4. Konuşmacı tablosu
+  5. Zaman grafiği (veri varsa)
+  6. Deşifre tablosu
+  7. Belirsiz okuma notları (seçilmişse)
+- Teknik uyarılar deşifreden **önce** gelir; mahkeme, deşifrenin neden eksik
+  olabileceğini metne geçmeden görür.
+- Eski dosyalarda **özel sıra** varsa korunur; yoksa yeni varsayılan sıra
+  uygulanır.
+- Üç çıktı (HTML/DOCX/UDF) aynı başlık, sıra ve metni üretir.
+
+### TEKNİK
+- `reportSubHeadings()` → `s51No`; `findingsIntroHeading()` giriş başlığını
+  parça başlığından (`reportPartLabel`) ve numaradan üretir.
+- `speakerKey` üç üreticide **kendi dalında** çizilir; `intro` dalından çıkarıldı.
+- `REPORT_SECTION_PARTS.findings` sırası: `recordStatus`, `recordMeta`,
+  `warnings`, `recordSpeakers`, `timeline`, `transcript`, `ambiguousNotes`.
+- `freshCase().report.partMode.findings = 'headed'`.
+- Testler: birim 4804, şema 612, akış 395/395; kişi anahtarı bağımsızlığı,
+  sıralanabilirlik, özel giriş başlığı ve varsayılan sıra.
 
 ## v2.764 — Bulgular yapısı: ana parça / alt parça net
 

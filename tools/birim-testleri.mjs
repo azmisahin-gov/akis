@@ -117,7 +117,7 @@ const EXPOSE = [
   'isEmptyCase', 'exportPlanFor', 'selectCaseFromArchive', 'freshCase', 'normalizeCase',
   'reprocessPlan', 'queueReprocessSummary',
   'isHumanApprovedReview', 'reviewCellText', 'reviewHintText',
-  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText', 'findingsDensity', 'firstUnreviewedTarget', 'isFinalSegmentReview',
+  'isArchivedCase', 'visibleCases', 'archiveCase', 'unarchiveCase', 'reportSummaryLines', 'recordStatusText', 'findingsDensity', 'findingsIntroHeading', 'firstUnreviewedTarget', 'isFinalSegmentReview',
   'deleteConfirmPhrase', 'deleteConfirmMatches', 'canDeleteCase',
   'canArchiveCase', 'caseShortId', 'caseDisplayName', 'reportNoFor', 'reportNoYear', 'reportChrome',
   'casesForStorage',
@@ -12824,6 +12824,18 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('eksik hedef kayıt', ut.materialId, 'm1');
   eq('eksik hedef indeks', ut.index, 0);
   eq('eksik hedef sayı', ut.count, 1);
+  // v2.765 — Yeni dosya varsayılanları ve giriş başlığı.
+  eq('yeni dosyada Bulgular alt başlıklı', T.freshCase().report.partMode.findings, 'headed');
+  eq(
+    'varsayılan kayıt parça sırası',
+    T.recordChildDefs(T.freshCase(), 'm1').map((d) => d.key).join(','),
+    'recordStatus,recordMeta,warnings,recordSpeakers,timeline,transcript,ambiguousNotes'
+  );
+  const fh = T.freshCase();
+  const fhSub = T.reportSubHeadings(fh);
+  eq('giriş başlığı varsayılan', T.findingsIntroHeading(fh, fhSub), fhSub.s51);
+  fh.report.partTitles = { findings: { intro: 'Özel Giriş' } };
+  eq('giriş başlığı özel', T.findingsIntroHeading(fh, fhSub), `${fhSub.s51No} Özel Giriş`);
   // v2.759 — Kayıt düzeyi görünürlük verisi.
   eq('gizli kayıt yok', T.reportRecordHidden({}, 'm1'), false);
   eq('gizli kayıt var', T.reportRecordHidden({ report: { recordHidden: { m1: true } } }, 'm1'), true);

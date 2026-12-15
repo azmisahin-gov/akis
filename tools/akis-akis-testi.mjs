@@ -1424,7 +1424,7 @@ async function run() {
     await sleep(300);
     const prevText = await ev("document.querySelector('#reportPreview').textContent");
     const dIdx = prevText.indexOf('Deşifre');
-    check('kayıt deşifresi başlangıçta görünür', /Deşifre \(zaman damgalı\)/.test(prevText), dIdx >= 0 ? prevText.slice(dIdx, dIdx + 80) : 'Deşifre yok');
+    check('kayıt deşifresi başlangıçta görünür', /Deşifre (tablosu|\(zaman damgalı\))/.test(prevText), dIdx >= 0 ? prevText.slice(dIdx, dIdx + 80) : 'Deşifre yok');
     await ev("(()=>{const t=document.querySelector('#reportSectionEditorFields [data-record-part-title$=\"|transcript\"]');if(!t)return false;t.value='İkinci kayıt deşifresi';t.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
     await sleep(400);
     check('kayıt özel başlığı üç çıktıya girer', /İkinci kayıt deşifresi/.test(await ev("document.querySelector('#reportPreview').textContent")));
@@ -1435,7 +1435,7 @@ async function run() {
     await sleep(600);
     check('reset sonrası kutu açık', await ev("document.querySelector('#reportSectionEditorFields [data-record-part-on$=\"|transcript\"]')?.checked === true"));
     const resetText = await ev("document.querySelector('#reportPreview').textContent");
-    check('kayıt ayarı varsayılana döner', /Deşifre \(zaman damgalı\)/.test(resetText) && !/İkinci kayıt deşifresi/.test(resetText));
+    check('kayıt ayarı varsayılana döner', /Deşifre (tablosu|\(zaman damgalı\))/.test(resetText) && !/İkinci kayıt deşifresi/.test(resetText));
     // v2.760 — Sütun paneli kısayolu: çekmece + Alanlar sekmesi + panel açılır.
     check('sütun paneli düğmesi var', await ev("!!document.querySelector('#reportSectionEditorFields [data-open-report-columns]')"));
     await ev("(()=>{const b=document.querySelector('#reportSectionEditorFields [data-open-report-columns]');if(!b)return false;b.click();return true;})()");

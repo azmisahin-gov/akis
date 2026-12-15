@@ -1,10 +1,11 @@
-# Kalan İşler — v2.764 sonrası
+# Kalan İşler — v2.765 sonrası
 
-> **Durum:** Sürüm **v2.764** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.765** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar
 
+- **v2.765:** “Ses kayıtlarının çözümlenmesi” başlığı düzenlenir; kişi anahtarı bağımsız ana parça (giriş kapalıyken de çıkar, ↑/↓ ile sıralanır); yeni dosyalarda Bulgular “Alt başlıklı”; varsayılan kayıt alt parça sırası: özet → bilgi → teknik uyarılar → konuşmacı → zaman grafiği → deşifre → belirsiz okuma notları.
 - **v2.764:** Bulgular ayarları ağaç düzeni: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası/başlığı. “Kayıt blokları” → “Kayıtlar”; “İncelenemeyen kayıtlar” → “Çözümlenemeyen kayıtlar”. Bulgular giriş metni düzenlenebilir; varsayılan metin + kayıtlı metin + yerel yardımcı (yalnız yazım/resmî dil).
 - **v2.763:** Rapor metni yalnız nihai bulgular: uygulama/ayar dili yok; eksik incelemede çıktı kilitli + “İnceleme bölümüne git”; “yeniden dinlenecek/bekliyor/makine taslağı” cümleleri raporda yok; kayıt inceleme özeti nihai; dosya geneli kişi anahtarı; belirsiz okuma notları ayrı parça; “Teknik uyarılar”.
 - **v2.762:** Rapor ayarları “Sütunlar” sekmesi; sütun paneli açık, Bulgular tablosu en üstte; “Bulgular bölüm ayarlarını aç” kısayolu; “Sırayı sıfırla / Genişlikleri sıfırla / Tümünü varsayılana döndür”; NO sütununun 27% + kalın ilk-sütun kuralı ezildi; Bulgular ayarları başlıklara ayrıldı.
@@ -163,7 +164,7 @@ Ayrıntı: [`ARASTIRMA_RAPOR_ANLASILABILIRLIK.md`](ARASTIRMA_RAPOR_ANLASILABILIR
 - **500 bölümlü dosyada rapor ilk çizimi:** ~0,6–0,7 sn; bilinen performans
   sınırı. Tuş başına işlem akıcı.
 - **Tarihsel plan metinleri:** `docs/GELECEK_PLANI.md` içindeki eski öncelik
-  listeleri tarihsel; güncel sürüm v2.764.
+  listeleri tarihsel; güncel sürüm v2.765.
 
 ## 5. Önerilen sıra (kullanıcı onayına tabi)
 

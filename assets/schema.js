@@ -2206,19 +2206,21 @@ export const REPORT_SECTION_PARTS = {
   ],
   // v2.564 — Bulgular: giriş / kayıt blokları / incelenmeyen dosyalar.
   findings: [
-    { key: 'intro', label: 'Giriş', hint: 'Bölüm girişi ve inceleme özeti.' },
-    // v2.756 — Okuma metnindeki A/B/C kişi anahtarını Bulgular girişine taşır.
-    { key: 'speakerKey', label: 'Dosya geneli kişi anahtarı (A/B/C)', defaultOff: true, hint: 'Dosya genelindeki kişi anahtarını (tüm kayıtlar) Bulgular girişinde gösterir. S1/S2 kayıt içi etiketlerdir.' },
+    { key: 'intro', label: 'Ses kayıtlarının çözümlenmesi', hint: 'Bölüm başlığı ✎ ile, giriş metni “İçerik” alanında düzenlenir.' },
+    // v2.756 — Okuma metnindeki A/B/C kişi anahtarını Bulgular’a taşır.
+    { key: 'speakerKey', label: 'Dosya geneli kişi anahtarı (tüm kayıtlar · A/B/C)', defaultOff: true, hint: 'Tüm kayıtlar için geçerli kişi anahtarı; S1/S2 kayıt içi etiketlerdir. Bağımsız parça; sırası değiştirilebilir.' },
     { key: 'records', label: 'Kayıtlar', hint: 'Her kayıt için aşağıdaki alt parçalar tekrar eder.' },
     // v2.609 — Kayıt bloğunun iç parçaları; her kayıt için tekrar eder.
     // v2.763 — Yalnız NİHAİ durum yazılır; eksik incelemede metin üretilmez.
+    // v2.765 — Varsayılan sıra: özet → bilgi → teknik uyarı → konuşmacı →
+    // zaman grafiği → deşifre → belirsiz okuma notları.
     { key: 'recordStatus', label: 'Kayıt inceleme özeti', group: 'record', defaultOff: true, hint: 'Bölüm sayısı, dinlenme ve anlaşılmadı sayısı; inceleme tamamlanmamışsa rapor çıktısı kilitlenir.' },
     { key: 'recordMeta', label: 'Kayıt bilgisi', group: 'record', hint: 'Süre, biçim ve dosya bilgisi.' },
-    { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu.' },
-    { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni.' },
-    { key: 'warnings', label: 'Teknik uyarılar', group: 'record', hint: 'Çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığı uyarıları.' },
-    { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu.' },
-    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında iki okumalı bölümleri ve seçilen okumayı yazar.' },
+    { key: 'warnings', label: 'Teknik uyarılar', group: 'record', hint: 'Çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığı uyarıları; yalnız uyarı varsa çıkar.' },
+    { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu; konuşmacı varsa çıkar.' },
+    { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni; grafik verisi varsa çizilir.' },
+    { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu; bölüm varsa çıkar.' },
+    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında iki okumalı bölümleri ve seçilen okumayı yazar; yalnız seçilmiş belirsiz okuma varsa çıkar.' },
     { key: 'unanalyzed', label: 'Çözümlenemeyen kayıtlar', hint: 'Boş veya okunamayan dosyalar; inceleme bekleyen bölüm değildir.' }
   ],
   // v2.565 — Kalan bölümler.

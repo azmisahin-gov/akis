@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.764** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4800 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **395/395**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.764` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.764** (doğrulandı: 2026-12-14) |
-| Açık konu | **v2.764 yayınlandı:** Bulgular ağaç yapısı + düzenlenebilir giriş metni. **Sıradaki:** Aday 2 — hazır düzen sadeleştirmesi. |
+| Sürüm | **v2.765** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4804 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **395/395**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.765` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.765** (doğrulandı: 2026-12-14) |
+| Açık konu | **v2.765 yayınlandı:** Bulgular başlık/kişi anahtarı/yeni dosya varsayılanları. **Sıradaki:** Aday 2 — hazır düzen sadeleştirmesi. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.764.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.765.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

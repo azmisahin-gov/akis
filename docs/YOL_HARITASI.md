@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.764.**
+yazılır. **Güncel sürüm: v2.765.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.765 Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları** (2026-12-14):
+> “Ses kayıtlarının çözümlenmesi” başlığı ✎ ile düzenlenir. Kişi anahtarı bağımsız ana parça: giriş kapalıyken de çıkar, ↑/↓ ile sıralanır. Yeni dosyalarda Bulgular “Alt başlıklı” (9.1.1.1…). Varsayılan kayıt alt parça sırası: özet → bilgi → teknik uyarılar → konuşmacı → zaman grafiği → deşifre → belirsiz okuma notları. Eski özel sıra korunur. Birim 4804, şema 612, akış 395/395, UI 0, CSS 0.
 
 > **v2.764 Bulgular yapısı: ana parça / alt parça net** (2026-12-14):
 > Bulgular ayarları ağaç düzeninde: Görünüm → Bölüm parçaları → Kayıtlar → Kayıt alt parçaları (girintili) → Sütun sırası/başlığı. “Kayıt blokları” → “Kayıtlar”; “İncelenemeyen kayıtlar” → “Çözümlenemeyen kayıtlar”. Bulgular giriş metni düzenlenebilir; varsayılan metin + kayıtlı metin + yerel yardımcı (yalnız yazım/resmî dil). Koşullu parçaların ne zaman çıkacağı ipuçlarında. Birim 4800, şema 612, akış 395/395, UI 0, CSS 0.

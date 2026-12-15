@@ -1,10 +1,23 @@
-# Özellikler (v2.764 — mevcut durum)
+# Özellikler (v2.765 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları (v2.765)
+
+- **“Ses kayıtlarının çözümlenmesi” başlığı** parça başlığından gelir; ✎ ile
+  düzenlenir. Giriş metni İçerik alanındadır.
+- **Dosya geneli kişi anahtarı bağımsız ana parçadır:** giriş kapalıyken de
+  çizilir, ↑/↓ ile sıralanır, “Alt başlıklı/Birleşik”ten etkilenmez.
+- **Yeni dosyalarda Bulgular “Alt başlıklı”** gelir; kayıt alt parçaları
+  9.1.1.1 gibi numara alır.
+- **Varsayılan kayıt alt parça sırası:** kayıt inceleme özeti → kayıt bilgisi →
+  teknik uyarılar → konuşmacı tablosu → zaman grafiği → deşifre tablosu →
+  belirsiz okuma notları.
+- Eski dosyalarda özel sıra varsa korunur.
 
 ## Bulgular yapısı: ana parça / alt parça net (v2.764)
 

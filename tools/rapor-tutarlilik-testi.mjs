@@ -372,6 +372,29 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
     'rapor metni uygulama dili taşımaz',
     !/(bölüm ayarlarından|sekmesinden|düğmesine|panelinden)/.test(H + U + D)
   );
+
+  // v2.765 — Kişi anahtarı BAĞIMSIZ ana parça: giriş kapalıyken de çizilir,
+  // sırası üst düzey parça sırasından gelir.
+  const c2 = withMaterial();
+  c2.speakers = [{ id: 'p1', code: 'K1', label: 'Kiracı', courtCode: 'A' }];
+  c2.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1' }];
+  c2.materials[0].segments[0].speaker = 'Kiracı';
+  c2.report.parts = { ...(c2.report.parts || {}), findings: { intro: false, speakerKey: true, records: true } };
+  const H2 = htmlText(c2), U2 = await udfText(c2), D2 = await docxText(c2);
+  checkShared('giriş kapalı kişi anahtarı görünür', 'Dosya geneli kişi anahtarı', H2, U2, D2);
+
+  const c3 = withMaterial();
+  c3.speakers = [{ id: 'p1', code: 'K1', label: 'Kiracı', courtCode: 'A' }];
+  c3.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1' }];
+  c3.materials[0].segments[0].speaker = 'Kiracı';
+  c3.report.parts = { ...(c3.report.parts || {}), findings: { intro: true, speakerKey: true, records: true } };
+  c3.report.partOrder = { ...(c3.report.partOrder || {}), findings: ['speakerKey', 'intro', 'records', 'unanalyzed'] };
+  const H3 = htmlText(c3);
+  check(
+    'kişi anahtarı girişten önce sıralanır',
+    H3.indexOf('Dosya geneli kişi anahtarı') >= 0 &&
+      H3.indexOf('Dosya geneli kişi anahtarı') < H3.indexOf('Ses kayıtlarının çözümlenmesi')
+  );
 }
 
 // Senaryo 1d3: Bulgular kayıt numarası + kayıt düzeyi görünürlük (v2.759)
