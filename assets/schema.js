@@ -2220,7 +2220,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu; konuşmacı varsa çıkar.' },
     { key: 'timeline', label: 'Konuşmacı–metin zaman grafiği', group: 'record', defaultOff: true, hint: 'Konuşmacı çubukları ve zaman ekseni; grafik verisi varsa çizilir.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu; bölüm varsa çıkar.' },
-    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında iki okumalı bölümleri ve seçilen okumayı yazar; yalnız seçilmiş belirsiz okuma varsa çıkar.' },
+    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında B001 gibi bölüm numarasıyla iki okumayı ve seçileni yazar; yalnız seçilmiş belirsiz okuma varsa çıkar.' },
     { key: 'unanalyzed', label: 'Çözümlenemeyen kayıtlar', hint: 'Boş veya okunamayan dosyalar; inceleme bekleyen bölüm değildir.' }
   ],
   // v2.565 — Kalan bölümler.

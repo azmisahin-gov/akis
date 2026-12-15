@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.765.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.766.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.766 — Belirsiz okuma notuna bölüm numarası
+
+### KULLANICI NE GÖRECEK
+- Deşifre tablosunun altındaki **belirsiz okuma notları** artık bölüm numarasını
+  da taşır: **“B003 · 00:00:20.000 – 00:00:27.000 — Belirsiz okuma: …”**.
+- Böylece not, deşifre tablosundaki **NO/BÖLÜM NO** sütunuyla birebir eşleşir;
+  mahkeme nottaki bölümü tabloda hemen bulur.
+- Bölüm numarası tablodaki sırayla aynıdır (B001, B002…). Yalnız seçimi
+  yapılmış belirsiz okumalar nota girer; seçimsiz belirsiz bölüm raporu
+  kilitler ve uyarıda gösterilir.
+- Üç çıktı (HTML/DOCX/UDF) aynı numarayı ve metni üretir.
+
+### TEKNİK
+- `ambiguousSegmentNotes()` her notu `segmentNoLabel(si + 1)` ile başlatır.
+- Bölüm numarası biçimi tek kaynak: `segmentNoLabel()` (B001).
+- Testler: birim 4805, şema 612, akış 395/395; notta B001 ve üç çıktı eşitliği.
 
 ## v2.765 — Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları
 

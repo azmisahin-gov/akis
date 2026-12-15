@@ -1,10 +1,17 @@
-# Özellikler (v2.765 — mevcut durum)
+# Özellikler (v2.766 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Belirsiz okuma notuna bölüm numarası (v2.766)
+
+- Deşifre tablosunun altındaki belirsiz okuma notu **B003 · zaman — iki okuma
+  (seçilen)** biçimindedir; tablodaki **NO/BÖLÜM NO** ile eşleşir.
+- Yalnız seçilmiş belirsiz okuma nota girer; seçimsiz bölüm raporu kilitler.
+- Üç çıktı aynı numarayı ve metni üretir.
 
 ## Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları (v2.765)
 

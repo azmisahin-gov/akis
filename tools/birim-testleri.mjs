@@ -8786,6 +8786,7 @@ console.log('\n== [188] Kanıt tablosu: kısa durum + belirsiz okuma notu (v2.38
   eq('tablo hücresi anlaşılmadıda Anlaşılmadı', T.reviewTableText(ina), 'Anlaşılmadı');
   const notes = T.ambiguousSegmentNotes({ segments: [amb, app, ina] });
   eq('yalnız belirsiz için not', notes.length, 1);
+  eq('not bölüm no taşır', /^B001 · /.test(notes[0]), true);
   eq('not zaman aralığını taşır', notes[0].includes('00:00:20.000 – 00:00:27.000'), true);
   eq('not iki okumayı taşır', notes[0].includes('geldi') && notes[0].includes('kaldı'), true);
   eq('not seçimi taşır', /seçilen: geldi/.test(notes[0]), true);

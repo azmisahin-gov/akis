@@ -2302,6 +2302,7 @@ console.log('\n[Senaryo 62] belirsiz okuma: kısa hücre + tablo altı not (v2.3
   checkShared('belirsiz okuma notu var', REPORT_TEXT.ambiguousNotePrefix, H, U, D);
   checkShared('not iki okumayı taşır', '"göndereceğim" / "göndermeyeceğim"', H, U, D);
   checkShared('not seçimi taşır', '(seçilen: göndereceğim)', H, U, D);
+  checkShared('not bölüm no taşır', 'B002', H, U, D);
   checkShared('not zaman aralığı taşır', '00:05.000 – 00:10.000', H, U, D);
 }
 

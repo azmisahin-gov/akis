@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.765.**
+yazılır. **Güncel sürüm: v2.766.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.766 Belirsiz okuma notuna bölüm numarası** (2026-12-15):
+> Belirsiz okuma notu artık “B003 · zaman — iki okuma (seçilen)” biçiminde; deşifre tablosundaki NO/BÖLÜM NO ile eşleşir. Yalnız seçilmiş belirsiz okuma nota girer; seçimsiz raporu kilitler. Üç çıktı aynı. Birim 4805, şema 612, akış 395/395, UI 0, CSS 0.
 
 > **v2.765 Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları** (2026-12-14):
 > “Ses kayıtlarının çözümlenmesi” başlığı ✎ ile düzenlenir. Kişi anahtarı bağımsız ana parça: giriş kapalıyken de çıkar, ↑/↓ ile sıralanır. Yeni dosyalarda Bulgular “Alt başlıklı” (9.1.1.1…). Varsayılan kayıt alt parça sırası: özet → bilgi → teknik uyarılar → konuşmacı → zaman grafiği → deşifre → belirsiz okuma notları. Eski özel sıra korunur. Birim 4804, şema 612, akış 395/395, UI 0, CSS 0.

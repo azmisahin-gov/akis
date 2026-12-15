@@ -237,15 +237,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.765';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.765';
-import { openInUdfEditor } from './udf-editor.js?v=2.765';
-import { HELP_HTML } from './help-content.js?v=2.765';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.765';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.765';
-import { createStorage } from './storage/index.js?v=2.765';
-import { createPlatform } from './platform/index.js?v=2.765';
-import { iconSvg } from './icons.js?v=2.765';
+} from './schema.js?v=2.766';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.766';
+import { openInUdfEditor } from './udf-editor.js?v=2.766';
+import { HELP_HTML } from './help-content.js?v=2.766';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.766';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.766';
+import { createStorage } from './storage/index.js?v=2.766';
+import { createPlatform } from './platform/index.js?v=2.766';
+import { iconSvg } from './icons.js?v=2.766';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -258,7 +258,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.765';
+} from './local-assistant.js?v=2.766';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -273,14 +273,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.765';
+} from './assistant-tasks.js?v=2.766';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.765';
+const APP_VERSION = '2.766';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12884,9 +12884,14 @@ function reviewTableText(s) {
 function ambiguousSegmentNotes(m, format = null) {
   // v2.764 — Rapor notu YALNIZ seçimi yapılmış belirsiz okumayı taşır.
   // Seçimsiz belirsiz bölüm raporu kilitler; çalışma uyarısında gösterilir.
-  return ((m && m.segments) || [])
-    .filter((s) => segReview(s) === AMBIGUOUS_REVIEW && String(s.chosen || '').trim())
-    .map((s) => `${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
+  // v2.766 — Not, deşifre tablosundaki BÖLÜM NO ile eşleşsin diye B001
+  // biçiminde bölüm numarası da taşır.
+  const out = [];
+  ((m && m.segments) || []).forEach((s, si) => {
+    if (segReview(s) !== AMBIGUOUS_REVIEW || !String(s.chosen || '').trim()) return;
+    out.push(`${segmentNoLabel(si + 1)} · ${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
+  });
+  return out;
 }
 // "%100 OLMAZ" SORUSUNUN CEVABI (v2.114).
 // Sayaç `isReviewed()` kullanır: yalnız `approved` ve `inaudible` sayılır.
@@ -41944,6 +41949,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.766': {
+    title: 'Belirsiz okuma notuna bölüm numarası',
+    body:
+      'Deşifre tablosunun altındaki belirsiz okuma notları artık bölüm numarasını da taşır: “B003 · 00:00:20.000 – 00:00:27.000 — Belirsiz okuma: …”. Böylece not, tablodaki NO/BÖLÜM NO sütunuyla birebir eşleşir. Yalnız seçimi yapılmış belirsiz okumalar nota girer; seçimsiz belirsiz bölüm raporu kilitler ve uyarıda gösterilir. Üç çıktı aynı numarayı ve metni üretir.'
+  },
   '2.765': {
     title: 'Bulgular: başlık, kişi anahtarı ve yeni dosya varsayılanları',
     body:
