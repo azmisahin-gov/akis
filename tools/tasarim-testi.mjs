@@ -1448,6 +1448,40 @@ console.log('\n[2as] Birleştirme/bölme sonrası kaydırma korunur (v2.193)');
   check('scrollIntoView kullanılmıyor (sayfayı kaydırıyordu)', !/item\.scrollIntoView/.test(js));
 }
 
+console.log('\n[2as2] Liste yeniden çiziminde kaydırma merkezî korunur (v2.773)');
+{
+  // KULLANICI: "Çoğalt yaparken sayfa yenilenmesin; uzun bölümlerde nerede
+  // kaldığımı bulamıyorum." Kök: renderSegments/renderSegList listeyi yeniden
+  // kuruyor, scrollTop sıfırlanıyordu. Koruma artık tek yerden yapılır.
+  const js = read('assets/app.js');
+  check('renderSegments kaydırmayı yakalar', /function renderSegments\(m, card\)[\s\S]{0,900}captureSegScroll\(m\)/.test(js));
+  check('renderSegments kaydırmayı geri yükler', /function renderSegments\(m, card\)[\s\S]{0,12000}restoreSegScroll\(m, scroll/.test(js));
+  check('renderSegList kaydırmayı korur', /function renderSegList\(m\)[\s\S]{0,300}captureSegScroll\(m\)[\s\S]{0,300}restoreSegScroll/.test(js));
+  check('çoğaltma merkezî çizimi kullanır', /function duplicateSegment[\s\S]{0,1200}renderSegments\(m, card\)/.test(js));
+}
+
+
+console.log('\n[2as3] Sıradaki iş yardımcısı (v2.774)');
+{
+  // KULLANICI: "Uygulama her yerde otomatik yardım ve yönlendirme yapsın;
+  // karar gerektiğinde yol göstersin." Yardımcı yeni ölçüm/tahmin üretmez;
+  // var olan işaretleri sıralı iş listesine çevirir.
+  const js = read('assets/app.js');
+  const css = read('assets/review-layer.css');
+  check('iş listesi tek kaynaktan üretilir', /function nextWorkItems\(m\)/.test(js));
+  check('zaman çakışması iş olarak görünür', /function nextWorkItems\(m\)[\s\S]{0,1800}'time'/.test(js));
+  check('konuşmacı eksikliği iş olarak görünür', /function nextWorkItems\(m\)[\s\S]{0,4000}'noSpeaker'/.test(js));
+  check('eşzamanlı gözlem önerisi var', /'overlapObs'/.test(js));
+  check('git ve toplu işaretle düğmeleri var', /data-nw-go=/.test(js) && /data-nw-apply=/.test(js));
+  check('gözlem çipi metni değiştirmez', /data-obs="\$\{i\}\|overlap"/.test(js) && /data-obs="\$\{i\}\|inaudible"/.test(js));
+  check('konuşmacı seç çipi var', /data-focus-spk=/.test(js));
+  check('toplu uygulama yalnız gözlem yazar', /function applyNextWork[\s\S]{0,2200}metin ve onay değişmedi/.test(js));
+  check('araç çubuğu düğmesi diyalogu açar', /data-next-work-open="1"/.test(js) && /function openNextWorkDialog\(m\)/.test(js));
+  check('diyalog kırpmaz, sarar', /#nextWorkDialog \.nw-item\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
+  check('diyalog işareti index.html içinde', /id="nextWorkDialog"/.test(read('index.html')) && /id="nextWorkBody"/.test(read('index.html')));
+  check('durum çubuğu sıradaki işi gösterir', /id="sbNextWork"/.test(read('index.html')) && /#sbNextWork/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

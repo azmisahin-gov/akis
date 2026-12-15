@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.772.**
+yazılır. **Güncel sürüm: v2.773.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.773 Deşifre akışı: kaydırma korunur, sıradaki iş gösterilir** (2026-12-15):
+> Çoğalt ve benzeri işlemlerden sonra liste başa dönmez; kaydırma tek yerden korunur. Araç çubuğundaki ⚠ ve durum çubuğu “Sıradaki iş” diyaloğunu açar: zaman çakışması, konuşmacı atanmamış, onaylı ama metin boş, anlaşılmadı/eşzamanlı gözlem eksik, kapsam boşluğu, kontrol bekleyen, birleştirme adayı, uzun bölüm. “Git” ilk örneğe götürür; eşzamanlı ve anlaşılmadı gözlemi tek tıkla toplu işaretlenir. Metin, konuşmacı ataması ve onay otomatik yazılmaz. Durum satırında “Konuşmacı seç / gözlem ekle” çipleri. Birim 4833, şema 612, akış 403/403, UI 0, CSS 0.
 
 > **v2.772 Grafik etiketleri ve kısa kişi adları** (2026-12-15):
 > Konuşmacı zaman grafiğinde Konuşmacı Kodu/Etiketi ve Kişi Kodu/Etiketi ayrı açılıp kapatılır; yer Bulgular → Tablolar · Bölüm ayarları → Grafik etiketleri. Uzun başlıklar “Kişi Anahtarı / Kişi Kodu / Kişi Etiketi” olarak kısaldı. Konuşmacı = kayıt içi S1/S2; Kişi = dosya geneli A/B/C. Grafik notu seçime uyar. Birim 4833, şema 612, akış 400/400, UI 0, CSS 0.

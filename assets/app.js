@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.772';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.772';
-import { openInUdfEditor } from './udf-editor.js?v=2.772';
-import { HELP_HTML } from './help-content.js?v=2.772';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.772';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.772';
-import { createStorage } from './storage/index.js?v=2.772';
-import { createPlatform } from './platform/index.js?v=2.772';
-import { iconSvg } from './icons.js?v=2.772';
+} from './schema.js?v=2.773';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.773';
+import { openInUdfEditor } from './udf-editor.js?v=2.773';
+import { HELP_HTML } from './help-content.js?v=2.773';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.773';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.773';
+import { createStorage } from './storage/index.js?v=2.773';
+import { createPlatform } from './platform/index.js?v=2.773';
+import { iconSvg } from './icons.js?v=2.773';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.772';
+} from './local-assistant.js?v=2.773';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.772';
+} from './assistant-tasks.js?v=2.773';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.772';
+const APP_VERSION = '2.773';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6428,7 +6428,7 @@ function renderStatusBar() {
   // model bilgisi kalır. "Dava" değil "Dosya" dili kullanılır.
   if (!c) {
     set('#sbCase', 'Dosya seçilmedi');
-    for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap']) show(sel, false);
+    for (const sel of ['#sbDue', '#sbAudioWrap', '#sbSegmentsWrap', '#sbCheckWrap', '#sbNextWorkWrap']) show(sel, false);
     set('#sbPending', '');
     return;
   }
@@ -6469,6 +6469,24 @@ function renderStatusBar() {
       ? 'Bu bölümler "kontrol edildi" sayılmaz. Tıklayın: yalnız eksikleri listeleyin.'
       : '';
     pend.dataset.pendingCount = String(b.total);
+  }
+  // SIRADAKİ İŞ (v2.773): durum çubuğu her ekranda görünür; tam liste diyalogda.
+  const nwWrap = $('#sbNextWorkWrap');
+  const nw = $('#sbNextWork');
+  if (nwWrap && nw) {
+    const active =
+      activeMaterial() ||
+      mats.find((m) => (m.segments || []).length) ||
+      mats[0] ||
+      null;
+    const sum = active ? nextWorkSummary(active) : null;
+    const top = sum && sum.top;
+    nwWrap.hidden = !top;
+    nw.innerHTML = top
+      ? `<span class="nw-long">Sıradaki iş: ${esc(top.label)} · ${top.count}</span><span class="nw-short">⚠ ${top.count}</span>`
+      : '';
+    nw.title = top ? `${top.label} — ${top.detail} Tıkla: tam liste.` : '';
+    nw.dataset.materialId = active ? active.id : '';
   }
 }
 function clipText(text, n = 80) {
@@ -13171,6 +13189,292 @@ function segPriority(s, prev) {
   return { score, reasons };
 }
 
+// v2.774 — SIRADAKİ İŞ. Var olan tek kaynaklardan (zaman çakışması, konuşmacı
+// eksikliği, boş metin, gözlem uyuşmazlığı, kapsam boşluğu, bekleyen bölüm,
+// birleştirme adayı, uzun bölüm) SIRALI bir iş listesi üretir. Yeni ölçüm,
+// tahmin veya karar üretmez; yalnız var olan işaretleri yönlendirmeye çevirir.
+// Karar gerektiren işler tek tıkla kullanıcıya bırakılır; yalnız zaman damgası
+// ve durum alanından türetilebilen işaretler "Tümünü işaretle" ile uygulanır.
+function nextWorkItems(m) {
+  const segs = (m && m.segments) || [];
+  const out = [];
+  const add = (key, label, detail, count, index, opts = {}) => {
+    if (!(count > 0)) return;
+    out.push({
+      key,
+      label,
+      detail,
+      count,
+      index: Number.isInteger(index) ? index : -1,
+      tone: opts.tone || 'info',
+      apply: opts.apply || ''
+    });
+  };
+  const firstWhere = (fn) => {
+    for (let i = 0; i < segs.length; i++) if (fn(segs[i], i)) return i;
+    return -1;
+  };
+  const countWhere = (fn) => {
+    let n = 0;
+    for (let i = 0; i < segs.length; i++) if (fn(segs[i], i)) n++;
+    return n;
+  };
+
+  // 1. Rapor çıktısını kilitleyen zaman çakışmaları.
+  const timeSet = segmentTimeIssueIndexes(segs, true);
+  add(
+    'time',
+    'Zaman çakışması',
+    'Aynı konuşmacının çakışan aralıkları rapor çıktısını kilitler.',
+    timeSet.size,
+    timeSet.size ? Math.min(...timeSet) : -1,
+    { tone: 'bad' }
+  );
+
+  // 2. Konuşmacı atanmamış bölüm.
+  add(
+    'noSpeaker',
+    'Konuşmacı atanmamış',
+    'Bölümün konuşmacısını seçin; rapor konuşmacı sütunu boş kalmasın.',
+    countWhere(segSpeakerMissing),
+    firstWhere(segSpeakerMissing),
+    { tone: 'warn' }
+  );
+
+  // 3. Onaylı ama metin boş.
+  add(
+    'blank',
+    'Onaylı ama metin boş',
+    'Dinleyip metni yazın veya “Anlaşılmadı” işaretleyin.',
+    countWhere(segBlankApproved),
+    firstWhere(segBlankApproved),
+    { tone: 'bad' }
+  );
+
+  // 4. "Anlaşılmadı" durumu ile gözlem işareti uyuşmuyor.
+  const inaudibleMissing = (s) => segReview(s) === 'inaudible' && !(s.obs && s.obs.inaudible);
+  add(
+    'inaudibleMismatch',
+    'Anlaşılmadı gözlemi eksik',
+    'Durum “Anlaşılmadı” ama GÖZLEM sütununda işaret yok.',
+    countWhere(inaudibleMissing),
+    firstWhere(inaudibleMissing),
+    { tone: 'warn', apply: 'inaudible' }
+  );
+
+  // 5. Eşzamanlı konuşmada gözlem işareti eksik.
+  const simSet = new Set();
+  for (const it of segmentTimeIssues(segs)) {
+    if (it.cls !== 'simultaneous') continue;
+    if (it.i != null) simSet.add(it.i);
+    if (it.j != null) simSet.add(it.j);
+  }
+  const simMissing = [...simSet]
+    .filter((i) => !(segs[i] && segs[i].obs && segs[i].obs.overlap))
+    .sort((a, b) => a - b);
+  add(
+    'overlapObs',
+    'Eşzamanlı gözlem eksik',
+    'Zamanları çakışan iki konuşmacı var; “eşzamanlı” işareti eklenebilir.',
+    simMissing.length,
+    simMissing.length ? simMissing[0] : -1,
+    { tone: 'info', apply: 'overlap' }
+  );
+
+  // 6. Kapsam boşluğu (hiçbir bölüme girmeyen ses).
+  const cov = segmentCoverage(segs, Number(m && m.duration) || 0);
+  add(
+    'coverage',
+    'Kapsam boşluğu',
+    'Hiçbir bölüme girmeyen ses aralığı var; dinleyip karar verin.',
+    cov.ok ? cov.gaps.length : 0,
+    -1,
+    { tone: 'info' }
+  );
+
+  // 7. Kontrol bekleyen bölüm — en yüksek inceleme önceliği başta.
+  const pending = [];
+  for (let i = 0; i < segs.length; i++) if (!isReviewed(segs[i])) pending.push(i);
+  pending.sort((a, b) => {
+    const sa = segPriority(segs[a], segs[a - 1]).score;
+    const sb = segPriority(segs[b], segs[b - 1]).score;
+    return sb - sa || a - b;
+  });
+  add(
+    'pending',
+    'Kontrol bekleyen bölüm',
+    'Dinleyip onaylayın; en yüksek öncelikli bölüm başta.',
+    pending.length,
+    pending.length ? pending[0] : -1,
+    { tone: 'info' }
+  );
+
+  // 8. Birleştirme adayı.
+  const mergeSet = mergeCandidateIndexes(segs);
+  add(
+    'merge',
+    'Birleştirme adayı',
+    'Aynı konuşmacı, kısa ve cümle bitmemiş; birleştirmeyi düşünün.',
+    mergeSet.size,
+    mergeSet.size ? Math.min(...mergeSet) : -1,
+    { tone: 'info' }
+  );
+
+  // 9. Uzun bölüm.
+  add(
+    'long',
+    'Uzun bölüm',
+    '45 sn üstü bölüm; bölmeyi düşünün.',
+    countWhere(segmentIsLong),
+    firstWhere(segmentIsLong),
+    { tone: 'info' }
+  );
+
+  // 10. Hiç bölüm yok: çözümleme veya elle bölüm gerekir.
+  if (!segs.length) add('empty', 'Bölüm yok', 'Kaydı çözümleyin veya elle bölüm ekleyin.', 1, -1, { tone: 'warn' });
+
+  return out;
+}
+function nextWorkSummary(m) {
+  const items = nextWorkItems(m);
+  return {
+    items,
+    top: items[0] || null,
+    total: items.reduce((n, x) => n + x.count, 0)
+  };
+}
+// Diyalog gövdesi: iş listesi. Kırpma yok; açıklama sarar, düğmeler alt satıra geçer.
+function nextWorkListHtml(m) {
+  const { items, top } = nextWorkSummary(m);
+  if (!top) {
+    return `<p class="nw-clear" role="status"><b>✓ Sırada bekleyen iş yok.</b> Tüm bölümler dinlendi ve işaretlendi.</p>`;
+  }
+  const list = items
+    .map(
+      (it) =>
+        `<div class="nw-item tone-${esc(it.tone)}" role="listitem">` +
+        `<span class="nw-item-main"><b>${esc(it.label)}</b><small>${esc(it.detail)}</small></span>` +
+        `<span class="nw-item-count" title="Etkilenen bölüm/iş sayısı">${it.count}</span>` +
+        `<button type="button" class="mini-button" data-nw-go="${esc(it.key)}" title="Bu işin ilk örneğine git">Git</button>` +
+        (it.apply
+          ? `<button type="button" class="mini-button primary" data-nw-apply="${esc(it.key)}" title="Bu işi tüm uygun bölümlerde uygula">${
+              it.apply === 'overlap' ? 'Tümünü işaretle' : 'Tümüne ekle'
+            }</button>`
+          : '') +
+        `</div>`
+    )
+    .join('');
+  return (
+    `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş</span> <b>${esc(top.label)}</b> ` +
+    `<span class="nw-count">${top.count}</span> <span class="nw-more">${
+      items.length > 1 ? `+${items.length - 1} iş` : 'tek iş'
+    }</span></p>` +
+    `<div class="nw-list" role="list">${list}</div>`
+  );
+}
+// Diyalog hangi kayda ait? Açık kayıt; yoksa bölümü olan ilk kayıt.
+function nextWorkDialogMaterial() {
+  const c = currentCase();
+  if (!c) return null;
+  const active = activeMaterial();
+  if (active) return active;
+  return (c.materials || []).find((m) => (m.segments || []).length) || (c.materials || [])[0] || null;
+}
+function openNextWorkDialog(m) {
+  const dlg = $('#nextWorkDialog');
+  const body = $('#nextWorkBody');
+  if (!dlg || !body) return;
+  const target = m || nextWorkDialogMaterial();
+  if (!target) {
+    showToast('Sıradaki iş için önce bir kayıt ekleyin.');
+    return;
+  }
+  body.innerHTML = nextWorkListHtml(target);
+  dlg.dataset.materialId = target.id;
+  if (!dlg.open) dlg.showModal();
+}
+function closeNextWorkDialog() {
+  const dlg = $('#nextWorkDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+// "Git": işin ilk örneğine gider. Karar vermez; yalnız gösterir.
+function goNextWork(m, key) {
+  const item = nextWorkItems(m).find((x) => x.key === key);
+  if (!item) return;
+  if (item.key === 'coverage') {
+    closeNextWorkDialog();
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    const btn = card && card.querySelector('[data-coverage]');
+    if (btn) btn.click();
+    return;
+  }
+  if (item.key === 'empty') {
+    closeNextWorkDialog();
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    const btn = card && card.querySelector(`[data-transcribe="${CSS.escape(m.id)}"]`);
+    if (btn) btn.focus({ preventScroll: true });
+    showToast('Bölüm yok. Üstteki “Çözümle” düğmesiyle kaydı çözümleyin veya “＋ Bölüm” ile elle ekleyin.');
+    return;
+  }
+  if (!Number.isInteger(item.index) || item.index < 0) return;
+  closeNextWorkDialog();
+  if (segFilter(m) !== 'all') {
+    m.uiFilter = 'all';
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    if (card) renderSegments(m, card);
+  }
+  setActiveSegment(m, item.index);
+  revealSegDetail(m);
+  showToast(`${item.label} — bölüm ${item.index + 1}.`);
+}
+// Zaman damgası ve durum alanından KESİN türetilebilen iki iş toplu uygulanır.
+// Konuşmacı ataması, metin ve onay kararı ASLA otomatik yazılmaz.
+function applyNextWork(m, key) {
+  const segs = (m && m.segments) || [];
+  if (key !== 'overlap' && key !== 'inaudible') return;
+  const targets = [];
+  if (key === 'overlap') {
+    const simSet = new Set();
+    for (const it of segmentTimeIssues(segs)) {
+      if (it.cls !== 'simultaneous') continue;
+      if (it.i != null) simSet.add(it.i);
+      if (it.j != null) simSet.add(it.j);
+    }
+    for (const i of [...simSet].sort((a, b) => a - b)) {
+      const s = segs[i];
+      if (s && !(s.obs && s.obs.overlap)) targets.push(i);
+    }
+  } else {
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (s && segReview(s) === 'inaudible' && !(s.obs && s.obs.inaudible)) targets.push(i);
+    }
+  }
+  if (!targets.length) {
+    showToast('Uygulanacak bölüm kalmadı.');
+    return;
+  }
+  snapshotForUndo(key === 'overlap' ? 'eşzamanlı gözlem işaretlendi' : 'anlaşılmadı gözlemi işaretlendi');
+  for (const i of targets) {
+    const s = segs[i];
+    s.obs = s.obs || {};
+    s.obs[key] = true;
+  }
+  logEvent(
+    m,
+    key === 'overlap' ? 'Eşzamanlı gözlem toplu işaretlendi' : 'Anlaşılmadı gözlemi toplu işaretlendi',
+    `${targets.length} bölüm · yalnız gözlem işareti; metin ve onay değişmedi`
+  );
+  persist();
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+  if (card) renderSegments(m, card);
+  renderOverview();
+  closeNextWorkDialog();
+  showToast(
+    `${targets.length} bölümde ${key === 'overlap' ? '“eşzamanlı”' : '“anlaşılmıyor”'} gözlemi işaretlendi. Metin ve onay değişmedi.`
+  );
+}
+
 // ---- Liste (sol panel) ----
 // BELİRSİZ OKUMA PANELİ (v2.115). Yalnız gerektiğinde görünür:
 // kontrol "Belirsiz okuma" ise veya okuma girilmişse. İki okuma + seçim.
@@ -13646,7 +13950,9 @@ function segListHtml(m) {
 function renderSegList(m) {
   const root = $(`#seg-list-${CSS.escape(m.id)}`);
   if (!root) return;
+  const scroll = captureSegScroll(m);
   root.innerHTML = segListHtml(m);
+  restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
 }
 // Metin/durum değişince yalnızca tek liste öğesini günceller; tam çizim yok.
 function updateSegListItem(m, i) {
@@ -13778,12 +14084,36 @@ function segmentWorkSummary(s, opts = {}) {
 // İki benzer tek satır (Durum + İş) dikey yer yiyor ve paneli kaydırıyordu.
 function workChipsHtml(m, s, i) {
   if (!s) return '';
+  const issue = segmentTimeIssueAt(m.segments || [], i);
   const w = segmentWorkSummary(s, {
     merge: mergeCandidateAt(m.segments || [], i),
-    timeIssue: segmentTimeIssueAt(m.segments || [], i)
+    timeIssue: issue
   });
   const flags = w.flags.map((f) => `<span class="st-chip ${f.tone || 'info'}" title="${esc(f.hint)}">${esc(f.label)}</span>`).join('');
-  return `<span class="st-chip work" title="${esc(w.action)}">${esc(w.action)}</span>${flags}`;
+  // TEK TIK ÖNERİLERİ (v2.774): karar gerektirmeyen işi kullanıcıya getirir.
+  // Hiçbiri kendiliğinden uygulanmaz; gözlem çipi yalnız işareti açar/kapatır.
+  const actions = [];
+  if (segSpeakerMissing(s)) {
+    actions.push(
+      `<button type="button" class="st-chip warn st-action" data-focus-spk="${i}" title="Konuşmacı alanı boş. Tıkla: konuşmacı seçicisine git.">Konuşmacı seç</button>`
+    );
+  }
+  if (issue && issue.cls === 'simultaneous' && !(s.obs && s.obs.overlap)) {
+    actions.push(
+      `<button type="button" class="st-chip info st-action" data-obs="${i}|overlap" title="Zamanlar çakışıyor. Tıkla: “eşzamanlı konuşma” gözlemini işaretle. Metin değişmez.">Eşzamanlı gözlem ekle</button>`
+    );
+  }
+  if (segReview(s) === 'inaudible' && !(s.obs && s.obs.inaudible)) {
+    actions.push(
+      `<button type="button" class="st-chip info st-action" data-obs="${i}|inaudible" title="Durum “Anlaşılmadı”. Tıkla: aynı gözlemi GÖZLEM sütununa da işaretle. Metin değişmez.">Anlaşılmıyor gözlemi ekle</button>`
+    );
+  }
+  if (segReview(s) === 'inaudible' && !isHallucination(s.text)) {
+    actions.push(
+      `<span class="st-chip warn" title="Bölüm “Anlaşılmadı” işaretli ama metin dolu. Metni silmek veya durumu düzeltmek sizde.">Anlaşılmadı ama metin dolu</span>`
+    );
+  }
+  return `<span class="st-chip work" title="${esc(w.action)}">${esc(w.action)}</span>${flags}${actions.join('')}`;
 }
 function statusRowHtml(m, s, i) {
   // v2.734 — SES ÇİPİ YALNIZ SORUN VARSA GÖRÜNÜR. "Ses: hazır" her bölümde
@@ -15039,6 +15369,11 @@ function renderReviewSegmentPanel(m) {
 function renderSegments(m, card) {
   const root = $(`#segments-${CSS.escape(m.id)}`, card || document);
   if (!root) return;
+  // Liste yeniden kurulurken kaydırma korunur. Önceki sürümde yalnız birleştirme
+  // ve bölme koruyordu; çoğaltma, toplu işaretleme ve konuşmacı işlemleri
+  // listeyi başa döndürüyordu. Tek yerden korunur; çağıran her işlem kapsanır.
+  const hadList = !!document.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  const scroll = hadList ? captureSegScroll(m) : null;
   const segs = m.segments || [];
   const counts = segCounts(m);
   const reviewed = counts.approved + counts.inaudible;
@@ -15062,7 +15397,7 @@ function renderSegments(m, card) {
       <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
       <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
-      <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir">≡</button><button class="seg-tool" data-jump-prio="1" title="En yüksek inceleme öncelikli bölüme git">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
+      <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir">≡</button><button class="seg-tool" data-jump-prio="1" data-next-work-open="1" title="Sıradaki iş — mevcut işaretlerden üretilen iş listesi. Tıkla: listeyi aç.">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
       ${quickBulkBtn(counts, isSecondEyesEditor())}
     </div>
     <div class="spk-legend" id="spk-legend-${esc(m.id)}"${speakerLegendItems(m).length ? '' : ' hidden'}>${speakerLegendHtml(m)}</div>
@@ -15088,6 +15423,7 @@ function renderSegments(m, card) {
   refreshAudioState(m);
   renderReviewSegmentPanel(m);
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
+  if (scroll) restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
 }
 // Aktif bölümü değiştirir. Liste DOM'u yeniden kurulmaz; yalnızca sınıf taşınır
 // ve sağ panel yenilenir. Kaydırma ve odak korunur.
@@ -37951,6 +38287,9 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) zoomWaveBy(m, Number.isInteger(m.activeSeg) ? m.activeSeg : 0, b.dataset.zwZoom);
+    } else if (b.dataset.nextWorkOpen !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b)) || nextWorkDialogMaterial();
+      if (mm) openNextWorkDialog(mm);
     } else if (b.dataset.jumpPrio !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -38490,6 +38829,17 @@ document.addEventListener('click', (e) => {
           if ($('#view-report').classList.contains('active')) renderReport();
         }
       }
+    } else if (b.dataset.nwGo !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) goNextWork(mm, b.dataset.nwGo);
+    } else if (b.dataset.nwApply !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) applyNextWork(mm, b.dataset.nwApply);
+    } else if (b.dataset.focusSpk !== undefined) {
+      // Durum satırındaki "Konuşmacı seç" çipi seçiciye odaklanır; atama yapmaz.
+      const scope = b.closest('.seg-detail') || b.closest('.audio-card');
+      const sel = scope && scope.querySelector(`select[data-seg="${b.dataset.focusSpk}"][data-key="speaker"]`);
+      if (sel) sel.focus({ preventScroll: true });
     } else if (b.dataset.chan !== undefined) {
       const card = b.closest('.audio-card');
       const [mid, mode] = b.dataset.chan.split('|');
@@ -41161,6 +41511,7 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     });
   }
   $('#closeVersion')?.addEventListener('click', () => $('#versionDialog')?.close());
+  $('#closeNextWork')?.addEventListener('click', closeNextWorkDialog);
 
   // --- Arşiv (v2.107) ---------------------------------------------------
   // Eksik dökümüne tıklayınca yalnız kontrol edilmemiş bölümler listelenir.
@@ -41172,6 +41523,13 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     renderStatusBar();
     switchView('audio');
     showToast('Yalnız kontrol edilmemiş bölümler gösteriliyor.');
+  });
+  $('#sbNextWork')?.addEventListener('click', () => {
+    const btn = $('#sbNextWork');
+    const id = btn && btn.dataset.materialId;
+    const c = currentCase();
+    const m = id && c ? (c.materials || []).find((x) => x.id === id) : null;
+    openNextWorkDialog(m || nextWorkDialogMaterial());
   });
   $('#archiveBtn')?.addEventListener('click', () => {
     renderArchiveList();
@@ -42112,6 +42470,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.773': {
+    title: 'Deşifre akışı: kaydırma korunur, sıradaki iş gösterilir',
+    body:
+      'Çoğalt, toplu işaretleme ve konuşmacı işlemlerinden sonra deşifre listesi artık başa dönmez; kaldığınız yerde kalır. Araç çubuğundaki ⚠ düğmesi ve durum çubuğu “Sıradaki iş” diyaloğunu açar: zaman çakışması, konuşmacı atanmamış bölüm, onaylı ama metin boş, anlaşılmadı gözlemi eksik, eşzamanlı gözlem eksik, kapsam boşluğu, kontrol bekleyen bölüm, birleştirme adayı ve uzun bölüm. “Git” sizi ilk örneğe götürür. Zaman damgasından kesin bilinen iki iş tek tıkla uygulanır: eşzamanlı gözlemi ve anlaşılmadı gözlemini tüm uygun bölümlere ekleme. Metin, konuşmacı ataması ve onay kararı otomatik yazılmaz. Bölüm durum satırında “Konuşmacı seç”, “Eşzamanlı gözlem ekle” ve “Anlaşılmıyor gözlemi ekle” çipleri vardır.'
+  },
   '2.772': {
     title: 'Grafik etiketleri ve kısa kişi adları',
     body:

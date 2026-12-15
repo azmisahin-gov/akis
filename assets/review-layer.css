@@ -1646,6 +1646,62 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
   letter-spacing: .06em;
   text-transform: uppercase;
 }
+/* --- 9b. SIRADAKİ İŞ DİYALOĞU (v2.773) --------------------------------- */
+/* Kırpma yok: açıklama sarar, düğmeler alt satıra geçer. */
+#nextWorkDialog .nw-lead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+}
+#nextWorkDialog .nw-kicker {
+  color: var(--ink-3);
+  font: 700 var(--fs-2xs) var(--font-ui);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+#nextWorkDialog .nw-count,
+#nextWorkDialog .nw-item-count {
+  min-width: 22px;
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  border: 1px solid var(--rv-border);
+  color: var(--ink-2);
+  font: 700 var(--fs-2xs) var(--font-mono);
+  text-align: center;
+}
+#nextWorkDialog .nw-more { color: var(--ink-3); font-size: var(--fs-2xs); }
+#nextWorkDialog .nw-list { border-top: 1px solid var(--line); }
+#nextWorkDialog .nw-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+  border-top: 1px solid var(--line);
+}
+#nextWorkDialog .nw-item:first-child { border-top: 0; }
+#nextWorkDialog .nw-item-main { flex: 1 1 240px; min-width: 0; }
+#nextWorkDialog .nw-item-main b { display: block; color: var(--ink); }
+#nextWorkDialog .nw-item-main small { display: block; color: var(--ink-3); }
+#nextWorkDialog .nw-item.tone-bad { box-shadow: inset 3px 0 0 var(--red); padding-left: 8px; }
+#nextWorkDialog .nw-item.tone-warn { box-shadow: inset 3px 0 0 var(--gold); padding-left: 8px; }
+#nextWorkDialog .nw-clear { margin: 0; color: var(--ink-2); }
+#view-audio .st-action {
+  cursor: pointer;
+  font: inherit;
+  line-height: 1.4;
+}
+#view-audio .st-action:hover { border-color: var(--accent); color: var(--accent); }
+#sbNextWork .nw-short { display: none; }
+/* ≤1200: durum çubuğu ikinci satıra inerse deşifre kartı 9 px kısalıyor ve
+   sağ panel kırpılıyordu. Bu genişlikte özet gizlenir; aynı liste araç
+   çubuğundaki ⚠ düğmesinden açılır. */
+@media (max-width: 1200px) {
+  #sbNextWorkWrap { display: none !important; }
+}
 @media (max-width: 900px) {
   #view-audio .transcript-toolbar.compact-bar { flex-wrap: wrap; }
   #view-audio .tb-spacer { display: none; }
@@ -2278,4 +2334,10 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
    olduğu için diğer araçlar görünür kalır. */
 @media (min-width: 901px) and (max-width: 1279px) {
   #view-audio .tb-kbmode { display: none; }
+}
+
+/* 901–1080: sağ panel dar; tek tık çipleri durum satırını büyütüp kartı
+   kırpmasın. Aynı işler "Sıradaki iş" diyaloğunda tek tıkla durur. */
+@media (min-width: 901px) and (max-width: 1080px) {
+  #view-audio .st-action { display: none; }
 }

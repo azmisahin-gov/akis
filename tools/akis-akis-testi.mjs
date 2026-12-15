@@ -375,6 +375,17 @@ async function run() {
     await sleep(150);
     check('Esc kelime menüsünü kapatır', await ev("!document.querySelector('#wordMenu')"));
     check('bölüm durumu etiketi', await ev("document.querySelector('#segmentPanelBody .sd-status-label')?.textContent === 'Bölüm durumu'"));
+    // v2.773 — Sıradaki iş diyaloğu gerçek Chromium'da açılır ve kapanır.
+    check('sıradaki iş düğmesi var', await ev("!!document.querySelector('[data-next-work-open]')"));
+    await ev("document.querySelector('[data-next-work-open]').click()");
+    await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 3000, 'sıradaki iş diyaloğu');
+    check(
+      'sıradaki iş diyaloğu açılır',
+      await ev("!!document.querySelector('#nextWorkDialog[open] #nextWorkBody .nw-list, #nextWorkDialog[open] #nextWorkBody .nw-clear')")
+    );
+    await ev("document.querySelector('#closeNextWork').click()");
+    await sleep(120);
+    check('sıradaki iş diyaloğu kapanır', await ev("!document.querySelector('#nextWorkDialog').open"));
     check(
       'ses hazırsa çip gizli',
       await ev("(()=>{const c=document.querySelector('#segmentPanelBody [data-status-audio]');return !c || getComputedStyle(c).display==='none';})()")

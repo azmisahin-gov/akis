@@ -1507,6 +1507,7 @@ input::placeholder, textarea::placeholder {
     /* v2.139 `align-self:start` bıraktı; masaüstünde satırı DOLDURMALI. */
     align-self: stretch;
     height: 100%;
+    min-height: 0;
     max-height: none;
     /* v2.129 `overflow:visible !important` bıraktı; masaüstünde panel KENDİ
        içinde kaymalı, yoksa alt içerik (sd-meta, gözlem) kırpılır. */

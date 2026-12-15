@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.772'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.773'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.772">
-  <link rel="stylesheet" href="assets/app.css?v=2.772">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.773">
+  <link rel="stylesheet" href="assets/app.css?v=2.773">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.772">
+  <link rel="stylesheet" href="assets/shell.css?v=2.773">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.772">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.772">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.773">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.773">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.772"></script>
+  <script type="module" src="assets/app.js?v=2.773"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -488,6 +488,7 @@
         <span class="sb-item" id="sbAudioWrap"><b id="sbAudio">0</b> kayıt</span>
         <span class="sb-item" id="sbSegmentsWrap"><b id="sbSegments">0</b> bölüm</span>
         <span class="sb-item" id="sbCheckWrap">denetim <b id="sbChecked">%0</b><button type="button" class="sb-pending" id="sbPending" hidden></button></span>
+        <span class="sb-item" id="sbNextWorkWrap" hidden><button type="button" class="sb-pending" id="sbNextWork"></button></span>
         <span class="sb-spacer"></span>
         <span class="sb-item sb-undo-wrap" id="sbUndoWrap"><button type="button" class="sb-undo" id="undoBtn" disabled title="İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok">İşlem geçmişi (0)</button><div class="undo-panel" id="undoPanel" hidden></div></span>
         <span class="sb-item sb-note">Teknik bulgular bilirkişi kontrolüyle kesinleşir</span>
@@ -719,6 +720,10 @@
   <dialog id="helpDialog" class="help-dialog"></dialog>
   <dialog id="reportStructureDialog" class="help-dialog report-structure-dialog" aria-label="Belge yapısı"></dialog>
   <dialog id="versionDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SÜRÜM</div><h2>Sürüm geçmişi</h2></div><button id="closeVersion" class="icon-button" type="button">×</button></div><div class="dialog-body" id="versionHistoryList"></div></dialog>
+  <dialog id="nextWorkDialog" class="help-dialog" aria-label="Sıradaki iş">
+    <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ</div><h2>Deşifre iş listesi</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
+    <div class="dialog-body" id="nextWorkBody"></div>
+  </dialog>
   <dialog id="archiveDialog" class="help-dialog"><div class="dialog-head">
     <div><div class="eyebrow">ARŞİV</div><h2>Arşivdeki dosyalar</h2></div>
     <button id="closeArchive" class="icon-button" aria-label="Kapat" type="button">×</button></div>

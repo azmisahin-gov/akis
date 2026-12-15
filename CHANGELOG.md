@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.772.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.773.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.773 — Deşifre akışı: kaydırma korunur, sıradaki iş gösterilir
+
+### KULLANICI NE GÖRECEK
+- **Çoğalt**, toplu işaretleme, öneri kabul/red ve konuşmacı işlemlerinden
+  sonra deşifre listesi **başa dönmez**; kaldığınız yerde kalır. Uzun
+  bölümlerde “nerede kaldım?” sorunu biter.
+- Araç çubuğundaki **⚠** düğmesi ve durum çubuğu **Sıradaki iş** diyaloğunu
+  açar. Diyalog en önemli işi ve tam listeyi gösterir:
+  **zaman çakışması**, **konuşmacı atanmamış**, **onaylı ama metin boş**,
+  **anlaşılmadı gözlemi eksik**, **eşzamanlı gözlem eksik**, **kapsam boşluğu**,
+  **kontrol bekleyen bölüm**, **birleştirme adayı**, **uzun bölüm**.
+- Her satırda **Git** vardır; sizi o işin ilk örneğine götürür.
+- Zaman damgasından **kesin** bilinen iki iş tek tıkla uygulanır:
+  **eşzamanlı gözlemi** ve **anlaşılmadı gözlemini** tüm uygun bölümlere ekleme.
+  Metin, konuşmacı ataması ve onay kararı **otomatik yazılmaz**.
+- Bölüm durum satırında tek tık çipleri: **Konuşmacı seç**,
+  **Eşzamanlı gözlem ekle**, **Anlaşılmıyor gözlemi ekle**.
+- **Anlaşılmadı ama metin dolu** uyuşmazlığı uyarı olarak görünür.
+
+### TEKNİK
+- `renderSegments` ve `renderSegList` kaydırmayı tek yerden yakalar/geri yükler
+  (`captureSegScroll` / `restoreSegScroll`). Çoğaltma ve benzeri işlemler
+  ayrıca kod taşımaz.
+- `nextWorkItems` var olan tek kaynakları sıralı iş listesine çevirir;
+  `nextWorkListHtml`, `openNextWorkDialog`, `closeNextWorkDialog`, `goNextWork`, `applyNextWork` eklendi.
+- `workChipsHtml` tek tık çiplerini üretir; gözlem çipi mevcut `data-obs`
+  yolunu kullanır, metni değiştirmez.
+- Tasarım testine `[2as2]` ve `[2as3]` bölümleri eklendi.
 
 ## v2.772 — Grafik etiketleri ve kısa kişi adları
 

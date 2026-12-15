@@ -1,10 +1,26 @@
-# Özellikler (v2.772 — mevcut durum)
+# Özellikler (v2.773 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre akışı: kaydırma ve sıradaki iş (v2.773)
+
+- **Liste kaydırması korunur:** Çoğalt, toplu işaretleme, öneri kabul/red ve
+  konuşmacı işlemleri deşifre listesini başa döndürmez.
+- **Sıradaki iş diyaloğu:** Araç çubuğundaki **⚠** ve durum çubuğu açar;
+  en önemli işi ve tam listeyi gösterir. İşler: zaman çakışması, konuşmacı atanmamış,
+  onaylı ama metin boş, anlaşılmadı gözlemi eksik, eşzamanlı gözlem eksik,
+  kapsam boşluğu, kontrol bekleyen bölüm, birleştirme adayı, uzun bölüm.
+- **Git:** İşin ilk örneğine gider; karar vermez.
+- **Tek tık toplu işaret:** Eşzamanlı ve anlaşılmadı gözlemi tüm uygun
+  bölümlere eklenir. Metin, konuşmacı ataması ve onay değişmez.
+- **Durum satırı çipleri:** Konuşmacı seç, eşzamanlı gözlem ekle,
+  anlaşılmıyor gözlemi ekle; “Anlaşılmadı ama metin dolu” uyarısı.
+- **Sınır:** Konuşmacı kimliği, metin ve onay kararı otomatik yazılmaz;
+  bunlar uzman kararıdır.
 
 ## Grafik etiketleri ve kısa kişi adları (v2.772)
 
