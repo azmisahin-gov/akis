@@ -31,6 +31,9 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - **Kendiliğinden konuşmacı eklenmesi** düzeltildi: kimlikle bağlı bölüm için
   ikinci kayıt üretilmez.
 - **Boş etiket kabul edilmez**; eski etiket korunur ve neden söylenir.
+- Bölüm listesi çalışma alanının **tam genişliğini** alır (ölçüm: 471 → 671 px).
+- Konuşmacı rozetine tıklayınca süzgeç **sessizce** açılmaz; ne olduğunu ve
+  nasıl kaldırılacağını söyleyen uyarı çıkar. Konuşmacı rengi noktası büyütüldü.
 - Metin, ses ve bölüm onayı değişmez.
 
 ### TEKNİK
@@ -38,8 +41,9 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
   ad) ve `uiSpkFilter` tek yerden güncellenir.
 - `ensureSpeakers` kimlikle bağlı bölümü ada göre çoğaltmaz (`byId`).
 - İki `#view-audio` change işleyicisinde boş ad koruması eklendi.
-- Birim testine `[108b]` (12 kontrol), tasarım testine `[2as6]` (5 kontrol)
-  eklendi.
+- Birim testine `[108b]` (12 kontrol), tasarım testine `[2as6]` (7 kontrol)
+  eklendi; akış testine liste genişliği ve etiket değişimi kontrolleri eklendi.
+- Liste genişliği: `.segments-root > .seg-workspace { align-items: stretch }`.
 
 ## v2.777 — Boş bölüm listesi alanı doldurur
 

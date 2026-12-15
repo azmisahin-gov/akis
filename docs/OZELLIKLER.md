@@ -11,6 +11,8 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   açık konuşmacı süzgeci yeni ada taşınır.
 - Boş etiket reddedilir; eski etiket korunur.
 - Kimlikle bağlı bölüm için ikinci konuşmacı kaydı üretilmez.
+- Bölüm listesi çalışma alanının tam genişliğini alır.
+- Konuşmacı rozeti süzgeci sessizce açılmaz; uyarı ve kaldırma yolu gösterilir.
 - Metin, ses ve bölüm onayı değişmez.
 
 ## Boş liste alanı (v2.777)

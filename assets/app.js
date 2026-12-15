@@ -38339,8 +38339,16 @@ document.addEventListener('click', (e) => {
       const m = c.materials.find((x) => x.id === materialIdFromEl(b));
       if (m) {
         const name = b.dataset.spkPick;
-        m.uiSpkFilter = m.uiSpkFilter === name ? '' : name;
+        const next = m.uiSpkFilter === name ? '' : name;
+        m.uiSpkFilter = next;
         renderSegments(m, card);
+        // Süzgeç sessizce açılmasın: kullanıcı bölümlerin neden azaldığını
+        // görsün ve tek tıkla kaldırma yolunu bilsin.
+        showToast(
+          next
+            ? `Süzgeç: yalnız “${name}” bölümleri gösteriliyor. Kaldırmak için üstteki süzgeç çipindeki ×.`
+            : 'Konuşmacı süzgeci kaldırıldı.'
+        );
       }
       return;
     }
@@ -38350,6 +38358,7 @@ document.addEventListener('click', (e) => {
       if (m) {
         m.uiSpkFilter = '';
         renderSegments(m, card);
+        showToast('Konuşmacı süzgeci kaldırıldı.');
       }
       return;
     }

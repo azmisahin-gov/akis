@@ -301,6 +301,8 @@ async function run() {
     await click('#audioDetail [data-manual]');
     clicksToReview += 1;
     await waitFor("!!document.querySelector('#segmentPanelBody select[data-key=\"review\"]')", 10000, 'kontrol seçicisi');
+    const listWidths = await ev("(()=>{const w=document.querySelector('#audioDetail .seg-workspace')?.getBoundingClientRect();const l=document.querySelector('#audioDetail .seg-list')?.getBoundingClientRect();return {w:w&&Math.round(w.width),l:l&&Math.round(l.width)}})()");
+    check('bölüm listesi çalışma alanını kaplar', Math.abs(listWidths.w - listWidths.l) <= 2, JSON.stringify(listWidths));
 
     // v2.731 — Liste kelime vurgusu: metin kelimelere ayrılır, tıklama konum
     // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.

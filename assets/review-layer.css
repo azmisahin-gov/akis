@@ -1593,6 +1593,10 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
+    /* Liste çalışma alanının TAM genişliğini alır. `align-items:start`
+       (reading-layer) flex sütunda çocuğu içerik kadar daraltıyordu
+       (ölçüm: workspace 671 px, liste 471 px). */
+    align-items: stretch !important;
   }
   #view-audio .seg-list {
     flex: 1 1 auto;
@@ -2149,8 +2153,8 @@ cd /workspace/project/akis && cat >> assets/review-layer.css <<'EOF'
 #view-audio .spk-dot,
 #view-audio .spk-legend-dot {
   display: inline-block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   flex: none;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, .16);

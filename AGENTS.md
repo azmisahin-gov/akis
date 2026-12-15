@@ -10,7 +10,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | | |
 |---|---|
 | Sürüm | **v2.778** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4850 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **408/408**; `ui-denetim --kati` **96 hücre 0** |
+| Testler | `bash tools/test.sh` → **4850 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **409/409**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.772** (doğrulandı: 2026-12-15) |
 | Açık konu | **v2.778 yerel aday:** Konuşmacı etiketi yeniden adlandırma düzeltmesi. **Sıradaki:** kapsamlı UI düzeni (ertelendi). |

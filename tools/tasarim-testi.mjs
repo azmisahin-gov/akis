@@ -1511,6 +1511,9 @@ console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
 console.log('\n[2as6] Konuşmacı etiketi yeniden adlandırma (v2.778)');
 {
   const js = read('assets/app.js');
+  const css = read('assets/review-layer.css');
+  check('bölüm listesi tam genişlik', /align-items:\s*stretch\s*!important/.test(css));
+  check('konuşmacı süzgeci sessiz açılmaz', /Süzgeç: yalnız/.test(js));
   check('yeniden adlandırma tek kaynak', /function renameSpeakerRecord\(/.test(js));
   check('bölüm referansı kimlik ve eski adla güncellenir', /renameSpeakerRecord[\s\S]{0,1200}sg\.speakerId === rec\.id/.test(js));
   check('konuşmacı süzgeci yeni ada taşınır', /uiSpkFilter === oldName/.test(js));
