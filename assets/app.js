@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.774';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.774';
-import { openInUdfEditor } from './udf-editor.js?v=2.774';
-import { HELP_HTML } from './help-content.js?v=2.774';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.774';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.774';
-import { createStorage } from './storage/index.js?v=2.774';
-import { createPlatform } from './platform/index.js?v=2.774';
-import { iconSvg } from './icons.js?v=2.774';
+} from './schema.js?v=2.775';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.775';
+import { openInUdfEditor } from './udf-editor.js?v=2.775';
+import { HELP_HTML } from './help-content.js?v=2.775';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.775';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.775';
+import { createStorage } from './storage/index.js?v=2.775';
+import { createPlatform } from './platform/index.js?v=2.775';
+import { iconSvg } from './icons.js?v=2.775';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.774';
+} from './local-assistant.js?v=2.775';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.774';
+} from './assistant-tasks.js?v=2.775';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.774';
+const APP_VERSION = '2.775';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13361,6 +13361,17 @@ function nextWorkItems(m) {
     { tone: 'info' }
   );
 
+  // 7b. Hızlı onay ölçütünü geçen bölümler: sayı ve ilk örnek.
+  const ready = quickApproveTargets(m);
+  add(
+    'ready',
+    'Onaya hazır bölüm',
+    'Hızlı onay ölçütünü geçiyor; onay yine dinleyerek verilir.',
+    ready.length,
+    ready.length ? ready[0] : -1,
+    { tone: 'info' }
+  );
+
   // 8. Birleştirme adayı.
   const mergeSet = mergeCandidateIndexes(segs);
   add(
@@ -13412,7 +13423,7 @@ function nextWorkItems(m) {
     'GÖZLEM işareti var; metinde karşılık gelen [etiket] yok. İsterseniz “Etiket ekle” ile yazın.',
     countWhere(tagMissing),
     firstWhere(tagMissing),
-    { tone: 'info' }
+    { tone: 'info', apply: 'tags' }
   );
 
   // 12. Kayıt düzeyi ölçüm uyarısı (kırpılma / düşük SNR).
@@ -13456,7 +13467,7 @@ function nextWorkListHtml(m) {
         `<button type="button" class="mini-button" data-nw-go="${esc(it.key)}" title="Bu işin ilk örneğine git">Git</button>` +
         (it.apply
           ? `<button type="button" class="mini-button primary" data-nw-apply="${esc(it.key)}" title="Bu işi tüm uygun bölümlerde uygula">${
-              it.apply === 'overlap' ? 'Tümünü işaretle' : 'Tümüne ekle'
+              it.apply === 'overlap' ? 'Tümünü işaretle' : it.apply === 'tags' ? 'Metne ekle' : 'Tümüne ekle'
             }</button>`
           : '') +
         `</div>`
@@ -13537,8 +13548,44 @@ function goNextWork(m, key) {
 // Konuşmacı ataması, metin ve onay kararı ASLA otomatik yazılmaz.
 function applyNextWork(m, key) {
   const segs = (m && m.segments) || [];
-  if (key !== 'overlap' && key !== 'inaudible') return;
+  if (key !== 'overlap' && key !== 'inaudible' && key !== 'tags') return;
   const targets = [];
+  if (key === 'tags') {
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (!s) continue;
+      const t = String(s.text || '');
+      const add = [];
+      if (s.obs && s.obs.overlap && !t.includes('[eşzamanlı konuşma]')) add.push('[eşzamanlı konuşma]');
+      if (s.obs && s.obs.inaudible && !t.includes('[anlaşılmıyor]')) add.push('[anlaşılmıyor]');
+      if (add.length) targets.push({ i, add });
+    }
+    if (!targets.length) {
+      showToast('Eklenecek etiket kalmadı.');
+      return;
+    }
+    snapshotForUndo('gözlem etiketleri metne eklendi');
+    for (const { i, add } of targets) {
+      const s = segs[i];
+      const prev = s.text;
+      applyTextEdit(s, (s.text ? s.text + ' ' : '') + add.join(' '));
+      pushSegmentHistory(s, prev);
+    }
+    logEvent(
+      m,
+      'Gözlem etiketleri metne eklendi',
+      `${targets.length} bölüm · metin değişti; onay "Kontrol bekliyor"a düştü`
+    );
+    persist();
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    if (card) renderSegments(m, card);
+    renderOverview();
+    closeNextWorkDialog();
+    showToast(
+      `${targets.length} bölümün metnine gözlem etiketi eklendi. Metin değiştiği için onay "Kontrol bekliyor"a düştü; yeniden dinleyin.`
+    );
+    return;
+  }
   if (key === 'overlap') {
     const simSet = new Set();
     for (const it of segmentTimeIssues(segs)) {
@@ -42666,6 +42713,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.775': {
+    title: 'Gözlem etiketini metne ekleme ve onaya hazır önerisi',
+    body:
+      '“Sıradaki iş” listesine “Onaya hazır bölüm” eklendi: hızlı onay ölçütünü geçen bölümlerin sayısını gösterir; onay yine dinleyerek verilir. “Gözlem var, metin etiketi yok” işinde “Metne ekle” düğmesi vardır: GÖZLEM sütunundaki eşzamanlı/anlaşılmıyor işaretini metne [eşzamanlı konuşma] veya [anlaşılmıyor] olarak yazar. Metin değiştiği için bölümün onayı “Kontrol bekliyor”a düşer; yeniden dinlemeniz gerekir. İşlem geri alınabilir ve delil günlüğüne yazılır.'
+  },
   '2.774': {
     title: 'Dinleme ve bölme yardımcıları',
     body:

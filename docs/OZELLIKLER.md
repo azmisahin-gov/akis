@@ -1,4 +1,4 @@
-# Özellikler (v2.774 — mevcut durum)
+# Özellikler (v2.775 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,12 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Gözlem etiketi ve onaya hazır (v2.775)
+- **Onaya hazır bölüm:** “Sıradaki iş” listesinde hızlı onay ölçütünü geçen
+  bölüm sayısı. Onay yine dinleyerek verilir.
+- **Metne ekle:** Gözlem işareti olup metinde etiketi olmayan bölümlerde
+  `[eşzamanlı konuşma]` / `[anlaşılmıyor]` etiketini metne yazar.
+- Metin değiştiği için onay “Kontrol bekliyor”a düşer; işlem geri alınabilir.
 ## Dinleme ve bölme yardımcıları (v2.774)
 
 - **Sessizlikten böl:** Bölüm ⋮ menüsünde. Bölüm içindeki en uzun sessizliği

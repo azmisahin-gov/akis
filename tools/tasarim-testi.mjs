@@ -1475,7 +1475,7 @@ console.log('\n[2as3] Sıradaki iş yardımcısı (v2.774)');
   check('git ve toplu işaretle düğmeleri var', /data-nw-go=/.test(js) && /data-nw-apply=/.test(js));
   check('gözlem çipi metni değiştirmez', /data-obs="\$\{i\}\|overlap"/.test(js) && /data-obs="\$\{i\}\|inaudible"/.test(js));
   check('konuşmacı seç çipi var', /data-focus-spk=/.test(js));
-  check('toplu uygulama yalnız gözlem yazar', /function applyNextWork[\s\S]{0,2200}metin ve onay değişmedi/.test(js));
+  check('gözlem uygulaması metni değiştirmez', /function applyNextWork[\s\S]{0,6000}metin ve onay değişmedi/.test(js));
   check('araç çubuğu düğmesi diyalogu açar', /data-next-work-open="1"/.test(js) && /function openNextWorkDialog\(m\)/.test(js));
   check('diyalog kırpmaz, sarar', /#nextWorkDialog \.nw-item\s*\{[^}]*flex-wrap:\s*wrap/.test(css));
   check('diyalog işareti index.html içinde', /id="nextWorkDialog"/.test(read('index.html')) && /id="nextWorkBody"/.test(read('index.html')));
@@ -1494,6 +1494,15 @@ console.log('\n[2as4] Dinleme ve bölme yardımcıları (v2.774)');
   check('sıradaki iş sessizlik ölçümü', /'silenceHigh'/.test(js));
   check('sıradaki iş etiket önerisi', /'tagMissing'/.test(js));
   check('sıradaki iş ölçüm uyarısı', /'levelsIssue'/.test(js));
+}
+
+console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
+{
+  const js = read('assets/app.js');
+  check('gözlem etiketi metne eklenir', /data-nw-apply=/.test(js) && /Metne ekle/.test(js));
+  check('etiket uygulaması metni değiştirir', /Gözlem etiketleri metne eklendi/.test(js));
+  check('etiket uygulaması onayı düşürür', /Gözlem etiketleri metne eklendi[\s\S]{0,500}Kontrol bekliyor/.test(js));
+  check('onaya hazır işi var', /'ready'/.test(js) && /Onaya hazır bölüm/.test(js));
 }
 
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');

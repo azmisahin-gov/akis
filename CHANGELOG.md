@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.774.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.775.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.775 — Gözlem etiketini metne ekleme ve onaya hazır önerisi
+
+### KULLANICI NE GÖRECEK
+- **Sıradaki iş** listesinde **Onaya hazır bölüm**: hızlı onay ölçütünü geçen
+  bölümlerin sayısı. Onay yine dinleyerek verilir; otomatik onay yoktur.
+- **Gözlem var, metin etiketi yok** işinde **Metne ekle** düğmesi:
+  GÖZLEM sütunundaki **eşzamanlı** / **anlaşılmıyor** işaretini metne
+  `[eşzamanlı konuşma]` / `[anlaşılmıyor]` olarak yazar.
+- Metin değiştiği için bölümün onayı **Kontrol bekliyor**a düşer; yeniden
+  dinlemeniz gerekir. İşlem geri alınabilir ve delil günlüğüne yazılır.
+
+### TEKNİK
+- `nextWorkItems` yeni `ready` işini üretir (`quickApproveTargets`).
+- `tagMissing` işi `apply: 'tags'` taşır; `applyNextWork` etiketi metne ekler,
+  `applyTextEdit` + `pushSegmentHistory` kullanır.
+- Tasarım testine `[2as5]` (4 kontrol) eklendi.
 
 ## v2.774 — Dinleme ve bölme yardımcıları
 

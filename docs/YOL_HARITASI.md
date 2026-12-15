@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.774.**
+yazılır. **Güncel sürüm: v2.775.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.775 Gözlem etiketini metne ekleme ve onaya hazır** (2026-12-15):
+> “Sıradaki iş” listesine “Onaya hazır bölüm” eklendi. “Gözlem var, metin etiketi yok” işinde “Metne ekle” düğmesi [eşzamanlı konuşma]/[anlaşılmıyor] etiketini metne yazar; metin değiştiği için onay “Kontrol bekliyor”a düşer. Geri alınabilir, günlüğe yazılır. Birim 4838, şema 612, akış 403/403, UI 0, CSS 0.
 
 > **v2.774 Dinleme ve bölme yardımcıları** (2026-12-15):
 > Bölüm ⋮ menüsüne “Sessizlikten böl” (en uzun sessizliği ölçer, onay ister) ve “Böl ve dinlet” (böler, yeni bölümü çalar) eklendi. Sınır panelinde “Bölüm” düğmesi A–B’yi bölüm başı–sonu yapar. “Sıradaki iş” listesine sessizlik oranı yüksek, gözlem var/metin etiketi yok ve ölçüm uyarısı (kırpılma/SNR) eklendi. Metin, konuşmacı ve onay otomatik değişmez. Birim 4838, şema 612, akış 403/403, UI 0, CSS 0.
