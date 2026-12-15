@@ -1,6 +1,6 @@
 # Kalan İşler — v2.768 sonrası
 
-> **Durum:** Sürüm **v2.768** (yerel aday; canlı 2.767). Bu belge yalnız **yapılmayan / doğrulanmayan /
+> **Durum:** Sürüm **v2.768** (canlı version.json doğrulandı). Bu belge yalnız **yapılmayan / doğrulanmayan /
 > karar bekleyen** işleri listeler.
 
 ## 0. Bu turda tamamlananlar

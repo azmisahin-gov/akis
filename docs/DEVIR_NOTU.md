@@ -1,6 +1,6 @@
 # Devir Notu — İnceleme / Deşifre (v2.768 sonrası)
 
-> **OTURUM KAPANIŞI (2026-12-15):** Sürüm **v2.768** yerel aday. **v2.767 deşifre gösterim dili**, **v2.768 hazır düzen tek listede**. Test: **4817 birim + 612 şema**; akış **399/399**; UI **0**; CSS **0**. Yeni oturumda ilk iş: `bash tools/test.sh`, `node tools/akis-akis-testi.mjs`, `curl -s https://azmisahin-gov.github.io/akis/version.json`; sıradaki: **Ses seviyesi bölümü varsayılanı** kararı.
+> **OTURUM KAPANIŞI (2026-12-15):** Sürüm **v2.768** canlı. **v2.767 deşifre gösterim dili**, **v2.768 hazır düzen tek listede**. Test: **4817 birim + 612 şema**; akış **399/399**; UI **0**; CSS **0**. Yeni oturumda ilk iş: `bash tools/test.sh`, `node tools/akis-akis-testi.mjs`, `curl -s https://azmisahin-gov.github.io/akis/version.json`; sıradaki: **Ses seviyesi bölümü varsayılanı** kararı.
 
 > **Bu dosya yeni oturumun ilk talimatıdır.** Oturum kapatıldı; iş buradan devam eder.
 >
