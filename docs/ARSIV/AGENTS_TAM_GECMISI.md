@@ -10791,3 +10791,76 @@ EKLER gösterebilir. **Yama yapma; tek konu = tek sürümde temiz yeniden yap.**
   seviye ölçümü otomatik doldu, rapor hazırlığında “Seviye ölçümü yapılmadı”
   maddesi kalktı; kapsam %85.
 - **Test:** `birim` 2968; `sema` 570; `rapor`, `sürüm`, `tasarım` yeşil.
+
+---
+
+## 2026-12-15 — v2.773–v2.787 oturumu (deşifre akışı, konuşmacı, spektrogram)
+
+**Durum:** Canlı **v2.787**. Test: **4868 birim + 612 şema**; akış **422/422**;
+UI denetimi **0 yeni bulgu**. Git: `main` = `d66ccde`; güvenli kopya `v2/2.787`.
+
+### Ne yapıldı (özet)
+
+- **v2.773** — Liste kaydırması tek yerden korunur (`renderSegments` /
+  `renderSegList`); çoğalt/toplu işlem/konuşmacı işlemleri listeyi başa
+  döndürmez. “Sıradaki iş” diyaloğu (⚠ + durum çubuğu), iş listesi, Git,
+  eşzamanlı/anlaşılmadı gözlemini toplu işaretleme.
+- **v2.774** — Sessizlikten böl (en uzun sessizlik, onay ister), Böl ve dinlet,
+  A–B “Bölüm” preset; sıradaki işe sessizlik/etiket/ölçüm önerileri.
+- **v2.775** — Gözlem etiketini metne ekleme (`[eşzamanlı konuşma]`,
+  `[anlaşılmıyor]`), “Onaya hazır” işi. Metin değişince onay düşer.
+- **v2.776** — “Git” düğmesi düzeltildi: diyalog `#view-audio` dışında olduğu
+  için tıklama ulaşmıyordu; diyalog kendi tıklama işleyicisini aldı.
+- **v2.777** — Boş bölüm listesi çalışma alanını doldurur (`is-empty`).
+- **v2.778** — Konuşmacı etiketi yeniden adlandırma: bölüm referansları kimlik
+  + eski adla güncellenir; açık konuşmacı süzgeci yeni ada taşınır; boş etiket
+  reddedilir; `ensureSpeakers` kimlikle bağlı bölümü çoğaltmaz. Bölüm listesi
+  tam genişlik (`align-items: stretch`); süzgeç sessizce açılmaz (uyarı).
+- **v2.779** — Konuşmacı renkleri: satır sağ kenarı, rozet ve Inspector kartı;
+  renk tek başına anlam taşımaz, S1/S2 + ad yazılı.
+- **v2.780** — Palet 12 renk (6. konuşmacı mor-pembe); zaman grafiği satırları
+  sabit yükseklikte konuşmacı sayısına göre incelir.
+- **v2.781** — Spektrogram çizimi: piksel başına `fillRect` yerine ImageData;
+  tam görüntü önbelleği; gizli katman çizilmez; kaplama rAF ile.
+- **v2.782** — FFT Web Worker'a taşındı; Hızlı/Dengeli/Hassas kalite modu;
+  `assets/spec-worker.js` eklendi.
+- **v2.783** — Spektrogram WebGL (yoksa 2D yedeği); spektrogram altında
+  konuşmacı renk şeridi (uzman ataması).
+- **v2.784** — Spektrogram yardım satırına “Konuşmacı öner” (anonim ses
+  benzerliği önerisi; kimlik değil).
+- **v2.785** — F0 perde izi: worker'da otokorelasyon; spektrogram üzerinde
+  beyaz çizgi; görünür aralık + önbellek.
+- **v2.786** — “Benzerlik ölç” + ses benzerliği öneri şeridi (A/B/C) üstte;
+  alt şerit uzman ataması.
+- **v2.787** — Ses profili karşılaştırma: iki bölümün F0, RMS/tepe, spektral
+  bant, SNR, kırpılma ve ortalama spektrumu; spektral benzerlik tanımlayıcı;
+  A/B dinletme; model gerekmez.
+
+### Alınan kararlar
+
+- **Gerçek konuşmacı ayrıştırması/kimlik tespiti yapılmaz.** Model tabanlı
+  öneriler “öneri” etiketlidir; rapora kimlik iddiası yazılmaz.
+- **WebGL yalnız çizim** için; FFT **Worker**'da; ASR'nin WebGPU yolu ayrıdır.
+- **Raporda renk kullanılmaz**: ayrım S1/S2 kodu, etiket ve Konuşmacılar
+  tablosuyla yapılır; siyah-beyaz baskıda aynı kalır.
+- **Spektrogram alt/üst şeritleri**: alt = uzman ataması, üst = model önerisi.
+- **F0 perde izi** akustik göstergedir; kimlik değildir.
+
+### Açık / ertelenen
+
+- Genel UI düzeni ve boş liste görünümü (kullanıcı isteğiyle ertelendi).
+- Listeden A/B seçimi (sağ tık “A/B olarak seç”).
+- Spektral benzerlik eşiği kalibrasyonu (aynı/farklı kişi örnekleriyle).
+- Rapora “Konuşmacı anahtarı” cümlesi (siyah-beyaz okunabilirlik).
+- Formant F1/F2 izleri; worker havuzu/kademeli çizim.
+- v2.773–v2.787 için ayrı güvenli kopya yalnız `v2/2.787` olarak alındı;
+  ara sürümler için ayrı kopya yok.
+
+### Kullanıcı tercihleri
+
+- Türkçe, sade ve doğrudan anlatım; teknik terim gerekiyorsa kısa açıklama.
+- Her işte **başlamadan tahmini süre**, bitince **gerçekleşen süre** yazılır.
+- “Maksimum fayda” ister; ancak ürün sınırları (kimlik/ayrıştırma iddiası yok)
+  korunur.
+- UI düzeni sorunları şimdilik ertelendi; önce deşifre/konuşmacı/spektrogram
+  akışı iyileştirildi.

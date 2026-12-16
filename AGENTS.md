@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.787** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4868 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **422/422**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.772** (doğrulandı: 2026-12-15) |
-| Açık konu | **v2.787 yerel aday:** Ses profili karşılaştırma. **Sıradaki:** kapsamlı UI düzeni (ertelendi). |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.787** (v2.773–v2.787 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.787** (doğrulandı: 2026-12-15) |
+| Açık konu | **v2.787 canlı:** Ses profili karşılaştırma. **Sıradaki:** kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu; raporda konuşmacı anahtarı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
