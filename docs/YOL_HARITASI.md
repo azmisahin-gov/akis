@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.787.**
+yazılır. **Güncel sürüm: v2.788.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.788 Eşzamanlı bölüm — iç içe** (2026-12-16):
+> Ana konuşmacı susmadan araya giren “hıhı/evet/tamam” karşılıkları: A–B işaretle, `E`; ana bölüm tek noktadan bölünür, araya yeni bölüm girer, ana söz korunur. Süre/konuşmacı uydurulmaz; gözlem otomatik, metne etiket yok, iş listesi sessiz. Rapor kilidi yok. Birim 4915, şema 612, akış 422/422, UI 0, CSS 0.
 
 > **v2.787 Ses profili karşılaştırma** (2026-12-15):
 > Bölümde “Ses profili”: iki bölümün F0, RMS/tepe, spektral bant, SNR, kırpılma ve ortalama spektrumu yan yana. Spektral benzerlik tanımlayıcı; kimlik/aynı kişi kararı değil. Model gerekmez. Birim 4868, şema 612, akış 422/422, UI 0, CSS 0.

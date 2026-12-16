@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.787.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.788.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,42 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.788 — Eşzamanlı bölüm (iç içe)
+
+### KULLANICI NE GÖRECEK
+- Ana konuşmacı **susmadan** araya giren “hıhı / evet / anladım / tamam” gibi
+  karşılıklar artık ayrı konuşmacıya yazılabiliyor. Akış: dinlerken karşılığın
+  başında **A**, bitiminde **B**, sonra **E**.
+- Ana bölüm **tek noktadan** bölünür (kelime zamanlaması varsa kelime
+  sınırından), araya yeni bölüm girer; **ana sözün iki yarısı da korunur**.
+  Hiçbir kelime taşınmaz, hiçbir süre uydurulmaz.
+- Yeni bölüme **eşzamanlı konuşma** gözlemi otomatik yazılır. Metne
+  `[eşzamanlı konuşma]` etiketi eklenmez (sözler ayrılabildiği için gerekmez).
+- İş listesi bu yapısal çift için “eşzamanlı gözlem eksik” ve “gözlem var, metin
+  etiketi yok” uyarısı üretmez; kısa karşılık bölümleri öncelik listesini
+  şişirmez.
+- Çakışma **bilinçli üst üste** sayılır: **rapor çıktısını kilitlemez**; rapor
+  bulgular metni durumu kendiliğinden yazar.
+- Üç giriş: Sınır panelindeki **⇥ Eşzamanlı bölüm (A–B)** düğmesi, bölüm ⋮
+  menüsü, **E** tuşu. İşlem tek adımda geri alınır.
+- İşlem şu durumlarda **durur ve nedenini söyler**: A–B işaretli değil, aralık
+  ana bölümün dışında (o zaman normal “Böl” doğrudur), dosyada iki tanımlı
+  konuşmacı yok, ana bölümün konuşmacısı atanmamış, aralıkta aynı konuşmacının
+  başka bölümü var (gerçek zaman çakışması).
+
+### TEKNİK
+- `insertSimultaneousSegment(m, index, { range, speaker, text })` —
+  `noSegment · noRange · outside · range · noParentSpeaker · noSpeaker ·
+  sameSpeaker · clash` nedenleriyle döner; başarıda tek `snapshotForUndo`.
+- `nestedDefaultSpeaker` (yalnız tanımlı **iki** konuşmacı varsa öteki),
+  `nestedOverlapPair` (yapısal iç içe çift), `addNestedSegment` (arayüz sarmalı).
+- `nextWorkItems` 5 ve 11, satır çipi ve `segPriority` iç içe çiftte sessizleşir.
+- Sınır paneli düğmesi `data-nested-now`, ⋮ menüsü `data-nested-seg`, tuş `E`
+  (`kbBlockedKeys`: Oku/İncele modunda kapalı).
+- Birim testine `[98]` (47 kontrol) eklendi: yerleşim/sıra, kelime sınırından
+  bölme, ret nedenleri, aynı-konuşmacı çakışması, iş listesi muafiyeti.
+- Yardım metni, `docs/STANDARTLAR.md` §12.1.1 ve özellik envanteri güncellendi.
 
 ## v2.787 — Ses profili karşılaştırma
 

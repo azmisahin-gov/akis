@@ -220,6 +220,37 @@ Körü körüne "doğru" demek değildir; belirsizliği gizlemez. **"Çözümlen
   sorunu" = iki bölümün **sınırlarının** çakışması (zaman). İkisi farklıdır;
   ikisi de işaretlenebilir.
 
+### 12.1.1 Ana konuşmacı susmadan araya giren söz (iç içe bölüm, v2.788)
+
+Kayıtta sık görülen durum: ana konuşmacı konuşmaya devam ederken diğer kişi
+"hıhı", "evet", "tamam", "anladım" gibi kısa bir karşılık verir. Ana konuşmacı
+**duraksamadığı** için ortada ikiye ayrılacak bir durak yoktur.
+
+- **Duraksadıysa** → normal **Böl** (`S`). Bölüm ikiye ayrılır, aralarında boşluk
+  oluşur.
+- **Duraksamadıysa** → **Eşzamanlı bölüm** (`E`): dinlerken karşılığın başında
+  `A`, bitiminde `B` işaretlenir; `E` ana bölümü **tek noktadan** böler ve araya
+  başka konuşmacının bölümünü yerleştirir. Ana bölümün sağ yarısı kendi
+  başlangıcını korur; iç içe bölüm ana bölümün **içinde** kalır.
+
+Kurallar:
+
+- Süre **A–B işaretinden** gelir; süre uydurulmaz. Aralık ana bölümün içinde
+  değilse işlem yapılmaz ("normal Böl kullanın" denir).
+- Konuşmacı **seçilir**; dosyada tanımlı tam iki konuşmacı varsa ana bölümün
+  dışındaki kişi önerilir. İkiden fazla aday varsa atama yapılmaz.
+- Metni **uzman yazar**; kelime taşınmaz, model çıktısı iç içe bölüme kopyalanmaz.
+- Yeni bölüme **eşzamanlı konuşma** gözlemi otomatik yazılır. Metne
+  `[eşzamanlı konuşma]` etiketi **eklenmez**: sözler ayrılabildiği için etiket
+  gerekmez, metin verbatim kalır. Bu yapısal çift için "eşzamanlı gözlem eksik"
+  ve "gözlem var, metin etiketi yok" uyarıları üretilmez.
+- Çakışma `bilinçli üst üste` sayılır: **rapor çıktısını kilitlemez**. Rapor
+  bulgular metni bu durumu kendiliğinden yazar.
+- Ana bölümün iki yarısı da, iç içe bölüm de **Kontrol bekliyor**'a döner; onay
+  dinlenerek verilir. İşlem tek adımda geri alınır.
+- Aynı konuşmacının aralıkta başka bölümü varsa (gerçek zaman çakışması) işlem
+  durur; o çakışma raporu kilitler.
+
 ### 12.2 Belirsiz okuma (iki olası kelime/cümle)
 
 - İki okuma mümkünse (ör. "geldi" / "kaldı"): kontrol durumu **Belirsiz okuma**;
@@ -247,6 +278,9 @@ Körü körüne "doğru" demek değildir; belirsizliği gizlemez. **"Çözümlen
   Birleştirme onayı "Kontrol bekliyor"a düşürür; birleştirdikten sonra dinleyip
   onaylayın.
 - **Böl:** tek bölüm **45 sn** üstündeyse (hedef 1–3 cümle / 15–30 sn).
+- **Eşzamanlı bölüm:** ana konuşmacı susmadan araya giren söz için (§12.1.1).
+  Tek kelimelik karşılık yüzünden ana cümleyi bölmek gerekmez; karşılık kendi
+  satırında durur.
 - "İş" satırı (bölüm detayında) ve filtreler (**Birleştirme adayı**, **Uzun ·
   bölünmeli**, **Belirsiz okuma**, **Üst üste/Anlaşılmayan gözlem**) bu kararları
   tek tıkla bulmanızı sağlar.

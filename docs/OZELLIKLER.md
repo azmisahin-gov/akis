@@ -1,4 +1,4 @@
-# Özellikler (v2.787 — mevcut durum)
+# Özellikler (v2.788 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,15 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Eşzamanlı bölüm — iç içe (v2.788)
+- Ana konuşmacı susmadan araya giren “hıhı / evet / tamam” gibi karşılıklar
+  ayrı konuşmacıya yazılır: dinlerken `A`–`B` işaretlenir, `E` ana bölümü tek
+  noktadan böler ve araya yeni bölüm girer. Ana sözün iki yarısı korunur.
+- Süre A–B’den gelir, konuşmacı uydurulmaz (iki tanımlı konuşmacı yoksa durur),
+  metni uzman yazar. Yeni bölüme “eşzamanlı konuşma” gözlemi otomatik yazılır;
+  metne etiket eklenmez ve iş listesi bu çift için uyarı üretmez.
+- Çakışma bilinçli üst üste sayılır: rapor çıktısını kilitlemez. Girişler:
+  Sınır panelindeki “⇥ Eşzamanlı bölüm (A–B)”, ⋮ menüsü, `E` tuşu.
 ## Ses profili karşılaştırma (v2.787)
 - Bölümde “Ses profili”: iki bölümün F0, RMS/tepe, spektral bant, SNR,
   kırpılma ve ortalama spektrumu yan yana. A/B dinletme.

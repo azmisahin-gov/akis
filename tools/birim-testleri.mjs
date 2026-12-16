@@ -128,6 +128,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'segPriority',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -12675,10 +12676,10 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('mod listesi tek kaynak', /const KB_MODES = \['free', 'read', 'edit', 'time', 'review'\]/.test(js), true);
   eq('mod seçicisi var', /data-kb-mode/.test(js), true);
   eq('varsayılan serbest', /let kbMode = 'free'/.test(js), true);
-  eq('Oku modu mutasyon tuşlarını kapatır', /if \(mode === 'read'\) return \['o', 'O', 's', 'S', 'm', 'M', '1', '2', '3', '4', 'Enter'\]/.test(js), true);
+  eq('Oku modu mutasyon tuşlarını kapatır', /if \(mode === 'read'\) return \['o', 'O', 's', 'S', 'e', 'E', 'm', 'M', '1', '2', '3', '4', 'Enter'\]/.test(js), true);
   eq('Düzenle modu metne odaklanır', /function focusActiveTextarea/.test(js) && /kbMode === 'edit'/.test(js), true);
   eq('Zaman modu yalnız zaman tuşları', /if \(mode === 'time'\) return \['o', 'O', '1', '2', '3', '4', 'Enter'\]/.test(js), true);
-  eq('İncele modu karar tuşları', /if \(mode === 'review'\) return \['o', 'O', 's', 'S', 'm', 'M'\]/.test(js), true);
+  eq('İncele modu karar tuşları', /if \(mode === 'review'\) return \['o', 'O', 's', 'S', 'e', 'E', 'm', 'M'\]/.test(js), true);
   eq('mod değişince kısa bilgi', /function setKbMode/.test(js), true);
 }
 // [285] v2.703 — MOBİL MİNİ OYNATICI: ZAMAN + İLERLEME.
@@ -13080,6 +13081,156 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bulgular yoğunluğu rapor biçimini izler', T.findingsDensity(fd), 'compact');
   fd.report.findingsDensity = 'comfortable';
   eq('bulgular yoğunluğu özel', T.findingsDensity(fd), 'comfortable');
+}
+
+
+console.log('\n== [98] Eşzamanlı bölüm (iç içe) — v2.788');
+{
+  // KULLANICI: ana konuşmacı SUSMADAN araya giren "hıhı / evet / tamam" gibi
+  // karşılıklar ayrı konuşmacıya yazılmalı; ana söz kaybolmamalı. Çözüm: ana
+  // bölüm TEK noktadan bölünür, araya iç içe bölüm girer. Süre ve konuşmacı
+  // UYDURULMAZ (aralık A–B'den, konuşmacı tanımlı öteki kişiden).
+  const seg = (o) => T.emptySegmentForTest(o);
+  const S1 = { id: 'spN1', code: 'S1', name: 'S1', label: 'S1' };
+  const S2 = { id: 'spN2', code: 'S2', name: 'S2', label: 'S2' };
+  const S3 = { id: 'spN3', code: 'S3', name: 'S3', label: 'S3' };
+  const mkMat = (segs, speakers = [S1, S2]) => {
+    const c = T.emptyCaseForTest({ id: 'cnest' });
+    const mm = T.emptyMaterialForTest({ id: 'mnest', fileName: 'a.wav' });
+    mm.duration = 20;
+    mm.speakers = speakers.map((x) => ({ ...x }));
+    mm.segments = segs;
+    mm.activeSeg = 0;
+    c.materials.push(mm);
+    T.setAppState({ cases: [c], activeCaseId: 'cnest' });
+    return mm;
+  };
+  const parentSeg = (o = {}) =>
+    seg({
+      id: 'p1',
+      start: '00:00:10.000',
+      end: '00:00:15.000',
+      speaker: 'S1',
+      speakerId: 'spN1',
+      text: 'içine acı katmış',
+      words: [
+        { w: 'içine', s: '00:00:11.400', e: '00:00:11.900' },
+        { w: 'acı', s: '00:00:12.600', e: '00:00:12.900' },
+        { w: 'katmış', s: '00:00:13.000', e: '00:00:13.400' }
+      ],
+      review: 'approved',
+      ...o
+    });
+
+  // (a) Temel: tek kesim, araya iç içe bölüm, ana söz iki yarıda korunur.
+  let m = mkMat([parentSeg()]);
+  const r1 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  eq('eklendi', r1.ok, true);
+  eq('üç bölüm', m.segments.length, 3);
+  eq('sıra: ana sol, iç içe, ana sağ', m.segments.map((s) => s.speakerId), ['spN1', 'spN2', 'spN1']);
+  eq('sol bitiş = iç içe başlangıç', m.segments[0].end, '00:00:12.500');
+  eq('iç içe başlangıç', m.segments[1].start, '00:00:12.500');
+  eq('iç içe bitiş', m.segments[1].end, '00:00:12.950');
+  eq('sağ başlangıç = iç içe başlangıç', m.segments[2].start, '00:00:12.500');
+  eq('sağ bitiş ana bitiş', m.segments[2].end, '00:00:15.000');
+  eq('kelime zamanlamasıyla tam bölme: sol', m.segments[0].text, 'içine');
+  eq('kelime zamanlamasıyla tam bölme: sağ', m.segments[2].text, 'acı katmış');
+  eq('iç içe metin yazıldı', m.segments[1].text, 'Hıhı');
+  eq('iç içe eşzamanlı gözlemi otomatik', !!(m.segments[1].obs && m.segments[1].obs.overlap), true);
+  eq('ana bölüme gözlem yazılmaz', !!(m.segments[2].obs && m.segments[2].obs.overlap), false);
+  eq('üçü de kontrol bekliyor', m.segments.map((s) => s.review), ['pending', 'pending', 'pending']);
+  eq('kimlikler benzersiz', new Set(m.segments.map((s) => s.id)).size, 3);
+  eq('iç içe bölüm aktif', m.activeSeg, 1);
+  eq('otomatik çözümleme metni uydurulmaz', m.segments[1].asrText, '');
+  // Zaman sınıfı: bilinçli üst üste — rapor kilidi YOK.
+  eq('çakışma bilinçli sınıflanır', T.segmentTimeIssues(m.segments).every((it) => it.cls === 'simultaneous'), true);
+  eq('rapor kilidi yok', T.timeConflictList({ materials: [m] }).length, 0);
+
+  // (b) A–B işareti yoksa işlem yapılmaz (süre uydurulmaz).
+  m = mkMat([parentSeg({ id: 'p2', review: 'pending' })]);
+  const r2 = T.insertSimultaneousSegment(m, 0, {});
+  eq('aralık yoksa reddedilir', r2.ok, false);
+  eq('aralık yok nedeni', r2.reason, 'noRange');
+  eq('veri değişmedi', m.segments.length, 1);
+
+  // (c) Aralık ana bölümün dışında → normal "Böl" kullanılmalı.
+  m = mkMat([parentSeg({ id: 'p3', review: 'pending' })]);
+  const r3 = T.insertSimultaneousSegment(m, 0, { range: { a: 9.5, b: 12.0 } });
+  eq('dış aralık reddedilir', r3.ok, false);
+  eq('dış aralık nedeni', r3.reason, 'outside');
+
+  // (d) Çok kısa aralık.
+  const r4 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.52 } });
+  eq('kısa aralık reddedilir', r4.reason, 'range');
+  eq('kısa aralıkta veri değişmedi', m.segments.length, 1);
+
+  // (e) Ana bölümün konuşmacısı yoksa sessizce yapılmaz: atanmamışsa çakışma
+  // "zaman sorunu" sayılır ve rapor çıktısını kilitler.
+  m = mkMat([parentSeg({ id: 'p4', speaker: '', speakerId: '', review: 'pending' })]);
+  const r5 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
+  eq('konuşmacısız ana bölüm reddedilir', r5.reason, 'noParentSpeaker');
+
+  // (f) İkiden fazla konuşmacı: atama uydurulmaz.
+  m = mkMat([parentSeg({ id: 'p5', review: 'pending' })], [S1, S2, S3]);
+  const r6 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
+  eq('üç konuşmacıda atama uydurulmaz', r6.reason, 'noSpeaker');
+
+  // (g) Aynı konuşmacıya atanamaz.
+  m = mkMat([parentSeg({ id: 'p6', review: 'pending' })]);
+  const r7 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, speaker: m.speakers[0] });
+  eq('aynı konuşmacı reddedilir', r7.reason, 'sameSpeaker');
+
+  // (h) Aralıkta aynı konuşmacının başka bölümü varsa gerçek zaman çakışması
+  // doğar (rapor kilidi); sessizce oluşturulmaz.
+  m = mkMat([
+    parentSeg({ id: 'p7', review: 'pending' }),
+    seg({ id: 'p7b', start: '00:00:12.000', end: '00:00:13.200', speaker: 'S2', speakerId: 'spN2', text: 'evet', review: 'pending' })
+  ]);
+  const r8 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
+  eq('aynı konuşmacı çakışması reddedilir', r8.reason, 'clash');
+  eq('çakışmada veri değişmedi', m.segments.length, 2);
+
+  // (i) Aralık bölümün tam başında: sol parça oluşmaz.
+  m = mkMat([parentSeg({ id: 'p8', review: 'pending' })]);
+  const r9 = T.insertSimultaneousSegment(m, 0, { range: { a: 10.0, b: 10.4 } });
+  eq('başta aralık eklendi', r9.ok, true);
+  eq('başta: iki bölüm', m.segments.length, 2);
+  eq('başta: iç içe önce gelir', m.segments[0].speakerId, 'spN2');
+
+  // (j) Aralık bölümün tam sonunda: sağ parça oluşmaz.
+  m = mkMat([parentSeg({ id: 'p9', review: 'pending' })]);
+  const r10 = T.insertSimultaneousSegment(m, 0, { range: { a: 14.6, b: 15.0 } });
+  eq('sonda aralık eklendi', r10.ok, true);
+  // Ana konuşmacı bölüm sonuna kadar konuşmaya devam eder: sağ yarı KORUNUR.
+  eq('sonda: üç bölüm (sağ yarı korunur)', m.segments.length, 3);
+  eq('sonda: iç içe ikinci sırada', m.segments[1].speakerId, 'spN2');
+  eq('sonda: sağ yarı ana konuşmacıda', m.segments[2].speakerId, 'spN1');
+  eq('sonda: sağ yarı aralığı', [m.segments[2].start, m.segments[2].end], ['00:00:14.600', '00:00:15.000']);
+
+  // (k) İç içe çift iş listesini meşgul etmez: çakışma YAPISAL, gözlem ve
+  // metin etiketi istemek anlamsız olurdu (yoksa her "hıhı" iki uyarı üretir).
+  m = mkMat([parentSeg({ id: 'p10', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  eq('iç içe çift tanınır', T.nestedOverlapPair(m.segments, 1), 2);
+  eq('dış çift tanınmaz', T.nestedOverlapPair(m.segments, 0), -1);
+  const work = T.nextWorkItems(m);
+  eq('eşzamanlı gözlem uyarısı yok', work.some((x) => x.key === 'overlapObs'), false);
+  eq('metinde etiket uyarısı yok', work.some((x) => x.key === 'tagMissing'), false);
+  eq('iç içe kısa bölüm öncelik şişirmez', T.segPriority(m.segments[1], m.segments[0]).reasons.includes('öncekiyle çakışıyor'), false);
+
+  // (l) Eski kayıtta konuşmacı kimliği BAYAT: varsayılan kişi adla bulunur.
+  m = mkMat([parentSeg({ id: 'p11', speakerId: 'stale-id', review: 'pending' })]);
+  const r11 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
+  eq('bayat kimlikte varsayılan konuşmacı adla bulunur', r11.ok, true);
+  eq('bayat kimlikte öteki kişi seçilir', m.segments[1].speaker, 'S2');
+
+  // (m) Aynı konuşmacının kimliksiz (ad ile yazılmış) bölümü de çakışma sayılır.
+  m = mkMat([
+    parentSeg({ id: 'p12', review: 'pending' }),
+    seg({ id: 'p12b', start: '00:00:12.000', end: '00:00:13.200', speaker: 'S2', speakerId: '', text: 'evet', review: 'pending' })
+  ]);
+  const r12 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
+  eq('ad ile yazılmış aynı konuşmacı çakışması yakalanır', r12.reason, 'clash');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
