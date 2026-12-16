@@ -1,4 +1,4 @@
-# Özellikler (v2.782 — mevcut durum)
+# Özellikler (v2.783 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,10 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Spektrogram WebGL ve konuşmacı şeridi (v2.783)
+- Spektrogram WebGL ile çizilir; WebGL yoksa 2D yedeği aynı görüntüyü çizer.
+- Spektrogramın altında konuşmacı renk şeridi: uzman ataması. Ses ayrıştırması
+  değildir; kaynak ses değişmez.
 ## Spektrogram worker ve kalite (v2.782)
 - Spektrogram FFT'si Web Worker'da çalışır; worker yoksa ana iş parçacığı
   yedeği devreye girer.

@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.782';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.782';
-import { openInUdfEditor } from './udf-editor.js?v=2.782';
-import { HELP_HTML } from './help-content.js?v=2.782';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.782';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.782';
-import { createStorage } from './storage/index.js?v=2.782';
-import { createPlatform } from './platform/index.js?v=2.782';
-import { iconSvg } from './icons.js?v=2.782';
+} from './schema.js?v=2.783';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.783';
+import { openInUdfEditor } from './udf-editor.js?v=2.783';
+import { HELP_HTML } from './help-content.js?v=2.783';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.783';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.783';
+import { createStorage } from './storage/index.js?v=2.783';
+import { createPlatform } from './platform/index.js?v=2.783';
+import { iconSvg } from './icons.js?v=2.783';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.782';
+} from './local-assistant.js?v=2.783';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.782';
+} from './assistant-tasks.js?v=2.783';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.782';
+const APP_VERSION = '2.783';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7647,7 +7647,7 @@ function materialCardHtml(m) {
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
-              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas.</p>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir.</p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -9228,6 +9228,107 @@ function ensureSpecFullImage(canvas, spec) {
   canvas.__specFull = full;
   return full;
 }
+// v2.783 — WEBGL HIZLI ÇİZİM. Tam spektrogram görüntüsü bir kez dokuya
+// yüklenir; yakınlaştırma/kaydırma GPU'da kırpılır. WebGL yoksa 2D yedeği
+// aynı görüntüyü çizer; özellik kaybolmaz.
+function getSpecGL(canvas) {
+  if (canvas.__specGL !== undefined) return canvas.__specGL;
+  try {
+    let glCanvas = document.createElement('canvas');
+    let gl = glCanvas.getContext('webgl2', { alpha: false, antialias: false });
+    if (!gl) {
+      glCanvas = document.createElement('canvas');
+      gl = glCanvas.getContext('webgl', { alpha: false, antialias: false });
+    }
+    if (!gl) {
+      canvas.__specGL = null;
+      return null;
+    }
+    const compile = (type, src) => {
+      const sh = gl.createShader(type);
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh) || 'shader');
+      return sh;
+    };
+    const program = gl.createProgram();
+    gl.attachShader(
+      program,
+      compile(
+        gl.VERTEX_SHADER,
+        'attribute vec2 aPos; attribute vec2 aTex; varying vec2 vTex; void main(){ gl_Position=vec4(aPos,0.0,1.0); vTex=aTex; }'
+      )
+    );
+    gl.attachShader(
+      program,
+      compile(
+        gl.FRAGMENT_SHADER,
+        'precision mediump float; uniform sampler2D uTex; varying vec2 vTex; void main(){ gl_FragColor=texture2D(uTex,vTex); }'
+      )
+    );
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) || 'link');
+    const buf = gl.createBuffer();
+    const tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const out = {
+      glCanvas,
+      gl,
+      program,
+      buf,
+      tex,
+      aPos: gl.getAttribLocation(program, 'aPos'),
+      aTex: gl.getAttribLocation(program, 'aTex'),
+      full: null
+    };
+    glCanvas.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      canvas.__specGL = null;
+    });
+    canvas.__specGL = out;
+    return out;
+  } catch (e) {
+    canvas.__specGL = null;
+    return null;
+  }
+}
+function drawSpecGL(canvas, full, sx, sw, dx, dw, w, h) {
+  const G = getSpecGL(canvas);
+  if (!G) return null;
+  const { gl, glCanvas, program, buf, tex, aPos, aTex } = G;
+  if (glCanvas.width !== w || glCanvas.height !== h) {
+    glCanvas.width = w;
+    glCanvas.height = h;
+  }
+  gl.viewport(0, 0, w, h);
+  gl.clearColor(0.043, 0.102, 0.18, 1);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.useProgram(program);
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  if (G.full !== full) {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, full);
+    G.full = full;
+  }
+  const l = (dx / w) * 2 - 1;
+  const r = ((dx + dw) / w) * 2 - 1;
+  const u0 = sx / full.width;
+  const u1 = (sx + sw) / full.width;
+  const verts = new Float32Array([l, -1, u0, 0, r, -1, u1, 0, l, 1, u0, 1, r, 1, u1, 1]);
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, verts, gl.DYNAMIC_DRAW);
+  const stride = 4 * 4;
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, stride, 0);
+  gl.vertexAttribPointer(aTex, 2, gl.FLOAT, false, stride, 2 * 4);
+  gl.enableVertexAttribArray(aPos);
+  gl.enableVertexAttribArray(aTex);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  return glCanvas;
+}
 function drawSpectrogramBase(canvas, spec, view) {
   const w = canvas.width,
     h = canvas.height;
@@ -9257,7 +9358,14 @@ function drawSpectrogramBase(canvas, spec, view) {
   if (x1 > x0 && sw > 0) {
     const dx = ((x0 - sx) / sw) * w;
     const dw = ((x1 - x0) / sw) * w;
-    ctx.drawImage(full, x0, 0, x1 - x0, full.height, dx, 0, dw, h);
+    const glc = drawSpecGL(canvas, full, x0, x1 - x0, dx, dw, w, h);
+    if (glc) {
+      ctx.drawImage(glc, 0, 0);
+      try { document.body.dataset.specGL = '1'; } catch (e) {}
+    } else {
+      ctx.drawImage(full, x0, 0, x1 - x0, full.height, dx, 0, dw, h);
+      try { document.body.dataset.specGL = '0'; } catch (e) {}
+    }
   }
   return base;
 }
@@ -9292,6 +9400,30 @@ function drawSpectrogramOverlay(canvas, spec, m) {
   const base = v.a;
   const xOf = (t) => ((t - base) / dur) * w;
   if (dur > 0) drawLoopBand(ctx, m, w, h, xOf);
+  // v2.783 — KONUŞMACI RENK ŞERİDİ. Spektrogramın altında ince bir şerit:
+  // uzmanın bölümlere yaptığı konuşmacı ataması. SES AYRIŞTIRMASI DEĞİLDİR;
+  // kaynak ses değişmez, yalnız zaman aralığı renklendirilir.
+  if (dur > 0) {
+    const bandH = Math.max(4, Math.min(8, Math.round(h * 0.08)));
+    const speakers = speakerIndexList(m);
+    (m.segments || []).forEach((sg) => {
+      const name = String(sg.speaker || '').trim();
+      if (!name) return;
+      const rec = speakerByName(m, name);
+      const idx = speakers.findIndex((sp) => (rec && sp.id === rec.id) || sp.name === name);
+      if (idx < 0) return;
+      const st = secondsFromTimecode(sg.start);
+      const en = secondsFromTimecode(sg.end);
+      if (!(en > st) || en <= base || st >= base + dur) return;
+      const x0 = Math.max(0, Math.floor(xOf(st)));
+      const x1 = Math.min(w, Math.ceil(xOf(en)));
+      if (x1 <= x0) return;
+      ctx.fillStyle = SPEAKER_UI_COLORS[idx % SPEAKER_UI_COLORS.length];
+      ctx.globalAlpha = 0.9;
+      ctx.fillRect(x0, h - bandH, x1 - x0, bandH);
+      ctx.globalAlpha = 1;
+    });
+  }
   // Bölüm sınırları: aktif bölüm MAVİ, diğerleri SARI. Böylece “sarı çizgi”
   // komşu bölümün sınırı olduğu anlaşılır; aktif sınır mavidir.
   if (dur > 0) {
@@ -42983,6 +43115,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.783': {
+    title: 'Spektrogram WebGL ve konuşmacı renk şeridi',
+    body:
+      'Spektrogram artık WebGL ile çizilir: tam görüntü bir kez dokuya yüklenir, yakınlaştırma/kaydırma GPU’da kırpılır. WebGL yoksa 2D yedeği aynı görüntüyü çizer. Spektrogramın altında ince bir konuşmacı renk şeridi vardır: uzmanın bölümlere yaptığı konuşmacı atamasını gösterir. Bu bir ses ayrıştırması değildir; kaynak ses değişmez, konuşmacılar sesten ayrılmaz. Renkler listedeki/lejanttaki renklerle aynıdır.'
+  },
   '2.782': {
     title: 'Spektrogram: Web Worker ve kalite modu',
     body:

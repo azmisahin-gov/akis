@@ -624,6 +624,8 @@ async function run() {
     check('spek renk ölçeği görünür', await ev("(()=>{const e=document.querySelector('#audioDetail .spec-legend');return !!e && e.getBoundingClientRect().width>0;})()"));
     check('spek renk ölçeği göreli dB der', await ev("/göreli/.test(document.querySelector('#audioDetail [data-spec-db]')?.textContent||'')"));
     check('spektrogram worker kullanır', await ev("document.body.dataset.specWorker === '1'"));
+    const specGlFlag = await ev("document.body.dataset.specGL || ''");
+    check('spektrogram WebGL/2D yolu bildirilir', specGlFlag === '1' || specGlFlag === '0', specGlFlag);
     check(
       'spektrogram kalite seçici var',
       await ev("(()=>{const s=document.querySelector('#audioDetail [data-spec-quality]');return !!s && s.options.length===3})()")

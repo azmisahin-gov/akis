@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.782.**
+yazılır. **Güncel sürüm: v2.783.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.783 Spektrogram WebGL + konuşmacı renk şeridi** (2026-12-15):
+> Spektrogram WebGL ile çizilir; yoksa 2D yedeği. Alt renk şeridi uzmanın konuşmacı atamasını gösterir; ses ayrıştırması değildir. Birim 4860, şema 612, akış 414/414, UI 0, CSS 0.
 
 > **v2.782 Spektrogram: Web Worker ve kalite modu** (2026-12-15):
 > FFT Web Worker'a taşındı; worker yoksa ana iş parçacığı yedeği var. Spek yanında Hızlı/Dengeli/Hassas kalite seçici; tercih tarayıcıda. WebGL eklenmedi (çizim darboğaz değil, risk yüksek). Birim 4860, şema 612, akış 413/413, UI 0, CSS 0.

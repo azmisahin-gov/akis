@@ -1557,6 +1557,16 @@ console.log('\n[2as9] Spektrogram worker ve kalite modu (v2.782)');
   check('kalite önbellek anahtarı', /__specQuality/.test(js));
 }
 
+console.log('\n[2as10] WebGL ve konuşmacı renk şeridi (v2.783)');
+{
+  const js = read('assets/app.js');
+  check('WebGL spektrogram yolu var', /function getSpecGL\(/.test(js) && /function drawSpecGL\(/.test(js));
+  check('WebGL yedeği 2D çizim', /drawSpecGL[\s\S]{0,800}ctx\.drawImage\(full/.test(js));
+  check('WebGL kullanımı bildirilir', /dataset\.specGL/.test(js));
+  check('konuşmacı renk şeridi', /KONUŞMACI RENK ŞERİDİ/.test(js) && /SPEAKER_UI_COLORS\[idx/.test(js));
+  check('şerit ses ayrıştırması değildir', /SES AYRIŞTIRMASI DEĞİLDİR/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

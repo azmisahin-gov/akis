@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.782.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.783.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.783 — Spektrogram WebGL ve konuşmacı renk şeridi
+
+### KULLANICI NE GÖRECEK
+- Spektrogram **WebGL** ile çizilir; yakınlaştırma/kaydırma GPU'da yapılır.
+- WebGL yoksa **2D yedeği** aynı görüntüyü çizer; özellik kaybolmaz.
+- Spektrogramın altında **konuşmacı renk şeridi**: uzmanın bölümlere yaptığı
+  konuşmacı ataması. Renkler listedeki/lejanttaki renklerle aynıdır.
+- Bu bir **ses ayrıştırması değildir**; kaynak ses değişmez, konuşmacılar
+  sesten ayrılmaz. Yalnız zaman aralığı renklendirilir.
+- Spektrogram yardım metni bunu açıkça söyler.
+
+### TEKNİK
+- `getSpecGL`/`drawSpecGL`: WebGL2 (yoksa WebGL1) doku + dörtgen; tam
+  spektrogram görüntüsü bir kez dokuya yüklenir.
+- WebGL yoksa `drawImage` ile 2D kırpma yedeği.
+- `drawSpectrogramOverlay`: alt renk şeridi `SPEAKER_UI_COLORS` ile çizilir.
+- Tasarım testine `[2as10]` (5 kontrol), akış testine WebGL yolu kontrolü
+  eklendi (414/414).
 
 ## v2.782 — Spektrogram: Web Worker ve kalite modu
 
