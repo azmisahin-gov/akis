@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.788.**
+yazılır. **Güncel sürüm: v2.789.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.789 Eşzamanlı bölüm ana cümleyi bölmüyor** (2026-12-16):
+> Kullanıcı geri bildirimi: ana bölüm artık bölünmez, araya yalnız diğer konuşmacının satırı eklenir; ana metin/sınır/onay korunur, üçüncü bölüm oluşmaz. Zaman sütunu kapsamayı gösterir. Kenara yapışan aralık reddedilir (`inside`). Birim 4913, şema 612, akış 422/422, UI 0, CSS 0.
 
 > **v2.788 Eşzamanlı bölüm — iç içe** (2026-12-16):
 > Ana konuşmacı susmadan araya giren “hıhı/evet/tamam” karşılıkları: A–B işaretle, `E`; ana bölüm tek noktadan bölünür, araya yeni bölüm girer, ana söz korunur. Süre/konuşmacı uydurulmaz; gözlem otomatik, metne etiket yok, iş listesi sessiz. Rapor kilidi yok. Birim 4915, şema 612, akış 422/422, UI 0, CSS 0.

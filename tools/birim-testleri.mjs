@@ -13084,12 +13084,12 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
 }
 
 
-console.log('\n== [98] Eşzamanlı bölüm (iç içe) — v2.788');
+console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) — v2.789');
 {
   // KULLANICI: ana konuşmacı SUSMADAN araya giren "hıhı / evet / tamam" gibi
-  // karşılıklar ayrı konuşmacıya yazılmalı; ana söz kaybolmamalı. Çözüm: ana
-  // bölüm TEK noktadan bölünür, araya iç içe bölüm girer. Süre ve konuşmacı
-  // UYDURULMAZ (aralık A–B'den, konuşmacı tanımlı öteki kişiden).
+  // karşılıklar ayrı konuşmacıya yazılmalı; ana cümle gereksiz yere bölünmemeli.
+  // Çözüm: ana bölüm OLDUĞU GİBİ kalır (metin, sınır, onay), araya tek satır
+  // girer. Süre ve konuşmacı UYDURULMAZ.
   const seg = (o) => T.emptySegmentForTest(o);
   const S1 = { id: 'spN1', code: 'S1', name: 'S1', label: 'S1' };
   const S2 = { id: 'spN2', code: 'S2', name: 'S2', label: 'S2' };
@@ -13122,29 +13122,29 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe) — v2.788');
       ...o
     });
 
-  // (a) Temel: tek kesim, araya iç içe bölüm, ana söz iki yarıda korunur.
+  // (a) Temel: ana bölüm DEĞİŞMEZ, araya tek satır girer. Üçüncü bölüm YOK.
   let m = mkMat([parentSeg()]);
   const r1 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
   eq('eklendi', r1.ok, true);
-  eq('üç bölüm', m.segments.length, 3);
-  eq('sıra: ana sol, iç içe, ana sağ', m.segments.map((s) => s.speakerId), ['spN1', 'spN2', 'spN1']);
-  eq('sol bitiş = iç içe başlangıç', m.segments[0].end, '00:00:12.500');
+  eq('iki bölüm (üçüncü bölüm oluşmaz)', m.segments.length, 2);
+  eq('sıra: ana bölüm, iç içe bölüm', m.segments.map((s) => s.speakerId), ['spN1', 'spN2']);
+  eq('ana bölüm metni değişmedi', m.segments[0].text, 'içine acı katmış');
+  eq('ana bölüm sınırları değişmedi', [m.segments[0].start, m.segments[0].end], ['00:00:10.000', '00:00:15.000']);
+  eq('ana bölüm onayı KORUNUR', m.segments[0].review, 'approved');
+  eq('ana bölüm kelime zamanlaması korunur', m.segments[0].words.length, 3);
+  eq('ana bölüm kimliği korunur', m.segments[0].id, 'p1');
   eq('iç içe başlangıç', m.segments[1].start, '00:00:12.500');
   eq('iç içe bitiş', m.segments[1].end, '00:00:12.950');
-  eq('sağ başlangıç = iç içe başlangıç', m.segments[2].start, '00:00:12.500');
-  eq('sağ bitiş ana bitiş', m.segments[2].end, '00:00:15.000');
-  eq('kelime zamanlamasıyla tam bölme: sol', m.segments[0].text, 'içine');
-  eq('kelime zamanlamasıyla tam bölme: sağ', m.segments[2].text, 'acı katmış');
-  eq('iç içe metin yazıldı', m.segments[1].text, 'Hıhı');
+  eq('iç içe metin', m.segments[1].text, 'Hıhı');
+  eq('iç içe onay bekliyor', m.segments[1].review, 'pending');
   eq('iç içe eşzamanlı gözlemi otomatik', !!(m.segments[1].obs && m.segments[1].obs.overlap), true);
-  eq('ana bölüme gözlem yazılmaz', !!(m.segments[2].obs && m.segments[2].obs.overlap), false);
-  eq('üçü de kontrol bekliyor', m.segments.map((s) => s.review), ['pending', 'pending', 'pending']);
-  eq('kimlikler benzersiz', new Set(m.segments.map((s) => s.id)).size, 3);
+  eq('ana bölüme gözlem yazılmaz', !!(m.segments[0].obs && m.segments[0].obs.overlap), false);
+  eq('kimlikler benzersiz', new Set(m.segments.map((s) => s.id)).size, 2);
   eq('iç içe bölüm aktif', m.activeSeg, 1);
-  eq('otomatik çözümleme metni uydurulmaz', m.segments[1].asrText, '');
-  // Zaman sınıfı: bilinçli üst üste — rapor kilidi YOK.
+  eq('model çıktısı uydurulmaz', m.segments[1].asrText, '');
   eq('çakışma bilinçli sınıflanır', T.segmentTimeIssues(m.segments).every((it) => it.cls === 'simultaneous'), true);
   eq('rapor kilidi yok', T.timeConflictList({ materials: [m] }).length, 0);
+  eq('satır sırası başlangıç zamanına göre', m.segments[0].start < m.segments[1].start, true);
 
   // (b) A–B işareti yoksa işlem yapılmaz (süre uydurulmaz).
   m = mkMat([parentSeg({ id: 'p2', review: 'pending' })]);
@@ -13190,29 +13190,27 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe) — v2.788');
   eq('aynı konuşmacı çakışması reddedilir', r8.reason, 'clash');
   eq('çakışmada veri değişmedi', m.segments.length, 2);
 
-  // (i) Aralık bölümün tam başında: sol parça oluşmaz.
+  // (i) Kenara yapışan aralık iç içe değildir: başta/sonda reddedilir.
   m = mkMat([parentSeg({ id: 'p8', review: 'pending' })]);
   const r9 = T.insertSimultaneousSegment(m, 0, { range: { a: 10.0, b: 10.4 } });
-  eq('başta aralık eklendi', r9.ok, true);
-  eq('başta: iki bölüm', m.segments.length, 2);
-  eq('başta: iç içe önce gelir', m.segments[0].speakerId, 'spN2');
-
-  // (j) Aralık bölümün tam sonunda: sağ parça oluşmaz.
-  m = mkMat([parentSeg({ id: 'p9', review: 'pending' })]);
+  eq('bölüm başına yapışan aralık reddedilir', r9.reason, 'inside');
   const r10 = T.insertSimultaneousSegment(m, 0, { range: { a: 14.6, b: 15.0 } });
-  eq('sonda aralık eklendi', r10.ok, true);
-  // Ana konuşmacı bölüm sonuna kadar konuşmaya devam eder: sağ yarı KORUNUR.
-  eq('sonda: üç bölüm (sağ yarı korunur)', m.segments.length, 3);
-  eq('sonda: iç içe ikinci sırada', m.segments[1].speakerId, 'spN2');
-  eq('sonda: sağ yarı ana konuşmacıda', m.segments[2].speakerId, 'spN1');
-  eq('sonda: sağ yarı aralığı', [m.segments[2].start, m.segments[2].end], ['00:00:14.600', '00:00:15.000']);
+  eq('bölüm sonuna yapışan aralık reddedilir', r10.reason, 'inside');
+  eq('kenar reddinde veri değişmedi', m.segments.length, 1);
+
+  // (j) İki karşılık: ana bölüm TEK satır kalır, iki iç içe satır eklenir.
+  m = mkMat([parentSeg({ id: 'p9', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  T.insertSimultaneousSegment(m, 0, { range: { a: 13.6, b: 13.95 }, text: 'Tamam' });
+  eq('ana bölüm tek satır', m.segments.filter((s) => s.speakerId === 'spN1').length, 1);
+  eq('iki karşılık iki satır', m.segments.length, 3);
+  eq('karşılıklar ana bölümün içinde', m.segments[1].start > m.segments[0].start && m.segments[2].end < m.segments[0].end, true);
 
   // (k) İç içe çift iş listesini meşgul etmez: çakışma YAPISAL, gözlem ve
   // metin etiketi istemek anlamsız olurdu (yoksa her "hıhı" iki uyarı üretir).
   m = mkMat([parentSeg({ id: 'p10', review: 'pending' })]);
   T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
-  eq('iç içe çift tanınır', T.nestedOverlapPair(m.segments, 1), 2);
-  eq('dış çift tanınmaz', T.nestedOverlapPair(m.segments, 0), -1);
+  eq('iç içe çift iki taraftan da tanınır', [T.nestedOverlapPair(m.segments, 0), T.nestedOverlapPair(m.segments, 1)], [1, 0]);
   const work = T.nextWorkItems(m);
   eq('eşzamanlı gözlem uyarısı yok', work.some((x) => x.key === 'overlapObs'), false);
   eq('metinde etiket uyarısı yok', work.some((x) => x.key === 'tagMissing'), false);

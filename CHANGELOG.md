@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.788.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.789.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.789 — Eşzamanlı bölüm ana cümleyi bölmüyor
+
+### KULLANICI NE GÖRECEK
+- **Davranış değişti (kullanıcı geri bildirimi):** ana konuşmacı susmadan araya
+  giren “hıhı / evet / tamam” karşılığı için **ana bölüm artık bölünmüyor**.
+  Dinlerken `A`–`B` işaretlenir, `E`'ye basılır; araya **yalnız** diğer
+  konuşmacının satırı eklenir. Üçüncü bölüm oluşmaz.
+- Ana bölümün **metni, sınırları, kelime zamanlaması ve onayı** olduğu gibi
+  korunur; yeniden onay gerekmez. Yalnız yeni satır “Kontrol bekliyor” olur.
+- Kimin ne zaman konuştuğu **zaman sütunundan** okunur: ana satırın aralığı
+  yeni satırın aralığını kapsar. Satır sırası başlangıç zamanına göredir.
+- Yeni satıra **eşzamanlı konuşma** gözlemi otomatik yazılır; metne etiket
+  eklenmez, iş listesi bu çift için uyarı üretmez, **rapor kilidi oluşmaz**.
+- Aralık ana bölümün dışına taşıyorsa ya da bölümün başına/sonuna yapışıyorsa
+  işlem durur ve **“Böl” (S)** önerilir (o durumda gerçek bir sınır vardır).
+- Girişler değişmedi: Sınır panelindeki **⇥ Eşzamanlı bölüm (A–B)**, ⋮ menüsü,
+  `E` tuşu. İşlem tek adımda geri alınır.
+
+### TEKNİK
+- `insertSimultaneousSegment`: ana bölümü bölme/klonlama kaldırıldı; tek
+  `splice(index + 1, 0, nested)`. Ana bölüme `setSegReview`, kelime bölme ve
+  `invalidateSpeakerPitchForSegment` uygulanmaz (veri değişmiyor).
+- Yeni ret nedeni: `inside` (aralık bölümün kenarına yapışıyor). `outside`
+  (dışına taşıyor) ayrı kaldı.
+- `nestedOverlapPair` iki taraftan da eşi döndürür; iş listesi, satır çipi ve
+  `segPriority` bu yapısal çiftte sessiz kalır.
+- Birim testi `[98]` yeni davranışa göre yeniden yazıldı (50 kontrol): ana
+  bölüm metni/sınırı/onayı/kimliği korunur, üçüncü bölüm oluşmaz, iki karşılık
+  iki satır, kenara yapışan aralık reddi, ret nedenleri, iş listesi muafiyeti.
 
 ## v2.788 — Eşzamanlı bölüm (iç içe)
 

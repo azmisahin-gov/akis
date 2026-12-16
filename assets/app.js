@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.788';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.788';
-import { openInUdfEditor } from './udf-editor.js?v=2.788';
-import { HELP_HTML } from './help-content.js?v=2.788';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.788';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.788';
-import { createStorage } from './storage/index.js?v=2.788';
-import { createPlatform } from './platform/index.js?v=2.788';
-import { iconSvg } from './icons.js?v=2.788';
+} from './schema.js?v=2.789';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.789';
+import { openInUdfEditor } from './udf-editor.js?v=2.789';
+import { HELP_HTML } from './help-content.js?v=2.789';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.789';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.789';
+import { createStorage } from './storage/index.js?v=2.789';
+import { createPlatform } from './platform/index.js?v=2.789';
+import { iconSvg } from './icons.js?v=2.789';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.788';
+} from './local-assistant.js?v=2.789';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.788';
+} from './assistant-tasks.js?v=2.789';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.788';
+const APP_VERSION = '2.789';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20280,12 +20280,11 @@ function splitAndPlay(m, index) {
     playSegmentRange(card, m, ns, ni, { restart: true });
   }
 }
-// v2.788 — EŞZAMANLI BÖLÜM (İÇ İÇE). Ana konuşmacı SUSMADAN araya giren kısa
-// karşılıklar ("hıhı", "evet", "tamam") ayrı konuşmacıya yazılmalı, ama ana söz
-// kaybolmamalı. Çözüm: ana bölüm TEK noktadan bölünür (kelime zamanlaması varsa
-// kelime sınırından), araya başka konuşmacının bölümü girer. Ana bölümün sağ
-// yarısı kendi başlangıcını korur; böylece iç içe bölüm ana bölümün İÇİNDE kalır
-// ve iki farklı konuşmacı olduğu için çakışma "bilinçli üst üste" sayılır.
+// v2.789 — EŞZAMANLI BÖLÜM (İÇ İÇE, ANA BÖLÜM BÖLÜNMEZ). Ana konuşmacı
+// SUSMADAN araya giren kısa karşılıklar ("hıhı", "evet", "tamam") ayrı
+// konuşmacıya yazılır. Ana bölüm OLDUĞU GİBİ kalır: metni, sınırları ve onayı
+// değişmez. Araya yalnız başka konuşmacının bölümü girer; ana bölümün aralığı
+// onu kapsar, bu yüzden çakışma "bilinçli üst üste" sayılır ve raporu kilitlemez.
 // Süre, konuşmacı ve metin UYDURULMAZ: aralık A–B işaretinden gelir; konuşmacı
 // seçilmediyse yalnız dosyada TANIMLI tek "öteki" varsa atanır; metni uzman
 // yazar. Ana konuşmacı duraksadıysa bu işlem değil, normal "Böl" (S) doğrudur.
@@ -20312,14 +20311,11 @@ function insertSimultaneousSegment(m, index, opts = {}) {
         'A–B aralığı işaretli değil. Dinlerken A ve B tuşlarıyla araya giren sözün başını ve sonunu işaretleyin; Sınır panelindeki A/B düğmeleri de aynı işi yapar.'
     };
   }
-  let a = Number(rng.a);
-  let b = Number(rng.b);
-  const tooShort = () => ({
-    ok: false,
-    reason: 'range',
-    text: 'Aralık çok kısa (en az 0,05 sn) veya ters. A ve B noktalarını yeniden ayarlayın.'
-  });
-  if (!(b > a + 0.049)) return tooShort();
+  const a = Number(rng.a);
+  const b = Number(rng.b);
+  if (!(b > a + 0.049)) {
+    return { ok: false, reason: 'range', text: 'Aralık çok kısa (en az 0,05 sn) veya ters. A ve B noktalarını yeniden ayarlayın.' };
+  }
   if (a < ps - 0.02 || b > pe + 0.02) {
     return {
       ok: false,
@@ -20327,9 +20323,17 @@ function insertSimultaneousSegment(m, index, opts = {}) {
       text: `A–B aralığı bölüm ${index + 1}’in içinde değil (${timecode(ps)} – ${timecode(pe)}). Ana konuşmacı duraksadıysa normal “Böl” (S) kullanın.`
     };
   }
-  a = Math.max(ps, a);
-  b = Math.min(pe, b);
-  if (!(b > a + 0.049)) return tooShort();
+  // İç içe bölüm ana bölümün İÇİNDE kalmalı: kenara yapışan aralık normal
+  // bölme/çoğaltma olur, iç içe gösterimin anlamı kalmaz.
+  if (a <= ps + 0.02 || b >= pe - 0.02) {
+    return {
+      ok: false,
+      reason: 'inside',
+      text:
+        `Aralık bölüm ${index + 1}’in İÇİNDE olmalı (${timecode(ps)} – ${timecode(pe)}; başından ve sonundan en az 0,02 sn içeride). ` +
+        'Ana konuşmacı duraksadıysa normal “Böl” (S) doğrudur.'
+    };
+  }
 
   const sp = opts.speaker || nestedDefaultSpeaker(m, parent);
   if (!sp) {
@@ -20370,35 +20374,6 @@ function insertSimultaneousSegment(m, index, opts = {}) {
   }
 
   const text = String(opts.text == null ? '' : opts.text).trim();
-  const parts = splitSegmentText(parent, a);
-  const left = {
-    ...parent,
-    id: newId('sg'),
-    end: timecode(a),
-    text: parts.leftText,
-    words: parts.leftWords,
-    history: [],
-    textRev: 0,
-    silence: null
-  };
-  const right = {
-    ...parent,
-    id: newId('sg'),
-    start: timecode(a),
-    text: parts.rightText,
-    words: parts.rightWords,
-    history: [],
-    textRev: 0,
-    silence: null
-  };
-  if (!String(left.speaker || '').trim() && !left.speakerId) left.speakerAuto = false;
-  if (!String(right.speaker || '').trim() && !right.speakerId) right.speakerAuto = false;
-  // ADLİ AYRIM (v2.98 kuralı): modelin çıktısı da aynı oranda paylaştırılır.
-  // İç içe bölüme model çıktısı YAZILMAZ — o sözü model üretmedi.
-  const asrParts = parent.asrText ? splitSegmentText({ ...parent, text: parent.asrText, words: parent.words || [] }, a) : null;
-  left.asrText = asrParts ? asrParts.leftText : '';
-  right.asrText = asrParts ? asrParts.rightText : '';
-
   const nested = emptySegment({
     start: timecode(a),
     end: timecode(b),
@@ -20411,17 +20386,10 @@ function insertSimultaneousSegment(m, index, opts = {}) {
   setSegmentSpeakerByName(m, nested, sp.name);
   nested.speakerAuto = false;
 
-  const plan = [];
-  if (a > ps + 0.001) plan.push(left);
-  plan.push(nested);
-  if (pe > a + 0.001) plan.push(right);
-  const nestedIndex = index + (plan[0] === nested ? 0 : 1);
-
   snapshotForUndo('eşzamanlı bölüm eklendi');
-  invalidateSpeakerPitchForSegment(m, parent);
-  for (const x of plan) if (x !== nested) setSegReview(x, 'pending');
-  segs.splice(index, 1, ...plan);
-  m.activeSeg = nestedIndex;
+  // ANA BÖLÜM DEĞİŞMEZ: metni, sınırları ve onayı korunur; tek satır eklenir.
+  segs.splice(index + 1, 0, nested);
+  m.activeSeg = index + 1;
   logEvent(
     m,
     'Eşzamanlı bölüm eklendi',
@@ -20433,7 +20401,7 @@ function insertSimultaneousSegment(m, index, opts = {}) {
   renderOverview();
   return {
     ok: true,
-    index: nestedIndex,
+    index: index + 1,
     start: timecode(a),
     end: timecode(b),
     speakerName: sp.name || sp.code || '',
@@ -43787,6 +43755,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.789': {
+    title: 'Eşzamanlı bölüm artık ana cümleyi bölmüyor',
+    body:
+      'Geri bildiriminiz üzerine değişti: “hıhı / evet / tamam” gibi araya giren karşılıklar için ana bölüm artık BÖLÜNMÜYOR. Dinlerken karşılığın başında A, bitiminde B’ye basıp E’ye basın; ana cümleniz tek parça kalır, araya yalnız diğer konuşmacının satırı eklenir. Ana bölümün metni, sınırları, kelime zamanlaması ve onayı olduğu gibi korunur — yeniden onaylamanız gerekmez. Üçüncü bir bölüm oluşmaz. Yeni satıra “eşzamanlı konuşma” gözlemi otomatik yazılır; metne etiket eklenmez, iş listesi bu çift için uyarı üretmez, rapor kilidi oluşmaz. Kimin ne zaman konuştuğu zaman sütunundan okunur: ana satırın aralığı yeni satırın aralığını kapsar. Aralık ana bölümün dışına taşıyorsa ya da bölümün başına/sonuna yapışıyorsa işlem durur ve “Böl” (S) önerilir.'
+  },
   '2.788': {
     title: 'Eşzamanlı bölüm (iç içe)',
     body:
