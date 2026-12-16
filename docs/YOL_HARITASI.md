@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.783.**
+yazılır. **Güncel sürüm: v2.784.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.784 Spektrogramda konuşmacı önerisi düğmesi** (2026-12-15):
+> Spektrogram yardım satırına “Konuşmacı öner” eklendi; boş bölümler için anonim ses benzerliği önerisi. Kimlik değil, öneri; model indirebilir. Birim 4860, şema 612, akış 415/415, UI 0, CSS 0.
 
 > **v2.783 Spektrogram WebGL + konuşmacı renk şeridi** (2026-12-15):
 > Spektrogram WebGL ile çizilir; yoksa 2D yedeği. Alt renk şeridi uzmanın konuşmacı atamasını gösterir; ses ayrıştırması değildir. Birim 4860, şema 612, akış 414/414, UI 0, CSS 0.

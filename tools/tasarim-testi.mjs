@@ -1565,6 +1565,7 @@ console.log('\n[2as10] WebGL ve konuşmacı renk şeridi (v2.783)');
   check('WebGL kullanımı bildirilir', /dataset\.specGL/.test(js));
   check('konuşmacı renk şeridi', /KONUŞMACI RENK ŞERİDİ/.test(js) && /SPEAKER_UI_COLORS\[idx/.test(js));
   check('şerit ses ayrıştırması değildir', /SES AYRIŞTIRMASI DEĞİLDİR/.test(js));
+  check('spektrogramda konuşmacı önerisi düğmesi', /data-suggest-speakers-strip=/.test(js) && /autoAssignSpeakers\(mm\)/.test(js));
 }
 
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');

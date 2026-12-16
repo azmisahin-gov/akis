@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.783.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.784.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,20 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.784 — Spektrogramda konuşmacı önerisi düğmesi
+
+### KULLANICI NE GÖRECEK
+- Spektrogram yardım satırında **Konuşmacı öner** düğmesi.
+- Boş bölümler için **anonim ses benzerliği** önerisi çalıştırır (S1, S2…).
+- Model indirebilir; **kimlik tespiti değildir**, otomatik onay değildir.
+- Öneriyi dinleyip düzeltirsiniz; Ctrl+Z ile geri alınır.
+- Atama sonrası spektrogram altındaki renk şeridi önerilen konuşmacıları
+  gösterir.
+
+### TEKNİK
+- `data-suggest-speakers-strip` düğmesi `autoAssignSpeakers(m)` çağırır.
+- Akış testine düğme görünürlüğü kontrolü eklendi (415/415).
 
 ## v2.783 — Spektrogram WebGL ve konuşmacı renk şeridi
 

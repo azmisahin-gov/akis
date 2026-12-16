@@ -627,6 +627,10 @@ async function run() {
     const specGlFlag = await ev("document.body.dataset.specGL || ''");
     check('spektrogram WebGL/2D yolu bildirilir', specGlFlag === '1' || specGlFlag === '0', specGlFlag);
     check(
+      'spektrogramda konuşmacı önerisi düğmesi görünür',
+      await ev("(()=>{const b=document.querySelector('#audioDetail [data-suggest-speakers-strip]');return !!b && b.getBoundingClientRect().width>0})()")
+    );
+    check(
       'spektrogram kalite seçici var',
       await ev("(()=>{const s=document.querySelector('#audioDetail [data-spec-quality]');return !!s && s.options.length===3})()")
     );

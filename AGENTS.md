@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.783** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4860 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **414/414**; `ui-denetim --kati` **96 hücre 0** |
+| Sürüm | **v2.784** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4860 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **415/415**; `ui-denetim --kati` **96 hücre 0** |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.772** (doğrulandı: 2026-12-15) |
-| Açık konu | **v2.783 yerel aday:** Spektrogram WebGL + konuşmacı şeridi. **Sıradaki:** kapsamlı UI düzeni (ertelendi). |
+| Açık konu | **v2.784 yerel aday:** Spektrogramda konuşmacı önerisi. **Sıradaki:** kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -103,7 +103,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.783.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.784.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

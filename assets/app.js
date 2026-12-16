@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.783';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.783';
-import { openInUdfEditor } from './udf-editor.js?v=2.783';
-import { HELP_HTML } from './help-content.js?v=2.783';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.783';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.783';
-import { createStorage } from './storage/index.js?v=2.783';
-import { createPlatform } from './platform/index.js?v=2.783';
-import { iconSvg } from './icons.js?v=2.783';
+} from './schema.js?v=2.784';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.784';
+import { openInUdfEditor } from './udf-editor.js?v=2.784';
+import { HELP_HTML } from './help-content.js?v=2.784';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.784';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.784';
+import { createStorage } from './storage/index.js?v=2.784';
+import { createPlatform } from './platform/index.js?v=2.784';
+import { iconSvg } from './icons.js?v=2.784';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.783';
+} from './local-assistant.js?v=2.784';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.783';
+} from './assistant-tasks.js?v=2.784';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.783';
+const APP_VERSION = '2.784';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7647,7 +7647,7 @@ function materialCardHtml(m) {
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
-              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir.</p>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir. <button type="button" class="mini-button" data-suggest-speakers-strip="${esc(m.id)}" title="Boş bölümler için anonim konuşmacı önerisi (S1, S2…). Kimlik tespiti DEĞİLDİR; model indirebilir; öneriyi dinleyip düzeltirsiniz.">Konuşmacı öner</button></p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -39351,6 +39351,9 @@ document.addEventListener('click', (e) => {
       // v2.301 — boş bölümlerin konuşmacısını anonim benzerlikle ön-ata.
       const mm = c.materials.find((x) => x.id === b.dataset.autoSpeakers);
       if (mm) autoAssignSpeakers(mm);
+    } else if (b.dataset.suggestSpeakersStrip !== undefined) {
+      const mm = c.materials.find((x) => x.id === b.dataset.suggestSpeakersStrip);
+      if (mm) autoAssignSpeakers(mm);
     } else if (b.dataset.assignSpk !== undefined) {
       // v2.583 — tek tıkla konuşmacı atama; Alt+1…9 ile aynı yolu kullanır.
       const si = Number(b.dataset.assignSpk);
@@ -43115,6 +43118,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.784': {
+    title: 'Spektrogramda konuşmacı önerisi düğmesi',
+    body:
+      'Spektrogram yardım satırına “Konuşmacı öner” düğmesi eklendi. Boş bölümler için anonim ses benzerliği önerisi çalıştırır (S1, S2…); model indirebilir. Bu bir kimlik tespiti değildir ve otomatik onay değildir; öneriyi dinleyip düzeltirsiniz, Ctrl+Z ile geri alınır. Atama yapıldıktan sonra spektrogram altındaki renk şeridi önerilen konuşmacıları gösterir.'
+  },
   '2.783': {
     title: 'Spektrogram WebGL ve konuşmacı renk şeridi',
     body:

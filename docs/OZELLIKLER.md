@@ -1,4 +1,4 @@
-# Özellikler (v2.783 — mevcut durum)
+# Özellikler (v2.784 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,9 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Spektrogramda konuşmacı önerisi (v2.784)
+- Spektrogram yardım satırında “Konuşmacı öner”: boş bölümler için anonim ses
+  benzerliği önerisi. Kimlik değildir; model indirebilir; geri alınabilir.
 ## Spektrogram WebGL ve konuşmacı şeridi (v2.783)
 - Spektrogram WebGL ile çizilir; WebGL yoksa 2D yedeği aynı görüntüyü çizer.
 - Spektrogramın altında konuşmacı renk şeridi: uzman ataması. Ses ayrıştırması
