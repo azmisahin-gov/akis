@@ -1569,6 +1569,7 @@ console.log('\n[2as10] WebGL ve konuşmacı renk şeridi (v2.783)');
   check('F0 perde izi düğmesi', /data-pitch-track=/.test(js) && /function togglePitchTrack/.test(js));
   check('perde izi worker hesabı', /computePitchInWorker/.test(js) && /function pitchTrack/.test(read('assets/spec-worker.js')));
   check('perde izi çizilir', /PERDE \(F0\) İZİ/.test(js) && /ctx\.stroke\(path\)/.test(js));
+  check('ses benzerliği öneri şeridi', /SES BENZERLİĞİ ÖNERİ ŞERİDİ/.test(js) && /data-voice-embed-strip/.test(js));
 }
 
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');

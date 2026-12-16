@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.785.**
+yazılır. **Güncel sürüm: v2.786.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.786 Ses benzerliği öneri şeridi** (2026-12-15):
+> “Benzerlik ölç” düğmesi; model A/B/C kümelerini spektrogram üstünde ince şerit olarak gösterir. Atama/kimlik değil. Alt şerit atama, üst şerit öneri. Birim 4860, şema 612, akış 418/418, UI 0, CSS 0.
 
 > **v2.785 Spektrogramda F0 perde izi** (2026-12-15):
 > F0 düğmesi; perde izi beyaz çizgi, worker’da otokorelasyon. Kimlik değil, akustik gösterge. Görünür aralık + önbellek. Birim 4860, şema 612, akış 417/417, UI 0, CSS 0.

@@ -633,6 +633,10 @@ async function run() {
     check('perde izi noktaları', pitchPoints > 0, String(pitchPoints));
     await shot('04e-f0');
     check(
+      'spektrogramda benzerlik ölç düğmesi görünür',
+      await ev("(()=>{const b=document.querySelector('#audioDetail [data-voice-embed-strip]');return !!b && b.getBoundingClientRect().width>0})()")
+    );
+    check(
       'spektrogramda konuşmacı önerisi düğmesi görünür',
       await ev("(()=>{const b=document.querySelector('#audioDetail [data-suggest-speakers-strip]');return !!b && b.getBoundingClientRect().width>0})()")
     );

@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.785';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.785';
-import { openInUdfEditor } from './udf-editor.js?v=2.785';
-import { HELP_HTML } from './help-content.js?v=2.785';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.785';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.785';
-import { createStorage } from './storage/index.js?v=2.785';
-import { createPlatform } from './platform/index.js?v=2.785';
-import { iconSvg } from './icons.js?v=2.785';
+} from './schema.js?v=2.786';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.786';
+import { openInUdfEditor } from './udf-editor.js?v=2.786';
+import { HELP_HTML } from './help-content.js?v=2.786';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.786';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.786';
+import { createStorage } from './storage/index.js?v=2.786';
+import { createPlatform } from './platform/index.js?v=2.786';
+import { iconSvg } from './icons.js?v=2.786';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.785';
+} from './local-assistant.js?v=2.786';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.785';
+} from './assistant-tasks.js?v=2.786';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.785';
+const APP_VERSION = '2.786';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7648,7 +7648,7 @@ function materialCardHtml(m) {
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
-              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir. <b>F0</b>: perde izi (kimlik değil, akustik gösterge). <button type="button" class="mini-button" data-suggest-speakers-strip="${esc(m.id)}" title="Boş bölümler için anonim konuşmacı önerisi (S1, S2…). Kimlik tespiti DEĞİLDİR; model indirebilir; öneriyi dinleyip düzeltirsiniz.">Konuşmacı öner</button></p>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Üst ince şerit: ses benzerliği önerisi (A/B/C); atama değildir. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir. <b>F0</b>: perde izi (kimlik değil, akustik gösterge). <button type="button" class="mini-button" data-suggest-speakers-strip="${esc(m.id)}" title="Boş bölümler için anonim konuşmacı önerisi (S1, S2…). Kimlik tespiti DEĞİLDİR; model indirebilir; öneriyi dinleyip düzeltirsiniz.">Konuşmacı öner</button> <button type="button" class="mini-button" data-voice-embed-strip="${esc(m.id)}" title="Ses benzerliği önerisi (A/B/C). Model indirebilir; kimlik tespiti DEĞİLDİR; atama yapmaz.">Benzerlik ölç</button></p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -9531,6 +9531,27 @@ function drawSpectrogramOverlay(canvas, spec, m) {
       ctx.fillRect(x0, h - bandH, x1 - x0, bandH);
       ctx.globalAlpha = 1;
     });
+  }
+  // v2.786 — SES BENZERLİĞİ ÖNERİ ŞERİDİ. Üstte ince şerit: modelin
+  // A/B/C kümeleri. Atama DEĞİLDİR; yalnız "hangi bölümler benziyor" önerisi.
+  if (dur > 0 && m.voiceEmbed && m.voiceEmbed.ok && Array.isArray(m.voiceEmbed.clusters)) {
+    const bandH = 4;
+    for (const cl of m.voiceEmbed.clusters) {
+      const ci = String(cl.key || 'A').charCodeAt(0) - 65;
+      ctx.fillStyle = SPEAKER_UI_COLORS[(Math.max(0, ci) + 4) % SPEAKER_UI_COLORS.length];
+      ctx.globalAlpha = 0.75;
+      for (const idx of cl.indexes || []) {
+        const sg = (m.segments || [])[idx];
+        if (!sg) continue;
+        const st = secondsFromTimecode(sg.start);
+        const en = secondsFromTimecode(sg.end);
+        if (!(en > st) || en <= base || st >= base + dur) continue;
+        const x0 = Math.max(0, Math.floor(xOf(st)));
+        const x1 = Math.min(w, Math.ceil(xOf(en)));
+        if (x1 > x0) ctx.fillRect(x0, 0, x1 - x0, bandH);
+      }
+      ctx.globalAlpha = 1;
+    }
   }
   // v2.785 — PERDE (F0) İZİ. Beyaz çizgi; kimlik değil, akustik göstergedir.
   if (m.__pitchOn && m.__pitchTrack && m.__pitchTrack.times.length) {
@@ -39507,6 +39528,9 @@ document.addEventListener('click', (e) => {
     } else if (b.dataset.suggestSpeakersStrip !== undefined) {
       const mm = c.materials.find((x) => x.id === b.dataset.suggestSpeakersStrip);
       if (mm) autoAssignSpeakers(mm);
+    } else if (b.dataset.voiceEmbedStrip !== undefined) {
+      const mm = c.materials.find((x) => x.id === b.dataset.voiceEmbedStrip);
+      if (mm) measureSpeakerEmbeddings(mm);
     } else if (b.dataset.assignSpk !== undefined) {
       // v2.583 — tek tıkla konuşmacı atama; Alt+1…9 ile aynı yolu kullanır.
       const si = Number(b.dataset.assignSpk);
@@ -43271,6 +43295,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.786': {
+    title: 'Ses benzerliği öneri şeridi',
+    body:
+      'Spektrogram yardım satırına “Benzerlik ölç” düğmesi eklendi. Ses benzerliği modeli bölümleri A/B/C kümelerine ayırır; spektrogramın üstünde ince bir öneri şeridi olarak görünür. Atama değildir; kimlik tespiti değildir; model indirebilir. “Konuşmacı öner” ile boş bölümlere S1/S2 ataması yapılır; “Benzerlik ölç” yalnız kümeleri gösterir. Alt şerit uzmanın ataması, üst şerit öneridir.'
+  },
   '2.785': {
     title: 'Spektrogramda F0 perde izi',
     body:

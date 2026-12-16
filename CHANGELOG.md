@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.785.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.786.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.786 — Ses benzerliği öneri şeridi
+
+### KULLANICI NE GÖRECEK
+- Spektrogram yardım satırında **Benzerlik ölç** düğmesi.
+- Ses benzerliği modeli bölümleri **A/B/C** kümelerine ayırır.
+- Spektrogramın **üstünde ince öneri şeridi** olarak görünür.
+- **Atama değildir**, kimlik tespiti değildir; model indirebilir.
+- **Konuşmacı öner** boş bölümlere S1/S2 ataması yapar; **Benzerlik ölç**
+  yalnız kümeleri gösterir.
+- Alt şerit uzmanın ataması, üst şerit öneridir.
+
+### TEKNİK
+- `data-voice-embed-strip` düğmesi `measureSpeakerEmbeddings(m)` çağırır.
+- `drawSpectrogramOverlay`: `m.voiceEmbed.clusters` üst şerit olarak çizilir;
+  renkler konuşmacı paletinden kaydırılmıştır.
+- Akış testine düğme görünürlüğü kontrolü eklendi (418/418).
 
 ## v2.785 — Spektrogramda F0 perde izi
 
