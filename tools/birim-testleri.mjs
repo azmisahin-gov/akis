@@ -182,7 +182,7 @@ const EXPOSE = [
   'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
-  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER',
+  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER', 'averageSpectrumDb', 'voiceProfileFromSamples', 'spectralSimilarity',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
@@ -5585,6 +5585,35 @@ console.log('[108d] Spektrogram FFT ve kalite modları (v2.782)');
   eq('kalite sırası', T.SPEC_QUALITY_ORDER.join(','), 'fast,balanced,precise');
   eq('hızlı FFT 256', T.SPEC_QUALITY.fast.fftSize, 256);
   eq('hassas sütun üst sınırı', T.SPEC_QUALITY.precise.maxCols, 4000);
+}
+// [108e] v2.787 — Ses profili ve spektral benzerlik.
+console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
+{
+  const sr = 8000;
+  const n = sr;
+  const mk = (freq) => {
+    const a = new Float32Array(n);
+    for (let i = 0; i < n; i++) a[i] = 0.5 * Math.sin((2 * Math.PI * freq * i) / sr);
+    return a;
+  };
+  const a = mk(220);
+  const b = mk(880);
+  const sp = T.averageSpectrumDb(a, sr, 1024);
+  eq('ortalama spektrum var', !!sp, true);
+  eq('spektrum kutu sayısı', sp.bins, 512);
+  let peak = 0;
+  let peakBin = 0;
+  for (let i = 0; i < sp.bins; i++) if (sp.db[i] > peak) { peak = sp.db[i]; peakBin = i; }
+  near('220 Hz tepe kutusu', peakBin, Math.round((220 / (sr / 2)) * 512), 3);
+  const pa = T.voiceProfileFromSamples(a, sr);
+  near('F0 ortalama ~220', pa.f0Mean, 220, 8);
+  eq('profil süresi ~1 sn', Math.round(pa.durationSec), 1);
+  eq('RMS ölçüldü', pa.rmsDb != null, true);
+  const simSame = T.spectralSimilarity(sp.db, sp.db, sr, 1024);
+  near('aynı sinyal benzerliği ~1', simSame, 1, 0.01);
+  const spB = T.averageSpectrumDb(b, sr, 1024);
+  const simDiff = T.spectralSimilarity(sp.db, spB.db, sr, 1024);
+  eq('farklı sinyal benzerliği daha düşük', simDiff < simSame, true);
 }
 // [109] v2.263 — Hız yolları kaynakta: Alt+sayı, dinle, örnek dinle, kuyruk.
 {

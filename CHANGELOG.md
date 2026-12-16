@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.786.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.787.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.787 — Ses profili karşılaştırma
+
+### KULLANICI NE GÖRECEK
+- Bölüm düzenlemede **Ses profili** düğmesi.
+- İki bölüm seçilir; akustik özet yan yana gelir:
+  **perde (F0 ortalama/aralık)**, **RMS/tepe**, **spektral bant**, **SNR**,
+  **kırpılma** ve **ortalama spektrum** eğrisi.
+- **Spektral benzerlik** yüzdesi tanımlayıcıdır; **kimlik veya aynı kişi
+  kararı değildir**. Aynı kişi farklı cümlede düşük çıkabilir.
+- **A/B bölümlerini dinlet** düğmeleri.
+- Model gerekmez; ölçüm tarayıcıda yapılır.
+
+### TEKNİK
+- `averageSpectrumDb`, `voiceProfileFromSamples`, `spectralSimilarity` saf
+  fonksiyonları eklendi.
+- `openVoiceCompare`, `runVoiceCompare`, `drawVoiceCompareSpectrum`.
+- `voiceCompareDialog` + A/B seçiciler + canvas; `data-voice-compare` düğmesi.
+- Birim testine `[108e]` (8 kontrol), tasarım testine `[2as11]` (5 kontrol),
+  akış testine diyalog kontrolleri eklendi (422/422).
 
 ## v2.786 — Ses benzerliği öneri şeridi
 

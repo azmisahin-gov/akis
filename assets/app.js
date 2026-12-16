@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.786';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.786';
-import { openInUdfEditor } from './udf-editor.js?v=2.786';
-import { HELP_HTML } from './help-content.js?v=2.786';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.786';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.786';
-import { createStorage } from './storage/index.js?v=2.786';
-import { createPlatform } from './platform/index.js?v=2.786';
-import { iconSvg } from './icons.js?v=2.786';
+} from './schema.js?v=2.787';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.787';
+import { openInUdfEditor } from './udf-editor.js?v=2.787';
+import { HELP_HTML } from './help-content.js?v=2.787';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.787';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.787';
+import { createStorage } from './storage/index.js?v=2.787';
+import { createPlatform } from './platform/index.js?v=2.787';
+import { iconSvg } from './icons.js?v=2.787';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.786';
+} from './local-assistant.js?v=2.787';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.786';
+} from './assistant-tasks.js?v=2.787';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.786';
+const APP_VERSION = '2.787';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7914,6 +7914,80 @@ function spectralRolloff(samples, sampleRate, percentile = 0.95, fftSize = 1024)
   }
   return { rolloffHz: sr / 2, nyquistHz: sr / 2, percentile, frames };
 }
+// v2.787 — SES PROFİLİ KARŞILAŞTIRMA. İki bölümün ortalama spektrumu ve
+// akustik özeti. Kimlik tespiti DEĞİLDİR; tanımlayıcı ölçümdür.
+function averageSpectrumDb(samples, sampleRate, fftSize = 1024) {
+  const sr = Number(sampleRate) || 16000;
+  const n = samples.length;
+  const fs = Math.max(256, Math.floor(Number(fftSize) || 1024));
+  if (n < fs) return null;
+  const frames = Math.min(32, Math.max(1, Math.floor(n / fs)));
+  const step = Math.floor((n - fs) / Math.max(1, frames));
+  const re = new Float32Array(fs);
+  const im = new Float32Array(fs);
+  const hann = new Float32Array(fs);
+  for (let i = 0; i < fs; i++) hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (fs - 1));
+  const bins = fs >> 1;
+  const acc = new Float64Array(bins);
+  for (let f = 0; f < frames; f++) {
+    const start = f * step;
+    for (let i = 0; i < fs; i++) {
+      const idx = start + i;
+      re[i] = (idx < n ? samples[idx] : 0) * hann[i];
+      im[i] = 0;
+    }
+    const mag = fftMagnitude(re, im);
+    for (let b = 0; b < bins; b++) acc[b] += mag[b] * mag[b];
+  }
+  const db = new Float32Array(bins);
+  for (let b = 0; b < bins; b++) db[b] = 10 * Math.log10(acc[b] / frames + 1e-12);
+  return { bins, db, sampleRate: sr, fftSize: fs };
+}
+function voiceProfileFromSamples(samples, sampleRate) {
+  const sr = Number(sampleRate) || 16000;
+  const lv = analyzeLevels(samples, sr);
+  const roll = spectralRolloff(samples, sr);
+  // detectPitchHz en az 0,05 sn ister; 0,06 sn güvenli.
+  const win = Math.max(64, Math.floor(sr * 0.06));
+  const hop = Math.max(1, Math.floor(sr * 0.1));
+  const f0 = [];
+  for (let p = 0; p + win <= samples.length; p += hop) {
+    const f = detectPitchHz(samples.subarray(p, p + win), sr);
+    if (f) f0.push(f);
+  }
+  const f0Mean = f0.length ? f0.reduce((a, b) => a + b, 0) / f0.length : null;
+  return {
+    durationSec: samples.length / sr,
+    rmsDb: lv && lv.ok ? lv.rmsDb : null,
+    peakDb: lv && lv.ok ? lv.peakDb : null,
+    clippedRatio: lv && lv.ok ? lv.clippedRatio : null,
+    snrDb: lv && lv.ok ? lv.snrDb : null,
+    rolloffHz: roll ? roll.rolloffHz : null,
+    f0Mean,
+    f0Min: f0.length ? Math.min(...f0) : null,
+    f0Max: f0.length ? Math.max(...f0) : null,
+    f0Count: f0.length
+  };
+}
+function spectralSimilarity(aDb, bDb, sampleRate, fftSize) {
+  if (!aDb || !bDb || !aDb.length || !bDb.length) return null;
+  const bins = Math.min(aDb.length, bDb.length);
+  const sr = Number(sampleRate) || 16000;
+  const fs = Number(fftSize) || 1024;
+  const maxBin = Math.min(bins - 1, Math.floor((4000 / (sr / 2)) * bins));
+  let dot = 0;
+  let na = 0;
+  let nb = 0;
+  for (let b = 1; b <= maxBin; b++) {
+    const a = Math.pow(10, aDb[b] / 20);
+    const c = Math.pow(10, bDb[b] / 20);
+    dot += a * c;
+    na += a * a;
+    nb += c * c;
+  }
+  if (!(na > 0) || !(nb > 0)) return null;
+  return Math.max(0, Math.min(1, dot / Math.sqrt(na * nb)));
+}
 // Seviye ölçümü paneli: ölçülmemişse ne yapılacağını söyler, ölçülmüşse
 // değerleri tek biçimde gösterir. Rapor metniyle aynı kaynaktan beslenir.
 function levelPanelHtml(m) {
@@ -14014,6 +14088,158 @@ function closeNextWorkDialog() {
   const dlg = $('#nextWorkDialog');
   if (dlg && dlg.open) dlg.close();
 }
+// v2.787 — SES PROFİLİ KARŞILAŞTIRMA DİYALOĞU. İki bölümün akustik özeti
+// ve ortalama spektrumu. Kimlik tespiti değildir; tanımlayıcı ölçümdür.
+function voiceCompareOptions(m, selected) {
+  return (m.segments || [])
+    .map((s, i) => {
+      const txt = String(s.text || '').trim().slice(0, 42) || '—';
+      return `<option value="${i}"${i === selected ? ' selected' : ''}>B${String(i + 1).padStart(3, '0')} · ${esc(shortClock(s.start))}–${esc(shortClock(s.end))} · ${esc(txt)}</option>`;
+    })
+    .join('');
+}
+function voiceProfileCardHtml(label, idx, p, m) {
+  const s = (m.segments || [])[idx] || {};
+  const rec = s.speaker ? speakerByName(m, s.speaker) : null;
+  const spk = rec ? `${rec.code ? rec.code + ' · ' : ''}${rec.name}` : s.speaker || 'atanmadı';
+  const f0 = p.f0Mean ? `${fmtHz(p.f0Mean)} <small>(${fmtHz(p.f0Min)}–${fmtHz(p.f0Max)})</small>` : 'ölçülemedi';
+  return `<div class="vc-card vc-${label.toLowerCase()}">
+    <header><b>${label} · B${String(idx + 1).padStart(3, '0')}</b><span>${esc(spk)}</span></header>
+    <dl>
+      <dt>Zaman</dt><dd>${esc(shortClock(s.start))}–${esc(shortClock(s.end))} · ${fmtShort(p.durationSec)}</dd>
+      <dt>Perde (F0)</dt><dd>${f0}</dd>
+      <dt>RMS / Tepe</dt><dd>${fmtDb(p.rmsDb)} / ${fmtDb(p.peakDb)} dBFS</dd>
+      <dt>Spektral bant (P95)</dt><dd>${p.rolloffHz ? fmtHz(p.rolloffHz) : '—'}</dd>
+      <dt>SNR</dt><dd>${snrText(p.snrDb)}</dd>
+      <dt>Kırpılma</dt><dd>%${fmtPct(p.clippedRatio)}</dd>
+    </dl>
+  </div>`;
+}
+function drawVoiceCompareSpectrum(canvas, aSpec, bSpec) {
+  if (!canvas || !aSpec || !bSpec) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = themeVar('--surface-2', '#f7fafc');
+  ctx.fillRect(0, 0, w, h);
+  const sr = aSpec.sampleRate || bSpec.sampleRate || 16000;
+  const nyq = sr / 2;
+  const fMin = 20;
+  const fMax = Math.min(4000, nyq);
+  let maxDb = -Infinity;
+  for (const sp of [aSpec, bSpec]) for (let b = 0; b < sp.db.length; b++) if (sp.db[b] > maxDb) maxDb = sp.db[b];
+  if (!Number.isFinite(maxDb)) return;
+  const floor = maxDb - 70;
+  const xOf = (f) => ((Math.log(f / fMin) / Math.log(fMax / fMin)) * (w - 10)) + 5;
+  const yOf = (db) => h - 8 - ((Math.max(floor, Math.min(maxDb, db)) - floor) / 70) * (h - 18);
+  ctx.strokeStyle = themeVar('--line', '#dce4eb');
+  ctx.lineWidth = 1;
+  for (const f of [100, 300, 1000, 3000]) {
+    const x = xOf(f);
+    ctx.beginPath();
+    ctx.moveTo(x, 2);
+    ctx.lineTo(x, h - 2);
+    ctx.stroke();
+    ctx.fillStyle = themeVar('--ink-3', '#718193');
+    ctx.font = '9px Segoe UI';
+    ctx.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x + 2, h - 2);
+  }
+  const draw = (sp, color) => {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.8;
+    ctx.beginPath();
+    let started = false;
+    for (let px = 5; px <= w - 5; px++) {
+      const frac = (px - 5) / Math.max(1, w - 10);
+      const f = fMin * Math.pow(fMax / fMin, frac);
+      const bin = Math.max(0, Math.min(sp.bins - 1, Math.round((f / nyq) * sp.bins)));
+      const y = yOf(sp.db[bin]);
+      if (!started) {
+        ctx.moveTo(px, y);
+        started = true;
+      } else ctx.lineTo(px, y);
+    }
+    ctx.stroke();
+  };
+  draw(aSpec, '#3d6fb4');
+  draw(bSpec, '#b06a2f');
+  ctx.font = 'bold 10px Segoe UI';
+  ctx.fillStyle = '#3d6fb4';
+  ctx.fillText('A', 8, 13);
+  ctx.fillStyle = '#b06a2f';
+  ctx.fillText('B', 24, 13);
+}
+async function runVoiceCompare(m, aIdx, bIdx) {
+  const host = $('#vcResult');
+  if (!host) return;
+  const c = currentCase();
+  const blob = await getAudioBlob(c, m);
+  if (!blob) {
+    host.innerHTML = '<p class="seg-empty-note">Ses dosyası bulunamadı.</p>';
+    return;
+  }
+  host.innerHTML = '<p class="seg-empty-note">Ölçülüyor…</p>';
+  const nativeRate = Number(m.tech?.sampleRate) || 0;
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
+    host.innerHTML = '<p class="seg-empty-note">Ses çözümlenemedi.</p>';
+    return;
+  }
+  const channels = [];
+  for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
+  const pick = pickActiveChannel(channels);
+  const sr = audio.sampleRate;
+  const slice = (i) => {
+    const s = (m.segments || [])[i];
+    if (!s) return null;
+    const a = Math.max(0, Math.floor(secondsFromTimecode(s.start) * sr));
+    const b = Math.min(audio.length, Math.ceil(secondsFromTimecode(s.end) * sr));
+    return b > a ? channels[pick.index].slice(a, b) : null;
+  };
+  const sa = slice(aIdx);
+  const sb = slice(bIdx);
+  if (!sa || !sb) {
+    host.innerHTML = '<p class="seg-empty-note">Seçilen bölümlerde ses aralığı yok.</p>';
+    return;
+  }
+  const pa = voiceProfileFromSamples(sa, sr);
+  const pb = voiceProfileFromSamples(sb, sr);
+  const spa = averageSpectrumDb(sa, sr);
+  const spb = averageSpectrumDb(sb, sr);
+  const sim = spa && spb ? spectralSimilarity(spa.db, spb.db, sr, spa.fftSize) : null;
+  host.innerHTML =
+    `<div class="vc-grid">${voiceProfileCardHtml('A', aIdx, pa, m)}${voiceProfileCardHtml('B', bIdx, pb, m)}</div>` +
+    `<div class="vc-sim">Spektral benzerlik (tanımlayıcı): <b>${sim == null ? '—' : Math.round(sim * 100) + '%'}</b> ` +
+    `<small>Bu bir kimlik veya aynı kişi kararı değildir; aynı kişi farklı cümlede düşük çıkabilir.</small></div>` +
+    `<canvas id="vcSpec" width="720" height="220" aria-label="A ve B bölümlerinin ortalama spektrumu; mavi A, turuncu B"></canvas>` +
+    `<p class="vc-note">Ölçümler tanımlayıcıdır. Perde, RMS, spektral bant ve ortalama spektrum; konuşmacı kimliği tespiti yapılmaz.</p>`;
+  const cv = $('#vcSpec');
+  if (cv) drawVoiceCompareSpectrum(cv, spa, spb);
+}
+function openVoiceCompare(m, index) {
+  const dlg = $('#voiceCompareDialog');
+  const body = $('#voiceCompareBody');
+  if (!dlg || !body) return;
+  const segs = (m && m.segments) || [];
+  if (!segs.length) {
+    showToast('Karşılaştırma için önce bölüm oluşturun.');
+    return;
+  }
+  const a = Number.isInteger(index) ? index : 0;
+  let b = a + 1 < segs.length ? a + 1 : a - 1;
+  if (b < 0) b = a;
+  body.innerHTML =
+    `<p class="vc-note">İki bölümün akustik özetini ve ortalama spektrumunu yan yana gösterir. <b>Kimlik tespiti değildir</b>; karar sizde.</p>` +
+    `<div class="vc-controls"><label>A bölümü<select id="vcA">${voiceCompareOptions(m, a)}</select></label>` +
+    `<label>B bölümü<select id="vcB">${voiceCompareOptions(m, b)}</select></label>` +
+    `<button type="button" class="button button-primary" id="vcRun">Karşılaştır</button>` +
+    `<button type="button" class="mini-button" data-vc-play="a">▶ A</button><button type="button" class="mini-button" data-vc-play="b">▶ B</button></div>` +
+    `<div id="vcResult" class="vc-result"><p class="seg-empty-note">Ölçülüyor…</p></div>`;
+  dlg.dataset.materialId = m.id;
+  if (!dlg.open) dlg.showModal();
+  runVoiceCompare(m, a, b).catch(() => {});
+}
 // "Git": işin ilk örneğine gider. Karar vermez; yalnız gösterir.
 function goNextWork(m, key) {
   const item = nextWorkItems(m).find((x) => x.key === key);
@@ -14931,7 +15157,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
+  return `<span class="sd-editor-label">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -38777,6 +39003,13 @@ document.addEventListener('click', (e) => {
       e.preventDefault();
       return;
     }
+    const voiceCompareBtn = e.target.closest ? e.target.closest('[data-voice-compare]') : null;
+    if (voiceCompareBtn) {
+      const m = activeMaterial();
+      if (m) openVoiceCompare(m, Number(voiceCompareBtn.dataset.voiceCompare));
+      e.preventDefault();
+      return;
+    }
     const assistantAsk = e.target.closest ? e.target.closest('[data-assistant-ask]') : null;
     if (assistantAsk) {
       const m = activeMaterial();
@@ -42323,9 +42556,32 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
   }
   $('#closeVersion')?.addEventListener('click', () => $('#versionDialog')?.close());
   $('#closeNextWork')?.addEventListener('click', closeNextWorkDialog);
+  $('#closeVoiceCompare')?.addEventListener('click', () => $('#voiceCompareDialog')?.close());
   // v2.776 — DİYALOG KENDİ TIKLAMASINI İŞLER. Sıradaki iş diyaloğu
   // #view-audio dışında durur; "Git" düğmesi o kabın tıklama işleyicisine
   // ulaşmıyordu (kullanıcı: "Git'e basıyorum, bir şey olmuyor").
+  $('#voiceCompareDialog')?.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    const c = currentCase();
+    const dlg = $('#voiceCompareDialog');
+    const id = dlg && dlg.dataset.materialId;
+    const m = c && id ? (c.materials || []).find((x) => x.id === id) : null;
+    if (!m) return;
+    if (b.id === 'vcRun') {
+      const a = Number($('#vcA')?.value);
+      const bb = Number($('#vcB')?.value);
+      if (Number.isInteger(a) && Number.isInteger(bb)) runVoiceCompare(m, a, bb).catch(() => {});
+      return;
+    }
+    if (b.dataset.vcPlay !== undefined) {
+      const sel = b.dataset.vcPlay === 'a' ? $('#vcA') : $('#vcB');
+      const idx = Number(sel && sel.value);
+      const sg = (m.segments || [])[idx];
+      const card = audioCardEl();
+      if (sg && card) playSegmentRange(card, m, sg, idx, { restart: true });
+    }
+  });
   $('#nextWorkDialog')?.addEventListener('click', (e) => {
     const b = e.target.closest ? e.target.closest('button') : null;
     if (!b) return;
@@ -43295,6 +43551,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.787': {
+    title: 'Ses profili karşılaştırma',
+    body:
+      'Bölüm düzenlemede “Ses profili” düğmesi eklendi. İki bölümü seçip akustik özetlerini yan yana görürsünüz: perde (F0 ortalama/aralık), RMS/tepe, spektral bant, SNR, kırpılma ve ortalama spektrum eğrisi. Spektral benzerlik yüzdesi tanımlayıcıdır; kimlik veya “aynı kişi” kararı değildir. Aynı kişi farklı cümlede düşük benzerlik verebilir. A/B bölümlerini dinletme düğmeleri vardır. Model gerekmez.'
+  },
   '2.786': {
     title: 'Ses benzerliği öneri şeridi',
     body:

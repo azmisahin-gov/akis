@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.786.**
+yazılır. **Güncel sürüm: v2.787.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.787 Ses profili karşılaştırma** (2026-12-15):
+> Bölümde “Ses profili”: iki bölümün F0, RMS/tepe, spektral bant, SNR, kırpılma ve ortalama spektrumu yan yana. Spektral benzerlik tanımlayıcı; kimlik/aynı kişi kararı değil. Model gerekmez. Birim 4868, şema 612, akış 422/422, UI 0, CSS 0.
 
 > **v2.786 Ses benzerliği öneri şeridi** (2026-12-15):
 > “Benzerlik ölç” düğmesi; model A/B/C kümelerini spektrogram üstünde ince şerit olarak gösterir. Atama/kimlik değil. Alt şerit atama, üst şerit öneri. Birim 4860, şema 612, akış 418/418, UI 0, CSS 0.

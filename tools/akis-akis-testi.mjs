@@ -308,6 +308,17 @@ async function run() {
     // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.
     await fill('#segmentPanelBody textarea[data-key="text"]', 'Merhaba dünya nasılsın');
     await sleep(250);
+    // v2.787 — Ses profili karşılaştırma diyaloğu.
+    await click('#segmentPanelBody [data-voice-compare]');
+    await waitFor("!!document.querySelector('#voiceCompareDialog[open]')", 5000, 'ses profili diyaloğu');
+    await waitFor("document.querySelectorAll('#voiceCompareBody .vc-card').length===2", 15000, 'A/B profilleri');
+    check('ses profili A/B kartları', (await ev("document.querySelectorAll('#voiceCompareBody .vc-card').length")) === 2);
+    check('ortalama spektrum canvas', await ev("!!document.querySelector('#voiceCompareBody #vcSpec')"));
+    check('spektral benzerlik yazılır', /Spektral benzerlik/.test(await txt('#voiceCompareBody')));
+    await shot('04f-ses-profili');
+    await click('#closeVoiceCompare');
+    await sleep(150);
+    check('ses profili diyaloğu kapanır', await ev("!document.querySelector('#voiceCompareDialog').open"));
     // v2.778 — Konuşmacı etiketi değiştirince bölüm kaybolmamalı ve
     // kendiliğinden konuşmacı eklenmemeli. "＋ Bölüm" zaten "Konuşmacı 1"
     // kaydını ve atamayı oluşturur; ikinci konuşmacı eklenmez.

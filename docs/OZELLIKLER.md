@@ -1,4 +1,4 @@
-# Özellikler (v2.786 — mevcut durum)
+# Özellikler (v2.787 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,10 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Ses profili karşılaştırma (v2.787)
+- Bölümde “Ses profili”: iki bölümün F0, RMS/tepe, spektral bant, SNR,
+  kırpılma ve ortalama spektrumu yan yana. A/B dinletme.
+- Spektral benzerlik tanımlayıcıdır; kimlik/aynı kişi kararı değildir.
 ## Ses benzerliği öneri şeridi (v2.786)
 - “Benzerlik ölç”: model A/B/C kümelerini spektrogram üstünde ince şerit
   olarak gösterir. Atama/kimlik değildir; model indirebilir.

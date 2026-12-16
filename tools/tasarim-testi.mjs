@@ -1572,6 +1572,17 @@ console.log('\n[2as10] WebGL ve konuşmacı renk şeridi (v2.783)');
   check('ses benzerliği öneri şeridi', /SES BENZERLİĞİ ÖNERİ ŞERİDİ/.test(js) && /data-voice-embed-strip/.test(js));
 }
 
+console.log('\n[2as11] Ses profili karşılaştırma (v2.787)');
+{
+  const js = read('assets/app.js');
+  const html = read('index.html');
+  check('karşılaştırma diyaloğu var', /id="voiceCompareDialog"/.test(html) && /id="voiceCompareBody"/.test(html));
+  check('bölümde ses profili düğmesi', /data-voice-compare=/.test(js) && /function openVoiceCompare/.test(js));
+  check('ortalama spektrum ve benzerlik', /function averageSpectrumDb/.test(js) && /function spectralSimilarity/.test(js));
+  check('karşılaştırma canvas çizer', /function drawVoiceCompareSpectrum/.test(js) && /id="vcSpec"/.test(js));
+  check('kimlik değil notu', /Kimlik tespiti değildir/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

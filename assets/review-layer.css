@@ -2368,3 +2368,86 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 @media (min-width: 901px) and (max-width: 1080px) {
   #view-audio .st-action { display: none; }
 }
+
+/* --- v2.787 — SES PROFİLİ KARŞILAŞTIRMA -------------------------------- */
+#voiceCompareDialog { width: min(980px, 96vw); }
+#voiceCompareDialog .vc-note {
+  margin: 0 0 10px;
+  color: var(--ink-2);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+#voiceCompareDialog .vc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+#voiceCompareDialog .vc-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 220px;
+  flex: 1 1 260px;
+  color: var(--ink-3);
+  font: 700 var(--fs-2xs) var(--font-ui);
+}
+#voiceCompareDialog .vc-controls select {
+  min-height: 30px;
+  width: 100%;
+}
+#voiceCompareDialog .vc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+#voiceCompareDialog .vc-card {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--rv-border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--surface);
+}
+#voiceCompareDialog .vc-card.vc-a { border-left-color: #3d6fb4; }
+#voiceCompareDialog .vc-card.vc-b { border-left-color: #b06a2f; }
+#voiceCompareDialog .vc-card header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+#voiceCompareDialog .vc-card dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 3px 10px;
+  margin: 0;
+}
+#voiceCompareDialog .vc-card dt {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+#voiceCompareDialog .vc-card dd {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--fs-xs);
+}
+#voiceCompareDialog .vc-sim {
+  margin: 12px 0 8px;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+}
+#voiceCompareDialog .vc-sim small {
+  display: block;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+#voiceCompareDialog #vcSpec {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
