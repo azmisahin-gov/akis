@@ -6677,6 +6677,8 @@ body.review-focus #view-audio .audio-inspector .card-tabs { display: flex; }
   background: var(--accent-soft); border-color: var(--accent); color: var(--accent);
 }
 .tl-channel { max-width: 120px; font-size: var(--fs-2xs); min-height: 24px; }
+.tl-quality { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-2xs); color: var(--ink-3); }
+.tl-quality select { max-width: 100px; font-size: var(--fs-2xs); min-height: 24px; }
 .tl-note { font-size: var(--fs-2xs); color: var(--ink-3); }
 .wave-stack { display: block; }
 .strip-spec-canvas {

@@ -1,4 +1,4 @@
-# Özellikler (v2.781 — mevcut durum)
+# Özellikler (v2.782 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,12 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Spektrogram worker ve kalite (v2.782)
+- Spektrogram FFT'si Web Worker'da çalışır; worker yoksa ana iş parçacığı
+  yedeği devreye girer.
+- Spek yanında **Hızlı / Dengeli / Hassas** kalite seçici. Tercih yalnız
+  tarayıcıda saklanır; dosya ve rapor değişmez.
+- WebGL eklenmedi; çizim artık darboğaz değil.
 ## Spektrogram performansı (v2.781)
 - Spektrogram ImageData ile çizilir; tam görüntü bir kez üretilip önbellekten
   kırpılır. Yakınlaştırma/kaydırma ve sınır sürükleme daha akıcıdır.

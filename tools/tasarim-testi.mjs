@@ -1545,6 +1545,18 @@ console.log('\n[2as8] Spektrogram çizimi hızlandırıldı (v2.781)');
   check('spektrogram kaplaması kare başına', /function scheduleSpectrogramOverlay/.test(js));
 }
 
+console.log('\n[2as9] Spektrogram worker ve kalite modu (v2.782)');
+{
+  const js = read('assets/app.js');
+  const worker = read('assets/spec-worker.js');
+  check('spektrogram worker dosyası var', /self\.onmessage/.test(worker) && /fftMagnitude/.test(worker));
+  check('app worker kullanır', /computeSpectrogramInWorker/.test(js) && /new Worker/.test(js));
+  check('worker yedeği ana iş parçacığı', /computeSpectrogramFromSamples\(data, sr0, cols, fftSize\)/.test(js));
+  check('üç kalite modu', /fast:/.test(js) && /balanced:/.test(js) && /precise:/.test(js));
+  check('kalite seçici var', /data-spec-quality/.test(js));
+  check('kalite önbellek anahtarı', /__specQuality/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

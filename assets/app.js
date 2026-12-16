@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.781';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.781';
-import { openInUdfEditor } from './udf-editor.js?v=2.781';
-import { HELP_HTML } from './help-content.js?v=2.781';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.781';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.781';
-import { createStorage } from './storage/index.js?v=2.781';
-import { createPlatform } from './platform/index.js?v=2.781';
-import { iconSvg } from './icons.js?v=2.781';
+} from './schema.js?v=2.782';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.782';
+import { openInUdfEditor } from './udf-editor.js?v=2.782';
+import { HELP_HTML } from './help-content.js?v=2.782';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.782';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.782';
+import { createStorage } from './storage/index.js?v=2.782';
+import { createPlatform } from './platform/index.js?v=2.782';
+import { iconSvg } from './icons.js?v=2.782';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.781';
+} from './local-assistant.js?v=2.782';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.781';
+} from './assistant-tasks.js?v=2.782';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.781';
+const APP_VERSION = '2.782';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7601,6 +7601,7 @@ function materialCardHtml(m) {
             <span class="tl-title">Katman</span>
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
+            <label class="tl-quality" title="Spektrogram kalitesi: Hızlı daha akıcı, Hassas daha ayrıntılı. Yalnız ekranı etkiler; rapora yazılmaz."><span>Kalite</span><select data-spec-quality aria-label="Spektrogram kalitesi">${SPEC_QUALITY_ORDER.map((k) => `<option value="${k}"${specQualityPref() === k ? ' selected' : ''}>${SPEC_QUALITY[k].label}</option>`).join('')}</select></label>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
             <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
@@ -8987,6 +8988,107 @@ function fftMagnitude(re, im) {
 // sütunda bins frekans kutusu vardır. Değerler dB'dir. Hann penceresi kullanılır.
 // `opts.startSec/endSec` (v2.115): yalnız bir ARALIK hesaplanır (bölüm
 // spektrogramı için). Verilmezse tüm kayıt hesaplanır (eski davranış).
+// v2.782 — SAF FFT: örneklerden spektrogram. Ana iş parçacığı yedeği ve
+// birim testi bu işlevi kullanır; worker aynı algoritmayı ayrı dosyada taşır.
+function computeSpectrogramFromSamples(samples, sampleRate, cols, fftSize = 512) {
+  const sr = Number(sampleRate) || 16000;
+  const n = samples.length;
+  const c = Math.max(1, Math.floor(Number(cols) || 1));
+  const fs = Math.max(64, Math.floor(Number(fftSize) || 512));
+  const bins = fs >> 1;
+  const hop = Math.max(1, Math.floor((n - fs) / Math.max(1, c - 1)));
+  const out = new Float32Array(c * bins);
+  const re = new Float32Array(fs);
+  const im = new Float32Array(fs);
+  const hann = new Float32Array(fs);
+  for (let i = 0; i < fs; i++) hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (fs - 1));
+  let maxDb = -Infinity;
+  let minDb = Infinity;
+  for (let x = 0; x < c; x++) {
+    const start = x * hop;
+    for (let i = 0; i < fs; i++) {
+      const idx = start + i;
+      re[i] = (idx < n ? samples[idx] : 0) * hann[i];
+      im[i] = 0;
+    }
+    const mag = fftMagnitude(re, im);
+    for (let b = 0; b < bins; b++) {
+      const db = 20 * Math.log10(mag[b] + 1e-6);
+      out[x * bins + b] = db;
+      if (db > maxDb) maxDb = db;
+      if (db < minDb) minDb = db;
+    }
+  }
+  return { cols: c, bins, data: out, minDb, maxDb, fftSize: fs, sampleRate: sr, duration: n / sr, startSec: 0 };
+}
+// Worker yöneticisi: worker yoksa/başarısızsa ana iş parçacığı yedeğine döner.
+let specWorker = null;
+let specWorkerSeq = 0;
+const specWorkerPending = new Map();
+function getSpecWorker() {
+  if (specWorker !== null) return specWorker;
+  if (typeof Worker === 'undefined') {
+    specWorker = false;
+    return false;
+  }
+  try {
+    // `import.meta` KULLANILMAZ: birim testi app.js'i klasik betik olarak
+    // yükler. URL sayfa köküne göre çözülür; uygulama /akis/ altında da çalışır.
+    const base =
+      (typeof document !== 'undefined' && document.baseURI) ||
+      (typeof location !== 'undefined' && location.href) ||
+      '';
+    specWorker = new Worker(new URL(`assets/spec-worker.js?v=${APP_VERSION}`, base), { type: 'module' });
+    specWorker.onmessage = (e) => {
+      const msg = e.data || {};
+      const p = specWorkerPending.get(msg.id);
+      if (!p) return;
+      specWorkerPending.delete(msg.id);
+      clearTimeout(p.timer);
+      p.resolve(msg.ok ? msg : null);
+    };
+    specWorker.onerror = () => {
+      for (const [, p] of specWorkerPending) {
+        clearTimeout(p.timer);
+        p.resolve(null);
+      }
+      specWorkerPending.clear();
+      try {
+        specWorker.terminate();
+      } catch (e) {}
+      specWorker = null;
+    };
+  } catch (e) {
+    specWorker = false;
+  }
+  return specWorker;
+}
+function computeSpectrogramInWorker(samples, sampleRate, cols, fftSize) {
+  return new Promise((resolve) => {
+    const w = getSpecWorker();
+    if (!w) {
+      resolve(null);
+      return;
+    }
+    const id = ++specWorkerSeq;
+    const timer = setTimeout(() => {
+      const p = specWorkerPending.get(id);
+      if (!p) return;
+      specWorkerPending.delete(id);
+      p.resolve(null);
+    }, 20000);
+    specWorkerPending.set(id, { resolve, timer });
+    try {
+      // Transfer YOK: worker başarısız olursa ana iş parçacığı yedeği aynı
+      // örnekleri kullanabilsin. Kopya maliyeti FFT'den çok daha küçüktür.
+      w.postMessage({ id, samples, sampleRate, cols, fftSize });
+    } catch (e) {
+      clearTimeout(timer);
+      specWorkerPending.delete(id);
+      resolve(null);
+    }
+  });
+}
 async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
   // v2.707 — PAYLAŞIMLI 8 kHz ÇÖZÜMLEME. Spektrogram için tam çözünürlük
   // gerekmez; 30 dk stereo kayıtta 635 MB + 635 MB kopya yerine ~57 MB.
@@ -9011,41 +9113,17 @@ async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
       for (let i = 0; i < len; i++) data[i] += d[from + i] / ch;
     }
   }
-  const bins = fftSize >> 1;
-  const hop = Math.max(1, Math.floor((len - fftSize) / Math.max(1, cols - 1)));
-  const out = new Float32Array(cols * bins);
-  const re = new Float32Array(fftSize),
-    im = new Float32Array(fftSize);
-  const hann = new Float32Array(fftSize);
-  for (let i = 0; i < fftSize; i++) hann[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (fftSize - 1));
-  let maxDb = -Infinity,
-    minDb = Infinity;
-  for (let x = 0; x < cols; x++) {
-    const start = x * hop;
-    for (let i = 0; i < fftSize; i++) {
-      const idx = start + i;
-      re[i] = (idx < len ? data[idx] : 0) * hann[i];
-      im[i] = 0;
-    }
-    const mag = fftMagnitude(re, im);
-    for (let b = 0; b < bins; b++) {
-      const db = 20 * Math.log10(mag[b] + 1e-6);
-      out[x * bins + b] = db;
-      if (db > maxDb) maxDb = db;
-      if (db < minDb) minDb = db;
-    }
-  }
+  const workerRes = await computeSpectrogramInWorker(data, sr0, cols, fftSize);
+  const res = workerRes || computeSpectrogramFromSamples(data, sr0, cols, fftSize);
+  if (opts.m) opts.m.__specWorkerUsed = !!workerRes;
+  try {
+    document.body.dataset.specWorker = workerRes ? '1' : '0';
+  } catch (e) {}
   return {
-    cols,
-    bins,
-    data: out,
-    minDb,
-    maxDb,
-    fftSize,
-    sampleRate: sr0,
-    duration: len / sr0,
+    ...res,
     startSec: from / sr0,
-    channel: opts.channel === 'left' || opts.channel === 'right' ? opts.channel : 'mix'
+    channel: opts.channel === 'left' || opts.channel === 'right' ? opts.channel : 'mix',
+    quality: opts.quality || ''
   };
 }
 // Spektrogram renkleri: VIRIDIS (algısal olarak eşit adımlı, renk körlüğünde
@@ -9084,6 +9162,32 @@ const SPEC_COLOR_RGB = SPEC_COLOR_LUT.map((v) => {
 // Görüntüleme dinamik aralığı: en güçlü bileşenden 70 dB aşağısı. Renk
 // ölçeği böylece her kayıtta okunur kalır; yine de dBFS değildir.
 const SPEC_DYNAMIC_RANGE_DB = 70;
+// v2.782 — SPEKTROGRAM KALİTE MODU. Hızlı: daha az sütun + FFT 256.
+// Dengeli: FFT 512, orta sütun. Hassas: FFT 512, en çok sütun. Tercih yalnız
+// bu tarayıcıda saklanır; dosya verisine/rapora yazılmaz.
+const SPEC_QUALITY = {
+  fast: { label: 'Hızlı', fftSize: 256, maxCols: 1400, minCols: 500 },
+  balanced: { label: 'Dengeli', fftSize: 512, maxCols: 2600, minCols: 700 },
+  precise: { label: 'Hassas', fftSize: 512, maxCols: 4000, minCols: 900 }
+};
+const SPEC_QUALITY_ORDER = ['fast', 'balanced', 'precise'];
+const SPEC_QUALITY_KEY = 'akis.specQuality';
+function specQualityPref() {
+  try {
+    const v = localStorage.getItem(SPEC_QUALITY_KEY);
+    return SPEC_QUALITY[v] ? v : 'balanced';
+  } catch (e) {
+    return 'balanced';
+  }
+}
+function setSpecQualityPref(value, m) {
+  const v = SPEC_QUALITY[value] ? value : 'balanced';
+  try {
+    localStorage.setItem(SPEC_QUALITY_KEY, v);
+  } catch (e) {}
+  if (m && m.__stripSpecOn) toggleSpectrogram(m, true, null, { silent: true }).catch(() => {});
+  return v;
+}
 function specFloorDb(spec) {
   const maxDb = spec && Number.isFinite(spec.maxDb) ? spec.maxDb : 0;
   return maxDb - SPEC_DYNAMIC_RANGE_DB;
@@ -9378,17 +9482,20 @@ async function toggleSpectrogram(m, on = true, card = null, opts = {}) {
   }
   const channelSel = c?.querySelector('[data-strip-spec-channel]');
   const wantedChannel = channelSel ? channelSel.value : 'mix';
+  const qualityKey = specQualityPref();
+  const quality = SPEC_QUALITY[qualityKey] || SPEC_QUALITY.balanced;
   fitTimelineCanvases(m, c);
   fitCanvas(canvas);
   const v = timelineView(m);
   const span = Math.max(0.05, v.b - v.a);
   const dur = Number(m.duration) || 0;
   // Önbellekteki spektrogram görünür aralığı rahatça kapsıyorsa FFT'yi
-  // yeniden hesaplama; yalnız görünür dilimi çiz.
+  // yeniden hesaplama; yalnız görünür dilimi çiz. Kalite değiştiyse yeniden.
   const cached = m.__specData;
   const covers =
     cached &&
     m.__specChannel === wantedChannel &&
+    m.__specQuality === qualityKey &&
     v.a >= cached.startSec + span * 0.05 &&
     v.b <= cached.startSec + cached.duration - span * 0.05;
   if (covers) {
@@ -9417,8 +9524,14 @@ async function toggleSpectrogram(m, on = true, card = null, opts = {}) {
   const wideStart = Math.max(0, v.a - span * 0.75);
   const wideEnd = Math.min(dur || v.b + span * 0.75, v.b + span * 0.75);
   const wideSpan = Math.max(0.05, wideEnd - wideStart);
-  const cols = Math.max(600, Math.min(4000, Math.round(canvas.width * (wideSpan / span))));
-  const spec = await computeSpectrogram(blob, cols, 512, { channel: wantedChannel, m, startSec: wideStart, endSec: wideEnd });
+  const cols = Math.max(quality.minCols, Math.min(quality.maxCols, Math.round(canvas.width * (wideSpan / span))));
+  const spec = await computeSpectrogram(blob, cols, quality.fftSize, {
+    channel: wantedChannel,
+    m,
+    startSec: wideStart,
+    endSec: wideEnd,
+    quality: qualityKey
+  });
   if (canvas.hidden) return;
   if (!spec) {
     if (status) {
@@ -9430,6 +9543,7 @@ async function toggleSpectrogram(m, on = true, card = null, opts = {}) {
   }
   m.__specData = spec;
   m.__specChannel = wantedChannel;
+  m.__specQuality = qualityKey;
   m.__specViewKey = '';
   drawSpectrogram(canvas, spec, m);
   markSpectrogramReviewed(m, spec);
@@ -39806,6 +39920,12 @@ document.addEventListener('click', (e) => {
   });
   $('#view-audio').addEventListener('change', (e) => {
     const el = e.target;
+    if (el.dataset && el.dataset.specQuality !== undefined) {
+      const mm = currentCase().materials.find((x) => x.id === materialIdFromEl(el));
+      const v = setSpecQualityPref(el.value, mm);
+      showToast(`Spektrogram kalitesi: ${SPEC_QUALITY[v].label}.`);
+      return;
+    }
     if (el.dataset && el.dataset.listenFilter !== undefined) {
       const card = el.closest('.audio-card');
       const id = el.dataset.listenFilter;
@@ -42863,6 +42983,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.782': {
+    title: 'Spektrogram: Web Worker ve kalite modu',
+    body:
+      'Spektrogram FFT hesaplaması artık Web Worker’da çalışır; uzun kayıtta arayüz donmaz. Worker yoksa veya hata verirse ana iş parçacığı yedeği devreye girer. “Spek” yanına kalite seçici eklendi: Hızlı (FFT 256, daha az sütun), Dengeli (FFT 512, orta) ve Hassas (FFT 512, en çok sütun). Tercih yalnız bu tarayıcıda saklanır; dosya/rapor değişmez. WebGL şimdilik eklenmedi: çizim artık darboğaz değil, WebGL görsel/uyumluluk riski getirir.'
+  },
   '2.781': {
     title: 'Spektrogram çizimi hızlandırıldı',
     body:

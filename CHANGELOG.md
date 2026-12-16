@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.781.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.782.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.782 — Spektrogram: Web Worker ve kalite modu
+
+### KULLANICI NE GÖRECEK
+- Spektrogram FFT'si **Web Worker**'da çalışır; uzun kayıtta arayüz donmaz.
+- Worker yoksa/başarısızsa **ana iş parçacığı yedeği** devreye girer.
+- **Spek** yanında **kalite seçici**:
+  - **Hızlı** — FFT 256, daha az sütun (en akıcı),
+  - **Dengeli** — FFT 512, orta (varsayılan),
+  - **Hassas** — FFT 512, en çok sütun (en ayrıntılı).
+- Tercih yalnız bu tarayıcıda saklanır; dosya verisine/rapora yazılmaz.
+- **WebGL eklenmedi:** Çizim artık darboğaz değil; WebGL görsel/uyumluluk
+  riski getirir. Gerekirse sonraki adım.
+
+### TEKNİK
+- `assets/spec-worker.js`: kendi kendine yeten FFT + spektrogram üretimi.
+- `computeSpectrogramFromSamples` saf yedek; `computeSpectrogramInWorker`
+  worker yolu; `computeSpectrogram` ikisini birleştirir.
+- Worker URL sürümlü (`spec-worker.js?v=APP_VERSION`) ve service worker
+  önbelleğinde.
+- `SPEC_QUALITY` (fast/balanced/precise) + `specQualityPref`/`setSpecQualityPref`;
+  önbellek `__specQuality` ile ayrılır.
+- Birim testine `[108d]` (7 kontrol), tasarım testine `[2as9]` (6 kontrol),
+  akış testine worker/kalite kontrolleri eklendi (413/413).
 
 ## v2.781 — Spektrogram çizimi hızlandırıldı
 

@@ -623,6 +623,11 @@ async function run() {
     check('spek katmanı görünür', await ev("document.querySelector('#audioDetail [data-time-layer=\"spec\"]').getAttribute('aria-pressed')==='true'"));
     check('spek renk ölçeği görünür', await ev("(()=>{const e=document.querySelector('#audioDetail .spec-legend');return !!e && e.getBoundingClientRect().width>0;})()"));
     check('spek renk ölçeği göreli dB der', await ev("/göreli/.test(document.querySelector('#audioDetail [data-spec-db]')?.textContent||'')"));
+    check('spektrogram worker kullanır', await ev("document.body.dataset.specWorker === '1'"));
+    check(
+      'spektrogram kalite seçici var',
+      await ev("(()=>{const s=document.querySelector('#audioDetail [data-spec-quality]');return !!s && s.options.length===3})()")
+    );
     check('spek ısı haritası önbellekli', await ev("!!document.querySelector('#audioDetail canvas.strip-spec-canvas')?.__specBase"));
     // v2.727 — Spek açıkken konuşmacı şeridi kapat/aç: tuval genişliği ortak
     // kalmalı; gizli tuval 200 px'e düşüp sonra yatayda şişmemeli.

@@ -182,7 +182,7 @@ const EXPOSE = [
   'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
-  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS',
+  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
@@ -5561,6 +5561,31 @@ console.log('[108c] Konuşmacı paleti ve grafik yüksekliği (v2.780)');
   eq('6. renk 2. renkten farklı', T.SPEAKER_UI_COLORS[5] !== T.SPEAKER_UI_COLORS[1], true);
 }
 
+// [108d] v2.782 — Spektrogram FFT ve kalite modları.
+console.log('[108d] Spektrogram FFT ve kalite modları (v2.782)');
+{
+  const sr = 8000;
+  const n = sr;
+  const s = new Float32Array(n);
+  for (let i = 0; i < n; i++) s[i] = 0.5 * Math.sin((2 * Math.PI * 440 * i) / sr);
+  const spec = T.computeSpectrogramFromSamples(s, sr, 20, 512);
+  eq('sütun sayısı', spec.cols, 20);
+  eq('frekans kutusu', spec.bins, 256);
+  eq('veri uzunluğu', spec.data.length, 20 * 256);
+  let peak = 0;
+  let peakBin = 0;
+  for (let b = 0; b < spec.bins; b++) {
+    const v = spec.data[10 * spec.bins + b];
+    if (v > peak) {
+      peak = v;
+      peakBin = b;
+    }
+  }
+  near('440 Hz tepe kutusu', peakBin, Math.round((440 / (sr / 2)) * 256), 2);
+  eq('kalite sırası', T.SPEC_QUALITY_ORDER.join(','), 'fast,balanced,precise');
+  eq('hızlı FFT 256', T.SPEC_QUALITY.fast.fftSize, 256);
+  eq('hassas sütun üst sınırı', T.SPEC_QUALITY.precise.maxCols, 4000);
+}
 // [109] v2.263 — Hız yolları kaynakta: Alt+sayı, dinle, örnek dinle, kuyruk.
 {
   console.log('[109] Konuşmacı hız yolları (v2.263)');

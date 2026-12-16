@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.781.**
+yazılır. **Güncel sürüm: v2.782.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.782 Spektrogram: Web Worker ve kalite modu** (2026-12-15):
+> FFT Web Worker'a taşındı; worker yoksa ana iş parçacığı yedeği var. Spek yanında Hızlı/Dengeli/Hassas kalite seçici; tercih tarayıcıda. WebGL eklenmedi (çizim darboğaz değil, risk yüksek). Birim 4860, şema 612, akış 413/413, UI 0, CSS 0.
 
 > **v2.781 Spektrogram çizimi hızlandırıldı** (2026-12-15):
 > Piksel başına fillRect yerine ImageData; tam spektrogram görüntüsü bir kez üretilip görünümde kırpılır. Dalga gizliyken çizilmez; sınır sürüklemede kaplama kare başına bir kez. Görüntü/renk aynı. Birim 4853, şema 612, akış 411/411, UI 0, CSS 0.
