@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.780';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.780';
-import { openInUdfEditor } from './udf-editor.js?v=2.780';
-import { HELP_HTML } from './help-content.js?v=2.780';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.780';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.780';
-import { createStorage } from './storage/index.js?v=2.780';
-import { createPlatform } from './platform/index.js?v=2.780';
-import { iconSvg } from './icons.js?v=2.780';
+} from './schema.js?v=2.781';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.781';
+import { openInUdfEditor } from './udf-editor.js?v=2.781';
+import { HELP_HTML } from './help-content.js?v=2.781';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.781';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.781';
+import { createStorage } from './storage/index.js?v=2.781';
+import { createPlatform } from './platform/index.js?v=2.781';
+import { iconSvg } from './icons.js?v=2.781';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.780';
+} from './local-assistant.js?v=2.781';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.780';
+} from './assistant-tasks.js?v=2.781';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.780';
+const APP_VERSION = '2.781';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9076,6 +9076,11 @@ function specColor(t) {
   return 'rgb(253,231,37)';
 }
 const SPEC_COLOR_LUT = Array.from({ length: 256 }, (_, i) => specColor(i / 255));
+// ImageData için sayısal RGB: piksel başına string ayrıştırması yapılmaz.
+const SPEC_COLOR_RGB = SPEC_COLOR_LUT.map((v) => {
+  const m = String(v).match(/\d+/g) || [0, 0, 0];
+  return [Number(m[0]) || 0, Number(m[1]) || 0, Number(m[2]) || 0];
+});
 // Görüntüleme dinamik aralığı: en güçlü bileşenden 70 dB aşağısı. Renk
 // ölçeği böylece her kayıtta okunur kalır; yine de dBFS değildir.
 const SPEC_DYNAMIC_RANGE_DB = 70;
@@ -9083,10 +9088,50 @@ function specFloorDb(spec) {
   const maxDb = spec && Number.isFinite(spec.maxDb) ? spec.maxDb : 0;
   return maxDb - SPEC_DYNAMIC_RANGE_DB;
 }
+function ensureSpecFullImage(canvas, spec) {
+  const h = Math.max(1, canvas.height);
+  const w = Math.max(1, spec.cols);
+  let full = canvas.__specFull;
+  if (full && full.__spec === spec && full.width === w && full.height === h) return full;
+  full = document.createElement('canvas');
+  full.width = w;
+  full.height = h;
+  const ctx = full.getContext('2d');
+  const img = ctx.createImageData(w, h);
+  const px = img.data;
+  const { bins, data } = spec;
+  const floorDb = specFloorDb(spec);
+  const range = SPEC_DYNAMIC_RANGE_DB;
+  const nyq = spec.sampleRate / 2;
+  const fMax = Math.min(8000, nyq);
+  for (let y = 0; y < h; y++) {
+    const frac = 1 - y / h;
+    const f = 20 * Math.pow(fMax / 20, frac);
+    const bin = Math.max(0, Math.min(bins - 1, Math.round((f / nyq) * bins)));
+    for (let x = 0; x < w; x++) {
+      const db = data[x * bins + bin];
+      const level = Math.max(0, Math.min(1, (db - floorDb) / range));
+      const rgb = SPEC_COLOR_RGB[Math.round(level * 255)] || [0, 0, 0];
+      const p = (y * w + x) * 4;
+      px[p] = rgb[0];
+      px[p + 1] = rgb[1];
+      px[p + 2] = rgb[2];
+      px[p + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  full.__spec = spec;
+  canvas.__specFull = full;
+  return full;
+}
 function drawSpectrogramBase(canvas, spec, view) {
   const w = canvas.width,
     h = canvas.height;
   const v = view || { a: spec.startSec, b: spec.startSec + spec.duration };
+  // TAM spektrogram görüntüsü BİR KEZ üretilir; görünüm değişince yalnız
+  // kırpılıp ölçeklenir. Eski kod her görünüm için w×h piksel döngüsü ve
+  // piksel başına fillRect yapıyordu (1200×96 = 115.200 çizim).
+  const full = ensureSpecFullImage(canvas, spec);
   let base = canvas.__specBase;
   if (!base || base.width !== w || base.height !== h) {
     base = document.createElement('canvas');
@@ -9098,27 +9143,17 @@ function drawSpectrogramBase(canvas, spec, view) {
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = '#0b1a2e';
   ctx.fillRect(0, 0, w, h);
-  const { cols, bins, data } = spec;
-  const floorDb = specFloorDb(spec);
-  const range = SPEC_DYNAMIC_RANGE_DB;
-  const nyq = spec.sampleRate / 2;
-  const fMax = Math.min(8000, nyq);
   const specStart = Number(spec.startSec) || 0;
   const specDur = Math.max(0.001, Number(spec.duration) || 0.001);
   const viewSpan = Math.max(0.001, v.b - v.a);
-  // Log frekans eşlemesi: her piksel satırı bir frekansa karşılık gelir.
-  for (let y = 0; y < h; y++) {
-    const frac = 1 - y / h; // üst = yüksek frekans
-    const f = 20 * Math.pow(fMax / 20, frac); // 20 Hz - fMax arası log
-    const bin = Math.max(0, Math.min(bins - 1, Math.round((f / nyq) * bins)));
-    for (let x = 0; x < w; x++) {
-      const t = v.a + (x / w) * viewSpan;
-      const col = Math.max(0, Math.min(cols - 1, Math.floor(((t - specStart) / specDur) * cols)));
-      const db = data[col * bins + bin];
-      const level = Math.max(0, Math.min(1, (db - floorDb) / range));
-      ctx.fillStyle = SPEC_COLOR_LUT[Math.round(level * 255)];
-      ctx.fillRect(x, y, 1, 1);
-    }
+  const sx = ((v.a - specStart) / specDur) * full.width;
+  const sw = (viewSpan / specDur) * full.width;
+  const x0 = Math.max(0, sx);
+  const x1 = Math.min(full.width, sx + sw);
+  if (x1 > x0 && sw > 0) {
+    const dx = ((x0 - sx) / sw) * w;
+    const dw = ((x1 - x0) / sw) * w;
+    ctx.drawImage(full, x0, 0, x1 - x0, full.height, dx, 0, dw, h);
   }
   return base;
 }
@@ -9230,6 +9265,17 @@ function redrawSpectrogramOverlay(m) {
   const canvas = stripSpecCanvas(m);
   if (!canvas || canvas.hidden || !canvas.__specBase) return;
   drawSpectrogramOverlay(canvas, m.__specData, m);
+}
+// Sınır sürükleme/oynatma sırasında pointermove her karede gelebilir; kaplama
+// çizimini kare başına BİR kez yap. Isı haritası zaten önbellekten gelir.
+function scheduleSpectrogramOverlay(m) {
+  if (!m || !m.__specData) return;
+  if (m.__specOverlayRaf) return;
+  const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : (fn) => setTimeout(fn, 16);
+  m.__specOverlayRaf = raf(() => {
+    m.__specOverlayRaf = 0;
+    redrawSpectrogramOverlay(m);
+  });
 }
 // v2.700 — TEK ZAMAN EKSENİ: Dalga, Spek ve Konuşmacı aynı eksende katman.
 // Dalga ve konuşmacı varsayılan açık; spektrogram talep üzerine hesaplanır.
@@ -9808,13 +9854,18 @@ function attachWave(card, m, url) {
   const strip = card.querySelector('canvas.seg-strip');
   const paint = () => {
     const view = timelineView(m);
-    if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m, view);
-    else drawWave(canvas, peakCache.get(m.id), m, view);
-    if (strip) drawSegStrip(strip, m, view);
-    if (m.__paintSpeakers) m.__paintSpeakers();
+    // Gizli katman çizilmez: yalnız spektrogram açıkken dalga/form çizimi
+    // boşuna yapılıyordu (spektrogram açıkken algılanan yavaşlığın bir nedeni).
+    if (!canvas.hidden) {
+      if (m.waveMode === 'split' && m.__chanPeaks) drawWaveSplit(canvas, m.__chanPeaks, m, view);
+      else drawWave(canvas, peakCache.get(m.id), m, view);
+    }
+    if (strip && !strip.hidden) drawSegStrip(strip, m, view);
+    const spkCanvas = card.querySelector('canvas.spk-timeline');
+    if (m.__paintSpeakers && (!spkCanvas || !spkCanvas.hidden)) m.__paintSpeakers();
     paintRuler();
     const zw = card.querySelector('canvas.zoom-wave');
-    if (zw) {
+    if (zw && !zw.hidden) {
       const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
       drawZoomWave(zw, peakCache.get(m.id), m, idx);
     }
@@ -9964,7 +10015,7 @@ function attachWave(card, m, url) {
     }
     paint();
     syncBoundaryPanel(m);
-    redrawSpectrogramOverlay(m);
+    scheduleSpectrogramOverlay(m);
   };
   if (strip) {
     strip.addEventListener('pointerdown', (e) => {
@@ -14994,16 +15045,25 @@ function drawSegmentSpectrogram(canvas, spec) {
   const range = maxDb - minDb || 1;
   const nyq = spec.sampleRate / 2;
   const fMax = Math.min(8000, nyq);
+  // Piksel başına fillRect yerine tek ImageData: aynı görüntü, çok daha hızlı.
+  const img = ctx.createImageData(w, h);
+  const px = img.data;
   for (let y = 0; y < h; y++) {
     const frac = 1 - y / h;
     const f = 20 * Math.pow(fMax / 20, frac);
     const bin = Math.max(0, Math.min(bins - 1, Math.round((f / nyq) * bins)));
     for (let x = 0; x < w; x++) {
       const col = Math.min(cols - 1, Math.floor((x / w) * cols));
-      ctx.fillStyle = specColor((data[col * bins + bin] - minDb) / range);
-      ctx.fillRect(x, y, 1, 1);
+      const level = Math.max(0, Math.min(1, (data[col * bins + bin] - minDb) / range));
+      const rgb = SPEC_COLOR_RGB[Math.round(level * 255)] || [0, 0, 0];
+      const p = (y * w + x) * 4;
+      px[p] = rgb[0];
+      px[p + 1] = rgb[1];
+      px[p + 2] = rgb[2];
+      px[p + 3] = 255;
     }
   }
+  ctx.putImageData(img, 0, 0);
   // Eksen etiketleri (okunur, küçük)
   ctx.fillStyle = 'rgba(255,255,255,.55)';
   ctx.font = '9px Segoe UI';
@@ -15393,7 +15453,7 @@ function refreshSegWave(m, idx) {
   paintLoopIndicators(m);
   // A–B değişikliği ana dalgada ve spektrogramda da görünmeli.
   if (m.__paintWave) m.__paintWave();
-  redrawSpectrogramOverlay(m);
+  scheduleSpectrogramOverlay(m);
 }
 // Toplu onay düğmesi. Yalnız "hızlı onaya uygun" bölümleri onaylar; uygun
 // olmayanlara DOKUNMAZ. Onay yetkisi kuralı korunur: ikinci göz bu düğmeyi
@@ -15717,7 +15777,7 @@ function setActiveSegment(m, index, { scroll = true } = {}) {
   }
   renderReviewSegmentPanel(m);
   if (m.__paintWave) m.__paintWave();
-  redrawSpectrogramOverlay(m);
+  scheduleSpectrogramOverlay(m);
 }
 function navSegment(m, dir) {
   const segs = m.segments || [];
@@ -17028,7 +17088,7 @@ function nudgeBoundary(m, index, field, deltaSec) {
   updateSegListItem(m, index);
   if (m.__paintWave) m.__paintWave();
   syncBoundaryPanel(m);
-  redrawSpectrogramOverlay(m);
+  scheduleSpectrogramOverlay(m);
   showToast(`${field === 'start' ? 'Başlangıç' : 'Bitiş'}: ${s[field]}`);
 }
 // v2.717 — ÜST ÜSTE KONUŞMA: aynı zaman aralığında ikinci bir bölüm çoğaltılır.
@@ -18379,7 +18439,7 @@ function syncPlaybackPosition(m, t) {
     followKaraoke(m, idx, t);
   }
   if (m.__paintWave) m.__paintWave();
-  redrawSpectrogramOverlay(m);
+  scheduleSpectrogramOverlay(m);
   const pt = document.querySelector(`#ptime-${CSS.escape(m.id)}`);
   const dur = Number(m.duration) || 0;
   if (pt && dur > 0) pt.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
@@ -42803,6 +42863,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.781': {
+    title: 'Spektrogram çizimi hızlandırıldı',
+    body:
+      'Spektrogram artık piksel piksel fillRect ile değil, tek ImageData ile çizilir. Tam spektrogram görüntüsü bir kez üretilip önbelleğe alınır; yakınlaştırma/kaydırma ve sınır sürüklemede yalnız kırpılıp ölçeklenir. Dalga katmanı gizliyken boşuna çizilmez. Sınır sürüklemede spektrogram kaplaması kare başına bir kez yenilenir. Görüntü ve renkler aynı; yalnız çizim yolu hızlandı.'
+  },
   '2.780': {
     title: 'Konuşmacı paleti genişledi, grafik satırları sığar',
     body:

@@ -1,4 +1,4 @@
-# Özellikler (v2.780 — mevcut durum)
+# Özellikler (v2.781 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,6 +6,11 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
+## Spektrogram performansı (v2.781)
+- Spektrogram ImageData ile çizilir; tam görüntü bir kez üretilip önbellekten
+  kırpılır. Yakınlaştırma/kaydırma ve sınır sürükleme daha akıcıdır.
+- Dalga gizliyken boşuna çizilmez; sınır sürüklemede kaplama kare başına bir
+  kez yenilenir. Görüntü ve renkler değişmez.
 ## Konuşmacı paleti ve grafik satırları (v2.780)
 - Palet 12 ayrı renk; 6. konuşmacı mor-pembe.
 - Zaman grafiği satırları sabit yükseklikte konuşmacı sayısına göre incelir;

@@ -1535,6 +1535,16 @@ console.log('\n[2as7] Konuşmacı paleti ve grafik satırı (v2.780)');
   check('grafik yüksekliği büyütülmez', !/canvas\.style\.height = needH/.test(js));
 }
 
+console.log('\n[2as8] Spektrogram çizimi hızlandırıldı (v2.781)');
+{
+  const js = read('assets/app.js');
+  check('spektrogram ImageData ile çizilir', /function ensureSpecFullImage[\s\S]{0,1600}createImageData/.test(js));
+  check('spektrogram tam görüntüsü önbellekte', /__specFull/.test(js));
+  check('piksel başına fillRect yok', !/fillRect\(x, y, 1, 1\)/.test(js));
+  check('gizli dalga katmanı çizilmez', /if \(!canvas\.hidden\)/.test(js));
+  check('spektrogram kaplaması kare başına', /function scheduleSpectrogramOverlay/.test(js));
+}
+
 console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
 {
   // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım

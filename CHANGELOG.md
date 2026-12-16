@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.780.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.781.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.781 — Spektrogram çizimi hızlandırıldı
+
+### KULLANICI NE GÖRECEK
+- Spektrogram açıkken yakınlaştırma, kaydırma ve sınır sürükleme **daha akıcı**.
+- Görüntü ve renkler **aynı**; yalnız çizim yolu değişti.
+- Dalga gizliyken boşuna çizilmez; yalnız spektrogramla çalışmak hızlanır.
+- Sınır sürüklemede spektrogram kaplaması kare başına bir kez yenilenir.
+
+### TEKNİK
+- `drawSpectrogramBase`: piksel başına `fillRect` (1200×96 = 115.200 çizim)
+  yerine `createImageData` + `putImageData`.
+- Tam spektrogram görüntüsü `canvas.__specFull` içinde bir kez üretilir;
+  görünüm değişince yalnız `drawImage` ile kırpılır/ölçeklenir.
+- `drawSegmentSpectrogram` da ImageData'ya çevrildi.
+- `paint()` gizli dalga/şerit/zoom katmanlarını çizmez.
+- `scheduleSpectrogramOverlay` ile kaplama `requestAnimationFrame` başına
+  bir kez çizilir.
+- Tasarım testine `[2as8]` (5 kontrol) eklendi.
 
 ## v2.780 — Konuşmacı paleti genişledi, grafik satırları sığar
 
