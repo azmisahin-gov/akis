@@ -626,6 +626,12 @@ async function run() {
     check('spektrogram worker kullanır', await ev("document.body.dataset.specWorker === '1'"));
     const specGlFlag = await ev("document.body.dataset.specGL || ''");
     check('spektrogram WebGL/2D yolu bildirilir', specGlFlag === '1' || specGlFlag === '0', specGlFlag);
+    await click('#audioDetail [data-pitch-track]');
+    await waitFor("document.body.dataset.pitchTrack === '1'", 15000, 'perde izi hesaplansın');
+    check('perde izi hesaplanır', await ev("document.querySelector('#audioDetail [data-pitch-track]')?.getAttribute('aria-pressed')==='true'"));
+    const pitchPoints = Number(await ev("document.body.dataset.pitchPoints || '0'"));
+    check('perde izi noktaları', pitchPoints > 0, String(pitchPoints));
+    await shot('04e-f0');
     check(
       'spektrogramda konuşmacı önerisi düğmesi görünür',
       await ev("(()=>{const b=document.querySelector('#audioDetail [data-suggest-speakers-strip]');return !!b && b.getBoundingClientRect().width>0})()")

@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.784';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.784';
-import { openInUdfEditor } from './udf-editor.js?v=2.784';
-import { HELP_HTML } from './help-content.js?v=2.784';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.784';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.784';
-import { createStorage } from './storage/index.js?v=2.784';
-import { createPlatform } from './platform/index.js?v=2.784';
-import { iconSvg } from './icons.js?v=2.784';
+} from './schema.js?v=2.785';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.785';
+import { openInUdfEditor } from './udf-editor.js?v=2.785';
+import { HELP_HTML } from './help-content.js?v=2.785';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.785';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.785';
+import { createStorage } from './storage/index.js?v=2.785';
+import { createPlatform } from './platform/index.js?v=2.785';
+import { iconSvg } from './icons.js?v=2.785';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.784';
+} from './local-assistant.js?v=2.785';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,14 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.784';
+} from './assistant-tasks.js?v=2.785';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.784';
+const APP_VERSION = '2.785';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7602,6 +7602,7 @@ function materialCardHtml(m) {
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
             <button type="button" class="mini-button tl-btn" data-time-layer="spec" aria-pressed="false" title="Spektrogram — talep üzerine hesaplanır; aynı zaman ekseninde">Spek</button>
             <label class="tl-quality" title="Spektrogram kalitesi: Hızlı daha akıcı, Hassas daha ayrıntılı. Yalnız ekranı etkiler; rapora yazılmaz."><span>Kalite</span><select data-spec-quality aria-label="Spektrogram kalitesi">${SPEC_QUALITY_ORDER.map((k) => `<option value="${k}"${specQualityPref() === k ? ' selected' : ''}>${SPEC_QUALITY[k].label}</option>`).join('')}</select></label>
+            <button type="button" class="mini-button tl-btn" data-pitch-track="1" aria-pressed="false" title="Perde (F0) izi: konuşma perdesini spektrogram üzerinde gösterir. Kimlik tespiti değildir; akustik göstergedir.">F0</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
             <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
@@ -7647,7 +7648,7 @@ function materialCardHtml(m) {
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
               <canvas class="spk-timeline" id="spktl-${esc(m.id)}" width="1200" height="40" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="${Math.round(Number(m.duration) || 0)}" aria-valuenow="0" aria-label="Konuşmacı zaman çizelgesi — kim ne zaman konuşuyor; tıklayın veya sürükleyin, konuma gidin (oynatmaz)" title="Konuşmacı zaman çizelgesi. Tıklayın: konuma gidin (oynatmaz). Sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Alt kırmızı bant: zaman damgaları çakışıyor (ses analizi değil)."></canvas>
-              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir. <button type="button" class="mini-button" data-suggest-speakers-strip="${esc(m.id)}" title="Boş bölümler için anonim konuşmacı önerisi (S1, S2…). Kimlik tespiti DEĞİLDİR; model indirebilir; öneriyi dinleyip düzeltirsiniz.">Konuşmacı öner</button></p>
+              <p class="tl-help" hidden>Spektrogram: yatay = zaman, dikey = frekans (20 Hz – 4 kHz). <span class="spec-legend" aria-label="Renk ölçeği: zayıfdan güçlüye"><i></i><span data-spec-db>—</span></span> Renkler kayda göre <b>göreli</b> dB; dBFS değildir. <b>Mavi</b> çizgi aktif bölüm sınırı, <b>sarı</b> çizgiler diğer bölüm sınırları, <b>beyaz</b> oynatma imleci. Soldaki <b>4k</b> tiz, <b>1k</b> konuşma, <b>20</b> bas. Alt renk şeridi: uzmanın konuşmacı ataması; ses ayrıştırması değildir. <b>F0</b>: perde izi (kimlik değil, akustik gösterge). <button type="button" class="mini-button" data-suggest-speakers-strip="${esc(m.id)}" title="Boş bölümler için anonim konuşmacı önerisi (S1, S2…). Kimlik tespiti DEĞİLDİR; model indirebilir; öneriyi dinleyip düzeltirsiniz.">Konuşmacı öner</button></p>
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
@@ -9089,6 +9090,113 @@ function computeSpectrogramInWorker(samples, sampleRate, cols, fftSize) {
     }
   });
 }
+function computePitchInWorker(samples, sampleRate) {
+  return new Promise((resolve) => {
+    const w = getSpecWorker();
+    if (!w) {
+      resolve(null);
+      return;
+    }
+    const id = ++specWorkerSeq;
+    const timer = setTimeout(() => {
+      const p = specWorkerPending.get(id);
+      if (!p) return;
+      specWorkerPending.delete(id);
+      p.resolve(null);
+    }, 20000);
+    specWorkerPending.set(id, { resolve, timer });
+    try {
+      w.postMessage({ id, type: 'pitch', samples, sampleRate, windowSec: 0.04, hopSec: 0.05, minHz: 70, maxHz: 400 });
+    } catch (e) {
+      clearTimeout(timer);
+      specWorkerPending.delete(id);
+      resolve(null);
+    }
+  });
+}
+// v2.785 — PERDE İZİ. Görünür aralığın ±%20'si için hesaplanır; önbellek
+// görünümü kapsıyorsa yeniden hesaplanmaz. Kimlik tespiti DEĞİLDİR.
+async function ensurePitchTrack(m) {
+  if (!m || !m.__pitchOn) return;
+  const c = currentCase();
+  if (!c) return;
+  const v = timelineView(m);
+  const span = Math.max(0.2, v.b - v.a);
+  const start = Math.max(0, v.a - span * 0.2);
+  const end = Math.min(Number(m.duration) || v.b, v.b + span * 0.2);
+  const cached = m.__pitchTrack;
+  if (cached && start >= cached.startSec && end <= cached.endSec) {
+    redrawSpectrogramOverlay(m);
+    return;
+  }
+  const blob = await getAudioBlob(c, m);
+  if (!blob) {
+    showToast('Ses dosyası bulunamadı; perde izi çizilemez.', true);
+    return;
+  }
+  const nativeRate = Number(m.tech?.sampleRate) || 0;
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
+    showToast('Ses çözümlenemedi; perde izi çizilemez.', true);
+    return;
+  }
+  const channels = [];
+  for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
+  const pick = pickActiveChannel(channels);
+  const sr = audio.sampleRate;
+  const from = Math.max(0, Math.floor(start * sr));
+  const to = Math.min(audio.length, Math.ceil(end * sr));
+  const slice = channels[pick.index].slice(from, to);
+  let times = null;
+  let hz = null;
+  const res = await computePitchInWorker(slice, sr);
+  if (res && res.times && res.hz) {
+    times = res.times;
+    hz = res.hz;
+  } else {
+    // Worker yoksa görünür aralık için ana iş parçacığı yedeği.
+    const win = Math.max(64, Math.floor(sr * 0.04));
+    const hop = Math.max(1, Math.floor(sr * 0.1));
+    const tt = [];
+    const hh = [];
+    for (let p = 0; p + win <= slice.length; p += hop) {
+      const f = detectPitchHz(slice.subarray(p, p + win), sr);
+      if (f) {
+        tt.push((from + p + win / 2) / sr);
+        hh.push(f);
+      }
+    }
+    times = Float32Array.from(tt);
+    hz = Float32Array.from(hh);
+  }
+  const offset = from / sr;
+  const shifted = new Float32Array(times.length);
+  for (let i = 0; i < times.length; i++) shifted[i] = times[i] + offset;
+  m.__pitchTrack = { startSec: offset, endSec: to / sr, times: shifted, hz };
+  try {
+    document.body.dataset.pitchTrack = '1';
+    document.body.dataset.pitchPoints = String(shifted.length);
+  } catch (e) {}
+  redrawSpectrogramOverlay(m);
+}
+function togglePitchTrack(m) {
+  if (!m) return;
+  const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
+  const btn = card && card.querySelector('[data-pitch-track]');
+  m.__pitchOn = !m.__pitchOn;
+  if (btn) {
+    btn.classList.toggle('on', m.__pitchOn);
+    btn.setAttribute('aria-pressed', m.__pitchOn ? 'true' : 'false');
+  }
+  if (!m.__pitchOn) {
+    redrawSpectrogramOverlay(m);
+    showToast('Perde izi kapatıldı.');
+    return;
+  }
+  showToast('Perde izi hesaplanıyor…');
+  if (!m.__stripSpecOn) toggleSpectrogram(m, true, card, { silent: true }).then(() => ensurePitchTrack(m)).catch(() => {});
+  else ensurePitchTrack(m).catch(() => {});
+}
 async function computeSpectrogram(blob, cols, fftSize = 512, opts = {}) {
   // v2.707 — PAYLAŞIMLI 8 kHz ÇÖZÜMLEME. Spektrogram için tam çözünürlük
   // gerekmez; 30 dk stereo kayıtta 635 MB + 635 MB kopya yerine ~57 MB.
@@ -9424,6 +9532,44 @@ function drawSpectrogramOverlay(canvas, spec, m) {
       ctx.globalAlpha = 1;
     });
   }
+  // v2.785 — PERDE (F0) İZİ. Beyaz çizgi; kimlik değil, akustik göstergedir.
+  if (m.__pitchOn && m.__pitchTrack && m.__pitchTrack.times.length) {
+    const nyqP = spec.sampleRate / 2;
+    const fMaxP = Math.min(8000, nyqP);
+    const pt = m.__pitchTrack;
+    const path = new Path2D();
+    let started = false;
+    for (let i = 0; i < pt.times.length; i++) {
+      const t = pt.times[i];
+      const f = pt.hz[i];
+      if (!(f > 0) || t < base || t > base + dur) {
+        started = false;
+        continue;
+      }
+      const x = xOf(t);
+      const y = h * (1 - Math.log(f / 20) / Math.log(fMaxP / 20));
+      const yy = Math.max(1, Math.min(h - 1, y));
+      if (!started) {
+        path.moveTo(x, yy);
+        started = true;
+      } else path.lineTo(x, yy);
+    }
+    ctx.save();
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(8,18,30,.72)';
+    ctx.lineWidth = 3.5;
+    ctx.stroke(path);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 1.6;
+    ctx.stroke(path);
+    ctx.restore();
+    ctx.font = 'bold 9px Segoe UI';
+    ctx.fillStyle = 'rgba(8,18,30,.72)';
+    ctx.fillRect(2, 2, 24, 12);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText('F0', 5, 11);
+  }
   // Bölüm sınırları: aktif bölüm MAVİ, diğerleri SARI. Böylece “sarı çizgi”
   // komşu bölümün sınırı olduğu anlaşılır; aktif sınır mavidir.
   if (dur > 0) {
@@ -9493,6 +9639,10 @@ function redrawSpectrogramView(m) {
   if (!canvas || canvas.hidden) return;
   drawSpectrogramBase(canvas, m.__specData, timelineView(m));
   drawSpectrogramOverlay(canvas, m.__specData, m);
+  if (m.__pitchOn) {
+    clearTimeout(m.__pitchTimer);
+    m.__pitchTimer = setTimeout(() => ensurePitchTrack(m).catch(() => {}), 250);
+  }
 }
 // Sınır/oynatma/A–B değişince yalnız kaplama yeniden çizilir; ısı haritası
 // önbellekten gelir. Böylece sürükleme sırasında spektrogram akıcı kalır.
@@ -39264,6 +39414,9 @@ document.addEventListener('click', (e) => {
       renderOverview();
       if ($('#view-report').classList.contains('active')) renderReport();
       showToast(`${p.courtCode || p.label || 'Kişi'} silindi; eşleştirme kaldırıldı. Ses ve metin korundu.`);
+    } else if (b.dataset.pitchTrack !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) togglePitchTrack(mm);
     } else if (b.dataset.timeLayer !== undefined) {
       // v2.700 — Zaman ekseni katmanı aç/kapat (Dalga / Spek / Konuşmacı).
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -43118,6 +43271,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.785': {
+    title: 'Spektrogramda F0 perde izi',
+    body:
+      'Spektrogram katmanlarına “F0” düğmesi eklendi. Konuşma perdesi (temel frekans) spektrogram üzerinde beyaz bir çizgi olarak görünür; hesaplama Web Worker’da yapılır. Yüksek/alçak perde farkı konuşmacıları ayırt etmeye yardımcı olabilir. Bu bir kimlik tespiti değildir; akustik göstergedir. Perde izi yalnız görünür aralık için hesaplanır ve önbelleğe alınır; rapora yazılmaz.'
+  },
   '2.784': {
     title: 'Spektrogramda konuşmacı önerisi düğmesi',
     body:

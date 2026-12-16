@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.784.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.785.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.785 — Spektrogramda F0 perde izi
+
+### KULLANICI NE GÖRECEK
+- Spektrogram katmanlarında **F0** düğmesi.
+- Konuşma perdesi (temel frekans) spektrogram üzerinde **beyaz çizgi** olarak
+  görünür; hesaplama **Web Worker**'da yapılır.
+- Yüksek/alçak perde farkı konuşmacıları ayırt etmeye yardımcı olabilir.
+- **Kimlik tespiti değildir**; akustik göstergedir.
+- Yalnız görünür aralık hesaplanır ve önbelleğe alınır; rapora yazılmaz.
+
+### TEKNİK
+- `spec-worker.js`: `pitchTrack` (kısa pencere otokorelasyon) + `type:'pitch'`.
+- `computePitchInWorker`, `ensurePitchTrack`, `togglePitchTrack`.
+- `drawSpectrogramOverlay`: F0 çizgisi (koyu dış çizgi + beyaz iç çizgi) ve
+  “F0” etiketi.
+- Görünüm değişince 250 ms gecikmeli yeniden hesap; önbellek aralığı
+  görünümü kapsıyorsa tekrar hesaplanmaz.
+- Akış testine F0 düğmesi ve nokta sayısı kontrolü eklendi (417/417).
 
 ## v2.784 — Spektrogramda konuşmacı önerisi düğmesi
 

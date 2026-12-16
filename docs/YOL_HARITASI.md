@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.784.**
+yazılır. **Güncel sürüm: v2.785.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.785 Spektrogramda F0 perde izi** (2026-12-15):
+> F0 düğmesi; perde izi beyaz çizgi, worker’da otokorelasyon. Kimlik değil, akustik gösterge. Görünür aralık + önbellek. Birim 4860, şema 612, akış 417/417, UI 0, CSS 0.
 
 > **v2.784 Spektrogramda konuşmacı önerisi düğmesi** (2026-12-15):
 > Spektrogram yardım satırına “Konuşmacı öner” eklendi; boş bölümler için anonim ses benzerliği önerisi. Kimlik değil, öneri; model indirebilir. Birim 4860, şema 612, akış 415/415, UI 0, CSS 0.

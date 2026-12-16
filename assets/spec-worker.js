@@ -45,10 +45,57 @@ function fftMagnitude(re, im) {
   return mag;
 }
 
+// v2.785 — PERDE (F0) İZİ. Kısa pencerede otokorelasyon; sessiz/aperiyodik
+// çerçeveler atlanır. Kimlik tespiti değildir; akustik göstergedir.
+function pitchTrack(samples, sampleRate, windowSec = 0.04, hopSec = 0.05, minHz = 70, maxHz = 400) {
+  const sr = Number(sampleRate) || 16000;
+  const win = Math.max(64, Math.floor(sr * windowSec));
+  const hop = Math.max(1, Math.floor(sr * hopSec));
+  const minLag = Math.max(2, Math.floor(sr / maxHz));
+  const maxLag = Math.max(minLag + 1, Math.floor(sr / minHz));
+  const n = samples.length;
+  const times = [];
+  const hz = [];
+  const buf = new Float32Array(win);
+  for (let p = 0; p + win <= n; p += hop) {
+    let mean = 0;
+    for (let i = 0; i < win; i++) mean += samples[p + i];
+    mean /= win;
+    let r0 = 0;
+    for (let i = 0; i < win; i++) {
+      const v = samples[p + i] - mean;
+      buf[i] = v;
+      r0 += v * v;
+    }
+    if (r0 <= 1e-8) continue;
+    let bestLag = -1;
+    let bestNorm = 0;
+    for (let lag = minLag; lag <= maxLag && lag < win; lag++) {
+      let corr = 0;
+      for (let i = 0; i < win - lag; i++) corr += buf[i] * buf[i + lag];
+      const norm = corr / r0;
+      if (norm > bestNorm) {
+        bestNorm = norm;
+        bestLag = lag;
+      }
+    }
+    if (bestLag > 0 && bestNorm >= 0.3) {
+      times.push((p + win / 2) / sr);
+      hz.push(sr / bestLag);
+    }
+  }
+  return { times: Float32Array.from(times), hz: Float32Array.from(hz) };
+}
+
 self.onmessage = (e) => {
   const msg = e.data || {};
   const id = msg.id;
   try {
+    if (msg.type === 'pitch') {
+      const track = pitchTrack(msg.samples, msg.sampleRate, msg.windowSec, msg.hopSec, msg.minHz, msg.maxHz);
+      self.postMessage({ id, type: 'pitch', ok: true, times: track.times, hz: track.hz }, [track.times.buffer, track.hz.buffer]);
+      return;
+    }
     const samples = msg.samples;
     const sampleRate = Number(msg.sampleRate) || 16000;
     const cols = Math.max(1, Math.floor(Number(msg.cols) || 1));
