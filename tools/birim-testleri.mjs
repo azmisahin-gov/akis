@@ -11574,23 +11574,25 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
-    eq('grafikte kişi kodu', /— A/.test(gc.labels[0]), true);
-    eq('grafikte parantez eklenmez', gc.labels[0].includes('(A'), false);
+    // v2.796 — kişi bilgisi görsel etiketinde değil, ALTINDAKİ metin satırında.
+    eq('kişi bağı satırı', /^Kişi bağı: S1 → A/.test(gc.personLine), true);
+    eq('grafik etiketi kısa', gc.labels[0], 'S1 · Ali');
     const gOff = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
       mc
     );
-    eq('grafikte kişi kodu kapatılır', /— A/.test(gOff.labels[0]), false);
+    eq('kişi bağı kapatılır', gOff.personLine, '');
     const gOnly = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('grafikte yalnız kişi', gOnly.labels[0], 'A · Ali');
-    // v2.795 — iç içe parantez yok: kişi etiketinin kendi parantezi korunur.
+    eq('yalnız kişi seçilince etiket kısa', gOnly.labels[0], 'S1');
+    eq('yalnız kişi seçilince kişi satırı', gOnly.personLine, 'Kişi bağı: S1 → A · Ali');
+    // v2.796 — iç içe parantez yok: kişi etiketinin kendi parantezi korunur.
     const gp = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Koca (eş)' }], report: { graphLabels: { speakerCode: true, speakerName: false, personCode: true, personLabel: true } } }, mc);
-    eq('kişi etiketi tek parantez', gp.labels[0], 'S1 — A · Koca (eş)');
-    // v2.795 — okunabilirlik: tuval daraltıldı (sayfada yazı küçülmesin).
-    eq('görsel genişliği makul', g.image.width > 700 && g.image.width < 1400, true);
+    eq('kişi etiketi tek parantez', gp.personLine, 'Kişi bağı: S1 → A · Koca (eş)');
+    // v2.796 — okunabilirlik: tuval dar (yazı sayfada gövde boyunda kalır).
+    eq('görsel genişliği makul', g.image.width > 450 && g.image.width < 1400, true);
     eq('görsel yüksekliği > 0', g.image.height > 0, true);
 
     const o = {
@@ -11621,6 +11623,11 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);
   eq('boş dosyada grafik kapalı', T.reportPartOn(T.normalizeCaseForTest({}), 'findings', 'timeline'), false);
   eq('parça tanımı var', T.reportPartDefs(T.normalizeCaseForTest({}), 'findings').some((x) => x.key === 'timeline'), true);
+  // v2.796 — grafik etiketleri ayrı kutu değil, timeline parçasının altında.
+  const partsHtml = T.reportPartsEditorHtml(T.normalizeCaseForTest({}), 'findings');
+  const glAt = partsHtml.indexOf('data-graph-labels');
+  const lastPart = glAt >= 0 ? [...partsHtml.slice(0, glAt).matchAll(/data-part-on="([^"]+)"/g)].pop() : null;
+  eq('grafik etiketleri timeline altında', lastPart ? lastPart[1] : null, 'timeline');
   const cOn = T.normalizeCaseForTest({ report: { parts: { findings: { timeline: true } } } });
   eq('açıkça açılınca açık', T.reportPartOn(cOn, 'findings', 'timeline'), true);
 }

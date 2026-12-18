@@ -1,10 +1,17 @@
-# Özellikler (v2.795 — mevcut durum)
+# Özellikler (v2.796 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman çizelgesi: yazı boyu ve kişi satırı (v2.796)
+- Görsel ~730 px, yazı 12 px (sayfada gövde metniyle aynı boy).
+- Satır etiketi `S1 · Koca (arayan)` (≤20 karakter); kişi bağı görselin
+  altında metin: `Kişi bağı: S1 → A · Koca (eş); …`.
+- Grafik etiketleri onay kutuları, “Konuşmacı zaman çizelgesi” parçasının
+  altındadır (ayrı kutu yok). Varsayılan kapalı.
 
 ## Konuşmacı zaman çizelgesi okunur hâle geldi (v2.795)
 - Etiket: `S1 · Kiracı — A · Koca (eş)`; iç içe parantez yok.

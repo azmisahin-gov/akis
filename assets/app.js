@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.795';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.795';
-import { openInUdfEditor } from './udf-editor.js?v=2.795';
-import { HELP_HTML } from './help-content.js?v=2.795';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.795';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.795';
-import { createStorage } from './storage/index.js?v=2.795';
-import { createPlatform } from './platform/index.js?v=2.795';
-import { iconSvg } from './icons.js?v=2.795';
+} from './schema.js?v=2.796';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.796';
+import { openInUdfEditor } from './udf-editor.js?v=2.796';
+import { HELP_HTML } from './help-content.js?v=2.796';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.796';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.796';
+import { createStorage } from './storage/index.js?v=2.796';
+import { createPlatform } from './platform/index.js?v=2.796';
+import { iconSvg } from './icons.js?v=2.796';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.795';
+} from './local-assistant.js?v=2.796';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.795';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.795';
+} from './assistant-tasks.js?v=2.796';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.796';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.795';
+const APP_VERSION = '2.796';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -726,6 +726,7 @@ Object.assign(REPORT_TEXT, {
   speakerGraphNote:
     'Her satır bir konuşmacıdır; renkli blok o konuşmacının konuştuğu zaman aralığını gösterir, alt eksen kayıt zamanıdır. Renk yalnız okumayı kolaylaştırır; siyah-beyaz çıktıda da satırlar ayırt edilir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
+  speakerGraphPersonPrefix: 'Kişi bağı',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
   // v2.268 — süre/aralık AYRI tabloda; ana tablo sıkışmaz.
@@ -18995,16 +18996,11 @@ function speakerGraphModel(c, m, opts = {}) {
     const person = casePersonForSpeaker(c, sp);
     const pcode = person ? casePersonCourtCode(person) : '';
     const plabel = person ? (person.label || '') : '';
-    // v2.795 — ETİKET: parantez YOK. Kişi etiketi kendi parantezini taşıyabilir
-    // ("Koca (eş)"); onu ayrıca paranteze almak iç içe parantez üretiyordu.
-    // Ayırıcı " · " (kod/etiket) ve " — " (kişi bağı).
-    const head = [gl.speakerCode ? code : '', gl.speakerName ? name : ''].filter(Boolean).join(' · ');
-    const personBits = [gl.personCode ? pcode : '', gl.personLabel ? plabel : ''].filter(Boolean);
-    let label = head;
-    if (personBits.length) label = head ? `${head} — ${personBits.join(' · ')}` : personBits.join(' · ');
-    if (!label) label = code;
-    // Uzun etiket görseli genişletip yazıyı küçültüyordu; 18 karakterde kesilir.
-    if (label.length > 18) label = label.slice(0, 17).trimEnd() + '…';
+    // v2.795 — ETİKET KISA: yalnız kod + ad. Kişi bağı görsele sığdırılmaya
+    // çalışılırsa etiket uzuyor, tuval genişliyor ve yazı küçülüyordu. Kişi
+    // bilgisi görselin ALTINDA ayrı METİN satırı olarak verilir (keskin yazı).
+    let label = [gl.speakerCode ? code : '', gl.speakerName ? name : ''].filter(Boolean).join(' · ') || code;
+    if (label.length > 20) label = label.slice(0, 19).trimEnd() + '…';
     return { key: sp.id || sp.name, code, name, personCode: pcode, personLabel: plabel, label };
   });
   const rowFor = (s) => {
@@ -19044,8 +19040,16 @@ function speakerGraphModel(c, m, opts = {}) {
     { text: shortClock(timecode(duration)), at: 1 }
   ];
   const image = speakerGraphPng({ width, lines, axisLabels, labels });
-  const note = REPORT_TEXT.speakerGraphNote + (gl.personCode || gl.personLabel ? ' Parantez içi kişi kodunu/etiketini gösterir.' : '');
-  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels, note };
+  // Kişi bağı: görselin altında METİN olarak (S1 → A · Koca (eş)).
+  const personRows = rows
+    .map((r) => {
+      const bits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
+      return bits.length ? `${r.code || r.name} → ${bits.join(' · ')}` : '';
+    })
+    .filter(Boolean);
+  const personLine = personRows.length ? `${REPORT_TEXT.speakerGraphPersonPrefix}: ${personRows.join('; ')}` : '';
+  const note = REPORT_TEXT.speakerGraphNote;
+  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels, note, personLine };
 }
 // --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
 // UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
@@ -19248,20 +19252,20 @@ function pngText(px, width, height, x, y, text, colorIdx, scale) {
 // Grafik görseli: “S1 KİRACI” satır etiketi + renkli çubuk + zaman ekseni.
 // Etiketler GÖRSELİN İÇİNDEDİR; ayrı tablo yok.
 function speakerGraphPng(g) {
-  // v2.795 — OKUNABİLİRLİK: görsel A4 genişliğine küçültülüyor; geniş görsel
-  // yazıyı küçültüyordu (12 px yazı ~7 px'e iniyordu). Daha dar tuval + daha
-  // büyük harf ölçeği: sayfada ~9 pt, siyah-beyazda da okunur.
-  const scale = 3;
-  const pad = 12;
-  const rowH = 34;
-  const gap = 10;
+  // v2.795 — OKUNABİLİRLİK: görsel A4 genişliğine küçültülür. Tuval dar
+  // tutulur (≤ ~720 px) ve yazı 12 px kalır; böylece sayfada gövde yazısıyla
+  // aynı boyda görünür. Tuval genişledikçe yazı küçülüyordu.
+  const scale = 2;
+  const pad = 10;
+  const rowH = 28;
+  const gap = 8;
   const rows = g.lines.length;
   const labels = g.labels || [];
   const maxChars = Math.max(1, ...labels.map((l) => l.length));
   const labelW = Math.max(60, maxChars * 6 * scale + 12);
-  const plotW = 640;
+  const plotW = 460;
   const width = pad * 2 + labelW + plotW;
-  const axisH = 26;
+  const axisH = 20;
   const height = pad + rows * rowH + Math.max(0, rows - 1) * gap + 8 + axisH + pad;
   const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [220, 228, 238], [60, 72, 86]];
   const gridIdx = palette.length - 2;
@@ -19305,6 +19309,7 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
     `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.labels.join(', '))}">` +
+    (g.personLine ? `<p class="paper-muted">${esc(g.personLine)}</p>` : '') +
     `<p class="paper-muted">${esc(g.note || REPORT_TEXT.speakerGraphNote)}</p>`
   );
 }
@@ -19316,6 +19321,7 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
       ? wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true, before: 160, after: 60 })
       : wP('', { before: 160, after: 0 })) +
     docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
+    (g.personLine ? wP(g.personLine, { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
     wP(g.note || REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
   );
 }
@@ -27351,7 +27357,10 @@ function recordPartsEditorHtml(c) {
               c,
               d.table
             )}</div></div>`
-          : '')
+          : '') +
+        // v2.796 — Grafik etiketleri AYRI kutu değil, zaman çizelgesi parçasının
+        // altındadır: aç/kapat, sıra ve etiket ayarı tek yerde.
+        (!isRecord && d.key === 'timeline' ? reportGraphLabelsEditorHtml(c) : '')
       );
     })
     .join('');
@@ -27402,7 +27411,6 @@ function reportPartsEditorHtml(c, key) {
   const parent = mapReportKey(key);
   const defs = REPORT_SECTION_PARTS[parent] || [];
   const cols = reportSectionColumnsPanel(c, key);
-  const graphBox = parent === 'findings' ? reportGraphLabelsEditorHtml(c) : '';
   if (!defs.length && !cols) return '';
   return (
     `<div class="rse-parts-body">` +
@@ -27410,7 +27418,6 @@ function reportPartsEditorHtml(c, key) {
       ? `<p class="rtech-hint">Parçaları açıp kapatın, başlıklarını değiştirin, sırasını taşıyın; “Alt başlıklı” ana numaraya bağlı alt numara (2.1 / B.1) verir. Veri silinmez.</p>` +
         reportPartsInlineHtml(c, key)
       : cols) +
-    graphBox +
     `</div>`
   );
 }
@@ -35752,6 +35759,7 @@ async function udfDocument(opts = {}) {
                 else {
                   if (titleP) recEl.push(titleP);
                   recEl.push(addImage(g.image.base64, g.image.width, g.image.height));
+                  if (g.personLine) recEl.push(paragraph(g.personLine, { size: 9, color: 'mid', after: 4 }));
                   recEl.push(paragraph(g.note || REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
@@ -44159,6 +44167,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.796': {
+    title: 'Zaman çizelgesi: yazı boyu, kişi satırı, ayar yeri',
+    body:
+      'Grafikte yazı fazla büyük görünüyordu; görsel ~730 piksele indirildi ve yazı 12 pikselde tutuldu: sayfada gövde metniyle aynı boy. Kişi bilgisi satır etiketinden çıktı; etiket “S1 · Koca (arayan)” olarak kısa kaldı, kişi bağı görselin altında metin olarak yazılıyor: “Kişi bağı: S1 → A · Koca (eş); S2 → B · Ağabey (kardeş)”. Böylece etiket uzayıp yazı küçülmüyor. Etiket 20 karakteri geçerse kelime sınırından kesilir, yarım parantez bırakılmaz. “Grafik etiketleri” ayrı kutusu kaldırıldı; onay kutuları artık “Konuşmacı zaman çizelgesi” parçasının altında; aç/kapat, sıra ve etiket seçimi tek yerde. Çizelge varsayılan kapalıdır.'
+  },
   '2.795': {
     title: 'Konuşmacı zaman çizelgesi okunur hâle geldi',
     body:

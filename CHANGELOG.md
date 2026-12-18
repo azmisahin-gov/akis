@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.795.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.796.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.796 — Zaman çizelgesi: yazı boyu, kişi satırı, ayar yeri
+
+### KULLANICI NE GÖRECEK
+- **Yazı artık gövde boyunda.** Önceki sürümde tuval daraltılırken harf ölçeği
+  de büyütülmüştü; ekranda yazı fazla büyük görünüyordu. Artık görsel ~730 px
+  ve yazı 12 px: sayfada gövde metniyle aynı boyda.
+- **Kişi bilgisi görselin içinden çıktı.** Satır etiketi kısa kaldı
+  (`S1 · Koca (arayan)`); kişi bağı görselin **altında metin** olarak yazılır:
+  `Kişi bağı: S1 → A · Koca (eş); S2 → B · Ağabey (kardeş)`. Böylece etiket
+  uzayıp yazı küçülmüyor, kişi bilgisi de keskin metin oluyor.
+- **Etiket kesme güvenli:** 20 karakteri geçen etiket kelime sınırından kesilir;
+  yarım parantez bırakılmaz.
+- **Grafik etiketleri artık doğru yerde:** ayrı “Grafik etiketleri” kutusu
+  kaldırıldı; onay kutuları **Konuşmacı zaman çizelgesi** parçasının altında.
+  Aç/kapat, sıra ve etiket seçimi tek yerde.
+- Zaman çizelgesi **varsayılan kapalı** kalır.
+
+### TEKNİK
+- `speakerGraphModel`: etiket yalnız kod + ad (≤20); `personLine` alanı eklendi.
+- `speakerGraphPng`: `scale 2`, `plotW 460`, `rowH 28`, `axisH 20`; tuval
+  ≤ ~730 px (sayfada ~12 px yazı).
+- HTML/DOCX/UDF `personLine` satırını basar; `speakerGraphNote` sadeleşti.
+- `reportGraphLabelsEditorHtml` çıktısı `reportPartsInlineHtml` içinde,
+  `timeline` parçasının altında; `reportPartsEditorHtml` içindeki ayrı kutu
+  kaldırıldı.
+- Test: birim 4919 (4 güncellendi), şema 637, rapor/akış yeşil.
 
 ## v2.795 — Konuşmacı zaman çizelgesi okunur hâle geldi
 
