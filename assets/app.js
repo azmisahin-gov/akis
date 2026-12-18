@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.803';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.803';
-import { openInUdfEditor } from './udf-editor.js?v=2.803';
-import { HELP_HTML } from './help-content.js?v=2.803';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.803';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.803';
-import { createStorage } from './storage/index.js?v=2.803';
-import { createPlatform } from './platform/index.js?v=2.803';
-import { iconSvg } from './icons.js?v=2.803';
+} from './schema.js?v=2.804';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.804';
+import { openInUdfEditor } from './udf-editor.js?v=2.804';
+import { HELP_HTML } from './help-content.js?v=2.804';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.804';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.804';
+import { createStorage } from './storage/index.js?v=2.804';
+import { createPlatform } from './platform/index.js?v=2.804';
+import { iconSvg } from './icons.js?v=2.804';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.803';
+} from './local-assistant.js?v=2.804';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.803';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.803';
+} from './assistant-tasks.js?v=2.804';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.804';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.803';
+const APP_VERSION = '2.804';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19001,7 +19001,8 @@ function speakerGraphModel(c, m, opts = {}) {
     // v2.795 — ETİKET KISA: yalnız kod + ad. Kişi bağı görsele sığdırılmaya
     // çalışılırsa etiket uzuyor, tuval genişliyor ve yazı küçülüyordu. Kişi
     // bilgisi görselin ALTINDA ayrı METİN satırı olarak verilir (keskin yazı).
-    let label = [gl.speakerCode ? code : '', gl.speakerName ? name : ''].filter(Boolean).join(' · ') || code;
+    // v2.804 — Kod geri düşmesi YOK: "Konuşmacı Kodu" kapatıldıysa kod yazılmaz.
+    let label = [gl.speakerCode ? code : '', gl.speakerName ? name : ''].filter(Boolean).join(' · ');
     if (label.length > 20) label = label.slice(0, 19).trimEnd() + '…';
     return { key: sp.id || sp.name, code, name, personCode: pcode, personLabel: plabel, label };
   });
@@ -19026,10 +19027,10 @@ function speakerGraphModel(c, m, opts = {}) {
   // SÜTUN eşit zaman aralığı. Ekrandaki `spk-timeline` gibi renkli kulvarlar;
   // ■ işareti tablo yedeğinde konuşmayı gösterir.
   const labelFor = (r) => {
-    const head =
-      [gl.speakerCode ? r.code : '', gl.speakerName ? r.name : ''].filter(Boolean).join(' · ') || r.code || r.name;
+    // v2.804 — Kod geri düşmesi YOK (ayar kapalıysa etiket boş kalır).
+    const head = [gl.speakerCode ? r.code : '', gl.speakerName ? r.name : ''].filter(Boolean).join(' · ');
     const pbits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
-    return pbits.length ? `${head} — ${pbits.join(' · ')}` : head;
+    return pbits.length ? (head ? `${head} — ${pbits.join(' · ')}` : pbits.join(' · ')) : head;
   };
   const BUCKETS = 16;
   const bucketSec = duration / BUCKETS;
@@ -19125,18 +19126,15 @@ function speakerTimelineImage(c, m) {
     speakers.forEach((sp, i) => {
       const person = casePersonForSpeaker(c, sp);
       // v2.801 — "Grafik etiketleri" seçimleri GÖRSELE de uygulanır.
-      const head =
-        [gl.speakerCode ? sp.code || '' : '', gl.speakerName ? sp.name || '' : ''].filter(Boolean).join(' · ') ||
-        sp.code ||
-        sp.name ||
-        '';
+      // v2.804 — Kod geri düşmesi YOK: kapalıysa etiket boş kalır.
+      const head = [gl.speakerCode ? sp.code || '' : '', gl.speakerName ? sp.name || '' : ''].filter(Boolean).join(' · ');
       const pbits = [];
       if (person) {
         const pcode = casePersonCourtCode(person);
         if (gl.personCode && pcode) pbits.push(pcode);
         if (gl.personLabel && person.label) pbits.push(person.label);
       }
-      const label = pbits.length ? `${head} — ${pbits.join(' · ')}` : head;
+      const label = pbits.length ? (head ? `${head} — ${pbits.join(' · ')}` : pbits.join(' · ')) : head;
       const y = padTop + i * rowH + rowH / 2;
       if (label) ctx.fillText(label, 10, y);
     });
@@ -44126,6 +44124,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.804': {
+    title: 'Konuşmacı kodu anahtarı gerçekten çalışıyor',
+    body:
+      '“Konuşmacı Kodu”nu kapatınca S1/S2 artık yazılmıyor; önceki sürümde kod kapatılsa bile etiket “S1”e geri düşüyordu, bu yüzden anahtar çalışmıyor gibi görünüyordu. “Konuşmacı Etiketi” açık kaldığında yalnız ad yazılır; kişi bilgisi de açıksa “Ali — A” biçiminde birleşir. Kod ve etiket ikisi de kapatılırsa satır etiketi boş kalır (çubuklar yine görünür), başta boşluk veya tire bırakılmaz. Davranış görselde, tablo yedeğinde ve üç çıktıda aynıdır.'
+  },
   '2.803': {
     title: 'Grafik açıklaması nötr ve kapatılabilir',
     body:

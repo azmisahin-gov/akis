@@ -1,10 +1,15 @@
-# Özellikler (v2.803 — mevcut durum)
+# Özellikler (v2.804 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı kodu anahtarı (v2.804)
+- “Konuşmacı Kodu” kapatılınca S1/S2 yazılmaz (geri düşme yok).
+- “Konuşmacı Etiketi” açıkken yalnız ad; kişi de açıksa `Ali — A`.
+- Kod ve etiket kapalıysa satır etiketi boş kalır; görsel/tablo/üç çıktı aynı.
 
 ## Grafik açıklaması nötr ve kapatılabilir (v2.803)
 - Açıklama yalnız grafiği anlatır: satır=konuşmacı, renkli blok=konuşulan

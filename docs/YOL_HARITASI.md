@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.803.**
+yazılır. **Güncel sürüm: v2.804.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.804 Konuşmacı kodu anahtarı gerçekten çalışıyor** (2026-12-18):
+> Etiket üretimindeki `|| code` geri düşmesi kaldırıldı; "Konuşmacı Kodu" kapatılınca S1/S2 yazılmıyor. Kod+etiket kapalıysa etiket boş (tire yok). Görsel/tablo/üç çıktı aynı. Birim 4926, şema 637, akış 434/434, UI 0.
 
 > **v2.803 Grafik açıklaması nötr ve kapatılabilir** (2026-12-18):
 > Açıklama yalnız grafiği anlatır (satır=konuşmacı, blok=konuşulan aralık, kırmızı=üst üste, eksen=zaman); uygulama/ekran ifadesi yok. "Grafiğin altına açıklama yaz" anahtarı (varsayılan açık) üç çıktıyı yönetir. Birim 4924, şema 637, akış 434/434, UI 0.

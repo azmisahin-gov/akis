@@ -11587,7 +11587,18 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('yalnız kişi etiketi', gOnly.tableRows[0][0], 'S1 — A · Ali');
+    eq('yalnız kişi etiketi', gOnly.tableRows[0][0], 'A · Ali');
+    // v2.804 — "Konuşmacı Kodu" kapatılınca kod yazılmaz (geri düşme yok).
+    const noCode = T.speakerGraphModel(
+      { report: { graphLabels: { speakerCode: false } } },
+      m
+    );
+    eq('konuşmacı kodu kapatılır', noCode.tableRows[0][0], 'Ali');
+    const noLabel = T.speakerGraphModel(
+      { report: { graphLabels: { speakerCode: false, speakerName: false } } },
+      m
+    );
+    eq('kod ve etiket kapatılınca boş', noLabel.tableRows[0][0], '');
 
     const o = {
       ...m, duration: 15,
