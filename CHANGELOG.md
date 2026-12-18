@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.799.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.800.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.800 — Konuşma sırası: ekrandaki şeridin birebir görüntüsü
+
+### KULLANICI NE GÖRECEK
+- **İnceleme ekranındaki konuşmacı şeridi rapora girdi.** Tarayıcı, ekrandaki
+  `spk-timeline` çizimini (aynı renkler, aynı kulvarlar, gerçek font) yüksek
+  çözünürlükte çizip rapora **görüntü** olarak koyar; UDF/DOCX aynı görüntüyü
+  gömer. Bitmap font yok.
+- **Hangi konuşmacı görünsün:** “Konuşma sırası” ayarının altında **Görünen
+  konuşmacılar** kutuları var. İşaretini kaldırdığınız konuşmacı **üç çıktıda
+  da** çizilmez; veri silinmez, sonra geri açabilirsiniz.
+- Renkler ekrandaki paletin aynısıdır; üst üste konuşma **kırmızı çerçeve** ile
+  işaretlenir (ekranda olduğu gibi).
+- Zaman ekseni 5 etiketle (başlangıç · çeyrekler · bitiş) verilir.
+- Görüntü üretilemeyen ortamda (test/çevrimdışı kısıt) otomatik olarak
+  **metin tabloya** düşer; içerik aynıdır.
+- Varsayılan kapalı; Bulgular → Bölüm ayarları → Konuşma sırası.
+
+### TEKNİK
+- `speakerTimelineImage(c, m)`: canvas'a çizer (1400 px, satır 44 px, etiket
+  sütunu 400 px, beyaz zemin, gerçek font), `toDataURL('image/png')` ile PNG
+  üretir. Canvas yoksa `null` → metin tablo yedeği.
+- HTML `<img class="spk-graph-img">`, DOCX `docxGraphImage`, UDF `addImage`.
+- Şema: `report.timelineHidden` (konuşmacı kodları) + `normalizeTimelineHidden`;
+  model ve görüntü bu süzgeci uygular.
+- Ayar panelinde `data-timeline-hide` kutuları; değişiklik kayda yazılır ve
+  rapor yeniden çizilir.
+- Test: birim 4921 (süzgeç, HTML çizimi, kutular), rapor/şema yeşil.
 
 ## v2.799 — Konuşmacı kulvarları: ekrandaki şeridin aynısı
 

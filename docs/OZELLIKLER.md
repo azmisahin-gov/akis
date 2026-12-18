@@ -1,10 +1,18 @@
-# Özellikler (v2.799 — mevcut durum)
+# Özellikler (v2.800 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşma sırası görüntüsü (v2.800)
+- Ekrandaki `spk-timeline` çizimi PNG'ye çevrilip rapora girer; aynı renkler ve
+  gerçek font. UDF/DOCX aynı görüntüyü gömer.
+- “Görünen konuşmacılar” kutuları: işareti kaldırılan konuşmacı üç çıktıda da
+  çizilmez; veri silinmez.
+- Üst üste konuşma kırmızı çerçeveyle; zaman ekseni 5 etiketle.
+- Canvas yoksa otomatik metin tablo yedeği (içerik aynı).
 
 ## Konuşmacı kulvarları (v2.799)
 - Ekrandaki `spk-timeline` şeridinin rapor hâli: satır=konuşmacı, sütun=zaman.
@@ -1278,7 +1286,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.
 - HTML/DOCX/UDF aynı görseli gömer.
 ## Raporda grafik PNG görsel (v2.601)
-- **Konuşmacı kulvarları**: satır=konuşmacı, sütun=zaman; konuşulan aralık konuşmacı rengiyle dolu ve ■ ile işaretli. Aynı sütunda iki ■ üst üste konuşma. Renk yalnız kolaylık; siyah-beyazda ■ görünür. Üç çıktı aynı.
+- **Konuşma sırası** ekrandaki `spk-timeline` çiziminin PNG hâli: aynı renkler, kulvarlar, gerçek font; UDF/DOCX aynı görüntü. “Görünen konuşmacılar” ile konuşmacı çizimden çıkarılır (üç çıktıda). Canvas yoksa metin tablo yedeği.
 - UDF'de `<image imageData>` olarak gömülür (udf-js doğrulanmış yapı).
 - 660 px geniş, 3–5 satır; raporu aşağı kaydırmaz.
 - Yanında satır açıklaması, konuşmacı blokları ve üst üste aralıkları metinleri.

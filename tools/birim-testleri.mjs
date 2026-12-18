@@ -11613,6 +11613,25 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('atanmamış satır sayısı', gu.rows.length, 4);
     eq('boş etiket satırı', gu.rows[2].label, 'Konuşmacı belirtilmedi');
     eq('listede olmayan etiket aynen', gu.rows[3].label, 'Tanık');
+    // v2.800 — kulvar süzgeci: gizlenen konuşmacı çizilmez.
+    const hid = T.speakerGraphModel({ report: { timelineHidden: ['S2'] } }, m);
+    eq('gizlenen konuşmacı satırı yok', hid.tableRows.length, 1);
+    eq('kalan satır S1', hid.tableRows[0][0], 'S1 · Ali');
+    const hidAll = T.speakerGraphModel({ report: { timelineHidden: ['S1', 'S2'] } }, m);
+    eq('hepsi gizlenirse çizilmez', hidAll.ok, false);
+    const gHtml = T.speakerGraphHtml({ report: { timelineHidden: ['S2'] } }, m);
+    eq('gizlenen konuşmacı HTML çiziminde yok', gHtml.includes('S2 · Veli'), false);
+    eq('kalan konuşmacı HTML çiziminde var', gHtml.includes('S1 · Ali'), true);
+    eq(
+      'görünürlük kutuları var',
+      /data-timeline-hide/.test(
+        T.reportPartsEditorHtml(
+          T.normalizeCaseForTest({ materials: [{ ...m, duration: 20 }] }),
+          'findings'
+        )
+      ),
+      true
+    );
   }
   eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);

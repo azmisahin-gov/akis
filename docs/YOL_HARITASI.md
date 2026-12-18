@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.799.**
+yazılır. **Güncel sürüm: v2.800.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.800 Konuşma sırası: ekrandaki şeridin birebir görüntüsü** (2026-12-18):
+> Tarayıcı `spk-timeline` çizimini PNG'ye çevirip rapora koyar (aynı renkler, kulvarlar, gerçek font); UDF/DOCX aynı görüntü. "Görünen konuşmacılar" kutularıyla konuşmacı çizimden çıkarılır (üç çıktıda). Canvas yoksa metin tablo yedeği. Birim 4921, şema 637, akış 434/434, UI 0.
 
 > **v2.799 Konuşmacı kulvarları: ekrandaki şeridin aynısı** (2026-12-18):
 > Rapor: satır=konuşmacı, sütun=zaman; konuşulan aralık konuşmacı rengiyle dolu, ■/· işaretli. Aynı sütunda iki ■ üst üste. Renk yalnız kolaylık; siyah-beyazda ■ görünür. Üç çıktı aynı (HTML hücre arka planı, DOCX/UDF hücre dolgusu). Varsayılan kapalı. Birim 4916, şema 637, akış 434/434, UI 0.

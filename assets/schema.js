@@ -1938,6 +1938,17 @@ export const REPORT_GRAPH_LABEL_LABELS = {
 export function emptyReportGraphLabels() {
   return { speakerCode: true, speakerName: true, personCode: true, personLabel: false };
 }
+export function normalizeTimelineHidden(v) {
+  const list = Array.isArray(v) ? v : [];
+  const out = [];
+  for (const x of list) {
+    const code = str(x).trim();
+    if (!code || out.includes(code)) continue;
+    out.push(code);
+    if (out.length >= 200) break;
+  }
+  return out;
+}
 export function normalizeReportGraphLabels(v) {
   const base = emptyReportGraphLabels();
   if (!v || typeof v !== 'object') return base;
@@ -3013,6 +3024,8 @@ export function emptyCase(over = {}) {
       visualFields: emptyReportVisualFields(),
       // v2.772 — konuşmacı zaman grafiği etiketleri.
       graphLabels: emptyReportGraphLabels(),
+      // v2.800 — konuşma sırasında gizlenen konuşmacı KODLARI (S1, S2…).
+      timelineHidden: [],
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
@@ -4642,6 +4655,7 @@ export function normalizeCase(src = {}) {
       visualSize: normalizeReportVisualSize(report.visualSize),
       visualFields: normalizeReportVisualFields(report.visualFields),
       graphLabels: normalizeReportGraphLabels(report.graphLabels),
+      timelineHidden: normalizeTimelineHidden(report.timelineHidden),
       coverAlign: normalizeFrontAlign(report.coverAlign, { heading: 'center', body: 'center' }),
       identityAlign: normalizeFrontAlign(report.identityAlign, { heading: 'left', body: 'left' }),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),

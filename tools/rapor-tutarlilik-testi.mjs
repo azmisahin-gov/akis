@@ -4146,10 +4146,6 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.797 — GÖRSEL YOK: zaman matrisi METİN tablo (üç çıktı aynı).
   checkShared('grafik tablosu konuşmacı sütunu', 'KONUŞMACI', H, U, D);
   checkShared('grafik satırı', 'S1 · Ali', H, U, D);
-  checkShared('grafik konuşma sırası', 'S1 · Ali', H, U, D);
-  check('grafik görseli kalmadı (H)', !/data:image\/png;base64,/.test(HR), '');
-  check('grafik görseli kalmadı (D)', !/<w:drawing>/.test(DR), '');
-
   const off = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: false } } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
