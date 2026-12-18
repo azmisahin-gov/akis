@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.805.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.806.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.806 — Sütun kapalıyken gözlem/durum not olarak yazılır
+
+### KULLANICI NE GÖRECEK
+- **DURUM veya GÖZLEM sütununu kapatsanız da bilgi kaybolmaz.** O kayıtta
+  gözlem varsa tablonun altında **“Gözlemler:”**, onay dışı durum varsa
+  **“Durum notları:”** satırı çıkar:
+  - `Gözlemler: B003 · 00:01:02.000 – 00:01:05.000 — eşzamanlı konuşma, sözünü kesme`
+  - `Durum notları: B007 · … — Anlaşılmadı`
+- **Deşifre metni DEĞİŞTİRİLMEZ.** Metnin başına/sonuna otomatik etiket
+  eklenmez; deşifre uzmanın beyanıdır. Bilgi tablo altında, ayrı ve okunur
+  biçimde verilir.
+- Sütun açıkken bu not satırı **çıkmaz** (tekrar olmasın). Belirsiz okuma
+  kendi notunda yazıldığı için “Durum notları”nda tekrarlanmaz.
+- Üç çıktı (HTML/DOCX/UDF) aynı notları basar.
+
+### TEKNİK
+- `segmentObsNotes(m)` / `segmentStatusNotes(m)`: bölüm no + zaman + etiket.
+- Transkript bloğunda `reportColumnOn(c,'segments','obs'/'review')` kapalıysa
+  ve veri varsa not basılır (HTML `paper-muted`, DOCX `wP`, UDF `paragraph`).
+- Test: birim 4934 (not üretimi), rapor senaryosu 111b (üç çıktı).
 
 ## v2.805 — Belirsiz okuma serbest, DURUM/GÖZLEM sütunu içeriğe uyar
 

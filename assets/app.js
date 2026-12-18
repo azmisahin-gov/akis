@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.805';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.805';
-import { openInUdfEditor } from './udf-editor.js?v=2.805';
-import { HELP_HTML } from './help-content.js?v=2.805';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.805';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.805';
-import { createStorage } from './storage/index.js?v=2.805';
-import { createPlatform } from './platform/index.js?v=2.805';
-import { iconSvg } from './icons.js?v=2.805';
+} from './schema.js?v=2.806';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.806';
+import { openInUdfEditor } from './udf-editor.js?v=2.806';
+import { HELP_HTML } from './help-content.js?v=2.806';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.806';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.806';
+import { createStorage } from './storage/index.js?v=2.806';
+import { createPlatform } from './platform/index.js?v=2.806';
+import { iconSvg } from './icons.js?v=2.806';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.805';
+} from './local-assistant.js?v=2.806';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.805';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.805';
+} from './assistant-tasks.js?v=2.806';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.806';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.805';
+const APP_VERSION = '2.806';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13630,6 +13630,27 @@ function segmentHiddenColumns(segs) {
   if (!hasObs) out.push('obs');
   const hasExc = list.some((s) => segReview(s) !== 'approved');
   if (!hasExc) out.push('review');
+  return out;
+}
+// v2.806 — SÜTUN KAPALIYSA BİLGİ KAYBOLMAZ: gözlem/durum tablo altında NOT
+// olarak yazılır. Metin DEĞİŞTİRİLMEZ (deşifre uzman beyanıdır).
+function segmentObsNotes(m, format = null) {
+  const out = [];
+  ((m && m.segments) || []).forEach((s, si) => {
+    const txt = segObsText(s);
+    if (!txt) return;
+    out.push(`${segmentNoLabel(si + 1)} · ${tcRange(s.start, s.end, format)} — ${txt}`);
+  });
+  return out;
+}
+function segmentStatusNotes(m, format = null) {
+  const out = [];
+  ((m && m.segments) || []).forEach((s, si) => {
+    const r = segReview(s);
+    // Belirsiz okuma kendi notunda yazılır; burada tekrarlanmaz.
+    if (r === 'approved' || r === 'ambiguous') return;
+    out.push(`${segmentNoLabel(si + 1)} · ${tcRange(s.start, s.end, format)} — ${reviewLabel(s)}`);
+  });
   return out;
 }
 function reviewTableText(s) {
@@ -33590,6 +33611,16 @@ function renderReport() {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
+                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                    const obsNotes = segmentObsNotes(m, findingsTimeFormat(c));
+                    if (obsNotes.length)
+                      recOut += `<p class="paper-muted"><b>Gözlemler:</b> ${esc(obsNotes.join(' · '))}</p>`;
+                  }
+                  if (!reportColumnOn(c, 'segments', 'review')) {
+                    const stNotes = segmentStatusNotes(m, findingsTimeFormat(c));
+                    if (stNotes.length)
+                      recOut += `<p class="paper-muted"><b>Durum notları:</b> ${esc(stNotes.join(' · '))}</p>`;
+                  }
                   if (amb.length && P('ambiguousNotes', m.id))
                     recOut += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -34574,6 +34605,16 @@ function docxXml(c) {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   recOut += titleXml;
                   recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
+                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                    const obsNotes = segmentObsNotes(m, findingsTimeFormat(c));
+                    if (obsNotes.length)
+                      recOut += wP(`Gözlemler: ${obsNotes.join(' · ')}`, { color: '74869A', size: 17, keepLines: true });
+                  }
+                  if (!reportColumnOn(c, 'segments', 'review')) {
+                    const stNotes = segmentStatusNotes(m, findingsTimeFormat(c));
+                    if (stNotes.length)
+                      recOut += wP(`Durum notları: ${stNotes.join(' · ')}`, { color: '74869A', size: 17, keepLines: true });
+                  }
                   if (amb.length && P('ambiguousNotes', m.id))
                     recOut += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -35741,6 +35782,14 @@ async function udfDocument(opts = {}) {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
+                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                    const obsNotes = segmentObsNotes(m, findingsTimeFormat(c));
+                    if (obsNotes.length) recEl.push(paragraph(`Gözlemler: ${obsNotes.join(' · ')}`, { size: 9, color: 'muted', after: 4 }));
+                  }
+                  if (!reportColumnOn(c, 'segments', 'review')) {
+                    const stNotes = segmentStatusNotes(m, findingsTimeFormat(c));
+                    if (stNotes.length) recEl.push(paragraph(`Durum notları: ${stNotes.join(' · ')}`, { size: 9, color: 'muted', after: 4 }));
+                  }
                   if (amb.length && P('ambiguousNotes', m.id))
                     recEl.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
                 } else if (!materialEmptyFile(m) && !reportWarn) {
@@ -44164,6 +44213,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.806': {
+    title: 'Sütun kapalıyken gözlem/durum not olarak yazılır',
+    body:
+      'DURUM veya GÖZLEM sütununu kapatsanız da bilgi kaybolmuyor: o kayıtta gözlem varsa tablonun altında “Gözlemler:”, onay dışı durum varsa “Durum notları:” satırı çıkıyor. Örnek: “Gözlemler: B003 · 00:01:02.000 – 00:01:05.000 — eşzamanlı konuşma, sözünü kesme”. Deşifre metni değiştirilmiyor; metnin başına/sonuna otomatik etiket eklenmiyor, çünkü deşifre uzmanın beyanıdır. Sütun açıkken bu not çıkmıyor (tekrar olmasın); belirsiz okuma kendi notunda yazıldığı için “Durum notları”nda tekrarlanmıyor. HTML, DOCX ve UDF aynı notları basıyor.'
+  },
   '2.805': {
     title: 'Belirsiz okuma serbest; DURUM/GÖZLEM sütunu içeriğe uyar',
     body:

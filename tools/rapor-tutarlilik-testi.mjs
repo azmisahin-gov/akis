@@ -4161,6 +4161,32 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('grafik kapatılınca yok', !(HO + UO + DO).includes(REPORT_TEXT.speakerGraphHeading), '');
 }
 
+// Senaryo 111b (v2.806): sütun kapalıyken gözlem/durum not olarak yazılır.
+{
+  console.log('\n[Senaryo 111b] kapalı sütunun notu (v2.806)');
+  const S = __schemaMod;
+  const c = S.normalizeCase({
+    ...baseCase(),
+    report: { columns: { segments: { obs: false, review: false } } },
+    materials: [
+      {
+        id: 'n1', name: 'not.wav', type: 'audio/wav', size: 1, duration: 20,
+        speakers: [{ id: 'nsp1', code: 'S1', name: 'Ali', label: 'Ali' }],
+        segments: [
+          { id: 'ns1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'Ali', speakerId: 'nsp1', text: 'bir', review: 'approved', obs: { overlap: true } },
+          { id: 'ns2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'Ali', speakerId: 'nsp1', text: 'iki', review: 'inaudible' }
+        ],
+        log: []
+      }
+    ]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('gözlem notu başlığı', 'Gözlemler:', H, U, D);
+  checkShared('gözlem notu içeriği', 'eşzamanlı konuşma', H, U, D);
+  checkShared('durum notu başlığı', 'Durum notları:', H, U, D);
+  checkShared('durum notu içeriği', 'Anlaşılmadı', H, U, D);
+}
+
 // Senaryo 112 (v2.602): ÜST ÜSTE — görselde renklerle görünür, ek yazı yok.
 {
   console.log('\n[Senaryo 112] grafikte üst üste (v2.602)');

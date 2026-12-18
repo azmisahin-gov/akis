@@ -9,10 +9,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.805** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4931 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.805** (v2.773–v2.805 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.805** (doğrulandı: 2026-12-18) |
+| Sürüm | **v2.806** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4934 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.806** (v2.773–v2.806 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.806** (doğrulandı: 2026-12-18) |
 | Açık konu | **v2.800 canlı:** Konuşma sırası = ekran şeridinin PNG hâli; görünen konuşmacı süzgeci. **Sıradaki:** kullanıcı değerlendirmesi; kapsamlı UI düzeni (ertelendi); listeden A/B seçimi. |
 
 ## Hızlı doğrulama (her oturum başı)
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.805.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.806.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

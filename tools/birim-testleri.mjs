@@ -124,7 +124,7 @@ const EXPOSE = [
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
-  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'speakerRecordLegend',
+  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
@@ -11577,6 +11577,12 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('gözlem varsa gözlem kalır', T.segmentHiddenColumns([{ review: 'approved', obs: { overlap: true } }]), ['review']);
     eq('istisna varsa durum kalır', T.segmentHiddenColumns([{ review: 'ambiguous' }]), ['obs']);
     eq('gözlem+istisna: gizli yok', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), []);
+    // v2.806 — sütun kapalıyken bilgi not olarak yazılır.
+    const om = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'approved', obs: { overlap: true } }] };
+    eq('gözlem notu', T.segmentObsNotes(om), ['B001 · 00:00:00.000 – 00:00:05.000 — eşzamanlı konuşma']);
+    const sm = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'inaudible' }, { id: 's2', start: '00:00:05', end: '00:00:09', text: 'b', review: 'approved' }] };
+    eq('durum notu (onaylı hariç)', T.segmentStatusNotes(sm).length, 1);
+    eq('durum notu etiketi', /Anlaşılmadı/.test(T.segmentStatusNotes(sm)[0]), true);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
