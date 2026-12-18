@@ -4146,9 +4146,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.797 — GÖRSEL YOK: zaman matrisi METİN tablo (üç çıktı aynı).
   checkShared('grafik tablosu zaman sütunu', 'ZAMAN', H, U, D);
   checkShared('grafik anahtarı', 'S1 = Ali', H, U, D);
-  check('grafik matris işareti (H)', /■/.test(H), '');
-  check('grafik matris işareti (U)', /■/.test(U), '');
-  check('grafik matris işareti (D)', /■/.test(D), '');
+  checkShared('grafik konuşma sırası', 'S1 · Ali', H, U, D);
   check('grafik görseli kalmadı (H)', !/data:image\/png;base64,/.test(HR), '');
   check('grafik görseli kalmadı (D)', !/<w:drawing>/.test(DR), '');
 
@@ -4183,7 +4181,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   check('üst üste ek yazı yok', !/Üst üste aralıkları|X \(üst üste\)/.test(H + U + D), '');
   // v2.797 — üst üste, aynı satırda iki ■ ile görünür; görsel yok.
-  check('üst üste matris işareti', /■/.test(H) && /■/.test(U) && /■/.test(D), '');
+  checkShared('üst üste iki ayrı sıra', 'S2 · Veli', H, U, D);
   const HRo = htmlRaw(c), DRo = await docxRaw(c);
   check('üst üste görsel yok', !/data:image\/png;base64,/.test(HRo) && !/<w:drawing>/.test(DRo), '');
 }
@@ -4455,7 +4453,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const ux = await udfRaw(c);
   check('UDF zaman matrisi tablo', /<table [^>]*columnSpans=/.test(ux) && ux.includes('ZAMAN'));
-  check('UDF matris işareti', ux.includes('■'));
+  check('UDF konuşma sırası', ux.includes('S1 · Tanık'));
   check('UDF grafik görseli yok', !/<image imageData="/.test(ux));
   check('UDF matris anahtarı', /S1 = Tanık/.test(ux));
 }

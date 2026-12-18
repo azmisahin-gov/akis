@@ -11558,32 +11558,31 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
   eq('speakerGraphModel tanımlı', typeof T.speakerGraphModel, 'function');
   if (typeof T.speakerGraphModel === 'function') {
     const g = T.speakerGraphModel({}, m);
-    eq('çubuk genişliği 60', g.width, 60);
     eq('konuşmacı satırı sayısı', g.rows.length, 2);
-    eq('matris başlıkları', g.headers, ['ZAMAN', 'S1', 'S2']);
-    eq('matris satır sayısı', g.tableRows.length, 16);
-    eq('ilk satır zaman aralığı', /^00:00:00–/.test(g.tableRows[0][0]), true);
-    eq('ilk satır S1 konuşuyor', g.tableRows[0][1], '■');
-    eq('ilk satır S2 sessiz', g.tableRows[0][2], '·');
-    eq('son satır S2 konuşuyor', g.tableRows[15][2], '■');
-    eq('anahtar satırı', g.legend, ['S1 = Ali', 'S2 = Veli']);
-    eq('görsel üretilmez', g.image, undefined);
+    eq('konuşma sırası başlıkları', g.headers, ['ZAMAN', 'KONUŞMACI', 'SÜRE']);
+    eq('konuşma sırası sayısı', g.tableRows.length, 2);
+    eq('ilk sıra zaman', g.tableRows[0][0], '00:00:00–00:00:10');
+    eq('ilk sıra konuşmacı', g.tableRows[0][1], 'S1 · Ali');
+    eq('ilk sıra süre', g.tableRows[0][2], '00:10');
+    eq('ikinci sıra konuşmacı', g.tableRows[1][1], 'S2 · Veli');
     eq('sütun sayısı', g.widths.length, 3);
-    eq('zaman sütunu sabit ağırlık', g.widths[0], 300);
+    eq('kişi yoksa anahtar boş', g.legend, []);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
-    eq('kişi anahtarı', gc.legend[0], 'S1 = Ali — A');
+    eq('kişi etiketi sırada', gc.tableRows[0][1], 'S1 · Ali — A');
+    eq('kişi anahtarı', gc.legend, ['A = Ali']);
     const gOff = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
       mc
     );
-    eq('kişi anahtarı kapatılır', gOff.legend[0], 'S1 = Ali');
+    eq('kişi bilgisi kapatılır', gOff.tableRows[0][1], 'S1 · Ali');
+    eq('kişi anahtarı kapanır', gOff.legend, []);
     const gOnly = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('yalnız kişi anahtarı', gOnly.legend[0], 'S1 = A · Ali');
+    eq('yalnız kişi etiketi', gOnly.tableRows[0][1], 'S1 — A · Ali');
 
     const o = {
       ...m, duration: 15,
@@ -11593,8 +11592,22 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
       ]
     };
     const go = T.speakerGraphModel({}, o);
-    eq('üst üste ayrı satır yok', go.rows.length, 2);
-    eq('üst üste aynı satırda iki işaret', go.tableRows.some((r) => r[1] === '■' && r[2] === '■'), true);
+    eq('üst üste ayrı sıra', go.tableRows.length, 2);
+    eq('üst üste ilk sıra', go.tableRows[0][1], 'S1 · Ali');
+    eq('üst üste ikinci sıra', go.tableRows[1][1], 'S2 · Veli');
+
+    // Bitişik aynı konuşmacı TEK sırada birleşir.
+    const j = {
+      ...m,
+      segments: [
+        { id: 'j1', start: '00:00:00', end: '00:00:05', speaker: 'Ali' },
+        { id: 'j2', start: '00:00:05', end: '00:00:10', speaker: 'Ali' },
+        { id: 'j3', start: '00:00:10', end: '00:00:20', speaker: 'Veli' }
+      ]
+    };
+    const gj = T.speakerGraphModel({}, j);
+    eq('bitişik aynı konuşmacı birleşir', gj.tableRows.length, 2);
+    eq('birleşik sıra süresi', gj.tableRows[0][2], '00:10');
 
     const u = {
       ...m,
@@ -11606,8 +11619,8 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     };
     const gu = T.speakerGraphModel({}, u);
     eq('atanmamış satır sayısı', gu.rows.length, 4);
-    eq('boş etiket satırı', gu.labels[2], 'Konuşmacı belirtilmedi');
-    eq('listede olmayan etiket aynen', gu.labels[3], 'Tanık');
+    eq('boş etiket satırı', gu.rows[2].label, 'Konuşmacı belirtilmedi');
+    eq('listede olmayan etiket aynen', gu.rows[3].label, 'Tanık');
   }
   eq('grafik parçası varsayılan kapalı', S.emptyReportParts().findings.timeline, false);
   eq('normalize: grafik kapalı', S.normalizeReportParts({}).findings.timeline, false);

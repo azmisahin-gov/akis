@@ -2365,7 +2365,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'recordMeta', label: 'Kayıt bilgisi', group: 'record', hint: 'Süre, biçim ve dosya bilgisi.' },
     { key: 'warnings', label: 'Teknik uyarılar', group: 'record', hint: 'Çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığı uyarıları; yalnız uyarı varsa çıkar.' },
     { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu; konuşmacı varsa çıkar.' },
-    { key: 'timeline', label: 'Konuşmacı zaman çizelgesi', group: 'record', defaultOff: true, hint: 'Her satır bir konuşmacı; renkli blok konuşulan zaman aralığını gösterir. Varsayılan kapalı; açtığınızda üç çıktıda da görünür.' },
+    { key: 'timeline', label: 'Konuşma sırası', group: 'record', defaultOff: true, hint: 'Her satır bir konuşma sırası: zaman aralığı, konuşmacı, süre. Deşifre listesiyle aynı dil. Varsayılan kapalı; açtığınızda üç çıktıda da görünür.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu; bölüm varsa çıkar.' },
     { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında B001 gibi bölüm numarasıyla iki okumayı ve seçileni yazar; yalnız seçilmiş belirsiz okuma varsa çıkar.' },
     { key: 'unanalyzed', label: 'Çözümlenemeyen kayıtlar', hint: 'Boş veya okunamayan dosyalar; inceleme bekleyen bölüm değildir.' }

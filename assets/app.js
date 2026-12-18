@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.797';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.797';
-import { openInUdfEditor } from './udf-editor.js?v=2.797';
-import { HELP_HTML } from './help-content.js?v=2.797';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.797';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.797';
-import { createStorage } from './storage/index.js?v=2.797';
-import { createPlatform } from './platform/index.js?v=2.797';
-import { iconSvg } from './icons.js?v=2.797';
+} from './schema.js?v=2.798';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.798';
+import { openInUdfEditor } from './udf-editor.js?v=2.798';
+import { HELP_HTML } from './help-content.js?v=2.798';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.798';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.798';
+import { createStorage } from './storage/index.js?v=2.798';
+import { createPlatform } from './platform/index.js?v=2.798';
+import { iconSvg } from './icons.js?v=2.798';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.797';
+} from './local-assistant.js?v=2.798';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.797';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.797';
+} from './assistant-tasks.js?v=2.798';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.798';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.797';
+const APP_VERSION = '2.798';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -722,9 +722,9 @@ Object.assign(REPORT_TEXT, {
   recordTranscriptHeading: 'Deşifre (zaman damgalı)',
   // Konuşmacı zaman çizelgesi (v2.600; v2.795'te ad ve okunabilirlik).
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
-  speakerGraphHeading: 'Konuşmacı zaman çizelgesi',
+  speakerGraphHeading: 'Konuşma sırası',
   speakerGraphNote:
-    'Her satır eşit bir zaman aralığıdır; ■ o aralıkta konuşma olduğunu, · sessizliği gösterir. Aynı satırda birden çok ■ üst üste konuşmayı gösterir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
+    'Her satır bir konuşma sırasıdır: zaman aralığı, konuşmacı ve süre kayıttan okunur. Üst üste konuşma ayrı satırlarda görünür. Bölümlerin tam metni deşifre tablosundadır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -19018,53 +19018,49 @@ function speakerGraphModel(c, m, opts = {}) {
     }
     return i;
   };
-  const cells = Array.from({ length: width }, () => []);
-  for (const s of segs) {
-    const r = segmentSpanSec(s);
-    if (!r) continue;
-    const ri = rowFor(s);
-    const first = Math.max(0, Math.floor((r[0] / duration) * width));
-    const last = Math.min(width - 1, Math.floor(((r[1] - 1e-9) / duration) * width));
-    for (let i = first; i <= last; i++) if (!cells[i].includes(ri)) cells[i].push(ri);
-  }
   if (!rows.length) return { ok: false, reason: 'speaker' };
-  const labels = rows.map((r) => r.label);
-  const lines = rows.map((r, ri) => ({
-    label: r.code || `S${ri + 1}`,
-    bar: cells.map((c) => (c.includes(ri) ? '#' : '.')).join('')
-  }));
-  // v2.797 — ZAMAN MATRİSİ: görsel yerine GERÇEK METİN tablo. Bitmap font
-  // sorunu biter; üç çıktıda da aynı, keskin ve erişilebilir.
-  const BUCKETS = 16;
-  const bucketSec = duration / BUCKETS;
-  const headers = ['ZAMAN', ...rows.map((r, i) => r.code || `S${i + 1}`)];
-  const tableRows = [];
-  for (let b = 0; b < BUCKETS; b++) {
-    const t0 = b * bucketSec;
-    const t1 = b === BUCKETS - 1 ? duration : (b + 1) * bucketSec;
-    const c0 = Math.floor((t0 / duration) * width);
-    const c1 = Math.min(width, Math.max(c0 + 1, Math.ceil((t1 / duration) * width)));
-    const marks = rows.map((r, ri) => {
-      for (let i = c0; i < c1; i++) if (cells[i].includes(ri)) return '■';
-      return '·';
-    });
-    tableRows.push([`${shortClock(timecode(t0))}–${shortClock(timecode(t1))}`, ...marks]);
+  // v2.798 — DEŞİFRE LİSTESİ GİBİ: her satır bir konuşma sırası (zaman aralığı,
+  // konuşmacı, süre). Matris/■ yerine doğrudan okunan liste; ekran listesiyle
+  // aynı dil.
+  const labelFor = (r) => {
+    const head =
+      [gl.speakerCode ? r.code : '', gl.speakerName ? r.name : ''].filter(Boolean).join(' · ') || r.code || r.name;
+    const pbits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
+    return pbits.length ? `${head} — ${pbits.join(' · ')}` : head;
+  };
+  const sorted = segs
+    .map((s) => ({ s, r: segmentSpanSec(s) }))
+    .filter((x) => x.r)
+    .sort((a, b) => a.r[0] - b.r[0]);
+  const turns = [];
+  for (const { s, r } of sorted) {
+    const row = rows[rowFor(s)];
+    if (!row) continue;
+    const last = turns[turns.length - 1];
+    // Aynı konuşmacının bitişik bölümleri TEK sırada birleşir (liste şişmez).
+    if (last && last.key === row.key && r[0] <= last.end + 0.3) {
+      last.end = Math.max(last.end, r[1]);
+      last.count += 1;
+    } else {
+      turns.push({ key: row.key, label: labelFor(row), start: r[0], end: r[1], count: 1 });
+    }
   }
-  // Sütun ağırlıkları: zaman sütunu sabit, konuşmacılar eşit.
-  const widths = [300, ...rows.map(() => Math.max(80, Math.round(700 / Math.max(1, rows.length))))];
-  // Anahtar: kod = etiket — kişi (yalnız açık olan alanlar).
-  const legend = rows
-    .map((r, i) => {
-      const code = r.code || `S${i + 1}`;
-      const bits = [];
-      if (gl.speakerName && r.name) bits.push(r.name);
-      const pbits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
-      if (pbits.length) bits.push(pbits.join(' · '));
-      return bits.length ? `${code} = ${bits.join(' — ')}` : '';
-    })
-    .filter(Boolean);
+  const headers = ['ZAMAN', 'KONUŞMACI', 'SÜRE'];
+  const tableRows = turns.map((t) => [
+    `${shortClock(timecode(t.start))}–${shortClock(timecode(t.end))}`,
+    t.label,
+    fmtShort(t.end - t.start)
+  ]);
+  const widths = [300, 520, 180];
+  // Kişi anahtarı (A = Koca (eş)) — yalnız kişi bilgisi açıksa.
+  const legend =
+    gl.personCode || gl.personLabel
+      ? ((c && c.speakers) || [])
+          .filter((p) => p && (p.label || p.courtCode))
+          .map((p) => `${casePersonCourtCode(p) || '—'} = ${p.label || '—'}`)
+      : [];
   const note = REPORT_TEXT.speakerGraphNote;
-  return { ok: true, width, duration, rows, cells, headers, tableRows, widths, legend, note, labels };
+  return { ok: true, rows, turns, headers, tableRows, widths, legend, note };
 }
 function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
@@ -43930,6 +43926,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.798': {
+    title: 'Konuşma sırası: deşifre listesi gibi',
+    body:
+      'Matris (■/·) kaldırıldı; yerine deşifre ekranındaki listeyle aynı dilde konuşma sırası geldi: ZAMAN · KONUŞMACI · SÜRE. Örnek: 00:00:00–00:00:35 · S1 · Koca (arayan) — A · 00:35. Bitişik aynı konuşmacının bölümleri tek satırda birleşir, liste şişmez; üst üste konuşma ayrı satırlarda görünür. Altında kişi anahtarı yazılır: A = Koca (eş) · B = Ağabey (kardeş). Parçanın adı “Konuşma sırası” oldu; Bulgular → Bölüm ayarlarından açılır (varsayılan kapalı). HTML, DOCX ve UDF aynı tabloyu basar; görsel gömme yok.'
+  },
   '2.797': {
     title: 'Konuşmacı zaman çizelgesi artık metin tablo',
     body:

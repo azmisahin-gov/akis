@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.797.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.798.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.798 — Konuşma sırası: deşifre listesi gibi
+
+### KULLANICI NE GÖRECEK
+- Matris (■/·) kaldırıldı. Yerine **konuşma sırası listesi** geldi; deşifre
+  ekranındaki liste diliyle aynı:
+
+  | ZAMAN | KONUŞMACI | SÜRE |
+  |---|---|---|
+  | 00:00:00–00:00:35 | S1 · Koca (arayan) — A | 00:35 |
+  | 00:00:35–00:00:50 | S2 · Ağabey (aranan) — B | 00:15 |
+  | 00:00:50–00:01:40 | S1 · Koca (arayan) — A | 00:50 |
+
+- **Bitişik aynı konuşmacı tek satırda birleşir** (liste şişmez).
+- **Üst üste konuşma** ayrı satırlarda görünür (zaman aralıkları çakışır).
+- Altında **kişi anahtarı**: `A = Koca (eş) · B = Ağabey (kardeş)`.
+- Bölüm/parça adı **“Konuşma sırası”** oldu (eski “Konuşmacı zaman
+  çizelgesi”).
+- Üç çıktı (HTML/DOCX/UDF) aynı tabloyu basar; görsel yok.
+- **Varsayılan kapalı**; Bulgular → Bölüm ayarları → Konuşma sırası.
+
+### TEKNİK
+- `speakerGraphModel`: `headers ['ZAMAN','KONUŞMACI','SÜRE']`, `tableRows`
+  (birleştirilmiş turlar), `widths [300,520,180]`, `legend` (A = etiket).
+- Tur birleştirme: aynı konuşmacı ve `start ≤ önceki bitiş + 0,3 sn`.
+- `speakerGraphNote` liste diline güncellendi; şema parça etiketi değişti.
+- Test: birim 4916 (tur listesi, birleştirme, kişi anahtarı), rapor
+  senaryoları 111/112/116/119 liste diline çevrildi.
 
 ## v2.797 — Konuşmacı zaman çizelgesi artık METİN tablo
 

@@ -1,10 +1,16 @@
-# Özellikler (v2.797 — mevcut durum)
+# Özellikler (v2.798 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşma sırası listesi (v2.798)
+- Matris kaldırıldı; deşifre listesi diliyle `ZAMAN · KONUŞMACI · SÜRE`.
+- Bitişik aynı konuşmacı tek satırda birleşir; üst üste konuşma ayrı satırlarda.
+- Altında kişi anahtarı: `A = Koca (eş) · B = Ağabey (kardeş)`.
+- Parça adı “Konuşma sırası”; varsayılan kapalı; üç çıktı aynı.
 
 ## Zaman çizelgesi metin matris oldu (v2.797)
 - PNG grafik kaldırıldı; 16 aralıklı tablo: `ZAMAN · S1 · S2`, `■` konuşma,
@@ -1265,7 +1271,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.
 - HTML/DOCX/UDF aynı görseli gömer.
 ## Raporda grafik PNG görsel (v2.601)
-- Konuşmacı zaman çizelgesi **metin matris**: 16 zaman aralığı; ■ konuşma, · sessizlik; aynı satırda iki ■ üst üste. Anahtar satırı kod → etiket → kişi. Görsel yok; üç çıktı aynı.
+- **Konuşma sırası** listesi: ZAMAN · KONUŞMACI · SÜRE; bitişik aynı konuşmacı tek satırda birleşir, üst üste ayrı satır. Altında kişi anahtarı. Görsel yok; üç çıktı aynı.
 - UDF'de `<image imageData>` olarak gömülür (udf-js doğrulanmış yapı).
 - 660 px geniş, 3–5 satır; raporu aşağı kaydırmaz.
 - Yanında satır açıklaması, konuşmacı blokları ve üst üste aralıkları metinleri.
