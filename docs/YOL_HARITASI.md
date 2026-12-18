@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.804.**
+yazılır. **Güncel sürüm: v2.805.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.805 Belirsiz okuma serbest, DURUM/GÖZLEM içeriğe uyar** (2026-12-18):
+> Seçimsiz belirsiz okuma raporu kilitlemez; notta "seçilmedi" yazar. Belirsiz paneli yalnız durum belirsizken; kayıt varsa "Belirsiz okumaya dön". Listede eşz./kesti rozetleri. DURUM/GÖZLEM sütunu içerik yoksa çizilmez (Onaylandı tekrarı yok); metin otomatik değişmez. Birim 4931, şema 637, akış 434/434, UI 0.
 
 > **v2.804 Konuşmacı kodu anahtarı gerçekten çalışıyor** (2026-12-18):
 > Etiket üretimindeki `|| code` geri düşmesi kaldırıldı; "Konuşmacı Kodu" kapatılınca S1/S2 yazılmıyor. Kod+etiket kapalıysa etiket boş (tire yok). Görsel/tablo/üç çıktı aynı. Birim 4926, şema 637, akış 434/434, UI 0.

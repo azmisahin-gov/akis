@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.804.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.805.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.805 — Belirsiz okuma serbest, DURUM/GÖZLEM sütunu içeriğe uyar
+
+### KULLANICI NE GÖRECEK
+- **Belirsiz okumada seçim yapmak zorunlu değil.** İki okumayı yazıp
+  “seçilmedi” bırakabilirsiniz; rapor **kilitlenmez**, notta
+  `Belirsiz okuma: “babam” / “baban” (seçilmedi)` yazar. Uydurma seçim
+  istenmez; belirsizlik gizlenmez.
+- **Belirsiz okuma notu artık her durumda çıkar** (seçim olsa da olmasa da).
+  Bu yüzden “işaretledim ama altında başlık yok” durumu bitti.
+- **Durum “Onaylandı” iken belirsiz okuma paneli görünmez.** Okumalar kayıtta
+  kalır; satırda “Belirsiz okumaya dön” düğmesi çıkar (tek tıkla geri alınır).
+- **Deşifre listesinde gözlem rozetleri:** `eşz.` (eşzamanlı konuşma) ve
+  `kesti` (sözünü kesme). Rapora gitmeden görünür; tamamı bölüm detayındadır.
+- **DURUM ve GÖZLEM sütunları içerik yoksa çizilmez.** Bütün satırlar
+  onaylıysa “Onaylandı” tekrarı yok; hiç gözlem yoksa boş GÖZLEM sütunu yok.
+  Bir istisna (belirsiz/anlaşılmadı/yeniden) veya bir gözlem varsa sütun
+  kendiliğinden gelir. Kullanıcı ayarına dokunulmaz; metin **otomatik
+  değiştirilmez**.
+
+### TEKNİK
+- `pendingBreakdown`: seçimsiz belirsiz `total`a sayılır ama hazırlıkta
+  `pending` engelinden düşülür (`b.total - b.ambiguous`); `ambiguous` uzman
+  uyarısı kalır.
+- `ambiguousSegmentNotes`: seçim koşulu kaldırıldı.
+- Segment detayı: panel yalnız `review==='ambiguous'` iken; kayıt varsa
+  `data-amb-restore` düğmesi (geri alınabilir).
+- `segmentHiddenColumns(segs)` + `reportTableColumns(..., hideKeys)`: içerik
+  yoksa `review`/`obs` sütunu atlanır (kimlik eşlemesi korunur).
+- Liste rozetleri `obsBadges`.
+- Test: birim 4931 (koşullu sütun, seçimsiz not), rapor sütun sayıları
+  güncellendi.
 
 ## v2.804 — Konuşmacı kodu anahtarı gerçekten çalışıyor
 

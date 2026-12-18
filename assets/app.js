@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.804';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.804';
-import { openInUdfEditor } from './udf-editor.js?v=2.804';
-import { HELP_HTML } from './help-content.js?v=2.804';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.804';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.804';
-import { createStorage } from './storage/index.js?v=2.804';
-import { createPlatform } from './platform/index.js?v=2.804';
-import { iconSvg } from './icons.js?v=2.804';
+} from './schema.js?v=2.805';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.805';
+import { openInUdfEditor } from './udf-editor.js?v=2.805';
+import { HELP_HTML } from './help-content.js?v=2.805';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.805';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.805';
+import { createStorage } from './storage/index.js?v=2.805';
+import { createPlatform } from './platform/index.js?v=2.805';
+import { iconSvg } from './icons.js?v=2.805';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.804';
+} from './local-assistant.js?v=2.805';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.804';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.804';
+} from './assistant-tasks.js?v=2.805';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.805';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.804';
+const APP_VERSION = '2.805';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13620,17 +13620,29 @@ function ambiguousReportText(s) {
 // v2.384 — KANIT TABLOSU HÜCRESİ: belirsiz okumada KISA etiket yazılır
 // ("Belirsiz okuma"); iki okuma ve seçim tablonun ALTINDAKİ notta TAM yazılır.
 // Böylece dar "KONTROL DURUMU" sütunu 7 satıra çıkmaz; belirsizlik GİZLENMEZ.
+// v2.805 — İÇERİK YOKSA SÜTUN ÇİZİLMEZ: her satırda "Onaylandı" veya boş
+// GÖZLEM tekrarı raporu kirletiyordu. Kullanıcı ayarına DOKUNULMAZ; yalnız bu
+// tabloda sütun atlanır. Bir istisna/gözlem varsa sütun kendiliğinden gelir.
+function segmentHiddenColumns(segs) {
+  const list = Array.isArray(segs) ? segs : [];
+  const out = [];
+  const hasObs = list.some((s) => s && s.obs && Object.keys(s.obs).some((k) => s.obs[k]));
+  if (!hasObs) out.push('obs');
+  const hasExc = list.some((s) => segReview(s) !== 'approved');
+  if (!hasExc) out.push('review');
+  return out;
+}
 function reviewTableText(s) {
   return segReview(s) === AMBIGUOUS_REVIEW ? REVIEW_LABEL.ambiguous : reviewCellText(s);
 }
 function ambiguousSegmentNotes(m, format = null) {
-  // v2.764 — Rapor notu YALNIZ seçimi yapılmış belirsiz okumayı taşır.
-  // Seçimsiz belirsiz bölüm raporu kilitler; çalışma uyarısında gösterilir.
+  // v2.805 — SEÇİMSİZ belirsiz okuma da yazılır ("seçilmedi"); seçim zorunlu
+  // değildir. Belirsizlik gizlenmez, uydurma seçim istenmez.
   // v2.766 — Not, deşifre tablosundaki BÖLÜM NO ile eşleşsin diye B001
   // biçiminde bölüm numarası da taşır.
   const out = [];
   ((m && m.segments) || []).forEach((s, si) => {
-    if (segReview(s) !== AMBIGUOUS_REVIEW || !String(s.chosen || '').trim()) return;
+    if (segReview(s) !== AMBIGUOUS_REVIEW) return;
     out.push(`${segmentNoLabel(si + 1)} · ${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
   });
   return out;
@@ -15034,6 +15046,11 @@ function segItemHtml(m, s, i, prev, issue) {
   };
   const [bCls, bTxt] = badgeFor[rev] || ['', REVIEW_SHORT.pending];
   const state = `<span class="badge ${bCls}" title="${esc(reviewHintText(s))}">${esc(bTxt)}</span>`;
+  // v2.805 — GÖZLEM ROZETLERİ (liste): rapora gitmeden görülsün. Yalnız iki sık
+  // gözlem; tamamı bölüm detayındaki “Gözlem işaretle” panelindedir.
+  const obsBadges =
+    (s.obs && s.obs.overlap ? '<span class="badge obs" title="Gözlem: eşzamanlı konuşma">eşz.</span>' : '') +
+    (s.obs && s.obs.interruption ? '<span class="badge obs" title="Gözlem: sözünü kesme">kesti</span>' : '');
   // ZAMAN SORUNU (v2.144): çakışma/yinelenme/sıfır süre listede GÖRÜNÜR.
   const simTime = !!(issue && issue.cls === 'simultaneous');
   const timeBadge = issue
@@ -15101,7 +15118,7 @@ function segItemHtml(m, s, i, prev, issue) {
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}" data-seg-item="${i}" role="button" tabindex="0"${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
@@ -15513,9 +15530,11 @@ function segDetailHtml(m) {
 
   <!-- DÜZENLEME BİLGİSİ (v2.180): konuşmacı ve kontrol ANALİZ DEĞİLDİR; her
        zaman görünür. Teknik panelinde kalınca kaydırmadan erişilemiyordu. -->
-    ${rev === 'ambiguous' || s.reading1 || s.reading2
+    ${rev === 'ambiguous'
       ? `<div class="sd-meta">${ambiguousPanelHtml(s, i)}</div>`
-      : ''}
+      : s.reading1 || s.reading2
+        ? `<div class="sd-meta"><small class="sd-amb-stale">Bu bölümde kayıtlı iki okuma var; durum: <b>${esc(reviewLabel(s))}</b>. <button type="button" class="mini-button" data-amb-restore="${i}" title="Durumu yeniden “Belirsiz okuma” yapar; okumalar korunur.">Belirsiz okumaya dön</button></small></div>`
+        : ''}
 
   ${statusRowHtml(m, s, i)}
 
@@ -25667,7 +25686,9 @@ function reportReadiness(c) {
     'Bu kayıtların deşifre tablosu boş görünür.'
   );
   const b = pendingBreakdown(segs);
-  add('pending', 'Kontrol edilmemiş bölüm', b.total, 'audio', pendingSummaryText(segs), 'pending');
+  // v2.805 — SEÇİMSİZ BELİRSİZ OKUMA ENGELLEMEZ: uzman iki okumayı da yazmıştır;
+  // seçim yapmamak eksik inceleme değildir. Uzman uyarısı olarak görünür.
+  add('pending', 'Kontrol edilmemiş bölüm', b.total - b.ambiguous, 'audio', pendingSummaryText(segs), 'pending');
   // v2.473 — cevapsız soru yalnız uyarı bandında kalıyordu; hazırlık özeti
   // "Hazır" derken rapor cevapsız soruyla çıkabiliyordu.
   const unanswered = (c && Array.isArray(c.questions) ? c.questions : []).filter((q) => !questionAnswered(q)).length;
@@ -26205,16 +26226,20 @@ function reportColumnOrderFor(c, table) {
   const raw = normalizeReportColumnOrder(c && c.report && c.report.columnOrder)[table];
   return Array.isArray(raw) && raw.length ? raw : base.slice();
 }
-function reportTableColumns(c, table, headers, rows, widths, keysOverride) {
+function reportTableColumns(c, table, headers, rows, widths, keysOverride, hideKeys) {
   // `keysOverride`: sütun kümesi KOŞULLU ise (ör. yalnız kişi bağı varsa
   // eklenen sütun) çağıran taraf gerçek anahtarları verir (v2.281).
   const baseKeys = Array.isArray(keysOverride) ? keysOverride : REPORT_COLUMN_TABLES[table] || [];
   const order = reportColumnOrderFor(c, table);
-  const keys = [...baseKeys].sort((a, b) => {
-    const ia = order.indexOf(a);
-    const ib = order.indexOf(b);
-    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
-  });
+  // v2.805 — `hideKeys`: içerik yoksa sütunu ÇİZME (kullanıcı ayarına dokunmaz).
+  const hide = new Set(Array.isArray(hideKeys) ? hideKeys : []);
+  const keys = [...baseKeys]
+    .filter((k) => !hide.has(k))
+    .sort((a, b) => {
+      const ia = order.indexOf(a);
+      const ib = order.indexOf(b);
+      return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+    });
   // v2.688 — Başlık, satır ve genişlikler KİMLİKLE eşlenir. Önceki kod
   // sıralı konumu (i) kullanıyordu; sütun sırası değişince yanlış hücre
   // gösterilebiliyordu. `basePos` her anahtarın gerçek veri konumudur.
@@ -33562,7 +33587,7 @@ function renderReport() {
                     const sp = segSpeakerCells(c, m, s);
                     return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
                   if (amb.length && P('ambiguousNotes', m.id))
@@ -34546,7 +34571,7 @@ function docxXml(c) {
                     const sp = segSpeakerCells(c, m, s);
                     return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
                   });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   recOut += titleXml;
                   recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
                   if (amb.length && P('ambiguousNotes', m.id))
@@ -35713,7 +35738,7 @@ async function udfDocument(opts = {}) {
                     const sp = segSpeakerCells(c, m, seg);
                     return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
                   });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows);
+                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
                   if (amb.length && P('ambiguousNotes', m.id))
@@ -40959,6 +40984,21 @@ document.addEventListener('click', (e) => {
       );
       return;
     }
+    if (el.dataset && el.dataset.ambRestore !== undefined) {
+      const idx = Number(el.dataset.ambRestore);
+      const card = el.closest('.audio-card') || audioCardEl();
+      const m = currentCase().materials.find((x) => x.id === materialIdFromEl(el));
+      const s2 = m && m.segments && m.segments[idx];
+      if (!s2) return;
+      snapshotForUndo('belirsiz okumaya dön');
+      s2.review = AMBIGUOUS_REVIEW;
+      persist();
+      renderSegList(m);
+      syncSegDetailInPlace(m);
+      if ($('#view-report').classList.contains('active')) renderReport();
+      showToast('Durum “Belirsiz okuma”ya alındı; iki okuma korundu.');
+      return;
+    }
     if (!el.dataset || el.dataset.spk === undefined) return;
     const card = el.closest('.audio-card') || audioCardEl();
     const id = materialIdFromEl(el);
@@ -44124,6 +44164,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.805': {
+    title: 'Belirsiz okuma serbest; DURUM/GÖZLEM sütunu içeriğe uyar',
+    body:
+      'Belirsiz okumada seçim yapmak zorunda değilsiniz: iki okumayı yazıp “seçilmedi” bırakabilirsiniz; rapor kilitlenmez ve notta “Belirsiz okuma: “babam” / “baban” (seçilmedi)” yazar. Belirsiz okuma notu artık seçim olsa da olmasa da çıkar. Durum “Onaylandı” iken belirsiz panel gizlenir; okumalar kayıtta kalır ve satırda “Belirsiz okumaya dön” düğmesi görünür. Deşifre listesinde “eşz.” ve “kesti” gözlem rozetleri var. DURUM ve GÖZLEM sütunları içerik yoksa çizilmez: bütün satırlar onaylıysa “Onaylandı” tekrarı olmaz, hiç gözlem yoksa boş sütun olmaz; bir istisna veya gözlem varsa sütun kendiliğinden gelir. Metin otomatik değiştirilmez.'
+  },
   '2.804': {
     title: 'Konuşmacı kodu anahtarı gerçekten çalışıyor',
     body:

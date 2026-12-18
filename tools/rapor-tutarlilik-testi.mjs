@@ -2539,7 +2539,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // v2.640 — zaman sütunu `<col class="time-col">` (auto); diğer beş sütun yüzde taşır.
   const cols = [...(segTable || '').matchAll(/<col style="width:([0-9.]+)%">/g)].map((m) => Number(m[1]));
   const timePct = Number(((segTable || '').match(/--time-col-w:([0-9.]+)%/) || [])[1] || 0);
-  check('HTML 7 sütun + zaman sütunu', cols.length === 7 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
+  // v2.805 — DURUM ve GÖZLEM sütunları içerik yoksa çizilmez (Onaylandı tekrarı
+  // yok). Bu fixture'da hepsi onaylı ve gözlem yok → 5 yüzdeli sütun + zaman.
+  check('HTML 5 sütun + zaman sütunu', cols.length === 5 && /<col class="time-col">/.test(segTable || ''), String(cols.length));
   check('HTML yüzdeler + zaman ~100', Math.abs(cols.reduce((a, b) => a + b, 0) + timePct - 100) < 1.5, String(cols.reduce((a, b) => a + b, 0) + timePct));
   check('HTML metin sütunu en geniş', cols.indexOf(Math.max(...cols)) === 4, String(cols));
 
@@ -2558,8 +2560,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const uz = await JSZip.loadAsync(Buffer.from(await downloads[0].blob.arrayBuffer()));
   const ux = await uz.file('content.xml').async('string');
   const uTables = [...ux.matchAll(/columnSpans="([^"]+)"/g)].map((m) => m[1].split(',').map(Number));
-  const uSeg = uTables.find((w) => w.length === 8 && w.indexOf(Math.max(...w)) === 5);
-  check('UDF kanıt tablosu 8 sütun', !!uSeg, JSON.stringify(uTables));
+  // v2.805 — DURUM/GÖZLEM içerik yoksa yok: 6 sütun (zaman + kod + etiket +
+  // kişi kodu + kişi etiketi + metin), metin son sütun.
+  const uSeg = uTables.find((w) => w.length === 6 && w.indexOf(Math.max(...w)) === 5);
+  check('UDF kanıt tablosu 6 sütun', !!uSeg, JSON.stringify(uTables));
   check('UDF columnSpans toplamı ~510', !!uSeg && Math.abs(uSeg.reduce((a, b) => a + b, 0) - 510) <= 3, uSeg ? String(uSeg.reduce((a, b) => a + b, 0)) : '');
   check('UDF metin sütunu en geniş', !!uSeg && uSeg.indexOf(Math.max(...uSeg)) === 5, uSeg ? String(uSeg) : '');
 }

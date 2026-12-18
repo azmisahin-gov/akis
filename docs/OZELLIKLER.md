@@ -1,10 +1,17 @@
-# Özellikler (v2.804 — mevcut durum)
+# Özellikler (v2.805 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Belirsiz okuma ve koşullu sütunlar (v2.805)
+- Belirsiz okumada seçim zorunlu değil; rapor kilitlenmez, notta “seçilmedi”.
+- Belirsiz okuma notu seçim olsa da olmasa da yazılır.
+- Durum “Onaylandı” iken panel gizlenir; “Belirsiz okumaya dön” düğmesi kalır.
+- Listede `eşz.` ve `kesti` gözlem rozetleri.
+- DURUM/GÖZLEM sütunu içerik yoksa çizilmez; metin otomatik değişmez.
 
 ## Konuşmacı kodu anahtarı (v2.804)
 - “Konuşmacı Kodu” kapatılınca S1/S2 yazılmaz (geri düşme yok).

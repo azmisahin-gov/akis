@@ -124,7 +124,7 @@ const EXPOSE = [
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
-  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'speakerRecordLegend',
+  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
@@ -8983,11 +8983,10 @@ console.log('\n== [188] Kanıt tablosu: kısa durum + belirsiz okuma notu (v2.38
   eq('not iki okumayı taşır', notes[0].includes('geldi') && notes[0].includes('kaldı'), true);
   eq('not seçimi taşır', /seçilen: geldi/.test(notes[0]), true);
   eq('belirsiz yoksa not yok', T.ambiguousSegmentNotes({ segments: [app] }).length, 0);
-  eq(
-    'seçimsiz belirsiz raporda not yok',
-    T.ambiguousSegmentNotes({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] }).length,
-    0
-  );
+  // v2.805 — seçim zorunlu değil: seçimsiz belirsiz okuma da rapora yazılır.
+  const noChoice = T.ambiguousSegmentNotes({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] });
+  eq('seçimsiz belirsiz raporda not var', noChoice.length, 1);
+  eq('seçimsiz not "seçilmedi" der', /seçilmedi/.test(noChoice[0]), true);
 }
 
 console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.385)');
@@ -11573,6 +11572,11 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('açıklama varsayılan açık', T.reportGraphNoteOn({}), true);
     eq('açıklama kapatılır', T.reportGraphNoteOn({ report: { graphNote: false } }), false);
     eq('açıklama şemada korunur', T.normalizeCaseForTest({ report: { graphNote: false } }).report.graphNote, false);
+    // v2.805 — içerik yoksa DURUM/GÖZLEM sütunu çizilmez.
+    eq('onaylı+gözlemsiz: iki sütun gizli', T.segmentHiddenColumns([{ review: 'approved' }]), ['obs', 'review']);
+    eq('gözlem varsa gözlem kalır', T.segmentHiddenColumns([{ review: 'approved', obs: { overlap: true } }]), ['review']);
+    eq('istisna varsa durum kalır', T.segmentHiddenColumns([{ review: 'ambiguous' }]), ['obs']);
+    eq('gözlem+istisna: gizli yok', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), []);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
