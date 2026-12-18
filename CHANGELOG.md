@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.807.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.808.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.808 — Kapalı sütun notu isteğe bağlı ve kısa
+
+### KULLANICI NE GÖRECEK
+- **Tablo altındaki gözlem/durum notu artık varsayılan KAPALI.** İstemezseniz
+  hiç çıkmaz; DURUM/GÖZLEM sütununu kapatmak raporu temiz bırakır.
+- İsterseniz **Bulgular → Bölüm ayarları → Kapalı sütun notları** ile açın.
+  Açıkken liste kısadır; bölüm kodları dökülmez:
+  - `eşzamanlı konuşma: 60 bölüm (ilk B053, son B197)`
+  - `sözünü kesme: 5 bölüm (ilk B115, son B198)`
+  - `Anlaşılmadı: 3 bölüm (ilk B112, son B202)`
+- Not yalnız **kapalı sütunun** verisini yazar; sütun açıksa bir şey yazmaz.
+- Rapor alanları panelinde kısa uyarı: “DURUM/GÖZLEM kapatılırsa gözlemler
+  raporda görünmez; not için Kapalı sütun notları.”
+- Deşifre metni değişmez.
+
+### TEKNİK
+- Şema: `findings` kayıt parçası `columnNotes` (defaultOff).
+- `segmentObsNotes` / `segmentStatusNotes`: tür → `n bölüm (ilk … son …)`.
+- Üç çıktıda koşul: `P('columnNotes', m.id) && !reportColumnOn(...)`.
+- Test: birim 4935 (parça sayısı 12), rapor 111b (varsayılan kapalı + açık).
 
 ## v2.807 — Kapalı sütun notu: tür bazında, yalnız gerçek gözlemler
 

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.807.**
+yazılır. **Güncel sürüm: v2.808.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.808 Kapalı sütun notu isteğe bağlı ve kısa** (2026-12-18):
+> Tablo altı gözlem/durum notu varsayılan kapalı; istenirse "Kapalı sütun notları" parçasıyla açılır. Liste kısa: "eşzamanlı konuşma: 60 bölüm (ilk B053, son B197)". Sütun açıksa yazmaz. Birim 4935, şema 637, akış 434/434, UI 0.
 
 > **v2.807 Kapalı sütun notu tür bazında** (2026-12-18):
 > Gözlem notu bölüm bölüm değil, tür + bölüm kodları: "eşzamanlı konuşma (12): B053, B054…". Gözlemsiz bölüm listelenmez ("—" gürültüsü bitti). Durum notları da tür bazında. Metin değişmez. Birim 4935, şema 637, akış 434/434, UI 0.

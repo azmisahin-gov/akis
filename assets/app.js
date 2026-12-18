@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.807';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.807';
-import { openInUdfEditor } from './udf-editor.js?v=2.807';
-import { HELP_HTML } from './help-content.js?v=2.807';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.807';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.807';
-import { createStorage } from './storage/index.js?v=2.807';
-import { createPlatform } from './platform/index.js?v=2.807';
-import { iconSvg } from './icons.js?v=2.807';
+} from './schema.js?v=2.808';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.808';
+import { openInUdfEditor } from './udf-editor.js?v=2.808';
+import { HELP_HTML } from './help-content.js?v=2.808';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.808';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.808';
+import { createStorage } from './storage/index.js?v=2.808';
+import { createPlatform } from './platform/index.js?v=2.808';
+import { iconSvg } from './icons.js?v=2.808';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.807';
+} from './local-assistant.js?v=2.808';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.807';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.807';
+} from './assistant-tasks.js?v=2.808';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.808';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.807';
+const APP_VERSION = '2.808';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13648,7 +13648,11 @@ function segmentObsNotes(m) {
       groups.get(label).push(code);
     }
   });
-  return [...groups.entries()].map(([label, codes]) => `${label} (${codes.length}): ${codes.join(', ')}`);
+  return [...groups.entries()].map(([label, codes]) =>
+    codes.length > 1
+      ? `${label}: ${codes.length} bölüm (ilk ${codes[0]}, son ${codes[codes.length - 1]})`
+      : `${label}: ${codes[0]}`
+  );
 }
 function segmentStatusNotes(m) {
   const groups = new Map();
@@ -13660,7 +13664,11 @@ function segmentStatusNotes(m) {
     if (!groups.has(label)) groups.set(label, []);
     groups.get(label).push(segmentNoLabel(si + 1));
   });
-  return [...groups.entries()].map(([label, codes]) => `${label} (${codes.length}): ${codes.join(', ')}`);
+  return [...groups.entries()].map(([label, codes]) =>
+    codes.length > 1
+      ? `${label}: ${codes.length} bölüm (ilk ${codes[0]}, son ${codes[codes.length - 1]})`
+      : `${label}: ${codes[0]}`
+  );
 }
 function reviewTableText(s) {
   return segReview(s) === AMBIGUOUS_REVIEW ? REVIEW_LABEL.ambiguous : reviewCellText(s);
@@ -26418,7 +26426,7 @@ function renderReportColumns(c) {
       })
       .join('') +
     `<div class="rcol-global-reset"><button type="button" class="mini-button" data-rcol-all-reset="1" title="Tüm tabloların sütun sırasını ve genişliklerini varsayılana döndürür; sütun aç/kapat ve başlıklar korunur.">Tüm sıra ve genişlikleri varsayılana döndür</button></div>` +
-    `<p class="rcol-note"><b>Bulgular deşifre tablosu</b> en üstte. Burada <b>sütun başlıklarını</b>, <b>genişliklerini (%)</b> ve <b>sırasını</b> değiştirebilirsiniz; boş genişlik otomatiktir. Sıra için ← → düğmelerini, gerektiğinde <b>Sırayı sıfırla</b>’yı kullanın. Sütun aç/kapat <b>Bulgular → Bölüm ayarları</b>’nda; kapatılan alan üç çıktıda da görünmez, veri silinmez.</p>`;
+    `<p class="rcol-note"><b>Bulgular deşifre tablosu</b> en üstte. Burada <b>sütun başlıklarını</b>, <b>genişliklerini (%)</b> ve <b>sırasını</b> değiştirebilirsiniz; boş genişlik otomatiktir. Sıra için ← → düğmelerini, gerektiğinde <b>Sırayı sıfırla</b>’yı kullanın. Sütun aç/kapat <b>Bulgular → Bölüm ayarları</b>’nda; kapatılan alan üç çıktıda da görünmez, veri silinmez. DURUM/GÖZLEM kapatılırsa gözlemler raporda görünmez; not olarak yazmak için Bulgular → Bölüm ayarları → <b>Kapalı sütun notları</b>.</p>`;
 }
 
 // ---- Rapor çalışma modu (v2.228) -----------------------------------------
@@ -33620,12 +33628,12 @@ function renderReport() {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
-                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
                       recOut += `<p class="paper-muted"><b>Gözlemler:</b></p>` + obsNotes.map((n) => `<p class="paper-muted">${esc(n)}</p>`).join('');
                   }
-                  if (!reportColumnOn(c, 'segments', 'review')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'review')) {
                     const stNotes = segmentStatusNotes(m);
                     if (stNotes.length)
                       recOut += `<p class="paper-muted"><b>Durum notları:</b></p>` + stNotes.map((n) => `<p class="paper-muted">${esc(n)}</p>`).join('');
@@ -34614,13 +34622,13 @@ function docxXml(c) {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   recOut += titleXml;
                   recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
-                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
                       recOut += wP('Gözlemler:', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
                         obsNotes.map((n) => wP(n, { color: '74869A', size: 17, keepLines: true })).join('');
                   }
-                  if (!reportColumnOn(c, 'segments', 'review')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'review')) {
                     const stNotes = segmentStatusNotes(m);
                     if (stNotes.length)
                       recOut += wP('Durum notları:', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
@@ -35793,14 +35801,14 @@ async function udfDocument(opts = {}) {
                   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
-                  if (!reportColumnOn(c, 'segments', 'obs')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length) {
                       recEl.push(paragraph('Gözlemler:', { size: 9, bold: true, color: 'mid', after: 3 }));
                       for (const n of obsNotes) recEl.push(paragraph(n, { size: 9, color: 'muted', after: 3 }));
                     }
                   }
-                  if (!reportColumnOn(c, 'segments', 'review')) {
+                  if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'review')) {
                     const stNotes = segmentStatusNotes(m);
                     if (stNotes.length) {
                       recEl.push(paragraph('Durum notları:', { size: 9, bold: true, color: 'mid', after: 3 }));
@@ -44230,6 +44238,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.808': {
+    title: 'Kapalı sütun notu isteğe bağlı ve kısa',
+    body:
+      'Tablo altındaki gözlem/durum notu artık varsayılan kapalı: DURUM veya GÖZLEM sütununu kapatmak raporu temiz bırakır, not kendiliğinden çıkmaz. İsterseniz Bulgular → Bölüm ayarları → “Kapalı sütun notları” ile açabilirsiniz; açıkken liste kısadır, bölüm kodları dökülmez: “eşzamanlı konuşma: 60 bölüm (ilk B053, son B197)”, “sözünü kesme: 5 bölüm (ilk B115, son B198)”, “Anlaşılmadı: 3 bölüm (ilk B112, son B202)”. Not yalnız kapalı sütunun verisini yazar; sütun açıksa bir şey yazmaz. Rapor alanları panelinde kısa uyarı var. Deşifre metni değişmez.'
+  },
   '2.807': {
     title: 'Kapalı sütun notu tür bazında',
     body:

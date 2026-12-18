@@ -11438,7 +11438,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 console.log('\n[245] Bulgular parçaları (v2.564)');
 {
   const S = __schemaMod;
-  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 11);
+  eq('bulgular parça sayısı', S.REPORT_SECTION_PARTS.findings.length, 12);
   const c = T.emptyCaseForTest({ id: 'fnd564' });
   eq('bulgular kayıt parçası açık', T.reportPartOn(c, 'findings', 'records'), true);
   c.report = { ...(c.report || {}), parts: { findings: { records: false } } };
@@ -11579,11 +11579,11 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('gözlem+istisna: gizli yok', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), []);
     // v2.806 — sütun kapalıyken bilgi not olarak yazılır.
     const om = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'approved', obs: { overlap: true } }] };
-    eq('gözlem notu tür bazında', T.segmentObsNotes(om), ['eşzamanlı konuşma (1): B001']);
+    eq('gözlem notu tür bazında', T.segmentObsNotes(om), ['eşzamanlı konuşma: B001']);
     eq('gözlemsiz bölüm listelenmez', T.segmentObsNotes({ segments: [{ review: 'approved' }] }), []);
     const sm = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'inaudible' }, { id: 's2', start: '00:00:05', end: '00:00:09', text: 'b', review: 'approved' }] };
     eq('durum notu (onaylı hariç)', T.segmentStatusNotes(sm).length, 1);
-    eq('durum notu tür bazında', T.segmentStatusNotes(sm)[0], 'Anlaşılmadı (1): B001');
+    eq('durum notu tür bazında', T.segmentStatusNotes(sm)[0], 'Anlaşılmadı: B001');
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
@@ -13044,7 +13044,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('bilinmeyen başlık atılır', tNorm.m1.bogus, undefined);
   const oNorm = __schemaMod.normalizeRecordPartOrder({ m1: ['transcript', 'transcript', 'bogus'] });
   eq('sıra benzersiz', oNorm.m1.filter((k) => k === 'transcript').length, 1);
-  eq('sıra eksikler tamamlanır', oNorm.m1.length, 7);
+  eq('sıra eksikler tamamlanır', oNorm.m1.length, 8);
   eq('sıra bilinmeyen atılır', oNorm.m1.includes('bogus'), false);
   const fc = T.freshCase();
   eq('yeni dosyada kişi anahtarı açık', T.reportPartOn(fc, 'findings', 'speakerKey'), true);
@@ -13090,7 +13090,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq(
     'varsayılan kayıt parça sırası',
     T.recordChildDefs(T.freshCase(), 'm1').map((d) => d.key).join(','),
-    'recordStatus,recordMeta,warnings,recordSpeakers,timeline,transcript,ambiguousNotes'
+    'recordStatus,recordMeta,warnings,recordSpeakers,timeline,transcript,ambiguousNotes,columnNotes'
   );
   const fh = T.freshCase();
   const fhSub = T.reportSubHeadings(fh);

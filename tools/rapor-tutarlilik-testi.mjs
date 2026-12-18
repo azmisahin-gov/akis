@@ -4167,7 +4167,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
-    report: { columns: { segments: { obs: false, review: false } } },
+    report: { columns: { segments: { obs: false, review: false } }, parts: { findings: { columnNotes: true } } },
     materials: [
       {
         id: 'n1', name: 'not.wav', type: 'audio/wav', size: 1, duration: 20,
@@ -4180,6 +4180,13 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
       }
     ]
   });
+  // v2.808 — not varsayılan KAPALI: parça açılmadan yazılmaz.
+  const offPart = S.normalizeCase({
+    ...c,
+    report: { ...(c.report || {}), parts: { ...((c.report || {}).parts || {}), findings: { ...(((c.report || {}).parts || {}).findings || {}), columnNotes: false } } }
+  });
+  const HOFF = htmlText(offPart);
+  check('kapalı sütun notu varsayılan kapalı', !HOFF.includes('Gözlemler:'), '');
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('gözlem notu başlığı', 'Gözlemler:', H, U, D);
   checkShared('gözlem notu içeriği', 'eşzamanlı konuşma', H, U, D);

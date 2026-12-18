@@ -2378,7 +2378,9 @@ export const REPORT_SECTION_PARTS = {
     { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu; konuşmacı varsa çıkar.' },
     { key: 'timeline', label: 'Konuşma sırası', group: 'record', defaultOff: true, hint: 'Ekrandaki konuşmacı şeridinin rapor hâli: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı. Hangi konuşmacıların çizileceğini ve etiketlerini buradan seçin. Varsayılan kapalı.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu; bölüm varsa çıkar.' },
-    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında B001 gibi bölüm numarasıyla iki okumayı ve seçileni yazar; yalnız seçilmiş belirsiz okuma varsa çıkar.' },
+    { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında B001 gibi bölüm numarasıyla iki okumayı ve seçileni yazar; belirsiz okuma varsa çıkar.' },
+    // v2.808 — DURUM/GÖZLEM sütunu kapalıysa bilgiyi özetleyen İSTEĞE BAĞLI not.
+    { key: 'columnNotes', label: 'Kapalı sütun notları', group: 'record', defaultOff: true, hint: 'DURUM veya GÖZLEM sütunu kapalıysa gözlemleri ve onay dışı durumları tür bazında (kaç bölüm, ilk/son) yazar. Sütunlar açıksa bir şey yazmaz.' },
     { key: 'unanalyzed', label: 'Çözümlenemeyen kayıtlar', hint: 'Boş veya okunamayan dosyalar; inceleme bekleyen bölüm değildir.' }
   ],
   // v2.565 — Kalan bölümler.
