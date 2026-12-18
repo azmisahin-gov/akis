@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.806.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.807.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.807 — Kapalı sütun notu: tür bazında, yalnız gerçek gözlemler
+
+### KULLANICI NE GÖRECEK
+- **Gözlem notu artık tek satırda tür bazında özetlenir**, bölüm bölüm
+  dökülmez:
+  - `eşzamanlı konuşma (12): B053, B054, B058, …`
+  - `sözünü kesme (3): B115, B139, B198`
+  - `Durum notları — Anlaşılmadı (3): B112, B169, B202`
+- **Gözlemi olmayan bölümler listelenmez.** Önceki sürümde boş gözlem “—”
+  olarak her bölüm için yazılıyordu; asıl gürültü buydu, düzeltildi.
+- Yalnız o kayıtta gerçekten işaretlenmiş gözlem/onay dışı durum varsa not
+  çıkar; yoksa hiçbir şey yazılmaz.
+- Sütun açıksa bu not yine çıkmaz (tekrar yok). Deşifre metni değişmez.
+
+### TEKNİK
+- `segmentObsNotes(m)` / `segmentStatusNotes(m)`: `Map<etiket, kod[]>` →
+  `etiket (n): B001, B002…`. `segObsText` “—” değeri artık listeye girmez
+  (`OBS_KEYS` doğrudan okunur).
+- HTML/DOCX/UDF: başlık + satır satır not.
+- Test: birim 4935 (tür bazında, gözlemsiz listelenmez), rapor 111b.
 
 ## v2.806 — Sütun kapalıyken gözlem/durum not olarak yazılır
 

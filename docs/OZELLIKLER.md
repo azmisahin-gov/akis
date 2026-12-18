@@ -1,10 +1,16 @@
-# Özellikler (v2.806 — mevcut durum)
+# Özellikler (v2.807 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapalı sütun notu tür bazında (v2.807)
+- Gözlem/durum notu bölüm bölüm değil, tür + bölüm kodları:
+  `eşzamanlı konuşma (12): B053, B054…`.
+- Gözlemi olmayan bölüm listelenmez (“—” gürültüsü yok).
+- Sütun açıkken not çıkmaz; metin değişmez.
 
 ## Kapalı sütunun notu (v2.806)
 - DURUM/GÖZLEM sütunu kapalıysa gözlemler “Gözlemler:”, onay dışı durumlar

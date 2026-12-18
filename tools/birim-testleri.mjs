@@ -11579,10 +11579,11 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('gözlem+istisna: gizli yok', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), []);
     // v2.806 — sütun kapalıyken bilgi not olarak yazılır.
     const om = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'approved', obs: { overlap: true } }] };
-    eq('gözlem notu', T.segmentObsNotes(om), ['B001 · 00:00:00.000 – 00:00:05.000 — eşzamanlı konuşma']);
+    eq('gözlem notu tür bazında', T.segmentObsNotes(om), ['eşzamanlı konuşma (1): B001']);
+    eq('gözlemsiz bölüm listelenmez', T.segmentObsNotes({ segments: [{ review: 'approved' }] }), []);
     const sm = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'inaudible' }, { id: 's2', start: '00:00:05', end: '00:00:09', text: 'b', review: 'approved' }] };
     eq('durum notu (onaylı hariç)', T.segmentStatusNotes(sm).length, 1);
-    eq('durum notu etiketi', /Anlaşılmadı/.test(T.segmentStatusNotes(sm)[0]), true);
+    eq('durum notu tür bazında', T.segmentStatusNotes(sm)[0], 'Anlaşılmadı (1): B001');
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
