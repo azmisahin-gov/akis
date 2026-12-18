@@ -864,9 +864,11 @@ console.log('\n[Senaryo 13] dosyalar arası kişi (v2.205)');
   // Toplam 4. Kural: aynı kişi tek bir tabloda KAYIT SAYISI kadar çoğalmaz.
   // KOD sütunu (ana + süre tablosu): K1 kendi HÜCRESİNDE, 2 kez.
   const countCode = (t) => (String(t).match(/^K1$/gm) || []).length;
-  check('kişi kodu sütununda 5 kez (HTML)', countCode(H) === 5, String(countCode(H)));
-  check('kişi kodu sütununda 5 kez (UDF)', countCode(U) === 5, String(countCode(U)));
-  check('kişi kodu sütununda 5 kez (DOCX)', countCode(D) === 5, String(countCode(D)));
+  // v2.793 — KAYIT KONUŞMACILARI tablosu her kayıt için KİŞİ KODU hücresi
+  // yazar (2 kayıt → 2 hücre). Önceki 5 + 2 = 7.
+  check('kişi kodu sütununda 7 kez (HTML)', countCode(H) === 7, String(countCode(H)));
+  check('kişi kodu sütununda 7 kez (UDF)', countCode(U) === 7, String(countCode(U)));
+  check('kişi kodu sütununda 7 kez (DOCX)', countCode(D) === 7, String(countCode(D)));
   // Kişi kodu ve etiketi ayrı sütunlarda.
   check('kişi kodu ve etiketi ayrı sütunlarda', H.includes('KİŞİ KODU') && H.includes('KİŞİ ETİKETİ'));
 }
@@ -1530,7 +1532,10 @@ console.log('\n[Senaryo 25] kanıt tablosu sütunları (v2.236)');
 {
   console.log('\n[Senaryo 33] konuşmacı tablosu: süre + ilk/son (v2.266)');
   const c = withMaterial();
-  c.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', role: 'complainant', gender: 'unspecified' }];
+  // v2.793 — "bölüm sayısı" artık KİŞİLER tablosunun EŞLEŞTİRME hücresindedir;
+  // bu yüzden fixture'da dosya geneli kişi tanımlanır.
+  c.speakers = [{ id: 'p1', courtCode: 'A', label: 'Kiracı', role: 'complainant' }];
+  c.materials[0].speakers = [{ id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1', role: 'complainant', gender: 'unspecified' }];
   c.materials[0].segments = [
     { id: 'g1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'Kiracı', speakerId: 'sp1', text: 'bir', review: 'approved' },
     { id: 'g2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'Kiracı', speakerId: 'sp1', text: 'iki', review: 'approved' }
@@ -2246,7 +2251,8 @@ console.log('\n[Senaryo 60] içerik denetimi düzeltmeleri (v2.382)');
   const zip = await JSZip.loadAsync(Buffer.from(await downloads[0].blob.arrayBuffer()));
   const raw = await zip.file('word/document.xml').async('string');
   const tables = [...raw.matchAll(/<w:tbl>[\s\S]*?<\/w:tbl>/g)].map((m) => m[0]);
-  const speakerTable = tables.find((t) => t.includes('BÖLÜM / NOT'));
+  // v2.793 — kişi tablosunun son sütunu EŞLEŞTİRME (eski BÖLÜM / NOT).
+  const speakerTable = tables.find((t) => t.includes('EŞLEŞTİRME'));
   const durTable = tables.find((t) => t.includes('İLK DUYULMA – SON DUYULMA') && !t.includes('KİŞİ KODU'));
   const invTable = tables.find((t) => t.includes('SHA-256') && t.includes('DOSYA ADI'));
   const cols = (t) => [...(t || '').matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
@@ -3474,6 +3480,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('konuşmacı dayanağı (uzman)', 'Uzman değerlendirmesi', H, U, D);
   checkShared('konuşmacı anahtarı', REPORT_TEXT.speakerKeyPrefix, H, U, D);
   checkShared('konuşmacı anahtarı cümlesi', 'Ahmet Yılmaz — uzman değerlendirmesi', H, U, D);
+  // v2.793 — iki tablo: kişiler (A/B/C) ve kayıt konuşmacıları (S1/S2).
+  checkShared('kişiler tablosu başlığı', REPORT_TEXT.speakerPersonsHeading, H, U, D);
+  checkShared('kayıt konuşmacıları başlığı', REPORT_TEXT.speakerRecordsHeading, H, U, D);
+  checkShared('kişi kodu sütunu', 'KİŞİ KODU', H, U, D);
+  checkShared('konuşmacı kodu sütunu', 'KONUŞMACI KODU', H, U, D);
+  checkShared('kişi satırı', 'Ahmet Yılmaz', H, U, D);
   checkShared('konuşmacı adı', 'Ahmet Yılmaz', H, U, D);
   checkShared('konuşmacı rolü', 'DAVACI', H, U, D);
   checkShared('konuşmacı notu', 'Kişi notu', H, U, D);

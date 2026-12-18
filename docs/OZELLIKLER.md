@@ -1,10 +1,20 @@
-# Özellikler (v2.792 — mevcut durum)
+# Özellikler (v2.793 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı tabloları ayrıldı (v2.793)
+- **KİŞİLER (DOSYA GENELİ)** — A/B/C; KİŞİ KODU · KİŞİ ETİKETİ · KAYITLAR ·
+  ROL · DAYANAK · CİNSİYET · YAŞ ARALIĞI · ÖLÇÜLEN PERDE · EŞLEŞTİRME.
+- **KAYIT KONUŞMACILARI (KAYIT İÇİ)** — S1/S2; KONUŞMACI KODU · ETİKET ·
+  KAYIT · KİŞİ KODU · ROL · DAYANAK · BÖLÜM.
+- `KİŞİ KODU` sütunu kayıt konuşmacısının dosya geneli kişiye bağını gösterir;
+  bağ yoksa “—”. “KAYIT-02’deki S2 kim?” sorusu tablodan okunur.
+- İki tablonun sütunları Rapor alanları panelinden ayrı ayrı kapatılabilir;
+  üç çıktı aynı metni üretir.
 
 ## Etiket alanı düzeltmeleri (v2.792)
 - Etiket yazarken tamamen silinebilir; boş etiket kayda yazılmaz, odak

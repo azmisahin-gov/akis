@@ -124,7 +124,7 @@ const EXPOSE = [
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
-  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
+  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
@@ -8935,9 +8935,11 @@ console.log('\n== [187] Okuma metni durumu, kısa kayıt adları, tarih tutarlı
     ]
   };
   eq('veri satırı tam adı korur', T.speakerRows(c)[0][2], 'ses_01_uzun_dosya_adi.wav');
-  const rr = T.speakerReportRows(c);
+  // v2.793 — kişiye bağlı olmayan konuşmacı KAYIT KONUŞMACILARI tablosunda.
+  const rr = T.recordSpeakerReportRows(c);
   eq('rapor satırı takma adı', rr[0][2], 'KAYIT-01');
   eq('ikinci kayıt takma adı', rr[1][2], 'KAYIT-02');
+  eq('kişi yoksa kişiler tablosu boş', T.speakerReportRows(c).length, 0);
   eq('süre rapor satırı takma adı', T.speakerDurationReportRows(c)[1][2], 'KAYIT-02');
   // Takma ad AÇIKKEN efsane (özgün ad eşlemesi) YAZILMAZ.
   eq('takma adda efsane yok', T.speakerRecordLegend(c), '');

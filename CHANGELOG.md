@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.792.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.793.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.793 — Konuşmacı tabloları ayrıldı: kişiler ve kayıt konuşmacıları
+
+### KULLANICI NE GÖRECEK
+- Raporda konuşmacı bölümü artık **iki tablo**:
+  - **KİŞİLER (DOSYA GENELİ)** — `A/B/C`; sütunlar: KİŞİ KODU · KİŞİ ETİKETİ ·
+    KAYITLAR · ROL · DAYANAK · CİNSİYET · YAŞ ARALIĞI · ÖLÇÜLEN PERDE ·
+    **EŞLEŞTİRME** (hangi kayıtta hangi S koduyla konuştuğu).
+  - **KAYIT KONUŞMACILARI (KAYIT İÇİ)** — `S1/S2`; sütunlar: KONUŞMACI KODU ·
+    ETİKET · KAYIT · **KİŞİ KODU** · ROL · DAYANAK · BÖLÜM.
+- Böylece **“KAYIT-02’deki S2 kim?”** sorusu tablodan tek bakışta okunur:
+  KİŞİ KODU `A` ise o kişiye bağlıdır, `—` ise bağlı değildir.
+- `KOD` sütununda `A` ile `S1` artık karışmaz; aynı etiketli iki `S2` satırı
+  “mükerrer” gibi görünmez.
+- **Her iki tablonun sütunları ayrı ayrı açılıp kapatılır** (Rapor alanları →
+  Kişiler tablosu / Kayıt konuşmacıları tablosu). Kapatılan sütun üç çıktıda da
+  görünmez.
+- Konuşmacı anahtarı ve DAYANAK açıklaması değişmedi.
+
+### TEKNİK
+- Şema: yeni sütun tablosu `recordSpeakers` (kod, etiket, kayıt, kişi kodu, rol,
+  dayanak, bölüm) + etiketler/ağırlıklar; `REPORT_SECTION_TABLES.speakers`
+  iki tabloyu listeler.
+- `speakerGroups` kişi satırına `person` işareti koyar; `speakerReportRows`
+  yalnız kişiye bağlı grupları üretir; `recordSpeakerReportRows` her kaydın
+  konuşmacılarını kişi koduyla listeler.
+- Üç çıktı (HTML/DOCX/UDF) aynı iki tabloyu ve başlıkları basar; boş tablo
+  başlığıyla çizilmez.
+- Test: birim 4914, şema 635 (1 yeni), rapor tutarlılık 5 yeni kontrol,
+  akış 434/434.
 
 ## v2.792 — Etiket alanı düzeltmeleri
 

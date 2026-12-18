@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.792';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.792';
-import { openInUdfEditor } from './udf-editor.js?v=2.792';
-import { HELP_HTML } from './help-content.js?v=2.792';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.792';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.792';
-import { createStorage } from './storage/index.js?v=2.792';
-import { createPlatform } from './platform/index.js?v=2.792';
-import { iconSvg } from './icons.js?v=2.792';
+} from './schema.js?v=2.793';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.793';
+import { openInUdfEditor } from './udf-editor.js?v=2.793';
+import { HELP_HTML } from './help-content.js?v=2.793';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.793';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.793';
+import { createStorage } from './storage/index.js?v=2.793';
+import { createPlatform } from './platform/index.js?v=2.793';
+import { iconSvg } from './icons.js?v=2.793';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.792';
+} from './local-assistant.js?v=2.793';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.792';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.792';
+} from './assistant-tasks.js?v=2.793';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.793';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.792';
+const APP_VERSION = '2.793';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -574,7 +574,9 @@ const REPORT_TEXT = {
   ],
   duplicatesNote:
     'Bu bölüm yalnız dosyaların aynı olduğunu gösteren teknik tespittir. Delillerin teslim alınma biçimini, delil zincirini veya hash işleminin güvenilirliğini tek başına kanıtlamaz; bu bilgiler ilgili bölümlerde ayrıca yazılıdır.',
-  speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'DAYANAK', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
+  // v2.793 — İKİ TABLO: dosya geneli kişiler (A/B/C) ve kayıt konuşmacıları (S1/S2).
+  speakerHeaders: ['KİŞİ KODU', 'KİŞİ ETİKETİ', 'KAYITLAR', 'ROL', 'DAYANAK', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'EŞLEŞTİRME'],
+  recordSpeakerHeaders: ['KONUŞMACI KODU', 'ETİKET', 'KAYIT', 'KİŞİ KODU', 'ROL', 'DAYANAK', 'BÖLÜM'],
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
   speakerIntro:
@@ -709,6 +711,8 @@ Object.assign(REPORT_TEXT, {
   speakerBasisNote:
     'DAYANAK sütunu, konuşmacı etiketinin neye dayandığını söyler: uzman değerlendirmesi, konuşmada beyan, üçüncü kişinin hitabı, ses benzerliği ölçümü veya dosya bilgisi. Etiket tek başına kimlik tespiti değildir; eşleştirme uzman değerlendirmesidir.',
   speakerKeyPrefix: 'Konuşmacı anahtarı',
+  speakerPersonsHeading: 'KİŞİLER (DOSYA GENELİ)',
+  speakerRecordsHeading: 'KAYIT KONUŞMACILARI (KAYIT İÇİ)',
   recordSpeakersPrefix: 'Bu kaydın konuşmacıları: ',
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
@@ -25211,22 +25215,54 @@ function materialShortLabel(c, name) {
 }
 function speakerReportRows(c) {
   const short = (name) => materialShortLabel(c, name);
-  return speakerGroups(c).map((g) => {
-    const links = Array.isArray(g.links) && g.links.length ? g.links : [];
-    const kayit =
-      links.length > 1
-        ? [...new Set(links.map((l) => short(l.m && l.m.name)))].join(', ')
-        : short(g.material);
-    // BÖLÜM / NOT de kısa etiket kullanır: uzun dosya adı dar sütunda
-    // ortadan bölünüyordu. Tam ad tablo altındaki eşlemede yazılıdır.
-    const parts =
-      links.length > 1
-        ? links.map((l) => `${short(l.m && l.m.name)}: ${(l.sp && l.sp.code) || ''} · ${(l.segs || []).length} bölüm`).join(' · ')
-        : `${short(g.material)}: ${g.count} bölüm`;
-    const basisKey = normalizeSpeakerBasis(g.basis);
-    const basisCell = basisKey === 'none' ? '—' : SPEAKER_BASIS_LABEL[basisKey] || '—';
-    return [g.code || '—', g.name, kayit || '—', g.role, basisCell, g.gender, g.age, aliasPitchText(c, g.pitches) || '—', parts];
-  });
+  return speakerGroups(c)
+    .filter((g) => g.person)
+    .map((g) => {
+      const links = Array.isArray(g.links) && g.links.length ? g.links : [];
+      const kayit =
+        links.length > 1
+          ? [...new Set(links.map((l) => short(l.m && l.m.name)))].join(', ')
+          : short(g.material);
+      // EŞLEŞTİRME: hangi kayıtta hangi S koduyla konuştuğu. Uzun dosya adı
+      // dar sütunda ortadan bölünüyordu; kısa etiket kullanılır, tam ad
+      // tablo altındaki eşlemede yazılıdır.
+      const parts =
+        links.length > 1
+          ? links
+              .map((l) => `${short(l.m && l.m.name)}: ${(l.sp && l.sp.code) || ''} · ${(l.segs || []).length} bölüm`)
+              .join(' · ')
+          : `${short(g.material)}: ${g.count} bölüm`;
+      const basisKey = normalizeSpeakerBasis(g.basis);
+      const basisCell = basisKey === 'none' ? '—' : SPEAKER_BASIS_LABEL[basisKey] || '—';
+      return [g.code || '—', g.name, kayit || '—', g.role, basisCell, g.gender, g.age, aliasPitchText(c, g.pitches) || '—', parts];
+    });
+}
+/**
+ * KAYIT KONUŞMACILARI (v2.793) — her kaydın S1/S2 satırları.
+ * NEDEN: Kişiler tablosu A/B/C'yi anlatır; "KAYIT-02'deki S2 kim?" sorusunun
+ * cevabı orada yoktu. Bu tablo her kaydı kendi kodlarıyla listeler ve KİŞİ
+ * KODU sütunuyla dosya geneli kişiye bağını gösterir (bağ yoksa "—").
+ */
+function recordSpeakerReportRows(c) {
+  const out = [];
+  for (const m of c.materials || []) {
+    for (const sp of m.speakers || []) {
+      const segs = speakerSegments(m, sp);
+      if (!segs.length) continue;
+      const person = sp.personId ? (c.speakers || []).find((p) => p.id === sp.personId) : null;
+      const basisKey = normalizeSpeakerBasis(sp.basis);
+      out.push([
+        sp.code || '—',
+        sp.name || sp.label || '—',
+        materialShortLabel(c, m.name),
+        person ? casePersonCourtCode(person) || '—' : '—',
+        speakerRoleText(c, sp.role),
+        basisKey === 'none' ? '—' : SPEAKER_BASIS_LABEL[basisKey] || '—',
+        String(segs.length)
+      ]);
+    }
+  }
+  return out;
 }
 /**
  * Konuşmacı anahtarı (v2.791): mahkeme "A" kodunu tek başına okumaz.
@@ -25330,6 +25366,7 @@ function speakerGroups(c) {
         out.push({
           code: casePersonCourtCode(p),
           name: label,
+          person: p,
           // v2.791 — kişinin dayanağı; boşsa ilk bağlı konuşmacının dayanağı.
           basis: normalizeSpeakerBasis(p.basis) !== 'none' ? p.basis : first.sp.basis,
           material: [...new Set(links.map((l) => l.m.name))].join(', '),
@@ -33426,16 +33463,28 @@ function renderReport() {
       const notesHtml = notes.length
         ? `<p class="paper-muted"><b>Notlar:</b></p><ul class="paper-list">${notes.map((n) => `<li>${esc(n.code)} · ${esc(n.name)}: ${esc(n.note)}</li>`).join('')}</ul>`
         : '';
-      const spk = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, spkRows);
+      const personT = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, spkRows);
+      const recT = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, recordSpeakerReportRows(c));
       const unlinked = speakerUnlinkedText(c);
       const keyLine = speakerBasisKeyText(c);
-      const spkTable = spk.empty
-        ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-        : spk.rows.length
-          ? paperTable(spk)
-          : unlinked
-            ? ''
-            : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
+      // İKİ TABLO (v2.793): önce dosya geneli kişiler (A/B/C), sonra kayıt
+      // konuşmacıları (S1/S2). Boş tablo başlığıyla birlikte çizilmez.
+      const personHtml =
+        personT.empty || !personT.rows.length
+          ? ''
+          : `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerPersonsHeading)}</b></p>${paperTable(personT)}`;
+      const recordHtml =
+        recT.empty || !recT.rows.length
+          ? ''
+          : `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerRecordsHeading)}</b></p>${paperTable(recT)}`;
+      const spkTable =
+        personHtml || recordHtml
+          ? personHtml + recordHtml
+          : personT.empty && recT.empty
+            ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+            : unlinked
+              ? ''
+              : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
       const introHtml = !P('intro')
         ? ''
         : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerBasisNote)}</p>` +
@@ -34393,6 +34442,7 @@ function docxXml(c) {
     speakers: () => {
       const P = (k) => reportPartOn(c, 'speakers', k);
       const dSpk = speakerReportRows(c);
+      const dRec = recordSpeakerReportRows(c);
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
@@ -34412,14 +34462,19 @@ function docxXml(c) {
         (!P('table')
           ? ''
           : (() => {
-              const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
-              return st.empty
-                ? wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 })
-                : st.rows.length
-                  ? wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: true })
-                  : speakerUnlinkedText(c)
-                    ? ''
-                    : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
+              const pt = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
+              const rt = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, dRec);
+              const part = (t, heading) =>
+                t.empty || !t.rows.length
+                  ? ''
+                  : wP(heading, { bold: true, color: '6F8295', size: 17, keep: true }) +
+                    wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true });
+              const body = part(pt, REPORT_TEXT.speakerPersonsHeading) + part(rt, REPORT_TEXT.speakerRecordsHeading);
+              if (body) return body;
+              if (pt.empty && rt.empty) return wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 });
+              return speakerUnlinkedText(c)
+                ? ''
+                : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
             })()) +
         (!P('notes')
           ? ''
@@ -35539,6 +35594,7 @@ async function udfDocument(opts = {}) {
     speakers: () => {
       const P = (k) => reportPartOn(c, 'speakers', k);
       const uSpk = speakerReportRows(c);
+      const uRec = recordSpeakerReportRows(c);
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
@@ -35554,11 +35610,24 @@ async function udfDocument(opts = {}) {
           el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
       }
       if (P('table')) {
-        const st = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, uSpk);
-        if (st.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
-        else if (st.rows.length) el.push(table([[...st.headers], ...st.rows], st.widths, { header: true }));
-        else if (!speakerUnlinkedText(c))
-          el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
+        const pt = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, uSpk);
+        const rt = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, uRec);
+        let drew = false;
+        if (!pt.empty && pt.rows.length) {
+          el.push(paragraph(REPORT_TEXT.speakerPersonsHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
+          el.push(table([[...pt.headers], ...pt.rows], pt.widths, { header: true }));
+          drew = true;
+        }
+        if (!rt.empty && rt.rows.length) {
+          el.push(paragraph(REPORT_TEXT.speakerRecordsHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
+          el.push(table([[...rt.headers], ...rt.rows], rt.widths, { header: true }));
+          drew = true;
+        }
+        if (!drew) {
+          if (pt.empty && rt.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
+          else if (!speakerUnlinkedText(c))
+            el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
+        }
       }
       if (P('notes')) {
         if (legend) el.push(paragraph(legend, { size: 9, italic: true, color: 'muted', after: 4 }));
@@ -44078,6 +44147,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.793': {
+    title: 'Konuşmacı tabloları ayrıldı',
+    body:
+      'Rapordaki konuşmacı bölümü artık iki tablo. KİŞİLER (DOSYA GENELİ): A/B/C kodları, kişi etiketi, kayıtlar, rol, dayanak, cinsiyet, yaş, perde ve EŞLEŞTİRME (hangi kayıtta hangi S koduyla konuştuğu). KAYIT KONUŞMACILARI (KAYIT İÇİ): her kaydın S1/S2 satırları, etiketi, kaydı, KİŞİ KODU, rolü, dayanağı ve bölüm sayısı. Böylece “KAYIT-02’deki S2 kim?” sorusu tablodan tek bakışta okunur: KİŞİ KODU “A” ise o kişiye bağlıdır, “—” ise bağlı değildir. Aynı etiketli iki S2 satırı artık mükerrer gibi görünmez. İki tablonun sütunlarını Rapor alanları panelinden ayrı ayrı açıp kapatabilirsiniz; kapatılan sütun üç çıktıda da görünmez.'
+  },
   '2.792': {
     title: 'Etiket alanı düzeltmeleri',
     body:

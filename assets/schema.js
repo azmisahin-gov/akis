@@ -1128,7 +1128,10 @@ export const REPORT_COLUMN_TABLES = {
   // v2.760 — Bölüm no ilk sütun; başlık "NO", değer B001.
   // v2.771 — Kişi kodu ve kişi etiketi AYRI sütun: kayıt içi S1/S2 korunur.
   segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'],
+  // v2.793 — DOSYA GENELİ KİŞİLER (A/B/C). Kayıt içi konuşmacılar ayrı tabloda.
   speakers: ['code', 'label', 'material', 'role', 'basis', 'gender', 'age', 'pitch', 'parts'],
+  // v2.793 — KAYIT KONUŞMACILARI (S1/S2): her kayıtta yeniden başlar; kişi bağı sütunu.
+  recordSpeakers: ['code', 'label', 'material', 'personCode', 'role', 'basis', 'chapters'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
   materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'chapters', 'duration', 'span'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
@@ -1155,7 +1158,7 @@ export const REPORT_SECTION_TABLES = {
   acquisition: ['acquisition', 'fileTimes'],
   levels: ['levels'],
   findings: ['segments'],
-  speakers: ['speakers'],
+  speakers: ['speakers', 'recordSpeakers'],
   speakerDurations: ['speakerDurations'],
   custodyLog: ['custodyLog', 'chronology'],
   notationKey: ['notationKey'],
@@ -1231,15 +1234,24 @@ export const REPORT_COLUMN_LABELS = {
     obs: 'GÖZLEM'
   },
   speakers: {
-    code: 'KOD',
-    label: 'ETİKET',
-    material: 'KAYIT',
+    code: 'KİŞİ KODU',
+    label: 'KİŞİ ETİKETİ',
+    material: 'KAYITLAR',
     role: 'ROL',
     basis: 'DAYANAK',
     gender: 'CİNSİYET',
     age: 'YAŞ ARALIĞI',
     pitch: 'ÖLÇÜLEN PERDE',
-    parts: 'BÖLÜM / NOT'
+    parts: 'EŞLEŞTİRME'
+  },
+  recordSpeakers: {
+    code: 'KONUŞMACI KODU',
+    label: 'ETİKET',
+    material: 'KAYIT',
+    personCode: 'KİŞİ KODU',
+    role: 'ROL',
+    basis: 'DAYANAK',
+    chapters: 'BÖLÜM'
   },
   speakerDurations: {
     code: 'KOD',
@@ -1305,7 +1317,8 @@ export const REPORT_COLUMN_TABLE_LABELS = {
   acquisition: 'Delil edinme tablosu',
   levels: 'Ses seviyesi tablosu',
   segments: 'Bulgular deşifre tablosu',
-  speakers: 'Konuşmacı tablosu',
+  speakers: 'Kişiler tablosu',
+  recordSpeakers: 'Kayıt konuşmacıları tablosu',
   speakerDurations: 'Konuşmacı süreleri',
   materialSpeakers: 'Kayıt konuşmacı tablosu',
   physicalItems: 'Teslim/iade materyalleri',
@@ -1331,7 +1344,8 @@ export const REPORT_COLUMN_WEIGHTS = {
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
   segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, personCode: 6, personLabel: 10, text: 30, review: 9, obs: 8 },
-  speakers: { code: 7, label: 11, material: 10, role: 9, basis: 12, gender: 8, age: 8, pitch: 10, parts: 17 },
+  speakers: { code: 7, label: 12, material: 11, role: 9, basis: 12, gender: 8, age: 8, pitch: 10, parts: 16 },
+  recordSpeakers: { code: 8, label: 16, material: 13, personCode: 8, role: 12, basis: 14, chapters: 8 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, chapters: 9, duration: 12, span: 18 },
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
