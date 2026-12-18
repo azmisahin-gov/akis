@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.789.**
+yazılır. **Güncel sürüm: v2.790.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.790 Sağ tık ve seçim: kontrol bizde** (2026-12-18):
+> Okuma yüzeylerinde sağ tık AKİS menüsünü açar: Kopyala · Saat kodunu kopyala · Bağlantıyı kopyala · Seçimi bırak · Tarayıcı menüleri. Buluta gönderen öğe yok. Tarayıcı menüsü Shift+sağ tık ve yazı alanlarında korunur. Ayar: Görünüm → Menü ve seçim. Yardım: "Tarayıcı menüleri ve sağ tık" (Edge mini menü kapatma yolu). Arayüz yazısı seçilemez. Birim 4913, şema 612, bağlam 35, akış 428/428, UI 0, CSS 0.
 
 > **v2.789 Eşzamanlı bölüm ana cümleyi bölmüyor** (2026-12-16):
 > Kullanıcı geri bildirimi: ana bölüm artık bölünmez, araya yalnız diğer konuşmacının satırı eklenir; ana metin/sınır/onay korunur, üçüncü bölüm oluşmaz. Zaman sütunu kapsamayı gösterir. Kenara yapışan aralık reddedilir (`inside`). Birim 4913, şema 612, akış 422/422, UI 0, CSS 0.

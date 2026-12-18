@@ -1,10 +1,26 @@
-# Özellikler (v2.789 — mevcut durum)
+# Özellikler (v2.790 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Bağlam menüsü ve seçim — kontrol bizde (v2.790)
+- Okuma yüzeylerinde **sağ tık AKİS menüsünü** açar: Kopyala · Saat kodunu
+  kopyala · Bağlantıyı kopyala · Seçimi bırak · Tarayıcı menüleri. Menüde
+  buluta gönderen öğe yoktur; seçili metin tek tıkla dışarı gitmez.
+- **Tarayıcı menüsü korunur:** Shift + sağ tık; yazı alanlarında (deşifre metni,
+  formlar) her zaman tarayıcı menüsü (yapıştırma, yazım önerisi).
+- **Ayar:** Ayarlar → Görünüm → Menü ve seçim → “Sağ tıkta AKİS menüsü”
+  (varsayılan açık) + “Rehberi aç”. Tercih yalnız bu tarayıcıda saklanır.
+- **Sınır:** Metni seçince kendiliğinden açılan mini menü tarayıcı arayüzüdür;
+  sayfadan kapatılamaz. Kapatma yolu yardımda ve `docs/TARAYICI_MENULERI.md`
+  dosyasındadır (Edge `…` → Mini menüyü gizle; Görünüm anahtarı; kurumsal
+  `QuickSearchShowMiniMenu` ilkesi).
+- Arayüz yazısı seçilemez: düğme/etiket çift tıklaması seçim menüsü açmaz.
+- Karar saf fonksiyondadır (`assets/context-menu.js`); testi
+  `tools/baglam-menusu-testi.mjs`.
 
 ## Eşzamanlı bölüm — iç içe (v2.789)
 - Ana konuşmacı susmadan araya giren “hıhı / evet / tamam” gibi karşılıklar

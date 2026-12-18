@@ -1640,6 +1640,55 @@ async function run() {
     await ev("location.hash = '#/inceleme'");
     await sleep(300);
 
+    // ---- v2.790 — Sağ tık: okuma yüzeyinde AKİS, yazı alanında tarayıcı ----
+    const ctxReading = await ev(`(()=>{
+      const el = document.querySelector('#view-audio') || document.body;
+      const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 160, clientY: 200, button: 2 });
+      el.dispatchEvent(e);
+      const menu = document.getElementById('akisMenu');
+      const out = {
+        prevented: e.defaultPrevented,
+        menu: !!menu,
+        items: menu ? [...menu.querySelectorAll('[data-ctx-action]')].map((b) => b.dataset.ctxAction) : [],
+        foot: !!(menu && /Tarayıcı menüsü/.test(menu.textContent || ''))
+      };
+      return out;
+    })()`);
+    check('sağ tık AKİS menüsünü açar', ctxReading.menu && ctxReading.prevented, JSON.stringify(ctxReading));
+    check(
+      'menüde buluta gönderen öğe yok',
+      ctxReading.items.length > 0 && !ctxReading.items.some((i) => /gemini|copilot|translate|search|explain/i.test(i)),
+      ctxReading.items.join(',')
+    );
+    check('menü tarayıcı menüsü kaçışını yazar', ctxReading.foot);
+    await sleep(120);
+    await ev("document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))");
+    await sleep(80);
+    const ctxField = await ev(`(()=>{
+      const el = document.querySelector('#reportSectionSearch') || document.querySelector('input[type=search]') || document.querySelector('input');
+      if (!el) return { prevented: null, menu: false };
+      const e = new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: 20, clientY: 20, button: 2 });
+      el.dispatchEvent(e);
+      return { prevented: e.defaultPrevented, menu: !!document.getElementById('akisMenu') };
+    })()`);
+    check('yazı alanında tarayıcı menüsü korunur', ctxField.prevented === false && !ctxField.menu, JSON.stringify(ctxField));
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await click('#settingsBtn');
+    await sleep(250);
+    await click('#settingsTabs [data-settings-tab="appearance"]');
+    await sleep(200);
+    check('ayarlarda menü anahtarı açık gelir', await ev("document.querySelector('#contextMenuToggle')?.getAttribute('aria-pressed') === 'true'"));
+    await click('#contextMenuToggle');
+    await sleep(150);
+    check(
+      'menü anahtarı kapanır ve saklanır',
+      await ev("document.querySelector('#contextMenuToggle')?.getAttribute('aria-pressed') === 'false' && localStorage.getItem('akis.contextMenu') === '0'")
+    );
+    await click('#contextMenuToggle');
+    await sleep(150);
+    await click('#settingsBtn');
+    await sleep(200);
+
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
     check('kalıcı depolama API var', await ev("!!(navigator.storage && navigator.storage.persist)"));

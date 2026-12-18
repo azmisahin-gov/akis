@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.789** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4913 birim + 612 şema** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **422/422**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.789** (v2.773–v2.789 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.789** (doğrulandı: 2026-12-16) |
-| Açık konu | **v2.789 canlı:** Eşzamanlı bölüm ana cümleyi bölmüyor. **Sıradaki:** kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu; raporda konuşmacı anahtarı. |
+| Sürüm | **v2.790** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4913 birim + 612 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **428/428**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.790** (v2.773–v2.790 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.790** (doğrulandı: 2026-12-18) |
+| Açık konu | **v2.790 canlı:** Sağ tık AKİS menüsünde (buluta gönderen öğe yok); tarayıcı mini menüsü sayfadan kapatılamaz, rehber yardımda. **Sıradaki:** kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu; raporda konuşmacı anahtarı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -37,13 +37,14 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 | `assets/local-assistant.js` | Yerel yardımcı: sağlayıcı/adres doğrulama, istek/yanıt üretimi (DOM yok) |
 | `assets/assistant-tasks.js` | Yardımcı görev kaydı: amaç, sınır, istem, sayı/özel ad koruması (DOM yok) |
 | `assets/help-content.js` | Yardım penceresi metni; yalnız **güncel** davranış (tarihçe arşivde) |
+| `assets/context-menu.js` | Bağlam menüsü kararı (saf): hangi hedefte AKİS menüsü, hangi hedefte tarayıcı menüsü (DOM yok) |
 | `assets/schema.js` | Saf şema/normalize/merge; DOM yok; test aynı dosyayı kullanır |
 | `assets/report-model.js` | Saf rapor modeli (sıra/numara/revizyon karşılaştırma) |
 | `assets/tokens.css` · `app.css` · `shell.css` · `reading-layer.css` | Tema/kabuk/okuma katmanı (yükleme sırası önemli) |
 | `templates/BOS.udf` | UDF üretiminin temeli (ikili dosya) |
 | `sample_data/` | Kurgusal test verisi + demo `.akis` |
 | `docs/` | Güncel planlar, standartlar, mimari; tarihsel arşiv `docs/ARSIV/` (yeni oturumda okunmaz) |
-| `tools/` | `test.sh` + `*.mjs` testleri; UI ölçümü `tools/ui-denetim.mjs` (+ taban), performans `tools/performans-testi.mjs`, CSS borcu `tools/css-borcu.mjs` |
+| `tools/` | `test.sh` + `*.mjs` testleri (`baglam-menusu-testi.mjs` dâhil); UI ölçümü `tools/ui-denetim.mjs` (+ taban), performans `tools/performans-testi.mjs`, CSS borcu `tools/css-borcu.mjs` |
 | `.agents/skills/` · `.openhands/microagents/repo.md` | Agent 2 ve OpenHands uyumlu, konuya göre yüklenen proje becerileri; eski V0 repo ajanı için kısa uyumluluk köprüsü |
 
 ## Değişmez ürün kuralları
@@ -103,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.789.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.790.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

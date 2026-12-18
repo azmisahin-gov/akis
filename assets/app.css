@@ -1276,3 +1276,13 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 /* v2.673 — Kapak/künye hizalama alanları. */
 .rse-align-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 @media (max-width:520px){.rse-align-grid{grid-template-columns:1fr}}
+/* v2.790 — Bağlam menüsü ve seçim: kontrol bizde.
+   Tarayıcının sağ tık / seçim menüleri seçili metni buluta gönderebilir
+   ("Explain", "Ask Copilot", "Bing'de ara"). Okuma yüzeylerinde sağ tık AKİS
+   menüsünü açar; bu menü yalnız kopyalama ve seçim eylemleri taşır.
+   Arayüz yazısı seçilemez: çift tıklama tarayıcının seçim menüsünü açmasın. */
+#akisMenu{min-width:220px;max-width:min(320px,calc(100vw - 16px))}
+#akisMenu .am-head{padding:4px 10px 6px;margin-bottom:2px;border-bottom:1px solid var(--line-2);font-size:var(--fs-2xs);color:var(--ink-2)}
+#akisMenu .am-foot{padding:6px 10px 2px;margin-top:2px;border-top:1px solid var(--line-2);font-size:var(--fs-2xs);color:var(--ink-2)}
+#akisMenu .am-head b,#akisMenu .am-foot b{color:var(--ink)}
+button,.rail,.topbar,.toolbar,.statusbar,.settings-tabs,.chip,.seg-menu,.akis-menu{-webkit-user-select:none;user-select:none}

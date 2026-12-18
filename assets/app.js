@@ -241,15 +241,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.789';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.789';
-import { openInUdfEditor } from './udf-editor.js?v=2.789';
-import { HELP_HTML } from './help-content.js?v=2.789';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.789';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.789';
-import { createStorage } from './storage/index.js?v=2.789';
-import { createPlatform } from './platform/index.js?v=2.789';
-import { iconSvg } from './icons.js?v=2.789';
+} from './schema.js?v=2.790';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.790';
+import { openInUdfEditor } from './udf-editor.js?v=2.790';
+import { HELP_HTML } from './help-content.js?v=2.790';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.790';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.790';
+import { createStorage } from './storage/index.js?v=2.790';
+import { createPlatform } from './platform/index.js?v=2.790';
+import { iconSvg } from './icons.js?v=2.790';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +262,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.789';
+} from './local-assistant.js?v=2.790';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,14 +277,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.789';
+} from './assistant-tasks.js?v=2.790';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.790';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.789';
+const APP_VERSION = '2.790';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14748,6 +14749,211 @@ function openWordMenu(m, index, wordIndex, anchor, card) {
     } catch (e) {}
   }
 }
+// ---- AKİS BAĞLAM MENÜSÜ (v2.790) -----------------------------------------
+// Okuma yüzeylerinde sağ tık tarayıcıya değil bize gelir; "Explain / Ask
+// Copilot / Gemini" gibi seçili metni buluta gönderen öğeler menüde görünmez.
+// Yazı alanlarında ve Shift+sağ tıkta tarayıcı menüsü KALIR: yapıştırma,
+// yazım önerisi ve geri alma oradan gelir.
+const CONTEXT_MENU_KEY = 'akis.contextMenu';
+function contextMenuPref() {
+  try {
+    return localStorage.getItem(CONTEXT_MENU_KEY) !== '0';
+  } catch (e) {
+    return true;
+  }
+}
+function setContextMenuPref(on) {
+  try {
+    localStorage.setItem(CONTEXT_MENU_KEY, on ? '1' : '0');
+  } catch (e) {}
+  renderBehaviorPanel();
+  showToast(
+    on
+      ? 'Sağ tıkta AKİS menüsü kullanılacak. Tarayıcı menüsü için Shift + sağ tık.'
+      : 'Sağ tıkta tarayıcı menüsü kullanılacak.'
+  );
+}
+let akisMenuEl = null;
+let akisMenuCtx = null;
+function closeAkisMenu() {
+  if (!akisMenuEl) return;
+  akisMenuEl.remove();
+  akisMenuEl = null;
+  akisMenuCtx = null;
+  document.removeEventListener('mousedown', onAkisMenuOutside, true);
+  document.removeEventListener('keydown', onAkisMenuKey, true);
+}
+function onAkisMenuOutside(e) {
+  if (!akisMenuEl) return;
+  if (akisMenuEl.contains(e.target)) return;
+  closeAkisMenu();
+}
+function onAkisMenuKey(e) {
+  if (!akisMenuEl) return;
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    e.stopPropagation();
+    closeAkisMenu();
+    return;
+  }
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  const items = [...akisMenuEl.querySelectorAll('button[role="menuitem"]')];
+  if (!items.length) return;
+  e.preventDefault();
+  const at = items.indexOf(document.activeElement);
+  let next = 0;
+  if (e.key === 'End') next = items.length - 1;
+  else if (e.key === 'ArrowDown') next = at < 0 ? 0 : (at + 1) % items.length;
+  else if (e.key === 'ArrowUp') next = at <= 0 ? items.length - 1 : at - 1;
+  try {
+    items[next].focus({ preventScroll: true });
+  } catch (err) {}
+}
+function akisMenuHtml(plan) {
+  const sel = plan.selection || { empty: true, chars: 0, words: 0 };
+  const head = sel.empty
+    ? 'Seçim yok — kopyalamak için metni seçin'
+    : `${sel.words} kelime · ${sel.chars} karakter seçili`;
+  return (
+    `<div class="am-head" role="presentation">${esc(head)}</div>` +
+    plan.actions
+      .map((id) => {
+        const a = ctxActionById(id);
+        return a
+          ? `<button type="button" role="menuitem" data-ctx-action="${esc(a.id)}" title="${esc(a.hint)}">${esc(a.label)}</button>`
+          : '';
+      })
+      .join('') +
+    `<div class="am-foot" role="presentation">Tarayıcı menüsü: <b>Shift</b> + sağ tık</div>`
+  );
+}
+function openAkisMenu(x, y, plan, ctx) {
+  closeAkisMenu();
+  closeSegMenu();
+  closeWordMenu({ restoreFocus: false });
+  const menu = document.createElement('div');
+  menu.className = 'seg-menu akis-menu';
+  menu.id = 'akisMenu';
+  menu.setAttribute('role', 'menu');
+  menu.setAttribute('aria-label', 'Sayfa işlemleri');
+  menu.innerHTML = akisMenuHtml(plan);
+  menu.style.position = 'fixed';
+  menu.style.visibility = 'hidden';
+  menu.style.top = '0px';
+  menu.style.left = '0px';
+  document.body.appendChild(menu);
+  const mr = menu.getBoundingClientRect();
+  const pos = clampSegMenuPosition(
+    { left: x, top: y, bottom: y, right: x },
+    mr.width || 220,
+    mr.height || 0,
+    window.innerWidth,
+    window.innerHeight
+  );
+  menu.style.top = pos.top + 'px';
+  menu.style.left = pos.left + 'px';
+  menu.style.visibility = '';
+  akisMenuEl = menu;
+  akisMenuCtx = ctx;
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('[data-ctx-action]') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const id = b.dataset.ctxAction;
+    const c = akisMenuCtx || {};
+    closeAkisMenu();
+    akisMenuAction(id, c);
+  });
+  setTimeout(() => {
+    if (akisMenuEl !== menu) return;
+    document.addEventListener('mousedown', onAkisMenuOutside, true);
+    document.addEventListener('keydown', onAkisMenuKey, true);
+  }, 0);
+  const first = menu.querySelector('button[role="menuitem"]');
+  if (first) {
+    try {
+      first.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+// Panoya yazma: güvenli bağlam yoksa sessiz kalmaz, yedeğe düşer.
+async function copyPlainText(text) {
+  const v = String(text == null ? '' : text);
+  if (!v.trim()) {
+    showToast('Kopyalanacak metin yok.', true);
+    return false;
+  }
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(v);
+      showToast('Panoya kopyalandı.');
+      return true;
+    }
+  } catch (e) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = v;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const done = document.execCommand ? document.execCommand('copy') : false;
+    ta.remove();
+    showToast(done ? 'Panoya kopyalandı.' : 'Kopyalanamadı; metni seçip Ctrl+C kullanın.', !done);
+    return !!done;
+  } catch (e) {
+    showToast('Kopyalanamadı; metni seçip Ctrl+C kullanın.', true);
+    return false;
+  }
+}
+function akisMenuAction(id, ctx) {
+  const c = ctx || {};
+  if (id === 'copy' || id === 'copyTime') return copyPlainText(c.selectionText);
+  if (id === 'copyLink') return copyPlainText(c.linkHref);
+  if (id === 'openLink') {
+    const href = String(c.linkHref || '').trim();
+    if (href) window.open(href, '_blank', 'noopener');
+    return;
+  }
+  if (id === 'clearSelection') {
+    const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
+    if (sel && sel.removeAllRanges) sel.removeAllRanges();
+    return;
+  }
+  if (id === 'browserHelp') return openBrowserMenuHelp();
+}
+// Yardımı tarayıcı menüleri bölümünde açar (scrollIntoView kullanılmaz).
+function openBrowserMenuHelp() {
+  setupHelpDialog();
+  const dlg = $('#helpDialog');
+  if (!dlg) return;
+  if (!dlg.open) dlg.showModal();
+  const body = dlg.querySelector('.help-body');
+  if (!body) return;
+  const head = [...body.querySelectorAll('h3')].find((h) => /Tarayıcı menüleri/i.test(h.textContent || ''));
+  if (!head) return;
+  body.scrollTop = Math.max(0, head.getBoundingClientRect().top - body.getBoundingClientRect().top + body.scrollTop - 8);
+}
+// TEK GİRİŞ: bütün uygulamada sağ tık kararı burada verilir.
+document.addEventListener('contextmenu', (e) => {
+  if (e.defaultPrevented) return;
+  const t = e.target;
+  const el = t && t.nodeType === 1 ? t : t && t.parentElement;
+  if (!el || typeof el.closest !== 'function') return;
+  // Deşifre listesi kendi menüsünü kurar (v2.177/v2.739); menüler kendini açar.
+  if (el.closest('#view-audio .seg-item') || el.closest('.seg-menu') || el.closest('.akis-menu')) return;
+  const inField = !!el.closest(CTX_NATIVE_SELECTOR);
+  const link = el.closest('a[href]');
+  const selectionText = typeof window.getSelection === 'function' ? String(window.getSelection() || '') : '';
+  const linkHref = link ? link.getAttribute('href') || '' : '';
+  const plan = ctxMenuPlan({ enabled: contextMenuPref(), shiftKey: !!e.shiftKey, inField, selectionText, linkHref });
+  if (plan.native) return;
+  e.preventDefault();
+  openAkisMenu(e.clientX, e.clientY, plan, { selectionText, linkHref });
+});
 // Liste için KISA saat (v2.186): "00:00:12". Milisaniye DETAYDA gösterilir
 // (orada düzenlenebilir); liste bir dizindir, ms orada yer kaplar ve sütunu
 // taşırır. Zaman yine kayıttan okunur, biçim kısaltılır.
@@ -18354,7 +18560,21 @@ function behaviorPanelHtml() {
 }
 function renderBehaviorPanel() {
   const host = $('#behaviorHost');
-  if (host) host.innerHTML = behaviorPanelHtml();
+  if (host) host.innerHTML = behaviorPanelHtml() + contextPanelHtml();
+}
+// Ayarlar → Görünüm → "Menü ve seçim" (v2.790). Sağ tık kararı kullanıcıda:
+// AKİS menüsü açık/kapalı; tarayıcının kendi menülerini kapatma rehberi.
+function contextPanelHtml() {
+  const on = contextMenuPref();
+  return `<div class="panel behavior-panel">
+    <div class="panel-heading"><div><div class="eyebrow">MENÜ VE SEÇİM</div>
+      <h3>Sağ tık menüsü<span class="info-i" tabindex="0" data-tip="Tarayıcının sağ tık menüsü seçili metni tek tıkla buluta gönderebilir (Explain / Ask Copilot / Gemini). Açıkken okuma yüzeylerinde sağ tık AKİS menüsünü açar. Yazı alanlarında ve Shift+sağ tıkta tarayıcı menüsü korunur; yapıştırma ve yazım önerisi oradan gelir. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz.">i</span></h3></div></div>
+    <button class="behavior-toggle ${on ? 'on' : ''}" id="contextMenuToggle" aria-pressed="${on}" title="Açıkken okuma yüzeylerinde sağ tık AKİS menüsünü açar; kapalıyken tarayıcı menüsü görünür. Yazı alanlarında tarayıcı menüsü her durumda korunur.">
+      <span class="behavior-state">${on ? 'AKİS' : 'TARAYICI'}</span>
+      <span class="behavior-text"><b>Sağ tıkta AKİS menüsü</b><small>${on ? 'Kopyala ve seçim eylemleri AKİS menüsünde; buluta gönderen öğe yok.' : 'Tarayıcı menüsü açılır; yapay zekâ öğeleri de görünür.'}</small></span>
+    </button>
+    <p class="drawer-note"><b>Seçimde kendiliğinden açılan menü tarayıcıya aittir</b> ve sayfadan kapatılamaz. Edge: seçim menüsündeki <b>…</b> → <b>Mini menüyü gizle</b>. Chrome/Edge ayarları: <b>Görünüm → metin seçerken mini menüyü göster</b>. <button type="button" class="mini-button" data-browser-menu-help="1">Rehberi aç</button></p>
+  </div>`;
 }
 // AYARLAR → VARSAYILAN METİNLER (v2.342). Kullanıcı kendi standart metnini
 // yazar; yeni dosyada hazır gelir ve KOD değişikliği gerekmez. Depo yalnız bu
@@ -41192,8 +41412,17 @@ if (readyBox)
 const behaviorHost = $('#behaviorHost');
 if (behaviorHost)
   behaviorHost.addEventListener('click', (e) => {
-    const b = e.target && e.target.closest ? e.target.closest('#nextPendingToggle') : null;
-    if (b) setNextPending(!nextPendingPref());
+    const t = e.target && e.target.closest ? e.target : null;
+    if (!t) return;
+    if (t.closest('#nextPendingToggle')) {
+      setNextPending(!nextPendingPref());
+      return;
+    }
+    if (t.closest('#contextMenuToggle')) {
+      setContextMenuPref(!contextMenuPref());
+      return;
+    }
+    if (t.closest('[data-browser-menu-help]')) openBrowserMenuHelp();
   });
 // v2.417 — Çözümleme sonrası hazırlık tercihleri.
 $('#autoMeasureToggle')?.addEventListener('change', (e) => {
@@ -43755,6 +43984,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.790': {
+    title: 'Sağ tık menüsü artık AKİS’te',
+    body:
+      'Metni seçince kendiliğinden açılan “Explain / Ask Copilot / Bing’de ara / Translate” menüsü tarayıcıya aittir, uygulamaya değil. Bir öğesine tıklarsanız seçili metin Microsoft’a veya Google’a gider; deşifre metni buluta gönderilmez. Bu yüzden menüyü kapatın: Edge’de seçim menüsündeki “…” → “Mini menüyü gizle”; Chrome/Edge ayarlarında Görünüm → “metin seçerken mini menüyü göster” anahtarını kapatın. Kurumsal makinede yönetici QuickSearchShowMiniMenu ilkesini kapatır. Sağ tık artık AKİS menüsünü açar: Kopyala, Saat kodunu kopyala, Bağlantıyı kopyala, Seçimi bırak ve Tarayıcı menüleri rehberi. Buluta gönderen öğe yoktur. Tarayıcı menüsü kaybolmadı: Shift + sağ tık ile, yazı alanlarında ise her zaman açılır (yapıştırma ve yazım önerisi oradan gelir). Davranışı Ayarlar → Görünüm → Menü ve seçim bölümünden değiştirirsiniz.'
+  },
   '2.789': {
     title: 'Eşzamanlı bölüm artık ana cümleyi bölmüyor',
     body:

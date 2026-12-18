@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.789.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.790.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,42 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.790 — Sağ tık ve seçim: kontrol bizde
+
+### KULLANICI NE GÖRECEK
+- **Sağ tık artık AKİS menüsünü açar.** Menüde yalnız **Kopyala**, **Saat kodunu
+  kopyala**, **Bağlantıyı kopyala**, **Seçimi bırak** ve **Tarayıcı menüleri…**
+  vardır. Tarayıcının “Explain / Ask Copilot / Ask Gemini / Bing’de ara”
+  öğeleri bu menüde **yoktur**; seçili metin tek tıkla buluta gitmez.
+- **Tarayıcı menüsü kaybolmadı:** **Shift + sağ tık** ile açılır. **Yazı
+  alanlarında** (deşifre metni, form alanları) her zaman tarayıcı menüsü açılır;
+  yapıştırma, yazım önerisi ve geri alma bozulmaz.
+- **Yeni ayar:** Ayarlar → Görünüm → **Menü ve seçim** bölümünde “Sağ tıkta AKİS
+  menüsü” anahtarı (varsayılan açık) ve **Rehberi aç** düğmesi.
+- **Yardım:** “Tarayıcı menüleri ve sağ tık” bölümü eklendi: metni seçince
+  kendiliğinden açılan menünün tarayıcıya ait olduğu, tıklanınca metnin
+  Microsoft/Google’a gittiği ve nasıl kapatılacağı yazar. Edge: seçim
+  menüsündeki **…** → **Mini menüyü gizle**; ayarlarda **Görünüm → metin
+  seçerken mini menüyü göster** anahtarı; kurumsal makinede
+  `QuickSearchShowMiniMenu` ilkesi.
+- Arayüz yazısı artık seçilemez: düğme ve etiket çift tıklaması tarayıcının
+  seçim menüsünü açmaz.
+
+### TEKNİK
+- Yeni saf modül `assets/context-menu.js`: eylem kaydı (tek kaynak) ve
+  `ctxMenuPlan()` kararı. DOM yok; sürümlü import (`?v=APP_VERSION`).
+- `document` üzerinde **tek** `contextmenu` girişi. Deşifre listesi kendi
+  menüsünü korur (v2.177/v2.739). Karar: yazı alanı · Shift · ayar kapalı →
+  tarayıcı menüsü.
+- Panoya yazma `navigator.clipboard`, yoksa `execCommand` yedeği; başarısızlık
+  sessiz kalmaz (`role=alert`).
+- Menü ekran içinde kalır (`clampSegMenuPosition`); ok tuşları, Home/End, Esc ve
+  dışarı tıklama çalışır.
+- Yardım bölümüne atlama `scrollIntoView` olmadan mutlak hesapla yapılır.
+- Test: `tools/baglam-menusu-testi.mjs` (35 kontrol). `surum-testi` sürümlü
+  import listesine `context-menu.js` eklendi.
+- Yeni CSS dosyası yok; `index.html` içindeki altı `?v=` sayısı korunur.
 
 ## v2.789 — Eşzamanlı bölüm ana cümleyi bölmüyor
 
