@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.796.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.797.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.797 — Konuşmacı zaman çizelgesi artık METİN tablo
+
+### KULLANICI NE GÖRECEK
+- **Grafik görseli kaldırıldı.** Yerine **zaman matrisi** geldi: gerçek metin,
+  gerçek font, üç çıktıda da aynı. Bitmap font/piksel görünümü bitti.
+- Tablo 16 eşit zaman aralığına bölünür; her satır bir aralıktır:
+
+  | ZAMAN | S1 | S2 |
+  |---|---|---|
+  | 00:00:00–00:00:18 | ■ | · |
+  | 00:00:18–00:00:37 | ■ | ■ |
+
+  `■` o aralıkta konuşma, `·` sessizlik. Aynı satırda iki `■` **üst üste
+  konuşma** demektir.
+- **Anahtar satırı:** `S1 = Koca (arayan) — A · S2 = Ağabey (aranan) — B`.
+  Hangi bilginin görüneceğini “Grafik etiketleri” onay kutuları belirler.
+- UDF/DOCX’te aynı tablo; görsel gömme, medya dosyası ve font sorunu yok.
+- Zaman çizelgesi **varsayılan kapalı** kalır.
+
+### TEKNİK
+- `speakerGraphModel`: `headers`, `tableRows`, `widths`, `legend` üretir;
+  `image`/`lines`/`axisLabels` kaldırıldı.
+- `speakerGraphPng` ve PNG yardımcıları silindi (ölü kod).
+- HTML `paperTable`, DOCX `wTable`, UDF `table` ile aynı veriyi basar.
+- `speakerGraphNote` matris diline güncellendi.
+- Test: birim 4914 (grafik testleri matrise çevrildi), rapor senaryoları
+  116/119 matrise çevrildi, tasarım denetimi “görsel değil” kontrolü.
 
 ## v2.796 — Zaman çizelgesi: yazı boyu, kişi satırı, ayar yeri
 

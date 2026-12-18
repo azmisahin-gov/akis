@@ -4143,12 +4143,14 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   checkShared('grafik notu', REPORT_TEXT.speakerGraphNote, H, U, D);
   check('grafik ek metin yazmıyor', !/Satırlar \(üstten alta\)|Konuşmacı blokları|Üst üste aralıkları/.test(H + U + D), '');
-  check('HTML grafik PNG görseli', (HR.match(/<img class="spk-graph-img" src="data:image\/png;base64,/g) || []).length === 1, '');
-  check('UDF grafik görseli', (UR.match(/<image imageData="/g) || []).length === 1, '');
-  check('DOCX grafik çizimi', (DR.match(/<w:drawing>/g) || []).length === 1, '');
-  const files = await docxEntries(on);
-  check('DOCX medya dosyası', files.includes('word/media/graph1.png'), files.filter((f) => f.includes('media')).join(','));
-  check('HTML tablo/çubuk kalmadı', !/paper-table spk-graph|spk-bars/.test(HR), '');
+  // v2.797 — GÖRSEL YOK: zaman matrisi METİN tablo (üç çıktı aynı).
+  checkShared('grafik tablosu zaman sütunu', 'ZAMAN', H, U, D);
+  checkShared('grafik anahtarı', 'S1 = Ali', H, U, D);
+  check('grafik matris işareti (H)', /■/.test(H), '');
+  check('grafik matris işareti (U)', /■/.test(U), '');
+  check('grafik matris işareti (D)', /■/.test(D), '');
+  check('grafik görseli kalmadı (H)', !/data:image\/png;base64,/.test(HR), '');
+  check('grafik görseli kalmadı (D)', !/<w:drawing>/.test(DR), '');
 
   const off = S.normalizeCase({ ...c, report: { ...(c.report || {}), parts: { findings: { timeline: false } } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
@@ -4180,10 +4182,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   check('üst üste ek yazı yok', !/Üst üste aralıkları|X \(üst üste\)/.test(H + U + D), '');
-  const HR = htmlRaw(c), UR = await udfRaw(c), DR = await docxRaw(c);
-  check('üst üste görseli üç çıktıda bir', (HR.match(/data:image\/png;base64,/g) || []).length === 1 && (UR.match(/<image imageData="/g) || []).length === 1 && (DR.match(/<w:drawing>/g) || []).length === 1, '');
-  const files = await docxEntries(c);
-  check('üst üste DOCX medyası', files.includes('word/media/graph1.png'), '');
+  // v2.797 — üst üste, aynı satırda iki ■ ile görünür; görsel yok.
+  check('üst üste matris işareti', /■/.test(H) && /■/.test(U) && /■/.test(D), '');
+  const HRo = htmlRaw(c), DRo = await docxRaw(c);
+  check('üst üste görsel yok', !/data:image\/png;base64,/.test(HRo) && !/<w:drawing>/.test(DRo), '');
 }
 
 
@@ -4285,9 +4287,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HN = htmlText(legalNone);
   check('tüm hukuki parçalar kapalıysa başlık çizilmez', !/HUKUKİ VE YÖNTEMSEL DAYANAKLAR/.test(HN));
 }
-// --- Senaryo 116: v2.663 konuşmacı grafiği DOCX'te sayfaya sığar ----------
+// --- Senaryo 116: konuşmacı zaman matrisi DOCX yerleşimi -------------------
 {
-  console.log('\n[Senaryo 116] Konuşmacı grafiği DOCX sayfa sınırı (v2.663)');
+  console.log('\n[Senaryo 116] Konuşmacı zaman matrisi DOCX yerleşimi (v2.797)');
   const S = __schemaMod;
   const speakers = Array.from({ length: 6 }, (_, i) => ({
     id: 'p' + (i + 1),
@@ -4316,22 +4318,15 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const left = Number((xml.match(/<w:pgMar[^>]*w:left="(\d+)"/) || [])[1]);
   const right = Number((xml.match(/<w:pgMar[^>]*w:right="(\d+)"/) || [])[1]);
   const contentTw = pgW - left - right;
-  const maxCx = (contentTw - 200) * 635; // tablo hücresi iç boşluğu
-  const gi = xml.search(/graph\d+\.png/);
-  check('grafik DOCX gövdesinde var', gi >= 0);
-  const around = gi >= 0 ? xml.slice(Math.max(0, gi - 6000), gi + 2000) : '';
-  const ext = around.match(/<wp:extent cx="(\d+)" cy="(\d+)"\/>/);
-  check('grafik ölçüsü okunur', !!ext);
-  if (ext) {
-    const cx = Number(ext[1]);
-    const cy = Number(ext[2]);
-    check('grafik metin alanından geniş değil', cx <= maxCx, `${cx} <= ${maxCx}`);
-    check('grafik sayfa yüksekliğini aşmıyor', cy <= 16838 * 635, `${cy}`);
-  }
-  check('grafik çerçeveli tablo içinde', /<w:tbl>[\s\S]{0,6000}graph\d+\.png/.test(around));
-  check('grafik tablosu çerçeveli', /<w:tblBorders>[\s\S]{0,600}<w:top w:val="single"/.test(around));
-  check('grafik satırı sayfada bölünmez', /<w:cantSplit\/>/.test(around));
-  check('grafik başlığından önce boşluk var', /w:before="160"/.test(around));
+  const ti = xml.search(/ZAMAN/);
+  check('zaman matrisi DOCX gövdesinde var', ti >= 0);
+  const around = ti >= 0 ? xml.slice(Math.max(0, ti - 2000), ti + 4000) : '';
+  const grid = [...around.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
+  check('matris sütunları var', grid.length >= 2, String(grid.length));
+  check('matris metin alanına sığar', grid.reduce((a, b) => a + b, 0) <= contentTw + 5, `${grid.reduce((a, b) => a + b, 0)} <= ${contentTw}`);
+  check('matris tablosu çerçeveli', /<w:tblBorders>[\s\S]{0,600}<w:top w:val="single"/.test(around));
+  check('matris satırı sayfada bölünmez', /<w:cantSplit\/>/.test(around));
+  check('matris başlığından önce boşluk var', /w:before="160"/.test(around));
 }
 
 // --- Senaryo 117: v2.668 görsel bağlam bölümü -----------------------------
@@ -4438,9 +4433,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('DOCX hizalama kodları', /w:jc w:val="center"/.test(dr) && /w:jc w:val="right"/.test(dr));
 }
 
-// --- Senaryo 119: v2.675 UDF görsel yer tutucusu --------------------------
+// --- Senaryo 119: UDF zaman matrisi (görsel değil) ------------------------
 {
-  console.log('\n[Senaryo 119] UDF görsel yer tutucusu ve gövde yerleşimi (v2.675)');
+  console.log('\n[Senaryo 119] UDF zaman matrisi ve gövde yerleşimi (v2.797)');
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...baseCase(),
@@ -4459,10 +4454,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     ]
   });
   const ux = await udfRaw(c);
-  check('UDF görsel yer tutucusu U+00B8', ux.includes('\u00B8'));
-  check('UDF görsel yer tutucusu U+FFFC değil', !ux.includes('\uFFFC'));
-  check('UDF gövde görsel paragrafı Alignment taşımaz', /<paragraph><image /.test(ux));
-  check('UDF görsel verisi gömülü', /<image imageData="[A-Za-z0-9+/=]+"/.test(ux));
+  check('UDF zaman matrisi tablo', /<table [^>]*columnSpans=/.test(ux) && ux.includes('ZAMAN'));
+  check('UDF matris işareti', ux.includes('■'));
+  check('UDF grafik görseli yok', !/<image imageData="/.test(ux));
+  check('UDF matris anahtarı', /S1 = Tanık/.test(ux));
 }
 
 // --- Senaryo 120: v2.676 kapak sırası ------------------------------------

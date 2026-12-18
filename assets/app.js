@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.796';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.796';
-import { openInUdfEditor } from './udf-editor.js?v=2.796';
-import { HELP_HTML } from './help-content.js?v=2.796';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.796';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.796';
-import { createStorage } from './storage/index.js?v=2.796';
-import { createPlatform } from './platform/index.js?v=2.796';
-import { iconSvg } from './icons.js?v=2.796';
+} from './schema.js?v=2.797';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.797';
+import { openInUdfEditor } from './udf-editor.js?v=2.797';
+import { HELP_HTML } from './help-content.js?v=2.797';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.797';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.797';
+import { createStorage } from './storage/index.js?v=2.797';
+import { createPlatform } from './platform/index.js?v=2.797';
+import { iconSvg } from './icons.js?v=2.797';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.796';
+} from './local-assistant.js?v=2.797';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.796';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.796';
+} from './assistant-tasks.js?v=2.797';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.797';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.796';
+const APP_VERSION = '2.797';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -724,9 +724,8 @@ Object.assign(REPORT_TEXT, {
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
   speakerGraphHeading: 'Konuşmacı zaman çizelgesi',
   speakerGraphNote:
-    'Her satır bir konuşmacıdır; renkli blok o konuşmacının konuştuğu zaman aralığını gösterir, alt eksen kayıt zamanıdır. Renk yalnız okumayı kolaylaştırır; siyah-beyaz çıktıda da satırlar ayırt edilir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
+    'Her satır eşit bir zaman aralığıdır; ■ o aralıkta konuşma olduğunu, · sessizliği gösterir. Aynı satırda birden çok ■ üst üste konuşmayı gösterir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
-  speakerGraphPersonPrefix: 'Kişi bağı',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
   // v2.268 — süre/aralık AYRI tabloda; ana tablo sıkışmaz.
@@ -19034,283 +19033,47 @@ function speakerGraphModel(c, m, opts = {}) {
     label: r.code || `S${ri + 1}`,
     bar: cells.map((c) => (c.includes(ri) ? '#' : '.')).join('')
   }));
-  const axisLabels = [
-    { text: shortClock(timecode(0)), at: 0 },
-    { text: shortClock(timecode(duration / 2)), at: 0.5 },
-    { text: shortClock(timecode(duration)), at: 1 }
-  ];
-  const image = speakerGraphPng({ width, lines, axisLabels, labels });
-  // Kişi bağı: görselin altında METİN olarak (S1 → A · Koca (eş)).
-  const personRows = rows
-    .map((r) => {
-      const bits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
-      return bits.length ? `${r.code || r.name} → ${bits.join(' · ')}` : '';
+  // v2.797 — ZAMAN MATRİSİ: görsel yerine GERÇEK METİN tablo. Bitmap font
+  // sorunu biter; üç çıktıda da aynı, keskin ve erişilebilir.
+  const BUCKETS = 16;
+  const bucketSec = duration / BUCKETS;
+  const headers = ['ZAMAN', ...rows.map((r, i) => r.code || `S${i + 1}`)];
+  const tableRows = [];
+  for (let b = 0; b < BUCKETS; b++) {
+    const t0 = b * bucketSec;
+    const t1 = b === BUCKETS - 1 ? duration : (b + 1) * bucketSec;
+    const c0 = Math.floor((t0 / duration) * width);
+    const c1 = Math.min(width, Math.max(c0 + 1, Math.ceil((t1 / duration) * width)));
+    const marks = rows.map((r, ri) => {
+      for (let i = c0; i < c1; i++) if (cells[i].includes(ri)) return '■';
+      return '·';
+    });
+    tableRows.push([`${shortClock(timecode(t0))}–${shortClock(timecode(t1))}`, ...marks]);
+  }
+  // Sütun ağırlıkları: zaman sütunu sabit, konuşmacılar eşit.
+  const widths = [300, ...rows.map(() => Math.max(80, Math.round(700 / Math.max(1, rows.length))))];
+  // Anahtar: kod = etiket — kişi (yalnız açık olan alanlar).
+  const legend = rows
+    .map((r, i) => {
+      const code = r.code || `S${i + 1}`;
+      const bits = [];
+      if (gl.speakerName && r.name) bits.push(r.name);
+      const pbits = [gl.personCode ? r.personCode : '', gl.personLabel ? r.personLabel : ''].filter(Boolean);
+      if (pbits.length) bits.push(pbits.join(' · '));
+      return bits.length ? `${code} = ${bits.join(' — ')}` : '';
     })
     .filter(Boolean);
-  const personLine = personRows.length ? `${REPORT_TEXT.speakerGraphPersonPrefix}: ${personRows.join('; ')}` : '';
   const note = REPORT_TEXT.speakerGraphNote;
-  return { ok: true, width, duration, rows, cells, lines, axisLabels, image, labels, note, personLine };
-}
-// --- PNG ÜRETİCİ (SAF) -----------------------------------------------------
-// UDF resim olarak yalnız PNG/JPEG/GIF kabul eder (udf-js yapısı: <image
-// imageData="base64">). Tarayıcı canvas'ına bağlı kalmamak için indeksli PNG
-// burada SAF JS ile üretilir; Node testleri de aynı baytları görür.
-function pngU32(n) {
-  return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
-}
-function pngCrc32(bytes) {
-  let c = 0xffffffff;
-  for (let i = 0; i < bytes.length; i++) {
-    c ^= bytes[i];
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return (c ^ 0xffffffff) >>> 0;
-}
-function pngChunk(type, data) {
-  const body = [...type].map((ch) => ch.charCodeAt(0)).concat(data);
-  const crc = pngCrc32(Uint8Array.from(body));
-  return Uint8Array.from([...pngU32(data.length), ...body, ...pngU32(crc)]);
-}
-function pngAdler32(bytes) {
-  let a = 1;
-  let b = 0;
-  for (let i = 0; i < bytes.length; i++) {
-    a = (a + bytes[i]) % 65521;
-    b = (b + a) % 65521;
-  }
-  return ((b << 16) | a) >>> 0;
-}
-function pngZlibStore(raw) {
-  const out = [0x78, 0x01];
-  let pos = 0;
-  while (pos < raw.length) {
-    const len = Math.min(65535, raw.length - pos);
-    const last = pos + len >= raw.length ? 1 : 0;
-    const nlen = ~len & 0xffff;
-    out.push(last, len & 255, (len >>> 8) & 255, nlen & 255, (nlen >>> 8) & 255);
-    for (let i = 0; i < len; i++) out.push(raw[pos + i]);
-    pos += len;
-  }
-  const a = pngAdler32(raw);
-  out.push((a >>> 24) & 255, (a >>> 16) & 255, (a >>> 8) & 255, a & 255);
-  return Uint8Array.from(out);
-}
-function pngEncodeIndexed(width, height, pixels, palette) {
-  const sig = [137, 80, 78, 71, 13, 10, 26, 10];
-  const ihdr = [...pngU32(width), ...pngU32(height), 8, 3, 0, 0, 0];
-  const plte = [];
-  for (const c of palette) plte.push(c[0], c[1], c[2]);
-  const raw = new Uint8Array(height * (width + 1));
-  for (let y = 0; y < height; y++) {
-    raw[y * (width + 1)] = 0;
-    raw.set(pixels.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);
-  }
-  const chunks = [
-    pngChunk('IHDR', ihdr),
-    pngChunk('PLTE', plte),
-    pngChunk('IDAT', Array.from(pngZlibStore(raw))),
-    pngChunk('IEND', [])
-  ];
-  const total = 8 + chunks.reduce((a, c) => a + c.length, 0);
-  const out = new Uint8Array(total);
-  out.set(sig, 0);
-  let off = 8;
-  for (const c of chunks) {
-    out.set(c, off);
-    off += c.length;
-  }
-  return out;
-}
-const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-function bytesToBase64(bytes) {
-  let out = '';
-  for (let i = 0; i < bytes.length; i += 3) {
-    const a = bytes[i];
-    const b = i + 1 < bytes.length ? bytes[i + 1] : 0;
-    const c = i + 2 < bytes.length ? bytes[i + 2] : 0;
-    out += B64_CHARS[a >> 2] + B64_CHARS[((a & 3) << 4) | (b >> 4)] + (i + 1 < bytes.length ? B64_CHARS[((b & 15) << 2) | (c >> 6)] : '=') + (i + 2 < bytes.length ? B64_CHARS[c & 63] : '=');
-  }
-  return out;
-}
-function hexToRgb(hex) {
-  const h = String(hex || '').replace('#', '');
-  return [parseInt(h.slice(0, 2), 16) || 0, parseInt(h.slice(2, 4), 16) || 0, parseInt(h.slice(4, 6), 16) || 0];
-}
-// 5x9 bitmap yazı tipi: Türkçe büyük harf (Ç Ğ İ Ö Ş Ü), rakam, noktalama.
-// Satır 0: nokta/umlaut/breve · satır 1-7: harf gövdesi · satır 8: çengel.
-const PNG_GLYPHS = {
-  A: [0, 14, 17, 17, 31, 17, 17, 17, 0],
-  B: [0, 30, 17, 17, 30, 17, 17, 30, 0],
-  C: [0, 14, 17, 16, 16, 16, 17, 14, 0],
-  Ç: [0, 14, 17, 16, 16, 16, 17, 14, 4],
-  D: [0, 30, 17, 17, 17, 17, 17, 30, 0],
-  E: [0, 31, 16, 16, 30, 16, 16, 31, 0],
-  F: [0, 31, 16, 16, 30, 16, 16, 16, 0],
-  G: [0, 14, 17, 16, 23, 17, 17, 15, 0],
-  Ğ: [14, 14, 17, 16, 23, 17, 17, 15, 0],
-  H: [0, 17, 17, 17, 31, 17, 17, 17, 0],
-  I: [0, 14, 4, 4, 4, 4, 4, 14, 0],
-  İ: [4, 14, 4, 4, 4, 4, 4, 14, 0],
-  J: [0, 7, 2, 2, 2, 2, 18, 12, 0],
-  K: [0, 17, 18, 20, 24, 20, 18, 17, 0],
-  L: [0, 16, 16, 16, 16, 16, 16, 31, 0],
-  M: [0, 17, 27, 21, 21, 17, 17, 17, 0],
-  N: [0, 17, 25, 21, 19, 17, 17, 17, 0],
-  O: [0, 14, 17, 17, 17, 17, 17, 14, 0],
-  Ö: [10, 14, 17, 17, 17, 17, 17, 14, 0],
-  P: [0, 30, 17, 17, 30, 16, 16, 16, 0],
-  Q: [0, 14, 17, 17, 17, 21, 18, 13, 0],
-  R: [0, 30, 17, 17, 30, 20, 18, 17, 0],
-  S: [0, 15, 16, 16, 14, 1, 1, 30, 0],
-  Ş: [0, 15, 16, 16, 14, 1, 1, 30, 4],
-  T: [0, 31, 4, 4, 4, 4, 4, 4, 0],
-  U: [0, 17, 17, 17, 17, 17, 17, 14, 0],
-  Ü: [10, 17, 17, 17, 17, 17, 17, 14, 0],
-  V: [0, 17, 17, 17, 17, 17, 10, 4, 0],
-  W: [0, 17, 17, 17, 21, 21, 27, 17, 0],
-  X: [0, 17, 17, 10, 4, 10, 17, 17, 0],
-  Y: [0, 17, 17, 10, 4, 4, 4, 4, 0],
-  Z: [0, 31, 1, 2, 4, 8, 16, 31, 0],
-  '0': [0, 14, 17, 19, 21, 25, 17, 14, 0],
-  '1': [0, 4, 12, 4, 4, 4, 4, 14, 0],
-  '2': [0, 14, 17, 1, 2, 4, 8, 31, 0],
-  '3': [0, 30, 1, 1, 14, 1, 1, 30, 0],
-  '4': [0, 2, 6, 10, 18, 31, 2, 2, 0],
-  '5': [0, 31, 16, 30, 1, 1, 17, 14, 0],
-  '6': [0, 6, 8, 16, 30, 17, 17, 14, 0],
-  '7': [0, 31, 1, 2, 4, 8, 8, 8, 0],
-  '8': [0, 14, 17, 17, 14, 17, 17, 14, 0],
-  '9': [0, 14, 17, 17, 15, 1, 2, 12, 0],
-  ':': [0, 0, 4, 4, 0, 4, 4, 0, 0],
-  '.': [0, 0, 0, 0, 0, 0, 4, 4, 0],
-  '-': [0, 0, 0, 0, 14, 0, 0, 0, 0],
-  '·': [0, 0, 0, 4, 0, 0, 0, 0, 0],
-  '(': [0, 2, 4, 8, 8, 8, 4, 2, 0],
-  ')': [0, 8, 4, 2, 2, 2, 4, 8, 0],
-  ',': [0, 0, 0, 0, 0, 0, 4, 8, 0],
-  '/': [0, 1, 2, 2, 4, 8, 8, 16, 0],
-  ' ': [0, 0, 0, 0, 0, 0, 0, 0, 0]
-};
-// KÜÇÜK HARF (5x7 gövde). Türkçe: ç ğ ı i ö ş ü ayrı işlenir.
-const PNG_LOWER = {
-  a: [0, 0, 14, 1, 15, 17, 15],
-  b: [16, 16, 22, 25, 17, 17, 30],
-  c: [0, 0, 14, 17, 16, 17, 14],
-  d: [1, 1, 13, 19, 17, 17, 15],
-  e: [0, 0, 14, 17, 31, 16, 14],
-  f: [6, 9, 8, 28, 8, 8, 8],
-  g: [0, 0, 15, 17, 15, 1, 14],
-  h: [16, 16, 22, 25, 17, 17, 17],
-  ı: [0, 0, 12, 4, 4, 4, 14],
-  i: [4, 0, 12, 4, 4, 4, 14],
-  j: [2, 0, 6, 2, 2, 18, 12],
-  k: [16, 16, 18, 20, 24, 20, 18],
-  l: [12, 4, 4, 4, 4, 4, 14],
-  m: [0, 0, 26, 21, 21, 21, 21],
-  n: [0, 0, 22, 25, 17, 17, 17],
-  o: [0, 0, 14, 17, 17, 17, 14],
-  p: [0, 0, 30, 17, 30, 16, 16],
-  q: [0, 0, 15, 17, 15, 1, 1],
-  r: [0, 0, 22, 25, 16, 16, 16],
-  s: [0, 0, 15, 16, 14, 1, 30],
-  t: [8, 8, 28, 8, 8, 9, 6],
-  u: [0, 0, 17, 17, 17, 19, 13],
-  v: [0, 0, 17, 17, 17, 10, 4],
-  w: [0, 0, 17, 17, 21, 21, 10],
-  x: [0, 0, 17, 10, 4, 10, 17],
-  y: [0, 0, 17, 17, 15, 1, 14],
-  z: [0, 0, 31, 2, 4, 8, 31]
-};
-for (const [ch, rows] of Object.entries(PNG_LOWER)) PNG_GLYPHS[ch] = [0, ...rows, 0];
-PNG_GLYPHS['ç'] = [0, ...PNG_LOWER.c, 4];
-PNG_GLYPHS['ğ'] = [14, ...PNG_LOWER.g, 0];
-PNG_GLYPHS['ö'] = [10, ...PNG_LOWER.o, 0];
-PNG_GLYPHS['ş'] = [0, ...PNG_LOWER.s, 4];
-PNG_GLYPHS['ü'] = [10, ...PNG_LOWER.u, 0];
-function pngGlyph(px, width, height, x, y, ch, colorIdx, scale) {
-  const rows = PNG_GLYPHS[ch];
-  if (!rows) return;
-  for (let r = 0; r < rows.length; r++) {
-    for (let c = 0; c < 5; c++) {
-      if (!(rows[r] & (1 << (4 - c)))) continue;
-      for (let dy = 0; dy < scale; dy++)
-        for (let dx = 0; dx < scale; dx++) {
-          const xx = x + c * scale + dx;
-          const yy = y + r * scale + dy;
-          if (xx >= 0 && xx < width && yy >= 0 && yy < height) px[yy * width + xx] = colorIdx;
-        }
-    }
-  }
-}
-function pngText(px, width, height, x, y, text, colorIdx, scale) {
-  let cx = x;
-  for (const ch of String(text)) {
-    pngGlyph(px, width, height, cx, y, ch, colorIdx, scale);
-    cx += 6 * scale;
-  }
-}
-// Grafik görseli: “S1 KİRACI” satır etiketi + renkli çubuk + zaman ekseni.
-// Etiketler GÖRSELİN İÇİNDEDİR; ayrı tablo yok.
-function speakerGraphPng(g) {
-  // v2.795 — OKUNABİLİRLİK: görsel A4 genişliğine küçültülür. Tuval dar
-  // tutulur (≤ ~720 px) ve yazı 12 px kalır; böylece sayfada gövde yazısıyla
-  // aynı boyda görünür. Tuval genişledikçe yazı küçülüyordu.
-  const scale = 2;
-  const pad = 10;
-  const rowH = 28;
-  const gap = 8;
-  const rows = g.lines.length;
-  const labels = g.labels || [];
-  const maxChars = Math.max(1, ...labels.map((l) => l.length));
-  const labelW = Math.max(60, maxChars * 6 * scale + 12);
-  const plotW = 460;
-  const width = pad * 2 + labelW + plotW;
-  const axisH = 20;
-  const height = pad + rows * rowH + Math.max(0, rows - 1) * gap + 8 + axisH + pad;
-  const palette = [[255, 255, 255], ...SPEAKER_TIMELINE_COLORS.map(hexToRgb), [220, 228, 238], [60, 72, 86]];
-  const gridIdx = palette.length - 2;
-  const textIdx = palette.length - 1;
-  const px = new Uint8Array(width * height);
-  const plotX = pad + labelW;
-  for (let k = 1; k < 4; k++) {
-    const x = plotX + Math.round((plotW * k) / 4);
-    for (let y = pad; y < height - pad - axisH; y++) px[y * width + x] = gridIdx;
-  }
-  for (let r = 0; r < rows; r++) {
-    const y = pad + r * (rowH + gap);
-    pngText(px, width, height, pad, y + Math.round((rowH - 9 * scale) / 2), labels[r] || '', textIdx, scale);
-    const colorIdx = 1 + (r % SPEAKER_TIMELINE_COLORS.length);
-    let start = -1;
-    for (let i = 0; i <= g.width; i++) {
-      const on = i < g.width && g.lines[r].bar[i] !== '.';
-      if (on && start < 0) start = i;
-      if (!on && start >= 0) {
-        const x0 = plotX + Math.round((plotW * start) / g.width);
-        const x1 = plotX + Math.round((plotW * i) / g.width);
-        for (let yy = y; yy < y + rowH; yy++)
-          for (let xx = x0; xx < Math.max(x0 + 1, x1); xx++) px[yy * width + xx] = colorIdx;
-        start = -1;
-      }
-    }
-    for (let x = plotX; x < width - pad; x++) px[(y + rowH) * width + x] = gridIdx;
-  }
-  const axisY = height - pad - 9 * scale;
-  for (const lbl of g.axisLabels || []) {
-    const tw = String(lbl.text).length * 6 * scale;
-    const x = lbl.at === 0 ? plotX : lbl.at === 1 ? width - pad - tw : plotX + Math.round((plotW - tw) / 2);
-    pngText(px, width, height, x, axisY, lbl.text, textIdx, scale);
-  }
-  const bytes = pngEncodeIndexed(width, height, px, palette);
-  return { base64: bytesToBase64(bytes), width, height, bytes: bytes.length };
+  return { ok: true, width, duration, rows, cells, headers, tableRows, widths, legend, note, labels };
 }
 function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
-    `<img class="spk-graph-img" src="data:image/png;base64,${g.image.base64}" width="${g.image.width}" height="${g.image.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)} — ${esc(g.labels.join(', '))}">` +
-    (g.personLine ? `<p class="paper-muted">${esc(g.personLine)}</p>` : '') +
-    `<p class="paper-muted">${esc(g.note || REPORT_TEXT.speakerGraphNote)}</p>`
+    paperTable({ headers: g.headers, rows: g.tableRows, widths: g.widths }) +
+    (g.legend.length ? `<p class="paper-muted">${esc(g.legend.join(' · '))}</p>` : '') +
+    `<p class="paper-muted">${esc(g.note)}</p>`
   );
 }
 function speakerGraphDocx(c, m, { heading = true } = {}) {
@@ -19320,9 +19083,9 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
     (heading
       ? wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true, before: 160, after: 60 })
       : wP('', { before: 160, after: 0 })) +
-    docxGraphImage(g.image, `${REPORT_TEXT.speakerGraphHeading} — ${g.labels.join(', ')}`) +
-    (g.personLine ? wP(g.personLine, { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
-    wP(g.note || REPORT_TEXT.speakerGraphNote, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+    wTable([[...g.headers], ...g.tableRows], { widths: g.widths, header: true }) +
+    (g.legend.length ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
+    wP(g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
   );
 }
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
@@ -35758,9 +35521,9 @@ async function udfDocument(opts = {}) {
                 if (!g.ok) recEl.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
                 else {
                   if (titleP) recEl.push(titleP);
-                  recEl.push(addImage(g.image.base64, g.image.width, g.image.height));
-                  if (g.personLine) recEl.push(paragraph(g.personLine, { size: 9, color: 'mid', after: 4 }));
-                  recEl.push(paragraph(g.note || REPORT_TEXT.speakerGraphNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+                  recEl.push(table([[...g.headers], ...g.tableRows], g.widths, { header: true }));
+                  if (g.legend.length) recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
+                  recEl.push(paragraph(g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -44167,6 +43930,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.797': {
+    title: 'Konuşmacı zaman çizelgesi artık metin tablo',
+    body:
+      'Grafik görseli kaldırıldı; yerine 16 eşit zaman aralığından oluşan metin tablo geldi: ZAMAN · S1 · S2. ■ o aralıkta konuşma olduğunu, · sessizliği gösterir; aynı satırda iki ■ üst üste konuşma demektir. Altında anahtar satırı var: “S1 = Koca (arayan) — A · S2 = Ağabey (aranan) — B”. Böylece bitmap font/piksel görünümü bitti; UDF ve DOCX’te de aynı tablo çıkıyor, görsel gömme yok. Çizelge varsayılan kapalıdır; Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi’nden açılır. Hangi bilgilerin görüneceğini aynı yerdeki Grafik etiketleri onay kutuları belirler.'
+  },
   '2.796': {
     title: 'Zaman çizelgesi: yazı boyu, kişi satırı, ayar yeri',
     body:

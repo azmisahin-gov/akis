@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.796.**
+yazılır. **Güncel sürüm: v2.797.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.797 Konuşmacı zaman çizelgesi METİN tablo** (2026-12-18):
+> PNG grafik kaldırıldı; 16 aralıklı zaman matrisi: ZAMAN · S1 · S2, ■ konuşma / · sessizlik, aynı satırda iki ■ üst üste. Anahtar: S1 = Koca (arayan) — A. Üç çıktı aynı; görsel/font sorunu yok. Varsayılan kapalı. Birim 4914, şema 637, akış 434/434, UI 0.
 
 > **v2.796 Zaman çizelgesi: yazı boyu, kişi satırı, ayar yeri** (2026-12-18):
 > Görsel ~730 px / 12 px yazı (gövde boyu); kişi bağı görselin altında metin (S1 → A · Koca (eş)); etiket ≤20 karakter, yarım parantez yok. Grafik etiketleri ayrı kutu değil, "Konuşmacı zaman çizelgesi" parçasının altında. Varsayılan kapalı. Birim 4919, şema 637, akış 434/434, UI 0.

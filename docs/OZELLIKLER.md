@@ -1,10 +1,18 @@
-# Özellikler (v2.796 — mevcut durum)
+# Özellikler (v2.797 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Zaman çizelgesi metin matris oldu (v2.797)
+- PNG grafik kaldırıldı; 16 aralıklı tablo: `ZAMAN · S1 · S2`, `■` konuşma,
+  `·` sessizlik; aynı satırda iki `■` üst üste konuşma.
+- Anahtar: `S1 = Koca (arayan) — A`; hangi alanların görüneceği Grafik
+  etiketleri onay kutularıyla belirlenir.
+- Görsel gömme/medya dosyası yok; HTML/DOCX/UDF aynı tabloyu basar.
+- Varsayılan kapalı; Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi.
 
 ## Zaman çizelgesi: yazı boyu ve kişi satırı (v2.796)
 - Görsel ~730 px, yazı 12 px (sayfada gövde metniyle aynı boy).
@@ -1257,7 +1265,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.
 - HTML/DOCX/UDF aynı görseli gömer.
 ## Raporda grafik PNG görsel (v2.601)
-- Konuşmacı zaman çizelgesi gerçek PNG görsel; HTML/DOCX/UDF aynı görsel. Etiket `kod · ad — kişi` biçiminde, parantez eklenmez; görsel ~820 px (sayfada yazı ~13 px).
+- Konuşmacı zaman çizelgesi **metin matris**: 16 zaman aralığı; ■ konuşma, · sessizlik; aynı satırda iki ■ üst üste. Anahtar satırı kod → etiket → kişi. Görsel yok; üç çıktı aynı.
 - UDF'de `<image imageData>` olarak gömülür (udf-js doğrulanmış yapı).
 - 660 px geniş, 3–5 satır; raporu aşağı kaydırmaz.
 - Yanında satır açıklaması, konuşmacı blokları ve üst üste aralıkları metinleri.

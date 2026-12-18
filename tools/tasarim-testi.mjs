@@ -188,8 +188,8 @@ console.log('\n[1d] Konuşmacı renk noktaları (metin dışı ≥ 3:1)');
     /const spkColor = [^\n]*SPEAKER_UI_COLORS/.test(appJs)
   );
   check(
-    'rapor grafiği sabit paletini korur (çıktı değişmez)',
-    /function speakerGraphPng[\s\S]{0,1200}SPEAKER_TIMELINE_COLORS/.test(appJs)
+    'rapor grafiği metin matrisi (görsel değil)',
+    /function speakerGraphModel[\s\S]{0,6000}tableRows/.test(appJs) && !/function speakerGraphPng/.test(appJs)
   );
 }
 

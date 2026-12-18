@@ -11541,7 +11541,7 @@ console.log('\n[247] Deşifre alanında canlı gözlem (v2.596)');
 
 
 // [248] v2.602 — Raporda konuşmacı–metin zaman grafiği (PNG, yalnız görsel).
-console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
+console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
 {
   const S = __schemaMod;
   const m = {
@@ -11559,41 +11559,31 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
   if (typeof T.speakerGraphModel === 'function') {
     const g = T.speakerGraphModel({}, m);
     eq('çubuk genişliği 60', g.width, 60);
-    eq('konuşmacı satırı sayısı', g.lines.length, 2);
-    eq('S1 etiketi', g.lines[0].label, 'S1');
-    eq('S1 çubuğu başta dolu', g.lines[0].bar[0], '#');
-    eq('S1 çubuğu sonda boş', g.lines[0].bar[59], '.');
-    eq('S2 çubuğu başta boş', g.lines[1].bar[0], '.');
-    eq('S2 çubuğu sonda dolu', g.lines[1].bar[59], '#');
-    eq('zaman etiketi sayısı', g.axisLabels.length, 3);
-    eq('başlangıç etiketi', g.axisLabels[0].text, '00:00:00');
-    eq('bitiş etiketi', g.axisLabels[2].text, '00:00:20');
-    eq('görsel üretildi', typeof g.image?.base64, 'string');
-    eq('PNG imzası', Buffer.from(g.image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-    eq('satır etiketleri aynen', g.labels, ['S1 · Ali', 'S2 · Veli']);
+    eq('konuşmacı satırı sayısı', g.rows.length, 2);
+    eq('matris başlıkları', g.headers, ['ZAMAN', 'S1', 'S2']);
+    eq('matris satır sayısı', g.tableRows.length, 16);
+    eq('ilk satır zaman aralığı', /^00:00:00–/.test(g.tableRows[0][0]), true);
+    eq('ilk satır S1 konuşuyor', g.tableRows[0][1], '■');
+    eq('ilk satır S2 sessiz', g.tableRows[0][2], '·');
+    eq('son satır S2 konuşuyor', g.tableRows[15][2], '■');
+    eq('anahtar satırı', g.legend, ['S1 = Ali', 'S2 = Veli']);
+    eq('görsel üretilmez', g.image, undefined);
+    eq('sütun sayısı', g.widths.length, 3);
+    eq('zaman sütunu sabit ağırlık', g.widths[0], 300);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
-    // v2.796 — kişi bilgisi görsel etiketinde değil, ALTINDAKİ metin satırında.
-    eq('kişi bağı satırı', /^Kişi bağı: S1 → A/.test(gc.personLine), true);
-    eq('grafik etiketi kısa', gc.labels[0], 'S1 · Ali');
+    eq('kişi anahtarı', gc.legend[0], 'S1 = Ali — A');
     const gOff = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
       mc
     );
-    eq('kişi bağı kapatılır', gOff.personLine, '');
+    eq('kişi anahtarı kapatılır', gOff.legend[0], 'S1 = Ali');
     const gOnly = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('yalnız kişi seçilince etiket kısa', gOnly.labels[0], 'S1');
-    eq('yalnız kişi seçilince kişi satırı', gOnly.personLine, 'Kişi bağı: S1 → A · Ali');
-    // v2.796 — iç içe parantez yok: kişi etiketinin kendi parantezi korunur.
-    const gp = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Koca (eş)' }], report: { graphLabels: { speakerCode: true, speakerName: false, personCode: true, personLabel: true } } }, mc);
-    eq('kişi etiketi tek parantez', gp.personLine, 'Kişi bağı: S1 → A · Koca (eş)');
-    // v2.796 — okunabilirlik: tuval dar (yazı sayfada gövde boyunda kalır).
-    eq('görsel genişliği makul', g.image.width > 450 && g.image.width < 1400, true);
-    eq('görsel yüksekliği > 0', g.image.height > 0, true);
+    eq('yalnız kişi anahtarı', gOnly.legend[0], 'S1 = A · Ali');
 
     const o = {
       ...m, duration: 15,
@@ -11603,8 +11593,8 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
       ]
     };
     const go = T.speakerGraphModel({}, o);
-    eq('üst üste ayrı satır yok', go.lines.length, 2);
-    eq('üst üste görselde görünür (bayt değişir)', go.image.base64 !== g.image.base64, true);
+    eq('üst üste ayrı satır yok', go.rows.length, 2);
+    eq('üst üste aynı satırda iki işaret', go.tableRows.some((r) => r[1] === '■' && r[2] === '■'), true);
 
     const u = {
       ...m,
