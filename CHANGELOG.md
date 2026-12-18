@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.800.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.801.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.801 — Konuşma sırası: notlar ve etiketler görsele uyduruldu
+
+### KULLANICI NE GÖRECEK
+- **Alt açıklama artık görseli anlatıyor.** Eski metin matris/■ dilindeydi
+  (“her sütun zaman aralığı, ■ …”). Görsel kullanıldığında açıklama:
+  “Görsel, İnceleme ekranındaki konuşmacı şeridinin aynısıdır: her satır bir
+  konuşmacı, renkli blok konuşulan zaman aralığı, alt eksen kayıt zamanıdır.
+  Kırmızı çerçeve üst üste konuşmayı gösterir.”
+- **“Grafik etiketleri” seçimleri artık GÖRSELE de uygulanıyor.** Konuşmacı
+  kodu/etiketi ve kişi kodu/etiği kapatılınca görseldeki satır etiketi de
+  kısalıyor (önceden yalnız tablo yedeğini etkiliyordu).
+- Renk notu görselde “her konuşmacı kendi satırındadır, siyah-beyazda da
+  satırlar ayırt edilir” biçiminde; tablo yedeğinde ■ uyarısı kalıyor.
+- “Konuşma sırası” parçasının ipucu ve ayar metni görsele göre yazıldı.
+
+### TEKNİK
+- `speakerTimelineImage`: etiket `reportGraphLabels(c)` seçimlerine uyar
+  (kod/ad/kişi kodu/kişi etiketi); hiçbiri açık değilse etiket çizilmez.
+- Yeni metinler: `speakerGraphImageNote`, `speakerGraphImageColorNote`.
+- HTML/DOCX/UDF not ve anahtar satırını `img` varlığına göre seçer.
+- UDF’de `img` kapsamı düzeltildi (blok dışına taşındı).
+- Test: birim 4921, rapor/şema/tasarım yeşil.
 
 ## v2.800 — Konuşma sırası: ekrandaki şeridin birebir görüntüsü
 

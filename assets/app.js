@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.800';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.800';
-import { openInUdfEditor } from './udf-editor.js?v=2.800';
-import { HELP_HTML } from './help-content.js?v=2.800';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.800';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.800';
-import { createStorage } from './storage/index.js?v=2.800';
-import { createPlatform } from './platform/index.js?v=2.800';
-import { iconSvg } from './icons.js?v=2.800';
+} from './schema.js?v=2.801';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.801';
+import { openInUdfEditor } from './udf-editor.js?v=2.801';
+import { HELP_HTML } from './help-content.js?v=2.801';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.801';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.801';
+import { createStorage } from './storage/index.js?v=2.801';
+import { createPlatform } from './platform/index.js?v=2.801';
+import { iconSvg } from './icons.js?v=2.801';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.800';
+} from './local-assistant.js?v=2.801';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.800';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.800';
+} from './assistant-tasks.js?v=2.801';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.801';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.800';
+const APP_VERSION = '2.801';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -727,6 +727,11 @@ Object.assign(REPORT_TEXT, {
     'Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır. Bölümlerin tam metni deşifre tablosundadır.',
   speakerGraphColorNote:
     'Renk yalnız okumayı kolaylaştırır; ■ işareti siyah-beyaz çıktıda da görünür.',
+  // v2.801 — GÖRÜNTÜ (ekran şeridi) için açıklama. Tablo yedeğinden farklıdır.
+  speakerGraphImageNote:
+    'Görsel, İnceleme ekranındaki konuşmacı şeridinin aynısıdır: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı, alt eksen kayıt zamanıdır. Kırmızı çerçeve üst üste konuşmayı gösterir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
+  speakerGraphImageColorNote:
+    'Renk yalnız okumayı kolaylaştırır; her konuşmacı kendi satırındadır, siyah-beyaz çıktıda da satırlar ayırt edilir.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -19118,17 +19123,24 @@ function speakerTimelineImage(c, m) {
     ctx.font = '600 20px "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#1f2d3a';
     ctx.textBaseline = 'middle';
+    const gl = reportGraphLabels(c);
     speakers.forEach((sp, i) => {
       const person = casePersonForSpeaker(c, sp);
+      // v2.801 — "Grafik etiketleri" seçimleri GÖRSELE de uygulanır.
+      const head =
+        [gl.speakerCode ? sp.code || '' : '', gl.speakerName ? sp.name || '' : ''].filter(Boolean).join(' · ') ||
+        sp.code ||
+        sp.name ||
+        '';
       const pbits = [];
       if (person) {
         const pcode = casePersonCourtCode(person);
-        if (pcode) pbits.push(pcode);
-        if (person.label) pbits.push(person.label);
+        if (gl.personCode && pcode) pbits.push(pcode);
+        if (gl.personLabel && person.label) pbits.push(person.label);
       }
-      const label = `${sp.code ? sp.code + ' · ' : ''}${sp.name || ''}${pbits.length ? ' — ' + pbits.join(' · ') : ''}`;
+      const label = pbits.length ? `${head} — ${pbits.join(' · ')}` : head;
       const y = padTop + i * rowH + rowH / 2;
-      ctx.fillText(label, 10, y);
+      if (label) ctx.fillText(label, 10, y);
     });
     // Çubuklar
     for (const s of segs) {
@@ -19177,13 +19189,14 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   const img = speakerTimelineImage(c, m);
+  const legend = img ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote) : g.legend;
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
     (img
       ? `<img class="spk-graph-img" src="data:image/png;base64,${img.base64}" width="${img.width}" height="${img.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">`
       : paperTable({ headers: g.headers, rows: g.tableRows, widths: g.widths, fills: g.fills })) +
-    (g.legend.length ? `<p class="paper-muted">${esc(g.legend.join(' · '))}</p>` : '') +
-    `<p class="paper-muted">${esc(g.note)}</p>`
+    (legend.length ? `<p class="paper-muted">${esc(legend.join(' · '))}</p>` : '') +
+    `<p class="paper-muted">${esc(img ? REPORT_TEXT.speakerGraphImageNote : g.note)}</p>`
   );
 }
 function speakerGraphDocx(c, m, { heading = true } = {}) {
@@ -19203,8 +19216,16 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
             fills: [g.headers.map(() => null), ...g.fills]
           });
     })() +
-    (g.legend.length ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
-    wP(g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+    (() => {
+      const img = speakerTimelineImage(c, m);
+      const legend = img
+        ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote)
+        : g.legend;
+      return (
+        (legend.length ? wP(legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
+        wP(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+      );
+    })()
   );
 }
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
@@ -35662,19 +35683,22 @@ async function udfDocument(opts = {}) {
                 if (!g.ok) recEl.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
                 else {
                   if (titleP) recEl.push(titleP);
+                  const img = speakerTimelineImage(c, m);
+                  if (img) recEl.push(addImage(img.base64, img.width, img.height));
+                  else
+                    recEl.push(
+                      table([[...g.headers], ...g.tableRows], g.widths, {
+                        header: true,
+                        fills: [g.headers.map(() => null), ...g.fills]
+                      })
+                    );
                   {
-                    const img = speakerTimelineImage(c, m);
-                    if (img) recEl.push(addImage(img.base64, img.width, img.height));
-                    else
-                      recEl.push(
-                        table([[...g.headers], ...g.tableRows], g.widths, {
-                          header: true,
-                          fills: [g.headers.map(() => null), ...g.fills]
-                        })
-                      );
+                    const legend = img
+                      ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote)
+                      : g.legend;
+                    if (legend.length) recEl.push(paragraph(legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
+                    recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
                   }
-                  if (g.legend.length) recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
-                  recEl.push(paragraph(g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -44094,6 +44118,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.801': {
+    title: 'Konuşma sırası: notlar ve etiketler görsele uyduruldu',
+    body:
+      'Alt açıklama artık görseli anlatıyor: “Görsel, İnceleme ekranındaki konuşmacı şeridinin aynısıdır: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı, alt eksen kayıt zamanıdır. Kırmızı çerçeve üst üste konuşmayı gösterir.” “Grafik etiketleri” seçimleri artık görseldeki satır etiketine de uygulanıyor: konuşmacı kodu/etiketi veya kişi kodu/etiği kapatılınca etiket kısalıyor. Renk notu görselde “her konuşmacı kendi satırındadır, siyah-beyazda da satırlar ayırt edilir” biçiminde; tablo yedeğinde ■ uyarısı kalıyor. Parça ipucu ve ayar metni de görsele göre yazıldı.'
+  },
   '2.800': {
     title: 'Konuşma sırası: ekrandaki şeridin birebir görüntüsü',
     body:

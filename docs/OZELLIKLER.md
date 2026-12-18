@@ -1,10 +1,16 @@
-# Özellikler (v2.800 — mevcut durum)
+# Özellikler (v2.801 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşma sırası: notlar ve etiketler (v2.801)
+- Alt açıklama görseli anlatır (satır=konuşmacı, blok=aralık, kırmızı=üst üste).
+- “Grafik etiketleri” seçimleri görseldeki satır etiketine de uygulanır.
+- Renk notu görselde satır mantığını, tablo yedeğinde ■ uyarısını verir.
+- Parça ipucu ve ayar metni görsele göre.
 
 ## Konuşma sırası görüntüsü (v2.800)
 - Ekrandaki `spk-timeline` çizimi PNG'ye çevrilip rapora girer; aynı renkler ve
