@@ -31,6 +31,13 @@ import {
   isHumanApprovedReview,
   SPEAKER_ROLE_LABEL,
   SPEAKER_GENDER_LABEL,
+  SPEAKER_BASIS,
+  SPEAKER_BASIS_DEFS,
+  SPEAKER_BASIS_LABEL,
+  SPEAKER_BASIS_SHORT,
+  SPEAKER_LABEL_GROUPS,
+  normalizeSpeakerBasis,
+  speakerBasisSentence,
   SPEAKER_MATCH_LABEL,
   SPEAKER_ROLE_TAG_LABEL,
   MEDIUM_TYPE_LABEL,
@@ -241,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.790';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.790';
-import { openInUdfEditor } from './udf-editor.js?v=2.790';
-import { HELP_HTML } from './help-content.js?v=2.790';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.790';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.790';
-import { createStorage } from './storage/index.js?v=2.790';
-import { createPlatform } from './platform/index.js?v=2.790';
-import { iconSvg } from './icons.js?v=2.790';
+} from './schema.js?v=2.791';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.791';
+import { openInUdfEditor } from './udf-editor.js?v=2.791';
+import { HELP_HTML } from './help-content.js?v=2.791';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.791';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.791';
+import { createStorage } from './storage/index.js?v=2.791';
+import { createPlatform } from './platform/index.js?v=2.791';
+import { iconSvg } from './icons.js?v=2.791';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -262,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.790';
+} from './local-assistant.js?v=2.791';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -277,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.790';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.790';
+} from './assistant-tasks.js?v=2.791';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.791';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.790';
+const APP_VERSION = '2.791';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -567,7 +574,7 @@ const REPORT_TEXT = {
   ],
   duplicatesNote:
     'Bu bölüm yalnız dosyaların aynı olduğunu gösteren teknik tespittir. Delillerin teslim alınma biçimini, delil zincirini veya hash işleminin güvenilirliğini tek başına kanıtlamaz; bu bilgiler ilgili bölümlerde ayrıca yazılıdır.',
-  speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
+  speakerHeaders: ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'DAYANAK', 'CİNSİYET', 'YAŞ ARALIĞI', 'ÖLÇÜLEN PERDE', 'BÖLÜM / NOT'],
   // v2.273 — S/K ve dosyalar arası eşleştirme açıklaması TEK paragrafta
   // (`speakerCodeNote`). Burada TEKRARLANMAZ (aynı bilgi iki yerde gösterilmez).
   speakerIntro:
@@ -697,6 +704,11 @@ Object.assign(REPORT_TEXT, {
   // sorusunu bu paragrafla yanıtlar.
   speakerCodeNote:
     'Konuşmacı Kodu (S1, S2…) yalnız o kayıtta geçerlidir; her kayıtta S1’den başlar. Kişi Kodu (A/B/C) aynı kişinin birden çok kayıttaki eşleştirmesidir; bu eşleştirme tarafımca yapılan değerlendirmedir ve kimlik tespiti değildir. Eşleşme belirsizse “?” yazılır.',
+  // v2.791 — DAYANAK: etiketin neye dayandığı. Etiket tek başına kimlik
+  // iddiası değildir; cümleyi dayanak kurar (şema: speakerBasisSentence).
+  speakerBasisNote:
+    'DAYANAK sütunu, konuşmacı etiketinin neye dayandığını söyler: uzman değerlendirmesi, konuşmada beyan, üçüncü kişinin hitabı, ses benzerliği ölçümü veya dosya bilgisi. Etiket tek başına kimlik tespiti değildir; eşleştirme uzman değerlendirmesidir.',
+  speakerKeyPrefix: 'Konuşmacı anahtarı',
   recordSpeakersPrefix: 'Bu kaydın konuşmacıları: ',
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
@@ -12605,18 +12617,21 @@ function casePersonsPanelHtml(c) {
     SPEAKER_ROLE.map((x) => `<option value="${esc(x)}" ${normalizeSpeakerRole(r) === x ? 'selected' : ''}>${esc(SPEAKER_ROLE_LABEL[x] || x)}</option>`).join('');
   const genderOpts = (g) =>
     SPEAKER_GENDER.map((x) => `<option value="${esc(x)}" ${normalizeSpeakerGender(g) === x ? 'selected' : ''}>${esc(SPEAKER_GENDER_LABEL[x] || x)}</option>`).join('');
+  const basisOpts = (b) =>
+    SPEAKER_BASIS.map((x) => `<option value="${esc(x)}" ${normalizeSpeakerBasis(b) === x ? 'selected' : ''}>${esc(SPEAKER_BASIS_LABEL[x] || x)}</option>`).join('');
   const cards = persons
     .map((p) => {
       const links = linksOf(p.id);
       return `<div class="spk-card person-card" data-person-card="${esc(p.id)}">
       <div class="spk-card-head"><b>${esc(p.courtCode || '')}${p.courtCode ? ' · ' : ''}${esc(p.label || 'Etiketsiz')}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Kişi kaydını siler; bağlı konuşmacı etiketleri ve bölümler KORUNUR.">Sil</button></div>
-      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" aria-label="Kişi kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Kişi kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" aria-label="Kişi kodu"></div><div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" list="spkLabelList2" value="${esc(p.label || '')}" placeholder="Seçin veya yazın: Arayan, Eş…" aria-label="Etiket"></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOpts(p.role)}</select></div><div class="seg-field"><label>Cinsiyet</label><select data-person="${esc(p.id)}" data-person-key="gender" aria-label="Cinsiyet">${genderOpts(p.gender)}</select></div></div>
       <div class="seg-row2"><div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="30-40" aria-label="Yaş aralığı"></div><div class="seg-field"><label>Not</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="uzman gözlemi" aria-label="Not"></div></div>
+      <div class="seg-row2"><div class="seg-field"><label>Etiket dayanağı</label><select data-person="${esc(p.id)}" data-person-key="basis" aria-label="Etiket dayanağı">${basisOpts(p.basis)}</select></div></div>
       <small>${links.length} kayıt: ${esc(links.join(' · ') || 'henüz bağlı değil')} · <b>elle eşleştirme</b></small></div>`;
     })
     .join('');
-  return `<p class="drawer-note">Kişi kaydı yalnız eşleştirmedir; ses/metin silinmez. Konuşmacıları bağlamak için kayıt kartındaki <b>Aynı kişi</b> alanını kullanın.</p>${cards || '<div class="seg-empty-note">Henüz dosya geneli kişi yok.</div>'}<div class="evidence-actions"><button class="mini-button" data-add-case-person="1">＋ Kişi ekle</button></div>`;
+  return `<p class="drawer-note">Kişi kaydı yalnız eşleştirmedir; ses/metin silinmez. Konuşmacıları bağlamak için kayıt kartındaki <b>Aynı kişi</b> alanını kullanın.</p><datalist id="spkLabelList2">${SPEAKER_LABEL_GROUPS.flatMap((g) => g.items.map((x) => `<option value="${esc(x)}"></option>`)).join('')}</datalist>${cards || '<div class="seg-empty-note">Henüz dosya geneli kişi yok.</div>'}<div class="evidence-actions"><button class="mini-button" data-add-case-person="1">＋ Kişi ekle</button></div>`;
 }
 function renderCasePersons() {
   const host = $('#casePersonsPanel');
@@ -12743,6 +12758,16 @@ function speakersPanelHtml(m) {
       (code) =>
         `<option value="${esc(code)}" ${normalizeSpeakerGender(gender) === code ? 'selected' : ''}>${esc(SPEAKER_GENDER_LABEL[code] || code)}</option>`
     ).join('');
+  // v2.791 — Etiket dayanağı: raporun iddia cümlesini bu seçim belirler.
+  const basisOptions = (basis) =>
+    SPEAKER_BASIS.map(
+      (code) =>
+        `<option value="${esc(code)}" ${normalizeSpeakerBasis(basis) === code ? 'selected' : ''}>${esc(SPEAKER_BASIS_LABEL[code] || code)}</option>`
+    ).join('');
+  // Hazır etiketler: isim değil sıfat. Serbest yazı korunur (datalist öneridir).
+  const labelList = `<datalist id="spkLabelList">${SPEAKER_LABEL_GROUPS.flatMap((g) =>
+    g.items.map((x) => `<option value="${esc(x)}"></option>`)
+  ).join('')}</datalist>`;
   const linkedSpeakers = (pid) => {
     const out = [];
     for (const mm of (c && c.materials) || []) {
@@ -12777,7 +12802,7 @@ function speakersPanelHtml(m) {
       <div class="spk-card-head"><b>${esc(personName(p))}</b><button class="mini-button danger" data-del-person="${esc(p.id)}" title="Bu dosya geneli kişiyi siler; ona bağlı konuşmacı etiketleri ve bölümler KORUNUR, yalnız eşleştirme kaldırılır.">Sil</button></div>
       <div class="seg-row2">
         <div class="seg-field"><label>Kişi kodu (A/B/C)</label><input data-person="${esc(p.id)}" data-person-key="courtCode" value="${esc(p.courtCode || '')}" placeholder="A" title="Dosya geneli kişi kodu; kayıt içi S1/S2'den ayrıdır. Kimlik tespiti değildir." aria-label="Kişi kodu"></div>
-        <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" value="${esc(p.label || '')}" placeholder="Örn. Kiracı" aria-label="Etiket"></div>
+        <div class="seg-field"><label>Etiket</label><input data-person="${esc(p.id)}" data-person-key="label" list="spkLabelList" value="${esc(p.label || '')}" placeholder="Seçin veya yazın: Arayan, Eş…" aria-label="Etiket"></div>
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Rol</label><select data-person="${esc(p.id)}" data-person-key="role" aria-label="Rol">${roleOptions(p.role)}</select></div>
@@ -12786,6 +12811,10 @@ function speakersPanelHtml(m) {
       <div class="seg-row2">
         <div class="seg-field"><label>Yaş aralığı</label><input data-person="${esc(p.id)}" data-person-key="ageRange" value="${esc(p.ageRange || '')}" placeholder="Örn. 30-40" aria-label="Yaş aralığı"></div>
         <div class="seg-field"><label>Not / gözlem</label><input data-person="${esc(p.id)}" data-person-key="notes" value="${esc(p.notes || '')}" placeholder="Örn. aksanlı, kısık ses" aria-label="Not / gözlem"></div>
+      </div>
+      <div class="seg-row2">
+        <div class="seg-field"><label>Etiket dayanağı</label><select data-person="${esc(p.id)}" data-person-key="basis" title="Etiketin neye dayandığı; rapor cümlesi buna göre kurulur." aria-label="Etiket dayanağı">${basisOptions(p.basis)}</select></div>
+        <div class="seg-field"><label>Rapor cümlesi</label><small data-basis-preview>${esc(speakerBasisSentence(p.basis, p.label) || '—')}</small></div>
       </div>
       <small>${links.length} kayıt: ${esc(linkText)} · <b>elle eşleştirme</b></small>
     </div>`;
@@ -12885,11 +12914,15 @@ function speakersPanelHtml(m) {
       <div class="spk-card-head"><b>${esc(s.code || '')}${s.code ? ' · ' : ''}${esc(s.name)}</b><label class="spk-verify" title="Bu kişinin etiketi/rolü doğruysa işaretleyin: kart kilitlenir ve raporda 'doğrulandı' notu çıkar. Bu bir BÖLÜM ONAYI değildir. Kilidi açmak için işareti kaldırın."><input type="checkbox" data-spk-verify="${esc(s.id)}"${ver ? ' checked' : ''}> ${verifyLabel}</label><button class="mini-button danger" data-del-spk="${esc(m.id)}|${esc(s.id)}"${dis} title="${esc(delTitle)}">Sil</button></div>
       <div class="seg-row2">
         <div class="seg-field"><label>Kayıt içi kod (S)</label><span class="spk-code" title="Kod KİMLİKTİR: bölümler ve rapor bu kodla okunur; bu yüzden değiştirilemez. Görünen adı (etiket) aşağıdan değiştirebilirsiniz.">${esc(s.code || '—')}</span></div>
-        <div class="seg-field"><label>Konuşmacı etiketi</label><input data-spk="${esc(s.id)}" data-spk-key="name" value="${esc(s.name)}" placeholder="Örn. Kiracı, Ev sahibi"${dis}></div>
+        <div class="seg-field"><label>Konuşmacı etiketi</label><input data-spk="${esc(s.id)}" data-spk-key="name" list="spkLabelList" value="${esc(s.name)}" placeholder="Seçin veya yazın: Arayan, Eş, Kardeş…"${dis}></div>
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Rol</label><select data-spk="${esc(s.id)}" data-spk-key="role"${dis}>${roleOptions(s.role)}</select></div>
         <div class="seg-field"><label>Cinsiyet (uzman beyanı)</label><select data-spk="${esc(s.id)}" data-spk-key="gender"${dis}>${genderOptions(s.gender)}</select></div>
+      </div>
+      <div class="seg-row2">
+        <div class="seg-field"><label>Etiket dayanağı</label><select data-spk="${esc(s.id)}" data-spk-key="basis" title="Etiketin neye dayandığı. Rapor cümlesi buna göre kurulur: 'değerlendirilmektedir', 'duyulmuştur' veya 'ölçüm desteklemektedir'. Etiket tek başına kimlik tespiti değildir."${dis}>${basisOptions(s.basis)}</select></div>
+        <div class="seg-field"><label>Rapor cümlesi</label><small data-basis-preview>${esc(speakerBasisSentence(s.basis, s.name) || '—')}</small></div>
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Yaş aralığı</label><input data-spk="${esc(s.id)}" data-spk-key="ageRange" value="${esc(s.ageRange || '')}" placeholder="Örn. 30-40"${dis}></div>
@@ -12910,7 +12943,7 @@ function speakersPanelHtml(m) {
     })
     .join('');
   const embedBlock = voiceEmbedPanelHtml(m);
-  return `${wizardBar}${codeNote}${voiceBlock}${embedBlock}${codeBar}${clearBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
+  return `${labelList}${wizardBar}${codeNote}${voiceBlock}${embedBlock}${codeBar}${clearBar}${cleanBar}${mergeNote}<div class="spk-list">${rows}</div>`;
 }
 // v2.279 — Gömme ölçümü paneli (Konuşmacılar bölümünde).
 // v2.292 — benzer grup ataması: ONAY + snapshot + günlük; otomatik değil.
@@ -25190,8 +25223,27 @@ function speakerReportRows(c) {
       links.length > 1
         ? links.map((l) => `${short(l.m && l.m.name)}: ${(l.sp && l.sp.code) || ''} · ${(l.segs || []).length} bölüm`).join(' · ')
         : `${short(g.material)}: ${g.count} bölüm`;
-    return [g.code || '—', g.name, kayit || '—', g.role, g.gender, g.age, aliasPitchText(c, g.pitches) || '—', parts];
+    const basisKey = normalizeSpeakerBasis(g.basis);
+    const basisCell = basisKey === 'none' ? '—' : SPEAKER_BASIS_LABEL[basisKey] || '—';
+    return [g.code || '—', g.name, kayit || '—', g.role, basisCell, g.gender, g.age, aliasPitchText(c, g.pitches) || '—', parts];
   });
+}
+/**
+ * Konuşmacı anahtarı (v2.791): mahkeme "A" kodunu tek başına okumaz.
+ * IAFPA 4.1 gereği uzman olmayanın anlayacağı biçimde, her kodun sıfatını ve
+ * dayanağını tek satırda verir. Dayanak yoksa satır üretilmez (iddia yok).
+ */
+function speakerBasisKeyText(c) {
+  const rows = speakerGroups(c)
+    .map((g) => {
+      const b = normalizeSpeakerBasis(g.basis);
+      const label = String(g.name || '').trim();
+      if (b === 'none' || !label) return '';
+      const where = g.person ? '' : `${materialShortLabel(c, g.material)} `;
+      return `${where}${g.code || '—'} = ${label} (${SPEAKER_BASIS_SHORT[b] || b})`;
+    })
+    .filter(Boolean);
+  return rows.length ? `${REPORT_TEXT.speakerKeyPrefix}: ${rows.join('; ')}.` : '';
 }
 function speakerDurationReportRows(c) {
   return speakerDurationRows(c).map((r) => {
@@ -25278,6 +25330,8 @@ function speakerGroups(c) {
         out.push({
           code: casePersonCourtCode(p),
           name: label,
+          // v2.791 — kişinin dayanağı; boşsa ilk bağlı konuşmacının dayanağı.
+          basis: normalizeSpeakerBasis(p.basis) !== 'none' ? p.basis : first.sp.basis,
           material: [...new Set(links.map((l) => l.m.name))].join(', '),
           role: speakerRoleText(c, role),
           gender: SPEAKER_GENDER_LABEL[gender] || gender || 'Belirtilmedi',
@@ -25304,6 +25358,7 @@ function speakerGroups(c) {
         out.push({
           code: sp.code || '',
           name: sp.name,
+          basis: normalizeSpeakerBasis(sp.basis),
           material: m.name,
           role: speakerRoleText(c, sp.role),
           gender: SPEAKER_GENDER_LABEL[sp.gender] || sp.gender || 'Belirtilmedi',
@@ -33373,6 +33428,7 @@ function renderReport() {
         : '';
       const spk = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, spkRows);
       const unlinked = speakerUnlinkedText(c);
+      const keyLine = speakerBasisKeyText(c);
       const spkTable = spk.empty
         ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
         : spk.rows.length
@@ -33382,7 +33438,8 @@ function renderReport() {
             : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
       const introHtml = !P('intro')
         ? ''
-        : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p>` +
+        : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerBasisNote)}</p>` +
+          (keyLine ? `<p class="paper-muted"><b>${esc(keyLine)}</b></p>` : '') +
           (conf ? `<p class="paper-warn"><b>${esc(conf)}</b></p>` : '') +
           (unlinked ? `<p class="paper-muted"><b>${esc(unlinked)}</b></p>` : '');
       const notesBlock = !P('notes')
@@ -34339,12 +34396,15 @@ function docxXml(c) {
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
+      const keyLine = speakerBasisKeyText(c);
       return (
         headingXml(H('speakers')) +
         (!P('intro')
           ? ''
           : wP(REPORT_TEXT.speakerIntro, { keep: true }) +
             wP(REPORT_TEXT.speakerCodeNote, { color: '6F8295', size: 17, keep: true }) +
+            wP(REPORT_TEXT.speakerBasisNote, { color: '6F8295', size: 17, keep: true }) +
+            (keyLine ? wP(keyLine, { color: '6F8295', size: 17, bold: true, keepLines: true }) : '') +
             (conf ? wP(conf, { bold: true, color: '9A6B2D', size: 18 }) : '') +
             (speakerUnlinkedText(c)
               ? wP(speakerUnlinkedText(c), { color: '6F8295', size: 17, italic: true, keepLines: true })
@@ -35482,10 +35542,13 @@ async function udfDocument(opts = {}) {
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
+      const keyLine = speakerBasisKeyText(c);
       el.push(h(H('speakers')));
       if (P('intro')) {
         el.push(paragraph(REPORT_TEXT.speakerIntro, { size: 10 }));
         el.push(paragraph(REPORT_TEXT.speakerCodeNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        el.push(paragraph(REPORT_TEXT.speakerBasisNote, { size: 9, italic: true, color: 'muted', after: 4 }));
+        if (keyLine) el.push(paragraph(keyLine, { size: 9, bold: true, color: 'mid', after: 4 }));
         if (conf) el.push(paragraph(conf, { size: 10, bold: true, color: 'gold', after: 4 }));
         if (speakerUnlinkedText(c))
           el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
@@ -40876,7 +40939,11 @@ document.addEventListener('click', (e) => {
         return;
       }
     } else {
-      rec[key] = el.value;
+      rec[key] = key === 'basis' ? normalizeSpeakerBasis(el.value) : el.value;
+    }
+    if (key === 'basis') {
+      const prev = el.closest('.seg-row2')?.querySelector('[data-basis-preview]');
+      if (prev) prev.textContent = speakerBasisSentence(rec.basis, rec.name) || '—';
     }
     persist();
     refreshSpeakerLegend(m);
@@ -40932,7 +40999,12 @@ document.addEventListener('click', (e) => {
       const key = el.dataset.personKey;
       if (key === 'role') p.role = normalizeSpeakerRole(el.value);
       else if (key === 'gender') p.gender = normalizeSpeakerGender(el.value);
+      else if (key === 'basis') p.basis = normalizeSpeakerBasis(el.value);
       else p[key] = el.value;
+      if (key === 'basis' || key === 'label') {
+        const prev = el.closest('.seg-row2')?.querySelector('[data-basis-preview]');
+        if (prev) prev.textContent = speakerBasisSentence(p.basis, p.label) || '—';
+      }
       persist();
       if ($('#view-report').classList.contains('active')) renderReport();
       return;
@@ -40962,7 +41034,8 @@ document.addEventListener('click', (e) => {
                 role: rec.role || 'unspecified',
                 gender: rec.gender || 'unspecified',
                 ageRange: rec.ageRange || '',
-                notes: rec.notes || ''
+                notes: rec.notes || '',
+                basis: rec.basis || 'none'
               });
               c.speakers = c.speakers || [];
               c.speakers.push(p);
@@ -43984,6 +44057,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.791': {
+    title: 'Konuşmacı etiketi: hazır liste ve dayanak',
+    body:
+      'Konuşmacı etiketi artık öneri listesi sunuyor: Arayan, Aranan, Yüz yüze görüşen, Kayıt sahibi; yakınlık için Eş, Eski eş, Kardeş, Anne, Baba, Çocuk, Kayın, Akraba, Komşu, Arkadaş, İşveren, Çalışan, Avukat, Polis, Sağlık personeli; dava rolü için Davacı, Davalı, Tanık, Üçüncü kişi. Listeden seçebilir veya kendi metninizi yazabilirsiniz; liste zorunluluk değil, ortak dil. Yanına “Etiket dayanağı” alanı eklendi: bu sıfatı neye dayandırdığınızı seçersiniz (uzman değerlendirmesi, konuşmada beyan, üçüncü kişinin hitabı, ses benzerliği ölçümü, dosya bilgisi). Rapor cümlesi bu seçimden üretilir: “olduğu değerlendirilmektedir”, “tanıttığı duyulmuştur”, “hitap edildiği duyulmuştur” veya “ölçüm bu etiketle uyumludur; kimlik tespiti değildir”. Dayanak seçilmezse cümle üretilmez; uydurma iddia yoktur. Konuşmada geçen ismi etikete değil, not alanına beyan olarak yazın. Raporda yeni DAYANAK sütunu ve bölüm başında “Konuşmacı anahtarı” satırı var; ikisini de Rapor alanları panelinden kapatabilirsiniz. Konuşmacı kartında “Rapor cümlesi” önizlemesi dayanakla birlikte anında güncellenir.'
+  },
   '2.790': {
     title: 'Sağ tık menüsü artık AKİS’te',
     body:

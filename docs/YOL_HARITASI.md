@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.790.**
+yazılır. **Güncel sürüm: v2.791.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.791 Konuşmacı etiketi: hazır sözlük + dayanak** (2026-12-18):
+> Etiket alanı hazır sıfat listesi sunar (Arayan, Aranan, Eş, Kardeş, Davacı…) ve serbest yazı korunur. Yeni "Etiket dayanağı": uzman değerlendirmesi · konuşmada beyan · üçüncü kişinin hitabı · ses benzerliği ölçümü · dosya bilgisi. Rapor cümlesi buradan üretilir; dayanak yoksa cümle yok. Raporda DAYANAK sütunu + Konuşmacı anahtarı (A = Arayan (eş) (uzman değerlendirmesi)); ikisi de kapatılabilir. Birim 4913, şema 635, bağlam 35, akış 432/432, UI 0, CSS 0.
 
 > **v2.790 Sağ tık ve seçim: kontrol bizde** (2026-12-18):
 > Okuma yüzeylerinde sağ tık AKİS menüsünü açar: Kopyala · Saat kodunu kopyala · Bağlantıyı kopyala · Seçimi bırak · Tarayıcı menüleri. Buluta gönderen öğe yok. Tarayıcı menüsü Shift+sağ tık ve yazı alanlarında korunur. Ayar: Görünüm → Menü ve seçim. Yardım: "Tarayıcı menüleri ve sağ tık" (Edge mini menü kapatma yolu). Arayüz yazısı seçilemez. Birim 4913, şema 612, bağlam 35, akış 428/428, UI 0, CSS 0.

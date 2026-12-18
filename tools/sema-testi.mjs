@@ -32,6 +32,12 @@ import {
   REVIEW_DEFS,
   SPEAKER_ROLE_DEFS,
   SPEAKER_GENDER_DEFS,
+  SPEAKER_BASIS,
+  SPEAKER_BASIS_DEFS,
+  SPEAKER_BASIS_LABEL,
+  SPEAKER_LABEL_GROUPS,
+  normalizeSpeakerBasis,
+  speakerBasisSentence,
   MEDIUM_TYPE_DEFS,
   TEAM_ROLE_DEFS,
   emptyReportFormat,
@@ -2044,6 +2050,39 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('görsel boyutu tiny', normalizeCase({ report: { visualSize: 'tiny' } }).report.visualSize, 'tiny');
   eq('görsel alanı varsayılan açık', normalizeCase({}).report.visualFields.caption, true);
   eq('görsel alanı kapatılır', normalizeCase({ report: { visualFields: { hashes: false } } }).report.visualFields.hashes, false);
+}
+
+// v2.791 — KONUŞMACI DAYANAĞI: etiketin neye dayandığı.
+// Kural: etiket tek başına kimlik iddiası değildir; dayanak yazılmayan yerde
+// rapor iddia cümlesi kurmaz.
+{
+  eq('dayanak: boş varsayılan', normalizeSpeakerBasis(''), 'none');
+  eq('dayanak: bilinmeyen none', normalizeSpeakerBasis('uydurma'), 'none');
+  eq('dayanak: uzman korunur', normalizeSpeakerBasis('expert'), 'expert');
+  eq('dayanak: beyan korunur', normalizeSpeakerBasis('self'), 'self');
+  eq('dayanak: ölçüm korunur', normalizeSpeakerBasis('measure'), 'measure');
+  ok('dayanak: her kodun etiketi var', SPEAKER_BASIS.every((k) => SPEAKER_BASIS_LABEL[k] && SPEAKER_BASIS_LABEL[k].trim()));
+  eq('dayanak: boş konuşmacı none', emptySpeaker({}).basis, 'none');
+  eq('dayanak: boş kişi none', emptyCaseSpeaker({}).basis, 'none');
+  eq('dayanak: normalizeSpeaker taşır', normalizeSpeaker({ basis: 'expert' }).basis, 'expert');
+  eq('dayanak: normalizeSpeaker bilinmeyen', normalizeSpeaker({ basis: 'x' }).basis, 'none');
+  eq('dayanak: normalizeCaseSpeaker taşır', normalizeCaseSpeaker({ basis: 'document' }).basis, 'document');
+  const nc = normalizeCase({ speakers: [{ id: 'p1', label: 'A', basis: 'self' }], materials: [{ id: 'm1', speakers: [{ id: 's1', name: 'B', basis: 'third' }] }] });
+  eq('dayanak: dosyada kişi korunur', nc.speakers[0].basis, 'self');
+  eq('dayanak: dosyada konuşmacı korunur', nc.materials[0].speakers[0].basis, 'third');
+  eq('cümle: none boş', speakerBasisSentence('none', 'Arayan'), '');
+  eq('cümle: etiketsiz boş', speakerBasisSentence('expert', '  '), '');
+  eq('cümle: uzman değerlendirmesi', speakerBasisSentence('expert', 'Arayan (eş)'), 'Arayan (eş) olduğu değerlendirilmektedir.');
+  eq('cümle: kendini tanıtma', speakerBasisSentence('self', 'Ayşe'), 'Kendisini “Ayşe” olarak tanıttığı duyulmuştur.');
+  eq('cümle: hitap', speakerBasisSentence('third', 'Abi'), 'Kendisine “Abi” diye hitap edildiği duyulmuştur.');
+  eq('cümle: ölçüm kimlik iddia etmez', speakerBasisSentence('measure', 'Arayan'), 'Ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti değildir.');
+  eq('cümle: dosya bilgisi', speakerBasisSentence('document', 'Davacı'), 'Davacı bilgisi dosya künyesinden alınmıştır.');
+  ok('etiket sözlüğü: gruplar dolu', SPEAKER_LABEL_GROUPS.length >= 4 && SPEAKER_LABEL_GROUPS.every((g) => g.label && g.items.length));
+  ok('etiket sözlüğü: arayan var', SPEAKER_LABEL_GROUPS.some((g) => g.items.includes('Arayan')));
+  ok('etiket sözlüğü: yinelenen etiket yok', (() => {
+    const all = SPEAKER_LABEL_GROUPS.flatMap((g) => g.items);
+    return new Set(all).size === all.length;
+  })());
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failed} kaldı ==`);

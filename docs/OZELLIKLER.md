@@ -1,10 +1,21 @@
-# Özellikler (v2.790 — mevcut durum)
+# Özellikler (v2.791 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı etiketi: hazır sözlük + dayanak (v2.791)
+- Etiket alanı hazır sıfat listesi sunar (Arayan · Aranan · Eş · Kardeş ·
+  Davacı · Tanık …); **serbest yazı korunur**. Liste öneridir, zorunluluk yok.
+- **Etiket dayanağı** alanı: uzman değerlendirmesi · konuşmada beyan · üçüncü
+  kişinin hitabı · ses benzerliği ölçümü · dosya bilgisi.
+- Rapor cümlesi dayanaktan üretilir (`speakerBasisSentence`); **dayanak yoksa
+  cümle yoktur**. Kimlik tespiti iddiası kurulmaz.
+- Raporda **DAYANAK** sütunu ve **Konuşmacı anahtarı** satırı; ikisi de Rapor
+  alanları panelinden kapatılabilir. Üç çıktı aynı metni üretir.
+- Konuşmacı/kişi kartında “Rapor cümlesi” önizlemesi dayanakla birlikte güncellenir.
 
 ## Bağlam menüsü ve seçim — kontrol bizde (v2.790)
 - Okuma yüzeylerinde **sağ tık AKİS menüsünü** açar: Kopyala · Saat kodunu

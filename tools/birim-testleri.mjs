@@ -6384,7 +6384,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('kanıt sütunları kod+etiket+kişi ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,personCode,personLabel,text,review,obs');
   eq('bulgular tablo etiketi', S.REPORT_COLUMN_TABLE_LABELS.segments, 'Bulgular deşifre tablosu');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
-  eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,gender,age,pitch,parts');
+  eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,basis,gender,age,pitch,parts');
   eq('süre tablosu sütunları', S.REPORT_COLUMN_TABLES.speakerDurations.join(','), 'code,label,material,chapters,duration,span');
   eq('kayıt tablosu sütunları', S.REPORT_COLUMN_TABLES.materialSpeakers.join(','), 'code,label,personCode,personLabel,chapters,duration,span');
   eq('her tablonun görünen adı var', Object.keys(S.REPORT_COLUMN_TABLE_LABELS).length, Object.keys(S.REPORT_COLUMN_TABLES).length);
@@ -9128,15 +9128,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const eqw = S.reportColumnWidths('bilinmeyenTablo', ['a', 'b', 'c'], 300);
   eq('ağırlık yoksa eşit pay', eqw.join(','), '100,100,100');
   // reportTableColumns açık genişlik yoksa modelden türetir.
-  const allSpeaker = { code: true, label: true, material: true, role: true, gender: true, age: true, pitch: true, parts: true };
+  const allSpeaker = { code: true, label: true, material: true, role: true, basis: true, gender: true, age: true, pitch: true, parts: true };
   const c = T.emptyCaseForTest({ id: 'cWeights', report: { columns: { speakers: { ...allSpeaker } } } });
-  const t = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
-  eq('model genişliği döner', Array.isArray(t.widths) && t.widths.length === 8, true);
+  const t = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'DAYANAK', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
+  eq('model genişliği döner', Array.isArray(t.widths) && t.widths.length === 9, true);
   eq('model toplamı 1000', t.widths.reduce((a, b) => a + b, 0), 1000);
   // Sütun kapatılınca genişlik de küçülür (anahtar hizası korunur).
   c.report.columns = { speakers: { ...allSpeaker, parts: false } };
-  const t2 = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
-  eq('kapalı sütun genişlikte yok', t2.widths.length, 7);
+  const t2 = T.reportTableColumns(c, 'speakers', ['KOD', 'ETİKET', 'KAYIT', 'ROL', 'DAYANAK', 'CİNSİYET', 'YAŞ', 'PERDE', 'BÖLÜM'], []);
+  eq('kapalı sütun genişlikte yok', t2.widths.length, 8);
   // Kalan sütunların ORANLARI korunur (kapalı sütunun payı düşer; normalize
   // işini her çıktı kendi tarafında yapar).
   const partsIdx = keys.indexOf('parts');

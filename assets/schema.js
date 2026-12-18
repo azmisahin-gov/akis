@@ -178,6 +178,82 @@ const SPEAKER_GENDER_OPT = defineOptions(SPEAKER_GENDER_DEFS);
 export const SPEAKER_GENDER = SPEAKER_GENDER_OPT.keys;
 export const SPEAKER_GENDER_LABEL = SPEAKER_GENDER_OPT.label;
 
+/**
+ * Konuşmacı ETİKET DAYANAĞI (v2.791) — TEK KAYNAK.
+ *
+ * NEDEN: "Arayan", "Eş", "Kardeş" gibi etiketler tek başına kimlik iddiasıdır.
+ * IAFPA Code of Practice (3.3 belgeleme, 4.1 uzman olmayanın anlaması) ve
+ * ENFSI FASR/FSASR kılavuzu (kategorik kimlik değil, güç/olasılık bildirimi)
+ * gereği atıf GEREKÇESİYLE ve kategorik olmayan dille yazılır. Bu alan raporun
+ * hangi cümleyi kuracağını belirler: "değerlendirilmektedir" mi,
+ * "duyulmuştur" mu, "ölçüm desteklemektedir" mi.
+ *
+ * Kod ASCII'dir; Türkçe metin `SPEAKER_BASIS_LABEL`den türetilir.
+ */
+export const SPEAKER_BASIS_DEFS = [
+  { key: 'none', label: 'Belirtilmedi', short: '' },
+  { key: 'expert', label: 'Uzman değerlendirmesi', short: 'uzman değerlendirmesi' },
+  { key: 'self', label: 'Konuşmada beyan', short: 'konuşmada beyan' },
+  { key: 'third', label: 'Üçüncü kişinin hitabı', short: 'üçüncü kişinin hitabı' },
+  { key: 'measure', label: 'Ses benzerliği ölçümü', short: 'ses benzerliği ölçümü' },
+  { key: 'document', label: 'Dosya / künye bilgisi', short: 'dosya bilgisi' }
+];
+const SPEAKER_BASIS_OPT = defineOptions(SPEAKER_BASIS_DEFS);
+export const SPEAKER_BASIS = SPEAKER_BASIS_OPT.keys;
+export const SPEAKER_BASIS_LABEL = SPEAKER_BASIS_OPT.label;
+export const SPEAKER_BASIS_SHORT = SPEAKER_BASIS_OPT.short;
+export function normalizeSpeakerBasis(v) {
+  const k = str(v);
+  return SPEAKER_BASIS.includes(k) ? k : 'none';
+}
+/**
+ * Dayanaktan ÜRETİLEN rapor cümlesi (v2.791). Etiket kısa bir sıfattır;
+ * iddia cümlesini dayanak kurar. Böylece aynı etiket "değerlendirme" ile
+ * "beyan" arasındaki farkı kaybetmez. Dayanak yoksa cümle YOKTUR.
+ */
+export function speakerBasisSentence(basis, label) {
+  const b = normalizeSpeakerBasis(basis);
+  const l = str(label).trim();
+  if (b === 'none' || !l) return '';
+  if (b === 'self') return `Kendisini “${l}” olarak tanıttığı duyulmuştur.`;
+  if (b === 'third') return `Kendisine “${l}” diye hitap edildiği duyulmuştur.`;
+  if (b === 'expert') return `${l} olduğu değerlendirilmektedir.`;
+  if (b === 'measure') return 'Ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti değildir.';
+  if (b === 'document') return `${l} bilgisi dosya künyesinden alınmıştır.`;
+  return '';
+}
+/**
+ * Hazır etiket sözlüğü (v2.791) — "isim" değil "sıfat".
+ * NEDEN: Her kayıtta serbest metin uydurmak tutarsızlık üretir (Love & Wright
+ * 2021: deşifre kuralları önceden tanımlanmalı). Etiket alanı serbest yazıya
+ * AÇIK kalır; bu liste yalnız öneri ve ortak dildir. Kimlik tespiti değildir.
+ */
+export const SPEAKER_LABEL_GROUPS = [
+  {
+    id: 'talk',
+    label: 'Konuşma rolü',
+    items: ['Arayan', 'Aranan', 'Yüz yüze görüşen', 'Kayıt sahibi', 'Tercüman', 'Anons']
+  },
+  {
+    id: 'kin',
+    label: 'Yakınlık (değerlendirme)',
+    items: [
+      'Eş', 'Eski eş', 'Kardeş', 'Anne', 'Baba', 'Çocuk', 'Kayın', 'Akraba',
+      'Komşu', 'Arkadaş', 'İşveren', 'Çalışan', 'Avukat', 'Polis', 'Sağlık personeli'
+    ]
+  },
+  {
+    id: 'case',
+    label: 'Dava rolü',
+    items: ['Davacı', 'Davalı', 'Tanık', 'Üçüncü kişi']
+  },
+  {
+    id: 'unknown',
+    label: 'Belirsizlik',
+    items: ['Kimliği bilinmiyor', 'Birden çok kişi']
+  }
+];
+
 /** Kayıtlar arası konuşmacı eşleştirme güveni — TEK KAYNAK (v2.693). */
 export const SPEAKER_MATCH_DEFS = [
   { key: 'none', label: 'Belirtilmedi' },
@@ -490,6 +566,8 @@ export function emptySpeaker(over = {}) {
     gender: 'unspecified',
     ageRange: '',
     notes: '',
+    // Etiketin dayanağı (v2.791): none | expert | self | third | measure | document.
+    basis: 'none',
     // DOSYA GENELİ KİŞİ BAĞI (v2.205). Aynı kişi birden çok kayıtta
     // görünüyorsa uzman bu alanla `case.speakers[]` kaydına bağlar. Boşsa
     // konuşmacı yalnız bu kayda özgüdür (eski davranış).
@@ -524,6 +602,8 @@ export function emptyCaseSpeaker(over = {}) {
     gender: 'unspecified',
     ageRange: '',
     notes: '',
+    // Etiketin dayanağı (v2.791); rapor cümlesi buradan üretilir.
+    basis: 'none',
     ...over
   };
 }
@@ -1045,7 +1125,7 @@ export const REPORT_COLUMN_TABLES = {
   // v2.760 — Bölüm no ilk sütun; başlık "NO", değer B001.
   // v2.771 — Kişi kodu ve kişi etiketi AYRI sütun: kayıt içi S1/S2 korunur.
   segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'],
-  speakers: ['code', 'label', 'material', 'role', 'gender', 'age', 'pitch', 'parts'],
+  speakers: ['code', 'label', 'material', 'role', 'basis', 'gender', 'age', 'pitch', 'parts'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
   materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'chapters', 'duration', 'span'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
@@ -1152,6 +1232,7 @@ export const REPORT_COLUMN_LABELS = {
     label: 'ETİKET',
     material: 'KAYIT',
     role: 'ROL',
+    basis: 'DAYANAK',
     gender: 'CİNSİYET',
     age: 'YAŞ ARALIĞI',
     pitch: 'ÖLÇÜLEN PERDE',
@@ -1247,7 +1328,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
   segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, personCode: 6, personLabel: 10, text: 30, review: 9, obs: 8 },
-  speakers: { code: 7, label: 11, material: 10, role: 10, gender: 9, age: 9, pitch: 10, parts: 18 },
+  speakers: { code: 7, label: 11, material: 10, role: 9, basis: 12, gender: 8, age: 8, pitch: 10, parts: 17 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, chapters: 9, duration: 12, span: 18 },
   physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
@@ -3903,6 +3984,8 @@ export function normalizeSpeaker(src = {}) {
     gender: normalizeSpeakerGender(s.gender),
     ageRange: str(s.ageRange),
     notes: str(s.notes),
+    // Etiket dayanağı (v2.791). Eski kayıtta yoksa 'none' — iddia üretilmez.
+    basis: normalizeSpeakerBasis(s.basis),
     // Dosya geneli kişi bağı (v2.205). Boşsa kayda özgü konuşmacı.
     personId: str(s.personId),
     // Kayıtlar arası eşleştirme güveni (v2.693). Eski kayıtta personId varsa
@@ -3944,7 +4027,8 @@ export function normalizeCaseSpeaker(src = {}) {
     role: normalizeSpeakerRole(s.role),
     gender: normalizeSpeakerGender(s.gender),
     ageRange: str(s.ageRange),
-    notes: str(s.notes)
+    notes: str(s.notes),
+    basis: normalizeSpeakerBasis(s.basis)
   };
   out.name = out.label;
   return out;

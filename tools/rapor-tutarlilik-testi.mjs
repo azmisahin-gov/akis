@@ -3452,7 +3452,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const S = __schemaMod;
   const c = S.normalizeCase({
     ...withMaterial(),
-    speakers: [{ id: 'p1', code: 'K1', label: 'Ahmet Yılmaz', role: 'plaintiff', gender: 'male', ageRange: '40-50', notes: 'Kişi notu' }],
+    speakers: [{ id: 'p1', code: 'K1', label: 'Ahmet Yılmaz', role: 'plaintiff', gender: 'male', ageRange: '40-50', notes: 'Kişi notu', basis: 'expert' }],
     materials: [{
       ...withMaterial().materials[0],
       speakerAutoAt: '2026-03-10T10:00',
@@ -3468,6 +3468,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('konuşmacı başlığı', 'KONUŞMACILAR', H, U, D);
   checkShared('konuşmacı giriş', REPORT_TEXT.speakerIntro, H, U, D);
   checkShared('konuşmacı kod notu', REPORT_TEXT.speakerCodeNote, H, U, D);
+  // v2.791 — etiketin dayanağı: sütun, açıklama ve mahkeme anahtarı üç çıktıda.
+  checkShared('konuşmacı dayanak notu', REPORT_TEXT.speakerBasisNote, H, U, D);
+  checkShared('konuşmacı dayanak sütunu', 'DAYANAK', H, U, D);
+  checkShared('konuşmacı dayanağı (uzman)', 'Uzman değerlendirmesi', H, U, D);
+  checkShared('konuşmacı anahtarı', REPORT_TEXT.speakerKeyPrefix, H, U, D);
+  checkShared('konuşmacı anahtarı cümlesi', 'Ahmet Yılmaz (uzman değerlendirmesi)', H, U, D);
   checkShared('konuşmacı adı', 'Ahmet Yılmaz', H, U, D);
   checkShared('konuşmacı rolü', 'DAVACI', H, U, D);
   checkShared('konuşmacı notu', 'Kişi notu', H, U, D);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.790.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.791.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,45 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.791 — Konuşmacı etiketi: hazır sözlük + dayanak
+
+### KULLANICI NE GÖRECEK
+- **Konuşmacı etiketi artık öneri listesi sunar:** Arayan · Aranan · Yüz yüze
+  görüşen · Kayıt sahibi · Tercüman · Anons; yakınlık için Eş · Eski eş ·
+  Kardeş · Anne · Baba · Çocuk · Kayın · Akraba · Komşu · Arkadaş · İşveren ·
+  Çalışan · Avukat · Polis · Sağlık personeli; dava rolü için Davacı · Davalı ·
+  Tanık · Üçüncü kişi; belirsizlik için Kimliği bilinmiyor · Birden çok kişi.
+  Listeden seçebilir veya **kendi metninizi yazabilirsiniz** (öneri, zorunluluk
+  değil).
+- **Yeni alan: Etiket dayanağı.** “Arayan”, “Eş”, “Kardeş” gibi sıfatı neye
+  dayandırdığınızı seçersiniz: uzman değerlendirmesi · konuşmada beyan ·
+  üçüncü kişinin hitabı · ses benzerliği ölçümü · dosya bilgisi.
+- **Rapor cümlesi bu seçimden üretilir:** “… olduğu değerlendirilmektedir”,
+  “kendisini … olarak tanıttığı duyulmuştur”, “kendisine … diye hitap edildiği
+  duyulmuştur” veya “ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti
+  değildir”. **Dayanak seçilmezse cümle üretilmez** — uydurma iddia yok.
+- **Rapor tablosunda yeni DAYANAK sütunu** ve bölüm başında **Konuşmacı
+  anahtarı** satırı: “A = Arayan (eş) (uzman değerlendirmesi)”. Böylece mahkeme
+  “A” kodunu tek başına okumaz. İkisi de **Rapor alanları** panelinden kapatılır.
+- Konuşmacı ve kişi kartında **Rapor cümlesi** önizlemesi vardır; dayanağı
+  değiştirince cümle anında güncellenir.
+- Konuşmada geçen isim **etikete yazılmaz**; not alanına “beyan” olarak yazılır.
+  Etiket tek başına kimlik tespiti değildir.
+
+### TEKNİK
+- Şema (tek kaynak): `SPEAKER_BASIS_DEFS` (kod ASCII + Türkçe etiket),
+  `SPEAKER_LABEL_GROUPS` (hazır sözlük), `speakerBasisSentence()` (cümle
+  üretici), `normalizeSpeakerBasis()`. `emptySpeaker` / `emptyCaseSpeaker` /
+  `normalizeSpeaker` / `normalizeCaseSpeaker` alanı taşır; eski dosyada `none`.
+- Konuşmacı tablosuna `basis` sütunu: `REPORT_COLUMN_TABLES`, `_LABELS`,
+  `_WEIGHTS` birlikte güncellendi; kapatınca üç çıktıda da gizlenir.
+- `speakerGroups` kişi satırında kişinin, kayıt satırında konuşmacının dayanağını
+  taşır; kişide boşsa bağlı konuşmacının dayanağı kullanılır.
+- Üç çıktı (HTML/DOCX/UDF) aynı açıklama + anahtar satırını basar
+  (`speakerBasisNote`, `speakerBasisKeyText`).
+- Test: şema 635 (23 yeni), rapor tutarlılık 5 yeni kontrol, akış 432
+  (4 yeni: hazır liste, dayanak seçici, yazma, cümle önizlemesi).
 
 ## v2.790 — Sağ tık ve seçim: kontrol bizde
 

@@ -342,6 +342,21 @@ async function run() {
     check('etiket değişince konuşmacı çoğalmaz', (await ev("document.querySelectorAll('#audioDetail .audio-inspector .spk-card[data-spk-card]').length")) === 1, JSON.stringify(spkNamesAfter));
     const chipText = await txt('#audioDetail .spk-filter-chip');
     check('konuşmacı süzgeci yeni ada taşınır', /Yeni Etiket/.test(chipText), chipText);
+    // v2.791 — Hazır etiket sözlüğü + etiket dayanağı (rapor cümlesi).
+    check(
+      'hazır etiket listesi dolu',
+      (await ev("document.querySelectorAll('datalist#spkLabelList option').length")) >= 20,
+      String(await ev("document.querySelectorAll('datalist#spkLabelList option').length"))
+    );
+    check('etiket dayanağı seçici var', await ev("!!document.querySelector('#audioDetail [data-spk-key=\"basis\"]')"));
+    await fill('#audioDetail .audio-inspector [data-spk-key="basis"]', 'expert');
+    await sleep(300);
+    check('dayanak seçimi yazıldı', await ev("document.querySelector('#audioDetail [data-spk-key=\"basis\"]')?.value === 'expert'"));
+    check(
+      'rapor cümlesi önizlemesi güncellenir',
+      /değerlendirilmektedir/.test(await txt('#audioDetail .spk-card [data-basis-preview]')),
+      await txt('#audioDetail .spk-card [data-basis-preview]')
+    );
     await ev("document.querySelector('#audioDetail [data-spk-clear]')?.click()");
     await click('#audioDetail [data-inspector-toggle]');
     await sleep(200);
