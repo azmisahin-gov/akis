@@ -1,10 +1,16 @@
-# Özellikler (v2.794 — mevcut durum)
+# Özellikler (v2.795 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı zaman çizelgesi okunur hâle geldi (v2.795)
+- Etiket: `S1 · Kiracı — A · Koca (eş)`; iç içe parantez yok.
+- Görsel ~820 px; A4’e küçültülünce yazı ~13 px. Etiket en çok 18 karakter.
+- Adı “Konuşmacı zaman çizelgesi”; açıklaması renk/eksen/sınır bilgisini verir.
+- Varsayılan kapalı; Bulgular → Bölüm ayarlarından açılır.
 
 ## İki tablo ayrı parça, notlar tek biçim (v2.794)
 - Bölüm ayarlarında **Kişiler tablosu (A/B/C)** ve **Kayıt konuşmacıları
@@ -1244,7 +1250,7 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Üst üste konuşma, iki rengin aynı zaman aralığında görünmesiyle okunur.
 - HTML/DOCX/UDF aynı görseli gömer.
 ## Raporda grafik PNG görsel (v2.601)
-- Konuşmacı–metin zaman grafiği gerçek PNG görsel; HTML/DOCX/UDF aynı görsel.
+- Konuşmacı zaman çizelgesi gerçek PNG görsel; HTML/DOCX/UDF aynı görsel. Etiket `kod · ad — kişi` biçiminde, parantez eklenmez; görsel ~820 px (sayfada yazı ~13 px).
 - UDF'de `<image imageData>` olarak gömülür (udf-js doğrulanmış yapı).
 - 660 px geniş, 3–5 satır; raporu aşağı kaydırmaz.
 - Yanında satır açıklaması, konuşmacı blokları ve üst üste aralıkları metinleri.

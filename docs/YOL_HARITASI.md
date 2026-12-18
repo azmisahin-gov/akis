@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.794.**
+yazılır. **Güncel sürüm: v2.795.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.795 Konuşmacı zaman çizelgesi okunur hâle geldi** (2026-12-18):
+> İç içe parantez bitti (S1 · Kiracı — A · Koca (eş)); görsel 1.600 → ~820 px, yazı sayfada ~7 → ~13 px; etiket 18 karakterde kesilir. Ad "Konuşmacı zaman çizelgesi"; açıklama mahkeme diliyle; varsayılan kapalı. Birim 4918, şema 637, akış 434/434, UI 0, CSS 0.
 
 > **v2.794 İki tablo ayrı açılır; notlar tek biçim** (2026-12-18):
 > Bölüm ayarlarında "Kişiler tablosu (A/B/C)" ve "Kayıt konuşmacıları tablosu (S1/S2)" ayrı parça; her birinin sütun çipleri kendi altında. Notlar HTML'de madde imli ve büyük görünüyordu; üç çıktı artık düz paragraf. Şema 637, rapor 8 yeni kontrol, akış 434/434, UI 0, CSS 0.

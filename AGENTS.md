@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.794** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4916 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.794** (v2.773–v2.794 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.794** (doğrulandı: 2026-12-18) |
-| Açık konu | **v2.794 canlı:** İki tablo ayrı parça; notlar tek biçim. **Sıradaki:** kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu; rapor bölümleri gözden geçirme. |
+| Sürüm | **v2.795** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4918 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.795** (v2.773–v2.795 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.795** (doğrulandı: 2026-12-18) |
+| Açık konu | **v2.795 canlı:** Konuşmacı zaman çizelgesi okunur (parantez yok, yazı büyük). **Sıradaki:** kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu; rapor bölümleri gözden geçirme. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.794.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.795.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

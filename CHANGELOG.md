@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.794.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.795.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.795 — Konuşmacı zaman çizelgesi okunur hâle geldi
+
+### KULLANICI NE GÖRECEK
+- **İç içe parantez bitti.** Grafikte kişi bilgisi açıkken etiket
+  `S1 · Kiracı (A · Koca (eş))` gibi iç içe parantez üretiyordu. Artık
+  `S1 · Kiracı — A · Koca (eş)`: kişi etiketinin kendi parantezi korunur,
+  dışarıya parantez eklenmez.
+- **Yazı büyüdü.** Görsel 1.600 pikselden ~820 piksele indirildi; A4’e
+  küçültülünce yazı ~7 pikselden ~13 piksele çıktı. Etiketler en çok 18
+  karakterde kesilir (`…`), böylece görsel genişleyip yazı küçülmez.
+- **Adı netleşti:** “Konuşmacı–metin zaman grafiği” → **“Konuşmacı zaman
+  çizelgesi”** (rapor parçası ve başlık).
+- **Açıklama mahkeme diliyle:** “Her satır bir konuşmacıdır; renkli blok
+  konuşulan zaman aralığını gösterir, alt eksen kayıt zamanıdır. Renk yalnız
+  okumayı kolaylaştırır; siyah-beyazda da satırlar ayırt edilir. Süre ve
+  ilk/son duyulma tablolarda yazılıdır.”
+- Grafik **varsayılan kapalı** kalır; isterseniz Bulgular → Bölüm ayarlarından
+  açarsınız. Kapatırsanız üç çıktıda da görünmez.
+
+### TEKNİK
+- `speakerGraphModel`: etiket `kod · ad — kişi kodu · kişi etiketi`; 18
+  karakter sınırı. Parantez eklenmez.
+- `speakerGraphPng`: `scale 2→3`, `plotW 1400→640`, `rowH 30→34`, `axisH 22→26`.
+  Amaç: sayfaya küçültme oranını 0,38’den ~0,74’e çıkarmak.
+- `REPORT_TEXT.speakerGraphHeading/speakerGraphNote` ve şema parça etiketi
+  güncellendi.
+- Test: birim 4918 (3 yeni: parantez yok, kişi etiketi tek parantez, genişlik
+  aralığı), şema 637, akış 434/434.
 
 ## v2.794 — İki tablo ayrı açılır; notlar tek biçim
 

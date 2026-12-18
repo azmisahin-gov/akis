@@ -11570,22 +11570,27 @@ console.log('\n[248] Konuşmacı–metin zaman grafiği PNG (v2.602)');
     eq('bitiş etiketi', g.axisLabels[2].text, '00:00:20');
     eq('görsel üretildi', typeof g.image?.base64, 'string');
     eq('PNG imzası', Buffer.from(g.image.base64, 'base64').subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
-    eq('satır etiketleri aynen', g.labels, ['S1 Ali', 'S2 Veli']);
+    eq('satır etiketleri aynen', g.labels, ['S1 · Ali', 'S2 · Veli']);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
-    eq('grafikte kişi kodu', /\(A\)/.test(gc.labels[0]), true);
+    eq('grafikte kişi kodu', /— A/.test(gc.labels[0]), true);
+    eq('grafikte parantez eklenmez', gc.labels[0].includes('(A'), false);
     const gOff = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
       mc
     );
-    eq('grafikte kişi kodu kapatılır', /\(A\)/.test(gOff.labels[0]), false);
+    eq('grafikte kişi kodu kapatılır', /— A/.test(gOff.labels[0]), false);
     const gOnly = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('grafikte yalnız kişi', gOnly.labels[0], '(A · Ali)');
-    eq('görsel genişliği > 1400', g.image.width > 1400, true);
+    eq('grafikte yalnız kişi', gOnly.labels[0], 'A · Ali');
+    // v2.795 — iç içe parantez yok: kişi etiketinin kendi parantezi korunur.
+    const gp = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Koca (eş)' }], report: { graphLabels: { speakerCode: true, speakerName: false, personCode: true, personLabel: true } } }, mc);
+    eq('kişi etiketi tek parantez', gp.labels[0], 'S1 — A · Koca (eş)');
+    // v2.795 — okunabilirlik: tuval daraltıldı (sayfada yazı küçülmesin).
+    eq('görsel genişliği makul', g.image.width > 700 && g.image.width < 1400, true);
     eq('görsel yüksekliği > 0', g.image.height > 0, true);
 
     const o = {
