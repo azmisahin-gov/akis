@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.802.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.803.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.803 — Grafik açıklaması: yalnız grafiği anlatır, kapatılabilir
+
+### KULLANICI NE GÖRECEK
+- **Açıklama artık uygulamadan/ekrandan söz etmiyor.** “Görsel, İnceleme
+  ekranındaki … aynısıdır” ifadesi kaldırıldı; raporu okuyan kişi yalnız
+  grafiğin ne anlattığını görür:
+  “Her satır bir konuşmacıdır. Renkli blok, o konuşmacının gösterilen zaman
+  aralığında konuştuğunu; boşluk konuşma olmadığını gösterir. Kırmızı çerçeve
+  üst üste konuşmayı belirtir. Alt eksen kayıt zamanıdır.”
+- **Açıklamayı kapatabilirsiniz.** “Konuşma sırası” ayarında **“Grafiğin altına
+  açıklama yaz”** anahtarı var (varsayılan açık). Kapatınca açıklama üç çıktıda
+  da basılmaz; görsel ve kişi anahtarı kalır.
+- Tablo yedeğindeki açıklama da yalnız ■/· dilini anlatır; uygulama/ekran
+  ifadesi yoktur.
+
+### TEKNİK
+- `speakerGraphImageNote` nötr metne çevrildi; `speakerGraphNote` sonundaki
+  “deşifre tablosundadır” ifadesi kaldırıldı.
+- Şema: `report.graphNote` (varsayılan `true`) + normalize; `reportGraphNoteOn(c)`.
+- HTML/DOCX/UDF açıklamayı bu anahtara göre basar.
+- Ayar panelinde `data-graph-note` kutusu; değişiklik kayda yazılır.
+- Test: birim 4924 (anahtar + şema), rapor 3 yeni kontrol (üç çıktıda kapalı).
 
 ## v2.802 — Rapor dilinden baskı/renk açıklaması çıkarıldı
 

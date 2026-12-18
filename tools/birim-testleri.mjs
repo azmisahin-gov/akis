@@ -124,7 +124,7 @@ const EXPOSE = [
   'exportPlanFor', 'backupFileName', 'EXPORT_SCOPE',
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
-  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'speakerRecordLegend',
+  'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
@@ -11570,6 +11570,9 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('renkli kulvar', typeof g.fills[0][1], 'string');
     eq('etiket sütunu renksiz', g.fills[0][0], null);
     eq('kişi yoksa anahtar boş', g.legend, []);
+    eq('açıklama varsayılan açık', T.reportGraphNoteOn({}), true);
+    eq('açıklama kapatılır', T.reportGraphNoteOn({ report: { graphNote: false } }), false);
+    eq('açıklama şemada korunur', T.normalizeCaseForTest({ report: { graphNote: false } }).report.graphNote, false);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);

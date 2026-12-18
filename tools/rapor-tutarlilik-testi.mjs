@@ -4142,6 +4142,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const HR = htmlRaw(on), UR = await udfRaw(on), DR = await docxRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
   checkShared('grafik notu', REPORT_TEXT.speakerGraphNote, H, U, D);
+  // v2.803 — açıklama kapatılabilir (üç çıktıda da).
+  const noNote = S.normalizeCase({ ...on, report: { ...(on.report || {}), graphNote: false } });
+  const HN = htmlText(noNote), UN = await udfText(noNote), DN = await docxText(noNote);
+  for (const [name, out] of [['HTML', HN], ['UDF', UN], ['DOCX', DN]]) {
+    check(`grafik açıklaması kapatılınca yok (${name})`, !out.includes(REPORT_TEXT.speakerGraphNote), '');
+  }
   check('grafik ek metin yazmıyor', !/Satırlar \(üstten alta\)|Konuşmacı blokları|Üst üste aralıkları/.test(H + U + D), '');
   // v2.797 — GÖRSEL YOK: zaman matrisi METİN tablo (üç çıktı aynı).
   checkShared('grafik tablosu konuşmacı sütunu', 'KONUŞMACI', H, U, D);

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.802';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.802';
-import { openInUdfEditor } from './udf-editor.js?v=2.802';
-import { HELP_HTML } from './help-content.js?v=2.802';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.802';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.802';
-import { createStorage } from './storage/index.js?v=2.802';
-import { createPlatform } from './platform/index.js?v=2.802';
-import { iconSvg } from './icons.js?v=2.802';
+} from './schema.js?v=2.803';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.803';
+import { openInUdfEditor } from './udf-editor.js?v=2.803';
+import { HELP_HTML } from './help-content.js?v=2.803';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.803';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.803';
+import { createStorage } from './storage/index.js?v=2.803';
+import { createPlatform } from './platform/index.js?v=2.803';
+import { iconSvg } from './icons.js?v=2.803';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.802';
+} from './local-assistant.js?v=2.803';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.802';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.802';
+} from './assistant-tasks.js?v=2.803';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.803';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.802';
+const APP_VERSION = '2.803';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -724,10 +724,10 @@ Object.assign(REPORT_TEXT, {
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
   speakerGraphHeading: 'Konuşma sırası',
   speakerGraphNote:
-    'Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır. Bölümlerin tam metni deşifre tablosundadır.',
+    'Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır.',
   // v2.801 — GÖRÜNTÜ (ekran şeridi) için açıklama. Tablo yedeğinden farklıdır.
   speakerGraphImageNote:
-    'Görsel, İnceleme ekranındaki konuşmacı şeridinin aynısıdır: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı, alt eksen kayıt zamanıdır. Kırmızı çerçeve üst üste konuşmayı gösterir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
+    'Her satır bir konuşmacıdır. Renkli blok, o konuşmacının gösterilen zaman aralığında konuştuğunu; boşluk konuşma olmadığını gösterir. Kırmızı çerçeve üst üste konuşmayı belirtir. Alt eksen kayıt zamanıdır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -19183,6 +19183,10 @@ function speakerTimelineImage(c, m) {
     return null;
   }
 }
+function reportGraphNoteOn(c) {
+  const v = c && c.report ? c.report.graphNote : undefined;
+  return v === undefined ? true : !!v;
+}
 function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
@@ -19194,7 +19198,7 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
       ? `<img class="spk-graph-img" src="data:image/png;base64,${img.base64}" width="${img.width}" height="${img.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">`
       : paperTable({ headers: g.headers, rows: g.tableRows, widths: g.widths, fills: g.fills })) +
     (legend.length ? `<p class="paper-muted">${esc(legend.join(' · '))}</p>` : '') +
-    `<p class="paper-muted">${esc(img ? REPORT_TEXT.speakerGraphImageNote : g.note)}</p>`
+    (reportGraphNoteOn(c) ? `<p class="paper-muted">${esc(img ? REPORT_TEXT.speakerGraphImageNote : g.note)}</p>` : '')
   );
 }
 function speakerGraphDocx(c, m, { heading = true } = {}) {
@@ -19218,7 +19222,9 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
       const img = speakerTimelineImage(c, m);
       return (
         (g.legend.length ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
-        wP(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+        (reportGraphNoteOn(c)
+          ? wP(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+          : '')
       );
     })()
   );
@@ -27324,6 +27330,7 @@ function reportGraphLabelsEditorHtml(c) {
     `<div class="rse-check-grid">${rows}</div>` +
     `<span>Görünen konuşmacılar</span>` +
     `<div class="rse-check-grid" data-timeline-speakers>${spkRows || '<span class="rtech-hint">Konuşmacı yok.</span>'}</div>` +
+    `<label class="rse-part-toggle"><input type="checkbox" data-graph-note${reportGraphNoteOn(c) ? ' checked' : ''}> <span class="rse-part-name">Grafiğin altına açıklama yaz</span></label>` +
     `<p class="rtech-hint">Konuşma sırasında hangi bilgiler ve hangi konuşmacılar görünsün? İşaretini kaldırdığınız konuşmacı üç çıktıda da çizilmez; veri silinmez.</p></div>`
   );
 }
@@ -35688,7 +35695,8 @@ async function udfDocument(opts = {}) {
                       })
                     );
                   if (g.legend.length) recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
-                  recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
+                  if (reportGraphNoteOn(c))
+                    recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -41695,6 +41703,16 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   persist();
 });
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
+  const gn = e.target.closest('[data-graph-note]');
+  if (gn) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.graphNote = !!gn.checked;
+    persist();
+    renderReport();
+    return;
+  }
   const th = e.target.closest('[data-timeline-hide]');
   if (th) {
     const c = currentCase();
@@ -44108,6 +44126,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.803': {
+    title: 'Grafik açıklaması nötr ve kapatılabilir',
+    body:
+      'Grafiğin altındaki açıklama artık uygulamadan veya ekrandan söz etmiyor; yalnız grafiğin ne anlattığını yazıyor: “Her satır bir konuşmacıdır. Renkli blok, o konuşmacının gösterilen zaman aralığında konuştuğunu; boşluk konuşma olmadığını gösterir. Kırmızı çerçeve üst üste konuşmayı belirtir. Alt eksen kayıt zamanıdır.” İstemezseniz “Konuşma sırası” ayarındaki “Grafiğin altına açıklama yaz” anahtarını kapatın; açıklama üç çıktıda da basılmaz, görsel ve kişi anahtarı kalır.'
+  },
   '2.802': {
     title: 'Rapor dilinden baskı/renk açıklaması çıkarıldı',
     body:
