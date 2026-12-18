@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.793.**
+yazılır. **Güncel sürüm: v2.794.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.794 İki tablo ayrı açılır; notlar tek biçim** (2026-12-18):
+> Bölüm ayarlarında "Kişiler tablosu (A/B/C)" ve "Kayıt konuşmacıları tablosu (S1/S2)" ayrı parça; her birinin sütun çipleri kendi altında. Notlar HTML'de madde imli ve büyük görünüyordu; üç çıktı artık düz paragraf. Şema 637, rapor 8 yeni kontrol, akış 434/434, UI 0, CSS 0.
 
 > **v2.793 Konuşmacı tabloları ayrıldı** (2026-12-18):
 > Rapor konuşmacı bölümü iki tablo: KİŞİLER (A/B/C; EŞLEŞTİRME sütunu) ve KAYIT KONUŞMACILARI (S1/S2; KİŞİ KODU sütunu). "KAYIT-02'deki S2 kim?" tek bakışta okunur. Sütunlar iki tabloda ayrı açılıp kapatılır; üç çıktı aynı. Birim 4914, şema 635, bağlam 35, akış 434/434, UI 0, CSS 0.

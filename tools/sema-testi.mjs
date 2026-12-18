@@ -33,6 +33,7 @@ import {
   SPEAKER_ROLE_DEFS,
   SPEAKER_GENDER_DEFS,
   SPEAKER_BASIS,
+  REPORT_SECTION_PARTS,
   SPEAKER_BASIS_DEFS,
   SPEAKER_BASIS_LABEL,
   SPEAKER_LABEL_GROUPS,
@@ -2079,6 +2080,8 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('cümle: dosya bilgisi', speakerBasisSentence('document', 'Davacı'), '“Davacı” etiketi, dosya künyesine dayanmaktadır.');
   ok('etiket sözlüğü: gruplar dolu', SPEAKER_LABEL_GROUPS.length >= 4 && SPEAKER_LABEL_GROUPS.every((g) => g.label && g.items.length));
   ok('etiket sözlüğü: arayan var', SPEAKER_LABEL_GROUPS.some((g) => g.items.includes('Arayan')));
+  ok('konuşmacı bölümü iki tablo parçası taşır', REPORT_SECTION_PARTS.speakers.some((p) => p.key === 'recordTable' && p.table === 'recordSpeakers'));
+  ok('kişiler tablosu parçası korunur', REPORT_SECTION_PARTS.speakers.some((p) => p.key === 'table' && p.table === 'speakers'));
   ok('etiket sözlüğü: yinelenen etiket yok', (() => {
     const all = SPEAKER_LABEL_GROUPS.flatMap((g) => g.items);
     return new Set(all).size === all.length;

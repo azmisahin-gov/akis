@@ -3486,6 +3486,25 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('kişi kodu sütunu', 'KİŞİ KODU', H, U, D);
   checkShared('konuşmacı kodu sütunu', 'KONUŞMACI KODU', H, U, D);
   checkShared('kişi satırı', 'Ahmet Yılmaz', H, U, D);
+  // v2.794 — İKİ TABLO AYRI PARÇA: biri kapatılınca diğeri kalır.
+  check('notlar madde imli değil (HTML)', !/Notlar:<\/b><\/p><ul/.test(H), '');
+  const clone = (o) => JSON.parse(JSON.stringify(o));
+  const noRec = clone(c);
+  noRec.report = noRec.report || {};
+  noRec.report.parts = { ...(noRec.report.parts || {}), speakers: { ...((noRec.report.parts || {}).speakers || {}), recordTable: false } };
+  const HNR = htmlText(noRec), UNR = await udfText(noRec), DNR = await docxText(noRec);
+  for (const [name, out] of [['HTML', HNR], ['UDF', UNR], ['DOCX', DNR]]) {
+    check(`kayıt tablosu kapatılınca başlık yok (${name})`, !out.includes(REPORT_TEXT.speakerRecordsHeading), '');
+    check(`kişiler tablosu kalır (${name})`, out.includes(REPORT_TEXT.speakerPersonsHeading), '');
+  }
+  const noPers = clone(c);
+  noPers.report = noPers.report || {};
+  noPers.report.parts = { ...(noPers.report.parts || {}), speakers: { ...((noPers.report.parts || {}).speakers || {}), table: false } };
+  const HNP = htmlText(noPers), UNP = await udfText(noPers), DNP = await docxText(noPers);
+  for (const [name, out] of [['HTML', HNP], ['UDF', UNP], ['DOCX', DNP]]) {
+    check(`kişiler tablosu kapatılınca başlık yok (${name})`, !out.includes(REPORT_TEXT.speakerPersonsHeading), '');
+    check(`kayıt tablosu kalır (${name})`, out.includes(REPORT_TEXT.speakerRecordsHeading), '');
+  }
   checkShared('konuşmacı adı', 'Ahmet Yılmaz', H, U, D);
   checkShared('konuşmacı rolü', 'DAVACI', H, U, D);
   checkShared('konuşmacı notu', 'Kişi notu', H, U, D);

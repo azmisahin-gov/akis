@@ -11418,7 +11418,7 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
 {
   const S = __schemaMod;
   for (const [k, n] of [
-    ['speakers', 3],
+    ['speakers', 4],
     ['custodyLog', 3],
     ['packagingRecord', 4]
   ]) {
@@ -11429,6 +11429,9 @@ console.log('\n[244] Konuşmacılar, muhafaza, ambalaj parçaları (v2.563)');
   c.report = { ...(c.report || {}), parts: { speakers: { table: false } } };
   eq('konuşmacı tablo kapalı', T.reportPartOn(c, 'speakers', 'table'), false);
   eq('konuşmacı paneli sütun', /data-col-table="speakers"/.test(T.reportPartsEditorHtml(c, 'speakers')), true);
+  // v2.794 — kayıt konuşmacıları tablosu ayrı parça ve kendi sütun çipleri var.
+  eq('kayıt tablosu parçası var', T.reportPartOn(c, 'speakers', 'recordTable'), true);
+  eq('kayıt tablosu sütun çipleri', /data-col-table="recordSpeakers"/.test(T.reportPartsEditorHtml(c, 'speakers')), true);
   eq('muhafaza paneli kronoloji', /data-col-table="chronology"/.test(T.reportPartsEditorHtml(c, 'custodyLog')), true);
   eq('ambalaj paneli kalemler', /data-col-table="packagingItems"/.test(T.reportPartsEditorHtml(c, 'packagingRecord')), true);
 }

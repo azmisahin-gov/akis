@@ -2334,7 +2334,10 @@ export const REPORT_SECTION_PARTS = {
   // v2.563 — Kalan karmaşık bölümler.
   speakers: [
     { key: 'intro', label: 'Giriş' },
-    { key: 'table', label: 'Konuşmacı tablosu', table: 'speakers' },
+    // v2.794 — İKİ TABLO AYRI AÇILIP KAPANIR: kişiler (A/B/C) ve kayıt
+    // konuşmacıları (S1/S2) farklı soruları yanıtlar; biri kapatılabilir.
+    { key: 'table', label: 'Kişiler tablosu (A/B/C)', table: 'speakers' },
+    { key: 'recordTable', label: 'Kayıt konuşmacıları tablosu (S1/S2)', table: 'recordSpeakers' },
     { key: 'notes', label: 'Notlar' }
   ],
   custodyLog: [

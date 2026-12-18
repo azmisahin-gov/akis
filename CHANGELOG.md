@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.793.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.794.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.794 — İki tablo ayrı açılır; notlar tek biçim
+
+### KULLANICI NE GÖRECEK
+- **Kayıt konuşmacıları tablosu artık ayrı açılıp kapanıyor.** Bölüm
+  ayarlarında iki ayrı parça vardır: **Kişiler tablosu (A/B/C)** ve **Kayıt
+  konuşmacıları tablosu (S1/S2)**. Her birinin sütun çipleri kendi altında
+  görünür; birini kapatınca diğeri kalır.
+- **Notlar maddeli liste değil.** Rapor önizlemesinde notlar madde imli ve
+  büyük görünüyordu; DOCX/UDF ise düz paragraf basıyordu. Artık üç çıktı da
+  aynı biçimde: “Notlar:” başlığı + her not tek paragraf.
+- Konuşmacı tablosunun iki parçası da **Rapor alanları** panelinde ayrı
+  listelenir; kapatılan tablo/sütun üç çıktıda da görünmez.
+
+### TEKNİK
+- Şema: `REPORT_SECTION_PARTS.speakers` içine `recordTable` parçası
+  (`table: 'recordSpeakers'`) eklendi; `table` parçası yalnız kişileri basar.
+- HTML/DOCX/UDF üçünde de tablo blokları kendi parça anahtarına bağlandı
+  (`P('table')`, `P('recordTable')`); biri kapalıyken “tablo yok” uyarısı
+  üretilmez.
+- HTML notlar `<ul><li>` yerine `<p>` basar (DOCX/UDF ile aynı).
+- Test: şema 637 (2 yeni), rapor tutarlılık 8 yeni kontrol (parça kapatma ×
+  üç çıktı + not biçimi), birim 4914, akış 434/434.
 
 ## v2.793 — Konuşmacı tabloları ayrıldı: kişiler ve kayıt konuşmacıları
 

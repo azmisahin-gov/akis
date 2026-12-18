@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.793';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.793';
-import { openInUdfEditor } from './udf-editor.js?v=2.793';
-import { HELP_HTML } from './help-content.js?v=2.793';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.793';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.793';
-import { createStorage } from './storage/index.js?v=2.793';
-import { createPlatform } from './platform/index.js?v=2.793';
-import { iconSvg } from './icons.js?v=2.793';
+} from './schema.js?v=2.794';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.794';
+import { openInUdfEditor } from './udf-editor.js?v=2.794';
+import { HELP_HTML } from './help-content.js?v=2.794';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.794';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.794';
+import { createStorage } from './storage/index.js?v=2.794';
+import { createPlatform } from './platform/index.js?v=2.794';
+import { iconSvg } from './icons.js?v=2.794';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.793';
+} from './local-assistant.js?v=2.794';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.793';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.793';
+} from './assistant-tasks.js?v=2.794';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.794';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.793';
+const APP_VERSION = '2.794';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -33460,8 +33460,11 @@ function renderReport() {
       const legend = speakerRecordLegend(c);
       const conf = speakerCodeConflictText(c);
       const notes = speakerNotes(c);
+      // v2.794 — NOTLAR: DOCX/UDF paragraf basar; HTML madde imi basıyordu ve
+      // üç çıktı görsel olarak ayrışıyordu. Artık üçü de tek paragraf/not.
       const notesHtml = notes.length
-        ? `<p class="paper-muted"><b>Notlar:</b></p><ul class="paper-list">${notes.map((n) => `<li>${esc(n.code)} · ${esc(n.name)}: ${esc(n.note)}</li>`).join('')}</ul>`
+        ? `<p class="paper-muted"><b>Notlar:</b></p>` +
+          notes.map((n) => `<p class="paper-muted">${esc(n.code)} · ${esc(n.name)}: ${esc(n.note)}</p>`).join('')
         : '';
       const personT = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, spkRows);
       const recT = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, recordSpeakerReportRows(c));
@@ -33477,14 +33480,19 @@ function renderReport() {
         recT.empty || !recT.rows.length
           ? ''
           : `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerRecordsHeading)}</b></p>${paperTable(recT)}`;
+      // v2.794 — iki tablo AYRI parça: biri kapatılınca diğeri kalır.
+      const personBlock = P('table') ? personHtml : '';
+      const recordBlock = P('recordTable') ? recordHtml : '';
       const spkTable =
-        personHtml || recordHtml
-          ? personHtml + recordHtml
-          : personT.empty && recT.empty
-            ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
-            : unlinked
-              ? ''
-              : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
+        personBlock || recordBlock
+          ? personBlock + recordBlock
+          : !P('table') || !P('recordTable')
+            ? ''
+            : personT.empty && recT.empty
+              ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>`
+              : unlinked
+                ? ''
+                : `<p class="paper-muted">${esc(REPORT_TEXT.noSpeakerText)}</p>`;
       const introHtml = !P('intro')
         ? ''
         : `<p>${esc(REPORT_TEXT.speakerIntro)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerCodeNote)}</p><p class="paper-muted">${esc(REPORT_TEXT.speakerBasisNote)}</p>` +
@@ -33497,7 +33505,7 @@ function renderReport() {
           notesHtml +
           `<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>` +
           (speakerMethodNoteText(c) ? `<p class="paper-muted">${esc(speakerMethodNoteText(c))}</p>` : '');
-      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3>${introHtml}${P('table') ? spkTable : ''}${notesBlock}</div>`;
+      return `<div class="paper-section"><h3>${esc(H('speakers'))}</h3>${introHtml}${spkTable}${notesBlock}</div>`;
     },
     speakerDurations: () => {
       const P = (k) => reportPartOn(c, 'speakerDurations', k);
@@ -34459,23 +34467,22 @@ function docxXml(c) {
             (speakerUnlinkedText(c)
               ? wP(speakerUnlinkedText(c), { color: '6F8295', size: 17, italic: true, keepLines: true })
               : '')) +
-        (!P('table')
-          ? ''
-          : (() => {
-              const pt = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
-              const rt = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, dRec);
-              const part = (t, heading) =>
-                t.empty || !t.rows.length
-                  ? ''
-                  : wP(heading, { bold: true, color: '6F8295', size: 17, keep: true }) +
-                    wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true });
-              const body = part(pt, REPORT_TEXT.speakerPersonsHeading) + part(rt, REPORT_TEXT.speakerRecordsHeading);
-              if (body) return body;
-              if (pt.empty && rt.empty) return wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 });
-              return speakerUnlinkedText(c)
-                ? ''
-                : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
-            })()) +
+        (() => {
+          const pt = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, dSpk);
+          const rt = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, dRec);
+          const part = (on, t, heading) =>
+            !on || t.empty || !t.rows.length
+              ? ''
+              : wP(heading, { bold: true, color: '6F8295', size: 17, keep: true }) +
+                wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true });
+          const body = part(P('table'), pt, REPORT_TEXT.speakerPersonsHeading) + part(P('recordTable'), rt, REPORT_TEXT.speakerRecordsHeading);
+          if (body) return body;
+          if (!P('table') || !P('recordTable')) return '';
+          if (pt.empty && rt.empty) return wP(REPORT_TEXT.noColumns, { color: '6F8295', size: 17 });
+          return speakerUnlinkedText(c)
+            ? ''
+            : wP(REPORT_TEXT.noSpeakerText, { color: '74869A', size: 17, italic: true });
+        })() +
         (!P('notes')
           ? ''
           : (legend ? wP(legend, { color: '74869A', size: 17, italic: true, keepLines: true }) : '') +
@@ -35609,21 +35616,21 @@ async function udfDocument(opts = {}) {
         if (speakerUnlinkedText(c))
           el.push(paragraph(speakerUnlinkedText(c), { size: 9, italic: true, color: 'muted', after: 4 }));
       }
-      if (P('table')) {
+      {
         const pt = reportTableColumns(c, 'speakers', REPORT_TEXT.speakerHeaders, uSpk);
         const rt = reportTableColumns(c, 'recordSpeakers', REPORT_TEXT.recordSpeakerHeaders, uRec);
         let drew = false;
-        if (!pt.empty && pt.rows.length) {
+        if (P('table') && !pt.empty && pt.rows.length) {
           el.push(paragraph(REPORT_TEXT.speakerPersonsHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
           el.push(table([[...pt.headers], ...pt.rows], pt.widths, { header: true }));
           drew = true;
         }
-        if (!rt.empty && rt.rows.length) {
+        if (P('recordTable') && !rt.empty && rt.rows.length) {
           el.push(paragraph(REPORT_TEXT.speakerRecordsHeading, { size: 9, bold: true, color: 'mid', after: 3 }));
           el.push(table([[...rt.headers], ...rt.rows], rt.widths, { header: true }));
           drew = true;
         }
-        if (!drew) {
+        if (!drew && P('table') && P('recordTable')) {
           if (pt.empty && rt.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted' }));
           else if (!speakerUnlinkedText(c))
             el.push(paragraph(REPORT_TEXT.noSpeakerText, { size: 9, italic: true, color: 'muted' }));
@@ -44147,6 +44154,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.794': {
+    title: 'İki tablo ayrı açılır; notlar tek biçim',
+    body:
+      'Bölüm ayarlarında artık iki ayrı parça var: “Kişiler tablosu (A/B/C)” ve “Kayıt konuşmacıları tablosu (S1/S2)”. Her tablonun sütun çipleri kendi altında görünür; birini kapatınca diğeri kalır. Notlar rapor önizlemesinde madde imli ve büyük görünüyordu, DOCX/UDF ise düz paragraf basıyordu; artık üç çıktı da aynı: “Notlar:” başlığı ve her not tek paragraf. Kapattığınız tablo veya sütun üç çıktıda da görünmez.'
+  },
   '2.793': {
     title: 'Konuşmacı tabloları ayrıldı',
     body:
