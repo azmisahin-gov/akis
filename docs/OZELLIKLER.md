@@ -1,10 +1,18 @@
-# Özellikler (v2.791 — mevcut durum)
+# Özellikler (v2.792 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Etiket alanı düzeltmeleri (v2.792)
+- Etiket yazarken tamamen silinebilir; boş etiket kayda yazılmaz, odak
+  çıkışında eski değer geri konur ve kullanıcı bilgilendirilir.
+- Dayanak açıklaması etiketi gramer yuvasına sokmaz; dayanağı anlatır
+  (ör. “Arayan (eş)” etiketi, uzman değerlendirmesine dayanmaktadır).
+- Sözlükte Koca · Karı · Ağabey · Abla var; konuşmacı anahtarı
+  `A = … — uzman değerlendirmesi` biçimindedir.
 
 ## Konuşmacı etiketi: hazır sözlük + dayanak (v2.791)
 - Etiket alanı hazır sıfat listesi sunar (Arayan · Aranan · Eş · Kardeş ·

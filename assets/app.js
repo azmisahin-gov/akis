@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.791';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.791';
-import { openInUdfEditor } from './udf-editor.js?v=2.791';
-import { HELP_HTML } from './help-content.js?v=2.791';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.791';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.791';
-import { createStorage } from './storage/index.js?v=2.791';
-import { createPlatform } from './platform/index.js?v=2.791';
-import { iconSvg } from './icons.js?v=2.791';
+} from './schema.js?v=2.792';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.792';
+import { openInUdfEditor } from './udf-editor.js?v=2.792';
+import { HELP_HTML } from './help-content.js?v=2.792';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.792';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.792';
+import { createStorage } from './storage/index.js?v=2.792';
+import { createPlatform } from './platform/index.js?v=2.792';
+import { iconSvg } from './icons.js?v=2.792';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.791';
+} from './local-assistant.js?v=2.792';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.791';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.791';
+} from './assistant-tasks.js?v=2.792';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.792';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.791';
+const APP_VERSION = '2.792';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12814,7 +12814,7 @@ function speakersPanelHtml(m) {
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Etiket dayanağı</label><select data-person="${esc(p.id)}" data-person-key="basis" title="Etiketin neye dayandığı; rapor cümlesi buna göre kurulur." aria-label="Etiket dayanağı">${basisOptions(p.basis)}</select></div>
-        <div class="seg-field"><label>Rapor cümlesi</label><small data-basis-preview>${esc(speakerBasisSentence(p.basis, p.label) || '—')}</small></div>
+        <div class="seg-field"><label>Dayanak açıklaması</label><small data-basis-preview>${esc(speakerBasisSentence(p.basis, p.label) || '—')}</small></div>
       </div>
       <small>${links.length} kayıt: ${esc(linkText)} · <b>elle eşleştirme</b></small>
     </div>`;
@@ -12922,7 +12922,7 @@ function speakersPanelHtml(m) {
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Etiket dayanağı</label><select data-spk="${esc(s.id)}" data-spk-key="basis" title="Etiketin neye dayandığı. Rapor cümlesi buna göre kurulur: 'değerlendirilmektedir', 'duyulmuştur' veya 'ölçüm desteklemektedir'. Etiket tek başına kimlik tespiti değildir."${dis}>${basisOptions(s.basis)}</select></div>
-        <div class="seg-field"><label>Rapor cümlesi</label><small data-basis-preview>${esc(speakerBasisSentence(s.basis, s.name) || '—')}</small></div>
+        <div class="seg-field"><label>Dayanak açıklaması</label><small data-basis-preview>${esc(speakerBasisSentence(s.basis, s.name) || '—')}</small></div>
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Yaş aralığı</label><input data-spk="${esc(s.id)}" data-spk-key="ageRange" value="${esc(s.ageRange || '')}" placeholder="Örn. 30-40"${dis}></div>
@@ -25240,7 +25240,7 @@ function speakerBasisKeyText(c) {
       const label = String(g.name || '').trim();
       if (b === 'none' || !label) return '';
       const where = g.person ? '' : `${materialShortLabel(c, g.material)} `;
-      return `${where}${g.code || '—'} = ${label} (${SPEAKER_BASIS_SHORT[b] || b})`;
+      return `${where}${g.code || '—'} = ${label} — ${SPEAKER_BASIS_SHORT[b] || b}`;
     })
     .filter(Boolean);
   return rows.length ? `${REPORT_TEXT.speakerKeyPrefix}: ${rows.join('; ')}.` : '';
@@ -40790,6 +40790,19 @@ document.addEventListener('click', (e) => {
       if ($('#view-report').classList.contains('active')) renderReport();
     }
   });
+  // v2.792 — Boş bırakılan konuşmacı etiketi odaktan çıkınca eski değerine
+  // döner. Yazarken silmeye izin verilir (v2.791'de son harf silinemiyordu).
+  $('#view-audio').addEventListener('focusout', (e) => {
+    const el = e.target;
+    if (!el.dataset || el.dataset.spkKey !== 'name' || !el.dataset.namePending) return;
+    delete el.dataset.namePending;
+    const card = el.closest('.audio-card') || audioCardEl();
+    const m = currentCase()?.materials.find((x) => x.id === materialIdFromEl(el));
+    const rec = m && (m.speakers || []).find((x) => x.id === el.dataset.spk);
+    if (!rec) return;
+    el.value = rec.name || rec.label || '';
+    showToast('Konuşmacı etiketi boş olamaz; eski etiket korundu.');
+  });
   $('#view-audio').addEventListener('input', (e) => {
     const el = e.target;
     if (el.dataset.seg === undefined) return;
@@ -40933,6 +40946,14 @@ document.addEventListener('click', (e) => {
     const key = el.dataset.spkKey;
     const oldName = rec.name || rec.label || '';
     if (key === 'name') {
+      // v2.792 — YAZARKEN SİLME ÖZGÜRLÜĞÜ: alan boşaltılınca eski değer geri
+      // yazılıyordu ve son harf silinemiyordu (kullanıcı bildirdi). Boş değer
+      // KAYDA yazılmaz; alan odaktan çıkınca eski etiket geri konur.
+      if (!String(el.value || '').trim()) {
+        el.dataset.namePending = '1';
+        return;
+      }
+      delete el.dataset.namePending;
       if (!renameSpeakerRecord(m, rec, el.value)) {
         el.value = oldName;
         showToast('Konuşmacı etiketi boş olamaz; eski etiket korundu.');
@@ -44057,6 +44078,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.792': {
+    title: 'Etiket alanı düzeltmeleri',
+    body:
+      'Konuşmacı etiketini yazarken son harf silinemiyordu: alanı boşaltınca eski değer geri yazılıyordu. Artık yazarken tamamen silebilirsiniz; alan boş kalırsa odaktan çıkınca eski etiket geri konur ve neden olduğu söylenir. “Dayanak açıklaması” düzeltildi: “Kendisini ‘Arayan (eş)’ olarak tanıttığı duyulmuştur” gibi bozuk cümle kalktı; açıklama artık dayanağı anlatır (“Arayan (eş)” etiketi, konuşmada kendisinin söylediği sözlere dayanmaktadır). Sözlüğe Koca, Karı, Ağabey, Abla eklendi. Rapordaki konuşmacı anahtarı artık “A = Arayan (eş) — uzman değerlendirmesi” biçiminde.'
+  },
   '2.791': {
     title: 'Konuşmacı etiketi: hazır liste ve dayanak',
     body:

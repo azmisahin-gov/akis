@@ -3473,7 +3473,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('konuşmacı dayanak sütunu', 'DAYANAK', H, U, D);
   checkShared('konuşmacı dayanağı (uzman)', 'Uzman değerlendirmesi', H, U, D);
   checkShared('konuşmacı anahtarı', REPORT_TEXT.speakerKeyPrefix, H, U, D);
-  checkShared('konuşmacı anahtarı cümlesi', 'Ahmet Yılmaz (uzman değerlendirmesi)', H, U, D);
+  checkShared('konuşmacı anahtarı cümlesi', 'Ahmet Yılmaz — uzman değerlendirmesi', H, U, D);
   checkShared('konuşmacı adı', 'Ahmet Yılmaz', H, U, D);
   checkShared('konuşmacı rolü', 'DAVACI', H, U, D);
   checkShared('konuşmacı notu', 'Kişi notu', H, U, D);

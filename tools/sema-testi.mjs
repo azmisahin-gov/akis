@@ -2072,11 +2072,11 @@ console.log('\n[10] Şemanın tek geçerli yapı olması');
   eq('dayanak: dosyada konuşmacı korunur', nc.materials[0].speakers[0].basis, 'third');
   eq('cümle: none boş', speakerBasisSentence('none', 'Arayan'), '');
   eq('cümle: etiketsiz boş', speakerBasisSentence('expert', '  '), '');
-  eq('cümle: uzman değerlendirmesi', speakerBasisSentence('expert', 'Arayan (eş)'), 'Arayan (eş) olduğu değerlendirilmektedir.');
-  eq('cümle: kendini tanıtma', speakerBasisSentence('self', 'Ayşe'), 'Kendisini “Ayşe” olarak tanıttığı duyulmuştur.');
-  eq('cümle: hitap', speakerBasisSentence('third', 'Abi'), 'Kendisine “Abi” diye hitap edildiği duyulmuştur.');
-  eq('cümle: ölçüm kimlik iddia etmez', speakerBasisSentence('measure', 'Arayan'), 'Ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti değildir.');
-  eq('cümle: dosya bilgisi', speakerBasisSentence('document', 'Davacı'), 'Davacı bilgisi dosya künyesinden alınmıştır.');
+  eq('cümle: uzman değerlendirmesi', speakerBasisSentence('expert', 'Arayan (eş)'), '“Arayan (eş)” etiketi, uzman değerlendirmesine dayanmaktadır.');
+  eq('cümle: kendini tanıtma', speakerBasisSentence('self', 'Ayşe'), '“Ayşe” etiketi, konuşmada kendisinin söylediği sözlere dayanmaktadır.');
+  eq('cümle: hitap', speakerBasisSentence('third', 'Abi'), '“Abi” etiketi, konuşmada kendisine söylenen hitaba dayanmaktadır.');
+  eq('cümle: ölçüm kimlik iddia etmez', speakerBasisSentence('measure', 'Arayan'), '“Arayan” etiketi, ses benzerliği ölçümüyle uyumludur; kimlik tespiti değildir.');
+  eq('cümle: dosya bilgisi', speakerBasisSentence('document', 'Davacı'), '“Davacı” etiketi, dosya künyesine dayanmaktadır.');
   ok('etiket sözlüğü: gruplar dolu', SPEAKER_LABEL_GROUPS.length >= 4 && SPEAKER_LABEL_GROUPS.every((g) => g.label && g.items.length));
   ok('etiket sözlüğü: arayan var', SPEAKER_LABEL_GROUPS.some((g) => g.items.includes('Arayan')));
   ok('etiket sözlüğü: yinelenen etiket yok', (() => {

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.791.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.792.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.792 — Etiket alanı düzeltmeleri
+
+### KULLANICI NE GÖRECEK
+- **Etiket yazarken tamamen silinebiliyor.** Önceki sürümde alanı boşaltınca
+  eski değer geri yazılıyor, **son harf silinemiyordu**. Artık yazarken alan boş
+  kalabilir; **odaktan çıkınca** etiket boşsa eski değer geri konur ve neden
+  olduğu söylenir. (Kişi etiketi alanında bu sorun yoktu; orada davranış aynı.)
+- **Dayanak açıklaması düzeltildi.** “Kendisini ‘Arayan (eş)’ olarak tanıttığı
+  duyulmuştur” gibi bozuk cümle kalktı. Açıklama artık dayanağı anlatır ve
+  etiketi tırnak içinde alıntılar: “Arayan (eş)” etiketi, konuşmada kendisinin
+  söylediği sözlere dayanmaktadır.
+- **Sözlüğe konuşmada duyulan sıfatlar eklendi:** Koca · Karı · Ağabey · Abla.
+- **Konuşmacı anahtarı** çift parantez yerine tire kullanır:
+  `A = Arayan (eş) — uzman değerlendirmesi`.
+
+### TEKNİK
+- `speakerBasisSentence()` etiketi gramer yuvasına sokmaz; dayanağı anlatır.
+- Boş etiket: `input` sırasında kayda yazılmaz (`namePending`), `focusout`’ta
+  geri yüklenir. Sessiz veri kaybı yok.
+- Akış testi 434 (2 yeni: yazarken silme, odak çıkışında geri dönme).
 
 ## v2.791 — Konuşmacı etiketi: hazır sözlük + dayanak
 
@@ -41,10 +62,10 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
   duyulmuştur” veya “ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti
   değildir”. **Dayanak seçilmezse cümle üretilmez** — uydurma iddia yok.
 - **Rapor tablosunda yeni DAYANAK sütunu** ve bölüm başında **Konuşmacı
-  anahtarı** satırı: “A = Arayan (eş) (uzman değerlendirmesi)”. Böylece mahkeme
+  anahtarı** satırı: “A = Arayan (eş) — uzman değerlendirmesi”. Böylece mahkeme
   “A” kodunu tek başına okumaz. İkisi de **Rapor alanları** panelinden kapatılır.
-- Konuşmacı ve kişi kartında **Rapor cümlesi** önizlemesi vardır; dayanağı
-  değiştirince cümle anında güncellenir.
+- Konuşmacı ve kişi kartında **Dayanak açıklaması** önizlemesi vardır; dayanağı
+  değiştirince açıklama anında güncellenir.
 - Konuşmada geçen isim **etikete yazılmaz**; not alanına “beyan” olarak yazılır.
   Etiket tek başına kimlik tespiti değildir.
 

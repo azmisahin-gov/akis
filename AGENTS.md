@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.791** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4913 birim + 635 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **432/432**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.791** (v2.773–v2.791 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.791** (doğrulandı: 2026-12-18) |
-| Açık konu | **v2.791 canlı:** Konuşmacı etiketinde hazır sözlük + dayanak; raporda DAYANAK sütunu ve Konuşmacı anahtarı. **Sıradaki:** rapor tablolarını kişi ↔ kayıt konuşmacısı olarak ayırma (v2.792); kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu. |
+| Sürüm | **v2.792** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4913 birim + 635 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.792** (v2.773–v2.792 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.792** (doğrulandı: 2026-12-18) |
+| Açık konu | **v2.792 canlı:** Etiket yazarken silme düzeltildi; dayanak açıklaması düzgün. **Sıradaki:** rapor tablolarını kişi ↔ kayıt konuşmacısı olarak ayırma (v2.793); kapsamlı UI düzeni (ertelendi); listeden A/B seçimi; benzerlik eşiği kalibrasyonu. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.791.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.792.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

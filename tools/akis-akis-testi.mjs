@@ -352,9 +352,19 @@ async function run() {
     await fill('#audioDetail .audio-inspector [data-spk-key="basis"]', 'expert');
     await sleep(300);
     check('dayanak seçimi yazıldı', await ev("document.querySelector('#audioDetail [data-spk-key=\"basis\"]')?.value === 'expert'"));
+    // Gerçek yazma gibi YALNIZ `input` gönderilir (change/blur değil).
+    await ev("(()=>{const e=document.querySelector('#audioDetail .audio-inspector [data-spk-key=\"name\"]');e.focus();e.value='';e.dispatchEvent(new Event('input',{bubbles:true}));return true})()");
+    await sleep(150);
+    check('etiket yazarken tamamen silinebilir', (await ev("document.querySelector('#audioDetail .audio-inspector [data-spk-key=\"name\"]')?.value")) === '');
+    await ev("(()=>{const e=document.querySelector('#audioDetail .audio-inspector [data-spk-key=\"name\"]');if(!e)return false;e.dispatchEvent(new FocusEvent('focusout',{bubbles:true}));return true})()");
+    await sleep(200);
+    check(
+      'boş etiket odak çıkışında geri döner',
+      (await ev("document.querySelector('#audioDetail .audio-inspector [data-spk-key=\"name\"]')?.value")) === 'Yeni Etiket'
+    );
     check(
       'rapor cümlesi önizlemesi güncellenir',
-      /değerlendirilmektedir/.test(await txt('#audioDetail .spk-card [data-basis-preview]')),
+      /uzman değerlendirmesine dayanmaktadır/.test(await txt('#audioDetail .spk-card [data-basis-preview]')),
       await txt('#audioDetail .spk-card [data-basis-preview]')
     );
     await ev("document.querySelector('#audioDetail [data-spk-clear]')?.click()");

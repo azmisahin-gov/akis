@@ -215,11 +215,14 @@ export function speakerBasisSentence(basis, label) {
   const b = normalizeSpeakerBasis(basis);
   const l = str(label).trim();
   if (b === 'none' || !l) return '';
-  if (b === 'self') return `Kendisini “${l}” olarak tanıttığı duyulmuştur.`;
-  if (b === 'third') return `Kendisine “${l}” diye hitap edildiği duyulmuştur.`;
-  if (b === 'expert') return `${l} olduğu değerlendirilmektedir.`;
-  if (b === 'measure') return 'Ses benzerliği ölçümü bu etiketle uyumludur; kimlik tespiti değildir.';
-  if (b === 'document') return `${l} bilgisi dosya künyesinden alınmıştır.`;
+  // Etiket bir SIFATTIR ("Arayan (eş)"); "kendisini … olarak tanıttı" gibi bir
+  // gramer yuvasına zorlanırsa cümle bozulur. Cümle dayanağı anlatır, etiketi
+  // tırnak içinde alıntılar.
+  if (b === 'self') return `“${l}” etiketi, konuşmada kendisinin söylediği sözlere dayanmaktadır.`;
+  if (b === 'third') return `“${l}” etiketi, konuşmada kendisine söylenen hitaba dayanmaktadır.`;
+  if (b === 'expert') return `“${l}” etiketi, uzman değerlendirmesine dayanmaktadır.`;
+  if (b === 'measure') return `“${l}” etiketi, ses benzerliği ölçümüyle uyumludur; kimlik tespiti değildir.`;
+  if (b === 'document') return `“${l}” etiketi, dosya künyesine dayanmaktadır.`;
   return '';
 }
 /**
@@ -238,7 +241,7 @@ export const SPEAKER_LABEL_GROUPS = [
     id: 'kin',
     label: 'Yakınlık (değerlendirme)',
     items: [
-      'Eş', 'Eski eş', 'Kardeş', 'Anne', 'Baba', 'Çocuk', 'Kayın', 'Akraba',
+      'Eş', 'Koca', 'Karı', 'Eski eş', 'Kardeş', 'Ağabey', 'Abla', 'Anne', 'Baba', 'Çocuk', 'Kayın', 'Akraba',
       'Komşu', 'Arkadaş', 'İşveren', 'Çalışan', 'Avukat', 'Polis', 'Sağlık personeli'
     ]
   },

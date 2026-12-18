@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.791.**
+yazılır. **Güncel sürüm: v2.792.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.792 Etiket alanı düzeltmeleri** (2026-12-18):
+> Etiket yazarken son harf silinemiyordu (boş değer geri yazılıyordu); artık yazarken boş kalır, odak çıkışında geri konur. Dayanak açıklaması etiketi gramer yuvasına sokmaz ("Arayan (eş)" etiketi, … dayanmaktadır). Sözlüğe Koca/Karı/Ağabey/Abla eklendi; anahtar satırı çift parantez yerine tire kullanır. Birim 4913, şema 635, bağlam 35, akış 434/434, UI 0, CSS 0.
 
 > **v2.791 Konuşmacı etiketi: hazır sözlük + dayanak** (2026-12-18):
 > Etiket alanı hazır sıfat listesi sunar (Arayan, Aranan, Eş, Kardeş, Davacı…) ve serbest yazı korunur. Yeni "Etiket dayanağı": uzman değerlendirmesi · konuşmada beyan · üçüncü kişinin hitabı · ses benzerliği ölçümü · dosya bilgisi. Rapor cümlesi buradan üretilir; dayanak yoksa cümle yok. Raporda DAYANAK sütunu + Konuşmacı anahtarı (A = Arayan (eş) (uzman değerlendirmesi)); ikisi de kapatılabilir. Birim 4913, şema 635, bağlam 35, akış 432/432, UI 0, CSS 0.
