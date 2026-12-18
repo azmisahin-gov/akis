@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.798.**
+yazılır. **Güncel sürüm: v2.799.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.799 Konuşmacı kulvarları: ekrandaki şeridin aynısı** (2026-12-18):
+> Rapor: satır=konuşmacı, sütun=zaman; konuşulan aralık konuşmacı rengiyle dolu, ■/· işaretli. Aynı sütunda iki ■ üst üste. Renk yalnız kolaylık; siyah-beyazda ■ görünür. Üç çıktı aynı (HTML hücre arka planı, DOCX/UDF hücre dolgusu). Varsayılan kapalı. Birim 4916, şema 637, akış 434/434, UI 0.
 
 > **v2.798 Konuşma sırası: deşifre listesi gibi** (2026-12-18):
 > Matris kaldırıldı; ZAMAN · KONUŞMACI · SÜRE listesi. Bitişik aynı konuşmacı tek satırda birleşir; üst üste ayrı satır. Anahtar: A = Koca (eş). Ad "Konuşma sırası"; üç çıktı aynı; varsayılan kapalı. Birim 4916, şema 637, akış 434/434, UI 0.

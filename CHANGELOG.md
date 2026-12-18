@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.798.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.799.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.799 — Konuşmacı kulvarları: ekrandaki şeridin aynısı
+
+### KULLANICI NE GÖRECEK
+- Liste/matris tartışması kapandı: **ekrandaki `spk-timeline` şeridinin aynısı**
+  rapora girdi. Her **satır bir konuşmacı kulvarı**, her **sütun eşit zaman
+  aralığı**; konuşulan aralık konuşmacının **rengiyle** dolar.
+- Örnek (5 dakikalık kayıt):
+
+  | KONUŞMACI | 00:00:00 | | | | 00:01:15 | | | | 00:02:30 | | | | 00:03:45 | | |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | S1 · Koca (arayan) — A | ■ | ■ | ■ | ■ | ■ | ■ | ■ | ■ | ■ | ■ | · | · | · | · | ■ | ■ |
+  | S2 · Ağabey (aranan) — B | · | ■ | ■ | · | · | ■ | ■ | · | · | · | ■ | ■ | ■ | ■ | ■ | · |
+
+- **■** konuşma, **·** sessizlik. Aynı sütunda iki **■** = üst üste konuşma.
+- **Renk yalnız kolaylık içindir:** ■ siyah-beyaz çıktıda da görünür (mahkeme
+  fotokopisi/renksiz baskı).
+- Satır etiketi: `S1 · Koca (arayan) — A`; altında kişi anahtarı.
+- Üç çıktı aynı tabloyu basar (HTML renkli hücre, DOCX/UDF hücre dolgusu);
+  görsel gömme yok.
+- Varsayılan kapalı; Bulgular → Bölüm ayarları → Konuşma sırası.
+
+### TEKNİK
+- `speakerGraphModel`: satır=konuşmacı, 16 zaman kovası; `tableRows` (■/·),
+  `fills` (konuşmacı rengi), `headers` (her 4. sütunda zaman), `widths`.
+- `paperTable` artık `fills` matrisini destekler (HTML hücre arka planı);
+  DOCX `wTable` ve UDF `table` mevcut `fills` desteğini kullanır.
+- Kova hesabı düzeltildi (`b1` paydası); bitişik/üst üste aralıklar doğru
+  işaretlenir.
+- Test: birim 4916 (kulvar, renk, üst üste, kişi anahtarı), rapor senaryoları
+  111/112/116/119 kulvar diline çevrildi.
 
 ## v2.798 — Konuşma sırası: deşifre listesi gibi
 

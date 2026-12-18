@@ -11559,30 +11559,32 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
   if (typeof T.speakerGraphModel === 'function') {
     const g = T.speakerGraphModel({}, m);
     eq('konuşmacı satırı sayısı', g.rows.length, 2);
-    eq('konuşma sırası başlıkları', g.headers, ['ZAMAN', 'KONUŞMACI', 'SÜRE']);
-    eq('konuşma sırası sayısı', g.tableRows.length, 2);
-    eq('ilk sıra zaman', g.tableRows[0][0], '00:00:00–00:00:10');
-    eq('ilk sıra konuşmacı', g.tableRows[0][1], 'S1 · Ali');
-    eq('ilk sıra süre', g.tableRows[0][2], '00:10');
-    eq('ikinci sıra konuşmacı', g.tableRows[1][1], 'S2 · Veli');
-    eq('sütun sayısı', g.widths.length, 3);
-    eq('kişi yoksa anahtar boş', g.legend, []);
+    eq('ilk başlık konuşmacı', g.headers[0], 'KONUŞMACI');
+    eq('sütun sayısı (etiket + 16 aralık)', g.headers.length, 17);
+    eq('zaman etiketi 4 sütunda bir', g.headers[1], '00:00:00');
+    eq('ikinci etiket boş', g.headers[2], '');
+    eq('ilk satır etiketi', g.tableRows[0][0], 'S1 · Ali');
+    eq('ilk satır başta konuşuyor', g.tableRows[0][1], '■');
+    eq('ilk satır sonda sessiz', g.tableRows[0][16], '·');
+    eq('ikinci satır sonda konuşuyor', g.tableRows[1][16], '■');
+    eq('renkli kulvar', typeof g.fills[0][1], 'string');
+    eq('etiket sütunu renksiz', g.fills[0][0], null);
+    eq('kişi yoksa anahtar yalnız renk notu', g.legend.length, 1);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);
-    eq('kişi etiketi sırada', gc.tableRows[0][1], 'S1 · Ali — A');
-    eq('kişi anahtarı', gc.legend, ['A = Ali']);
+    eq('kişi etiketi satırda', gc.tableRows[0][0], 'S1 · Ali — A');
+    eq('kişi anahtarı', gc.legend[0], 'A = Ali');
     const gOff = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { personCode: false, personLabel: false } } },
       mc
     );
-    eq('kişi bilgisi kapatılır', gOff.tableRows[0][1], 'S1 · Ali');
-    eq('kişi anahtarı kapanır', gOff.legend, []);
+    eq('kişi bilgisi kapatılır', gOff.tableRows[0][0], 'S1 · Ali');
     const gOnly = T.speakerGraphModel(
       { speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }], report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true, personLabel: true } } },
       mc
     );
-    eq('yalnız kişi etiketi', gOnly.tableRows[0][1], 'S1 — A · Ali');
+    eq('yalnız kişi etiketi', gOnly.tableRows[0][0], 'S1 — A · Ali');
 
     const o = {
       ...m, duration: 15,
@@ -11592,22 +11594,12 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
       ]
     };
     const go = T.speakerGraphModel({}, o);
-    eq('üst üste ayrı sıra', go.tableRows.length, 2);
-    eq('üst üste ilk sıra', go.tableRows[0][1], 'S1 · Ali');
-    eq('üst üste ikinci sıra', go.tableRows[1][1], 'S2 · Veli');
-
-    // Bitişik aynı konuşmacı TEK sırada birleşir.
-    const j = {
-      ...m,
-      segments: [
-        { id: 'j1', start: '00:00:00', end: '00:00:05', speaker: 'Ali' },
-        { id: 'j2', start: '00:00:05', end: '00:00:10', speaker: 'Ali' },
-        { id: 'j3', start: '00:00:10', end: '00:00:20', speaker: 'Veli' }
-      ]
-    };
-    const gj = T.speakerGraphModel({}, j);
-    eq('bitişik aynı konuşmacı birleşir', gj.tableRows.length, 2);
-    eq('birleşik sıra süresi', gj.tableRows[0][2], '00:10');
+    eq('üst üste ayrı satır', go.tableRows.length, 2);
+    eq(
+      'üst üste aynı sütunda iki ■',
+      go.tableRows[0].some((v, i) => i > 0 && v === '■' && go.tableRows[1][i] === '■'),
+      true
+    );
 
     const u = {
       ...m,

@@ -4144,8 +4144,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('grafik notu', REPORT_TEXT.speakerGraphNote, H, U, D);
   check('grafik ek metin yazmıyor', !/Satırlar \(üstten alta\)|Konuşmacı blokları|Üst üste aralıkları/.test(H + U + D), '');
   // v2.797 — GÖRSEL YOK: zaman matrisi METİN tablo (üç çıktı aynı).
-  checkShared('grafik tablosu zaman sütunu', 'ZAMAN', H, U, D);
-  checkShared('grafik anahtarı', 'S1 = Ali', H, U, D);
+  checkShared('grafik tablosu konuşmacı sütunu', 'KONUŞMACI', H, U, D);
+  checkShared('grafik satırı', 'S1 · Ali', H, U, D);
   checkShared('grafik konuşma sırası', 'S1 · Ali', H, U, D);
   check('grafik görseli kalmadı (H)', !/data:image\/png;base64,/.test(HR), '');
   check('grafik görseli kalmadı (D)', !/<w:drawing>/.test(DR), '');
@@ -4316,15 +4316,19 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const left = Number((xml.match(/<w:pgMar[^>]*w:left="(\d+)"/) || [])[1]);
   const right = Number((xml.match(/<w:pgMar[^>]*w:right="(\d+)"/) || [])[1]);
   const contentTw = pgW - left - right;
-  const ti = xml.search(/ZAMAN/);
-  check('zaman matrisi DOCX gövdesinde var', ti >= 0);
-  const around = ti >= 0 ? xml.slice(Math.max(0, ti - 2000), ti + 4000) : '';
-  const grid = [...around.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
-  check('matris sütunları var', grid.length >= 2, String(grid.length));
-  check('matris metin alanına sığar', grid.reduce((a, b) => a + b, 0) <= contentTw + 5, `${grid.reduce((a, b) => a + b, 0)} <= ${contentTw}`);
-  check('matris tablosu çerçeveli', /<w:tblBorders>[\s\S]{0,600}<w:top w:val="single"/.test(around));
-  check('matris satırı sayfada bölünmez', /<w:cantSplit\/>/.test(around));
-  check('matris başlığından önce boşluk var', /w:before="160"/.test(around));
+  // Kulvar tablosunun KENDİSİ: 'KONUŞMACI' tam hücresi (konuşmacı tablosu
+  // başlığı 'KONUŞMACI KODU' olduğu için karışmaz).
+  const ti = xml.indexOf('>KONUŞMACI<');
+  check('konuşmacı kulvarı DOCX gövdesinde var', ti >= 0);
+  const tblStart = ti >= 0 ? xml.lastIndexOf('<w:tbl>', ti) : -1;
+  const tblEnd = ti >= 0 ? xml.indexOf('</w:tbl>', ti) : -1;
+  const table = tblStart >= 0 && tblEnd > ti ? xml.slice(tblStart, tblEnd) : '';
+  const grid = [...table.matchAll(/<w:gridCol w:w="(\d+)"/g)].map((m) => Number(m[1]));
+  check('kulvar sütunları var', grid.length >= 2, String(grid.length));
+  check('kulvar metin alanına sığar', grid.reduce((a, b) => a + b, 0) <= contentTw + 5, `${grid.reduce((a, b) => a + b, 0)} <= ${contentTw}`);
+  check('kulvar tablosu çerçeveli', /<w:tblBorders>[\s\S]{0,600}<w:top w:val="single"/.test(table));
+  check('kulvar satırı sayfada bölünmez', /<w:cantSplit\/>/.test(table));
+  check('kulvar başlığından önce boşluk var', /w:before="160"/.test(xml));
 }
 
 // --- Senaryo 117: v2.668 görsel bağlam bölümü -----------------------------
@@ -4452,10 +4456,10 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     ]
   });
   const ux = await udfRaw(c);
-  check('UDF zaman matrisi tablo', /<table [^>]*columnSpans=/.test(ux) && ux.includes('ZAMAN'));
+  check('UDF kulvar tablosu', /<table [^>]*columnSpans=/.test(ux) && ux.includes('KONUŞMACI'));
   check('UDF konuşma sırası', ux.includes('S1 · Tanık'));
   check('UDF grafik görseli yok', !/<image imageData="/.test(ux));
-  check('UDF matris anahtarı', /S1 = Tanık/.test(ux));
+  check('UDF kulvar işareti', ux.includes('■'));
 }
 
 // --- Senaryo 120: v2.676 kapak sırası ------------------------------------
