@@ -11569,7 +11569,7 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('ikinci satır sonda konuşuyor', g.tableRows[1][16], '■');
     eq('renkli kulvar', typeof g.fills[0][1], 'string');
     eq('etiket sütunu renksiz', g.fills[0][0], null);
-    eq('kişi yoksa anahtar yalnız renk notu', g.legend.length, 1);
+    eq('kişi yoksa anahtar boş', g.legend, []);
     const mc = JSON.parse(JSON.stringify(m));
     mc.speakers[0].personId = 'p1';
     const gc = T.speakerGraphModel({ speakers: [{ id: 'p1', courtCode: 'A', label: 'Ali' }] }, mc);

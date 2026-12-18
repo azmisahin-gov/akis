@@ -1,10 +1,14 @@
-# Özellikler (v2.801 — mevcut durum)
+# Özellikler (v2.802 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Rapor dilinde baskı/renk açıklaması yok (v2.802)
+- “Siyah-beyaz çıktıda da ayırt edilir” gibi baskı açıklamaları rapora girmez.
+- Görselin altında yalnız kişi anahtarı; tablo yedeğinde yalnız ■/· açıklaması.
 
 ## Konuşma sırası: notlar ve etiketler (v2.801)
 - Alt açıklama görseli anlatır (satır=konuşmacı, blok=aralık, kırmızı=üst üste).

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.801';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.801';
-import { openInUdfEditor } from './udf-editor.js?v=2.801';
-import { HELP_HTML } from './help-content.js?v=2.801';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.801';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.801';
-import { createStorage } from './storage/index.js?v=2.801';
-import { createPlatform } from './platform/index.js?v=2.801';
-import { iconSvg } from './icons.js?v=2.801';
+} from './schema.js?v=2.802';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.802';
+import { openInUdfEditor } from './udf-editor.js?v=2.802';
+import { HELP_HTML } from './help-content.js?v=2.802';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.802';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.802';
+import { createStorage } from './storage/index.js?v=2.802';
+import { createPlatform } from './platform/index.js?v=2.802';
+import { iconSvg } from './icons.js?v=2.802';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.801';
+} from './local-assistant.js?v=2.802';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.801';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.801';
+} from './assistant-tasks.js?v=2.802';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.802';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.801';
+const APP_VERSION = '2.802';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -725,13 +725,9 @@ Object.assign(REPORT_TEXT, {
   speakerGraphHeading: 'Konuşma sırası',
   speakerGraphNote:
     'Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır. Bölümlerin tam metni deşifre tablosundadır.',
-  speakerGraphColorNote:
-    'Renk yalnız okumayı kolaylaştırır; ■ işareti siyah-beyaz çıktıda da görünür.',
   // v2.801 — GÖRÜNTÜ (ekran şeridi) için açıklama. Tablo yedeğinden farklıdır.
   speakerGraphImageNote:
     'Görsel, İnceleme ekranındaki konuşmacı şeridinin aynısıdır: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı, alt eksen kayıt zamanıdır. Kırmızı çerçeve üst üste konuşmayı gösterir. Süre, ilk/son duyulma ve bölüm sayısı tablolarda yazılıdır.',
-  speakerGraphImageColorNote:
-    'Renk yalnız okumayı kolaylaştırır; her konuşmacı kendi satırındadır, siyah-beyaz çıktıda da satırlar ayırt edilir.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -19028,7 +19024,7 @@ function speakerGraphModel(c, m, opts = {}) {
   if (!rows.length) return { ok: false, reason: 'speaker' };
   // v2.799 — EKRAN ŞERİDİNİN AYNISI: her SATIR bir konuşmacı (şerit), her
   // SÜTUN eşit zaman aralığı. Ekrandaki `spk-timeline` gibi renkli kulvarlar;
-  // ■ işareti siyah-beyazda da görünür.
+  // ■ işareti tablo yedeğinde konuşmayı gösterir.
   const labelFor = (r) => {
     const head =
       [gl.speakerCode ? r.code : '', gl.speakerName ? r.name : ''].filter(Boolean).join(' · ') || r.code || r.name;
@@ -19074,7 +19070,9 @@ function speakerGraphModel(c, m, opts = {}) {
           .filter((p) => p && (p.label || p.courtCode))
           .map((p) => `${casePersonCourtCode(p) || '—'} = ${p.label || '—'}`)
       : [];
-  const legend = [...personKey, REPORT_TEXT.speakerGraphColorNote];
+  // v2.802 — Rapor dili: baskı türü/renk açıklaması YAZILMAZ. Anahtar yalnız
+  // kişi kodlarını verir; renk zaten görselin kendisindedir.
+  const legend = [...personKey];
   const note = REPORT_TEXT.speakerGraphNote;
   return { ok: true, rows, headers, tableRows, fills, widths, legend, note };
 }
@@ -19189,7 +19187,7 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
   const img = speakerTimelineImage(c, m);
-  const legend = img ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote) : g.legend;
+  const legend = g.legend;
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
     (img
@@ -19218,11 +19216,8 @@ function speakerGraphDocx(c, m, { heading = true } = {}) {
     })() +
     (() => {
       const img = speakerTimelineImage(c, m);
-      const legend = img
-        ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote)
-        : g.legend;
       return (
-        (legend.length ? wP(legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
+        (g.legend.length ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
         wP(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
       );
     })()
@@ -35692,13 +35687,8 @@ async function udfDocument(opts = {}) {
                         fills: [g.headers.map(() => null), ...g.fills]
                       })
                     );
-                  {
-                    const legend = img
-                      ? g.legend.filter((x) => x !== REPORT_TEXT.speakerGraphColorNote).concat(REPORT_TEXT.speakerGraphImageColorNote)
-                      : g.legend;
-                    if (legend.length) recEl.push(paragraph(legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
-                    recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
-                  }
+                  if (g.legend.length) recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
+                  recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -44118,6 +44108,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.802': {
+    title: 'Rapor dilinden baskı/renk açıklaması çıkarıldı',
+    body:
+      '“Siyah-beyaz çıktıda da satırlar ayırt edilir” cümlesi kaldırıldı: rapor okuyan hâkim, savcı veya taraf için baskı türü ve renk tartışması yersizdi. Görselin altında artık yalnız kişi anahtarı var (A = Koca (eş) · B = Ağabey (kardeş)); renk açıklaması yazılmıyor, çünkü renk görselin kendisinde. Görselin üretilemediği ortamda kullanılan tablo yedeğinde de renk notu kaldırıldı; yalnız “■ konuşma, · sessizlik” açıklaması kalıyor.'
+  },
   '2.801': {
     title: 'Konuşma sırası: notlar ve etiketler görsele uyduruldu',
     body:

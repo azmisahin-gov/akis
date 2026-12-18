@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.801.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.802.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.802 — Rapor dilinden baskı/renk açıklaması çıkarıldı
+
+### KULLANICI NE GÖRECEK
+- **“Siyah-beyaz çıktıda da satırlar ayırt edilir” cümlesi kaldırıldı.** Rapor
+  okuyan hâkim, savcı veya taraf için baskı türü/renk tartışması yersizdi;
+  rapor artık baskı biçiminden söz etmiyor.
+- Görselin altında yalnız **kişi anahtarı** kalır (`A = Koca (eş) · B = …`).
+  Renk açıklaması yazılmaz; renk zaten görselin kendisindedir.
+- Tablo yedeğinde de renk notu kaldırıldı; yalnız “■ konuşma, · sessizlik”
+  açıklaması kalır (görsel üretilemeyen ortam için).
+
+### TEKNİK
+- `speakerGraphColorNote` ve `speakerGraphImageColorNote` metinleri silindi.
+- `speakerGraphModel.legend` yalnız kişi kodlarını döndürür.
+- HTML/DOCX/UDF anahtar satırı tek kaynaktan (`g.legend`) basılır.
+- Test: birim 4921 (anahtar boş kontrolü güncellendi), rapor/şema/tasarım yeşil.
 
 ## v2.801 — Konuşma sırası: notlar ve etiketler görsele uyduruldu
 

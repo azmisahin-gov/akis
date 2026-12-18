@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.801.**
+yazılır. **Güncel sürüm: v2.802.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.802 Rapor dilinden baskı/renk açıklaması çıkarıldı** (2026-12-18):
+> "Siyah-beyaz çıktıda da satırlar ayırt edilir" cümlesi kaldırıldı; görselin altında yalnız kişi anahtarı var. Tablo yedeğinde yalnız ■/· açıklaması. Birim 4921, şema 637, akış 434/434, UI 0.
 
 > **v2.801 Konuşma sırası: notlar ve etiketler görsele uyduruldu** (2026-12-18):
 > Alt açıklama görseli anlatıyor; "Grafik etiketleri" seçimleri görsele de uygulanıyor; renk notu görsel/tablo için ayrı. UDF img kapsamı düzeltildi. Birim 4921, şema 637, akış 434/434, UI 0.
