@@ -1,10 +1,20 @@
-# Özellikler (v2.815 — mevcut durum)
+# Özellikler (v2.816 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınır önerisi satırda görünür (v2.816)
+
+- Böl/bitir önerisi olan satırda **✂/⇄ Sınır** rozeti ve ince şerit vardır.
+- Rozet tıklanınca panel açılır ve ilgili öneriye odaklanır.
+- Satır aktifken rozet bir kez nabız gibi parlar; hareket azaltma açıksa
+  animasyon çalışmaz.
+- Bölüm durum satırında **Sınır: Böl / Birleştir** çipi bulunur.
+- Filtre ve araç çubuğu ikonları daha koyu ve seçilebilir; hover/odak durumu
+  belirgindir.
 
 ## Sınır önerisi: böl/bitir (v2.815)
 

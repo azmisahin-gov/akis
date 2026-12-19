@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.815.**
+yazılır. **Güncel sürüm: v2.816.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.816 Sınır önerisi satırda görünür** (2026-12-19):
+> Öneri olan satırda ✂/⇄ Sınır rozeti ve ince şerit; rozet paneli öneriye odaklar, aktif satırda bir kez nabız (hareket azaltmada yok). Filtre/araç ikonları daha koyu ve seçilebilir. Birim 4979, şema 637, akış 437/437, UI 0.
 
 > **v2.815 Sınır önerisi** (2026-12-19):
 > Sıradaki iş → Sınır önerisi paneli: böl/bitir için gerekçeli öneri; Git/Uygula/Geç, otomatik uygulama yok. 45 sn üstü, 30 sn + durak, anlaşılmıyor karışımı, kısa/kırık bölüm. Durak bul 0,8/1,5 sn eşiği ve onay ister. Sıradaki işte görünür. Birim 4979, şema 637, akış 437/437.

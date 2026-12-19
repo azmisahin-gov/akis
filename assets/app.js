@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.815';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.815';
-import { openInUdfEditor } from './udf-editor.js?v=2.815';
-import { HELP_HTML } from './help-content.js?v=2.815';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.815';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.815';
-import { createStorage } from './storage/index.js?v=2.815';
-import { createPlatform } from './platform/index.js?v=2.815';
-import { iconSvg } from './icons.js?v=2.815';
+} from './schema.js?v=2.816';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.816';
+import { openInUdfEditor } from './udf-editor.js?v=2.816';
+import { HELP_HTML } from './help-content.js?v=2.816';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.816';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.816';
+import { createStorage } from './storage/index.js?v=2.816';
+import { createPlatform } from './platform/index.js?v=2.816';
+import { iconSvg } from './icons.js?v=2.816';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.815';
+} from './local-assistant.js?v=2.816';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.815';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.815';
+} from './assistant-tasks.js?v=2.816';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.816';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.815';
+const APP_VERSION = '2.816';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15221,7 +15221,7 @@ function shortClock(tc) {
   if (!v) return '—';
   return v.length >= 8 ? v.slice(0, 8) : v;
 }
-function segItemHtml(m, s, i, prev, issue) {
+function segItemHtml(m, s, i, prev, issue, boundary = null) {
   const rev = segReview(s);
   const halluc = isHallucination(s.text);
   const spkRec = s.speaker ? speakerByName(m, s.speaker) : null;
@@ -15306,6 +15306,11 @@ function segItemHtml(m, s, i, prev, issue) {
     len.level === 'long'
       ? `<span class="badge warn" title="Uzun bölüm: ${esc(len.short)} — önerilen üst sınır 45 sn (1–3 cümle veya 15–30 sn). Gerekirse bölün.">⏱</span>`
       : '';
+  // SINIR ÖNERİSİ ROZETİ (v2.816): böl/bitir önerisi olan satır listede
+  // görünür. Tıklayınca panel açılır; hiçbir şey kendiliğinden uygulanmaz.
+  const bndBadge = boundary
+    ? `<button type="button" class="badge bnd ${esc(boundary.kind)} ${esc(boundary.confidence)}" data-boundary-open="1" data-bnd-focus="${esc(boundary.signature)}" title="Sınır önerisi: ${esc(boundary.reason)}. Tıkla: öneriyi aç; otomatik uygulanmaz.">${boundary.kind === 'merge' ? '⇄' : '✂'} Sınır</button>`
+    : '';
   // METİN ÖNİZLEMESİ (v2.193 → v2.731). Liste artık kelime kelime tıklanabilir:
   // her kelime kendi zamanına götürür, çalınan kelime canlı vurgulanır. Boş
   // metin "—" ile gösterilir; tam metin satır ipucunda ve editörde kalır.
@@ -15321,10 +15326,10 @@ function segItemHtml(m, s, i, prev, issue) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
-  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}" data-seg-item="${i}" role="button" tabindex="0"${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
+  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}" data-seg-item="${i}" role="button" tabindex="0"${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${timeBadge}${lenBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-badges">${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
@@ -15345,12 +15350,21 @@ function segListHtml(m) {
   }
   // `prev` geçilir: 'quick' filtresi sayaçla AYNI ölçütü kullanmalı (v2.99).
   const mergeSet = mergeCandidateIndexes(segs);
+  // v2.816 — sınır önerisi olan satır listede rozetle görünür. Öneri listesi
+  // bir kez hesaplanır; her satır için yeniden hesaplanmaz.
+  const boundaryAt = new Map();
+  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissed })) {
+    if (!boundaryAt.has(sug.index)) boundaryAt.set(sug.index, sug);
+    if (sug.kind === 'merge' && !boundaryAt.has(sug.index2)) boundaryAt.set(sug.index2, sug);
+  }
   const rows = segs
     .map((s, i) => ({ s, i }))
     .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet))
     .filter((x) => !segSpkFilter(m) || (x.s.speaker || '') === segSpkFilter(m));
   if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
-  return rows.map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i))).join('');
+  return rows
+    .map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i), boundaryAt.get(i) || null))
+    .join('');
 }
 // Boş liste görünümü: not listeyi kaplasın, altında boş alan kalmasın.
 function syncSegListEmpty(list) {
@@ -15378,8 +15392,12 @@ function updateSegListItem(m, i) {
   // v2.698 — Aktif satırda satır içi editör var. Satır tazelenirken editör
   // DOM'unu koru; aksi hâlde her tuş vuruşunda metin alanı yeniden kurulur ve
   // odak/imleç kaybolur.
+  const boundary =
+    boundarySuggestions(m, { dismissed: boundaryDismissed }).find(
+      (x) => x.index === i || (x.kind === 'merge' && x.index2 === i)
+    ) || null;
   const tmp = document.createElement('div');
-  tmp.innerHTML = segItemHtml(m, s, i, m.segments[i - 1], issue);
+  tmp.innerHTML = segItemHtml(m, s, i, m.segments[i - 1], issue, boundary);
   const fresh = tmp.firstElementChild;
   fresh.classList.toggle('is-active', item.classList.contains('is-active'));
   item.replaceWith(fresh);
@@ -15517,6 +15535,14 @@ function workChipsHtml(m, s, i) {
   if (segReview(s) === 'inaudible' && !(s.obs && s.obs.inaudible)) {
     actions.push(
       `<button type="button" class="st-chip info st-action" data-obs="${i}|inaudible" title="Durum “Anlaşılmadı”. Tıkla: aynı gözlemi GÖZLEM sütununa da işaretle. Metin değişmez.">Anlaşılmıyor gözlemi ekle</button>`
+    );
+  }
+  const bnd = boundarySuggestions(m, { dismissed: boundaryDismissed }).find(
+    (x) => x.index === i || (x.kind === 'merge' && x.index2 === i)
+  );
+  if (bnd) {
+    actions.push(
+      `<button type="button" class="st-chip info st-action bnd-chip" data-boundary-open="1" data-bnd-focus="${esc(bnd.signature)}" title="${esc(bnd.reason)}. Tıkla: sınır önerisini aç; otomatik uygulanmaz.">Sınır: ${bnd.kind === 'merge' ? 'Birleştir' : 'Böl'}</button>`
     );
   }
   if (segReview(s) === 'inaudible' && !isHallucination(s.text) && hasMeaningfulTranscript(s.text)) {
@@ -17560,7 +17586,7 @@ function boundaryItemHtml(sug) {
     sug.kind === 'merge' ? `Bölüm ${sug.index + 1} + ${sug.index2 + 1}` : `Bölüm ${sug.index + 1}`;
   const action = sug.kind === 'merge' ? 'Birleştir' : sug.at ? 'Böl' : 'Durak bul';
   return (
-    `<div class="bnd-item bnd-${esc(sug.kind)}">` +
+    `<div class="bnd-item bnd-${esc(sug.kind)}" data-bnd-sig="${esc(sug.signature)}">` +
     `<span class="bnd-badge">${badge}</span>` +
     `<div class="bnd-main"><b>${esc(target)}</b><small>${esc(sug.reason)}</small>` +
     (sug.preview ? `<small class="bnd-preview">“${esc(sug.preview)}”</small>` : '') +
@@ -17607,6 +17633,19 @@ function refreshBoundaryPanel(m) {
 }
 function findBoundarySuggestion(m, signature) {
   return boundarySuggestions(m, { dismissed: boundaryDismissed }).find((x) => x.signature === signature) || null;
+}
+// Panel içinde öneriyi görünür alana getirir. `scrollIntoView` kullanılmaz;
+// kaydırma panelin kendi scrollTop'u ile mutlak hesaplanır.
+function focusBoundaryItem(m, signature) {
+  const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
+  if (!panel) return;
+  const item = panel.querySelector(`[data-bnd-sig="${CSS.escape(signature)}"]`);
+  if (!item) return;
+  // `item.offsetTop` panelin (positioned ata) içine göredir; panel.offsetTop
+  // çıkarılmaz. Kaydırma mutlaktır; `scrollIntoView` kullanılmaz.
+  panel.scrollTop = Math.max(0, item.offsetTop - 8);
+  item.classList.add('is-focus');
+  setTimeout(() => item.classList.remove('is-focus'), 1600);
 }
 function goBoundarySuggestion(m, signature) {
   const sug = findBoundarySuggestion(m, signature);
@@ -40368,9 +40407,13 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
+        const focus = b.dataset.bndFocus || '';
         const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
-        if (panel && !panel.hidden) closeBoundaryPanel(m);
-        else renderBoundaryPanel(m);
+        if (panel && !panel.hidden && !focus) closeBoundaryPanel(m);
+        else {
+          renderBoundaryPanel(m);
+          if (focus) focusBoundaryItem(m, focus);
+        }
       }
     } else if (b.dataset.bndClose !== undefined) {
       const id = materialIdFromEl(b);
@@ -44691,6 +44734,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.816': {
+    title: 'Sınır önerisi satırda görünür',
+    body:
+      'Böl/bitir önerisi olan satır listede ✂/⇄ Sınır rozeti ve ince şeritle görünür. Rozete tıklayınca panel o öneriye odaklanır; satır aktifken rozet bir kez nabız gibi parlar (hareket azaltma açıksa animasyon yok). Filtre ve araç çubuğu ikonları daha koyu ve daha okunur; seçili/odaklı durum belirgin. Hiçbir öneri kendiliğinden uygulanmaz.'
+  },
   '2.815': {
     title: 'Sınır önerisi: böl/bitir için gerekçeli öneri',
     body:
