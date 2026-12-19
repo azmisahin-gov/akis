@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.814.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.815.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.815 — Sınır önerisi: böl/bitir için gerekçeli öneri
+
+### KULLANICI NE GÖRECEK
+- **⚠ Sıradaki iş** listesinde **Sınır önerisi** satırı çıkar; **Git** paneli
+  açar.
+- Panel, bölme/birleştirme için **gerekçeli** öneri listeler: “45 sn üstü”,
+  “30 sn üstü + durak”, “anlaşılmıyor etiketi + gerçek söz”, “aynı konuşmacıda
+  kısa/kırık bölüm”.
+- Her satırda **Git / Uygula / Geç** vardır; **hiçbiri kendiliğinden
+  uygulanmaz**. “Geç” o öneriyi oturumda gizler.
+- Bölme önerisinde **Durak bul** en az **0,8 sn** (45 sn üstü) veya **1,5 sn**
+  (30 sn üstü) sessizliği arar ve onay ister.
+- “Sıradaki iş” listesinde **Sınır önerisi** satırı görünür.
+- Öneri yoksa panel bunu açıkça söyler; karar kullanıcıda kalır.
+
+### TEKNİK
+- `boundarySuggestions` (saf): süre, boşluk, konuşmacı, cümle sonu,
+  `[anlaşılmıyor]` etiketi ve isteğe bağlı sessizlik kesimleriyle çalışır.
+  Veriyi değiştirmez; konu/kimlik tespiti yapmaz.
+- `BOUNDARY_RULES`, `hasIntelligibilityGap`, `boundarySuggestionKey`.
+- `splitAtSilence` artık `minSilenceSec` parametresi alır; menüden gelen
+  varsayılan 0,35 sn korunur, sınır önerisi daha güvenli eşik kullanır.
+- `nextWorkItems` → `boundary` satırı; `goNextWork` paneli açar.
+- Test: `[290c]` 15 kontrol, tasarım kontrolü, akış testinde panel açılır ve
+  veri değişmez.
 
 ## v2.814 — Anlaşılmadı + [anlaşılmıyor] çelişmiyor
 

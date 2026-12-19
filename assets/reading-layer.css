@@ -6090,6 +6090,45 @@ input[type="radio"] {
 .coverage-panel .term-head { display: flex; align-items: flex-start; gap: 8px; }
 .coverage-panel .term-head > small { flex: 1; min-width: 0; }
 .coverage-panel .term-head > button { flex: none; }
+/* v2.815 — SINIR ÖNERİSİ. Öneri gösterir; hiçbir işlemi kendiliğinden
+   uygulamaz. Bölme/birleştirme gerekçesi ve güven düzeyi metinle yazılır;
+   renk tek başına anlam taşımaz. */
+.boundary-panel .bnd-item {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 6px 10px;
+  align-items: start;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.boundary-panel .bnd-item:first-of-type { border-top: 0; }
+.boundary-panel .bnd-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+  color: var(--ink);
+  font: 700 var(--fs-2xs) var(--font-ui);
+  white-space: nowrap;
+}
+.boundary-panel .bnd-main { min-width: 0; }
+.boundary-panel .bnd-main b { display: block; font-size: var(--fs-xs); color: var(--ink); }
+.boundary-panel .bnd-main small { display: block; color: var(--ink-2); font-size: var(--fs-2xs); line-height: 1.4; }
+.boundary-panel .bnd-preview { color: var(--ink-3); font-style: italic; margin-top: 2px; }
+.boundary-panel .bnd-conf {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  font: 700 var(--fs-2xs) var(--font-ui);
+  white-space: nowrap;
+}
+.boundary-panel .bnd-conf.strong { color: var(--green); border-color: var(--green); background: var(--green-soft); }
+.boundary-panel .bnd-conf.weak { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
+.boundary-panel .bnd-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+@media (max-width: 640px) {
+  .boundary-panel .bnd-item { grid-template-columns: auto 1fr; }
+  .boundary-panel .bnd-conf { grid-column: 2; justify-self: start; }
+}
 
 /* v2.527 — Mükerrer kayıt rozeti (aynı SHA-256). */
 .mc-dup {

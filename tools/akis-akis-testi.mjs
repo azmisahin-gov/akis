@@ -304,6 +304,18 @@ async function run() {
     const listWidths = await ev("(()=>{const w=document.querySelector('#audioDetail .seg-workspace')?.getBoundingClientRect();const l=document.querySelector('#audioDetail .seg-list')?.getBoundingClientRect();return {w:w&&Math.round(w.width),l:l&&Math.round(l.width)}})()");
     check('bölüm listesi çalışma alanını kaplar', Math.abs(listWidths.w - listWidths.l) <= 2, JSON.stringify(listWidths));
 
+    // v2.815 — Sınır önerisi paneli açılır; hiçbir bölümü kendiliğinden
+    // bölmez/birleştirmez. Öneri olsa da olmasa da panel açılır.
+    const segCountBeforeBoundary = await ev("document.querySelectorAll('#audioDetail .seg-item').length");
+    // Giriş noktası "Sıradaki iş" listesidir; burada panelin kendisi sınanır.
+    // Görünmez bir tetikleyici eklenip kaldırılır; kullanıcı arayüzü değişmez.
+    await ev("(()=>{const card=document.querySelector('#audioDetail .audio-card');if(!card)return false;const b=document.createElement('button');b.setAttribute('data-boundary-open','1');b.style.display='none';card.appendChild(b);b.click();b.remove();return true;})()");
+    await waitFor("!!document.querySelector('#audioDetail [id^=\"boundary-panel-\"]:not([hidden])')", 4000, 'sınır önerisi paneli');
+    check('sınır önerisi paneli açılır', await ev("!!document.querySelector('#audioDetail [id^=\"boundary-panel-\"]:not([hidden])')"));
+    check('sınır önerisi veriyi değiştirmez', (await ev("document.querySelectorAll('#audioDetail .seg-item').length")) === segCountBeforeBoundary);
+    await click('#audioDetail [data-bnd-close]');
+    await sleep(150);
+
     // v2.731 — Liste kelime vurgusu: metin kelimelere ayrılır, tıklama konum
     // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.
     await fill('#segmentPanelBody textarea[data-key="text"]', 'Merhaba dünya nasılsın');

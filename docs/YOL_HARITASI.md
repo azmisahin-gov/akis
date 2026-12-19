@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.814.**
+yazılır. **Güncel sürüm: v2.815.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.815 Sınır önerisi** (2026-12-19):
+> Sıradaki iş → Sınır önerisi paneli: böl/bitir için gerekçeli öneri; Git/Uygula/Geç, otomatik uygulama yok. 45 sn üstü, 30 sn + durak, anlaşılmıyor karışımı, kısa/kırık bölüm. Durak bul 0,8/1,5 sn eşiği ve onay ister. Sıradaki işte görünür. Birim 4979, şema 637, akış 437/437.
 
 > **v2.814 Anlaşılmadı + [anlaşılmıyor] çelişmiyor** (2026-12-19):
 > Durum “Anlaşılmadı” ve metin yalnız `[anlaşılmıyor]` / `[kısmen anlaşılmıyor]` iken “metin dolu” uyarısı çıkmıyor. Gerçek söz varsa uyarı sürüyor. Birim 4965, şema 637, akış 435/435.

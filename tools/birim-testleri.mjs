@@ -128,7 +128,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'segPriority',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'boundarySuggestions', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -13028,6 +13028,91 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('fark işareti: eklenen', ch.added.has('da'), true);
   eq('fark işareti: silinen', ch.deleted.has('karıştı'), true);
   eq('fark işareti: tamamlanan', ch.completed.has('ka'), true);
+}
+
+// [290c] v2.815 — SINIR ÖNERİSİ: böl/bitir için gerekçeli öneri; otomatik
+// uygulama yok, veri değişmez, geçilen öneri gizlenir.
+{
+  console.log('\n[290c] Sınır önerisi (v2.815)');
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mat = (segs) => ({ id: 'm1', segments: segs, duration: 120 });
+  const S1 = 'S1';
+  const S2 = 'S2';
+
+  // (a) Kısa bölüm + aynı konuşmacı + kısa boşluk → güçlü birleştirme.
+  let m = mat([
+    seg({ id: 'a', start: '00:00:00.000', end: '00:00:01.200', text: 'Ee', speaker: S1, review: 'pending' }),
+    seg({ id: 'b', start: '00:00:01.400', end: '00:00:09.000', text: 'devam ediyoruz', speaker: S1, review: 'pending' })
+  ]);
+  let s = T.boundarySuggestions(m);
+  eq('kısa bölüm birleştirme önerilir', s.some((x) => x.kind === 'merge' && x.segIds[0] === 'a' && x.confidence === 'strong'), true);
+  eq('birleştirme gerekçesi boşluk taşır', s.find((x) => x.kind === 'merge').reason.includes('boşluk'), true);
+
+  // (b) Farklı konuşmacı → birleştirme yok.
+  m = mat([
+    seg({ id: 'a', start: '00:00:00.000', end: '00:00:01.200', text: 'Ee', speaker: S1, review: 'pending' }),
+    seg({ id: 'b', start: '00:00:01.400', end: '00:00:09.000', text: 'devam', speaker: S2, review: 'pending' })
+  ]);
+  eq('farklı konuşmacı birleştirilmez', T.boundarySuggestions(m).some((x) => x.kind === 'merge'), false);
+
+  // (c) Uzun boşluk → birleştirme yok.
+  m = mat([
+    seg({ id: 'a', start: '00:00:00.000', end: '00:00:01.200', text: 'Ee', speaker: S1, review: 'pending' }),
+    seg({ id: 'b', start: '00:00:02.400', end: '00:00:09.000', text: 'devam', speaker: S1, review: 'pending' })
+  ]);
+  eq('uzun boşluk birleştirilmez', T.boundarySuggestions(m).some((x) => x.kind === 'merge'), false);
+
+  // (d) Cümle bitmiş + bağlaçla süren ikinci bölüm → zayıf birleştirme.
+  m = mat([
+    seg({ id: 'a', start: '00:00:00.000', end: '00:00:10.000', text: 'Birinci cümle bitti.', speaker: S1, review: 'pending' }),
+    seg({ id: 'b', start: '00:00:10.200', end: '00:00:15.000', text: 'Ama sonra devam etti.', speaker: S1, review: 'pending' })
+  ]);
+  s = T.boundarySuggestions(m);
+  eq('bağlaçla süren bölüm zayıf birleştirme önerir', s.some((x) => x.kind === 'merge' && x.confidence === 'weak'), true);
+
+  // (e) Cümle bitmiş + yeni konu → birleştirme önerilmez.
+  m = mat([
+    seg({ id: 'a', start: '00:00:00.000', end: '00:00:10.000', text: 'Birinci cümle bitti.', speaker: S1, review: 'pending' }),
+    seg({ id: 'b', start: '00:00:10.200', end: '00:00:15.000', text: 'Yarın görüşürüz.', speaker: S1, review: 'pending' })
+  ]);
+  eq('yeni konu birleştirilmez', T.boundarySuggestions(m).some((x) => x.kind === 'merge'), false);
+
+  // (f) 45 sn üstü + durak → güçlü bölme, kesin zaman.
+  m = mat([seg({ id: 'long', start: '00:00:00.000', end: '00:00:50.000', text: 'uzun bir metin', speaker: S1, review: 'pending' })]);
+  s = T.boundarySuggestions(m, { cutsBySeg: { long: [{ a: 24, b: 25.6, mid: 24.8, dur: 1.6 }] } });
+  eq('45 sn üstü bölme önerilir', s.some((x) => x.kind === 'split' && x.at === '00:00:24.800' && x.confidence === 'strong'), true);
+
+  // (g) 30 sn üstü + durak → zayıf bölme.
+  m = mat([seg({ id: 'soft', start: '00:00:00.000', end: '00:00:35.000', text: 'otuz beş saniye', speaker: S1, review: 'pending' })]);
+  s = T.boundarySuggestions(m, { cutsBySeg: { soft: [{ a: 17, b: 18.6, mid: 17.8, dur: 1.6 }] } });
+  eq('30 sn üstü bölme zayıf', s.some((x) => x.kind === 'split' && x.confidence === 'weak'), true);
+
+  // (h) Anlaşılmıyor etiketi + gerçek söz → bölme önerisi.
+  m = mat([seg({ id: 'intel', start: '00:00:00.000', end: '00:00:20.000', text: 'Merhaba [anlaşılmıyor] devam', speaker: S1, review: 'pending' })]);
+  eq('anlaşılmıyor karışımı bölme önerir', T.boundarySuggestions(m).some((x) => x.kind === 'split'), true);
+
+  // (i) Yalnız etiket → bölme önerisi yok (bölmek anlaşılırlık katmaz).
+  m = mat([seg({ id: 'tag', start: '00:00:00.000', end: '00:00:50.000', text: '[anlaşılmıyor]', speaker: S1, review: 'pending' })]);
+  eq('yalnız etiket bölme önermez', T.boundarySuggestions(m).some((x) => x.kind === 'split'), false);
+
+  // (j) 20 sn temiz bölüm → öneri yok.
+  m = mat([seg({ id: 'ok', start: '00:00:00.000', end: '00:00:20.000', text: 'kısa ve net', speaker: S1, review: 'pending' })]);
+  eq('kısa temiz bölüm öneri üretmez', T.boundarySuggestions(m).length, 0);
+
+  // (k) Geçilen öneri tekrar gösterilmez.
+  m = mat([seg({ id: 'long2', start: '00:00:00.000', end: '00:00:50.000', text: 'uzun', speaker: S1, review: 'pending' })]);
+  const first = T.boundarySuggestions(m)[0];
+  eq('geçilen öneri gizlenir', T.boundarySuggestions(m, { dismissed: new Set([first.signature]) }).some((x) => x.signature === first.signature), false);
+
+  // (l) Öneri veriyi değiştirmez.
+  m = mat([seg({ id: 'long3', start: '00:00:00.000', end: '00:00:50.000', text: 'uzun', speaker: S1, review: 'pending' })]);
+  const before = JSON.stringify(m);
+  T.boundarySuggestions(m);
+  eq('öneri veriyi değiştirmez', JSON.stringify(m), before);
+
+  // (m) Sıradaki iş listesinde görünür.
+  m = mat([seg({ id: 'long4', start: '00:00:00.000', end: '00:00:50.000', text: 'uzun', speaker: S1, review: 'pending' })]);
+  eq('sıradaki işte sınır önerisi var', T.nextWorkItems(m).some((x) => x.key === 'boundary'), true);
 }
 
 // [291] v2.753 — RAPOR ÖZETİ: yalnız veri, metin tekrarı yok.

@@ -1,10 +1,23 @@
-# Özellikler (v2.814 — mevcut durum)
+# Özellikler (v2.815 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınır önerisi: böl/bitir (v2.815)
+
+- **⚠ Sıradaki iş** listesindeki **Sınır önerisi** satırı, bölme/birleştirme
+  için gerekçeli öneri panelini açar; hiçbiri kendiliğinden uygulanmaz.
+- Ölçütler: 45 sn üstü bölüm, 30 sn üstü + durak, metinde anlaşılmıyor
+  etiketi + gerçek söz, aynı konuşmacıda kısa/kırık bölüm.
+- Her satırda **Git / Uygula / Geç** vardır; “Geç” öneriyi oturumda gizler.
+- Bölme önerisinde **Durak bul** en az 0,8 sn (45 sn üstü) veya 1,5 sn
+  (30 sn üstü) sessizliği arar ve onay ister.
+- “Sıradaki iş” listesinde **Sınır önerisi** satırı görünür.
+- Öneri konu/kimlik tespiti yapmaz; yalnız süre, boşluk, konuşmacı, cümle
+  sonu ve etikete dayanır.
 
 ## Anlaşılmadı durumu ve metin etiketi (v2.814)
 
