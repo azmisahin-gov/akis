@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.810';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.810';
-import { openInUdfEditor } from './udf-editor.js?v=2.810';
-import { HELP_HTML } from './help-content.js?v=2.810';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.810';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.810';
-import { createStorage } from './storage/index.js?v=2.810';
-import { createPlatform } from './platform/index.js?v=2.810';
-import { iconSvg } from './icons.js?v=2.810';
+} from './schema.js?v=2.811';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.811';
+import { openInUdfEditor } from './udf-editor.js?v=2.811';
+import { HELP_HTML } from './help-content.js?v=2.811';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.811';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.811';
+import { createStorage } from './storage/index.js?v=2.811';
+import { createPlatform } from './platform/index.js?v=2.811';
+import { iconSvg } from './icons.js?v=2.811';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.810';
+} from './local-assistant.js?v=2.811';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.810';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.810';
+} from './assistant-tasks.js?v=2.811';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.811';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.810';
+const APP_VERSION = '2.811';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -26452,7 +26452,13 @@ function paperTable(t, opts = {}) {
                   if (timeSet.has(i)) parts.push('nowrap');
                   const cls = parts.join(' ');
                   const fill = fills && Array.isArray(fills[ri]) ? fills[ri][i] : null;
-                  return `<td${span > 1 ? ` rowspan="${span}"` : ''}${cls ? ` class="${cls}"` : ''}${fill ? ` style="background:${esc(fill)}"` : ''}>${esc(obj ? obj.t : x)}</td>`;
+                  // v2.811 — Birleşik konuşmacı hücresi DİKEY ORTALANIR: DOCX
+                  // zaten ortada; HTML/UDF üstteydi. Sıradan hücreler üstte
+                  // kalır (uzun metin ortada yüzmez).
+                  const styles = [];
+                  if (fill) styles.push(`background:${fill}`);
+                  if (span > 1) styles.push('vertical-align:middle');
+                  return `<td${span > 1 ? ` rowspan="${span}"` : ''}${cls ? ` class="${cls}"` : ''}${styles.length ? ` style="${esc(styles.join(';'))}"` : ''}>${esc(obj ? obj.t : x)}</td>`;
                 })
                 .join('')}</tr>`
           )
@@ -35516,7 +35522,7 @@ async function udfDocument(opts = {}) {
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
               .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
             const compact = (density || fmt.density) === 'compact';
-            return `<cell${span > 1 ? ` rowspan="${span}"` : ''} colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="${compact ? 2 : 3}" paddingBottom="${compact ? 2 : 3}" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="${compact ? 0.06 : 0.08}">${formatted}</paragraph></cell>`;
+            return `<cell${span > 1 ? ` rowspan="${span}"` : ''} colspan="1" align="${span > 1 ? 'vcenter' : 'top'}" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="${compact ? 2 : 3}" paddingBottom="${compact ? 2 : 3}" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="${compact ? 0.06 : 0.08}">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
@@ -44347,6 +44353,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.811': {
+    title: 'Birleşik konuşmacı hücresi dikey ortalı',
+    body:
+      'Aynı konuşmacının birkaç satırını kapsayan KOD/ETİKET hücresindeki ad artık bloğun ortasında duruyor; üstte asılı kalmıyor. Böylece üç çıktı da aynı görünüyor: Word zaten ortalıyordu, HTML ve UDF üstteydi. Sıradan hücreler üstte kalır; uzun deşifre metni ortada yüzmez. Veri, zamanlar ve kararlar değişmez.'
+  },
   '2.810': {
     title: 'Tablo şeridi satır başına değil tur başına',
     body:

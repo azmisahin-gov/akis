@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.810.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.811.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.811 — Birleşik konuşmacı hücresi dikey ortalı
+
+### KULLANICI NE GÖRECEK
+- Aynı konuşmacının birkaç satırını kapsayan **KOD/ETİKET hücresindeki ad
+  bloğun ortasında** durur; üstte asılı kalmaz.
+- Üç çıktı eşitlenir: Word zaten ortalıyordu, **HTML ve UDF üstteydi**.
+- Sıradan hücreler **üstte** kalır; uzun deşifre metni ortada yüzmez.
+- Veri, zaman aralıkları ve kararlar değişmez.
+
+### TEKNİK
+- HTML: birleşik hücreye satır içi `vertical-align:middle`.
+- UDF: birleşik hücreye `align="vcenter"` (UYAP'ın dikey ortalama değeri);
+  diğer hücreler `align="top"` kalır.
+- DOCX: değişiklik yok (`w:vAlign center` zaten vardı).
+- Test: rapor Senaryo 123 — 4 birleşik hücrede `vertical-align:middle`,
+  UDF'te 4 `align="vcenter"`, diğerleri `align="top"`.
 
 ## v2.810 — Tablo şeridi satır başına değil tur başına
 

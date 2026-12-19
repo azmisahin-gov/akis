@@ -4667,6 +4667,15 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('UDF: tur içinde tek dolgu', uRows[1].length === 1 && uRows[2].length === 1 && uRows[3].length === 1 && uRows[1][0] === uRows[2][0] && uRows[1][0] === uRows[3][0], JSON.stringify(uRows.slice(1, 4)));
   check('UDF: sonraki tur farklı dolgu', uRows[4].length === 1 && uRows[4][0] !== uRows[1][0], `${uRows[1][0]} → ${uRows[4][0]}`);
 
+  // v2.811 — Birleşik konuşmacı hücresi DİKEY ORTALANIR (DOCX zaten ortada;
+  // HTML ve UDF üstteydi). Sıradan hücreler üstte kalır: uzun metin ortada
+  // yüzmez.
+  const anchorCells = [...raw.matchAll(/<td[^>]*rowspan="3"[^>]*>/g)].map((m) => m[0]);
+  check('HTML: birleşik hücre dikey ortalı', anchorCells.length === 4 && anchorCells.every((c) => /vertical-align:middle/.test(c)), String(anchorCells.length));
+  check('HTML: sıradan hücre üstte kalır', !/<td[^>]*vertical-align:middle[^>]*>(?![^<]*)/.test('') && (raw.match(/vertical-align:middle/g) || []).length === 4, String((raw.match(/vertical-align:middle/g) || []).length));
+  check('UDF: birleşik hücre align="vcenter"', (ux.match(/<cell rowspan="3"[^>]*align="vcenter"/g) || []).length === 4);
+  check('UDF: sıradan hücre align="top"', /<cell colspan="1" align="top"/.test(ux));
+
   const off = speakerSpanCase({ speakerSpan: false });
   check('anahtar kapalı: satır bazlı şerit korunur', !/background:transparent/.test(htmlRaw(off)));
 }

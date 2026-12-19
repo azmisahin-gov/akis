@@ -1,10 +1,16 @@
-# Özellikler (v2.810 — mevcut durum)
+# Özellikler (v2.811 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Birleşik hücre dikey ortalı (v2.811)
+
+- Konuşmacı adını taşıyan birleşik hücre, bloğun ortasında durur; üstte asılı
+  kalmaz. DOCX zaten ortalıyordu; HTML ve UDF eşitlendi.
+- Sıradan hücreler üstte kalır; uzun deşifre metni ortada yüzmez.
 
 ## Tablo şeridi tur başına (v2.810)
 
