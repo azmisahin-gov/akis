@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.818.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.819.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.819 — Detay odağında bölüm paneli yanında
+
+### KULLANICI NE GÖRECEK
+- **⤢ Detayı tam ekran al** açıkken bölüm düzenle paneli bölüm listesinin
+  **üstüne binmiyor**; sağda **ayrı sütun** olarak duruyor.
+- Liste tam görünür; panel genişliği tutamaçla ayarlanır ve **hatırlanır**.
+- Dar ekranda (≤900 px) panel **alt bölüme** iner; yine üstüne binmez.
+- Konuşmacılar (Inspector) panelin üstünde açılmaya devam eder.
+- Veri, metin, onay ve ölçüm değişmez.
+
+### TEKNİK
+- Detay odağı `display:grid`: `minmax(0,1fr) + var(--rv-right, …)`.
+- Sabit (`position:fixed`) bölüm paneli kaldırıldı; grid sütunu oldu.
+- `@media (max-width:900px)` → tek sütun, panel alt satır (46vh).
+- Akış testi: panelin `position` değeri + `detailPanel.right ≤ segmentPanel.left`
+  (üst üste binme yok). Birim 4987, akış 440/440, UI 0.
 
 ## v2.818 — Detay odağında Konuşmacılar üstte
 

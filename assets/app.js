@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.818';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.818';
-import { openInUdfEditor } from './udf-editor.js?v=2.818';
-import { HELP_HTML } from './help-content.js?v=2.818';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.818';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.818';
-import { createStorage } from './storage/index.js?v=2.818';
-import { createPlatform } from './platform/index.js?v=2.818';
-import { iconSvg } from './icons.js?v=2.818';
+} from './schema.js?v=2.819';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.819';
+import { openInUdfEditor } from './udf-editor.js?v=2.819';
+import { HELP_HTML } from './help-content.js?v=2.819';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.819';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.819';
+import { createStorage } from './storage/index.js?v=2.819';
+import { createPlatform } from './platform/index.js?v=2.819';
+import { iconSvg } from './icons.js?v=2.819';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.818';
+} from './local-assistant.js?v=2.819';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.818';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.818';
+} from './assistant-tasks.js?v=2.819';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.819';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.818';
+const APP_VERSION = '2.819';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -44817,6 +44817,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.819': {
+    title: 'Detay odağında bölüm paneli yanında',
+    body:
+      '⤢ “Detayı tam ekran al” açıkken bölüm düzenle paneli artık bölüm listesinin ÜSTÜNE binmiyor; sağda ayrı sütun olarak duruyor. Liste tam görünür, panel genişliği tutamaçla ayarlanır ve hatırlanır. Dar ekranda (≤900 px) panel alt bölüme iner, yine üstüne binmez. Konuşmacılar (Inspector) panelin üstünde açılmaya devam eder. Veri, metin, onay ve ölçüm değişmez.'
+  },
   '2.818': {
     title: 'Detay odağında Konuşmacılar üstte',
     body:

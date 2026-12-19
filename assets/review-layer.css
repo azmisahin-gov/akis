@@ -1330,18 +1330,24 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
 #segmentPanelBody .sd-head .sd-spk-pick { width: 100%; }
 #segmentPanelBody .sd-head .sd-spk-pick select { width: 100% !important; max-width: none !important; height: 32px !important; flex: 0 0 auto !important; }
 
-/* Detay odağında sağ bölüm paneli KAPANMAZ: düzenleme orada. */
+/* Detay odağında sağ bölüm paneli KAPANMAZ; üstüne binmez, YANINDA durur.
+   v2.819 — Önce `position:fixed` ile listenin sağını örtüyordu. Artık grid
+   sütunu: genişlik `--rv-right` (kullanıcı tutamaçla değiştirebilir). */
 body.detail-focus #view-audio > .panel.segment-panel {
   display: flex !important;
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  width: min(420px, 94vw);
-  z-index: 1195;
+  position: relative;
+  grid-column: 2;
+  grid-row: 1;
+  top: auto;
+  right: auto;
+  bottom: auto;
+  width: auto;
+  min-width: 0;
+  height: 100%;
+  z-index: auto;
   border-radius: 0;
   border-left: 1px solid var(--line);
-  box-shadow: -12px 0 40px rgba(16, 35, 58, .18);
+  box-shadow: none;
 }
 
 /* ============================================================================

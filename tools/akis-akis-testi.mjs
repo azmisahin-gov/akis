@@ -358,6 +358,8 @@ async function run() {
     // kalmalı; aksi hâlde Konuşmacılar sekmesi panelin altında kalıyordu.
     await ev("document.querySelector('#segmentPanelBody [data-detail-focus]')?.click()");
     await waitFor("document.body.classList.contains('detail-focus')", 3000, 'detay odak');
+    const focusLayout = await ev("(()=>{const d=document.querySelector('#reviewDetailPanel');const s=document.querySelector('#reviewSegmentPanel');if(!d||!s)return null;const dr=d.getBoundingClientRect();const sr=s.getBoundingClientRect();const cs=getComputedStyle(s);return {pos:cs.position,overlap:sr.left<dr.right-1,dr:Math.round(dr.right),sl:Math.round(sr.left),sw:Math.round(sr.width)};})()");
+    check('bölüm paneli listenin yanında', focusLayout && focusLayout.pos !== 'fixed' && !focusLayout.overlap, JSON.stringify(focusLayout));
     const zOrder = await ev("(()=>{const i=document.querySelector('#audioDetail .audio-inspector');const s=document.querySelector('#reviewSegmentPanel');if(!i||!s)return null;const zi=Number(getComputedStyle(i).zIndex)||0;const zs=Number(getComputedStyle(s).zIndex)||0;const r=i.getBoundingClientRect();const y=Math.round(r.top+Math.min(160,r.height/2));const hit=document.elementFromPoint(Math.round(r.left+20),y);return {zi,zs,hit:i.contains(hit),hitTag:hit&&(hit.id||hit.className||hit.tagName)};})()");
     check('inspector bölüm panelinin üstünde', zOrder && zOrder.zi > zOrder.zs, JSON.stringify(zOrder));
     check('inspector tıklanabilir', zOrder && zOrder.hit === true, JSON.stringify(zOrder));
