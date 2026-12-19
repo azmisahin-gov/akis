@@ -587,6 +587,8 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   check('sınır önerisi satırda görünür', /has-boundary/.test(js) && /badge bnd/.test(js) && /data-bnd-focus/.test(js));
   check('sınır önerisi animasyonu', /bndPulse/.test(rl) && /prefers-reduced-motion/.test(rl));
   check('filtre ve araç ikonları güçlendirildi', /\.filter-chip\.icon-chip \.icon \{ width: 18px/.test(rl) && /\.seg-tool:hover \{ background: var\(--accent-soft\)/.test(rl));
+  check('sınır filtresi kayıtlı', /\['boundary', 'Sınır önerisi'/.test(js) && /boundary: 0/.test(js) && /filter === 'boundary'/.test(js));
+  check('metin yüksekliği hatırlanır', /TRANSCRIPT_HEIGHT_KEY/.test(js) && /applyTranscriptHeightPref/.test(js) && /data-ta-height-reset/.test(js));
   check('uzun metin parçalanır', /assistantTextChunks/.test(js) && /joinAssistantChunks/.test(js) && /parçaya/.test(js) && /chunkNote/.test(js));
   check('seçmeli özet düğmesi', /data-segment-summary/.test(js) && /extractiveSummary/.test(js));
   check('özet model kullanmaz', /function openSegmentSummary/.test(js) && !/function openSegmentSummary[\s\S]{0,800}openAssistantTask/.test(js));

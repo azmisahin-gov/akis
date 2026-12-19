@@ -128,7 +128,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'boundarySuggestions', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -3757,6 +3757,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
   eq('koşullu filtre kümesi', [...T.CONDITIONAL_FILTERS].sort(), [
     'ambiguous',
     'blank',
+    'boundary',
     'distance',
     'distortion',
     'env',
@@ -5146,8 +5147,9 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   // (Sayaç ile filtre ayrışırsa kullanıcı "sayı tutmuyor" görür — v2.99 dersi.)
   const issueSet = T.segmentTimeIssueIndexes(segs);
   const mergeSet = T.mergeCandidateIndexes(segs);
+  const boundarySet = T.boundaryRowIndexes(m);
   for (const [key] of T.SEG_FILTERS) {
-    const n = segs.filter((s, i) => T.segMatchesFilter(s, key, segs[i - 1], i, issueSet, mergeSet)).length;
+    const n = segs.filter((s, i) => T.segMatchesFilter(s, key, segs[i - 1], i, issueSet, mergeSet, boundarySet)).length;
     eq(`sayaç = filtre · ${key}`, c[key], n);
   }
 }
@@ -13113,6 +13115,34 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   // (m) Sıradaki iş listesinde görünür.
   m = mat([seg({ id: 'long4', start: '00:00:00.000', end: '00:00:50.000', text: 'uzun', speaker: S1, review: 'pending' })]);
   eq('sıradaki işte sınır önerisi var', T.nextWorkItems(m).some((x) => x.key === 'boundary'), true);
+}
+
+// [290d] v2.817 — DEŞİFRE METİN ALANI YÜKSEKLİĞİ HATIRLANIR.
+{
+  console.log('\n[290d] Metin alanı yüksekliği tercihi (v2.817)');
+  const style = {
+    setProperty(k, v) {
+      this[k] = String(v);
+    },
+    removeProperty(k) {
+      delete this[k];
+    }
+  };
+  const ta = { style, offsetHeight: 0 };
+  const root = { querySelector: () => ta };
+  T.store.removeItem('akis.transcriptHeight');
+  eq('kayıt yoksa tercih 0', T.transcriptHeightPref(), 0);
+  T.store.setItem('akis.transcriptHeight', '260');
+  eq('geçerli yükseklik okunur', T.transcriptHeightPref(), 260);
+  T.applyTranscriptHeightPref(root);
+  eq('yükseklik uygulanır', ta.style.height, '260px');
+  eq('sabit yükseklik (esnemez)', ta.style.flex, '0 0 auto');
+  T.store.setItem('akis.transcriptHeight', '5');
+  eq('çok küçük yükseklik reddedilir', T.transcriptHeightPref(), 0);
+  T.store.removeItem('akis.transcriptHeight');
+  T.applyTranscriptHeightPref(root);
+  eq('kayıt silinince esnek', ta.style.height, undefined);
+  eq('kayıt silinince flex kaldırılır', ta.style.flex, undefined);
 }
 
 // [291] v2.753 — RAPOR ÖZETİ: yalnız veri, metin tekrarı yok.

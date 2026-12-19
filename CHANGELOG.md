@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.816.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.817.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.817 — Metin alanı yüksekliği hatırlanır; Sınır filtresi
+
+### KULLANICI NE GÖRECEK
+- Deşifre metni kutusunun sağ alt **kulakçığından** yükseklik ayarlanır;
+  ölçü **hatırlanır**, sonraki bölümlerde ve oturumlarda uygulanır.
+- Sıfırlamak için **“Deşifre metni”** etiketine **çift tıkla**.
+- Araç çubuğunda **Sınır** filtresi çıkar; yalnız sınır önerisi olan satırları
+  listeler.
+- Satır rozeti, nabız ve panel odaklaması korunur; hiçbir öneri kendiliğinden
+  uygulanmaz.
+
+### TEKNİK
+- `TRANSCRIPT_HEIGHT_KEY` (`akis.transcriptHeight`), `transcriptHeightPref`,
+  `applyTranscriptHeightPref`, `bindTranscriptHeight`.
+- Yükseklik `pointerup/mouseup/touchend/blur` sonrası ölçülür; `setProperty`
+  ile uygulanır, `%60 vh` ile sınırlanır; `bindTranscriptHeightReset` etikete
+  çift tıkla sıfırlar.
+- `SEG_FILTERS` → `boundary`; `CONDITIONAL_FILTERS`, `SEG_FILTER_ICONS`,
+  `SEG_FILTER_SHORT`, `segCounts`, `segMatchesFilter`, `navSegment` ve
+  `revealSegDetail` güncellendi.
+- Test: `[290d]` 8 kontrol, tasarım kontrolleri, akış 437/437, UI 0.
 
 ## v2.816 — Sınır önerisi satırda görünür
 

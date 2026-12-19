@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.816** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4979 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **437/437**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; `v2/2.813`; `v2/2.814`; **v2/2.815**; **v2/2.816** (v2.773–v2.816 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.816** (doğrulandı: 2026-12-19) |
-| Açık konu | **v2.816:** Sınır önerisi olan satırda ✂/⇄ Sınır rozeti ve ince şerit; rozet paneli öneriye odaklar, aktif satırda bir kez nabız (hareket azaltmada yok); filtre/araç ikonları daha koyu. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
+| Sürüm | **v2.817** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4987 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **437/437**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; `v2/2.813`; `v2/2.814`; `v2/2.815`; **v2/2.816**; **v2/2.817** (v2.773–v2.817 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.817** (doğrulandı: 2026-12-19) |
+| Açık konu | **v2.817:** Deşifre metni yüksekliği hatırlanır (etikete çift tık sıfırlar); araç çubuğunda Sınır filtresi. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.816.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.817.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

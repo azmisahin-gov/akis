@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.816';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.816';
-import { openInUdfEditor } from './udf-editor.js?v=2.816';
-import { HELP_HTML } from './help-content.js?v=2.816';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.816';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.816';
-import { createStorage } from './storage/index.js?v=2.816';
-import { createPlatform } from './platform/index.js?v=2.816';
-import { iconSvg } from './icons.js?v=2.816';
+} from './schema.js?v=2.817';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.817';
+import { openInUdfEditor } from './udf-editor.js?v=2.817';
+import { HELP_HTML } from './help-content.js?v=2.817';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.817';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.817';
+import { createStorage } from './storage/index.js?v=2.817';
+import { createPlatform } from './platform/index.js?v=2.817';
+import { iconSvg } from './icons.js?v=2.817';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.816';
+} from './local-assistant.js?v=2.817';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.816';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.816';
+} from './assistant-tasks.js?v=2.817';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.817';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.816';
+const APP_VERSION = '2.817';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7591,6 +7591,64 @@ function timelineHeightPref() {
     return 0;
   }
 }
+// Deşifre metin alanı yüksekliği (v2.817). Kullanıcı yerel kulakçıktan
+// çekince yükseklik hatırlanır; bölüm ve oturum değişse de uygulanır.
+// Varsayılan (kayıt yok) esnek yüksekliktir; kayıt varsa sabit yükseklik.
+const TRANSCRIPT_HEIGHT_KEY = 'akis.transcriptHeight';
+const TRANSCRIPT_MIN_H = 120;
+function transcriptHeightPref() {
+  try {
+    const n = Number(localStorage.getItem(TRANSCRIPT_HEIGHT_KEY));
+    return Number.isFinite(n) && n >= TRANSCRIPT_MIN_H ? Math.round(n) : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+function applyTranscriptHeightPref(root) {
+  const ta = root && root.querySelector && root.querySelector('textarea[data-key="text"]');
+  if (!ta) return;
+  const pref = transcriptHeightPref();
+  if (!pref) {
+    ta.style.removeProperty('height');
+    ta.style.removeProperty('flex');
+    return;
+  }
+  const vh = typeof window !== 'undefined' && Number(window.innerHeight) > 0 ? Number(window.innerHeight) : 900;
+  const h = Math.max(TRANSCRIPT_MIN_H, Math.min(pref, Math.round(vh * 0.6)));
+  ta.style.setProperty('height', `${h}px`);
+  ta.style.setProperty('flex', '0 0 auto');
+}
+function bindTranscriptHeight(root) {
+  const ta = root && root.querySelector && root.querySelector('textarea[data-key="text"]');
+  if (!ta || ta.__taHeightBound) return;
+  ta.__taHeightBound = true;
+  const save = () => {
+    const h = Math.round(ta.offsetHeight);
+    if (!(h >= TRANSCRIPT_MIN_H)) return;
+    try {
+      localStorage.setItem(TRANSCRIPT_HEIGHT_KEY, String(h));
+    } catch (e) {}
+    const wrap = ta.closest('.sd-ta-wrap');
+    if (wrap) syncHighlightLayer(wrap);
+  };
+  // Yerel kulakçık `resize` olayı yaymaz; bırakma/odak kaybı son ölçüyü verir.
+  ['pointerup', 'mouseup', 'touchend', 'blur'].forEach((ev) => ta.addEventListener(ev, save));
+}
+function bindTranscriptHeightReset() {
+  document.addEventListener('dblclick', (e) => {
+    const t = e.target && e.target.closest ? e.target.closest('[data-ta-height-reset]') : null;
+    if (!t) return;
+    e.preventDefault();
+    try {
+      localStorage.removeItem(TRANSCRIPT_HEIGHT_KEY);
+    } catch (err) {}
+    const root = t.closest('.seg-detail') || document;
+    applyTranscriptHeightPref(root);
+    const ta = root.querySelector && root.querySelector('textarea[data-key="text"]');
+    if (ta) syncTextEditor(ta);
+    showToast('Metin alanı yüksekliği sıfırlandı.');
+  });
+}
 function materialCardHtml(m) {
   const segs = m.segments || [];
   // Deşifre tek ana yüzeydir: dinleme çubuğu (dalga + oynatıcı) üstte,
@@ -13130,6 +13188,7 @@ const SEG_FILTERS = [
   ['machine', REVIEW_LABEL.machine, 'Makine çözümledi — bilirkişi onayı YOK. Dinleyip onaylayın.'],
   ['ambiguous', REVIEW_LABEL.ambiguous, 'İki okuma var; birini seçip onaylayın.'],
   ['merge', 'Birleştirme adayı', 'Aynı konuşmacı, kısa, cümle sonu yok, boşluk ≤0,5 sn — birleştirmeye uygun (işaret; otomatik birleştirmez).'],
+  ['boundary', 'Sınır önerisi', 'Böl/bitir için gerekçeli öneri var. Rozet ve panel; otomatik uygulanmaz.'],
   ['long', 'Uzun · bölünmeli', 'Tek bölüm 45 sn üstünde; bölmeyi düşünün.'],
   ['overlap', 'Üst üste (gözlem)', 'Gözlem işareti: üst üste konuşma.'],
   ['inaudibleObs', 'Anlaşılmayan (gözlem)', 'Gözlem işareti: anlaşılmayan bölüm.'],
@@ -13149,6 +13208,7 @@ const CONDITIONAL_FILTERS = new Set([
   'machine',
   'ambiguous',
   'merge',
+  'boundary',
   'long',
   'overlap',
   'inaudibleObs',
@@ -13712,6 +13772,16 @@ function boundarySuggestions(m, opts = {}) {
   out.sort((x, y) => rank(x) - rank(y) || x.index - y.index);
   return out.slice(0, BOUNDARY_RULES.maxSuggestions);
 }
+// Sınır önerisi olan SATIR indeksleri. Birleştirmede iki satır da işaretlenir;
+// böylece "Sınır" filtresi çiftin iki tarafını da gösterir.
+function boundaryRowIndexes(m) {
+  const set = new Set();
+  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissed })) {
+    set.add(sug.index);
+    if (sug.kind === 'merge') set.add(sug.index2);
+  }
+  return set;
+}
 // 5 TUŞU (v2.198) — "Birleştirme adayı" filtresini açar/kapatır.
 // KULLANICI BEKLENTİSİ: 5'i 1–4 gibi bir "karar" sandı. Doğrusu: aday OTOMATİK
 // hesaplanır; 5 yalnız adayları GÖSTERİR. Veri DEĞİŞMEZ; birleştirme yine M /
@@ -13900,7 +13970,7 @@ function segSpeakerMissing(s) {
 function segBlankApproved(s) {
   return segReview(s) === 'approved' && isHallucination(s && s.text);
 }
-function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet) {
+function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet, boundarySet) {
   const r = segReview(s);
   if (filter === 'all') return true;
   if (filter === 'noSpeaker') return segSpeakerMissing(s);
@@ -13909,6 +13979,7 @@ function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet) {
   if (filter === 'quick') return !isReviewed(s) && segQuickCheck(s, prev).ok;
   if (filter === 'time') return !!(issueSet && issueSet.has(idx));
   if (filter === 'merge') return !!(mergeSet && mergeSet.has(idx));
+  if (filter === 'boundary') return !!(boundarySet && boundarySet.has(idx));
   if (filter === 'long') return segmentIsLong(s);
   if (filter === 'overlap') return segmentHasObs(s, 'overlap');
   if (filter === 'inaudibleObs') return segmentHasObs(s, 'inaudible');
@@ -13934,6 +14005,7 @@ function segCounts(m) {
     blank: 0,
     time: 0,
     merge: 0,
+    boundary: 0,
     long: 0,
     overlap: 0,
     inaudibleObs: 0,
@@ -13963,6 +14035,8 @@ function segCounts(m) {
     if (segmentHasEnvSound(s)) c.env++;
     if (segmentIsLong(s)) c.long++;
   }
+  const boundarySet = boundaryRowIndexes(m);
+  for (const i of boundarySet) if (i >= 0 && i < segs.length) c.boundary++;
   // Hızlı onay sayısı TEK KAYNAKTAN gelir (filtre ve toplu onayla aynı).
   c.quick = quickApproveTargets(m).length;
   // Zaman sorunlu bölüm SAYISI (çakışmanın iki tarafı da sayılır).
@@ -15357,9 +15431,10 @@ function segListHtml(m) {
     if (!boundaryAt.has(sug.index)) boundaryAt.set(sug.index, sug);
     if (sug.kind === 'merge' && !boundaryAt.has(sug.index2)) boundaryAt.set(sug.index2, sug);
   }
+  const boundarySet = new Set(boundaryAt.keys());
   const rows = segs
     .map((s, i) => ({ s, i }))
-    .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet))
+    .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet, boundarySet))
     .filter((x) => !segSpkFilter(m) || (x.s.speaker || '') === segSpkFilter(m));
   if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
   return rows
@@ -15699,7 +15774,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
+  return `<span class="sd-editor-label" data-ta-height-reset="1" title="Metin alanı yüksekliği hatırlanır. Sıfırlamak için bu etikete çift tıkla.">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -16732,6 +16807,8 @@ function renderSegDetail(m) {
         }
       : null;
   root.innerHTML = segDetailHtml(m);
+  applyTranscriptHeightPref(root);
+  bindTranscriptHeight(root);
   root.scrollTop = keepScroll;
   if (focusKey) {
     const el = [...root.querySelectorAll('[data-seg]')].find(
@@ -16973,7 +17050,10 @@ function navSegment(m, dir) {
   const filter = segFilter(m);
   const issueSet = segmentTimeIssueIndexes(segs, true);
   const mergeSet = mergeCandidateIndexes(segs);
-  const order = segs.map((s, i) => i).filter((i) => segMatchesFilter(segs[i], filter, segs[i - 1], i, issueSet, mergeSet));
+  const boundarySet = filter === 'boundary' ? boundaryRowIndexes(m) : null;
+  const order = segs
+    .map((s, i) => i)
+    .filter((i) => segMatchesFilter(segs[i], filter, segs[i - 1], i, issueSet, mergeSet, boundarySet));
   const list = order.length ? order : segs.map((s, i) => i);
   const cur = Number.isInteger(m.activeSeg) ? m.activeSeg : list[0];
   let pos = list.indexOf(cur);
@@ -17180,7 +17260,8 @@ function jumpToOtherSpeaker(m, dir) {
   const filter = segFilter(m);
   const issueSet = segmentTimeIssueIndexes(segs, true);
   const mergeSet = mergeCandidateIndexes(segs);
-  if (!segMatchesFilter(segs[idx], filter, segs[idx - 1], idx, issueSet, mergeSet)) {
+  const boundarySet = filter === 'boundary' ? boundaryRowIndexes(m) : null;
+  if (!segMatchesFilter(segs[idx], filter, segs[idx - 1], idx, issueSet, mergeSet, boundarySet)) {
     m.uiFilter = 'all';
     viewChanged = true;
   }
@@ -17307,6 +17388,7 @@ const SEG_FILTER_ICONS = {
   machine: 'cpu',
   ambiguous: 'help',
   merge: 'merge',
+  boundary: 'merge',
   long: 'scissors',
   overlap: 'evidence',
   inaudibleObs: 'earOff',
@@ -17330,6 +17412,7 @@ const SEG_FILTER_SHORT = {
   machine: 'Makine',
   ambiguous: 'Belirsiz',
   merge: 'Birleştir',
+  boundary: 'Sınır',
   long: 'Uzun',
   overlap: 'Üst üste',
   inaudibleObs: 'Anlaşılmayan',
@@ -44734,6 +44817,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.817': {
+    title: 'Metin alanı yüksekliği hatırlanır; Sınır filtresi',
+    body:
+      'Deşifre metni kutusunun sağ alt kulakçığından yüksekliği ayarlayın; ölçü hatırlanır ve sonraki bölümlerde/oturumlarda uygulanır. Sıfırlamak için “Deşifre metni” etiketine çift tıklayın. Araç çubuğunda yalnız sınır önerisi olan satırları gösteren Sınır filtresi çıkar. Satır rozeti, nabız ve panel odaklaması korunur; hiçbir öneri kendiliğinden uygulanmaz.'
+  },
   '2.816': {
     title: 'Sınır önerisi satırda görünür',
     body:
@@ -47039,6 +47127,7 @@ async function init() {
   applyTheme();
   applyPanelWidths();
   bindPanelResizers();
+  bindTranscriptHeightReset();
   // v2.500 — ray TEK KAYNAKTAN çizilir (assets/views.js); statik düğmeler yedek.
   renderRail();
   renderRailUtilities();
