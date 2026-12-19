@@ -12979,6 +12979,40 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('komut araması Türkçe küçük harf', CM.searchCommands('ÖZET').some((c) => c.id === 'view.overview'), true);
 }
 
+// [290b] v2.813 — DEŞİFRE METİN BÜTÜNLÜĞÜ: sözcük silme/ekleme, yarım
+// kelime tamamlama, tekrar ve sıra değişikliği yakalanır.
+{
+  console.log('\n[290b] Deşifre metin bütünlüğü koruması (v2.813)');
+  const AT = __assistantTasksMod;
+  const heard =
+    'E- Sena hiçbir şekilde izin vermedi karıştı sürekli ya bize geldi ya bizde ka- karı koca olarak bizde bizim de özel mahremimiz var özel hayatımız var.';
+  const cleaned =
+    'Sena hiçbir şekilde izin vermedi. Sürekli ya bize geldi ya da bizde karı koca olarak, bizim de özel mahremimiz, özel hayatımız var.';
+  const w = AT.assistantReviewWarnings(heard, cleaned, 'transcript.correct');
+  eq('deşifre görevi verbatim korumalı', AT.assistantTaskById('transcript.correct').preserve, 'verbatim');
+  eq('soru cevabı korumasız', AT.assistantTaskById('question.answer').preserve, 'none');
+  eq('yarım kelime tamamlanması yakalanır', w.some((x) => /Yarım kelime tamamlanmış/.test(x) && /ka-/.test(x) && /karı/.test(x)), true);
+  eq('silinen yarım başlangıç yakalanır', w.some((x) => /Yarım kelime işareti silinmiş/.test(x) && /E-/.test(x)), true);
+  eq('silinen sözcük yakalanır', w.some((x) => /Silinen sözcük/.test(x) && /karıştı/.test(x)), true);
+  eq('tekrar silinmesi yakalanır', w.some((x) => /Tekrar silinmiş/.test(x) && /bizde/.test(x) && /var/.test(x)), true);
+  eq('eklenen bağlaç yakalanır', w.some((x) => /Eklenen bağlaç/.test(x) && /"da"/.test(x)), true);
+  eq('aynı metin uyarısız', AT.assistantReviewWarnings(heard, heard, 'transcript.correct').length, 0);
+  eq('yalnız noktalama uyarısız', AT.assistantReviewWarnings('dün Ahmet geldi', 'Dün Ahmet geldi.', 'transcript.correct').length, 0);
+  eq('bitişik/ayrı yazım uyarısız', AT.assistantReviewWarnings('herşey bitti', 'her şey bitti', 'transcript.correct').length, 0);
+  eq('diyakritik düzeltme uyarısız', AT.assistantReviewWarnings('kâr düştü', 'kar düştü', 'transcript.correct').length, 0);
+  eq('sözcük sırası yakalanır', AT.assistantReviewWarnings('ben eve gittim', 'eve ben gittim', 'transcript.correct').some((x) => /sırası/.test(x)), true);
+  eq('silinen ad ayrı uyarılır', AT.assistantReviewWarnings('dün Ahmet geldi', 'dün geldi', 'transcript.correct').some((x) => /Silinen özel ad/.test(x) && /Ahmet/.test(x)), true);
+  eq('silinen sayı ayrı uyarılır', AT.assistantReviewWarnings('dün 5 kişi geldi', 'dün kişi geldi', 'transcript.correct').some((x) => /Silinen sayı/.test(x) && /5/.test(x)), true);
+  eq('ad değişimi tek uyarı', AT.assistantReviewWarnings('dün Ahmet 5 kişi geldi', 'dün Mehmet 6 kişi geldi', 'transcript.correct').length, 2);
+  eq('soru cevabı sözcük denetlemez', AT.assistantReviewWarnings('SORU: kaç? DAYANAK: dün Ahmet geldi', 'Dün geldi.', 'question.answer').length, 0);
+  eq('rapor metni sözcük korumalı', AT.assistantTaskById('report.method').preserve, 'words');
+  eq('rapor metni silmeyi uyarır', AT.assistantReviewWarnings('Yöntem metni burada', 'Yöntem burada', 'report.method').some((x) => /Silinen sözcük/.test(x)), true);
+  const ch = AT.assistantChangeTokens(heard, cleaned, 'transcript.correct');
+  eq('fark işareti: eklenen', ch.added.has('da'), true);
+  eq('fark işareti: silinen', ch.deleted.has('karıştı'), true);
+  eq('fark işareti: tamamlanan', ch.completed.has('ka'), true);
+}
+
 // [291] v2.753 — RAPOR ÖZETİ: yalnız veri, metin tekrarı yok.
 {
   console.log('\n[291] Rapor özeti (v2.753)');

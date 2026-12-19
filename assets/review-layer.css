@@ -907,6 +907,25 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
   color: var(--gold);
   font-weight: 700;
 }
+/* v2.813 — Kaynakta olan ama öneride silinen sözcük de farkın içinde
+   işaretlenir; böylece "hangi kelime gitti" yalnız uyarı listesinden değil,
+   metnin kendisinden görülür. */
+.assistant-dialog .sa-del.is-guard {
+  padding: 0 2px;
+  border: 1px solid var(--red);
+  border-radius: 3px;
+  font-weight: 700;
+}
+.assistant-dialog .sa-clean {
+  margin: 6px 0;
+  color: var(--green);
+  font-size: var(--fs-2xs);
+  font-weight: 600;
+}
+.assistant-dialog .sa-legend i.sa-guard-del {
+  border: 1px solid var(--red);
+  background: var(--red-soft);
+}
 .assistant-dialog .sa-guard-box {
   margin: 8px 0;
   padding: 8px 10px;

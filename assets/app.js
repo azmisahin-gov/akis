@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.812';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.812';
-import { openInUdfEditor } from './udf-editor.js?v=2.812';
-import { HELP_HTML } from './help-content.js?v=2.812';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.812';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.812';
-import { createStorage } from './storage/index.js?v=2.812';
-import { createPlatform } from './platform/index.js?v=2.812';
-import { iconSvg } from './icons.js?v=2.812';
+} from './schema.js?v=2.813';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.813';
+import { openInUdfEditor } from './udf-editor.js?v=2.813';
+import { HELP_HTML } from './help-content.js?v=2.813';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.813';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.813';
+import { createStorage } from './storage/index.js?v=2.813';
+import { createPlatform } from './platform/index.js?v=2.813';
+import { iconSvg } from './icons.js?v=2.813';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,12 +269,13 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.812';
+} from './local-assistant.js?v=2.813';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
+  assistantChangeTokens,
   assistantGuardTokens,
-  assistantGuardWarnings,
+  assistantReviewWarnings,
   assistantSourceFromRange,
   assistantSourceFromSelection,
   assistantTaskById,
@@ -284,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.812';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.812';
+} from './assistant-tasks.js?v=2.813';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.813';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.812';
+const APP_VERSION = '2.813';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -38250,13 +38251,21 @@ function assistantHeadHtml(st) {
   );
 }
 
-// Farktaki eklenen kelime kaynakta olmayan sayı/özel ad ise ayrıca işaretlenir;
-// kullanıcı yanlış bilgiyi farkın içinde görür, yalnız uyarı listesine bakmaz.
+// Farktaki eklenen sözcük kaynakta yoksa sarı, kaynakta olup öneride silinen
+// sözcük kırmızı çerçeveyle işaretlenir; kullanıcı değişikliği yalnız uyarı
+// listesinden değil, metnin kendisinden görür. Ham sözcük, denetim kümeleriyle
+// aynı normalizasyonla eşlenir.
+function assistantNormToken(text) {
+  return String(text == null ? '' : text)
+    .replace(/[’']/g, '')
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+}
+
 function assistantMarkGuardToken(text, tokens) {
   const raw = String(text == null ? '' : text);
-  const clean = raw.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
-  const lower = clean.toLocaleLowerCase('tr-TR');
-  if ((tokens.names || []).includes(lower) || (tokens.numbers || []).includes(clean)) {
+  const norm = assistantNormToken(raw);
+  if ((tokens.added && tokens.added.has(norm)) || (tokens.names || []).includes(norm) || (tokens.numbers || []).includes(norm)) {
     return `<mark class="sa-guard" title="Kaynakta yok — kontrol edin">${esc(raw)}</mark>`;
   }
   return esc(raw);
@@ -38273,15 +38282,17 @@ function assistantDiffHtml(st) {
   if (!ops) {
     return `<div class="sa-two"><pre>${esc(base)}</pre><pre>${esc(st.suggestion)}</pre></div>`;
   }
-  const tokens = assistantGuardTokens(st.source, st.suggestion);
+  const guard = assistantGuardTokens(st.source, st.suggestion);
+  const changes = assistantChangeTokens(st.source, st.suggestion, st.taskId);
+  const tokens = { ...guard, added: changes.added, deleted: changes.deleted };
   return `<p class="sa-diff">${ops
-    .map((op) =>
-      op.type === 'equal'
-        ? esc(op.text)
-        : op.type === 'add'
-          ? `<ins class="sa-add">${assistantMarkGuardToken(op.text, tokens)}</ins>`
-          : `<del class="sa-del">${esc(op.text)}</del>`
-    )
+    .map((op) => {
+      if (op.type === 'equal') return esc(op.text);
+      if (op.type === 'add') return `<ins class="sa-add">${assistantMarkGuardToken(op.text, tokens)}</ins>`;
+      const norm = assistantNormToken(op.text);
+      const lost = changes.deleted.has(norm) || changes.completed.has(norm);
+      return `<del class="sa-del${lost ? ' is-guard' : ''}"${lost ? ' title="Kaynakta var, öneride yok — kontrol edin"' : ''}>${esc(op.text)}</del>`;
+    })
     .join(' ')}</p>`;
 }
 
@@ -38321,18 +38332,23 @@ function renderAssistantDialog() {
     const same = String(st.suggestion || '') === base;
     const warnings = Array.isArray(st.warnings) ? st.warnings : [];
     const warnHtml = warnings.length
-      ? `<div class="sa-guard-box" role="alert"><p class="sa-guard-title">Kaynakta olmayan bilgi — her birini tek tek işaretleyin</p>` +
+      ? `<div class="sa-guard-box" role="alert"><p class="sa-guard-title">Kaynakla uyuşmayan değişiklik — her birini tek tek işaretleyin</p>` +
         `<ul class="sa-warn sa-ack-list">${warnings
           .map((w, i) => `<li><label class="sa-ack"><input type="checkbox" data-assistant-ack="${i}"> ${esc(w)}</label></li>`)
           .join('')}</ul>` +
-        `<p class="sa-guard-hint">Kutuların tümü işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Emin değilseniz <b>Reddet</b>.</p></div>`
+        `<p class="sa-guard-hint">Bu değişiklikler deşifre kaydını etkiler. Kutuların tümü işaretlenmeden “Uyarılı öneriyi uygula” açılmaz. Emin değilseniz <b>Reddet</b>.</p></div>`
       : '';
+    const cleanHtml =
+      !warnings.length && !same
+        ? '<p class="sa-clean">Yalnız yazım/noktalama değişikliği: kaynakta olan sözcük silinmedi, yeni sözcük eklenmedi.</p>'
+        : '';
     const acceptLabel = warnings.length ? 'Uyarılı öneriyi uygula' : 'Kabul et';
     const acceptClass = warnings.length ? 'button button-primary button-small is-risk' : 'button button-primary button-small';
     body.innerHTML =
       `<div class="seg-assistant" data-assistant-band>${head}` +
-      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.tokenNote ? `<span class="sa-retry">${esc(st.tokenNote)}</span> ` : ''}${st.chunkNote ? `<span class="sa-retry">${esc(st.chunkNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan <mark class="sa-guard">kaynakta yok</mark></span></p>` +
+      `<p class="sa-note">Öneri yalnız gösterilir; kabul edene kadar metne yazılmaz. ${st.tokenNote ? `<span class="sa-retry">${esc(st.tokenNote)}</span> ` : ''}${st.chunkNote ? `<span class="sa-retry">${esc(st.chunkNote)}</span> ` : ''}<span class="sa-legend"><i class="sa-add"></i> eklenen <i class="sa-del"></i> çıkarılan <i class="sa-guard-del"></i> kaynakta var <mark class="sa-guard">kaynakta yok</mark></span></p>` +
       `<div class="sa-diff-wrap">${assistantDiffHtml(st)}</div>` +
+      cleanHtml +
       warnHtml +
       `<div class="sa-actions"><button type="button" class="${acceptClass}" data-assistant-accept${same || warnings.length ? ' disabled' : ''}>${acceptLabel}</button><button type="button" class="button button-light button-small" data-assistant-reject>Reddet</button><button type="button" class="mini-button" data-assistant-cancel>Kapat</button></div>` +
       `</div>`;
@@ -38446,7 +38462,7 @@ async function sendAssistantTask() {
       if (field) field.value = String(usedTokens);
     }
     st.suggestion = suggestion;
-    st.warnings = assistantGuardWarnings(st.source, suggestion);
+    st.warnings = assistantReviewWarnings(st.source, suggestion, st.taskId);
     assistantMetrics.warnings += st.warnings.length;
     st.retryNote = '';
     st.chunkNote = chunks.length > 1 ? `${chunks.length} parça birleştirildi.` : '';
@@ -44366,6 +44382,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.813': {
+    title: 'Yardımcı sözcük silemez, ekleyemez',
+    body:
+      'Yerel yardımcı önerisi artık yalnız yazım ve noktalama düzeltir. Kaynakta olan bir sözcük silinir, yeni sözcük veya bağlaç (da/de, ya da) eklenir, yarım kelime (ka-) tamamlanır, tekrar (bizde bizde) silinir ya da sözcük sırası değişirse öneri doğrudan uygulanmaz: her değişiklik ayrı uyarı olur ve tek tek işaretlenmeden kabul edilemez. Silinen sözcük farkta kırmızı çerçeveyle görünür. Yalnız yazım/noktalama değiştiyse “temiz” notu çıkar. Örnek: “E- … ka- karı …” cümlesinde yardımcının “E-”yi silmesi, “ka-”yı “karı” diye tamamlaması ve “da” eklemesi artık uyarı verir.'
+  },
   '2.812': {
     title: 'Tur bandı tek renk ve görünür',
     body:

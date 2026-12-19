@@ -113,3 +113,18 @@ Ayrıntı ve durum: [`KALAN_ISLER.md`](KALAN_ISLER.md) §1c.
 - Lehçe / yabancı dil / tercüme kuralları.
 - ASR kör dinleme / ikinci uzman kontrolü (yalnız uygulama/UI; rapora ASR girmez).
 - EK-N — Jeffersonian teknik ek (isteğe bağlı, ana rapordan ayrı).
+
+## 9. Dağınık cümle ve yardımcı denetimi (2026-12-19, v2.813)
+
+- **Ayrı gözlem etiketi eklenmez.** Dağınık, tekrarlı veya kendini düzelten
+  uzun cümle bir “konuşma olayı” değil, deşifre yazımıdır; `-`, `…` ve
+  duyulduğu gibi tekrar yazımıyla gösterilir. Etiket yalnız ses/ortam olayı
+  (gürültü, eşzamanlı konuşma, telefon vb.) içindir. Hukuki yorum etiketi de
+  yoktur.
+- **Yardımcı önerisi sözcük silemez/ekleyemez.** `transcript.correct` görevi
+  `preserve: 'verbatim'` ile çalışır: silinen/eklenen sözcük, eklenen bağlaç,
+  tamamlanan yarım kelime, silinen tekrar ve sıra değişikliği ayrı uyarıdır;
+  her uyarı tek tek onaylanmadan öneri uygulanmaz.
+- **Örnek:** “E- Sena … ka- karı … bizde bizde …” cümlesinde yardımcının
+  “E-”yi silmesi, “ka-”yı “karı” diye tamamlaması, bir “bizde”yi ve bir “var”ı
+  silmesi, “da” eklemesi uyarı verir.

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.812.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.813.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.813 — Yardımcı sözcük silemez, ekleyemez
+
+### KULLANICI NE GÖRECEK
+- Yerel yardımcı artık deşifrede **yalnız yazım ve noktalama** düzeltir.
+- Kaynakta olan bir sözcük silinirse, kaynakta olmayan sözcük/bağlaç eklenirse,
+  yarım kelime (`ka-`) tamamlanırsa, tekrar (`bizde bizde`) silinirse veya
+  sözcük sırası değişirse öneri **doğrudan uygulanmaz**.
+- Her değişiklik ayrı uyarı kutusudur; hepsi tek tek işaretlenmeden
+  “Uyarılı öneriyi uygula” açılmaz.
+- Silinen sözcük farkın içinde **kırmızı çerçeveyle** işaretlenir; eklenen
+  sözcük sarı işaretlidir.
+- Yalnız yazım/noktalama değiştiyse yeşil **“temiz”** notu çıkar.
+- Örnek: “E- … ka- karı …” cümlesinde yardımcının “E-”yi silmesi, “ka-”yı
+  “karı” diye tamamlaması ve “da” eklemesi artık uyarı verir.
+
+### TEKNİK
+- `assistant-tasks.js`: `preserve` modu (`verbatim` / `words` / `none`) ve
+  `assistantPreservationAnalysis` eklendi. Sözcük karşılaştırması Türkçe
+  küçük harf, kesme işareti ve diyakritik duyarsızdır; bitişik/ayrı yazım
+  (`herşey` ↔ `her şey`) meşru yazım sayılır.
+- `assistantReviewWarnings` sayı/özel ad uyarısını metin bütünlüğü uyarısıyla
+  birleştirir; aynı sözcük iki kez sayılmaz.
+- `assistantChangeTokens` fark ekranında eklenen/silinen/tamamlanan sözcük
+  kümelerini üretir.
+- İstemler sertleştirildi: sözcük silme/ekleme, bağlaç ekleme, yarım kelime
+  tamamlama, tekrar/dolgu silme ve sıra değiştirme açıkça yasaklandı.
+- Test: `[290b]` birim bloğu (21 kontrol), tasarım kontrolü ve akış testinde
+  uzun metin sözcük değişimi uyarısı.
 
 ## v2.812 — Tur bandı tek renk ve görünür
 

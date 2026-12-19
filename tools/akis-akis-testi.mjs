@@ -1577,6 +1577,9 @@ async function run() {
     await waitFor("!!document.querySelector('#assistantDialog [data-assistant-accept]')", 8000, 'uzun metin farkı');
     check('uzun metin iki parça gönderilir', await ev("window.__laChunkCalls >= 2"));
     check('parçalar birleştirildi bilgisi', await ev("Array.from(document.querySelectorAll('#assistantDialog .sa-note')).some(e=>/parça birleştirildi/.test(e.textContent))"));
+    // v2.813 — "bir" → "iki" sözcük değişimidir; kabulden önce uyarı onayı ister.
+    check('uzun metinde sözcük değişimi uyarılır', await ev("document.querySelectorAll('#assistantDialog [data-assistant-ack]').length >= 2"));
+    await ev("document.querySelectorAll('#assistantDialog [data-assistant-ack]').forEach((a) => a.click())");
     await click('#assistantDialog [data-assistant-accept]');
     await sleep(400);
     check('uzun metin kabul edilir', await ev(`(()=>{const v=document.querySelector(${JSON.stringify(methodSel)})?.value||'';return v.length===${longMethod.length} && v.includes('Cümle iki.');})()`));

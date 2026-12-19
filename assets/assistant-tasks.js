@@ -1,4 +1,4 @@
-// Yerel yardımcı görev kaydı — saf tanımlar (v2.758).
+// Yerel yardımcı görev kaydı — saf tanımlar (v2.813).
 //
 // KURAL: Bu modül DOM'a ve ağa dokunmaz. Görev metni, sınır ve istem üretimi
 // TEK yerde durur; arayüz (`assets/app.js`) yalnız akışı yönetir. Yeni bir
@@ -16,15 +16,16 @@ export const ASSISTANT_TASKS = Object.freeze([
   Object.freeze({
     id: 'transcript.correct',
     label: 'Deşifre metnini düzelt',
-    purpose: 'Yazım, noktalama ve akıcılık; anlam değişmez.',
+    purpose: 'Yalnız yazım ve noktalama; sözcük silme, ekleme veya tamamlama yok.',
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'segment.text',
     guard: 'numbers-names',
+    preserve: 'verbatim',
     chunk: true,
     systemPrompt:
-      'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Anlamı değiştirme, yeni bilgi ekleme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
+      'Sen bir Türkçe deşifre düzeltme asistanısın. Yalnız yazım, noktalama, büyük/küçük harf ve bitişik/ayrı yazımı düzelt. Kaynakta duyulan hiçbir sözcüğü silme; kaynakta olmayan hiçbir sözcük veya bağlaç (da/de, ya da, ki, ise) ekleme. Sözcük sırasını değiştirme. Yarım kalan kelimeleri (ör. "ka-") tamamlama; tekrarları (ör. "bizde bizde") ve dolgu/başlangıç seslerini (ör. "E-", "şey") silme. Anlamı değiştirme, özetleme veya yorumlama. Duyulmayan ya da yarım kalan kelimeleri tamamlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
     buildUser(source) {
-      return `Aşağıdaki metni yalnız yazım, noktalama ve akıcılık için düzelt. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
+      return `Aşağıdaki deşifre metnini yalnız yazım, noktalama, büyük/küçük harf ve bitişik/ayrı yazım için düzelt. Kaynakta olan hiçbir sözcüğü silme; kaynakta olmayan sözcük veya bağlaç ekleme. Sözcük sırasını değiştirme. "ka-" gibi yarım kelimeleri tamamlama; tekrarları ve "E-", "şey" gibi dolgu/başlangıç seslerini silme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
     }
   }),
   Object.freeze({
@@ -34,6 +35,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.methodText',
     guard: 'numbers-names',
+    preserve: 'words',
     chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama, akıcılık ve resmî yazışma dilini düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
@@ -48,6 +50,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.limitationsText',
     guard: 'numbers-names',
+    preserve: 'words',
     chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Ölçülmeyen değer, yeni sınırlılık, tarih, ad veya mevzuat künyesi ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
@@ -62,6 +65,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: 6000,
     target: 'question.answer',
     guard: 'numbers-names',
+    preserve: 'none',
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu asistanısın. Yalnız verilen soruya ve dayanak bölümlerine dayanarak teknik bir cevap taslağı yaz. Dayanakta olmayan bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Dayanak yetersizse bunu açıkça yaz. Yanıt olarak yalnız cevap metnini ver.',
     buildUser(source) {
@@ -75,6 +79,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.conclusionText',
     guard: 'numbers-names',
+    preserve: 'words',
     chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama ve akıcılığı düzelt. Yeni iddia, ölçüm, hukuki değerlendirme, tarih, ad veya mevzuat künyesi ekleme. Sonucu güçlendirme veya zayıflatma. Yanıt olarak yalnız düzeltilmiş metni ver.',
@@ -89,6 +94,7 @@ export const ASSISTANT_TASKS = Object.freeze([
     maxChars: ASSISTANT_MAX_CHARS,
     target: 'report.findingsIntroText',
     guard: 'numbers-names',
+    preserve: 'words',
     chunk: true,
     systemPrompt:
       'Sen bir Türkçe bilirkişi raporu düzeltme asistanısın. Yalnız yazım, noktalama, akıcılık ve resmî yazışma dilini düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi veya iddia ekleme. Uygulama/ayar/ekran/düğme gibi ifade ekleme. Anlamı değiştirme, özetleme veya yorumlama. Yanıt olarak yalnız düzeltilmiş metni ver.',
@@ -317,8 +323,12 @@ export function assistantProperNouns(text) {
 export function assistantGuardTokens(source, suggestion) {
   const srcNums = assistantNumbers(source);
   const numbers = [...assistantNumbers(suggestion)].filter((n) => !srcNums.has(n));
+  // Yalnız büyük harf düzeltmesi "yeni ad" sayılmaz: sözcük kaynakta varsa
+  // ad eklenmemiştir. Cümle başındaki ad `assistantProperNouns` tarafından
+  // sayılmadığı için sözcük kümesi de kontrol edilir.
   const srcNames = assistantProperNouns(source);
-  const names = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n));
+  const srcWords = new Set(tokenizeWords(source).map((t) => t.norm));
+  const names = [...assistantProperNouns(suggestion)].filter((n) => !srcNames.has(n) && !srcWords.has(n));
   return { numbers, names };
 }
 
@@ -328,6 +338,355 @@ export function assistantGuardWarnings(source, suggestion) {
   const warnings = [];
   const { numbers, names } = assistantGuardTokens(source, suggestion);
   if (numbers.length) warnings.push(`Kaynakta olmayan sayı: ${numbers.join(', ')}`);
-  if (names.length) warnings.push(`Kaynakta olmayan özel ad: ${names.join(', ')}`);
+  if (names.length) {
+    const rawByNorm = new Map(tokenizeWords(suggestion).map((t) => [t.norm, t.raw]));
+    warnings.push(`Kaynakta olmayan özel ad: ${names.map((n) => rawByNorm.get(normWord(n)) || n).join(', ')}`);
+  }
   return warnings;
+}
+
+// --- Metin bütünlüğü denetimi (v2.813) -----------------------------------
+// `assistantGuardWarnings` yalnız kaynakta olmayan sayı/özel adı yakalar.
+// Deşifrede asıl risk sözcük silme/ekleme, yarım kelime tamamlama, tekrar
+// silme ve sıra değişikliğidir. Bu katman farkı sözcük düzeyinde ölçer;
+// hiçbir metni değiştirmez, yalnız uyarı ve işaret kümesi üretir.
+
+const TR_FOLD_MAP = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+
+function foldTr(text) {
+  return String(text == null ? '' : text)
+    .toLocaleLowerCase('tr-TR')
+    .replace(/[çğıöşüâîû]/g, (ch) => TR_FOLD_MAP[ch] || ch);
+}
+
+function normWord(text) {
+  return String(text == null ? '' : text)
+    .replace(/[’']/g, '')
+    .toLocaleLowerCase('tr-TR');
+}
+
+// Sözcük + isteğe bağlı yarım kalma işareti. `ka-` ve `E-` ayrıca işaretlenir;
+// "karı-koca" gibi gerçek tireli birleşikler yarım sayılmaz.
+function tokenizeWords(text) {
+  const src = String(text == null ? '' : text);
+  const out = [];
+  const re = /(\p{L}[\p{L}\p{N}]*(?:['’]\p{L}[\p{L}\p{N}]*)*)(-)?/gu;
+  let m;
+  while ((m = re.exec(src)) !== null) {
+    if (!m[0]) {
+      re.lastIndex += 1;
+      continue;
+    }
+    const raw = m[1];
+    const after = src.slice(re.lastIndex, re.lastIndex + 1);
+    const trunc = m[2] === '-' && !/\p{L}/u.test(after);
+    out.push({ raw, norm: normWord(raw), fold: foldTr(raw), trunc });
+  }
+  return out;
+}
+
+function editDistance(a, b) {
+  const s = String(a);
+  const t = String(b);
+  if (s === t) return 0;
+  if (!s.length) return t.length;
+  if (!t.length) return s.length;
+  if (Math.abs(s.length - t.length) > 1) return 2;
+  let prev = new Array(t.length + 1);
+  let cur = new Array(t.length + 1);
+  for (let j = 0; j <= t.length; j++) prev[j] = j;
+  for (let i = 1; i <= s.length; i++) {
+    cur[0] = i;
+    for (let j = 1; j <= t.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (s[i - 1] === t[j - 1] ? 0 : 1));
+    }
+    const tmp = prev;
+    prev = cur;
+    cur = tmp;
+  }
+  return prev[t.length];
+}
+
+const LCS_CELL_LIMIT = 2000000;
+
+function lcsLength(a, b) {
+  const n = a.length;
+  const m = b.length;
+  if (!n || !m) return 0;
+  if (n * m > LCS_CELL_LIMIT) return -1;
+  let prev = new Uint16Array(m + 1);
+  let cur = new Uint16Array(m + 1);
+  for (let i = 1; i <= n; i++) {
+    for (let j = 1; j <= m; j++) {
+      cur[j] = a[i - 1] === b[j - 1] ? prev[j - 1] + 1 : Math.max(prev[j], cur[j - 1]);
+    }
+    const tmp = prev;
+    prev = cur;
+    cur = tmp;
+    cur.fill(0);
+  }
+  return prev[m];
+}
+
+function countBy(tokens, key) {
+  const map = new Map();
+  for (const t of tokens) map.set(t[key], (map.get(t[key]) || 0) + 1);
+  return map;
+}
+
+function listRaw(words, max = 6) {
+  const uniq = [...new Set(words)];
+  const shown = uniq.slice(0, max).map((w) => `"${w}"`).join(', ');
+  return uniq.length > max ? `${shown} … (+${uniq.length - max})` : shown;
+}
+
+const FILLER_WORDS = new Set(['e', 'ee', 'eee', 'ıı', 'ııı', 'mm', 'mmm', 'hı', 'hıh', 'ha', 'şey', 'yani', 'işte', 'efendim', 'öö']);
+const CONNECTIVES = new Set(['da', 'de', 'ki', 'ise', 'ama', 'fakat', 'ancak', 'yani', 'işte', 'bile', 'dahi', 'sadece', 'üstelik', 'hatta', 'çünkü', 'eğer', 'keza', 'yalnız', 'lakin', 'oysa', 'halbuki']);
+
+// İki metni sözcük düzeyinde karşılaştırır. `mode`:
+//   verbatim — deşifre: tamamlama, dolgu, tekrar ve sıra da denetlenir.
+//   words    — rapor metni: silme/ekleme/bağlaç denetlenir.
+//   none     — üretken görev (soru cevabı): denetlenmez.
+// `excludeAdded`/`excludeDeleted` sayı ve özel ad gibi başka uyarıya düşen
+// sözcüklerin iki kez sayılmamasını sağlar.
+export function assistantPreservationAnalysis(source, suggestion, { mode = 'verbatim', excludeAdded = null, excludeDeleted = null } = {}) {
+  const empty = { warnings: [], added: new Set(), deleted: new Set(), completed: new Set(), orderChanged: false };
+  if (mode === 'none') return empty;
+  const srcText = String(source == null ? '' : source);
+  const sugText = String(suggestion == null ? '' : suggestion);
+  if (!srcText.trim() || !sugText.trim()) return empty;
+
+  const src = tokenizeWords(srcText);
+  const sug = tokenizeWords(sugText);
+  if (!src.length || !sug.length) return empty;
+
+  const srcCount = countBy(src, 'norm');
+  const sugCount = countBy(sug, 'norm');
+
+  const matchedSrc = new Array(src.length).fill(false);
+  const matchedSug = new Array(sug.length).fill(false);
+  const pool = new Map();
+  sug.forEach((t, i) => {
+    const arr = pool.get(t.norm) || [];
+    arr.push(i);
+    pool.set(t.norm, arr);
+  });
+  src.forEach((t, i) => {
+    const arr = pool.get(t.norm);
+    if (arr && arr.length) {
+      const j = arr.shift();
+      matchedSrc[i] = true;
+      matchedSug[j] = true;
+    }
+  });
+
+  const deleted = [];
+  src.forEach((t, i) => {
+    if (!matchedSrc[i]) deleted.push(t);
+  });
+  const added = [];
+  sug.forEach((t, i) => {
+    if (!matchedSug[i]) added.push(t);
+  });
+
+  const usedDel = new Set();
+  const usedAdd = new Set();
+  const completions = [];
+
+  const takeAdded = (pred) => {
+    for (let k = 0; k < added.length; k++) {
+      if (!usedAdd.has(k) && pred(added[k])) return k;
+    }
+    return -1;
+  };
+
+  // 1) Yarım kelime tamamlama: kaynakta `ka-`, öneride `karı`. Tamamlayan
+  // sözcük öneride başka bir kaynak sözcükle eşleşmiş olabilir; bu yüzden
+  // yalnız "added" listesine değil, önerinin tamamına bakılır.
+  deleted.forEach((d, di) => {
+    // Tek harflik başlangıç ("E-") rastgele bir sözcükle eşleşmesin; o ayrı
+    // "yarım kelime işareti silinmiş" uyarısına düşer.
+    if (!d.trunc || d.norm.length < 2) return;
+    const cand = sug.find((a) => a.norm.length > d.norm.length && a.norm.startsWith(d.norm));
+    if (cand) {
+      usedDel.add(di);
+      completions.push({ from: `${d.raw}-`, to: cand.raw });
+    }
+  });
+
+  // 2) Diyakritik farkı: kâr → kar gibi meşru yazım düzeltmesi.
+  deleted.forEach((d, di) => {
+    if (usedDel.has(di)) return;
+    const k = takeAdded((a) => a.fold === d.fold);
+    if (k >= 0) {
+      usedDel.add(di);
+      usedAdd.add(k);
+    }
+  });
+
+  // 3) Bitişik/ayrı yazım: bir sözcük ikiye ayrılmış (herşey → her şey).
+  deleted.forEach((d, di) => {
+    if (usedDel.has(di)) return;
+    for (let k = 0; k + 1 < added.length; k++) {
+      if (usedAdd.has(k) || usedAdd.has(k + 1)) continue;
+      if (added[k].norm + added[k + 1].norm === d.norm) {
+        usedDel.add(di);
+        usedAdd.add(k);
+        usedAdd.add(k + 1);
+        return;
+      }
+    }
+  });
+
+  // 4) Bitişik/ayrı yazım: iki sözcük birleşmiş (her şey → herşey).
+  added.forEach((a, ai) => {
+    if (usedAdd.has(ai)) return;
+    for (let k = 0; k + 1 < deleted.length; k++) {
+      if (usedDel.has(k) || usedDel.has(k + 1)) continue;
+      if (deleted[k].norm + deleted[k + 1].norm === a.norm) {
+        usedAdd.add(ai);
+        usedDel.add(k);
+        usedDel.add(k + 1);
+        return;
+      }
+    }
+  });
+
+  // 5) Tek harf yazım düzeltmesi (yalnız uzun sözcüklerde).
+  deleted.forEach((d, di) => {
+    if (usedDel.has(di)) return;
+    const k = takeAdded((a) => Math.min(a.norm.length, d.norm.length) >= 5 && editDistance(a.norm, d.norm) <= 1);
+    if (k >= 0) {
+      usedDel.add(di);
+      usedAdd.add(k);
+    }
+  });
+
+  const deletedWords = [];
+  const truncatedDropped = [];
+  const fillers = [];
+  const repetitions = [];
+  deleted.forEach((d, di) => {
+    if (usedDel.has(di)) return;
+    if (excludeDeleted && excludeDeleted.has(d.norm)) return;
+    if (d.trunc) {
+      truncatedDropped.push(`${d.raw}-`);
+      return;
+    }
+    if (mode === 'verbatim' && FILLER_WORDS.has(d.norm)) {
+      fillers.push(d.raw);
+      return;
+    }
+    const sc = srcCount.get(d.norm) || 0;
+    const uc = sugCount.get(d.norm) || 0;
+    if (mode === 'verbatim' && sc >= 2 && uc >= 1) {
+      repetitions.push({ word: d.raw, src: sc, sug: uc });
+      return;
+    }
+    deletedWords.push(d.raw);
+  });
+
+  const addedWords = [];
+  const connectives = [];
+  added.forEach((a, ai) => {
+    if (usedAdd.has(ai)) return;
+    if (excludeAdded && excludeAdded.has(a.norm)) return;
+    if (CONNECTIVES.has(a.norm)) {
+      connectives.push(a.raw);
+      return;
+    }
+    addedWords.push(a.raw);
+  });
+
+  const warnings = [];
+  if (completions.length) {
+    const shown = completions.slice(0, 3).map((c) => `"${c.from}" → "${c.to}"`).join(', ');
+    warnings.push(`Yarım kelime tamamlanmış: ${shown}${completions.length > 3 ? ` … (+${completions.length - 3})` : ''}`);
+  }
+  if (truncatedDropped.length) warnings.push(`Yarım kelime işareti silinmiş: ${listRaw(truncatedDropped)}`);
+  if (deletedWords.length) warnings.push(`Silinen sözcük: ${listRaw(deletedWords)}`);
+  if (repetitions.length) {
+    const shown = repetitions.slice(0, 3).map((r) => `"${r.word}" (kaynakta ${r.src}, öneride ${r.sug})`).join(', ');
+    warnings.push(`Tekrar silinmiş: ${shown}${repetitions.length > 3 ? ` … (+${repetitions.length - 3})` : ''}`);
+  }
+  if (fillers.length) warnings.push(`Dolgu/başlangıç silinmiş: ${listRaw(fillers)}`);
+  if (connectives.length) warnings.push(`Eklenen bağlaç: ${listRaw(connectives)}`);
+  if (addedWords.length) warnings.push(`Eklenen sözcük: ${listRaw(addedWords)}`);
+
+  let orderChanged = false;
+  if (mode === 'verbatim') {
+    let intersection = 0;
+    for (const [w, c] of srcCount) intersection += Math.min(c, sugCount.get(w) || 0);
+    const lcs = lcsLength(src.map((t) => t.norm), sug.map((t) => t.norm));
+    if (lcs >= 0 && lcs < intersection) {
+      orderChanged = true;
+      warnings.push('Sözcük sırası değişmiş; kaynak sırası korunmalı.');
+    }
+  }
+
+  const addedSet = new Set(added.filter((_a, ai) => !usedAdd.has(ai)).map((a) => a.norm));
+  const deletedSet = new Set(deleted.filter((_d, di) => !usedDel.has(di)).map((d) => d.norm));
+  const completedSet = new Set(completions.map((c) => normWord(c.from.replace(/-$/, ''))));
+
+  return { warnings, added: addedSet, deleted: deletedSet, completed: completedSet, orderChanged };
+}
+
+export function assistantPreservationWarnings(source, suggestion, opts = {}) {
+  return assistantPreservationAnalysis(source, suggestion, opts).warnings;
+}
+
+// Göreve göre birleşik uyarı: sayı/özel ad + metin bütünlüğü. Aynı sözcük
+// iki uyarıya düşmez; sayı/ad değişimi yalnız kendi uyarısıyla bildirilir.
+export function assistantReviewWarnings(source, suggestion, taskId) {
+  const task = assistantTaskById(taskId);
+  const mode = task && task.preserve ? task.preserve : 'words';
+  const base = assistantGuardWarnings(source, suggestion);
+  if (mode === 'none') return base;
+
+  const srcNums = assistantNumbers(source);
+  const sugNums = assistantNumbers(suggestion);
+  const srcNames = assistantProperNouns(source);
+  const { numbers, names } = assistantGuardTokens(source, suggestion);
+  const excludeAdded = new Set([...numbers, ...names]);
+  // Özel adlar ayrı uyarıyla bildirilir; sözcük listesinde iki kez görünmesin.
+  const excludeDeleted = new Set([...srcNames].map((n) => normWord(n)));
+
+  const strict = assistantPreservationWarnings(source, suggestion, { mode, excludeAdded, excludeDeleted });
+  if (!numbers.length) {
+    const gone = [...srcNums].filter((n) => !sugNums.has(n));
+    if (gone.length) strict.push(`Silinen sayı: ${listRaw(gone)}`);
+  }
+  if (!names.length) {
+    // Cümle başındaki büyük harf `assistantProperNouns` tarafından sayılmaz;
+    // bu yüzden "silinen ad" karşılaştırması önerinin TÜM sözcükleriyle yapılır.
+    const sugWords = new Set();
+    for (const t of tokenizeWords(suggestion)) {
+      sugWords.add(t.norm);
+      for (const p of t.raw.split(/['’]/)) sugWords.add(normWord(p));
+    }
+    const sugNames = assistantProperNouns(suggestion);
+    const rawByNorm = new Map();
+    for (const t of tokenizeWords(source)) {
+      rawByNorm.set(t.norm, t.raw);
+      for (const p of t.raw.split(/['’]/)) rawByNorm.set(normWord(p), p);
+    }
+    const gone = [...srcNames]
+      .filter((n) => !sugNames.has(n) && !sugWords.has(normWord(n)))
+      .map((n) => rawByNorm.get(normWord(n)) || n);
+    if (gone.length) strict.push(`Silinen özel ad: ${listRaw(gone)}`);
+  }
+  return [...base, ...strict];
+}
+
+// Fark ekranında işaretlenecek kümeler. `added`/`deleted` normalize sözcük
+// taşır; arayüz farktaki ham sözcüğü aynı normalizasyonla eşler.
+export function assistantChangeTokens(source, suggestion, taskId) {
+  const task = assistantTaskById(taskId);
+  const mode = task && task.preserve ? task.preserve : 'words';
+  const { numbers, names } = assistantGuardTokens(source, suggestion);
+  if (mode === 'none') {
+    return { added: new Set(), deleted: new Set(), completed: new Set(), numbers: new Set(numbers), names: new Set(names) };
+  }
+  const a = assistantPreservationAnalysis(source, suggestion, { mode });
+  return { added: a.added, deleted: a.deleted, completed: a.completed, numbers: new Set(numbers), names: new Set(names) };
 }

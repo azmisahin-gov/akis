@@ -1,10 +1,22 @@
-# Özellikler (v2.812 — mevcut durum)
+# Özellikler (v2.813 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Deşifre yardımcısında sözcük koruması (v2.813)
+
+- Yerel yardımcı deşifrede yalnız yazım ve noktalama düzeltir; sözcük silme,
+  sözcük/bağlaç ekleme, yarım kelime (`ka-`) tamamlama, tekrar (`bizde bizde`)
+  silme ve sözcük sırası değiştirme ayrı uyarı üretir.
+- Her uyarı ayrı kutudur; hepsi tek tek işaretlenmeden öneri uygulanmaz.
+- Silinen sözcük farkta kırmızı çerçeveyle, eklenen sözcük sarı işaretle
+  görünür. Yalnız yazım/noktalama değiştiyse “temiz” notu çıkar.
+- Sayı/özel ad uyarısı korunur; aynı sözcük iki kez sayılmaz.
+- Meşru yazım düzeltmeleri (diyakritik, bitişik/ayrı yazım, tek harf) uyarı
+  üretmez.
 
 ## Tur bandı tek renk (v2.812)
 
