@@ -6643,12 +6643,15 @@ body.review-focus #view-audio .seg-item:not(.is-active) { display: none; }
 .inspector-open-btn { display: inline-flex; align-items: center; gap: 6px; }
 .inspector-open-btn .icon { width: 14px; height: 14px; }
 .inspector-backdrop {
-  position: fixed; inset: 0; z-index: 99;
+  /* v2.818 — Inspector, detay odağındaki sabit bölüm panelinin (z 1195)
+     ÜSTÜNDE kalmalı; aksi hâlde Konuşmacılar sekmesi panelin altında
+     kalıyor ve tıklanamıyordu. */
+  position: fixed; inset: 0; z-index: 1299;
   background: rgba(16, 35, 58, 0.28);
 }
 .inspector-backdrop[hidden] { display: none; }
 .audio-inspector {
-  position: fixed; top: 0; right: 0; bottom: 0; z-index: 100;
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 1300;
   width: min(460px, 92vw);
   display: flex; flex-direction: column; min-height: 0;
   background: var(--surface); color: var(--ink);

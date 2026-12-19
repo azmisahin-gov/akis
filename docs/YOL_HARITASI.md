@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.817.**
+yazılır. **Güncel sürüm: v2.818.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.818 Detay odağında Konuşmacılar üstte** (2026-12-19):
+> ⤢ detay odağında Inspector z-index 100’de kaldığı için sabit bölüm panelinin (1195) altında kalıyordu; Inspector 1300, karartma 1299. Konuşmacılar sekmesi tıklanabilir. Akış testi z-index + elementFromPoint. Birim 4987, şema 637, akış 439/439, UI 0.
 
 > **v2.817 Metin yüksekliği hatırlanır + Sınır filtresi** (2026-12-19):
 > Deşifre metni kulakçıktan ayarlanan yükseklik hatırlanır (etikete çift tık sıfırlar). Araç çubuğunda yalnız sınır önerisi olan satırları gösteren Sınır filtresi. Birim 4987, şema 637, akış 437/437, UI 0.

@@ -1,10 +1,17 @@
-# Özellikler (v2.817 — mevcut durum)
+# Özellikler (v2.818 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Detay odağında Inspector üstte (v2.818)
+
+- **⤢ Detayı tam ekran al** açıkken **Konuşmacılar** (Inspector) açılırsa
+  bölüm düzenle panelinin üstünde açılır; altında kalmaz.
+- Konuşmacılar sekmesi ve kartları tıklanabilir.
+- Yalnız görünüm katmanı değişir; veri, metin, onay ve ölçüm değişmez.
 
 ## Metin yüksekliği ve Sınır filtresi (v2.817)
 

@@ -354,6 +354,15 @@ async function run() {
     check('etiket değişince konuşmacı çoğalmaz', (await ev("document.querySelectorAll('#audioDetail .audio-inspector .spk-card[data-spk-card]').length")) === 1, JSON.stringify(spkNamesAfter));
     const chipText = await txt('#audioDetail .spk-filter-chip');
     check('konuşmacı süzgeci yeni ada taşınır', /Yeni Etiket/.test(chipText), chipText);
+    // v2.818 — Detay odak modunda Inspector, sabit bölüm panelinin ÜSTÜNDE
+    // kalmalı; aksi hâlde Konuşmacılar sekmesi panelin altında kalıyordu.
+    await ev("document.querySelector('#segmentPanelBody [data-detail-focus]')?.click()");
+    await waitFor("document.body.classList.contains('detail-focus')", 3000, 'detay odak');
+    const zOrder = await ev("(()=>{const i=document.querySelector('#audioDetail .audio-inspector');const s=document.querySelector('#reviewSegmentPanel');if(!i||!s)return null;const zi=Number(getComputedStyle(i).zIndex)||0;const zs=Number(getComputedStyle(s).zIndex)||0;const r=i.getBoundingClientRect();const y=Math.round(r.top+Math.min(160,r.height/2));const hit=document.elementFromPoint(Math.round(r.left+20),y);return {zi,zs,hit:i.contains(hit),hitTag:hit&&(hit.id||hit.className||hit.tagName)};})()");
+    check('inspector bölüm panelinin üstünde', zOrder && zOrder.zi > zOrder.zs, JSON.stringify(zOrder));
+    check('inspector tıklanabilir', zOrder && zOrder.hit === true, JSON.stringify(zOrder));
+    await ev("document.querySelector('#segmentPanelBody [data-detail-focus]')?.click()");
+    await waitFor("!document.body.classList.contains('detail-focus')", 3000, 'detay odaktan çık');
     // v2.791 — Hazır etiket sözlüğü + etiket dayanağı (rapor cümlesi).
     check(
       'hazır etiket listesi dolu',
