@@ -10,9 +10,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | | |
 |---|---|
 | Sürüm | **v2.809** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4935 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0** |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; **v2/2.808** (v2.773–v2.808 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.808** (2.809 yayın bekliyor) |
+| Testler | `bash tools/test.sh` → **4935 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; **v2/2.809** (v2.773–v2.809 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.809** (doğrulandı: 2026-12-19, Pages `built` = 8e839f5) |
 | Açık konu | **v2.809:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik (HTML rowspan · DOCX vMerge · UDF rowspan); ayar varsayılan açık. **Sıradaki:** kullanıcı değerlendirmesi; kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
