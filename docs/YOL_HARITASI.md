@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.811.**
+yazılır. **Güncel sürüm: v2.812.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.812 Tur bandı tek renk ve görünür** (2026-12-19):
+> Tur şeridi HTML/DOCX/UDF'te aynı ton (#EEF3F8); önce üç ayrı ton vardı ve ekranda seçilemiyordu. Siyah-beyazda kaybolur; baskıda turu birleşik hücre çerçevesi gösterir. Ayar kapalıyken eski satır şeridi. Rapor 123.
 
 > **v2.811 Birleşik hücre dikey ortalı** (2026-12-19):
 > Konuşmacı adını taşıyan birleşik hücre bloğun ortasında; HTML ve UDF, Word ile eşitlendi (HTML `vertical-align:middle`, UDF `align="vcenter"`). Sıradan hücreler üstte. Veri değişmez. Rapor 123.

@@ -4649,6 +4649,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   check('HTML: tur içinde tek arka plan', rowBg[0].length === 1 && rowBg[1].length === 1 && rowBg[2].length === 1 && rowBg[0][0] === rowBg[1][0] && rowBg[0][0] === rowBg[2][0], JSON.stringify(rowBg.slice(0, 3)));
   check('HTML: sonraki tur farklı arka plan', rowBg[3].length === 1 && rowBg[3][0] !== rowBg[0][0], `${rowBg[0][0]} → ${rowBg[3][0]}`);
+  check('HTML: tur bandı tek renk (#eef3f8)', rowBg[3][0] === '#eef3f8' && (raw.match(/background:#eef3f8/g) || []).length === 7, `${rowBg[3][0]} · ${(raw.match(/background:#eef3f8/g) || []).length}`);
   check('HTML: atanmamış satır kendi turunda', rowBg[4].length === 1 && rowBg[4][0] === rowBg[0][0], rowBg[4][0]);
 
   const dx = await docxRaw(c);
@@ -4656,7 +4657,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     const i = dx.indexOf('Birinci cümle.');
     return dx.slice(dx.lastIndexOf('<w:tbl>', i), dx.indexOf('</w:tbl>', i));
   })();
-  check('DOCX: şerit tur başına (tek tur bantlı)', (dtbl.match(/w:fill="FBFCFD"/g) || []).length === 7, String((dtbl.match(/w:fill="FBFCFD"/g) || []).length));
+  check('DOCX: şerit tur başına (tek tur bantlı)', (dtbl.match(/w:fill="EEF3F8"/g) || []).length === 7, String((dtbl.match(/w:fill="EEF3F8"/g) || []).length));
+  check('DOCX: tur bandı tek renk', !/w:fill="FBFCFD"/.test(dtbl));
 
   const ux = await udfRaw(c);
   const utbl = (() => {
@@ -4665,14 +4667,16 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   })();
   const uRows = utbl.split('<row ').slice(1).map((r) => [...new Set([...r.matchAll(/fillColor="([^"]+)"/g)].map((m) => m[1]))]);
   check('UDF: tur içinde tek dolgu', uRows[1].length === 1 && uRows[2].length === 1 && uRows[3].length === 1 && uRows[1][0] === uRows[2][0] && uRows[1][0] === uRows[3][0], JSON.stringify(uRows.slice(1, 4)));
+  const turnBandSigned = String((0xff000000 | 0xeef3f8) | 0);
   check('UDF: sonraki tur farklı dolgu', uRows[4].length === 1 && uRows[4][0] !== uRows[1][0], `${uRows[1][0]} → ${uRows[4][0]}`);
+  check('UDF: tur bandı tek renk (EEF3F8)', uRows[4][0] === turnBandSigned && uRows[1][0] === '16777215', `${uRows[1][0]} / ${uRows[4][0]} · beklenen ${turnBandSigned}`);
 
   // v2.811 — Birleşik konuşmacı hücresi DİKEY ORTALANIR (DOCX zaten ortada;
   // HTML ve UDF üstteydi). Sıradan hücreler üstte kalır: uzun metin ortada
   // yüzmez.
   const anchorCells = [...raw.matchAll(/<td[^>]*rowspan="3"[^>]*>/g)].map((m) => m[0]);
   check('HTML: birleşik hücre dikey ortalı', anchorCells.length === 4 && anchorCells.every((c) => /vertical-align:middle/.test(c)), String(anchorCells.length));
-  check('HTML: sıradan hücre üstte kalır', !/<td[^>]*vertical-align:middle[^>]*>(?![^<]*)/.test('') && (raw.match(/vertical-align:middle/g) || []).length === 4, String((raw.match(/vertical-align:middle/g) || []).length));
+  check('HTML: yalnız birleşik hücreler ortalanır', !/<td[^>]*vertical-align:middle[^>]*>(?![^<]*)/.test('') && (raw.match(/vertical-align:middle/g) || []).length === 4, String((raw.match(/vertical-align:middle/g) || []).length));
   check('UDF: birleşik hücre align="vcenter"', (ux.match(/<cell rowspan="3"[^>]*align="vcenter"/g) || []).length === 4);
   check('UDF: sıradan hücre align="top"', /<cell colspan="1" align="top"/.test(ux));
 

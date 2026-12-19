@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.811';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.811';
-import { openInUdfEditor } from './udf-editor.js?v=2.811';
-import { HELP_HTML } from './help-content.js?v=2.811';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.811';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.811';
-import { createStorage } from './storage/index.js?v=2.811';
-import { createPlatform } from './platform/index.js?v=2.811';
-import { iconSvg } from './icons.js?v=2.811';
+} from './schema.js?v=2.812';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.812';
+import { openInUdfEditor } from './udf-editor.js?v=2.812';
+import { HELP_HTML } from './help-content.js?v=2.812';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.812';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.812';
+import { createStorage } from './storage/index.js?v=2.812';
+import { createPlatform } from './platform/index.js?v=2.812';
+import { iconSvg } from './icons.js?v=2.812';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.811';
+} from './local-assistant.js?v=2.812';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.811';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.811';
+} from './assistant-tasks.js?v=2.812';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.812';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.811';
+const APP_VERSION = '2.812';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25468,6 +25468,11 @@ function segSpeakerCells(c, m, s) {
 // Hücre modeli: { t, span } = n satıra yayılan çapa; { covered: true } =
 // üstteki hücrenin kapladığı hücre. Üç yazıcı da bu iki biçimi tanır.
 const SPEAKER_SPAN_KEYS = ['speakerCode', 'speakerLabel', 'personCode', 'personLabel'];
+// v2.812 — TUR BANDI TEK RENK. Önce üç çıktı üç ayrı ton kullanıyordu
+// (HTML `--paper-band` #f6f8fb · DOCX FBFCFD · UDF F8FAFC) ve ekranda
+// seçilemiyordu. Artık üçü de aynı tonu yazar.
+const TURN_BAND_HEX = 'EEF3F8';
+const TURN_BAND_CSS = `#${TURN_BAND_HEX.toLowerCase()}`;
 function reportSpeakerSpan(c) {
   return !(c && c.report && c.report.speakerSpan === false);
 }
@@ -25511,7 +25516,7 @@ function applySpeakerSpans(st, m, segs) {
     bands.push(turn % 2);
   }
   st.bands = bands;
-  st.fills = st.rows.map((row, r) => row.map(() => (bands[r] ? 'var(--paper-band)' : 'transparent')));
+  st.fills = st.rows.map((row, r) => row.map(() => (bands[r] ? TURN_BAND_CSS : 'transparent')));
   for (let r = 0; r < spans.length; r += 1) {
     if (spans[r] === 1) continue;
     for (const ci of cols) {
@@ -34130,11 +34135,15 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
                 ? neutralTheme
                   ? 'F2F5F8'
                   : 'EAF0F6'
-                : band
-                  ? neutralTheme
-                    ? 'FBFCFD'
-                    : 'F8FAFC'
-                  : null;
+                : Array.isArray(bands)
+                  ? band
+                    ? TURN_BAND_HEX
+                    : null
+                  : band
+                    ? neutralTheme
+                      ? 'FBFCFD'
+                      : 'F8FAFC'
+                    : null;
             return cell(String((obj ? obj.t : t) ?? ''), {
               header: isHead,
               shade: covered ? null : shade,
@@ -35505,9 +35514,13 @@ async function udfDocument(opts = {}) {
                   : '16777215'
                 : shadeFirstCol && ci === 0
                   ? colors.pale
-                  : band
-                    ? '16777215'
-                    : udfSignedColor('F8FAFC');
+                  : Array.isArray(bands)
+                    ? band
+                      ? udfSignedColor(TURN_BAND_HEX)
+                      : '16777215'
+                    : band
+                      ? '16777215'
+                      : udfSignedColor('F8FAFC');
             const fg = isHeader
               ? neutralTheme
                 ? colors.navy
@@ -44353,6 +44366,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.812': {
+    title: 'Tur bandı tek renk ve görünür',
+    body:
+      'Aynı konuşmacının turunu ayıran açık şerit artık üç çıktıda da aynı ton: HTML, DOCX ve UDF #EEF3F8 yazıyor. Önce üçü ayrı ton kullanıyordu ve ekranda neredeyse seçilemiyordu; şimdi tur sınırı bakınca görülüyor, siyah-beyazda yine kayboluyor (baskıda turu birleşik hücrenin çerçevesi gösterir). Veri, zamanlar ve kararlar değişmiyor.'
+  },
   '2.811': {
     title: 'Birleşik konuşmacı hücresi dikey ortalı',
     body:

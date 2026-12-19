@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.811** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.812** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4935 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; **v2/2.810** (v2.773–v2.810 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.810** (2.811 yayın bekliyor) |
-| Açık konu | **v2.811:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik, dikey ortalı; şerit tur başına. **Sıradaki:** kullanıcı değerlendirmesi; renk/ayırıcı düzeni; kapsamlı UI düzeni (ertelendi). |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.811** (2.812 yayın bekliyor) |
+| Açık konu | **v2.812:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik, dikey ortalı; şerit tur başına ve tek renk (#EEF3F8). **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.811.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.812.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

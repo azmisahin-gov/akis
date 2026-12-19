@@ -1,10 +1,16 @@
-# Özellikler (v2.811 — mevcut durum)
+# Özellikler (v2.812 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Tur bandı tek renk (v2.812)
+
+- Aynı konuşmacının turunu ayıran şerit HTML, DOCX ve UDF'te aynı ton
+  (#EEF3F8). Önce üç ayrı ton vardı ve ekranda seçilemiyordu.
+- Siyah-beyazda kaybolur; baskıda turu birleşik hücrenin çerçevesi gösterir.
 
 ## Birleşik hücre dikey ortalı (v2.811)
 

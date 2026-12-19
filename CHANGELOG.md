@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.811.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.812.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.812 — Tur bandı tek renk ve görünür
+
+### KULLANICI NE GÖRECEK
+- Aynı konuşmacının turunu ayıran açık şerit artık **üç çıktıda da aynı ton**
+  (`#EEF3F8`): HTML, DOCX ve UDF.
+- Önce üçü ayrı ton kullanıyordu (HTML `#f6f8fb`, DOCX `FBFCFD`, UDF `F8FAFC`)
+  ve ekranda neredeyse seçilemiyordu; şimdi tur sınırı bakınca görülüyor.
+- Siyah-beyazda renk yine kaybolur; baskıda turu **birleşik hücrenin çerçevesi**
+  gösterir.
+- Veri, zaman aralıkları ve kararlar değişmez.
+
+### TEKNİK
+- `TURN_BAND_HEX` / `TURN_BAND_CSS` tek kaynak; üç yazıcı aynı değeri kullanır.
+- `bands` verilmediğinde (ayar kapalı) eski satır bazlı şerit aynen korunur.
+- Test: rapor Senaryo 123 — HTML 7×`background:#eef3f8`, DOCX 7×`w:fill="EEF3F8"`,
+  UDF `udfSignedColor('EEF3F8')`; DOCX'te `FBFCFD` kalmaz.
 
 ## v2.811 — Birleşik konuşmacı hücresi dikey ortalı
 
