@@ -579,6 +579,7 @@ console.log('\n[2s3] Yerel yardımcı giriş yolları (v2.746)');
   const rl = read('assets/review-layer.css');
   check('uyarı işareti stili', /\.sa-guard-box/.test(rl) && /mark\.sa-guard/.test(rl) && /is-risk/.test(rl));
   check('silinen sözcük ve temiz not stili', /\.sa-del\.is-guard/.test(rl) && /\.sa-clean/.test(rl));
+  check('anlaşılmadı çipi etiket-only metinde çıkmaz', /segReview\(s\) === 'inaudible' && !isHallucination\(s\.text\) && hasMeaningfulTranscript\(s\.text\)/.test(js));
   check('uzun metin parçalanır', /assistantTextChunks/.test(js) && /joinAssistantChunks/.test(js) && /parçaya/.test(js) && /chunkNote/.test(js));
   check('seçmeli özet düğmesi', /data-segment-summary/.test(js) && /extractiveSummary/.test(js));
   check('özet model kullanmaz', /function openSegmentSummary/.test(js) && !/function openSegmentSummary[\s\S]{0,800}openAssistantTask/.test(js));

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.813.**
+yazılır. **Güncel sürüm: v2.814.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.814 Anlaşılmadı + [anlaşılmıyor] çelişmiyor** (2026-12-19):
+> Durum “Anlaşılmadı” ve metin yalnız `[anlaşılmıyor]` / `[kısmen anlaşılmıyor]` iken “metin dolu” uyarısı çıkmıyor. Gerçek söz varsa uyarı sürüyor. Birim 4965, şema 637, akış 435/435.
 
 > **v2.813 Yardımcı sözcük silemez, ekleyemez** (2026-12-19):
 > Deşifre yardımcısı yalnız yazım/noktalama düzeltir. Sözcük silme/ekleme, bağlaç ekleme, yarım kelime (`ka-`) tamamlama, tekrar (`bizde bizde`) silme ve sıra değişikliği ayrı uyarı olur; her uyarı tek tek işaretlenmeden öneri uygulanmaz. Silinen sözcük farkta kırmızı çerçeveli. Yalnız yazım değiştiyse “temiz” notu. Birim 4956, şema 637, akış 435/435.

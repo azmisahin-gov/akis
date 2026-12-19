@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.813** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4956 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **435/435**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; **v2/2.813** (v2.773–v2.813 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.813** (doğrulandı: 2026-12-19; v2.813 kod derlemesi 92458bc) |
-| Açık konu | **v2.813:** Deşifre yardımcısı yalnız yazım/noktalama düzeltir; sözcük silme/ekleme, bağlaç ekleme, yarım kelime (`ka-`) tamamlama, tekrar (`bizde bizde`) silme ve sıra değişikliği ayrı uyarı verir; silinen sözcük farkta kırmızı çerçeveli. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
+| Sürüm | **v2.814** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4965 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **435/435**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; **v2/2.813**; **v2/2.814** (v2.773–v2.814 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.814** (doğrulandı: 2026-12-19) |
+| Açık konu | **v2.814:** Durum “Anlaşılmadı” ve metin yalnız `[anlaşılmıyor]` etiketi iken “metin dolu” uyarısı çıkmıyor; gerçek söz varsa sürüyor. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.813.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.814.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

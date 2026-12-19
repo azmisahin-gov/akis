@@ -81,7 +81,7 @@ const EXPOSE = [
   'editDistance',
   'fftMagnitude', 'detectPitchHz', 'specColor', 'SPEC_DYNAMIC_RANGE_DB', 'specFloorDb',
   'timecode', 'secondsFromTimecode',
-  'isHallucination', 'compactHistory', 'segReview', 'isReviewed',
+  'isHallucination', 'hasMeaningfulTranscript', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts',
@@ -1428,6 +1428,23 @@ console.log('\n[24] isHallucination yalnız tam dolgu etiketini yakalar');
 
   // 5) Tırnak içinde geçen etiket kelimesi dolgu değildir.
   eq('cümle içinde "müzik" geçmesi dolgu değil', T.isHallucination('Müzik kutusu çalındı'), false);
+}
+
+// --- 24b. "Anlaşılmadı" + [anlaşılmıyor] çelişmez (v2.814) --------------
+// GERÇEK HATA: durum "Anlaşılmadı" iken metin yalnız [anlaşılmıyor] etiketi
+// olsa bile "Anlaşılmadı ama metin dolu" çipi çıkıyordu. Etiket metin değil,
+// anlaşılmadığının işaretidir; çip yalnız gerçek söz varsa çıkmalı.
+console.log('\n[24b] Anlaşılmadı durumu etiket-only metinle çelişmez');
+{
+  eq('[anlaşılmıyor] anlamlı söz değil', T.hasMeaningfulTranscript('[anlaşılmıyor]'), false);
+  eq('[kısmen anlaşılmıyor] anlamlı söz değil', T.hasMeaningfulTranscript('[kısmen anlaşılmıyor]'), false);
+  eq('birden çok etiket anlamlı söz değil', T.hasMeaningfulTranscript('[gülme] [anlaşılmıyor]'), false);
+  eq('parantezli dolgu anlamlı söz değil', T.hasMeaningfulTranscript('(Konuşma)'), false);
+  eq('boş metin anlamlı söz değil', T.hasMeaningfulTranscript(''), false);
+  eq('yalnız noktalama anlamlı söz değil', T.hasMeaningfulTranscript('...'), false);
+  eq('etiketli gerçek söz anlamlı', T.hasMeaningfulTranscript('Merhaba [anlaşılmıyor]'), true);
+  eq('düz cümle anlamlı', T.hasMeaningfulTranscript('Merhaba, nasılsın?'), true);
+  eq('[anlaşılmıyor] dolgu değil', T.isHallucination('[anlaşılmıyor]'), false);
 }
 
 // --- 25. updatedAt düzenlemede tazelenmeli (v2.95) -----------------------

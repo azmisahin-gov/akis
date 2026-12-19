@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.813';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.813';
-import { openInUdfEditor } from './udf-editor.js?v=2.813';
-import { HELP_HTML } from './help-content.js?v=2.813';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.813';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.813';
-import { createStorage } from './storage/index.js?v=2.813';
-import { createPlatform } from './platform/index.js?v=2.813';
-import { iconSvg } from './icons.js?v=2.813';
+} from './schema.js?v=2.814';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.814';
+import { openInUdfEditor } from './udf-editor.js?v=2.814';
+import { HELP_HTML } from './help-content.js?v=2.814';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.814';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.814';
+import { createStorage } from './storage/index.js?v=2.814';
+import { createPlatform } from './platform/index.js?v=2.814';
+import { iconSvg } from './icons.js?v=2.814';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.813';
+} from './local-assistant.js?v=2.814';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.813';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.813';
+} from './assistant-tasks.js?v=2.814';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.814';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.813';
+const APP_VERSION = '2.814';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15352,7 +15352,7 @@ function workChipsHtml(m, s, i) {
       `<button type="button" class="st-chip info st-action" data-obs="${i}|inaudible" title="Durum “Anlaşılmadı”. Tıkla: aynı gözlemi GÖZLEM sütununa da işaretle. Metin değişmez.">Anlaşılmıyor gözlemi ekle</button>`
     );
   }
-  if (segReview(s) === 'inaudible' && !isHallucination(s.text)) {
+  if (segReview(s) === 'inaudible' && !isHallucination(s.text) && hasMeaningfulTranscript(s.text)) {
     actions.push(
       `<span class="st-chip warn" title="Bölüm “Anlaşılmadı” işaretli ama metin dolu. Metni silmek veya durumu düzeltmek sizde.">Anlaşılmadı ama metin dolu</span>`
     );
@@ -23996,6 +23996,17 @@ function looksLikeGarbage(text) {
     if (top / tokens.length >= 0.6) return true;
   }
   return false;
+}
+// Metin yalnız [etiket] / (açıklama) ve noktalama içeriyorsa anlamlı söz yoktur.
+// "Anlaşılmadı" durumu ile [anlaşılmıyor] etiketi çelişmez; bu yüzden
+// "metin dolu" uyarısı yalnız gerçek söz varsa çıkar.
+function hasMeaningfulTranscript(text) {
+  const t = String(text == null ? '' : text)
+    .replace(/\[[^\]]*\]/g, ' ')
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim();
+  return t.length > 0;
 }
 function isHallucination(text) {
   const t = String(text || '').trim();
@@ -44382,6 +44393,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.814': {
+    title: 'Anlaşılmadı + [anlaşılmıyor] artık çelişmiyor',
+    body:
+      'Bir bölümü “Anlaşılmadı” işaretleyip metne [anlaşılmıyor] yazdığınızda artık sarı “Anlaşılmadı ama metin dolu” uyarısı çıkmıyor. Etiket metin değil, anlaşılmadığının işaretidir. Gerçek söz varsa uyarı yine çıkar. Üç katman korunur: metin [anlaşılmıyor], GÖZLEM anlaşılmıyor, DURUM Anlaşılmadı.'
+  },
   '2.813': {
     title: 'Yardımcı sözcük silemez, ekleyemez',
     body:

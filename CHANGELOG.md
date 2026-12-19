@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.813.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.814.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.814 — Anlaşılmadı + [anlaşılmıyor] çelişmiyor
+
+### KULLANICI NE GÖRECEK
+- Durum `Anlaşılmadı` ve metin `[anlaşılmıyor]` iken sarı **“Anlaşılmadı ama
+  metin dolu”** uyarısı artık çıkmıyor.
+- Etiket, metin değil **anlaşılmadığının işaretidir**; gerçek söz varsa uyarı
+  yine çıkar.
+- Üç katman korunur: metin `[anlaşılmıyor]`, GÖZLEM `anlaşılmıyor`, DURUM
+  `Anlaşılmadı`.
+
+### TEKNİK
+- `hasMeaningfulTranscript` eklendi: `[...]` ve `(...)` etiketleri ile
+  noktalama ayıklanır; geriye harf/rakam kalmazsa metin “anlamlı söz” sayılmaz.
+- `workChipsHtml` çipi `!isHallucination && hasMeaningfulTranscript` koşuluna
+  bağlandı.
+- Test: `[24b]` 9 kontrol; tasarım kontrolü.
 
 ## v2.813 — Yardımcı sözcük silemez, ekleyemez
 

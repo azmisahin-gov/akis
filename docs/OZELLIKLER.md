@@ -1,10 +1,19 @@
-# Özellikler (v2.813 — mevcut durum)
+# Özellikler (v2.814 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Anlaşılmadı durumu ve metin etiketi (v2.814)
+
+- Durum `Anlaşılmadı` ve metin yalnız `[anlaşılmıyor]` / `[kısmen anlaşılmıyor]`
+  gibi etiketlerden oluşuyorsa “Anlaşılmadı ama metin dolu” uyarısı çıkmaz.
+- Etiket metin değil, anlaşılmadığının işaretidir; gerçek söz varsa uyarı
+  sürer.
+- Üç katman birlikte kullanılır: metin `[anlaşılmıyor]`, GÖZLEM
+  `anlaşılmıyor`, DURUM `Anlaşılmadı`.
 
 ## Deşifre yardımcısında sözcük koruması (v2.813)
 
