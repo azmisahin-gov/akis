@@ -11,9 +11,9 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.813** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4956 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **435/435**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; **v2/2.812**; **v2/2.813 yerel, yayın bekliyor** (v2.773–v2.812 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.812** (yerel v2.813 henüz yayınlanmadı; son doğrulama 2026-12-19, Pages `built` = a6522cf) |
-| Açık konu | **v2.813:** Deşifre yardımcısı yalnız yazım/noktalama düzeltir; sözcük silme/ekleme, bağlaç ekleme, yarım kelime (`ka-`) tamamlama, tekrar (`bizde bizde`) silme ve sıra değişikliği ayrı uyarı verir; silinen sözcük farkta kırmızı çerçeveli. **Sıradaki:** kullanıcı değerlendirmesi ve yayın; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; **v2/2.813** (v2.773–v2.813 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.813** (doğrulandı: 2026-12-19; v2.813 kod derlemesi 92458bc) |
+| Açık konu | **v2.813:** Deşifre yardımcısı yalnız yazım/noktalama düzeltir; sözcük silme/ekleme, bağlaç ekleme, yarım kelime (`ka-`) tamamlama, tekrar (`bizde bizde`) silme ve sıra değişikliği ayrı uyarı verir; silinen sözcük farkta kırmızı çerçeveli. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
