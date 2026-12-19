@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.819';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.819';
-import { openInUdfEditor } from './udf-editor.js?v=2.819';
-import { HELP_HTML } from './help-content.js?v=2.819';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.819';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.819';
-import { createStorage } from './storage/index.js?v=2.819';
-import { createPlatform } from './platform/index.js?v=2.819';
-import { iconSvg } from './icons.js?v=2.819';
+} from './schema.js?v=2.820';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.820';
+import { openInUdfEditor } from './udf-editor.js?v=2.820';
+import { HELP_HTML } from './help-content.js?v=2.820';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.820';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.820';
+import { createStorage } from './storage/index.js?v=2.820';
+import { createPlatform } from './platform/index.js?v=2.820';
+import { iconSvg } from './icons.js?v=2.820';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.819';
+} from './local-assistant.js?v=2.820';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.819';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.819';
+} from './assistant-tasks.js?v=2.820';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.820';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.819';
+const APP_VERSION = '2.820';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15452,6 +15452,7 @@ function renderSegList(m) {
   const scroll = captureSegScroll(m);
   root.innerHTML = segListHtml(m);
   syncSegListEmpty(root);
+  syncSegFilterBanner(m, $(`#segments-${CSS.escape(m.id)}`));
   restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
 }
 // Metin/durum değişince yalnızca tek liste öğesini günceller; tam çizim yok.
@@ -16922,9 +16923,10 @@ function renderSegments(m, card) {
       <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
       <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
-      <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir">≡</button><button class="seg-tool" data-jump-prio="1" data-next-work-open="1" title="Sıradaki iş — mevcut işaretlerden üretilen iş listesi. Tıkla: listeyi aç. Sınır önerisi de burada.">⚠</button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)">¶</button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı">Aa</button></div>
+      <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir"><span class="tool-ico" aria-hidden="true">≡</span><span class="tool-lbl">Yoğunluk</span></button><button class="seg-tool" data-jump-prio="1" data-next-work-open="1" title="Sıradaki iş — mevcut işaretlerden üretilen iş listesi. Tıkla: listeyi aç. Sınır önerisi de burada."><span class="tool-ico" aria-hidden="true">⚠</span><span class="tool-lbl">Sıradaki</span></button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)"><span class="tool-ico" aria-hidden="true">¶</span><span class="tool-lbl">Paragraf</span></button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı"><span class="tool-ico" aria-hidden="true">Aa</span><span class="tool-lbl">Terim</span></button></div>
       ${quickBulkBtn(counts, isSecondEyesEditor())}
     </div>
+    <div class="seg-filter-banner" role="status" aria-live="polite" hidden></div>
     <div class="spk-legend" id="spk-legend-${esc(m.id)}"${speakerLegendItems(m).length ? '' : ' hidden'}>${speakerLegendHtml(m)}</div>
     <div id="term-panel-${esc(m.id)}" class="term-panel" hidden></div>
     <div id="coverage-panel-${esc(m.id)}" class="coverage-panel" hidden></div>
@@ -16934,6 +16936,7 @@ function renderSegments(m, card) {
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
     <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> eşzamanlı konuşma · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>S</kbd> böl · <kbd>E</kbd> eşzamanlı bölüm · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+  syncSegFilterBanner(m, root);
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   root
@@ -17433,12 +17436,44 @@ function segFilterChipsHtml(counts, filter) {
     )
     .join('');
 }
+// Süzgeç şeridi: hangi süzgecin açık olduğunu ve kaç bölümün gösterildiğini
+// kalıcı olarak yazar. Yalnız ikonlu çipler "liste neden kısaldı?" sorusunu
+// doğuruyordu (canlı kullanıcı: 498 bölümden 178'i göründü).
+function segFilterLabel(m) {
+  const spk = segSpkFilter(m);
+  const filter = segFilter(m);
+  const parts = [];
+  if (spk) parts.push(`konuşmacı “${spk}”`);
+  if (filter !== 'all') {
+    const def = SEG_FILTERS.find(([k]) => k === filter);
+    parts.push(def ? def[1] : filter);
+  }
+  return parts.join(' + ');
+}
+function syncSegFilterBanner(m, root) {
+  const el = root && root.querySelector('.seg-filter-banner');
+  if (!el) return;
+  const total = (m.segments || []).length;
+  const label = segFilterLabel(m);
+  if (!label) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const shown = root.querySelectorAll('.seg-item').length;
+  el.hidden = false;
+  el.innerHTML =
+    `<span class="sfb-text"><b>Süzgeç açık:</b> ${esc(label)} — <b>${shown} / ${total}</b> bölüm gösteriliyor.</span>` +
+    `<button type="button" class="button button-primary button-small" data-seg-clear-filters="1">Tümünü göster (${total})</button>`;
+}
 function spkFilterChipHtml(m) {
   const name = segSpkFilter(m);
   if (!name) return '';
   const rec = speakerByName(m, name);
   const label = rec?.code ? `${rec.code} · ${name}` : name;
-  return `<button class="filter-chip spk-filter-chip on" data-spk-clear="1" aria-pressed="true" title="Konuşmacı süzgeci: ${esc(label)} — kaldırmak için tıkla"><span class="lbl">Konuşmacı: ${esc(label)}</span><span class="n" aria-hidden="true">×</span></button>`;
+  const total = (m.segments || []).length;
+  const shown = (m.segments || []).filter((s) => (s.speaker || '') === name).length;
+  return `<button class="filter-chip spk-filter-chip on" data-spk-clear="1" aria-pressed="true" title="Konuşmacı süzgeci: ${esc(label)} — ${shown}/${total} bölüm. Kaldırmak için tıkla"><span class="lbl">Konuşmacı: ${esc(label)}</span><span class="n">${shown}/${total}</span><span class="x" aria-hidden="true">×</span></button>`;
 }
 function refreshSegChips(m) {
   const root = $(`#segments-${CSS.escape(m.id)}`);
@@ -40304,6 +40339,16 @@ document.addEventListener('click', (e) => {
         m.uiFilter = b.dataset.segFilter;
         renderSegments(m, card);
       }
+    } else if (b.dataset.segClearFilters !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const id = materialIdFromEl(b);
+      const m = c.materials.find((x) => x.id === id);
+      if (m) {
+        m.uiFilter = 'all';
+        m.uiSpkFilter = '';
+        renderSegments(m, card);
+        showToast('Süzgeçler kaldırıldı; tüm bölümler gösteriliyor.');
+      }
     } else if (b.dataset.segNav !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
@@ -44817,6 +44862,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.820': {
+    title: 'Süzgeç görünür, araç çubuğu okunur',
+    body:
+      'Bölüm listesindeki süzgeç çipleri artık kısa ad ve sayıyla yazılır; bir süzgeç açıkken çubuğun altında kalıcı “Süzgeç açık … N/M” şeridi ve “Tümünü göster” düğmesi çıkar. Konuşmacı süzgeci çipi kaç bölümün gösterildiğini yazar. Araç düğmeleri Yoğunluk, Sıradaki, Paragraf ve Terim etiketlerini taşır. Veri, metin, onay ve ölçüm değişmez.'
+  },
   '2.819': {
     title: 'Detay odağında bölüm paneli yanında',
     body:

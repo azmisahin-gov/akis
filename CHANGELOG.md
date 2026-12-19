@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.819.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.820.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.820 — Süzgeç görünür, araç çubuğu okunur
+
+### KULLANICI NE GÖRECEK
+- Bölüm listesindeki **süzgeç çipleri artık yalnız ikon değil**: kısa ad ve
+  sayı birlikte yazılır (Bekleyen 323, Onaylı 175, Zaman sorunu 2…).
+- Bir süzgeç açıkken araç çubuğunun altında **kalıcı şerit** çıkar:
+  “Süzgeç açık: konuşmacı S1 · Ahmet — 178 / 498 bölüm gösteriliyor” ve
+  **Tümünü göster (498)** düğmesi. Liste neden kısaldı, tek bakışta anlaşılır.
+- Konuşmacı süzgeci çipi **178/498** sayısını ve **×** işaretini taşır.
+- Araç düğmeleri **Yoğunluk · Sıradaki · Paragraf · Terim** etiketleriyle
+  yazılır; ikon tek başına kalmaz.
+- Süzgeç ikonları anlam rengi taşır (onay yeşil, bekleyen altın, anlaşılmadı/
+  zaman kırmızı); renk tek başına anlam taşımaz, metin de yazılır.
+- ≤900 px'te etiketler yer kazanmak için gizlenir; süzgeç şeridi adı ve sayıyı
+  yazmaya devam eder.
+- Veri, metin, onay ve ölçüm değişmez; süzgeç yalnız görünürlüğü etkiler.
+
+### TEKNİK
+- `spkFilterChipHtml` sayı (`n/total`) ve ayrı `×` taşır.
+- `segFilterLabel(m)` saf fonksiyon: durum ve konuşmacı süzgecini tek cümlede
+  yazar; `syncSegFilterBanner` listeyi yeniden çizmeden şeridi tazeler.
+- `data-seg-clear-filters` bütün süzgeçleri kaldırır (durum + konuşmacı).
+- `review-layer.css`: `.lbl` görünür, `.n` rozet; anlam renkleri; ≤900 px'te
+  etiketler gizlenir. `reading-layer.css`: pasif `seg-tool` metni `--ink`.
+- Test: birim `segFilterLabel` (4), akış “filtre çipleri etiketli” + “süzgeç
+  şeridi süzgeçle görünür”; tasarım kontrolü. Birim 4993, şema 637.
 
 ## v2.819 — Detay odağında bölüm paneli yanında
 

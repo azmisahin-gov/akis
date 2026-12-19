@@ -559,7 +559,11 @@ async function run() {
     check('incelemeye başlama ≤ 3 tıklama', clicksToReview <= 3, `ölçülen: ${clicksToReview}`);
 
     // v2.728 — Araç çubuğu: ikon filtreler, tek ilerleme, açık araçlar.
-    check('filtre çipleri ikon-only', await ev("(()=>{const c=document.querySelector('#audioDetail .filter-chip.icon-chip .lbl');return !!c && getComputedStyle(c).display==='none';})()"));
+    check('filtre çipleri etiketli', await ev("(()=>{const c=document.querySelector('#audioDetail .filter-chip.icon-chip .lbl');return !!c && getComputedStyle(c).display!=='none';})()"));
+    check(
+      'süzgeç şeridi süzgeçle görünür',
+      await ev("(()=>{const c=document.querySelector('#audioDetail .spk-filter-chip');const b=document.querySelector('#audioDetail .seg-filter-banner');return !c || (!!b && !b.hidden);})()")
+    );
     check('aktif filtre çipi dolu renk', await ev("(()=>{const c=document.querySelector('#audioDetail .filter-chip.icon-chip.on');return !!c && getComputedStyle(c).backgroundColor !== 'rgba(0, 0, 0, 0)';})()"));
     check('ilerleme yüzdesi tekrar etmez', await ev("/^%\\d+$/.test((document.querySelector('#audioDetail .tb-progress small')?.textContent||'').trim())"));
     check('kapsam düğmesi belirgin', await ev("!!document.querySelector('#audioDetail .coverage-tool')"));

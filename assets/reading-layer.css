@@ -881,7 +881,7 @@ input::placeholder, textarea::placeholder {
    ============================================================================ */
 
 /* 1) Oynatma & gezinme — nötr (gri) */
-#view-audio .seg-tool:not(.on):not(.play-main) { color: var(--ink-2); }
+#view-audio .seg-tool:not(.on):not(.play-main) { color: var(--ink); }
 
 /* 2) Onay — yeşil (karar) */
 #view-audio .sd-actions .mini-button.primary {

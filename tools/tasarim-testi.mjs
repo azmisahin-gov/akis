@@ -1280,7 +1280,7 @@ console.log('\n[2ai] Tek durum satırı her zaman görünür (v2.184)');
   check('durum satırı yüksekliği sabit', /#view-audio \.sd-status\s*\{[^}]*min-height:\s*[0-9]+px/.test(rl5));
   const sync5 = js5.slice(js5.indexOf('function syncSegDetailInPlace'), js5.indexOf('function syncSegDetailInPlace') + 9000);
   check('bölüm değişince de tazelenir', /refreshAudioState\(m\)/.test(sync5));
-  check('ilk çizimde de tazelenir', /function renderSegments\([\s\S]{0,6000}refreshAudioState\(m\)/.test(js5));
+  check('ilk çizimde de tazelenir', /function renderSegments\([\s\S]{0,8000}refreshAudioState\(m\)/.test(js5));
 }
 console.log('\n[2aj] Sürükle-bırak birleştirme güvenli (v2.178)');
 {

@@ -158,7 +158,7 @@ const EXPOSE = [
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
   'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
-  'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'nextMergeFilter',
+  'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'segFilterLabel', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
   'reportPresetStatus', 'reportPresetSpec', 'reportReadiness', 'readinessRowsHtml', 'readinessRowHtml', 'readinessRoute', 'readinessSummary', 'readinessSeverity', 'READINESS_SEVERITY', 'READINESS_GROUPS', 'reportRecordStatus', 'timeConflictList', 'firstTimeConflictTarget', 'timeConflictPairText', 'timeConflictInlineHtml', 'reviewStatusSentences', 'reportSectionCategory', 'reportOutlineState', 'reportOutlineMatch', 'reportSectionEditableFields', 'reportSectionDerivedTarget', 'reportSectionInspectorKey', 'reportFitWidth', 'reportFitWidthByStage', 'reportPageCountFor', 'reportContinuousPref', 'REPORT_ZOOM_STEPS', 'reportZoomPref', 'reportZoomClamp', 'reportZoomStep', 'reportZoomPageHeightLocal', 'reportZoomTranslate', 'letterBaseWidthFor', 'reportColumnOn', 'reportColumnLocked', 'reportTableColumns', 'normalizeReportColumns', 'emptyReportColumns', 'REPORT_COLUMN_TABLES', 'REPORT_COLUMN_LOCKED', 'REPORT_COLUMN_WEIGHTS', 'reportColumnWeights', 'reportColumnWidthsFor', 'nextPendingIndex', 'nextPendingPref', 'sampleCases', 'audioStateText', 'audioStateHint', 'removeAudioWarning',
@@ -2378,7 +2378,13 @@ console.log('\n[40d] Dinleme alanı: panel genişliği + imleç takibi + araç �
   eq('H kısayolu', /e\.key === 'h' \|\| e\.key === 'H'/.test(js), true);
   eq('panel tutamacı var', /panel-resizer/.test(html), true);
   eq('panel genişliği sınırlı', /PANEL_LEFT_MIN = 180/.test(js) && /PANEL_RIGHT_MAX = 520/.test(js), true);
-  eq('filtre yazıları gizli', /filter-chip\.icon-chip \.lbl \{ display: none; \}/.test(rv), true);
+  eq('filtre yazıları görünür', /filter-chip\.icon-chip \.lbl \{ display: inline;/.test(rv), true);
+  eq(
+    'dar ekranda araç yazıları gizli',
+    /@media \(max-width: 900px\)[\s\S]{0,220}tb-more \.tool-lbl[\s\S]{0,80}display: none/.test(rv),
+    true
+  );
+  eq('süzgeç şeridi var', /seg-filter-banner/.test(rv) && /Süzgeç açık/.test(js), true);
   eq('kapsam düğmesi belirgin', /\.coverage-tool\s*\{[^}]*background:\s*var\(--green-soft\)/.test(rv), true);
   eq('üç nokta menüsü kaldırıldı', !/class="tb-tools"/.test(js), true);
   eq('araçlar doğrudan görünür', /data-jump-prio="1"/.test(js) && /data-paragraph="1"/.test(js) && /data-terms="1"/.test(js), true);
@@ -3771,6 +3777,15 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
     'overlap',
     'time'
   ]);
+  // Süzgeç şeridi: hangi süzgecin açık olduğunu tek cümlede söyler.
+  eq('süzgeç etiketi yok (all)', T.segFilterLabel({}), '');
+  eq('süzgeç etiketi durum', T.segFilterLabel({ uiFilter: 'pending' }), 'Kontrol bekleyen');
+  eq('süzgeç etiketi konuşmacı', T.segFilterLabel({ uiSpkFilter: 'S1 · Ahmet' }), 'konuşmacı “S1 · Ahmet”');
+  eq(
+    'süzgeç etiketi ikisi',
+    T.segFilterLabel({ uiFilter: 'time', uiSpkFilter: 'Ali' }),
+    'konuşmacı “Ali” + Zaman sorunları'
+  );
   eq('eşikler: süre 2 sn', T.MERGE_CANDIDATE.maxDurSec, 2);
   eq('eşikler: 5 kelime', T.MERGE_CANDIDATE.maxWords, 5);
   eq('eşikler: 0,5 sn boşluk', T.MERGE_CANDIDATE.maxGapSec, 0.5);

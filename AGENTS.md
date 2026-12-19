@@ -9,8 +9,8 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.819** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4987 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **440/440**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
+| Sürüm | **v2.820** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **4993 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **441/441**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; `v2/2.813`; `v2/2.814`; `v2/2.815`; `v2/2.816`; `v2/2.817`; **v2/2.818**; **v2/2.819** (v2.773–v2.819 main'de) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.819** (doğrulandı: 2026-12-19) |
 | Açık konu | **v2.819:** ⤢ detay odağında bölüm düzenle paneli listeyi örtmüyor; sağda ayrı grid sütunu, genişlik hatırlanır, ≤900 px'te alt bölüm. **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.819.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.820.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

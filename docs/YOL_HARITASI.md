@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.819.**
+yazılır. **Güncel sürüm: v2.820.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.820 Süzgeç görünür, araç çubuğu okunur** (2026-12-19):
+> Süzgeç çipleri kısa ad + sayı; süzgeç açıkken kalıcı “Süzgeç açık … N/M” şeridi ve Tümünü göster; konuşmacı çipi n/total + ×; araçlarda Yoğunluk/Sıradaki/Paragraf/Terim etiketleri; anlam rengi; 901–1279 px’te yalnız ikon + sayı, şerit açık. Birim 4993, şema 637, akış 441/441, UI 0.
 
 > **v2.819 Detay odağında bölüm paneli yanında** (2026-12-19):
 > ⤢ detay odağında bölüm düzenle paneli listeyi örtmüyor; sağda ayrı sütun (grid). Genişlik tutamaçla ve hatırlanır; ≤900 px’te alt bölüm. Inspector üstte. Akış testi üst üste binme kontrolü. Birim 4987, şema 637, akış 440/440, UI 0.

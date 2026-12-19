@@ -1,4 +1,4 @@
-# Özellikler (v2.819 — mevcut durum)
+# Özellikler (v2.820 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -891,8 +891,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 - Bölüm satırındaki renkli konuşmacı adı tıklanabilir: yalnız o konuşmacının
   bölümleri listelenir; tekrar tıkla veya “Konuşmacı: … ×” çipiyle kalkar.
-- Filtre çiplerinde ikon + kısa ad + sayı ve `aria-pressed`; geniş ekran ve
-  telefonda ad görünür, 901–1279 px'te yer için yalnız ikon + sayı (kontrast güçlü).
+- Filtre çiplerinde ikon + kısa ad + sayı ve `aria-pressed`; 900 px üstünde ad
+  görünür, ≤900 px'te yer için yalnız ikon + sayı (kontrast güçlü).
+- Süzgeç açıkken araç çubuğunun altında **kalıcı şerit**: hangi süzgeç,
+  kaç/toplam bölüm ve **Tümünü göster** düğmesi. Konuşmacı çipi n/total + ×
+  taşır (v2.820).
 - “⋯” araç menüsündeki hız tekrarı kaldırıldı; hız yalnız oynatıcıda.
 - Yardım penceresi: sabit başlık + tek kaydırılan gövde, 820 px genişlik.
 
